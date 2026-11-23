@@ -35,7 +35,7 @@ import org.springframework.stereotype.Component;
  * SQL 不带 tenant 谓词属设计语义而非租户过滤遗漏。JdbcTemplate 直写绕开
  * {@code TenantFilterGuard}（MyBatis 通道守卫）是本类与 guard 的既定边界，非 guard 失效。
  * 若将来引入 PostgreSQL 行级安全（RLS），本类路径必须走 {@code 'system'} 哨兵
- * （fail-closed 策略下不带谓词的 SQL 会被拒），见 W6 D2 量化报告。</p>
+ * （fail-closed 策略下不带谓词的 SQL 会被拒）。</p>
  *
  * <h2>清扫 A：知识行（pending / processing / finalizing）</h2>
  * <p><b>两级判定</b>：{@code knowledges.updated_at} 只在 parse_status 迁移时推进，
