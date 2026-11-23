@@ -44,6 +44,16 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 
 > 放在现有渠道配置（`publishToken` / `allowedOrigins` / `webhookSecret` 同一层），随渠道一起保存与轮换。
 
+**UI 落点（实测现有结构）**：渠道编辑抽屉 = 左侧表单（`name` @L115、`allowedOrigins` @L131）+ 右侧部署区（`secure` tab 内含 node/go 两段示例 @L323-380）+ 「渠道密钥」卡片（@L386，可复制/轮换）。
+
+| 配置 | 放在哪 | 理由 |
+|---|---|---|
+`authMode` | 表单区 **`allowedOrigins` 之后**，三态单选（仅匿名 / 匿名可升级 / 必须登录） | 与「谁能用」同属渠道级安全配置，放在一起用户一次配完 |
+`ssoSecret` | 「渠道密钥」卡片**下方新增一行**「SSO 签名密钥」（可复制、可轮换，与 channel key 并列） | 都是给宿主后端用的凭据，视觉与操作保持一致 |
+`hasSsoSecret` | 只读状态位（用于「未生成时提示先生成」） | 密钥值只在创建/轮换时回显一次，列表与详情只给状态 |
+
+后端配套：`/api/v1/embed-channels/{id}` 的读写字段增加 `authMode`，另加 `POST /api/v1/embed-channels/{id}/rotate-sso-secret`（复用现有 `rotate-token` 的鉴权与审计口径）。
+
 ### 3.1 `passport`（全局身份，不带 tenant_id）
 
 | 列 | 类型 | 说明 |
@@ -151,6 +161,16 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 `authMode = anonymous` | 完全维持现状，`identify` 返回 403 |
 
 因此**嵌入代码不需要新增「登录模式」tab**（3 形态 × 3 认证模式会变成 9 段代码，且同一渠道多段代码会语义冲突）。做法是：渠道设置里选认证模式 → 代码区在 `secure` tab 自动追加 `customerToken` 示例（node/go 各一段），`required` 模式下把 `iframe`/`widget` 两个 tab 置灰并提示改用 secure。
+
+**示例代码放哪（现有位置，只扩展不新开）**：代码区的三个生成器都在 `packages/shared-chat/src/api/embed/index.ts`——`buildSecureServerNodeExample` / `buildSecureServerGoExample` / `buildSecureWidgetSnippet`（`secure` tab 的 node/go 二级 tab 已在用）。改造口径：
+
+| authMode | `secure` tab（node/go 示例） | `iframe` / `widget` tab |
+|---|---|---|
+`anonymous` | 不变 | 不变 |
+`upgradeable` | 原文保留 + 追加一段「访客登录后调 `identify` 升级」 | 不变 |
+`required` | `exchange` 示例加 `customerToken` 参数，并在首行注释写明「须由宿主后端签名」 | **置灰** + 提示「该模式需服务端换票，请用 secure 方案」 |
+
+示例里密钥一律用占位符（`<SSO_SECRET>` / 环境变量），不落真实密钥；`required` 时 `iframe`/`widget` 仍保留可见但不可复制，避免用户误以为功能缺失。
 
 ### 4.3 为什么不用 Sa-Token 3-B
 
