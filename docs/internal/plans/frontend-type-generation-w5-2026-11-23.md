@@ -62,10 +62,11 @@ frontend/packages/api-client/
 - [x] 包骨架（package.json/tsconfig/两脚本）
 - [x] client.ts + client.test.ts 初版
 - [x] schema.d.ts 生成（425KB）
-- [ ] typecheck 清零：`res.data.data` 误改回 `res.data`（openapi-fetch 解包后 data 即业务数据）；SSE 用真实模板路径 `/api/v1/knowledge-chat/{sessionId}` + `parseAs:'stream'`
-- [ ] test 清零：ApiError 去构造器参数属性（Node strip-types 不支持，已改）后重跑
-- [ ] W5d 试点域接入
-- [ ] 本文档与 W1-W4 记忆对齐后归档
+- [x] typecheck 清零：`res.data.data` 误改回 `res.data`；SSE 用真实模板路径 `/api/v1/knowledge-chat/{sessionId}` + `parseAs:'stream'`（实测该路径是 POST 不是 GET——问答推流）
+- [x] test 清零：ApiError 去构造器参数属性后 5/5 绿（Node v26 strip-types 实测坑）
+- [x] W5d 试点：`frontend/src/api/generated.ts` 单一入口锚点落地，主应用 type-check 0 错
+- [x] 意外收尾（W3 遗留 21 处前端 id 类型错误，W3 当时只跑了后端 verify 未跑前端 type-check）：store/组件/API 三层统一为 string（localStorage 存取天然 string，原 number 标注是假装的）；后端数值协议字段（lastActiveTenantId 偏好等）保持 number + 调用点显式 `Number()` 转换；`user.tenantId`（home）保持 number，`isHomeTenantActive` 用 `String(home) === active` 统一
+- [x] 前端 819 测试全绿
 
 ## Review Focus
 
