@@ -841,6 +841,27 @@ public final class TestSchema {
                 "resource_id VARCHAR(64) NOT NULL," +
                 "created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP," +
                 "PRIMARY KEY (user_id, tenant_id, resource_type, resource_id))");
+        // C 端客户域（迁移 V4 全列）
+        jdbc.execute("CREATE TABLE IF NOT EXISTS passports (" +
+                "id VARCHAR(36) PRIMARY KEY," +
+                "kind VARCHAR(16) NOT NULL," +
+                "identifier VARCHAR(255) NOT NULL," +
+                "credential_hash VARCHAR(255)," +
+                "status VARCHAR(16) NOT NULL DEFAULT 'active'," +
+                "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
+                "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
+                "deleted_at TIMESTAMP WITH TIME ZONE)");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS customers (" +
+                "id VARCHAR(36) PRIMARY KEY," +
+                "tenant_id BIGINT NOT NULL," +
+                "passport_id VARCHAR(36) NOT NULL," +
+                "display_name VARCHAR(255)," +
+                "avatar VARCHAR(500)," +
+                "status VARCHAR(16) NOT NULL DEFAULT 'active'," +
+                "quota VARCHAR DEFAULT '{}'," +
+                "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
+                "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
+                "deleted_at TIMESTAMP WITH TIME ZONE)");
         // embed_channels（迁移 000060 全列）
         jdbc.execute("CREATE TABLE IF NOT EXISTS embed_channels (" +
                 "id VARCHAR(36) PRIMARY KEY," +
@@ -971,6 +992,9 @@ public final class TestSchema {
         jdbc.execute("DELETE FROM user_resource_favorites");
         // embed 管理面 + im channels 清单面
         jdbc.execute("DELETE FROM im_channels");
+        // C 端客户域
+        jdbc.execute("DELETE FROM customers");
+        jdbc.execute("DELETE FROM passports");
         jdbc.execute("DELETE FROM embed_channels");
     }
 

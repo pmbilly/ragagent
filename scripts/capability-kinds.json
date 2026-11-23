@@ -102,6 +102,11 @@
       "kind": "integration",
       "frontend": "views/embed · views/settings（挂件渠道与 IM 渠道面板，合并批不改前端）",
       "level": 2
+    },
+    "customer": {
+      "kind": "control",
+      "frontend": "views/settings（客户管理分区，C5 落地）",
+      "level": 2
     }
   }
 }

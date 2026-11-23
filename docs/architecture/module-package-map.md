@@ -13,9 +13,9 @@
 | `:model-runtime` | `embedding`、`llm`、`modelcontext`、`modelruntime`、`rerank` | 25 | 234 | 0 |
 | `:retrieval-engine` | `retrieval` | 17 | 141 | 0 |
 | `:agent-engine` | `agent`、`agentengine` | 11 | 126 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 293 | 1985 | 51 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 296 | 1992 | 51 |
 
-## 17 个业务域（domains）
+## 18 个业务域（domains）
 
 | 域 | 主码包 | 文件 | 控制器 |
 |---|---|---:|---:|
@@ -25,6 +25,7 @@
 | `auth` | `com.ragagent.auth` | 178 | 8 |
 | `channel` | `com.ragagent.channel` | 147 | 3 |
 | `config` | `com.ragagent.config` | 34 | 0 |
+| `customer` | `com.ragagent.customer` | 7 | 0 |
 | `datasource` | `com.ragagent.datasource` | 147 | 2 |
 | `favorite` | `com.ragagent.favorite` | 17 | 1 |
 | `initialization` | `com.ragagent.initialization` | 11 | 1 |
@@ -42,7 +43,7 @@
 1. **先看包根**：`com.ragagent.contract.*` → `:contract`；`platform` → `:framework`；
    `agent` → `:agent-engine`；`retrieval` → `:retrieval-engine`；
    `embedding` / `llm` / `modelcontext` / `modelruntime` / `rerank` → `:model-runtime`；
-   其余 17 个包根 → `:domains`；`com.ragagent.config` 与根包 → `:boot`。
+   其余 18 个包根 → `:domains`；`com.ragagent.config` 与根包 → `:boot`。
 2. **HTTP 路由**在 `backend/app/src/main/java/com/ragagent/<域>/controller/`；
    跨模块公开类型在 `contract/`，端口实现与全局 Bean 在 `boot/config/`。
 3. **测试**：业务域测试住在 `backend/app/src/test/`；HTTP 集成测试住在 `boot/src/test/`；
@@ -61,5 +62,5 @@
 
 ## 相关
 
-- [`packages.md`](packages.md)：368 份 `package-info` 的包级职责索引。
+- [`packages.md`](packages.md)：371 份 `package-info` 的包级职责索引。
 - [`overview.md`](overview.md)：模块依赖图、设计原则、代码在哪。

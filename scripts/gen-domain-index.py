@@ -20,7 +20,11 @@ CONFIG = ROOT / "scripts" / "capability-kinds.json"
 OUT = ROOT / "docs" / "architecture" / "domain-index.md"
 DOMAINS = ROOT / "backend" / "app" / "src" / "main" / "java" / "com" / "ragagent"
 CONTRACT = ROOT / "backend" / "contract" / "src" / "main" / "java" / "com" / "ragagent" / "contract"
-FRONTEND_SRC = ROOT / "frontend" / "src"
+# 前端已拆为 console / widget 两个应用 + 共享包；页面路径在这几棵树下都可能存在。
+FRONTEND_ROOTS = [
+    ROOT / "frontend" / "apps" / "console" / "src",
+    ROOT / "frontend" / "apps" / "widget" / "src",
+] + sorted((ROOT / "frontend" / "packages").glob("*/src"))
 
 IMPLEMENTS_RE = re.compile(r"\bimplements\s+([^{]+)\{")
 INTERFACE_RE = re.compile(r"\binterface\s+(\w+)")
@@ -54,7 +58,7 @@ def load_config():
             problems.append(f"{name}: 缺少 frontend 登记")
         else:
             for path in frontend_paths(meta["frontend"]):
-                if not (FRONTEND_SRC / path).exists():
+                if not any((root / path).exists() for root in FRONTEND_ROOTS):
                     problems.append(f"{name}: 前端路径不存在 → {path}")
     for kind, meta in kinds.items():
         if not any(m.get("kind") == kind for m in domains.values()):

@@ -68,7 +68,7 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 - **不带 tenant_id**：一个自然人可以在多个租户下都有 customer 记录（见下），身份是全局的。
 - 走系统通道读写（与 `users` 的系统管理员操作同款），**不挂 RLS**。
 
-### 3.2 `customer`（租户内客户，挂 RLS）
+### 3.2 `customer`（租户内客户，按 tenant_id 隔离）
 
 | 列 | 类型 | 说明 |
 |---|---|---|
@@ -81,7 +81,7 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 `quota` | jsonb | 宿主配的用量配额（会话数/消息数/存储），空表示不限 |
 `created_at` / `updated_at` / `deleted_at` | timestamptz | |
 - **唯一约束**：`(tenant_id, passport_id) WHERE deleted_at IS NULL`（同一人在同一租户只有一个 customer）。
-- **RLS 策略**：`tenant_id = current_setting('app.tenant_id')::int`，与现有租户表一致；跨租户只能走系统通道。
+- **隔离口径**：与现有 55 张表一致，靠 `tenant_id` 列 + 查询显式限定；行级安全（RLS）随挂起的「RLS 全量批」统一上，本域不单独提前引入。
 
 ### 3.3 `customer_im_binding`（IM 绑定）
 

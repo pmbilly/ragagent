@@ -45,7 +45,10 @@ DECLARED = re.compile(r"static\s+final\s+String\s+(?:(?:LEGACY_)?TOOL_\w+)\s*=\s
 IMPLEMENTED = re.compile(r"super\(\s*ToolDefinitions\.(TOOL_\w+)")
 DISPATCHED = re.compile(r"case ToolDefinitions\.(TOOL_\w+)")
 ASSEMBLER = ROOT / "backend/app/src/main/java/com/ragagent/session/service/AgentEngineAssembler.java"
-FRONTEND_CAPS = ROOT / "frontend/src/utils/tool-capabilities.ts"
+FRONTEND_CAPS_CANDIDATES = [
+    ROOT / "frontend/packages/shared-chat/src/utils/tool-capabilities.ts",
+    ROOT / "frontend/apps/console/src/utils/tool-capabilities.ts",
+]
 MODULES = ["backend/contract", "backend/framework", "backend/model-runtime", "backend/retrieval-engine", "backend/agent-engine", "backend/app"]
 
 
@@ -103,7 +106,10 @@ def duplicate_declarations() -> list[str]:
 
 
 def frontend_capability_keys() -> list[str]:
-    text = FRONTEND_CAPS.read_text(encoding="utf-8")
+    path = next((p for p in FRONTEND_CAPS_CANDIDATES if p.exists()), None)
+    if path is None:
+        raise SystemExit("找不到前端能力键定义：tool-capabilities.ts")
+    text = path.read_text(encoding="utf-8")
     if "export const TOOL_CAPABILITY_REQUIREMENTS" not in text:
         raise SystemExit("✗ 未找到前端 TOOL_CAPABILITY_REQUIREMENTS（判据失效，请更新守卫）")
     block = text.split("export const TOOL_CAPABILITY_REQUIREMENTS", 1)[1].split("\n};", 1)[0]
