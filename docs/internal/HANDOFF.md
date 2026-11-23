@@ -7,6 +7,31 @@
 > **纪律**：只留活信息；历史走归档 + `git log --grep`。
 > **分支**：`v0.11.x`（2026-11-08 自 `v0.10.x` 的 `b419993ac` 切出）。
 
+## 🚩 2026-11-23 交接更新（给接手 Agent 的 5 分钟导航）
+
+**当前状态**：分支 `v0.11.x`，tag `v0.11.2` 后 **21 个提交未推送**。终态 verify **4292/0/0 + 50 守卫全绿**；前端 **819 测试全绿 + type-check 0 错**。
+
+**本日已完成**：WPQ 质量硬门批（安全头三件套 + Checkstyle 嵌套硬门 + 方法长度棘轮 150→80 + 参数数量棘轮）→ **W1** 统一路由策略拦截器（RbacInterceptor+APIKeyGate 合一 `config/route`，375+291 规则零改动，framework 去业务化）→ **W2** OpenAPI 快照门（300 路径/242 schema，drift 即红）→ **W3** VO id 口径收敛（9 个 VO + 前端 21 处三层收尾）→ **W4** 分布式锁统一端口（6 处自写 setIfAbsent 全迁移，token 比对 DEL 防误删）→ **W5** 前端类型生成（`frontend/packages/api-client` 自洽 + `api/generated.ts` 试点锚点）→ **W6 D2 量化拍板 C+**（无真实越权漏洞，guard/fail-open 维持现状，RLS 全量批挂起；系统通道显式化 3 类+guard+HANDOFF §11.1 #22）→ **fail-fast 闸门优化**（guards+spotless 前移 process-test-classes）→ **前端拆分预研**（console/widget 双应用方案）→ **C 端账号拍板 D21 独立体系**。
+
+**下一步待办（按优先级，唯一来源）**：
+1. **前端拆分实施 S0~S7**——方案已评审：[frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md)（含 §8 测试验证方案 L1~L6）。从 S0 workspace 化开始。
+2. **C 端域预研**——按蓝图 D21 独立体系写完整方案（拍板在 WP3 文档「C 端账号体系拍板」节：passport+customer 两表、widget 代客登录、IM 绑定、宿主不可读客户私人记忆）。
+3. **存量 266 个手写类型按域渐进替换**（auth→knowledge→session，消费 packages/api-client 的生成类型）。
+
+**挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起，触发=SaaS 强度隔离拍板或 guard 系统性失效证据）；Sa-Token 3-B（触发=C 端登录立项/多端会话管理需求）；JobRunr WP5（触发=多实例部署/api-worker 角色拆分）。
+
+**新工作流（必知，效率关键）**：改代码先 `mvn -B process-test-classes`（**~75 秒静态面**：编译+50 守卫+格式检查）→ 局部改动 `mvn -pl app -am test -Dtest=XxxTest` → 全量 `mvn -B clean verify` 仅最终验收跑一次。原"verify 跑 4~5 分钟才发现守卫问题"的坑已通过 fail-fast 前移解决（详见 §8 前说明）。
+
+**关键约束（本日踩过的坑）**：
+- 全量闸门新顺序：validate(checkstyle) → generate-sources(javadoc) → 编译 → **process-test-classes(50 守卫+spotless)** → test(4292) → verify；
+- 前端 id 口径：localStorage 存取**天然 string**（原 number 标注是假装的）；后端数值协议字段（lastActiveTenantId、user.tenantId）保持 number + 调用点显式 `Number()` 转换；
+- Node strip-types（v26）不支持构造器参数属性语法（`constructor(public code)` 会炸，ApiError 必须显式字段声明）；
+- 主码注释禁批次号引用（"W6 D2"这类被迁移代号守卫拦）；
+- C 端账号按蓝图 D21 独立体系（不合并 users 加 kind，拍板见 WP3 文档）；
+- `.gitignore` 已加全局 `node_modules/`（原 frontend/node_modules/ 路径锚定不匹配子目录包）。
+
+---
+
 ## ⭐ 接手须知（5 分钟）
 
 1. **开工顺序**：§0 目标与边界 → §5 批次表（唯一待办来源）→ §9 方法论 → §10 纪律 → 干活 → 回填 §12。
@@ -30,6 +55,8 @@
 **阶段**：P0 基线 → P1 规则先行 → P2 纯包移动 → P3 类职责归位 → P4 `api` 语义与边界校验（见 §5）。
 
 **当前状态（2026-11-21）**：**P0~P4 与 S1、S6 已完成**；7 模块 → **5 模块**（`domains`→`app`、`boot`→`app`、`contract` 解散）。P0 三份基线可复现；P1 两条棘轮在线（R-1 跨域直连 1 条 · R-2 注解 SQL 282）；P2 32 个 Adapter 迁入 `adapter/`；P3 回引 62 → 消 40 / 留 22；P4 跨域直连 2 → 1。**`shared` 已于 2026-11-22 清零**（153 个业务词汇全部归位：各域/引擎 `api` + `framework.{vocabulary,tenant}`）。全量条数以开工基线重测为准（旧口径 5257 已过期：`contract`/`platform`/`boot` 三个模块名都不存在了；S6 记录为 app 4220 · model-runtime 321 · retrieval-engine 286 · agent-engine 157）。守卫 **50/50**（2026-11-23 WPQ 批：+参数数量棘轮 +Checkstyle 嵌套硬门，方法长度棘轮收紧至 >80）。
+
+**2026-11-23 追加**：WPQ+W1~W6+fail-fast 全部完成（见顶部 🚩 交接更新）。当前 verify **4292/0/0 + 50 守卫全绿**，前端 **819 测试全绿 + type-check 0 错**。新主线=前端拆分实施 S0~S7 + C 端域预研（D21 独立体系）+ 存量类型渐进替换；RLS 全量批/Sa-Token/JobRunr 挂起。
 
 ## 1. 仓库身份与分支
 
@@ -83,6 +110,19 @@
 | **P2** | `api/` 里的 `*Adapter` 迁到 `adapter/`（32 个 / 11 域），纯移动不改逻辑；8 个无 `api/` 的域跳过。顺序见方案 §4.2 | 每域：编译 + 定向测试（clean 后确认条数）+ 三份快照 diff 为空 | ✅ 完成（11/11，2026-11-19） |
 | **P3** | 类职责归位：`*Ops`(50) / `*Support`(21) / `*Wiring`(13) 合并回 service | 该域定向测试 + 金片 + 全量闸门 | ✅ 2026-11-19（回引 62 → 消 40 / 留 22，见 §12） |
 | **P4** | `api/` 语义纠正（P2 已做）+ 域间边界校验 | 跨域直连 2 → 1；余 1 条已论证并写明后续归属 | ✅ 2026-11-19 |
+
+### 5.0 新主线（2026-11-23 起，唯一待办来源）
+
+| 批 | 内容 | 方案文档 | 状态 |
+|---|---|---|---|
+| **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | 待开工 |
+| **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | 待开工 |
+| **FS-S6** | 建 apps/console + apps/widget | 同上 §3 | 待开工 |
+| **FS-S7** | 部署切换（先同 nginx 两静态目录）+ 生产冒烟（console 主界面 + /embed/:channelId 挂件） | 同上 §3/§8 | 待开工 |
+| **C-END** | C 端域预研：按蓝图 D21 独立体系写完整方案（passport+customer 两表、widget 代客登录、IM 绑定、宿主不可读客户私人记忆） | WP3 文档「C 端账号体系拍板」节 | 待开工 |
+| **TYPE-xxx** | 存量 266 个手写类型按域渐进替换（auth→knowledge→session），消费 packages/api-client 生成类型 | W5 文档 §0 渐进策略 | 待开工 |
+
+**挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起）；Sa-Token 3-B；JobRunr WP5。触发条件见各方案文档。
 
 **P2 顺序**（文件数从小到大；前 6 个域用来跑顺流程）：`favorite`(13) → `system`(18) → `vectorstore`(20) → `audit`(20) → `embedchannel`(25) → `agentmanagement`(27) → `model`(38) → `websearch`(52) → `agenttools`(59) → `storage`(62) → `memory`(91) → `im`(106) → `auth`(122) → `datasource`(147) → `wiki`(165) → `mcp`(171) → `session`(212) → `knowledge`(283)。
 
@@ -321,6 +361,17 @@ app             1489 件（17 个业务域 + config 装配根）
 | **P4-3** | 2026-11-19 | **消逆级依赖 6 处**（基础域反向依赖业务域契约）：① `MemoryConfig` → `contract.tenant`——它本就存在 `tenants` 表的 jsonb 列，放 `contract.memory` 是历史错位（`TenantConfigOps` 已 import 6 个 `contract.tenant.*` 配置类，此举纠正不一致）；② `KnowledgeBaseProvisioner` → `contract.tenant`（"租户开通知识库"属租户生命周期）；③ `DocReaderAdminPort` / `ParserEngineCatalogPort` → `contract.settings`（外部解析服务的管理端口，`settings` 本就是系统设置契约；`DocReaderParsePort` 被 4 个域用，留 `contract.doc`）；④ 新增 `platform.web.AcceptLanguages`（纯 header 解析 + `zh-CN` 兜底），auth 不再依赖 `contract.wiki`。**余 3 处保留**：`KnowledgeBaseFacts/Gateway`（auth 的 API Key 校验、audit 的名称展示）与 `RetrieveGraphRepository`（系统统计）——都是"跨域只读查询"，属授权/审计固有需求，搬包只会换位置。实施踩坑：javadoc `-Werror` 抓到 6 处 `{@link}` 断链（类移包后简单名失效），需改全限定；`localeOrFallback` 少了 `zh-CN` 兜底会导致金片 `ct-kv-get-prompt-templates` 退回英文原文 | 全量绿 5257 / 0 / 2 · 守卫 49/49 · 跨域快照 9 条不变（这几条是 contract 引用，不进 R-1） |
 | **P4-2** | 2026-11-19 | `session → agentmanagement` 从 6 处压到 4 处：`TagScope` 从 `AgentSuggestedQuestions` 内部 record 上提到 `contract.agent`；新增 `contract.agent.AgentSuggestionPort`（1 方法，**返回 JSON 文本**——契约模块不引 Jackson），`CustomAgentService implements`，`MessageSuggestionService` 改注入端口、`parseCandidates` 改为接收文本。**两处约束冲突**：`AgentConfigJson`（补默认值工具，带 Jackson）两次下沉均被拦——`contract` 零第三方依赖、`platform` 的 C8 守卫禁业务词文件（`Agent`）。故它保留在 `agentmanagement.service.config`，R-1 基线仍 **1 条**（`session -> agentmanagement.service`，仅剩 4 处静态调用）。`MessageSuggestionService` 触碰 600 行红线，压缩两处 `if` 后回到 598 | 全量绿 5257 / 0 / 2 · R-1 1 条绿 · 守卫 49/49 · 跨域快照 10 → 9 |
 
+| **WPQ** | 2026-11-23 | **质量硬门批**：安全头三件套（nosniff/SAMEORIGIN/no-referrer，已有头不覆盖）+ Checkstyle 嵌套硬门（if/for/try max=2，validate 拦截零抑制，26 处存量修复）+ 方法长度棘轮 150→80（基线 170 条）+ 参数数量棘轮 >7（基线 86 条）+ 50 守卫登记；CORS 通配+凭证登记 HANDOFF §11.1 #21 | verify 4282/0/0 · 50 守卫全绿 · 反向验证探针红/删后绿 |
+| **W1** | 2026-11-23 | **统一路由策略拦截器**：RbacInterceptor(381行)+APIKeyGateInterceptor(56行) 合一 `config/route/RoutePolicyInterceptor`；RbacRules/RbacRoutePolicies(375条)/APIKeyRouteAuthorizer/APIKeyRoutePolicies(291条)/APIKeyRoutePolicy 全 git mv 至 config/route；两表 registerAll 参数名保持 rbac/a，**375+291 行规则文本零改动**。**P5 实证**：TenantRole/APIKeyScopeContext/TenantAPIKeyScope/APIKeyCapability/APIKeyScopeType **全部无法迁出 framework/tenant**（迁 auth/api 会成 audit⇄auth、auth⇄storage 包级环），终态=执行器搬走、词汇面留守；DeniedAuditor 静态注册点拆 `framework/web/DeniedAuditorRegistry` 防 audit⇄config 环；API-Key 覆盖面语义必须保留原 Gate path patterns 判断 | verify 4287/0/0 · 50 守卫全绿 |
+| **W2** | 2026-11-23 | **OpenAPI 快照门**：OpenApiExportTest 导出 /v3/api-docs（300 路径/242 schema）与入库快照逐字比对，drift 即红，-Dcontract.refresh=true 重录；target/openapi.json 供前端类型生成消费 | 快照 drift 实测红/恢复绿 |
+| **W3** | 2026-11-23 | **VO id 口径收敛**：9 个 VO id 改 String（TenantResponse/TenantRespVo/SystemSettingResponse/AuditLogItemVo/TenantInvitationResponse/TenantInvitationRespVo/TenantAPIKeyResponse/TenantAPIKeyCreateResponse/FaqEntryRespVo）+ 前端 7 处 id:number→string；掩码正则扩展适配 string 形态；**前端 21 处三层收尾**（store/组件/API 统一为 string——localStorage 存取天然 string 实证，后端数值协议字段边界显式 Number() 转换） | verify 4288/0/0 · 50 守卫全绿 · 前端 type-check 0 错 |
+| **W4** | 2026-11-23 | **分布式锁统一端口**：framework/concurrent/DistributedLock+RedisDistributedLock（tryLock 返回 LockHandle，close 时 Lua 比对 token 后 DEL 防误删他锁；renew 续期；markOnce 去重/选主）；6 处自写 setIfAbsent 全迁移（构造器签名不变内部 new RedisDistributedLock）；FinalizeLock 的 token 无关 DEL 缺陷由统一端口修复（含 TTL 到期不误删新锁回归测试） | verify 4292/0/0 · 50 守卫全绿 · 锁单测 4/4 |
+| **W5** | 2026-11-23 | **前端类型生成**：frontend/packages/api-client 自洽（generate.mjs→schema.d.ts 300路径/242schema + check-drift.mjs drift 即红 + createApiClient Bearer/Locale 中间件+ApiResponse 解包+SSE 透传 + 5 单测绿）；主应用试点锚点 `frontend/src/api/generated.ts` 单一入口；拍板 A 孤岛包（workspace 化推迟），双应用终态约束写进方案 | typecheck 0 错 · 单测 5/5 · 前端 819 测试全绿 |
+| **W6** | 2026-11-23 | **D2 量化拍板 C+**（非 RLS 全量批）：无真实越权漏洞——检索面 ChunkAccessGuard 强制 kb.tenant_id==当前租户校验（embeddings 无 tenant_id 列，kb 级隔离设计如此）；启动恢复/超时清理由 ApplicationReadyEvent 系统调度属有意全局通道；B1 无处可补、A 收紧 fail-open 会误伤正常业务故不选。**系统通道显式化**：3 个维护类补 Javadoc 声明 + TenantFilterGuard 系统通道段 + HANDOFF §11.1 #22（若将来做 RLS 必须走 'system' 哨兵） | verify 4292/0/0 · 50 守卫全绿 |
+| **FF** | 2026-11-23 | **fail-fast 闸门优化**：guards+spotless 从 verify（测试之后）前移 process-test-classes（测试运行前）；静态面 `mvn process-test-classes` 仅 ~75s，探针 6.6s 即被棘轮拦截；新工作流=先静态面→增量测试→全量 verify 仅最终验收 | verify 4292/0/0 · 50 守卫全绿 · fail-fast 实测生效 |
+| **FS-预研** | 2026-11-23 | **前端拆分预研**：widget 构建期已是独立 vite 入口（embed.html 非待拆 SPA 路由），拆分实质=包管理拆分+共享面抽 packages/*；迁移 S0~S7（先抽 packages 再建 apps）；§8 测试验证方案 L1~L6（后端金片仅反向保障，前端单测迁移 819 用例对账+type-check 双锚+构建产物+api-client 双消费+部署手工冒烟，无 e2e 不新建套件）；守卫 FE_DIRS 锚点同步清单 | 方案文档落盘待评审实施 |
+| **C-拍板** | 2026-11-23 | **C 端账号按蓝图 D21 独立体系**（passport+customer 两表，不合并 users 加 kind——合一方案已否决）；users 员工语义纯净/RBAC 不混淆；widget 代客登录与 IM 绑定指向 customer；宿主不可读客户私人记忆 | 拍板记录于 WP3 文档「C 端账号体系拍板」节 |
+
 > 历史批次（v0.3.0~v0.11.x，含 P/R/L/M/H/K/X/Q/B269 系列）全部在归档 `handoff/archive/HANDOFF-v0.10.x-2026-11-19.md` §12；追溯用 `git log --grep`。
 
 ## 13. 文档地图与归档
@@ -330,6 +381,11 @@ app             1489 件（17 个业务域 + config 装配根）
 | `HANDOFF.md`（本文） | **唯一指挥面**：本次重构的目标 / 批次表 / 纪律 / 环境 / 结构地图 |
 | `docs/internal/plans/backend-package-restructure-2026-11-19.md` | 上一阶段方案：边界、五批判据、搬家风险清单、为何不做包名对齐 |
 | `docs/internal/plans/shared-dissolution-execution-2026-11-21.md` | **当前主线**：`shared` 解散执行计划（153 个业务词汇的唯一归属总表 · 6 个 WP · 守卫平移清单） |
+| `docs/internal/plans/frontend-split-prework-2026-11-23.md` | **当前主线（前端拆分实施）**：console/widget 双应用预研（共享面矩阵 · S0~S7 迁移 · §8 测试验证 L1~L6 · 拍板 P1~P4） |
+| `docs/internal/plans/sa-token-migration-2026-11-22.md` | WP3 Sa-Token 计划（已评审拆分为 W1 已做 + 3-B 缓做）+ **C 端账号体系拍板**节（D21 独立体系） |
+| `docs/internal/plans/quality-gates-and-security-headers-2026-11-23.md` | WPQ 质量硬门批方案与执行台账（已收官） |
+| `docs/internal/plans/frontend-type-generation-w5-2026-11-23.md` | W5 前端类型生成方案与收官台账（含 packages/ 落点拍板 A + 双应用终态约束） |
+| `docs/internal/plans/w6-rls-quantify-first-2026-11-23.md` + `w6-d2-quantification-report-2026-11-23.md` | W6 RLS 量化先行方案 + D2 核查报告（拍板 C+，RLS 全量批挂起） |
 | `docs/blueprint/architecture-blueprint.md` | 未来架构蓝图（只作参考，本次只抽取分包一项） |
 | `docs/internal/handoff/archive/HANDOFF-v0.10.x-2026-11-19.md` | v0.10.x 全文快照（v0.5.0~v0.11.x 全部逐批记录、各专项明细与否决理由） |
 | `docs/internal/handoff/archive/HANDOFF-v0.2.0-2026-10-16.md` | v0.2.0 全文（结构规范 / 方法论全量 / 逐批记录） |
