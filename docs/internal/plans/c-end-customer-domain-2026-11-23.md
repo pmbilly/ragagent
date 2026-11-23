@@ -201,6 +201,24 @@ widget 客户（已登录） | 企业租户 | `customer:<customerId>` |
 >
 > **删除语义（拍板）**：删除 customer 时同一事务硬删其记忆（`memory_subjects` / `memory_items` / 记忆向量）；会话与消息默认保留（租户业务数据），删除确认框提供「同时删除该客户的会话」可选项。删除后同一宿主用户再次登录会**新建** customer（记忆从空开始）。
 
+## 5.1 客户自助查看/管理自己的记忆（预留，不在 C1~C5 范围）
+
+**结论：结构上零障碍。** 记忆本来就按主体隔离——客户看自己的记忆，就是用自己的令牌读 `customer:<customerId>` 这一个 subject，不需要新表、不需要新的隔离机制。
+
+**落点（三件，按依赖顺序）**
+
+| 层 | 做法 |
+|---|---|
+端点 | 挂 `/api/v1/embed/{channelId}/memory/**`（复用 Embed 认证与过滤器已设的 `CUSTOMER` 主体）。**不要**挂 `/api/v1/customers/{id}/memory`：那既是管理面路由（会被隔离守卫 M3 拦下），语义上也错——管理面代表宿主，自助面代表客户 |
+开放面 | 只读 + 删自己：`GET settings / items / topics`、`DELETE items/{id}`、`DELETE items`（清空）、`POST items/{id}/reject`。**不开放**任何接受 `subjectId`/`customerId` 参数的形状——主体只能由令牌推导 |
+前端 | 挂件「我的记忆」抽屉：复用 console 记忆页的展示组件（`MemorySettings.vue` 的列表/主题分组部分下沉为 `shared-ui`，数据获取留在 widget） |
+
+**顺带可给的两个能力（同一 subject 就能实现）**：导出为 JSON、一键清空自己的记忆。
+
+**边界不变**：宿主仍无入口（M3 守着客户域不得出现 memory 路由）；客户只能读自己（`MemoryScopes` 不接受外部 scope）。建议增加一条守卫：embed 侧 memory 端点的请求参数里不得出现 `subjectId` / `customerId`。
+
+**代价**：路由策略登记 + 复用现有 `MemoryCatalogOps`（读/删已具备）+ 前端抽屉。**不需要新表、不改数据模型**。
+
 ## 6. IM 绑定
 
 - 绑定入口两个：① 客户在挂件内「绑定微信/飞书」扫码；② 宿主后台按手机号匹配批量绑定（可选）。
@@ -257,9 +275,9 @@ widget 客户（已登录） | 企业租户 | `customer:<customerId>` |
 | `C2a` ✅ 2026-11-24 | 渠道 `authMode`/`ssoSecret` 两列 + 契约面（响应 `authMode`/`hasSsoSecret`、公开配置 `authMode`、请求接受 `authMode`） | 11 份金片补键并签字（1339 份基线）· OpenAPI 快照重录 · 50 守卫绿 · 前端 837/837 |
 | `C2b-1` ✅ 2026-11-24 | SSO 密钥生命周期（`rotate-sso-secret` 端点）+ 客户令牌校验器（`SsoCustomerToken`） | 单测 7/7；OpenAPI 快照重录；50 守卫绿 |
 | `C2b-2` ✅ 2026-11-24 | `exchange` 加可选 `customerToken`；新增 `POST /api/v1/embed/{id}/identify`；会话令牌绑定 {渠道, 客户}；主体 `PrincipalTypes.CUSTOMER` | 匿名路径金片逐字节不变（渠道 5/5 绿）· 新增单测 10/10 · 守卫全绿。**端点级金片（带 customerToken 的 exchange / identify）尚未加**，随 C3 记忆切换一起补 |
-| `C3` | 记忆主体切换 + 隔离守卫（宿主不可读） | 守卫测试（customer 管理面不得 import memory 读服务）；记忆读写按 subject 走通 |
+| `C3` ✅ 2026-11-24 | 记忆主体切换 + 隔离守卫（宿主不可读） | **实测**：主体切换零代码——`MemoryScopes.resolve()` 由主体类型推导，`CUSTOMER` 直接得 `customer:<id>`（`MemoryCustomerSubjectTest` 3/3：客户/匿名访客/去空白与空 id）；新增守卫 `scripts/check-customer-memory-isolation.py`（M1 客户域不得 import 记忆域、M2 记忆域不得 import 客户域、M3 客户面不得映射含 memory 的路由）并接入 `run-guards.sh`，三条各自做过红态探针 |
 | `C4` | IM 绑定 + `im_user` → `customer` 记忆迁移 | 迁移幂等（重跑不重复）；绑定/解绑回归 |
-| `C5` | 管理后台「客户管理」分区（前端） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |
+| `C5` | 管理后台「客户管理」分区（前端；端点级金片「带 customerToken 的 exchange / identify」随本批补） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |
 
 **每批边界**：不改 `users` 语义、不改现有 embed 未登录契约、不动后台 JWT 链。
 

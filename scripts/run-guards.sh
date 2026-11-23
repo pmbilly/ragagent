@@ -68,6 +68,7 @@ run '模块/包映射（docs/architecture/module-package-map.md 必须与源码�
 run '业务域索引（docs/architecture/domain-index.md 必须与分类/源码同步）' python3 scripts/gen-domain-index.py --check
 run '业务域 package-info 四要素（种类/入口/契约面/依赖）' python3 scripts/check-package-info-fields.py
 run '能力种类边界（跨 kind 直连禁止；同 kind 允许）' python3 scripts/check-capability-kinds.py
+run '客户/记忆隔离（两域零互相引用）' python3 scripts/check-customer-memory-isolation.py
 run '业务域包规模（>30 只许降；26-30 报警）' python3 scripts/check-package-size.py
 run '引用真实性（package-info/公开文档不得断链、旧包名、死路径）' python3 scripts/check-reference-truth.py
 run '路由权限覆盖（未登记公开路由/幽灵规则/对照表过期）' python3 scripts/check-route-policy.py
