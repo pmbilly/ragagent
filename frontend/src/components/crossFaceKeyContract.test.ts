@@ -26,6 +26,10 @@ import test from 'node:test'
  */
 const SRC = fileURLToPath(new URL('..', import.meta.url))
 
+/** 请求机制的唯一落点（工作区包内的拦截器与解包实现）。 */
+const REQUEST_MECHANISM = fileURLToPath(new URL('../../packages/request/src/http.ts', import.meta.url))
+const REQUEST_ENVELOPE = fileURLToPath(new URL('../../packages/request/src/envelope.ts', import.meta.url))
+
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name)
@@ -286,13 +290,15 @@ test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data
   }
 })
 
-test('统一响应外壳在 request.ts 一处解包（api 层直返载荷、store 读裸载荷）', () => {
+test('统一响应外壳只在 @ragagent/request 一处解包（api 层直返载荷、store 读裸载荷）', () => {
   // 后端 @ApiResult 路由的成功体统一 {code:0,message:"ok",data:…}
-  // （约定见 docs/api-response-convention.md）；解包点**唯一** = utils/request.ts 的响应拦截器
+  // （约定见 docs/api-response-convention.md）；解包点**唯一** = 工作区包 request 的响应拦截器
   // ⇒ api 层不再需要「裸载荷适配成 { data }」的补丁，消费端直接读载荷。
   // 旧约定：「裸载荷 + 消费端要 { data } → 在 api 层 return { data: resp }」随外壳退役。
-  const request = readFileSync(join(SRC, 'utils/request.ts'), 'utf8')
-  assert.match(request, /function isApiEnvelope\(/, '外壳判定必须在 request.ts（唯一解包点）')
+  const envelope = readFileSync(REQUEST_ENVELOPE, 'utf8')
+  assert.match(envelope, /function isApiEnvelope\(/, '外壳判定必须在 @ragagent/request（唯一解包点）')
+
+  const request = readFileSync(REQUEST_MECHANISM, 'utf8')
   assert.match(request, /return withHttpStatus\(data\.data, status\)/, '外壳要就地解包成 data')
 
   const agentApi = readFileSync(join(SRC, 'api/agent/index.ts'), 'utf8')

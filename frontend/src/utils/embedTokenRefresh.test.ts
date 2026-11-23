@@ -62,11 +62,14 @@ test('registration can be cleared and re-armed', async () => {
 })
 
 test('both request planes and the bridge wire the shared refresh', () => {
-  const requestSource = readFileSync(new URL('./request.ts', import.meta.url), 'utf8')
-  assert.match(requestSource, /refreshEmbedTokenShared/)
-  assert.match(requestSource, /_embedRetry/)
-  // 换票请求自身不能再触发重试（与单飞调用互等）
-  assert.match(requestSource, /includes\('\/exchange'\)/)
+  // 装配层负责把包内的换票钩子接到本应用的 refreshEmbedTokenShared
+  const adapterSource = readFileSync(new URL('./request.ts', import.meta.url), 'utf8')
+  assert.match(adapterSource, /refreshEmbedTokenShared/)
+
+  // 重试与"换票请求自身不重试"的判定在请求机制包内
+  const httpSource = readFileSync(new URL('../../packages/request/src/http.ts', import.meta.url), 'utf8')
+  assert.match(httpSource, /_embedRetry/)
+  assert.match(httpSource, /includes\('\/exchange'\)/)
 
   const streamSource = readFileSync(
     new URL('../api/chat/streame.ts', import.meta.url), 'utf8')
