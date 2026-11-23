@@ -7,20 +7,20 @@ import {
   onUnmounted,
   type Ref,
 } from 'vue'
-import { useStream } from '@/api/chat/streame'
+import { useStream } from '@ragagent/shared-chat/api/chat/streame.ts'
 import {
   getEmbedMessageList,
   postEmbedMessageSent,
   postEmbedMessageReceived,
   relayEmbedWebhookEvent,
   stopEmbedSession,
-} from '@/api/embed'
+} from '@ragagent/shared-chat/api/embed/index.ts'
 import { embedToast } from '@/utils/embedToast'
 import { buildQueryWithHostContext } from '@/utils/embedContext'
 import { fileToDataURI } from '@/utils/embedFile'
 import { useI18n } from 'vue-i18n'
-import { useChatStreamHandler } from '@/composables/useChatStreamHandler'
-import { useStickyBottomOnResize } from '@/composables/useStickyBottomOnResize'
+import { useChatStreamHandler } from '@ragagent/shared-chat/composables/useChatStreamHandler.ts'
+import { useStickyBottomOnResize } from '@ragagent/shared-chat/composables/useStickyBottomOnResize.ts'
 
 export function useEmbedChatSession(options: {
   sessionId: Ref<string>

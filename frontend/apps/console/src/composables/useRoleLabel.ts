@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 
 /**
  * Format a tenant role enum value ('viewer' | 'contributor' | 'admin' | 'owner')

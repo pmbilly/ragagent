@@ -1,11 +1,11 @@
 import { onBeforeUnmount, ref, unref, watch, type MaybeRef, type Ref } from 'vue'
-import { getEmbedChunkById } from '@/api/embed'
+import { getEmbedChunkById } from '@ragagent/shared-chat/api/embed/index.ts'
 import {
   getCitationChunkCache,
   setCitationChunkCache,
-} from '@/utils/citationChunkCache'
-import { resolveCitationChunkId, type CitationKnowledgeRef } from '@/utils/citationMarkdown'
-import { useChatReferencesDrawer } from '@/composables/useChatReferencesDrawer'
+} from '@ragagent/shared-chat/utils/citationChunkCache.ts'
+import { resolveCitationChunkId, type CitationKnowledgeRef } from '@ragagent/shared-chat/utils/citationMarkdown.ts'
+import { useChatReferencesDrawer } from '@ragagent/shared-chat/composables/useChatReferencesDrawer.ts'
 
 type EmbedCitationPopoverOptions = {
   getKnowledgeReferences?: () => CitationKnowledgeRef[] | null | undefined

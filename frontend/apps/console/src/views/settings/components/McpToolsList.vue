@@ -91,8 +91,8 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { getMCPToolApprovals, setMCPToolApproval, setMCPToolEnabled, type MCPTool, type MCPToolApprovalRow } from '@/api/mcp-service'
-import { mcpSchemaParameters } from '@/utils/mcpToolDisplay'
+import { getMCPToolApprovals, setMCPToolApproval, setMCPToolEnabled, type MCPTool, type MCPToolApprovalRow } from '@ragagent/shared-chat/api/mcp-service.ts'
+import { mcpSchemaParameters } from '@ragagent/shared-chat/utils/mcpToolDisplay.ts'
 
 const props = defineProps<{ tools: MCPTool[]; serviceId?: string }>()
 const emit = defineEmits<{ (e: 'busy', value: boolean): void }>()

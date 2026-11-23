@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { KnowledgeProcessOverrides } from '@/types/knowledgeProcess'
+import type { KnowledgeProcessOverrides } from '@ragagent/shared-chat/types/knowledgeProcess.ts'
 
 export type UploadConfirmMode = 'file' | 'url' | 'manual' | 'reparse'
 

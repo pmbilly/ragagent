@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { listStorageBackends, type StorageBackend } from '@/api/storage-backend'
-import { useUIStore } from '@/stores/ui'
+import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
 
 const props = defineProps<{ storageBackendId?: string; storageProvider?: string; hasFiles?: boolean }>()
 const emit = defineEmits<{

@@ -4,7 +4,7 @@ import {
   pinSession,
   unpinSession,
   updateSession,
-} from '@/api/chat'
+} from '@ragagent/shared-chat/api/chat/index.ts'
 
 import {
   createSessionMutations,

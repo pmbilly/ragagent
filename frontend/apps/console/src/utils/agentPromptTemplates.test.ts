@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hydrateAgentPromptRefs, serializeAgentPrompts } from './agentPromptTemplates'
-import type { CustomAgentConfig } from '../api/agent'
-import type { PromptTemplatesConfig } from '../api/system'
+import type { CustomAgentConfig } from '@ragagent/shared-chat/api/agent/index.ts'
+import type { PromptTemplatesConfig } from '@ragagent/shared-chat/api/system/index.ts'
 
 const template = (id: string, content: string, extra = {}) => ({ id, name: id, description: '', content, ...extra })
 const templates: PromptTemplatesConfig = {

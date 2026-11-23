@@ -1,5 +1,5 @@
-import { del, get, post } from "../../utils/request";
-import type { MentionedItem } from "../../types/mention";
+import { del, get, post } from "@ragagent/shared-chat/utils/request.ts";
+import type { MentionedItem } from "@ragagent/shared-chat/types/mention.ts";
 
 export type SteerDelivery = 'inject' | 'after'
 

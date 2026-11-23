@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { VectorStoreSource, VectorStoreStatus } from '@/api/knowledge-base'
+import type { VectorStoreSource, VectorStoreStatus } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
 
 const props = defineProps<{
   source?: VectorStoreSource

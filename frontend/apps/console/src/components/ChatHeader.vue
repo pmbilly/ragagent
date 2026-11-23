@@ -117,8 +117,8 @@
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { copyToClipboard } from '@/utils/clipboard'
-import { getMessageList } from '@/api/chat'
+import { copyToClipboard } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { getMessageList } from '@ragagent/shared-chat/api/chat/index.ts'
 import {
   clearSession,
   removeSession,

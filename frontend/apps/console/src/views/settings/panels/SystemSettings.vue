@@ -325,10 +325,10 @@ import {
   promoteUserToSystemAdmin,
   revokeSystemAdmin,
   type SystemSettingItem,
-} from '@/api/system'
+} from '@ragagent/shared-chat/api/system/index.ts'
 import CreateUserDialog from './CreateUserDialog.vue'
 import ResetPasswordDialog from './ResetPasswordDialog.vue'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import { PASSWORD_SPECIAL_CHARS } from '@/utils/passwordPolicy'
 import { isSettingValueDirty, resolveCurrentSetting } from './systemSettingsEdit'
 

@@ -523,7 +523,7 @@ import {
   type RuntimeTaskAction,
   type RuntimeTaskState,
   type RuntimeWorkerPool,
-} from '@/api/system'
+} from '@ragagent/shared-chat/api/system/index.ts'
 
 const { t, te, locale } = useI18n()
 

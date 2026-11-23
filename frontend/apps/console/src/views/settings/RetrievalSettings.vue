@@ -117,8 +117,8 @@ import {
   getTenantRetrievalConfig,
   updateTenantRetrievalConfig,
   type RetrievalConfig,
-} from '@/api/retrieval'
-import { useAuthStore } from '@/stores/auth'
+} from '@ragagent/shared-chat/api/retrieval.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 
 const { t } = useI18n()
 const authStore = useAuthStore()

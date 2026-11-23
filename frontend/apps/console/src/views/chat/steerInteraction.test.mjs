@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../../testSupport/sourcePaths.ts'
 import { readFileSync } from 'node:fs'
 import { webcrypto } from 'node:crypto'
 import vm from 'node:vm'
@@ -6,9 +7,9 @@ import test from 'node:test'
 import { makeSteerClientId } from '../../utils/steerId.ts'
 import ts from 'typescript'
 import { reactive } from 'vue'
-import { previewSteerMessage, discardSteerPreview, forkAfterInjectedUser, reconcileSteerMessageId } from '../../utils/steerStreamFork.ts'
+import { previewSteerMessage, discardSteerPreview, forkAfterInjectedUser, reconcileSteerMessageId } from '@ragagent/shared-chat/utils/steerStreamFork.ts'
 
-const source = readFileSync(new URL('./index.vue', import.meta.url), 'utf8')
+const source = readSource('views/chat/index.vue')
 const handlers = source.slice(source.indexOf('const dropSteerQueueItem ='), source.indexOf('let attachingSteerFollowUp ='))
 const deferred = () => {
   let resolve, reject
@@ -95,7 +96,7 @@ test('failed promotion restores the after queue and removes only its optimistic 
   assert.equal(h.state.messagesList.length, 0)
 })
 
-const streamSource = readFileSync(new URL('../../composables/useChatStreamHandler.ts', import.meta.url), 'utf8')
+const streamSource = readSource('composables/useChatStreamHandler.ts')
 const receiptStart = streamSource.indexOf("case 'userMessageInjected': {")
 const receiptEnd = streamSource.indexOf("case 'complete':", receiptStart)
 assert.ok(receiptStart >= 0 && receiptEnd > receiptStart)

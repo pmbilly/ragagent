@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+import { readSource, sourceRoots, srcRel } from '../testSupport/sourcePaths.ts'
 
 /**
  * 跨面对照守卫（源码扫描）——本仓反复栽在"写的人按一套键名、读的人按另一套"上
@@ -39,7 +40,7 @@ function walk(dir: string, out: string[] = []): string[] {
   return out
 }
 
-const files = walk(SRC).filter((f) => !f.endsWith('.test.ts'))
+const files = sourceRoots().flatMap((root) => walk(root)).filter((f) => !f.endsWith('.test.ts'))
 
 /** 花括号配平地取出从 `start`（指向 `{`）开始的对象字面量文本。 */
 function sliceObject(source: string, start: number): string {
@@ -84,7 +85,7 @@ function extractMenuChildObjects(source: string): string[] {
 }
 
 test('侧栏乐观会话行：写入侧必须提供读取侧要读的时间键（camel）', () => {
-  const menu = readFileSync(join(SRC, 'components/menu.vue'), 'utf8')
+  const menu = readSource('components/menu.vue')
   // 读取侧契约（改动这里必须同步改所有写入侧，本用例即为同步闸门）
   assert.match(menu, /createdAt: typeof item\.createdAt === 'string'/)
   assert.match(menu, /updatedAt: typeof item\.updatedAt === 'string'/)
@@ -115,7 +116,7 @@ test('知识库文件面：时间读侧必须用接口的 camel 键', () => {
     'components/KBInfoPopover.vue',
   ]
   for (const rel of targets) {
-    const source = readFileSync(join(SRC, rel), 'utf8')
+    const source = readSource(rel)
     assert.doesNotMatch(source, /\.(created_at|updated_at)\b/,
       `${rel}: 读接口时间请用 createdAt/updatedAt（camel）`)
   }
@@ -164,16 +165,16 @@ test('知识面卡片视图模型：键一律 camel（防 snake 遗留回流）'
   }
 
   // 写入侧（映射层）必须真的提供这三个 camel 键 —— 只删旧名不补新名同样是断链。
-  const mapping = readFileSync(join(SRC, 'hooks/useKnowledgeBase.ts'), 'utf8')
+  const mapping = readSource('hooks/useKnowledgeBase.ts')
   assert.match(mapping, /\boriginalFileName\s*:/, 'useKnowledgeBase: 卡片映射缺 originalFileName')
   assert.match(mapping, /\bdisplayName\s*[,:]/, 'useKnowledgeBase: 卡片映射缺 displayName')
   // 读取侧：下载名解析（原名称 → camel 键）
-  const download = readFileSync(join(SRC, 'views/knowledge/knowledgeDownloadFileName.ts'), 'utf8')
+  const download = readSource('views/knowledge/knowledgeDownloadFileName.ts')
   assert.match(download, /\boriginalFileName\b/, 'knowledgeDownloadFileName: 需读 camel originalFileName')
 
   // 失败原因必须被消费：接口给 errorMessage，卡片浮层是唯一出口
   // （紧凑模式时间线只渲染阶段点+耗时，不含 lastError）。
-  const card = readFileSync(join(SRC, 'views/knowledge/components/DocumentCardView.vue'), 'utf8')
+  const card = readSource('views/knowledge/components/DocumentCardView.vue')
   assert.match(card, /\berrorMessage\b/, 'DocumentCardView: 需消费接口 errorMessage（否则失败原因不可见）')
 })
 
@@ -191,7 +192,7 @@ test('api 面时间键：`*_at` 一律 camel（防 snake 读到 undefined）', (
     'api/system/index.ts': '系统设置键 + 沙箱/任务引擎直出载荷（§15.2 纪律：不换）',
   }
   const SNAKE_AT = /(?<![A-Za-z0-9_])([a-z][a-z0-9]*(?:_[a-z0-9]+)*_at)(?![A-Za-z0-9_])/g
-  const targets = walk(join(SRC, 'api')).filter(
+  const targets = sourceRoots().flatMap((r) => walk(join(r, 'api'))).filter(
     (f) => !f.endsWith('.test.ts') && !Object.keys(whitelist).some((w) => f.endsWith(w)),
   )
   assert.ok(targets.length > 0, '未扫到 api 面文件（守卫需同步更新）')
@@ -208,7 +209,7 @@ test('api 面时间键：`*_at` 一律 camel（防 snake 读到 undefined）', (
   }
 
   // 钉住用户可见的那处：个人资料页「注册时间」读的就是这个字段。
-  const auth = readFileSync(join(SRC, 'api/auth/index.ts'), 'utf8')
+  const auth = readSource('api/auth/index.ts')
   assert.match(auth, /createdAt:\s*u\?\.createdAt/,
     'api/auth: userInfoFromApi 必须读 user.createdAt（camel），否则注册时间被兜底写成当前时刻')
 })
@@ -220,7 +221,7 @@ test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data
   // {agents, disabledOwnAgentIds} → 选择器静默为空。
   // 这两处读法随初始建仓从 Go 仓整份复制而来（Go 的响应是 {success,data} 包裹），
   // 后端换 Java 后信封没了，读侧却没同步——与 ③④ 同族：**写侧换了形状，读侧没跟上**。
-  const page = readFileSync(join(SRC, 'views/integrations/ApiIntegrationSettings.vue'), 'utf8')
+  const page = readSource('views/integrations/ApiIntegrationSettings.vue')
   assert.doesNotMatch(
     page,
     /\?\.data\?\.tenant\b/,
@@ -283,7 +284,7 @@ test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data
   ]
   for (const { file, forbid, shape } of barePayloadReads) {
     assert.doesNotMatch(
-      readFileSync(join(SRC, file), 'utf8'),
+      readSource(file),
       forbid,
       `${file}: 不得按旧 {success,data} 信封取数——${shape}`,
     )
@@ -301,7 +302,7 @@ test('统一响应外壳只在 @ragagent/request 一处解包（api 层直返载
   const request = readFileSync(REQUEST_MECHANISM, 'utf8')
   assert.match(request, /return withHttpStatus\(data\.data, status\)/, '外壳要就地解包成 data')
 
-  const agentApi = readFileSync(join(SRC, 'api/agent/index.ts'), 'utf8')
+  const agentApi = readSource('api/agent/index.ts')
   assert.doesNotMatch(agentApi, /\.then\(\(resp\) => \(\{ data: resp \}\)\)/,
     'getPlaceholders：解包后不得再手工包 { data }')
   assert.doesNotMatch(agentApi, /data: Array\.isArray\(resp\) \? resp : \[\]/,
@@ -311,7 +312,7 @@ test('统一响应外壳只在 @ragagent/request 一处解包（api 层直返载
   assert.match(agentApi, /return get<AgentTypePreset\[\]>\('\/api\/v1\/agents\/type-presets'\)/,
     'getAgentTypePresets 直返载荷')
 
-  const store = readFileSync(join(SRC, 'stores/editorResources.ts'), 'utf8')
+  const store = readSource('stores/editorResources.ts')
   assert.match(store, /placeholders\.value = placeholdersRes \?\? null/,
     'store 直接读载荷（解包在 request.ts 做，别两边都改）')
   assert.match(store, /agentTypePresets\.value = Array\.isArray\(presetsRes\) \? presetsRes : \[\]/,
@@ -323,7 +324,7 @@ test('解析引擎规则两面：KB 配置面 camel / 覆盖与智能体面 snak
   // 但解析设置页仍按 snake 读 → 对 camel 数据 `undefined.some` 整页打崩（真机复现：
   // 解析分区 select 数 0 + Unhandled Vue error）；写入侧也因键名不符被后端丢弃
   // （库里出现 fileTypes: []）。
-  const parserSettings = readFileSync(join(SRC, 'views/knowledge/settings/KBParserSettings.vue'), 'utf8')
+  const parserSettings = readSource('views/knowledge/settings/KBParserSettings.vue')
   assert.doesNotMatch(
     parserSettings,
     /file_types|xlsx_first_row_as_header/,
@@ -340,14 +341,14 @@ test('解析引擎规则两面：KB 配置面 camel / 覆盖与智能体面 snak
     'KBParserSettings：props 变化时的同步也必须归一化',
   )
 
-  const chunking = readFileSync(join(SRC, 'views/knowledge/settings/KBChunkingSettings.vue'), 'utf8')
+  const chunking = readSource('views/knowledge/settings/KBChunkingSettings.vue')
   assert.doesNotMatch(
     chunking,
     /file_types|xlsx_first_row_as_header/,
     'KBChunkingSettings：同样只认 KB 配置面（camel）',
   )
 
-  const upload = readFileSync(join(SRC, 'views/knowledge/components/UploadConfirmDialog.vue'), 'utf8')
+  const upload = readSource('views/knowledge/components/UploadConfirmDialog.vue')
   assert.doesNotMatch(
     upload,
     /parserEngineRules\?: Array<\{\s*file_types/,
@@ -366,12 +367,12 @@ test('解析引擎规则两面：KB 配置面 camel / 覆盖与智能体面 snak
 
   // 上传覆盖面已统一为 camel（自有 JSON 面，后端只落 metadata、无运行时读者）；
   // 智能体面**必须**保持 snake —— 后端 ParserEngineRules.resolve 读 rule.get("file_types")。
-  const overridesType = readFileSync(join(SRC, 'types/knowledgeProcess.ts'), 'utf8')
+  const overridesType = readSource('types/knowledgeProcess.ts')
   assert.match(overridesType, /fileTypes: string\[\]/,
     'types/knowledgeProcess：上传覆盖面是 camel（自有契约，与 KB 配置面一致）')
   assert.doesNotMatch(overridesType, /file_types:\s*string\[\]/,
     'types/knowledgeProcess：上传覆盖面不得回流 snake（守卫 check-json-key-case 亦禁止）')
-  const agentApi = readFileSync(join(SRC, 'api/agent/index.ts'), 'utf8')
+  const agentApi = readSource('api/agent/index.ts')
   assert.match(agentApi, /chatParserEngineRules\?: \{ file_types: string\[\]; engine: string \}\[\]/,
     'api/agent：智能体 chatParserEngineRules 的内层键仍是 snake（运行时契约）')
 })
@@ -435,14 +436,13 @@ test('api 面 snake 记号棘轮：只许减不许增', () => {
   const READ = /\.([a-z][a-z0-9]*_[a-z0-9_]+)\b/
 
   const found = new Map<string, string>() // key → 首个位置
-  const root = SRC.endsWith('/') ? SRC : `${SRC}/`
-  const targets = walk(join(SRC, 'api')).filter(
+  const targets = sourceRoots().flatMap((r) => walk(join(r, 'api'))).filter(
     (f) => f.endsWith('.ts') && !f.endsWith('.test.ts')
       && !Object.keys(FACE_WHITELIST).some((w) => f.includes(w)),
   )
   assert.ok(targets.length > 0, '未扫到 api 面文件（守卫需同步更新）')
   for (const file of targets) {
-    const rel = file.slice(root.length)
+    const rel = srcRel(file)
     readFileSync(file, 'utf8').split('\n').forEach((line, idx) => {
       const code = stripStrings(line.split('//')[0])
       const tokens = [...code.matchAll(new RegExp(DECL, 'g')), ...code.matchAll(new RegExp(READ, 'g'))]
@@ -476,10 +476,10 @@ test('B72 回归钉：DRIFT 修复面不得回流 snake（chunk 编辑/FAQ 标�
   // 2026-10-05 全量排查修掉的 9 条「前端读/写 snake、后端发/收 camel」失配。
   // 后端 Jackson FAIL_ON_UNKNOWN=off，键名失配不报错、字段静默丢 —— 本用例钉住修复面防回流。
   const forbid = (rel: string, re: RegExp, why: string) => {
-    assert.doesNotMatch(readFileSync(join(SRC, rel), 'utf8'), re, `${rel}: ${why}`)
+    assert.doesNotMatch(readSource(rel), re, `${rel}: ${why}`)
   }
   const require = (rel: string, re: RegExp, why: string) => {
-    assert.match(readFileSync(join(SRC, rel), 'utf8'), re, `${rel}: ${why}`)
+    assert.match(readSource(rel), re, `${rel}: ${why}`)
   }
 
   // ① chunk 编辑面：UpdateChunkRequest = record(content, enabled, expectedRevision)，camel 绑定零注解；
@@ -525,7 +525,7 @@ test('B149 回归钉：2300 details 的键面（knowledgeBases）不得回流 sn
   // 已天然覆盖它（后端已无对应 snake 字面量 ⇒ 前端任何文件再写即「新增即红」，覆盖面比钉子更全）；
   // 而 knowledge_bases 在 backend 仍作为 DB 表名/模板令牌存在 ⇒ 按守卫设计被跳过，故须在此显式钉住。
   const forbidSnake = (rel: string, why: string) => assert.doesNotMatch(
-    readFileSync(join(SRC, rel), 'utf8'), /\bknowledge_bases\b/, `${rel}: ${why}`)
+    readSource(rel), /\bknowledge_bases\b/, `${rel}: ${why}`)
   forbidSnake('api/model/modelUsage.ts', '键是 knowledgeBases')
   forbidSnake('views/settings/ModelSettings.vue', '读 usageConflict.knowledgeBases')
   forbidSnake('views/settings/modelUsageDetails.test.ts', '源码扫描断言同上')
@@ -536,7 +536,7 @@ test('embed 用户气泡底色跟随渠道主题色（后台「外观展示」�
   // 链路：渠道 config.primaryColor → EmbedPage 落成 --embed-primary（内联 style 挂在 .embed-page
   // 根，自定义属性随子树继承，含 iframe/shadow 边界）→ 气泡侧必须 var(--embed-primary, 回落值)，
   // 回落值 = 原写死的灰底，保证「未配置主题色」时行为与从前完全一致。
-  const bubble = readFileSync(join(SRC, 'views/embed/EmbedUserMessage.vue'), 'utf8')
+  const bubble = readSource('views/embed/EmbedUserMessage.vue')
   assert.match(
     bubble,
     /background:\s*var\(--embed-primary,\s*var\(--td-gray-color-14\)\)/,
@@ -547,6 +547,6 @@ test('embed 用户气泡底色跟随渠道主题色（后台「外观展示」�
     /background:\s*var\(--embed-primary,\s*var\(--td-bg-color-secondarycontainer\)\)/,
     '暗色：同上',
   )
-  const page = readFileSync(join(SRC, 'views/embed/EmbedPage.vue'), 'utf8')
+  const page = readSource('views/embed/EmbedPage.vue')
   assert.match(page, /'--embed-primary':\s*color/, 'EmbedPage 必须把 primaryColor 落成 --embed-primary')
 })

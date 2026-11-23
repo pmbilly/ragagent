@@ -430,8 +430,8 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { copyWithToast } from '@/utils/clipboard'
-import { useAuthStore } from '@/stores/auth'
+import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import EmbedChannelPreview from '@/components/EmbedChannelPreview.vue'
 import {
@@ -454,13 +454,13 @@ import {
   type EmbedLocaleTag,
   type HeaderTitleMode,
   type WidgetPosition,
-} from '@/api/embed'
+} from '@ragagent/shared-chat/api/embed/index.ts'
 import {
   parseAllowedOrigins,
   validateAllowedOrigins,
   type AllowedOriginsValidationError,
 } from '@/utils/embedAllowedOrigins'
-import { listAgents, type CustomAgent } from '@/api/agent'
+import { listAgents, type CustomAgent } from '@ragagent/shared-chat/api/agent/index.ts'
 import IntegrationsAgentFilter from '@/components/IntegrationsAgentFilter.vue'
 import { createEmbedChannelTokenRegistry } from './embedChannelTokenRegistry'
 

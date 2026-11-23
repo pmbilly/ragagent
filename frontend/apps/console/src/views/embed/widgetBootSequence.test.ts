@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { readSource, sourceRoots } from '../../testSupport/sourcePaths.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
@@ -7,15 +8,15 @@ import { readFileSync } from 'node:fs'
  *   首帧就按「该渠道有没有存量会话」画对应骨架 —— 有 → 对话骨架，无 → 迎宾骨架；
  *   会话被服务端判定失效时回落迎宾骨架；骨架期不显示光晕与头部图标。
  */
-const page = readFileSync(new URL('./EmbedPage.vue', import.meta.url), 'utf8')
-const core = readFileSync(new URL('./EmbedChatCore.vue', import.meta.url), 'utf8')
-const view = readFileSync(new URL('./EmbedChatView.vue', import.meta.url), 'utf8')
-const skeleton = readFileSync(new URL('./EmbedBootSkeleton.vue', import.meta.url), 'utf8')
+const page = readSource('views/embed/EmbedPage.vue')
+const core = readSource('views/embed/EmbedChatCore.vue')
+const view = readSource('views/embed/EmbedChatView.vue')
+const skeleton = readSource('views/embed/EmbedBootSkeleton.vue')
 const html = readFileSync(new URL('../../../embed.html', import.meta.url), 'utf8')
-const api = readFileSync(new URL('../../api/embed/index.ts', import.meta.url), 'utf8')
+const api = readSource('api/embed/index.ts')
 const bootCss = readFileSync(new URL('../../../public/embed-boot.css', import.meta.url), 'utf8')
 const widget = readFileSync(new URL('../../../public/ragagent-widget.js', import.meta.url), 'utf8')
-const headerSkeleton = readFileSync(new URL('./EmbedHeaderSkeleton.vue', import.meta.url), 'utf8')
+const headerSkeleton = readSource('views/embed/EmbedHeaderSkeleton.vue')
 
 test('首帧不再转圈：静态段直接按 localStorage 画骨架', () => {
   assert.doesNotMatch(html, /eb-boot-spinner/, '静态段不得再有转圈')
@@ -45,7 +46,7 @@ test('骨架头部与真实头部同构：按钮贴右、欢迎态只有一个�
   assert.match(bootCss, /\.embed-boot \.eb-boot-header-action--new \{[\s\S]{0,40}display: none/)
   assert.match(bootCss, /\.boot-has-session \.eb-boot-header-action--new[\s\S]{0,40}display: block/)
   // 骨架标题容器要吸收剩余空间，否则按钮从右侧跳到左边
-  assert.match(readFileSync(new URL('./EmbedHeaderSkeleton.vue', import.meta.url), 'utf8'),
+  assert.match(readSource('views/embed/EmbedHeaderSkeleton.vue'),
     /\.embed-header__text \{[\s\S]{0,60}flex: 1/)
 })
 

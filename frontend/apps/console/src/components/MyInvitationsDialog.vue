@@ -73,14 +73,14 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import {
   listMyInvitations,
   acceptInvitation,
   declineInvitation,
   type TenantInvitation,
-} from '@/api/tenant/invitations'
-import type { TenantRole } from '@/api/tenant/members'
+} from '@ragagent/shared-chat/api/tenant/invitations.ts'
+import type { TenantRole } from '@ragagent/shared-chat/api/tenant/members.ts'
 
 // v-model:visible — the parent (UserMenu) owns the open/close state
 // so the bell icon stays the single source of truth. Reload is run

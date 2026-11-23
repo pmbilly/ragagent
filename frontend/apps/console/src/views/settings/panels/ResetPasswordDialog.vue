@@ -56,8 +56,8 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import type { FormInstanceFunctions, FormRule } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { resetUserPassword } from '@/api/system'
-import { getAuthConfig } from '@/api/auth'
+import { resetUserPassword } from '@ragagent/shared-chat/api/system/index.ts'
+import { getAuthConfig } from '@ragagent/shared-chat/api/auth/index.ts'
 import { newPasswordRules } from '@/utils/passwordPolicy'
 
 // Hide the teleported popup on other tabs without discarding a pending reset.

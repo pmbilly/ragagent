@@ -108,44 +108,44 @@
 <script setup>
 import { onMounted, onBeforeUnmount, watch, computed, ref, reactive, nextTick, onUpdated } from 'vue';
 import 'katex/dist/katex.min.css';
-import docInfo from './docInfo.vue';
-import deepThink from './deepThink.vue';
-import AgentStreamDisplay from './AgentStreamDisplay.vue';
-import RagPipelineProgress from './RagPipelineProgress.vue';
-import ChatRequestInfoButton from '@/components/ChatRequestInfoButton.vue';
-import ChatCitationFloat from '@/components/ChatCitationFloat.vue';
+import docInfo from '@ragagent/shared-chat/views/chat/components/docInfo.vue';
+import deepThink from '@ragagent/shared-chat/views/chat/components/deepThink.vue';
+import AgentStreamDisplay from '@ragagent/shared-chat/views/chat/components/AgentStreamDisplay.vue';
+import RagPipelineProgress from '@ragagent/shared-chat/views/chat/components/RagPipelineProgress.vue';
+import ChatRequestInfoButton from '@ragagent/shared-chat/components/ChatRequestInfoButton.vue';
+import ChatCitationFloat from '@ragagent/shared-chat/components/ChatCitationFloat.vue';
 import { PicturePreview as picturePreview } from '@ragagent/shared-ui';
-import ChatArtifactsDrawer from './ChatArtifactsDrawer.vue';
-import { persistedAssistantId } from '@/utils/steerStreamFork';
-import { sanitizeMarkdownHTML, safeMarkdownToHTML, createSafeImage, isValidImageURL, hydrateProtectedFileImages } from '@/utils/security';
+import ChatArtifactsDrawer from '@ragagent/shared-chat/views/chat/components/ChatArtifactsDrawer.vue';
+import { persistedAssistantId } from '@ragagent/shared-chat/utils/steerStreamFork.ts';
+import { sanitizeMarkdownHTML, safeMarkdownToHTML, createSafeImage, isValidImageURL, hydrateProtectedFileImages } from '@ragagent/shared-chat/utils/security.ts';
 import {
     artifactIndexFromEventTarget,
     hydrateArtifactImages,
     isArtifactRefHref,
     renderArtifactReference,
-} from '@/utils/sandboxArtifactRefs';
+} from '@ragagent/shared-chat/utils/sandboxArtifactRefs.ts';
 import { useI18n } from 'vue-i18n';
 import { MessagePlugin } from 'tdesign-vue-next';
-import { useUIStore } from '@/stores/ui';
+import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
 import {
     buildManualMarkdown,
     formatManualTitle,
-} from '@/utils/chatMessageShared';
-import { copyWithToast } from '@/utils/clipboard';
+} from '@ragagent/shared-chat/utils/chatMessageShared.ts';
+import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts';
 import {
     createChatMarkdownRenderer,
     renderChatMarkdown,
-} from '@/utils/chatMarkdownRenderer';
+} from '@ragagent/shared-chat/utils/chatMarkdownRenderer.ts';
 import {
     createMermaidCodeRenderer,
     renderMermaidInContainer,
     enhanceMarkdownContainer,
-} from '@/utils/mermaidShared';
-import { refreshMarkdownEnhancements } from '@/utils/markdownEnhancements';
-import { useChatCitationPopover } from '@/composables/useChatCitationPopover';
-import { useTypewriter } from '@/composables/useTypewriter';
-import { vStableHtml } from '@/directives/stableHtml';
-import { SKILL_ICON } from '@/types/mention';
+} from '@ragagent/shared-chat/utils/mermaidShared.ts';
+import { refreshMarkdownEnhancements } from '@ragagent/shared-chat/utils/markdownEnhancements.ts';
+import { useChatCitationPopover } from '@ragagent/shared-chat/composables/useChatCitationPopover.ts';
+import { useTypewriter } from '@ragagent/shared-chat/composables/useTypewriter.ts';
+import { vStableHtml } from '@ragagent/shared-chat/directives/stableHtml.ts';
+import { SKILL_ICON } from '@ragagent/shared-chat/types/mention.ts';
 
 const mentionTagClass = (item) => {
     if (item.type === 'kb') return item.kbType === 'faq' ? 'faq-tag' : 'kb-tag';
@@ -441,9 +441,9 @@ onBeforeUnmount(() => {
 });
 </script>
 <style lang="less" scoped>
-@import '../../../components/css/chat-markdown.less';
-@import '../../../components/css/chat-message-shared.less';
-@import '../../../components/css/chat-citations.less';
+@import '@ragagent/shared-chat/components/css/chat-markdown.less';
+@import '@ragagent/shared-chat/components/css/chat-message-shared.less';
+@import '@ragagent/shared-chat/components/css/chat-citations.less';
 
 .bot_msg {
     &.is-embedded {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../../../testSupport/sourcePaths.ts'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
@@ -13,8 +14,8 @@ import test from 'node:test'
  * 用户"配了 API Key 却不生效"。后端侧配套：`McpAuthType.parseStrict`（写侧未知值 400）
  * 与 `McpAuthTypeTest`。
  */
-const dialog = readFileSync(new URL('./McpServiceDialog.vue', import.meta.url), 'utf8')
-const api = readFileSync(new URL('../../../api/mcp-service.ts', import.meta.url), 'utf8')
+const dialog = readSource('views/settings/components/McpServiceDialog.vue')
+const api = readSource('api/mcp-service.ts')
 
 test('MCP 认证方式取值用后端枚举值 api_key（非 camel）', () => {
   assert.match(dialog, /value: 'api_key'/, '认证方式 pill 取值应为 api_key')

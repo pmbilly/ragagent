@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../testSupport/sourcePaths.ts'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
@@ -6,8 +7,8 @@ import ts from 'typescript'
 import { computed, reactive, ref } from 'vue'
 import { chatSubmitShortcut } from '../utils/chatSubmitShortcut.ts'
 
-const inputField = readFileSync(new URL('./Input-field.vue', import.meta.url), 'utf8')
-const settingsStore = readFileSync(new URL('../stores/settings.ts', import.meta.url), 'utf8')
+const inputField = readSource('components/Input-field.vue')
+const settingsStore = readSource('stores/settings.ts')
 
 test('composer shortcuts queue Enter, inject drafts, and promote the first queued message when empty', () => {
   const code = inputField.slice(inputField.indexOf('const steerShortcutLabel ='), inputField.indexOf('const onPaste ='))
@@ -75,8 +76,7 @@ test('one composer action switches between stop and send', () => {
 // turn would park the message until it expired, so the composer keeps its old
 // stop-only behaviour there.
 test('mid-run send is limited to agent sessions', () => {
-  const chatView = readFileSync(
-    new URL('../views/chat/index.vue', import.meta.url), 'utf8')
+  const chatView = readSource('views/chat/index.vue')
   assert.match(chatView, /:canSteer="isAgentStreamSession\(\)"/)
 
   const fnStart = inputField.indexOf('const createSession = async')

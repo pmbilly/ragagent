@@ -1,4 +1,4 @@
-import { applyStreamingTailFade } from './chatMarkdownRenderer.ts'
+import { applyStreamingTailFade } from '@ragagent/shared-chat/utils/chatMarkdownRenderer.ts'
 
 const cases = [
   '<p>Great, that narrows it down a lot. Two more quick</p>',

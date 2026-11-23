@@ -2,7 +2,7 @@
 // chunker over a sample text without touching DB or embeddings. Used by
 // the KB editor debug panel.
 
-import { post } from '../../utils/request'
+import { post } from '@ragagent/shared-chat/utils/request.ts'
 import type {
   PreviewChunkingRequest,
   PreviewChunkingResponse

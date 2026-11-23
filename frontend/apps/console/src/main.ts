@@ -16,11 +16,11 @@ import "@/components/css/chat-hljs-dark.less";
 import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 import i18n from "@ragagent/shared-i18n";
 import { setActiveI18n } from "@ragagent/shared-utils/activeI18n";
-import { initTheme } from "@/composables/useTheme";
-import { initFont } from "@/composables/useFont";
-import { installTDesignIconOfflineGuard } from "@/utils/tdesign-icon-offline";
+import { initTheme } from "@ragagent/shared-chat/composables/useTheme.ts";
+import { initFont } from "@ragagent/shared-chat/composables/useFont.ts";
+import { installTDesignIconOfflineGuard } from "@ragagent/shared-chat/utils/tdesign-icon-offline.ts";
 import { installAutofillGuard } from "@/utils/disable-autofill";
-import { useAuthStore } from "@/stores/auth";
+import { useAuthStore } from "@ragagent/shared-chat/stores/auth.ts";
 
 // 必须在 Vue 组件挂载之前执行，避免 tdesign-icons 运行时请求 tdesign.gtimg.com
 installTDesignIconOfflineGuard();

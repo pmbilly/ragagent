@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { buildEmbedURL, type WidgetPosition } from '@/api/embed'
+import { buildEmbedURL, type WidgetPosition } from '@ragagent/shared-chat/api/embed/index.ts'
 
 const props = defineProps<{
   visible: boolean

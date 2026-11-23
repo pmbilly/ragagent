@@ -288,11 +288,11 @@ import {
   type ModelConfig,
   type ModelUsageDetails,
   type ModelUsageResourceKind,
-} from '@/api/model'
-import { useAuthStore } from '@/stores/auth'
-import { useUIStore } from '@/stores/ui'
+} from '@ragagent/shared-chat/api/model/index.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
 import { focusKbEditorSection } from '@/config/contextualGuides'
-import { useChatResourcesStore } from '@/stores/chatResources'
+import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts'
 import {
   formatContextWindow,
   isDefaultContextWindow,

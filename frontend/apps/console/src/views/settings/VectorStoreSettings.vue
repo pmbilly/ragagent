@@ -364,7 +364,7 @@ import {
   type VectorStoreEntity,
   type VectorStoreTypeInfo,
 } from '@/api/vector-store'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import { providerLogo } from './providerLogos'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 

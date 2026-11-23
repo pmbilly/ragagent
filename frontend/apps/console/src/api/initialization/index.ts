@@ -1,4 +1,4 @@
-import { get, post, put, unwrapEnvelope } from '../../utils/request';
+import { get, post, put, unwrapEnvelope } from '@ragagent/shared-chat/utils/request.ts';
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { tText } from '@ragagent/shared-utils/activeI18n'
 

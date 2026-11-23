@@ -1,5 +1,5 @@
-import type { ArtifactMeta } from '@/api/chat'
-import { persistedAssistantId } from './steerStreamFork'
+import type { ArtifactMeta } from '@ragagent/shared-chat/api/chat/index.ts'
+import { persistedAssistantId } from '@ragagent/shared-chat/utils/steerStreamFork.ts'
 
 /** Artifact metadata plus the assistant message that owns the download index. */
 export type SessionArtifactItem = ArtifactMeta & {

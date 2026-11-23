@@ -155,8 +155,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import VectorStoreBadge from '@/components/VectorStoreBadge.vue'
-import { useAuthStore } from '@/stores/auth'
-import { formatStringDate } from '@/utils'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { formatStringDate } from '@ragagent/shared-chat/utils/index.ts'
 
 const props = defineProps<{
   // The KB detail / list object. Typed as any to avoid coupling to the

@@ -1,4 +1,4 @@
-import { resolveFilePreviewExt, isKnownPreviewableFile } from './filePreview'
+import { resolveFilePreviewExt, isKnownPreviewableFile } from '@ragagent/shared-chat/utils/filePreview.ts'
 
 export type ChatAttachmentLike = {
   id?: string

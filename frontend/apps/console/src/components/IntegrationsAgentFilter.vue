@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { CustomAgent } from '@/api/agent'
+import type { CustomAgent } from '@ragagent/shared-chat/api/agent/index.ts'
 
 const props = defineProps<{
   modelValue: string

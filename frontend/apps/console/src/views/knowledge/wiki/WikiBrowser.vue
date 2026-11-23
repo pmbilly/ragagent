@@ -794,13 +794,13 @@
 import { ref, computed, reactive, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useMenuStore } from '@/stores/menu'
-import { useSettingsStore } from '@/stores/settings'
+import { useSettingsStore } from '@ragagent/shared-chat/stores/settings.ts'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { RecycleScroller } from 'vue-virtual-scroller'
-import { hydrateProtectedFileImages, sanitizeMarkdownHTML } from '@/utils/security'
-import type { ProtectedFileAccessContext } from '@/utils/protectedFileAccess'
+import { hydrateProtectedFileImages, sanitizeMarkdownHTML } from '@ragagent/shared-chat/utils/security.ts'
+import type { ProtectedFileAccessContext } from '@ragagent/shared-chat/utils/protectedFileAccess.ts'
 import { PicturePreview as picturePreview } from '@ragagent/shared-ui'
 import WikiFolderActions from './WikiFolderActions.vue'
 import WikiRevisionDrawer from './WikiRevisionDrawer.vue'
@@ -808,8 +808,8 @@ import {
   expandedWikiDirectoryPaths,
   expandWikiDirectoryPath,
 } from './wikiDirectoryState'
-import { getKnowledgeDetails } from '@/api/knowledge-base'
-import { createSessions } from '@/api/chat'
+import { getKnowledgeDetails } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import { createSessions } from '@ragagent/shared-chat/api/chat/index.ts'
 import ChatView from '@/views/chat/index.vue'
 import {
   listWikiPages,
@@ -835,7 +835,7 @@ import {
   type WikiPageIssue,
   type WikiIndexGroup,
   type WikiIndexEntryDTO,
-} from '@/api/wiki'
+} from '@ragagent/shared-chat/api/wiki/index.ts'
 
 const router = useRouter()
 const route = useRoute()

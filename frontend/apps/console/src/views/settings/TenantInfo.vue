@@ -241,15 +241,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { DialogPlugin, MessagePlugin } from 'tdesign-vue-next'
-import { getCurrentUser, type TenantInfo } from '@/api/auth'
-import { deleteTenant as deleteTenantApi, updateTenant as updateTenantApi } from '@/api/tenant'
+import { getCurrentUser, type TenantInfo } from '@ragagent/shared-chat/api/auth/index.ts'
+import { deleteTenant as deleteTenantApi, updateTenant as updateTenantApi } from '@ragagent/shared-chat/api/tenant/index.ts'
 import {
   leaveTenant,
   fetchAllTenantMembers,
   type TenantMember,
   type TenantRole,
-} from '@/api/tenant/members'
-import { useAuthStore } from '@/stores/auth'
+} from '@ragagent/shared-chat/api/tenant/members.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import { useI18n } from 'vue-i18n'
 import { useRoleLabel, useHomeTenant } from '@/composables/useRoleLabel'
 import {

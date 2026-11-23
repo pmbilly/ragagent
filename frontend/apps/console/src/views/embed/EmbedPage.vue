@@ -168,9 +168,9 @@ import {
   hasStoredEmbedSession,
   listEmbedVisitorSessions,
   type EmbedVisitorSessionSummary,
-} from '@/api/embed'
+} from '@ragagent/shared-chat/api/embed/index.ts'
 import { useEmbedBridge } from '@/composables/useEmbedBridge'
-import { setDefaultProtectedFileAccess } from '@/utils/protectedFileAccess'
+import { setDefaultProtectedFileAccess } from '@ragagent/shared-chat/utils/protectedFileAccess.ts'
 import { embedToast } from '@/utils/embedToast'
 
 const { t } = useI18n()

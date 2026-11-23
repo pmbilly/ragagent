@@ -16,7 +16,7 @@ import {
   postEmbedBootstrapRequest,
   postEmbedReady,
   type EmbedChannelPublicConfig,
-} from '@/api/embed'
+} from '@ragagent/shared-chat/api/embed/index.ts'
 import {
   applyDerivedEmbedLocale,
   applyEmbedLocale,
@@ -27,7 +27,7 @@ import {
   resolveBrowserEmbedLocale,
   syncEmbedLocaleFromUrl,
 } from '@ragagent/shared-i18n/embed'
-import { registerEmbedTokenRefresher } from '@/utils/embedTokenRefresh'
+import { registerEmbedTokenRefresher } from '@ragagent/shared-chat/utils/embedTokenRefresh.ts'
 
 // Persist the chat session id per channel so a page refresh resumes the same
 // conversation (and its history) instead of silently starting a new session.

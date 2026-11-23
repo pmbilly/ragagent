@@ -9,7 +9,7 @@
 import { computed } from 'vue'
 import { Icon as TIcon } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 
 /**
  * ResourceOriginBadge – a unified, compact label that explains *where* a

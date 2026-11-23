@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import MyInvitationsDialog from '@/components/MyInvitationsDialog.vue'
 
 const authStore = useAuthStore()

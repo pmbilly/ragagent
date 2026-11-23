@@ -6,7 +6,7 @@
 // 对应数据出现空状态，体验跟跳到固定首页其实差不多——干脆统一跳到 KB 列表，
 // 用一次 full navigation 把所有 store / SSE / 请求都重置一遍。
 
-import { updateMyPreferences } from '@/api/auth'
+import { updateMyPreferences } from '@ragagent/shared-chat/api/auth/index.ts'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 
 const SAFE_FALLBACK_PATH = '/platform/knowledge-bases'

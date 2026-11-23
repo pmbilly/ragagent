@@ -162,25 +162,25 @@ import { useRoute, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
 import InputField from '../../components/Input-field.vue';
 import botmsg from './components/botmsg.vue';
 import usermsg from './components/usermsg.vue';
-import { getMessageList, getSession } from "@/api/chat/index";
-import { getSuggestedQuestions } from "@/api/agent/index";
-import { deleteTemporaryAttachment, uploadTemporaryAttachment } from '@/api/chat/temporary-attachments';
-import { useStream } from '../../api/chat/streame'
+import { getMessageList, getSession } from "@ragagent/shared-chat/api/chat/index.ts";
+import { getSuggestedQuestions } from "@ragagent/shared-chat/api/agent/index.ts";
+import { deleteTemporaryAttachment, uploadTemporaryAttachment } from '@ragagent/shared-chat/api/chat/temporary-attachments.ts';
+import { useStream } from '@ragagent/shared-chat/api/chat/streame.ts'
 import { listSteerSession, promoteSteerSession, removeSteerSession, steerSession } from '@/api/chat/steer';
-import { persistedAssistantId, previewSteerMessage, discardSteerPreview, reconcileSteerMessageId } from '@/utils/steerStreamFork';
+import { persistedAssistantId, previewSteerMessage, discardSteerPreview, reconcileSteerMessageId } from '@ragagent/shared-chat/utils/steerStreamFork.ts';
 import { useMenuStore } from '@/stores/menu';
-import { useSettingsStore } from '@/stores/settings';
+import { useSettingsStore } from '@ragagent/shared-chat/stores/settings.ts';
 import { MessagePlugin } from 'tdesign-vue-next';
 import { useI18n } from 'vue-i18n';
-import { useUIStore } from '@/stores/ui';
+import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
 import KnowledgeBaseEditorModal from '@/views/knowledge/KnowledgeBaseEditorModal.vue';
 import { useKnowledgeBaseCreationNavigation } from '@/hooks/useKnowledgeBaseCreationNavigation';
-import { useChatStreamHandler } from '@/composables/useChatStreamHandler';
-import { useStickyBottomOnResize } from '@/composables/useStickyBottomOnResize';
-import { clearCitationChunkCache } from '@/utils/citationChunkCache';
-import ChatReferencesDrawer from '@/components/ChatReferencesDrawer.vue';
+import { useChatStreamHandler } from '@ragagent/shared-chat/composables/useChatStreamHandler.ts';
+import { useStickyBottomOnResize } from '@ragagent/shared-chat/composables/useStickyBottomOnResize.ts';
+import { clearCitationChunkCache } from '@ragagent/shared-chat/utils/citationChunkCache.ts';
+import ChatReferencesDrawer from '@ragagent/shared-chat/components/ChatReferencesDrawer.vue';
 import ChatAttachmentPreviewDrawer from '@/components/ChatAttachmentPreviewDrawer.vue';
-import FollowUpSuggestions from '@/components/chat/FollowUpSuggestions.vue';
+import FollowUpSuggestions from '@ragagent/shared-chat/components/chat/FollowUpSuggestions.vue';
 import { MessageTimestamp } from '@ragagent/shared-ui';
 import ChatQuestionMinimap from '@/components/chat/ChatQuestionMinimap.vue';
 import { shouldShowConversationTimestamp } from '@ragagent/shared-utils/messageTimestamp';
@@ -194,8 +194,8 @@ import {
     ensureMessageSuggestions,
     getMessageSuggestions,
     recordMessageSuggestionEvent,
-} from '@/api/message-suggestion';
-import { provideChatReferencesDrawer } from '@/composables/useChatReferencesDrawer';
+} from '@ragagent/shared-chat/api/message-suggestion.ts';
+import { provideChatReferencesDrawer } from '@ragagent/shared-chat/composables/useChatReferencesDrawer.ts';
 import { provideChatAttachmentPreviewDrawer } from '@/composables/useChatAttachmentPreviewDrawer';
 import { useSessionActivityStore } from '@/stores/sessionActivity';
 const referencesDrawer = provideChatReferencesDrawer();
@@ -1792,7 +1792,7 @@ onBeforeRouteUpdate((to, from, next) => {
     }
 }
 
-@import '../../components/css/suggested-questions.less';
+@import '@ragagent/shared-chat/components/css/suggested-questions.less';
 
 .suggested-questions-container {
     transition: min-height 0.3s @suggested-ease;

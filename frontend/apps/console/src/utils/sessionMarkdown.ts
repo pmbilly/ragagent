@@ -1,4 +1,4 @@
-import { KB_WEB_TAG_RE } from './citationMarkdown'
+import { KB_WEB_TAG_RE } from '@ragagent/shared-chat/utils/citationMarkdown.ts'
 
 export interface SessionExportAttachment {
   fileName?: string

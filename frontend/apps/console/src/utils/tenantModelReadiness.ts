@@ -1,4 +1,4 @@
-import { listModels, type ModelConfig } from '@/api/model'
+import { listModels, type ModelConfig } from '@ragagent/shared-chat/api/model/index.ts'
 
 export interface TenantModelReadiness {
   chatCount: number

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../../testSupport/sourcePaths.ts'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -16,7 +17,7 @@ import { EMBED_MESSAGES, SUPPORTED_LOCALES } from '@ragagent/shared-i18n/embed'
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 test('embed 会话懒创建：不再打开即建、发送前确保、切换不串流', () => {
-  const bridge = readFileSync(join(SRC, 'composables/useEmbedBridge.ts'), 'utf8')
+  const bridge = readSource('composables/useEmbedBridge.ts')
   assert.doesNotMatch(
     bridge,
     /} else \{\s*const sessionRes = await createEmbedSession/,
@@ -30,7 +31,7 @@ test('embed 会话懒创建：不再打开即建、发送前确保、切换不�
     '懒创建必须带着访客 id 落库（历史列表按访客聚合的前提）',
   )
 
-  const session = readFileSync(join(SRC, 'composables/useEmbedChatSession.ts'), 'utf8')
+  const session = readSource('composables/useEmbedChatSession.ts')
   const sendMsgIndex = session.indexOf('const sendMsg = async')
   const ensureIndex = session.indexOf('await options.ensureSession()', sendMsgIndex)
   const pushIndex = session.indexOf('messagesList.push', sendMsgIndex)
@@ -61,14 +62,14 @@ test('embed 会话懒创建：不再打开即建、发送前确保、切换不�
     /const sendMsg = async[\s\S]*?await submitMessage\(value, opts\)/,
     '发送入口必须包住 submitMessage（发送期间屏蔽历史重置）',
   )
-  const handler = readFileSync(join(SRC, 'composables/useChatStreamHandler.ts'), 'utf8')
+  const handler = readSource('composables/useChatStreamHandler.ts')
   assert.match(
     handler,
     /mergeOptimisticUserDuplicate\(messagesList, String\(data\.id\)\)/,
     'agentQuery 到达时必须合并历史回灌的同一轮用户消息（否则同一句话显示两遍）',
   )
 
-  const page = readFileSync(join(SRC, 'views/embed/EmbedPage.vue'), 'utf8')
+  const page = readSource('views/embed/EmbedPage.vue')
   assert.doesNotMatch(
     page,
     /<header v-if="sessionId"/,
@@ -107,7 +108,7 @@ test('embed 历史文案：五个语言键齐全且非空', () => {
 })
 
 test('embed 抽屉分区复用首页纯函数', () => {
-  const drawer = readFileSync(join(SRC, 'views/embed/EmbedHistoryDrawer.vue'), 'utf8')
+  const drawer = readSource('views/embed/EmbedHistoryDrawer.vue')
   assert.match(
     drawer,
     /from '@ragagent\/shared-utils\/sessionGrouping'/,

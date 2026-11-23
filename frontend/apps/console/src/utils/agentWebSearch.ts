@@ -1,4 +1,4 @@
-import type { WebSearchProviderEntity } from '@/api/web-search-provider';
+import type { WebSearchProviderEntity } from '@ragagent/shared-chat/api/web-search-provider.ts';
 
 export type AgentWebSearchConfig = {
   webSearchEnabled?: boolean;

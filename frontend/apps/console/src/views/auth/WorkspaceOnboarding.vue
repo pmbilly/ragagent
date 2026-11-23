@@ -72,9 +72,9 @@ import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CreateTenantDialog from '@/components/CreateTenantDialog.vue'
 import MyInvitationsDialog from '@/components/MyInvitationsDialog.vue'
-import { logout as logoutApi } from '@/api/auth'
-import type { TenantInfo } from '@/api/tenant'
-import { useAuthStore } from '@/stores/auth'
+import { logout as logoutApi } from '@ragagent/shared-chat/api/auth/index.ts'
+import type { TenantInfo } from '@ragagent/shared-chat/api/tenant/index.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 
 const router = useRouter()
 const authStore = useAuthStore()

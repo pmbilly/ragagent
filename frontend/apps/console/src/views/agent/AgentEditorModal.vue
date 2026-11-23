@@ -1677,7 +1677,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { selectInitialModelId } from '@/utils/modelDefaults';
 import { hydrateAgentPromptRefs, serializeAgentPrompts } from '@/utils/agentPromptTemplates';
-import { copyWithToast } from '@/utils/clipboard';
+import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts';
 import { MessagePlugin } from 'tdesign-vue-next';
 import {
   createAgent,
@@ -1688,19 +1688,19 @@ import {
   type AgentType,
   type AgentTypeKBFilter,
   type KBCapabilities,
-} from '@/api/agent';
-import { type ModelConfig } from '@/api/model';
+} from '@ragagent/shared-chat/api/agent/index.ts';
+import { type ModelConfig } from '@ragagent/shared-chat/api/model/index.ts';
 import { type AgentNotReadyReasonKey, agentRequiresRerankModel } from '@/utils/agent-readiness';
-import { type WebSearchProviderEntity } from '@/api/web-search-provider';
+import { type WebSearchProviderEntity } from '@ragagent/shared-chat/api/web-search-provider.ts';
 import {
   type StorageEngineStatusItem,
   type PromptTemplate,
   type PromptTemplatesConfig,
-} from '@/api/system';
-import { useUIStore } from '@/stores/ui';
-import { useAuthStore } from '@/stores/auth';
-import { useChatResourcesStore } from '@/stores/chatResources';
-import { useEditorResourcesStore } from '@/stores/editorResources';
+} from '@ragagent/shared-chat/api/system/index.ts';
+import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
+import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
+import { useEditorResourcesStore } from '@ragagent/shared-chat/stores/editorResources.ts';
 import AgentAvatar from '@/components/AgentAvatar.vue';
 import IMChannelPanel from '@/components/IMChannelPanel.vue';
 import AgentEmbedChannelPanel from '@/components/AgentEmbedChannelPanel.vue';
@@ -1708,7 +1708,7 @@ import PromptTemplateSelector from '@/components/PromptTemplateSelector.vue';
 import ModelSelector from '@/components/ModelSelector.vue';
 import SettingDrawer from '@/components/settings/SettingDrawer.vue';
 import KBParserSettings, { type ParserEngineRule } from '@/views/knowledge/settings/KBParserSettings.vue';
-import { SKILL_ICON } from '@/types/mention';
+import { SKILL_ICON } from '@ragagent/shared-chat/types/mention.ts';
 import { getRootZoom, rectToCssPx } from '@/utils/zoom';
 import {
   evaluateToolRequirement,

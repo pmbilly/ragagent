@@ -387,7 +387,7 @@ import {
   type MemorySettings,
   type MemoryStatus,
   type MemoryTopic,
-} from '@/api/memory'
+} from '@ragagent/shared-chat/api/memory.ts'
 
 const { t } = useI18n()
 const router = useRouter()

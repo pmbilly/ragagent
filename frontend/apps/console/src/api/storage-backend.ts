@@ -1,4 +1,4 @@
-import { get, post, put, del } from '@/utils/request'
+import { get, post, put, del } from '@ragagent/shared-chat/utils/request.ts'
 
 export interface StorageBackendConfig {
   mode?: string

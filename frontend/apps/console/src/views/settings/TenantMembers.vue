@@ -517,8 +517,8 @@ import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
-import { copyWithToast } from '@/utils/clipboard'
-import { useAuthStore } from '@/stores/auth'
+import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import { AUDIT_ACTION_I18N_ROOTS } from '@/i18n/auditActionRegistry'
 import { auditActionLabel } from '@/i18n/auditActionLabel'
 import {
@@ -527,20 +527,20 @@ import {
   removeMember,
   type TenantMember,
   type TenantRole,
-} from '@/api/tenant/members'
+} from '@ragagent/shared-chat/api/tenant/members.ts'
 import {
   listTenantInvitations,
   createInvitation,
   createInviteLink,
   revokeInvitation,
   type TenantInvitation,
-} from '@/api/tenant/invitations'
+} from '@ragagent/shared-chat/api/tenant/invitations.ts'
 import {
   listAuditLog,
   type AuditLog,
   type AuditAction,
   type AuditOutcome,
-} from '@/api/tenant/audit-log'
+} from '@ragagent/shared-chat/api/tenant/audit-log.ts'
 
 const { t, tm, locale } = useI18n()
 const authStore = useAuthStore()

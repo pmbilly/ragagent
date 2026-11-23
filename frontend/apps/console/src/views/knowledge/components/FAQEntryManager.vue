@@ -867,7 +867,7 @@ import { MessagePlugin, DialogPlugin, Icon as TIcon } from 'tdesign-vue-next'
 import type { FormRules, FormInstanceFunctions } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import {
   listFAQEntries,
   upsertFAQEntries,
@@ -883,14 +883,14 @@ import {
   listKnowledgeBases,
   getFAQImportProgress,
   updateFAQImportResultDisplayStatus,
-} from '@/api/knowledge-base'
+} from '@ragagent/shared-chat/api/knowledge-base/index.ts'
 import Papa from 'papaparse'
 import FAQTagTooltip from '@/components/FAQTagTooltip.vue'
 import KBInfoPopover from '@/components/KBInfoPopover.vue'
 import KBSwitcherDropdown from '@/components/KBSwitcherDropdown.vue'
 import FAQBatchBar from './FAQBatchBar.vue'
 import KbTagManageDrawer from './KbTagManageDrawer.vue'
-import { useUIStore } from '@/stores/ui'
+import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
 
 interface FAQEntry {
   id: number

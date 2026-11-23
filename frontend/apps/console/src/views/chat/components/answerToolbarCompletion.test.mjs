@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../../../testSupport/sourcePaths.ts'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 
-const botMessage = readFileSync(new URL('./botmsg.vue', import.meta.url), 'utf8')
-const agentStream = readFileSync(new URL('./AgentStreamDisplay.vue', import.meta.url), 'utf8')
-const chatView = readFileSync(new URL('../index.vue', import.meta.url), 'utf8')
-const embedChat = readFileSync(new URL('../../embed/EmbedChatCore.vue', import.meta.url), 'utf8')
-const sharedStyles = readFileSync(
-  new URL('../../../components/css/chat-message-shared.less', import.meta.url),
-  'utf8',
-)
+const botMessage = readSource('views/chat/components/botmsg.vue')
+const agentStream = readSource('views/chat/components/AgentStreamDisplay.vue')
+const chatView = readSource('views/chat/index.vue')
+const embedChat = readSource('views/embed/EmbedChatCore.vue')
+const sharedStyles = readSource('components/css/chat-message-shared.less')
 
 test('non-agent actions wait for the typewriter buffer to finish', () => {
   assert.match(botMessage, /const answerFullyRendered = computed/)

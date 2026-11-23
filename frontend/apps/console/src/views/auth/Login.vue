@@ -237,8 +237,8 @@ import {
   getInvitationByToken,
   registerByInvite,
   type InviteLookup,
-} from '@/api/auth'
-import { useAuthStore } from '@/stores/auth'
+} from '@ragagent/shared-chat/api/auth/index.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import { useI18n } from 'vue-i18n'
 
 // Import screenshot images

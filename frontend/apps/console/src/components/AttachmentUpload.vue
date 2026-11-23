@@ -2,14 +2,14 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { MessagePlugin } from 'tdesign-vue-next';
 import { useI18n } from 'vue-i18n';
-import { MAX_FILE_SIZE_MB } from '@/utils';
-import { getParserEngines } from '@/api/system';
+import { MAX_FILE_SIZE_MB } from '@ragagent/shared-chat/utils/index.ts';
+import { getParserEngines } from '@ragagent/shared-chat/api/system/index.ts';
 import {
   deleteTemporaryAttachment,
   getTemporaryAttachment,
   uploadTemporaryAttachment,
   type TemporaryAttachmentStatus,
-} from '@/api/chat/temporary-attachments';
+} from '@ragagent/shared-chat/api/chat/temporary-attachments.ts';
 
 const { t } = useI18n();
 

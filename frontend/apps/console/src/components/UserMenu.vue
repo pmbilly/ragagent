@@ -205,11 +205,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUIStore } from '@/stores/ui'
-import { useAuthStore } from '@/stores/auth'
+import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import { MessagePlugin } from 'tdesign-vue-next'
-import type { MembershipInfo } from '@/api/auth'
-import { getCurrentUser, logout as logoutApi, userInfoFromApi } from '@/api/auth'
+import type { MembershipInfo } from '@ragagent/shared-chat/api/auth/index.ts'
+import { getCurrentUser, logout as logoutApi, userInfoFromApi } from '@ragagent/shared-chat/api/auth/index.ts'
 import { useI18n } from 'vue-i18n'
 import CreateTenantDialog from '@/components/CreateTenantDialog.vue'
 import {
@@ -217,7 +217,7 @@ import {
   persistLastActiveTenantPreference,
   stashTenantSwitchToast,
 } from '@/utils/tenantSwitch'
-import type { TenantInfo } from '@/api/tenant'
+import type { TenantInfo } from '@ragagent/shared-chat/api/tenant/index.ts'
 import { useRoleLabel, useHomeTenant } from '@/composables/useRoleLabel'
 import { getRootZoom, rectToCssPx, cssViewportSize } from '@/utils/zoom'
 import { openNewUserGuide } from '@/config/contextualGuides'

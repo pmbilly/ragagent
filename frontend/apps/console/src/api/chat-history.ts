@@ -1,4 +1,4 @@
-import { get, put, post } from '@/utils/request'
+import { get, put, post } from '@ragagent/shared-chat/utils/request.ts'
 
 // ChatHistoryConfig represents the chat history KB configuration for a tenant.
 // knowledgeBaseId is auto-managed by the backend; frontend only sets other fields.

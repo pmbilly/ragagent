@@ -584,16 +584,16 @@
 import { ref, onMounted, watch, onUnmounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MessagePlugin } from 'tdesign-vue-next';
-import { copyWithToast } from '@/utils/clipboard';
+import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts';
 import { normalizeOptionalString } from '@/utils/optionalString';
 import {
   listIMChannels, createIMChannel, updateIMChannel, deleteIMChannel, toggleIMChannel,
   getWeChatQRCode, pollWeChatQRCodeStatus, listAllIMChannels, listAgents,
   type IMChannelOverview, type CustomAgent,
-} from '@/api/agent';
-import { useChatResourcesStore } from '@/stores/chatResources';
-import type { IMChannel } from '@/api/agent';
-import { useAuthStore } from '@/stores/auth';
+} from '@ragagent/shared-chat/api/agent/index.ts';
+import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
+import type { IMChannel } from '@ragagent/shared-chat/api/agent/index.ts';
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
 import SettingDrawer from '@/components/settings/SettingDrawer.vue';
 import IntegrationsAgentFilter from '@/components/IntegrationsAgentFilter.vue';
 import wecomLogo from '@/assets/img/im/wecom.svg';

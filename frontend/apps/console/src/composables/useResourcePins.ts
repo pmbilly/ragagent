@@ -21,8 +21,8 @@ import {
   removeFavorite,
   type FavoriteResourceType,
 } from '@/api/user-favorites'
-import { safeGetItem, safeSetItem, readUserId } from './preferenceStorage'
-import { useAuthStore } from '@/stores/auth'
+import { safeGetItem, safeSetItem, readUserId } from '@ragagent/shared-chat/composables/preferenceStorage.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 
 export type ResourceType = FavoriteResourceType
 

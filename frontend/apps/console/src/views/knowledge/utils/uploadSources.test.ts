@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../../../testSupport/sourcePaths.ts'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
@@ -8,11 +9,9 @@ import test from 'node:test'
  * <p>这里读源码做静态断言，而不是 import 模块——`uploadSources.ts` 依赖 `@/utils`
  * （别名 + Vue/TDesign 运行时），`tsx --test` 起不来。</p>
  */
-const sources = readFileSync(new URL('./uploadSources.ts', import.meta.url), 'utf8')
-const dropdown = readFileSync(
-  new URL('../components/KbUploadSourceDropdown.vue', import.meta.url), 'utf8')
-const fileTypes = readFileSync(
-  new URL('../../../utils/fileTypeVerification.ts', import.meta.url), 'utf8')
+const sources = readSource('views/knowledge/utils/uploadSources.ts')
+const dropdown = readSource('views/knowledge/components/KbUploadSourceDropdown.vue')
+const fileTypes = readSource('utils/fileTypeVerification.ts')
 
 test('视频不再被硬编码过滤（交给引擎清单判断）', () => {
   assert.doesNotMatch(sources, /UPLOAD_VIDEO_EXTENSIONS/)

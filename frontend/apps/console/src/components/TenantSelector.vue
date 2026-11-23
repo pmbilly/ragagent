@@ -71,8 +71,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, onUnmounted, nextTick } from 'vue'
-import { useAuthStore } from '@/stores/auth'
-import { searchTenants, type TenantInfo } from '@/api/tenant'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { searchTenants, type TenantInfo } from '@ragagent/shared-chat/api/tenant/index.ts'
 import { useI18n } from 'vue-i18n'
 import { MessagePlugin } from 'tdesign-vue-next'
 import {

@@ -255,9 +255,9 @@
 import { computed, watch, ref, nextTick, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { getKnowledgeBaseById } from '@/api/knowledge-base';
-import { getKnowledgeDetails } from '@/api/knowledge-base';
-import { SKILL_ICON, type MentionItem, type MentionItemType } from '@/types/mention';
+import { getKnowledgeBaseById } from '@ragagent/shared-chat/api/knowledge-base/index.ts';
+import { getKnowledgeDetails } from '@ragagent/shared-chat/api/knowledge-base/index.ts';
+import { SKILL_ICON, type MentionItem, type MentionItemType } from '@ragagent/shared-chat/types/mention.ts';
 
 type DetailState = { loading: boolean; error?: string; data?: any };
 

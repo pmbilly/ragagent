@@ -1,15 +1,15 @@
 import { ref, reactive } from "vue";
 import { storeToRefs } from "pinia";
-import { formatStringDate, kbFileTypeVerification } from "../utils/index";
+import { formatStringDate, kbFileTypeVerification } from "@ragagent/shared-chat/utils/index.ts";
 import { MessagePlugin } from "tdesign-vue-next";
 import {
   uploadKnowledgeFile,
   listKnowledgeFiles,
   getKnowledgeDetails,
   getKnowledgeDetailsCon,
-} from "@/api/knowledge-base/index";
+} from "@ragagent/shared-chat/api/knowledge-base/index.ts";
 import { knowledgeStore } from "@/stores/knowledge";
-import { useUIStore } from "@/stores/ui";
+import { useUIStore } from "@ragagent/shared-chat/stores/ui.ts";
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 

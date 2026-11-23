@@ -1,4 +1,4 @@
-import type { ModelConfig } from '@/api/model'
+import type { ModelConfig } from '@ragagent/shared-chat/api/model/index.ts'
 
 export type ModelSelectorType = ModelConfig['type']
 

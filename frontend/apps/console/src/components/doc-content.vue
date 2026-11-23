@@ -13,20 +13,20 @@ import {
   updateDocumentChunk, listChunkRevisions, revertDocumentChunk, updateKnowledgeMetadata,
   updateKnowledgeSummary, regenerateKnowledgeSummary, upsertGeneratedQuestion, regenerateGeneratedQuestions, getKnowledgeDetails,
   KNOWLEDGE_CHUNK_PAGE_SIZE,
-} from "@/api/knowledge-base/index";
+} from "@ragagent/shared-chat/api/knowledge-base/index.ts";
 import { MessagePlugin } from "tdesign-vue-next";
-import { sanitizeHTML, safeMarkdownToHTML, createSafeImage, isValidImageURL, hydrateProtectedFileImages, isValidURL, setSignedMediaResolver } from '@/utils/security';
-import { isProtectedVideoHref } from '@/utils/protectedMedia';
-import { getSignedMediaUrl } from '@/utils/signedMedia';
+import { sanitizeHTML, safeMarkdownToHTML, createSafeImage, isValidImageURL, hydrateProtectedFileImages, isValidURL, setSignedMediaResolver } from '@ragagent/shared-chat/utils/security.ts';
+import { isProtectedVideoHref } from '@ragagent/shared-chat/utils/protectedMedia.ts';
+import { getSignedMediaUrl } from '@ragagent/shared-chat/utils/signedMedia.ts';
 import { normalizeSpuriousTablePrefixes } from '@/utils/markdownTableNormalize';
-import { openMermaidFullscreen } from '@/utils/mermaidViewer';
+import { openMermaidFullscreen } from '@ragagent/shared-chat/utils/mermaidViewer.ts';
 import { diffWikiLines, type WikiDiffLine } from '@/utils/wikiLineDiff';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import DocumentPreview from '@/components/document-preview.vue';
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
+import DocumentPreview from '@ragagent/shared-chat/components/document-preview.vue';
 import KnowledgeProcessingTimeline from '@/components/knowledge-processing-timeline.vue';
 import { resolveKnowledgeDownloadFileName } from '@/views/knowledge/knowledgeDownloadFileName';
-import { isKnownPreviewableExt, resolveFilePreviewExt } from '@/utils/filePreview';
+import { isKnownPreviewableExt, resolveFilePreviewExt } from '@ragagent/shared-chat/utils/filePreview.ts';
 
 const { t } = useI18n();
 const authStore = useAuthStore();

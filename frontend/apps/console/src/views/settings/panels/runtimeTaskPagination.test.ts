@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { RuntimeTask } from '@/api/system'
+import type { RuntimeTask } from '@ragagent/shared-chat/api/system/index.ts'
 import { mergeRuntimeTaskPage } from './runtimeTaskPagination.ts'
 
 function task(id: string): RuntimeTask {

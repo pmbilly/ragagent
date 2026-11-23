@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { getDeploymentCapabilities } from '@/api/system'
-import { useAuthStore } from '@/stores/auth'
+import { getDeploymentCapabilities } from '@ragagent/shared-chat/api/system/index.ts'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 import {
   isDeploymentCapabilitySupported,
   type DeploymentCapabilityKey,

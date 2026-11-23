@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { ref, watch } from 'vue'
-import { useAuthStore } from './auth'
+import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
 
 const RECENT_KEY_PREFIX = StorageKeys.cmdkRecent
 const RECENT_LIMIT = 4

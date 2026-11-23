@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { readSource, sourceRoots } from '../testSupport/sourcePaths.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
@@ -10,9 +11,9 @@ import { readFileSync } from 'node:fs'
  *   2. markdownDomPurifyConfig 开了 USE_PROFILES —— 它会让 DOMPurify 忽略
  *      ALLOWED_ATTR，进而把 target 剥掉，所以必须显式 ADD_ATTR。
  */
-const source = readFileSync(new URL('./markdownDomPurify.ts', import.meta.url), 'utf8')
-const chatMarkdown = readFileSync(new URL('./chatMarkdownRenderer.ts', import.meta.url), 'utf8')
-const embedBotMessage = readFileSync(new URL('../views/embed/EmbedBotMessage.vue', import.meta.url), 'utf8')
+const source = readSource('utils/markdownDomPurify.ts')
+const chatMarkdown = readSource('utils/chatMarkdownRenderer.ts')
+const embedBotMessage = readSource('views/embed/EmbedBotMessage.vue')
 
 test('markdown 净化配置用 ADD_ATTR 保住 target（USE_PROFILES 会忽略 ALLOWED_ATTR）', () => {
   assert.match(source, /USE_PROFILES: \{ html: true, svg: true, mathMl: true \}/)

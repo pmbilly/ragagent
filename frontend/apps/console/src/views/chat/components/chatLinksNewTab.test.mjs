@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../../../testSupport/sourcePaths.ts'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-const referenceDrawer = readFileSync(
-  new URL('../../../components/ChatReferencesDrawer.vue', import.meta.url),
-  'utf8',
-)
-const legacyReferences = readFileSync(new URL('./docInfo.vue', import.meta.url), 'utf8')
-const agentStream = readFileSync(new URL('./AgentStreamDisplay.vue', import.meta.url), 'utf8')
-const chatView = readFileSync(new URL('../index.vue', import.meta.url), 'utf8')
+const referenceDrawer = readSource('components/ChatReferencesDrawer.vue')
+const legacyReferences = readSource('views/chat/components/docInfo.vue')
+const agentStream = readSource('views/chat/components/AgentStreamDisplay.vue')
+const chatView = readSource('views/chat/index.vue')
 
 test('reference document links open in a new tab', () => {
   assert.match(

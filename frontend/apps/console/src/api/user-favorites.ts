@@ -6,7 +6,7 @@
 // or tenantId, and a tenant switch automatically points reads at the
 // right namespace.
 
-import { get, post, del } from '@/utils/request'
+import { get, post, del } from '@ragagent/shared-chat/utils/request.ts'
 
 export type FavoriteResourceType = 'kb' | 'agent'
 

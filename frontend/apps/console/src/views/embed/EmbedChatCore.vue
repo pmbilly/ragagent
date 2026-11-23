@@ -152,18 +152,18 @@ import {
   recordEmbedMessageSuggestionEvent,
   requestEmbedHostPanelState,
   type SuggestedQuestion,
-} from '@/api/embed'
+} from '@ragagent/shared-chat/api/embed/index.ts'
 import { scheduleAnswerRenderPrefetch } from '@/utils/answerRenderPrefetch'
 import EmbedInputField from '@/components/EmbedInputField.vue'
 import EmbedBotMessage from '@/views/embed/EmbedBotMessage.vue'
 import EmbedUserMessage from '@/views/embed/EmbedUserMessage.vue'
-import ChatReferencesDrawer from '@/components/ChatReferencesDrawer.vue'
-import { provideChatReferencesDrawer } from '@/composables/useChatReferencesDrawer'
+import ChatReferencesDrawer from '@ragagent/shared-chat/components/ChatReferencesDrawer.vue'
+import { provideChatReferencesDrawer } from '@ragagent/shared-chat/composables/useChatReferencesDrawer.ts'
 import { useEmbedChatSession } from '@/composables/useEmbedChatSession'
-import FollowUpSuggestions from '@/components/chat/FollowUpSuggestions.vue'
+import FollowUpSuggestions from '@ragagent/shared-chat/components/chat/FollowUpSuggestions.vue'
 import { MessageTimestamp } from '@ragagent/shared-ui'
 import { shouldShowConversationTimestamp } from '@ragagent/shared-utils/messageTimestamp'
-import type { MessageSuggestionItem, MessageSuggestionSet } from '@/api/message-suggestion'
+import type { MessageSuggestionItem, MessageSuggestionSet } from '@ragagent/shared-chat/api/message-suggestion.ts'
 
 provideChatReferencesDrawer()
 

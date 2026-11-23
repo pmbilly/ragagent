@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../../testSupport/sourcePaths.ts'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-const source = readFileSync(new URL('./index.vue', import.meta.url), 'utf8')
-const steerApi = readFileSync(new URL('../../api/chat/steer.ts', import.meta.url), 'utf8')
+const source = readSource('views/chat/index.vue')
+const steerApi = readSource('api/chat/steer.ts')
 
 function attachSteerFollowUpSource() {
   const start = source.indexOf('const attachSteerFollowUp = async')
@@ -25,7 +26,7 @@ test('refresh restores the overlay queue from the live run', () => {
 // or stopping with that id hits a row the server has never heard of: the
 // stream 404s and the UI looks like the agent died on refresh.
 test('resume and stop address the persisted assistant id, not a fork id', () => {
-  const fork = readFileSync(new URL('../../utils/steerStreamFork.ts', import.meta.url), 'utf8')
+  const fork = readSource('utils/steerStreamFork.ts')
   assert.match(fork, /export function persistedAssistantId/)
 
   const start = source.indexOf('onAfterMsgList: async ()')

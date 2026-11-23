@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { getPromptTemplates, type PromptTemplate, type PromptTemplatesConfig } from '@/api/system';
+import { getPromptTemplates, type PromptTemplate, type PromptTemplatesConfig } from '@ragagent/shared-chat/api/system/index.ts';
 
 const { t } = useI18n();
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readSource, sourceRoots } from '../testSupport/sourcePaths.ts'
 import test from 'node:test'
-import { expandSteerForksInHistory, forkAfterInjectedUser } from './steerStreamFork.ts'
+import { expandSteerForksInHistory, forkAfterInjectedUser } from '@ragagent/shared-chat/utils/steerStreamFork.ts'
 import { readFileSync } from 'node:fs'
 import {
   collectSessionArtifacts,
@@ -90,7 +91,7 @@ test('history-split artifacts keep their persisted download address after refres
 
 test('both answer renderers resolve the persisted artifact owner for inline previews and folder entry', () => {
   for (const file of ['botmsg.vue', 'AgentStreamDisplay.vue']) {
-    const source = readFileSync(new URL(`../views/chat/components/${file}`, import.meta.url), 'utf8')
+    const source = readSource(`views/chat/components/${file}`)
     const start = source.indexOf('const messageIdForArtifacts = computed(')
     const end = source.indexOf('// Set when the drawer', start)
     assert.ok(start >= 0 && end > start)
