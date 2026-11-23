@@ -9,7 +9,9 @@
     "./storageKeys": "./src/storageKeys.ts",
     "./activeI18n": "./src/activeI18n.ts",
     "./api-base": "./src/api-base.ts",
-    "./embedBaseUrl": "./src/embedBaseUrl.ts"
+    "./embedBaseUrl": "./src/embedBaseUrl.ts",
+    "./messageTimestamp": "./src/messageTimestamp.ts",
+    "./sessionGrouping": "./src/sessionGrouping.ts"
   },
   "types": "./src/index.ts",
   "scripts": {

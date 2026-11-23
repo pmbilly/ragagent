@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { hydrateProtectedFileImages } from '@/utils/security'
-import picturePreview from '@/components/picture-preview.vue'
+import { PicturePreview as picturePreview } from '@ragagent/shared-ui'
 
 type EmbedImage = { url?: string; data?: string }
 type EmbedAttachment = { fileName: string; fileSize?: number }

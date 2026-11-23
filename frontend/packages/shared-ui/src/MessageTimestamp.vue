@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getConversationTimestampModel } from '@/utils/messageTimestamp'
+import { getConversationTimestampModel } from '@ragagent/shared-utils/messageTimestamp'
 
 const props = defineProps<{
   value?: unknown

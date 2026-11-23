@@ -181,9 +181,9 @@ import { clearCitationChunkCache } from '@/utils/citationChunkCache';
 import ChatReferencesDrawer from '@/components/ChatReferencesDrawer.vue';
 import ChatAttachmentPreviewDrawer from '@/components/ChatAttachmentPreviewDrawer.vue';
 import FollowUpSuggestions from '@/components/chat/FollowUpSuggestions.vue';
-import MessageTimestamp from '@/components/chat/MessageTimestamp.vue';
+import { MessageTimestamp } from '@ragagent/shared-ui';
 import ChatQuestionMinimap from '@/components/chat/ChatQuestionMinimap.vue';
-import { shouldShowConversationTimestamp } from '@/utils/messageTimestamp';
+import { shouldShowConversationTimestamp } from '@ragagent/shared-utils/messageTimestamp';
 import { recoverInterruptedTurn as runStreamRecovery } from '@/utils/streamRecovery';
 import ChatHeader from '@/components/ChatHeader.vue';
 import {

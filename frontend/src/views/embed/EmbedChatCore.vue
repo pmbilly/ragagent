@@ -161,8 +161,8 @@ import ChatReferencesDrawer from '@/components/ChatReferencesDrawer.vue'
 import { provideChatReferencesDrawer } from '@/composables/useChatReferencesDrawer'
 import { useEmbedChatSession } from '@/composables/useEmbedChatSession'
 import FollowUpSuggestions from '@/components/chat/FollowUpSuggestions.vue'
-import MessageTimestamp from '@/components/chat/MessageTimestamp.vue'
-import { shouldShowConversationTimestamp } from '@/utils/messageTimestamp'
+import { MessageTimestamp } from '@ragagent/shared-ui'
+import { shouldShowConversationTimestamp } from '@ragagent/shared-utils/messageTimestamp'
 import type { MessageSuggestionItem, MessageSuggestionSet } from '@/api/message-suggestion'
 
 provideChatReferencesDrawer()

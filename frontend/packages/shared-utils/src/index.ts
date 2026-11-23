@@ -9,3 +9,11 @@ export type { StorageKey } from './storageKeys.ts'
 export { activeLocale, setActiveI18n, tText } from './activeI18n.ts'
 export { getApiBaseUrl } from './api-base.ts'
 export { resolveEmbedBaseUrl } from './embedBaseUrl.ts'
+export {
+  applyMessageCreatedAt,
+  bindServerTurnTimestamps,
+  ensureMessageCreatedAt,
+  getConversationTimestampModel,
+  shouldShowConversationTimestamp,
+} from './messageTimestamp.ts'
+export * from './sessionGrouping.ts'

@@ -1,7 +1,7 @@
 // OpenAI-style sidebar: channel folders (IM / embed) + flat/date-grouped chats,
 // each bucket paginates independently via the API `source` param.
 
-import type { SessionForGrouping } from './sessionGrouping'
+import type { SessionForGrouping } from '@ragagent/shared-utils/sessionGrouping'
 
 export const SIDEBAR_BUCKET_PAGE_SIZE = 30
 

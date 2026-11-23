@@ -75,7 +75,7 @@ import {
   classifyDateBucket,
   groupSessionsByDate,
   type DateBucketKey,
-} from '@/components/sessionGrouping'
+} from '@ragagent/shared-utils/sessionGrouping'
 import type { EmbedVisitorSessionSummary } from '@/api/embed'
 
 const props = defineProps<{

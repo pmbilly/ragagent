@@ -110,7 +110,7 @@ test('embed 抽屉分区复用首页纯函数', () => {
   const drawer = readFileSync(join(SRC, 'views/embed/EmbedHistoryDrawer.vue'), 'utf8')
   assert.match(
     drawer,
-    /from '@\/components\/sessionGrouping'/,
+    /from '@ragagent\/shared-utils\/sessionGrouping'/,
     '抽屉必须复用首页 sessionGrouping（不重建分区逻辑）',
   )
   assert.match(drawer, /groupSessionsByDate\(/, '抽屉要用 groupSessionsByDate 按时间分区')

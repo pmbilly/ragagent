@@ -35,7 +35,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { SessionGroupMode } from './sessionGrouping'
+import type { SessionGroupMode } from '@ragagent/shared-utils/sessionGrouping'
 
 interface GroupModeItem {
   value: SessionGroupMode

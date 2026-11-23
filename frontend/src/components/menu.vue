@@ -225,7 +225,7 @@ import {
     removeSessionFromBuckets,
     type SidebarSessionBucket,
 } from './sessionSidebarBuckets';
-import type { SessionForGrouping } from './sessionGrouping';
+import type { SessionForGrouping } from '@ragagent/shared-utils/sessionGrouping';
 import { listAllEmbedChannels } from '@/api/embed/index';
 import {
     classifyDateBucket,
@@ -234,7 +234,7 @@ import {
     originGroupKey,
     resolveSessionOrigin,
     type DateBucketKey,
-} from './sessionGrouping';
+} from '@ragagent/shared-utils/sessionGrouping';
 import {
     DEFAULT_SESSION_BUCKET_KEY,
     buildSessionSourceOptions,
