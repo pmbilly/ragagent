@@ -29,6 +29,14 @@ import org.springframework.stereotype.Component;
  * 长调用超上限、计数器置位但子任务全部旁路失败）由它接住——没有这道网，
  * 一行就会永久停在 processing，用户侧只见一个永远转的圈。
  *
+
+ * <p><b>系统维护通道（显式声明）</b>：本类由 {@code ApplicationReadyEvent}（应用启动事件）
+ * 触发，执行的是<b>有意的全局维护</b>——启动恢复/超时清理需要覆盖全部租户的数据，
+ * SQL 不带 tenant 谓词属设计语义而非租户过滤遗漏。JdbcTemplate 直写绕开
+ * {@code TenantFilterGuard}（MyBatis 通道守卫）是本类与 guard 的既定边界，非 guard 失效。
+ * 若将来引入 PostgreSQL 行级安全（RLS），本类路径必须走 {@code 'system'} 哨兵
+ * （fail-closed 策略下不带谓词的 SQL 会被拒），见 W6 D2 量化报告。</p>
+ *
  * <h2>清扫 A：知识行（pending / processing / finalizing）</h2>
  * <p><b>两级判定</b>：{@code knowledges.updated_at} 只在 parse_status 迁移时推进，
  * 长阶段（大 PDF 解析、分块嵌入）可以跑一小时且状态不变，只看 updated_at 会误杀

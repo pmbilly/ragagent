@@ -17,6 +17,14 @@ import org.springframework.stereotype.Component;
  *
  * <p>应用重启后把卡在处理态的任务复位为失败，让前端不再显示永远转圈的行：</p>
  * <ol>
+
+ * <p><b>系统维护通道（显式声明）</b>：本类由 {@code ApplicationReadyEvent}（应用启动事件）
+ * 触发，执行的是<b>有意的全局维护</b>——启动恢复/超时清理需要覆盖全部租户的数据，
+ * SQL 不带 tenant 谓词属设计语义而非租户过滤遗漏。JdbcTemplate 直写绕开
+ * {@code TenantFilterGuard}（MyBatis 通道守卫）是本类与 guard 的既定边界，非 guard 失效。
+ * 若将来引入 PostgreSQL 行级安全（RLS），本类路径必须走 {@code 'system'} 哨兵
+ * （fail-closed 策略下不带谓词的 SQL 会被拒），见 W6 D2 量化报告。</p>
+ *
  * <li><b>知识解析</b>（仅未装配知识 Redis 面时）：parse_status ∈
  * {pending, processing, finalizing, deleting} 的行 → failed +
  * "Task interrupted due to application restart" + pending_subtasks_count=0。

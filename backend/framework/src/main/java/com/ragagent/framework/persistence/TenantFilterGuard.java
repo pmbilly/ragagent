@@ -37,6 +37,13 @@ import org.slf4j.LoggerFactory;
  * <p><b>表注册表</b>：由 migrations 推导（{@code V1__baseline.sql}：带 {@code tenant_id} 的 46 表
  * + {@code skills}；V4/V5 已折叠进 V1）。解析脚本输出直接粘贴，新增带租户列的表时同步维护。</p>
  */
+ *
+ * <p><b>系统维护通道（非本守卫失效）</b>：以下路径由 {@code ApplicationReadyEvent}
+ * 系统启动事件触发，执行有意的全局维护（启动恢复/超时清理），经 JdbcTemplate
+ * 直写绕开本守卫（MyBatis 通道）属既定边界，SQL 不带 tenant 谓词是设计语义：
+ * {@code config.StartupTaskRecovery}、{@code knowledge.recovery.KnowledgeStartupRecovery}、
+ * {@code knowledge.service.HousekeepingService}。若将来引入 PostgreSQL 行级安全（RLS），
+ * 这些路径必须走 {@code 'system'} 哨兵（fail-closed 策略下无 tenant 谓词的 SQL 会被拒）。</p>
 public class TenantFilterGuard implements InnerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(TenantFilterGuard.class);
