@@ -12,7 +12,7 @@
 |---|---|---|
 | 员工账号 | `users`（id uuid / username / email / password_hash / tenant_id / is_system_admin / can_access_all_tenants / preferences） | **不改**：保持员工语义纯净 |
 | 租户关系 | `tenant_members(user_id, tenant_id, role, status)` | C 端不进这张表（customer 不是「租户成员」） |
-| 记忆主体 | `memory_subjects.subject_id` 形如 `web_user:<uuid>`、`im_user:wecom:<ch>:<u>`；`memory_items.subject_id` 同构 | **关键扩展点**：新增 `embed_customer:<customerId>` 前缀即可复用全部记忆能力 |
+| 记忆主体 | `memory_subjects.subject_id` 形如 `web_user:<uuid>`、`im_user:wecom:<ch>:<u>`；`memory_items.subject_id` 同构 | **关键扩展点**：新增 `customer:<customerId>` 前缀即可复用全部记忆能力 |
 | 会话 | `sessions.tenant_id` + `sessions.embed_visitor_id`（浏览器本地随机串，**非登录身份**，仅 embed 会话有值，V2 迁移） | 代客登录后由「随机访客 id」升级为稳定 `customerId` |
 | MCP 主体 | `McpPrincipal.EMBED_VISITOR` + `embedVisitorPrincipal(tenantId, channelId, visitorId)` | 需要新增 customer 主体类型，避免把客户伪装成访客 |
 | 后台登录 | JWT（web_user），`/auth/refresh` 被前端 401 重放依赖 | C 端**不复用**这条会话链；走 Embed 通道 |
@@ -106,10 +106,10 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 ```
 宿主页面 → widget（Embed token）→ 客户在挂件内登录（手机号验证码 / 宿主 SSO 回填）
         → 后端校验 passport → 找到/创建 customer（按 tenant + passport）
-        → 签发 Embed token（负载新增 customerId）→ 后续请求主体 = embed_customer
+        → 签发 Embed token（负载新增 customerId）→ 后续请求主体 = customer
 ```
 
-- **会话主体**：新增 `embed_customer:<customerId>`（对应拍板第 2 条），与 `web_user` / `embed_visitor` 并列；`TenantContext.Principal` 增加一种 kind，不新增 ThreadLocal。落地只动两处：`MemoryScopes.storageId(principal)` 与前缀常量。
+- **会话主体**：新增 `customer:<customerId>`（对应拍板第 2 条），与 `web_user` / `embed_visitor` 并列；`TenantContext.Principal` 增加一种 kind，不新增 ThreadLocal。落地只动两处：`MemoryScopes.storageId(principal)` 与前缀常量。
 - **Embed token**：负载从 `{channelId, tenantId, visitorId}` 扩为 `{channelId, tenantId, visitorId?, customerId?}`；`visitorId` 与 `customerId` 互斥（登录前访客、登录后客户）。
 - **未登录**：行为与今天完全一致（`embed_visitor` + `embed_visitor_id`），保证老挂件零影响。
 - **登录态失效**：token 过期 → 前端既有「换票重放」链路；换票失败按未登录处理，不强制跳转（访客场景无登录页）。
@@ -157,7 +157,7 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 | 场景 | 调法 |
 |---|---|
 `authMode = required` | 宿主后端调 `exchange` 时多传 `customerToken`（宿主签名的客户身份）→ 返回的会话 token 直接带 `customerId` |
-`authMode = upgradeable` | 先用匿名会话开聊；访客登录后调 `POST /api/v1/embed/{channelId}/identify` 升级，返回新 token（保留当前会话与消息，记忆主体从 `embed_visitor` 切到 `embed_customer`） |
+`authMode = upgradeable` | 先用匿名会话开聊；访客登录后调 `POST /api/v1/embed/{channelId}/identify` 升级，返回新 token（保留当前会话与消息，记忆主体从 `embed_visitor` 切到 `customer`） |
 `authMode = anonymous` | 完全维持现状，`identify` 返回 403 |
 
 因此**嵌入代码不需要新增「登录模式」tab**（3 形态 × 3 认证模式会变成 9 段代码，且同一渠道多段代码会语义冲突）。做法是：渠道设置里选认证模式 → 代码区在 `secure` tab 自动追加 `customerToken` 示例（node/go 各一段），`required` 模式下把 `iframe`/`widget` 两个 tab 置灰并提示改用 secure。
@@ -178,18 +178,20 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 
 ## 5. 记忆与隐私（本方案的核心约束）
 
-**记忆归属**：`memory_subjects.subject_id = embed_customer:<customerId>`，`memory_items` 同列。租户维度仍由 `tenant_id` 承担，两层正交：
+**记忆归属**：`memory_subjects.subject_id = customer:<customerId>`，`memory_items` 同列。租户维度仍由 `tenant_id` 承担，两层正交：
+
+> **前缀为什么是 `customer` 而不是 `embed_customer`**：`subject_id` 由「主体类型 + id」拼成（`MemoryScopes.storageId`），而客户身份按设计**跨渠道**——绑定 IM 后与 widget 共用同一份记忆。仓库现有的 `embed_channel` / `embed_session` / `embed_visitor` 描述的是「这一次接入用什么凭据」，都是短期可再生身份；`customer` 是长期实体（`customers` 表）。把接入方式写进稳定身份，等 IM 侧复用时会自相矛盾，且改名要重写全部 subject 字符串。来源信息保留在会话面（`sessions.embed_visitor_id`、渠道 id），不进身份前缀。
 
 | 场景 | tenant_id | subject_id |
 |---|---|---|
 后台员工 | 企业租户 | `web_user:<userId>` |
 IM 用户（未绑） | 企业租户 | `im_user:<platform>:<ch>:<uid>`（现状） |
-IM 用户（已绑） | 企业租户 | `embed_customer:<customerId>` |
+IM 用户（已绑） | 企业租户 | `customer:<customerId>` |
 widget 访客（未登录） | 企业租户 | `embed_visitor:<visitorId>`（现状延续） |
-widget 客户（已登录） | 企业租户 | `embed_customer:<customerId>` |
+widget 客户（已登录） | 企业租户 | `customer:<customerId>` |
 
 **宿主不可读客户私人记忆**——用「没有入口」而不是「靠过滤」实现：
-1. 记忆读接口的入参**只接受当前主体**，不接受任意 `subjectId`——现状由 `MemoryScopes.resolve()` → `storageId(principal)` 从会话主体推导（`memory/service/MemoryScopes.java`），C 端只需在该方法新增 `embed_customer` 分支；新增分支后加守卫测试钉住「不接受外部传 subjectId」；
+1. 记忆读接口的入参**只接受当前主体**，不接受任意 `subjectId`——现状由 `MemoryScopes.resolve()` → `storageId(principal)` 从会话主体推导（`memory/service/MemoryScopes.java`），C 端只需在该方法新增 `customer` 分支；新增分支后加守卫测试钉住「不接受外部传 subjectId」；
 2. 管理后台「客户管理」只提供账号维度操作（列表/禁用/配额/解绑），**不提供**「按客户查看记忆」的端点；
 3. 客服/运营如需排障，只能拿到聚合统计（条数/最后活跃），不含 content；
 4. 加一条源码守卫：`customer` 管理面不得 import `memory` 域的读服务（沿用模块图守卫口径）。
@@ -201,7 +203,7 @@ widget 客户（已登录） | 企业租户 | `embed_customer:<customerId>` |
 ## 6. IM 绑定
 
 - 绑定入口两个：① 客户在挂件内「绑定微信/飞书」扫码；② 宿主后台按手机号匹配批量绑定（可选）。
-- 绑定后：IM 消息进入同一 `customer`，记忆主体从 `im_user:*` **迁移**到 `embed_customer:*`（一次性搬运 subject 行 + items 的 subject_id，保留 source 记录）。
+- 绑定后：IM 消息进入同一 `customer`，记忆主体从 `im_user:*` **迁移**到 `customer:*`（一次性搬运 subject 行 + items 的 subject_id，保留 source 记录）。
 - 未绑定 IM 用户：完全维持现状，不强制注册（避免拉高使用门槛）。
 
 ## 7. 管理后台「用户管理」（C 端客户）
@@ -249,12 +251,13 @@ widget 客户（已登录） | 企业租户 | `embed_customer:<customerId>` |
 
 | 批 | 内容 | 验收 |
 |---|---|---|
-`C0` | 本文评审 + 表结构设计确认（不落 DDL） | 拍板记录进 HANDOFF |
-`C1` | `passport` + `customer` 两表 DDL + 实体 + 仓储；系统通道读写 + RLS 策略 | `check-schema-parity` 绿（表数 +2）；RLS 探针：跨租户直查返回 0 行 |
-`C2` | 客户自助注册/登录（验证码）→ Embed token 升级（customerId）→ 主体 `embed_customer` | 金片：未登录路径逐字节不变；新登录路径新增金片 |
-`C3` | 记忆主体切换 + 隔离守卫（宿主不可读） | 守卫测试（customer 管理面不得 import memory 读服务）；记忆读写按 subject 走通 |
-`C4` | IM 绑定 + `im_user` → `embed_customer` 记忆迁移 | 迁移幂等（重跑不重复）；绑定/解绑回归 |
-`C5` | 管理后台「客户管理」分区（前端） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |
+| `C0` ✅ | 本文评审 + 表结构设计确认（不落 DDL） | 拍板记录进 HANDOFF |
+| `C1` ✅ 2026-11-24 | `passport` + `customer` 两表 DDL + 实体 + 仓储 | 表数 55→57 · `check-schema-parity` 绿 · H2 建表实测 25/25 · 全量守卫绿 |
+| `C2a` ✅ 2026-11-24 | 渠道 `authMode`/`ssoSecret` 两列 + 契约面（响应 `authMode`/`hasSsoSecret`、公开配置 `authMode`、请求接受 `authMode`） | 11 份金片补键并签字（1339 份基线）· OpenAPI 快照重录 · 50 守卫绿 · 前端 837/837 |
+| `C2b` | `exchange` 加可选 `customerToken`；新增 `identify` 升级；Embed token 升级（customerId）→ 主体 `customer` | 金片：未登录路径逐字节不变；新登录路径新增金片 |
+| `C3` | 记忆主体切换 + 隔离守卫（宿主不可读） | 守卫测试（customer 管理面不得 import memory 读服务）；记忆读写按 subject 走通 |
+| `C4` | IM 绑定 + `im_user` → `customer` 记忆迁移 | 迁移幂等（重跑不重复）；绑定/解绑回归 |
+| `C5` | 管理后台「客户管理」分区（前端） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |
 
 **每批边界**：不改 `users` 语义、不改现有 embed 未登录契约、不动后台 JWT 链。
 

@@ -873,6 +873,7 @@ public final class TestSchema {
                 "publish_token VARCHAR(64) NOT NULL DEFAULT ''," +
                 "allowed_origins VARCHAR NOT NULL DEFAULT '[]'," +
                 "welcome_message VARCHAR NOT NULL DEFAULT ''," +
+                "auth_mode VARCHAR(16) NOT NULL DEFAULT 'anonymous', sso_secret VARCHAR(128), sso_secret_prev VARCHAR(128)," +
                 "rate_limit_per_minute INTEGER NOT NULL DEFAULT 30," +
                 "rate_limit_per_day INTEGER NOT NULL DEFAULT 10000," +
                 "primary_color VARCHAR(32) NOT NULL DEFAULT ''," +

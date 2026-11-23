@@ -8,9 +8,11 @@
     "allowedOrigins": [
       "*"
     ],
+    "authMode": "anonymous",
     "createdAt": "<ts>",
     "defaultLocale": "",
     "enabled": true,
+    "hasSsoSecret": false,
     "hasWebhookSecret": false,
     "headerTitleMode": "channel",
     "id": "<uuid>",

@@ -26,8 +26,8 @@ public final class EmbedChannelRows {
      * <p>键序显式钉住：{@code publishToken} 上的 {@code NON_NULL} 会让 Jackson 2 把它提前，
      * 不能依赖声明序（契约金片按文本锁）。</p>
      */
-    @JsonPropertyOrder({"agentId", "allowFileUpload", "allowWebSearch", "allowedOrigins", "createdAt",
-        "defaultLocale", "enabled", "hasWebhookSecret", "headerTitleMode", "id", "launcherIcon",
+    @JsonPropertyOrder({"agentId", "allowFileUpload", "allowWebSearch", "allowedOrigins", "authMode", "createdAt",
+        "defaultLocale", "enabled", "hasSsoSecret", "hasWebhookSecret", "headerTitleMode", "id", "launcherIcon",
         "name", "pageTitle", "primaryColor", "publishToken", "rateLimitPerDay", "rateLimitPerMinute",
         "showSuggestedQuestions", "showThinking", "tenantId", "updatedAt", "webhookUrl",
         "welcomeMessage", "widgetPosition"})
@@ -36,9 +36,11 @@ public final class EmbedChannelRows {
             boolean allowFileUpload,
             boolean allowWebSearch,
             List<String> allowedOrigins,
+            String authMode,
             OffsetDateTime createdAt,
             String defaultLocale,
             boolean enabled,
+            boolean hasSsoSecret,
             boolean hasWebhookSecret,
             String headerTitleMode,
             String id,
@@ -79,9 +81,11 @@ public final class EmbedChannelRows {
                 ch.isAllowFileUpload(),
                 ch.isAllowWebSearch(),
                 originsJson(EmbedChannelService.allowedOriginsList(ch)),
+                EmbedChannelService.normalizeAuthMode(ch.getAuthMode()),
                 ch.getCreatedAt(),
                 ch.getDefaultLocale(),
                 ch.isEnabled(),
+                ch.getSsoSecret() != null && !ch.getSsoSecret().isEmpty(),
                 ch.getWebhookSecret() != null && !ch.getWebhookSecret().isEmpty(),
                 EmbedChannelService.normalizeHeaderTitleMode(ch.getHeaderTitleMode()),
                 ch.getId(),

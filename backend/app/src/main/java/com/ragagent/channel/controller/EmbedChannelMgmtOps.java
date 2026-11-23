@@ -53,6 +53,7 @@ final class EmbedChannelMgmtOps {
         input.setPrimaryColor(EmbedChannelController.orEmpty(req.primaryColor()));
         input.setPageTitle(EmbedChannelController.orEmpty(req.pageTitle()));
         input.setHeaderTitleMode(EmbedChannelController.orEmpty(req.headerTitleMode()));
+        input.setAuthMode(req.authMode());
         input.setShowSuggestedQuestions(!Boolean.FALSE.equals(req.showSuggestedQuestions()));
         input.setShowThinking(Boolean.TRUE.equals(req.showThinking()));
         input.setWidgetPosition(EmbedChannelController.orEmpty(req.widgetPosition()));
@@ -122,6 +123,7 @@ final class EmbedChannelMgmtOps {
         cmd.primaryColor = req.primaryColor();
         cmd.pageTitle = req.pageTitle();
         cmd.headerTitleMode = req.headerTitleMode();
+        cmd.authMode = req.authMode();
         cmd.widgetPosition = req.widgetPosition();
         cmd.agentId = req.agentId();
         cmd.enabled = req.enabled();

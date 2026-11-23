@@ -15,7 +15,7 @@
 
 **下一步待办（按优先级，唯一来源）**：
 1. **前端拆分收尾**：发版后做生产冒烟（console 主界面 + `/embed/:channelId` 挂件 + 宿主 iframe 嵌入），并核对首屏体积（挂件独立构建后入口块 549 kB，需用真实网络瀑布确认不比拆分前差）。
-3. **C 端客户域实施（C2 起）**——方案已评审并落地 C1：[c-end-customer-domain-2026-11-23.md](plans/c-end-customer-domain-2026-11-23.md)。**C1 已完成**（两表 DDL + 实体 + 仓储，表数 55→57）。下一步 C2：渠道 `authMode`/`ssoSecret` 配置 + `exchange` 加 `customerToken` + `identify` 端点 + 主体 `embed_customer`。
+3. **C 端客户域实施（C2 起）**——方案已评审并落地 C1：[c-end-customer-domain-2026-11-23.md](plans/c-end-customer-domain-2026-11-23.md)。**C1 已完成**（两表 DDL + 实体 + 仓储，表数 55→57）。下一步 C2：渠道 `authMode`/`ssoSecret` 配置 + `exchange` 加 `customerToken` + `identify` 端点 + 主体 `customer`。
 4. **存量 266 个手写类型按域渐进替换**（auth→knowledge→session，消费 packages/api-client 的生成类型）。
 
 **挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起，触发=SaaS 强度隔离拍板或 guard 系统性失效证据）；Sa-Token 3-B（触发=C 端登录立项/多端会话管理需求）；JobRunr WP5（触发=多实例部署/api-worker 角色拆分）。
@@ -118,13 +118,15 @@
 | **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | ✅ 2026-11-23 |
 | **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | S1 ✅ · S2 ✅ · S3 ✅ · S4 ✅；**S5 跳过**（无共享 store）；**S6a/S6b/S6c ✅ · S7 ✅** 2026-11-23（前端拆分 S0~S7 全部完成，剩发版冒烟） |
 | **FS-S6** | 建 apps/console + apps/widget | 同上 §3 | 待开工 |
+| **C2a** | 2026-11-24 | **渠道认证模式的契约面**：V5 迁移给 `embed_channels` 加 `auth_mode`（默认 anonymous）/`sso_secret`/`sso_secret_prev`（两把并存支持轮换）；响应行新增 `authMode` 与 `hasSsoSecret`（`@JsonPropertyOrder` 键序钉死，secret 本身 `@JsonIgnore` 不出 JSON）；公开配置 `/embed/{id}/config` 增 `authMode`；创建/更新请求接受 `authMode`（不在支持清单内回落 anonymous，与 headerTitleMode 同口径）。**契约同步**：11 份金片补键并重新签字（响应 +2 键、配置 +1 键），OpenAPI 快照重录，前端 `AuthMode` 类型同步 | `mvn -B process-test-classes` 绿（50 守卫）· 渠道包 + OpenAPI **6/6** · 前端 type-check 0 错 · 前端 **837/837** · 金片签字 1339 份（变更 11 份） |
 | **C1** | 2026-11-24 | **C 端两表落库**：`migrations/versioned/V4__customer_accounts.sql` 建 `passports`（kind+identifier 唯一，未软删行）与 `customers`（tenant_id+passport_id 唯一、tenant+status 列表索引）；实体与仓储入 `com.ragagent.customer`（`Passport`/`Customer` + 两个 `@Mapper`，查询显式带 `deleted_at IS NULL` 与 `tenant_id`）；`TestSchema` 同步两表与清理；域登记进 `capability-kinds.json`（`control`）并补齐 package-info 四要素。**顺带修复前端拆分后的守卫锚点**（S6 时只跑了前端闸门，后端守卫残留红）：`gen-domain-index.py` 的前端路径改多根（apps/console + apps/widget + packages/*/src）、`check-tool-registry.py` 的 `tool-capabilities.ts` 改多锚，三份架构索引文档重新生成 | 表数 **55→57** · `check-schema-parity` 绿 · H2 建表实测（`DataSourceRepositoryTest` **25/25**）· `mvn -B process-test-classes` **BUILD SUCCESS**（50 守卫全绿） |
 | **C-拍板 3** | 2026-11-24 | **入口与登录模式两问定稿**：① 客户管理放 **设置 → 工作区 → 成员管理之后**（`/platform/settings?section=customers`，可见性同 members，不新增顶级侧栏项）；② 登录模式做成**渠道级配置** `authMode`（anonymous / upgradeable / required）+ `ssoSecret`（两把可轮换），**不新增嵌入式代码 tab**——现有 `secure` tab 就是宿主后端换票，`exchange` 加可选 `customerToken`、另加 `identify` 用于匿名升级；`required` 时 iframe/widget 两个 tab 置灰 | 文档更新（方案新增 §3.0、§4.2 补「与 secure 换票的关系」、§7 补入口位置、§9 C2/C5 收敛） |
 | **C-拍板 2** | 2026-11-24 | **C 端三项拍板 + 管理面清单**：① 一期只做**宿主 SSO 回填**（宿主后端用渠道密钥签发短期 token，`identify` 端点验签+防重放；失败降级匿名不报错；身份归一到 `passport(kind=host_sso, identifier="{tenantId}:{sub}")`）；② 删除 customer **同步硬删记忆**（会话/消息默认保留，可选一并删；删后同一宿主用户新建 customer）；③ **不做**客服排障通道；④ 新增「用户管理（客户管理）」菜单，功能限定为账号与统计维度（列表/详情/禁用/配额/IM 绑定/删除/批量/审计），明确不含记忆与会话内容读取 | 文档更新（方案 §4.2 新增、§7 重写、§10 拍板落定、§9 批次 C2/C5 收敛） |
-| **C-方案** | 2026-11-23 | **C 端客户域方案落盘**（docs-only）：passport（全局身份，不挂租户/RLS）+ customer（租户内客户，挂 RLS）+ customer_im_binding（IM 绑定）三表；记忆主体新增 `embed_customer:<customerId>`，落地只动 `MemoryScopes.storageId(principal)` 与前缀常量（实测该方法是记忆主体的唯一推导入口）；「宿主不可读客户私人记忆」用「没有入口」实现（记忆读接口不接受外部 subjectId + 客户管理面不提供记忆读取端点 + 源码守卫）；分批 C0~C5（方案 → 两表 DDL/RLS → 代客登录与 Embed token 升级 → 记忆主体切换 → IM 绑定迁移 → 管理面） | 无代码改动 · 文档 1 新增 1 索引更新 |
+| **C-方案** | 2026-11-23 | **C 端客户域方案落盘**（docs-only）：passport（全局身份，不挂租户/RLS）+ customer（租户内客户，挂 RLS）+ customer_im_binding（IM 绑定）三表；记忆主体新增 `customer:<customerId>`，落地只动 `MemoryScopes.storageId(principal)` 与前缀常量（实测该方法是记忆主体的唯一推导入口）；「宿主不可读客户私人记忆」用「没有入口」实现（记忆读接口不接受外部 subjectId + 客户管理面不提供记忆读取端点 + 源码守卫）；分批 C0~C5（方案 → 两表 DDL/RLS → 代客登录与 Embed token 升级 → 记忆主体切换 → IM 绑定迁移 → 管理面） | 无代码改动 · 文档 1 新增 1 索引更新 |
 | **FS-S7** | 部署切换（先同 nginx 两静态目录）+ 生产冒烟（console 主界面 + /embed/:channelId 挂件） | 同上 §3/§8 | 待开工 |
 | **C-END** | C 端域预研：按蓝图 D21 独立体系写完整方案（passport+customer 两表、widget 代客登录、IM 绑定、宿主不可读客户私人记忆） | WP3 文档「C 端账号体系拍板」节 | ✅ 2026-11-23（方案 + 三轮拍板） |
 | **C1** | passport + customer 两表 DDL + 实体 + 仓储（域登记 `control`；RLS 随全量批） | 方案 §9 | ✅ 2026-11-24 |
+| **C2a** | 渠道 `authMode`/`ssoSecret` 两列 + 契约面（响应两字段、公开配置、请求字段、金片签字、OpenAPI 快照） | 方案 §3.0/§9 | ✅ 2026-11-24 |
 | **TYPE-xxx** | 存量 266 个手写类型按域渐进替换（auth→knowledge→session），消费 packages/api-client 生成类型 | W5 文档 §0 渐进策略 | 待开工 |
 
 **挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起）；Sa-Token 3-B；JobRunr WP5。触发条件见各方案文档。
@@ -397,7 +399,7 @@ app             1489 件（17 个业务域 + config 装配根）
 | `docs/internal/plans/shared-dissolution-execution-2026-11-21.md` | **当前主线**：`shared` 解散执行计划（153 个业务词汇的唯一归属总表 · 6 个 WP · 守卫平移清单） |
 | `docs/internal/plans/frontend-split-prework-2026-11-23.md` | **当前主线（前端拆分实施）**：console/widget 双应用预研（共享面矩阵 · S0~S7 迁移 · §8 测试验证 L1~L6 · 拍板 P1~P4） |
 | `docs/internal/plans/sa-token-migration-2026-11-22.md` | WP3 Sa-Token 计划（已评审拆分为 W1 已做 + 3-B 缓做）+ **C 端账号体系拍板**节（D21 独立体系） |
-| `docs/internal/plans/c-end-customer-domain-2026-11-23.md` | **C 端客户域方案**：passport/customer/customer_im_binding 三表 · 主体 `embed_customer` · 记忆隔离边界 · C0~C5 分批 |
+| `docs/internal/plans/c-end-customer-domain-2026-11-23.md` | **C 端客户域方案**：passport/customer/customer_im_binding 三表 · 主体 `customer` · 记忆隔离边界 · C0~C5 分批 |
 | `docs/internal/plans/quality-gates-and-security-headers-2026-11-23.md` | WPQ 质量硬门批方案与执行台账（已收官） |
 | `docs/internal/plans/frontend-type-generation-w5-2026-11-23.md` | W5 前端类型生成方案与收官台账（含 packages/ 落点拍板 A + 双应用终态约束） |
 | `docs/internal/plans/w6-rls-quantify-first-2026-11-23.md` + `w6-d2-quantification-report-2026-11-23.md` | W6 RLS 量化先行方案 + D2 核查报告（拍板 C+，RLS 全量批挂起） |

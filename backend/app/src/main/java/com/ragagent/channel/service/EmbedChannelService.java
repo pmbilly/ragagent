@@ -40,6 +40,11 @@ public class EmbedChannelService {
 
     public static final String DEFAULT_WIDGET_POSITION = "bottom-right";
     public static final String DEFAULT_HEADER_TITLE_MODE = "channel";
+    public static final String AUTH_MODE_ANONYMOUS = "anonymous";
+    public static final String AUTH_MODE_UPGRADEABLE = "upgradeable";
+    public static final String AUTH_MODE_REQUIRED = "required";
+    private static final Set<String> SUPPORTED_AUTH_MODES =
+            Set.of(AUTH_MODE_ANONYMOUS, AUTH_MODE_UPGRADEABLE, AUTH_MODE_REQUIRED);
     private static final int DEFAULT_RATE_PER_MINUTE = 30;
     private static final int DEFAULT_RATE_PER_DAY = 10000;
     private static final Set<String> SUPPORTED_LOCALES = Set.of(
@@ -74,6 +79,12 @@ public class EmbedChannelService {
     public static String normalizeWidgetPosition(String position) {
         String trimmed = position == null ? "" : position.trim();
         return SUPPORTED_WIDGET_POSITIONS.contains(trimmed) ? trimmed : DEFAULT_WIDGET_POSITION;
+    }
+
+    /** 客户登录模式：不在支持清单里 → anonymous（与渠道默认一致）。 */
+    public static String normalizeAuthMode(String mode) {
+        String trimmed = mode == null ? "" : mode.trim();
+        return SUPPORTED_AUTH_MODES.contains(trimmed) ? trimmed : AUTH_MODE_ANONYMOUS;
     }
 
     public static String normalizeHeaderTitleMode(String mode) {
@@ -248,6 +259,7 @@ public class EmbedChannelService {
         ch.setPrimaryColor(trim(req.getPrimaryColor()));
         ch.setPageTitle(trim(req.getPageTitle()));
         ch.setHeaderTitleMode(normalizeHeaderTitleMode(req.getHeaderTitleMode()));
+        ch.setAuthMode(normalizeAuthMode(req.getAuthMode()));
         ch.setShowSuggestedQuestions(req.isShowSuggestedQuestions());
         ch.setShowThinking(req.isShowThinking());
         ch.setWidgetPosition(normalizeWidgetPosition(req.getWidgetPosition()));
@@ -309,6 +321,9 @@ public class EmbedChannelService {
         ch.setPrimaryColor(trim(cmd.primaryColor));
         ch.setPageTitle(trim(cmd.pageTitle));
         ch.setHeaderTitleMode(normalizeHeaderTitleMode(cmd.headerTitleMode));
+        if (cmd.authMode != null) {
+            ch.setAuthMode(normalizeAuthMode(cmd.authMode));
+        }
         if (cmd.showSuggested != null) {
             ch.setShowSuggestedQuestions(cmd.showSuggested);
         }
@@ -377,6 +392,7 @@ public class EmbedChannelService {
         public String primaryColor;
         public String pageTitle;
         public String headerTitleMode;
+        public String authMode;
         public String widgetPosition;
         public String agentId;
         public Boolean enabled;
@@ -555,6 +571,7 @@ public class EmbedChannelService {
         n.put("primaryColor", ch.getPrimaryColor());
         n.put("pageTitle", ch.getPageTitle());
         n.put("headerTitleMode", normalizeHeaderTitleMode(ch.getHeaderTitleMode()));
+        n.put("authMode", normalizeAuthMode(ch.getAuthMode()));
         n.put("showSuggestedQuestions", ch.isShowSuggestedQuestions());
         n.put("showThinking", ch.isShowThinking());
         ArrayNode originArr = n.putArray("allowedOrigins");

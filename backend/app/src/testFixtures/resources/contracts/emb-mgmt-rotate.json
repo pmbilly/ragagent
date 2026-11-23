@@ -10,9 +10,11 @@
       "*.b.example.com",
       "https://c.example.com"
     ],
+    "authMode": "anonymous",
     "createdAt": "<ts>",
     "defaultLocale": "zh-CN",
     "enabled": true,
+    "hasSsoSecret": false,
     "hasWebhookSecret": false,
     "headerTitleMode": "channel",
     "id": "<uuid>",

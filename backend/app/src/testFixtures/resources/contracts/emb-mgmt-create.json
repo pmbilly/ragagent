@@ -9,9 +9,11 @@
       "https://a.example.com",
       "*.b.example.com"
     ],
+    "authMode": "anonymous",
     "createdAt": "<ts>",
     "defaultLocale": "zh-CN",
     "enabled": true,
+    "hasSsoSecret": false,
     "hasWebhookSecret": false,
     "headerTitleMode": "session",
     "id": "<uuid>",

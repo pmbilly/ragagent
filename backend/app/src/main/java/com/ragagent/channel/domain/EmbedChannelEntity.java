@@ -78,6 +78,16 @@ public class EmbedChannelEntity {
     @JsonIgnore
     private String webhookSecret;
 
+    /** 客户登录模式：anonymous / upgradeable / required。 */
+    private String authMode;
+
+    /** 宿主后端签发客户身份的密钥；与 prev 并存支持轮换，均不出 JSON。 */
+    @JsonIgnore
+    private String ssoSecret;
+
+    @JsonIgnore
+    private String ssoSecretPrev;
+
     private String launcherIcon;
 
     private OffsetDateTime createdAt;
@@ -128,6 +138,12 @@ public class EmbedChannelEntity {
     public void setWebhookUrl(String webhookUrl) { this.webhookUrl = webhookUrl; }
     public String getWebhookSecret() { return webhookSecret; }
     public void setWebhookSecret(String webhookSecret) { this.webhookSecret = webhookSecret; }
+    public String getAuthMode() { return authMode; }
+    public void setAuthMode(String authMode) { this.authMode = authMode; }
+    public String getSsoSecret() { return ssoSecret; }
+    public void setSsoSecret(String ssoSecret) { this.ssoSecret = ssoSecret; }
+    public String getSsoSecretPrev() { return ssoSecretPrev; }
+    public void setSsoSecretPrev(String ssoSecretPrev) { this.ssoSecretPrev = ssoSecretPrev; }
     public String getLauncherIcon() { return launcherIcon; }
     public void setLauncherIcon(String launcherIcon) { this.launcherIcon = launcherIcon; }
     public OffsetDateTime getCreatedAt() { return createdAt; }

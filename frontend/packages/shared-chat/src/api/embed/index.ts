@@ -22,6 +22,7 @@ export interface EmbedChannel {
   launcherIcon?: string
   pageTitle?: string
   headerTitleMode?: HeaderTitleMode
+  authMode?: AuthMode
   showSuggestedQuestions?: boolean
   showThinking?: boolean
   widgetPosition?: WidgetPosition
@@ -29,6 +30,7 @@ export interface EmbedChannel {
   allowFileUpload?: boolean
   defaultLocale?: string
   webhookUrl?: string
+  hasSsoSecret?: boolean
   hasWebhookSecret?: boolean
   publishToken?: string
   createdAt: string
@@ -49,6 +51,7 @@ export interface EmbedChannelPublicConfig {
   launcherIcon: string
   pageTitle: string
   headerTitleMode: HeaderTitleMode | ''
+  authMode: AuthMode
   showSuggestedQuestions: boolean
   showThinking: boolean
   widgetPosition: WidgetPosition | ''
@@ -98,6 +101,9 @@ export interface EmbedChannelStats {
 }
 
 export type HeaderTitleMode = 'channel' | 'session'
+
+/** 客户登录模式：仅访客 / 访客可升级 / 必须登录。 */
+export type AuthMode = 'anonymous' | 'upgradeable' | 'required'
 export type WidgetPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
 
 /** Prefix of short-lived embed session tokens minted by the backend. */

@@ -15,8 +15,8 @@
 
 对第二阶段 C 端域的含义（与本文 §6.1 扩展路径一致）：
 1. 客户账号实体=passport + customer（独立两张表，不是 users.kind）；
-2. 登录端点 `StpEmbedUtil.login(customerId)`（第三号位锚），会话主体新增 `embed_customer:{customerId}`（不是 web_user）；
-3. widget 代客登录：宿主建 customer 账号 + 签发 Embed token，会话主体从 `embed_visitor` 升级为 `embed_customer`——记忆挂 customerId（稳定持久）；
+2. 登录端点 `StpEmbedUtil.login(customerId)`（第三号位锚），会话主体新增 `customer:{customerId}`（不是 web_user）；
+3. widget 代客登录：宿主建 customer 账号 + 签发 Embed token，会话主体从 `embed_visitor` 升级为 `customer`——记忆挂 customerId（稳定持久）；
 4. **IM 绑定**：IM 平台 user_id ↔ customer 账号映射（不是 users.id）——绑定后 IM 与 widget 同一客户记忆互通；
 5. 管理后台"客户管理"分区（与成员管理并列）：管 customer 账号（列表/禁用/配额）；**隐私边界**：宿主可管客户账号但不可直接读客户私人记忆（默认仅客户本人可见）。
 
@@ -177,7 +177,7 @@ HANDOFF/overview 鉴权叙事重写、route-policy-map 终态、本计划 §7 �
 
 蓝图第二阶段「客户」域给 C 端发登录能力时，扩展动作全部是**加法**，与本批决定零冲突：
 
-1. 客户账号实体（第二阶段新域落库，**D21 两层：passport 全局身份不带 tenant_id 走系统通道、customer 租户表挂 RLS——数据严格按租户隔离，身份只打通不共享**）；2. 登录端点调 `StpEmbedUtil.login(customerId)`——**启用本批已立的第三号位锚**，token/会话/续期/踢下线设施现成；3. 统一注册器加一段 C 端规则；4. `TenantContext.PrincipalTypes` 加 `embed_customer` 类型常量。匿名渠道访问与客户登录访问可并存于同一挂件（独立 token-name、独立会话空间）。
+1. 客户账号实体（第二阶段新域落库，**D21 两层：passport 全局身份不带 tenant_id 走系统通道、customer 租户表挂 RLS——数据严格按租户隔离，身份只打通不共享**）；2. 登录端点调 `StpEmbedUtil.login(customerId)`——**启用本批已立的第三号位锚**，token/会话/续期/踢下线设施现成；3. 统一注册器加一段 C 端规则；4. `TenantContext.PrincipalTypes` 加 `customer` 类型常量。匿名渠道访问与客户登录访问可并存于同一挂件（独立 token-name、独立会话空间）。
 
 **结构约定（执行约束）**：SaInterceptor 主体分派 lambda 按主体类型显式分支、注册器按体系分段——**新账号体系加入时只新增分支与段落，不改既有分支**。匿名历史并入客户账号是 session 域业务数据迁移，与鉴权框架无关，届时单独立项。
 
