@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { StorageKeys } from '../utils/storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import type { RouteLocationNormalized } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDeploymentCapabilitiesStore } from '@/stores/deploymentCapabilities'

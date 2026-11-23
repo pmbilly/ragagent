@@ -1,5 +1,5 @@
 import { MessagePlugin } from "tdesign-vue-next";
-import { tText } from '@/utils/activeI18n';
+import { tText } from '@ragagent/shared-utils/activeI18n';
 import { shouldRejectKnowledgeFileType } from "./fileTypeVerification";
 
 // 声明全局运行时配置类型

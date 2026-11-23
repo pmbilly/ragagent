@@ -1,6 +1,6 @@
 import { get, post, put, unwrapEnvelope } from '../../utils/request';
-import { StorageKeys } from '../../utils/storageKeys'
-import { tText } from '@/utils/activeI18n'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
+import { tText } from '@ragagent/shared-utils/activeI18n'
 
 const t = (key: string) => tText(key)
 

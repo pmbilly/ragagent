@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { nextTick } from "vue";
 import { BUILTIN_QUICK_ANSWER_ID, BUILTIN_SMART_REASONING_ID } from "@/api/agent";
-import { getApiBaseUrl } from "@/utils/api-base";
+import { getApiBaseUrl } from "@ragagent/shared-utils/api-base";
 import { isAgentStreamAgentId } from "@/utils/agent-mode";
 import { loadAndReconcileSettings } from "@/stores/settingsStorage";
 

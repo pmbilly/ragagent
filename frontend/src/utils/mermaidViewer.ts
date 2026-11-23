@@ -2,7 +2,7 @@
  * Mermaid 图表全屏查看器
  * 支持：点击放大、滚轮缩放、鼠标拖拽、高清导出
  */
-import { tText } from '@/utils/activeI18n';
+import { tText } from '@ragagent/shared-utils/activeI18n';
 
 /**
  * 下载 SVG 为 PNG 图片（使用实际渲染尺寸）

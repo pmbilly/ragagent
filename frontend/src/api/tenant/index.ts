@@ -1,5 +1,5 @@
 import { del, get, post, put } from '@/utils/request'
-import { tText } from '@/utils/activeI18n'
+import { tText } from '@ragagent/shared-utils/activeI18n'
 
 const t = (key: string) => tText(key)
 

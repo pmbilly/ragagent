@@ -1,4 +1,4 @@
-import { StorageKeys } from './storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 /**
  * Shared access-token refresh used by both axios and the chat SSE client.
  *

@@ -15,7 +15,7 @@ import 'tdesign-vue-next/es/style/index.css'
 import '@/assets/theme/theme.css'
 import { installTDesignIconOfflineGuard } from '@/utils/tdesign-icon-offline'
 import i18n from './i18n/embed'
-import { setActiveI18n } from '@/utils/activeI18n'
+import { setActiveI18n } from '@ragagent/shared-utils/activeI18n'
 import EmbedPage from '@/views/embed/EmbedPage.vue'
 import ProtectedResourcePreview from '@/components/ProtectedResourcePreview.vue'
 

@@ -1,4 +1,4 @@
-import { StorageKeys } from './storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 /**
  * 受保护文件（provider:// / resource:// 等）的访问上下文。
  *

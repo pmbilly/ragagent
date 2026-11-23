@@ -2,7 +2,7 @@
  * Tool Icons Utility
  * Maps tool names and match types to icons for better UI display
  */
-import { tText } from '@/utils/activeI18n'
+import { tText } from '@ragagent/shared-utils/activeI18n'
 
 const t = (key: string) => tText(key)
 

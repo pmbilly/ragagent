@@ -1,5 +1,5 @@
 import { computed, onMounted, ref } from 'vue'
-import { getApiBaseUrl } from '@/utils/api-base'
+import { getApiBaseUrl } from '@ragagent/shared-utils/api-base'
 
 type WeKnoraDesktopWindow = Window & {
   __RAGAGENT_API_BASE__?: string

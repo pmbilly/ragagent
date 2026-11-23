@@ -1,0 +1,18 @@
+{
+  "name": "@ragagent/shared-utils",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RagAgent 前端公共工具（本地存储键、当前 i18n 访问器、API 基址、嵌入基址）；无应用状态、无框架组件",
+  "exports": {
+    ".": "./src/index.ts",
+    "./storageKeys": "./src/storageKeys.ts",
+    "./activeI18n": "./src/activeI18n.ts",
+    "./api-base": "./src/api-base.ts",
+    "./embedBaseUrl": "./src/embedBaseUrl.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

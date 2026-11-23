@@ -1,10 +1,10 @@
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { StorageKeys } from '../../utils/storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { ref, onUnmounted } from 'vue';
 import { generateRandomString } from '@/utils/index';
 import type { MentionedItem } from '@/types/mention';
-import { activeLocale, tText } from '@/utils/activeI18n';
-import { getApiBaseUrl } from '@/utils/api-base';
+import { activeLocale, tText } from '@ragagent/shared-utils/activeI18n';
+import { getApiBaseUrl } from '@ragagent/shared-utils/api-base';
 import {
   sanitizeStreamRequestBody,
   type StreamRequestMeta,

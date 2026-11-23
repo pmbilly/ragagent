@@ -14,9 +14,9 @@
  * SSE（text/event-stream）原样透传。
  */
 import { createApiClient } from '../../packages/api-client/src/client'
-import { getApiBaseUrl } from '@/utils/api-base'
-import { activeLocale } from '@/utils/activeI18n'
-import { StorageKeys } from '@/utils/storageKeys'
+import { getApiBaseUrl } from '@ragagent/shared-utils/api-base'
+import { activeLocale } from '@ragagent/shared-utils/activeI18n'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 
 export const generatedApiClient = createApiClient({
   baseUrl: getApiBaseUrl(),

@@ -7,7 +7,7 @@
 
 /** 受保护音视频引用：local://…/exports/xxx.mp4（含 storage://backend/local://…）。 */
 import { getCachedProtectedFile } from './protectedFileCache';
-import { tText } from './activeI18n';
+import { tText } from '@ragagent/shared-utils/activeI18n';
 
 export const PROTECTED_VIDEO_REF =
   /^(?:local|resource|storage|minio|cos|tos|s3|oss|ks3|obs):\/\/.*\.(?:mp4|mov|m4v|webm|mkv)(?:[?#].*)?$/i;

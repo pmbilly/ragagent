@@ -1,4 +1,4 @@
-import { StorageKeys } from '../utils/storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 /**
  * Shared localStorage utilities for per-user UI preferences (theme, fonts).
  *

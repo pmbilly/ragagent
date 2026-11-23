@@ -1,5 +1,5 @@
 import { createApp } from "vue";
-import { StorageKeys } from './utils/storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { createPinia } from "pinia";
 import App from "./App.vue";
 import router from "./router";
@@ -15,7 +15,7 @@ import "@/components/css/chat-hljs-dark.less";
 // Without it the scroller computes 0 height and renders no items.
 import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 import i18n from "./i18n";
-import { setActiveI18n } from "@/utils/activeI18n";
+import { setActiveI18n } from "@ragagent/shared-utils/activeI18n";
 import { initTheme } from "@/composables/useTheme";
 import { initFont } from "@/composables/useFont";
 import { installTDesignIconOfflineGuard } from "@/utils/tdesign-icon-offline";

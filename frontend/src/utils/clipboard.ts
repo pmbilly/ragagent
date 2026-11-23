@@ -1,5 +1,5 @@
 import { MessagePlugin } from 'tdesign-vue-next'
-import { tText } from '@/utils/activeI18n'
+import { tText } from '@ragagent/shared-utils/activeI18n'
 
 /**
  * Copy text to the clipboard, falling back to a hidden textarea +

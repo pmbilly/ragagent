@@ -7,7 +7,7 @@
 // 用一次 full navigation 把所有 store / SSE / 请求都重置一遍。
 
 import { updateMyPreferences } from '@/api/auth'
-import { StorageKeys } from './storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 
 const SAFE_FALLBACK_PATH = '/platform/knowledge-bases'
 

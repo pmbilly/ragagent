@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { StorageKeys } from '../utils/storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { ref, watch } from 'vue'
 import { useAuthStore } from './auth'
 

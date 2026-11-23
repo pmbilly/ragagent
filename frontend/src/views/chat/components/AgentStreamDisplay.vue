@@ -594,7 +594,7 @@ import { useUIStore } from '@/stores/ui';
 import { useSettingsStore } from '@/stores/settings';
 import { useAuthStore } from '@/stores/auth';
 import { useI18n } from 'vue-i18n';
-import { tText } from '@/utils/activeI18n';
+import { tText } from '@ragagent/shared-utils/activeI18n';
 import { hydrateProtectedFileImages, clearProtectedFileFailureCache, sanitizeMarkdownHTML } from '@/utils/security';
 import {
   artifactIndexFromEventTarget,

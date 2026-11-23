@@ -1,5 +1,5 @@
 import { get, post, put, del } from '@/utils/request'
-import { resolveEmbedBaseUrl } from '@/utils/embedBaseUrl'
+import { resolveEmbedBaseUrl } from '@ragagent/shared-utils/embedBaseUrl'
 
 /**
  * 渠道管理视图（§14.9m E1 后：键名＝服务端实体字段名；响应是**裸对象/裸数组**，

@@ -1,6 +1,6 @@
 import { post, get, put } from '@/utils/request'
 import type { TenantInfo } from '../tenant'
-import { tText } from '@/utils/activeI18n'
+import { tText } from '@ragagent/shared-utils/activeI18n'
 
 const t = (key: string) => tText(key)
 

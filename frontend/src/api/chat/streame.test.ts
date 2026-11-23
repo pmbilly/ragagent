@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { StorageKeys } from '../../utils/storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { after, before, mock, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createServer, type ViteDevServer } from 'vite'
@@ -23,7 +23,7 @@ before(async () => {
         options.onopen?.({ ok: true, status: 200 });
       }`,
     '@/utils/index': `export const generateRandomString = () => 'test-request';`,
-    '@/utils/activeI18n': `export const tText = key => key; export const activeLocale = () => 'zh-CN';`,
+    '@ragagent/shared-utils/activeI18n': `export const tText = key => key; export const activeLocale = () => 'zh-CN';`,
   }
   server = await createServer({
     configFile: false,

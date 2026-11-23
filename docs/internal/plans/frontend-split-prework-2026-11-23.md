@@ -1,6 +1,6 @@
 # 前端拆分预研（console / widget 双应用）——侦察与设计方案
 
-- **日期**：2026-11-23　**状态**：预研完成，待评审（评审通过才进入实施）
+- **日期**：2026-11-23　**状态**：已评审并实施 —— **S0 / S1 / S2 已完成**（2026-11-23），S3 待开工
 - **上游**：蓝图 D10（第二阶段 console/widget 双应用）；W5 已交付的 api-client（双应用公共底座）
 - **性质**：**侦察 + 设计**（本文件不含实施代码，实施按拍板后另行立项）
 
@@ -59,9 +59,9 @@ frontend/                              （现 frontend/ 整体迁移为 workspac
 
 | 步 | 内容 | 验收 |
 |---|---|---|
-| **S0** | 根 package.json 加 `workspaces: ["apps/*", "packages/*"]`，`npm install` 重算锁文件 | 锁文件重算后构建 + 819 测试全绿（依赖版本无漂移） |
-| **S1** | 抽 `packages/request`（axios 封装 + Embed token 通道保留），console 与 widget 的 `src/utils/request` 改为包名导入 | 两应用 type-check + 构建 + 测试绿 |
-| **S2** | 抽 `packages/shared-utils`（activeI18n/storageKeys/api-base/embedBaseUrl 等） | 同上 |
+| **S0** ✅ 2026-11-23 | 根 package.json 加 `workspaces: ["apps/*", "packages/*"]`，`npm install` 重算锁文件 | 锁文件重算后构建 + 819 测试全绿（依赖版本无漂移）。**实测**：根锁 +325/-0 行（既有 443 条零改写）· type-check 0 错 · 819/819 · build 绿 · api-client typecheck/test 5/5/check:api 绿 · `npm ci` 重装复跑全绿 |
+| **S1** ✅ 2026-11-23 | 抽 `packages/request`（axios 封装 + Embed token 通道保留），console 与 widget 的 `src/utils/request` 改为包名导入 | 两应用 type-check + 构建 + 测试绿。**实测**：机制入包（`createHttpClient` + 双拦截器 + `envelope`），11 项易变来源构造注入；`src/utils/request.ts` 收薄为 40 行装配适配器，**37 个消费点仍从 `@/utils/request` 取用**（包名导入发生在装配层；apps 拆分后每应用各留一份装配）；根测试 **837/837**（app 814 + api-client 5 + request 18）· type-check 0 错 · build 绿且主包体积与 S0 一致（3328.54 kB） · 锁文件 +11/-0 · 两条扫描守卫重锚并实测可红 |
+| **S2** ✅ 2026-11-23 | 抽 `packages/shared-utils`（activeI18n/storageKeys/api-base/embedBaseUrl 等） | 同上。**实测**：四件入包 + 子路径导出；33 文件 42 处导入改包名；837 测试守恒 · type-check 0 错 · build 主包 3328.54 kB · 锁 +8/-0 · `npm ci` 复跑绿 |
 | **S3** | 抽 `packages/shared-i18n`（console 与 embed 两套文案 + embedLocale 守卫随迁） | 同上 + embedLocale.test.ts 绿 |
 | **S4** | 抽 `packages/shared-ui`（ProtectedResourcePreview 等共享组件） | 同上 |
 | **S5** | 抽 `packages/shared-stores`（auth store，登录态来源按应用注入） | 同上 + 两应用登录态冒烟 |

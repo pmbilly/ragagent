@@ -1,4 +1,4 @@
-import { tText } from '@/utils/activeI18n';
+import { tText } from '@ragagent/shared-utils/activeI18n';
 import { buildMermaidBlockHtml, buildMermaidLoadingHtml } from '@/utils/markdownEnhancements';
 import {
   injectCachedMermaidSvg as injectCachedMermaidSvgHtml,

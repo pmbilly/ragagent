@@ -1,5 +1,5 @@
 import { get, post, postUpload, put, del } from '../../utils/request';
-import { tText } from '@/utils/activeI18n'
+import { tText } from '@ragagent/shared-utils/activeI18n'
 import { ModelInUseError, modelInUseErrorFromRequest } from './modelUsage'
 
 export * from './modelUsage'

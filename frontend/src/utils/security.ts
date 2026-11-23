@@ -5,7 +5,7 @@
 import DOMPurify from 'dompurify';
 import { applyProtectedFile, responseFileName, RESOURCE_PREVIEW_EVENT, type LoadedProtectedFile } from './protectedResource.ts';
 import { findPosterImage, upgradeProtectedMediaRefs } from './protectedMedia.ts';
-import { tText } from './activeI18n';
+import { tText } from '@ragagent/shared-utils/activeI18n';
 import {
   type ProtectedFileLoadResult,
   protectedFileBlobCache,

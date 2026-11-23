@@ -9,10 +9,10 @@
  * 对调用方而言导出面不变：`src/api/**` 与 store 仍从 `@/utils/request` 取用。
  */
 import { createHttpClient, unwrapEnvelope, type WithStatus } from '@ragagent/request'
-import { StorageKeys } from './storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { generateRandomString, MAX_FILE_SIZE_MB } from './index'
-import { activeLocale, tText } from '@/utils/activeI18n'
-import { getApiBaseUrl } from './api-base'
+import { activeLocale, tText } from '@ragagent/shared-utils/activeI18n'
+import { getApiBaseUrl } from '@ragagent/shared-utils/api-base'
 import {
   forceReloginRedirect,
   isEmbedPage,

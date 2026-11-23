@@ -215,7 +215,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, nextTick, onMounted, onBeforeUnmount, computed } from 'vue'
-import { StorageKeys } from '../../utils/storageKeys'
+import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { useRoute, useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useRoleLabel } from '@/composables/useRoleLabel'
