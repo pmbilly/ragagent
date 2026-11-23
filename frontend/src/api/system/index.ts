@@ -17,7 +17,7 @@ export async function createPlatformAPIKey(
   return await post('/api/v1/system/admin/api-keys', payload) as unknown as CreatedTenantAPIKey
 }
 
-export async function deletePlatformAPIKey(keyId: number): Promise<void> {
+export async function deletePlatformAPIKey(keyId: string): Promise<void> {
   await del(`/api/v1/system/admin/api-keys/${keyId}`)
 }
 

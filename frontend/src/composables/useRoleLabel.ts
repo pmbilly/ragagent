@@ -59,11 +59,11 @@ export function useHomeTenant() {
     const n = Number(raw)
     return Number.isFinite(n) && n > 0 ? n : null
   })
-  const activeTenantId = computed<number | null>(() => authStore.effectiveTenantId)
+  const activeTenantId = computed<string | null>(() => authStore.effectiveTenantId)
   const isHomeTenantActive = computed(() => {
     const home = homeTenantId.value
     const active = activeTenantId.value
-    return home !== null && active !== null && home === active
+    return home !== null && active !== null && String(home) === active
   })
   const isHomeTenant = (id: number | string | null | undefined): boolean => {
     if (id === null || id === undefined || id === '') return false

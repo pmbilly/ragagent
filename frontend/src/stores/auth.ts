@@ -35,7 +35,7 @@ export const useAuthStore = defineStore('auth', () => {
   const refreshToken = ref<string>('')
   const knowledgeBases = ref<KnowledgeBaseInfo[]>([])
   const currentKnowledgeBase = ref<KnowledgeBaseInfo | null>(null)
-  const selectedTenantId = ref<number | null>(null)
+  const selectedTenantId = ref<string | null>(null)
   const selectedTenantName = ref<string | null>(null)
   const allTenants = ref<TenantInfo[]>([])
   // memberships lists every tenant the user can authenticate into,
@@ -83,7 +83,7 @@ export const useAuthStore = defineStore('auth', () => {
   const currentTenantName = computed(() => {
     const tid =
       selectedTenantId.value !== null && selectedTenantId.value !== undefined
-        ? String(selectedTenantId.value)
+        ? selectedTenantId.value
         : tenant.value?.id
         ? String(tenant.value.id)
         : ''
@@ -142,7 +142,7 @@ export const useAuthStore = defineStore('auth', () => {
   const currentTenantRole = computed(() => {
     const tid =
       selectedTenantId.value !== null && selectedTenantId.value !== undefined
-        ? String(selectedTenantId.value)
+        ? selectedTenantId.value
         : tenant.value?.id
         ? String(tenant.value.id)
         : ''
@@ -181,7 +181,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const effectiveTenantId = computed(() => {
     // 如果选择了其他空间，使用选择的空间ID，否则使用用户默认空间ID
-    return selectedTenantId.value || (tenant.value?.id ? Number(tenant.value.id) : null)
+    return selectedTenantId.value || (tenant.value?.id ?? null)
   })
 
   // 操作方法
@@ -265,13 +265,13 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  const setSelectedTenant = (tenantId: number | null, tenantName: string | null = null) => {
+  const setSelectedTenant = (tenantId: string | null, tenantName: string | null = null) => {
     const previousTenantId = selectedTenantId.value
     const tenantChanged = previousTenantId !== tenantId
     selectedTenantId.value = tenantId
     selectedTenantName.value = tenantName
     if (tenantId !== null) {
-      localStorage.setItem(StorageKeys.selectedTenantId, String(tenantId))
+      localStorage.setItem(StorageKeys.selectedTenantId, tenantId)
       if (tenantName) {
         localStorage.setItem(StorageKeys.selectedTenantName, tenantName)
       }
@@ -516,7 +516,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (storedSelectedTenantId) {
       try {
-        selectedTenantId.value = Number(storedSelectedTenantId)
+        selectedTenantId.value = storedSelectedTenantId || null
         if (storedSelectedTenantName) {
           selectedTenantName.value = storedSelectedTenantName
         }

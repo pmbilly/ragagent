@@ -108,7 +108,7 @@ const syncOIDCUserContext = async () => {
   const activeIdNum = tenant?.id != null ? Number(tenant.id) : NaN
   const homeIdNum = user.tenantId != null ? Number(user.tenantId) : NaN
   if (Number.isFinite(activeIdNum) && Number.isFinite(homeIdNum) && activeIdNum !== homeIdNum) {
-    authStore.setSelectedTenant(activeIdNum, tenant?.name || null)
+    authStore.setSelectedTenant(String(activeIdNum), tenant?.name || null)
   } else {
     authStore.setSelectedTenant(null, null)
   }

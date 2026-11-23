@@ -183,7 +183,7 @@ export async function createInvitation(
  */
 export async function revokeInvitation(
   tenantId: number,
-  invId: number,
+  invId: string,
 ): Promise<SimpleResponse> {
   // 后端 204 无体（§2.1）；适配成既有的 success 契约
   await del(`/api/v1/tenants/${tenantId}/invitations/${invId}`)
@@ -231,7 +231,7 @@ export async function getMyPendingInvitationCount(): Promise<PendingCountRespons
  * then refresh memberships in the auth store.
  * Backend: POST /api/v1/me/invitations/:invId/accept (authenticated).
  */
-export async function acceptInvitation(invId: number): Promise<AcceptInvitationResponse> {
+export async function acceptInvitation(invId: string): Promise<AcceptInvitationResponse> {
   // 后端 200 裸 {membership,tenantName}（§2.1）；适配成既有的 success/data 契约
   const resp = (await post(
     `/api/v1/me/invitations/${invId}/accept`,
@@ -259,7 +259,7 @@ export async function acceptInvitationByToken(
  * Decline one of MY pending invitations.
  * Backend: POST /api/v1/me/invitations/:invId/decline (authenticated).
  */
-export async function declineInvitation(invId: number): Promise<SimpleResponse> {
+export async function declineInvitation(invId: string): Promise<SimpleResponse> {
   // 后端 204 无体（§2.1）；适配成既有的 success 契约
   await post(`/api/v1/me/invitations/${invId}/decline`)
   return { success: true }

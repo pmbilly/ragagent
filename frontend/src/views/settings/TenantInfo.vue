@@ -395,7 +395,7 @@ async function deleteCurrentTenant() {
         const switchingToHome =
           homeTenantId.value !== null && homeTenantId.value === next.tenantId
         const name = next.tenantName?.trim() || `#${next.tenantId}`
-        authStore.setSelectedTenant(next.tenantId, name)
+        authStore.setSelectedTenant(String(next.tenantId), name)
         stashTenantSwitchToast({
           name,
           role: formatRole(next.role) || undefined,

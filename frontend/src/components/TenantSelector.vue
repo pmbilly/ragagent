@@ -106,7 +106,7 @@ const selectedTenantId = computed(() => authStore.selectedTenantId)
 // authStore.tenant.id —— 那是当前激活空间，会随 X-Tenant-ID 切换；用它
 // 当 home 会让「切回 home」分支错判，详见 useHomeTenant() 注释。
 const defaultTenantId = computed(() =>
-  authStore.user?.tenantId ? Number(authStore.user.tenantId) : null,
+  authStore.user?.tenantId ? String(authStore.user.tenantId) : null,
 )
 
 const currentTenantId = computed(() => {
@@ -130,7 +130,7 @@ const hasMore = computed(() => {
   return tenants.value.length < total.value
 })
 
-const isSelected = (tenantId: number) => {
+const isSelected = (tenantId: string) => {
   return currentTenantId.value === tenantId
 }
 
@@ -164,7 +164,7 @@ const clearSearch = () => {
   loadTenants()
 }
 
-const selectTenant = (tenantId: number) => {
+const selectTenant = (tenantId: string) => {
   // 找到选中的空间信息
   const selectedTenant = tenants.value.find(t => t.id === tenantId)
 
@@ -176,7 +176,7 @@ const selectTenant = (tenantId: number) => {
   // 退而求其次从 memberships 上挑名字。注意不要回退到 authStore.tenant?.name
   // —— 那是当前激活空间的名字，在 active != home 的会话里就是 peer 的名字。
   const homeNameFallback = switchingToHome
-    ? (authStore.memberships ?? []).find((m) => Number(m.tenantId) === tenantId)?.tenantName
+    ? (authStore.memberships ?? []).find((m) => String(m.tenantId) === tenantId)?.tenantName
       || null
     : null
   authStore.setSelectedTenant(tenantId, selectedTenant?.name || homeNameFallback || null)
@@ -187,7 +187,7 @@ const selectTenant = (tenantId: number) => {
   // Cross-tenant superusers may not have a membership row in the target
   // tenant; in that case skip the role line rather than show a misleading
   // empty/raw value.
-  const membership = (authStore.memberships ?? []).find((m) => Number(m.tenantId) === tenantId)
+  const membership = (authStore.memberships ?? []).find((m) => String(m.tenantId) === tenantId)
   const roleLabel = membership ? formatRole(membership.role) : ''
   // Toast 在 reload 后由 App.vue 弹出（直接在这里弹会被 hard reload 干掉）。
   stashTenantSwitchToast({
@@ -199,7 +199,7 @@ const selectTenant = (tenantId: number) => {
   // it). Fire-and-forget, but race it against the existing 500ms grace
   // window so most writes finish before the hard reload tears the page
   // down. 切换空间后跳转到新空间下安全的入口（详见 tenantSwitch.ts 注释）。
-  const persist = persistLastActiveTenantPreference(switchingToHome ? null : tenantId)
+  const persist = persistLastActiveTenantPreference(switchingToHome ? null : Number(tenantId))
   Promise.race([persist, new Promise((r) => setTimeout(r, 500))])
     .finally(() => navigateAfterTenantSwitch())
 }
@@ -293,7 +293,7 @@ const onTenantCreated = async (newTenant: TenantInfo) => {
   authStore.setSelectedTenant(newTenant.id, newTenant.name)
   // Newly-created tenant becomes the user's "last active" so re-login
   // lands here. Race against the existing grace window before reload.
-  const persist = persistLastActiveTenantPreference(newTenant.id)
+  const persist = persistLastActiveTenantPreference(Number(newTenant.id))
   Promise.race([persist, new Promise((r) => setTimeout(r, 300))])
     .finally(() => navigateAfterTenantSwitch())
 }

@@ -219,7 +219,7 @@ export async function createTenantAPIKey(
 /** 更新已创建租户 API Key 的授权范围和其他可配置属性。 */
 export async function updateTenantAPIKey(
   tenantId: number,
-  keyId: number,
+  keyId: string,
   payload: UpdateTenantAPIKeyPayload,
 ): Promise<TenantAPIKey> {
   try {
@@ -232,7 +232,7 @@ export async function updateTenantAPIKey(
 
 export async function deleteTenantAPIKey(
   tenantId: number,
-  keyId: number,
+  keyId: string,
 ): Promise<void> {
   try {
     const response = await del(`/api/v1/tenants/${tenantId}/api-keys/${keyId}`)

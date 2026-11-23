@@ -463,7 +463,7 @@ const persistLoginResponse = async (response: any, skipRedirect = false) => {
     const activeIdNum = Number(activeTenant?.id)
     const homeIdNum = Number(homeTenantIdRaw)
     if (Number.isFinite(activeIdNum) && Number.isFinite(homeIdNum) && activeIdNum !== homeIdNum) {
-      authStore.setSelectedTenant(activeIdNum, activeTenant?.name || null)
+      authStore.setSelectedTenant(String(activeIdNum), activeTenant?.name || null)
     } else {
       authStore.setSelectedTenant(null, null)
     }

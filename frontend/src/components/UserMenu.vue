@@ -341,7 +341,7 @@ const openCreateTenantDialog = () => {
 const onTenantCreated = async (newTenant: TenantInfo) => {
   await authStore.refreshFromAuthMe()
   authStore.setSelectedTenant(newTenant.id, newTenant.name)
-  const persist = persistLastActiveTenantPreference(newTenant.id)
+  const persist = persistLastActiveTenantPreference(Number(newTenant.id))
   Promise.race([persist, new Promise((r) => setTimeout(r, 300))])
     .finally(() => navigateAfterTenantSwitch())
 }
@@ -404,7 +404,7 @@ const switchToTenant = (m: Membership) => {
   // 让下次干净重登能正确回到 home。
   const home = homeTenantId.value
   const switchingToHome = home !== null && home === m.tenantId
-  authStore.setSelectedTenant(m.tenantId, tenantDisplayName(m))
+  authStore.setSelectedTenant(String(m.tenantId), tenantDisplayName(m))
   closeAll()
   // Toast 在 reload 后由 App.vue 弹出（直接在这里弹会被 hard reload 干掉）。
   stashTenantSwitchToast({

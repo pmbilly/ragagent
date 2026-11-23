@@ -1530,7 +1530,7 @@ async function saveAPIKeyConfiguration() {
   }
 }
 
-function confirmDeleteAPIKey(id: number) {
+function confirmDeleteAPIKey(id: string) {
   const dialog = DialogPlugin.confirm({
     header: t('integrations.api.deleteApiKey'),
     body: t('integrations.api.deleteApiKeyConfirm'),
@@ -1544,7 +1544,7 @@ function confirmDeleteAPIKey(id: number) {
   })
 }
 
-async function deleteScopedAPIKey(id: number) {
+async function deleteScopedAPIKey(id: string) {
   await deleteTenantAPIKey(tenantId.value, id)
   MessagePlugin.success(t('integrations.api.deleteApiKeySuccess'))
   await loadAPIKeys()

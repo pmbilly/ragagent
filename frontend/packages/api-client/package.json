@@ -1,0 +1,21 @@
+{
+  "name": "@ragagent/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAPI 生成的 RagAgent API 客户端（schema.d.ts 由 backend/app/target/openapi.json 生成，勿手改）",
+  "scripts": {
+    "gen:api": "node scripts/generate.mjs",
+    "check:api": "node scripts/check-drift.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --experimental-strip-types --test src/client.test.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "openapi-typescript": "^7.6.1",
+    "typescript": "^5.7.0"
+  }
+}
