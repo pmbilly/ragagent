@@ -60,6 +60,7 @@ RUN npm run build
 FROM nginx:1.30.3-alpine@sha256:0d3b80406a13a767339fbe2f41406d6c7da727ab89cf8fae399e81f780f814d1
 
 COPY --from=builder /frontend/dist /usr/share/nginx/html
+COPY --from=builder /frontend/dist-widget /usr/share/nginx/widget
 
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 

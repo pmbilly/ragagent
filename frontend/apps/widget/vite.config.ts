@@ -41,6 +41,8 @@ export default defineConfig({
   build: {
     // 挂件产物独立成目录，S7 部署时由 nginx 与服务端 console 产物并列
     outDir: fileURLToPath(new URL('../../dist-widget', import.meta.url)),
+    // 与 console 的 /assets/ 分开，避免两套产物在同一 nginx 目录下撞名
+    assetsDir: 'embed-assets',
     emptyOutDir: true,
     modulePreload: {
       resolveDependencies(_filename, deps, { hostId }) {
