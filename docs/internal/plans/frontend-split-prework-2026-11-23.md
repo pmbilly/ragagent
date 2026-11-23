@@ -1,6 +1,6 @@
 # 前端拆分预研（console / widget 双应用）——侦察与设计方案
 
-- **日期**：2026-11-23　**状态**：已评审并实施 —— **S0~S4 已完成**（2026-11-23），S5 待开工
+- **日期**：2026-11-23　**状态**：已评审并实施 —— **S0~S4 已完成、S5 跳过、S6a 已完成、S6b 回退待重做**（2026-11-23）
 - **上游**：蓝图 D10（第二阶段 console/widget 双应用）；W5 已交付的 api-client（双应用公共底座）
 - **性质**：**侦察 + 设计**（本文件不含实施代码，实施按拍板后另行立项）
 
@@ -65,7 +65,9 @@ frontend/                              （现 frontend/ 整体迁移为 workspac
 | **S3** ✅ 2026-11-23 | 抽 `packages/shared-i18n`（console 与 embed 两套文案 + embedLocale 守卫随迁） | 同上 + embedLocale.test.ts 绿。**实测**：22 文件入包；文案拆 `console-locales` / `embed-locales` 两个模块（合成一个会把 2.3 MB 后台语言包拖进挂件首屏，实测共享块 515→2864 KB，拆开后分块与 S2 逐项一致）；审计工具留应用侧只改数据来源；837 测试守恒 · build main 3328.54 / embed 196.82 kB · 锁 +11/-0 |
 | **S4** ✅ 2026-11-23 | 抽 `packages/shared-ui`（ProtectedResourcePreview 等共享组件） | 同上。**实测**：入包 `PicturePreview` + `MessageTimestamp`（跨包 `.vue` 经 barrel 解析，vue-tsc/vite 双绿）；纯工具 `messageTimestamp` / `sessionGrouping` 下沉 shared-utils；`FollowUpSuggestions`（依赖 app API DTO 类型）、`ChatReferencesDrawer`（router+composable）、`ProtectedResourcePreview`（拉 document-preview 深链）、`EmbedInputField`（embed 专用）留 app 并记录理由；837 守恒 · build +0.09 kB · 锁 +14/-0 |
 | **S5** | 抽 `packages/shared-stores`（auth store，登录态来源按应用注入） | 同上 + 两应用登录态冒烟 |
-| **S6** | 建 `apps/console`（现 frontend/ 主体移入）与 `apps/widget`（embed 族移入） | 两应用独立构建产物 + 部署冒烟 |
+| **S6a** ✅ 2026-11-23 | 建 `apps/console`：现 frontend/ 主体移入，产物仍 `frontend/dist` | 837/837 · type-check 0 · build 117 文件、main/embed/tdesign 体积与 S4 逐项一致 |
+| **S6b** ⚠️ 回退 2026-11-23 | 抽 `packages/shared-chat`：依赖闭包实测 widget 150 = 共享 129 + widget 独有 21，console 独有 241 | 首试完成 130 文件抽取与引用改写，但约 30 个守卫/测试因 `src/` 路径、`ssrLoadModule('/src/...')`、`@import '@/...'` 文本断言、mock 键名而红 ⇒ 回退。**重做顺序**：先把扫描守卫改吃"双根 readSource"，再按目录分片（api → utils → composables → views/chat） |
+| **S6c** | 建 `apps/widget`（21 文件 + embed.html） | 两应用独立构建产物 + 部署冒烟 |
 | **S7** | 部署切换：nginx 同服务两静态目录（console/dist + widget/dist） | 生产冒烟（console 主界面 + `/embed/:channelId` 挂件） |
 
 **原则**：**先抽 packages（S1~S5）再建 apps（S6）**——共享面先就位，apps 的 import 迁移只是换包名；每步独立提交、独立验证，任何一步失败只回滚该步。
