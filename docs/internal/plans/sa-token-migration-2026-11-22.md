@@ -7,6 +7,19 @@
 
 ---
 
+## C 端账号体系拍板（2026-11-23，第二阶段前置决策）
+
+**拍板：C 端账号按蓝图 D21 独立体系**——passport 全局身份（不带 tenant_id，走系统通道）+ customer 租户表（挂 RLS，数据严格按租户隔离）。**不合并进 users 表**（评审时讨论过 users 加 kind 的合一方案，已否决）。
+
+理由：users 表保持员工/后台用户语义纯净；RBAC 角色下限永不与 C 端混淆（customer 不可能有租户成员角色）；C 端语义独立可扩展（未来 C 端专属字段不污染 users）。
+
+对第二阶段 C 端域的含义（与本文 §6.1 扩展路径一致）：
+1. 客户账号实体=passport + customer（独立两张表，不是 users.kind）；
+2. 登录端点 `StpEmbedUtil.login(customerId)`（第三号位锚），会话主体新增 `embed_customer:{customerId}`（不是 web_user）；
+3. widget 代客登录：宿主建 customer 账号 + 签发 Embed token，会话主体从 `embed_visitor` 升级为 `embed_customer`——记忆挂 customerId（稳定持久）；
+4. **IM 绑定**：IM 平台 user_id ↔ customer 账号映射（不是 users.id）——绑定后 IM 与 widget 同一客户记忆互通；
+5. 管理后台"客户管理"分区（与成员管理并列）：管 customer 账号（列表/禁用/配额）；**隐私边界**：宿主可管客户账号但不可直接读客户私人记忆（默认仅客户本人可见）。
+
 ## 评审结论与拆分拍板（2026-11-23，先于下文一切批次）
 
 **评审实测修正**：规则表实测 **375** 条 addRule（本文写 373）+ **291** 条 registerGin（写 290）；`TenantContext` 为 **8** 个 ThreadLocal（写 7，多 requestId）。jjwt 主码影响面仅 4 个文件（JwtService/UserSessionOps/UserService/TenantAPIPrincipalController）。蓝图 D20 的否决理由「权限规则散落难测试」在当前仓库已由集中策略表 + `check-route-policy.py` + auth 22 测试类 + 1422 金片解决。
