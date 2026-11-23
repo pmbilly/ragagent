@@ -1,0 +1,172 @@
+# C 端客户域方案（passport + customer 独立体系）
+
+- **日期**：2026-11-23　**状态**：方案（待评审，未开工）
+- **上游拍板**：蓝图 D21「C 端账号独立体系」；`sa-token-migration-2026-11-22.md` 的「C 端账号体系拍板」节（passport+customer 两表、widget 代客登录、IM 绑定、宿主不可读客户私人记忆）
+- **性质**：本文件只做设计，不含实施代码；实施按 §9 分批立项
+
+---
+
+## 1. 现状锚点（实测，2026-11-23）
+
+| 面 | 现状 | 对 C 端的影响 |
+|---|---|---|
+| 员工账号 | `users`（id uuid / username / email / password_hash / tenant_id / is_system_admin / can_access_all_tenants / preferences） | **不改**：保持员工语义纯净 |
+| 租户关系 | `tenant_members(user_id, tenant_id, role, status)` | C 端不进这张表（customer 不是「租户成员」） |
+| 记忆主体 | `memory_subjects.subject_id` 形如 `web_user:<uuid>`、`im_user:wecom:<ch>:<u>`；`memory_items.subject_id` 同构 | **关键扩展点**：新增 `embed_customer:<customerId>` 前缀即可复用全部记忆能力 |
+| 会话 | `sessions.tenant_id` + `sessions.embed_visitor_id`（浏览器本地随机串，**非登录身份**，仅 embed 会话有值，V2 迁移） | 代客登录后由「随机访客 id」升级为稳定 `customerId` |
+| MCP 主体 | `McpPrincipal.EMBED_VISITOR` + `embedVisitorPrincipal(tenantId, channelId, visitorId)` | 需要新增 customer 主体类型，避免把客户伪装成访客 |
+| 后台登录 | JWT（web_user），`/auth/refresh` 被前端 401 重放依赖 | C 端**不复用**这条会话链；走 Embed 通道 |
+
+结论：**记忆与会话的隔离维度已经存在**（subject_id / tenant_id），C 端域不需要重建存储层，只需要一套正确的身份与授权语义。
+
+## 2. 目标与边界
+
+**目标**
+1. 客户有稳定身份：一次注册，跨会话/跨设备/跨 IM 记忆连续。
+2. 宿主（企业租户）能管客户账号，但**读不到**客户私人记忆。
+3. IM 与 widget 的同一客户共享一份记忆。
+
+**边界**
+- 不动 `users` 表、不动现有后台登录与 RBAC 语义（拍板已否决「users 加 kind」的合一方案）。
+- 不改现有 C 端 HTTP 契约：仍走 `/api/v1/embed/**`，Embed token 仍是访客唯一凭据。
+- 新表新 DDL 属第二阶段，本方案给出字段但不含迁移脚本。
+
+## 3. 数据模型（两表 + 一张绑定表）
+
+### 3.1 `passport`（全局身份，不带 tenant_id）
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+`id` | varchar(36) PK | 全局唯一身份 id |
+`kind` | varchar(16) | `phone` / `email` / `im` / `anonymous`（匿名可后续绑定升级） |
+`identifier` | varchar(255) | 规范化后的登录标识（手机号 E.164 / 小写邮箱 / `平台:渠道:用户id`） |
+`credential_hash` | varchar(255) NULL | 密码或验证码凭据（IM/无密码登录为 NULL） |
+`status` | varchar(16) | `active` / `disabled` |
+`created_at` / `updated_at` / `deleted_at` | timestamptz | 标准三列 |
+- **唯一约束**：`(kind, identifier) WHERE deleted_at IS NULL`。
+- **不带 tenant_id**：一个自然人可以在多个租户下都有 customer 记录（见下），身份是全局的。
+- 走系统通道读写（与 `users` 的系统管理员操作同款），**不挂 RLS**。
+
+### 3.2 `customer`（租户内客户，挂 RLS）
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+`id` | varchar(36) PK | customerId（会话、记忆主体都用它） |
+`tenant_id` | integer NOT NULL | 归属租户（RLS 维度） |
+`passport_id` | varchar(36) NOT NULL | 指向 passport |
+`display_name` | varchar(255) NULL | 宿主可改；客人可改 |
+`avatar` | varchar(500) NULL | |
+`status` | varchar(16) | `active` / `disabled`（宿主可禁用） |
+`quota` | jsonb | 宿主配的用量配额（会话数/消息数/存储），空表示不限 |
+`created_at` / `updated_at` / `deleted_at` | timestamptz | |
+- **唯一约束**：`(tenant_id, passport_id) WHERE deleted_at IS NULL`（同一人在同一租户只有一个 customer）。
+- **RLS 策略**：`tenant_id = current_setting('app.tenant_id')::int`，与现有租户表一致；跨租户只能走系统通道。
+
+### 3.3 `customer_im_binding`（IM 绑定）
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+`id` | bigint PK | |
+`tenant_id` | integer NOT NULL | |
+`customer_id` | varchar(36) NOT NULL | |
+`platform` | varchar(32) | `wecom` / `feishu` / `dingtalk` / …（与 `im` 域已有的平台枚举一致） |
+`channel_id` | varchar(64) | IM 渠道 id（同一平台多渠道路由） |
+`platform_user_id` | varchar(128) | IM 侧用户 id |
+`status` / `created_at` / `updated_at` | | 解绑用软删 |
+- 唯一约束：`(tenant_id, platform, channel_id, platform_user_id) WHERE deleted_at IS NULL`。
+- 一客户可绑多渠道；一渠道用户只能绑一个 customer。
+
+## 4. 身份与会话
+
+### 4.1 widget 代客登录（不自建密码体系）
+
+沿用现有 Embed 通道，只把「访客」升级为「客户」：
+
+```
+宿主页面 → widget（Embed token）→ 客户在挂件内登录（手机号验证码 / 宿主 SSO 回填）
+        → 后端校验 passport → 找到/创建 customer（按 tenant + passport）
+        → 签发 Embed token（负载新增 customerId）→ 后续请求主体 = embed_customer
+```
+
+- **会话主体**：新增 `embed_customer:<customerId>`（对应拍板第 2 条），与 `web_user` / `embed_visitor` 并列；`TenantContext.Principal` 增加一种 kind，不新增 ThreadLocal。落地只动两处：`MemoryScopes.storageId(principal)` 与前缀常量。
+- **Embed token**：负载从 `{channelId, tenantId, visitorId}` 扩为 `{channelId, tenantId, visitorId?, customerId?}`；`visitorId` 与 `customerId` 互斥（登录前访客、登录后客户）。
+- **未登录**：行为与今天完全一致（`embed_visitor` + `embed_visitor_id`），保证老挂件零影响。
+- **登录态失效**：token 过期 → 前端既有「换票重放」链路；换票失败按未登录处理，不强制跳转（访客场景无登录页）。
+
+### 4.2 为什么不用 Sa-Token 3-B
+
+3-B（jjwt→Sa-Token + Redis 会话）的触发条件之一是「C 端登录立项」。本方案**刻意可以不含服务端会话**：客户身份由 Embed token（短 TTL）+ passport 校验构成，与后台 JWT 链互不干扰。若后续需要多端会话管理（强制下线/设备列表），再把 3-B 作为独立批次。
+
+## 5. 记忆与隐私（本方案的核心约束）
+
+**记忆归属**：`memory_subjects.subject_id = embed_customer:<customerId>`，`memory_items` 同列。租户维度仍由 `tenant_id` 承担，两层正交：
+
+| 场景 | tenant_id | subject_id |
+|---|---|---|
+后台员工 | 企业租户 | `web_user:<userId>` |
+IM 用户（未绑） | 企业租户 | `im_user:<platform>:<ch>:<uid>`（现状） |
+IM 用户（已绑） | 企业租户 | `embed_customer:<customerId>` |
+widget 访客（未登录） | 企业租户 | `embed_visitor:<visitorId>`（现状延续） |
+widget 客户（已登录） | 企业租户 | `embed_customer:<customerId>` |
+
+**宿主不可读客户私人记忆**——用「没有入口」而不是「靠过滤」实现：
+1. 记忆读接口的入参**只接受当前主体**，不接受任意 `subjectId`——现状由 `MemoryScopes.resolve()` → `storageId(principal)` 从会话主体推导（`memory/service/MemoryScopes.java`），C 端只需在该方法新增 `embed_customer` 分支；新增分支后加守卫测试钉住「不接受外部传 subjectId」；
+2. 管理后台「客户管理」只提供账号维度操作（列表/禁用/配额/解绑），**不提供**「按客户查看记忆」的端点；
+3. 客服/运营如需排障，只能拿到聚合统计（条数/最后活跃），不含 content；
+4. 加一条源码守卫：`customer` 管理面不得 import `memory` 域的读服务（沿用模块图守卫口径）。
+
+> 边界说明：宿主仍可**看到会话消息**（会话属于租户的业务数据），这与「私人记忆不可读」是两件事——消息是交付内容，记忆是跨会话画像。此差异需在客户侧隐私文案里写明。
+
+## 6. IM 绑定
+
+- 绑定入口两个：① 客户在挂件内「绑定微信/飞书」扫码；② 宿主后台按手机号匹配批量绑定（可选）。
+- 绑定后：IM 消息进入同一 `customer`，记忆主体从 `im_user:*` **迁移**到 `embed_customer:*`（一次性搬运 subject 行 + items 的 subject_id，保留 source 记录）。
+- 未绑定 IM 用户：完全维持现状，不强制注册（避免拉高使用门槛）。
+
+## 7. 管理后台（客户管理分区）
+
+与「成员管理」并列，权限沿用 `tenant admin`：
+- 列表：`displayName / 标识（脱敏） / 状态 / 最近活跃 / 会话数 / 记忆条数（仅计数）`
+- 操作：禁用/启用、改配额、解绑 IM、删除（软删，记忆随 `customer` 软删归档）
+- **不做**：查看记忆内容、代登录客户账号、导出会话内容（导出属另一条产品需求，需单独拍板）
+
+## 8. 路由与 RBAC
+
+- 新端点前缀 `/api/v1/customer/**`（管理面，`tenant admin` 可访问）与 `/api/v1/embed/customer/**`（客户自助，走 Embed token）。
+- `RoutePolicyInterceptor` 的规则表新增两类：管理面按角色、客户面按 token kind；**不放行**任何「客户可读管理面」的组合。
+- 守卫：`check-route-policy.py` 的对照表同步（新增路由必须登记，公开路由必须显式）。
+
+## 9. 分批（建议顺序，每批独立可验证）
+
+| 批 | 内容 | 验收 |
+|---|---|---|
+`C0` | 本文评审 + 表结构设计确认（不落 DDL） | 拍板记录进 HANDOFF |
+`C1` | `passport` + `customer` 两表 DDL + 实体 + 仓储；系统通道读写 + RLS 策略 | `check-schema-parity` 绿（表数 +2）；RLS 探针：跨租户直查返回 0 行 |
+`C2` | 客户自助注册/登录（验证码）→ Embed token 升级（customerId）→ 主体 `embed_customer` | 金片：未登录路径逐字节不变；新登录路径新增金片 |
+`C3` | 记忆主体切换 + 隔离守卫（宿主不可读） | 守卫测试（customer 管理面不得 import memory 读服务）；记忆读写按 subject 走通 |
+`C4` | IM 绑定 + `im_user` → `embed_customer` 记忆迁移 | 迁移幂等（重跑不重复）；绑定/解绑回归 |
+`C5` | 管理后台「客户管理」分区（前端） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |
+
+**每批边界**：不改 `users` 语义、不改现有 embed 未登录契约、不动后台 JWT 链。
+
+## 10. 风险与未决
+
+| 风险 | 处置 |
+|---|---|
+| 客户身份跨租户（同一人在两家企业） | passport 全局 + customer 每租户一条；记忆按 customer 隔离，不跨租户合并 |
+| 记忆从 `im_user` 迁移错绑 | 迁移前要求手机号/平台 id 双匹配；迁移脚本干跑 + 抽样核对；失败回滚到原 subject |
+| 宿主绕过管理面直查数据库 | RLS + 系统通道白名单（与 W6 D2 结论一致）；客户面读接口不接受 subjectId 参数 |
+| Embed token 被伪造 | 沿用现有签名与 TTL；customerId 只在服务端校验通过后写入，不接受前端自带 |
+| 配额执行点 | 会话创建与消息发送两个切面；超限返回 429（新增错误码需金片签字） |
+
+**未决（需产品拍板）**
+1. 客户注册方式：手机号验证码是否需要（依赖短信通道）→ 若第一期只做宿主 SSO 回填，C2 可缩小。
+2. 客户删除后记忆的保留期（软删归档 vs 物理清理）。
+3. 客服排障是否需要「客户授权后临时查看」通道。
+
+## 11. 明确不做
+
+- 不合并 `users`（已否决）。
+- 不做 C 端跨租户通用账号（一人多租户各自独立记忆）。
+- 不做客户侧密码体系（验证码/SSO 即可，避免第二套密码治理）。
+- 不把 C 端接入后台 RBAC 角色表（customer 永无租户成员角色）。
