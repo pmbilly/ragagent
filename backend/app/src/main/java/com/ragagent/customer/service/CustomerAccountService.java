@@ -1,0 +1,97 @@
+package com.ragagent.customer.service;
+
+import com.ragagent.customer.domain.Customer;
+import com.ragagent.customer.domain.Passport;
+import com.ragagent.customer.mapper.CustomerMapper;
+import com.ragagent.customer.mapper.PassportMapper;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+
+/**
+ * 客户账号的落库入口：宿主身份 → passport → 租户内 customer。
+ *
+ * <h2>身份归一</h2>
+ * <p>{@code passport.identifier = "{tenantId}:{sub}"}：同一宿主用户在同一租户的多个渠道归到同一条
+ * passport，从而共用一份客户档案与记忆；跨租户各自独立。</p>
+ *
+ * <h2>并发</h2>
+ * <p>唯一索引兜底（{@code (kind, identifier)} 与 {@code (tenant_id, passport_id)}）：并发首登时后到者
+ * 插入会撞唯一键，此时回读已存在的行。</p>
+ */
+@Service
+public class CustomerAccountService {
+
+    private final PassportMapper passportMapper;
+    private final CustomerMapper customerMapper;
+
+    public CustomerAccountService(PassportMapper passportMapper, CustomerMapper customerMapper) {
+        this.passportMapper = passportMapper;
+        this.customerMapper = customerMapper;
+    }
+
+    /**
+     * 按宿主身份确保客户档案存在，返回 customerId。
+     *
+     * @param tenantId    渠道所属租户
+     * @param subject     宿主域内稳定用户 id（已验签）
+     * @param displayName 可选展示名
+     * @param avatar      可选头像
+     */
+    public String ensure(long tenantId, String subject, String displayName, String avatar) {
+        String identifier = tenantId + ":" + subject;
+        Passport passport = passportMapper.findActive(Passport.KIND_HOST_SSO, identifier);
+        if (passport == null) {
+            passport = insertPassport(identifier);
+        }
+        Customer customer = customerMapper.findActive(tenantId, passport.getId());
+        if (customer == null) {
+            customer = insertCustomer(tenantId, passport.getId(), displayName, avatar);
+        }
+        return customer.getId();
+    }
+
+    private Passport insertPassport(String identifier) {
+        Passport passport = new Passport();
+        passport.setId(UUID.randomUUID().toString());
+        passport.setKind(Passport.KIND_HOST_SSO);
+        passport.setIdentifier(identifier);
+        passport.setStatus(Passport.STATUS_ACTIVE);
+        passport.setCreatedAt(OffsetDateTime.now());
+        passport.setUpdatedAt(passport.getCreatedAt());
+        try {
+            passportMapper.insert(passport);
+            return passport;
+        } catch (DuplicateKeyException e) {
+            Passport existing = passportMapper.findActive(Passport.KIND_HOST_SSO, identifier);
+            if (existing == null) {
+                throw e;
+            }
+            return existing;
+        }
+    }
+
+    private Customer insertCustomer(long tenantId, String passportId, String displayName, String avatar) {
+        Customer customer = new Customer();
+        customer.setId(UUID.randomUUID().toString());
+        customer.setTenantId(tenantId);
+        customer.setPassportId(passportId);
+        customer.setDisplayName(displayName);
+        customer.setAvatar(avatar);
+        customer.setStatus(Customer.STATUS_ACTIVE);
+        customer.setQuota("{}");
+        customer.setCreatedAt(OffsetDateTime.now());
+        customer.setUpdatedAt(customer.getCreatedAt());
+        try {
+            customerMapper.insert(customer);
+            return customer;
+        } catch (DuplicateKeyException e) {
+            Customer existing = customerMapper.findActive(tenantId, passportId);
+            if (existing == null) {
+                throw e;
+            }
+            return existing;
+        }
+    }
+}

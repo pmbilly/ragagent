@@ -13,9 +13,40 @@ import java.time.Duration;
  */
 public interface EmbedTokenStore {
 
-    /** 写入 token → channelID，带 TTL（键 {@code embed:session:<token>}）。 */
-    void put(String token, String channelId, Duration ttl);
+    /** 会话绑定：渠道 + 可选客户（登录后的挂件会话带 customerId）。 */
+    record SessionBinding(String channelId, String customerId) {
+
+        public SessionBinding {
+            channelId = channelId == null ? "" : channelId;
+            customerId = customerId == null ? "" : customerId;
+        }
+
+        /** 是否已绑定客户。 */
+        public boolean hasCustomer() {
+            return !customerId.isEmpty();
+        }
+
+        /** 存储形态：无客户时只有渠道，避免存量键格式变化。 */
+        public String toStorageValue() {
+            return hasCustomer() ? channelId + "|" + customerId : channelId;
+        }
+
+        /** 解析存储值：单段=仅渠道；两段=渠道|客户。 */
+        public static SessionBinding parse(String raw) {
+            String text = raw == null ? "" : raw.trim();
+            if (text.isEmpty()) {
+                return null;
+            }
+            int sep = text.indexOf('|');
+            return sep < 0
+                    ? new SessionBinding(text, "")
+                    : new SessionBinding(text.substring(0, sep), text.substring(sep + 1));
+        }
+    }
+
+    /** 写入 token → 绑定，带 TTL（键 {@code embed:session:<token>}）。 */
+    void put(String token, SessionBinding binding, Duration ttl);
 
     /** 读取：键不存在返回 null。 */
-    String get(String token);
+    SessionBinding get(String token);
 }

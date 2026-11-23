@@ -446,15 +446,22 @@ public class EmbedChannelService {
 
     // ── token / 签名 ──
 
-    /** 签发 session token：无可用 store → 503。 */
+    /** 签发 session token（匿名访客）：无可用 store → 503。 */
     public IssueResult issueSessionToken(String channelId) {
+        return issueSessionToken(channelId, null);
+    }
+
+    /** 签发 session token：{@code customerId} 为空表示匿名访客；无可用 store → 503。 */
+    public IssueResult issueSessionToken(String channelId, String customerId) {
         String cid = channelId == null ? "" : channelId.trim();
         if (cid.isEmpty()) {
             throw EmbedError.channelNotFound();
         }
         String token = EmbedTokens.generateSessionToken();
+        EmbedTokenStore.SessionBinding binding =
+                new EmbedTokenStore.SessionBinding(cid, customerId);
         try {
-            tokenStore.put(token, cid, java.time.Duration.ofSeconds(EmbedTokens.SESSION_TTL_SECONDS));
+            tokenStore.put(token, binding, java.time.Duration.ofSeconds(EmbedTokens.SESSION_TTL_SECONDS));
         } catch (RuntimeException e) {
             throw EmbedError.sessionUnavailable();
         }
@@ -463,20 +470,19 @@ public class EmbedChannelService {
 
     public record IssueResult(String token, int expiresIn) {}
 
-    /** 解析会话令牌：非 ems_ 前缀 / 键不存在 → token invalid。 */
-    public String resolveSessionToken(String token) {
+    /** 解析会话令牌：非 ems_ 前缀 / 键不存在 → null。 */
+    public EmbedTokenStore.SessionBinding resolveSessionBinding(String token) {
         String trimmed = token == null ? "" : token.trim();
         if (!EmbedTokens.isSessionToken(trimmed)) {
             return null;
         }
-        String channelId;
+        EmbedTokenStore.SessionBinding binding;
         try {
-            channelId = tokenStore.get(trimmed);
+            binding = tokenStore.get(trimmed);
         } catch (RuntimeException e) {
             throw EmbedError.sessionUnavailable();
         }
-        channelId = channelId == null ? "" : channelId.trim();
-        return channelId.isEmpty() ? null : channelId;
+        return binding == null || binding.channelId().isEmpty() ? null : binding;
     }
 
     /** 按渠道 id 查启用渠道：未知/禁用 → 401/403。 */

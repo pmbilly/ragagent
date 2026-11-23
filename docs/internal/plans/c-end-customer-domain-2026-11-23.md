@@ -256,7 +256,7 @@ widget 客户（已登录） | 企业租户 | `customer:<customerId>` |
 | `C1` ✅ 2026-11-24 | `passport` + `customer` 两表 DDL + 实体 + 仓储 | 表数 55→57 · `check-schema-parity` 绿 · H2 建表实测 25/25 · 全量守卫绿 |
 | `C2a` ✅ 2026-11-24 | 渠道 `authMode`/`ssoSecret` 两列 + 契约面（响应 `authMode`/`hasSsoSecret`、公开配置 `authMode`、请求接受 `authMode`） | 11 份金片补键并签字（1339 份基线）· OpenAPI 快照重录 · 50 守卫绿 · 前端 837/837 |
 | `C2b-1` ✅ 2026-11-24 | SSO 密钥生命周期（`rotate-sso-secret` 端点）+ 客户令牌校验器（`SsoCustomerToken`） | 单测 7/7；OpenAPI 快照重录；50 守卫绿 |
-| `C2b-2` | `exchange` 加可选 `customerToken`；新增 `identify` 升级；Embed token 升级（customerId）→ 主体 `customer` | 金片：未登录路径逐字节不变；新登录路径新增金片 |
+| `C2b-2` ✅ 2026-11-24 | `exchange` 加可选 `customerToken`；新增 `POST /api/v1/embed/{id}/identify`；会话令牌绑定 {渠道, 客户}；主体 `PrincipalTypes.CUSTOMER` | 匿名路径金片逐字节不变（渠道 5/5 绿）· 新增单测 10/10 · 守卫全绿。**端点级金片（带 customerToken 的 exchange / identify）尚未加**，随 C3 记忆切换一起补 |
 | `C3` | 记忆主体切换 + 隔离守卫（宿主不可读） | 守卫测试（customer 管理面不得 import memory 读服务）；记忆读写按 subject 走通 |
 | `C4` | IM 绑定 + `im_user` → `customer` 记忆迁移 | 迁移幂等（重跑不重复）；绑定/解绑回归 |
 | `C5` | 管理后台「客户管理」分区（前端） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |

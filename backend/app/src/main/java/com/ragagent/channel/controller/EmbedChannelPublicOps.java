@@ -2,16 +2,22 @@ package com.ragagent.channel.controller;
 
 import com.ragagent.channel.api.EmbedSessionOps;
 import com.ragagent.channel.domain.EmbedChannelEntity;
+import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
+import com.ragagent.channel.support.SsoCustomerToken;
+import com.ragagent.customer.api.CustomerAccountPort;
+import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
+import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
@@ -28,10 +34,13 @@ final class EmbedChannelPublicOps {
 
     private final EmbedChannelService service;
     private final EmbedSessionOps embedSessionOps;
+    private final CustomerAccountPort customerAccountPort;
 
-    EmbedChannelPublicOps(EmbedChannelService service, EmbedSessionOps embedSessionOps) {
+    EmbedChannelPublicOps(EmbedChannelService service, EmbedSessionOps embedSessionOps,
+                          CustomerAccountPort customerAccountPort) {
         this.service = service;
         this.embedSessionOps = embedSessionOps;
+        this.customerAccountPort = customerAccountPort;
     }
 
     // ── 公开面（EmbedAuthFilter 已跑） ──
@@ -41,7 +50,8 @@ final class EmbedChannelPublicOps {
     public record ExchangeResponse(int expiresIn, String sessionToken) {
     }
 
-    public ResponseEntity<ExchangeResponse> exchange(@PathVariable("channelId") String channelId) {
+    public ResponseEntity<ExchangeResponse> exchange(@PathVariable("channelId") String channelId,
+                                                     @RequestBody(required = false) String rawBody) {
         EmbedChannelEntity ch = EmbedChannelRows.channel(EmbedChannelController.request0());
         String auth = EmbedChannelController.trim(EmbedChannelController.request0().getHeader("Authorization"));
         boolean publishToken = auth.startsWith("Embed ")
@@ -49,9 +59,10 @@ final class EmbedChannelPublicOps {
         if (!publishToken) {
             return EmbedChannelController.plainError(403, "publish token required");
         }
+        String customerId = resolveCustomerId(ch, rawBody);
         EmbedChannelService.IssueResult result;
         try {
-            result = service.issueSessionToken(ch.getId());
+            result = service.issueSessionToken(ch.getId(), customerId);
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.SESSION_UNAVAILABLE) {
                 return EmbedChannelController.plainError(503, "session tokens unavailable");
@@ -59,6 +70,64 @@ final class EmbedChannelPublicOps {
             return EmbedChannelController.plainError(500, "failed to issue session token");
         }
         return ResponseEntity.ok(new ExchangeResponse(result.expiresIn(), result.token()));
+    }
+
+    /** 匿名会话升级为客户：需要现有会话令牌 + 宿主签名的 customerToken。 */
+    public record IdentifyResponse(String sessionToken, int expiresIn, String customerId) {
+    }
+
+    public ResponseEntity<IdentifyResponse> identify(@PathVariable("channelId") String channelId,
+                                                     @RequestBody(required = false) String rawBody) {
+        EmbedChannelEntity ch = EmbedChannelRows.channel(EmbedChannelController.request0());
+        String token = EmbedChannelController.trim(EmbedChannelController.request0().getHeader("Authorization"));
+        String current = token.startsWith("Embed ") ? token.substring("Embed ".length()).trim() : "";
+        EmbedTokenStore.SessionBinding binding;
+        try {
+            binding = service.resolveSessionBinding(current);
+        } catch (EmbedError e) {
+            return EmbedChannelController.plainError(503, "session tokens unavailable");
+        }
+        if (binding == null || !binding.channelId().equals(ch.getId())) {
+            return EmbedChannelController.plainError(401, "invalid embed channel or token");
+        }
+        String customerToken = readCustomerToken(rawBody);
+        if (customerToken.isEmpty()) {
+            return EmbedChannelController.plainError(400, "customer token is required");
+        }
+        var payload = SsoCustomerToken.verify(ch, customerToken);
+        if (payload.isEmpty()) {
+            return EmbedChannelController.plainError(401, "invalid customer token");
+        }
+        String customerId = customerAccountPort.ensure(ch.getTenantId(), payload.get().subject(), payload.get().displayName(), payload.get().avatar());
+        EmbedChannelService.IssueResult result;
+        try {
+            result = service.issueSessionToken(ch.getId(), customerId);
+        } catch (EmbedError e) {
+            return EmbedChannelController.plainError(503, "session tokens unavailable");
+        }
+        return ResponseEntity.ok(new IdentifyResponse(result.token(), result.expiresIn(), customerId));
+    }
+
+    /** 宿主签名的客户令牌：仅在验签通过时换成 customerId；否则匿名。 */
+    private String resolveCustomerId(EmbedChannelEntity ch, String rawBody) {
+        String customerToken = readCustomerToken(rawBody);
+        if (customerToken.isEmpty()) {
+            return "";
+        }
+        var payload = SsoCustomerToken.verify(ch, customerToken);
+        return payload.map(item -> customerAccountPort.ensure(ch.getTenantId(), item.subject(), item.displayName(), item.avatar())).orElse("");
+    }
+
+    private static String readCustomerToken(String rawBody) {
+        String body = rawBody == null ? "" : rawBody.trim();
+        if (body.isEmpty()) {
+            return "";
+        }
+        try {
+            return JsonMappers.lenient().readTree(body).path("customerToken").asText("").trim();
+        } catch (IOException | RuntimeException e) {
+            return "";
+        }
     }
 
     /** 公开配置视图。 */

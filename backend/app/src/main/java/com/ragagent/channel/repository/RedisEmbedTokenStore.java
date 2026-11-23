@@ -20,12 +20,12 @@ public class RedisEmbedTokenStore implements EmbedTokenStore {
     }
 
     @Override
-    public void put(String token, String channelId, Duration ttl) {
-        template.opsForValue().set(EmbedTokens.SESSION_REDIS_PREFIX + token, channelId, ttl);
+    public void put(String token, SessionBinding binding, Duration ttl) {
+        template.opsForValue().set(EmbedTokens.SESSION_REDIS_PREFIX + token, binding.toStorageValue(), ttl);
     }
 
     @Override
-    public String get(String token) {
-        return template.opsForValue().get(EmbedTokens.SESSION_REDIS_PREFIX + token);
+    public SessionBinding get(String token) {
+        return SessionBinding.parse(template.opsForValue().get(EmbedTokens.SESSION_REDIS_PREFIX + token));
     }
 }

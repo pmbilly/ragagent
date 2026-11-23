@@ -1,6 +1,7 @@
 package com.ragagent.channel.controller.filter;
 
 import com.ragagent.channel.domain.EmbedChannelEntity;
+import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedRateLimiter;
@@ -86,13 +87,15 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         }
 
         EmbedChannelEntity ch;
+        String customerId = "";
         try {
             if (EmbedTokens.isSessionToken(token)) {
-                String resolvedId = embedService.resolveSessionToken(token);
-                if (resolvedId == null || !resolvedId.equals(channelId)) {
+                EmbedTokenStore.SessionBinding binding = embedService.resolveSessionBinding(token);
+                if (binding == null || !binding.channelId().equals(channelId)) {
                     writePlain(response, 401, "invalid embed channel or token");
                     return;
                 }
+                customerId = binding.customerId();
                 ch = embedService.lookupEnabledChannel(channelId);
             } else {
                 ch = embedService.lookupForEmbed(channelId, token);
@@ -137,9 +140,15 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         }
 
         String syntheticUser = "embed-" + channelId;
+        // 已登录客户按 customer 主体记账（记忆挂 customer:<id>）；匿名会话维持渠道主体。
+        String principalType = customerId.isEmpty()
+                ? TenantContext.PrincipalTypes.EMBED_CHANNEL
+                : TenantContext.PrincipalTypes.CUSTOMER;
+        String principalId = customerId.isEmpty()
+                ? ch.getTenantId() + ":" + channelId
+                : customerId;
         TenantContext.set(ch.getTenantId(),
-                new TenantContext.Principal(TenantContext.PrincipalTypes.EMBED_CHANNEL,
-                        ch.getTenantId() + ":" + channelId),
+                new TenantContext.Principal(principalType, principalId),
                 TenantRole.VIEWER.value(),
                 false, syntheticUser, false);
         request.setAttribute(CHANNEL_ATTRIBUTE, ch);

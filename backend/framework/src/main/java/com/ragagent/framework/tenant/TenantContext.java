@@ -23,6 +23,8 @@ public final class TenantContext {
         public static final String EMBED_CHANNEL = "embed_channel";
         public static final String EMBED_SESSION = "embed_session";
         public static final String EMBED_VISITOR = "embed_visitor";
+        /** C 端客户（挂件渠道签发；不等同 web_user，无租户成员角色）。 */
+        public static final String CUSTOMER = "customer";
 
         private PrincipalTypes() {}
     }

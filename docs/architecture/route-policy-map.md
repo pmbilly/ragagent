@@ -80,6 +80,7 @@
 | GET | `/api/v1/embed/{channelId}/config` | PUBLIC | `EmbedChannelController` |
 | POST | `/api/v1/embed/{channelId}/exchange` | PUBLIC | `EmbedChannelController` |
 | GET | `/api/v1/embed/{channelId}/files` | PUBLIC | `EmbedChannelController` |
+| POST | `/api/v1/embed/{channelId}/identify` | PUBLIC | `EmbedChannelController` |
 | POST | `/api/v1/embed/{channelId}/knowledge-chat/{sessionId}` | PUBLIC | `EmbedChannelController` |
 | GET | `/api/v1/embed/{channelId}/messages/{sessionId}/load` | PUBLIC | `EmbedChannelController` |
 | GET | `/api/v1/embed/{channelId}/sessions` | PUBLIC | `EmbedChannelController` |

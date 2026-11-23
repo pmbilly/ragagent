@@ -9,6 +9,7 @@ import com.ragagent.channel.api.MessageView;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
+import com.ragagent.customer.api.CustomerAccountPort;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -75,6 +76,9 @@ static final ObjectMapper MAPPER = JsonMappers.lenient();
     final McpApprovalOps mcpApprovalOps;
 final FileProxyPort fileProxyService;
 
+    /** 客户档案归一（宿主身份 → passport → customer）。 */
+    final CustomerAccountPort customerAccountPort;
+
     /** 管理面协作者。 */
     final EmbedChannelMgmtOps mgmtOps;
 
@@ -88,14 +92,16 @@ final FileProxyPort fileProxyService;
                                   EmbedSessionOps embedSessionOps,
                                   EmbedSessionPort sessionPort,
                                   McpApprovalOps mcpApprovalOps,
-                                  FileProxyPort fileProxyService) {
+                                  FileProxyPort fileProxyService,
+                                  CustomerAccountPort customerAccountPort) {
         this.service = service;
         this.embedSessionOps = embedSessionOps;
         this.sessionPort = sessionPort;
         this.mcpApprovalOps = mcpApprovalOps;
         this.fileProxyService = fileProxyService;
+        this.customerAccountPort = customerAccountPort;
         this.mgmtOps = new EmbedChannelMgmtOps(service, embedSessionOps);
-        this.publicOps = new EmbedChannelPublicOps(service, embedSessionOps);
+        this.publicOps = new EmbedChannelPublicOps(service, embedSessionOps, customerAccountPort);
         this.delegateOps = new EmbedChannelDelegateOps(this);
     }
 
@@ -159,8 +165,17 @@ final FileProxyPort fileProxyService;
 
 
     @PostMapping("/api/v1/embed/{channelId}/exchange")
-    public ResponseEntity<EmbedChannelPublicOps.ExchangeResponse> exchange(@PathVariable("channelId") String channelId) {
-        return publicOps.exchange(channelId);
+    public ResponseEntity<EmbedChannelPublicOps.ExchangeResponse> exchange(
+            @PathVariable("channelId") String channelId,
+            @RequestBody(required = false) String rawBody) {
+        return publicOps.exchange(channelId, rawBody);
+    }
+
+    @PostMapping("/api/v1/embed/{channelId}/identify")
+    public ResponseEntity<EmbedChannelPublicOps.IdentifyResponse> identify(
+            @PathVariable("channelId") String channelId,
+            @RequestBody(required = false) String rawBody) {
+        return publicOps.identify(channelId, rawBody);
     }
 
     @GetMapping("/api/v1/embed/{channelId}/config")
