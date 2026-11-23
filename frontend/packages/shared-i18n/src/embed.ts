@@ -1,14 +1,8 @@
 import { createI18n } from 'vue-i18n'
 
-// 访客侧（浮标 + iframe 聊天）语言包：`locales/embed/` 下一个语言一个文件，全量手写维护。
+// 访客侧（浮标 + iframe 聊天）语言包在 `locales/embed/`，本文件只放实例与语言协商。
 // 键集合必须与 zh-CN 包完全一致（embedLocale.test.ts 有守卫）。
-import zhCN from './locales/embed/zh-CN.ts'
-import zhHK from './locales/embed/zh-HK.ts'
-import enUS from './locales/embed/en-US.ts'
-import ruRU from './locales/embed/ru-RU.ts'
-import esES from './locales/embed/es-ES.ts'
-import ptBR from './locales/embed/pt-BR.ts'
-import thTH from './locales/embed/th-TH.ts'
+import { EMBED_LOCALES } from './embed-locales.ts'
 
 export const SUPPORTED_LOCALES = [
   'zh-CN',
@@ -107,15 +101,7 @@ function resolveInitialEmbedLocale(): EmbedLocale {
 const locale = resolveInitialEmbedLocale()
 syncDocumentLang(locale)
 
-export const EMBED_MESSAGES = {
-  'zh-CN': zhCN,
-  'zh-HK': zhHK,
-  'en-US': enUS,
-  'ru-RU': ruRU,
-  'es-ES': esES,
-  'pt-BR': ptBR,
-  'th-TH': thTH,
-} as const
+export const EMBED_MESSAGES = EMBED_LOCALES
 
 const i18n = createI18n({
   legacy: false,

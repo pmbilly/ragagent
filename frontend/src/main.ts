@@ -14,7 +14,7 @@ import "@/components/css/chat-hljs-dark.less";
 // RecycleScroller/DynamicScroller to size their viewport correctly.
 // Without it the scroller computes 0 height and renders no items.
 import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
-import i18n from "./i18n";
+import i18n from "@ragagent/shared-i18n";
 import { setActiveI18n } from "@ragagent/shared-utils/activeI18n";
 import { initTheme } from "@/composables/useTheme";
 import { initFont } from "@/composables/useFont";

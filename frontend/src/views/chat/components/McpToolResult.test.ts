@@ -6,7 +6,9 @@ import vue from '@vitejs/plugin-vue'
 import { createSSRApp, h, type Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createI18n } from 'vue-i18n'
-import en from '../../../i18n/locales/en-US'
+import { CONSOLE_LOCALES } from '@ragagent/shared-i18n/console-locales'
+
+const en = CONSOLE_LOCALES['en-US']
 
 let server: ViteDevServer
 let Renderer: Component

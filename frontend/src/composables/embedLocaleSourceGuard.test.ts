@@ -45,7 +45,7 @@ test('embed 语言：派生不落盘 / 跟随清陈旧值 / 宿主声明走 URL'
     '宿主页面未声明（或声明了不支持的语言）时才回落浏览器语言',
   )
 
-  const embed = readFileSync(join(SRC, 'i18n/embed.ts'), 'utf8')
+  const embed = readFileSync(join(SRC, '..', 'packages', 'shared-i18n', 'src', 'embed.ts'), 'utf8')
   assert.match(
     embed,
     /export function applyDerivedEmbedLocale\(raw: string, localeRef\?: LocaleRef\) \{\s*setActiveEmbedLocale\(raw, localeRef, false\)/,

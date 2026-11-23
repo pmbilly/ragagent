@@ -16,23 +16,10 @@ import {
 import { AUDIT_ACTION_LOCALE_DEFAULTS, getAuditActionLocaleDefault } from './auditActionLocaleDefaults.ts'
 import { writeLocaleModule } from './localeSerialize.ts'
 
-import enUS from './locales/en-US.ts'
-import esES from './locales/es-ES.ts'
-import ptBR from './locales/pt-BR.ts'
-import ruRU from './locales/ru-RU.ts'
-import thTH from './locales/th-TH.ts'
-import zhCN from './locales/zh-CN.ts'
-import zhHK from './locales/zh-HK.ts'
+import { CONSOLE_LOCALES } from '@ragagent/shared-i18n/console-locales'
 
-export const LOCALE_BUNDLES = {
-  'en-US': enUS,
-  'zh-CN': zhCN,
-  'zh-HK': zhHK,
-  'ru-RU': ruRU,
-  'es-ES': esES,
-  'pt-BR': ptBR,
-  'th-TH': thTH,
-} as const
+/** 管理后台语言包（数据来自 @ragagent/shared-i18n，审计逻辑留在应用侧）。 */
+export const LOCALE_BUNDLES = CONSOLE_LOCALES
 
 export type LocaleName = keyof typeof LOCALE_BUNDLES
 
@@ -129,7 +116,7 @@ function addPrefix(usage: I18nUsage, prefix: string): void {
 }
 
 function buildI18nLiteralPattern(): RegExp {
-  const namespaces = Object.keys(enUS as Record<string, unknown>)
+  const namespaces = Object.keys(LOCALE_BUNDLES['en-US'] as Record<string, unknown>)
     .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('|')
   // Only match object-literal values (e.g. labelKey: 'foo.bar'), not Vue bindings like :name="agent.name".
@@ -199,7 +186,7 @@ function isStaticTranslationKey(key: string): boolean {
   return /^[\w.-]+$/.test(key)
 }
 
-const KNOWN_LOCALE_NAMESPACES = new Set(Object.keys(enUS as Record<string, unknown>))
+const KNOWN_LOCALE_NAMESPACES = new Set(Object.keys(LOCALE_BUNDLES['en-US'] as Record<string, unknown>))
 const INDIRECT_TERNARY_IN_T_RE = /\$t\(\s*[\s\S]*?\? ['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g
 const INDIRECT_VAR_T_RE = /\$t\(([a-zA-Z_][\w]*)\)/g
 
@@ -519,7 +506,7 @@ export function findAllLocaleMessageCompileErrors(
 type LocaleTree = Record<string, unknown>
 
 const LOCALE_ORDER: LocaleName[] = ['en-US', 'zh-CN', 'zh-HK', 'ru-RU', 'es-ES', 'pt-BR', 'th-TH']
-const LOCALES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'locales')
+const LOCALES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'packages', 'shared-i18n', 'src', 'locales')
 
 function getLocaleValueAtPathParts(current: unknown, parts: string[]): unknown {
   if (parts.length === 0) return current
@@ -709,7 +696,7 @@ export async function loadFullLocaleBundlesFromGit(
   try {
     const bundles = {} as Record<LocaleName, LocaleTree>
     for (const localeName of LOCALE_ORDER) {
-      const relativePath = `frontend/src/i18n/locales/${localeName}.ts`
+      const relativePath = `frontend/packages/shared-i18n/src/locales/${localeName}.ts`
       const content = execSync(`git show ${ref}:${relativePath}`, {
         cwd: REPO_ROOT,
         encoding: 'utf8',

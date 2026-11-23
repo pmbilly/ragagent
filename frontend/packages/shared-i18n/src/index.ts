@@ -1,26 +1,15 @@
 import { createI18n } from 'vue-i18n'
-import zhCN from './locales/zh-CN.ts'
-import zhHK from './locales/zh-HK.ts'
-import ruRU from './locales/ru-RU.ts'
-import enUS from './locales/en-US.ts'
-import esES from './locales/es-ES.ts'
-import ptBR from './locales/pt-BR.ts'
-import thTH from './locales/th-TH.ts'
+import { CONSOLE_LOCALES } from './console-locales.ts'
 import { BUILT_IN_DEFAULT, resolveDefaultLocale } from './resolveDefaultLocale.ts'
 
-const messages = {
-  'zh-CN': zhCN,
-  'zh-HK': zhHK,
-  'en-US': enUS,
-  'ru-RU': ruRU,
-  'es-ES': esES,
-  'pt-BR': ptBR,
-  'th-TH': thTH
-}
-
 // User's explicit past choice wins; otherwise use the deployment default.
+// 运行时配置用局部类型断言读取：包不参与应用的 `declare global`，避免重复声明冲突。
+const runtimeDefault = (window as Window & {
+  __RUNTIME_CONFIG__?: { DEFAULT_LOCALE?: string }
+}).__RUNTIME_CONFIG__?.DEFAULT_LOCALE
+
 const savedLocale = localStorage.getItem('locale') || resolveDefaultLocale(
-  window.__RUNTIME_CONFIG__?.DEFAULT_LOCALE,
+  runtimeDefault,
   import.meta.env.VITE_DEFAULT_LOCALE,
 )
 
@@ -33,7 +22,7 @@ const i18n = createI18n({
   // We render them via v-html with our own sanitization, so silence vue-i18n's HTML warning
   // to avoid flooding the console and slowing renders during history loads.
   warnHtmlMessage: false,
-  messages
+  messages: CONSOLE_LOCALES,
 })
 
 export default i18n
