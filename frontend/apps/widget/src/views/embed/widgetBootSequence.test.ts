@@ -1,7 +1,8 @@
 import { test } from 'node:test'
-import { readSource, sourceRoots } from '../../testSupport/sourcePaths.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { readSource } from '../../testSupport/sourcePaths.ts'
+
 
 /**
  * 首屏加载守卫（方案 B：不转圈）：
@@ -14,8 +15,8 @@ const view = readSource('views/embed/EmbedChatView.vue')
 const skeleton = readSource('views/embed/EmbedBootSkeleton.vue')
 const html = readFileSync(new URL('../../../embed.html', import.meta.url), 'utf8')
 const api = readSource('api/embed/index.ts')
-const bootCss = readFileSync(new URL('../../../public/embed-boot.css', import.meta.url), 'utf8')
-const widget = readFileSync(new URL('../../../public/ragagent-widget.js', import.meta.url), 'utf8')
+const bootCss = readFileSync(new URL('../../../../../public/embed-boot.css', import.meta.url), 'utf8')
+const widget = readFileSync(new URL('../../../../../public/ragagent-widget.js', import.meta.url), 'utf8')
 const headerSkeleton = readSource('views/embed/EmbedHeaderSkeleton.vue')
 
 test('首帧不再转圈：静态段直接按 localStorage 画骨架', () => {

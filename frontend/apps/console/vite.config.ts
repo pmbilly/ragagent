@@ -29,24 +29,6 @@ function resolveFrontendCommit(): string {
 
 const FRONTEND_COMMIT = resolveFrontendCommit()
 
-/** Dev parity with nginx: serve embed.html for /embed/:channelId (not the main SPA). */
-function embedHtmlDevFallback(): Plugin {
-  return {
-    name: 'embed-html-dev-fallback',
-    configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        const raw = req.url ?? ''
-        const qIdx = raw.indexOf('?')
-        const path = qIdx >= 0 ? raw.slice(0, qIdx) : raw
-        const qs = qIdx >= 0 ? raw.slice(qIdx) : ''
-        if (path.startsWith('/embed/') && path !== '/embed.html' && !path.includes('.')) {
-          req.url = `/embed.html${qs}`
-        }
-        next()
-      })
-    },
-  }
-}
 // 默认后端地址 = **本仓后端端口**（HANDOFF §8：本仓 dev 用 8083，避开旧仓 8082/Go 仓 8080）。
 // 2026-10-11 实测踩坑：这里原先继承 Go 仓时代的 8080，而本仓后端在 8083 ⇒ 忘设
 // VITE_DEV_PROXY_TARGET 时**所有 /api 请求打到空端口**（表现为"保存成功但重新打开是空的"、
@@ -72,6 +54,8 @@ function resolveVueOfficePptxEntry(): string {
 }
 
 export default defineConfig({
+  // 两个应用共用一份静态资源（favicon / 挂件脚本 / 骨架样式 / 离线图标精灵）
+  publicDir: fileURLToPath(new URL('../../public', import.meta.url)),
   define: {
     __FRONTEND_VERSION__: JSON.stringify(FRONTEND_VERSION),
     __FRONTEND_COMMIT__: JSON.stringify(FRONTEND_COMMIT),
@@ -80,26 +64,9 @@ export default defineConfig({
     // 产物仍落在 frontend/dist：部署侧（Dockerfile / nginx）在拆分期间保持不变
     outDir: resolve(__dirname, '../../dist'),
     emptyOutDir: true,
-    modulePreload: {
-      resolveDependencies(_filename, deps, { hostId }) {
-        // Embed iframe 先用骨架引导，聊天相关的重块不要挤进首屏 preload。
-        // 只列实际存在的 chunk：vendor-mermaid / vendor-highlight 在改为按需加载后
-        // 已不再是命名分块，botmsg / usermsg / EmbedBotMessage / EmbedUserMessage /
-        // fonts- 从来就没有对应产物，留着只会让人误以为它们在起作用。
-        if (hostId?.includes('embed')) {
-          return deps.filter((dep) => !(
-            dep.includes('vendor-markdown')
-            || dep.includes('AgentStreamDisplay')
-            || dep.includes('EmbedChatCore')
-          ))
-        }
-        return deps
-      },
-    },
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        embed: resolve(__dirname, 'embed.html'),
       },
       output: {
         manualChunks(id) {
@@ -122,7 +89,6 @@ export default defineConfig({
   plugins: [
     vue(),
     vueJsx(),
-    embedHtmlDevFallback(),
   ],
   resolve: {
     alias: [
@@ -160,7 +126,12 @@ export default defineConfig({
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
-      }
+      },
+      // 挂件已拆到 apps/widget（独立 dev server）；调试页的 /embed/:id 转发过去
+      '/embed': {
+        target: process.env.WIDGET_DEV_TARGET || 'http://localhost:5174',
+        changeOrigin: true,
+      },
     }
   },
   // `vite preview` 用生产构建产物(dist)本地起服务，是最接近 release 镜像的环境：

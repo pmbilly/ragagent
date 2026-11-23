@@ -1,6 +1,6 @@
 # 前端拆分预研（console / widget 双应用）——侦察与设计方案
 
-- **日期**：2026-11-23　**状态**：已评审并实施 —— **S0~S4 已完成、S5 跳过、S6a/S6b 已完成**（2026-11-23），S6c 待开工
+- **日期**：2026-11-23　**状态**：已评审并实施 —— **S0~S4 已完成、S5 跳过、S6a~S6c 已完成**（2026-11-23），仅剩 S7 部署切换
 - **上游**：蓝图 D10（第二阶段 console/widget 双应用）；W5 已交付的 api-client（双应用公共底座）
 - **性质**：**侦察 + 设计**（本文件不含实施代码，实施按拍板后另行立项）
 
@@ -67,7 +67,7 @@ frontend/                              （现 frontend/ 整体迁移为 workspac
 | **S5** | 抽 `packages/shared-stores`（auth store，登录态来源按应用注入） | 同上 + 两应用登录态冒烟 |
 | **S6a** ✅ 2026-11-23 | 建 `apps/console`：现 frontend/ 主体移入，产物仍 `frontend/dist` | 837/837 · type-check 0 · build 117 文件、main/embed/tdesign 体积与 S4 逐项一致 |
 | **S6b** ✅ 2026-11-23 | 抽 `packages/shared-chat`：依赖闭包实测 widget 150 = 共享 129 + widget 独有 21，console 独有 241 | **实测**：187 文件入包；新增双根 `readSource/sourceRoots/srcRel` 测试支撑，扫描守卫、mock 键、ssr 路径、`@import` 断言全部重锚；顺带修 `utils/index.ts` 的 SSR 崩溃与 9 个共享 less 归属；837/837 · type-check 0 · build 与 S6a 一致 · 锁 +30/-0 |
-| **S6c** | 建 `apps/widget`（21 文件 + embed.html） | 两应用独立构建产物 + 部署冒烟 |
+| **S6c** ✅ 2026-11-23 | 建 `apps/widget`（21 文件 + embed.html） | **实测**：挂件独立应用（dev 5174、产物 dist-widget）；public 与主题样式上提共享；两应用独立构建成功（console 92 JS / 12099 kB、widget 75 JS / 7289 kB）；837/837 · type-check 0 错 |
 | **S7** | 部署切换：nginx 同服务两静态目录（console/dist + widget/dist） | 生产冒烟（console 主界面 + `/embed/:channelId` 挂件） |
 
 **原则**：**先抽 packages（S1~S5）再建 apps（S6）**——共享面先就位，apps 的 import 迁移只是换包名；每步独立提交、独立验证，任何一步失败只回滚该步。

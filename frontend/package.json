@@ -9,14 +9,17 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @ragagent/console",
-    "build": "npm run build -w @ragagent/console",
-    "build-only": "npm run build-only -w @ragagent/console",
+    "build": "npm run build-only -w @ragagent/console && npm run build-only -w @ragagent/widget",
+    "build-only": "npm run build -w ragagent-frontend",
     "preview": "npm run preview -w @ragagent/console",
-    "type-check": "npm run type-check -w @ragagent/console",
+    "type-check": "npm run type-check -w @ragagent/console && npm run type-check -w @ragagent/widget",
     "test": "tsx --test",
     "check-i18n": "npm run check-i18n -w @ragagent/console",
     "scan-i18n-gaps": "npm run scan-i18n-gaps -w @ragagent/console",
-    "regenerate-i18n-locales": "npm run regenerate-i18n-locales -w @ragagent/console"
+    "regenerate-i18n-locales": "npm run regenerate-i18n-locales -w @ragagent/console",
+    "dev:widget": "npm run dev -w @ragagent/widget",
+    "build:console": "npm run build-only -w @ragagent/console",
+    "build:widget": "npm run build-only -w @ragagent/widget"
   },
   "devDependencies": {
     "tsx": "^4.23.1"

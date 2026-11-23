@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { readSource } from '../../testSupport/sourcePaths.ts'
 
 /**
  * 新对话态布局守卫：头像 + 名称下沉到欢迎屏、右上角主题色光晕、

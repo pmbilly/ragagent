@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
@@ -192,7 +192,7 @@ test('api 面时间键：`*_at` 一律 camel（防 snake 读到 undefined）', (
     'api/system/index.ts': '系统设置键 + 沙箱/任务引擎直出载荷（§15.2 纪律：不换）',
   }
   const SNAKE_AT = /(?<![A-Za-z0-9_])([a-z][a-z0-9]*(?:_[a-z0-9]+)*_at)(?![A-Za-z0-9_])/g
-  const targets = sourceRoots().flatMap((r) => walk(join(r, 'api'))).filter(
+  const targets = sourceRoots().filter((r) => existsSync(join(r, 'api'))).flatMap((r) => walk(join(r, 'api'))).filter(
     (f) => !f.endsWith('.test.ts') && !Object.keys(whitelist).some((w) => f.endsWith(w)),
   )
   assert.ok(targets.length > 0, '未扫到 api 面文件（守卫需同步更新）')
@@ -436,7 +436,7 @@ test('api 面 snake 记号棘轮：只许减不许增', () => {
   const READ = /\.([a-z][a-z0-9]*_[a-z0-9_]+)\b/
 
   const found = new Map<string, string>() // key → 首个位置
-  const targets = sourceRoots().flatMap((r) => walk(join(r, 'api'))).filter(
+  const targets = sourceRoots().filter((r) => existsSync(join(r, 'api'))).flatMap((r) => walk(join(r, 'api'))).filter(
     (f) => f.endsWith('.ts') && !f.endsWith('.test.ts')
       && !Object.keys(FACE_WHITELIST).some((w) => f.includes(w)),
   )

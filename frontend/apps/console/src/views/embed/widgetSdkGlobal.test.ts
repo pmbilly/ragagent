@@ -13,7 +13,7 @@ import test from 'node:test'
  * 协议常量（weknora-host / weknora-embed）、宿主骨架 CSS 类仍沿用旧前缀，不在本守卫内。
  */
 const widgetSource = readFileSync(
-  new URL('../../../public/ragagent-widget.js', import.meta.url),
+  new URL('../../../../../public/ragagent-widget.js', import.meta.url),
   'utf8',
 )
 

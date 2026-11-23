@@ -10,6 +10,7 @@ bin/
 frontend/node_modules/
 node_modules/
 frontend/dist/
+frontend/dist-widget/
 frontend/dist-ssr/
 frontend/*.tsbuildinfo
 frontend/apps/*/.tmp/

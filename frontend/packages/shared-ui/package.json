@@ -5,7 +5,8 @@
   "type": "module",
   "description": "RagAgent 前端共享组件（console 与 embed 两个入口共用的纯展示组件）；业务编排与数据获取留在应用侧",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./theme/theme.css": "./src/theme/theme.css"
   },
   "types": "./src/index.ts",
   "scripts": {

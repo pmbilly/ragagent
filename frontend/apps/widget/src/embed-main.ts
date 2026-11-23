@@ -12,7 +12,7 @@ import {
   Tooltip,
 } from 'tdesign-vue-next'
 import 'tdesign-vue-next/es/style/index.css'
-import '@/assets/theme/theme.css'
+import '@ragagent/shared-ui/theme/theme.css'
 import { installTDesignIconOfflineGuard } from '@ragagent/shared-chat/utils/tdesign-icon-offline.ts'
 import i18n from '@ragagent/shared-i18n/embed'
 import { setActiveI18n } from '@ragagent/shared-utils/activeI18n'

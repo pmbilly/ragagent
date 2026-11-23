@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { readSource } from '../testSupport/sourcePaths.ts'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -13,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 test('embed 语言：派生不落盘 / 跟随清陈旧值 / 宿主声明走 URL', () => {
-  const bridge = readFileSync(join(SRC, 'composables/useEmbedBridge.ts'), 'utf8')
+  const bridge = readSource('composables/useEmbedBridge.ts')
   assert.match(
     bridge,
     /applyDerivedEmbedLocale\(res\.defaultLocale/,
@@ -62,7 +63,7 @@ test('embed 语言：派生不落盘 / 跟随清陈旧值 / 宿主声明走 URL'
     'URL ?locale= 属宿主声明（每次加载都会重新给出）→ 走派生路径，不得写持久值',
   )
 
-  const widget = readFileSync(join(SRC, '../public/ragagent-widget.js'), 'utf8')
+  const widget = readFileSync(join(SRC, '../../../public/ragagent-widget.js'), 'utf8')
   assert.match(
     widget,
     /embedUrl \+= '\?locale=' \+ encodeURIComponent\(hostLocale\)/,

@@ -77,7 +77,7 @@ test('both request planes and the bridge wire the shared refresh', () => {
   assert.match(streamSource, /Embed \$\{authToken\}/)
 
   const bridgeSource = readFileSync(
-    new URL('../../../../apps/console/src/composables/useEmbedBridge.ts', import.meta.url), 'utf8')
+    new URL('../../../../apps/widget/src/composables/useEmbedBridge.ts', import.meta.url), 'utf8')
   assert.match(bridgeSource, /registerEmbedTokenRefresher\(refreshToken\)/)
   assert.match(bridgeSource, /registerEmbedTokenRefresher\(null\)/)
   // 宿主再次推票必须走"换票更新"（不能因 bootstrapped 直接丢弃）
