@@ -459,6 +459,9 @@
         </configuration>
         <executions>
           <execution>
+            <!-- 格式检查前移到 process-test-classes（测试运行前），与守卫同阶段 fail-fast。
+                 spotless:check 默认 verify（测试之后），前移让格式问题在测试前暴露。 -->
+            <phase>process-test-classes</phase>
             <goals>
               <goal>check</goal>
             </goals>

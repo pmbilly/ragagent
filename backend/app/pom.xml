@@ -359,7 +359,10 @@
         <executions>
           <execution>
             <id>guards</id>
-            <phase>verify</phase>
+            <!-- 守卫前移：process-test-classes（测试编译后、测试运行前）。
+                 全是静态扫描（Python 脚本扫源码/文档/基线），不依赖测试运行——
+                 原绑定 verify（测试之后）导致每次全量闸门先跑 3~4 分钟测试才发现守卫失败。 -->
+            <phase>process-test-classes</phase>
             <goals>
               <goal>exec</goal>
             </goals>
