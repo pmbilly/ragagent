@@ -1115,9 +1115,19 @@ const gotopage = async (path: string) => {
     getIcon(path)
 }
 
-const getImgSrc = (url: string) => {
-    return new URL(`/src/assets/img/${url}`, import.meta.url).href;
+// 图标按文件名解析成打包后的 URL：本地资源 + 共享聊天包里的资源（如 agent.svg 随组件迁入包内）。
+// 用 glob 而不是手写 /src/... 绝对路径——后者在构建产物里不会被哈希，生产必然 404。
+const assetUrls: Record<string, string> = {};
+for (const mods of [
+    import.meta.glob('@/assets/img/*.{svg,png,webp,gif}', { eager: true, query: '?url', import: 'default' }),
+    import.meta.glob('../../../../packages/shared-chat/src/assets/img/*.{svg,png,webp,gif}', { eager: true, query: '?url', import: 'default' }),
+]) {
+    for (const [path, url] of Object.entries(mods as Record<string, string>)) {
+        assetUrls[path.split('/').pop() as string] = url;
+    }
 }
+
+const getImgSrc = (url: string) => assetUrls[url] ?? '';
 
 const mouseenteMenu = (path: string) => {
 }
