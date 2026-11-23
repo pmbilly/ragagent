@@ -210,6 +210,16 @@ app             1489 件（17 个业务域 + config 装配根）
 | `gen-domain-index.py --check` | 业务域索引（`domain-index.md` 必须与分类/源码同步） | 硬零 |
 | ArchUnit `ArchitectureRulesTest` | A1~A20（含 A16/A17 边界禁令、A18 状态所有权、A19 分层、A20 装配契约） | 各基线只许减 |
 
+**全量闸门执行顺序（2026-11-23 fail-fast 优化后）**：
+`validate`（Checkstyle 嵌套硬门）→ `generate-sources`（Javadoc 引用校验）→ 编译/测试编译 → **`process-test-classes`（50 守卫 + spotless 格式检查）** → `test`（4292 条测试）→ `verify`（Javadoc 等）。
+守卫与格式检查已从 verify（测试之后）前移到 process-test-classes（测试运行前）——静态问题在测试前暴露，**探针实测 6.6s 即拦截**。
+
+**本地快速工作流**：
+1. 改代码后先跑 `mvn -B process-test-classes`（**~75 秒**：编译+全部 50 守卫+格式检查，不跑测试）——静态问题在此暴露；
+2. 局部改动用 `mvn -pl app -am test -Dtest=XxxTest` 跑受影响测试类（几秒到几十秒）；
+3. 全量 `mvn -B clean verify`（含 4292 测试）只在最终验收跑一次。
+原因：原绑定 verify（测试之后）导致每次全量闸门先跑 3~4 分钟测试才发现守卫失败，改完又重跑全量，效率低。前移后静态问题在测试前暴露。
+
 > 守卫总数以 `scripts/run-guards.sh` 的**汇总行**为准（当前 **50** 条；`^run ` 行 50 处，另 1 处 `run` 在注释里）；本表是语义索引，二者增删要同步。
 
 ## 9. 落刀方法论（精要；**全量判据见归档 v0.2.0 §13/§14**）
