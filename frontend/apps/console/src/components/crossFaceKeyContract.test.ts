@@ -27,8 +27,8 @@ import test from 'node:test'
 const SRC = fileURLToPath(new URL('..', import.meta.url))
 
 /** 请求机制的唯一落点（工作区包内的拦截器与解包实现）。 */
-const REQUEST_MECHANISM = fileURLToPath(new URL('../../packages/request/src/http.ts', import.meta.url))
-const REQUEST_ENVELOPE = fileURLToPath(new URL('../../packages/request/src/envelope.ts', import.meta.url))
+const REQUEST_MECHANISM = fileURLToPath(new URL('../../../../packages/request/src/http.ts', import.meta.url))
+const REQUEST_ENVELOPE = fileURLToPath(new URL('../../../../packages/request/src/envelope.ts', import.meta.url))
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -509,7 +509,7 @@ test('B72 回归钉：DRIFT 修复面不得回流 snake（chunk 编辑/FAQ 标�
   //    agentQuery 的绑定走 bindServerTurnTimestamps；userMessageInjected 无时间键。
   forbid('composables/useChatStreamHandler.ts', /data\.created_at/,
     'SSE 载荷无平名 created_at（读到的恒 undefined）')
-  require('../packages/shared-utils/src/messageTimestamp.ts', /payload\.assistantCreatedAt/,
+  require('../../../packages/shared-utils/src/messageTimestamp.ts', /payload\.assistantCreatedAt/,
     'assistant 时间读 assistantCreatedAt（SSE 面已全 camel，别再读 snake——B135b2）')
   // ⑦ 集成页请求预览串必须与实发一致（后端 QaRequests 全 camel）
   forbid('views/integrations/ApiIntegrationSettings.vue', /agent_enabled:/,

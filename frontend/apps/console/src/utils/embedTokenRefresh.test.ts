@@ -67,7 +67,7 @@ test('both request planes and the bridge wire the shared refresh', () => {
   assert.match(adapterSource, /refreshEmbedTokenShared/)
 
   // 重试与"换票请求自身不重试"的判定在请求机制包内
-  const httpSource = readFileSync(new URL('../../packages/request/src/http.ts', import.meta.url), 'utf8')
+  const httpSource = readFileSync(new URL('../../../../packages/request/src/http.ts', import.meta.url), 'utf8')
   assert.match(httpSource, /_embedRetry/)
   assert.match(httpSource, /includes\('\/exchange'\)/)
 

@@ -12,6 +12,7 @@ node_modules/
 frontend/dist/
 frontend/dist-ssr/
 frontend/*.tsbuildinfo
+frontend/apps/*/.tmp/
 frontend/package.json.md5
 
 # IDE

@@ -77,6 +77,9 @@ export default defineConfig({
     __FRONTEND_COMMIT__: JSON.stringify(FRONTEND_COMMIT),
   },
   build: {
+    // 产物仍落在 frontend/dist：部署侧（Dockerfile / nginx）在拆分期间保持不变
+    outDir: resolve(__dirname, '../../dist'),
+    emptyOutDir: true,
     modulePreload: {
       resolveDependencies(_filename, deps, { hostId }) {
         // Embed iframe 先用骨架引导，聊天相关的重块不要挤进首屏 preload。

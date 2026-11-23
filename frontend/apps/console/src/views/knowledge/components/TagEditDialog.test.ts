@@ -3,9 +3,9 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 
 const component = readFileSync(new URL('./TagEditDialog.vue', import.meta.url), 'utf8')
-const zhCN = readFileSync(new URL('../../../../packages/shared-i18n/src/locales/zh-CN.ts', import.meta.url), 'utf8')
-const enUS = readFileSync(new URL('../../../../packages/shared-i18n/src/locales/en-US.ts', import.meta.url), 'utf8')
-const ruRU = readFileSync(new URL('../../../../packages/shared-i18n/src/locales/ru-RU.ts', import.meta.url), 'utf8')
+const zhCN = readFileSync(new URL('../../../../../../packages/shared-i18n/src/locales/zh-CN.ts', import.meta.url), 'utf8')
+const enUS = readFileSync(new URL('../../../../../../packages/shared-i18n/src/locales/en-US.ts', import.meta.url), 'utf8')
+const ruRU = readFileSync(new URL('../../../../../../packages/shared-i18n/src/locales/ru-RU.ts', import.meta.url), 'utf8')
 
 test('uses a compact flat dialog with selected and available sections', () => {
   assert.match(component, /dialog-class-name="tag-edit-dialog"/)

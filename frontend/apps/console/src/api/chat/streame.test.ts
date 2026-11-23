@@ -27,6 +27,7 @@ before(async () => {
   }
   server = await createServer({
     configFile: false,
+    root: fileURLToPath(new URL('../../..', import.meta.url)),
     plugins: [{ name: 'stream-request-test', enforce: 'pre',
       resolveId(id) { if (id.startsWith('\0mock:')) return id },
       load(id) { if (id.startsWith('\0mock:')) return mocks[id.slice(6)] },

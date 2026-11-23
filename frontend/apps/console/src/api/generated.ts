@@ -13,7 +13,7 @@
  * 信封解包在 client 内完成：{code,message,data} → data（code!==0 抛 ApiError）；
  * SSE（text/event-stream）原样透传。
  */
-import { createApiClient } from '../../packages/api-client/src/client'
+import { createApiClient } from '../../../../packages/api-client/src/client'
 import { getApiBaseUrl } from '@ragagent/shared-utils/api-base'
 import { activeLocale } from '@ragagent/shared-utils/activeI18n'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
@@ -25,4 +25,4 @@ export const generatedApiClient = createApiClient({
   getLanguage: () => activeLocale(),
 })
 
-export { ApiError } from '../../packages/api-client/src/client'
+export { ApiError } from '../../../../packages/api-client/src/client'

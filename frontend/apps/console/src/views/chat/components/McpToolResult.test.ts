@@ -14,7 +14,8 @@ let server: ViteDevServer
 let Renderer: Component
 before(async () => {
   server = await createServer({
-    configFile: false, optimizeDeps: { noDiscovery: true, entries: [] }, plugins: [
+    configFile: false,
+    root: fileURLToPath(new URL('../../../..', import.meta.url)), optimizeDeps: { noDiscovery: true, entries: [] }, plugins: [
       {
         name: 'isolate-mcp-renderer',
         enforce: 'pre',
