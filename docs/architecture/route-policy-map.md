@@ -72,6 +72,7 @@
 | GET | `/api/v1/embed-channels/{channelId}` | VIEWER | `EmbedChannelController` |
 | PUT | `/api/v1/embed-channels/{channelId}` | ADMIN | `EmbedChannelController` |
 | POST | `/api/v1/embed-channels/{channelId}/preview-session` | VIEWER | `EmbedChannelController` |
+| POST | `/api/v1/embed-channels/{channelId}/rotate-sso-secret` | ADMIN | `EmbedChannelController` |
 | POST | `/api/v1/embed-channels/{channelId}/rotate-token` | ADMIN | `EmbedChannelController` |
 | GET | `/api/v1/embed-channels/{channelId}/stats` | VIEWER | `EmbedChannelController` |
 | POST | `/api/v1/embed/{channelId}/agent-chat/{sessionId}` | PUBLIC | `EmbedChannelController` |

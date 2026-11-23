@@ -23,6 +23,8 @@ import javax.crypto.spec.SecretKeySpec;
 public final class EmbedTokens {
 
     public static final String SESSION_TOKEN_PREFIX = "ems_";
+    /** 宿主 SSO 签名密钥前缀（便于宿主侧识别与日志脱敏）。 */
+    public static final String SSO_SECRET_PREFIX = "es_";
     public static final String SESSION_REDIS_PREFIX = "embed:session:";
     public static final int SESSION_TTL_SECONDS = 30 * 60;
 
@@ -42,6 +44,13 @@ public final class EmbedTokens {
         byte[] buf = new byte[32];
         RANDOM.nextBytes(buf);
         return SESSION_TOKEN_PREFIX + base64Url(buf);
+    }
+
+    /** SSO 签名密钥：32 随机字节 → "es_" + base64url。 */
+    public static String generateSsoSecret() {
+        byte[] buf = new byte[32];
+        RANDOM.nextBytes(buf);
+        return SSO_SECRET_PREFIX + base64Url(buf);
     }
 
     /** 是否会话令牌形态（ems_ 前缀）。 */

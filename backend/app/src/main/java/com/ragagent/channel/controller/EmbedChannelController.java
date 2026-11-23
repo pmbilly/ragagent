@@ -142,6 +142,11 @@ final FileProxyPort fileProxyService;
         return mgmtOps.rotate(channelId);
     }
 
+    @PostMapping("/api/v1/embed-channels/{channelId}/rotate-sso-secret")
+    public ResponseEntity<EmbedChannelMgmtOps.SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId) {
+        return mgmtOps.rotateSsoSecret(channelId);
+    }
+
     @PostMapping("/api/v1/embed-channels/{channelId}/preview-session")
     public ResponseEntity<EmbedChannelMgmtOps.PreviewResponse> preview(@PathVariable("channelId") String channelId) {
         return mgmtOps.preview(channelId);

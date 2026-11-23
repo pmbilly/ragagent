@@ -8,6 +8,7 @@ import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.repository.EmbedChannelRepository;
+import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.config.DeploymentProperties;
@@ -40,11 +41,6 @@ public class EmbedChannelService {
 
     public static final String DEFAULT_WIDGET_POSITION = "bottom-right";
     public static final String DEFAULT_HEADER_TITLE_MODE = "channel";
-    public static final String AUTH_MODE_ANONYMOUS = "anonymous";
-    public static final String AUTH_MODE_UPGRADEABLE = "upgradeable";
-    public static final String AUTH_MODE_REQUIRED = "required";
-    private static final Set<String> SUPPORTED_AUTH_MODES =
-            Set.of(AUTH_MODE_ANONYMOUS, AUTH_MODE_UPGRADEABLE, AUTH_MODE_REQUIRED);
     private static final int DEFAULT_RATE_PER_MINUTE = 30;
     private static final int DEFAULT_RATE_PER_DAY = 10000;
     private static final Set<String> SUPPORTED_LOCALES = Set.of(
@@ -79,12 +75,6 @@ public class EmbedChannelService {
     public static String normalizeWidgetPosition(String position) {
         String trimmed = position == null ? "" : position.trim();
         return SUPPORTED_WIDGET_POSITIONS.contains(trimmed) ? trimmed : DEFAULT_WIDGET_POSITION;
-    }
-
-    /** 客户登录模式：不在支持清单里 → anonymous（与渠道默认一致）。 */
-    public static String normalizeAuthMode(String mode) {
-        String trimmed = mode == null ? "" : mode.trim();
-        return SUPPORTED_AUTH_MODES.contains(trimmed) ? trimmed : AUTH_MODE_ANONYMOUS;
     }
 
     public static String normalizeHeaderTitleMode(String mode) {
@@ -259,7 +249,7 @@ public class EmbedChannelService {
         ch.setPrimaryColor(trim(req.getPrimaryColor()));
         ch.setPageTitle(trim(req.getPageTitle()));
         ch.setHeaderTitleMode(normalizeHeaderTitleMode(req.getHeaderTitleMode()));
-        ch.setAuthMode(normalizeAuthMode(req.getAuthMode()));
+        ch.setAuthMode(ChannelAuthModes.normalize(req.getAuthMode()));
         ch.setShowSuggestedQuestions(req.isShowSuggestedQuestions());
         ch.setShowThinking(req.isShowThinking());
         ch.setWidgetPosition(normalizeWidgetPosition(req.getWidgetPosition()));
@@ -322,7 +312,7 @@ public class EmbedChannelService {
         ch.setPageTitle(trim(cmd.pageTitle));
         ch.setHeaderTitleMode(normalizeHeaderTitleMode(cmd.headerTitleMode));
         if (cmd.authMode != null) {
-            ch.setAuthMode(normalizeAuthMode(cmd.authMode));
+            ch.setAuthMode(ChannelAuthModes.normalize(cmd.authMode));
         }
         if (cmd.showSuggested != null) {
             ch.setShowSuggestedQuestions(cmd.showSuggested);
@@ -386,6 +376,10 @@ public class EmbedChannelService {
     }
 
     /** Update 的入参束。 */
+    /** 轮换 SSO 密钥的结果：通道行 + 一次性明文密钥。 */
+    public record SsoSecretResult(EmbedChannelEntity channel, String ssoSecret) {
+    }
+
     public static final class UpdateCommand {
         public String name;
         public String welcomeMessage;
@@ -413,6 +407,17 @@ public class EmbedChannelService {
     public void delete(long tenantId, String id) {
         getOwned(tenantId, id);
         repo.softDelete(tenantId, id, OffsetDateTime.now());
+    }
+
+    /** 轮换 SSO 密钥：当前密钥降级为 prev（旧切换窗口内仍可验签），返回新密钥明文一次。 */
+    public SsoSecretResult rotateSsoSecret(long tenantId, String id) {
+        EmbedChannelEntity ch = getOwned(tenantId, id);
+        String secret = EmbedTokens.generateSsoSecret();
+        ch.setSsoSecretPrev(ch.getSsoSecret());
+        ch.setSsoSecret(secret);
+        ch.setUpdatedAt(OffsetDateTime.now());
+        repo.saveChannel(ch);
+        return new SsoSecretResult(ch, secret);
     }
 
     public RotateResult rotateToken(long tenantId, String id) {
@@ -571,7 +576,7 @@ public class EmbedChannelService {
         n.put("primaryColor", ch.getPrimaryColor());
         n.put("pageTitle", ch.getPageTitle());
         n.put("headerTitleMode", normalizeHeaderTitleMode(ch.getHeaderTitleMode()));
-        n.put("authMode", normalizeAuthMode(ch.getAuthMode()));
+        n.put("authMode", ChannelAuthModes.normalize(ch.getAuthMode()));
         n.put("showSuggestedQuestions", ch.isShowSuggestedQuestions());
         n.put("showThinking", ch.isShowThinking());
         ArrayNode originArr = n.putArray("allowedOrigins");

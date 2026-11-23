@@ -168,6 +168,20 @@ final class EmbedChannelMgmtOps {
         }
     }
 
+    /** 轮换 SSO 密钥的响应：明文只在此出现一次。 */
+    public record SsoSecretResponse(String ssoSecret) {
+    }
+
+    /** 轮换 SSO 密钥：200 + 一次性明文（列表/详情永不含密钥）。 */
+    public ResponseEntity<SsoSecretResponse> rotateSsoSecret(String channelId) {
+        try {
+            var result = service.rotateSsoSecret(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
+            return ResponseEntity.ok(new SsoSecretResponse(result.ssoSecret()));
+        } catch (EmbedError e) {
+            throw EmbedChannelController.writeMgmtError(e);
+        }
+    }
+
     /** 预览会话签发：禁用渠道 → 403 "embed channel is disabled"（专用分支）。 */
     /** 预览会话：{expiresIn, sessionToken}。 */
     public record PreviewResponse(int expiresIn, String sessionToken) {

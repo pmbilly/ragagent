@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.ragagent.channel.controller.filter.EmbedAuthFilter;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.framework.error.BizException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -81,7 +82,7 @@ public final class EmbedChannelRows {
                 ch.isAllowFileUpload(),
                 ch.isAllowWebSearch(),
                 originsJson(EmbedChannelService.allowedOriginsList(ch)),
-                EmbedChannelService.normalizeAuthMode(ch.getAuthMode()),
+                ChannelAuthModes.normalize(ch.getAuthMode()),
                 ch.getCreatedAt(),
                 ch.getDefaultLocale(),
                 ch.isEnabled(),
