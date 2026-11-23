@@ -53,6 +53,30 @@ function resolveVueOfficePptxEntry(): string {
   }
 }
 
+
+/**
+ * 挂件已拆到 apps/widget（独立 dev server）。console 侧只代理 HTML 不代理模块，
+ * 直接开 5173/embed/* 会拿到 console 的 SPA 而行不通——这里 302 到挂件 dev server。
+ * 片段（#token=…）由浏览器保留，重定向后仍在。
+ */
+function embedToWidgetRedirect(): Plugin {
+  const target = process.env.WIDGET_DEV_TARGET || 'http://localhost:5174'
+  return {
+    name: 'embed-to-widget-redirect',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? ''
+        if (url.startsWith('/embed/') && !url.startsWith('/embed.html')) {
+          res.writeHead(302, { Location: target + url })
+          res.end()
+          return
+        }
+        next()
+      })
+    },
+  }
+}
+
 export default defineConfig({
   // 两个应用共用一份静态资源（favicon / 挂件脚本 / 骨架样式 / 离线图标精灵）
   publicDir: fileURLToPath(new URL('../../public', import.meta.url)),
@@ -89,6 +113,7 @@ export default defineConfig({
   plugins: [
     vue(),
     vueJsx(),
+    embedToWidgetRedirect(),
   ],
   resolve: {
     alias: [
@@ -126,11 +151,6 @@ export default defineConfig({
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
-      },
-      // 挂件已拆到 apps/widget（独立 dev server）；调试页的 /embed/:id 转发过去
-      '/embed': {
-        target: process.env.WIDGET_DEV_TARGET || 'http://localhost:5174',
-        changeOrigin: true,
       },
     }
   },
