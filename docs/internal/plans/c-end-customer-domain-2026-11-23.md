@@ -33,6 +33,17 @@
 
 ## 3. 数据模型（两表 + 一张绑定表）
 
+### 3.0 渠道新增配置（`embed_channels`，不改表结构）
+
+C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码：
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+`authMode` | `anonymous` / `upgradeable`（默认） / `required` | 仅匿名；匿名可升级为客户；必须登录才能聊 |
+`ssoSecret` | jsonb（两把，支持轮换） | 宿主后端签发客户身份用的密钥；`required/upgradeable` 必填 |
+
+> 放在现有渠道配置（`publishToken` / `allowedOrigins` / `webhookSecret` 同一层），随渠道一起保存与轮换。
+
 ### 3.1 `passport`（全局身份，不带 tenant_id）
 
 | 列 | 类型 | 说明 |
@@ -129,6 +140,18 @@
 - 一期不支持一个页面切换多个宿主用户（切换 = 重新 `identify`，旧会话按匿名/新客户处理）；
 - 宿主用户 id 泄露不构成越权：没有渠道密钥签不出有效 token；密钥泄露可单独轮换该渠道。
 
+**与现有「secure 换票」模式的关系（重要：不新增代码形态）**
+
+渠道面板已有的三种代码形态是 `iframe` / `widget` / `secure`，其中 `secure` 就是「宿主后端换票」（`POST /api/v1/embed/{channelId}/exchange`，前端不出现 publish token）。C 端登录**直接扩展这条链路**，不另起一套：
+
+| 场景 | 调法 |
+|---|---|
+`authMode = required` | 宿主后端调 `exchange` 时多传 `customerToken`（宿主签名的客户身份）→ 返回的会话 token 直接带 `customerId` |
+`authMode = upgradeable` | 先用匿名会话开聊；访客登录后调 `POST /api/v1/embed/{channelId}/identify` 升级，返回新 token（保留当前会话与消息，记忆主体从 `embed_visitor` 切到 `embed_customer`） |
+`authMode = anonymous` | 完全维持现状，`identify` 返回 403 |
+
+因此**嵌入代码不需要新增「登录模式」tab**（3 形态 × 3 认证模式会变成 9 段代码，且同一渠道多段代码会语义冲突）。做法是：渠道设置里选认证模式 → 代码区在 `secure` tab 自动追加 `customerToken` 示例（node/go 各一段），`required` 模式下把 `iframe`/`widget` 两个 tab 置灰并提示改用 secure。
+
 ### 4.3 为什么不用 Sa-Token 3-B
 
 3-B（jjwt→Sa-Token + Redis 会话）的触发条件之一是「C 端登录立项」。本方案**刻意可以不含服务端会话**：客户身份由 Embed token（短 TTL）+ passport 校验构成，与后台 JWT 链互不干扰。若后续需要多端会话管理（强制下线/设备列表），再把 3-B 作为独立批次。
@@ -163,7 +186,23 @@ widget 客户（已登录） | 企业租户 | `embed_customer:<customerId>` |
 
 ## 7. 管理后台「用户管理」（C 端客户）
 
-与「成员管理」（员工）并列；建议菜单名用「**客户管理**」，避免与员工混淆（若要叫「用户管理」，则员工侧统一叫「成员管理」）。
+**入口位置（结论）**：不新增顶级侧栏项（侧栏只有 知识库 / 智能体 / 对话 / 设置 四级）。放在
+**设置 → 工作区 分组**，紧跟「成员管理」之后：
+
+```
+设置
+├── 账户      : 常规 / 用户信息 / 我的记忆
+├── 工作区    : 空间信息 / 成员管理 / 客户管理 ← 新增 / 聊天记录 / 记忆
+├── 模型与运行 : ...
+├── 发布集成  : ...
+├── 数据与扩展 : ...
+├── 系统管理  : ...
+└── 平台      : ...
+```
+
+- 路由复用现有 `/platform/settings?section=customers`（与 `members` 同款深链，兼容旧 URL 重定向不必改）；
+- 可见性跟随 `members`（`tenant admin`），`canSeeSection('customers')` 与 `members` 同一档；
+- 菜单名用「**客户管理**」，员工侧保持「成员管理」，避免两套"用户"。
 
 **能提供的功能（全部不含内容读取）**
 
