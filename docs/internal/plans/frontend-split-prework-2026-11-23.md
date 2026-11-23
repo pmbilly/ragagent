@@ -98,6 +98,53 @@ frontend/                              （现 frontend/ 整体迁移为 workspac
 3. 生产冒烟：console 主界面（登录/知识库/问答/设置）+ `/embed/:channelId` 挂件（Embed token 聊天、历史抽屉、语言切换）全通；
 4. `packages/api-client` 被两应用按名导入（`@ragagent/api-client`），schema 漂移门（check:api）在 workspace 下可跑。
 
+
+## 8. 测试验证方案（拆分后怎么验）
+
+**先澄清：后端金片（1422 个）与前端拆分无关**——拆分是纯前端包管理/构建层工作，后端无感知，金片继续在后端 verify 跑。它的角色是**反向保障**：拆分后后端 verify 全绿 = 拆分没碰后端契约。前端拆分的验证不走金片 JSON，走下面六层。
+
+### L1 前端单测迁移（最直接的验证面）
+
+现有 **819 个 Vitest 测试**随代码迁移：`frontend/src/**` → `apps/console/src/**`、`apps/widget/src/**`、`packages/*/src/**`。每个包/应用带自己的 vitest 配置（root、alias、test include 路径同步改）。**判据**：`apps/console npm run test` + `apps/widget npm run test` + `packages/* npm run test` 全绿，且**用例总数 ≥ 819**（迁移不允许丢用例——逐包计数对账并写进验收台账）。
+
+### L2 type-check 双锚
+
+`apps/console` 与 `apps/widget` 各自 `npm run type-check` 零错误，**且包间类型解析正确**（`@ragagent/api-client`、`@ragagent/request` 等按名导入的符号在 apps 内可解析——这是 workspace 生效的直接证据）。
+
+### L3 构建产物验证
+
+- `apps/console` 与 `apps/widget` 各自 `npm run build` 出独立产物（console/dist、widget/dist）；
+- **widget 首屏 chunk 体积 ≤ 现状**（embed-main.ts 按需 TDesign 的体积优化不因拆包回退；超标即红）；
+- 两产物在 preview 下可独立启动。
+
+### L4 api-client 双应用消费验证
+
+- 两应用按名 `@ragagent/api-client` 导入 `createApiClient`（不再用相对路径——这是 W5 §1 拍板 A 的终态兑现）；
+- `packages/api-client` 的 `npm run check:api`（schema 漂移门）在 workspace 下可跑；
+- 试点调用：console 用一个生成类型端点、widget 用另一个，类型与运行结果同时正确。
+
+### L5 部署手工冒烟（人工验收步骤）
+
+**当前仓库无 e2e 用例**（`tests/` 目录不存在——蓝图的界面录制安全网在偏离审计时未执行）。**不新建 Playwright 套件**（避免拆分批次膨胀），改为人工执行以下冒烟清单：
+
+| 面 | 步骤 | 判据 |
+|---|---|---|
+| console 主界面 | 登录 → 知识库列表 → 文档详情 → 问答（流式）→ 设置页各分区 | 全通无白屏/无 401 |
+| widget 挂件 | `/embed/:channelId` → Embed token 聊天（流式）→ 历史抽屉 → 语言切换 | 全通；**Embed token 不被 console JWT 覆盖**（request.ts:78-87 的 isEmbedAuth 优先逻辑生效，不出现调试页 401） |
+| 部署 | nginx 同服务两目录（console/dist + widget/dist）reload 后 | 两路径都可独立访问，无跨污染 |
+
+### L6 后端金片不红（反向保障）
+
+拆分完成后跑一次后端 `mvn -B clean verify`：4292 测试 + 50 守卫全绿 = 拆分没碰后端。若红，说明拆分误伤了共享面的后端消费方（如 packages/request 的解包语义），先修再交付。
+
+### 需要同步的守卫锚点（拆分必改）
+
+- `scripts/check-fe-contract-keys.py:40` 的 `FE_DIRS = ("frontend/src",)` → 改为 `("apps/console/src", "apps/widget/src", "packages")`（前端契约键扫描面随包迁移）；
+- `scripts/check-contract-sync.py:106` 的前端 `frontend/src/api/**` 提示路径同步更新；
+- 两个守卫加入 run-guards 后仍须全绿（前端源码位置变了但 snake/camel 键判定不变）。
+
+---
+
 ## 7. 明确不做（本预研边界）
 
 - 不做 C 端客户登录（customer 域）——属第二阶段另一立项，widget 拆分只为它铺路；
