@@ -303,6 +303,30 @@
           <workingDirectory>${project.basedir}/../..</workingDirectory>
         </configuration>
       </plugin>
+      <!-- 迁移目录就地同步（copy-resources 不删旧文件）⇒ 先清空再拷贝。
+           否则「删掉/回退某个迁移」后，陈旧副本仍会被 Flyway 当成待执行脚本应用，
+           造成开发库 schema 与仓库不一致、且再次启动时 validate 失败。 -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>prune-generated-migrations</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <configuration>
+              <excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets>
+                <fileset>
+                  <directory>${project.basedir}/../../build/generated-migrations</directory>
+                </fileset>
+              </filesets>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <!-- 迁移脚本同步：application.yml 的 filesystem:./build/generated-migrations 是相对工作目录，
            所以产物写到仓库根的 build/ -->
       <plugin>
