@@ -3,7 +3,8 @@
 
 口径：
   · 路由来自 `domains/.../*Controller.java` 的类级 `@RequestMapping` + 方法级 Mapping；
-  · 规则来自 `boot/.../RbacRoutePolicies.java` 的 `addRule` / `addSystemAdminRule`；
+  · 规则来自 `config/route/` 下的 `RbacRoutePolicies.java` 与按域拆分的 `*RoutePolicies.java`
+    （`addRule` / `addSystemAdminRule`）；拆类是为了让单个策略文件不越过大文件棘轮；
   · 匹配按 Spring Ant 语义：`*` 一段、`**` 任意段；路径变量归一为 `*`，`{*slug}` 归一为 `**`；
   · 未命中规则的路由必须出现在 `scripts/route-policy.baseline.json`（写明公开/所有权理由）；
   · 基线里已不再未命中的条目、以及不命中任何路由的“幽灵规则”都会判失败；
@@ -22,7 +23,11 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOMAINS = ROOT / "backend/app/src/main/java"
-POLICIES = ROOT / "backend/app/src/main/java/com/ragagent/config/route/RbacRoutePolicies.java"
+ROUTE_DIR = ROOT / "backend/app/src/main/java/com/ragagent/config/route"
+# 规则来源：主策略类 + 同目录下按域拆出的策略类（APIKey 表格式不同，单独解析）。
+POLICY_FILES = [ROUTE_DIR / "RbacRoutePolicies.java"] + sorted(
+    p for p in ROUTE_DIR.glob("*RoutePolicies.java")
+    if p.name not in {"RbacRoutePolicies.java", "APIKeyRoutePolicies.java"})
 APIKEY_POLICIES = ROOT / ("backend/app/src/main/java/com/ragagent/config/route/"
                           "APIKeyRoutePolicies.java")
 BASELINE = ROOT / "scripts/route-policy.baseline.json"
@@ -164,7 +169,7 @@ def parse_routes() -> list[dict]:
 
 
 def parse_rules() -> list[dict]:
-    text = POLICIES.read_text(encoding="utf-8")
+    text = "\n".join(f.read_text(encoding="utf-8") for f in POLICY_FILES)
     rules = []
     for match in re.finditer(
             r'addRule\("(\w+)",\s*"([^"]+)",\s*TenantRole\.(\w+),\s*(true|false)\)', text):

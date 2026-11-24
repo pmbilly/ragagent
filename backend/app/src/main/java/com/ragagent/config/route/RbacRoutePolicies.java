@@ -34,6 +34,7 @@ final class RbacRoutePolicies {
     static void registerAll(RoutePolicyInterceptor rbac) {
         registerModels(rbac); registerKnowledge(rbac); registerChunksFaqTags(rbac);
         registerMcp(rbac); registerWikiAuditSystem(rbac); registerSessionsMessagesMemory(rbac);
+        CustomerAdminRoutePolicies.register(rbac);
         registerDataSources(rbac); registerInfrastructure(rbac); registerTenantsAndKeys(rbac);
         registerMisc(rbac); registerAgentsAndInit(rbac); registerEmbedAndIm(rbac);
         registerPublic(rbac);

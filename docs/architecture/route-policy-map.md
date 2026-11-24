@@ -50,6 +50,9 @@
 | PUT | `/api/v1/chunks/{knowledgeId}/{id}` | VIEWER | `ChunkController` |
 | POST | `/api/v1/chunks/{knowledgeId}/{id}/revert` | VIEWER | `ChunkController` |
 | GET | `/api/v1/chunks/{knowledgeId}/{id}/revisions` | VIEWER | `ChunkController` |
+| GET | `/api/v1/customers` | ADMIN | `CustomerAdminController` |
+| GET | `/api/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
+| PUT | `/api/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
 | GET | `/api/v1/datasource` | VIEWER | `DataSourceController` |
 | POST | `/api/v1/datasource` | ADMIN | `DataSourceController` |
 | GET | `/api/v1/datasource/logs/{logId}` | VIEWER | `DataSourceController` |

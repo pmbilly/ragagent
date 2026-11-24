@@ -369,7 +369,10 @@ Mattermost | ❌ | 自建站点账号体系，无扫码 |
 | `C2b-2` ✅ 2026-11-24 | `exchange` 加可选 `customerToken`；新增 `POST /api/v1/embed/{id}/identify`；会话令牌绑定 {渠道, 客户}；主体 `PrincipalTypes.CUSTOMER` | 匿名路径金片逐字节不变（渠道 5/5 绿）· 新增单测 10/10 · 守卫全绿。**端点级金片（带 customerToken 的 exchange / identify）尚未加**，随 C3 记忆切换一起补 |
 | `C3` ✅ 2026-11-24 | 记忆主体切换 + 隔离守卫（宿主不可读） | **实测**：主体切换零代码——`MemoryScopes.resolve()` 由主体类型推导，`CUSTOMER` 直接得 `customer:<id>`（`MemoryCustomerSubjectTest` 3/3：客户/匿名访客/去空白与空 id）；新增守卫 `scripts/check-customer-memory-isolation.py`（M1 客户域不得 import 记忆域、M2 记忆域不得 import 客户域、M3 客户面不得映射含 memory 的路由）并接入 `run-guards.sh`，三条各自做过红态探针 |
 | `C4` ⏸ **已回退**（2026-11-24） | IM 绑定 + `im_user` → `customer` 记忆迁移 | 实施后回退：绑定体验（手打码）与扫码覆盖面（仅 4 家）不达预期；`C4c` 实测也无迁移对象（IM 链路 0 处 memory 引用，主体是共享的 `im_user:system-<tid>`）。设计与可行性见 §6.1~6.3 |
-| `C5` | 管理后台「客户管理」分区（前端；端点级金片「带 customerToken 的 exchange / identify」随本批补） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |
+| `C5a` ✅ 2026-11-24 | 管理面后端 API：`GET /api/v1/customers`（分页/状态过滤）、`GET /api/v1/customers/{id}`、`PUT /api/v1/customers/{id}`（展示名/配额/启停） | **实测**：标识脱敏单测 2/2；路由 390 条无缺口；OpenAPI 快照重录；51 守卫绿 |
+| `C5b` | 前端「设置 → 工作区 → 客户管理」分区（列表/详情/启停/配额） | 手工冒烟；无记忆读取入口 |
+| `C5c` | 删除客户 + 记忆硬删（`customer.api` 擦除端口 + 记忆域实现 + M2 放行 `customer.api` 的例外登记） | 删后记忆行清零；守卫红态探针 |
+| `C5d` | 端点级金片：带 `customerToken` 的 `exchange`、`identify` | 金片新增并签字；匿名路径零变化 |
 
 **每批边界**：不改 `users` 语义、不改现有 embed 未登录契约、不动后台 JWT 链。
 

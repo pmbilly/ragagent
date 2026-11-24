@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-374 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+375 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -104,6 +104,7 @@
 | `:backend` | `com.ragagent.customer` | C 端客户域：全局身份（passport）与租户内客户档案（customer）。 |
 | `:backend` | `com.ragagent.customer.adapter` | C 端客户域 · 适配器：契约端口的实现装配。 |
 | `:backend` | `com.ragagent.customer.api` | C 端客户域 · 对外契约：其他域只依赖本包（跨能力种类只允许 api/dto）。 |
+| `:backend` | `com.ragagent.customer.controller` | C 端客户域 · HTTP 管理面：客户列表 / 详情 / 启停 / 配额。 |
 | `:backend` | `com.ragagent.customer.domain` | C 端客户域 · 领域模型：Passport、Customer。 |
 | `:backend` | `com.ragagent.customer.mapper` | C 端客户域 · 仓储：PassportMapper、CustomerMapper。 |
 | `:backend` | `com.ragagent.customer.service` | C 端客户域 · 服务：宿主身份到 customer 档案的归一与落库。 |
