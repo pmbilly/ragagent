@@ -6,6 +6,7 @@ import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedRateLimiter;
 import com.ragagent.channel.support.EmbedTokens;
+import com.ragagent.framework.tenant.EmbedIdentity;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -71,6 +72,10 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         return true;
     }
 
+    /** 票据解析结果：渠道 + 会话票绑定的客户 id（渠道密钥请求为空）。 */
+    private record Resolved(EmbedChannelEntity channel, String customerId) {
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
@@ -79,66 +84,96 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
             writePlain(response, 400, "channel_id is required");
             return;
         }
-
         String token = extractEmbedToken(request);
         if (token.isEmpty()) {
             writePlain(response, 401, "embed publish token is required");
             return;
         }
+        // 访客 id：合法时随身份入上下文（会话归属校验与历史会话列表都用它）
+        String visitor = trim(request.getHeader("X-Embed-Visitor"));
+        if (!visitor.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
+            writePlain(response, 400, "invalid embed visitor id");
+            return;
+        }
+        Resolved resolved = resolveTicket(request, response, channelId, token);
+        if (resolved == null) {
+            return;
+        }
+        EmbedChannelEntity ch = resolved.channel();
+        String origin = requestOrigin(request);
+        if (!originAllowed(origin, EmbedChannelService.allowedOriginsList(ch))) {
+            writePlain(response, 403, "origin not allowed");
+            return;
+        }
+        if (!rateLimitAllowed(request, response, channelId, ch)) {
+            return;
+        }
+        if (!tenantPresent(response, ch)) {
+            return;
+        }
+        bindIdentityAndChain(request, response, chain, channelId, ch, resolved.customerId(), visitor);
+    }
 
-        EmbedChannelEntity ch;
-        String customerId = "";
+    /** 票据解析：会话票走 Redis 绑定，否则按渠道密钥；失败已写响应并返回 null。 */
+    private Resolved resolveTicket(HttpServletRequest request, HttpServletResponse response,
+                                   String channelId, String token) throws IOException {
         try {
             if (EmbedTokens.isSessionToken(token)) {
                 EmbedTokenStore.SessionBinding binding = embedService.resolveSessionBinding(token);
                 if (binding == null || !binding.channelId().equals(channelId)) {
                     writePlain(response, 401, "invalid embed channel or token");
-                    return;
+                    return null;
                 }
-                customerId = binding.customerId();
-                ch = embedService.lookupEnabledChannel(channelId);
-            } else {
-                ch = embedService.lookupForEmbed(channelId, token);
+                return new Resolved(embedService.lookupEnabledChannel(channelId), binding.customerId());
             }
+            return new Resolved(embedService.lookupForEmbed(channelId, token), "");
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.CHANNEL_DISABLED) {
                 writePlain(response, 403, "embed channel is disabled");
             } else {
                 writePlain(response, 401, "invalid embed channel or token");
             }
-            return;
+            return null;
         }
+    }
 
-        String origin = requestOrigin(request);
-        if (!originAllowed(origin, EmbedChannelService.allowedOriginsList(ch))) {
-            writePlain(response, 403, "origin not allowed");
-            return;
-        }
-
-        // 对照三段限流；命中 → 429 "rate limit exceeded" / "daily request limit exceeded"
+    /** 三段限流（per-IP 每分钟 / 渠道全局每分钟 / 渠道全局每日）；命中已写 429 并返回 false。 */
+    private boolean rateLimitAllowed(HttpServletRequest request, HttpServletResponse response,
+                                     String channelId, EmbedChannelEntity ch) throws IOException {
         String clientIp = clientIp(request);
         String perMinuteKey = channelId + ":" + clientIp;
         if (!limiter.allow(perMinuteKey, EmbedRateLimiter.MINUTE_MILLIS, ch.getRateLimitPerMinute())
                 || !limiter.allow(channelId + ":__global", EmbedRateLimiter.MINUTE_MILLIS,
                         EmbedRateLimiter.globalPerMinute(ch.getRateLimitPerMinute()))) {
             writePlain(response, 429, "rate limit exceeded, please try again later");
-            return;
+            return false;
         }
         if (!limiter.allow(channelId, EmbedRateLimiter.DAY_MILLIS, ch.getRateLimitPerDay())) {
             writePlain(response, 429, "daily request limit exceeded, please try again later");
-            return;
+            return false;
         }
+        return true;
+    }
 
+    /** 租户存在性（下线渠道的租户 → 500 workspace unavailable）。 */
+    private boolean tenantPresent(HttpServletResponse response, EmbedChannelEntity ch)
+            throws IOException {
         try {
             if (!tenantService.exists(ch.getTenantId() == null ? 0 : ch.getTenantId())) {
                 writePlain(response, 500, "workspace unavailable");
-                return;
+                return false;
             }
         } catch (RuntimeException e) {
             writePlain(response, 500, "workspace unavailable");
-            return;
+            return false;
         }
+        return true;
+    }
 
+    private void bindIdentityAndChain(HttpServletRequest request, HttpServletResponse response,
+                                      FilterChain chain, String channelId, EmbedChannelEntity ch,
+                                      String customerId, String visitor)
+            throws ServletException, IOException {
         String syntheticUser = "embed-" + channelId;
         // 已登录客户按 customer 主体记账（记忆挂 customer:<id>）；匿名会话维持渠道主体。
         String principalType = customerId.isEmpty()
@@ -151,6 +186,7 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
                 new TenantContext.Principal(principalType, principalId),
                 TenantRole.VIEWER.value(),
                 false, syntheticUser, false);
+        TenantContext.setEmbedIdentity(new EmbedIdentity(visitor, customerId));
         request.setAttribute(CHANNEL_ATTRIBUTE, ch);
         try {
             chain.doFilter(request, response);

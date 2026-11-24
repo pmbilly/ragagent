@@ -15,4 +15,14 @@ public interface CustomerAccountPort {
      * @return customerId
      */
     String ensure(long tenantId, String subject, String displayName, String avatar);
+
+    /**
+     * 读客户展示档案（display name / avatar；仅挂件身份自读用，管理面不经过本端口）。
+     * 不存在返回 {@code null}。
+     */
+    CustomerProfile findProfile(long tenantId, String customerId);
+
+    /** 客户展示档案的只读视图。 */
+    record CustomerProfile(String displayName, String avatar) {
+    }
 }

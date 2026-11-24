@@ -6,6 +6,7 @@ import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
 import com.ragagent.channel.service.EmbedSsoSecretOps;
+import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
@@ -43,7 +44,7 @@ final class EmbedChannelMgmtOps {
         try {
             service.validateAllowedOrigins(EmbedChannelController.stringList(req.allowedOrigins()));
             if (req.launcherIcon() != null) {
-                EmbedChannelService.validateLauncherIcon(req.launcherIcon().trim());
+                EmbedChannelValidations.validateLauncherIcon(req.launcherIcon().trim());
             }
         } catch (EmbedError e) {
             throw EmbedChannelController.writeMgmtError(e);
@@ -114,10 +115,10 @@ final class EmbedChannelMgmtOps {
                 service.validateAllowedOrigins(EmbedChannelController.stringList(req.allowedOrigins()));
             }
             if (req.webhookUrl() != null) {
-                EmbedChannelService.validateWebhookUrl(req.webhookUrl());
+                EmbedChannelValidations.validateWebhookUrl(req.webhookUrl());
             }
             if (req.launcherIcon() != null) {
-                EmbedChannelService.validateLauncherIcon(req.launcherIcon().trim());
+                EmbedChannelValidations.validateLauncherIcon(req.launcherIcon().trim());
             }
         } catch (EmbedError e) {
             throw EmbedChannelController.writeMgmtError(e);

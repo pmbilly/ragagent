@@ -23,7 +23,7 @@
 | `ChunkPort` | `ChunkPortAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `ChunkQueryPort` | `KnowledgeChunkPipelineAdapter` | backend/app | session | 域间（解耦） |
 | `ChunkQuestionPort` | `ChunkQuestionService` | backend/app | knowledge | 域内（可评估内联） |
-| `CustomerAccountPort` | `CustomerAccountAdapter` | backend/app | channel | 域间（解耦） |
+| `CustomerAccountPort` | `CustomerAccountAdapter` | backend/app | channel、customer | 域间（解耦） |
 | `CustomerActivityPort` | `CustomerActivityAdapter` | backend/app | customer | 域间（解耦） |
 | `CustomerMemoryErasurePort` | `CustomerMemoryErasureAdapter` | backend/app | customer | 域间（解耦） |
 | `CustomerMemoryStatsPort` | `CustomerMemoryStatsAdapter` | backend/app | customer | 域间（解耦） |

@@ -230,6 +230,20 @@ public interface SessionMapper extends BaseMapper<Session> {
             @Param("limit") int limit);
 
     /**
+     * 登录改归：本渠道（description）内该访客名下、尚无客户归属的会话改到客户名下。
+     * 幂等：已归属客户的行不重复更新；返回改归行数。
+     */
+    @Update("UPDATE sessions SET customer_id = #{customerId}, embed_visitor_id = NULL, "
+            + "updated_at = NOW() "
+            + "WHERE tenant_id = #{tenantId} AND deleted_at IS NULL "
+            + "AND description = #{description} AND embed_visitor_id = #{visitorId} "
+            + "AND (customer_id = '' OR customer_id IS NULL)")
+    int claimVisitorSessions(@Param("tenantId") long tenantId,
+                             @Param("description") String description,
+                             @Param("visitorId") String visitorId,
+                             @Param("customerId") String customerId);
+
+    /**
      * 登录客户的历史会话：渠道（description 等值）+ customer_id，只列**有消息**的会话，
      * 按最后活动倒序。走 {@code idx_sessions_tenant_customer}。
      */

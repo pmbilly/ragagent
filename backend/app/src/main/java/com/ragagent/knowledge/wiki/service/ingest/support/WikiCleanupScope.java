@@ -1,6 +1,8 @@
 package com.ragagent.knowledge.wiki.service.ingest.support;
 
+import com.ragagent.framework.tenant.EmbedIdentity;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
 import java.util.concurrent.Callable;
 
 /**
@@ -40,7 +42,7 @@ public final class WikiCleanupScope implements AutoCloseable {
     private final TenantContext.Principal principal;
     private final String role;
     private final String userId;
-    private final String embedVisitorId;
+    private final EmbedIdentity embedIdentity;
     private final String requestId;
     private final boolean systemAdmin;
     private final boolean canAccessAllTenants;
@@ -55,7 +57,7 @@ public final class WikiCleanupScope implements AutoCloseable {
         this.principal = TenantContext.currentPrincipal();
         this.role = TenantContext.currentRole();
         this.userId = TenantContext.currentUserId();
-        this.embedVisitorId = TenantContext.currentEmbedVisitorId();
+        this.embedIdentity = TenantContextSnapshot.currentEmbedIdentity();
         this.requestId = TenantContext.currentRequestId();
         this.systemAdmin = TenantContext.isSystemAdmin();
         this.canAccessAllTenants = TenantContext.canAccessAllTenants();
@@ -113,7 +115,7 @@ public final class WikiCleanupScope implements AutoCloseable {
 
     private void applyTenantContext() {
         TenantContext.set(tenantId, principal, role, systemAdmin, userId, canAccessAllTenants);
-        TenantContext.setEmbedVisitorId(embedVisitorId);
+        TenantContext.setEmbedIdentity(embedIdentity);
         TenantContext.setRequestId(requestId);
     }
 

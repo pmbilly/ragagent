@@ -47,19 +47,19 @@ public final class TenantScopes {
         private final boolean sysAdmin;
         private final String user;
         private final boolean accessAll;
-        private final String embedVisitorId;
+        private final EmbedIdentity embedIdentity;
         private final String requestId;
 
         private TenantScope(Long tenant, TenantContext.Principal principal, String role,
                             boolean sysAdmin, String user, boolean accessAll,
-                            String embedVisitorId, String requestId) {
+                            EmbedIdentity embedIdentity, String requestId) {
             this.tenant = tenant;
             this.principal = principal;
             this.role = role;
             this.sysAdmin = sysAdmin;
             this.user = user;
             this.accessAll = accessAll;
-            this.embedVisitorId = embedVisitorId;
+            this.embedIdentity = embedIdentity;
             this.requestId = requestId;
         }
 
@@ -67,7 +67,7 @@ public final class TenantScopes {
             return new TenantScope(TenantContext.currentTenantId(),
                     TenantContext.currentPrincipal(), TenantContext.currentRole(),
                     TenantContext.isSystemAdmin(), TenantContext.currentUserId(),
-                    TenantContext.canAccessAllTenants(), TenantContext.currentEmbedVisitorId(),
+                    TenantContext.canAccessAllTenants(), TenantContextSnapshot.currentEmbedIdentity(),
                     TenantContext.currentRequestId());
         }
 
@@ -75,9 +75,9 @@ public final class TenantScopes {
         public void close() {
             TenantContext.clear();
             if (tenant != null || principal != null || role != null || user != null
-                    || sysAdmin || accessAll || embedVisitorId != null || requestId != null) {
+                    || sysAdmin || accessAll || embedIdentity != null || requestId != null) {
                 TenantContext.set(tenant, principal, role, sysAdmin, user, accessAll);
-                TenantContext.setEmbedVisitorId(embedVisitorId);
+                TenantContext.setEmbedIdentity(embedIdentity == null ? EmbedIdentity.visitor("") : embedIdentity);
                 TenantContext.setRequestId(requestId);
             }
         }

@@ -9,6 +9,7 @@ import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.repository.EmbedChannelRepository;
 import com.ragagent.channel.support.ChannelAuthModes;
+import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.channel.support.SsoCustomerToken;
@@ -140,81 +141,7 @@ public class EmbedChannelService {
         return ("http".equals(scheme) || "https".equals(scheme)) && u.getHost() != null;
     }
 
-    /** webhook URL 校验（scheme/host 形态 + 私网段拒绝）。 */
-    public static void validateWebhookUrl(String raw) {
-        String trimmed = raw == null ? "" : raw.trim();
-        if (trimmed.isEmpty()) {
-            return;
-        }
-        java.net.URI parsed;
-        try {
-            parsed = java.net.URI.create(trimmed);
-        } catch (IllegalArgumentException e) {
-            throw EmbedError.webhookInvalid("webhook URL must be a valid http(s) URL");
-        }
-        if (parsed.getHost() == null || parsed.getHost().isEmpty()) {
-            throw EmbedError.webhookInvalid("webhook URL must be a valid http(s) URL");
-        }
-        String scheme = parsed.getScheme() == null ? "" : parsed.getScheme().toLowerCase(java.util.Locale.ROOT);
-        if (!"http".equals(scheme) && !"https".equals(scheme)) {
-            throw EmbedError.webhookInvalid("webhook URL must use http or https");
-        }
-        // SSRF：host 落私网/本机/非法 IP 即拒绝（不白名单且私网 →
-        // "host is not allowed"）。dev 环境 公开域名不落 SSRF 分支，
-        // golden 的 ftp:// 用例在 scheme 检查已被拒。
-        if (isPrivateHost(parsed.getHost())) {
-            throw EmbedError.webhookInvalid("host resolves to a private or reserved address");
-        }
-    }
 
-    private static boolean isPrivateHost(String host) {
-        String h = host.toLowerCase(java.util.Locale.ROOT);
-        if ("localhost".equals(h) || h.equals("127.0.0.1") || h.equals("::1") || h.endsWith(".local")) {
-            return true;
-        }
-        if (h.startsWith("10.") || h.startsWith("192.168.")) {
-            return true;
-        }
-        if (h.startsWith("172.")) {
-            int dot = h.indexOf('.', 4);
-            if (dot > 4) {
-                try {
-                    int second = Integer.parseInt(h.substring(4, dot));
-                    return second >= 16 && second <= 31;
-                } catch (NumberFormatException ignored) {
-                    return false;
-                }
-            }
-        }
-        if (h.startsWith("169.254.") || h.startsWith("0.")) {
-            return true;
-        }
-        return false;
-    }
-
-    /** launcher 图标校验（base64 data URL，png/jpeg/svg/webp，大小上限）。 */
-    public static void validateLauncherIcon(String value) {
-        if (value == null || value.isEmpty()) {
-            return;
-        }
-        String prefixPattern = "data:image/(png|jpeg|svg+xml|webp);base64,";
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^" + prefixPattern).matcher(value);
-        if (!m.find()) {
-            throw EmbedError.iconInvalid("must be a base64 data URL of png/jpeg/svg/webp");
-        }
-        int headerEnd = m.end();
-        if (value.length() - headerEnd > (MAX_LAUNCHER_ICON_BYTES / 3 + 1) * 4) {
-            throw EmbedError.iconInvalid("image exceeds " + MAX_LAUNCHER_ICON_BYTES + " bytes");
-        }
-        try {
-            byte[] decoded = java.util.Base64.getDecoder().decode(value.substring(headerEnd));
-            if (decoded.length > MAX_LAUNCHER_ICON_BYTES) {
-                throw EmbedError.iconInvalid("image exceeds " + MAX_LAUNCHER_ICON_BYTES + " bytes");
-            }
-        } catch (IllegalArgumentException e) {
-            throw EmbedError.iconInvalid("invalid base64 payload");
-        }
-    }
 
     // ── agent 归属 ──
 
@@ -238,7 +165,7 @@ public class EmbedChannelService {
     public EmbedChannelEntity create(long tenantId, String agentId, EmbedChannelEntity req) {
         String trimmedAgent = agentId == null ? "" : agentId.trim();
         ensureAgentOwned(tenantId, trimmedAgent);
-        validateLauncherIcon(trim(req.getLauncherIcon()));
+        EmbedChannelValidations.validateLauncherIcon(trim(req.getLauncherIcon()));
         String token = EmbedTokens.generatePublishToken();
 
         EmbedChannelEntity ch = new EmbedChannelEntity();
@@ -336,7 +263,7 @@ public class EmbedChannelService {
         }
         if (cmd.webhookUrl != null) {
             String trimmed = cmd.webhookUrl.trim();
-            validateWebhookUrl(trimmed);
+            EmbedChannelValidations.validateWebhookUrl(trimmed);
             ch.setWebhookUrl(trimmed);
         }
         if (cmd.webhookSecret != null) {
@@ -344,7 +271,7 @@ public class EmbedChannelService {
         }
         if (cmd.launcherIcon != null) {
             String trimmed = cmd.launcherIcon.trim();
-            validateLauncherIcon(trimmed);
+            EmbedChannelValidations.validateLauncherIcon(trimmed);
             ch.setLauncherIcon(trimmed);
         }
         if (cmd.widgetPosition != null && !cmd.widgetPosition.isEmpty()) {
@@ -452,13 +379,21 @@ public class EmbedChannelService {
 
     /** 签发 session token：{@code customerId} 为空表示匿名访客；无可用 store → 503。 */
     public IssueResult issueSessionToken(String channelId, String customerId) {
+        return issueSessionToken(channelId, customerId, "");
+    }
+
+    /**
+     * 签发 session token（完整形态）：{@code kind} 仅控制台预览票用
+     * （{@code EmbedTokenStore.SessionBinding#KIND_PREVIEW}），换票/identify 一律空。
+     */
+    public IssueResult issueSessionToken(String channelId, String customerId, String kind) {
         String cid = channelId == null ? "" : channelId.trim();
         if (cid.isEmpty()) {
             throw EmbedError.channelNotFound();
         }
         String token = EmbedTokens.generateSessionToken();
         EmbedTokenStore.SessionBinding binding =
-                new EmbedTokenStore.SessionBinding(cid, customerId);
+                new EmbedTokenStore.SessionBinding(cid, customerId, kind);
         try {
             tokenStore.put(token, binding, java.time.Duration.ofSeconds(EmbedTokens.SESSION_TTL_SECONDS));
         } catch (RuntimeException e) {
@@ -482,6 +417,12 @@ public class EmbedChannelService {
             throw EmbedError.sessionUnavailable();
         }
         return binding == null || binding.channelId().isEmpty() ? null : binding;
+    }
+
+    /** 控制台预览票的绑定（带种类标记：登录模式不锁管理面预览，见 EmbedTokenStore#KIND_PREVIEW）。 */
+    public EmbedTokenStore.SessionBinding previewBinding(String channelId) {
+        return new EmbedTokenStore.SessionBinding(channelId, "",
+                EmbedTokenStore.SessionBinding.KIND_PREVIEW);
     }
 
     /** 按渠道 id 查启用渠道：未知/禁用 → 401/403。 */
@@ -540,7 +481,7 @@ public class EmbedChannelService {
         if (!ch.isEnabled()) {
             throw EmbedError.channelDisabled();
         }
-        return issueSessionToken(ch.getId());
+        return issueSessionToken(ch.getId(), "", EmbedTokenStore.SessionBinding.KIND_PREVIEW);
     }
 
     // ── 公开 config / chunk / 推荐问题 ──

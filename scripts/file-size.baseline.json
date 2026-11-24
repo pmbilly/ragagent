@@ -11,7 +11,7 @@
     "backend/app/src/main/java/com/ragagent/channel/channel/wecom/WecomLongConnClient.java": 660,
     "backend/app/src/main/java/com/ragagent/channel/channel/yunzhijia/YunzhijiaAdapter.java": 642,
     "backend/app/src/main/java/com/ragagent/channel/runtime/ToolDisplay.java": 761,
-    "backend/app/src/main/java/com/ragagent/channel/service/EmbedChannelService.java": 732,
+    "backend/app/src/main/java/com/ragagent/channel/service/EmbedChannelService.java": 700,
     "backend/app/src/main/java/com/ragagent/config/route/APIKeyRoutePolicies.java": 703,
     "backend/app/src/main/java/com/ragagent/datasource/connector/feishu/core/DocxBlocks.java": 719,
     "backend/app/src/main/java/com/ragagent/datasource/connector/feishu/core/FeishuApiTypes.java": 644,

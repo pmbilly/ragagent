@@ -27,8 +27,21 @@ final class MemoryWriteGate {
             TenantContext.PrincipalTypes.API_EXTERNAL_USER,
             TenantContext.PrincipalTypes.CUSTOMER);
 
+    /** 匿名 embed 主体：仅在携带登录客户身份（EmbedIdentity.customerId）时放行。 */
+    private static final Set<String> EMBED_TYPES = Set.of(
+            TenantContext.PrincipalTypes.EMBED_CHANNEL,
+            TenantContext.PrincipalTypes.EMBED_SESSION,
+            TenantContext.PrincipalTypes.EMBED_VISITOR);
+
     /** 当前请求主体是否允许写入记忆。 */
     static boolean allows(TenantContext.Principal principal) {
-        return principal != null && WRITABLE.contains(principal.type());
+        if (principal == null) {
+            return false;
+        }
+        if (WRITABLE.contains(principal.type())) {
+            return true;
+        }
+        return EMBED_TYPES.contains(principal.type())
+                && !TenantContext.currentEmbedCustomerId().isEmpty();
     }
 }

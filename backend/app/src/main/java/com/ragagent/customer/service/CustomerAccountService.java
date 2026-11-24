@@ -1,5 +1,6 @@
 package com.ragagent.customer.service;
 
+import com.ragagent.customer.api.CustomerAccountPort;
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
 import com.ragagent.customer.repository.CustomerRepository;
@@ -51,6 +52,19 @@ public class CustomerAccountService {
             return insertCustomer(tenantId, passport.getId(), displayName, avatar).getId();
         }
         return refreshProfile(tenantId, customer, displayName, avatar).getId();
+    }
+
+    /**
+     * 客户展示档案（挂件身份自读用）：不存在返回 {@code null}；名字/头像缺省为空串。
+     */
+    public CustomerAccountPort.CustomerProfile findProfile(long tenantId, String customerId) {
+        Customer customer = customerRepository.findActiveById(tenantId, customerId);
+        if (customer == null) {
+            return null;
+        }
+        return new CustomerAccountPort.CustomerProfile(
+                customer.getDisplayName() == null ? "" : customer.getDisplayName(),
+                customer.getAvatar() == null ? "" : customer.getAvatar());
     }
 
     private Passport insertPassport(String identifier) {

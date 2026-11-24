@@ -346,6 +346,12 @@ public class SessionRepository {
         return mapper.listEmbedCustomerSessions(tenantId, description, customerId, limit);
     }
 
+    /** 登录改归：该访客在本渠道名下的无主会话改到客户名下，返回改归行数。 */
+    public int claimVisitorSessions(long tenantId, String description, String visitorId,
+                                    String customerId) {
+        return mapper.claimVisitorSessions(tenantId, description, visitorId, customerId);
+    }
+
     /** {@code GetPagedByTenantID} 的返回：一页数据 + 总数。 */
     public record PagedSessions(List<Session> sessions, long total) {
     }

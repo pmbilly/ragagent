@@ -39,7 +39,7 @@ public final class TenantContext {
     private static final ThreadLocal<Boolean> systemAdmin = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<Boolean> canAccessAllTenants = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<String> userId = new ThreadLocal<>();
-    private static final ThreadLocal<String> embedVisitorId = new ThreadLocal<>();
+    private static final ThreadLocal<EmbedIdentity> embedIdentity = new ThreadLocal<>();
     private static final ThreadLocal<String> requestId = new ThreadLocal<>();
 
     private TenantContext() {}
@@ -62,7 +62,14 @@ public final class TenantContext {
     }
 
     public static String currentEmbedVisitorId() {
-        return embedVisitorId.get();
+        EmbedIdentity identity = embedIdentity.get();
+        return identity == null ? "" : identity.visitorId();
+    }
+
+    /** 当前请求的登录客户 id；匿名/非 embed 请求为空串。 */
+    public static String currentEmbedCustomerId() {
+        EmbedIdentity identity = embedIdentity.get();
+        return identity == null ? "" : identity.customerId();
     }
 
     public static String currentRequestId() {
@@ -89,8 +96,18 @@ public final class TenantContext {
         canAccessAllTenants.set(accessAllTenants);
     }
 
+    /** 完整设置 embed 身份（访客 id + 可选登录客户 id）。 */
+    public static void setEmbedIdentity(EmbedIdentity identity) {
+        embedIdentity.set(identity == null ? EmbedIdentity.visitor("") : identity);
+    }
+
+    /**
+     * 覆盖访客 id、保留已绑定的客户 id（ensureSession 等只知访客的旧调用点用；
+     * 需要同时改客户走 {@link #setEmbedIdentity}）。
+     */
     public static void setEmbedVisitorId(String visitorId) {
-        embedVisitorId.set(visitorId);
+        EmbedIdentity previous = embedIdentity.get();
+        embedIdentity.set(new EmbedIdentity(visitorId, previous == null ? "" : previous.customerId()));
     }
 
     public static void setRequestId(String rid) {
@@ -104,7 +121,7 @@ public final class TenantContext {
         systemAdmin.remove();
         userId.remove();
         canAccessAllTenants.remove();
-        embedVisitorId.remove();
+        embedIdentity.remove();
         requestId.remove();
     }
 }

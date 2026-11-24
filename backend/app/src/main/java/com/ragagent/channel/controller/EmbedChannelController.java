@@ -216,6 +216,18 @@ final FileProxyPort fileProxyService;
         return publicOps.listSessions(channelId);
     }
 
+    @GetMapping("/api/v1/embed/{channelId}/viewer")
+    public ResponseEntity<EmbedChannelPublicOps.ViewerResponse> viewer(
+            @PathVariable("channelId") String channelId) {
+        return publicOps.viewer(channelId);
+    }
+
+    @PostMapping("/api/v1/embed/{channelId}/sessions/claim")
+    public ResponseEntity<EmbedChannelPublicOps.ClaimResponse> claim(
+            @PathVariable("channelId") String channelId) {
+        return publicOps.claim(channelId);
+    }
+
     @PostMapping("/api/v1/embed/{channelId}/sessions")
     public ResponseEntity<EmbedChannelPublicOps.SessionCreatedResponse> createSession(
             @PathVariable("channelId") String channelId) {
@@ -361,11 +373,14 @@ void ensureSession(String sessionId) {
         if (!EmbedTokens.verifyHandle(ch, sessionId, sig)) {
             throw BizException.forbidden("session signature invalid");
         }
-        // X-Embed-Visitor：合法时挂到上下文
+        // X-Embed-Visitor：合法时挂到上下文（filter 已设过一次，这里幂等）
         String visitor = trim(request0().getHeader("X-Embed-Visitor"));
-        if (!visitor.isEmpty() && !validVisitor(visitor)) {
+        if (!visitor.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
             throw BizException.badRequest("invalid embed visitor id");
         }
+        // 归属校验：会话归属必须不超过调用方身份（句柄签名用公开的渠道密钥即可算出，
+        // 不能作为归属凭据）。不匹配按 404 表达，不泄露会话存在性。
+        requireSessionOwnership(sess, visitor);
         TenantContext.set(tenantId,
                 new TenantContext.Principal(TenantContext.PrincipalTypes.EMBED_SESSION,
                         tenantId + ":" + ch.getId() + ":" + sessionId),
@@ -376,6 +391,29 @@ void ensureSession(String sessionId) {
         }
         // embed 访客恒收 resource:// 句柄
         StorageUrlContext.force();
+    }
+
+    /**
+     * 会话归属校验：客户票只能碰自己名下的会话；匿名不能碰客户会话，
+     * 有访客归属的会话必须出示同一访客 id；两者皆空的历史会话维持原状（匿名可见）。
+     */
+    static void requireSessionOwnership(EmbedSessionOps.OwnershipView sess, String visitor) {
+        var prior = TenantContext.currentPrincipal();
+        String callerCustomer = prior != null && TenantContext.PrincipalTypes.CUSTOMER.equals(prior.type())
+                ? prior.id() : "";
+        String sessionCustomer = sess.customerId() == null ? "" : sess.customerId();
+        String sessionVisitor = sess.embedVisitorId() == null ? "" : sess.embedVisitorId();
+        boolean owned;
+        if (!callerCustomer.isEmpty()) {
+            owned = callerCustomer.equals(sessionCustomer);
+        } else if (!sessionCustomer.isEmpty()) {
+            owned = false;
+        } else {
+            owned = sessionVisitor.isEmpty() || sessionVisitor.equals(visitor);
+        }
+        if (!owned) {
+            throw BizException.notFound("session not found");
+        }
     }
 
     /**
@@ -395,18 +433,9 @@ void ensureSession(String sessionId) {
         return null;
     }
 
-    /** 访客 ID 校验：非空、≤128、无控制字符。 */
+    /** 访客 ID 校验：非空、≤128、无控制字符（与过滤器同一份，见 {@link EmbedTokens#validVisitorId}）。 */
     static boolean validVisitor(String id) {
-        if (id.isEmpty() || id.length() > 128) {
-            return false;
-        }
-        for (int i = 0; i < id.length(); i++) {
-            char c = id.charAt(i);
-            if (c < 0x20 || c == 0x7f) {
-                return false;
-            }
-        }
-        return true;
+        return EmbedTokens.validVisitorId(id);
     }
 
     // ── 响应组构件 ──

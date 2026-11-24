@@ -20,4 +20,9 @@ public class CustomerAccountAdapter implements CustomerAccountPort {
     public String ensure(long tenantId, String subject, String displayName, String avatar) {
         return service.ensure(tenantId, subject, displayName, avatar);
     }
+
+    @Override
+    public CustomerProfile findProfile(long tenantId, String customerId) {
+        return service.findProfile(tenantId, customerId);
+    }
 }

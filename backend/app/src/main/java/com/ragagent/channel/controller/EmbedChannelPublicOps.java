@@ -275,6 +275,56 @@ final class EmbedChannelPublicOps {
     public record SessionsResponse(List<SessionItem> sessions) {
     }
 
+    // ── 当前身份 / 登录改归（upgradeable/required 的登录链路） ──
+
+    /** 当前身份视图：customerId 为空表示匿名访客。 */
+    public record ViewerResponse(String customerId, String displayName, String avatar) {
+    }
+
+    /** 当前访问者身份：挂件据此判断显示登录入口还是聊天（匿名恒 200 空串，不报错）。 */
+    public ResponseEntity<ViewerResponse> viewer(@PathVariable("channelId") String channelId) {
+        EmbedChannelEntity ch = EmbedChannelRows.channel(EmbedChannelController.request0());
+        String customerId = currentCustomerId();
+        if (customerId.isEmpty()) {
+            return ResponseEntity.ok(new ViewerResponse("", "", ""));
+        }
+        CustomerAccountPort.CustomerProfile profile =
+                customerAccountPort.findProfile(ch.getTenantId(), customerId);
+        return ResponseEntity.ok(new ViewerResponse(customerId,
+                profile == null ? "" : profile.displayName(),
+                profile == null ? "" : profile.avatar()));
+    }
+
+    /** 改归结果：{claimed}。 */
+    public record ClaimResponse(int claimed) {
+    }
+
+    /**
+     * 登录改归（凭据 = 客户会话票 + X-Embed-Visitor）：把该访客在本渠道的历史会话
+     * 全部改到客户名下；改归后旧匿名票立即失去访问（会话归属校验）。幂等。
+     */
+    public ResponseEntity<ClaimResponse> claim(@PathVariable("channelId") String channelId) {
+        EmbedChannelEntity ch = EmbedChannelRows.channel(EmbedChannelController.request0());
+        String customerId = currentCustomerId();
+        if (customerId.isEmpty()) {
+            return EmbedChannelController.plainError(401, "customer token required");
+        }
+        String visitor = EmbedChannelController.trim(
+                EmbedChannelController.request0().getHeader("X-Embed-Visitor"));
+        if (!EmbedTokens.validVisitorId(visitor)) {
+            return EmbedChannelController.plainError(400, "invalid embed visitor id");
+        }
+        long tenantId = EmbedChannelController.currentTenant();
+        int claimed;
+        try {
+            claimed = embedSessionOps.claimVisitorSessions(tenantId,
+                    EmbedChannelService.embedSessionDescription(ch.getId()), customerId, visitor);
+        } catch (RuntimeException e) {
+            return EmbedChannelController.plainError(500, "failed to claim sessions");
+        }
+        return ResponseEntity.ok(new ClaimResponse(claimed));
+    }
+
     public ResponseEntity<SessionsResponse> listSessions(
             @PathVariable("channelId") String channelId) {
         EmbedChannelEntity ch = EmbedChannelRows.channel(EmbedChannelController.request0());

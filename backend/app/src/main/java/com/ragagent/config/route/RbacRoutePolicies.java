@@ -5,9 +5,7 @@ import com.ragagent.framework.tenant.TenantRole;
 /**
  * RBAC 规则表（集中登记所有带角色下限的路由声明，以及显式公开/自服务路由）。
  *
- * <p>与 {@code APIKeyRoutePolicies} 在角色维度互为镜像：Java 侧路由注册分散在各控制器的
- * {@code @RequestMapping} 上，没有等价的"同一条语句"钩子，所以角色下限矩阵集中到本类——
- * <b>一处声明，启动时由组合根（{@code WebConfig}）一次性灌进 {@link RoutePolicyInterceptor}</b>。</p>
+ * <p>与 {@code APIKeyRoutePolicies} 在角色维度互为镜像：Java 侧路由注册分散在各控制器的 {@code @RequestMapping} 上，没有等价的"同一条语句"钩子，所以角色下限矩阵集中到本类——<b>一处声明，启动时由组合根（{@code WebConfig}）一次性灌进 {@link RoutePolicyInterceptor}</b>。</p>
  *
  * <h2>登记顺序即语义（重要）</h2>
  * <p>拦截器用 AntPathMatcher 匹配，取<b>首个</b>命中：静态段规则（如
@@ -552,6 +550,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("GET", "/api/v1/embed/*/files");
         rbac.addPublicRule("GET", "/api/v1/embed/*/messages/*/load");
         rbac.addPublicRule("GET", "/api/v1/embed/*/sessions");
+        rbac.addPublicRule("GET", "/api/v1/embed/*/viewer");
         rbac.addPublicRule("GET", "/api/v1/embed/*/sessions/*/mcp-services/*/oauth/status");
         rbac.addPublicRule("GET", "/api/v1/embed/*/sessions/*/messages/*/suggestions");
         rbac.addPublicRule("GET", "/api/v1/embed/*/suggested-questions");
@@ -580,6 +579,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("POST", "/api/v1/embed/*/exchange");
         rbac.addPublicRule("POST", "/api/v1/embed/*/knowledge-chat/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions");
+        rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/claim");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/events");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/mcp-oauth-resolutions/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/mcp-oauth-resolutions/*/cancel");

@@ -1241,6 +1241,18 @@
    "e557462c5979",
    31
   ],
+  "emb-pub-claim-again.json": [
+   "1463959db525",
+   4
+  ],
+  "emb-pub-claim-badvisitor.json": [
+   "f9d434d42098",
+   3
+  ],
+  "emb-pub-claim.json": [
+   "1463959db525",
+   4
+  ],
   "emb-pub-config.json": [
    "53ac4cde6dba",
    27
@@ -1264,6 +1276,10 @@
   "emb-pub-exchange-bearer.json": [
    "11f9578d05e6",
    1
+  ],
+  "emb-pub-exchange-customer.json": [
+   "92f74416b81e",
+   5
   ],
   "emb-pub-exchange-session-token.json": [
    "f9d434d42098",
@@ -1371,6 +1387,14 @@
   ],
   "emb-pub-suggestions-off.json": [
    "2d94cd66d854",
+   6
+  ],
+  "emb-pub-viewer-anonymous.json": [
+   "5c5aa725127c",
+   6
+  ],
+  "emb-pub-viewer-customer.json": [
+   "5c5aa725127c",
    6
   ],
   "ev-get-missing.json": [

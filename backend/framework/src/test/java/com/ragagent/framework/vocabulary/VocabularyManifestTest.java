@@ -27,7 +27,7 @@ class VocabularyManifestTest {
             List.of("APIKeyCapability", "APIKeyScopeContext", "APIKeyScopeType",
                     "APIPrincipalConfig", "StorageEngineConfig", "TenantAPIKeyScope",
                     "TenantConfigLookup", "TenantRole",
-                    "TenantContext", "TenantContextSnapshot", "TenantScope", "TenantScopes");
+                    "EmbedIdentity", "TenantContext", "TenantContextSnapshot", "TenantScope", "TenantScopes");
 
     private static List<String> mainClasses(String pkg) {
         Path dir = Path.of("src/main/java/com/ragagent/framework/" + pkg);

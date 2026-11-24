@@ -79,9 +79,10 @@ async function isStoredSessionValid(
   channelId: string,
   apiToken: string,
   session: StoredSession,
+  visitorId: string,
 ): Promise<boolean> {
   try {
-    await getEmbedMessageList(channelId, apiToken, session.id, 1, undefined, session.sig)
+    await getEmbedMessageList(channelId, apiToken, session.id, 1, undefined, session.sig, visitorId)
     return true
   } catch {
     return false
@@ -222,7 +223,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
       const agentMatches = !stored?.agentId || !configAgentId || stored.agentId === configAgentId
       restoringSession.value = Boolean(stored && agentMatches)
       try {
-        if (stored && agentMatches && (await isStoredSessionValid(id, apiToken, stored))) {
+        if (stored && agentMatches && (await isStoredSessionValid(id, apiToken, stored, visitorId.value))) {
           sessionId.value = stored.id
           sessionSig.value = stored.sig
           writeStoredSession(id, { ...stored, agentId: configAgentId || stored.agentId })

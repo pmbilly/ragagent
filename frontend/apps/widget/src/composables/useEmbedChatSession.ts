@@ -206,6 +206,7 @@ export function useEmbedChatSession(options: {
       data.limit,
       data.created_at || undefined,
       options.sessionSig.value,
+      options.visitorId?.value ?? '',
     )
       .then(async (res) => {
         // 裸数组：embed 的 load 委托 MessageController，响应体即消息列表（S2 起不再有信封）

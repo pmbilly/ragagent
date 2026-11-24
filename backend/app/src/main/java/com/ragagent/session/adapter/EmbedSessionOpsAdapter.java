@@ -44,7 +44,8 @@ public class EmbedSessionOpsAdapter implements EmbedSessionOps {
         if (sess == null) {
             return null;
         }
-        return new OwnershipView(sess.getTenantId(), sess.getDescription(), sess.getUserId());
+        return new OwnershipView(sess.getTenantId(), sess.getDescription(), sess.getUserId(),
+                sess.embedVisitorIdValue(), sess.customerIdValue());
     }
 
     @Override
@@ -144,5 +145,13 @@ public class EmbedSessionOpsAdapter implements EmbedSessionOps {
     /** owner 串规则（{@code EMBED_SESSION_PREFIX + tenantId:channelId:sessionId}）只在本域成形。 */
     private static String ownerOf(long tenantId, String channelId, String sessionId) {
         return SessionOwnerIds.EMBED_SESSION_PREFIX + tenantId + ":" + channelId + ":" + sessionId;
+    }
+
+    @Override
+    public int claimVisitorSessions(long tenantId, String marker, String customerId, String visitorId) {
+        if (customerId == null || customerId.isBlank() || visitorId == null || visitorId.isBlank()) {
+            return 0;
+        }
+        return sessionRepository.claimVisitorSessions(tenantId, marker, visitorId, customerId);
     }
 }

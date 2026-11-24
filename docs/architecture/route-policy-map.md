@@ -91,6 +91,7 @@
 | GET | `/api/v1/embed/{channelId}/messages/{sessionId}/load` | PUBLIC | `EmbedChannelController` |
 | GET | `/api/v1/embed/{channelId}/sessions` | PUBLIC | `EmbedChannelController` |
 | POST | `/api/v1/embed/{channelId}/sessions` | PUBLIC | `EmbedChannelController` |
+| POST | `/api/v1/embed/{channelId}/sessions/claim` | PUBLIC | `EmbedChannelController` |
 | DELETE | `/api/v1/embed/{channelId}/sessions/{sessionId}` | PUBLIC | `EmbedChannelController` |
 | POST | `/api/v1/embed/{channelId}/sessions/{sessionId}/events` | PUBLIC | `EmbedChannelController` |
 | POST | `/api/v1/embed/{channelId}/sessions/{sessionId}/mcp-oauth-resolutions/{pendingId}` | PUBLIC | `EmbedChannelController` |
@@ -103,6 +104,7 @@
 | POST | `/api/v1/embed/{channelId}/sessions/{sessionId}/suggestion-events` | PUBLIC | `EmbedChannelController` |
 | POST | `/api/v1/embed/{channelId}/sessions/{sessionId}/tool-approvals/{pendingId}` | PUBLIC | `EmbedChannelController` |
 | GET | `/api/v1/embed/{channelId}/suggested-questions` | PUBLIC | `EmbedChannelController` |
+| GET | `/api/v1/embed/{channelId}/viewer` | PUBLIC | `EmbedChannelController` |
 | GET | `/api/v1/faq/import/progress/{taskId}` | VIEWER | `FaqController` |
 | GET | `/api/v1/files/presigned` | PUBLIC | `FileProxyController` |
 | HEAD | `/api/v1/files/presigned` | PUBLIC | `FileProxyController` |

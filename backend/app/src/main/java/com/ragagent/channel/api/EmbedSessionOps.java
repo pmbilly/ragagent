@@ -54,8 +54,20 @@ public interface EmbedSessionOps {
      */
     boolean deleteVisitorSession(long tenantId, String marker, String visitorId, String sessionId);
 
-    /** 会话归属视图（三字段；与 {@code Session} 实体同名同义）。 */
-    record OwnershipView(Long tenantId, String description, String userId) {
+    /**
+     * 登录改归：把本渠道内该访客名下、尚无客户归属的会话改到客户名下
+     * （写入 {@code customer_id} 并清空 {@code embed_visitor_id}），幂等。
+     *
+     * @return 本次改归的会话数
+     */
+    int claimVisitorSessions(long tenantId, String marker, String customerId, String visitorId);
+
+    /**
+     * 会话归属视图（与 {@code Session} 实体同名同义）。客户/访客 id 是会话归属校验的依据：
+     * 调用方凭身份（客户票或访客头）比对这两个字段，不匹配按 404 处理。
+     */
+    record OwnershipView(Long tenantId, String description, String userId,
+                         String embedVisitorId, String customerId) {
     }
 
     /** 访客历史会话的列表行（列表渲染三字段）。 */

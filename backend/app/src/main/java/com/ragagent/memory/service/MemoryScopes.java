@@ -42,7 +42,20 @@ public final class MemoryScopes {
         if (subjectId.isEmpty()) {
             throw new MemoryScopeExceptions.NoScope();
         }
+        // 挂件链路的记忆主体：embed 会话门把主体覆盖成 EMBED_SESSION（会话 owner 范围依赖它），
+        // 登录客户的记忆身份随 EmbedIdentity 走——携带 customerId 时记忆挂 customer:<id>。
+        String embedCustomer = TenantContext.currentEmbedCustomerId();
+        if (!embedCustomer.isEmpty() && isEmbedPrincipal(principal.type())) {
+            subjectId = TenantContext.PrincipalTypes.CUSTOMER + ":" + embedCustomer;
+        }
         return new MemoryScope(tenantId, subjectId);
+    }
+
+    /** embed 匿名/会话主体：记忆主体可被 {@code EmbedIdentity.customerId} 升级为客户。 */
+    private static boolean isEmbedPrincipal(String type) {
+        return TenantContext.PrincipalTypes.EMBED_CHANNEL.equals(type)
+                || TenantContext.PrincipalTypes.EMBED_SESSION.equals(type)
+                || TenantContext.PrincipalTypes.EMBED_VISITOR.equals(type);
     }
 
     /**

@@ -13,12 +13,28 @@ import java.time.Duration;
  */
 public interface EmbedTokenStore {
 
-    /** 会话绑定：渠道 + 可选客户（登录后的挂件会话带 customerId）。 */
-    record SessionBinding(String channelId, String customerId) {
+    /**
+     * 会话绑定：渠道 + 可选客户 + 可选种类。
+     *
+     * <p>{@code kind} 目前只有控制台预览票一种取值 {@code #KIND_PREVIEW}——预览票在
+     * {@code required} 渠道上按匿名规则放行（管理面预览不能被登录模式锁死）。
+     * 存储形态逐段追加：仅渠道 {@code cid}；带客户 {@code cid|customer}；带种类
+     * {@code cid|customer|p}——读取兼容任意前缀形态（历史键不变）。</p>
+     */
+    record SessionBinding(String channelId, String customerId, String kind) {
+
+        /** 控制台预览票种类标记。 */
+        public static final String KIND_PREVIEW = "p";
 
         public SessionBinding {
             channelId = channelId == null ? "" : channelId;
             customerId = customerId == null ? "" : customerId;
+            kind = kind == null ? "" : kind;
+        }
+
+        /** 兼容旧两参构造（无种类）。 */
+        public SessionBinding(String channelId, String customerId) {
+            this(channelId, customerId, "");
         }
 
         /** 是否已绑定客户。 */
@@ -26,21 +42,31 @@ public interface EmbedTokenStore {
             return !customerId.isEmpty();
         }
 
-        /** 存储形态：无客户时只有渠道，避免存量键格式变化。 */
-        public String toStorageValue() {
-            return hasCustomer() ? channelId + "|" + customerId : channelId;
+        /** 是否控制台预览票。 */
+        public boolean isPreview() {
+            return KIND_PREVIEW.equals(kind);
         }
 
-        /** 解析存储值：单段=仅渠道；两段=渠道|客户。 */
+        /** 存储形态：无客户时只有渠道，避免存量键格式变化。 */
+        public String toStorageValue() {
+            String value = hasCustomer() ? channelId + "|" + customerId : channelId;
+            return kind.isEmpty() ? value : value + "|" + kind;
+        }
+
+        /** 解析存储值：单段=仅渠道；两段=渠道|客户；三段=渠道|客户|种类。 */
         public static SessionBinding parse(String raw) {
             String text = raw == null ? "" : raw.trim();
             if (text.isEmpty()) {
                 return null;
             }
-            int sep = text.indexOf('|');
-            return sep < 0
-                    ? new SessionBinding(text, "")
-                    : new SessionBinding(text.substring(0, sep), text.substring(sep + 1));
+            String[] parts = text.split("\\|", -1);
+            if (parts.length == 1) {
+                return new SessionBinding(parts[0], "");
+            }
+            if (parts.length == 2) {
+                return new SessionBinding(parts[0], parts[1]);
+            }
+            return new SessionBinding(parts[0], parts[1], parts[2]);
         }
     }
 

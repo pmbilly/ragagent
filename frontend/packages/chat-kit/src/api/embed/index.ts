@@ -555,6 +555,7 @@ export async function getEmbedMessageList(
   limit: number,
   beforeTime?: string,
   sig?: string,
+  visitorId?: string,
 ) {
   const params = new URLSearchParams({ limit: String(limit) })
   if (beforeTime) {
@@ -563,6 +564,9 @@ export async function getEmbedMessageList(
   const headers: Record<string, string> = { Authorization: `Embed ${token}` }
   // Signed session handle — sent as a header so it never lands in URL/access logs.
   if (sig) headers['X-Embed-Session'] = sig
+  // 访客 id：有访客归属的会话必须出示同一访客（服务端会话归属校验）。
+  const visitor = visitorId?.trim()
+  if (visitor) headers['X-Embed-Visitor'] = visitor
   // 裸数组：embed 的 load 委托 MessageController（§2.1）
   return get<unknown[]>(
     `/api/v1/embed/${channelId}/messages/${sessionId}/load?${params.toString()}`,

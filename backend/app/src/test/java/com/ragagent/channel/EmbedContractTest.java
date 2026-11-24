@@ -9,6 +9,7 @@ import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.domain.EmbedTokenStore.SessionBinding;
 import com.ragagent.channel.support.EmbedTokens;
+import com.ragagent.channel.support.SsoCustomerToken;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -308,8 +309,9 @@ class EmbedContractTest {
                 404, "emb-mgmt-reveal-404.json");
         assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", viewer, null),
                 403, "emb-mgmt-guard-viewer.json");
-        assertGolden(post("/api/v1/embed-channels/" + cid + "/rotate-sso-secret", owner, null),
-                200, "emb-mgmt-rotate-sso.json");
+        r = expect(200, post("/api/v1/embed-channels/" + cid + "/rotate-sso-secret", owner, null),
+                "emb-mgmt-rotate-sso.json");
+        String ssoSecret = jsonPath(r, "ssoSecret");
         assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", owner, null),
                 200, "emb-mgmt-reveal.json");
 
@@ -321,6 +323,52 @@ class EmbedContractTest {
         assertEquals(200, deleted.getResponse().getStatus(), raw(deleted));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(deleted), "删除必须无响应体");
         assertGolden(get("/api/v1/embed-channels/" + cidMin, viewer), 404, "emb-mgmt-get-deleted.json");
+
+        // 客户身份面用与公开面一致的凭据形态（渠道密钥 + 白名单 origin）
+        customerFace(cid, "Embed " + ptoken, "https://a.example.com", ssoSecret, sigMain);
+    }
+
+    // ═══════════════════ 四、客户身份面（viewer / claim；放最后：claim 会改 SES_MAIN 归属） ═══════════════════
+
+    private void customerFace(String cid, String ea, String origin, String ssoSecret,
+                              String sigMain) throws Exception {
+        // 宿主签名（参考实现同式）→ exchange 绑定客户
+        String customerToken = SsoCustomerToken.sign(ssoSecret, cid,
+                "{\"sub\":\"host-u-1\",\"name\":\"Alice\",\"iat\":"
+                        + java.time.Instant.now().getEpochSecond() + "}");
+        MvcResult r = expect(200, post("/api/v1/embed/" + cid + "/exchange", null,
+                        "{\"customerToken\":\"" + customerToken + "\"}")
+                        .header("Authorization", ea).header("Origin", origin),
+                "emb-pub-exchange-customer.json");
+        String customerEa = "Embed " + jsonPath(r, "sessionToken");
+
+        // viewer：匿名空串 / 客户带展示名
+        assertGolden(get("/api/v1/embed/" + cid + "/viewer", null)
+                .header("Authorization", ea).header("Origin", origin), 200,
+                "emb-pub-viewer-anonymous.json");
+        assertGolden(get("/api/v1/embed/" + cid + "/viewer", null)
+                .header("Authorization", customerEa).header("Origin", origin), 200,
+                "emb-pub-viewer-customer.json");
+
+        // claim：无访客头 400 → 改归该访客全部历史会话 → 幂等再归 0
+        assertGolden(post("/api/v1/embed/" + cid + "/sessions/claim", null, null)
+                .header("Authorization", customerEa).header("Origin", origin), 400,
+                "emb-pub-claim-badvisitor.json");
+        assertGolden(post("/api/v1/embed/" + cid + "/sessions/claim", null, null)
+                .header("Authorization", customerEa).header("Origin", origin)
+                .header("X-Embed-Visitor", VISITOR_A), 200, "emb-pub-claim.json");
+        assertGolden(post("/api/v1/embed/" + cid + "/sessions/claim", null, null)
+                .header("Authorization", customerEa).header("Origin", origin)
+                .header("X-Embed-Visitor", VISITOR_A), 200, "emb-pub-claim-again.json");
+
+        // 改归后：旧匿名票失去访问（404，与既有 404 同形）；客户票照常读到同一会话
+        assertGolden(get("/api/v1/embed/" + cid + "/messages/" + SES_MAIN + "/load", null)
+                .header("Authorization", ea).header("Origin", origin)
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A),
+                404, "emb-pub-load-404.json");
+        assertGolden(get("/api/v1/embed/" + cid + "/messages/" + SES_MAIN + "/load", null)
+                .header("Authorization", customerEa).header("Origin", origin)
+                .header("X-Embed-Session", sigMain), 200, "emb-pub-load.json");
     }
 
     // ═══════════════════ 二、公开面 ═══════════════════
@@ -413,7 +461,7 @@ class EmbedContractTest {
 
         assertGolden(get("/api/v1/embed/" + cid + "/messages/" + SES_MAIN + "/load", null)
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 200, "emb-pub-load.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 200, "emb-pub-load.json");
         assertGolden(get("/api/v1/embed/" + cid + "/messages/" + SES_MAIN + "/load", null)
                 .header("Authorization", ea).header("Origin", origin), 403, "emb-pub-load-nosig.json");
         assertGolden(get("/api/v1/embed/" + cid + "/messages/" + SES_MAIN + "/load", null)
@@ -431,16 +479,16 @@ class EmbedContractTest {
         MvcResult stopped = mockMvc.perform(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN
                 + "/stop", null, "{\"messageId\":\"" + MSG_DONE + "\"}")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain)).andReturn();
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A)).andReturn();
         assertEquals(200, stopped.getResponse().getStatus(), raw(stopped));   // 委托 session ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(stopped), "外壳恒存在（204 已退役）");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/stop", null,
                 "{\"messageId\":\"b6999999-0000-0000-0000-000000000001\"}")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 404, "emb-pub-stop-404.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 404, "emb-pub-stop-404.json");
         assertGolden(post("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/stop", null, null)
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 400, "emb-pub-stop-nobody.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 400, "emb-pub-stop-nobody.json");
 
         assertGolden(get("/api/v1/embed/" + cidMin + "/sessions/" + SES_OTHER + "/messages/"
                 + MSG_DONE + "/suggestions", null)
@@ -449,11 +497,11 @@ class EmbedContractTest {
         assertGolden(get("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/messages/"
                 + "b6999999-0000-0000-0000-000000000009/suggestions", null)
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 404, "emb-pub-suggestions-get-none.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 404, "emb-pub-suggestions-get-none.json");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/messages/"
                 + MSG_DONE + "/suggestions", null, "not-json")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 400, "emb-pub-suggestions-ensure-badbody.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 400, "emb-pub-suggestions-ensure-badbody.json");
 
         // 种推荐问题集（对照脚本 SQL）
         jdbc.update("INSERT INTO message_suggestion_sets (id, tenant_id, session_id, "
@@ -468,30 +516,30 @@ class EmbedContractTest {
         assertGolden(get("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/messages/"
                 + MSG_DONE + "/suggestions", null)
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 200, "emb-pub-suggestions-get.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 200, "emb-pub-suggestions-get.json");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/suggestion-events",
                 null, "{\"suggestionSetId\":\"" + SSET + "\",\"questionId\":\"q1\","
                         + "\"eventType\":\"impression\"}")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 200, "emb-pub-suggestion-events.json");   // 委托 session ⇒ 200 + 外壳
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 200, "emb-pub-suggestion-events.json");   // 委托 session ⇒ 200 + 外壳
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/suggestion-events",
                 null, "not-json")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 400, "emb-pub-suggestion-events-badbody.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 400, "emb-pub-suggestion-events-badbody.json");
 
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/events", null,
                 "{\"type\":\"message_deleted\"}")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 400, "emb-pub-events-badtype.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 400, "emb-pub-events-badtype.json");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/events", null,
                 "not-json")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 400, "emb-pub-events-badbody.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 400, "emb-pub-events-badbody.json");
         MvcResult evented = mockMvc.perform(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN
                 + "/events", null, "{\"type\":\"message_sent\",\"query\":\"你好\",\"content\":\"收到\","
                         + "\"sessionId\":\"\"}")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain)).andReturn();
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A)).andReturn();
         assertEquals(200, evented.getResponse().getStatus(), raw(evented));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(evented), "事件受理回执必须无响应体");   // 该路由自行构造 204 空体（未迁移 ✓）
 
@@ -499,16 +547,16 @@ class EmbedContractTest {
         assertGolden(post("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/mcp-services/"
                 + svcOauth + "/oauth/authorize-url", null, null)
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 400, "emb-pub-mcp-authorize-nobody.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 400, "emb-pub-mcp-authorize-nobody.json");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/mcp-services/"
                 + svcOauth + "/oauth/authorize-url", null,
                 "{\"redirectUri\":\"https://a.example.com/oauth\",\"frontendRedirect\":\"\"}")
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 404, "emb-pub-mcp-authorize-unknown.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 404, "emb-pub-mcp-authorize-unknown.json");
         assertGolden(get("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/mcp-services/"
                 + svcOauth + "/oauth/status", null)
                 .header("Authorization", ea).header("Origin", origin)
-                .header("X-Embed-Session", sigMain), 200, "emb-pub-mcp-status.json");
+                .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 200, "emb-pub-mcp-status.json");
     }
 
     // create-disabled / create-minimal 的 token（公开面 disabled/交换链要用）

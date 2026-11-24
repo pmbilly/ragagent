@@ -15,7 +15,7 @@ public record TenantContextSnapshot(
         boolean systemAdmin,
         String userId,
         boolean canAccessAllTenants,
-        String embedVisitorId,
+        EmbedIdentity embedIdentity,
         String requestId) {
 
     /** 在发射线程调用：抓取当前线程的 TenantContext 值（纯取值，不持有 ThreadLocal）。 */
@@ -27,8 +27,13 @@ public record TenantContextSnapshot(
                 TenantContext.isSystemAdmin(),
                 TenantContext.currentUserId(),
                 TenantContext.canAccessAllTenants(),
-                TenantContext.currentEmbedVisitorId(),
+                currentEmbedIdentity(),
                 TenantContext.currentRequestId());
+    }
+
+    /** 当前 embed 身份；无则空访客（分量恒非 null）。 */
+    public static EmbedIdentity currentEmbedIdentity() {
+        return new EmbedIdentity(TenantContext.currentEmbedVisitorId(), TenantContext.currentEmbedCustomerId());
     }
 
     /**
@@ -42,7 +47,7 @@ public record TenantContextSnapshot(
     /** 在工作线程调用：把快照值写入该线程的 TenantContext（线程私有，无共享）。 */
     public void replay() {
         TenantContext.set(tenantId, principal, role, systemAdmin, userId, canAccessAllTenants);
-        TenantContext.setEmbedVisitorId(embedVisitorId);
+        TenantContext.setEmbedIdentity(embedIdentity);
         TenantContext.setRequestId(requestId);
     }
 
@@ -52,6 +57,6 @@ public record TenantContextSnapshot(
      */
     public TenantContextSnapshot withTenantId(long executionTenantId) {
         return new TenantContextSnapshot(executionTenantId, principal, role, systemAdmin,
-                userId, canAccessAllTenants, embedVisitorId, requestId);
+                userId, canAccessAllTenants, embedIdentity, requestId);
     }
 }

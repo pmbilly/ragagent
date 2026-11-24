@@ -131,10 +131,6 @@
       "lines": 113,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/filter/EmbedAuthFilter.java#doFilterInternal": {
-      "lines": 82,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/app/src/main/java/com/ragagent/channel/service/ImQaRunner.java#runQA": {
       "lines": 124,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"

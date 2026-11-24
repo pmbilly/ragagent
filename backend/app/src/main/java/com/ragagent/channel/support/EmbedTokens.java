@@ -58,6 +58,20 @@ public final class EmbedTokens {
         return token != null && token.trim().startsWith(SESSION_TOKEN_PREFIX);
     }
 
+    /** 访客 id 校验：非空、≤128、无控制字符（过滤器与会话门共用一份）。 */
+    public static boolean validVisitorId(String id) {
+        if (id == null || id.isEmpty() || id.length() > 128) {
+            return false;
+        }
+        for (int i = 0; i < id.length(); i++) {
+            char c = id.charAt(i);
+            if (c < 0x20 || c == 0x7f) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** 会话句柄签名：HMAC-SHA256(channelId|sessionId, publish token) → base64url。 */
     public static String signHandle(EmbedChannelEntity ch, String sessionId) {
         if (ch == null || sessionId == null || sessionId.trim().isEmpty()) {

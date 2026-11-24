@@ -33,4 +33,17 @@ class MemoryWriteGateTest {
     void missingPrincipalWritesNothing() {
         assertThat(MemoryWriteGate.allows(null)).isFalse();
     }
+
+    @Test
+    void embedPrincipalWithCustomerIdWritesAsCustomer() {
+        TenantContext.setEmbedIdentity(
+                new com.ragagent.framework.tenant.EmbedIdentity("visitor-1", "cus-1"));
+        try {
+            assertThat(MemoryWriteGate.allows(principal(TenantContext.PrincipalTypes.EMBED_SESSION))).isTrue();
+            assertThat(MemoryWriteGate.allows(principal(TenantContext.PrincipalTypes.EMBED_CHANNEL))).isTrue();
+            assertThat(MemoryWriteGate.allows(principal(TenantContext.PrincipalTypes.EMBED_VISITOR))).isTrue();
+        } finally {
+            TenantContext.clear();
+        }
+    }
 }
