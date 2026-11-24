@@ -874,7 +874,8 @@ public final class TestSchema {
                 "publish_token VARCHAR(64) NOT NULL DEFAULT ''," +
                 "allowed_origins VARCHAR NOT NULL DEFAULT '[]'," +
                 "welcome_message VARCHAR NOT NULL DEFAULT ''," +
-                "auth_mode VARCHAR(16) NOT NULL DEFAULT 'anonymous', sso_secret VARCHAR(128), sso_secret_prev VARCHAR(128)," +
+                "auth_mode VARCHAR(16) NOT NULL DEFAULT 'anonymous', sso_secret VARCHAR(1024), sso_secret_prev VARCHAR(1024)," +
+                "sso_secret_prev_expires_at TIMESTAMP WITH TIME ZONE," +
                 "rate_limit_per_minute INTEGER NOT NULL DEFAULT 30," +
                 "rate_limit_per_day INTEGER NOT NULL DEFAULT 10000," +
                 "primary_color VARCHAR(32) NOT NULL DEFAULT ''," +
@@ -887,7 +888,7 @@ public final class TestSchema {
                 "allow_file_upload BOOLEAN NOT NULL DEFAULT FALSE," +
                 "default_locale VARCHAR(16) NOT NULL DEFAULT ''," +
                 "webhook_url VARCHAR(512) NOT NULL DEFAULT ''," +
-                "webhook_secret VARCHAR(128) NOT NULL DEFAULT ''," +
+                "webhook_secret VARCHAR(1024) NOT NULL DEFAULT ''," +
                 "launcher_icon VARCHAR NOT NULL DEFAULT ''," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +

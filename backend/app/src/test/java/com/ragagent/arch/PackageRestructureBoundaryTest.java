@@ -71,11 +71,15 @@ class PackageRestructureBoundaryTest {
             "session -> agentmanagement.service");
 
     /**
-     * 注解 SQL 基线：主码里带 {@code @Select/@Insert/@Update/@Delete} 的方法数（2026-11-19 实测）。
+     * 注解 SQL 基线：主码里带 {@code @Select/@Insert/@Update/@Delete} 的方法数。
+     *
+     * <p>2026-11-25 上调 282 → 298（登记）：C 端客户域（customer 两 mapper、session 的
+     * 客户/访客历史查询）与 embed 渠道 SSO 密钥列（updateSsoSecrets）沿用各域既有的
+     * 注解 Mapper 风格，共 +16 个方法；改走 XML 属后续统一动作，不随本批做。</p>
      *
      * <p>只拦增量：分包重构（移动包、合并 Ops）不应该改变这个数字。</p>
      */
-    private static final long ANNOTATED_SQL_BASELINE = 282L;
+    private static final long ANNOTATED_SQL_BASELINE = 298L;
 
     private static final Set<String> SQL_ANNOTATIONS = Set.of(
             "org.apache.ibatis.annotations.Select",

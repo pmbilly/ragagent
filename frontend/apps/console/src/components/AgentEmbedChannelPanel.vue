@@ -428,23 +428,48 @@
             </p>
           </div>
 
-          <div class="deploy-block">
+          <div v-if="ssoVisible" class="deploy-block">
             <h5 class="deploy-block__title">{{ $t('embedPublish.ssoSecret') }}</h5>
             <p class="deploy-block__desc">{{ $t('embedPublish.ssoSecretDesc') }}</p>
 
             <div v-if="drawerChannel" class="channel-key-control">
-              <t-input :model-value="ssoSecretPlain || ssoSecretMask(drawerChannel)" readonly type="text"
-                class="mono-text-input channel-key-input" />
+              <t-input :model-value="ssoSecretDisplay" readonly type="text"
+                class="mono-text-input channel-key-input"
+                :placeholder="$t('embedPublish.ssoSecretMissing')" />
+              <template v-if="hasSsoSecret">
+                <t-button size="small" variant="text"
+                  :title="revealedSso ? $t('embedPublish.hideKey') : $t('embedPublish.revealKey')"
+                  @click="toggleRevealSso">
+                  <t-icon :name="revealedSso ? 'browse-off' : 'browse'" />
+                </t-button>
+                <t-button size="small" variant="text" :title="$t('embedPublish.copySsoSecretTitle')"
+                  @click="copySsoSecret">
+                  <t-icon name="file-copy" />
+                </t-button>
+              </template>
               <t-popconfirm v-if="isAdmin" theme="warning" :content="$t('embedPublish.ssoSecretRotateConfirm')"
                 :confirm-btn="{ content: $t('embedPublish.ssoSecretRotate'), theme: 'danger' }"
                 :cancel-btn="{ content: $t('common.cancel') }"
                 @confirm="generateSsoSecret(drawerChannel.id)">
-                <t-button size="small" variant="outline" :loading="rotatingSso">
-                  <template #icon><t-icon name="refresh" /></template>
-                  {{ drawerChannel.hasSsoSecret ? $t('embedPublish.ssoSecretRotate') : $t('embedPublish.ssoSecretGenerate') }}
+                <t-button size="small" variant="text" theme="danger" :loading="rotatingSso"
+                  :title="$t('embedPublish.ssoSecretRotate')">
+                  <t-icon name="refresh" />
+                </t-button>
+              </t-popconfirm>
+              <t-popconfirm v-if="isAdmin && drawerChannel.hasSsoSecretPrev" theme="warning"
+                :content="$t('embedPublish.ssoSecretRevokeConfirm')"
+                :confirm-btn="{ content: $t('embedPublish.ssoSecretRevoke'), theme: 'danger' }"
+                :cancel-btn="{ content: $t('common.cancel') }"
+                @confirm="revokeSso(drawerChannel.id)">
+                <t-button size="small" variant="text" theme="warning" :loading="revokingSso"
+                  :title="$t('embedPublish.ssoSecretRevoke')">
+                  <t-icon name="lock-off" />
                 </t-button>
               </t-popconfirm>
             </div>
+            <p v-if="drawerChannel?.hasSsoSecretPrev && drawerChannel?.ssoSecretPrevExpiresAt" class="form-desc">
+              {{ $t('embedPublish.ssoSecretPrevExpires', { time: formatTime(drawerChannel.ssoSecretPrevExpiresAt) }) }}
+            </p>
             <p class="form-desc">{{ $t('embedPublish.ssoSecretHint') }}</p>
           </div>
 
@@ -475,6 +500,8 @@ import {
   deleteEmbedChannel,
   rotateEmbedToken,
   rotateSsoSecret,
+  revokeSsoSecretPrev,
+  revealSsoSecret,
   issueEmbedPreviewSession,
   buildEmbedSnippet,
   buildWidgetSnippet,
@@ -943,6 +970,7 @@ const fillFormFromChannel = (ch: EmbedChannel) => {
   originsText.value = (ch.allowedOrigins || []).join('\n')
   originsError.value = ''
   ssoSecretPlain.value = ''
+  revealedSso.value = false
   drawerSnippetTab.value = 'iframe'
   secureServerLangTab.value = 'node'
 }
@@ -1161,9 +1189,73 @@ const copyDrawerSnippet = async () => {
 const ssoSecretPlain = ref('')
 const rotatingSso = ref(false)
 
-/** 详情只给 hasSsoSecret；明文仅在生成/轮换的那次响应里出现。 */
-function ssoSecretMask(channel: EmbedChannel): string {
-  return channel.hasSsoSecret ? '••••••••••••••••（已配置）' : t('embedPublish.ssoSecretMissing')
+/** 详情只给 hasSsoSecret 状态位；明文只来自生成/轮换/回显三个动作的响应。 */
+/** SSO 密钥与渠道密钥同一套交互：默认脱敏，可显示/复制/重置；明文经专用回显端点按需取。 */
+const revealedSso = ref(false)
+
+const ssoSecretValue = computed(() => ssoSecretPlain.value)
+
+/** 显示这块卡片的前提：登录模式不是「仅匿名访客」。 */
+const ssoVisible = computed(() => (drawerChannel.value?.authMode || 'anonymous') !== 'anonymous')
+
+/** 是否已配置：以服务端标记为准，否则保存后（列表行不带明文）会误显示「未生成」。 */
+const hasSsoSecret = computed(() => Boolean(drawerChannel.value?.hasSsoSecret || ssoSecretValue.value))
+
+const ssoSecretDisplay = computed(() => {
+  const secret = ssoSecretValue.value
+  if (secret) {
+    return revealedSso.value ? secret : '•'.repeat(Math.min(secret.length, 32))
+  }
+  // 已配置但明文尚未取回（列表/详情行不带密钥）：先给等长占位，点显示再经回显端点取。
+  return hasSsoSecret.value ? '•'.repeat(16) : ''
+})
+
+/** 明文不在本地时按需回显（reveal 端点；仅 ADMIN 可达，服务端写审计）。 */
+async function ensureSsoSecretLoaded(): Promise<string> {
+  if (ssoSecretValue.value) return ssoSecretValue.value
+  const id = drawerChannel.value?.id
+  if (!id) return ''
+  try {
+    const detail = await revealSsoSecret(id)
+    ssoSecretPlain.value = detail?.ssoSecret || ''
+  } catch {
+    return ''
+  }
+  return ssoSecretValue.value
+}
+
+async function toggleRevealSso() {
+  if (!revealedSso.value) {
+    await ensureSsoSecretLoaded()
+  }
+  revealedSso.value = !revealedSso.value
+}
+
+async function copySsoSecret() {
+  const secret = await ensureSsoSecretLoaded()
+  if (!secret) return
+  await copyWithToast(secret, 'embedPublish.ssoSecretCopied')
+}
+
+/** 旧密钥到期时刻的展示（本地时区，精确到分钟）。 */
+function formatTime(value: string): string {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+}
+
+const revokingSso = ref(false)
+
+async function revokeSso(id: string) {
+  revokingSso.value = true
+  try {
+    await revokeSsoSecretPrev(id)
+    MessagePlugin.success(t('embedPublish.ssoSecretRevoked'))
+    await load()
+  } catch (error) {
+    MessagePlugin.error((error as { message?: string })?.message || t('embedPublish.ssoSecretFailed'))
+  } finally {
+    revokingSso.value = false
+  }
 }
 
 async function generateSsoSecret(id: string) {

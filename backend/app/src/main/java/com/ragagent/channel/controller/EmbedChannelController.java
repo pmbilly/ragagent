@@ -7,6 +7,7 @@ import com.ragagent.channel.api.EmbedSessionOps;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageView;
 import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.service.EmbedSsoSecretOps;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.customer.api.CustomerAccountPort;
@@ -93,14 +94,15 @@ final FileProxyPort fileProxyService;
                                   EmbedSessionPort sessionPort,
                                   McpApprovalOps mcpApprovalOps,
                                   FileProxyPort fileProxyService,
-                                  CustomerAccountPort customerAccountPort) {
+                                  CustomerAccountPort customerAccountPort,
+                                  EmbedSsoSecretOps ssoSecretOps) {
         this.service = service;
         this.embedSessionOps = embedSessionOps;
         this.sessionPort = sessionPort;
         this.mcpApprovalOps = mcpApprovalOps;
         this.fileProxyService = fileProxyService;
         this.customerAccountPort = customerAccountPort;
-        this.mgmtOps = new EmbedChannelMgmtOps(service, embedSessionOps);
+        this.mgmtOps = new EmbedChannelMgmtOps(service, embedSessionOps, ssoSecretOps);
         this.publicOps = new EmbedChannelPublicOps(service, embedSessionOps, customerAccountPort);
         this.delegateOps = new EmbedChannelDelegateOps(this);
     }
@@ -149,8 +151,21 @@ final FileProxyPort fileProxyService;
     }
 
     @PostMapping("/api/v1/embed-channels/{channelId}/rotate-sso-secret")
-    public ResponseEntity<EmbedChannelMgmtOps.SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId) {
-        return mgmtOps.rotateSsoSecret(channelId);
+    public ResponseEntity<EmbedChannelMgmtOps.SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId,
+                                                                                 @RequestBody(required = false) String rawBody) {
+        return mgmtOps.rotateSsoSecret(channelId, rawBody);
+    }
+
+    @PostMapping("/api/v1/embed-channels/{channelId}/reveal-sso-secret")
+    public ResponseEntity<EmbedChannelMgmtOps.RevealResponse> revealSsoSecret(
+            @PathVariable("channelId") String channelId) {
+        return mgmtOps.revealSsoSecret(channelId);
+    }
+
+    @PostMapping("/api/v1/embed-channels/{channelId}/revoke-sso-secret-prev")
+    public ResponseEntity<EmbedChannelMgmtOps.RevokeResponse> revokeSsoSecretPrev(
+            @PathVariable("channelId") String channelId) {
+        return mgmtOps.revokeSsoSecretPrev(channelId);
     }
 
     @PostMapping("/api/v1/embed-channels/{channelId}/preview-session")

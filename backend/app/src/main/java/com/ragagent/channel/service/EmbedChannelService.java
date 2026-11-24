@@ -11,6 +11,7 @@ import com.ragagent.channel.repository.EmbedChannelRepository;
 import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
+import com.ragagent.channel.support.SsoCustomerToken;
 import com.ragagent.framework.config.DeploymentProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
@@ -55,6 +56,8 @@ public class EmbedChannelService {
     private final AgentLookup agentLookup;
     private final KnowledgeCatalogPort knowledgeCatalog;
     private final EmbedTokenStore tokenStore;
+    /** 渠道密钥列的加解密收口（webhook 密钥写入加密；SSO 密钥验签视图）。 */
+    private final EmbedSecretCodec secretCodec;
     /** 部署形态（是否生产影响 embed 渠道来源白名单校验）。 */
     private final DeploymentProperties deploymentProperties;
 
@@ -62,11 +65,13 @@ public class EmbedChannelService {
                                AgentLookup agentLookup,
                                KnowledgeCatalogPort knowledgeCatalog,
                                EmbedTokenStore tokenStore,
+                               EmbedSecretCodec secretCodec,
                                DeploymentProperties deploymentProperties) {
         this.repo = repo;
         this.agentLookup = agentLookup;
         this.knowledgeCatalog = knowledgeCatalog;
         this.tokenStore = tokenStore;
+        this.secretCodec = secretCodec;
         this.deploymentProperties = deploymentProperties;
     }
 
@@ -335,7 +340,7 @@ public class EmbedChannelService {
             ch.setWebhookUrl(trimmed);
         }
         if (cmd.webhookSecret != null) {
-            ch.setWebhookSecret(cmd.webhookSecret.trim());
+            ch.setWebhookSecret(secretCodec.encryptForStorage(cmd.webhookSecret.trim()));
         }
         if (cmd.launcherIcon != null) {
             String trimmed = cmd.launcherIcon.trim();
@@ -376,10 +381,6 @@ public class EmbedChannelService {
     }
 
     /** Update 的入参束。 */
-    /** 轮换 SSO 密钥的结果：通道行 + 一次性明文密钥。 */
-    public record SsoSecretResult(EmbedChannelEntity channel, String ssoSecret) {
-    }
-
     public static final class UpdateCommand {
         public String name;
         public String welcomeMessage;
@@ -409,17 +410,7 @@ public class EmbedChannelService {
         repo.softDelete(tenantId, id, OffsetDateTime.now());
     }
 
-    /** 轮换 SSO 密钥：当前密钥降级为 prev（旧切换窗口内仍可验签），返回新密钥明文一次。 */
-    public SsoSecretResult rotateSsoSecret(long tenantId, String id) {
-        EmbedChannelEntity ch = getOwned(tenantId, id);
-        String secret = EmbedTokens.generateSsoSecret();
-        ch.setSsoSecretPrev(ch.getSsoSecret());
-        ch.setSsoSecret(secret);
-        ch.setUpdatedAt(OffsetDateTime.now());
-        repo.saveChannel(ch);
-        return new SsoSecretResult(ch, secret);
-    }
-
+    /** 轮换发布令牌：当前令牌不保留（页面里的嵌入代码需同步更新），返回新令牌明文一次。 */
     public RotateResult rotateToken(long tenantId, String id) {
         EmbedChannelEntity ch = getOwned(tenantId, id);
         String token = EmbedTokens.generatePublishToken();
@@ -433,6 +424,14 @@ public class EmbedChannelService {
 
     public EmbedChannelEntity getOwnedChannel(long tenantId, String id) {
         return getOwned(tenantId, id);
+    }
+
+    /**
+     * 换票验签用的渠道密钥视图（实体里是密文，这里解密出明文两把与旧钥到期时刻）。
+     * 公开路径专用：解密失败按未配置处理，不把密钥基础设施问题变成 500。
+     */
+    public SsoCustomerToken.SecretView ssoSecretView(EmbedChannelEntity ch) {
+        return secretCodec.viewOf(ch);
     }
 
     /** 校验渠道归属：不存在或跨租户 → 404。 */

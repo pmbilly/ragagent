@@ -45,6 +45,17 @@ public final class AuditAction {
     /** 客户启停。 */
     public static final String CUSTOMER_STATUS_CHANGED = "customer.status_changed";
 
+    // ── embed 渠道密钥（EmbedSsoSecretOps / 管理面） ──────────────
+
+    /** 轮换 SSO 签名密钥：details 带 graceSeconds / droppedPrevious。 */
+    public static final String EMBED_SSO_SECRET_ROTATED = "embed_channel.sso_secret_rotated";
+
+    /** 立即吊销旧 SSO 密钥。 */
+    public static final String EMBED_SSO_SECRET_REVOKED = "embed_channel.sso_secret_revoked";
+
+    /** 回显 SSO 密钥明文（管理面操作留痕；密钥本身不进 details）。 */
+    public static final String EMBED_SSO_SECRET_REVEALED = "embed_channel.sso_secret_revealed";
+
     public static final String SKILL_CREATED = "skill.created";
     public static final String SKILL_UPDATED = "skill.updated";
     /** 删除技能（软删）：details 带 id/slug/name 与引用它的智能体。 */

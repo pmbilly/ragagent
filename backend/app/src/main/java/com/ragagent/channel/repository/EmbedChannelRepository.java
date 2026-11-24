@@ -33,6 +33,11 @@ public class EmbedChannelRepository {
         mapper.saveChannel(channel);
     }
 
+    /** SSO 密钥三列的定向更新（轮换/吊销专用）；目标行不存在或已软删返回 false。 */
+    public boolean updateSsoSecrets(long tenantId, EmbedChannelEntity channel) {
+        return mapper.updateSsoSecrets(tenantId, channel) > 0;
+    }
+
     public void softDelete(long tenantId, String id, OffsetDateTime now) {
         mapper.softDelete(tenantId, id, now);
     }

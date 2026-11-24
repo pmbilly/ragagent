@@ -8,8 +8,8 @@ import com.ragagent.customer.api.CustomerMemoryStatsPort;
 import com.ragagent.customer.api.CustomerSessionErasurePort;
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
-import com.ragagent.customer.mapper.CustomerMapper;
-import com.ragagent.customer.mapper.PassportMapper;
+import com.ragagent.customer.repository.CustomerRepository;
+import com.ragagent.customer.repository.PassportRepository;
 import com.ragagent.framework.tenant.TenantContext;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -32,22 +32,22 @@ public class CustomerAdminService {
     /** 单页上限，避免管理面一次拉全量。 */
     static final int MAX_PAGE_SIZE = 100;
 
-    private final CustomerMapper customerMapper;
-    private final PassportMapper passportMapper;
+    private final CustomerRepository customerRepository;
+    private final PassportRepository passportRepository;
     private final CustomerMemoryErasurePort memoryErasurePort;
     private final CustomerMemoryStatsPort memoryStatsPort;
     private final CustomerActivityPort activityPort;
     private final CustomerSessionErasurePort sessionErasurePort;
     private final AuditWritePort auditWritePort;
 
-    public CustomerAdminService(CustomerMapper customerMapper, PassportMapper passportMapper,
+    public CustomerAdminService(CustomerRepository customerRepository, PassportRepository passportRepository,
                                 CustomerMemoryErasurePort memoryErasurePort,
                                 CustomerMemoryStatsPort memoryStatsPort,
                                 CustomerActivityPort activityPort,
                                 CustomerSessionErasurePort sessionErasurePort,
                                 AuditWritePort auditWritePort) {
-        this.customerMapper = customerMapper;
-        this.passportMapper = passportMapper;
+        this.customerRepository = customerRepository;
+        this.passportRepository = passportRepository;
         this.memoryErasurePort = memoryErasurePort;
         this.memoryStatsPort = memoryStatsPort;
         this.activityPort = activityPort;
@@ -70,8 +70,8 @@ public class CustomerAdminService {
     public CustomerPage list(long tenantId, String status, int page, int size) {
         int safePage = Math.max(1, page);
         int safeSize = Math.min(MAX_PAGE_SIZE, Math.max(1, size));
-        long total = customerMapper.countPaged(tenantId, status);
-        List<Customer> rows = customerMapper.listPaged(
+        long total = customerRepository.countPaged(tenantId, status);
+        List<Customer> rows = customerRepository.listPaged(
                 tenantId, status, safeSize, (safePage - 1) * safeSize);
         List<String> ids = rows.stream().map(Customer::getId).toList();
         Map<String, Integer> counts = memoryStatsPort.itemCounts(tenantId, ids);
@@ -98,7 +98,7 @@ public class CustomerAdminService {
     public CustomerRow setStatus(long tenantId, String id, boolean enabled) {
         requireOwned(tenantId, id);
         String status = enabled ? Customer.STATUS_ACTIVE : Customer.STATUS_DISABLED;
-        customerMapper.updateStatus(tenantId, id, status, OffsetDateTime.now());
+        customerRepository.updateStatus(tenantId, id, status, OffsetDateTime.now());
         return detail(tenantId, id);
     }
 
@@ -107,7 +107,7 @@ public class CustomerAdminService {
         Customer current = requireOwned(tenantId, id);
         String nextName = displayName == null ? current.getDisplayName() : displayName;
         String nextQuota = quota == null ? current.getQuota() : quota;
-        customerMapper.updateProfile(tenantId, id, nextName, nextQuota, OffsetDateTime.now());
+        customerRepository.updateProfile(tenantId, id, nextName, nextQuota, OffsetDateTime.now());
         return detail(tenantId, id);
     }
 
@@ -125,7 +125,7 @@ public class CustomerAdminService {
         Customer customer = requireOwned(tenantId, id);
         long memories = memoryErasurePort.eraseAll(tenantId, customer.getId());
         int sessions = sessionErasurePort.deleteSessions(tenantId, customer.getId());
-        customerMapper.softDelete(tenantId, id, OffsetDateTime.now());
+        customerRepository.softDelete(tenantId, id, OffsetDateTime.now());
         auditWritePort.logBestEffort(new AuditWritePort.AuditRecord(
                 tenantId,
                 nullToEmpty(TenantContext.currentUserId()),
@@ -146,7 +146,7 @@ public class CustomerAdminService {
     }
 
     private Customer requireOwned(long tenantId, String id) {
-        Customer customer = customerMapper.findActiveById(tenantId, id);
+        Customer customer = customerRepository.findActiveById(tenantId, id);
         if (customer == null) {
             throw new CustomerNotFoundException(id);
         }
@@ -156,7 +156,7 @@ public class CustomerAdminService {
     private CustomerRow toRow(Customer customer, int memoryCount,
                               CustomerActivityPort.Activity activity) {
         Passport passport = customer.getPassportId() == null
-                ? null : passportMapper.selectById(customer.getPassportId());
+                ? null : passportRepository.selectById(customer.getPassportId());
         String identifier = passport == null || passport.getIdentifier() == null
                 ? "" : passport.getIdentifier();
         return new CustomerRow(

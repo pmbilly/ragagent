@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.auth.api.MemoryConfig;
 import com.ragagent.auth.api.MemoryKinds;
+import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.ChatOptions;
 import com.ragagent.llm.api.ChatResponse;
@@ -36,6 +37,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -111,10 +113,18 @@ class MemoryExtractionServiceTest {
 
     @BeforeEach
     void setUp() {
+        // C5 起.scheduleExtraction 先过主体门禁（匿名 embed 不写记忆）：绑定一个可写主体。
+        TenantContext.set(TENANT, new TenantContext.Principal(
+                TenantContext.PrincipalTypes.WEB_USER, "u1"), "user", false, "u1", false);
         when(queueProvider.getIfAvailable()).thenReturn(queue);
         service = new MemoryExtractionService(repo, memoryService, vectorService, sessionMessages,
                 consolidation, queueProvider);
         when(memoryService.workspaceConfig(TENANT)).thenReturn(autoCfg());
+    }
+
+    @AfterEach
+    void clearContext() {
+        TenantContext.clear();
     }
 
     private void stubSubjectEnabled() {

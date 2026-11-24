@@ -40,13 +40,16 @@ public interface EmbedChannelMapper extends BaseMapper<EmbedChannelEntity> {
             + "allowed_origins, welcome_message, rate_limit_per_minute, rate_limit_per_day, "
             + "primary_color, page_title, header_title_mode, show_suggested_questions, show_thinking, "
             + "widget_position, allow_web_search, allow_file_upload, default_locale, webhook_url, "
-            + "webhook_secret, launcher_icon, created_at, updated_at) VALUES "
+            + "webhook_secret, launcher_icon, auth_mode, sso_secret, sso_secret_prev, " +
+            "sso_secret_prev_expires_at, "
+            + "created_at, updated_at) VALUES "
             + "(#{e.id}, #{e.tenantId}, #{e.agentId}, #{e.name}, #{e.enabled}, #{e.publishToken}, "
             + "#{e.allowedOrigins,typeHandler=com.ragagent.framework.persistence.JsonbRawStringTypeHandler}, "
             + "#{e.welcomeMessage}, #{e.rateLimitPerMinute}, #{e.rateLimitPerDay}, "
             + "#{e.primaryColor}, #{e.pageTitle}, #{e.headerTitleMode}, #{e.showSuggestedQuestions}, "
             + "#{e.showThinking}, #{e.widgetPosition}, #{e.allowWebSearch}, #{e.allowFileUpload}, "
             + "#{e.defaultLocale}, #{e.webhookUrl}, #{e.webhookSecret}, #{e.launcherIcon}, "
+            + "#{e.authMode}, #{e.ssoSecret}, #{e.ssoSecretPrev}, #{e.ssoSecretPrevExpiresAt}, "
             + "#{e.createdAt}, #{e.updatedAt})")
     void insertChannel(@Param("e") EmbedChannelEntity e);
 
@@ -61,9 +64,20 @@ public interface EmbedChannelMapper extends BaseMapper<EmbedChannelEntity> {
             + "widget_position = #{e.widgetPosition}, allow_web_search = #{e.allowWebSearch}, "
             + "allow_file_upload = #{e.allowFileUpload}, default_locale = #{e.defaultLocale}, "
             + "webhook_url = #{e.webhookUrl}, webhook_secret = #{e.webhookSecret}, "
-            + "launcher_icon = #{e.launcherIcon}, updated_at = #{e.updatedAt} "
+            + "launcher_icon = #{e.launcherIcon}, auth_mode = #{e.authMode}, "
+            + "sso_secret = #{e.ssoSecret}, sso_secret_prev = #{e.ssoSecretPrev}, " +
+            "sso_secret_prev_expires_at = #{e.ssoSecretPrevExpiresAt}, "
+            + "updated_at = #{e.updatedAt} "
             + "WHERE id = #{e.id} AND deleted_at IS NULL")
     int saveChannel(@Param("e") EmbedChannelEntity e);
+
+    /** SSO 密钥三列的定向更新（轮换/吊销专用）：不触碰其余列，不与并行的整行保存互相覆盖。 */
+    @Update("UPDATE embed_channels SET sso_secret = #{e.ssoSecret}, "
+            + "sso_secret_prev = #{e.ssoSecretPrev}, "
+            + "sso_secret_prev_expires_at = #{e.ssoSecretPrevExpiresAt}, "
+            + "updated_at = #{e.updatedAt} "
+            + "WHERE tenant_id = #{tenantId} AND id = #{e.id} AND deleted_at IS NULL")
+    int updateSsoSecrets(@Param("tenantId") long tenantId, @Param("e") EmbedChannelEntity e);
 
     /** 硬删（service 的删除路径走 softDelete）。 */
     @Delete("DELETE FROM embed_channels WHERE tenant_id = #{tenantId} AND id = #{id} "

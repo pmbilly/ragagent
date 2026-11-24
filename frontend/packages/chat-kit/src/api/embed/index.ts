@@ -31,6 +31,10 @@ export interface EmbedChannel {
   defaultLocale?: string
   webhookUrl?: string
   hasSsoSecret?: boolean
+  /** 是否还有旧密钥（轮换后的过渡期内为 true）。 */
+  hasSsoSecretPrev?: boolean
+  /** 旧密钥到期时刻：到期后自动失效。 */
+  ssoSecretPrevExpiresAt?: string | null
   hasWebhookSecret?: boolean
   publishToken?: string
   createdAt: string
@@ -255,9 +259,28 @@ export async function rotateEmbedToken(channelId: string) {
   return post<EmbedChannel>(`/api/v1/embed-channels/${channelId}/rotate-token`, {})
 }
 
-/** 轮换宿主 SSO 签名密钥：明文只在本次响应出现（列表/详情只给 hasSsoSecret）。 */
-export async function rotateSsoSecret(channelId: string) {
-  return post<{ ssoSecret: string }>(`/api/v1/embed-channels/${channelId}/rotate-sso-secret`, {})
+/**
+ * 轮换宿主 SSO 签名密钥：明文只在本次响应出现（列表/详情/回显之外的响应永不含密钥）。
+ * `graceSeconds` 可选：0 = 不保留旧密钥（立即切断），缺省 24 小时过渡。
+ */
+export async function rotateSsoSecret(channelId: string, graceSeconds?: number) {
+  return post<{ ssoSecret: string; droppedPrevious?: boolean }>(
+    `/api/v1/embed-channels/${channelId}/rotate-sso-secret`,
+    graceSeconds === undefined ? {} : { graceSeconds },
+  )
+}
+
+/** 回显宿主 SSO 签名密钥（仅 ADMIN；未配置时 404；每次回显服务端写审计）。 */
+export async function revealSsoSecret(channelId: string) {
+  return post<{ ssoSecret: string }>(
+    `/api/v1/embed-channels/${channelId}/reveal-sso-secret`,
+    {},
+  )
+}
+
+/** 立即吊销旧 SSO 密钥（密钥泄露等场景要马上切断宿主旧实现）。 */
+export async function revokeSsoSecretPrev(channelId: string) {
+  return post<{ revoked: boolean }>(`/api/v1/embed-channels/${channelId}/revoke-sso-secret-prev`, {})
 }
 
 /** Short-lived session token for management UI preview (JWT auth, no publish token needed). */

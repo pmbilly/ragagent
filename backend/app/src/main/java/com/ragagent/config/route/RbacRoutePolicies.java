@@ -519,6 +519,8 @@ final class RbacRoutePolicies {
         rbac.addRule("DELETE", "/api/v1/embed-channels/*", TenantRole.ADMIN, false);
         rbac.addRule("POST", "/api/v1/embed-channels/*/rotate-token", TenantRole.ADMIN, false);
         rbac.addRule("POST", "/api/v1/embed-channels/*/rotate-sso-secret", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/v1/embed-channels/*/revoke-sso-secret-prev", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/v1/embed-channels/*/reveal-sso-secret", TenantRole.ADMIN, false);
         rbac.addRule("POST", "/api/v1/embed-channels/*/preview-session", TenantRole.VIEWER, false);
         rbac.addRule("GET", "/api/v1/embed-channels/*/stats", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/v1/agents/*/im-channels", TenantRole.ADMIN, false);

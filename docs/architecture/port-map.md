@@ -18,7 +18,7 @@
 | `AdminUserCommandPort` | `AdminUserAdapter` | backend/app | auth | 域内（可评估内联） |
 | `AdminUserPort` | `AdminUserAdapter` | backend/app | auth | 域内（可评估内联） |
 | `AgentSuggestionPort` | `CustomAgentService` | backend/app | session | 域间（解耦） |
-| `AuditWritePort` | `AuditWriteAdapter` | backend/app | agentmanagement、auth、customer、datasource、knowledge | 域间（解耦） |
+| `AuditWritePort` | `AuditWriteAdapter` | backend/app | agentmanagement、auth、channel、customer、datasource、knowledge | 域间（解耦） |
 | `ChunkFaqReadPort` | — | ? | — | 复合面（随复合端口） |
 | `ChunkPort` | `ChunkPortAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `ChunkQueryPort` | `KnowledgeChunkPipelineAdapter` | backend/app | session | 域间（解耦） |

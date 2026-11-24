@@ -93,6 +93,7 @@ class EmbedContractTest {
             "\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
     private static final Pattern PUBLISH_TOKEN_PATTERN = Pattern.compile("em_[A-Za-z0-9_-]{20,}");
     private static final Pattern SESSION_TOKEN_PATTERN = Pattern.compile("ems_[A-Za-z0-9_-]{20,}");
+    private static final Pattern SSO_SECRET_PATTERN = Pattern.compile("es_[A-Za-z0-9_-]{20,}");
     private static final Pattern SIG_PATTERN = Pattern.compile("(\"sig\":\")[A-Za-z0-9_-]{20,}\"");
 
     @Autowired
@@ -300,6 +301,17 @@ class EmbedContractTest {
                 "emb-mgmt-stats.json");
         assertGolden(get("/api/v1/embed-channels/b9999999-0000-0000-0000-000000000001/stats", viewer),
                 404, "emb-mgmt-stats-404.json");
+
+        // SSO 密钥：未配置回显 404 → viewer 回显被 RBAC 拒（同 guard 形态）→
+        // 轮换（测试环境无 SYSTEM_AES_KEY，明文直存，密钥值掩码）→ 回显 200
+        assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", owner, null),
+                404, "emb-mgmt-reveal-404.json");
+        assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", viewer, null),
+                403, "emb-mgmt-guard-viewer.json");
+        assertGolden(post("/api/v1/embed-channels/" + cid + "/rotate-sso-secret", owner, null),
+                200, "emb-mgmt-rotate-sso.json");
+        assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", owner, null),
+                200, "emb-mgmt-reveal.json");
 
         // 公开面（在 rotate 之后的新 token 下）
         publicFace(cid, ptoken, cidMin, cidOff, sigMain);
@@ -595,6 +607,7 @@ class EmbedContractTest {
 
     private static String mask(String s) {
         s = PUBLISH_TOKEN_PATTERN.matcher(s).replaceAll("em_<token>");
+        s = SSO_SECRET_PATTERN.matcher(s).replaceAll("es_<secret>");
         s = SESSION_TOKEN_PATTERN.matcher(s).replaceAll("ems_<token>");
         s = SIG_PATTERN.matcher(s).replaceAll("$1<sig>\"");
         s = TS_PATTERN.matcher(s).replaceAll("<ts>");

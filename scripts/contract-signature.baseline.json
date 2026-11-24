@@ -1118,20 +1118,20 @@
    3
   ],
   "emb-mgmt-create-disabled.json": [
-   "f5e82b7bcd46",
-   29
+   "300a91c07254",
+   30
   ],
   "emb-mgmt-create-minimal.json": [
-   "f5e82b7bcd46",
-   29
+   "300a91c07254",
+   30
   ],
   "emb-mgmt-create-missing-origin.json": [
    "f9d434d42098",
    3
   ],
   "emb-mgmt-create.json": [
-   "f5e82b7bcd46",
-   29
+   "300a91c07254",
+   30
   ],
   "emb-mgmt-get-404.json": [
    "f9d434d42098",
@@ -1142,20 +1142,20 @@
    3
   ],
   "emb-mgmt-get.json": [
-   "f5e82b7bcd46",
-   29
+   "300a91c07254",
+   30
   ],
   "emb-mgmt-guard-viewer.json": [
    "f9d434d42098",
    3
   ],
   "emb-mgmt-list-all.json": [
-   "ada95f3ecea2",
-   28
+   "9021213c912f",
+   29
   ],
   "emb-mgmt-list-by-agent.json": [
-   "ada95f3ecea2",
-   28
+   "9021213c912f",
+   29
   ],
   "emb-mgmt-noauth.json": [
    "11f9578d05e6",
@@ -1173,9 +1173,21 @@
    "92f74416b81e",
    5
   ],
+  "emb-mgmt-reveal-404.json": [
+   "f9d434d42098",
+   3
+  ],
+  "emb-mgmt-reveal.json": [
+   "36e865b4b6ec",
+   4
+  ],
+  "emb-mgmt-rotate-sso.json": [
+   "d5feead1ec49",
+   5
+  ],
   "emb-mgmt-rotate.json": [
-   "f5e82b7bcd46",
-   29
+   "300a91c07254",
+   30
   ],
   "emb-mgmt-stats-404.json": [
    "f9d434d42098",
@@ -1194,16 +1206,16 @@
    3
   ],
   "emb-mgmt-update-disable.json": [
-   "ada95f3ecea2",
-   28
+   "9021213c912f",
+   29
   ],
   "emb-mgmt-update-sugg-off.json": [
-   "ada95f3ecea2",
-   28
+   "9021213c912f",
+   29
   ],
   "emb-mgmt-update.json": [
-   "ada95f3ecea2",
-   28
+   "9021213c912f",
+   29
   ],
   "emb-pub-badorigin.json": [
    "11f9578d05e6",

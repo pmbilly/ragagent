@@ -2,8 +2,8 @@ package com.ragagent.customer.service;
 
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
-import com.ragagent.customer.mapper.CustomerMapper;
-import com.ragagent.customer.mapper.PassportMapper;
+import com.ragagent.customer.repository.CustomerRepository;
+import com.ragagent.customer.repository.PassportRepository;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
@@ -23,12 +23,13 @@ import org.springframework.stereotype.Service;
 @Service
 public class CustomerAccountService {
 
-    private final PassportMapper passportMapper;
-    private final CustomerMapper customerMapper;
+    private final PassportRepository passportRepository;
+    private final CustomerRepository customerRepository;
 
-    public CustomerAccountService(PassportMapper passportMapper, CustomerMapper customerMapper) {
-        this.passportMapper = passportMapper;
-        this.customerMapper = customerMapper;
+    public CustomerAccountService(PassportRepository passportRepository,
+                                  CustomerRepository customerRepository) {
+        this.passportRepository = passportRepository;
+        this.customerRepository = customerRepository;
     }
 
     /**
@@ -41,11 +42,11 @@ public class CustomerAccountService {
      */
     public String ensure(long tenantId, String subject, String displayName, String avatar) {
         String identifier = tenantId + ":" + subject;
-        Passport passport = passportMapper.findActive(Passport.KIND_HOST_SSO, identifier);
+        Passport passport = passportRepository.findActive(Passport.KIND_HOST_SSO, identifier);
         if (passport == null) {
             passport = insertPassport(identifier);
         }
-        Customer customer = customerMapper.findActive(tenantId, passport.getId());
+        Customer customer = customerRepository.findActive(tenantId, passport.getId());
         if (customer == null) {
             return insertCustomer(tenantId, passport.getId(), displayName, avatar).getId();
         }
@@ -61,10 +62,10 @@ public class CustomerAccountService {
         passport.setCreatedAt(OffsetDateTime.now());
         passport.setUpdatedAt(passport.getCreatedAt());
         try {
-            passportMapper.insert(passport);
+            passportRepository.insert(passport);
             return passport;
         } catch (DuplicateKeyException e) {
-            Passport existing = passportMapper.findActive(Passport.KIND_HOST_SSO, identifier);
+            Passport existing = passportRepository.findActive(Passport.KIND_HOST_SSO, identifier);
             if (existing == null) {
                 throw e;
             }
@@ -89,7 +90,7 @@ public class CustomerAccountService {
         }
         String mergedName = nameChanged ? nextName : customer.getDisplayName();
         String mergedAvatar = avatarChanged ? nextAvatar : customer.getAvatar();
-        customerMapper.updateProfile(tenantId, customer.getId(), mergedName, customer.getQuota(),
+        customerRepository.updateProfile(tenantId, customer.getId(), mergedName, customer.getQuota(),
                 OffsetDateTime.now());
         customer.setDisplayName(mergedName);
         customer.setAvatar(mergedAvatar);
@@ -108,10 +109,10 @@ public class CustomerAccountService {
         customer.setCreatedAt(OffsetDateTime.now());
         customer.setUpdatedAt(customer.getCreatedAt());
         try {
-            customerMapper.insert(customer);
+            customerRepository.insert(customer);
             return customer;
         } catch (DuplicateKeyException e) {
-            Customer existing = customerMapper.findActive(tenantId, passportId);
+            Customer existing = customerRepository.findActive(tenantId, passportId);
             if (existing == null) {
                 throw e;
             }

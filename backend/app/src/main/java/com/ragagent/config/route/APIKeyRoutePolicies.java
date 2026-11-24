@@ -133,6 +133,8 @@ public final class APIKeyRoutePolicies {
         a.registerGin("DELETE", "/api/v1/embed-channels/:channel_id", channels);
         a.registerGin("POST", "/api/v1/embed-channels/:channel_id/rotate-token", channels);
         a.registerGin("POST", "/api/v1/embed-channels/:channel_id/rotate-sso-secret", channels);
+        a.registerGin("POST", "/api/v1/embed-channels/:channel_id/revoke-sso-secret-prev", channels);
+        a.registerGin("POST", "/api/v1/embed-channels/:channel_id/reveal-sso-secret", channels);
         a.registerGin("POST", "/api/v1/embed-channels/:channel_id/preview-session", channels);
         a.registerGin("GET", "/api/v1/embed-channels/:channel_id/stats", channels);
         a.registerGin("POST", "/api/v1/agents/:id/im-channels", channels);

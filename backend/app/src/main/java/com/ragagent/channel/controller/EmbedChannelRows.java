@@ -28,9 +28,9 @@ public final class EmbedChannelRows {
      * 不能依赖声明序（契约金片按文本锁）。</p>
      */
     @JsonPropertyOrder({"agentId", "allowFileUpload", "allowWebSearch", "allowedOrigins", "authMode", "createdAt",
-        "defaultLocale", "enabled", "hasSsoSecret", "hasWebhookSecret", "headerTitleMode", "id", "launcherIcon",
+        "defaultLocale", "enabled", "hasSsoSecret", "hasSsoSecretPrev", "hasWebhookSecret", "headerTitleMode", "id", "launcherIcon",
         "name", "pageTitle", "primaryColor", "publishToken", "rateLimitPerDay", "rateLimitPerMinute",
-        "showSuggestedQuestions", "showThinking", "tenantId", "updatedAt", "webhookUrl",
+        "showSuggestedQuestions", "showThinking", "ssoSecretPrevExpiresAt", "tenantId", "updatedAt", "webhookUrl",
         "welcomeMessage", "widgetPosition"})
     public record EmbedChannelRow(
             String agentId,
@@ -42,6 +42,7 @@ public final class EmbedChannelRows {
             String defaultLocale,
             boolean enabled,
             boolean hasSsoSecret,
+            boolean hasSsoSecretPrev,
             boolean hasWebhookSecret,
             String headerTitleMode,
             String id,
@@ -54,6 +55,7 @@ public final class EmbedChannelRows {
             int rateLimitPerMinute,
             boolean showSuggestedQuestions,
             boolean showThinking,
+            OffsetDateTime ssoSecretPrevExpiresAt,
             Long tenantId,
             OffsetDateTime updatedAt,
             String webhookUrl,
@@ -65,9 +67,20 @@ public final class EmbedChannelRows {
         public String publishToken() {
             return publishToken;
         }
+
+        /** 旧密钥到期时刻：没有旧密钥时不出现该键（避免每行都带一个 null）。 */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public OffsetDateTime ssoSecretPrevExpiresAt() {
+            return ssoSecretPrevExpiresAt;
+        }
     }
 
-    /** 渠道行视图：publishToken 非空才带键。 */
+    /**
+     * 渠道行视图：publishToken 非空才带键。
+     *
+     * <p>SSO 密钥明文**不出现在任何行视图里**（管理面回显走专用的 reveal 端点）；
+     * 行上只有 {@code hasSsoSecret} / {@code hasSsoSecretPrev} 两个状态位。</p>
+     */
     public static EmbedChannelRow row(EmbedChannelEntity ch, boolean withPublishToken) {
         return row(ch, ch.getPublishToken() == null ? "" : ch.getPublishToken(), withPublishToken);
     }
@@ -87,6 +100,7 @@ public final class EmbedChannelRows {
                 ch.getDefaultLocale(),
                 ch.isEnabled(),
                 ch.getSsoSecret() != null && !ch.getSsoSecret().isEmpty(),
+                ch.getSsoSecretPrev() != null && !ch.getSsoSecretPrev().isEmpty(),
                 ch.getWebhookSecret() != null && !ch.getWebhookSecret().isEmpty(),
                 EmbedChannelService.normalizeHeaderTitleMode(ch.getHeaderTitleMode()),
                 ch.getId(),
@@ -99,6 +113,7 @@ public final class EmbedChannelRows {
                 ch.getRateLimitPerMinute(),
                 ch.isShowSuggestedQuestions(),
                 ch.isShowThinking(),
+                ch.getSsoSecretPrevExpiresAt(),
                 ch.getTenantId(),
                 ch.getUpdatedAt(),
                 ch.getWebhookUrl(),

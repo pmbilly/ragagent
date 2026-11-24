@@ -95,7 +95,7 @@ final class EmbedChannelPublicOps {
         if (customerToken.isEmpty()) {
             return EmbedChannelController.plainError(400, "customer token is required");
         }
-        var payload = SsoCustomerToken.verify(ch, customerToken);
+        var payload = SsoCustomerToken.verify(service.ssoSecretView(ch), customerToken);
         if (payload.isEmpty()) {
             return EmbedChannelController.plainError(401, "invalid customer token");
         }
@@ -115,7 +115,7 @@ final class EmbedChannelPublicOps {
         if (customerToken.isEmpty()) {
             return "";
         }
-        var payload = SsoCustomerToken.verify(ch, customerToken);
+        var payload = SsoCustomerToken.verify(service.ssoSecretView(ch), customerToken);
         return payload.map(item -> customerAccountPort.ensure(ch.getTenantId(), item.subject(), item.displayName(), item.avatar())).orElse("");
     }
 

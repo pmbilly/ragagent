@@ -1,9 +1,11 @@
 package com.ragagent.channel.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.channel.api.EmbedSessionOps;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
+import com.ragagent.channel.service.EmbedSsoSecretOps;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
@@ -22,11 +24,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 final class EmbedChannelMgmtOps {
 
     private final EmbedChannelService service;
+    private final EmbedSsoSecretOps ssoSecretOps;
     private final EmbedSessionOps embedSessionOps;
 
-    EmbedChannelMgmtOps(EmbedChannelService service, EmbedSessionOps embedSessionOps) {
+    EmbedChannelMgmtOps(EmbedChannelService service, EmbedSessionOps embedSessionOps,
+                        EmbedSsoSecretOps ssoSecretOps) {
         this.service = service;
         this.embedSessionOps = embedSessionOps;
+        this.ssoSecretOps = ssoSecretOps;
     }
 
     // ── 管理面 ──
@@ -168,15 +173,73 @@ final class EmbedChannelMgmtOps {
         }
     }
 
-    /** 轮换 SSO 密钥的响应：明文只在此出现一次。 */
-    public record SsoSecretResponse(String ssoSecret) {
+    /** 轮换 SSO 密钥的响应：明文只在此出现一次；droppedPrevious 表示更早的旧密钥被丢弃。 */
+    public record SsoSecretResponse(String ssoSecret, boolean droppedPrevious) {
     }
 
-    /** 轮换 SSO 密钥：200 + 一次性明文（列表/详情永不含密钥）。 */
-    public ResponseEntity<SsoSecretResponse> rotateSsoSecret(String channelId) {
+    /**
+     * 轮换 SSO 密钥：200 + 一次性明文（列表/详情/回显之外的响应永不含密钥）。
+     * 请求体可选 {@code {"graceSeconds":0}}：0 = 不保留旧密钥（立即切断），缺省 24 小时过渡。
+     */
+    public ResponseEntity<SsoSecretResponse> rotateSsoSecret(String channelId,
+                                                             @RequestBody(required = false) String rawBody) {
         try {
-            var result = service.rotateSsoSecret(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
-            return ResponseEntity.ok(new SsoSecretResponse(result.ssoSecret()));
+            var result = ssoSecretOps.rotate(EmbedChannelController.currentTenant(),
+                    EmbedChannelController.trim(channelId), parseGraceSeconds(rawBody));
+            return ResponseEntity.ok(new SsoSecretResponse(result.ssoSecret(), result.droppedPrevious()));
+        } catch (EmbedError e) {
+            throw EmbedChannelController.writeMgmtError(e);
+        }
+    }
+
+    /** 请求体的 graceSeconds：缺键/空体 = 缺省 24 小时；非整数或越界由 ops 校验落 400。 */
+    private static long parseGraceSeconds(String rawBody) {
+        String body = rawBody == null ? "" : rawBody.trim();
+        if (body.isEmpty()) {
+            return EmbedSsoSecretOps.PREV_GRACE_SECONDS;
+        }
+        try {
+            JsonNode node = EmbedChannelController.MAPPER.readTree(body);
+            if (node == null || !node.has("graceSeconds")) {
+                return EmbedSsoSecretOps.PREV_GRACE_SECONDS;
+            }
+            JsonNode value = node.get("graceSeconds");
+            if (!value.canConvertToLong()) {
+                throw EmbedError.badRequest("grace seconds must be an integer");
+            }
+            return value.asLong();
+        } catch (EmbedError e) {
+            throw e;
+        } catch (Exception e) {
+            throw EmbedError.badRequest("invalid request body");
+        }
+    }
+
+    /** 回显结果：{ssoSecret}。 */
+    public record RevealResponse(String ssoSecret) {
+    }
+
+    /** 回显 SSO 密钥明文（仅 ADMIN；未配置 404；每次回显写审计）。 */
+    public ResponseEntity<RevealResponse> revealSsoSecret(String channelId) {
+        try {
+            String secret = ssoSecretOps.reveal(EmbedChannelController.currentTenant(),
+                    EmbedChannelController.trim(channelId));
+            return ResponseEntity.ok(new RevealResponse(secret));
+        } catch (EmbedError e) {
+            throw EmbedChannelController.writeMgmtError(e);
+        }
+    }
+
+    /** 吊销结果：{revoked}。 */
+    public record RevokeResponse(boolean revoked) {
+    }
+
+    /** 立即吊销旧 SSO 密钥（没有旧密钥时返回 revoked=false，不报错——幂等）。 */
+    public ResponseEntity<RevokeResponse> revokeSsoSecretPrev(String channelId) {
+        try {
+            boolean revoked = ssoSecretOps.revoke(EmbedChannelController.currentTenant(),
+                    EmbedChannelController.trim(channelId));
+            return ResponseEntity.ok(new RevokeResponse(revoked));
         } catch (EmbedError e) {
             throw EmbedChannelController.writeMgmtError(e);
         }

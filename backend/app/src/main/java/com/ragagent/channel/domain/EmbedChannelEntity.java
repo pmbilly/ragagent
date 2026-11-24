@@ -88,6 +88,9 @@ public class EmbedChannelEntity {
     @JsonIgnore
     private String ssoSecretPrev;
 
+    /** 旧密钥的失效时刻（null = 无到期时间，历史行）。 */
+    private OffsetDateTime ssoSecretPrevExpiresAt;
+
     private String launcherIcon;
 
     private OffsetDateTime createdAt;
@@ -144,6 +147,10 @@ public class EmbedChannelEntity {
     public void setSsoSecret(String ssoSecret) { this.ssoSecret = ssoSecret; }
     public String getSsoSecretPrev() { return ssoSecretPrev; }
     public void setSsoSecretPrev(String ssoSecretPrev) { this.ssoSecretPrev = ssoSecretPrev; }
+
+    public OffsetDateTime getSsoSecretPrevExpiresAt() { return ssoSecretPrevExpiresAt; }
+
+    public void setSsoSecretPrevExpiresAt(OffsetDateTime v) { this.ssoSecretPrevExpiresAt = v; }
     public String getLauncherIcon() { return launcherIcon; }
     public void setLauncherIcon(String launcherIcon) { this.launcherIcon = launcherIcon; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
