@@ -21,6 +21,11 @@ import { initFont } from "@ragagent/shared-chat/composables/useFont.ts";
 import { installTDesignIconOfflineGuard } from "@ragagent/shared-chat/utils/tdesign-icon-offline.ts";
 import { installAutofillGuard } from "@/utils/disable-autofill";
 import { useAuthStore } from "@/stores/auth.ts";
+import { registerTokenRefresher } from '@ragagent/shared-chat/utils/authRefresh.ts'
+import { refreshToken } from '@/api/auth/index.ts'
+
+// 请求层的 401 刷新由 console 注入：共享包不认识登录接口，只认这个回调。
+registerTokenRefresher((token) => refreshToken(token))
 
 // 必须在 Vue 组件挂载之前执行，避免 tdesign-icons 运行时请求 tdesign.gtimg.com
 installTDesignIconOfflineGuard();

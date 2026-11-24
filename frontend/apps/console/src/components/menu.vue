@@ -241,7 +241,7 @@ import {
     findSessionBucketKey,
     shouldShowSessionSourceFilter,
 } from './sessionSidebarSourceFilter';
-import { logout as logoutApi } from '@ragagent/shared-chat/api/auth/index.ts';
+import { logout as logoutApi } from '@/api/auth/index.ts';
 import { useMenuStore } from '@/stores/menu';
 import { useSessionActivityStore } from '@/stores/sessionActivity';
 import { useAuthStore } from '@/stores/auth.ts';

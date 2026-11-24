@@ -79,8 +79,8 @@ import {
   acceptInvitation,
   declineInvitation,
   type TenantInvitation,
-} from '@ragagent/shared-chat/api/tenant/invitations.ts'
-import type { TenantRole } from '@ragagent/shared-chat/api/tenant/members.ts'
+} from '@/api/tenant/invitations.ts'
+import type { TenantRole } from '@/api/tenant/members.ts'
 
 // v-model:visible — the parent (UserMenu) owns the open/close state
 // so the bell icon stays the single source of truth. Reload is run

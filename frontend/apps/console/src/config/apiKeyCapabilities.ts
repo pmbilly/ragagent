@@ -1,4 +1,4 @@
-import type { TenantAPIKeyCapability } from '@ragagent/shared-chat/api/tenant/index.ts'
+import type { TenantAPIKeyCapability } from '@/api/tenant/index.ts'
 
 export type ApiKeyCapabilityOption = {
   value: TenantAPIKeyCapability

@@ -1,4 +1,4 @@
-import { post, get, put } from '../../utils/request.ts'
+import { post, get, put } from '@ragagent/shared-chat/utils/request.ts'
 import type { TenantInfo } from '../tenant'
 import { tText } from '@ragagent/shared-utils/activeI18n'
 

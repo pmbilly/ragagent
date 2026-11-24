@@ -1,4 +1,4 @@
-import { del, get, post, put } from '../../utils/request.ts'
+import { del, get, post, put } from '@ragagent/shared-chat/utils/request.ts'
 import { tText } from '@ragagent/shared-utils/activeI18n'
 
 const t = (key: string) => tText(key)

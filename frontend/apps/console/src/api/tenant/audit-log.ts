@@ -1,4 +1,4 @@
-import { get } from '../../utils/request.ts'
+import { get } from '@ragagent/shared-chat/utils/request.ts'
 
 // AuditAction mirrors audit/domain/AuditAction's namespaced action
 // enum. The dot prefix (`rbac.`) is deliberate — future PRs will add

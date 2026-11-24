@@ -1,5 +1,5 @@
 import { get, post, put, del, patch, postUpload } from '@ragagent/shared-chat/utils/request.ts'
-import type { CreatedTenantAPIKey, TenantAPIKey, TenantAPIKeyCapability } from '@ragagent/shared-chat/api/tenant/index.ts'
+import type { CreatedTenantAPIKey, TenantAPIKey, TenantAPIKeyCapability } from '@/api/tenant/index.ts'
 
 export interface CreatePlatformAPIKeyPayload {
   name: string
@@ -549,9 +549,9 @@ export type {
   AuditOutcome,
   ListAuditLogParams,
   ListAuditLogResponse,
-} from '@ragagent/shared-chat/api/tenant/audit-log.ts'
+} from '@/api/tenant/audit-log.ts'
 
-import type { ListAuditLogParams, ListAuditLogResponse } from '@ragagent/shared-chat/api/tenant/audit-log.ts'
+import type { ListAuditLogParams, ListAuditLogResponse } from '@/api/tenant/audit-log.ts'
 
 /**
  * List the platform-wide audit log (system-scope, tenantId=0).

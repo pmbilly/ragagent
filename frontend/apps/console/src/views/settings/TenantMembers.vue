@@ -527,20 +527,20 @@ import {
   removeMember,
   type TenantMember,
   type TenantRole,
-} from '@ragagent/shared-chat/api/tenant/members.ts'
+} from '@/api/tenant/members.ts'
 import {
   listTenantInvitations,
   createInvitation,
   createInviteLink,
   revokeInvitation,
   type TenantInvitation,
-} from '@ragagent/shared-chat/api/tenant/invitations.ts'
+} from '@/api/tenant/invitations.ts'
 import {
   listAuditLog,
   type AuditLog,
   type AuditAction,
   type AuditOutcome,
-} from '@ragagent/shared-chat/api/tenant/audit-log.ts'
+} from '@/api/tenant/audit-log.ts'
 
 const { t, tm, locale } = useI18n()
 const authStore = useAuthStore()

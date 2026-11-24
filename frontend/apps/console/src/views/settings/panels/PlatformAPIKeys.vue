@@ -211,7 +211,7 @@ import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
-import type { TenantAPIKey, TenantAPIKeyCapability } from '@ragagent/shared-chat/api/tenant/index.ts'
+import type { TenantAPIKey, TenantAPIKeyCapability } from '@/api/tenant/index.ts'
 import { createPlatformAPIKey, deletePlatformAPIKey, listPlatformAPIKeys } from '@/api/system/index.ts'
 import {
   PLATFORM_API_KEY_CAPABILITY_GROUPS,

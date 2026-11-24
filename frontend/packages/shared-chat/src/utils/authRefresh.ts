@@ -91,9 +91,24 @@ function processQueue(error: unknown, token: string | null = null) {
   failedQueue = []
 }
 
+/**
+ * 「怎么换 token」由宿主注入：console 注册 `/auth/refresh`，挂件不注册
+ * （嵌入页的 401 在更上游就被拦下，走 embed 换票，不经过这里）。
+ *
+ * <p>共享包因此不需要认识任何登录接口——`api/auth`、`api/tenant` 都是 console 的。</p>
+ */
+let tokenRefresher: ((refreshToken: string) => Promise<TokenRefreshResult>) | null = null
+
+/** 注册 token 刷新实现。console 在启动时调用一次。 */
+export function registerTokenRefresher(fn: (refreshToken: string) => Promise<TokenRefreshResult>): void {
+  tokenRefresher = fn
+}
+
 async function defaultRefresh(refreshToken: string): Promise<TokenRefreshResult> {
-  const { refreshToken: refreshTokenAPI } = await import('../api/auth/index')
-  return refreshTokenAPI(refreshToken)
+  if (!tokenRefresher) {
+    throw new Error('token refresher is not registered')
+  }
+  return tokenRefresher(refreshToken)
 }
 
 /**

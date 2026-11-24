@@ -43,7 +43,7 @@ function mountResetRow() {
   const Dialog = compileComponent(read('./ResetPasswordDialog.vue'), {
     'tdesign-vue-next': { MessagePlugin: { success: (msg) => notices.push(msg), error: (msg) => notices.push(msg) } },
     'vue-i18n': { useI18n: () => ({ t: (key) => key }) },
-    '@ragagent/shared-chat/api/auth/index.ts': { getAuthConfig: async () => ({ complexPasswordEnabled: true }) },
+    '@/api/auth/index.ts': { getAuthConfig: async () => ({ complexPasswordEnabled: true }) },
     '@/utils/passwordPolicy': { newPasswordRules: () => [] },
     '@/api/system/index.ts': {
       resetUserPassword: (body) => new Promise((resolve, reject) => requests.push({ body, resolve, reject })),
