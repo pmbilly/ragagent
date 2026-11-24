@@ -227,7 +227,8 @@ class EmbedContractTest {
                         + "\"showThinking\":true,\"widgetPosition\":\"bottom-left\","
                         + "\"allowWebSearch\":true,\"allowFileUpload\":true,"
                         + "\"defaultLocale\":\"zh-CN\",\"webhookUrl\":\"https://hook.example.com/embed\","
-                        + "\"webhookSecret\":\"sec123\",\"launcherIcon\":\"\"}"),
+                        + "\"webhookSecret\":\"sec123\",\"authMode\":\"upgradeable\","
+                        + "\"launcherIcon\":\"\"}"),
                 "emb-mgmt-create.json");
         String cid = jsonPath(r, "id");
         String ptoken = jsonPath(r, "publishToken");
@@ -244,6 +245,19 @@ class EmbedContractTest {
                 "emb-mgmt-create-disabled.json");
         String cidOff = jsonPath(r, "id");
         ptokenOff = jsonPath(r, "publishToken");
+
+        // 匿名对照渠道（矩阵 anonymous 三格；与既有 emb-pub-exchange 的升级渠道区分）
+        r = expect(201, post("/api/v1/agents/" + AGP + "/embed-channels", owner,
+                "{\"name\":\"emb-anon\",\"allowedOrigins\":[\"https://a.example.com\"] }"),
+                "emb-mgmt-create-anon.json");
+        String cidAnon = jsonPath(r, "id");
+        String anonToken = jsonPath(r, "publishToken");
+        r = expect(201, post("/api/v1/agents/" + AGP + "/embed-channels", owner,
+                "{\"name\":\"emb-req\",\"allowedOrigins\":[\"https://a.example.com\"],"
+                        + "\"authMode\":\"required\"}"),
+                "emb-mgmt-create-required.json");
+        String cidReq = jsonPath(r, "id");
+        String reqToken = jsonPath(r, "publishToken");
 
         // ⚠️ golden 钉死的 quirk：create 的 enabled:false / show_suggested_questions:false
         // 走 DB 默认 true；禁用态只能经 Update 达成；update 不带 allowed_origins → null 覆写
@@ -272,6 +286,10 @@ class EmbedContractTest {
         assertGolden(get("/api/v1/embed-channels/" + cid, viewer), 200, "emb-mgmt-get.json");
         assertGolden(get("/api/v1/embed-channels/b9999999-0000-0000-0000-000000000001", viewer),
                 404, "emb-mgmt-get-404.json");
+
+        // authMode 写入严格校验：未知值 400（不静默回落 anonymous）
+        assertGolden(putJson("/api/v1/embed-channels/" + cid, owner,
+                "{\"authMode\":\"typo\"}"), 400, "emb-mgmt-update-bad-authmode.json");
 
         // update 家族
         assertGolden(putJson("/api/v1/embed-channels/" + cid, owner,
@@ -305,7 +323,8 @@ class EmbedContractTest {
 
         // SSO 密钥：未配置回显 404 → viewer 回显被 RBAC 拒（同 guard 形态）→
         // 轮换（测试环境无 SYSTEM_AES_KEY，明文直存，密钥值掩码）→ 回显 200
-        assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", owner, null),
+        // cid 创建即自动生成密钥（upgradeable）；未配置密钥的渠道回显 404 —— 用 cidMin（anonymous）
+        assertGolden(post("/api/v1/embed-channels/" + cidMin + "/reveal-sso-secret", owner, null),
                 404, "emb-mgmt-reveal-404.json");
         assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", viewer, null),
                 403, "emb-mgmt-guard-viewer.json");
@@ -326,6 +345,102 @@ class EmbedContractTest {
 
         // 客户身份面用与公开面一致的凭据形态（渠道密钥 + 白名单 origin）
         customerFace(cid, "Embed " + ptoken, "https://a.example.com", ssoSecret, sigMain);
+        identityFace(cid, ptoken, cidAnon, anonToken, cidReq, reqToken, "https://a.example.com");
+    }
+
+    // ═══════════════════ 五、登录模式 × 断言矩阵（cid=upgradeable / emb-anon / emb-req） ═══════════════════
+
+    private void identityFace(String cid, String cidToken, String cidAnon, String anonToken,
+                              String cidReq, String reqToken, String origin) throws Exception {
+        // cid 主渠道在本方法之前已带断言换过客户票（customerFace）；这里补齐矩阵其余格子
+        MvcResult r = expect(200, post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret",
+                owner, null), "emb-mgmt-reveal.json");
+        String cidSecret = jsonPath(r, "ssoSecret");
+        r = expect(200, post("/api/v1/embed-channels/" + cidReq + "/reveal-sso-secret",
+                owner, null), "emb-mgmt-reveal.json");
+        String reqSecret = jsonPath(r, "ssoSecret");
+        String anonEa = "Embed " + anonToken;
+        String reqEa = "Embed " + reqToken;
+
+        // ── anonymous 三格（emb-anon）：渠道创建不带密钥，先 rotate-sso 现场配钥 ──
+        assertGolden(post("/api/v1/embed/" + cidAnon + "/exchange", null, null)
+                .header("Authorization", anonEa).header("Origin", origin), 200,
+                "emb-pub-exchange.json");
+        MvcResult rr = expect(200, post("/api/v1/embed-channels/" + cidAnon + "/rotate-sso-secret",
+                owner, null), "emb-mgmt-rotate-sso-anon.json");
+        String anonSecret = jsonPath(rr, "ssoSecret");
+        rr = expect(200, post("/api/v1/embed/" + cidAnon + "/exchange", null,
+                        "{\"customerToken\":\""
+                                + CustomerIdentityToken.sign(anonSecret, cidAnon, "u-x", "X", 300)
+                                + "\"}")
+                        .header("Authorization", anonEa).header("Origin", origin),
+                "emb-pub-exchange-anon-valid.json");
+        org.assertj.core.api.Assertions.assertThat(jsonPath(rr, "identityRejected")).isEqualTo("mode_anonymous");
+        assertGolden(post("/api/v1/embed/" + cidAnon + "/exchange", null,
+                        "{\"customerToken\":\""
+                                + CustomerIdentityToken.sign(anonSecret, cidAnon, "u-x", "X", -10)
+                                + "\"}")
+                        .header("Authorization", anonEa).header("Origin", origin), 200,
+                "emb-pub-exchange-anon-invalid.json");
+
+        // ── upgradeable 三格（cid）：无断言 = emb-pub-exchange（既有）、有效 = emb-pub-exchange-customer（customerFace 既有）；
+        // 这里只补无效降级（原因码 = expired，与 anonymous 的 mode_anonymous 区分）──
+        assertGolden(post("/api/v1/embed/" + cid + "/exchange", null,
+                        "{\"customerToken\":\""
+                                + CustomerIdentityToken.sign(cidSecret, cid, "host-u-1", "Alice", -10)
+                                + "\"}")
+                        .header("Authorization", "Embed " + cidToken).header("Origin", origin), 200,
+                "emb-pub-exchange-upg-invalid.json");
+
+        // ── required 三格 ──
+        assertGolden(post("/api/v1/embed/" + cidReq + "/exchange", null, null)
+                .header("Authorization", reqEa).header("Origin", origin), 403,
+                "emb-pub-exchange-req-nobody.json");
+        assertGolden(post("/api/v1/embed/" + cidReq + "/exchange", null,
+                        "{\"customerToken\":\""
+                                + CustomerIdentityToken.sign(reqSecret, cidReq, "u-req", "Req", -10)
+                                + "\"}")
+                        .header("Authorization", reqEa).header("Origin", origin), 401,
+                "emb-pub-exchange-req-invalid.json");
+        rr = expect(200, post("/api/v1/embed/" + cidReq + "/exchange", null,
+                        "{\"customerToken\":\""
+                                + CustomerIdentityToken.sign(reqSecret, cidReq, "u-req", "Req", 300)
+                                + "\"}")
+                        .header("Authorization", reqEa).header("Origin", origin),
+                "emb-pub-exchange-req-customer.json");
+        String customerEa = "Embed " + jsonPath(rr, "sessionToken");
+
+        // ── required 渠道的会话票入口规则 ──
+        assertGolden(get("/api/v1/embed/" + cidReq + "/config", null)
+                .header("Authorization", reqEa).header("Origin", origin), 200,
+                "emb-pub-config-req.json");
+        assertGolden(post("/api/v1/embed/" + cidReq + "/sessions", null, null)
+                .header("Authorization", reqEa).header("Origin", origin), 403,
+                "emb-pub-req-kee-nosession.json");
+        // 渠道切到 required 后，存量匿名票立即失效：降回 anonymous 换一张票，再切回 required
+        assertGolden(putJson("/api/v1/embed-channels/" + cidReq, owner,
+                "{\"authMode\":\"anonymous\",\"allowedOrigins\":[\"https://a.example.com\"]}"),
+                200, "emb-mgmt-update-req-anon.json");
+        MvcResult legacy = expect(200, post("/api/v1/embed/" + cidReq + "/exchange", null, null)
+                .header("Authorization", reqEa).header("Origin", origin), "emb-pub-exchange.json");
+        String legacyTicket = jsonPath(legacy, "sessionToken");
+        assertGolden(putJson("/api/v1/embed-channels/" + cidReq, owner,
+                "{\"authMode\":\"required\",\"allowedOrigins\":[\"https://a.example.com\"]}"),
+                200, "emb-mgmt-update-req-required.json");
+        assertGolden(post("/api/v1/embed/" + cidReq + "/sessions", null, null)
+                .header("Authorization", "Embed " + legacyTicket).header("Origin", origin), 403,
+                "emb-pub-req-kee-anon.json");
+        // 客户票：建会话正常
+        assertGolden(post("/api/v1/embed/" + cidReq + "/sessions", null, null)
+                .header("Authorization", customerEa).header("Origin", origin), 201,
+                "emb-pub-req-customer-session.json");
+    }
+
+    /** 回显指定渠道的 SSO 密钥明文（owner 上下文）。 */
+    private String ssoSecret(String channelId) throws Exception {
+        MvcResult r = mockMvc.perform(post("/api/v1/embed-channels/" + channelId
+                + "/reveal-sso-secret", owner, null)).andReturn();
+        return jsonPath(r, "ssoSecret");
     }
 
     // ═══════════════════ 四、客户身份面（viewer / claim；放最后：claim 会改 SES_MAIN 归属） ═══════════════════

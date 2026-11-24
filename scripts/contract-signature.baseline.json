@@ -1101,6 +1101,10 @@
    "132dcf950ccd",
    4
   ],
+  "emb-mgmt-create-anon.json": [
+   "300a91c07254",
+   30
+  ],
   "emb-mgmt-create-bad-agent.json": [
    "f9d434d42098",
    3
@@ -1128,6 +1132,10 @@
   "emb-mgmt-create-missing-origin.json": [
    "f9d434d42098",
    3
+  ],
+  "emb-mgmt-create-required.json": [
+   "300a91c07254",
+   30
   ],
   "emb-mgmt-create.json": [
    "300a91c07254",
@@ -1181,6 +1189,10 @@
    "36e865b4b6ec",
    4
   ],
+  "emb-mgmt-rotate-sso-anon.json": [
+   "d5feead1ec49",
+   5
+  ],
   "emb-mgmt-rotate-sso.json": [
    "d5feead1ec49",
    5
@@ -1201,11 +1213,23 @@
    "f9d434d42098",
    3
   ],
+  "emb-mgmt-update-bad-authmode.json": [
+   "f9d434d42098",
+   3
+  ],
   "emb-mgmt-update-bad-webhook.json": [
    "f9d434d42098",
    3
   ],
   "emb-mgmt-update-disable.json": [
+   "9021213c912f",
+   29
+  ],
+  "emb-mgmt-update-req-anon.json": [
+   "9021213c912f",
+   29
+  ],
+  "emb-mgmt-update-req-required.json": [
    "9021213c912f",
    29
   ],
@@ -1253,6 +1277,10 @@
    "1463959db525",
    4
   ],
+  "emb-pub-config-req.json": [
+   "53ac4cde6dba",
+   27
+  ],
   "emb-pub-config.json": [
    "53ac4cde6dba",
    27
@@ -1273,6 +1301,14 @@
    "f9d434d42098",
    3
   ],
+  "emb-pub-exchange-anon-invalid.json": [
+   "62477485222f",
+   6
+  ],
+  "emb-pub-exchange-anon-valid.json": [
+   "62477485222f",
+   6
+  ],
   "emb-pub-exchange-bearer.json": [
    "11f9578d05e6",
    1
@@ -1281,9 +1317,25 @@
    "92f74416b81e",
    5
   ],
+  "emb-pub-exchange-req-customer.json": [
+   "92f74416b81e",
+   5
+  ],
+  "emb-pub-exchange-req-invalid.json": [
+   "f9d434d42098",
+   3
+  ],
+  "emb-pub-exchange-req-nobody.json": [
+   "f9d434d42098",
+   3
+  ],
   "emb-pub-exchange-session-token.json": [
    "f9d434d42098",
    3
+  ],
+  "emb-pub-exchange-upg-invalid.json": [
+   "62477485222f",
+   6
   ],
   "emb-pub-exchange.json": [
    "92f74416b81e",
@@ -1326,6 +1378,18 @@
    7
   ],
   "emb-pub-noauth.json": [
+   "11f9578d05e6",
+   1
+  ],
+  "emb-pub-req-customer-session.json": [
+   "296538b59d67",
+   5
+  ],
+  "emb-pub-req-kee-anon.json": [
+   "11f9578d05e6",
+   1
+  ],
+  "emb-pub-req-kee-nosession.json": [
    "11f9578d05e6",
    1
   ],

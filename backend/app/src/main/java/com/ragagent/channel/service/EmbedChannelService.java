@@ -5,11 +5,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.audit.api.AuditAction;
+import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.repository.EmbedChannelRepository;
 import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.channel.support.CustomerIdentityToken;
+import com.ragagent.channel.support.EmbedAuditWrites;
 import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
@@ -59,6 +62,8 @@ public class EmbedChannelService {
     private final EmbedTokenStore tokenStore;
     /** 渠道密钥列的加解密收口（webhook 密钥写入加密；SSO 密钥验签视图）。 */
     private final EmbedSecretCodec secretCodec;
+    /** 管理面敏感操作（发布令牌轮换 / 登录模式切换）的审计出口。 */
+    private final AuditWritePort auditWritePort;
     /** 部署形态（是否生产影响 embed 渠道来源白名单校验）。 */
     private final DeploymentProperties deploymentProperties;
 
@@ -67,12 +72,14 @@ public class EmbedChannelService {
                                KnowledgeCatalogPort knowledgeCatalog,
                                EmbedTokenStore tokenStore,
                                EmbedSecretCodec secretCodec,
+                               AuditWritePort auditWritePort,
                                DeploymentProperties deploymentProperties) {
         this.repo = repo;
         this.agentLookup = agentLookup;
         this.knowledgeCatalog = knowledgeCatalog;
         this.tokenStore = tokenStore;
         this.secretCodec = secretCodec;
+        this.auditWritePort = auditWritePort;
         this.deploymentProperties = deploymentProperties;
     }
 
@@ -181,7 +188,9 @@ public class EmbedChannelService {
         ch.setPrimaryColor(trim(req.getPrimaryColor()));
         ch.setPageTitle(trim(req.getPageTitle()));
         ch.setHeaderTitleMode(normalizeHeaderTitleMode(req.getHeaderTitleMode()));
-        ch.setAuthMode(ChannelAuthModes.normalize(req.getAuthMode()));
+        ChannelAuthModes.requireValid(req.getAuthMode());
+        ch.setAuthMode(req.getAuthMode() == null
+                ? ChannelAuthModes.ANONYMOUS : ChannelAuthModes.normalized(req.getAuthMode()));
         ch.setShowSuggestedQuestions(req.isShowSuggestedQuestions());
         ch.setShowThinking(req.isShowThinking());
         ch.setWidgetPosition(normalizeWidgetPosition(req.getWidgetPosition()));
@@ -192,6 +201,8 @@ public class EmbedChannelService {
         // create 恒置空 webhook 两列（新建渠道不带 webhook）
         ch.setWebhookUrl("");
         ch.setWebhookSecret("");
+        // 身份模式渠道创建时自动生成 SSO 签名密钥（密文落库；明文经 reveal 端点按需取）
+        EmbedSsoSecretOps.ensureCreateSecret(ch, secretCodec);
         if (ch.getRateLimitPerMinute() <= 0) {
             ch.setRateLimitPerMinute(DEFAULT_RATE_PER_MINUTE);
         }
@@ -243,8 +254,10 @@ public class EmbedChannelService {
         ch.setPrimaryColor(trim(cmd.primaryColor));
         ch.setPageTitle(trim(cmd.pageTitle));
         ch.setHeaderTitleMode(normalizeHeaderTitleMode(cmd.headerTitleMode));
+        String previousAuthMode = ch.getAuthMode() == null ? "" : ch.getAuthMode();
         if (cmd.authMode != null) {
-            ch.setAuthMode(ChannelAuthModes.normalize(cmd.authMode));
+            ChannelAuthModes.requireValid(cmd.authMode);
+            ch.setAuthMode(ChannelAuthModes.normalized(cmd.authMode));
         }
         if (cmd.showSuggested != null) {
             ch.setShowSuggestedQuestions(cmd.showSuggested);
@@ -297,14 +310,23 @@ public class EmbedChannelService {
                 ch.setAllowedOrigins(cmd.allowedOriginsColumn);
             }
         }
-        String trimmedAgent = trim(cmd.agentId);
-        if (!trimmedAgent.isEmpty() && !trimmedAgent.equals(ch.getAgentId())) {
-            ensureAgentOwned(tenantId, trimmedAgent);
-            ch.setAgentId(trimmedAgent);
-        }
+        finalizeUpdate(tenantId, ch, cmd, previousAuthMode);
+        return ch;
+    }
+
+    /** update 的终局段：启用的身份模式必须有签名密钥；登录模式变化写审计。 */
+    private void finalizeUpdate(long tenantId, EmbedChannelEntity ch, UpdateCommand cmd,
+                                String previousAuthMode) {
+        EmbedSsoSecretOps.requireEnabledSecret(ch);
+        String normalizedBefore = ChannelAuthModes.normalize(previousAuthMode);
+        String normalizedAfter = ChannelAuthModes.normalize(ch.getAuthMode());
         ch.setUpdatedAt(OffsetDateTime.now());
         repo.saveChannel(ch);
-        return ch;
+        if (!normalizedBefore.equals(normalizedAfter)) {
+            EmbedAuditWrites.adminAction(auditWritePort, tenantId,
+                    AuditAction.EMBED_CHANNEL_AUTH_MODE_CHANGED, ch.getId(),
+                    "{\"from\":\"" + normalizedBefore + "\",\"to\":\"" + normalizedAfter + "\"}");
+        }
     }
 
     /** Update 的入参束。 */
@@ -344,6 +366,7 @@ public class EmbedChannelService {
         ch.setPublishToken(token);
         ch.setUpdatedAt(OffsetDateTime.now());
         repo.saveChannel(ch);
+        EmbedAuditWrites.adminAction(auditWritePort, tenantId, AuditAction.EMBED_CHANNEL_PUBLISH_TOKEN_ROTATED, id, "");
         return new RotateResult(ch, token);
     }
 

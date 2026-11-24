@@ -20,9 +20,29 @@ public final class ChannelAuthModes {
     private ChannelAuthModes() {
     }
 
-    /** 归一化：去空白后必须在集合内，否则回落 {@link #ANONYMOUS}。 */
+    /** 归一化：去空白后必须在集合内，否则回落 {@link #ANONYMOUS}（只用于读取存量行）。 */
     public static String normalize(String mode) {
         String trimmed = mode == null ? "" : mode.trim();
         return SUPPORTED.contains(trimmed) ? trimmed : ANONYMOUS;
+    }
+
+    /** 严格校验：写入路径（create/update）拒绝未知值，不静默回落。 */
+    public static boolean isValid(String mode) {
+        return mode != null && SUPPORTED.contains(mode.trim());
+    }
+
+    /**
+     * 写入路径校验：未知值 400（与 headerTitleMode 的静默回落不同——安全开关不猜）。
+     * 缺键（null）放行：新建渠道按 DB 默认 anonymous 起步。
+     */
+    public static void requireValid(String mode) {
+        if (mode != null && !SUPPORTED.contains(mode.trim())) {
+            throw EmbedError.badRequest("invalid auth mode");
+        }
+    }
+
+    /** 归一后的值（写入路径先 {@link #isValid} 再取）。 */
+    public static String normalized(String mode) {
+        return mode.trim();
     }
 }

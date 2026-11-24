@@ -186,12 +186,6 @@ final FileProxyPort fileProxyService;
         return publicOps.exchange(channelId, rawBody);
     }
 
-    @PostMapping("/api/v1/embed/{channelId}/identify")
-    public ResponseEntity<EmbedChannelPublicOps.IdentifyResponse> identify(
-            @PathVariable("channelId") String channelId,
-            @RequestBody(required = false) String rawBody) {
-        return publicOps.identify(channelId, rawBody);
-    }
 
     @GetMapping("/api/v1/embed/{channelId}/config")
     public ResponseEntity<com.fasterxml.jackson.databind.node.ObjectNode> config(@PathVariable("channelId") String channelId) {

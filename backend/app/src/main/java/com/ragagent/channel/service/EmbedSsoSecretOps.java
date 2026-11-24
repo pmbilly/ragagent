@@ -4,9 +4,10 @@ import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.repository.EmbedChannelRepository;
+import com.ragagent.channel.support.ChannelAuthModes;
+import com.ragagent.channel.support.EmbedAuditWrites;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
-import com.ragagent.framework.tenant.TenantContext;
 import java.time.OffsetDateTime;
 import org.springframework.stereotype.Component;
 
@@ -71,8 +72,8 @@ public class EmbedSsoSecretOps {
         if (!repository.updateSsoSecrets(tenantId, channel)) {
             throw EmbedError.channelNotFound();
         }
-        audit(tenantId, AuditAction.EMBED_SSO_SECRET_ROTATED, channelId,
-                "{\"graceSeconds\":" + graceSeconds + ",\"droppedPrevious\":" + dropped + "}");
+        EmbedAuditWrites.adminAction(auditWritePort, tenantId, AuditAction.EMBED_SSO_SECRET_ROTATED,
+                channelId, "{\"graceSeconds\":" + graceSeconds + ",\"droppedPrevious\":" + dropped + "}");
         return new RotationResult(secret, dropped);
     }
 
@@ -92,7 +93,7 @@ public class EmbedSsoSecretOps {
         if (!repository.updateSsoSecrets(tenantId, channel)) {
             throw EmbedError.channelNotFound();
         }
-        audit(tenantId, AuditAction.EMBED_SSO_SECRET_REVOKED, channelId, "");
+        EmbedAuditWrites.adminAction(auditWritePort, tenantId, AuditAction.EMBED_SSO_SECRET_REVOKED, channelId, "");
         return true;
     }
 
@@ -107,7 +108,7 @@ public class EmbedSsoSecretOps {
             throw EmbedError.channelNotFound();
         }
         String secret = secretCodec.decryptStrict(stored, "sso_secret");
-        audit(tenantId, AuditAction.EMBED_SSO_SECRET_REVEALED, channelId, "");
+        EmbedAuditWrites.adminAction(auditWritePort, tenantId, AuditAction.EMBED_SSO_SECRET_REVEALED, channelId, "");
         return secret;
     }
 
@@ -115,19 +116,22 @@ public class EmbedSsoSecretOps {
         return value != null && !value.isEmpty();
     }
 
-    /** 尽力而为写一条管理面审计（操作人取当前上下文；密钥值永不进 details）。 */
-    private void audit(long tenantId, String action, String channelId, String detailsJson) {
-        auditWritePort.logBestEffort(new AuditWritePort.AuditRecord(
-                tenantId,
-                TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId(),
-                TenantContext.currentRole() == null ? "" : TenantContext.currentRole(),
-                action,
-                "embed_channel",
-                channelId,
-                "",
-                "",
-                "",
-                "success",
-                detailsJson));
+    /**
+     * 创建身份模式渠道时自动生成签名密钥（密文落库；明文经 reveal 端点按需取，每次回显写审计）。
+     */
+    public static void ensureCreateSecret(EmbedChannelEntity channel, EmbedSecretCodec codec) {
+        if (!ChannelAuthModes.ANONYMOUS.equals(ChannelAuthModes.normalize(channel.getAuthMode()))
+                && !hasText(channel.getSsoSecret())) {
+            channel.setSsoSecret(codec.encryptForStorage(EmbedTokens.generateSsoSecret()));
+        }
     }
+
+    /** 启用的身份模式渠道必须有签名密钥（密钥被清空后不允许继续对外要求登录）。 */
+    public static void requireEnabledSecret(EmbedChannelEntity channel) {
+        if (channel.isEnabled() && !ChannelAuthModes.ANONYMOUS.equals(
+                ChannelAuthModes.normalize(channel.getAuthMode())) && !hasText(channel.getSsoSecret())) {
+            throw EmbedError.badRequest("sso secret is required for this login mode");
+        }
+    }
+
 }

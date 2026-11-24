@@ -51,7 +51,17 @@ public class CustomerAccountService {
         if (customer == null) {
             return insertCustomer(tenantId, passport.getId(), displayName, avatar).getId();
         }
+        // 停用即拒：宿主禁用的客户不能靠"再换一次票"复活；解禁后同一身份照常进入
+        if (Customer.STATUS_DISABLED.equals(customer.getStatus())) {
+            throw new CustomerAccountPort.CustomerDisabledException(customer.getId());
+        }
         return refreshProfile(tenantId, customer, displayName, avatar).getId();
+    }
+
+    /** 启停状态：管理面停用的客户在换票/改归/建会话入口全部 403。 */
+    public boolean isActive(long tenantId, String customerId) {
+        Customer customer = customerRepository.findActiveById(tenantId, customerId);
+        return customer != null && Customer.STATUS_ACTIVE.equals(customer.getStatus());
     }
 
     /**

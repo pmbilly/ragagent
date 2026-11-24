@@ -546,7 +546,6 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("DELETE", "/api/v1/embed/*/sessions/*");
         rbac.addPublicRule("GET", "/api/v1/embed/*/chunks/*");
         rbac.addPublicRule("GET", "/api/v1/embed/*/config");
-        rbac.addPublicRule("POST", "/api/v1/embed/*/identify");
         rbac.addPublicRule("GET", "/api/v1/embed/*/files");
         rbac.addPublicRule("GET", "/api/v1/embed/*/messages/*/load");
         rbac.addPublicRule("GET", "/api/v1/embed/*/sessions");

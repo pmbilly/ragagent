@@ -3,6 +3,7 @@ package com.ragagent.channel.controller.filter;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedRateLimiter;
 import com.ragagent.channel.support.EmbedTokens;
@@ -72,8 +73,8 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         return true;
     }
 
-    /** 票据解析结果：渠道 + 会话票绑定的客户 id（渠道密钥请求为空）。 */
-    private record Resolved(EmbedChannelEntity channel, String customerId) {
+    /** 票据解析结果：渠道 + 会话票绑定的客户 id + 是否控制台预览票。 */
+    private record Resolved(EmbedChannelEntity channel, String customerId, boolean preview) {
     }
 
     @Override
@@ -100,6 +101,9 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
             return;
         }
         EmbedChannelEntity ch = resolved.channel();
+        if (!requiredModeAllows(request, response, ch, resolved)) {
+            return;
+        }
         String origin = requestOrigin(request);
         if (!originAllowed(origin, EmbedChannelService.allowedOriginsList(ch))) {
             writePlain(response, 403, "origin not allowed");
@@ -124,9 +128,9 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
                     writePlain(response, 401, "invalid embed channel or token");
                     return null;
                 }
-                return new Resolved(embedService.lookupEnabledChannel(channelId), binding.customerId());
+                return new Resolved(embedService.lookupEnabledChannel(channelId), binding.customerId(), binding.isPreview());
             }
-            return new Resolved(embedService.lookupForEmbed(channelId, token), "");
+            return new Resolved(embedService.lookupForEmbed(channelId, token), "", false);
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.CHANNEL_DISABLED) {
                 writePlain(response, 403, "embed channel is disabled");
@@ -135,6 +139,34 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
             }
             return null;
         }
+    }
+
+    /**
+     * required 渠道的会话票入口规则：客户票放行；控制台预览票放行（管理面预览不能被
+     * 登录模式锁死）；匿名会话票 403；渠道密钥只放行 exchange 与 config 两端点。
+     * 渠道切到 required 后，存量匿名票立即失效，不用等 30 分钟过期。
+     */
+    private boolean requiredModeAllows(HttpServletRequest request, HttpServletResponse response,
+                                       EmbedChannelEntity ch, Resolved resolved) throws IOException {
+        if (!ChannelAuthModes.REQUIRED.equals(ChannelAuthModes.normalize(ch.getAuthMode()))) {
+            return true;
+        }
+        if (!resolved.customerId().isEmpty() || resolved.preview()) {
+            return true;
+        }
+        boolean sessionTicket = EmbedTokens.isSessionToken(
+                trim(request.getHeader("Authorization")).replaceFirst("^Embed ", ""));
+        if (sessionTicket) {
+            writePlain(response, 403, "customer token required");
+            return false;
+        }
+        String path = request.getRequestURI();
+        boolean mintOrConfig = path.endsWith("/exchange") || path.endsWith("/config");
+        if (!mintOrConfig) {
+            writePlain(response, 403, "customer token required");
+            return false;
+        }
+        return true;
     }
 
     /** 三段限流（per-IP 每分钟 / 渠道全局每分钟 / 渠道全局每日）；命中已写 429 并返回 false。 */

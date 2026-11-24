@@ -22,6 +22,17 @@ public interface CustomerAccountPort {
      */
     CustomerProfile findProfile(long tenantId, String customerId);
 
+    /** 客户是否处于启用状态（会话/改归入口的停用检查）；客户不存在视为未启用。 */
+    boolean isActive(long tenantId, String customerId);
+
+    /** 客户已被管理面停用：宿主必须先解禁，换票/改归一律 403。 */
+    class CustomerDisabledException extends RuntimeException {
+
+        public CustomerDisabledException(String customerId) {
+            super("customer disabled: " + customerId);
+        }
+    }
+
     /** 客户展示档案的只读视图。 */
     record CustomerProfile(String displayName, String avatar) {
     }

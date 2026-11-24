@@ -25,4 +25,9 @@ public class CustomerAccountAdapter implements CustomerAccountPort {
     public CustomerProfile findProfile(long tenantId, String customerId) {
         return service.findProfile(tenantId, customerId);
     }
+
+    @Override
+    public boolean isActive(long tenantId, String customerId) {
+        return service.isActive(tenantId, customerId);
+    }
 }

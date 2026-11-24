@@ -1,10 +1,12 @@
 package com.ragagent.channel.controller;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.channel.api.EmbedSessionOps;
 import com.ragagent.channel.domain.EmbedChannelEntity;
-import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.CustomerIdentityToken;
+import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.customer.api.CustomerAccountPort;
@@ -46,9 +48,13 @@ final class EmbedChannelPublicOps {
 
     // ── 公开面（EmbedAuthFilter 已跑） ──
 
-    /** 只有 publish token 能换 session token。 */
-    /** 换取访客会话令牌：{expiresIn, sessionToken}。 */
-    public record ExchangeResponse(int expiresIn, String sessionToken) {
+    /**
+     * 换取访客会话令牌：{expiresIn, sessionToken}。身份断言被拒但按模式降级放行时，
+     * 附 {@code identityRejected}（原因码）——宿主能发现自己签错了；匿名路径无该键。
+     */
+    public record ExchangeResponse(int expiresIn, String sessionToken,
+                                   @JsonInclude(JsonInclude.Include.NON_NULL)
+                                   String identityRejected) {
     }
 
     public ResponseEntity<ExchangeResponse> exchange(@PathVariable("channelId") String channelId,
@@ -60,7 +66,18 @@ final class EmbedChannelPublicOps {
         if (!publishToken) {
             return EmbedChannelController.plainError(403, "publish token required");
         }
-        String customerId = resolveCustomerId(ch, rawBody);
+        var assertion = readAssertion(ch, rawBody);
+        var decision = EmbedAccessPolicy.decide(ch.getAuthMode(), hasSecret(ch), assertion);
+        if (decision.rejection().isPresent()) {
+            var rejection = decision.rejection().get();
+            return EmbedChannelController.plainError(rejection.status(), rejection.message());
+        }
+        String customerId = "";
+        String rejected = decision.identityRejected().map(Enum::name).orElse("");
+        if (decision.issueCustomer().isPresent()) {
+            var payload = decision.issueCustomer().get();
+            customerId = ensureActiveCustomer(ch, payload);
+        }
         EmbedChannelService.IssueResult result;
         try {
             result = service.issueSessionToken(ch.getId(), customerId);
@@ -70,56 +87,38 @@ final class EmbedChannelPublicOps {
             }
             return EmbedChannelController.plainError(500, "failed to issue session token");
         }
-        return ResponseEntity.ok(new ExchangeResponse(result.expiresIn(), result.token()));
+        return ResponseEntity.ok(new ExchangeResponse(result.expiresIn(), result.token(),
+                rejected.isEmpty() ? null : rejected));
     }
 
-    /** 匿名会话升级为客户：需要现有会话令牌 + 宿主签名的 customerToken。 */
-    public record IdentifyResponse(String sessionToken, int expiresIn, String customerId) {
+    /** 当前渠道是否配置了 SSO 签名密钥（required 未配钥时断言验签 fail-closed）。 */
+    private boolean hasSecret(EmbedChannelEntity ch) {
+        return !service.ssoSecretView(ch).current().isEmpty();
     }
 
-    public ResponseEntity<IdentifyResponse> identify(@PathVariable("channelId") String channelId,
-                                                     @RequestBody(required = false) String rawBody) {
-        EmbedChannelEntity ch = EmbedChannelRows.channel(EmbedChannelController.request0());
-        String token = EmbedChannelController.trim(EmbedChannelController.request0().getHeader("Authorization"));
-        String current = token.startsWith("Embed ") ? token.substring("Embed ".length()).trim() : "";
-        EmbedTokenStore.SessionBinding binding;
-        try {
-            binding = service.resolveSessionBinding(current);
-        } catch (EmbedError e) {
-            return EmbedChannelController.plainError(503, "session tokens unavailable");
-        }
-        if (binding == null || !binding.channelId().equals(ch.getId())) {
-            return EmbedChannelController.plainError(401, "invalid embed channel or token");
-        }
+    /** 身份断言三态：body 无 customerToken = absent；有则验签得 valid/invalid(带原因)。 */
+    private EmbedAccessPolicy.Assertion readAssertion(EmbedChannelEntity ch, String rawBody) {
         String customerToken = readCustomerToken(rawBody);
         if (customerToken.isEmpty()) {
-            return EmbedChannelController.plainError(400, "customer token is required");
+            return EmbedAccessPolicy.Assertion.absent();
         }
         var verification = CustomerIdentityToken.verify(service.ssoSecretView(ch), customerToken);
-        if (verification.payload() == null) {
-            return EmbedChannelController.plainError(401, "invalid customer token");
-        }
-        String customerId = customerAccountPort.ensure(ch.getTenantId(), verification.payload().subject(),
-                verification.payload().displayName(), verification.payload().avatar());
-        EmbedChannelService.IssueResult result;
-        try {
-            result = service.issueSessionToken(ch.getId(), customerId);
-        } catch (EmbedError e) {
-            return EmbedChannelController.plainError(503, "session tokens unavailable");
-        }
-        return ResponseEntity.ok(new IdentifyResponse(result.token(), result.expiresIn(), customerId));
+        return verification.payload() != null
+                ? EmbedAccessPolicy.Assertion.valid(verification.payload())
+                : EmbedAccessPolicy.Assertion.invalid(verification.rejection());
     }
 
-    /** 宿主签名的客户令牌：仅在验签通过时换成 customerId；否则匿名。 */
-    private String resolveCustomerId(EmbedChannelEntity ch, String rawBody) {
-        String customerToken = readCustomerToken(rawBody);
-        if (customerToken.isEmpty()) {
+    /** 建客户档案；客户已停用 → 403（宿主必须先解禁）。 */
+    private String ensureActiveCustomer(EmbedChannelEntity ch,
+                                        CustomerIdentityToken.Payload payload) {
+        try {
+            return customerAccountPort.ensure(ch.getTenantId(), payload.subject(),
+                    payload.displayName(), payload.avatar());
+        } catch (CustomerAccountPort.CustomerDisabledException e) {
+            // plainError 恒抛（纯字符串错误信封）；下一行不可达
+            EmbedChannelController.plainError(403, "customer disabled");
             return "";
         }
-        var verification = CustomerIdentityToken.verify(service.ssoSecretView(ch), customerToken);
-        return verification.payload() == null ? "" : customerAccountPort.ensure(ch.getTenantId(),
-                verification.payload().subject(), verification.payload().displayName(),
-                verification.payload().avatar());
     }
 
     private static String readCustomerToken(String rawBody) {
@@ -135,7 +134,7 @@ final class EmbedChannelPublicOps {
     }
 
     /** 公开配置视图。 */
-    public ResponseEntity<com.fasterxml.jackson.databind.node.ObjectNode> config(@PathVariable("channelId") String channelId) {
+    public ResponseEntity<ObjectNode> config(@PathVariable("channelId") String channelId) {
         EmbedChannelEntity ch = EmbedChannelRows.channel(EmbedChannelController.request0());
         return ResponseEntity.ok(service.publicConfig(ch));
     }
@@ -163,7 +162,7 @@ final class EmbedChannelPublicOps {
                 // 解析失败按"未指定"处理
             }
         }
-        java.util.List<Object> questions;
+        List<Object> questions;
         try {
             questions = service.suggestedQuestions(ch, limitInt);
         } catch (RuntimeException e) {
@@ -212,6 +211,9 @@ final class EmbedChannelPublicOps {
             return EmbedChannelController.plainError(400, "invalid embed visitor id");
         }
         String customerId = currentCustomerId();
+        if (!customerId.isEmpty() && !customerAccountPort.isActive(ch.getTenantId(), customerId)) {
+            return EmbedChannelController.plainError(403, "customer disabled");
+        }
         String createdId;
         try {
             createdId = customerId.isEmpty()
@@ -311,6 +313,9 @@ final class EmbedChannelPublicOps {
         String customerId = currentCustomerId();
         if (customerId.isEmpty()) {
             return EmbedChannelController.plainError(401, "customer token required");
+        }
+        if (!customerAccountPort.isActive(ch.getTenantId(), customerId)) {
+            return EmbedChannelController.plainError(403, "customer disabled");
         }
         String visitor = EmbedChannelController.trim(
                 EmbedChannelController.request0().getHeader("X-Embed-Visitor"));

@@ -70,10 +70,11 @@ export interface EmbedChannelPublicConfig {
   defaultLocale: string
 }
 
-/** 兑换/预览得到的短时会话令牌（裸对象，§14.9m E1）。 */
+/** 兑换/预览得到的短时会话令牌（裸对象）。身份断言被拒但按模式降级放行时带 identityRejected。 */
 export interface EmbedSessionToken {
   sessionToken: string
   expiresIn: number
+  identityRejected?: string
 }
 
 /** 访客会话创建回执（201 裸对象）。 */

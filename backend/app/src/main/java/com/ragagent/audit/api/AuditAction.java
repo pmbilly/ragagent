@@ -56,6 +56,12 @@ public final class AuditAction {
     /** 回显 SSO 密钥明文（管理面操作留痕；密钥本身不进 details）。 */
     public static final String EMBED_SSO_SECRET_REVEALED = "embed_channel.sso_secret_revealed";
 
+    /** 轮换渠道发布令牌（页面里的嵌入代码需同步更新）。 */
+    public static final String EMBED_CHANNEL_PUBLISH_TOKEN_ROTATED = "embed_channel.publish_token_rotated";
+
+    /** 切换登录模式：details 带 from / to。 */
+    public static final String EMBED_CHANNEL_AUTH_MODE_CHANGED = "embed_channel.auth_mode_changed";
+
     public static final String SKILL_CREATED = "skill.created";
     public static final String SKILL_UPDATED = "skill.updated";
     /** 删除技能（软删）：details 带 id/slug/name 与引用它的智能体。 */
