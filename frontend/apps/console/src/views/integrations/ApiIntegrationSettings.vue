@@ -674,7 +674,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { DialogPlugin, MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts'
 import { getCurrentUser } from '@/api/auth/index.ts'
 import { listAgents, BUILTIN_SMART_REASONING_ID, type CustomAgent } from '@/api/agent/index.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
@@ -693,7 +693,7 @@ import {
 } from '@/api/tenant/index.ts'
 import { listKnowledgeBases } from '@/api/knowledge-base/index.ts'
 import { getApiBaseUrl } from '@ragagent/shared-utils/api-base'
-import { unwrapEnvelope } from '@ragagent/shared-chat/utils/request.ts'
+import { unwrapEnvelope } from '@ragagent/chat-kit/utils/request.ts'
 import {
   DEFAULT_TENANT_API_KEY_CAPABILITIES,
   KB_SCOPED_API_KEY_CAPABILITIES,

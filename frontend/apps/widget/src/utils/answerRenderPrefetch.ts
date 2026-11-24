@@ -1,5 +1,5 @@
-import { loadHighlight } from '@ragagent/shared-chat/utils/highlightRuntime.ts'
-import { ensureMermaidInitialized } from '@ragagent/shared-chat/utils/mermaidShared.ts'
+import { loadHighlight } from '@ragagent/chat-kit/utils/highlightRuntime.ts'
+import { ensureMermaidInitialized } from '@ragagent/chat-kit/utils/mermaidShared.ts'
 
 type NetworkInformationLike = {
   saveData?: boolean

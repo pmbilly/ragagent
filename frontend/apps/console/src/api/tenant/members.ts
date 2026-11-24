@@ -1,4 +1,4 @@
-import { get, post, put, del } from '@ragagent/shared-chat/utils/request.ts'
+import { get, post, put, del } from '@ragagent/chat-kit/utils/request.ts'
 
 // TenantRole mirrors common/tenant/TenantRole's four-role enum.
 // Keep the string values aligned with the Java constants.

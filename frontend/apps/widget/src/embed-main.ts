@@ -13,11 +13,11 @@ import {
 } from 'tdesign-vue-next'
 import 'tdesign-vue-next/es/style/index.css'
 import '@ragagent/shared-ui/theme/theme.css'
-import { installTDesignIconOfflineGuard } from '@ragagent/shared-chat/utils/tdesign-icon-offline.ts'
+import { installTDesignIconOfflineGuard } from '@ragagent/chat-kit/utils/tdesign-icon-offline.ts'
 import i18n from '@ragagent/shared-i18n/embed'
 import { setActiveI18n } from '@ragagent/shared-utils/activeI18n'
 import EmbedPage from '@/views/embed/EmbedPage.vue'
-import ProtectedResourcePreview from '@ragagent/shared-chat/components/ProtectedResourcePreview.vue'
+import ProtectedResourcePreview from '@ragagent/chat-kit/components/ProtectedResourcePreview.vue'
 
 installTDesignIconOfflineGuard()
 
@@ -48,8 +48,8 @@ app.use(i18n)
 
 // 回答气泡里的正文/引用是异步组件：历史会话渲染时才去取分块，会出现
 // 「先看到提问、回复晚一拍」。挂载前先把这几个分块预取，通常等历史返回时已就绪。
-void import('@ragagent/shared-chat/views/chat/components/AgentStreamDisplay.vue')
-void import('@ragagent/shared-chat/views/chat/components/docInfo.vue')
+void import('@ragagent/chat-kit/views/chat/components/AgentStreamDisplay.vue')
+void import('@ragagent/chat-kit/views/chat/components/docInfo.vue')
 
 router.isReady().finally(() => {
   app.mount('#embed-app')

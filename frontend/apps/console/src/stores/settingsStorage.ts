@@ -1,4 +1,4 @@
-import { safeRemoveItem, safeSetItem } from "@ragagent/shared-chat/composables/preferenceStorage.ts";
+import { safeRemoveItem, safeSetItem } from "@/composables/preferenceStorage.ts";
 import { reconcileBuiltinAgentMode } from "@/utils/agent-mode.ts";
 
 export const SETTINGS_STORAGE_KEY = "ragagent_settings";

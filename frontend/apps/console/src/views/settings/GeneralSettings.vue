@@ -146,7 +146,7 @@ import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '@/stores/settings.ts'
 import { useAuthStore } from '@/stores/auth.ts'
-import { useTheme, type ThemeMode } from '@ragagent/shared-chat/composables/useTheme.ts'
+import { useTheme, type ThemeMode } from '@/composables/useTheme.ts'
 import {
   useFont,
   SANS_STACKS,
@@ -156,7 +156,7 @@ import {
   type FontKey,
   type MonoFontKey,
   type FontSizeKey,
-} from '@ragagent/shared-chat/composables/useFont.ts'
+} from '@/composables/useFont.ts'
 
 const { t, locale } = useI18n()
 const settingsStore = useSettingsStore()

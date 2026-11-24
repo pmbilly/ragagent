@@ -64,7 +64,7 @@
 import { ref, watch, onMounted, nextTick, computed } from 'vue';
 import ContextualGuide from '@/components/ContextualGuide.vue';
 import InputField from '@/components/Input-field.vue';
-import { createSessions } from "@ragagent/shared-chat/api/chat/index.ts";
+import { createSessions } from "@ragagent/chat-kit/api/chat/index.ts";
 import { getSuggestedQuestions } from "@/api/agent/index.ts";
 import type { SuggestedQuestion } from "@/api/agent/index.ts";
 import { useMenuStore } from '@/stores/menu';
@@ -304,7 +304,7 @@ const handleKBEditorSuccess = (kbId: string) => {
     }
 }
 
-@import '@ragagent/shared-chat/components/css/suggested-questions.less';
+@import '@ragagent/chat-kit/components/css/suggested-questions.less';
 
 @keyframes skeletonFadeIn {
     from {

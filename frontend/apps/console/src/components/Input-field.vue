@@ -10,7 +10,7 @@ import { useUIStore } from '@/stores/ui.ts';
 import { useMenuStore } from '@/stores/menu';
 import { listKnowledgeBases, searchKnowledge, batchQueryKnowledge, listKnowledgeTags } from '@/api/knowledge-base/index.ts';
 import { listMCPServices, type MCPService } from '@/api/mcp-service.ts';
-import { stopSession } from '@ragagent/shared-chat/api/chat/index.ts';
+import { stopSession } from '@ragagent/chat-kit/api/chat/index.ts';
 import type { SteerQueueItem } from '@/api/chat/steer';
 import { chatSubmitShortcut } from '@/utils/chatSubmitShortcut';
 import KnowledgeBaseSelector from './KnowledgeBaseSelector.vue';
@@ -47,7 +47,7 @@ import {
   type AgentNotReadyReasonKey,
 } from '@/utils/agent-readiness';
 import { formatLocalizedList } from '@/utils/format-list';
-import { SKILL_ICON, type MentionItem, type MentionItemType, type MentionedItem } from '@ragagent/shared-chat/types/mention.ts';
+import { SKILL_ICON, type MentionItem, type MentionItemType, type MentionedItem } from '@ragagent/chat-kit/types/mention.ts';
 
 const route = useRoute();
 const router = useRouter();
@@ -2626,7 +2626,7 @@ defineExpose({
   </div>
 </template>
 <style scoped lang="less">
-@import '../../../../packages/shared-chat/src/components/css/chat-resource-chips.less';
+@import '../../../../packages/chat-kit/src/components/css/chat-resource-chips.less';
 
 .answers-input {
   position: absolute;

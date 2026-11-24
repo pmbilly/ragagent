@@ -799,8 +799,8 @@ import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { RecycleScroller } from 'vue-virtual-scroller'
-import { hydrateProtectedFileImages, sanitizeMarkdownHTML } from '@ragagent/shared-chat/utils/security.ts'
-import type { ProtectedFileAccessContext } from '@ragagent/shared-chat/utils/protectedFileAccess.ts'
+import { hydrateProtectedFileImages, sanitizeMarkdownHTML } from '@ragagent/chat-kit/utils/security.ts'
+import type { ProtectedFileAccessContext } from '@ragagent/chat-kit/utils/protectedFileAccess.ts'
 import { PicturePreview as picturePreview } from '@ragagent/shared-ui'
 import WikiFolderActions from './WikiFolderActions.vue'
 import WikiRevisionDrawer from './WikiRevisionDrawer.vue'
@@ -809,7 +809,7 @@ import {
   expandWikiDirectoryPath,
 } from './wikiDirectoryState'
 import { getKnowledgeDetails } from '@/api/knowledge-base/index.ts'
-import { createSessions } from '@ragagent/shared-chat/api/chat/index.ts'
+import { createSessions } from '@ragagent/chat-kit/api/chat/index.ts'
 import ChatView from '@/views/chat/index.vue'
 import {
   listWikiPages,

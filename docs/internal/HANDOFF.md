@@ -341,6 +341,8 @@ app             1489 件（17 个业务域 + config 装配根）
 | 21 | CORS `allowedOriginPatterns("*")` + `allowCredentials(true)` 并存（`config/WebConfig`） | 待核查 | 任意来源可带凭据跨域；白名单化需部署事实（前端同源拓扑、embed 宿主页清单），随部署另批收紧 |
 | 22 | 系统维护通道（启动恢复/超时清理）靠 JdbcTemplate 直写绕开 `TenantFilterGuard` 隐式豁免，无显式声明 | 已处置（W6 D2） | 非漏洞：`ChunkAccessGuard` 已对检索面强制 kb.tenant_id==当前租户校验；维护 SQL 由 ApplicationReadyEvent 系统调度，全局操作属设计语义。已补 3 类 Javadoc 显式声明 + guard 系统通道段；若将来做 RLS 必须走 'system' 哨兵 |
 
+> **包重命名（2026-11-24）**：`@ragagent/shared-chat`（`frontend/packages/shared-chat`）已更名为 `@ragagent/chat-kit`（`frontend/packages/chat-kit`）。本文中更早的记录保留原名，属历史事实。
+
 ## 12. 执行记录（本次重构；模板：批次｜内容｜读数｜验证）
 
 | 批 | 日期 | 内容 | 读数 / 验证 |

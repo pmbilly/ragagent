@@ -53,12 +53,12 @@
 </template>
 <script setup>
 import { computed, ref, watch, onMounted, nextTick } from "vue";
-import { hydrateProtectedFileImages } from '@ragagent/shared-chat/utils/security.ts';
+import { hydrateProtectedFileImages } from '@ragagent/chat-kit/utils/security.ts';
 import { PicturePreview as picturePreview } from '@ragagent/shared-ui';
 import { useI18n } from 'vue-i18n';
 import { useChatAttachmentPreviewDrawer } from '@/composables/useChatAttachmentPreviewDrawer';
 import { isPreviewableAttachment, resolveAttachmentFileType } from '@/utils/attachmentPreview';
-import { SKILL_ICON } from '@ragagent/shared-chat/types/mention.ts';
+import { SKILL_ICON } from '@ragagent/chat-kit/types/mention.ts';
 const emit = defineEmits(['retry-steer', 'remove-steer']);
 
 const { t } = useI18n();
@@ -192,7 +192,7 @@ const closePreImg = () => {
 };
 </script>
 <style scoped lang="less">
-@import '../../../../../../packages/shared-chat/src/components/css/chat-resource-chips.less';
+@import '../../../../../../packages/chat-kit/src/components/css/chat-resource-chips.less';
 
 .user_msg_container {
     display: flex;

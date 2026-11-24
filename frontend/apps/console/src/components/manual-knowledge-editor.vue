@@ -12,8 +12,8 @@ import {
   updateManualKnowledge,
 } from '@/api/knowledge-base/index.ts'
 import { useUploadConfirmStore } from '@/stores/uploadConfirm'
-import type { KnowledgeProcessOverrides } from '@ragagent/shared-chat/types/knowledgeProcess.ts'
-import { sanitizeHTML, safeMarkdownToHTML, hydrateProtectedFileImages } from '@ragagent/shared-chat/utils/security.ts'
+import type { KnowledgeProcessOverrides } from '@/types/knowledgeProcess.ts'
+import { sanitizeHTML, safeMarkdownToHTML, hydrateProtectedFileImages } from '@ragagent/chat-kit/utils/security.ts'
 import { useI18n } from 'vue-i18n'
 
 interface KnowledgeBaseOption {

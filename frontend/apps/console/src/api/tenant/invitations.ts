@@ -1,4 +1,4 @@
-import { get, post, del } from '@ragagent/shared-chat/utils/request.ts'
+import { get, post, del } from '@ragagent/chat-kit/utils/request.ts'
 import type { TenantMember, TenantRole } from './members.ts'
 
 // TenantInvitationStatus mirrors internal/types/tenant_invitation.go's

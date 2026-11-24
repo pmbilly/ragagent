@@ -1677,7 +1677,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { selectInitialModelId } from '@/utils/modelDefaults';
 import { hydrateAgentPromptRefs, serializeAgentPrompts } from '@/utils/agentPromptTemplates';
-import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts';
+import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts';
 import { MessagePlugin } from 'tdesign-vue-next';
 import {
   createAgent,
@@ -1708,7 +1708,7 @@ import PromptTemplateSelector from '@/components/PromptTemplateSelector.vue';
 import ModelSelector from '@/components/ModelSelector.vue';
 import SettingDrawer from '@/components/settings/SettingDrawer.vue';
 import KBParserSettings, { type ParserEngineRule } from '@/views/knowledge/settings/KBParserSettings.vue';
-import { SKILL_ICON } from '@ragagent/shared-chat/types/mention.ts';
+import { SKILL_ICON } from '@ragagent/chat-kit/types/mention.ts';
 import { getRootZoom, rectToCssPx } from '@/utils/zoom';
 import {
   evaluateToolRequirement,

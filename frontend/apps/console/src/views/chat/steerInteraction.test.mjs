@@ -7,7 +7,7 @@ import test from 'node:test'
 import { makeSteerClientId } from '../../utils/steerId.ts'
 import ts from 'typescript'
 import { reactive } from 'vue'
-import { previewSteerMessage, discardSteerPreview, forkAfterInjectedUser, reconcileSteerMessageId } from '@ragagent/shared-chat/utils/steerStreamFork.ts'
+import { previewSteerMessage, discardSteerPreview, forkAfterInjectedUser, reconcileSteerMessageId } from '@ragagent/chat-kit/utils/steerStreamFork.ts'
 
 const source = readSource('views/chat/index.vue')
 const handlers = source.slice(source.indexOf('const dropSteerQueueItem ='), source.indexOf('let attachingSteerFollowUp ='))

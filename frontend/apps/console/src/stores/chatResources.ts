@@ -4,7 +4,7 @@ import { listKnowledgeBases, getKnowledgeBaseById } from '@/api/knowledge-base/i
 import { listAgents, type CustomAgent } from '@/api/agent/index.ts'
 import { listModels, type ModelConfig } from '@/api/model/index.ts'
 import { listWebSearchProviders, type WebSearchProviderEntity } from '@/api/web-search-provider.ts'
-import { getCurrentLanguage } from '@ragagent/shared-chat/utils/request.ts'
+import { getCurrentLanguage } from '@ragagent/chat-kit/utils/request.ts'
 import {
   isLocalizedCacheFresh,
   shouldCommitLocalizedGeneration,

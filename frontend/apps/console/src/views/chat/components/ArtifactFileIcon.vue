@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { renderArtifactFileIcon } from '@ragagent/shared-chat/utils/artifactFileIcon.ts'
+import { renderArtifactFileIcon } from '@ragagent/chat-kit/utils/artifactFileIcon.ts'
 
 const props = defineProps<{ fileName: string }>()
 const iconSvg = computed(() => renderArtifactFileIcon(props.fileName))

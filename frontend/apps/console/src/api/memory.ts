@@ -1,4 +1,4 @@
-import { get, put, post, del } from '@ragagent/shared-chat/utils/request.ts'
+import { get, put, post, del } from '@ragagent/chat-kit/utils/request.ts'
 
 // Kinds mirror internal/types/memory.go. profile and preference make up the
 // block injected on every turn; fact and task are pulled in only when the

@@ -1,6 +1,6 @@
 import { ref, reactive } from "vue";
 import { storeToRefs } from "pinia";
-import { formatStringDate, kbFileTypeVerification } from "@ragagent/shared-chat/utils/index.ts";
+import { formatStringDate, kbFileTypeVerification } from "@ragagent/chat-kit/utils/index.ts";
 import { MessagePlugin } from "tdesign-vue-next";
 import {
   uploadKnowledgeFile,

@@ -717,7 +717,7 @@ onUnmounted(() => detachInfiniteScroll())
 </script>
 
 <style scoped lang="less">
-@import '@ragagent/shared-chat/components/css/suggested-questions.less';
+@import '@ragagent/chat-kit/components/css/suggested-questions.less';
 
 .section-content {
   width: 100%;

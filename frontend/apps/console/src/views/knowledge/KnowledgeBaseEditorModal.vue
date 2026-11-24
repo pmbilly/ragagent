@@ -421,7 +421,7 @@ import { createKnowledgeBase, getKnowledgeBaseById, listKnowledgeFiles, rebuildK
 import { updateKBConfig, type KBModelConfigRequest } from '@/api/initialization'
 import { useChatResourcesStore } from '@/stores/chatResources.ts'
 import { selectInitialModelId } from '@/utils/modelDefaults'
-import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts'
 import { useEditorResourcesStore } from '@/stores/editorResources.ts'
 import { useUIStore } from '@/stores/ui.ts'
 import { useAuthStore } from '@/stores/auth.ts'

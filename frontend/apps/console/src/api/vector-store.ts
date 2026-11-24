@@ -1,4 +1,4 @@
-import { get, post, put, del } from '@ragagent/shared-chat/utils/request.ts'
+import { get, post, put, del } from '@ragagent/chat-kit/utils/request.ts'
 
 // ===== Types =====
 

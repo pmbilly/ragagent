@@ -48,33 +48,33 @@ import {
   createSafeImage,
   isValidImageURL,
   hydrateProtectedFileImages,
-} from '@ragagent/shared-chat/utils/security.ts'
-import type { ProtectedFileAccessContext } from '@ragagent/shared-chat/utils/protectedFileAccess.ts'
+} from '@ragagent/chat-kit/utils/security.ts'
+import type { ProtectedFileAccessContext } from '@ragagent/chat-kit/utils/protectedFileAccess.ts'
 import {
   createChatMarkdownRenderer,
   renderChatMarkdown,
-} from '@ragagent/shared-chat/utils/chatMarkdownRenderer.ts'
+} from '@ragagent/chat-kit/utils/chatMarkdownRenderer.ts'
 import {
   createMermaidCodeRenderer,
   enhanceMarkdownContainer,
-} from '@ragagent/shared-chat/utils/mermaidShared.ts'
+} from '@ragagent/chat-kit/utils/mermaidShared.ts'
 import { useEmbedCitationPopover } from '@/composables/useEmbedCitationPopover'
-import { useTypewriter } from '@ragagent/shared-chat/composables/useTypewriter.ts'
-import { vStableHtml } from '@ragagent/shared-chat/directives/stableHtml.ts'
+import { useTypewriter } from '@ragagent/chat-kit/composables/useTypewriter.ts'
+import { vStableHtml } from '@ragagent/chat-kit/directives/stableHtml.ts'
 import EmbedThinkingDots from '@/views/embed/EmbedThinkingDots.vue'
 import { isThinkingInProgress, type EmbedThinkingMessage } from '@/utils/embedThinkingStatus'
 
 const RagPipelineProgress = defineAsyncComponent(
-  () => import('@ragagent/shared-chat/views/chat/components/RagPipelineProgress.vue'),
+  () => import('@ragagent/chat-kit/views/chat/components/RagPipelineProgress.vue'),
 )
 const AgentStreamDisplay = defineAsyncComponent(
-  () => import('@ragagent/shared-chat/views/chat/components/AgentStreamDisplay.vue'),
+  () => import('@ragagent/chat-kit/views/chat/components/AgentStreamDisplay.vue'),
 )
 const DocInfo = defineAsyncComponent(
-  () => import('@ragagent/shared-chat/views/chat/components/docInfo.vue'),
+  () => import('@ragagent/chat-kit/views/chat/components/docInfo.vue'),
 )
 const DeepThink = defineAsyncComponent(
-  () => import('@ragagent/shared-chat/views/chat/components/deepThink.vue'),
+  () => import('@ragagent/chat-kit/views/chat/components/deepThink.vue'),
 )
 
 const markdownRenderer = createChatMarkdownRenderer({
@@ -215,8 +215,8 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
-@import '@ragagent/shared-chat/components/css/chat-markdown.less';
-@import '@ragagent/shared-chat/components/css/chat-citations.less';
+@import '@ragagent/chat-kit/components/css/chat-markdown.less';
+@import '@ragagent/chat-kit/components/css/chat-citations.less';
 
 .embed-bot-msg {
   border-radius: 8px;

@@ -15,18 +15,18 @@ import {
   KNOWLEDGE_CHUNK_PAGE_SIZE,
 } from "@/api/knowledge-base/index.ts";
 import { MessagePlugin } from "tdesign-vue-next";
-import { sanitizeHTML, safeMarkdownToHTML, createSafeImage, isValidImageURL, hydrateProtectedFileImages, isValidURL, setSignedMediaResolver } from '@ragagent/shared-chat/utils/security.ts';
-import { isProtectedVideoHref } from '@ragagent/shared-chat/utils/protectedMedia.ts';
-import { getSignedMediaUrl } from '@ragagent/shared-chat/utils/signedMedia.ts';
+import { sanitizeHTML, safeMarkdownToHTML, createSafeImage, isValidImageURL, hydrateProtectedFileImages, isValidURL, setSignedMediaResolver } from '@ragagent/chat-kit/utils/security.ts';
+import { isProtectedVideoHref } from '@ragagent/chat-kit/utils/protectedMedia.ts';
+import { getSignedMediaUrl } from '@ragagent/chat-kit/utils/signedMedia.ts';
 import { normalizeSpuriousTablePrefixes } from '@/utils/markdownTableNormalize';
-import { openMermaidFullscreen } from '@ragagent/shared-chat/utils/mermaidViewer.ts';
+import { openMermaidFullscreen } from '@ragagent/chat-kit/utils/mermaidViewer.ts';
 import { diffWikiLines, type WikiDiffLine } from '@/utils/wikiLineDiff';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth.ts';
-import DocumentPreview from '@ragagent/shared-chat/components/document-preview.vue';
+import DocumentPreview from '@ragagent/chat-kit/components/document-preview.vue';
 import KnowledgeProcessingTimeline from '@/components/knowledge-processing-timeline.vue';
 import { resolveKnowledgeDownloadFileName } from '@/views/knowledge/knowledgeDownloadFileName';
-import { isKnownPreviewableExt, resolveFilePreviewExt } from '@ragagent/shared-chat/utils/filePreview.ts';
+import { isKnownPreviewableExt, resolveFilePreviewExt } from '@ragagent/chat-kit/utils/filePreview.ts';
 
 const { t } = useI18n();
 const authStore = useAuthStore();

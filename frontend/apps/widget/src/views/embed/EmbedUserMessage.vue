@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { hydrateProtectedFileImages } from '@ragagent/shared-chat/utils/security.ts'
+import { hydrateProtectedFileImages } from '@ragagent/chat-kit/utils/security.ts'
 import { PicturePreview as picturePreview } from '@ragagent/shared-ui'
 
 type EmbedImage = { url?: string; data?: string }

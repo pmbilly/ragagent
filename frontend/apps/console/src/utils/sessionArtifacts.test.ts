@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readSource, sourceRoots } from '../testSupport/sourcePaths.ts'
 import test from 'node:test'
-import { expandSteerForksInHistory, forkAfterInjectedUser } from '@ragagent/shared-chat/utils/steerStreamFork.ts'
+import { expandSteerForksInHistory, forkAfterInjectedUser } from '@ragagent/chat-kit/utils/steerStreamFork.ts'
 import { readFileSync } from 'node:fs'
 import {
   collectSessionArtifacts,

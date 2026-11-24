@@ -76,7 +76,7 @@ import {
   groupSessionsByDate,
   type DateBucketKey,
 } from '@ragagent/shared-utils/sessionGrouping'
-import type { EmbedVisitorSessionSummary } from '@ragagent/shared-chat/api/embed/index.ts'
+import type { EmbedVisitorSessionSummary } from '@ragagent/chat-kit/api/embed/index.ts'
 
 const props = defineProps<{
   open: boolean

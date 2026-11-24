@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted, onBeforeUnmount, watch, computed, nextTick } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts'
 import { getKnowledgeSpans, reparseKnowledge, cancelKnowledgeParse, getKnowledgeDetails } from '@/api/knowledge-base/index.ts'
 import {
   groupPostprocessGraphSpans,
@@ -11,7 +11,7 @@ import {
   type KnowledgeTraceNode,
 } from '@/utils/knowledgeTrace'
 import { resolveTimelineHeaderStatus } from '@/utils/knowledgeProcessingStatus'
-import type { KnowledgeProcessOverrides } from '@ragagent/shared-chat/types/knowledgeProcess.ts'
+import type { KnowledgeProcessOverrides } from '@/types/knowledgeProcess.ts'
 
 type SpanNode = KnowledgeTraceNode
 

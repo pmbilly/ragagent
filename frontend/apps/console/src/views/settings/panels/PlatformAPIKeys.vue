@@ -209,7 +209,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import type { TenantAPIKey, TenantAPIKeyCapability } from '@/api/tenant/index.ts'
 import { createPlatformAPIKey, deletePlatformAPIKey, listPlatformAPIKeys } from '@/api/system/index.ts'

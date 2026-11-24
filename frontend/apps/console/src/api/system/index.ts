@@ -1,4 +1,4 @@
-import { get, post, put, del, patch, postUpload } from '@ragagent/shared-chat/utils/request.ts'
+import { get, post, put, del, patch, postUpload } from '@ragagent/chat-kit/utils/request.ts'
 import type { CreatedTenantAPIKey, TenantAPIKey, TenantAPIKeyCapability } from '@/api/tenant/index.ts'
 
 export interface CreatePlatformAPIKeyPayload {

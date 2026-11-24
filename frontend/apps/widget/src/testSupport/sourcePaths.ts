@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url'
 /**
  * 源码文件的**双根**定位（挂件测试用）。
  *
- * 挂件自己的源码在 `apps/widget/src`，共享聊天栈在 `packages/shared-chat/src`。
+ * 挂件自己的源码在 `apps/widget/src`，共享聊天栈在 `packages/chat-kit/src`。
  * 扫描类守卫按同一相对路径先查挂件根、再查共享包根。
  */
 const HERE = dirname(fileURLToPath(import.meta.url))
 
 export const WIDGET_SRC = join(HERE, '..')
-export const CHAT_SRC = join(HERE, '..', '..', '..', '..', 'packages', 'shared-chat', 'src')
+export const CHAT_SRC = join(HERE, '..', '..', '..', '..', 'packages', 'chat-kit', 'src')
 
 export function sourceRoots(): string[] {
   return [WIDGET_SRC, CHAT_SRC].filter((root) => existsSync(root))

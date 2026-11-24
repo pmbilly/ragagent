@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url'
 /**
  * 源码文件的**三根**定位（测试/守卫用）。
  *
- * 应用拆分后：console 在 `apps/console/src`、挂件在 `apps/widget/src`、聊天栈在 `packages/shared-chat/src`。
+ * 应用拆分后：console 在 `apps/console/src`、挂件在 `apps/widget/src`、聊天栈在 `packages/chat-kit/src`。
  * 扫描类守卫关心的是"代码在不在、长什么样"，不该逐个硬编码新路径——按同一相对路径
  * 先查应用根、再查共享聊天包根即可。
  */
 const HERE = dirname(fileURLToPath(import.meta.url))
 
 export const APP_SRC = join(HERE, '..')
-export const CHAT_SRC = join(HERE, '..', '..', '..', '..', 'packages', 'shared-chat', 'src')
+export const CHAT_SRC = join(HERE, '..', '..', '..', '..', 'packages', 'chat-kit', 'src')
 export const WIDGET_SRC = join(HERE, '..', '..', '..', '..', 'apps', 'widget', 'src')
 
 /** 按 src 相对路径读源码：先应用根，再挂件根，最后共享聊天包根。 */

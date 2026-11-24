@@ -163,7 +163,7 @@ C 端的「登录模式」是**渠道级配置**，不是另一段嵌入代码�
 
 因此**嵌入代码不需要新增「登录模式」tab**（3 形态 × 3 认证模式会变成 9 段代码，且同一渠道多段代码会语义冲突）。做法是：渠道设置里选认证模式 → 代码区在 `secure` tab 自动追加 `customerToken` 示例（node/go 各一段），`required` 模式下把 `iframe`/`widget` 两个 tab 置灰并提示改用 secure。
 
-**示例代码放哪（现有位置，只扩展不新开）**：代码区的三个生成器都在 `packages/shared-chat/src/api/embed/index.ts`——`buildSecureServerNodeExample` / `buildSecureServerGoExample` / `buildSecureWidgetSnippet`（`secure` tab 的 node/go 二级 tab 已在用）。改造口径：
+**示例代码放哪（现有位置，只扩展不新开）**：代码区的三个生成器都在 `packages/chat-kit/src/api/embed/index.ts`——`buildSecureServerNodeExample` / `buildSecureServerGoExample` / `buildSecureWidgetSnippet`（`secure` tab 的 node/go 二级 tab 已在用）。改造口径：
 
 | authMode | `secure` tab（node/go 示例） | `iframe` / `widget` tab |
 |---|---|---|

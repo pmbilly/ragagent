@@ -257,7 +257,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { getKnowledgeBaseById } from '@/api/knowledge-base/index.ts';
 import { getKnowledgeDetails } from '@/api/knowledge-base/index.ts';
-import { SKILL_ICON, type MentionItem, type MentionItemType } from '@ragagent/shared-chat/types/mention.ts';
+import { SKILL_ICON, type MentionItem, type MentionItemType } from '@ragagent/chat-kit/types/mention.ts';
 
 type DetailState = { loading: boolean; error?: string; data?: any };
 

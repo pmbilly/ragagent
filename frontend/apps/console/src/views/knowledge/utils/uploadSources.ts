@@ -1,4 +1,4 @@
-import { kbFileTypeVerification } from '@ragagent/shared-chat/utils/index.ts'
+import { kbFileTypeVerification } from '@ragagent/chat-kit/utils/index.ts'
 
 export function getUploadFileExt(file: File): string {
   const dot = file.name.lastIndexOf('.')

@@ -124,23 +124,23 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick, watch } from 'vue';
 import 'katex/dist/katex.min.css';
-import { sanitizeMarkdownHTML } from '@ragagent/shared-chat/utils/security.ts';
+import { sanitizeMarkdownHTML } from '@ragagent/chat-kit/utils/security.ts';
 import {
   createChatMarkdownRenderer,
   renderChatMarkdown,
-} from '@ragagent/shared-chat/utils/chatMarkdownRenderer.ts';
+} from '@ragagent/chat-kit/utils/chatMarkdownRenderer.ts';
 import {
   appendMermaidSvgCache,
   ensureMermaidInitialized,
   enhanceMarkdownContainer,
   createMermaidCodeRenderer,
-} from '@ragagent/shared-chat/utils/mermaidShared.ts';
+} from '@ragagent/chat-kit/utils/mermaidShared.ts';
 import {
   replaceIncompleteMermaidWithPlaceholder,
   prepareStreamingMermaidMarkdown,
   extractMermaidCodes,
   injectCachedMermaidSvg,
-} from '@ragagent/shared-chat/utils/chatMessageShared.ts';
+} from '@ragagent/chat-kit/utils/chatMessageShared.ts';
 
 ensureMermaidInitialized();
 
@@ -515,10 +515,10 @@ watch(customInput, () => {
 </script>
 
 <style lang="less" scoped>
-@import '@ragagent/shared-chat/components/css/chat-markdown.less';
-@import '@ragagent/shared-chat/components/css/chat-citations.less';
-@import '@ragagent/shared-chat/components/css/chat-message-shared.less';
-@import '../../../../../packages/shared-chat/src/components/css/chat-timeline-loading.less';
+@import '@ragagent/chat-kit/components/css/chat-markdown.less';
+@import '@ragagent/chat-kit/components/css/chat-citations.less';
+@import '@ragagent/chat-kit/components/css/chat-message-shared.less';
+@import '../../../../../packages/chat-kit/src/components/css/chat-timeline-loading.less';
 
 .markdown-test-page {
   max-width: 860px;

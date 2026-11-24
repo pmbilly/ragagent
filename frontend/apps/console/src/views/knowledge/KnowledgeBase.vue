@@ -55,7 +55,7 @@ import KbFolderTree from './components/KbFolderTree.vue';
 import TagEditDialog from './components/TagEditDialog.vue';
 import BatchTagDialog from './components/BatchTagDialog.vue';
 import KbTagManageDrawer from './components/KbTagManageDrawer.vue';
-import type { KnowledgeProcessOverrides } from '@ragagent/shared-chat/types/knowledgeProcess.ts';
+import type { KnowledgeProcessOverrides } from '@/types/knowledgeProcess.ts';
 import { useUploadConfirmStore, type UploadConfirmResult } from '@/stores/uploadConfirm';
 import WikiBrowser from './wiki/WikiBrowser.vue';
 import { getWikiStats } from '@/api/wiki/index.ts';

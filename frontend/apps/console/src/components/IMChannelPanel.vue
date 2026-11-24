@@ -584,7 +584,7 @@
 import { ref, onMounted, watch, onUnmounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MessagePlugin } from 'tdesign-vue-next';
-import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts';
+import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts';
 import { normalizeOptionalString } from '@/utils/optionalString';
 import {
   listIMChannels, createIMChannel, updateIMChannel, deleteIMChannel, toggleIMChannel,

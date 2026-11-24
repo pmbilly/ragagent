@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import vm from 'node:vm'
 import { computed, reactive } from 'vue'
-import { isAssistantTurnComplete } from '@ragagent/shared-chat/utils/steerStreamFork.ts'
+import { isAssistantTurnComplete } from '@ragagent/chat-kit/utils/steerStreamFork.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const source = readFileSync(join(here, 'AgentStreamDisplay.vue'), 'utf8')

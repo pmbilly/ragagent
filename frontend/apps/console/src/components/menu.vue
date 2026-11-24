@@ -197,7 +197,7 @@
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, watch, computed, ref, h, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { getSessionsList, batchDelSessions, deleteAllSessions, getSession } from "@ragagent/shared-chat/api/chat/index.ts";
+import { getSessionsList, batchDelSessions, deleteAllSessions, getSession } from "@ragagent/chat-kit/api/chat/index.ts";
 import { useChatResourcesStore } from '@/stores/chatResources.ts';
 import { listAllIMChannels } from '@/api/agent/index.ts';
 import SessionSidebarRow from './SessionSidebarRow.vue';
@@ -226,7 +226,7 @@ import {
     type SidebarSessionBucket,
 } from './sessionSidebarBuckets';
 import type { SessionForGrouping } from '@ragagent/shared-utils/sessionGrouping';
-import { listAllEmbedChannels } from '@ragagent/shared-chat/api/embed/index.ts';
+import { listAllEmbedChannels } from '@ragagent/chat-kit/api/embed/index.ts';
 import {
     classifyDateBucket,
     configuredPlatforms,
@@ -1120,7 +1120,7 @@ const gotopage = async (path: string) => {
 const assetUrls: Record<string, string> = {};
 for (const mods of [
     import.meta.glob('@/assets/img/*.{svg,png,webp,gif}', { eager: true, query: '?url', import: 'default' }),
-    import.meta.glob('../../../../packages/shared-chat/src/assets/img/*.{svg,png,webp,gif}', { eager: true, query: '?url', import: 'default' }),
+    import.meta.glob('../../../../packages/chat-kit/src/assets/img/*.{svg,png,webp,gif}', { eager: true, query: '?url', import: 'default' }),
 ]) {
     for (const [path, url] of Object.entries(mods as Record<string, string>)) {
         assetUrls[path.split('/').pop() as string] = url;

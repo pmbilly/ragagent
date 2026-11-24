@@ -114,7 +114,7 @@ import type { FormInstanceFunctions, FormRule } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { createSystemUser, type CreateSystemUserRequest } from '@/api/system/index.ts'
 import { getAuthConfig } from '@/api/auth/index.ts'
-import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
+import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts'
 import { newPasswordRules } from '@/utils/passwordPolicy'
 import {
   applyCreateUserResponse,
