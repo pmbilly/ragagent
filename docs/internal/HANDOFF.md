@@ -15,7 +15,7 @@
 
 **下一步待办（按优先级，唯一来源）**：
 1. **前端拆分收尾**：发版后做生产冒烟（console 主界面 + `/embed/:channelId` 挂件 + 宿主 iframe 嵌入），并核对首屏体积（挂件独立构建后入口块 549 kB，需用真实网络瀑布确认不比拆分前差）。
-3. **C 端客户域实施（C4 起）**——方案已评审，C1~C3 已完成：[c-end-customer-domain-2026-11-23.md](plans/c-end-customer-domain-2026-11-23.md)。剩余：**C4** IM 绑定与记忆迁移、**C5** 管理后台「客户管理」+ 端点级金片（带 `customerToken` 的 exchange / identify 尚未录金片）。
+3. **C 端客户域（C1~C3 已完成，C4 已回退）**——方案：[c-end-customer-domain-2026-11-23.md](plans/c-end-customer-domain-2026-11-23.md)。剩余：**C5** 管理后台「客户管理」+ 端点级金片（带 `customerToken` 的 exchange / identify 尚未录金片）；**IM 绑定暂缓**（§6.1~6.3 保留调研与回退理由，重启勿重做评估）。
 4. **存量 266 个手写类型按域渐进替换**（auth→knowledge→session，消费 packages/api-client 的生成类型）。
 
 **挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起，触发=SaaS 强度隔离拍板或 guard 系统性失效证据）；Sa-Token 3-B（触发=C 端登录立项/多端会话管理需求）；JobRunr WP5（触发=多实例部署/api-worker 角色拆分）。
@@ -118,6 +118,7 @@
 | **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | ✅ 2026-11-23 |
 | **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | S1 ✅ · S2 ✅ · S3 ✅ · S4 ✅；**S5 跳过**（无共享 store）；**S6a/S6b/S6c ✅ · S7 ✅** 2026-11-23（前端拆分 S0~S7 全部完成，剩发版冒烟） |
 | **FS-S6** | 建 apps/console + apps/widget | 同上 §3 | 待开工 |
+| **C4 回退** | 2026-11-24 | **C 端 IM 绑定整体回退**：已提交的 C4a（`customer_im_bindings` 表 + 实体 + 仓储）、C4b-1（`customer_binding_codes` + 绑定码/绑定服务）、C4b-2a（挂件侧 `binding-code` 端点 + 契约端口 + 路由）三个提交，加上工作区的 C4b-2b（IM 侧 `/bind` + 主体切换 + `IncomingMessage.customerId`）全部回退到 C3（`3531f664c`），迁移文件回到 V1~V5、表数 57。理由：① `/bind` 要求用户切到 IM 手打 8 位码，体验不达预期；② 扫码方案只能覆盖微信/企微/飞书/钉钉，Slack/Telegram/Mattermost/QQ 无用户级扫码授权，做出来是两套割裂体验；③ 微信现扫码是「登录 bot」语义（confirmed 写回 `botToken`），复用会覆盖正在服务的渠道凭据；④ `C4c` 实测无迁移对象。**保留**：方案 §6.1~6.3 的完整调研（扫码能力矩阵、渠道↔bot 1:1 实测、与 console 绑定流程的复用边界、绑定冲突不转移语义） | 回退后 `check-schema-parity` 绿（55 迁移表 / 57 测试表）· `mvn -B process-test-classes` **BUILD SUCCESS**（51 守卫）· `DataSourceRepositoryTest` + 渠道测试 **30/30** · 工作区干净 |
 | **C3** | 2026-11-24 | **记忆主体落地与隔离守卫**：主体切换零代码——`MemoryScopes.resolve()` 从 `TenantContext` 主体推导 `type:id`，`CUSTOMER` 直接产出 `customer:<id>`（与 `web_user:` / `im_user:` / `embed_visitor:` 同构）；新增 `MemoryCustomerSubjectTest`（客户主体 / 匿名访客 / 去空白与空 id 三种形态）钉住该推导；新增守卫脚本 `scripts/check-customer-memory-isolation.py`：M1 客户域不得 import 记忆域、M2 记忆域不得 import 客户域、M3 客户域控制器不得映射含 `memory` 的路由，接入 `run-guards.sh`，三条各做红态探针实测可红 | `MemoryCustomerSubjectTest` **3/3** · `mvn -B process-test-classes` **BUILD SUCCESS**（51 守卫，含新守卫）· 红态探针：M1 与 M3 分别变红后还原、守卫复绿 |
 | **C2b-2** | 2026-11-24 | **客户身份进入 embed 会话**：`EmbedTokenStore` 值改为 `{渠道, 客户}`（`channelId|customerId`，旧键单段仍可解析）；`POST /api/v1/embed/{id}/exchange` 增加可选 body `{customerToken}`（验签通过则绑定客户，失败静默降级匿名，响应形状不变）；新增 `POST /api/v1/embed/{id}/identify`（需现有会话令牌 + 宿主令牌，返回新令牌与 customerId）；`CustomerAccountService`（passport→customer 归一，唯一键冲突回读）+ `customer.api.CustomerAccountPort` 契约端口（跨能力种类只走 api 包，guard 实测拦截过一次直连）；过滤器按会话绑定把主体设为 `PrincipalTypes.CUSTOMER`（记忆挂 `customer:<id>`） | 渠道契约测试 **5/5**（匿名路径金片零变化）· 新增单测 **10/10** · `mvn -B process-test-classes` 绿（50 守卫）· OpenAPI 快照与 port-map 重生成 |
 | **C2b-1** | 2026-11-24 | **SSO 密钥与令牌校验器**：`SsoCustomerToken`（`payload.signature`，HMAC-SHA256(channelId.payload)，当前+上一把密钥双候选、常量时间比较、`iat` ±300s 时间窗、失败返回空由调用方降级匿名）；`POST /api/v1/embed-channels/{id}/rotate-sso-secret`（当前密钥降级为 prev，返回一次性明文 `{ssoSecret}`，列表/详情永不含密钥）；RBAC 与 API Key 两张路由策略表同步登记；`ChannelAuthModes` 抽出认证模式常量与归一化（回落 anonymous），把 `EmbedChannelService` 控制在基线 +30 行内 | 单测 **7/7**（轮换窗口/篡改/过期/异渠道/畸形）；`mvn -B process-test-classes` 绿（50 守卫）；OpenAPI 快照重录；`check-route-policy` 386 路由无缺口 |
@@ -133,6 +134,7 @@
 | **C2b-1** | SSO 密钥生命周期（rotate-sso-secret + 一次性明文响应）+ 客户令牌校验器（HMAC/时间窗/轮换双密钥） | 方案 §4.2/§9 | ✅ 2026-11-24 |
 | **C2b-2** | `exchange` 带 `customerToken` + `identify` 升级 + 会话绑定客户 + 主体 `CUSTOMER` | 方案 §4.1/§9 | ✅ 2026-11-24 |
 | **C3** | 记忆主体切换 + 客户/记忆隔离守卫（M1/M2/M3） | 方案 §5/§9 | ✅ 2026-11-24 |
+| ~~C4~~ | C 端 IM 绑定（绑定表 / 绑定码 / 挂件端点 / IM 侧 `/bind` 与主体切换） | 方案 §6/§9 | ⏸ **已回退** 2026-11-24 |
 | **TYPE-xxx** | 存量 266 个手写类型按域渐进替换（auth→knowledge→session），消费 packages/api-client 生成类型 | W5 文档 §0 渐进策略 | 待开工 |
 
 **挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起）；Sa-Token 3-B；JobRunr WP5。触发条件见各方案文档。

@@ -219,11 +219,103 @@ widget 客户（已登录） | 企业租户 | `customer:<customerId>` |
 
 **代价**：路由策略登记 + 复用现有 `MemoryCatalogOps`（读/删已具备）+ 前端抽屉。**不需要新表、不改数据模型**。
 
-## 6. IM 绑定
+## 6. IM 绑定（⏸ 暂缓实现，2026-11-24 拍板）
 
-- 绑定入口两个：① 客户在挂件内「绑定微信/飞书」扫码；② 宿主后台按手机号匹配批量绑定（可选）。
-- 绑定后：IM 消息进入同一 `customer`，记忆主体从 `im_user:*` **迁移**到 `customer:*`（一次性搬运 subject 行 + items 的 subject_id，保留 source 记录）。
-- 未绑定 IM 用户：完全维持现状，不强制注册（避免拉高使用门槛）。
+**决定：暂不实现 C 端用户的 IM 绑定。** 已落地的三个批次（C4a 绑定表 / C4b-1 绑定码 / C4b-2a 挂件侧端点）与工作区的 C4b-2b（IM 侧 `/bind` 与主体切换）**全部回退**，代码与表结构回到 C3 状态（迁移文件只剩 V1~V5，表数 57）。
+
+**为什么回退**：① 绑定体验不达预期——`/bind 码` 要求用户切到 IM 手打 8 位码；② 扫码方案只能覆盖微信/企微/飞书/钉钉，其余平台（Slack/Telegram/Mattermost/QQ）无用户级扫码授权，做出来是两套割裂体验；③ 微信现有扫码是「登录 bot」语义，直接复用会影响正在服务的渠道凭据。
+
+**保留价值**：下面三节是完整的调研与设计结论，重启时直接可用，不必重做评估。
+
+### 6.1 绑定冲突：不自动转移（2026-11-24 定）
+
+**记忆归属**：记忆挂在 `customerId`（subject `customer:<id>`）上，**不挂在绑定关系上**。绑定只是一条「平台账号 → 用哪个主体记账」的路由。因此：
+
+- 转移绑定**不会**搬走历史记忆：老的 `customer:<A>` 记忆仍属 A，一点不动；
+- 真正的风险在**未来**：绑定转移后，该平台账号的新消息会记到 `customer:<B>` 名下。若平台账号已换了真人（离职、微信号被回收），B 会收到别人的对话，A 则无声失去 IM 连续性；
+- 所以**不做自动转移**：`bind` 遇到「该平台账号已绑其他客户」返回冲突，管理面提示走显式两步「解绑 → 重绑」，每步都进审计。解绑只软删绑定行，**不动任何记忆**。
+
+**允许的例外**：同一人因宿主换了 user id 而产生第二个 customer 时，属「同一人合并」，由管理面用显式操作（先解绑再绑到新 customer，或后续提供「合并客户」），并在确认框写明「历史记忆不合并」。
+
+### 6.2 多平台绑定设计：两个统一物，不给每个平台写一套
+
+仓库现有 **9 个 IM 平台**适配器（`channel/channel/`：dingtalk / feishu / mattermost / qqbot / slack / telegram / wechat / wecom / yunzhijia），授权模型差异极大（企微与飞书要企业应用，Telegram 只要 bot token，QQ 走开放平台）。若按平台写绑定回调，会变成 9 份逻辑。收敛成两个统一物：
+
+**① 统一身份键（已存在，零改动）**：`IncomingMessage` 已统一给出 `platform` + 渠道 + `userId`，所以绑定表的键就是 `(tenant_id, platform, channel_id, platform_user_id)`——C4a 已按此建表。**新增平台只要实现 adapter，绑定时自动可用**。
+
+**② 统一绑定码（新增一张表，替代各平台 OAuth 回跳）**
+
+| 方向 | 流程 |
+|---|---|
+挂件发起（主路径） | 客户登录挂件 → 「绑定 IM」→ 得到 6 位一次性码（TTL 10 分钟）→ 在 IM 里给机器人发 `/bind 123456` → 后端按 `(platform, channel, userId)` + 码落绑定 |
+IM 发起 | 在 IM 发 `/bind` → 机器人回一条带码的深链 → 客户在挂件输入码 → 落绑定 |
+
+同一张码表支撑两个方向。表结构：`customer_binding_codes(id, tenant_id, customer_id, code_hash, expires_at, consumed_at, attempts, created_at)`——只存哈希、一次性消费、限尝试次数（防爆破）。
+
+**③ 平台能力表（可选增强，不做主路径）**
+
+```java
+record BindingCapabilities(boolean supportsPhone, boolean supportsUnionId, boolean supportsProactivePush) {}
+```
+- 能拿到手机号/unionid（企微 / 飞书 / 钉钉）→ 额外支持「按手机号批量匹配」；
+- 拿不到（Telegram / Slack / Mattermost / QQ）→ 只用绑定码；
+- 代码按**能力**分支，不按平台名 switch——新增平台只填能力表。
+
+**④ 已定语义**：一客户可绑多平台（一客户多行绑定）；一平台账号只能绑一个客户（C4a 唯一索引）；冲突不自动转移（§6.1）；解绑软删、不动记忆。
+
+**落地顺序**：C4b 先做「绑定码 + 企微/飞书两条链路」（这两家 adapter 最完整、企业场景最主要），其余平台按能力表接入，绑定代码不再改动。
+
+### 6.3 扫码绑定可行性评估（2026-11-24，调研）
+
+**结论：可行，但必须分两档**——只有部分平台提供「扫码授权」，其余平台拿不到扫码入口。绑定码保留为兜底，否则 Slack / Telegram / Mattermost 用户会被挡住。
+
+**现有基础（实测）**
+
+| 已有 | 说明 |
+|---|---|
+微信扫码链路 | `POST /api/v1/wechat/qrcode`（出二维码）+ `POST /api/v1/wechat/qrcode/status`（长轮询，`wait/scaned/confirmed/expired`），`confirmed` 时返回 `ilink_user_id`；实现见 `WechatQRCodeService` |
+绑定表 | `customer_im_bindings` 与平台无关（C4a），扫码拿到的 `platform_user_id` 直接落这张表，零结构改动 |
+绑定码 | C4b-1 已具备（8 位、10 分钟、CAS 消费），天然作为不能扫码的平台兜底 |
+
+**平台能力矩阵（9 家）**
+
+| 平台 | 扫码绑定 | 说明 |
+|---|---|---|
+微信（iLink） | ✅ 现成 | 复用现有二维码 + 状态轮询，取 `ilink_user_id` |
+企微 wecom | ✅ 需配置 | 扫码登录 OAuth（AppID/Secret/回调域名），授权码换 `userid` |
+飞书/ Lark | ✅ 需配置 | 扫码登录 OAuth，换 `open_id` |
+钉钉 dingtalk | ✅ 需配置 | 扫码登录 OAuth，换 `staffId` |
+QQ（qqbot） | ⚠️ 资质 | 开放平台扫码登录，需企业资质审核 |
+Slack | ❌ | 只有网页 OAuth 安装流，App 内无扫码 |
+Telegram | ❌ | QR login token 仅官方客户端支持，第三方实现不稳定 |
+Mattermost | ❌ | 自建站点账号体系，无扫码 |
+云之家 yunzhijia | ❌ 建议下线 | 非主流，实测 34 个文件引用（adapter 包 8 文件 + 平台枚举 + wiring + 前端选项 + 文档） |
+
+**推荐 UI 形态**：embed 设置 → 「绑定 IM」→ 平台列表（仅列出当前渠道已配置的平台）：
+- 可扫码的平台 → 直接进二维码页（自动轮询 + 倒计时 + 成功后回显绑定的 IM 昵称）；
+- 不可扫码的平台 → 折叠成「用绑定码绑定」，复用现有 `/bind` 能力。
+
+**后端需要新增**：一张 `customer_binding_sessions`（`tenant/customer/platform/state/expires_at`，二维码与跳转两条路共用）+ 两个 embed 端点（`POST .../binding-sessions`、`GET .../binding-sessions/{id}`）；微信复用现有服务但**不复用 bot 登录语义**（只要 `ilink_user_id`，不落 `bot_token`）；企微/飞书/钉钉各一个 `ImBindingOAuthProvider`（authorizeUrl + exchange → platformUserId）。
+
+**前置条件与风险**：公网回调域名、各平台应用审核；`platform_user_id` 对齐差异（微信 openid/unionid、企微 userid、飞书 open_id）；二维码被他人扫的窗口风险 → 短 TTL + 一次性 + 绑定成功页显示「已绑定到哪个客户」，允许立即解绑。
+
+**能否复用 console 现有「渠道绑定」流程？（2026-11-24 结论：不能完全复用）**
+
+两者绑的对象不同：console 的绑定是**渠道 ↔ 机器人凭证**（AppID/Secret/token/回调 URL，落 `im_channels.credentials`，jsonb 且加密落库）；我们要的是**IM 用户 ↔ 客户**（拿 `platform_user_id`）。
+
+| console 现在有的 | 能否用于用户绑定 |
+|---|---|
+各平台凭证表单（wecom/feishu/slack/telegram/dingtalk/mattermost/qqbot/yunzhijia） | ✅ **可复用其产物**：绑定流程要调平台 API 换 userid，AppID/Secret 直接按 `(tenant, channel, platform)` 从 `im_channels.credentials` 读，不让用户重填 |
+微信扫码（`/api/v1/wechat/qrcode` + `/status`） | ✅ **可复用**：二维码生成 + 长轮询 + `confirmed` 里的 `ilink_user_id`，正是绑定要的东西 |
+其余 8 家的「绑定」 | ❌ 只是"去平台后台复制密钥、填回调地址"的表单，平台侧没有"取当前用户身份"的动作，复用了也拿不到 userid |
+
+**渠道与 bot 是 1:1（实测）**：`bot_identity` 由凭据拼成（微信 = `wechat:<ilink_bot_id>`），`im_channels` 上有**全局唯一**部分索引（`deleted_at IS NULL AND bot_identity <> ''`，不带 tenant），保存时 `checkDuplicateBot` 抛 409「each bot can only be connected to one channel」。⇒ 一个渠道只能挂一个微信；一个微信也只能挂一个渠道（跨租户同样不行）；一个租户可以有多个微信渠道，各绑不同号。
+
+**一个关键语义差异（决定"不能完全复用"）**：console 的微信扫码是 **登录 bot**——`confirmed` 返回 `botToken / ilinkBotId / ilinkUserId`，前端随后把它们写进渠道凭据。若把它直接用于「用户绑定」，会顺带重登该渠道的 bot、覆盖既有凭据，可能影响正在服务的会话。绑定需要的是**用户级授权**（拿到 `ilink_user_id` 即可，丢弃 bot 凭证），且二维码必须由**当前挂件渠道对应的那个 bot**发起，否则绑定身份与消息渠道对不上。
+
+**若想真正做到"一套跑通"**：把微信扫码抽成通用的**扫码会话**（`qr_login_sessions`，用途枚举 `channel` / `customer_binding`），console 建渠道与 widget 绑定都消费它，`confirmed` 之后各自决定"拿这个身份做什么"（建渠道 → 存 bot 凭证；绑定 → 落 `customer_im_bindings`）。这是唯一能把"复用"做实的方式，代价是要改 console 现有微信建渠道流程（有契约金片与前端回归）。
+
+**建议排期**：B1 绑定会话 + 微信扫码（现成能力，最快见效）→ B2 企微/飞书 → B3 钉钉/QQ（按客户需求）→ 云之家下线（独立小批：先前端选项与文档，再删 adapter 与 wiring）。
 
 ## 7. 管理后台「用户管理」（C 端客户）
 
@@ -276,7 +368,7 @@ widget 客户（已登录） | 企业租户 | `customer:<customerId>` |
 | `C2b-1` ✅ 2026-11-24 | SSO 密钥生命周期（`rotate-sso-secret` 端点）+ 客户令牌校验器（`SsoCustomerToken`） | 单测 7/7；OpenAPI 快照重录；50 守卫绿 |
 | `C2b-2` ✅ 2026-11-24 | `exchange` 加可选 `customerToken`；新增 `POST /api/v1/embed/{id}/identify`；会话令牌绑定 {渠道, 客户}；主体 `PrincipalTypes.CUSTOMER` | 匿名路径金片逐字节不变（渠道 5/5 绿）· 新增单测 10/10 · 守卫全绿。**端点级金片（带 customerToken 的 exchange / identify）尚未加**，随 C3 记忆切换一起补 |
 | `C3` ✅ 2026-11-24 | 记忆主体切换 + 隔离守卫（宿主不可读） | **实测**：主体切换零代码——`MemoryScopes.resolve()` 由主体类型推导，`CUSTOMER` 直接得 `customer:<id>`（`MemoryCustomerSubjectTest` 3/3：客户/匿名访客/去空白与空 id）；新增守卫 `scripts/check-customer-memory-isolation.py`（M1 客户域不得 import 记忆域、M2 记忆域不得 import 客户域、M3 客户面不得映射含 memory 的路由）并接入 `run-guards.sh`，三条各自做过红态探针 |
-| `C4` | IM 绑定 + `im_user` → `customer` 记忆迁移 | 迁移幂等（重跑不重复）；绑定/解绑回归 |
+| `C4` ⏸ **已回退**（2026-11-24） | IM 绑定 + `im_user` → `customer` 记忆迁移 | 实施后回退：绑定体验（手打码）与扫码覆盖面（仅 4 家）不达预期；`C4c` 实测也无迁移对象（IM 链路 0 处 memory 引用，主体是共享的 `im_user:system-<tid>`）。设计与可行性见 §6.1~6.3 |
 | `C5` | 管理后台「客户管理」分区（前端；端点级金片「带 customerToken 的 exchange / identify」随本批补） | 手工冒烟：列表/禁用/配额/解绑；无记忆读取入口 |
 
 **每批边界**：不改 `users` 语义、不改现有 embed 未登录契约、不动后台 JWT 链。
