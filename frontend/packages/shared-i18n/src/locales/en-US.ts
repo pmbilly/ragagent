@@ -2124,7 +2124,7 @@ export default {
     originsWildcardProd: 'Wildcard origin \'*\' is not allowed in production',
     originsPlaceholder: 'https://shop.example.com',
     rateLimitLabel: 'Requests per minute',
-    rateLimitDesc: 'Per visitor IP, max embed API requests per minute; excess requests are temporarily rejected. Default 30.',
+    rateLimitDesc: 'Requests per minute per visitor IP; exceeding it temporarily blocks access (default 30). Token minting comes from the host backend and does not count against this limit (the daily cap still applies).',
     rateLimitDayLabel: 'Daily request cap',
     rateLimitDayDesc: 'Channel-wide total requests allowed per day (across all visitor IPs); bounds abuse cost if the publish token is copied. Default 10000.',
     publishTokenWarning: 'The publish token appears in plain text in the embed page source — anyone visiting the host site can read it. Treat it as a publishable key, not a secret: never embed an agent that exposes sensitive data, always configure the origin allowlist and request caps, and rotate the token immediately if it leaks.',

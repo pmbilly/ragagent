@@ -2124,7 +2124,7 @@ export default {
     originsWildcardProd: 'El origen comodín \'*\' no está permitido en producción',
     originsPlaceholder: 'https://shop.example.com',
     rateLimitLabel: 'Peticiones por minuto',
-    rateLimitDesc: 'Por IP de visitante, máximo de peticiones a la API de embebido por minuto; las peticiones excedentes se rechazan temporalmente. Por defecto 30.',
+    rateLimitDesc: 'Solicitudes por minuto por IP de visitante; al superarlo se bloquea el acceso temporalmente (30 por defecto). La emisión de tokens la realiza el backend del sitio y no cuenta en este límite (el tope diario sigue aplicando).',
     rateLimitDayLabel: 'Límite diario de peticiones',
     rateLimitDayDesc: 'Total de peticiones permitidas por día a nivel de canal (todas las IP de visitante); acota el coste de abuso si el token de publicación se copia. Por defecto 10000.',
     publishTokenWarning: 'El token de publicación aparece en texto plano en el código fuente de la página embebida — cualquiera que visite el sitio host puede leerlo. Trátelo como una clave publicable, no como un secreto: nunca embeba un agente que exponga datos sensibles, configure siempre la lista de orígenes permitidos y los límites de peticiones, y rote el token de inmediato si se filtra.',

@@ -170,6 +170,7 @@
       tokenInFlight = fetch(tokenEndpoint, {
         method: 'GET',
         credentials: 'include',
+        cache: 'no-store', // 30-minute credential: never serve a cached old token
         headers: { Accept: 'application/json' },
       })
         .then(function (res) {

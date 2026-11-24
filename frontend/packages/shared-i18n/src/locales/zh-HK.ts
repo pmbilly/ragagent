@@ -2124,7 +2124,7 @@ export default {
     originsWildcardProd: '生產環境不允許萬用字元來源「*」',
     originsPlaceholder: 'https://shop.example.com',
     rateLimitLabel: '每分鐘要求數',
-    rateLimitDesc: '每位訪客 IP 每分鐘的嵌入 API 要求上限；超出上限的要求會暫時被拒。預設 30。',
+    rateLimitDesc: '按訪客 IP 統計，每分鐘最多允許的嵌入介面請求次數；超出後暫時拒絕存取，預設 30。換票請求由宿主後端發出、不計入本項（仍受每日總上限約束）。',
     rateLimitDayLabel: '每日要求上限',
     rateLimitDayDesc: '頻道每天允許的總要求數（所有訪客 IP 合計）；在發布權杖被複製時可限制濫用成本。預設 10000。',
     publishTokenWarning: '發布權杖會以明文出現在嵌入頁面原始碼中——造訪主機網站的任何人都能讀取。請將它視為可發布的金鑰而非機密：切勿嵌入暴露敏感資料的智能代理，務必設定來源允許清單與要求上限，一旦外洩立即輪換。',

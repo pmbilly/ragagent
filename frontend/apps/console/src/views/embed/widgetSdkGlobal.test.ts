@@ -21,6 +21,11 @@ test('widget 对外暴露全局名 RagAgent', () => {
   assert.match(widgetSource, /global\.RagAgent = api;/)
 })
 
+test('安全模式取票禁用缓存（凭据不得命中浏览器缓存）', () => {
+  assert.match(widgetSource, /cache:\s*'no-store'/,
+    'tokenEndpoint fetch 必须带 cache: no-store，否则浏览器可能复用缓存的旧会话票')
+})
+
 test('widget 不再挂 WeKnora 旧全局名（改名不保留别名）', () => {
   assert.doesNotMatch(widgetSource, /\bWeKnora\b/)
 })

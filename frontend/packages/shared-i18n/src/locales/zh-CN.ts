@@ -3960,7 +3960,7 @@ export default {
     originsWildcardProd: '生产环境不允许使用通配符 *',
     originsPlaceholder: 'https://shop.example.com',
     rateLimitLabel: '每分钟请求上限',
-    rateLimitDesc: '按访客 IP 统计，每分钟最多允许的嵌入接口请求次数；超出后暂时拒绝访问，默认 30。',
+    rateLimitDesc: '按访客 IP 统计，每分钟最多允许的嵌入接口请求次数；超出后暂时拒绝访问，默认 30。换票请求由宿主后端发出、不计入本项（仍受每日总上限约束）。',
     rateLimitDayLabel: '每日请求总上限',
     rateLimitDayDesc: '整个渠道每天（跨所有访客 IP）允许的请求总数；用于限制发布 Token 被复制后被刷量的成本，默认 10000。',
     publishTokenWarning: '发布 Token 会以明文出现在嵌入页面源码中，任何访问该网站的人都能看到，请将其视为「可公开密钥」而非机密：切勿把含敏感数据的智能体做成嵌入渠道；务必配置域名白名单与请求上限；Token 泄露时可随时「重置 Token」作废旧值。',

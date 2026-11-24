@@ -2124,7 +2124,7 @@ export default {
     originsWildcardProd: 'Origem curinga \'*\' não é permitida em produção',
     originsPlaceholder: 'https://shop.example.com',
     rateLimitLabel: 'Requisições por minuto',
-    rateLimitDesc: 'Por IP de visitante, máximo de requisições à API de embed por minuto; requisições excedentes são temporariamente rejeitadas. Padrão 30.',
+    rateLimitDesc: 'Solicitações por minuto por IP do visitante; exceder bloqueia o acesso temporariamente (padrão 30). A emissão de tokens vem do backend do site e não conta neste limite (o limite diário continua valendo).',
     rateLimitDayLabel: 'Limite diário de requisições',
     rateLimitDayDesc: 'Total de requisições permitidas por dia em todo o canal (todos os IPs de visitantes); limita o custo de abuso se o token de publicação for copiado. Padrão 10000.',
     publishTokenWarning: 'O token de publicação aparece em texto plano no código-fonte da página embed — qualquer pessoa que visitar o site hospedeiro pode lê-lo. Trate-o como uma chave publicável, não como um segredo: nunca embeda um agente que exponha dados sensíveis, sempre configure a lista de origens permitidas e os limites de requisição, e rote o token imediatamente se vazar.',

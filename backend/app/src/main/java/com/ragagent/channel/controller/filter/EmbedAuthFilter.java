@@ -169,14 +169,25 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         return true;
     }
 
-    /** 三段限流（per-IP 每分钟 / 渠道全局每分钟 / 渠道全局每日）；命中已写 429 并返回 false。 */
+    /**
+     * 三段限流（per-IP 每分钟 / 渠道全局每分钟 / 渠道全局每日）；命中已写 429 并返回 false。
+     *
+     * <p>换票（exchange）豁免 per-IP 桶：安全模式下它由宿主后端发出，所有访客共用同一个
+     * 源 IP，按 IP 计数会把整站页面打开数误当成单访客刷量；且该端点已被渠道密钥鉴权。
+     * 渠道全局每分钟与每日照常约束它。</p>
+     */
     private boolean rateLimitAllowed(HttpServletRequest request, HttpServletResponse response,
                                      String channelId, EmbedChannelEntity ch) throws IOException {
-        String clientIp = clientIp(request);
-        String perMinuteKey = channelId + ":" + clientIp;
-        if (!limiter.allow(perMinuteKey, EmbedRateLimiter.MINUTE_MILLIS, ch.getRateLimitPerMinute())
-                || !limiter.allow(channelId + ":__global", EmbedRateLimiter.MINUTE_MILLIS,
-                        EmbedRateLimiter.globalPerMinute(ch.getRateLimitPerMinute()))) {
+        boolean tokenMint = request.getRequestURI().endsWith("/exchange");
+        if (!tokenMint) {
+            String perMinuteKey = channelId + ":" + clientIp(request);
+            if (!limiter.allow(perMinuteKey, EmbedRateLimiter.MINUTE_MILLIS, ch.getRateLimitPerMinute())) {
+                writePlain(response, 429, "rate limit exceeded, please try again later");
+                return false;
+            }
+        }
+        if (!limiter.allow(channelId + ":__global", EmbedRateLimiter.MINUTE_MILLIS,
+                EmbedRateLimiter.globalPerMinute(ch.getRateLimitPerMinute()))) {
             writePlain(response, 429, "rate limit exceeded, please try again later");
             return false;
         }
