@@ -137,6 +137,19 @@
           </div>
 
           <div class="form-item">
+            <label class="form-label">{{ $t('embedPublish.authModeLabel') }}</label>
+            <t-select v-model="form.authMode" :disabled="!isAdmin" class="embed-authmode-select">
+              <t-option value="anonymous" :label="$t('embedPublish.authModeAnonymous')" />
+              <t-option value="upgradeable" :label="$t('embedPublish.authModeUpgradeable')" />
+              <t-option value="required" :label="$t('embedPublish.authModeRequired')" />
+            </t-select>
+            <p class="form-desc">{{ $t('embedPublish.authModeHint') }}</p>
+            <p v-if="form.authMode === 'required'" class="form-desc form-desc--error">
+              {{ $t('embedPublish.authModeRequiredHint') }}
+            </p>
+          </div>
+
+          <div class="form-item">
             <label class="form-label">{{ $t('embedPublish.rateLimitLabel') }}</label>
             <t-input-number v-model="form.rateLimitPerMinute" :disabled="!isAdmin" :min="1" :max="600" theme="column"
               class="form-number" />
@@ -415,6 +428,26 @@
             </p>
           </div>
 
+          <div class="deploy-block">
+            <h5 class="deploy-block__title">{{ $t('embedPublish.ssoSecret') }}</h5>
+            <p class="deploy-block__desc">{{ $t('embedPublish.ssoSecretDesc') }}</p>
+
+            <div v-if="drawerChannel" class="channel-key-control">
+              <t-input :model-value="ssoSecretPlain || ssoSecretMask(drawerChannel)" readonly type="text"
+                class="mono-text-input channel-key-input" />
+              <t-popconfirm v-if="isAdmin" theme="warning" :content="$t('embedPublish.ssoSecretRotateConfirm')"
+                :confirm-btn="{ content: $t('embedPublish.ssoSecretRotate'), theme: 'danger' }"
+                :cancel-btn="{ content: $t('common.cancel') }"
+                @confirm="generateSsoSecret(drawerChannel.id)">
+                <t-button size="small" variant="outline" :loading="rotatingSso">
+                  <template #icon><t-icon name="refresh" /></template>
+                  {{ drawerChannel.hasSsoSecret ? $t('embedPublish.ssoSecretRotate') : $t('embedPublish.ssoSecretGenerate') }}
+                </t-button>
+              </t-popconfirm>
+            </div>
+            <p class="form-desc">{{ $t('embedPublish.ssoSecretHint') }}</p>
+          </div>
+
         </section>
       </div>
     </SettingDrawer>
@@ -441,6 +474,7 @@ import {
   updateEmbedChannel,
   deleteEmbedChannel,
   rotateEmbedToken,
+  rotateSsoSecret,
   issueEmbedPreviewSession,
   buildEmbedSnippet,
   buildWidgetSnippet,
@@ -453,6 +487,7 @@ import {
   type EmbedChannel,
   type EmbedLocaleTag,
   type HeaderTitleMode,
+  type AuthMode,
   type WidgetPosition,
 } from '@ragagent/shared-chat/api/embed/index.ts'
 import {
@@ -542,6 +577,7 @@ const defaultForm = () => ({
   launcherIcon: '',
   pageTitle: '',
   headerTitleMode: 'channel' as HeaderTitleMode,
+  authMode: 'anonymous' as AuthMode,
   showSuggestedQuestions: true,
   showThinking: false,
   widgetPosition: 'bottom-right' as WidgetPosition,
@@ -894,6 +930,7 @@ const fillFormFromChannel = (ch: EmbedChannel) => {
     launcherIcon: ch.launcherIcon || '',
     pageTitle: ch.pageTitle || '',
     headerTitleMode: (ch.headerTitleMode as HeaderTitleMode) || 'channel',
+    authMode: (ch.authMode as AuthMode) || 'anonymous',
     showSuggestedQuestions: ch.showSuggestedQuestions !== false,
     showThinking: ch.showThinking === true,
     widgetPosition: (ch.widgetPosition as WidgetPosition) || 'bottom-right',
@@ -905,6 +942,7 @@ const fillFormFromChannel = (ch: EmbedChannel) => {
   }
   originsText.value = (ch.allowedOrigins || []).join('\n')
   originsError.value = ''
+  ssoSecretPlain.value = ''
   drawerSnippetTab.value = 'iframe'
   secureServerLangTab.value = 'node'
 }
@@ -991,6 +1029,7 @@ const saveForm = async () => {
       launcherIcon: form.value.launcherIcon,
       pageTitle: form.value.pageTitle,
       headerTitleMode: form.value.headerTitleMode,
+      authMode: form.value.authMode,
       showSuggestedQuestions: form.value.showSuggestedQuestions,
       showThinking: form.value.showThinking,
       widgetPosition: form.value.widgetPosition,
@@ -1117,6 +1156,28 @@ const copySecureServerExample = async () => {
 
 const copyDrawerSnippet = async () => {
   await copyWithToast(drawerSnippet.value, 'embedPublish.copied')
+}
+
+const ssoSecretPlain = ref('')
+const rotatingSso = ref(false)
+
+/** 详情只给 hasSsoSecret；明文仅在生成/轮换的那次响应里出现。 */
+function ssoSecretMask(channel: EmbedChannel): string {
+  return channel.hasSsoSecret ? '••••••••••••••••（已配置）' : t('embedPublish.ssoSecretMissing')
+}
+
+async function generateSsoSecret(id: string) {
+  rotatingSso.value = true
+  try {
+    const res = await rotateSsoSecret(id)
+    ssoSecretPlain.value = res?.ssoSecret || ''
+    MessagePlugin.success(t('embedPublish.ssoSecretGenerated'))
+    await load()
+  } catch (error) {
+    MessagePlugin.error((error as { message?: string })?.message || t('embedPublish.ssoSecretFailed'))
+  } finally {
+    rotatingSso.value = false
+  }
 }
 
 const performRotate = async (id: string) => {

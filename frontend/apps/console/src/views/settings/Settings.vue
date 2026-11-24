@@ -169,6 +169,11 @@
                     <TenantMembers />
                   </div>
 
+                  <!-- 客户管理（C 端）：只到账号维度，无记忆/会话内容读取 -->
+                  <div v-if="currentSection === 'customers'" class="section">
+                    <TenantCustomers />
+                  </div>
+
                   <!-- 发布集成 -->
                   <div v-if="isIntegrationSection(currentSection)" class="section">
                     <IntegrationSettingsSection :tab="integrationTabFromSection(currentSection)" />
@@ -215,6 +220,7 @@ import ParserEngineSettings from './ParserEngineSettings.vue'
 // KV 引擎配置，已被后端行（含凭据 + 连通性测试 + 设默认）取代，故删除孤儿并正名。
 import StorageBackendSettings from './StorageBackendSettings.vue'
 import TenantMembers from './TenantMembers.vue'
+import TenantCustomers from './TenantCustomers.vue'
 import SystemSettings from './panels/SystemSettings.vue'
 import RuntimeQueues from './panels/RuntimeQueues.vue'
 import PlatformAPIKeys from './panels/PlatformAPIKeys.vue'
@@ -353,6 +359,7 @@ const navItems = computed(() => {
     { key: 'mymemory', icon: 'bookmark', label: t('memorySettings.title') },
     { key: 'tenant', icon: 'user-circle', label: t('settings.tenantInfo') },
     { key: 'members', icon: 'usergroup', label: t('tenantMember.title') },
+    { key: 'customers', icon: 'user-vip', label: t('customerAdmin.title') },
     ...integrationItems,
   ]
   // currentTenantRole 为空表示「membership 还没加载」—— 比起渲染整套
@@ -380,7 +387,7 @@ const navGroups = computed<NavGroup[]>(() => {
     {
       key: 'workspace',
       label: t('settings.navGroups.workspace'),
-      items: pickItems(['tenant', 'members', 'chathistory', 'memory']),
+      items: pickItems(['tenant', 'members', 'customers', 'chathistory', 'memory']),
     },
     {
       key: 'models_runtime',
@@ -827,7 +834,7 @@ onUnmounted(() => {
   // descriptions without the form fields stretching to the full
   // panel width — which would look stranger than a small gutter.
   max-width: 760px;
-  padding: 40px 48px;
+  padding: 32px 36px 40px;
 
   /* 成员 / 审计表格列多，600px 会把操作列挤到贴边；铺满右侧内容列更稳。 */
   &--wide {
@@ -840,7 +847,7 @@ onUnmounted(() => {
   &--full {
     max-width: none;
     width: 100%;
-    padding: 56px 34px 40px;
+    padding: 32px 36px 40px;
     box-sizing: border-box;
   }
 }

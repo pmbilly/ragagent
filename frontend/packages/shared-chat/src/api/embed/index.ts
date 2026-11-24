@@ -255,6 +255,11 @@ export async function rotateEmbedToken(channelId: string) {
   return post<EmbedChannel>(`/api/v1/embed-channels/${channelId}/rotate-token`, {})
 }
 
+/** 轮换宿主 SSO 签名密钥：明文只在本次响应出现（列表/详情只给 hasSsoSecret）。 */
+export async function rotateSsoSecret(channelId: string) {
+  return post<{ ssoSecret: string }>(`/api/v1/embed-channels/${channelId}/rotate-sso-secret`, {})
+}
+
 /** Short-lived session token for management UI preview (JWT auth, no publish token needed). */
 export async function getEmbedChannelStats(channelId: string) {
   return get<EmbedChannelStats>(

@@ -23,6 +23,8 @@ export const SETTINGS_SECTION_MIN_ROLE: Record<string, SettingsRoleKey> = {
   userprofile: 'viewer',
   tenant: 'viewer',
   members: 'viewer',
+  // C 端客户管理：只到账号维度，管理员可见
+  customers: 'admin',
   mymemory: 'viewer',
   memory: 'admin',
 }
