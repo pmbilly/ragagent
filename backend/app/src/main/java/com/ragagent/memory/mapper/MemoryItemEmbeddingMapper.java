@@ -81,6 +81,10 @@ public interface MemoryItemEmbeddingMapper extends BaseMapper<MemoryItemEmbeddin
     int deleteByItemId(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                        @Param("itemId") String itemId);
 
+    /** 物理删除该主体的全部向量（客户注销时的记忆擦除）。 */
+    @Delete("DELETE FROM memory_item_embeddings WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")
+    int deleteAllInScope(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId);
+
     /** 按条目集合取向量：{@code item_id IN ? AND model_id = ?}。 */
     @Select("<script>"
             + "SELECT item_id, tenant_id, subject_id, model_id, dims, vector, created_at, updated_at "

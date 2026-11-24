@@ -6,7 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**11**
-- 域间（解耦）：**28**
+- 域间（解耦）：**29**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**10**
@@ -24,6 +24,7 @@
 | `ChunkQueryPort` | `KnowledgeChunkPipelineAdapter` | backend/app | session | 域间（解耦） |
 | `ChunkQuestionPort` | `ChunkQuestionService` | backend/app | knowledge | 域内（可评估内联） |
 | `CustomerAccountPort` | `CustomerAccountAdapter` | backend/app | channel | 域间（解耦） |
+| `CustomerMemoryErasurePort` | `CustomerMemoryErasureAdapter` | backend/app | customer | 域间（解耦） |
 | `DataSourceSchedulePort` | `Scheduler` | backend/app | datasource | 域内（可评估内联） |
 | `DocReaderAdminPort` | `DocReaderAdminAdapter` | backend/app | auth、knowledge | 域间（解耦） |
 | `DocReaderParsePort` | `DocReaderParseAdapter` | backend/app | channel、initialization、session | 域间（解耦） |

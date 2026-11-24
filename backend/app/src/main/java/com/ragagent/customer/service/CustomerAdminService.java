@@ -1,5 +1,6 @@
 package com.ragagent.customer.service;
 
+import com.ragagent.customer.api.CustomerMemoryErasurePort;
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
 import com.ragagent.customer.mapper.CustomerMapper;
@@ -26,10 +27,13 @@ public class CustomerAdminService {
 
     private final CustomerMapper customerMapper;
     private final PassportMapper passportMapper;
+    private final CustomerMemoryErasurePort memoryErasurePort;
 
-    public CustomerAdminService(CustomerMapper customerMapper, PassportMapper passportMapper) {
+    public CustomerAdminService(CustomerMapper customerMapper, PassportMapper passportMapper,
+                                CustomerMemoryErasurePort memoryErasurePort) {
         this.customerMapper = customerMapper;
         this.passportMapper = passportMapper;
+        this.memoryErasurePort = memoryErasurePort;
     }
 
     /** 分页结果。 */
@@ -72,6 +76,18 @@ public class CustomerAdminService {
         String nextQuota = quota == null ? current.getQuota() : quota;
         customerMapper.updateProfile(tenantId, id, nextName, nextQuota, OffsetDateTime.now());
         return detail(tenantId, id);
+    }
+
+    /**
+     * 删除客户：先擦记忆、再软删客户（擦除失败则客户保留，可重试）。
+     *
+     * @return 擦除的记忆条目数
+     */
+    public long delete(long tenantId, String id) {
+        Customer customer = requireOwned(tenantId, id);
+        long erased = memoryErasurePort.eraseAll(tenantId, customer.getId());
+        customerMapper.softDelete(tenantId, id, OffsetDateTime.now());
+        return erased;
     }
 
     private Customer requireOwned(long tenantId, String id) {

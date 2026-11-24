@@ -199,6 +199,8 @@ widget 客户（已登录） | 企业租户 | `customer:<customerId>` |
 
 > 边界说明：宿主仍可**看到会话消息**（会话属于租户的业务数据），这与「私人记忆不可读」是两件事——消息是交付内容，记忆是跨会话画像。此差异需在客户侧隐私文案里写明。
 >
+> **删除实现**：客户管理面的 `DELETE` 先调记忆擦除端口（`customer.api.CustomerMemoryErasurePort`，实现在 `memory.adapter`）清空 `customer:<id>` 的条目/向量/主题/文档亲和度/主体行，再软删客户。跨域只经 `customer.api`，隔离守卫 M2 对这一条明确放行、其余 `customer.*` 仍禁。
+>
 > **删除语义（拍板）**：删除 customer 时同一事务硬删其记忆（`memory_subjects` / `memory_items` / 记忆向量）；会话与消息默认保留（租户业务数据），删除确认框提供「同时删除该客户的会话」可选项。删除后同一宿主用户再次登录会**新建** customer（记忆从空开始）。
 
 ## 5.1 客户自助查看/管理自己的记忆（预留，不在 C1~C5 范围）
@@ -371,7 +373,7 @@ Mattermost | ❌ | 自建站点账号体系，无扫码 |
 | `C4` ⏸ **已回退**（2026-11-24） | IM 绑定 + `im_user` → `customer` 记忆迁移 | 实施后回退：绑定体验（手打码）与扫码覆盖面（仅 4 家）不达预期；`C4c` 实测也无迁移对象（IM 链路 0 处 memory 引用，主体是共享的 `im_user:system-<tid>`）。设计与可行性见 §6.1~6.3 |
 | `C5a` ✅ 2026-11-24 | 管理面后端 API：`GET /api/v1/customers`（分页/状态过滤）、`GET /api/v1/customers/{id}`、`PUT /api/v1/customers/{id}`（展示名/配额/启停） | **实测**：标识脱敏单测 2/2；路由 390 条无缺口；OpenAPI 快照重录；51 守卫绿 |
 | `C5b` | 前端「设置 → 工作区 → 客户管理」分区（列表/详情/启停/配额） | 手工冒烟；无记忆读取入口 |
-| `C5c` | 删除客户 + 记忆硬删（`customer.api` 擦除端口 + 记忆域实现 + M2 放行 `customer.api` 的例外登记） | 删后记忆行清零；守卫红态探针 |
+| `C5c` ✅ 2026-11-24 | 删除客户 + 记忆硬删：`DELETE /api/v1/customers/{id}`，先擦记忆再软删客户（擦除失败则客户保留可重试）；擦除覆盖条目 → 向量 → 主题 → 文档亲和度 → 主体行 | **实测**：擦除端口 `customer.api.CustomerMemoryErasurePort` + 记忆域适配器；隔离守卫 M2 放行 `customer.api`（其余 customer 包仍禁），红态探针：记忆域 import `customer.service` → 红，还原 → 绿；记忆/客户测试 **187/187**；51 守卫绿 |
 | `C5d` | 端点级金片：带 `customerToken` 的 `exchange`、`identify` | 金片新增并签字；匿名路径零变化 |
 
 **每批边界**：不改 `users` 语义、不改现有 embed 未登录契约、不动后台 JWT 链。

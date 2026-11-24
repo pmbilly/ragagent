@@ -16,5 +16,6 @@ final class CustomerAdminRoutePolicies {
         rbac.addRule("GET", "/api/v1/customers", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/v1/customers/*", TenantRole.ADMIN, false);
         rbac.addRule("PUT", "/api/v1/customers/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/v1/customers/*", TenantRole.ADMIN, false);
     }
 }

@@ -6,6 +6,7 @@ import com.ragagent.memory.domain.MemoryExtractionStateTypeHandler;
 import com.ragagent.memory.domain.MemoryStringListTypeHandler;
 import com.ragagent.memory.domain.scope.MemorySubject;
 import java.time.OffsetDateTime;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -168,4 +169,8 @@ public interface MemorySubjectMapper extends BaseMapper<MemorySubject> {
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")
     int markForcedConsolidated(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                @Param("now") OffsetDateTime now);
+
+    /** 物理删除主体行（客户注销时的记忆擦除）。 */
+    @Delete("DELETE FROM memory_subjects WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")
+    int deleteByScope(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId);
 }

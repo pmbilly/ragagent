@@ -9,6 +9,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -67,6 +68,20 @@ public class CustomerAdminController {
                 row = service.setStatus(tenantId, id, body.enabled);
             }
             return ResponseEntity.ok(row);
+        } catch (CustomerAdminService.CustomerNotFoundException e) {
+            throw notFound();
+        }
+    }
+
+    /** 删除结果：{memoriesErased}。 */
+    public record DeleteResult(long memoriesErased) {
+    }
+
+    /** 删除客户：**同步擦除记忆**，之后同一宿主用户再登录会新建 customer。 */
+    @DeleteMapping("/api/v1/customers/{id}")
+    public ResponseEntity<DeleteResult> delete(@PathVariable String id) {
+        try {
+            return ResponseEntity.ok(new DeleteResult(service.delete(currentTenant(), id)));
         } catch (CustomerAdminService.CustomerNotFoundException e) {
             throw notFound();
         }

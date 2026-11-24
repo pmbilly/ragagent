@@ -62,4 +62,10 @@ public interface CustomerMapper extends BaseMapper<Customer> {
     int updateProfile(@Param("tenantId") Long tenantId, @Param("id") String id,
                       @Param("displayName") String displayName, @Param("quota") String quota,
                       @Param("now") OffsetDateTime now);
+
+    /** 软删客户（管理面删除；记忆由记忆域端口另行擦除）。 */
+    @Update("UPDATE customers SET deleted_at = #{now}, updated_at = #{now}"
+            + " WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL")
+    int softDelete(@Param("tenantId") Long tenantId, @Param("id") String id,
+                   @Param("now") OffsetDateTime now);
 }
