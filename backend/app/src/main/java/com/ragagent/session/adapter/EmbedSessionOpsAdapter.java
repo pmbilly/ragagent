@@ -60,6 +60,18 @@ public class EmbedSessionOpsAdapter implements EmbedSessionOps {
     }
 
     @Override
+    public String createCustomerSession(long tenantId, String channelId, String marker, String customerId) {
+        Session session = new Session();
+        session.setTenantId(tenantId);
+        session.setTitle("");
+        session.setDescription(marker);
+        session.setCustomerId(customerId);
+        Session created = sessionService.createSession(session);
+        attachOwner(tenantId, channelId, created.getId());
+        return created.getId();
+    }
+
+    @Override
     public void attachOwner(long tenantId, String channelId, String sessionId) {
         String owner = ownerOf(tenantId, channelId, sessionId);
         try {
@@ -88,6 +100,17 @@ public class EmbedSessionOpsAdapter implements EmbedSessionOps {
     }
 
     @Override
+    public List<VisitorSessionRow> customerSessions(long tenantId, String marker, String customerId, int limit) {
+        List<EmbedVisitorSessionRow> rows =
+                sessionRepository.listEmbedCustomerSessions(tenantId, marker, customerId, limit);
+        List<VisitorSessionRow> out = new ArrayList<>(rows.size());
+        for (EmbedVisitorSessionRow row : rows) {
+            out.add(new VisitorSessionRow(row.getId(), row.getTitle(), row.getUpdatedAt()));
+        }
+        return out;
+    }
+
+    @Override
     public boolean deleteVisitorSession(long tenantId, String marker, String visitorId, String sessionId) {
         if (sessionId == null || sessionId.isBlank()) {
             return false;
@@ -95,6 +118,21 @@ public class EmbedSessionOpsAdapter implements EmbedSessionOps {
         // 归属校验：只允许删本渠道 marker + 本访客名下的会话
         boolean owned = sessionRepository
                 .listEmbedVisitorSessions(tenantId, marker, visitorId, VISITOR_SESSION_SCAN_LIMIT)
+                .stream()
+                .anyMatch(row -> sessionId.equals(row.getId()));
+        if (!owned) {
+            return false;
+        }
+        return sessionRepository.delete(tenantId, null, sessionId) > 0;
+    }
+
+    @Override
+    public boolean deleteCustomerSession(long tenantId, String marker, String customerId, String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) {
+            return false;
+        }
+        boolean owned = sessionRepository
+                .listEmbedCustomerSessions(tenantId, marker, customerId, VISITOR_SESSION_SCAN_LIMIT)
                 .stream()
                 .anyMatch(row -> sessionId.equals(row.getId()));
         if (!owned) {

@@ -7,6 +7,7 @@ import com.ragagent.auth.api.MemoryKeys;
 import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantScopes;
 import com.ragagent.memory.api.MemoryMessageCursor;
 import com.ragagent.memory.api.MessageTranscriptPort;
@@ -152,6 +153,10 @@ public class MemoryExtractionService implements MemoryExtractHandler {
      * 所以请求当时知道、而负载没带的作用域，在任务真正跑起来时已经没了。</p>
      */
     public void scheduleExtraction(String sessionId, String messageId, String chatModelId) {
+        // 匿名 embed 会话（渠道级共享主体）不写记忆：先过主体门禁，再谈配置与队列。
+        if (!MemoryWriteGate.allows(TenantContext.currentPrincipal())) {
+            return;
+        }
         MemoryService.ScopeState state = memoryService.enabledScope();
         if (!state.ok()) {
             return;

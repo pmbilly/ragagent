@@ -6,6 +6,8 @@ import com.ragagent.session.domain.conversation.EmbedVisitorSessionRow;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.dto.SessionListItem;
 import com.ragagent.session.dto.SessionListQuery;
+import java.time.OffsetDateTime;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
@@ -221,9 +223,62 @@ public interface SessionMapper extends BaseMapper<Session> {
             + "AND EXISTS (SELECT 1 FROM messages m "
             + "WHERE m.session_id = s.id AND m.deleted_at IS NULL) "
             + "ORDER BY s.updated_at DESC, s.id DESC LIMIT #{limit}")
-    java.util.List<EmbedVisitorSessionRow> listEmbedVisitorSessions(
+    List<EmbedVisitorSessionRow> listEmbedVisitorSessions(
             @Param("tenantId") long tenantId,
             @Param("description") String description,
             @Param("visitorId") String visitorId,
             @Param("limit") int limit);
+
+    /**
+     * 登录客户的历史会话：渠道（description 等值）+ customer_id，只列**有消息**的会话，
+     * 按最后活动倒序。走 {@code idx_sessions_tenant_customer}。
+     */
+    @Select("SELECT s.id AS id, s.title AS title, s.updated_at AS updatedAt "
+            + "FROM sessions AS s "
+            + "WHERE s.tenant_id = #{tenantId} AND s.deleted_at IS NULL "
+            + "AND s.description = #{description} AND s.customer_id = #{customerId} "
+            + "AND EXISTS (SELECT 1 FROM messages m "
+            + "WHERE m.session_id = s.id AND m.deleted_at IS NULL) "
+            + "ORDER BY s.updated_at DESC, s.id DESC LIMIT #{limit}")
+    List<EmbedVisitorSessionRow> listEmbedCustomerSessions(
+            @Param("tenantId") long tenantId,
+            @Param("description") String description,
+            @Param("customerId") String customerId,
+            @Param("limit") int limit);
+
+    /**
+     * 按客户聚合活跃度：会话数（去重）、消息数、最后消息时间。
+     *
+     * <p>走 {@code idx_sessions_tenant_customer} 定位会话，再用 {@code idx_messages_session_id} 连消息；
+     * 只统计未软删的会话与消息。</p>
+     */
+    @Select("<script>SELECT s.customer_id AS customerId, COUNT(DISTINCT s.id) AS sessionCount, "
+            + "COUNT(m.id) AS messageCount, MAX(m.created_at) AS lastActiveAt "
+            + "FROM sessions AS s LEFT JOIN messages m "
+            + "ON m.session_id = s.id AND m.deleted_at IS NULL "
+            + "WHERE s.tenant_id = #{tenantId} AND s.deleted_at IS NULL "
+            + "AND s.customer_id IN <foreach collection='customerIds' item='cid' open='(' separator=',' close=')'>#{cid}</foreach> "
+            + "GROUP BY s.customer_id</script>")
+    List<CustomerActivityRow> selectActivityByCustomers(@Param("tenantId") long tenantId,
+                                                        @Param("customerIds") List<String> customerIds);
+
+    /** 该客户名下未删的会话 id（删除客户时用于级联软删消息）。 */
+    @Select("SELECT id FROM sessions WHERE tenant_id = #{tenantId} AND customer_id = #{customerId} "
+            + "AND deleted_at IS NULL")
+    List<String> selectIdsByCustomer(@Param("tenantId") long tenantId,
+                                     @Param("customerId") String customerId);
+
+    /** 软删一批会话的消息（按 session_id 集合）。 */
+    @Update("<script>UPDATE messages SET deleted_at = #{now} "
+            + "WHERE session_id IN <foreach collection='sessionIds' item='sid' open='(' separator=',' close=')'>#{sid}</foreach> "
+            + "AND deleted_at IS NULL</script>")
+    int softDeleteMessagesBySessions(@Param("sessionIds") List<String> sessionIds,
+                                     @Param("now") OffsetDateTime now);
+
+    /** 软删该客户名下全部会话。 */
+    @Update("UPDATE sessions SET deleted_at = #{now}, updated_at = #{now} "
+            + "WHERE tenant_id = #{tenantId} AND customer_id = #{customerId} AND deleted_at IS NULL")
+    int softDeleteByCustomer(@Param("tenantId") long tenantId,
+                             @Param("customerId") String customerId,
+                             @Param("now") OffsetDateTime now);
 }

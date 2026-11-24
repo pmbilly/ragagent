@@ -76,6 +76,15 @@ public class Session {
     private String embedVisitorId;
 
     /**
+     * 登录客户的 embed 会话归属（{@code customer:<id>} 的 id 部分）。
+     *
+     * <p>与 {@link #embedVisitorId} 互斥：同一会话要么属于匿名访客（visitor 有值），
+     * 要么属于登录客户（customer 有值）。同样**任何响应都不输出**。</p>
+     */
+    @JsonIgnore
+    private String customerId;
+
+    /**
  * <b>字段名不带 {@code is} 前缀是刻意的</b>，两个地方都依赖这一点：
  * <ol>
  * <li>Jackson：字段 {@code isPinned} 的隐式属性名是 "isPinned"，而 getter
@@ -231,6 +240,16 @@ public class Session {
 
     public void setEmbedVisitorId(String v) {
         this.embedVisitorId = v == null || v.isEmpty() ? null : v;
+    }
+
+    /** 客户归属（无归属返回空串，避免上层到处判 null）。 */
+    public String customerIdValue() {
+        return customerId == null ? "" : customerId;
+    }
+
+    /** 写归属：空串归一成 null，与 embedVisitorId 同款。 */
+    public void setCustomerId(String v) {
+        this.customerId = v == null || v.isEmpty() ? null : v;
     }
 
     public boolean isPinned() {

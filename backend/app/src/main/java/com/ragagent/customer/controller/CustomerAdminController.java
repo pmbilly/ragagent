@@ -73,15 +73,16 @@ public class CustomerAdminController {
         }
     }
 
-    /** 删除结果：{memoriesErased}。 */
-    public record DeleteResult(long memoriesErased) {
+    /** 删除结果：{memoriesErased, sessionsDeleted}。 */
+    public record DeleteResult(long memoriesErased, int sessionsDeleted) {
     }
 
     /** 删除客户：**同步擦除记忆**，之后同一宿主用户再登录会新建 customer。 */
     @DeleteMapping("/api/v1/customers/{id}")
     public ResponseEntity<DeleteResult> delete(@PathVariable String id) {
         try {
-            return ResponseEntity.ok(new DeleteResult(service.delete(currentTenant(), id)));
+            var outcome = service.delete(currentTenant(), id);
+            return ResponseEntity.ok(new DeleteResult(outcome.memoriesErased(), outcome.sessionsDeleted()));
         } catch (CustomerAdminService.CustomerNotFoundException e) {
             throw notFound();
         }

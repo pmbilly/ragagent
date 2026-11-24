@@ -47,9 +47,9 @@ public class CustomerAccountService {
         }
         Customer customer = customerMapper.findActive(tenantId, passport.getId());
         if (customer == null) {
-            customer = insertCustomer(tenantId, passport.getId(), displayName, avatar);
+            return insertCustomer(tenantId, passport.getId(), displayName, avatar).getId();
         }
-        return customer.getId();
+        return refreshProfile(tenantId, customer, displayName, avatar).getId();
     }
 
     private Passport insertPassport(String identifier) {
@@ -70,6 +70,30 @@ public class CustomerAccountService {
             }
             return existing;
         }
+    }
+
+    /**
+     * 宿主每次登录都可能改名/换头像；有变化就同步，列表展示才是"宿主传来的用户名"而不是首次登录时的快照。
+     *
+     * <p>空值表示宿主这次没传，不覆盖已有值。</p>
+     */
+    private Customer refreshProfile(long tenantId, Customer customer, String displayName, String avatar) {
+        String nextName = displayName == null ? "" : displayName.trim();
+        String nextAvatar = avatar == null ? "" : avatar.trim();
+        boolean nameChanged = !nextName.isEmpty()
+                && !nextName.equals(customer.getDisplayName() == null ? "" : customer.getDisplayName());
+        boolean avatarChanged = !nextAvatar.isEmpty()
+                && !nextAvatar.equals(customer.getAvatar() == null ? "" : customer.getAvatar());
+        if (!nameChanged && !avatarChanged) {
+            return customer;
+        }
+        String mergedName = nameChanged ? nextName : customer.getDisplayName();
+        String mergedAvatar = avatarChanged ? nextAvatar : customer.getAvatar();
+        customerMapper.updateProfile(tenantId, customer.getId(), mergedName, customer.getQuota(),
+                OffsetDateTime.now());
+        customer.setDisplayName(mergedName);
+        customer.setAvatar(mergedAvatar);
+        return customer;
     }
 
     private Customer insertCustomer(long tenantId, String passportId, String displayName, String avatar) {

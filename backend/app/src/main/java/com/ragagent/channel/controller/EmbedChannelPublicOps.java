@@ -10,6 +10,7 @@ import com.ragagent.channel.support.SsoCustomerToken;
 import com.ragagent.customer.api.CustomerAccountPort;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
+import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -187,6 +188,14 @@ final class EmbedChannelPublicOps {
 
     /** 创建访客会话：201 {id, sig}。访客 id（可选）随会话落库，供历史会话列表。 */
     /** 新建访客会话：{id, sig}。 */
+
+    /** 当前请求是不是登录客户；是则返回 customerId，否则空串。 */
+    private static String currentCustomerId() {
+        var principal = TenantContext.currentPrincipal();
+        return principal != null && TenantContext.PrincipalTypes.CUSTOMER.equals(principal.type())
+                ? principal.id() : "";
+    }
+
     public record SessionCreatedResponse(String id, String sig) {
     }
 
@@ -199,10 +208,14 @@ final class EmbedChannelPublicOps {
         if (!visitor.isEmpty() && !EmbedChannelController.validVisitor(visitor)) {
             return EmbedChannelController.plainError(400, "invalid embed visitor id");
         }
+        String customerId = currentCustomerId();
         String createdId;
         try {
-            createdId = embedSessionOps.createVisitorSession(tenantId, ch.getId(),
-                    EmbedChannelService.embedSessionDescription(ch.getId()), visitor);
+            createdId = customerId.isEmpty()
+                    ? embedSessionOps.createVisitorSession(tenantId, ch.getId(),
+                            EmbedChannelService.embedSessionDescription(ch.getId()), visitor)
+                    : embedSessionOps.createCustomerSession(tenantId, ch.getId(),
+                            EmbedChannelService.embedSessionDescription(ch.getId()), customerId);
         } catch (RuntimeException e) {
             return EmbedChannelController.plainError(500, "failed to create session");
         }
@@ -227,13 +240,17 @@ final class EmbedChannelPublicOps {
         long tenantId = EmbedChannelController.currentTenant();
         String visitor = EmbedChannelController.trim(
                 EmbedChannelController.request0().getHeader("X-Embed-Visitor"));
-        if (!EmbedChannelController.validVisitor(visitor)) {
+        String customerId = currentCustomerId();
+        if (customerId.isEmpty() && !EmbedChannelController.validVisitor(visitor)) {
             return EmbedChannelController.plainError(400, "invalid embed visitor id");
         }
         boolean deleted;
         try {
-            deleted = embedSessionOps.deleteVisitorSession(tenantId,
-                    EmbedChannelService.embedSessionDescription(ch.getId()), visitor, sessionId);
+            deleted = customerId.isEmpty()
+                    ? embedSessionOps.deleteVisitorSession(tenantId,
+                            EmbedChannelService.embedSessionDescription(ch.getId()), visitor, sessionId)
+                    : embedSessionOps.deleteCustomerSession(tenantId,
+                            EmbedChannelService.embedSessionDescription(ch.getId()), customerId, sessionId);
         } catch (RuntimeException e) {
             return EmbedChannelController.plainError(500, "failed to delete session");
         }
@@ -264,14 +281,19 @@ final class EmbedChannelPublicOps {
         long tenantId = EmbedChannelController.currentTenant();
         String visitor = EmbedChannelController.trim(
                 EmbedChannelController.request0().getHeader("X-Embed-Visitor"));
-        if (!EmbedChannelController.validVisitor(visitor)) {
+        String customerId = currentCustomerId();
+        if (customerId.isEmpty() && !EmbedChannelController.validVisitor(visitor)) {
             return EmbedChannelController.plainError(400, "invalid embed visitor id");
         }
         List<EmbedSessionOps.VisitorSessionRow> rows;
         try {
-            rows = embedSessionOps.visitorSessions(tenantId,
-                    EmbedChannelService.embedSessionDescription(ch.getId()), visitor,
-                    MAX_HISTORY_SESSIONS);
+            rows = customerId.isEmpty()
+                    ? embedSessionOps.visitorSessions(tenantId,
+                            EmbedChannelService.embedSessionDescription(ch.getId()), visitor,
+                            MAX_HISTORY_SESSIONS)
+                    : embedSessionOps.customerSessions(tenantId,
+                            EmbedChannelService.embedSessionDescription(ch.getId()), customerId,
+                            MAX_HISTORY_SESSIONS);
         } catch (RuntimeException e) {
             return EmbedChannelController.plainError(500, "failed to load sessions");
         }

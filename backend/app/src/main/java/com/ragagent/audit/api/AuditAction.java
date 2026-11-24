@@ -39,6 +39,12 @@ public final class AuditAction {
     // ── 平台级技能库（SkillController） ───────────────────────────
 
     /** 新建技能：details 带 id/slug/name。 */
+    /** 客户（C 端）被删除：含同步擦除的记忆条数与软删的会话数。 */
+    public static final String CUSTOMER_DELETED = "customer.deleted";
+
+    /** 客户启停。 */
+    public static final String CUSTOMER_STATUS_CHANGED = "customer.status_changed";
+
     public static final String SKILL_CREATED = "skill.created";
     public static final String SKILL_UPDATED = "skill.updated";
     /** 删除技能（软删）：details 带 id/slug/name 与引用它的智能体。 */

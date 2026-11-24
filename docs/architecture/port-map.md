@@ -6,7 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**11**
-- 域间（解耦）：**29**
+- 域间（解耦）：**32**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**10**
@@ -18,13 +18,16 @@
 | `AdminUserCommandPort` | `AdminUserAdapter` | backend/app | auth | 域内（可评估内联） |
 | `AdminUserPort` | `AdminUserAdapter` | backend/app | auth | 域内（可评估内联） |
 | `AgentSuggestionPort` | `CustomAgentService` | backend/app | session | 域间（解耦） |
-| `AuditWritePort` | `AuditWriteAdapter` | backend/app | agentmanagement、auth、datasource、knowledge | 域间（解耦） |
+| `AuditWritePort` | `AuditWriteAdapter` | backend/app | agentmanagement、auth、customer、datasource、knowledge | 域间（解耦） |
 | `ChunkFaqReadPort` | — | ? | — | 复合面（随复合端口） |
 | `ChunkPort` | `ChunkPortAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `ChunkQueryPort` | `KnowledgeChunkPipelineAdapter` | backend/app | session | 域间（解耦） |
 | `ChunkQuestionPort` | `ChunkQuestionService` | backend/app | knowledge | 域内（可评估内联） |
 | `CustomerAccountPort` | `CustomerAccountAdapter` | backend/app | channel | 域间（解耦） |
+| `CustomerActivityPort` | `CustomerActivityAdapter` | backend/app | customer | 域间（解耦） |
 | `CustomerMemoryErasurePort` | `CustomerMemoryErasureAdapter` | backend/app | customer | 域间（解耦） |
+| `CustomerMemoryStatsPort` | `CustomerMemoryStatsAdapter` | backend/app | customer | 域间（解耦） |
+| `CustomerSessionErasurePort` | `CustomerSessionErasureAdapter` | backend/app | customer | 域间（解耦） |
 | `DataSourceSchedulePort` | `Scheduler` | backend/app | datasource | 域内（可评估内联） |
 | `DocReaderAdminPort` | `DocReaderAdminAdapter` | backend/app | auth、knowledge | 域间（解耦） |
 | `DocReaderParsePort` | `DocReaderParseAdapter` | backend/app | channel、initialization、session | 域间（解耦） |

@@ -340,6 +340,12 @@ public class SessionRepository {
         return mapper.listEmbedVisitorSessions(tenantId, description, visitorId, limit);
     }
 
+    /** 登录客户的历史会话（embed 渠道内）。 */
+    public List<EmbedVisitorSessionRow> listEmbedCustomerSessions(long tenantId, String description,
+                                                                 String customerId, int limit) {
+        return mapper.listEmbedCustomerSessions(tenantId, description, customerId, limit);
+    }
+
     /** {@code GetPagedByTenantID} 的返回：一页数据 + 总数。 */
     public record PagedSessions(List<Session> sessions, long total) {
     }

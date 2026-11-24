@@ -409,6 +409,7 @@ public final class TestSchema {
                 "summary_parameters VARCHAR NOT NULL DEFAULT '{}'," +
                 "user_id VARCHAR(512)," +
                 "embed_visitor_id VARCHAR(128)," +
+                "customer_id VARCHAR(36) NOT NULL DEFAULT ''," +
                 "is_pinned BOOLEAN NOT NULL DEFAULT FALSE," +
                 "pinned_at TIMESTAMP WITH TIME ZONE," +
                 "agent_config VARCHAR," +

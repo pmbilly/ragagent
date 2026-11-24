@@ -136,9 +136,10 @@
 | **C3** | 记忆主体切换 + 客户/记忆隔离守卫（M1/M2/M3） | 方案 §5/§9 | ✅ 2026-11-24 |
 | ~~C4~~ | C 端 IM 绑定（绑定表 / 绑定码 / 挂件端点 / IM 侧 `/bind` 与主体切换） | 方案 §6/§9 | ⏸ **已回退** 2026-11-24 |
 | **C5a** | 2026-11-24 | **客户管理面后端 API**：`GET /api/v1/customers`（page/size/status，单页上限 100）、`GET/PUT /api/v1/customers/{id}`（展示名 / 配额 / 启停）；标识只回显尾部 4 位（`CustomerAdminService.mask`）；服务只到账号维度，**无任何记忆/会话读取端点**；路由规则按域拆到 `CustomerAdminRoutePolicies`（避免 `RbacRoutePolicies` 越过 600 行棘轮），并把 `check-route-policy.py` 的规则来源扩成「主策略类 + 同目录按域拆分的 `*RoutePolicies.java`」 | 脱敏单测 **2/2** · `mvn -B process-test-classes` **BUILD SUCCESS**（51 守卫）· 路由 **390 条 / 378 规则**无缺口 · 渠道 + OpenAPI 回归 **6/6** · OpenAPI 快照重录 · README 控制器计数 51→52 |
+| **C5b** | 2026-11-24 | **前端客户管理分区**：API 客户端 `packages/shared-chat/src/api/customer-admin`（列表/详情/更新/删除）；面板 `apps/console/src/views/settings/TenantCustomers.vue`（检索、状态筛选、启停 switch、配额与显示名编辑、删除二次确认并提示同步清记忆、计数提示）；设置页登记 `customers` 分区（navItems + workspace 分组 + `SETTINGS_SECTION_MIN_ROLE.customers = admin`）；7 个语言包各补 21 个 `customerAdmin.*` 键 | 根测试 **837/837** · type-check 0 错 · console build 绿 · `check-fe-contract-keys` 基线 49 无新增 · `settingsNavGroups` 与 `localeKeyAudit` 守卫均通过 |
 | **C5c** | 2026-11-24 | **删除客户与记忆硬删**：`DELETE /api/v1/customers/{id}` → 先擦记忆（`CustomerMemoryErasurePort` 实现于 `memory.adapter`：条目 → 向量 → 主题 → 文档亲和度 → 主体行），再软删客户；擦除抛错则客户保留可重试；隔离守卫 M2 由「记忆域不得 import 客户域」放宽为「仅允许 `customer.api`」，docstring 写明理由，红态探针实测：记忆域 import `customer.service` 立即变红、还原复绿。另修 `MemorySubjectMapper`/`MemoryItemEmbeddingMapper` 缺的按主体删除语句 | 记忆 + 客户测试 **187/187** · `mvn -B process-test-classes` **BUILD SUCCESS**（51 守卫）· 隔离守卫红态探针通过 · OpenAPI 快照重录 · 路由 391 条无缺口 |
 | **C5a** | 客户管理面后端 API（列表/详情/启停/配额） | 方案 §7/§9 | ✅ 2026-11-24 |
-| **C5b** | 客户管理面前端分区 | 方案 §7 | 待开工 |
+| **C5b** | 客户管理面前端分区 | 方案 §7 | ✅ 2026-11-24 |
 | **C5c** | 删除客户 + 记忆硬删 | 方案 §5/§9 | ✅ 2026-11-24 |
 | **TYPE-xxx** | 存量 266 个手写类型按域渐进替换（auth→knowledge→session），消费 packages/api-client 生成类型 | W5 文档 §0 渐进策略 | 待开工 |
 

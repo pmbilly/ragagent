@@ -1,12 +1,19 @@
 package com.ragagent.customer.service;
 
+import com.ragagent.audit.api.AuditAction;
+import com.ragagent.audit.api.AuditWritePort;
+import com.ragagent.customer.api.CustomerActivityPort;
 import com.ragagent.customer.api.CustomerMemoryErasurePort;
+import com.ragagent.customer.api.CustomerMemoryStatsPort;
+import com.ragagent.customer.api.CustomerSessionErasurePort;
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
 import com.ragagent.customer.mapper.CustomerMapper;
 import com.ragagent.customer.mapper.PassportMapper;
+import com.ragagent.framework.tenant.TenantContext;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,12 +35,24 @@ public class CustomerAdminService {
     private final CustomerMapper customerMapper;
     private final PassportMapper passportMapper;
     private final CustomerMemoryErasurePort memoryErasurePort;
+    private final CustomerMemoryStatsPort memoryStatsPort;
+    private final CustomerActivityPort activityPort;
+    private final CustomerSessionErasurePort sessionErasurePort;
+    private final AuditWritePort auditWritePort;
 
     public CustomerAdminService(CustomerMapper customerMapper, PassportMapper passportMapper,
-                                CustomerMemoryErasurePort memoryErasurePort) {
+                                CustomerMemoryErasurePort memoryErasurePort,
+                                CustomerMemoryStatsPort memoryStatsPort,
+                                CustomerActivityPort activityPort,
+                                CustomerSessionErasurePort sessionErasurePort,
+                                AuditWritePort auditWritePort) {
         this.customerMapper = customerMapper;
         this.passportMapper = passportMapper;
         this.memoryErasurePort = memoryErasurePort;
+        this.memoryStatsPort = memoryStatsPort;
+        this.activityPort = activityPort;
+        this.sessionErasurePort = sessionErasurePort;
+        this.auditWritePort = auditWritePort;
     }
 
     /** 分页结果。 */
@@ -42,7 +61,9 @@ public class CustomerAdminService {
 
     /** 列表/详情行：敏感标识已脱敏。 */
     public record CustomerRow(String id, String displayName, String status, String identifierMasked,
-                              String quota, OffsetDateTime createdAt, OffsetDateTime updatedAt) {
+                              String quota, int memoryCount, int sessionCount, long messageCount,
+                              OffsetDateTime lastActiveAt,
+                              OffsetDateTime createdAt, OffsetDateTime updatedAt) {
     }
 
     /** 分页查询：{@code status} 为空表示不过滤。 */
@@ -52,13 +73,25 @@ public class CustomerAdminService {
         long total = customerMapper.countPaged(tenantId, status);
         List<Customer> rows = customerMapper.listPaged(
                 tenantId, status, safeSize, (safePage - 1) * safeSize);
-        List<CustomerRow> items = rows.stream().map(this::toRow).toList();
+        List<String> ids = rows.stream().map(Customer::getId).toList();
+        Map<String, Integer> counts = memoryStatsPort.itemCounts(tenantId, ids);
+        Map<String, CustomerActivityPort.Activity> activities = activityPort.activities(tenantId, ids);
+        List<CustomerRow> items = rows.stream()
+                .map((customer) -> toRow(customer,
+                        counts.getOrDefault(customer.getId(), 0),
+                        activities.getOrDefault(customer.getId(), CustomerActivityPort.Activity.empty())))
+                .toList();
         return new CustomerPage(items, total, safePage, safeSize);
     }
 
     /** 详情；不存在抛 {@link CustomerNotFoundException}。 */
     public CustomerRow detail(long tenantId, String id) {
-        return toRow(requireOwned(tenantId, id));
+        Customer customer = requireOwned(tenantId, id);
+        List<String> ids = List.of(customer.getId());
+        int memoryCount = memoryStatsPort.itemCounts(tenantId, ids).getOrDefault(customer.getId(), 0);
+        CustomerActivityPort.Activity activity = activityPort.activities(tenantId, ids)
+                .getOrDefault(customer.getId(), CustomerActivityPort.Activity.empty());
+        return toRow(customer, memoryCount, activity);
     }
 
     /** 启停：{@code enabled=false} 即写 disabled。 */
@@ -78,16 +111,38 @@ public class CustomerAdminService {
         return detail(tenantId, id);
     }
 
+    /** 删除结果：擦除的记忆条数 + 软删的会话数。 */
+    public record DeleteOutcome(long memoriesErased, int sessionsDeleted) {
+    }
+
     /**
-     * 删除客户：先擦记忆、再软删客户（擦除失败则客户保留，可重试）。
+     * 删除客户：擦记忆 → 软删会话与消息 → 软删客户 → 写审计。
      *
-     * @return 擦除的记忆条目数
+     * <p>顺序刻意如此：任何一步抛错都会让客户保留，可重试；客户行软删放在最后，
+     * 保证"看不见的客户"其数据一定已经清干净。</p>
      */
-    public long delete(long tenantId, String id) {
+    public DeleteOutcome delete(long tenantId, String id) {
         Customer customer = requireOwned(tenantId, id);
-        long erased = memoryErasurePort.eraseAll(tenantId, customer.getId());
+        long memories = memoryErasurePort.eraseAll(tenantId, customer.getId());
+        int sessions = sessionErasurePort.deleteSessions(tenantId, customer.getId());
         customerMapper.softDelete(tenantId, id, OffsetDateTime.now());
-        return erased;
+        auditWritePort.logBestEffort(new AuditWritePort.AuditRecord(
+                tenantId,
+                nullToEmpty(TenantContext.currentUserId()),
+                nullToEmpty(TenantContext.currentRole()),
+                AuditAction.CUSTOMER_DELETED,
+                "customer",
+                id,
+                "",
+                "",
+                "",
+                "success",
+                "{\"memoriesErased\":" + memories + ",\"sessionsDeleted\":" + sessions + "}"));
+        return new DeleteOutcome(memories, sessions);
+    }
+
+    private static String nullToEmpty(String value) {
+        return value == null ? "" : value;
     }
 
     private Customer requireOwned(long tenantId, String id) {
@@ -98,7 +153,8 @@ public class CustomerAdminService {
         return customer;
     }
 
-    private CustomerRow toRow(Customer customer) {
+    private CustomerRow toRow(Customer customer, int memoryCount,
+                              CustomerActivityPort.Activity activity) {
         Passport passport = customer.getPassportId() == null
                 ? null : passportMapper.selectById(customer.getPassportId());
         String identifier = passport == null || passport.getIdentifier() == null
@@ -109,6 +165,10 @@ public class CustomerAdminService {
                 customer.getStatus(),
                 mask(identifier),
                 customer.getQuota(),
+                memoryCount,
+                activity.sessionCount(),
+                activity.messageCount(),
+                activity.lastActiveAt(),
                 customer.getCreatedAt(),
                 customer.getUpdatedAt());
     }

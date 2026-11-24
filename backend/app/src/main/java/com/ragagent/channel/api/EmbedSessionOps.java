@@ -29,6 +29,9 @@ public interface EmbedSessionOps {
      */
     String createVisitorSession(long tenantId, String channelId, String marker, String visitorId);
 
+    /** 登录客户的会话（归属记 customer_id；匿名访客走上面那条）。 */
+    String createCustomerSession(long tenantId, String channelId, String marker, String customerId);
+
     /** 补齐 owner（owner 串规则在实现内，不出域）；失败静默——调用方语义是"尽力而为"。 */
     void attachOwner(long tenantId, String channelId, String sessionId);
 
@@ -37,6 +40,12 @@ public interface EmbedSessionOps {
 
     /** 访客历史会话行（按最后活动倒序，上限 {@code limit}）。 */
     List<VisitorSessionRow> visitorSessions(long tenantId, String marker, String visitorId, int limit);
+
+    /** 登录客户的历史会话。 */
+    List<VisitorSessionRow> customerSessions(long tenantId, String marker, String customerId, int limit);
+
+    /** 删除登录客户名下的会话（归属校验同访客版本）。 */
+    boolean deleteCustomerSession(long tenantId, String marker, String customerId, String sessionId);
 
     /**
      * 删除本访客在本渠道下的某个会话（软删）。
