@@ -41,7 +41,7 @@ import {
   resolveMCPOAuth,
   refreshMCPMetadata,
   MCP_OAUTH_CALLBACK_PATH,
-} from '../../../api/mcp-service.ts'
+} from '../../../api/mcp-approval.ts'
 import {
   cancelEmbedMCPOAuth,
   getEmbedMCPOAuthAuthorizeURL,

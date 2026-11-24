@@ -676,7 +676,7 @@ import { DialogPlugin, MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
 import { getCurrentUser } from '@ragagent/shared-chat/api/auth/index.ts'
-import { listAgents, BUILTIN_SMART_REASONING_ID, type CustomAgent } from '@ragagent/shared-chat/api/agent/index.ts'
+import { listAgents, BUILTIN_SMART_REASONING_ID, type CustomAgent } from '@/api/agent/index.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import {
   createTenantAPIKey,
@@ -691,7 +691,7 @@ import {
   type TenantAPIKey,
   type TenantAPIKeyCapability,
 } from '@ragagent/shared-chat/api/tenant/index.ts'
-import { listKnowledgeBases } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import { listKnowledgeBases } from '@/api/knowledge-base/index.ts'
 import { getApiBaseUrl } from '@ragagent/shared-utils/api-base'
 import { unwrapEnvelope } from '@ragagent/shared-chat/utils/request.ts'
 import {

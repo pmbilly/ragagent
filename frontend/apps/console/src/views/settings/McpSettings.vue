@@ -118,10 +118,10 @@ import {
   updateMCPService,
   deleteMCPService,
   type MCPService
-} from '@ragagent/shared-chat/api/mcp-service.ts'
+} from '@/api/mcp-service.ts'
 import McpServiceDialog from './components/McpServiceDialog.vue'
 import { useConfirmDelete } from '@/components/settings/useConfirmDelete'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 
 const { t } = useI18n()
 const authStore = useAuthStore()

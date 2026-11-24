@@ -3,7 +3,7 @@ import { ref, reactive, onMounted, onBeforeUnmount, watch, computed, nextTick } 
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
-import { getKnowledgeSpans, reparseKnowledge, cancelKnowledgeParse, getKnowledgeDetails } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import { getKnowledgeSpans, reparseKnowledge, cancelKnowledgeParse, getKnowledgeDetails } from '@/api/knowledge-base/index.ts'
 import {
   groupPostprocessGraphSpans,
   knowledgeSpansPayloadHasTrace,

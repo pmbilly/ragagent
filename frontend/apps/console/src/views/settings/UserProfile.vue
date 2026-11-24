@@ -181,7 +181,7 @@ import {
   logout as logoutApi,
   type UserInfo,
 } from '@ragagent/shared-chat/api/auth/index.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { useI18n } from 'vue-i18n'
 import { newPasswordRules } from '@/utils/passwordPolicy'
 

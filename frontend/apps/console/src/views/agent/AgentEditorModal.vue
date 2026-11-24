@@ -1688,19 +1688,19 @@ import {
   type AgentType,
   type AgentTypeKBFilter,
   type KBCapabilities,
-} from '@ragagent/shared-chat/api/agent/index.ts';
-import { type ModelConfig } from '@ragagent/shared-chat/api/model/index.ts';
+} from '@/api/agent/index.ts';
+import { type ModelConfig } from '@/api/model/index.ts';
 import { type AgentNotReadyReasonKey, agentRequiresRerankModel } from '@/utils/agent-readiness';
-import { type WebSearchProviderEntity } from '@ragagent/shared-chat/api/web-search-provider.ts';
+import { type WebSearchProviderEntity } from '@/api/web-search-provider.ts';
 import {
   type StorageEngineStatusItem,
   type PromptTemplate,
   type PromptTemplatesConfig,
-} from '@ragagent/shared-chat/api/system/index.ts';
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
-import { useEditorResourcesStore } from '@ragagent/shared-chat/stores/editorResources.ts';
+} from '@/api/system/index.ts';
+import { useUIStore } from '@/stores/ui.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useChatResourcesStore } from '@/stores/chatResources.ts';
+import { useEditorResourcesStore } from '@/stores/editorResources.ts';
 import AgentAvatar from '@/components/AgentAvatar.vue';
 import IMChannelPanel from '@/components/IMChannelPanel.vue';
 import AgentEmbedChannelPanel from '@/components/AgentEmbedChannelPanel.vue';

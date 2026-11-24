@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import type { RouteLocationNormalized } from 'vue-router'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { useDeploymentCapabilitiesStore } from '@/stores/deploymentCapabilities'
 import { autoSetup, getCurrentUser, userInfoFromApi } from '@ragagent/shared-chat/api/auth/index.ts'
 import type { DeploymentCapabilityKey } from '@/config/deploymentCapabilities'

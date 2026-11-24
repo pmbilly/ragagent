@@ -379,7 +379,7 @@ import {
   type MCPService,
   type McpCredentialField,
   type MCPOAuthTokenState,
-} from '@ragagent/shared-chat/api/mcp-service.ts'
+} from '@/api/mcp-service.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import McpMetadataPanel from './McpMetadataPanel.vue'
 import CredentialResource, {

@@ -1,4 +1,4 @@
-import type { KnowledgeFolderNode, KnowledgeFolderTree } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import type { KnowledgeFolderNode, KnowledgeFolderTree } from '@/api/knowledge-base/index.ts'
 
 /**
  * Pure helpers behind the knowledge base folder sidebar.

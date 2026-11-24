@@ -794,7 +794,7 @@
 import { ref, computed, reactive, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useMenuStore } from '@/stores/menu'
-import { useSettingsStore } from '@ragagent/shared-chat/stores/settings.ts'
+import { useSettingsStore } from '@/stores/settings.ts'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import { MessagePlugin } from 'tdesign-vue-next'
@@ -808,7 +808,7 @@ import {
   expandedWikiDirectoryPaths,
   expandWikiDirectoryPath,
 } from './wikiDirectoryState'
-import { getKnowledgeDetails } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import { getKnowledgeDetails } from '@/api/knowledge-base/index.ts'
 import { createSessions } from '@ragagent/shared-chat/api/chat/index.ts'
 import ChatView from '@/views/chat/index.vue'
 import {
@@ -835,7 +835,7 @@ import {
   type WikiPageIssue,
   type WikiIndexGroup,
   type WikiIndexEntryDTO,
-} from '@ragagent/shared-chat/api/wiki/index.ts'
+} from '@/api/wiki/index.ts'
 
 const router = useRouter()
 const route = useRoute()

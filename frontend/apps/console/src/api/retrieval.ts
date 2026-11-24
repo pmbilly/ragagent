@@ -1,4 +1,4 @@
-import { get, put } from '../utils/request.ts'
+import { get, put } from '@ragagent/shared-chat/utils/request.ts'
 
 // RetrievalConfig represents the global retrieval/search configuration for a tenant.
 // Shared by knowledge search and message search.

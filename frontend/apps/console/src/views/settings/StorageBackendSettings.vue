@@ -249,7 +249,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { DialogPlugin, MessagePlugin } from 'tdesign-vue-next'
 import { AddIcon } from 'tdesign-icons-vue-next'
 import { useI18n } from 'vue-i18n'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import { providerLogo } from './providerLogos'
 import {

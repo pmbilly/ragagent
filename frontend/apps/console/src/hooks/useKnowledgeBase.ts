@@ -7,9 +7,9 @@ import {
   listKnowledgeFiles,
   getKnowledgeDetails,
   getKnowledgeDetailsCon,
-} from "@ragagent/shared-chat/api/knowledge-base/index.ts";
+} from "@/api/knowledge-base/index.ts";
 import { knowledgeStore } from "@/stores/knowledge";
-import { useUIStore } from "@ragagent/shared-chat/stores/ui.ts";
+import { useUIStore } from "@/stores/ui.ts";
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 

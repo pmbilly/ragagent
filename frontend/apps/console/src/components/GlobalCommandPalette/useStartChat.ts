@@ -1,6 +1,6 @@
 import { useRouter } from 'vue-router'
 import { useMenuStore } from '@/stores/menu'
-import { useSettingsStore } from '@ragagent/shared-chat/stores/settings.ts'
+import { useSettingsStore } from '@/stores/settings.ts'
 
 /**
  * Shared "start a new chat with query + KB/file preselected" helper.

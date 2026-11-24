@@ -90,7 +90,7 @@ import {
   updateCustomer,
   deleteCustomer,
   type CustomerRow,
-} from '@ragagent/shared-chat/api/customer-admin/index.ts'
+} from '@/api/customer-admin/index.ts'
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50]
 

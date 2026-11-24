@@ -111,7 +111,7 @@ import {
   revertWikiPage,
   type WikiPage,
   type WikiPageRevision,
-} from '@ragagent/shared-chat/api/wiki/index.ts'
+} from '@/api/wiki/index.ts'
 import { diffWikiRevision, type WikiRevisionDiffField, type WikiRevisionSnapshot } from '@/utils/wikiRevisionDiff'
 
 type ViewMode = 'incremental' | 'cumulative' | 'raw'

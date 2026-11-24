@@ -10,11 +10,11 @@ import {
   type StorageEngineStatusItem,
   type ParserEngineInfo,
   type SystemInfo,
-} from '../api/system/index.ts'
-import { listMCPServices, type MCPService } from '../api/mcp-service.ts'
-import { listSkills, type InstructionalSkillInfo } from '../api/skills.ts'
-import { getAgentTypePresets, getPlaceholders, type AgentTypePreset, type PlaceholdersResponse } from '../api/agent/index.ts'
-import { getTenantRetrievalConfig } from '../api/retrieval.ts'
+} from '@/api/system/index.ts'
+import { listMCPServices, type MCPService } from '@/api/mcp-service.ts'
+import { listSkills, type InstructionalSkillInfo } from '@/api/skills.ts'
+import { getAgentTypePresets, getPlaceholders, type AgentTypePreset, type PlaceholdersResponse } from '@/api/agent/index.ts'
+import { getTenantRetrievalConfig } from '@/api/retrieval.ts'
 import { isStorageConfigDenied } from './storageEngineAccess'
 
 const CACHE_TTL_MS = 60_000

@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { deleteMemoryItem } from '../api/memory.ts'
+import { deleteMemoryItem } from '../api/memory-item.ts'
 
 export type UsedMemory = { id: string; kind: string; content: string }
 

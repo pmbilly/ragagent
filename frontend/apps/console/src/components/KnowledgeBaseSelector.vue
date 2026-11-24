@@ -64,8 +64,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
-import { useSettingsStore } from '@ragagent/shared-chat/stores/settings.ts'
-import { listKnowledgeBases } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import { useSettingsStore } from '@/stores/settings.ts'
+import { listKnowledgeBases } from '@/api/knowledge-base/index.ts'
 import { useI18n } from 'vue-i18n'
 import { getRootZoom, rectToCssPx, cssViewportSize } from '@/utils/zoom'
 

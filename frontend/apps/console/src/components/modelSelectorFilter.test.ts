@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import type { ModelConfig } from '@ragagent/shared-chat/api/model/index.ts'
+import type { ModelConfig } from '@/api/model/index.ts'
 
 import { filterModelsByType } from './modelSelectorFilter.ts'
 

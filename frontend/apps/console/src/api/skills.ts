@@ -1,4 +1,4 @@
-import { del, get, post, put } from '../utils/request.ts'
+import { del, get, post, put } from '@ragagent/shared-chat/utils/request.ts'
 
 /**
  * 指令型技能（**空间级**技能库；此前为平台级）。

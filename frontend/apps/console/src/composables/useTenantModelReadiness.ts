@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts'
+import { useUIStore } from '@/stores/ui.ts'
+import { useChatResourcesStore } from '@/stores/chatResources.ts'
 import {
   evaluateTenantModelReadiness,
   type TenantModelReadiness,

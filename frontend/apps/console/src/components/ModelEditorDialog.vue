@@ -366,9 +366,9 @@ import {
   putModelCredentials,
   deleteModelCredentialField,
   type ModelCredentialField,
-} from '@ragagent/shared-chat/api/model/index.ts'
+} from '@/api/model/index.ts'
 import { useI18n } from 'vue-i18n'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
+import { useUIStore } from '@/stores/ui.ts'
 import {
   defaultThinkingControl,
   resolveThinkingControl,

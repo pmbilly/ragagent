@@ -1,4 +1,4 @@
-import { get, post, put, del } from "../../utils/request";
+import { get, post, put, del } from "@ragagent/shared-chat/utils/request.ts";
 
 // 智能体配置
 // 智能推理下的智能体类型预设 ID

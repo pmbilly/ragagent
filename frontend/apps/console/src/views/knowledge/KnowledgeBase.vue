@@ -14,10 +14,10 @@ import ContextualGuide from '@/components/ContextualGuide.vue';
 import KBInfoPopover from '@/components/KBInfoPopover.vue';
 import KBSwitcherDropdown from '@/components/KBSwitcherDropdown.vue';
 import { useMenuStore } from '@/stores/menu';
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
-import { useEditorResourcesStore } from '@ragagent/shared-chat/stores/editorResources.ts';
+import { useUIStore } from '@/stores/ui.ts';
+import { useAuthStore } from '@/stores/auth.ts';
+import { useChatResourcesStore } from '@/stores/chatResources.ts';
+import { useEditorResourcesStore } from '@/stores/editorResources.ts';
 import KnowledgeBaseEditorModal from './KnowledgeBaseEditorModal.vue';
 const usemenuStore = useMenuStore();
 const uiStore = useUIStore();
@@ -43,7 +43,7 @@ import {
   renameKnowledgeFolder,
   downKnowledgeDetails,
   type KnowledgeFolderTree,
-} from "@ragagent/shared-chat/api/knowledge-base/index.ts";
+} from "@/api/knowledge-base/index.ts";
 import { waitForKnowledgeDeletion } from '@/utils/knowledgeDeletion';
 import { knowledgeSpansPayloadHasTrace } from '@/utils/knowledgeTrace';
 import FAQEntryManager from './components/FAQEntryManager.vue';
@@ -58,13 +58,13 @@ import KbTagManageDrawer from './components/KbTagManageDrawer.vue';
 import type { KnowledgeProcessOverrides } from '@ragagent/shared-chat/types/knowledgeProcess.ts';
 import { useUploadConfirmStore, type UploadConfirmResult } from '@/stores/uploadConfirm';
 import WikiBrowser from './wiki/WikiBrowser.vue';
-import { getWikiStats } from '@ragagent/shared-chat/api/wiki/index.ts';
+import { getWikiStats } from '@/api/wiki/index.ts';
 import {
   isKnowledgeParseInFlight,
   knowledgeNeedsStatusPolling,
   shouldRefreshWikiStatusAfterKnowledgePoll,
 } from './wikiStatusRefresh';
-import { listMoveTargets, moveKnowledge, getKnowledgeMoveProgress } from '@ragagent/shared-chat/api/knowledge-base/index.ts';
+import { listMoveTargets, moveKnowledge, getKnowledgeMoveProgress } from '@/api/knowledge-base/index.ts';
 import { resolveKnowledgeDownloadFileName } from './knowledgeDownloadFileName';
 import {
   buildUploadFileName,
@@ -78,7 +78,7 @@ import {
 } from './folderTree';
 import { useI18n } from 'vue-i18n';
 import { useMarqueeSelect } from '@/hooks/useMarqueeSelect';
-import type { ParserEngineInfo } from '@ragagent/shared-chat/api/system/index.ts';
+import type { ParserEngineInfo } from '@/api/system/index.ts';
 const route = useRoute();
 const { t } = useI18n();
 const kbId = computed(() => (route.params as any).kbId as string || '');

@@ -11,7 +11,7 @@ import {
   isGlobalUserGuideDone,
   markContextualGuideDone,
 } from '@/config/contextualGuides'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
+import { useUIStore } from '@/stores/ui.ts'
 import type { SpotlightGuideStep } from '@/types/spotlightGuide'
 
 const props = withDefaults(

@@ -60,8 +60,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
-import { type ModelConfig } from '@ragagent/shared-chat/api/model/index.ts'
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts'
+import { type ModelConfig } from '@/api/model/index.ts'
+import { useChatResourcesStore } from '@/stores/chatResources.ts'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { filterModelsByType } from './modelSelectorFilter'

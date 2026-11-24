@@ -3,14 +3,14 @@ import { ref, reactive, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import { marked } from 'marked'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
+import { useUIStore } from '@/stores/ui.ts'
 import {
   listKnowledgeBases,
   getKnowledgeDetails,
   getKnowledgeBaseById,
   createManualKnowledge,
   updateManualKnowledge,
-} from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+} from '@/api/knowledge-base/index.ts'
 import { useUploadConfirmStore } from '@/stores/uploadConfirm'
 import type { KnowledgeProcessOverrides } from '@ragagent/shared-chat/types/knowledgeProcess.ts'
 import { sanitizeHTML, safeMarkdownToHTML, hydrateProtectedFileImages } from '@ragagent/shared-chat/utils/security.ts'

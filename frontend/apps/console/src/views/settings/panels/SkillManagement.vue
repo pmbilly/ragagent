@@ -210,7 +210,7 @@ import {
   updateSkill,
   type SkillCatalogItem,
   type SkillReference,
-} from '@ragagent/shared-chat/api/skills.ts'
+} from '@/api/skills.ts'
 import {
   buildSkillFilePreview,
   describeDeleteImpact,

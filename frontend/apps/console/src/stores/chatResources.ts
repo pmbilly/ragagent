@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
-import { listKnowledgeBases, getKnowledgeBaseById } from '../api/knowledge-base/index.ts'
-import { listAgents, type CustomAgent } from '../api/agent/index.ts'
-import { listModels, type ModelConfig } from '../api/model/index.ts'
-import { listWebSearchProviders, type WebSearchProviderEntity } from '../api/web-search-provider.ts'
-import { getCurrentLanguage } from '../utils/request.ts'
+import { listKnowledgeBases, getKnowledgeBaseById } from '@/api/knowledge-base/index.ts'
+import { listAgents, type CustomAgent } from '@/api/agent/index.ts'
+import { listModels, type ModelConfig } from '@/api/model/index.ts'
+import { listWebSearchProviders, type WebSearchProviderEntity } from '@/api/web-search-provider.ts'
+import { getCurrentLanguage } from '@ragagent/shared-chat/utils/request.ts'
 import {
   isLocalizedCacheFresh,
   shouldCommitLocalizedGeneration,

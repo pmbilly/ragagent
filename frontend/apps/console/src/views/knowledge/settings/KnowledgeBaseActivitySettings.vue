@@ -263,9 +263,9 @@ import { useI18n } from 'vue-i18n'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import { AUDIT_ACTION_I18N_ROOTS } from '@/i18n/auditActionRegistry'
 import { auditActionLabel } from '@/i18n/auditActionLabel'
-import { listKnowledgeBaseActivity, type KnowledgeBaseActivity } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import { listKnowledgeBaseActivity, type KnowledgeBaseActivity } from '@/api/knowledge-base/index.ts'
 import type { AuditOutcome } from '@ragagent/shared-chat/api/tenant/audit-log.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 
 interface DetailField {
   key: string

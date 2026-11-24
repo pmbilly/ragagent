@@ -198,8 +198,8 @@ import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, watch, computed, ref, h, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getSessionsList, batchDelSessions, deleteAllSessions, getSession } from "@ragagent/shared-chat/api/chat/index.ts";
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
-import { listAllIMChannels } from '@ragagent/shared-chat/api/agent/index.ts';
+import { useChatResourcesStore } from '@/stores/chatResources.ts';
+import { listAllIMChannels } from '@/api/agent/index.ts';
 import SessionSidebarRow from './SessionSidebarRow.vue';
 import {
     clearSession,
@@ -244,15 +244,15 @@ import {
 import { logout as logoutApi } from '@ragagent/shared-chat/api/auth/index.ts';
 import { useMenuStore } from '@/stores/menu';
 import { useSessionActivityStore } from '@/stores/sessionActivity';
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 import { useDeploymentCapabilitiesStore } from '@/stores/deploymentCapabilities';
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
+import { useUIStore } from '@/stores/ui.ts';
 import { useCommandPaletteStore } from '@/stores/commandPalette';
 import { MessagePlugin, DialogPlugin, Icon as TIcon } from "tdesign-vue-next";
 import UserMenu from '@/components/UserMenu.vue';
 import TenantSelector from '@/components/TenantSelector.vue';
 import { useI18n } from 'vue-i18n';
-import { getSystemInfo } from '@ragagent/shared-chat/api/system/index.ts';
+import { getSystemInfo } from '@/api/system/index.ts';
 
 const chatResources = useChatResourcesStore();
 // Platform logos reused from IMChannelsOverviewPanel — keeps the session list

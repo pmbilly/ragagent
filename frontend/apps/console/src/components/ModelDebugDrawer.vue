@@ -202,7 +202,7 @@ import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
-import { debugModel, type ModelConfig, type ModelDebugResult } from '@ragagent/shared-chat/api/model/index.ts'
+import { debugModel, type ModelConfig, type ModelDebugResult } from '@/api/model/index.ts'
 import { fileSizeVerification } from '@ragagent/shared-chat/utils/index.ts'
 import { modelSupportsThinking } from '@/utils/thinkingControl'
 import {

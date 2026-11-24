@@ -90,7 +90,7 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MessagePlugin } from 'tdesign-vue-next';
-import { createKnowledgeBaseTag } from '@ragagent/shared-chat/api/knowledge-base/index.ts';
+import { createKnowledgeBaseTag } from '@/api/knowledge-base/index.ts';
 
 interface Tag {
   id: string;

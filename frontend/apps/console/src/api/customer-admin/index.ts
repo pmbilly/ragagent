@@ -1,4 +1,4 @@
-import { del, get, put } from '../../utils/request.ts'
+import { del, get, put } from '@ragagent/shared-chat/utils/request.ts'
 
 /**
  * C 端客户管理面（租户管理员）。

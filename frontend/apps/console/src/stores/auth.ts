@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { ref, computed } from 'vue'
-import type { UserInfo, KnowledgeBaseInfo, MembershipInfo } from '../api/auth/index.ts'
-import { userInfoFromApi } from '../api/auth/index.ts'
-import type { TenantInfo } from '../api/tenant/index.ts'
+import type { UserInfo, KnowledgeBaseInfo, MembershipInfo } from '@ragagent/shared-chat/api/auth/index.ts'
+import { userInfoFromApi } from '@ragagent/shared-chat/api/auth/index.ts'
+import type { TenantInfo } from '@ragagent/shared-chat/api/tenant/index.ts'
 import { tText } from '@ragagent/shared-utils/activeI18n'
-import { reloadFontFromStorage } from '../composables/useFont.ts'
-import { reloadThemeFromStorage } from '../composables/useTheme.ts'
-import { resetMigrationLatch } from '../composables/preferenceStorage.ts'
-import { BUILTIN_QUICK_ANSWER_ID } from '../api/agent/index.ts'
+import { reloadFontFromStorage } from '@ragagent/shared-chat/composables/useFont.ts'
+import { reloadThemeFromStorage } from '@ragagent/shared-chat/composables/useTheme.ts'
+import { resetMigrationLatch } from '@ragagent/shared-chat/composables/preferenceStorage.ts'
+import { BUILTIN_QUICK_ANSWER_ID } from '@/api/agent/index.ts'
 import { useChatResourcesStore } from './chatResources.ts'
 import { useEditorResourcesStore } from './editorResources.ts'
 
@@ -322,7 +322,7 @@ export const useAuthStore = defineStore('auth', () => {
     // imported by very early modules in main.ts; a top-level api
     // import would tighten that graph unnecessarily.
     try {
-      const { getMyPendingInvitationCount } = await import('../api/tenant/invitations.ts')
+      const { getMyPendingInvitationCount } = await import('@ragagent/shared-chat/api/tenant/invitations.ts')
       const resp = await getMyPendingInvitationCount()
       // 统一外壳后 resp 即载荷；旧的 {data,success} 壳也容忍
       const data: any = (resp as any)?.data ?? resp
@@ -340,7 +340,7 @@ export const useAuthStore = defineStore('auth', () => {
   // flows or revokes would leave the sidebar switcher stale until reload.
   const refreshFromAuthMe = async (): Promise<boolean> => {
     try {
-      const { getCurrentUser } = await import('../api/auth/index.ts')
+      const { getCurrentUser } = await import('@ragagent/shared-chat/api/auth/index.ts')
       const response = await getCurrentUser()
       const u = response.user
       if (!response.user) return false
@@ -389,7 +389,7 @@ export const useAuthStore = defineStore('auth', () => {
     token: string,
   ): Promise<{ ok: boolean; tenantId?: number; tenantName?: string }> => {
     try {
-      const { acceptInvitationByToken } = await import('../api/tenant/invitations.ts')
+      const { acceptInvitationByToken } = await import('@ragagent/shared-chat/api/tenant/invitations.ts')
       const resp = await acceptInvitationByToken(token)
       // 统一外壳后 resp 即载荷；旧的 {data,success} 壳也容忍
       const data: any = (resp as any)?.data ?? resp

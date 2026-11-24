@@ -1,4 +1,4 @@
-import type { RuntimeTask } from '@ragagent/shared-chat/api/system/index.ts'
+import type { RuntimeTask } from '@/api/system/index.ts'
 
 // Cursor anchors can fall back to an earlier still-live task when queue state
 // changes between requests. That deliberately favors continuing the list over

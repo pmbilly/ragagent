@@ -324,8 +324,8 @@ import { ref, watch, onMounted, computed } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import { extractTextRelations, fabriText, fabriTag, type Node, type Relation } from '@/api/initialization'
-import { useEditorResourcesStore } from '@ragagent/shared-chat/stores/editorResources.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useEditorResourcesStore } from '@/stores/editorResources.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 
 const { t } = useI18n()
 const authStore = useAuthStore()

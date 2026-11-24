@@ -1,4 +1,4 @@
-import type { CreateSkillPayload, SkillReference, UpdateSkillPayload } from '@ragagent/shared-chat/api/skills.ts'
+import type { CreateSkillPayload, SkillReference, UpdateSkillPayload } from '@/api/skills.ts'
 
 /**
  * 技能新建表单的**纯逻辑**（校验 + SKILL.md 预览 + 删除提示语料）。

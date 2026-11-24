@@ -212,7 +212,7 @@ import { useI18n } from 'vue-i18n'
 import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import type { TenantAPIKey, TenantAPIKeyCapability } from '@ragagent/shared-chat/api/tenant/index.ts'
-import { createPlatformAPIKey, deletePlatformAPIKey, listPlatformAPIKeys } from '@ragagent/shared-chat/api/system/index.ts'
+import { createPlatformAPIKey, deletePlatformAPIKey, listPlatformAPIKeys } from '@/api/system/index.ts'
 import {
   PLATFORM_API_KEY_CAPABILITY_GROUPS,
   SYSTEM_API_KEY_CAPABILITIES,

@@ -13,7 +13,7 @@ async function resolveMinter(): Promise<SignedUrlMinter> {
   if (defaultMinter) {
     return defaultMinter;
   }
-  const mod = await import('../api/knowledge-base/index.ts');
+  const mod = await import('../api/knowledge-media.ts');
   defaultMinter = mod.getSignedFileUrl as SignedUrlMinter;
   return defaultMinter;
 }

@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { getMessageList } from '@ragagent/shared-chat/api/chat/index.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { createSessionActivityState, type SessionActivity } from './sessionActivityState'
 
 export const useSessionActivityStore = defineStore('sessionActivity', () => {

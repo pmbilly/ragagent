@@ -374,8 +374,8 @@
                   :title="$t('agent.copy')">
                   <t-icon name="copy" />
                 </t-button>
-                <t-button size="small" variant="outline" shape="round" @click.stop="handleAddToKnowledge(event)"
-                  :title="$t('agent.addToKnowledgeBase')">
+                <t-button v-if="props.onAddToKnowledge" size="small" variant="outline" shape="round"
+                  @click.stop="handleAddToKnowledge(event)" :title="$t('agent.addToKnowledgeBase')">
                   <t-icon name="bookmark-add" />
                 </t-button>
                 <!-- Skill artifact download: only shown when the persisted
@@ -588,11 +588,8 @@ import { useChatCitationPopover } from '../../../composables/useChatCitationPopo
 import { useChatReferencesDrawer } from '../../../composables/useChatReferencesDrawer.ts';
 import type { KnowledgeReferenceLike, ReferenceHighlightTarget } from '../../../utils/referenceSources.ts';
 import { resolveCitationChunkId } from '../../../utils/citationMarkdown.ts';
-import { getWikiPage, type WikiPage } from '../../../api/wiki/index.ts';
+import { getWikiPage, type WikiPage } from '../../../api/wiki-page.ts';
 import { MessagePlugin } from 'tdesign-vue-next';
-import { useUIStore } from '../../../stores/ui.ts';
-import { useSettingsStore } from '../../../stores/settings.ts';
-import { useAuthStore } from '../../../stores/auth.ts';
 import { useI18n } from 'vue-i18n';
 import { tText } from '@ragagent/shared-utils/activeI18n';
 import { hydrateProtectedFileImages, clearProtectedFileFailureCache, sanitizeMarkdownHTML } from '../../../utils/security.ts';
@@ -637,9 +634,6 @@ const getToolIconName = getAgentToolIconName;
 
 const router = useRouter();
 const route = useRoute();
-const uiStore = useUIStore();
-const settingsStore = useSettingsStore();
-const authStore = useAuthStore();
 const { t } = useI18n();
 
 const TOOL_NAME_KEYS: Record<string, string> = {
@@ -899,6 +893,10 @@ const props = defineProps<{
   suppressThinking?: boolean;
   ragMode?: boolean;
   followUpLoading?: boolean;
+  /** 解析「当前知识库 id」：console 用 store 提供，挂件不传（回落到会话事件里的命中）。 */
+  resolveKnowledgeBaseId?: () => string;
+  /** 保存到知识库：console 打开手工编辑器；挂件不传则该入口不渲染。 */
+  onAddToKnowledge?: (payload: { title: string; content: string }) => void;
 }>();
 
 const emit = defineEmits<{
@@ -2234,13 +2232,9 @@ const getKbIdForWiki = (slug: string): string => {
     }
   }
 
-  // Fallbacks
-  const selectedKbs = settingsStore.getSelectedKnowledgeBases();
-  if (selectedKbs && selectedKbs.length > 0) return selectedKbs[0];
-
-  if (authStore.knowledgeBases && authStore.knowledgeBases.length > 0) {
-    return authStore.knowledgeBases[0].id;
-  }
+  // Fallbacks：宿主注入的当前知识库（console 传 settings/auth 商店；挂件不传）
+  const hostKbId = props.resolveKnowledgeBaseId?.();
+  if (hostKbId) return hostKbId;
 
   return '';
 };
@@ -3009,12 +3003,7 @@ const handleAddToKnowledge = (answerEvent: any) => {
   const manualContent = buildManualMarkdown(question, content);
   const manualTitle = formatManualTitle(question);
 
-  uiStore.openManualEditor({
-    mode: 'create',
-    title: manualTitle,
-    content: manualContent,
-    status: 'draft',
-  });
+  props.onAddToKnowledge?.({ title: manualTitle, content: manualContent });
 
   MessagePlugin.info(t('agentStream.saveToKb.editorOpened'));
 };

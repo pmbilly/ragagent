@@ -74,7 +74,7 @@ import CreateTenantDialog from '@/components/CreateTenantDialog.vue'
 import MyInvitationsDialog from '@/components/MyInvitationsDialog.vue'
 import { logout as logoutApi } from '@ragagent/shared-chat/api/auth/index.ts'
 import type { TenantInfo } from '@ragagent/shared-chat/api/tenant/index.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 
 const router = useRouter()
 const authStore = useAuthStore()

@@ -1,7 +1,7 @@
 // @ts-nocheck
 <script setup lang="ts">
 import { ref, shallowRef, watch, onMounted, onUnmounted, nextTick, defineAsyncComponent } from 'vue';
-import { previewKnowledgeFile } from '../api/knowledge-base/index.ts';
+import { previewKnowledgeFile } from '../api/knowledge-media.ts';
 import { getSignedMediaUrl } from '../utils/signedMedia.ts';
 import { previewTemporaryAttachment } from '../api/chat/temporary-attachments.ts';
 import { downloadArtifact } from '../api/chat/index.ts';

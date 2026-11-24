@@ -149,10 +149,10 @@ import { ref, computed, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { Icon as TIcon, Tooltip as TTooltip } from 'tdesign-vue-next';
-import { type CustomAgent, BUILTIN_QUICK_ANSWER_ID, BUILTIN_SMART_REASONING_ID } from '@ragagent/shared-chat/api/agent/index.ts';
+import { type CustomAgent, BUILTIN_QUICK_ANSWER_ID, BUILTIN_SMART_REASONING_ID } from '@/api/agent/index.ts';
 import AgentAvatar from '@/components/AgentAvatar.vue';
 import { getRootZoom, rectToCssPx, cssViewportSize } from '@/utils/zoom';
-import { type ModelConfig } from '@ragagent/shared-chat/api/model/index.ts';
+import { type ModelConfig } from '@/api/model/index.ts';
 import {
   getAgentNotReadyReasonKeys,
   resolveAgentNotReadySection,
@@ -160,7 +160,7 @@ import {
   type AgentNotReadyReasonKey,
 } from '@/utils/agent-readiness';
 import { formatLocalizedList } from '@/utils/format-list';
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
+import { useChatResourcesStore } from '@/stores/chatResources.ts';
 import {
   isAgentWebSearchEnabled,
   isAgentWebSearchReady,

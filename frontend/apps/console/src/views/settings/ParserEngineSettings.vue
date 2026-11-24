@@ -361,8 +361,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useUIStore } from '@/stores/ui.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { MessagePlugin } from 'tdesign-vue-next'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import {
@@ -372,7 +372,7 @@ import {
   checkParserEngines,
   type ParserEngineInfo,
   type ParserEngineConfig,
-} from '@ragagent/shared-chat/api/system/index.ts'
+} from '@/api/system/index.ts'
 
 const { t } = useI18n()
 const uiStore = useUIStore()

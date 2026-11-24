@@ -1,5 +1,5 @@
-import type { CustomAgentConfig } from '@ragagent/shared-chat/api/agent/index.ts'
-import type { ModelConfig } from '@ragagent/shared-chat/api/model/index.ts'
+import type { CustomAgentConfig } from '@/api/agent/index.ts'
+import type { ModelConfig } from '@/api/model/index.ts'
 
 export type AgentNotReadyReasonKey = 'summary_model' | 'rerank_model' | 'allowedTools'
 

@@ -249,7 +249,7 @@ import {
   type TenantMember,
   type TenantRole,
 } from '@ragagent/shared-chat/api/tenant/members.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { useI18n } from 'vue-i18n'
 import { useRoleLabel, useHomeTenant } from '@/composables/useRoleLabel'
 import {

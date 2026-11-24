@@ -18,6 +18,8 @@
                 <RagPipelineProgress :session="session" :embedded-mode="embeddedMode" />
                 <AgentStreamDisplay v-if="session.isAgentMode" :session="session" :session-id="sessionId"
                     :user-query="userQuery" :rag-mode="true" :follow-up-loading="followUpLoading"
+                    :resolve-knowledge-base-id="resolveKnowledgeBaseId"
+                    :on-add-to-knowledge="onAddToKnowledge"
                     @render-complete-change="emit('render-complete-change', $event)" />
             </div>
             <template v-else>
@@ -30,6 +32,8 @@
                 <docInfo v-if="session.knowledgeReferences?.length" :session="session"></docInfo>
                 <AgentStreamDisplay :session="session" :session-id="sessionId" :user-query="userQuery"
                     v-if="session.isAgentMode" :follow-up-loading="followUpLoading"
+                    :resolve-knowledge-base-id="resolveKnowledgeBaseId"
+                    :on-add-to-knowledge="onAddToKnowledge"
                     @render-complete-change="emit('render-complete-change', $event)" />
             </template>
             <deepThink :deepSession="session" v-if="session.showThink && !session.isAgentMode"></deepThink>
@@ -126,7 +130,9 @@ import {
 } from '@ragagent/shared-chat/utils/sandboxArtifactRefs.ts';
 import { useI18n } from 'vue-i18n';
 import { MessagePlugin } from 'tdesign-vue-next';
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
+import { useUIStore } from '@/stores/ui.ts';
+import { useSettingsStore } from '@/stores/settings.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 import {
     buildManualMarkdown,
     formatManualTitle,
@@ -162,6 +168,25 @@ const mentionTagIcon = (item) => {
 const emit = defineEmits(['scroll-bottom', 'render-complete-change'])
 const { t } = useI18n()
 const uiStore = useUIStore();
+const settingsStore = useSettingsStore();
+const authStore = useAuthStore();
+
+/** 引用弹层要用的「当前知识库」：沿用会话设置，其次取首个已授权知识库。 */
+const resolveKnowledgeBaseId = () => {
+    const selected = settingsStore.getSelectedKnowledgeBases?.() ?? [];
+    if (selected.length > 0) return selected[0];
+    return authStore.knowledgeBases?.[0]?.id || '';
+};
+
+/** 保存回答到知识库：打开 console 的手工编辑器（挂件不提供该入口）。 */
+const onAddToKnowledge = (payload) => {
+    uiStore.openManualEditor({
+        mode: 'create',
+        title: payload.title,
+        content: payload.content,
+        status: 'draft',
+    });
+};
 let parentMd = ref()
 const { float: citationFloat, rebind: rebindCitations, cancelClose: cancelCitationClose, scheduleClose: scheduleCitationClose } = useChatCitationPopover(parentMd, {
     getKnowledgeReferences: () => props.session?.knowledgeReferences,

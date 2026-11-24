@@ -94,9 +94,9 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
+import { useUIStore } from '@/stores/ui.ts'
 import { listVectorStores, type VectorStoreEntity } from '@/api/vector-store'
-import type { VectorStoreSource, VectorStoreStatus } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import type { VectorStoreSource, VectorStoreStatus } from '@/api/knowledge-base/index.ts'
 import VectorStoreBadge from '@/components/VectorStoreBadge.vue'
 
 const props = defineProps<{

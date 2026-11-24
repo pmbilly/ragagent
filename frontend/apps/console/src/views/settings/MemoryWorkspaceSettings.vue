@@ -203,9 +203,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
 import ModelSelector from '@/components/ModelSelector.vue'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
-import { getTenantMemoryConfig, updateTenantMemoryConfig, type MemoryConfig } from '@ragagent/shared-chat/api/memory.ts'
+import { useAuthStore } from '@/stores/auth.ts'
+import { useUIStore } from '@/stores/ui.ts'
+import { getTenantMemoryConfig, updateTenantMemoryConfig, type MemoryConfig } from '@/api/memory.ts'
 
 const { t } = useI18n()
 const authStore = useAuthStore()

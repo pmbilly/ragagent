@@ -1,7 +1,7 @@
 import { ref, watch, onMounted, computed } from 'vue'
-import { knowledgeSemanticSearch } from '@ragagent/shared-chat/api/knowledge-base/index.ts'
+import { knowledgeSemanticSearch } from '@/api/knowledge-base/index.ts'
 import { searchMessages, type MessageSearchGroupItem } from '@/api/chat-history'
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts'
+import { useChatResourcesStore } from '@/stores/chatResources.ts'
 import { useMenuStore } from '@/stores/menu'
 
 export interface CmdkKb {

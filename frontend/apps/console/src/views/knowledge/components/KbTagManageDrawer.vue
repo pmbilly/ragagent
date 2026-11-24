@@ -215,7 +215,7 @@ import {
   createKnowledgeBaseTag,
   updateKnowledgeBaseTag,
   deleteKnowledgeBaseTag,
-} from '@ragagent/shared-chat/api/knowledge-base/index.ts';
+} from '@/api/knowledge-base/index.ts';
 
 type TagRow = {
   id: string;

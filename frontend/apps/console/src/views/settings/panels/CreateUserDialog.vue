@@ -112,7 +112,7 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from
 import { MessagePlugin } from 'tdesign-vue-next'
 import type { FormInstanceFunctions, FormRule } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { createSystemUser, type CreateSystemUserRequest } from '@ragagent/shared-chat/api/system/index.ts'
+import { createSystemUser, type CreateSystemUserRequest } from '@/api/system/index.ts'
 import { getAuthConfig } from '@ragagent/shared-chat/api/auth/index.ts'
 import { copyWithToast } from '@ragagent/shared-chat/utils/clipboard.ts'
 import { newPasswordRules } from '@/utils/passwordPolicy'

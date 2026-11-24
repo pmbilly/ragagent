@@ -20,7 +20,7 @@ import { initTheme } from "@ragagent/shared-chat/composables/useTheme.ts";
 import { initFont } from "@ragagent/shared-chat/composables/useFont.ts";
 import { installTDesignIconOfflineGuard } from "@ragagent/shared-chat/utils/tdesign-icon-offline.ts";
 import { installAutofillGuard } from "@/utils/disable-autofill";
-import { useAuthStore } from "@ragagent/shared-chat/stores/auth.ts";
+import { useAuthStore } from "@/stores/auth.ts";
 
 // 必须在 Vue 组件挂载之前执行，避免 tdesign-icons 运行时请求 tdesign.gtimg.com
 installTDesignIconOfflineGuard();

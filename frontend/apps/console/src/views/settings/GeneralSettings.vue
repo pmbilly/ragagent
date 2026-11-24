@@ -144,8 +144,8 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { useSettingsStore } from '@ragagent/shared-chat/stores/settings.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useSettingsStore } from '@/stores/settings.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { useTheme, type ThemeMode } from '@ragagent/shared-chat/composables/useTheme.ts'
 import {
   useFont,

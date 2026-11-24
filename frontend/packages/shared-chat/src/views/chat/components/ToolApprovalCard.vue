@@ -73,7 +73,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useI18n } from 'vue-i18n'
-import { resolveToolApproval } from '../../../api/mcp-service.ts'
+import { resolveToolApproval } from '../../../api/mcp-approval.ts'
 import { resolveEmbedToolApproval } from '../../../api/embed/index.ts'
 
 const props = defineProps<{

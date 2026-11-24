@@ -196,7 +196,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { getSystemInfo, type SystemInfo } from '@ragagent/shared-chat/api/system/index.ts'
+import { getSystemInfo, type SystemInfo } from '@/api/system/index.ts'
 import { useI18n } from 'vue-i18n'
 
 const { t, locale } = useI18n()

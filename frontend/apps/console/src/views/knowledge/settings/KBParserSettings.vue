@@ -68,9 +68,9 @@
 <script setup lang="ts">
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { type ParserEngineInfo } from '@ragagent/shared-chat/api/system/index.ts'
-import { useEditorResourcesStore } from '@ragagent/shared-chat/stores/editorResources.ts'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
+import { type ParserEngineInfo } from '@/api/system/index.ts'
+import { useEditorResourcesStore } from '@/stores/editorResources.ts'
+import { useUIStore } from '@/stores/ui.ts'
 import { normalizeKbParserRules, type KbParserEngineRule } from '@/utils/parserEngineRules'
 import { storeToRefs } from 'pinia'
 

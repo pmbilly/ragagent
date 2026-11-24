@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getChunkByIdOnly } from '../api/knowledge-base/index.ts'
+import { getChunkByIdOnly } from '../api/knowledge-media.ts'
 import { getEmbedChunkById } from '../api/embed/index.ts'
 import { resolveCitationChunkId, type CitationKnowledgeRef } from '../utils/citationMarkdown.ts'
 import {

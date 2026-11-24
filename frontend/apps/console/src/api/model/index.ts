@@ -1,4 +1,4 @@
-import { get, post, postUpload, put, del } from '../../utils/request';
+import { get, post, postUpload, put, del } from '@ragagent/shared-chat/utils/request.ts';
 import { tText } from '@ragagent/shared-utils/activeI18n'
 import { ModelInUseError, modelInUseErrorFromRequest } from './modelUsage'
 

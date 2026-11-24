@@ -2,7 +2,7 @@
  * Pure helpers for the SystemAdmin create-user dialog.
  */
 
-import type { CreateSystemUserResult } from "@ragagent/shared-chat/api/system/index.ts"
+import type { CreateSystemUserResult } from "@/api/system/index.ts"
 
 export type CreateUserIdentity = {
   username: string

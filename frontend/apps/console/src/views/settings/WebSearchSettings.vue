@@ -325,14 +325,14 @@ import {
   type WebSearchProviderEntity,
   type WebSearchProviderTypeInfo,
   type WebSearchCredentialField,
-} from '@ragagent/shared-chat/api/web-search-provider.ts'
+} from '@/api/web-search-provider.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import CredentialResource, {
   type CredentialFieldDef,
   type CredentialResourceApi,
 } from '@/components/credentials/CredentialResource.vue'
 import { useConfirmDelete } from '@/components/settings/useConfirmDelete'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { providerLogo } from './providerLogos'
 
 const { t } = useI18n()

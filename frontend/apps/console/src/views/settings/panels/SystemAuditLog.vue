@@ -178,11 +178,11 @@ import {
   type AuditAction,
   type AuditLog,
   type AuditOutcome,
-} from '@ragagent/shared-chat/api/system/index.ts'
+} from '@/api/system/index.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 import { AUDIT_ACTION_I18N_ROOTS } from '@/i18n/auditActionRegistry'
 import { auditActionLabel } from '@/i18n/auditActionLabel'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 
 interface AuditDetailField {
   key: string

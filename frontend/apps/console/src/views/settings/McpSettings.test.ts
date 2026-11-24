@@ -27,10 +27,10 @@ async function fixture(update: () => Promise<void> = async () => {}, admin = tru
     require(name: string) {
       if (name === 'vue') return require('vue')
       if (name === 'vue-i18n') return { useI18n: () => ({ t: (key: string) => key }) }
-      if (name === '@ragagent/shared-chat/stores/auth.ts') return { useAuthStore: () => ({ hasRole: () => admin }) }
+      if (name === '@/stores/auth.ts') return { useAuthStore: () => ({ hasRole: () => admin }) }
       if (name === '@/components/settings/useConfirmDelete') return { useConfirmDelete: () => (data: unknown) => deletes.push(data) }
       if (name === 'tdesign-vue-next') return { MessagePlugin: { success() {}, error: (message: string) => errors.push(message) } }
-      if (name === '@ragagent/shared-chat/api/mcp-service.ts') return {
+      if (name === '@/api/mcp-service.ts') return {
         listMCPServices: async () => [service],
         updateMCPService: async (id: string, data: unknown) => { calls.push({ id, data }); await update() },
       }

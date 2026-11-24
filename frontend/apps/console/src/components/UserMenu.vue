@@ -205,8 +205,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts'
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts'
+import { useUIStore } from '@/stores/ui.ts'
+import { useAuthStore } from '@/stores/auth.ts'
 import { MessagePlugin } from 'tdesign-vue-next'
 import type { MembershipInfo } from '@ragagent/shared-chat/api/auth/index.ts'
 import { getCurrentUser, logout as logoutApi, userInfoFromApi } from '@ragagent/shared-chat/api/auth/index.ts'

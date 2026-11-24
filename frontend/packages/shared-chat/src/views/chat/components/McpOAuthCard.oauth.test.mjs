@@ -7,7 +7,12 @@ import test from 'node:test'
 const here = dirname(fileURLToPath(import.meta.url))
 const cardSource = readFileSync(join(here, 'McpOAuthCard.vue'), 'utf8')
 const settingsSource = readFileSync(join(here, '../../../../../../apps/console/src/views/settings/components/McpServiceDialog.vue'), 'utf8')
-const apiSource = readFileSync(join(here, '../../../api/mcp-service.ts'), 'utf8')
+const apiSource = readFileSync(join(here, '../../../api/mcp-approval.ts'), 'utf8')
+// 设置页用的授权状态接口在 console 侧（共享包只保留会话内审批所需的最小面）
+const settingsApiSource = readFileSync(
+  join(here, '../../../../../../apps/console/src/api/mcp-service.ts'),
+  'utf8',
+)
 
 test('in-chat OAuth polling is bound to the newly opened authorization attempt', () => {
   assert.match(cardSource, /authorization\.authorizationAttempt/)
@@ -45,7 +50,7 @@ test('settings distinguishes refreshable tokens from usable authorization', () =
   assert.match(settingsSource, /getMCPOAuthAuthorizationStatus\(currentService\.value\.id\)/)
   assert.match(settingsSource, /savedService\.value \?\? props\.service/)
   assert.match(settingsSource, /oauthTokenState === 'refreshable'/)
-  assert.match(apiSource, /state: data\?\.state \?\? 'reauth_required'/)
+  assert.match(settingsApiSource, /state: data\?\.state \?\? 'reauth_required'/)
 })
 
 test('settings wizard requires a synchronized directory before save', () => {

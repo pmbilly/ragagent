@@ -1,5 +1,5 @@
-import type { CustomAgentConfig } from '@ragagent/shared-chat/api/agent/index.ts'
-import type { PromptTemplate, PromptTemplatesConfig } from '@ragagent/shared-chat/api/system/index.ts'
+import type { CustomAgentConfig } from '@/api/agent/index.ts'
+import type { PromptTemplate, PromptTemplatesConfig } from '@/api/system/index.ts'
 
 const systemTemplates = (config: CustomAgentConfig, templates: PromptTemplatesConfig) =>
   config.agentMode === 'smart-reasoning' ? templates.agentSystemPrompt || [] : templates.systemPrompt

@@ -590,10 +590,10 @@ import {
   listIMChannels, createIMChannel, updateIMChannel, deleteIMChannel, toggleIMChannel,
   getWeChatQRCode, pollWeChatQRCodeStatus, listAllIMChannels, listAgents,
   type IMChannelOverview, type CustomAgent,
-} from '@ragagent/shared-chat/api/agent/index.ts';
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
-import type { IMChannel } from '@ragagent/shared-chat/api/agent/index.ts';
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
+} from '@/api/agent/index.ts';
+import { useChatResourcesStore } from '@/stores/chatResources.ts';
+import type { IMChannel } from '@/api/agent/index.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 import SettingDrawer from '@/components/settings/SettingDrawer.vue';
 import IntegrationsAgentFilter from '@/components/IntegrationsAgentFilter.vue';
 import wecomLogo from '@/assets/img/im/wecom.svg';

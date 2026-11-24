@@ -5,11 +5,11 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import { onBeforeRouteUpdate } from 'vue-router';
 import { MessagePlugin } from "tdesign-vue-next";
-import { useSettingsStore } from '@ragagent/shared-chat/stores/settings.ts';
-import { useUIStore } from '@ragagent/shared-chat/stores/ui.ts';
+import { useSettingsStore } from '@/stores/settings.ts';
+import { useUIStore } from '@/stores/ui.ts';
 import { useMenuStore } from '@/stores/menu';
-import { listKnowledgeBases, searchKnowledge, batchQueryKnowledge, listKnowledgeTags } from '@ragagent/shared-chat/api/knowledge-base/index.ts';
-import { listMCPServices, type MCPService } from '@ragagent/shared-chat/api/mcp-service.ts';
+import { listKnowledgeBases, searchKnowledge, batchQueryKnowledge, listKnowledgeTags } from '@/api/knowledge-base/index.ts';
+import { listMCPServices, type MCPService } from '@/api/mcp-service.ts';
 import { stopSession } from '@ragagent/shared-chat/api/chat/index.ts';
 import type { SteerQueueItem } from '@/api/chat/steer';
 import { chatSubmitShortcut } from '@/utils/chatSubmitShortcut';
@@ -18,15 +18,15 @@ import MentionSelector from './MentionSelector.vue';
 import AgentSelector from './AgentSelector.vue';
 import { getCaretCoordinates } from '@/utils/caret';
 import { getRootZoom, rectToCssPx, cssViewportSize } from '@/utils/zoom';
-import { type ModelConfig } from '@ragagent/shared-chat/api/model/index.ts';
+import { type ModelConfig } from '@/api/model/index.ts';
 import {
   formatContextWindow,
   isDefaultContextWindow,
   effectiveContextWindow,
 } from '@/utils/contextWindow';
-import { type CustomAgent, BUILTIN_QUICK_ANSWER_ID, BUILTIN_SMART_REASONING_ID } from '@ragagent/shared-chat/api/agent/index.ts';
-import { useChatResourcesStore } from '@ragagent/shared-chat/stores/chatResources.ts';
-import { useEditorResourcesStore } from '@ragagent/shared-chat/stores/editorResources.ts';
+import { type CustomAgent, BUILTIN_QUICK_ANSWER_ID, BUILTIN_SMART_REASONING_ID } from '@/api/agent/index.ts';
+import { useChatResourcesStore } from '@/stores/chatResources.ts';
+import { useEditorResourcesStore } from '@/stores/editorResources.ts';
 import { useI18n } from 'vue-i18n';
 import AttachmentUpload, { type AttachmentFile } from './AttachmentUpload.vue';
 import {

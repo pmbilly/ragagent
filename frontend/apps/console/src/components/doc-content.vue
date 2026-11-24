@@ -13,7 +13,7 @@ import {
   updateDocumentChunk, listChunkRevisions, revertDocumentChunk, updateKnowledgeMetadata,
   updateKnowledgeSummary, regenerateKnowledgeSummary, upsertGeneratedQuestion, regenerateGeneratedQuestions, getKnowledgeDetails,
   KNOWLEDGE_CHUNK_PAGE_SIZE,
-} from "@ragagent/shared-chat/api/knowledge-base/index.ts";
+} from "@/api/knowledge-base/index.ts";
 import { MessagePlugin } from "tdesign-vue-next";
 import { sanitizeHTML, safeMarkdownToHTML, createSafeImage, isValidImageURL, hydrateProtectedFileImages, isValidURL, setSignedMediaResolver } from '@ragagent/shared-chat/utils/security.ts';
 import { isProtectedVideoHref } from '@ragagent/shared-chat/utils/protectedMedia.ts';
@@ -22,7 +22,7 @@ import { normalizeSpuriousTablePrefixes } from '@/utils/markdownTableNormalize';
 import { openMermaidFullscreen } from '@ragagent/shared-chat/utils/mermaidViewer.ts';
 import { diffWikiLines, type WikiDiffLine } from '@/utils/wikiLineDiff';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@ragagent/shared-chat/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth.ts';
 import DocumentPreview from '@ragagent/shared-chat/components/document-preview.vue';
 import KnowledgeProcessingTimeline from '@/components/knowledge-processing-timeline.vue';
 import { resolveKnowledgeDownloadFileName } from '@/views/knowledge/knowledgeDownloadFileName';

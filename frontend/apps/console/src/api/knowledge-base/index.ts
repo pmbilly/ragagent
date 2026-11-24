@@ -1,6 +1,6 @@
-import { get, post, put, del, postUpload, getDown } from "../../utils/request";
-import type { KnowledgeProcessOverrides } from '../../types/knowledgeProcess.ts';
-import type { AuditLog, AuditOutcome, ListAuditLogResponse } from '../tenant/audit-log.ts';
+import { get, post, put, del, postUpload, getDown } from "@ragagent/shared-chat/utils/request.ts";
+import type { KnowledgeProcessOverrides } from '@ragagent/shared-chat/types/knowledgeProcess.ts';
+import type { AuditLog, AuditOutcome, ListAuditLogResponse } from '@ragagent/shared-chat/api/tenant/audit-log.ts';
 
 export type KnowledgeBaseActivity = AuditLog;
 

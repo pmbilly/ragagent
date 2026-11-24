@@ -45,7 +45,7 @@ function mountResetRow() {
     'vue-i18n': { useI18n: () => ({ t: (key) => key }) },
     '@ragagent/shared-chat/api/auth/index.ts': { getAuthConfig: async () => ({ complexPasswordEnabled: true }) },
     '@/utils/passwordPolicy': { newPasswordRules: () => [] },
-    '@ragagent/shared-chat/api/system/index.ts': {
+    '@/api/system/index.ts': {
       resetUserPassword: (body) => new Promise((resolve, reject) => requests.push({ body, resolve, reject })),
     },
   })
