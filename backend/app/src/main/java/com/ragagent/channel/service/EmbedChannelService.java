@@ -9,10 +9,10 @@ import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.repository.EmbedChannelRepository;
 import com.ragagent.channel.support.ChannelAuthModes;
+import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
-import com.ragagent.channel.support.SsoCustomerToken;
 import com.ragagent.framework.config.DeploymentProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
@@ -357,7 +357,7 @@ public class EmbedChannelService {
      * 换票验签用的渠道密钥视图（实体里是密文，这里解密出明文两把与旧钥到期时刻）。
      * 公开路径专用：解密失败按未配置处理，不把密钥基础设施问题变成 500。
      */
-    public SsoCustomerToken.SecretView ssoSecretView(EmbedChannelEntity ch) {
+    public CustomerIdentityToken.SecretView ssoSecretView(EmbedChannelEntity ch) {
         return secretCodec.viewOf(ch);
     }
 

@@ -1,7 +1,7 @@
 package com.ragagent.channel.service;
 
 import com.ragagent.channel.domain.EmbedChannelEntity;
-import com.ragagent.channel.support.SsoCustomerToken;
+import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.framework.security.CryptoService;
 import com.ragagent.framework.security.LogSanitizer;
 import org.slf4j.Logger;
@@ -52,9 +52,9 @@ public class EmbedSecretCodec {
     /**
      * 换票验签用的密钥视图：宽容解密（解不开/明文行按未配置），渠道 id 与旧钥到期时刻随行。
      */
-    public SsoCustomerToken.SecretView viewOf(EmbedChannelEntity channel) {
+    public CustomerIdentityToken.SecretView viewOf(EmbedChannelEntity channel) {
         String channelId = channel.getId() == null ? "" : channel.getId();
-        return new SsoCustomerToken.SecretView(
+        return new CustomerIdentityToken.SecretView(
                 channelId,
                 lenientDecrypt(channelId, channel.getSsoSecret(), "sso_secret"),
                 lenientDecrypt(channelId, channel.getSsoSecretPrev(), "sso_secret_prev"),

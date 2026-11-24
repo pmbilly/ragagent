@@ -4,9 +4,9 @@ import com.ragagent.channel.api.EmbedSessionOps;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;
-import com.ragagent.channel.support.SsoCustomerToken;
 import com.ragagent.customer.api.CustomerAccountPort;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
@@ -95,11 +95,12 @@ final class EmbedChannelPublicOps {
         if (customerToken.isEmpty()) {
             return EmbedChannelController.plainError(400, "customer token is required");
         }
-        var payload = SsoCustomerToken.verify(service.ssoSecretView(ch), customerToken);
-        if (payload.isEmpty()) {
+        var verification = CustomerIdentityToken.verify(service.ssoSecretView(ch), customerToken);
+        if (verification.payload() == null) {
             return EmbedChannelController.plainError(401, "invalid customer token");
         }
-        String customerId = customerAccountPort.ensure(ch.getTenantId(), payload.get().subject(), payload.get().displayName(), payload.get().avatar());
+        String customerId = customerAccountPort.ensure(ch.getTenantId(), verification.payload().subject(),
+                verification.payload().displayName(), verification.payload().avatar());
         EmbedChannelService.IssueResult result;
         try {
             result = service.issueSessionToken(ch.getId(), customerId);
@@ -115,8 +116,10 @@ final class EmbedChannelPublicOps {
         if (customerToken.isEmpty()) {
             return "";
         }
-        var payload = SsoCustomerToken.verify(service.ssoSecretView(ch), customerToken);
-        return payload.map(item -> customerAccountPort.ensure(ch.getTenantId(), item.subject(), item.displayName(), item.avatar())).orElse("");
+        var verification = CustomerIdentityToken.verify(service.ssoSecretView(ch), customerToken);
+        return verification.payload() == null ? "" : customerAccountPort.ensure(ch.getTenantId(),
+                verification.payload().subject(), verification.payload().displayName(),
+                verification.payload().avatar());
     }
 
     private static String readCustomerToken(String rawBody) {

@@ -8,9 +8,8 @@ import com.ragagent.channel.mapper.EmbedChannelMapper;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedSecretCodec;
 import com.ragagent.channel.service.EmbedSsoSecretOps;
-import com.ragagent.channel.support.SsoCustomerToken;
+import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.framework.security.CryptoService;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
@@ -138,7 +137,7 @@ class EmbedChannelPersistenceTest {
     void rotateUnderSystemKeyEncryptsAtRestAndKeepsRotationWindow() {
         CryptoService.installAesKey(AES_KEY);
         EmbedChannelEntity e = newChannel();
-        e.setSsoSecret("es_old_plain");
+        e.setSsoSecret("es_old_plain-0123456789abcdef0123456789abcd");
         mapper.insertChannel(e);
 
         EmbedSsoSecretOps.RotationResult result = ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
@@ -151,20 +150,19 @@ class EmbedChannelPersistenceTest {
         assertThat((String) row.get("sso_secret")).startsWith("enc:v1:");
         assertThat((String) row.get("sso_secret_prev")).startsWith("enc:v1:");
         assertThat(codec.decryptStrict((String) row.get("sso_secret_prev"), "sso_secret_prev"))
-                .isEqualTo("es_old_plain");
+                .isEqualTo("es_old_plain-0123456789abcdef0123456789abcd");
         assertThat(row.get("sso_secret_prev_expires_at")).isNotNull();
 
         EmbedChannelEntity loaded = mapper.getById(e.getId());
-        long now = Instant.now().getEpochSecond();
         // 旧密钥在过渡窗口内仍可验签（即使轮换前它是明文行）
-        assertThat(SsoCustomerToken.verify(channelService.ssoSecretView(loaded),
-                SsoCustomerToken.sign("es_old_plain", e.getId(),
-                        "{\"sub\":\"u-1\",\"iat\":" + now + "}"))).isPresent();
+        assertThat(CustomerIdentityToken.verify(channelService.ssoSecretView(loaded),
+                CustomerIdentityToken.sign("es_old_plain-0123456789abcdef0123456789abcd", e.getId(), "u-1", "", 300)).payload())
+                .isNotNull();
         // 新密钥可验签；实体里读到的是密文
         assertThat(loaded.getSsoSecret()).startsWith("enc:v1:");
-        assertThat(SsoCustomerToken.verify(channelService.ssoSecretView(loaded),
-                SsoCustomerToken.sign(result.ssoSecret(), e.getId(),
-                        "{\"sub\":\"u-1\",\"iat\":" + now + "}"))).isPresent();
+        assertThat(CustomerIdentityToken.verify(channelService.ssoSecretView(loaded),
+                CustomerIdentityToken.sign(result.ssoSecret(), e.getId(), "u-1", "", 300)).payload())
+                .isNotNull();
         Integer rotated = jdbc.queryForObject(
                 "SELECT COUNT(1) FROM audit_logs WHERE action = 'embed_channel.sso_secret_rotated' "
                         + "AND target_id = ?",
@@ -224,13 +222,12 @@ class EmbedChannelPersistenceTest {
     void plaintextCurrentIsUnusableUnderSystemKey() {
         CryptoService.installAesKey(AES_KEY);
         EmbedChannelEntity e = newChannel();
-        e.setSsoSecret("es_plain");
+        e.setSsoSecret("es_plain-0123456789abcdef0123456789abcdef");
         mapper.insertChannel(e);
 
-        long now = Instant.now().getEpochSecond();
-        assertThat(SsoCustomerToken.verify(channelService.ssoSecretView(mapper.getById(e.getId())),
-                SsoCustomerToken.sign("es_plain", e.getId(),
-                        "{\"sub\":\"u-1\",\"iat\":" + now + "}"))).isEmpty();
+        assertThat(CustomerIdentityToken.verify(channelService.ssoSecretView(mapper.getById(e.getId())),
+                CustomerIdentityToken.sign("es_plain-0123456789abcdef0123456789abcdef", e.getId(), "u-1", "", 300)).payload())
+                .isNull();
     }
 
     @Test

@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
  * SSO 签名密钥的生命周期：轮换、吊销与回显。
  *
  * <p>单独成类有两个原因：① {@link EmbedChannelService} 已接近大文件棘轮上限，密钥生命周期
- * 与"渠道配置"是两件事；② 这块语义集中在 {@link com.ragagent.channel.support.SsoCustomerToken}
- * 的验签窗口上，改动时应当只影响这一处。</p>
+ * 与"渠道配置"是两件事；② 这块语义集中在
+ * {@link com.ragagent.channel.support.CustomerIdentityToken} 的验签窗口上，改动时应当只影响这一处。</p>
  *
  * <h2>存储口径</h2>
  * <p>两把密钥经 {@link EmbedSecretCodec} 加密落库：轮换时新密钥加密写入、旧密钥密文**原样**

@@ -8,8 +8,8 @@ import com.ragagent.agent.fixtures.ContractJson;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.domain.EmbedTokenStore.SessionBinding;
+import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.channel.support.EmbedTokens;
-import com.ragagent.channel.support.SsoCustomerToken;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -333,9 +333,7 @@ class EmbedContractTest {
     private void customerFace(String cid, String ea, String origin, String ssoSecret,
                               String sigMain) throws Exception {
         // 宿主签名（参考实现同式）→ exchange 绑定客户
-        String customerToken = SsoCustomerToken.sign(ssoSecret, cid,
-                "{\"sub\":\"host-u-1\",\"name\":\"Alice\",\"iat\":"
-                        + java.time.Instant.now().getEpochSecond() + "}");
+        String customerToken = CustomerIdentityToken.sign(ssoSecret, cid, "host-u-1", "Alice", 300);
         MvcResult r = expect(200, post("/api/v1/embed/" + cid + "/exchange", null,
                         "{\"customerToken\":\"" + customerToken + "\"}")
                         .header("Authorization", ea).header("Origin", origin),
