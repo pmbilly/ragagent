@@ -985,7 +985,7 @@ const snippetScenarioHint = computed(() => {
 
 /** 登录模式非 anonymous（新表单按当前选择、编辑按渠道值）：公开凭据不可用。 */
 const identityModeSelected = computed(() =>
-  (drawerChannel.value?.authMode || form.value.authMode || 'anonymous') !== 'anonymous')
+  (form.value.authMode || drawerChannel.value?.authMode || 'anonymous') !== 'anonymous')
 
 // 身份模式切到公开凭据的瞬间强制回安全（选项已置灰，这里兜住程序化赋值）
 watch(identityModeSelected, (identity) => {
@@ -1107,8 +1107,12 @@ const saveForm = async () => {
   const switchingToRequired = form.value.authMode === 'required'
     && (drawerChannel.value?.authMode || 'anonymous') !== 'required'
   if (switchingToRequired && !requiredSwitchConfirmed.value) {
+    // 与全局 useConfirmDelete 同一结构：短标题 + 正文 + 警示主题 + 右上角关闭按钮
     const dialog = DialogPlugin.confirm({
-      header: t('embedPublish.authModeRequiredConfirm'),
+      header: t('embedPublish.authModeRequiredTitle'),
+      body: t('embedPublish.authModeRequiredConfirm'),
+      theme: 'warning',
+      closeBtn: true,
       confirmBtn: { content: t('common.confirm'), theme: 'danger' },
       cancelBtn: { content: t('common.cancel') },
       onConfirm: () => {
@@ -1273,7 +1277,8 @@ const revealedSso = ref(false)
 const ssoSecretValue = computed(() => ssoSecretPlain.value)
 
 /** 显示这块卡片的前提：登录模式不是「仅匿名访客」。 */
-const ssoVisible = computed(() => (drawerChannel.value?.authMode || 'anonymous') !== 'anonymous')
+// 表单先行：创建/编辑时切换「登录模式」即联动 SSO 卡片显隐，不必先保存
+const ssoVisible = computed(() => (form.value.authMode || 'anonymous') !== 'anonymous')
 
 /** 是否已配置：以服务端标记为准，否则保存后（列表行不带明文）会误显示「未生成」。 */
 const hasSsoSecret = computed(() => Boolean(drawerChannel.value?.hasSsoSecret || ssoSecretValue.value))

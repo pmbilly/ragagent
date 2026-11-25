@@ -2168,6 +2168,7 @@ export default {
     ssoRotateRevokeOk: 'Revoke now',
     ssoRotateRevokeConfirm: 'The new key takes effect immediately and no previous key is kept - hosts still using the old one fail verification right away. Continue?',
     ssoDroppedPreviousWarn: 'The earlier previous key was revoked immediately.',
+    authModeRequiredTitle: 'Switch to "required" login?',
     authModeRequiredConfirm: 'Switching to "required" signs out anonymous visitors and disables public-credential snippets. Switch now?',
     tabIframe: 'iframe',
     tabWidget: 'Widget',

@@ -4004,6 +4004,7 @@ export default {
     ssoRotateRevokeOk: '立即作废',
     ssoRotateRevokeConfirm: '新密钥立即生效且不保留旧密钥——所有还在用旧密钥的宿主马上验签失败，确认？',
     ssoDroppedPreviousWarn: '更早的旧密钥已立即作废。',
+    authModeRequiredTitle: '切换为「必须登录」？',
     authModeRequiredConfirm: '切到「必须登录」后：在线匿名访客会被要求登录，公开凭据的嵌入代码不再可用。确认切换？',
     tabIframe: 'iframe',
     tabWidget: '浮窗',

@@ -712,8 +712,7 @@ watch(headerTitle, (title) => {
   padding: 24px;
 
   &__icon {
-    width: 56px;
-    height: 56px;
+    width: 120px;
     opacity: 0.6;
   }
 

@@ -2168,6 +2168,7 @@ export default {
     ssoRotateRevokeOk: 'Revocar ahora',
     ssoRotateRevokeConfirm: 'La nueva clavetakes effect immediately and no previous key is kept - hosts still using the old one fail verification right away. Continue?',
     ssoDroppedPreviousWarn: 'La clave anterior fue revocada de inmediato.',
+    authModeRequiredTitle: '¿Cambiar al acceso «obligatorio»?',
     authModeRequiredConfirm: 'Al cambiar a "obligatorio", los visitantes anónimos deberán iniciar sesión y los fragmentos con token público dejan de funcionar. ¿Cambiar?',
     tabIframe: 'iframe',
     tabWidget: 'Widget',

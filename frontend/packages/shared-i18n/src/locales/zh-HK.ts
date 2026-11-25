@@ -2168,6 +2168,7 @@ export default {
     ssoRotateRevokeOk: '立即作廢',
     ssoRotateRevokeConfirm: '新密鑰立即生效且不保留舊密鑰——所有還在用舊密鑰的宿主馬上驗簽失敗，確認？',
     ssoDroppedPreviousWarn: '更早的舊密鑰已立即作廢。',
+    authModeRequiredTitle: '切換為「必須登入」？',
     authModeRequiredConfirm: '切到「必須登入」後：在線匿名訪客會被要求登入，公開憑證的嵌入代碼不再可用。確認切換？',
     tabIframe: 'iframe',
     tabWidget: 'Widget',

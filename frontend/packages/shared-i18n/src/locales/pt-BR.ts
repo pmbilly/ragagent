@@ -2168,6 +2168,7 @@ export default {
     ssoRotateRevokeOk: 'Revogar agora',
     ssoRotateRevokeConfirm: 'A nova chave vale imediatamente e nenhuma anterior é mantida - sites ainda na chave antiga falham na verificação na hora. Continuar?',
     ssoDroppedPreviousWarn: 'A chave anterior foi revogada imediatamente.',
+    authModeRequiredTitle: 'Mudar para login «obrigatório»?',
     authModeRequiredConfirm: 'Ao mudar para "obrigatório", visitantes anônimos deverão entrar e trechos com token público param de funcionar. Mudar agora?',
     tabIframe: 'iframe',
     tabWidget: 'Widget',

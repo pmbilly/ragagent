@@ -2168,6 +2168,7 @@ export default {
     ssoRotateRevokeOk: 'เพิกถอนทันที',
     ssoRotateRevokeConfirm: 'คีย์ใหม่มีผลทันทีและจะไม่เก็บคีย์เดิม เว็บไซต์ที่ยังใช้คีย์เก่าจะยืนยันลายเซ็นไม่ผ่านทันที ยืนยันหรือไม่?',
     ssoDroppedPreviousWarn: 'คีย์เดิมถูกเพิกถอนทันที',
+    authModeRequiredTitle: 'เปลี่ยนเป็นโหมดบังคับล็อกอิน?',
     authModeRequiredConfirm: 'เมื่อเปลี่ยนเป็น "บังคับล็อกอิน" ผู้เข้าชมที่ไม่ระบุตัวตนจะต้องล็อกอิน และโค้ดฝังที่ใช้โทเคนสาธารณะจะใช้ไม่ได้ เปลี่ยนเลยไหม?',
     tabIframe: 'iframe',
     tabWidget: 'Widget',
