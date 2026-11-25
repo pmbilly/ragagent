@@ -16,6 +16,10 @@
     "ModelCatalogPort": {
       "methods": 9,
       "reason": "模型目录（跨模块必要端口）；方法数略超，H6 评估"
+    },
+    "EmbedSessionCatalogPort": {
+      "methods": 10,
+      "reason": "embed 会话目录端口（创建/删除/列表/归属/句柄计数）；原 EmbedSessionOps 换名后落入端口预算，存量债务登记待拆窄"
     }
   },
   "rows": {

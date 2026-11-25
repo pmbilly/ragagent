@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  * 降级为 prev（不解密再加密）；更新走三列定向 UPDATE，不与并行的整行保存互相覆盖。</p>
  */
 @Component
-public class EmbedSsoSecretOps {
+public class EmbedSsoSecretService {
 
     /** 旧密钥的过渡窗口（秒）：默认 24 小时，够宿主完成无缝换钥；需要立刻切断走 {@link #revoke}。 */
     public static final long PREV_GRACE_SECONDS = 24 * 60 * 60L;
@@ -36,7 +36,7 @@ public class EmbedSsoSecretOps {
     private final EmbedSecretCodec secretCodec;
     private final AuditWritePort auditWritePort;
 
-    public EmbedSsoSecretOps(EmbedChannelService channels, EmbedChannelRepository repository,
+    public EmbedSsoSecretService(EmbedChannelService channels, EmbedChannelRepository repository,
                              EmbedSecretCodec secretCodec, AuditWritePort auditWritePort) {
         this.channels = channels;
         this.repository = repository;

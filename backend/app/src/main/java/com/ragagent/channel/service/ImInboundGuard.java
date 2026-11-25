@@ -22,9 +22,9 @@ import org.slf4j.LoggerFactory;
  * **随之搬家**——门面不再持有（这与停止链路不同：那里 `inflight` 表被协作者共享，
  * 只能传引用）。</p>
  */
-final class ImInboundGuardOps {
+final class ImInboundGuard {
 
-    private static final Logger log = LoggerFactory.getLogger(ImInboundGuardOps.class);
+    private static final Logger log = LoggerFactory.getLogger(ImInboundGuard.class);
 
     /** 消息去重标记的 TTL。 */
     private static final int DEDUP_TTL_SECONDS = 300;
@@ -61,7 +61,7 @@ final class ImInboundGuardOps {
     /** 限流的本地滑动窗口（Redis 故障时回落）。 */
     private final Map<String, List<Long>> rateWindows = new ConcurrentHashMap<>();
 
-    ImInboundGuardOps(ImRedisStore redisStore, int rateLimitWindowSec, int rateLimitMax) {
+    ImInboundGuard(ImRedisStore redisStore, int rateLimitWindowSec, int rateLimitMax) {
         this.redisStore = redisStore;
         this.rateLimitWindowSec = rateLimitWindowSec;
         this.rateLimitMax = rateLimitMax;

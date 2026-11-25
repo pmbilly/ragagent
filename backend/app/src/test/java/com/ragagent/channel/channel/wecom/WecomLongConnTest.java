@@ -44,18 +44,18 @@ class WecomLongConnTest {
     void decryptsPerMessageFile() throws Exception {
         byte[] plain = "文件内容".getBytes(StandardCharsets.UTF_8);
         byte[] encrypted = encryptCbc(plain, AES_KEY_43);
-        assertArrayEquals(plain, WecomSupport.decryptAesCbc(encrypted, AES_KEY_43));
+        assertArrayEquals(plain, WecomProtocol.decryptAesCbc(encrypted, AES_KEY_43));
 
         // 无有效填充（末字节 0）→ 原样返回
         byte[] key = Base64.getDecoder().decode(AES_KEY_43 + "=");
         byte[] noPadding = Arrays.copyOf(plain, 16);
         byte[] raw = encryptNoPadding(noPadding, key);
-        assertArrayEquals(noPadding, WecomSupport.decryptAesCbc(raw, AES_KEY_43));
+        assertArrayEquals(noPadding, WecomProtocol.decryptAesCbc(raw, AES_KEY_43));
 
         assertThrows(IllegalArgumentException.class,
-                () -> WecomSupport.decryptAesCbc(new byte[15], AES_KEY_43));
+                () -> WecomProtocol.decryptAesCbc(new byte[15], AES_KEY_43));
         assertThrows(IllegalArgumentException.class,
-                () -> WecomSupport.decryptAesCbc(new byte[16], "short"));
+                () -> WecomProtocol.decryptAesCbc(new byte[16], "short"));
     }
 
     // ── @提及剥离（有状态） ─────────────────────────────────────────────────

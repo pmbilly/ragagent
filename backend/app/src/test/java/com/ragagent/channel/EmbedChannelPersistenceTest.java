@@ -7,7 +7,7 @@ import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.mapper.EmbedChannelMapper;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedSecretCodec;
-import com.ragagent.channel.service.EmbedSsoSecretOps;
+import com.ragagent.channel.service.EmbedSsoSecretService;
 import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.framework.security.CryptoService;
 import java.time.OffsetDateTime;
@@ -46,7 +46,7 @@ class EmbedChannelPersistenceTest {
     @Autowired
     private EmbedChannelMapper mapper;
     @Autowired
-    private EmbedSsoSecretOps ssoSecretOps;
+    private EmbedSsoSecretService ssoSecretOps;
     @Autowired
     private EmbedSecretCodec codec;
     @Autowired
@@ -140,7 +140,7 @@ class EmbedChannelPersistenceTest {
         e.setSsoSecret("es_old_plain-0123456789abcdef0123456789abcd");
         mapper.insertChannel(e);
 
-        EmbedSsoSecretOps.RotationResult result = ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
+        EmbedSsoSecretService.RotationResult result = ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
 
         assertThat(result.ssoSecret()).startsWith("es_");
         assertThat(result.droppedPrevious()).isFalse();
@@ -178,7 +178,7 @@ class EmbedChannelPersistenceTest {
         mapper.insertChannel(e);
 
         ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
-        EmbedSsoSecretOps.RotationResult second = ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
+        EmbedSsoSecretService.RotationResult second = ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
 
         assertThat(second.droppedPrevious()).isTrue();
     }
@@ -237,7 +237,7 @@ class EmbedChannelPersistenceTest {
         e.setSsoSecret("es_old");
         mapper.insertChannel(e);
 
-        EmbedSsoSecretOps.RotationResult result = ssoSecretOps.rotate(TENANT, e.getId(), 86400L);
+        EmbedSsoSecretService.RotationResult result = ssoSecretOps.rotate(TENANT, e.getId(), 86400L);
 
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT sso_secret, sso_secret_prev FROM embed_channels WHERE id = ?", e.getId());

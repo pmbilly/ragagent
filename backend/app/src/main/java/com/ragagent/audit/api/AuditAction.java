@@ -45,7 +45,7 @@ public final class AuditAction {
     /** 客户启停。 */
     public static final String CUSTOMER_STATUS_CHANGED = "customer.status_changed";
 
-    // ── embed 渠道密钥（EmbedSsoSecretOps / 管理面） ──────────────
+    // ── embed 渠道密钥（EmbedSsoSecretService / 管理面） ──────────────
 
     /** 轮换 SSO 签名密钥：details 带 graceSeconds / droppedPrevious。 */
     public static final String EMBED_SSO_SECRET_ROTATED = "embed_channel.sso_secret_rotated";

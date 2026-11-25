@@ -21,18 +21,18 @@ import org.slf4j.LoggerFactory;
  * 先换 image_key（外部缓存仍在门面）。孤儿流惰性回收（STREAMS 流表留门面，
  * 测试直摸）。持门面回引取 http/token/region 等。
  */
-final class FeishuCardStreamOps {
+final class FeishuCardStreamer {
 
-    private static final Logger log = LoggerFactory.getLogger(FeishuCardStreamOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FeishuCardStreamer.class);
 
     private final FeishuTokenProvider tokens;
     private final HttpClient http;
     private final FeishuRegion region;
-    private final FeishuSendOps sendOps;
-    private final FeishuMediaOps mediaOps;
+    private final FeishuMessageSender sendOps;
+    private final FeishuMediaClient mediaOps;
 
-    FeishuCardStreamOps(FeishuTokenProvider tokens, HttpClient http, FeishuRegion region,
-                        FeishuSendOps sendOps, FeishuMediaOps mediaOps) {
+    FeishuCardStreamer(FeishuTokenProvider tokens, HttpClient http, FeishuRegion region,
+                        FeishuMessageSender sendOps, FeishuMediaClient mediaOps) {
         this.tokens = tokens;
         this.http = http;
         this.region = region;

@@ -34,9 +34,9 @@ import org.slf4j.LoggerFactory;
  * （门面不再持有）。消息回流走构造期注入的回调（门面传 {@code this::handleMessage}）——
  * 这是本簇唯一的出向依赖，且它是适配器工厂本来就需要的 msgHandler 语义。</p>
  */
-final class ImChannelRuntimeOps {
+final class ImChannelRuntime {
 
-    private static final Logger log = LoggerFactory.getLogger(ImChannelRuntimeOps.class);
+    private static final Logger log = LoggerFactory.getLogger(ImChannelRuntime.class);
 
     /** WS 长连接 leader 锁的 TTL。 */
     private static final int LEADER_TTL_SECONDS = 15;
@@ -65,7 +65,7 @@ final class ImChannelRuntimeOps {
     /** 订阅循环与重试调度的退出标志（停止时置位）。 */
     private final AtomicBoolean shuttingDown = new AtomicBoolean(false);
 
-    ImChannelRuntimeOps(ImChannelRepository channels, Map<String, ImTurnOrchestrator.ChannelState> channelStates,
+    ImChannelRuntime(ImChannelRepository channels, Map<String, ImTurnOrchestrator.ChannelState> channelStates,
             QaQueue qaQueue, ImRedisStore redisStore, RedisPubSub redisPubSub,
             BiConsumer<IncomingMessage, String> msgHandler) {
         this.channels = channels;

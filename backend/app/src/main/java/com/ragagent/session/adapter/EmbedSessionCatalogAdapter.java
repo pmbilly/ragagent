@@ -1,6 +1,6 @@
 package com.ragagent.session.adapter;
 
-import com.ragagent.channel.api.EmbedSessionOps;
+import com.ragagent.channel.api.EmbedSessionCatalogPort;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.EmbedVisitorSessionRow;
@@ -14,13 +14,13 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link EmbedSessionOps} 的会话域实现：owner 串规则、描述标记与查询口径都留在会话域内。
+ * {@link EmbedSessionCatalogPort} 的会话域实现：owner 串规则、描述标记与查询口径都留在会话域内。
  *
  * <p>语义与 embed 渠道的四处调用逐一对齐（会话归属查询、建访客会话 + 补 owner、
  * 渠道会话计数、访客会话投影映射）。</p>
  */
 @Component
-public class EmbedSessionOpsAdapter implements EmbedSessionOps {
+public class EmbedSessionCatalogAdapter implements EmbedSessionCatalogPort {
 
     /** 归属校验的扫描上限：与公开列表同一量级，足够覆盖单访客历史。 */
     private static final int VISITOR_SESSION_SCAN_LIMIT = 200;
@@ -28,7 +28,7 @@ public class EmbedSessionOpsAdapter implements EmbedSessionOps {
     private final SessionService sessionService;
     private final SessionRepository sessionRepository;
 
-    public EmbedSessionOpsAdapter(SessionService sessionService, SessionRepository sessionRepository) {
+    public EmbedSessionCatalogAdapter(SessionService sessionService, SessionRepository sessionRepository) {
         this.sessionService = sessionService;
         this.sessionRepository = sessionRepository;
     }

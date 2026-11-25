@@ -202,7 +202,7 @@ public class EmbedChannelService {
         ch.setWebhookUrl("");
         ch.setWebhookSecret("");
         // 身份模式渠道创建时自动生成 SSO 签名密钥（密文落库；明文经 reveal 端点按需取）
-        EmbedSsoSecretOps.ensureCreateSecret(ch, secretCodec);
+        EmbedSsoSecretService.ensureCreateSecret(ch, secretCodec);
         if (ch.getRateLimitPerMinute() <= 0) {
             ch.setRateLimitPerMinute(DEFAULT_RATE_PER_MINUTE);
         }
@@ -317,7 +317,7 @@ public class EmbedChannelService {
     /** update 的终局段：启用的身份模式必须有签名密钥；登录模式变化写审计。 */
     private void finalizeUpdate(long tenantId, EmbedChannelEntity ch, UpdateCommand cmd,
                                 String previousAuthMode) {
-        EmbedSsoSecretOps.requireEnabledSecret(ch);
+        EmbedSsoSecretService.requireEnabledSecret(ch);
         String normalizedBefore = ChannelAuthModes.normalize(previousAuthMode);
         String normalizedAfter = ChannelAuthModes.normalize(ch.getAuthMode());
         ch.setUpdatedAt(OffsetDateTime.now());

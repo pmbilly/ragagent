@@ -2,7 +2,7 @@ package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.channel.api.EmbedSessionOps;
+import com.ragagent.channel.api.EmbedSessionCatalogPort;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
@@ -44,10 +44,10 @@ public class EmbedChannelPublicController {
     private static final int MAX_HISTORY_SESSIONS = 50;
 
     private final EmbedChannelService service;
-    private final EmbedSessionOps embedSessionOps;
+    private final EmbedSessionCatalogPort embedSessionOps;
     private final CustomerAccountPort customerAccountPort;
 
-    public EmbedChannelPublicController(EmbedChannelService service, EmbedSessionOps embedSessionOps,
+    public EmbedChannelPublicController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionOps,
                                         CustomerAccountPort customerAccountPort) {
         this.service = service;
         this.embedSessionOps = embedSessionOps;
@@ -259,7 +259,7 @@ public class EmbedChannelPublicController {
         if (customerId.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
             return EmbedChannelSupport.plainError(400, "invalid embed visitor id");
         }
-        List<EmbedSessionOps.VisitorSessionRow> rows;
+        List<EmbedSessionCatalogPort.VisitorSessionRow> rows;
         try {
             rows = customerId.isEmpty()
                     ? embedSessionOps.visitorSessions(tenantId,
@@ -272,7 +272,7 @@ public class EmbedChannelPublicController {
             return EmbedChannelSupport.plainError(500, "failed to load sessions");
         }
         List<SessionItem> sessions = new ArrayList<>(rows.size());
-        for (EmbedSessionOps.VisitorSessionRow row : rows) {
+        for (EmbedSessionCatalogPort.VisitorSessionRow row : rows) {
             sessions.add(new SessionItem(row.id(), row.title() == null ? "" : row.title(),
                     row.updatedAt(), EmbedTokens.signHandle(ch, row.id())));
         }

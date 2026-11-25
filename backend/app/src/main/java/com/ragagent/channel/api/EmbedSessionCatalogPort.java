@@ -9,13 +9,13 @@ import java.util.List;
  * <p><b>为什么是端口</b>：embedchannel 此前直连 session 的 {@code SessionService}（域服务 ✗）、
  * {@code SessionRepository}（持久层 ✗）与 {@code Session} 实体 / {@code EmbedVisitorSessionRow}
  * 投影（实体出域 ✗），还要自己拼 {@code SessionOwnerIds.EMBED_SESSION_PREFIX} 的 owner 串 ✗。
- * 本端口把读写收回会话域实现（{@code session/api/EmbedSessionOpsAdapter}），调用方只 import 本端口与两个视图。</p>
+ * 本端口把读写收回会话域实现（{@code session/api/EmbedSessionCatalogAdapter}），调用方只 import 本端口与两个视图。</p>
  *
  * <p><b>分段说明</b>：本端口只覆盖"服务侧"（会话元信息 / 访客会话）。QA 流、消息加载、建议与停止
  * 仍是 embedchannel 对 session controller 的 HTTP 委托 ✗（其中 QA 是 **servlet + SSE**、消息加载返回
  * **实体列表**）—— 属"会话实体 → 视图"的 K 级重设计范畴，单独立刀。</p>
  */
-public interface EmbedSessionOps {
+public interface EmbedSessionCatalogPort {
 
     /** 会话归属视图（embed 校验用）；不存在 / 查询失败 ⇒ {@code null}。 */
     OwnershipView ownership(long tenantId, String sessionId);

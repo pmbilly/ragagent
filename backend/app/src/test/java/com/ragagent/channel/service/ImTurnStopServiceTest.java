@@ -18,7 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link ImStopOps} 的语义钉子：自 {@code ImTurnOrchestrator} 外提时逐字搬迁，
+ * {@link ImTurnStopService} 的语义钉子：自 {@code ImTurnOrchestrator} 外提时逐字搬迁，
  * 这里把原来只写在代码注释里的三条口径固化成断言——
  * <ul>
  *   <li>{@code doLocalStop} 第 4 步「本地没命中 ⇒ 写标记兜底」（给尚未创建 assistant
@@ -30,16 +30,16 @@ import org.junit.jupiter.api.Test;
  * <p>覆盖的是<b>单实例形态</b>（{@code redisStore == null}）：Redis 分支的行为已由
  * {@code ImRedisStoreTest} 覆盖，本类只钉门面侧的编排口径。</p>
  */
-class ImStopOpsTest {
+class ImTurnStopServiceTest {
 
     /** 可变的空在途表（{@code doLocalStop} 会 {@code remove}，不可用 Map.of）。 */
     private static Map<String, ImTurnOrchestrator.InflightEntry> emptyInflight() {
         return new ConcurrentHashMap<>();
     }
 
-    private static ImStopOps singleInstance(Map<String, ImTurnOrchestrator.InflightEntry> inflight) {
+    private static ImTurnStopService singleInstance(Map<String, ImTurnOrchestrator.InflightEntry> inflight) {
         QaQueue queue = new QaQueue(1, 10, 1, req -> { });
-        return new ImStopOps(null, queue, inflight, () -> null);   // null = 未启用 Redis 面
+        return new ImTurnStopService(null, queue, inflight, () -> null);   // null = 未启用 Redis 面
     }
 
     private static ImChannelEntity channel(String id, String sessionMode) {
@@ -60,7 +60,7 @@ class ImStopOpsTest {
     @Test
     @DisplayName("单实例：本地无在途无队列时走「标记兜底」，且标记一次性消费")
     void localStopFallsBackToMarkerAndConsumesOnce() {
-        ImStopOps ops = singleInstance(emptyInflight());
+        ImTurnStopService ops = singleInstance(emptyInflight());
         String key = ImFormat.makeUserKey("ch1", "u1", "c1", "");
 
         assertFalse(ops.checkAndClearStopMarker(key), "停止前不应有标记");
@@ -74,7 +74,7 @@ class ImStopOpsTest {
     @Test
     @DisplayName("thread 形态：停止键带 threadId，不带 threadId 的键不受影响")
     void threadChannelKeysIncludeThreadId() {
-        ImStopOps ops = singleInstance(emptyInflight());
+        ImTurnStopService ops = singleInstance(emptyInflight());
 
         ops.doLocalStop(channel("ch1", ImTypes.SESSION_MODE_THREAD),
                 message("u1", "c1", "t1"), null);
@@ -95,7 +95,7 @@ class ImStopOpsTest {
             cancelled.set(true);
             return true;
         }));
-        ImStopOps ops = singleInstance(inflight);
+        ImTurnStopService ops = singleInstance(inflight);
 
         ops.doLocalStop(channel("ch1", "user"), message("u1", "c1", ""), null);
 
@@ -107,7 +107,7 @@ class ImStopOpsTest {
     @Test
     @DisplayName("在途登记：Redis 面缺席时只更新 entry（不抛、不进 watcher）")
     void bindInflightWithoutRedisOnlyUpdatesEntry() {
-        ImStopOps ops = singleInstance(emptyInflight());
+        ImTurnStopService ops = singleInstance(emptyInflight());
         ImTurnOrchestrator.InflightEntry entry = new ImTurnOrchestrator.InflightEntry(null, () -> false);
         SessionView session = new SessionView();
         session.setId("sess-1");

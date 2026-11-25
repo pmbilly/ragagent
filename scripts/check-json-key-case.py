@@ -136,8 +136,8 @@ FROZEN_PREFIXES = (
 
 # 基线：已逐条复核的例外（文件相对路径 → 允许的键集合）。新增即失败。
 BASELINE: dict[str, set[str]] = {
-    'channel/channel/feishu/FeishuMediaOps.java': {'image_key'},
-    'channel/channel/feishu/FeishuSendOps.java': {'msg_type', 'receive_id'},
+    'channel/channel/feishu/FeishuMediaClient.java': {'image_key'},
+    'channel/channel/feishu/FeishuMessageSender.java': {'msg_type', 'receive_id'},
     'channel/channel/feishu/FeishuTokenProvider.java': {'app_id', 'tenant_access_token'},
     'channel/channel/feishu/LarkEventConverter.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'sender_id'},
     'channel/channel/mattermost/MattermostAdapter.java': {'channel_id', 'file_ids', 'post_id', 'root_id', 'user_id', 'user_name'},
@@ -159,14 +159,14 @@ BASELINE: dict[str, set[str]] = {
     'channel/controller/ImChannelController.java': {'agent_id', 'agent_name', 'bot_identity', 'created_at', 'output_mode', 'session_mode', 'tenant_id', 'updated_at'},
     'channel/runtime/SlackAdapterCore.java': {'bot_id', 'channel_type', 'thread_ts'},
     'channel/runtime/ToolDisplay.java': {'data_analysis', 'data_schema', 'database_query', 'edit_sandbox_file', 'execute_skill_script', 'get_document_content', 'get_document_info', 'get_related_documents', 'grep_chunks', 'image_analysis', 'knowledge_graph_extract', 'knowledge_search', 'list_knowledge_chunks', 'list_sandbox_files', 'query_knowledge_graph', 'query_understand', 'read_sandbox_file', 'read_skill', 'search_knowledge', 'shell_exec', 'todo_write', 'web_fetch', 'web_search', 'wiki_read_page', 'wiki_read_source_doc', 'wiki_search', 'write_sandbox_file'},
-    'channel/service/ImChannelRuntimeOps.java': {'channel_id', 'source_instance'},
-    'channel/service/ImStopOps.java': {'message_id', 'session_id'},
+    'channel/service/ImChannelRuntime.java': {'channel_id', 'source_instance'},
+    'channel/service/ImTurnStopService.java': {'message_id', 'session_id'},
     'channel/service/ImTurnOrchestrator.java': {'raw_msgtype'},
     # 2026-11-22 WP2a 域合并换锚：IM 渠道适配器的第三方协议键（钉钉/飞书/企微等回调与流式协议），外部契约不改名。
     'channel/channel/dingtalk/DingtalkCallbackParser.java': {'raw_msgtype', 'rich_text_picture_count', 'robot_code', 'session_webhook'},
     'channel/channel/dingtalk/DingtalkStreamClient.java': {'robot_code'},
-    'channel/channel/feishu/FeishuCallbackOps.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'root_id', 'sender_id'},
-    'channel/channel/feishu/FeishuCardStreamOps.java': {'card_id', 'element_id', 'msg_type', 'receive_id', 'streaming_mode', 'text_size'},
+    'channel/channel/feishu/FeishuCallbackHandler.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'root_id', 'sender_id'},
+    'channel/channel/feishu/FeishuCardStreamer.java': {'card_id', 'element_id', 'msg_type', 'receive_id', 'streaming_mode', 'text_size'},
     # 2026-11-22 WP4 随类迁移换锚：两文件自 framework.prompt 迁 app（auth/knowledge），键为存量线格式——
     # has_knowledge_base/has_web_search 是模板目录接口的既有响应键（前端消费，约束不动前端）；
     # extract_entity/extract_graph/fabri_text/with_no_tag/with_tag 是 extract_config.yaml 的既有模板 id/段名（模型提示词资产）。

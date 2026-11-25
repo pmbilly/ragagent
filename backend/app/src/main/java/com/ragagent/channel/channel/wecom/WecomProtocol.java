@@ -21,7 +21,7 @@ import javax.crypto.spec.SecretKeySpec;
  * 企业微信两个模式的公共件（webhook 与长连接共用）：端点校验、下载、
  * 内容类型映射、AES-CBC 解密。
  */
-final class WecomSupport {
+final class WecomProtocol {
 
     static final String DEFAULT_API_BASE_URL = "https://qyapi.weixin.qq.com";
     static final String DEFAULT_WS_ENDPOINT = "wss://openws.work.weixin.qq.com";
@@ -37,7 +37,7 @@ final class WecomSupport {
     private static final Pattern FILENAME_RE =
             Pattern.compile("filename\\s*=\\s*\"?([^\";]+)\"?", Pattern.CASE_INSENSITIVE);
 
-    private WecomSupport() {
+    private WecomProtocol() {
     }
 
     // ── 端点校验 ────────────────────────────────────────────────────────────

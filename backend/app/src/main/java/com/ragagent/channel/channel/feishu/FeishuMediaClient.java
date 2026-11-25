@@ -21,9 +21,9 @@ import org.slf4j.LoggerFactory;
  * GetMessageResource 文件下载。image_key 缓存（IMAGE_KEY_CACHE）与 MD 正则留门面
  * （测试直摸/跨簇共用）。持门面回引取 appId/region/ssrfGuard/http/token。
  */
-final class FeishuMediaOps {
+final class FeishuMediaClient {
 
-    private static final Logger log = LoggerFactory.getLogger(FeishuMediaOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FeishuMediaClient.class);
 
     private final FeishuTokenProvider tokens;
     private final HttpClient http;
@@ -31,7 +31,7 @@ final class FeishuMediaOps {
     private final String appId;
     private final SsrfGuard ssrfGuard;
 
-    FeishuMediaOps(FeishuTokenProvider tokens, HttpClient http, FeishuRegion region,
+    FeishuMediaClient(FeishuTokenProvider tokens, HttpClient http, FeishuRegion region,
                    String appId, SsrfGuard ssrfGuard) {
         this.tokens = tokens;
         this.http = http;

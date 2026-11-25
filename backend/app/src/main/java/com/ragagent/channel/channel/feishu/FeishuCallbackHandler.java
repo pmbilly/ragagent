@@ -18,15 +18,15 @@ import org.slf4j.LoggerFactory;
  * im.message.receive_v1、text/file/image/post 四型。持门面回引取
  * verificationToken/region/encryptKey，{@code MAPPER}/{@code readTree} 经门面类名访问。
  */
-final class FeishuCallbackOps {
+final class FeishuCallbackHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(FeishuCallbackOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FeishuCallbackHandler.class);
 
     private final FeishuRegion region;
     private final String verificationToken;
     private final String encryptKey;
 
-    FeishuCallbackOps(FeishuRegion region, String verificationToken, String encryptKey) {
+    FeishuCallbackHandler(FeishuRegion region, String verificationToken, String encryptKey) {
         this.region = region;
         this.verificationToken = verificationToken;
         this.encryptKey = encryptKey;

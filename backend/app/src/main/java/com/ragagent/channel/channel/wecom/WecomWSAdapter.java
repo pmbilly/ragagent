@@ -15,7 +15,7 @@ import java.time.Duration;
  * <p>入站三面是<b>明确不支持</b>（消息走 WS 而非 HTTP 回调）：{@code verifyCallback} 返回
  * 异常对象、{@code parseCallback} 抛出、{@code handleURLVerification} 恒 false。
  * 出站与流式全部委托 {@link WecomLongConnClient}；文件下载在
- * {@link WecomSupport#downloadFromUrl} 之后，若消息带逐条 {@code aes_key}
+ * {@link WecomProtocol#downloadFromUrl} 之后，若消息带逐条 {@code aes_key}
  * 则再做 AES-CBC 解密。</p>
  */
 public class WecomWSAdapter implements AdapterInterfaces.Adapter,
@@ -95,7 +95,7 @@ public class WecomWSAdapter implements AdapterInterfaces.Adapter,
         }
         String fileName = msg.fileName == null || msg.fileName.isEmpty() ? msg.fileKey : msg.fileName;
 
-        WecomSupport.Downloaded downloaded = WecomSupport.downloadFromUrl(
+        WecomProtocol.Downloaded downloaded = WecomProtocol.downloadFromUrl(
                 http, msg.fileKey, fileName, client.extraAllowedHost(), ssrfGuard);
 
         String aesKeyB64 = msg.extra == null ? "" : msg.extra.getOrDefault("aes_key", "");
@@ -103,7 +103,7 @@ public class WecomWSAdapter implements AdapterInterfaces.Adapter,
             // 无加密（如 webhook 模式走 media API）→ 原样返回
             return new DownloadedFile(downloaded.content(), downloaded.fileName());
         }
-        byte[] decrypted = WecomSupport.decryptAesCbc(downloaded.content(), aesKeyB64);
+        byte[] decrypted = WecomProtocol.decryptAesCbc(downloaded.content(), aesKeyB64);
         return new DownloadedFile(decrypted, downloaded.fileName());
     }
 }

@@ -82,14 +82,14 @@ public class WecomLongConnClient {
         this.botId = botId == null ? "" : botId;
         this.secret = secret == null ? "" : secret;
         String ws = wsEndpoint == null || wsEndpoint.isEmpty()
-                ? WecomSupport.DEFAULT_WS_ENDPOINT : wsEndpoint;
+                ? WecomProtocol.DEFAULT_WS_ENDPOINT : wsEndpoint;
         while (ws.endsWith("/")) {
             ws = ws.substring(0, ws.length() - 1);
         }
-        WecomSupport.validateEndpointUrl(ws, WecomSupport.DEFAULT_WS_ENDPOINT, "wss", ssrfGuard);
+        WecomProtocol.validateEndpointUrl(ws, WecomProtocol.DEFAULT_WS_ENDPOINT, "wss", ssrfGuard);
         this.endpoint = ws;
-        this.extraAllowedHost = WecomSupport.extraHostFromEndpoint(
-                ws, WecomSupport.DEFAULT_WS_ENDPOINT);
+        this.extraAllowedHost = WecomProtocol.extraHostFromEndpoint(
+                ws, WecomProtocol.DEFAULT_WS_ENDPOINT);
         this.botDisplayName = botName == null ? "" : botName;
         this.channelId = channelId;
         this.handler = handler;

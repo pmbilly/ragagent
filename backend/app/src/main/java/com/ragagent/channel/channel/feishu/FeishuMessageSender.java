@@ -23,15 +23,15 @@ import org.slf4j.LoggerFactory;
  * 持门面回引取 region/http/token；{@code MAPPER}/{@code readTree}/{@code FALLBACK_ELIGIBLE}
  * 经门面类名访问。
  */
-final class FeishuSendOps {
+final class FeishuMessageSender {
 
-    private static final Logger log = LoggerFactory.getLogger(FeishuSendOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FeishuMessageSender.class);
 
     private final FeishuTokenProvider tokens;
     private final HttpClient http;
     private final FeishuRegion region;
 
-    FeishuSendOps(FeishuTokenProvider tokens, HttpClient http, FeishuRegion region) {
+    FeishuMessageSender(FeishuTokenProvider tokens, HttpClient http, FeishuRegion region) {
         this.tokens = tokens;
         this.http = http;
         this.region = region;

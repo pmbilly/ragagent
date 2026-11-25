@@ -54,8 +54,8 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
     static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     /**
-     * 卡片 markdown 会把图片换 image_key 上传（{@code FeishuMediaOps}），所以保留
-     * {@code ![](url)} 交给它处理；纯文本回退路径由 {@code FeishuSendOps} 自行降级。
+     * 卡片 markdown 会把图片换 image_key 上传（{@code FeishuMediaClient}），所以保留
+     * {@code ![](url)} 交给它处理；纯文本回退路径由 {@code FeishuMessageSender} 自行降级。
      */
     @Override
     public boolean rendersMarkdownImages() {
@@ -101,16 +101,16 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
     final SsrfGuard ssrfGuard;
 
     /** 回调验签/解析协作者。 */
-    final FeishuCallbackOps callbackOps;
+    final FeishuCallbackHandler callbackOps;
 
     /** 发送协作者。 */
-    final FeishuSendOps sendOps;
+    final FeishuMessageSender sendOps;
 
     /** CardKit 流式卡片协作者。 */
-    final FeishuCardStreamOps streamOps;
+    final FeishuCardStreamer streamOps;
 
     /** 媒体协作者。 */
-    final FeishuMediaOps mediaOps;
+    final FeishuMediaClient mediaOps;
 
     /** tenant_access_token 的取值与缓存（单实例，三个协作者共享）。 */
     final FeishuTokenProvider tokens;
@@ -135,10 +135,10 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
         this.tokens = new FeishuTokenProvider(this.appId, this.appSecret, this.apiBaseUrl, this.http);
-        this.callbackOps = new FeishuCallbackOps(region, verificationToken, encryptKey);
-        this.sendOps = new FeishuSendOps(tokens, http, region);
-        this.mediaOps = new FeishuMediaOps(tokens, http, region, appId, ssrfGuard);
-        this.streamOps = new FeishuCardStreamOps(tokens, http, region, sendOps, mediaOps);
+        this.callbackOps = new FeishuCallbackHandler(region, verificationToken, encryptKey);
+        this.sendOps = new FeishuMessageSender(tokens, http, region);
+        this.mediaOps = new FeishuMediaClient(tokens, http, region, appId, ssrfGuard);
+        this.streamOps = new FeishuCardStreamer(tokens, http, region, sendOps, mediaOps);
     }
 
     /**
@@ -189,29 +189,29 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
     }
 
 
-    /** 薄委托：验签/解析见 {@link FeishuCallbackOps}。 */
+    /** 薄委托：验签/解析见 {@link FeishuCallbackHandler}。 */
     public Exception verifyCallback(CallbackExchange exchange) {
         return callbackOps.verifyCallback(exchange);
     }
 
-    /** 薄委托：见 {@link FeishuCallbackOps#handleURLVerification}。 */
+    /** 薄委托：见 {@link FeishuCallbackHandler#handleURLVerification}。 */
     public boolean handleURLVerification(CallbackExchange exchange) {
         return callbackOps.handleURLVerification(exchange);
     }
 
-    /** 薄委托：见 {@link FeishuCallbackOps#parseCallback}。 */
+    /** 薄委托：见 {@link FeishuCallbackHandler#parseCallback}。 */
     public IncomingMessage parseCallback(CallbackExchange exchange) throws Exception {
         return callbackOps.parseCallback(exchange);
     }
 
-    /** 薄委托：见 {@link FeishuCallbackOps#stripBotMention}（LarkEventConverter 消费）。 */
+    /** 薄委托：见 {@link FeishuCallbackHandler#stripBotMention}（LarkEventConverter 消费）。 */
     static String stripBotMention(String content) {
-        return FeishuCallbackOps.stripBotMention(content);
+        return FeishuCallbackHandler.stripBotMention(content);
     }
 
 
 
-    /** 薄委托：发送语义见 {@link FeishuSendOps#sendReply}。 */
+    /** 薄委托：发送语义见 {@link FeishuMessageSender#sendReply}。 */
     @Override
     public void sendReply(IncomingMessage incoming, ReplyMessage reply) throws Exception {
         sendOps.sendReply(incoming, reply);
@@ -226,56 +226,56 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
 
     /** 薄委托：测试直调 + 消费。 */
     static String[] resolveReceiveId(IncomingMessage incoming) {
-        return FeishuSendOps.resolveReceiveId(incoming);
+        return FeishuMessageSender.resolveReceiveId(incoming);
     }
 
     /** 薄委托：测试直调 + 消费。 */
     static boolean safePathParam(String value) {
-        return FeishuSendOps.safePathParam(value);
+        return FeishuMessageSender.safePathParam(value);
     }
 
 
 
-    /** 薄委托：流式卡片见 {@link FeishuCardStreamOps}。 */
+    /** 薄委托：流式卡片见 {@link FeishuCardStreamer}。 */
     @Override
     public String startStream(IncomingMessage incoming) throws Exception {
         return streamOps.startStream(incoming);
     }
 
-    /** 薄委托：见 {@link FeishuCardStreamOps#updateStreamContent}。 */
+    /** 薄委托：见 {@link FeishuCardStreamer#updateStreamContent}。 */
     @Override
     public void updateStreamContent(IncomingMessage incoming, String streamId, String fullContent)
             throws Exception {
         streamOps.updateStreamContent(incoming, streamId, fullContent);
     }
 
-    /** 薄委托：见 {@link FeishuCardStreamOps#finalizeStream}。 */
+    /** 薄委托：见 {@link FeishuCardStreamer#finalizeStream}。 */
     @Override
     public void finalizeStream(IncomingMessage incoming, String streamId, String finalContent)
             throws Exception {
         streamOps.finalizeStream(incoming, streamId, finalContent);
     }
 
-    /** 薄委托：见 {@link FeishuCardStreamOps#endStream}。 */
+    /** 薄委托：见 {@link FeishuCardStreamer#endStream}。 */
     @Override
     public void endStream(IncomingMessage incoming, String streamId) throws Exception {
         streamOps.endStream(incoming, streamId);
     }
 
-    /** 薄委托：见 {@link FeishuCardStreamOps#cardSummaryPreview}（测试直调）。 */
+    /** 薄委托：见 {@link FeishuCardStreamer#cardSummaryPreview}（测试直调）。 */
     static String cardSummaryPreview(String content) {
-        return FeishuCardStreamOps.cardSummaryPreview(content);
+        return FeishuCardStreamer.cardSummaryPreview(content);
     }
 
 
 
 
-    /** 薄委托：图片降级语义见 {@link FeishuMediaOps#resolveMarkdownImages}（测试直调）。 */
+    /** 薄委托：图片降级语义见 {@link FeishuMediaClient#resolveMarkdownImages}（测试直调）。 */
     String resolveMarkdownImages(String accessToken, String content) {
         return mediaOps.resolveMarkdownImages(accessToken, content);
     }
 
-    /** 薄委托：文件下载见 {@link FeishuMediaOps#downloadFile}。 */
+    /** 薄委托：文件下载见 {@link FeishuMediaClient#downloadFile}。 */
     @Override
     public DownloadedFile downloadFile(IncomingMessage msg) throws Exception {
         return mediaOps.downloadFile(msg);

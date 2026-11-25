@@ -24,9 +24,9 @@ import org.springframework.beans.factory.ObjectProvider;
  * 因此生产上 {@code /info} 与 {@code /search} 的 KB/检索面**恒为空**。这是功能缺口
  * （疑似未接线，见 {@code HANDOFF 11.1} 第 17 条），不是重构问题；搬到一个类里正是为了让这处显眼。</p>
  */
-final class ImKnowledgeBridgeOps {
+final class ImKnowledgeBridge {
 
-    private static final Logger log = LoggerFactory.getLogger(ImKnowledgeBridgeOps.class);
+    private static final Logger log = LoggerFactory.getLogger(ImKnowledgeBridge.class);
 
     /** 附件异步入知识库的文件扩展名白名单。 */
     private static final java.util.Set<String> SUPPORTED_KB_FILE_EXTS = java.util.Set.of(
@@ -35,7 +35,7 @@ final class ImKnowledgeBridgeOps {
 
     private final ObjectProvider<KnowledgeCatalogPort> knowledgeServices;
 
-    ImKnowledgeBridgeOps(ObjectProvider<KnowledgeCatalogPort> knowledgeServices) {
+    ImKnowledgeBridge(ObjectProvider<KnowledgeCatalogPort> knowledgeServices) {
         this.knowledgeServices = knowledgeServices;
     }
 

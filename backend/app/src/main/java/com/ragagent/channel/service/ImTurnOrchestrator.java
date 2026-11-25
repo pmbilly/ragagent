@@ -83,13 +83,13 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
     final ImQaRequests qaRequests;
     final ImAttachmentPreparer attachmentPreparer;
     /** 跨实例 /stop 全链路（自本类外提；与门面共享 inflight 表）。 */
-    final ImStopOps stopOps;
+    final ImTurnStopService stopOps;
     /** 消息入口闸门：去重与限流（自本类外提；两张进程内回落表随之搬家）。 */
-    final ImInboundGuardOps inboundGuard;
+    final ImInboundGuard inboundGuard;
     /** IM ↔ 知识库域接面：命令的 KB/检索读取 + 附件异步入库（自本类外提）。 */
-    final ImKnowledgeBridgeOps knowledgeBridge;
+    final ImKnowledgeBridge knowledgeBridge;
     /** 渠道运行时：adapter 注册表 + 生命周期 + 选主/配置广播（自本类外提）。 */
-    final ImChannelRuntimeOps channelRuntime;
+    final ImChannelRuntime channelRuntime;
 
     private final CommandRegistry cmdRegistry = new CommandRegistry();
     private final QaQueue qaQueue;
@@ -149,10 +149,10 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
             qaRunner.executeQARequest(t);
         }, store, globalMaxWorkers, null);
         this.qaQueue.start();
-        this.stopOps = new ImStopOps(store, qaQueue, inflight, () -> streamManagerRef);
-        this.inboundGuard = new ImInboundGuardOps(store, rateLimitWindowSec, rateLimitMax);
-        this.knowledgeBridge = new ImKnowledgeBridgeOps(knowledgeServices);
-        this.channelRuntime = new ImChannelRuntimeOps(channels, channelStates, qaQueue,
+        this.stopOps = new ImTurnStopService(store, qaQueue, inflight, () -> streamManagerRef);
+        this.inboundGuard = new ImInboundGuard(store, rateLimitWindowSec, rateLimitMax);
+        this.knowledgeBridge = new ImKnowledgeBridge(knowledgeServices);
+        this.channelRuntime = new ImChannelRuntime(channels, channelStates, qaQueue,
                 store, pubSub, this::handleMessage);
         ImCommandSet.registerDefaults(this.cmdRegistry,
                 knowledgeBridge.kbLister(), knowledgeBridge.knowledgeSearcher());
@@ -248,7 +248,7 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
                 ? msg.threadId : "";
 
         boolean isCommand = cmdRegistry.isRegistered(msg.content);
-        if (!isCommand && !inboundGuard.rateLimitAllow(ImInboundGuardOps.makeRateKey(channelId, msg.userId, msg.chatId, threadId))) {
+        if (!isCommand && !inboundGuard.rateLimitAllow(ImInboundGuard.makeRateKey(channelId, msg.userId, msg.chatId, threadId))) {
             log.warn("[IM] Rate limited: channel={} user={} chat={}", channelId, msg.userId, msg.chatId);
             sendReplyQuiet(adapter, msg, new ReplyMessage("您的消息发送过于频繁，请稍后再试。", false, true));
             return;
@@ -388,49 +388,49 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
                 cmd.name(), channel.getId(), msg.userId, result.action);
     }
 
-    // ── 跨实例 /stop 的对外面（实现在 ImStopOps） ────────────────────
+    // ── 跨实例 /stop 的对外面（实现在 ImTurnStopService） ────────────────────
 
-    /** 执行前 /stop 检查。实现见 {@link ImStopOps#checkAndClearStopMarker}。 */
+    /** 执行前 /stop 检查。实现见 {@link ImTurnStopService#checkAndClearStopMarker}。 */
     boolean checkAndClearStopMarker(String userKey) {
         return stopOps.checkAndClearStopMarker(userKey);
     }
 
-    /** 在途登记（assistant message 创建后调用）。实现见 {@link ImStopOps#bindInflight}。 */
+    /** 在途登记（assistant message 创建后调用）。实现见 {@link ImTurnStopService#bindInflight}。 */
     void bindInflight(QaAttach attach, String assistantMessageId) {
         stopOps.bindInflight(attach, assistantMessageId);
     }
 
-    /** 在途映射退场（QA 结束调用）。实现见 {@link ImStopOps#unbindInflight}。 */
+    /** 在途映射退场（QA 结束调用）。实现见 {@link ImTurnStopService#unbindInflight}。 */
     void unbindInflight(String userKey) {
         stopOps.unbindInflight(userKey);
     }
 
-    /** 附件异步入库。实现见 {@link ImKnowledgeBridgeOps#ingestAttachmentToKnowledgeBase}。 */
+    /** 附件异步入库。实现见 {@link ImKnowledgeBridge#ingestAttachmentToKnowledgeBase}。 */
     void ingestAttachmentToKnowledgeBase(ImChannelEntity channel,
             ImAttachmentPreparer.Prepared prepared) {
         knowledgeBridge.ingestAttachmentToKnowledgeBase(channel, prepared);
     }
 
-    // ── 渠道运行时的对外面（实现在 ImChannelRuntimeOps） ──────────────
+    // ── 渠道运行时的对外面（实现在 ImChannelRuntime） ──────────────
 
-    /** 注册平台工厂。实现见 {@link ImChannelRuntimeOps}。 */
+    /** 注册平台工厂。实现见 {@link ImChannelRuntime}。 */
     public void registerAdapterFactory(String platform, AdapterFactory factory) {
         channelRuntime.registerAdapterFactory(platform, factory);
     }
 
-    /** 取渠道适配器（回调入口用）。实现见 {@link ImChannelRuntimeOps}。 */
+    /** 取渠道适配器（回调入口用）。实现见 {@link ImChannelRuntime}。 */
     public Adapter adapterFor(ImChannelEntity channel) {
         return channelRuntime.adapterFor(channel);
     }
 
-    /** 渠道行变更后的运行时同步。实现见 {@link ImChannelRuntimeOps}。 */
+    /** 渠道行变更后的运行时同步。实现见 {@link ImChannelRuntime}。 */
     public void onChannelChanged(String channelId) {
         channelRuntime.onChannelChanged(channelId);
     }
 
     /**
      * 运行时就绪后启动渠道（此处的 {@code @EventListener} 是**唯一触发入口**：
-     * 实现在 {@link ImChannelRuntimeOps#startChannelsOnReady()}，而那个类不是 Spring bean）。
+     * 实现在 {@link ImChannelRuntime#startChannelsOnReady()}，而那个类不是 Spring bean）。
      */
     @EventListener(ApplicationReadyEvent.class)
     public void startChannelsOnReady() {
@@ -439,14 +439,14 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
 
     /**
      * 运行时停止（队列 + 全部渠道 + leader 线程）。此处的 {@code @PreDestroy}
-     * 是**唯一触发入口**（实现在 {@link ImChannelRuntimeOps#stop()}）。
+     * 是**唯一触发入口**（实现在 {@link ImChannelRuntime#stop()}）。
      */
     @PreDestroy
     public void stop() {
         channelRuntime.stop();
     }
 
-    /** 代理删除时的渠道清理（{@link AgentChannelCleaner} 端口实现）。实现见 {@link ImChannelRuntimeOps}。 */
+    /** 代理删除时的渠道清理（{@link AgentChannelCleaner} 端口实现）。实现见 {@link ImChannelRuntime}。 */
     @Override
     public void deleteChannelsByAgent(String agentId, long tenantId) {
         channelRuntime.deleteChannelsByAgent(agentId, tenantId);

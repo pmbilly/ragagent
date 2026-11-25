@@ -33,9 +33,9 @@ import org.slf4j.LoggerFactory;
  * 装配环），故用 {@link Supplier} 而非直接引用；每次读到的都是当时的 volatile 值，
  * 与搬迁前语义一致。</p>
  */
-final class ImStopOps {
+final class ImTurnStopService {
 
-    private static final Logger log = LoggerFactory.getLogger(ImStopOps.class);
+    private static final Logger log = LoggerFactory.getLogger(ImTurnStopService.class);
 
     /** 执行前 /stop 标记的 TTL。 */
     private static final int STOP_MARKER_TTL_SECONDS = 30;
@@ -50,7 +50,7 @@ final class ImStopOps {
     /** 跨实例 /stop 标记的本地等价物。 */
     private final Map<String, Long> stopMarkers = new ConcurrentHashMap<>();
 
-    ImStopOps(ImRedisStore redisStore, QaQueue qaQueue,
+    ImTurnStopService(ImRedisStore redisStore, QaQueue qaQueue,
             Map<String, ImTurnOrchestrator.InflightEntry> inflight, Supplier<StreamManager> streamManager) {
         this.redisStore = redisStore;
         this.qaQueue = qaQueue;

@@ -1,10 +1,10 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.channel.api.EmbedSessionOps;
+import com.ragagent.channel.api.EmbedSessionCatalogPort;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
-import com.ragagent.channel.service.EmbedSsoSecretOps;
+import com.ragagent.channel.service.EmbedSsoSecretService;
 import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedFramePolicy;
@@ -40,11 +40,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmbedChannelManagementController {
 
     private final EmbedChannelService service;
-    private final EmbedSsoSecretOps ssoSecretOps;
-    private final EmbedSessionOps embedSessionOps;
+    private final EmbedSsoSecretService ssoSecretOps;
+    private final EmbedSessionCatalogPort embedSessionOps;
 
-    public EmbedChannelManagementController(EmbedChannelService service, EmbedSessionOps embedSessionOps,
-                                            EmbedSsoSecretOps ssoSecretOps) {
+    public EmbedChannelManagementController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionOps,
+                                            EmbedSsoSecretService ssoSecretOps) {
         this.service = service;
         this.embedSessionOps = embedSessionOps;
         this.ssoSecretOps = ssoSecretOps;
@@ -217,12 +217,12 @@ public class EmbedChannelManagementController {
     private static long parseGraceSeconds(String rawBody) {
         String body = rawBody == null ? "" : rawBody.trim();
         if (body.isEmpty()) {
-            return EmbedSsoSecretOps.PREV_GRACE_SECONDS;
+            return EmbedSsoSecretService.PREV_GRACE_SECONDS;
         }
         try {
             JsonNode node = EmbedChannelSupport.MAPPER.readTree(body);
             if (node == null || !node.has("graceSeconds")) {
-                return EmbedSsoSecretOps.PREV_GRACE_SECONDS;
+                return EmbedSsoSecretService.PREV_GRACE_SECONDS;
             }
             JsonNode value = node.get("graceSeconds");
             if (!value.canConvertToLong()) {

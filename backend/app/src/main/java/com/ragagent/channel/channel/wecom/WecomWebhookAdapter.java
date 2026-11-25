@@ -110,12 +110,12 @@ public class WecomWebhookAdapter implements AdapterInterfaces.Adapter,
 
     /** 默认端点放行；自定义必须 https + SSRF。 */
     static void validateEndpointUrl(String endpoint, SsrfGuard ssrfGuard) {
-        WecomSupport.validateEndpointUrl(endpoint, DEFAULT_API_BASE_URL, "https", ssrfGuard);
+        WecomProtocol.validateEndpointUrl(endpoint, DEFAULT_API_BASE_URL, "https", ssrfGuard);
     }
 
     /** 自定义端点的主机名（公共件实现）。 */
     static String extraHostFromEndpoint(String endpoint) {
-        return WecomSupport.extraHostFromEndpoint(endpoint, DEFAULT_API_BASE_URL);
+        return WecomProtocol.extraHostFromEndpoint(endpoint, DEFAULT_API_BASE_URL);
     }
 
     // ── Adapter ─────────────────────────────────────────────────────────────
@@ -345,19 +345,19 @@ public class WecomWebhookAdapter implements AdapterInterfaces.Adapter,
 
     /** 白名单绕过 SSRF；文件名三级推断。 */
     DownloadedFile downloadFromUrl(String rawUrl, String fileName) throws Exception {
-        WecomSupport.Downloaded downloaded = WecomSupport.downloadFromUrl(
+        WecomProtocol.Downloaded downloaded = WecomProtocol.downloadFromUrl(
                 http, rawUrl, fileName, extraAllowedHost, ssrfGuard);
         return new DownloadedFile(downloaded.content(), downloaded.fileName());
     }
 
     /** IM 平台下载域白名单（公共件实现）。 */
     static boolean isAllowedImApiHost(String rawUrl, String extraHost) {
-        return WecomSupport.isAllowedImApiHost(rawUrl, extraHost);
+        return WecomProtocol.isAllowedImApiHost(rawUrl, extraHost);
     }
 
     /** Content-Type → 扩展名推断（公共件实现）。 */
     static String contentTypeToExt(String contentType) {
-        return WecomSupport.contentTypeToExt(contentType);
+        return WecomProtocol.contentTypeToExt(contentType);
     }
 
     // ── 解密（自持：共享件不校 corp_id） ────────────────────────────────────
