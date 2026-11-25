@@ -59,7 +59,7 @@ class OtlpHttpExporterTest {
         assertEquals(1, request.getResourceSpansCount());
 
         ResourceSpans rs = request.getResourceSpans(0);
-        assertEquals("weknora", attrOf(rs, "service.name"));
+        assertEquals("ragagent", attrOf(rs, "service.name"));
         assertEquals("pk-1", attrOf(rs, "langfuse.public.key"));
         assertEquals("prod", attrOf(rs, "langfuse.environment"));
         assertEquals("v0.8.0", attrOf(rs, "langfuse.release"));

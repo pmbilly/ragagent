@@ -16,7 +16,7 @@ import java.time.ZoneOffset;
  *
  * <p>OAuth handler 在授权成功或刷新成功后会调 {@code SaveToken}；
  * 而运行期的 MCP 传输拿到的是 {@link ManagedTokenStore} 包装——
- * 这样刷新决策留在 WeKnora 自己协调的生命周期里，而不是落到依赖库手里。</p>
+ * 这样刷新决策留在 RagAgent 自己协调的生命周期里，而不是落到依赖库手里。</p>
  */
 public class DbTokenStore implements OAuthTokenStore {
 

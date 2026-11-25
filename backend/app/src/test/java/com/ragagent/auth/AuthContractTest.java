@@ -77,9 +77,9 @@ class AuthContractTest {
         tenant.setUpdatedAt(TS);
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@weknora.test", 10002L, true);
-        insertUser("11111111-2222-3333-4444-555555555502", "phase1tenantless", "java-phase1-tenantless@weknora.test", null, true);
-        insertUser("11111111-2222-3333-4444-555555555503", "phase1inactive", "java-phase1-inactive@weknora.test", null, false);
+        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test", 10002L, true);
+        insertUser("11111111-2222-3333-4444-555555555502", "phase1tenantless", "java-phase1-tenantless@ragagent.test", null, true);
+        insertUser("11111111-2222-3333-4444-555555555503", "phase1inactive", "java-phase1-inactive@ragagent.test", null, false);
 
         TenantMember member = new TenantMember();
         member.setUserId("11111111-2222-3333-4444-555555555501");
@@ -123,7 +123,7 @@ class AuthContractTest {
         String golden = golden("login-wrong-password.json");
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"java-phase1@weknora.test\",\"password\":\"WrongPass1\"}"))
+                        .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"WrongPass1\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().json(golden, true));
     }
@@ -143,7 +143,7 @@ class AuthContractTest {
         String golden = golden("login-inactive.json");
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"java-phase1-inactive@weknora.test\",\"password\":\"Passw0rd!\"}"))
+                        .content("{\"email\":\"java-phase1-inactive@ragagent.test\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().json(golden, true));
     }
@@ -159,7 +159,7 @@ class AuthContractTest {
 
     @Test
     void tenantRequired() throws Exception {
-        String token = login("java-phase1-tenantless@weknora.test");
+        String token = login("java-phase1-tenantless@ragagent.test");
         String golden = golden("tenant-required-409.json");
         mockMvc.perform(get("/api/v1/knowledgebases")
                         .header("Authorization", "Bearer " + token))
@@ -169,7 +169,7 @@ class AuthContractTest {
 
     @Test
     void xTenantIdInvalid() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         String golden = golden("x-tenant-id-invalid-400.json");
         mockMvc.perform(get("/api/v1/knowledgebases")
                         .header("Authorization", "Bearer " + token)
@@ -180,7 +180,7 @@ class AuthContractTest {
 
     @Test
     void xTenantIdForbidden() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         String golden = golden("x-tenant-id-forbidden-403.json");
         mockMvc.perform(get("/api/v1/knowledgebases")
                         .header("Authorization", "Bearer " + token)
@@ -195,7 +195,7 @@ class AuthContractTest {
     void loginSuccess() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"java-phase1@weknora.test\",\"password\":\"Passw0rd!\"}"))
+                        .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
         String actual = result.getResponse().getContentAsString();
@@ -212,7 +212,7 @@ class AuthContractTest {
     void refreshTokenRejectedAsBearer() throws Exception {
         MvcResult login = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"java-phase1@weknora.test\",\"password\":\"Passw0rd!\"}"))
+                        .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
         String body = login.getResponse().getContentAsString();

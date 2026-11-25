@@ -96,13 +96,13 @@ class OidcContractTest {
         assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk),
                 "oidc-cb-state-nocookie.json");
         assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk)
-                        .cookie(new Cookie("weknora_oidc_nonce", OTHER_NONCE)),
+                        .cookie(new Cookie("ragagent_oidc_nonce", OTHER_NONCE)),
                 "oidc-cb-state-wrongnonce.json");
 
         String stateExpired = stateCodec.sign(NONCE, REDIRECT,
                 Instant.now().getEpochSecond() - 3600);
         assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateExpired)
-                        .cookie(new Cookie("weknora_oidc_nonce", NONCE)),
+                        .cookie(new Cookie("ragagent_oidc_nonce", NONCE)),
                 "oidc-cb-expired.json");
     }
 
@@ -112,11 +112,11 @@ class OidcContractTest {
     void callbackValidState() throws Exception {
         String stateOk = stateCodec.sign(NONCE, REDIRECT, 0);
         assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk)
-                        .cookie(new Cookie("weknora_oidc_nonce", NONCE)),
+                        .cookie(new Cookie("ragagent_oidc_nonce", NONCE)),
                 "oidc-cb-missing-code.json");
         assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk)
                         .param("code", "abc123")
-                        .cookie(new Cookie("weknora_oidc_nonce", NONCE)),
+                        .cookie(new Cookie("ragagent_oidc_nonce", NONCE)),
                 "oidc-cb-login-failed.json");
     }
 
@@ -138,7 +138,7 @@ class OidcContractTest {
 
         String setCookie = null;
         for (String v : r.getResponse().getHeaders("Set-Cookie")) {
-            if (v != null && v.startsWith("weknora_oidc_nonce=")) {
+            if (v != null && v.startsWith("ragagent_oidc_nonce=")) {
                 // MockHttpServletResponse 会解析 Set-Cookie 并重序列化（Max-Age=0 时被补
                 // epoch Expires）；真容器（Tomcat）原样透传，字节由 A/B 钉住。此处还原。
                 setCookie = v.replace("; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT;",

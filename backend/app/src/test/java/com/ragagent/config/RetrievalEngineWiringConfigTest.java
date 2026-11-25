@@ -149,7 +149,7 @@ class RetrievalEngineWiringConfigTest {
     @Test
     void dorisDriverRegistersEnvStoreEngine() throws Exception {
         EngineRegistry registry = new EngineRegistry(null, null);
-        // env 未配置 → 缺省口径（doris-fe:9030 / weknora / root）；构造不拨号
+        // env 未配置 → 缺省口径（doris-fe:9030 / ragagent / root）；构造不拨号
         // （Hikari initializationFailTimeout=-1 + Stream Load 客户端懒发请求）
         RetrievalEngineWiringConfig.registerEnvStores(registry,
                 new String[] {"doris"}, newAdapter(), null, null);

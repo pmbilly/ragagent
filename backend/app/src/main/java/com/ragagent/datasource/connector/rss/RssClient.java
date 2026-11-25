@@ -53,7 +53,7 @@ final class RssClient {
 
     /** 默认 User-Agent：有些 feed 会拒绝空 UA。 */
     static final String DEFAULT_USER_AGENT =
-            "Mozilla/5.0 (compatible; WeKnora-RSS/1.0; +https://weknora.weixin.qq.com)";
+            "Mozilla/5.0 (compatible; RagAgent-RSS/1.0; +https://github.com/pmbilly/ragagent)";
 
     /** 默认 Accept 值。 */
     static final String DEFAULT_ACCEPT =

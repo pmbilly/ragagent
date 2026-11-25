@@ -93,7 +93,7 @@ class OAuthPrincipalTest {
                 OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(1)));
 
         OAuthToken token = store.getToken(McpContext.none());
-        assertNull(token.expiresAt(), "依赖库绝不能与 WeKnora 的协调刷新抢跑");
+        assertNull(token.expiresAt(), "依赖库绝不能与 RagAgent 的协调刷新抢跑");
 
         McpOAuthToken row = repo.getTokenForPrincipal(7, principal, "svc-1");
         assertNotNull(row);

@@ -55,9 +55,9 @@ class KnowledgeOperationsContractTest {
     private static final String OWNER = "11111111-2222-3333-4444-555555555501";
     private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
     private static final String CONTRIBUTOR = "11111111-2222-3333-4444-555555555505";
-    private static final String OWNER_EMAIL = "kg-contract-owner@weknora.test";
-    private static final String VIEWER_EMAIL = "kg-contract-viewer@weknora.test";
-    private static final String CONTRA_EMAIL = "kg-contract-contrib@weknora.test";
+    private static final String OWNER_EMAIL = "kg-contract-owner@ragagent.test";
+    private static final String VIEWER_EMAIL = "kg-contract-viewer@ragagent.test";
+    private static final String CONTRA_EMAIL = "kg-contract-contrib@ragagent.test";
     private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
 
     private static final String KB1 = "eda00001-0000-0000-0000-000000000001";

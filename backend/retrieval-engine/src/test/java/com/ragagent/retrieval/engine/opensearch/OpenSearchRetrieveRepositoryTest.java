@@ -153,9 +153,9 @@ class OpenSearchRetrieveRepositoryTest {
     }
 
     @Test
-    @DisplayName("storeID 折叠 + sanitize：env 空 id → weknora；≥16 id 折叠前 12 位；非法字符拒")
+    @DisplayName("storeID 折叠 + sanitize：env 空 id → ragagent；≥16 id 折叠前 12 位；非法字符拒")
     void storeIdFoldingAndSanitize() {
-        // 空 storeID → base=weknora；探针后无索引创建（惰性）
+        // 空 storeID → base=ragagent；探针后无索引创建（惰性）
         OpenSearchRetrieveRepository env = newRepo();
         assertThat(env).isNotNull();
         // 非法字符在探针之后报——桩已回合法版本
@@ -184,9 +184,9 @@ class OpenSearchRetrieveRepositoryTest {
         });
         r.save(info("c1", "c1"), Map.of("embedding", Map.of("c1", new float[] {0.1f, 0.2f, 0.3f})));
 
-        assertThat(auditEvents).containsExactly("created:weknora_3:3");
+        assertThat(auditEvents).containsExactly("created:ragagent_3:3");
         Captured create = captured.stream()
-                .filter(c -> c.method().equals("PUT") && c.path().equals("/weknora_3_v1"))
+                .filter(c -> c.method().equals("PUT") && c.path().equals("/ragagent_3_v1"))
                 .findFirst().orElseThrow();
         JsonNode body = MAPPER.readTree(create.body());
         assertThat(body.path("settings").path("index").path("knn").asBoolean()).isTrue();
@@ -213,15 +213,15 @@ class OpenSearchRetrieveRepositoryTest {
                 .filter(c -> c.path().equals("/_aliases")).findFirst().orElseThrow();
         JsonNode aliasBody = MAPPER.readTree(alias.body());
         assertThat(aliasBody.path("actions").get(0).path("add").path("index").asText())
-                .isEqualTo("weknora_3_v1");
+                .isEqualTo("ragagent_3_v1");
         assertThat(aliasBody.path("actions").get(0).path("add").path("alias").asText())
-                .isEqualTo("weknora_3");
+                .isEqualTo("ragagent_3");
 
         // 幂等：第二次 save 时 alias 已存在（桩 HEAD 默认 404？——alias 存在性由
         // HEAD 决定；桩未覆写则恒 404 → 每次都会尝试创建。此处只验第二轮不再
         // 重复 emit 审计：HEAD 仍 404 时 PUT 会再次成功并 emit。为了验证短路，
         // 把 HEAD 拨成 200）
-        statusOverrides.put("HEAD /_alias/weknora_3", 200);
+        statusOverrides.put("HEAD /_alias/ragagent_3", 200);
         captured.clear();
         auditEvents.clear();
         r.save(info("c1", "c1"), Map.of("embedding", Map.of("c1", new float[] {0.1f, 0.2f, 0.3f})));
@@ -241,9 +241,9 @@ class OpenSearchRetrieveRepositoryTest {
         r.save(info("c1", "c1"), params);
 
         Captured put = captured.stream()
-                .filter(c -> c.method().equals("PUT") && c.path().startsWith("/weknora_1/_doc/"))
+                .filter(c -> c.method().equals("PUT") && c.path().startsWith("/ragagent_1/_doc/"))
                 .findFirst().orElseThrow();
-        assertThat(put.path()).isEqualTo("/weknora_1/_doc/c1").as("_id=chunk_id");
+        assertThat(put.path()).isEqualTo("/ragagent_1/_doc/c1").as("_id=chunk_id");
         JsonNode doc = MAPPER.readTree(put.body());
         assertThat(doc.path("chunk_id").asText()).isEqualTo("c1");
         assertThat(doc.path("is_enabled").asBoolean()).isFalse().as("chunk_enabled 覆写");
@@ -257,7 +257,7 @@ class OpenSearchRetrieveRepositoryTest {
         captured.clear();
         r.save(info("s1", "c1"), null);
         Captured kw = captured.stream()
-                .filter(c -> c.path().startsWith("/weknora_keywords/_doc/"))
+                .filter(c -> c.path().startsWith("/ragagent_keywords/_doc/"))
                 .findFirst().orElseThrow();
         assertThat(MAPPER.readTree(kw.body()).has("embedding")).isFalse();
     }
@@ -277,7 +277,7 @@ class OpenSearchRetrieveRepositoryTest {
         assertThat(lines).hasSize(4);
         JsonNode action = MAPPER.readTree(lines[0]);
         assertThat(action.path("index").path("_id").asText()).isEqualTo("c1");
-        assertThat(action.path("index").path("_index").asText()).isEqualTo("weknora_2");
+        assertThat(action.path("index").path("_index").asText()).isEqualTo("ragagent_2");
         JsonNode doc2 = MAPPER.readTree(lines[1]);
         assertThat(doc2.path("source_id").asText()).isEqualTo("s1");
 
@@ -306,7 +306,7 @@ class OpenSearchRetrieveRepositoryTest {
     @DisplayName("向量检索：knn 体（vector/k/filter 嵌套 must + min_score 直通）；命中解析含 matchType")
     void vectorRetrieveShape() throws Exception {
         OpenSearchRetrieveRepository r = newRepo();
-        bodyOverrides.put("POST /weknora_2/_search",
+        bodyOverrides.put("POST /ragagent_2/_search",
                 "{\"hits\":{\"hits\":[{\"_id\":\"c1\",\"_score\":0.87,\"_source\":"
                         + "{\"chunk_id\":\"c1\",\"knowledge_id\":\"doc-1\","
                         + "\"knowledge_base_id\":\"kb-1\",\"source_id\":\"c1\","
@@ -321,7 +321,7 @@ class OpenSearchRetrieveRepositoryTest {
         List<RetrieveResult> out = r.retrieve(p);
 
         Captured search = captured.stream()
-                .filter(c -> c.path().equals("/weknora_2/_search")).findFirst().orElseThrow();
+                .filter(c -> c.path().equals("/ragagent_2/_search")).findFirst().orElseThrow();
         JsonNode body = MAPPER.readTree(search.body());
         assertThat(body.path("size").asInt()).isEqualTo(5);
         assertThat(body.path("min_score").asDouble()).isEqualTo(0.7)
@@ -345,7 +345,7 @@ class OpenSearchRetrieveRepositoryTest {
     @DisplayName("关键词检索：BM25 match + 过滤；dim 缺失走 <base>_* 多索引；TopK 缺省 10")
     void keywordRetrieveShape() throws Exception {
         OpenSearchRetrieveRepository r = newRepo();
-        bodyOverrides.put("POST /weknora_*/_search",
+        bodyOverrides.put("POST /ragagent_*/_search",
                 "{\"hits\":{\"hits\":[{\"_id\":\"c1\",\"_score\":3.5,\"_source\":"
                         + "{\"chunk_id\":\"c1\",\"knowledge_id\":\"doc-1\","
                         + "\"knowledge_base_id\":\"kb-1\",\"source_id\":\"c1\","
@@ -358,7 +358,7 @@ class OpenSearchRetrieveRepositoryTest {
         List<RetrieveResult> out = r.retrieve(p);
 
         Captured search = captured.stream()
-                .filter(c -> c.path().equals("/weknora_*/_search")).findFirst().orElseThrow();
+                .filter(c -> c.path().equals("/ragagent_*/_search")).findFirst().orElseThrow();
         JsonNode body = MAPPER.readTree(search.body());
         assertThat(body.path("size").asInt()).isEqualTo(10).as("TopK 缺省 10");
         // must 序：无显式过滤时为 [is_enabled 隐含子句, match content]
@@ -377,9 +377,9 @@ class OpenSearchRetrieveRepositoryTest {
         r.deleteBySourceIdList(List.of("s1", "s2"), 2, "");
 
         Captured del = captured.stream()
-                .filter(c -> c.path().startsWith("/weknora_2/_delete_by_query"))
+                .filter(c -> c.path().startsWith("/ragagent_2/_delete_by_query"))
                 .findFirst().orElseThrow();
-        assertThat(del.path()).isEqualTo("/weknora_2/_delete_by_query?refresh=true");
+        assertThat(del.path()).isEqualTo("/ragagent_2/_delete_by_query?refresh=true");
         JsonNode body = MAPPER.readTree(del.body());
         assertThat(body.path("query").path("terms").path("source_id").get(0).asText())
                 .isEqualTo("s1");
@@ -398,13 +398,13 @@ class OpenSearchRetrieveRepositoryTest {
     @DisplayName("move：跨维 update_by_query、painless 脚本 + params 绑定、完整性校验")
     void moveShape() throws Exception {
         OpenSearchRetrieveRepository r = newRepo();
-        bodyOverrides.put("POST /weknora_*/_update_by_query",
+        bodyOverrides.put("POST /ragagent_*/_update_by_query",
                 "{\"total\":3,\"updated\":3,\"timed_out\":false,\"version_conflicts\":0,"
                         + "\"failures\":[]}");
         r.moveKnowledgeIndices("kb-src", "kb-dst", "doc-1", List.of(), 0, "");
 
         Captured up = captured.stream()
-                .filter(c -> c.path().startsWith("/weknora_*/_update_by_query"))
+                .filter(c -> c.path().startsWith("/ragagent_*/_update_by_query"))
                 .findFirst().orElseThrow();
         assertThat(up.path()).contains("refresh=true");
         JsonNode body = MAPPER.readTree(up.body());
@@ -417,7 +417,7 @@ class OpenSearchRetrieveRepositoryTest {
                 .path("knowledge_base_id").asText()).isEqualTo("kb-src");
 
         // 完整性：updated != total → TRANSPORT
-        bodyOverrides.put("POST /weknora_*/_update_by_query",
+        bodyOverrides.put("POST /ragagent_*/_update_by_query",
                 "{\"total\":3,\"updated\":2,\"timed_out\":false,\"version_conflicts\":0,"
                         + "\"failures\":[]}");
         assertThatThrownBy(() -> r.moveKnowledgeIndices("kb-src", "kb-dst", "doc-1",
@@ -436,7 +436,7 @@ class OpenSearchRetrieveRepositoryTest {
                 "c2", true, "c1", false, "c3", true)));
 
         List<Captured> updates = captured.stream()
-                .filter(c -> c.path().startsWith("/weknora_*/_update_by_query")).toList();
+                .filter(c -> c.path().startsWith("/ragagent_*/_update_by_query")).toList();
         assertThat(updates).hasSize(2);
         JsonNode first = MAPPER.readTree(updates.get(0).body());
         assertThat(first.path("script").path("params").path("v").asBoolean()).isFalse()
@@ -473,7 +473,7 @@ class OpenSearchRetrieveRepositoryTest {
                 + "{\"_source\":{\"content\":\"o\",\"source_id\":\"other\",\"source_type\":0,"
                 + "\"chunk_id\":\"c9\",\"knowledge_id\":\"doc-9\",\"knowledge_base_id\":\"kb-src\","
                 + "\"tag_id\":\"\",\"is_enabled\":true,\"is_recommended\":false}}]}}";
-        bodyOverrides.put("POST /weknora_2/_search", page);
+        bodyOverrides.put("POST /ragagent_2/_search", page);
         List<String> auditEvents = new ArrayList<>();
         OpenSearchRetrieveRepository r = newRepo();
         r.withAuditSink(new OpenSearchRetrieveRepository.AuditSink() {
@@ -525,8 +525,8 @@ class OpenSearchRetrieveRepositoryTest {
         assertThat(OpenSearchRetrieveRepository.parseMajorMinor("2.10")).isEqualTo(new int[] {2, 10});
         assertThat(OpenSearchRetrieveRepository.parseMajorMinor("bogus")).isEqualTo(new int[] {0, 0});
 
-        assertThat(OpenSearchRetrieveRepository.sanitizeIndexName("weknora_abcdef012345"))
-                .isEqualTo("weknora_abcdef012345");
+        assertThat(OpenSearchRetrieveRepository.sanitizeIndexName("ragagent_abcdef012345"))
+                .isEqualTo("ragagent_abcdef012345");
         assertThatThrownBy(() -> OpenSearchRetrieveRepository.sanitizeIndexName("Bad_Name"))
                 .isInstanceOf(OpenSearchDriverException.class);
         assertThatThrownBy(() -> OpenSearchRetrieveRepository.sanitizeIndexName("has*wild"))

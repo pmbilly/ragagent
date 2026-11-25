@@ -9,8 +9,8 @@ import test from 'node:test'
  * WeKnora，集成方照文档写 `RagAgent.init()` 即 TypeError，且不保留别名。
  * widget 是独立发布物（纯 JS，不在 vue-tsc / 单测构建面内），这类漂移只能靠扫描源码钉住。
  *
- * 注意范围：这里只钉「对外全局名」。localStorage 键（WeKnora_theme 等）、postMessage
- * 协议常量（weknora-host / weknora-embed）、宿主骨架 CSS 类仍沿用旧前缀，不在本守卫内。
+ * 注意范围：这里只钉「对外全局名」。localStorage 键（ragagent_theme 等）、postMessage
+ * 协议常量（ragagent-host / ragagent-embed）、宿主骨架 CSS 类不在本守卫内。
  */
 const widgetSource = readFileSync(
   new URL('../../../../../public/ragagent-widget.js', import.meta.url),

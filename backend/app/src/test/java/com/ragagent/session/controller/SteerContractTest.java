@@ -48,7 +48,7 @@ class SteerContractTest {
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
     private static final long TENANT = 10002L;
     private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
-    private static final String USER_EMAIL = "steer-contract@weknora.test";
+    private static final String USER_EMAIL = "steer-contract@ragagent.test";
     private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
     private static final String ASSISTANT_ID = "aaa00009-0000-0000-0000-000000000001";
 

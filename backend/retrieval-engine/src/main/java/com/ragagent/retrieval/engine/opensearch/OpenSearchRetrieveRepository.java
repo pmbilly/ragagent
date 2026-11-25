@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  *       逐维索引命名）；瞬时错误（TRANSPORT/CIRCUIT_BREAKER）不持久化、下次重试，
  *       永久错误持久化到 initErr。注意：瞬时失败时 initErr 未写、当次调用也拿 null，
  *       后续操作以 INDEX_NOT_FOUND 显形（注释与代码的历史分叉见 known-issues）</li>
- *   <li><b>索引命名</b>：base = ResolveIndexName(OPENSEARCH_INDEX, "weknora")；
+ *   <li><b>索引命名</b>：base = ResolveIndexName(OPENSEARCH_INDEX, "ragagent")；
  *       DB-store 折叠 storeID 前 12 hex（48 位碰撞空间），env-store（前缀 id）映射为
  *       ""；storeId 非空须 ≥16 字符；sanitizeIndexName 正则
  *       {@code ^[a-z0-9][a-z0-9_-]{0,254}$} + 显式拒 {@code *?,\n\r\t/\\}；

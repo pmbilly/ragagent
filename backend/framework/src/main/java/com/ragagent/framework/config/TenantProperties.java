@@ -14,7 +14,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *   SystemSettingService 的三层解析在此之上叠 DB/env）。
  *   env: RAGAGENT_TENANT_MAX_OWNED_PER_USER
  */
-@ConfigurationProperties(prefix = "weknora.tenant")
+@ConfigurationProperties(prefix = "ragagent.tenant")
 public record TenantProperties(
         Boolean enableRbac,
         Boolean selfServiceCreationEnabled,

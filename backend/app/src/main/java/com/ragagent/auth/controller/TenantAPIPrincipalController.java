@@ -158,7 +158,7 @@ public class TenantAPIPrincipalController {
             // 令牌 claims 的输出按字母序：
             // aud < exp < iat < sub < tenant_id（jjwt 按插入序，故按字母序插入）
             token = Jwts.builder()
-                    .claim("aud", "weknora")
+                    .claim("aud", "ragagent")
                     .expiration(Date.from(expiresAt))
                     .issuedAt(Date.from(now))
                     .claim("sub", externalUserId)

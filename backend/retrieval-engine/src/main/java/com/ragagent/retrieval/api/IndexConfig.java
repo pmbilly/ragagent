@@ -32,15 +32,15 @@ public class IndexConfig {
     public String getIndexNameOrDefault(String engineType) {
         return switch (engineType == null ? "" : engineType) {
             case "elasticsearch" -> notEmpty(indexName) ? indexName : "xwrag_default";
-            case "qdrant" -> notEmpty(collectionPrefix) ? collectionPrefix : "weknora_embeddings";
-            case "milvus" -> notEmpty(collectionName) ? collectionName : "weknora_embeddings";
-            case "tencent_vectordb" -> notEmpty(collectionName) ? collectionName : "weknora_embeddings";
-            case "weaviate" -> notEmpty(collectionPrefix) ? collectionPrefix : "Weknora_embeddings";
+            case "qdrant" -> notEmpty(collectionPrefix) ? collectionPrefix : "ragagent_embeddings";
+            case "milvus" -> notEmpty(collectionName) ? collectionName : "ragagent_embeddings";
+            case "tencent_vectordb" -> notEmpty(collectionName) ? collectionName : "ragagent_embeddings";
+            case "weaviate" -> notEmpty(collectionPrefix) ? collectionPrefix : "Ragagent_embeddings";
             case "doris" -> {
                 if (notEmpty(collectionPrefix)) {
                     yield collectionPrefix;
                 }
-                yield notEmpty(collectionName) ? collectionName : "weknora_embeddings";
+                yield notEmpty(collectionName) ? collectionName : "ragagent_embeddings";
             }
             default -> indexName;
         };

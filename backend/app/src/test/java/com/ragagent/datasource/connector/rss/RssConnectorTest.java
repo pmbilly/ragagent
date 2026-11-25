@@ -445,7 +445,7 @@ class RssConnectorTest {
         try (FakeFeed feed = new FakeFeed()) {
             new RssConnector().fetchAll(makeConfig(feed.feedUrl(), null), null);
             // 抓取成功本身即证明 UA 没有被拒；这里再显式确认常量形状没被改动
-            assertThat(RssClient.DEFAULT_USER_AGENT).startsWith("Mozilla/5.0 (compatible; WeKnora-RSS");
+            assertThat(RssClient.DEFAULT_USER_AGENT).startsWith("Mozilla/5.0 (compatible; RagAgent-RSS");
             assertThat(RssClient.DEFAULT_ACCEPT).contains("application/rss+xml");
         }
     }

@@ -140,11 +140,11 @@ class MilvusRetrieveRepositoryTest {
     @DisplayName("建集合：schema（VarChar PK/FloatVector/gse 无关的 analyzer + BM25 函数 + 稀疏列）+ indexParams")
     void createCollectionBody() throws Exception {
         responses.put("POST /v2/vectordb/collections/has", "{\"code\":0,\"data\":{\"has\":false}}");
-        repo("weknora_embeddings").save(info(CHUNK, CHUNK), embeddings(CHUNK, new float[] {1f, 2f}));
+        repo("ragagent_embeddings").save(info(CHUNK, CHUNK), embeddings(CHUNK, new float[] {1f, 2f}));
 
         Captured create = last("/collections/create");
         JsonNode body = create.json();
-        assertThat(body.path("collectionName").asText()).isEqualTo("weknora_embeddings_2");
+        assertThat(body.path("collectionName").asText()).isEqualTo("ragagent_embeddings_2");
         JsonNode schema = body.path("schema");
         assertThat(schema.path("autoID").asBoolean()).isFalse();
         JsonNode fields = schema.path("fields");
@@ -180,7 +180,7 @@ class MilvusRetrieveRepositoryTest {
 
         // 建完即 load（每次 ensure 都 load）
         assertThat(last("/collections/load").json().path("collectionName").asText())
-                .isEqualTo("weknora_embeddings_2");
+                .isEqualTo("ragagent_embeddings_2");
     }
 
     @Test
@@ -198,7 +198,7 @@ class MilvusRetrieveRepositoryTest {
     @Test
     @DisplayName("集合已存在：只 load + upsert（不重复建）")
     void existingCollectionOnlyLoads() throws Exception {
-        repo("weknora_embeddings").save(info(CHUNK, CHUNK), embeddings(CHUNK, new float[] {1f}));
+        repo("ragagent_embeddings").save(info(CHUNK, CHUNK), embeddings(CHUNK, new float[] {1f}));
         assertThat(captured.stream().noneMatch(c -> c.path().endsWith("/collections/create")))
                 .isTrue();
         assertThat(captured.stream().anyMatch(c -> c.path().endsWith("/collections/load")))
@@ -210,11 +210,11 @@ class MilvusRetrieveRepositoryTest {
     @Test
     @DisplayName("单行 Upsert：行式 JSON（id 新 UUID + 全列）；空向量拒收")
     void upsertRowShape() throws Exception {
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         repo.save(info(CHUNK, CHUNK), embeddings(CHUNK, new float[] {0.5f, 0.25f}));
 
         JsonNode body = last("/entities/upsert").json();
-        assertThat(body.path("collectionName").asText()).isEqualTo("weknora_embeddings_2");
+        assertThat(body.path("collectionName").asText()).isEqualTo("ragagent_embeddings_2");
         JsonNode row = body.path("data").get(0);
         assertThat(row.path("id").asText()).matches("[0-9a-f-]{36}");
         assertThat(row.path("embedding").get(0).asDouble()).isEqualTo(0.5);
@@ -238,7 +238,7 @@ class MilvusRetrieveRepositoryTest {
     @Test
     @DisplayName("批量 Upsert：按维度分组（升序）+ 每组一次请求")
     void batchUpsertGroupsByDimension() throws Exception {
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         List<IndexInfo> infos = new ArrayList<>();
         Map<String, float[]> vectors = new LinkedHashMap<>();
         for (int i = 0; i < 3; i++) {
@@ -254,19 +254,19 @@ class MilvusRetrieveRepositoryTest {
                 .filter(c -> c.path().endsWith("/entities/upsert")).toList();
         assertThat(upserts).hasSize(2);
         assertThat(upserts.get(0).json().path("collectionName").asText())
-                .isEqualTo("weknora_embeddings_1");
+                .isEqualTo("ragagent_embeddings_1");
         assertThat(upserts.get(1).json().path("collectionName").asText())
-                .isEqualTo("weknora_embeddings_2");
+                .isEqualTo("ragagent_embeddings_2");
         assertThat(upserts.get(1).json().path("data")).hasSize(1);
     }
 
     @Test
     @DisplayName("删除：filter 为 field in [\"…\"]（照 SDK WithStringIDs）")
     void deleteFilter() throws Exception {
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         repo.deleteByChunkIdList(List.of("a", "b"), 2, "document");
         JsonNode body = last("/entities/delete").json();
-        assertThat(body.path("collectionName").asText()).isEqualTo("weknora_embeddings_2");
+        assertThat(body.path("collectionName").asText()).isEqualTo("ragagent_embeddings_2");
         assertThat(body.path("filter").asText()).isEqualTo("chunk_id in [\"a\",\"b\"]");
 
         int before = captured.size();
@@ -280,14 +280,14 @@ class MilvusRetrieveRepositoryTest {
     @DisplayName("enabled 更新：query 取整行 → 改 is_enabled → Upsert 回写；失败聚合冒泡")
     void enabledUpdate() throws Exception {
         responses.put("POST /v2/vectordb/collections/list",
-                "{\"code\":0,\"data\":[\"weknora_embeddings_2\",\"other_base\"]}");
+                "{\"code\":0,\"data\":[\"ragagent_embeddings_2\",\"other_base\"]}");
         responses.put("POST /v2/vectordb/entities/query",
                 "{\"code\":0,\"data\":[{\"id\":\"" + CHUNK + "\",\"content\":\"c\","
                         + "\"source_id\":\"" + CHUNK + "\",\"source_type\":0,"
                         + "\"chunk_id\":\"" + CHUNK + "\",\"knowledge_id\":\"k1\","
                         + "\"knowledge_base_id\":\"kb1\",\"tag_id\":\"\","
                         + "\"is_enabled\":true,\"embedding\":[0.5,0.25]}]}");
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         repo.batchUpdateChunkEnabledStatus(Map.of(CHUNK, false));
 
         Captured query = last("/entities/query");
@@ -303,16 +303,16 @@ class MilvusRetrieveRepositoryTest {
         statuses.put("POST /v2/vectordb/entities/upsert", 500);
         assertThatThrownBy(() -> repo.batchUpdateChunkEnabledStatus(Map.of(CHUNK, true)))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("update enabled chunks in weknora_embeddings_2");
+                .hasMessageContaining("update enabled chunks in ragagent_embeddings_2");
     }
 
     @Test
     @DisplayName("tag 更新：query 失败只 WARN 继续（照 Go 的 continue）")
     void tagUpdateToleratesFailure() throws Exception {
         responses.put("POST /v2/vectordb/collections/list",
-                "{\"code\":0,\"data\":[\"weknora_embeddings_2\"]}");
+                "{\"code\":0,\"data\":[\"ragagent_embeddings_2\"]}");
         statuses.put("POST /v2/vectordb/entities/query", 500);
-        repo("weknora_embeddings").batchUpdateChunkTagId(Map.of(CHUNK, "t9"));
+        repo("ragagent_embeddings").batchUpdateChunkTagId(Map.of(CHUNK, "t9"));
         assertThat(captured.stream().noneMatch(c -> c.path().endsWith("/entities/upsert")))
                 .isTrue();
     }
@@ -328,7 +328,7 @@ class MilvusRetrieveRepositoryTest {
                         + "\"knowledge_id\":\"k1\",\"knowledge_base_id\":\"kb1\","
                         + "\"tag_id\":\"\",\"is_enabled\":true,\"embedding\":[1,0],"
                         + "\"distance\":0.93}],\"topks\":[1]}");
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {1f, 0f};
@@ -359,7 +359,7 @@ class MilvusRetrieveRepositoryTest {
     @Test
     @DisplayName("向量检索：threshold=0 不带 radius；类不存在短路")
     void vectorRetrieveWithoutRadius() throws Exception {
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {1f};
@@ -375,12 +375,12 @@ class MilvusRetrieveRepositoryTest {
     @DisplayName("关键词检索：BM25 文本进 data、annsField=content_sparse、score 恒 1.0、失败跳过、截 TopK")
     void keywordsRetrieve() throws Exception {
         responses.put("POST /v2/vectordb/collections/list",
-                "{\"code\":0,\"data\":[\"weknora_embeddings_2\",\"other_base\"]}");
+                "{\"code\":0,\"data\":[\"ragagent_embeddings_2\",\"other_base\"]}");
         responses.put("POST /v2/vectordb/entities/search",
                 "{\"code\":0,\"data\":[{\"id\":\"p1\",\"chunk_id\":\"c1\",\"distance\":0.49},"
                         + "{\"id\":\"p2\",\"chunk_id\":\"c2\",\"distance\":0.16},"
                         + "{\"id\":\"p3\",\"chunk_id\":\"c3\",\"distance\":0.11}],\"topks\":[3]}");
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
         params.query = "中文 检索";
@@ -406,7 +406,7 @@ class MilvusRetrieveRepositoryTest {
     void envelopeAndDispatch() throws Exception {
         responses.put("POST /v2/vectordb/entities/search",
                 "{\"code\":1100,\"message\":\"bad filter\"}");
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {1f};
@@ -437,7 +437,7 @@ class MilvusRetrieveRepositoryTest {
                         + "\"knowledge_id\":\"k1\",\"knowledge_base_id\":\"srcKb\","
                         + "\"tag_id\":\"t\",\"is_enabled\":false,\"embedding\":[0.5,0.25]}"
                         + "]}");
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         repo.copyIndices("srcKb", Map.of("k1", "tk1"), Map.of(c1, c2), "targetKb", 2, "document");
 
         JsonNode query = last("/entities/query").json();
@@ -463,7 +463,7 @@ class MilvusRetrieveRepositoryTest {
                 "{\"code\":0,\"data\":[{\"id\":\"" + id1 + "\",\"chunk_id\":\"c1\","
                         + "\"knowledge_id\":\"k1\",\"knowledge_base_id\":\"srcKb\","
                         + "\"tag_id\":\"t\",\"embedding\":[1]}],\"topks\":[1]}");
-        MilvusRetrieveRepository repo = repo("weknora_embeddings");
+        MilvusRetrieveRepository repo = repo("ragagent_embeddings");
         assertThatThrownBy(() -> repo.moveKnowledgeIndices("srcKb", "targetKb", "k1",
                 List.of(), 2, "document"))
                 .isInstanceOf(IllegalStateException.class)

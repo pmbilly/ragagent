@@ -267,7 +267,7 @@ class EngineFactoryTest {
     void buildsDoris() {
         ConnectionConfig doris = new ConnectionConfig();
         doris.addr = "127.0.0.1:9030";
-        doris.database = "weknora";
+        doris.database = "ragagent";
 
         assertEquals("doris connection requires addr (host:port)",
                 assertThrows(EngineNotSupportedException.class,

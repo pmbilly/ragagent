@@ -37,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
  *       {@code authorizationAttempt} 时只认本次流程（RBAC：<b>Viewer+</b>）；</li>
  *   <li>{@code DELETE /mcp-services/{id}/oauth/token} —— 撤销当前用户的 token，成功回 200 + 外壳
  *       （RBAC：<b>Viewer+</b>）；</li>
- *   <li>{@code GET /mcp-oauth/callback} —— <b>公开、无鉴权</b>（授权服务器回跳不带 WeKnora
+ *   <li>{@code GET /mcp-oauth/callback} —— <b>公开、无鉴权</b>（授权服务器回跳不带 RagAgent
  *       bearer；靠一次性 state 自证）。该路径已在
  *       {@code AuthFilter.NO_AUTH_API} 中放行，<b>不得</b>加 RBAC 规则；</li>
  *   <li>{@code POST /agent/mcp-oauth-resolutions/{pendingId}} —— 对话内 OAuth 授权完成后恢复

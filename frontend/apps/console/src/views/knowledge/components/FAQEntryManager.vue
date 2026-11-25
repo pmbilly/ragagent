@@ -2415,10 +2415,10 @@ const downloadExampleOptions = computed(() => [
 // 示例数据
 const exampleData: FAQEntryPayload[] = [
   {
-    standardQuestion: '什么是 WeKnora？',
-    answers: ['WeKnora 是一个智能知识库管理系统', '它支持多种知识库类型和导入方式'],
-    similarQuestions: ['WeKnora 是什么？', '介绍一下 WeKnora'],
-    negativeQuestions: ['这不是 WeKnora', '与 WeKnora 无关'],
+    standardQuestion: '什么是 RagAgent？',
+    answers: ['RagAgent 是一个智能知识库管理系统', '它支持多种知识库类型和导入方式'],
+    similarQuestions: ['RagAgent 是什么？', '介绍一下 RagAgent'],
+    negativeQuestions: ['这不是 RagAgent', '与 RagAgent 无关'],
     tagName: '产品介绍',
   },
   {

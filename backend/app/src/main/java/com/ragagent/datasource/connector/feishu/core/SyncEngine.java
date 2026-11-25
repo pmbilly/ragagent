@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  * <ol>
  *   <li><b>续跑/增量快路径</b>：记录里的编辑时间与当前相同 → 跳过该节点，但<b>保留游标条目</b>。</li>
  *   <li><b>抓取失败不推进游标</b>：保留<b>旧的</b>编辑时间，下次跑 prev != current 于是重试该节点，
- *       而不是被"已同步"永久跳过（Tencent/WeKnora#2136）。这条对 FetchIncremental
+ *       而不是被"已同步"永久跳过（Tencent/RagAgent#2136）。这条对 FetchIncremental
  *       路径同样成立。</li>
  *   <li><b>删除检测只在完整列举时做</b>：部分列举没有枚举完整个子树，做删除检测会误报。</li>
  * </ol>
@@ -248,7 +248,7 @@ public final class SyncEngine {
                     tally.fail();
                     // 不推进游标：内容根本没抓到。保留旧的编辑时间（如果有），
                     // 于是下次 prev != current、该节点会被重试，而不是被一次瞬时导出失败
-                    // 永久跳过（Tencent/WeKnora#2136）。
+                    // 永久跳过（Tencent/RagAgent#2136）。
                     if (hadPrev) {
                         resourceTimes.put(tok, prevEdit);
                     }

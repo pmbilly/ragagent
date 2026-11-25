@@ -409,7 +409,7 @@ class WebSearchProviderExecTest {
             assertEquals(wireBody("ws_keenable_keyless"), keyless.requests.get(0).body());
             assertEquals("/v1/search/public", keyless.requests.get(0).path());
             assertNull(keyless.requests.get(0).headers().getFirst("X-API-Key"));
-            assertEquals("WeKnora", keyless.requests.get(0).headers().getFirst("X-Keenable-Title"));
+            assertEquals("RagAgent", keyless.requests.get(0).headers().getFirst("X-Keenable-Title"));
             assertEquals(2, results.size(), "maxResults 截断");
             assertEquals("keenable", results.get(0).getSource());
             assertNotNull(results.get(0).getPublishedAt());

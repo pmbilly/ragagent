@@ -25,7 +25,7 @@ class WeaviateGqlTest {
 
     // 以下四条 = golden 期望串（参考客户端 Build() 的输出，逐字节）
     private static final String GO_QUERY_VECTOR =
-            "{Get {Weknora_embeddings_3 (where:{operator: And operands:[{operator: Equal "
+            "{Get {Ragagent_embeddings_3 (where:{operator: And operands:[{operator: Equal "
                     + "path: [\"is_enabled\"] valueBoolean: true},{operator: ContainsAny "
                     + "path: [\"knowledge_base_id\"] valueText: [\"kb1\",\"kb2\"]},{operator: "
                     + "NotEqual path: [\"knowledge_id\"] valueText: \"k9\"}]}, "
@@ -34,7 +34,7 @@ class WeaviateGqlTest {
                     + "tag_id _additional{id certainty}}}}";
 
     private static final String GO_QUERY_KEYWORDS =
-            "{Get {Weknora_embeddings_3 (where:{operator: And operands:[{operator: Equal "
+            "{Get {Ragagent_embeddings_3 (where:{operator: And operands:[{operator: Equal "
                     + "path: [\"is_enabled\"] valueBoolean: true},{operator: ContainsAny "
                     + "path: [\"knowledge_base_id\"] valueText: [\"kb1\",\"kb2\"]},{operator: "
                     + "NotEqual path: [\"knowledge_id\"] valueText: \"k9\"}]}, "
@@ -43,13 +43,13 @@ class WeaviateGqlTest {
                     + "knowledge_base_id tag_id _additional{id score}}}}";
 
     private static final String GO_QUERY_MOVE =
-            "{Get {Weknora_embeddings_3 (where:{operator: And operands:[{operator: Equal "
+            "{Get {Ragagent_embeddings_3 (where:{operator: And operands:[{operator: Equal "
                     + "path: [\"knowledge_base_id\"] valueString: \"srcKb\"},{operator: Equal "
                     + "path: [\"knowledge_id\"] valueString: \"k1\"}]}, limit: 100) "
                     + "{_additional{id}}}}";
 
     private static final String GO_QUERY_KEYWORDS_EMPTY_QUERY =
-            "{Get {Weknora_embeddings_3 (where:{operator: And operands:[{operator: Equal "
+            "{Get {Ragagent_embeddings_3 (where:{operator: And operands:[{operator: Equal "
                     + "path: [\"is_enabled\"] valueBoolean: true},{operator: ContainsAny "
                     + "path: [\"knowledge_base_id\"] valueText: [\"kb1\",\"kb2\"]},{operator: "
                     + "NotEqual path: [\"knowledge_id\"] valueText: \"k9\"}]}, "
@@ -60,7 +60,7 @@ class WeaviateGqlTest {
     @Test
     @DisplayName("向量查询：与 Go 实录逐字节一致（参数序 where→nearVector→limit、certainty 在前）")
     void vectorQueryMatchesAgentPromptGolden() {
-        String actual = WeaviateGql.vectorQuery("Weknora_embeddings_3", baseWhere(), 10,
+        String actual = WeaviateGql.vectorQuery("Ragagent_embeddings_3", baseWhere(), 10,
                 new float[] {0.5f, -0.25f, 1f}, 0.7f);
         assertThat(actual).isEqualTo(GO_QUERY_VECTOR);
     }
@@ -68,7 +68,7 @@ class WeaviateGqlTest {
     @Test
     @DisplayName("关键词查询：与 Go 实录逐字节一致（bm25 的 %q 引号 + 逗号空格分隔）")
     void bm25QueryMatchesAgentPromptGolden() {
-        String actual = WeaviateGql.bm25Query("Weknora_embeddings_3", baseWhere(), 10,
+        String actual = WeaviateGql.bm25Query("Ragagent_embeddings_3", baseWhere(), 10,
                 "知识库 \"检索\"", List.of("content"));
         assertThat(actual).isEqualTo(GO_QUERY_KEYWORDS);
     }
@@ -76,7 +76,7 @@ class WeaviateGqlTest {
     @Test
     @DisplayName("空 query：省略 query 段（照 Go 的 query != \"\" 判据）")
     void bm25QueryOmitsEmptyQuery() {
-        String actual = WeaviateGql.bm25Query("Weknora_embeddings_3", baseWhere(), 3, "",
+        String actual = WeaviateGql.bm25Query("Ragagent_embeddings_3", baseWhere(), 3, "",
                 List.of("content"));
         assertThat(actual).isEqualTo(GO_QUERY_KEYWORDS_EMPTY_QUERY);
     }
@@ -87,7 +87,7 @@ class WeaviateGqlTest {
         WeaviateGql.Where where = WeaviateGql.Where.and(List.of(
                 WeaviateGql.Where.equal("knowledge_base_id").valueString("srcKb"),
                 WeaviateGql.Where.equal("knowledge_id").valueString("k1")));
-        assertThat(WeaviateGql.moveListQuery("Weknora_embeddings_3", where, 100))
+        assertThat(WeaviateGql.moveListQuery("Ragagent_embeddings_3", where, 100))
                 .isEqualTo(GO_QUERY_MOVE);
     }
 
@@ -96,9 +96,9 @@ class WeaviateGqlTest {
     void copyPageQueryUsesOffsetAndNamedVector() {
         WeaviateGql.Where where = WeaviateGql.Where.equal("knowledge_base_id")
                 .valueString("srcKb");
-        String actual = WeaviateGql.copyPageQuery("Weknora_embeddings_3", where, 64, 64);
+        String actual = WeaviateGql.copyPageQuery("Ragagent_embeddings_3", where, 64, 64);
         assertThat(actual).isEqualTo(
-                "{Get {Weknora_embeddings_3 (where:{operator: Equal path: "
+                "{Get {Ragagent_embeddings_3 (where:{operator: Equal path: "
                         + "[\"knowledge_base_id\"] valueString: \"srcKb\"}, limit: 64, offset: 64) "
                         + "{content source_id source_type chunk_id knowledge_id "
                         + "knowledge_base_id tag_id _additional{id vectors{embedding}}}}}");

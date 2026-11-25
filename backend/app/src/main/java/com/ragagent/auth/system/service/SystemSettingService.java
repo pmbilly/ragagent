@@ -63,7 +63,7 @@ public class SystemSettingService implements SystemSettingGateway {
     private final Environment environment;
     private final AdminUserPort adminUserPort;
     /** 配置兜底：未配置 → self_serve。 */
-    @Value("${weknora.auth.registration-mode:}")
+    @Value("${ragagent.auth.registration-mode:}")
     private String configuredRegistrationMode;
 
     /** 并发闸门（model-runtime）；设置面不可用时不阻断启动。 */

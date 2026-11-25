@@ -114,7 +114,7 @@ final class AuthOidcOps {
     // ── OIDC 共享辅助 ───────────────────────────────────────────────────────
 
     /** OIDC nonce cookie 的名字与有效期。 */
-    static final String OIDC_NONCE_COOKIE_NAME = "weknora_oidc_nonce";
+    static final String OIDC_NONCE_COOKIE_NAME = "ragagent_oidc_nonce";
     static final int OIDC_NONCE_COOKIE_MAX_AGE = 600;
 
 

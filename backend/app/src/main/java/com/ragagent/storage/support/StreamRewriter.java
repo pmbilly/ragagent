@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * 本类把分片尾部"可能还没写完"的引用扣住，等下一次 Push 补全后再一起发出。</p>
  *
  * <h2>键</h2>
- * <p>每条逻辑流由一个 key 标识（WeKnora 用 SSE 的 event id——也正是客户端累积用的那个键）。
+ * <p>每条逻辑流由一个 key 标识（RagAgent 用 SSE 的 event id——也正是客户端累积用的那个键）。
  * 不同 key 的扣留缓冲互不影响，所以交错的 answer / thinking 流可以各自独立扣留。</p>
  *
  * <p>可并发使用。</p>

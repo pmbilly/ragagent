@@ -119,7 +119,7 @@ class LangfuseEndToEndTest {
         assertEquals("python", first.sdkName());
 
         ResourceSpans rs = first.body().getResourceSpans(0);
-        assertEquals("weknora", resourceAttr(rs, "service.name"));
+        assertEquals("ragagent", resourceAttr(rs, "service.name"));
         assertEquals("pk-e2e", resourceAttr(rs, "langfuse.public.key"));
         assertEquals("e2e", resourceAttr(rs, "langfuse.environment"));
         assertEquals("v1.2.3", resourceAttr(rs, "langfuse.release"));

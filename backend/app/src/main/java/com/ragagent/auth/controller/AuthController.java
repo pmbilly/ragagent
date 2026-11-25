@@ -138,11 +138,11 @@ public class AuthController {
     final AuthBindingSupport bindingSupport;
 
     /** 部署形态常量（构建期注入，默认 "standard"）。 */
-    @Value("${weknora.system.edition:standard}")
+    @Value("${ragagent.system.edition:standard}")
     private String edition;
 
     /** 注册模式配置（缺省 self_serve）。 */
-    @Value("${weknora.auth.registration-mode:}")
+    @Value("${ragagent.auth.registration-mode:}")
     private String configuredRegistrationMode;
 
     public AuthController(UserService userService,
@@ -250,7 +250,7 @@ public class AuthController {
         if (!"lite".equals(edition)) {
             throw new BizException(AppError.forbidden("auto-setup is only available in lite edition"));
         }
-        final String defaultEmail = "admin@weknora.local";
+        final String defaultEmail = "admin@ragagent.local";
         var user = userService.getUserByEmail(defaultEmail);
         if (user == null) {
             byte[] randomBytes = new byte[24];

@@ -90,8 +90,8 @@ class ModelContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@weknora.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@weknora.test");
+        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test");
+        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@ragagent.test");
         insertMember("11111111-2222-3333-4444-555555555501", "owner");
         insertMember("11111111-2222-3333-4444-555555555504", "viewer");
     }
@@ -282,11 +282,11 @@ class ModelContractTest {
     // ── 工具 ──────────────────────────────────────────────────────────────
 
     private String loginOwner() throws Exception {
-        return login("java-phase1@weknora.test");
+        return login("java-phase1@ragagent.test");
     }
 
     private String loginViewer() throws Exception {
-        return login("java-phase1-viewer@weknora.test");
+        return login("java-phase1-viewer@ragagent.test");
     }
 
     private String login(String email) throws Exception {

@@ -34,10 +34,10 @@ export const protectedFileCacheState = ((): ProtectedFileCacheState => {
   });
   if (typeof window === 'undefined') return fresh();
   const scope = window as typeof window & {
-    __weknoraProtectedFileCacheV3__?: ProtectedFileCacheState;
+    __ragagentProtectedFileCacheV3__?: ProtectedFileCacheState;
   };
-  scope.__weknoraProtectedFileCacheV3__ ||= fresh();
-  return scope.__weknoraProtectedFileCacheV3__;
+  scope.__ragagentProtectedFileCacheV3__ ||= fresh();
+  return scope.__ragagentProtectedFileCacheV3__;
 })();
 
 export const protectedFileBlobCache = protectedFileCacheState.blobByRequest;

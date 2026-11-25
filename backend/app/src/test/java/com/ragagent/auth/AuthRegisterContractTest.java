@@ -57,14 +57,14 @@ class AuthRegisterContractTest {
     private static final long TENANT = 10002L;
     private static final String OWNER = "11111111-2222-3333-4444-555555555501";
     private static final String SYS_ADMIN = "11111111-2222-3333-4444-555555555701";
-    private static final String OWNER_EMAIL = "java-phase1@weknora.test";
-    private static final String SYS_EMAIL = "java-sys-admin@weknora.test";
+    private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
+    private static final String SYS_EMAIL = "java-sys-admin@ragagent.test";
 
     private static final String PROBE_USER = "regprobe-user";
-    private static final String PROBE_EMAIL = "reg-probe@weknora.test";
+    private static final String PROBE_EMAIL = "reg-probe@ragagent.test";
     private static final String PROBE_PW = "Passw0rd1";
     private static final String PROBE_PW_NEW = "Newpass123";
-    private static final String INVITE_EMAIL = "reg-invite@weknora.test";
+    private static final String INVITE_EMAIL = "reg-invite@ragagent.test";
     private static final String INVITE_USER = "reginvite-user";
     private static final String INVITE_TOKEN = "reggoldenfixedtoken0123456789abcdef";
     /** 4001 字符（限 4000，码点计） */
@@ -148,23 +148,23 @@ class AuthRegisterContractTest {
                 "{\"username\":\"someone-ok\",\"email\":\"not-an-email\",\"password\":\"Passw0rd1\"}"),
                 400, "reg-bad-email.json");
         assertGolden(json(post("/api/v1/auth/register"),
-                "{\"username\":\"a\",\"email\":\"reg-x1@weknora.test\",\"password\":\"Passw0rd1\"}"),
+                "{\"username\":\"a\",\"email\":\"reg-x1@ragagent.test\",\"password\":\"Passw0rd1\"}"),
                 400, "reg-short-username.json");
         assertGolden(json(post("/api/v1/auth/register"),
                 "{\"username\":\"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxy\","
-                        + "\"email\":\"reg-x2@weknora.test\",\"password\":\"Passw0rd1\"}"),
+                        + "\"email\":\"reg-x2@ragagent.test\",\"password\":\"Passw0rd1\"}"),
                 400, "reg-long-username.json");
         assertGolden(json(post("/api/v1/auth/register"),
-                "{\"username\":\"someone-ok\",\"email\":\"reg-x3@weknora.test\",\"password\":\"abc12\"}"),
+                "{\"username\":\"someone-ok\",\"email\":\"reg-x3@ragagent.test\",\"password\":\"abc12\"}"),
                 400, "reg-short-password.json");
         assertGolden(json(post("/api/v1/auth/register"),
-                "{\"username\":\"someone-ok\",\"email\":\"reg-x4@weknora.test\",\"password\":\"abcdefgh\"}"),
+                "{\"username\":\"someone-ok\",\"email\":\"reg-x4@ragagent.test\",\"password\":\"abcdefgh\"}"),
                 400, "reg-weak-nodigit.json");
         assertGolden(json(post("/api/v1/auth/register"),
-                "{\"username\":\"someone-ok\",\"email\":\"reg-x5@weknora.test\",\"password\":\"12345678\"}"),
+                "{\"username\":\"someone-ok\",\"email\":\"reg-x5@ragagent.test\",\"password\":\"12345678\"}"),
                 400, "reg-weak-noletter.json");
         assertGolden(json(post("/api/v1/auth/register"),
-                "{\"username\":\"someone-ok\",\"email\":\"reg-x6@weknora.test\","
+                "{\"username\":\"someone-ok\",\"email\":\"reg-x6@ragagent.test\","
                         + "\"password\":\"a123456789012345678901234567890123\"}"),
                 400, "reg-long-password.json");
     }
@@ -183,7 +183,7 @@ class AuthRegisterContractTest {
                 "{\"username\":\"regprobe-other\",\"email\":\"" + PROBE_EMAIL
                         + "\",\"password\":\"" + PROBE_PW + "\"}"), 400, "reg-dup-email.json");
         assertGolden(json(post("/api/v1/auth/register"),
-                "{\"username\":\"" + PROBE_USER + "\",\"email\":\"reg-other@weknora.test\","
+                "{\"username\":\"" + PROBE_USER + "\",\"email\":\"reg-other@ragagent.test\","
                         + "\"password\":\"" + PROBE_PW + "\"}"), 400, "reg-dup-username.json");
     }
 
@@ -324,7 +324,7 @@ class AuthRegisterContractTest {
         assertEquals(200, set.getResponse().getStatus(), raw(set));
 
         assertGolden(json(post("/api/v1/auth/register"),
-                "{\"username\":\"regblock-user\",\"email\":\"reg-block@weknora.test\","
+                "{\"username\":\"regblock-user\",\"email\":\"reg-block@ragagent.test\","
                         + "\"password\":\"" + PROBE_PW + "\"}"), 403, "reg-invite-only.json");
         assertGolden(get("/api/v1/auth/config"), 200, "reg-config-invite-only.json");
 

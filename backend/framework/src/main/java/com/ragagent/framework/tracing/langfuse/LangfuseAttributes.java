@@ -52,7 +52,7 @@ public final class LangfuseAttributes {
     public static final String SCOPE_VERSION = "4.0.0";
 
     /** OTel resource 的 service.name 属性。 */
-    public static final String SERVICE_NAME = "weknora";
+    public static final String SERVICE_NAME = "ragagent";
 
     /** resource 级属性 public_key。 */
     public static final String ATTR_SCOPE_PUBLIC_KEY = "public_key";

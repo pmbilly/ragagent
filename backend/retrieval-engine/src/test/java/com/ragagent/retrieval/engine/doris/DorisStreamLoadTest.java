@@ -82,9 +82,9 @@ class DorisStreamLoadTest {
     }
 
     private DorisRetrieveRepository legacyRepoWith(FakeSql sql, String username, String password) {
-        DorisStreamLoadClient client = new DorisStreamLoadClient(base, "weknora", username,
+        DorisStreamLoadClient client = new DorisStreamLoadClient(base, "ragagent", username,
                 password, null);
-        return new DorisRetrieveRepository(sql, client, "weknora", "weknora_embeddings",
+        return new DorisRetrieveRepository(sql, client, "ragagent", "ragagent_embeddings",
                 0, 0, DorisCompatMode.LEGACY);
     }
 
@@ -100,11 +100,11 @@ class DorisStreamLoadTest {
         sql.rowsProvider = (q, a) -> {
             if (q.startsWith("SELECT TABLE_NAME FROM information_schema.tables")) {
                 return List.of(new FakeRowSpec(List.of("TABLE_NAME"),
-                        List.of("weknora_embeddings_2")));
+                        List.of("ragagent_embeddings_2")));
             }
             if (q.startsWith("SHOW CREATE TABLE")) {
                 return List.of(new FakeRowSpec(List.of("Table", "Create Table"),
-                        List.of("weknora_embeddings_2", "CREATE TABLE x UNIQUE KEY(id)")));
+                        List.of("ragagent_embeddings_2", "CREATE TABLE x UNIQUE KEY(id)")));
             }
             if (q.startsWith("SELECT id, chunk_id FROM")) {
                 return chunkRowLocations;
@@ -124,7 +124,7 @@ class DorisStreamLoadTest {
         assertThat(captured).hasSize(1);
         Captured req = captured.get(0);
         assertThat(req.method()).isEqualTo("PUT");
-        assertThat(req.path()).isEqualTo("/api/weknora/weknora_embeddings_2/_stream_load");
+        assertThat(req.path()).isEqualTo("/api/ragagent/ragagent_embeddings_2/_stream_load");
         assertThat(req.header("authorization")).isEqualTo("Basic "
                 + Base64.getEncoder().encodeToString("root:pw".getBytes(StandardCharsets.UTF_8)));
         assertThat(req.header("content-type")).isEqualTo("application/json");
@@ -142,16 +142,16 @@ class DorisStreamLoadTest {
         FakeSql sql = legacySql();
         DorisRetrieveRepository repo = legacyRepoWith(sql, "root", "pw");
 
-        bodyOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load",
+        bodyOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load",
                 "{\"Status\":\"Publish Timeout\"}");
         repo.batchUpdateChunkEnabledStatus(Map.of("c1", false));
 
-        bodyOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load",
+        bodyOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load",
                 "{\"Status\":\"Fail\",\"Message\":\"too many filtered rows\","
                         + "\"ErrorURL\":\"http://be:8040/api/_load_error_log\"}");
         assertThatThrownBy(() -> repo.batchUpdateChunkEnabledStatus(Map.of("c1", false)))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("partial update is_enabled in weknora_embeddings_2: stream load failed:"
+                .hasMessage("partial update is_enabled in ragagent_embeddings_2: stream load failed:"
                         + " status=Fail msg=too many filtered rows"
                         + " err_url=http://be:8040/api/_load_error_log");
     }
@@ -161,8 +161,8 @@ class DorisStreamLoadTest {
     void httpErrorStatus() {
         FakeSql sql = legacySql();
         DorisRetrieveRepository repo = legacyRepoWith(sql, "root", "pw");
-        statusOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load", 401);
-        bodyOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load", "unauthorized");
+        statusOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load", 401);
+        bodyOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load", "unauthorized");
         assertThatThrownBy(() -> repo.batchUpdateChunkEnabledStatus(Map.of("c1", false)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("stream load HTTP 401: unauthorized");
@@ -204,10 +204,10 @@ class DorisStreamLoadTest {
         be.setExecutor(null);
         be.start();
         try {
-            locationOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load",
-                    "http://127.0.0.1:" + be.getAddress().getPort() + "/api/weknora/"
-                            + "weknora_embeddings_2/_stream_load");
-            statusOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load", 307);
+            locationOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load",
+                    "http://127.0.0.1:" + be.getAddress().getPort() + "/api/ragagent/"
+                            + "ragagent_embeddings_2/_stream_load");
+            statusOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load", 307);
 
             FakeSql sql = legacySql();
             DorisRetrieveRepository repo = legacyRepoWith(sql, "root", "pw");
@@ -226,9 +226,9 @@ class DorisStreamLoadTest {
     @Test
     @DisplayName("跨主机 307：目标非白名单 → 拒转凭据（Go 原文）")
     void crossHostRedirectBlocked() {
-        locationOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load",
-                "http://example.com/api/weknora/weknora_embeddings_2/_stream_load");
-        statusOverrides.put("/api/weknora/weknora_embeddings_2/_stream_load", 307);
+        locationOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load",
+                "http://example.com/api/ragagent/ragagent_embeddings_2/_stream_load");
+        statusOverrides.put("/api/ragagent/ragagent_embeddings_2/_stream_load", 307);
 
         FakeSql sql = legacySql();
         DorisRetrieveRepository repo = legacyRepoWith(sql, "root", "pw");

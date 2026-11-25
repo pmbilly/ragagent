@@ -331,7 +331,7 @@ public class DingtalkStreamClient {
         subscriptions.add(subscription(SYSTEM_TYPE, TOPIC_DISCONNECT));
         subscriptions.add(subscription(CALLBACK_TYPE, BOT_MESSAGE_TOPIC));
         body.set("subscriptions", subscriptions);
-        body.put("ua", "weknora-java");
+        body.put("ua", "ragagent-java");
         body.put("localIp", firstLanIp());
         body.set("extras", MAPPER.createObjectNode());
         return MAPPER.writeValueAsString(body);

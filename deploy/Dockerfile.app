@@ -3,6 +3,13 @@
 # 语义与仓库根 Dockerfile 的运行时阶段一致（非 root、/health 健康检查、Flyway 目录落位）。
 FROM eclipse-temurin:21-jre
 
+# 部署版本与构建时间由 build-images.sh 注入；SystemInfoService 已有同名覆盖项，
+# 页面「版本信息」因此显示的就是这枚镜像的身份，而不是写死的产品版本号。
+ARG VERSION=unknown
+ARG BUILD_TIME=
+ENV RAGAGENT_SYSTEM_VERSION=$VERSION \
+    RAGAGENT_SYSTEM_BUILD_TIME=$BUILD_TIME
+
 WORKDIR /app
 
 # 健康检查要发 HTTP（只探 TCP 会在 Spring 上下文起来之前就通过）。

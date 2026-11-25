@@ -56,7 +56,7 @@ public class FileProxyService implements FileProxyPort {
             ResourceCatalogService catalog,
             FileAccessResolver accessResolver,
             @org.springframework.beans.factory.annotation.Value(
-                    "${weknora.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}")
+                    "${ragagent.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}")
             String localBaseDir) {
         this.tenantConfigLookup = tenantConfigLookup;
         this.resolver = resolver;

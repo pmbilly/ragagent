@@ -11,7 +11,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 
 const pkg = require('./package.json') as { version?: string }
-const FRONTEND_VERSION = pkg.version ?? 'unknown'
 
 function resolveFrontendCommit(): string {
   const fromEnv = process.env.VITE_FRONTEND_COMMIT || process.env.GITHUB_SHA
@@ -28,6 +27,12 @@ function resolveFrontendCommit(): string {
 }
 
 const FRONTEND_COMMIT = resolveFrontendCommit()
+// 优先用部署脚本注入的版本（= 镜像 tag）；dev / 普通构建回落到构建提交，
+// 保证页面显示的是「这次实际跑的代码」，而不是写死的产品版本号。
+const FRONTEND_VERSION =
+  process.env.VITE_FRONTEND_VERSION ||
+  (FRONTEND_COMMIT !== 'unknown' ? FRONTEND_COMMIT : pkg.version) ||
+  'unknown'
 
 // 默认后端地址 = **本仓后端端口**（HANDOFF §8：本仓 dev 用 8083，避开旧仓 8082/Go 仓 8080）。
 // 2026-10-11 实测踩坑：这里原先继承 Go 仓时代的 8080，而本仓后端在 8083 ⇒ 忘设

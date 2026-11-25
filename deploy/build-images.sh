@@ -13,6 +13,8 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BUILD="$ROOT/deploy/.build"
 PLATFORM=${PLATFORM:-linux/amd64}
 VERSION=${VERSION:-$(git -C "$ROOT" rev-parse --short HEAD)}
+# 构建时间随镜像烘焙：页面「版本信息」显示的是这枚镜像的构建时间，不是容器启动时间。
+BUILD_TIME=${BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 
 JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}
 NODE_BIN=${NODE_BIN:-/opt/homebrew/opt/node@22/bin}
@@ -36,7 +38,7 @@ stage_backend() {
   mvn -B -q -f "$ROOT/pom.xml" -DskipTests -Dspotless.check.skip=true clean package
   rm -rf "$BUILD/app"
   mkdir -p "$BUILD/app"
-  cp "$ROOT/boot/target/boot-0.0.1-SNAPSHOT.jar" "$BUILD/app/app.jar"
+  cp "$ROOT/backend/app/target/app-0.0.1-SNAPSHOT.jar" "$BUILD/app/app.jar"
   cp -R "$ROOT/migrations/versioned" "$BUILD/app/generated-migrations"
 }
 
@@ -45,7 +47,7 @@ stage_frontend() {
   if [ ! -d "$ROOT/frontend/node_modules" ]; then
     ( cd "$ROOT/frontend" && npm ci )
   fi
-  ( cd "$ROOT/frontend" && VITE_IS_DOCKER=true VITE_FRONTEND_COMMIT="$VERSION" npm run build )
+  ( cd "$ROOT/frontend" && VITE_IS_DOCKER=true VITE_FRONTEND_VERSION="$VERSION" VITE_FRONTEND_COMMIT="$VERSION" npm run build )
   rm -rf "$BUILD/ui"
   mkdir -p "$BUILD/ui"
   cp -R "$ROOT/frontend/dist" "$BUILD/ui/dist"
@@ -66,6 +68,7 @@ stage_frontend() {
 if [ "$skip_backend" -eq 0 ]; then
   echo "== 镜像：ragagent-server:$VERSION ($PLATFORM) =="
   docker buildx build --platform "$PLATFORM" --load \
+    --build-arg VERSION="$VERSION" --build-arg BUILD_TIME="$BUILD_TIME" \
     -f "$ROOT/deploy/Dockerfile.app" -t "ragagent-server:$VERSION" "$BUILD/app"
 fi
 if [ "$skip_frontend" -eq 0 ]; then

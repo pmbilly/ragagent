@@ -114,9 +114,9 @@ class WikiHttpContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser(USER_OWNER, "wikiowner", "wiki-owner@weknora.test");
-        insertUser(USER_CONTRIBUTOR, "wikicontrib", "wiki-contrib@weknora.test");
-        insertUser(USER_VIEWER, "wikiviewer", "wiki-viewer@weknora.test");
+        insertUser(USER_OWNER, "wikiowner", "wiki-owner@ragagent.test");
+        insertUser(USER_CONTRIBUTOR, "wikicontrib", "wiki-contrib@ragagent.test");
+        insertUser(USER_VIEWER, "wikiviewer", "wiki-viewer@ragagent.test");
 
         insertMember(USER_OWNER, "owner");
         insertMember(USER_CONTRIBUTOR, "contributor");
@@ -867,15 +867,15 @@ class WikiHttpContractTest {
     // ══════════════════════════════ 测试工具 ══════════════════════════════
 
     private String loginOwner() throws Exception {
-        return login("wiki-owner@weknora.test");
+        return login("wiki-owner@ragagent.test");
     }
 
     private String loginContributor() throws Exception {
-        return login("wiki-contrib@weknora.test");
+        return login("wiki-contrib@ragagent.test");
     }
 
     private String loginViewer() throws Exception {
-        return login("wiki-viewer@weknora.test");
+        return login("wiki-viewer@ragagent.test");
     }
 
     private String login(String email) throws Exception {

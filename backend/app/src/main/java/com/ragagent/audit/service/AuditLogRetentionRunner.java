@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p><b>接线方式</b>：本类刻意<b>不带</b> Spring 注解，保持纯逻辑、可脱离容器单测。
  * 真实的启动/停止由 {@link AuditRetentionLifecycle}（{@code SmartLifecycle}）
- * 驱动，它读 {@code weknora.audit.retention-days}（缺省 90）。</p>
+ * 驱动，它读 {@code ragagent.audit.retention-days}（缺省 90）。</p>
  */
 public class AuditLogRetentionRunner {
 

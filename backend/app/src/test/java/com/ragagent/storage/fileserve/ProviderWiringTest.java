@@ -103,7 +103,7 @@ class ProviderWiringTest {
         ObjectNode config = mapper.createObjectNode();
         config.put("mode", "remote");
         config.put("endpoint", "localhost:9100");
-        config.put("bucketName", "weknora-ab");
+        config.put("bucketName", "ragagent-ab");
         config.put("accessKeyId", crypto.encryptAESGCM("AK-minio", crypto.getAESKey()));
         config.put("secretAccessKey", crypto.encryptAESGCM("SK-minio", crypto.getAESKey()));
         StorageBackend row = new StorageBackend();

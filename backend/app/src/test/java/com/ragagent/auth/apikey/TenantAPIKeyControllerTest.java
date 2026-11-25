@@ -55,7 +55,7 @@ class TenantAPIKeyControllerTest {
     private static final OffsetDateTime TS = OffsetDateTime.of(2026, 9, 17, 10, 0, 0, 123456000, ZoneOffset.ofHours(8));
     private static final long TENANT_ID = 42100L;
     private static final long OTHER_TENANT_ID = 42200L;
-    private static final String LOGIN_EMAIL = "apikey-test@weknora.test";
+    private static final String LOGIN_EMAIL = "apikey-test@ragagent.test";
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 

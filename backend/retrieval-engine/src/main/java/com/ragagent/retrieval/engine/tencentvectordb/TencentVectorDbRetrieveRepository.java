@@ -67,8 +67,8 @@ public class TencentVectorDbRetrieveRepository
     public static final String ENV_DATABASE = "TENCENT_VECTORDB_DATABASE";
     public static final String ENV_COLLECTION = "TENCENT_VECTORDB_COLLECTION";
     public static final String ENV_REPLICA_NUMBER = "TENCENT_VECTORDB_REPLICA_NUMBER";
-    public static final String DEFAULT_DATABASE_NAME = "weknora";
-    public static final String DEFAULT_COLLECTION_NAME = "weknora_embeddings";
+    public static final String DEFAULT_DATABASE_NAME = "ragagent";
+    public static final String DEFAULT_COLLECTION_NAME = "ragagent_embeddings";
     public static final int DEFAULT_REPLICA_NUMBER = 1;
 
     static final String FIELD_ID = "id";
@@ -277,7 +277,7 @@ public class TencentVectorDbRetrieveRepository
         body.put("collection", name);
         body.put("replicaNum", replicasNum);
         body.put("shardNum", shardsNum);
-        body.put("description", "WeKnora embeddings collection with dimension " + dimension);
+        body.put("description", "RagAgent embeddings collection with dimension " + dimension);
         ArrayNode indexes = body.putArray("indexes");
         // vector 索引：HNSW + COSINE + M16/efConstruction200
         ObjectNode vectorIndex = indexes.addObject();

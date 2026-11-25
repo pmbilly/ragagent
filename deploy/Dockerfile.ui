@@ -12,7 +12,7 @@ COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # 放在 templates/ 之外：envsubst 会吃掉其中 $host 等 nginx 变量。
 COPY nginx-api-proxy.conf /etc/nginx/api-proxy.conf
-COPY nginx-http.conf /etc/nginx/conf.d/00-weknora-http.conf
+COPY nginx-http.conf /etc/nginx/conf.d/00-ragagent-http.conf
 
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh

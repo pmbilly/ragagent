@@ -80,7 +80,7 @@ public final class DocxFetcher {
      */
     public static final class DocxFetchInput {
 
-        /** WeKnora external_id：wiki 用 node.NodeToken，drive 用 file.Token。 */
+        /** RagAgent external_id：wiki 用 node.NodeToken，drive 用 file.Token。 */
         public String docToken = "";
 
         /** 飞书 docx 文档 token。 */

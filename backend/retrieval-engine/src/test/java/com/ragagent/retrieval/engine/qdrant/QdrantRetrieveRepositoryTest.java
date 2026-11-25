@@ -142,12 +142,12 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("惰性建集合：不存在 → PUT（Cosine + size + shard/rep 省略）→ keyword×4/bool/text 索引")
     void ensureCollectionCreatesAndIndexes() throws Exception {
-        statusByPath.put("GET /collections/weknora_embeddings_3", 404);
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        statusByPath.put("GET /collections/ragagent_embeddings_3", 404);
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         repo.save(info("s1", "c1"), embeddings("s1", new float[] {1f, 2f, 3f}));
 
         Captured create = captured.stream()
-                .filter(c -> c.method().equals("PUT") && c.path().equals("/collections/weknora_embeddings_3"))
+                .filter(c -> c.method().equals("PUT") && c.path().equals("/collections/ragagent_embeddings_3"))
                 .findFirst().orElseThrow();
         JsonNode body = create.json();
         assertThat(body.path("vectors").path("size").asInt()).isEqualTo(3);
@@ -169,9 +169,9 @@ class QdrantRetrieveRepositoryTest {
         assertThat(textIndex.json().path("field_schema").path("type").asText()).isEqualTo("text");
         assertThat(textIndex.json().path("field_schema").path("lowercase").asBoolean()).isTrue();
         // 集合缓存：第二次 save 不再 GET 探测
-        int probesBefore = countGets("GET /collections/weknora_embeddings_3");
+        int probesBefore = countGets("GET /collections/ragagent_embeddings_3");
         repo.save(info("s2", "c2"), embeddings("s2", new float[] {1f, 2f, 3f}));
-        assertThat(countGets("GET /collections/weknora_embeddings_3")).isEqualTo(probesBefore);
+        assertThat(countGets("GET /collections/ragagent_embeddings_3")).isEqualTo(probesBefore);
     }
 
     private int countGets(String methodAndPath) {
@@ -183,7 +183,7 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("Save：空向量拒收（Go 原文）；point ID 是新 UUID（不承载业务主键）")
     void saveRejectsEmptyEmbedding() throws Exception {
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         assertThatThrownBy(() -> repo.save(info("s1", "c1"), embeddings()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("empty embedding vector for chunk ID: c1");
@@ -201,7 +201,7 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("BatchSave：按维度分组 + 100 分片 + 空向量跳过 + payload 清理 NUL")
     void batchSaveGroupsAndBatches() throws Exception {
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         List<IndexInfo> infos = new ArrayList<>();
         Map<String, float[]> vectors = new LinkedHashMap<>();
         for (int i = 0; i < 101; i++) {
@@ -215,7 +215,7 @@ class QdrantRetrieveRepositoryTest {
         repo.batchSave(infos, params);
 
         List<Captured> upserts = captured.stream().filter(c -> c.method().equals("PUT")
-                && c.path().equals("/collections/weknora_embeddings_2/points")).toList();
+                && c.path().equals("/collections/ragagent_embeddings_2/points")).toList();
         assertThat(upserts).hasSize(2);
         assertThat(upserts.get(0).json().path("points")).hasSize(100);
         assertThat(upserts.get(1).json().path("points")).hasSize(1);
@@ -229,7 +229,7 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("三种删除：match any 过滤 + 空列表短路")
     void deletesUseMatchAnyFilters() throws Exception {
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         repo.deleteByChunkIdList(List.of("c1", "c2"), 2, "document");
         JsonNode delete = capturedByPath("/points/delete").json();
         assertThat(delete.path("filter").path("must").get(0).path("key").asText())
@@ -249,12 +249,12 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("向量检索：/points/search 体（filter + limit + score_threshold + with_payload）")
     void vectorRetrieveBody() throws Exception {
-        responseOverrides.put("POST /collections/weknora_embeddings_2/points/search",
+        responseOverrides.put("POST /collections/ragagent_embeddings_2/points/search",
                 "{\"result\":[{\"id\":\"p1\",\"score\":0.91,\"payload\":{\"content\":\"hello\","
                         + "\"source_id\":\"s1\",\"source_type\":0,\"chunk_id\":\"c1\","
                         + "\"knowledge_id\":\"k1\",\"knowledge_base_id\":\"kb1\",\"tag_id\":\"\"}}],"
                         + "\"status\":\"ok\"}");
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {1f, 2f};
@@ -287,8 +287,8 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("向量检索：集合不存在 → 空结果（不发 search）")
     void vectorRetrieveMissingCollection() throws Exception {
-        statusByPath.put("GET /collections/weknora_embeddings_2", 404);
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        statusByPath.put("GET /collections/ragagent_embeddings_2", 404);
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {1f, 2f};
@@ -300,15 +300,15 @@ class QdrantRetrieveRepositoryTest {
     @DisplayName("关键词检索：should(text) 逐 token + 集合前缀过滤 + 跨集合合并截 TopK")
     void keywordsRetrieveShouldConditions() throws Exception {
         responseOverrides.put("GET /collections",
-                "{\"result\":{\"collections\":[{\"name\":\"weknora_embeddings_2\"},"
+                "{\"result\":{\"collections\":[{\"name\":\"ragagent_embeddings_2\"},"
                         + "{\"name\":\"other_base_3\"}]},\"status\":\"ok\"}");
-        responseOverrides.put("POST /collections/weknora_embeddings_2/points/scroll",
+        responseOverrides.put("POST /collections/ragagent_embeddings_2/points/scroll",
                 "{\"result\":{\"points\":[{\"id\":\"p1\",\"payload\":{\"content\":\"a\","
                         + "\"source_id\":\"s1\",\"source_type\":0,\"chunk_id\":\"c1\","
                         + "\"knowledge_id\":\"k1\",\"knowledge_base_id\":\"kb1\",\"tag_id\":\"\"}},"
                         + "{\"id\":\"p2\",\"payload\":{}},{\"id\":\"p3\",\"payload\":{}}],"
                         + "\"next_page_offset\":null},\"status\":\"ok\"}");
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
         params.query = "知识库检索";
@@ -334,9 +334,9 @@ class QdrantRetrieveRepositoryTest {
     @DisplayName("关键词检索：单集合失败只 WARN 跳过（不炸整体）")
     void keywordsToleratesCollectionFailure() throws Exception {
         responseOverrides.put("GET /collections",
-                "{\"result\":{\"collections\":[{\"name\":\"weknora_embeddings_2\"}]},"
+                "{\"result\":{\"collections\":[{\"name\":\"ragagent_embeddings_2\"}]},"
                         + "\"status\":\"ok\"}");
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
         params.query = "x";
@@ -344,14 +344,14 @@ class QdrantRetrieveRepositoryTest {
         // 缺省 scroll 桩返回空集合 → 不炸
         assertThat(repo.retrieve(params).get(0).results()).isEmpty();
 
-        statusByPath.put("POST /collections/weknora_embeddings_2/points/scroll", 500);
+        statusByPath.put("POST /collections/ragagent_embeddings_2/points/scroll", 500);
         assertThat(repo.retrieve(params).get(0).results()).isEmpty();
     }
 
     @Test
     @DisplayName("retrieve：未知检索类型 → Go 原文")
     void retrieveInvalidType() {
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = "bogus";
         assertThatThrownBy(() -> repo.retrieve(params))
@@ -365,9 +365,9 @@ class QdrantRetrieveRepositoryTest {
     @DisplayName("批量更新 enabled/tag：SetPayload（wait=true）按集合 × 分组扇出；集合失败只 WARN")
     void batchUpdatesSetPayload() throws Exception {
         responseOverrides.put("GET /collections",
-                "{\"result\":{\"collections\":[{\"name\":\"weknora_embeddings_2\"},"
+                "{\"result\":{\"collections\":[{\"name\":\"ragagent_embeddings_2\"},"
                         + "{\"name\":\"other_base\"}]},\"status\":\"ok\"}");
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         Map<String, Boolean> status = new LinkedHashMap<>();
         status.put("c1", true);
         status.put("c2", false);
@@ -377,7 +377,7 @@ class QdrantRetrieveRepositoryTest {
         repo.batchUpdateChunkTagId(tags);
 
         List<Captured> payloads = captured.stream().filter(c -> c.method().equals("POST")
-                && c.path().equals("/collections/weknora_embeddings_2/points/payload")).toList();
+                && c.path().equals("/collections/ragagent_embeddings_2/points/payload")).toList();
         assertThat(payloads).hasSize(3);
         assertThat(payloads.get(0).json().path("payload").path("is_enabled").asBoolean()).isTrue();
         assertThat(payloads.get(1).json().path("payload").path("is_enabled").asBoolean())
@@ -391,7 +391,7 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("move：SetPayload（kb_id 改写 + tag 清空 + wait=true）")
     void moveRewritesPayload() throws Exception {
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         repo.moveKnowledgeIndices("srcKb", "targetKb", "k1", List.of(), 2, "document");
         JsonNode body = capturedByPath("/points/payload").json();
         assertThat(body.path("payload").path("knowledge_base_id").asText()).isEqualTo("targetKb");
@@ -407,7 +407,7 @@ class QdrantRetrieveRepositoryTest {
     @Test
     @DisplayName("CopyIndices：scroll（with_vector）→ 三态 SourceID + 新 UUID + 向量回搬 + 未映射跳过")
     void copyIndicesCarriesVectors() throws Exception {
-        responseOverrides.put("POST /collections/weknora_embeddings_2/points/scroll",
+        responseOverrides.put("POST /collections/ragagent_embeddings_2/points/scroll",
                 "{\"result\":{\"points\":[{\"id\":\"p1\",\"vector\":[0.5,0.25],"
                         + "\"payload\":{\"content\":\"a\",\"source_id\":\"c1\",\"source_type\":0,"
                         + "\"chunk_id\":\"c1\",\"knowledge_id\":\"k1\","
@@ -417,11 +417,11 @@ class QdrantRetrieveRepositoryTest {
                         + "\"knowledge_base_id\":\"srcKb\",\"is_enabled\":false}},"
                         + "{\"id\":\"p3\",\"payload\":{\"chunk_id\":\"c9\","
                         + "\"knowledge_id\":\"k1\"}}],\"next_page_offset\":null},\"status\":\"ok\"}");
-        QdrantRetrieveRepository repo = repo("weknora_embeddings");
+        QdrantRetrieveRepository repo = repo("ragagent_embeddings");
         repo.copyIndices("srcKb", Map.of("k1", "tk1"), Map.of("c1", "tc1"), "targetKb", 2,
                 "document");
 
-        Captured upsert = capturedByPath("/collections/weknora_embeddings_2/points");
+        Captured upsert = capturedByPath("/collections/ragagent_embeddings_2/points");
         JsonNode points = upsert.json().path("points");
         assertThat(points).hasSize(2); // p3 无向量 → 跳过
         JsonNode first = points.get(0);

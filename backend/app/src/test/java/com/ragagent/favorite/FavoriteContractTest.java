@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * 空列表 → add ×2 + 重复 add → 列表回读 → remove 真实行 + 幽灵行 →
  * 列表回读 → 400 家族 → 鉴权家族。
  *
- * H2 种子镜像录制身份：租户 10002 + owner 11111111-…-5501（java-phase1@weknora.test
+ * H2 种子镜像录制身份：租户 10002 + owner 11111111-…-5501（java-phase1@ragagent.test
  * / Passw0rd!）——收藏表无外键，resource_id 用固定假 id，两侧行集可逐字节对齐。
  *
  * 唯一动态值：created_at（服务器时钟），两侧同掩码；空列表形态（外壳内 data:[] 非 null）
@@ -55,7 +55,7 @@ class FavoriteContractTest {
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
     private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String OWNER_EMAIL = "java-phase1@weknora.test";
+    private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
 
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");

@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * RFC 8414 授权服务器元数据。
  *
- * <p>只保留 WeKnora 流程真正消费或校验的字段：
+ * <p>只保留 RagAgent 流程真正消费或校验的字段：
  * <ul>
  *   <li>{@code authorization_endpoint} / {@code token_endpoint} / {@code registration_endpoint}
  *       —— 三个流程端点；</li>

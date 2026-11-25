@@ -103,7 +103,7 @@ class MilvusFilterTest {
     }
 
     @Test
-    @DisplayName("类名解析：prefix > name > 缺省 weknora_embeddings")
+    @DisplayName("类名解析：prefix > name > 缺省 ragagent_embeddings")
     void collectionNameResolution() {
         IndexConfig withPrefix = new IndexConfig();
         withPrefix.collectionPrefix = "pref";
@@ -113,7 +113,7 @@ class MilvusFilterTest {
         withName.collectionName = "name";
         assertThat(MilvusRetrieveRepository.resolveCollectionName(withName)).isEqualTo("name");
         assertThat(MilvusRetrieveRepository.resolveCollectionName(null))
-                .isEqualTo("weknora_embeddings");
+                .isEqualTo("ragagent_embeddings");
     }
 
     @Test

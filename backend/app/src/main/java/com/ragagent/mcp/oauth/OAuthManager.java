@@ -40,7 +40,7 @@ import java.util.List;
 public class OAuthManager {
 
     /** RFC 7591 动态注册时的 {@code client_name}。 */
-    public static final String CLIENT_REGISTRATION_NAME = "WeKnora";
+    public static final String CLIENT_REGISTRATION_NAME = "RagAgent";
 
     /**
      * 浏览器落到公开回调路由后，code 交换的时限。

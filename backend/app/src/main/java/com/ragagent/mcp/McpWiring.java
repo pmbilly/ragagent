@@ -44,7 +44,7 @@ public class McpWiring {
     @Bean(destroyMethod = "close")
     public ToolApprovalGate toolApprovalGate(ToolApprovalGateFactory gateFactory,
                                  McpToolApprovalService toolApprovalService,
-                                 @Value("${weknora.agent.tool-approval-timeout-seconds:0}") int timeoutSeconds) {
+                                 @Value("${ragagent.agent.tool-approval-timeout-seconds:0}") int timeoutSeconds) {
         ToolPolicyChecker checker = new Adapter(new ToolPolicyChecker() {
             @Override
             public boolean isRequired(Cancellation ctx, long tenantId, String serviceId, String toolName) {

@@ -782,9 +782,9 @@ async function hydrateProtectedMedia(
 
 function ensureProtectedResourceCardClicks(): void {
   if (typeof window === 'undefined') return;
-  const scope = window as typeof window & { __weknoraProtectedCardClicks__?: boolean };
-  if (scope.__weknoraProtectedCardClicks__) return;
-  scope.__weknoraProtectedCardClicks__ = true;
+  const scope = window as typeof window & { __ragagentProtectedCardClicks__?: boolean };
+  if (scope.__ragagentProtectedCardClicks__) return;
+  scope.__ragagentProtectedCardClicks__ = true;
   window.addEventListener('click', (event) => {
     const target = event.target as Element | null;
     const link = target?.closest?.('a.protected-resource-card');

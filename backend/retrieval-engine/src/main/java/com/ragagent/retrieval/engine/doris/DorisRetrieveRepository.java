@@ -55,7 +55,7 @@ public class DorisRetrieveRepository
     private static final Logger log = LoggerFactory.getLogger(DorisRetrieveRepository.class);
 
     /** 表名缺省前缀。 */
-    public static final String DEFAULT_TABLE_BASE_NAME = "weknora_embeddings";
+    public static final String DEFAULT_TABLE_BASE_NAME = "ragagent_embeddings";
     /** 表名前缀的配置键。 */
     public static final String ENV_DORIS_TABLE_PREFIX = "DORIS_TABLE_PREFIX";
 

@@ -62,7 +62,7 @@ test('calls out directory uploads via relative paths in the file list', () => {
 })
 
 test('routes global knowledge file drops through the upload confirmation flow', () => {
-  assert.match(layout, /weknora:knowledge-file-drop/)
+  assert.match(layout, /ragagent:knowledge-file-drop/)
   assert.match(knowledgeBase, /handleKnowledgeFileDrop/)
   assert.match(knowledgeBase, /handleUploadSourceFiles\(files\)/)
 })

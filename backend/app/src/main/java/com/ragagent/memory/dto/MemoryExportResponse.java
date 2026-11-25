@@ -13,7 +13,7 @@ import java.util.List;
  * 改它，故原样保留；与列表端点空时输出 {@code []} 的差别是刻意的。</p>
  *
  * <p>它是"下载"：调用方还带 {@code Content-Disposition} 头（文件名固定
- * {@code weknora-memories.json}），但 Content-Type 仍是普通 JSON。</p>
+ * {@code ragagent-memories.json}），但 Content-Type 仍是普通 JSON。</p>
  */
 public record MemoryExportResponse(List<MemoryItemResponse> items, long total, boolean truncated) {
 }

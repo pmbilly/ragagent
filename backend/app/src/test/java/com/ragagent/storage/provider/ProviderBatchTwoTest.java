@@ -43,15 +43,15 @@ class ProviderBatchTwoTest {
     @Test
     @DisplayName("TOS 路径：tos://{bucket}/{key}；joinObjectKey 逐段 trim、跳空、单斜杠连接")
     void tosPathAndJoin() {
-        String[] parsed = TosFileService.parseFilePath("tos://bk/weknora/7/exports/a.csv");
+        String[] parsed = TosFileService.parseFilePath("tos://bk/ragagent/7/exports/a.csv");
         assertEquals("bk", parsed[0]);
-        assertEquals("weknora/7/exports/a.csv", parsed[1]);
+        assertEquals("ragagent/7/exports/a.csv", parsed[1]);
         assertThrows(IllegalArgumentException.class,
                 () -> TosFileService.parseFilePath("oss://bk/k"));
 
         assertEquals("a/b/c", TosFileService.joinObjectKey("/a/", "b", "", "c"));
-        assertEquals("weknora/7/exports/x.csv",
-                TosFileService.joinObjectKey("weknora", "7", "exports", "x.csv"));
+        assertEquals("ragagent/7/exports/x.csv",
+                TosFileService.joinObjectKey("ragagent", "7", "exports", "x.csv"));
         assertEquals("", TosFileService.joinObjectKey("", "/", null));
     }
 
@@ -61,9 +61,9 @@ class ProviderBatchTwoTest {
     @DisplayName("COS 路径：provider 形态取第三段；遗留桶 URL 去前缀；其它 provider scheme 明确拒绝")
     void cosPathParsing() {
         CosFileService svc = new CosFileService("bk-125", "ap-guangzhou", "id", "key",
-                "weknora", "", "");
-        assertEquals("weknora/7/kb/x.png",
-                svc.parseObjectName("cos://bk-125/ap-guangzhou/weknora/7/kb/x.png"));
+                "ragagent", "", "");
+        assertEquals("ragagent/7/kb/x.png",
+                svc.parseObjectName("cos://bk-125/ap-guangzhou/ragagent/7/kb/x.png"));
         assertEquals("legacy/1.png",
                 svc.parseObjectName("https://bk-125.cos.ap-guangzhou.myqcloud.com/legacy/1.png"));
         // 三段不足 → 原样返回

@@ -136,9 +136,9 @@ class EmbedContractTest {
                 + "(10006, 'emb-batch-tenant', '', '', 'active'), "
                 + "(10007, 'emb-foreign-tenant', '', '', 'active')");
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
-                + "(?, 'embbatch', 'emb-batch@weknora.test', ?, 10006, true),"
-                + "(?, 'embviewer', 'emb-batch-viewer@weknora.test', ?, 10006, true),"
-                + "(?, 'embforeign', 'emb-foreign@weknora.test', ?, 10007, true)",
+                + "(?, 'embbatch', 'emb-batch@ragagent.test', ?, 10006, true),"
+                + "(?, 'embviewer', 'emb-batch-viewer@ragagent.test', ?, 10006, true),"
+                + "(?, 'embforeign', 'emb-foreign@ragagent.test', ?, 10007, true)",
                 EMU, BCRYPT, EMV, BCRYPT, FMO, BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10006, 'owner', 'active'), (?, 10006, 'viewer', 'active'), "
@@ -187,8 +187,8 @@ class EmbedContractTest {
                 + "'', '', '', 0, '', '{}', '[]', '[]', '[]', '[]', '[]', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 MSG_DONE, SES_MAIN);
-        owner = "Bearer " + login("emb-batch@weknora.test");
-        viewer = "Bearer " + login("emb-batch-viewer@weknora.test");
+        owner = "Bearer " + login("emb-batch@ragagent.test");
+        viewer = "Bearer " + login("emb-batch-viewer@ragagent.test");
     }
 
     // ═══════════════════ 一、管理面 ═══════════════════
@@ -775,9 +775,11 @@ class EmbedContractTest {
     }
 
     private static String mask(String s) {
+        // 先长前缀：会话票 ems_ 必须先于发布票 em_ 掩码，否则随机票面若含 "em_"
+        // 会被发布票规则截断，留下不足 20 位的半截会话票（偶发假红）。
+        s = SESSION_TOKEN_PATTERN.matcher(s).replaceAll("ems_<token>");
         s = PUBLISH_TOKEN_PATTERN.matcher(s).replaceAll("em_<token>");
         s = SSO_SECRET_PATTERN.matcher(s).replaceAll("es_<secret>");
-        s = SESSION_TOKEN_PATTERN.matcher(s).replaceAll("ems_<token>");
         s = SIG_PATTERN.matcher(s).replaceAll("$1<sig>\"");
         s = TS_PATTERN.matcher(s).replaceAll("<ts>");
         return UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");

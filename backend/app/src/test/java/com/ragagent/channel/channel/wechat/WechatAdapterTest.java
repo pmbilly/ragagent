@@ -151,7 +151,7 @@ class WechatAdapterTest {
         assertEquals("你好", body.path("msg").path("item_list").get(0)
                 .path("text_item").path("text").asText());
         assertEquals("ct-9", body.path("msg").path("context_token").asText());
-        assertTrue(body.path("msg").path("client_id").asText().startsWith("weknora_"));
+        assertTrue(body.path("msg").path("client_id").asText().startsWith("ragagent_"));
         assertEquals(WechatAdapter.CHANNEL_VERSION,
                 body.path("base_info").path("channel_version").asText());
 

@@ -6,7 +6,7 @@ import com.ragagent.framework.tenant.TenantContext;
  * principal 辅助方法集：规范化 / 有效性 / 存储标识 / 上下文提取。
  *
  * 复用 {@link TenantContext.Principal}（type + id 二元组）。
- * 注意 principal 与 UserID 是**两回事**：IM 用户、embed 访客不是 WeKnora 账号，
+ * 注意 principal 与 UserID 是**两回事**：IM 用户、embed 访客不是 RagAgent 账号，
  * 不能隐含 RBAC 权限。MCP OAuth 的 token / 元数据快照按 principal 隔离，不是按 user 隔离。
  */
 public final class McpPrincipal {

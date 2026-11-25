@@ -186,7 +186,7 @@ import { resolveFilePreviewExt } from '../../../utils/filePreview.ts'
 const DocumentPreview = defineAsyncComponent(() => import('../../../components/document-preview.vue'))
 
 const LIST_WIDTH = 440
-const PREVIEW_WIDTH_KEY = 'weknora-chat-artifact-preview-width'
+const PREVIEW_WIDTH_KEY = 'ragagent-chat-artifact-preview-width'
 const PREVIEW_DEFAULT_WIDTH = 760
 const PREVIEW_MIN_WIDTH = 520
 

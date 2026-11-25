@@ -25,7 +25,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  * {@code StringRedisTemplate} <b>只要依赖在 classpath 上就存在</b>，
  * 无法用它表达"没配 Redis"。故显式用属性开关，默认<b>内存</b>（单实例语义）：</p>
  * <pre>{@code
- * weknora:
+ * ragagent:
  *   mcp-oauth:
  *     redis-state-store: true   # 多副本部署必须打开，否则回调落到别的副本会找不到 state
  * }</pre>
@@ -40,7 +40,7 @@ public class McpOAuthWiring {
 
     /** 配置开启时 state 落 Redis（跨副本可见）。 */
     @Bean
-    @ConditionalOnProperty(prefix = "weknora.mcp-oauth", name = "redis-state-store",
+    @ConditionalOnProperty(prefix = "ragagent.mcp-oauth", name = "redis-state-store",
             havingValue = "true")
     public OAuthStateRedis oauthStateRedis(StringRedisTemplate template) {
         return new SpringOAuthStateRedis(template);

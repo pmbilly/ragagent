@@ -60,9 +60,9 @@ class SystemContractTest {
     private static final String SYS_ADMIN = "11111111-2222-3333-4444-555555555701";
     private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
 
-    private static final String OWNER_EMAIL = "java-phase1@weknora.test";
-    private static final String VIEWER_EMAIL = "java-phase1-viewer@weknora.test";
-    private static final String SYS_EMAIL = "java-sys-admin@weknora.test";
+    private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
+    private static final String VIEWER_EMAIL = "java-phase1-viewer@ragagent.test";
+    private static final String SYS_EMAIL = "java-sys-admin@ragagent.test";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
 
@@ -420,17 +420,17 @@ class SystemContractTest {
     void resetPasswordMatchesGo() throws Exception {
         // 顺序与录制一致：weak → self → 404 → badbody → ok
         MvcResult weak = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
-                "{\"email\":\"java-phase1-viewer@weknora.test\",\"newPassword\":\"short\"}")).andReturn();
+                "{\"email\":\"java-phase1-viewer@ragagent.test\",\"newPassword\":\"short\"}")).andReturn();
         assertEquals(400, weak.getResponse().getStatus(), raw(weak));
         assertEquals(golden("adm-reset-weak.json"), raw(weak));
 
         MvcResult self = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
-                "{\"email\":\"java-sys-admin@weknora.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
+                "{\"email\":\"java-sys-admin@ragagent.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
         assertEquals(400, self.getResponse().getStatus(), raw(self));
         assertEquals(golden("adm-reset-self.json"), raw(self));
 
         MvcResult nf = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
-                "{\"email\":\"nobody@weknora.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
+                "{\"email\":\"nobody@ragagent.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
         assertEquals(404, nf.getResponse().getStatus(), raw(nf));
         assertEquals(golden("adm-reset-404.json"), raw(nf));
 
@@ -441,7 +441,7 @@ class SystemContractTest {
 
         // 成功（viewer 会话被吊销 → 重登可用；密码相同）
         MvcResult ok = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
-                "{\"email\":\"java-phase1-viewer@weknora.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
+                "{\"email\":\"java-phase1-viewer@ragagent.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
         assertEquals(200, ok.getResponse().getStatus(), raw(ok));   // 204 退役 ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(ok)); // 外壳恒存在
         // 被吊销的旧 token 401（AdminResetPassword 的 RevokeTokensByUserID）
@@ -458,7 +458,7 @@ class SystemContractTest {
         assertEquals(golden("adm-create-badbody.json"), raw(bad));
 
         MvcResult shortName = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
-                "{\"username\":\"x\",\"email\":\"java-sys-golden-1@weknora.test\"}")).andReturn();
+                "{\"username\":\"x\",\"email\":\"java-sys-golden-1@ragagent.test\"}")).andReturn();
         assertEquals(400, shortName.getResponse().getStatus(), raw(shortName));
         assertEquals(golden("adm-create-shortname.json"), raw(shortName));
 
@@ -468,32 +468,32 @@ class SystemContractTest {
         assertEquals(golden("adm-create-missing.json"), raw(missing));
 
         MvcResult created = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
-                "{\"username\":\"sysgolden1\",\"email\":\"java-sys-golden-1@weknora.test\","
+                "{\"username\":\"sysgolden1\",\"email\":\"java-sys-golden-1@ragagent.test\","
                         + "\"password\":\"Passw0rd!\"}")).andReturn();
         assertEquals(201, created.getResponse().getStatus(), raw(created));
         assertEquals(maskTenant(mask(golden("adm-create.json"))), maskTenant(mask(raw(created))));
 
         MvcResult dup = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
-                "{\"username\":\"sysgolden1\",\"email\":\"java-sys-golden-1@weknora.test\","
+                "{\"username\":\"sysgolden1\",\"email\":\"java-sys-golden-1@ragagent.test\","
                         + "\"password\":\"Passw0rd!\"}")).andReturn();
         assertEquals(200, dup.getResponse().getStatus(), raw(dup));
         assertEquals(maskTenant(mask(golden("adm-create-dup.json"))), maskTenant(mask(raw(dup))));
 
         MvcResult conflict = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
-                "{\"username\":\"sysgoldenX\",\"email\":\"java-sys-golden-1@weknora.test\","
+                "{\"username\":\"sysgoldenX\",\"email\":\"java-sys-golden-1@ragagent.test\","
                         + "\"password\":\"Passw0rd!\"}")).andReturn();
         assertEquals(409, conflict.getResponse().getStatus(), raw(conflict));
         assertEquals(golden("adm-create-conflict.json"), raw(conflict));
 
         MvcResult weak = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
-                "{\"username\":\"sysgolden3\",\"email\":\"java-sys-golden-3@weknora.test\","
+                "{\"username\":\"sysgolden3\",\"email\":\"java-sys-golden-3@ragagent.test\","
                         + "\"password\":\"short\"}")).andReturn();
         assertEquals(400, weak.getResponse().getStatus(), raw(weak));
         assertEquals(golden("adm-create-weakpw.json"), raw(weak));
 
         // 生成密码：generated_password 出现（掩码）+ 201
         MvcResult generated = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
-                "{\"username\":\"sysgolden2\",\"email\":\"java-sys-golden-2@weknora.test\"}")).andReturn();
+                "{\"username\":\"sysgolden2\",\"email\":\"java-sys-golden-2@ragagent.test\"}")).andReturn();
         assertEquals(201, generated.getResponse().getStatus(), raw(generated));
         assertThat(mask(raw(generated))).contains("\"generatedPassword\":\"<genpw>\"");
         assertEquals(maskTenant(mask(golden("adm-create-generated.json"))),

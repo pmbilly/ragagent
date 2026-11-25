@@ -32,8 +32,8 @@
 (function (global) {
   'use strict';
 
-  var HOST_SOURCE = 'weknora-host';
-  var EMBED_SOURCE = 'weknora-embed';
+  var HOST_SOURCE = 'ragagent-host';
+  var EMBED_SOURCE = 'ragagent-embed';
   var POSITIONS = ['bottom-right', 'bottom-left', 'top-right', 'top-left'];
   var DEFAULT_POSITION = 'bottom-right';
   var DEFAULT_COLOR = '#07C05F';
@@ -65,7 +65,7 @@
   }
 
   // iframe 首屏前的占位骨架样式（注入宿主文档一次）。
-  var SHIELD_STYLE_ID = 'weknora-widget-shield-style';
+  var SHIELD_STYLE_ID = 'ragagent-widget-shield-style';
   function ensureShieldStyle() {
     if (document.getElementById(SHIELD_STYLE_ID)) return;
     var style = document.createElement('style');
@@ -73,11 +73,11 @@
     style.textContent =
       // 首屏只画一个转圈：面板形态（欢迎 / 会话）由嵌入页自己决定，
       // 宿主猜错反而多一次骨架形态切换，所以这里不画任何骨架块。
-      '.weknora-shield-spinner{width:24px;height:24px;border-radius:50%;' +
+      '.ragagent-shield-spinner{width:24px;height:24px;border-radius:50%;' +
       'border:2px solid rgba(0,0,0,.12);' +
-      'animation:weknora-shield-spin .8s linear infinite;display:block}' +
-      '@keyframes weknora-shield-spin{to{transform:rotate(360deg)}}' +
-      '@media (prefers-reduced-motion: reduce){.weknora-shield-spinner{animation-duration:2.4s}}';
+      'animation:ragagent-shield-spin .8s linear infinite;display:block}' +
+      '@keyframes ragagent-shield-spin{to{transform:rotate(360deg)}}' +
+      '@media (prefers-reduced-motion: reduce){.ragagent-shield-spinner{animation-duration:2.4s}}';
     document.head.appendChild(style);
   }
 
@@ -101,7 +101,7 @@
     shield.style.alignItems = 'center';
     shield.style.justifyContent = 'center';
     // 转圈用渠道主色（config.primaryColor → data-primary-color → 默认蓝）
-    shield.innerHTML = '<span class="weknora-shield-spinner" aria-hidden="true" style="border-top-color:'
+    shield.innerHTML = '<span class="ragagent-shield-spinner" aria-hidden="true" style="border-top-color:'
       + (color || '#0052d9') + '"></span>';
     return shield;
   }
@@ -666,7 +666,7 @@
           primaryColor = cfg.primaryColor;
           launcher.style.background = primaryColor;
           // 遮罩可能已经用 data-primary-color 建好了，拿到渠道色后补正
-          var shieldRing = document.querySelector('.weknora-shield-spinner');
+          var shieldRing = document.querySelector('.ragagent-shield-spinner');
           if (shieldRing) {
             shieldRing.style.borderTopColor = primaryColor;
           }

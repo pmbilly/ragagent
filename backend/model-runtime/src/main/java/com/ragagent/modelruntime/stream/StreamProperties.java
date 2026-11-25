@@ -17,7 +17,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * .env 里是 {@code stream:}，拼出来的键是 {@code stream::sess:msg}
  * @param ttl 事件列表与 live-run 标记的 TTL，默认 1h
  */
-@ConfigurationProperties(prefix = "weknora.stream")
+@ConfigurationProperties(prefix = "ragagent.stream")
 public record StreamProperties(String type, String prefix, Duration ttl) {
 
     private static final String TYPE_REDIS = "redis";

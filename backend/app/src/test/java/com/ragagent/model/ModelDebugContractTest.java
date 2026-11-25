@@ -215,7 +215,7 @@ class ModelDebugContractTest {
         User user = new User();
         user.setId(USER_ID);
         user.setUsername("mdbatch");
-        user.setEmail("md-batch@weknora.test");
+        user.setEmail("md-batch@ragagent.test");
         user.setPasswordHash(BCRYPT);
         user.setTenantId(TENANT);
         user.setIsActive(true);
@@ -253,7 +253,7 @@ class ModelDebugContractTest {
         insertModel(MD_EMB_DL, "Embedding", "md-emb-dl", "remote", "debug downloading",
                 "{\"baseUrl\":\"" + url + "\"}", "downloading");
 
-        token = login("md-batch@weknora.test");
+        token = login("md-batch@ragagent.test");
     }
 
     @AfterEach

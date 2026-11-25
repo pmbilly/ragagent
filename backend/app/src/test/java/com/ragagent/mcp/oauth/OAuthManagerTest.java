@@ -92,7 +92,7 @@ class OAuthManagerTest {
 
         // 1. 动态客户端注册恰好一次，且 client_id 被持久化复用
         assertEquals(1, server.registerRequests());
-        assertEquals("WeKnora", server.lastRegisterBody().get("client_name"));
+        assertEquals("RagAgent", server.lastRegisterBody().get("client_name"));
         McpOAuthClient persisted = repo.getClient(TENANT_ID, SERVICE_ID);
         assertNotNull(persisted);
         assertEquals("dyn-client-1", persisted.getClientId());

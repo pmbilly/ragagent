@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
  * <p><b>字段口径</b>：</p>
  * <ul>
  *   <li>version/commit_id/build_time：取 Spring Boot build-info.properties（构建期生成，
- *       dev 也有真实值）；{@code weknora.system.*} 配置仍可覆盖（测试固定值走这条路径）。</li>
+ *       dev 也有真实值）；{@code ragagent.system.*} 配置仍可覆盖（测试固定值走这条路径）。</li>
  *   <li>java_version：输出 JVM 运行时版本（{@code System.getProperty("java.version")}）。
  *       前端 SystemInfo.vue 与 i18n 已同步。</li>
  *   <li>db_version：读 flyway_schema_history（同一套迁移、同一条数据库）。
@@ -47,15 +47,15 @@ public class SystemInfoService {
     private final RetrievalDriverProperties driverProperties;
 
     /** 覆盖项（配置/测试可固定值）；为空则取构建信息或运行时值。edition 无构建注入。 */
-    @Value("${weknora.system.version:}")
+    @Value("${ragagent.system.version:}")
     private String versionOverride;
-    @Value("${weknora.system.edition:standard}")
+    @Value("${ragagent.system.edition:standard}")
     private String edition;
-    @Value("${weknora.system.commit-id:}")
+    @Value("${ragagent.system.commit-id:}")
     private String commitIdOverride;
-    @Value("${weknora.system.build-time:}")
+    @Value("${ragagent.system.build-time:}")
     private String buildTimeOverride;
-    @Value("${weknora.system.java-version:}")
+    @Value("${ragagent.system.java-version:}")
     private String javaVersionOverride;
 
     public SystemInfoService(DataSource dataSource,

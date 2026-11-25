@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 腾讯 BM25 编码器对照 <b>Go SDK v1.8.4 的实测输出</b>（基准生成命令：在 WeKnora 仓跑
+ * 腾讯 BM25 编码器对照 <b>Go SDK v1.8.4 的实测输出</b>（基准生成命令：在 RagAgent 仓跑
  * {@code encoder.NewBM25Encoder(&BM25EncoderParams{Bm25Language:"zh"})} 后打印
  * {@code EncodeText/EncodeQuery}，参数文件即 COS 的 {@code bm25_zh_default.json}）。
  *

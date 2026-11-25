@@ -58,7 +58,7 @@ class ImPipelineTest {
         jdbc.execute("INSERT INTO tenants (id, name, description, business, status) VALUES "
                 + "(10008, 'im-pipeline-tenant', '', '', 'active')");
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
-                + "(?, 'impipeline', 'im-pipeline@weknora.test', ?, 10008, true)", EMU, BCRYPT);
+                + "(?, 'impipeline', 'im-pipeline@ragagent.test', ?, 10008, true)", EMU, BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10008, 'owner', 'active')", EMU);
         jdbc.update("INSERT INTO custom_agents (id, name, description, avatar, is_builtin, tenant_id, "

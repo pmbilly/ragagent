@@ -66,7 +66,7 @@ public class MilvusRetrieveRepository
 
     public static final String ENV_MILVUS_COLLECTION = "MILVUS_COLLECTION";
     public static final String ENV_MILVUS_METRIC_TYPE = "MILVUS_METRIC_TYPE";
-    public static final String DEFAULT_COLLECTION_NAME = "weknora_embeddings";
+    public static final String DEFAULT_COLLECTION_NAME = "ragagent_embeddings";
 
     static final String FIELD_ID = "id";
     static final String FIELD_CONTENT = "content";
@@ -277,7 +277,7 @@ public class MilvusRetrieveRepository
         ObjectNode schema = body.putObject("schema");
         schema.put("autoID", false);
         schema.put("enableDynamicField", false);
-        schema.put("description", "WeKnora embeddings collection with dimension " + dimension);
+        schema.put("description", "RagAgent embeddings collection with dimension " + dimension);
         ArrayNode fields = schema.putArray("fields");
         fields.add(varcharField(FIELD_ID, 1024, true));
         fields.add(floatVectorField(FIELD_EMBEDDING, dimension));

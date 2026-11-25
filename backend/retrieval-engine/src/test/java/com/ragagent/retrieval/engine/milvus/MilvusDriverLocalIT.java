@@ -30,7 +30,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  * {@code milvusdb/milvus:v2.6.11} standalone，然后：
  *
  * <pre>
- * docker run -d --name WeKnora-milvus-local --security-opt seccomp=unconfined \
+ * docker run -d --name RagAgent-milvus-local --security-opt seccomp=unconfined \
  *   -p 19530:19530 -p 9091:9091 \
  *   -e ETCD_USE_EMBED=true -e ETCD_DATA_DIR=/var/lib/milvus/etcd \
  *   -e COMMON_STORAGETYPE=local -e DEPLOY_MODE=STANDALONE \
@@ -50,7 +50,7 @@ class MilvusDriverLocalIT {
             "localhost:19530");
     private static final long AWAIT_TIMEOUT_MS = 30_000;
 
-    private final String base = "weknora_it_" + UUID.randomUUID().toString().substring(0, 8);
+    private final String base = "ragagent_it_" + UUID.randomUUID().toString().substring(0, 8);
     private MilvusRetrieveRepository repo;
 
     @BeforeAll

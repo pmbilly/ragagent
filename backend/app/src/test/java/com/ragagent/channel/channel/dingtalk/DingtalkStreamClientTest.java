@@ -54,7 +54,7 @@ class DingtalkStreamClientTest {
         JsonNode node = MAPPER.readTree(body);
         assertEquals("cli_1", node.path("clientId").asText());
         assertEquals("sec_1", node.path("clientSecret").asText());
-        assertEquals("weknora-java", node.path("ua").asText());
+        assertEquals("ragagent-java", node.path("ua").asText());
         assertNotNull(node.get("localIp"));
         assertNotNull(node.get("extras"));
         JsonNode subs = node.path("subscriptions");

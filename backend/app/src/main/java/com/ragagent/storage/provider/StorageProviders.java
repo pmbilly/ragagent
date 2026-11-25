@@ -29,7 +29,7 @@ import java.util.function.Function;
 public final class StorageProviders {
 
     public static final String ENV_EXTERNAL_URL = "APP_EXTERNAL_URL";
-    public static final String DEFAULT_PATH_PREFIX = "weknora/";
+    public static final String DEFAULT_PATH_PREFIX = "ragagent/";
 
     private static final List<String> SCHEME_KEYS = List.of(
             "local", "minio", "cos", "tos", "s3", "oss", "ks3", "obs", "dummy");
@@ -414,7 +414,7 @@ public final class StorageProviders {
                 || trim(c.getBucketName()).isEmpty() || trim(c.getRegion()).isEmpty()) {
             throw new IllegalArgumentException("incomplete cos config");
         }
-        String prefix = trim(c.getPathPrefix()).isEmpty() ? "weknora" : trim(c.getPathPrefix());
+        String prefix = trim(c.getPathPrefix()).isEmpty() ? "ragagent" : trim(c.getPathPrefix());
         return new CosFileService(trim(c.getBucketName()), trim(c.getRegion()),
                 trim(c.getSecretId()), trim(c.getSecretKey()), prefix,
                 trim(c.getTempBucketName()), trim(c.getTempRegion()));

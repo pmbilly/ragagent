@@ -373,7 +373,7 @@ public class MemoryController {
      *       只在真的有行时才建列表。这与
      *       {@code GET /memory/items} 的 {@code []} <b>不同</b>，别统一
      *       （契约未要求把空导出改成空数组，保留既有语义）。</li>
-     *   <li>{@code Content-Disposition: attachment; filename="weknora-memories.json"}；
+     *   <li>{@code Content-Disposition: attachment; filename="ragagent-memories.json"}；
      *       <b>Content-Type 仍是普通 JSON</b>（{@code application/json; charset=utf-8}），
      *       不是 {@code application/octet-stream}。实测确认。</li>
      * </ol>
@@ -413,7 +413,7 @@ public class MemoryController {
                 MemoryAssembler.toExportVo(new MemoryExportResponse(items, total, itemCount(items) < total));
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"weknora-memories.json\"")
+                        "attachment; filename=\"ragagent-memories.json\"")
                 // 用**原样的字符串**而不是 MediaType：MediaType.toString() 会把
                 // 分隔符后的空格去掉（`application/json;charset=utf-8`），
                 // 而这里要写出的是 `application/json; charset=utf-8`（带空格）。

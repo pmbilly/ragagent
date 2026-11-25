@@ -319,7 +319,7 @@ class DataAnalysisRecordingTest {
             try {
                 String suffix = k.fileType() == null || k.fileType().isEmpty()
                         ? "" : "." + k.fileType().toLowerCase(java.util.Locale.ROOT);
-                Path tmp = Files.createTempFile("weknora-data-analysis-", suffix);
+                Path tmp = Files.createTempFile("ragagent-data-analysis-", suffix);
                 Files.copy(Path.of(k.filePath()), tmp,
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 return tmp;

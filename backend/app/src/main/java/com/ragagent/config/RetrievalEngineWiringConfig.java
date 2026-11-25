@@ -168,7 +168,7 @@ public class RetrievalEngineWiringConfig {
 
     /**
      * env-path 的 Doris 注册——{@code DORIS_ADDR}（缺省
-     * {@code doris-fe:9030}）/ {@code DORIS_DATABASE}（缺省 {@code weknora}）/
+     * {@code doris-fe:9030}）/ {@code DORIS_DATABASE}（缺省 {@code ragagent}）/
      * {@code DORIS_USERNAME}（缺省 {@code root}）/ {@code DORIS_PASSWORD} /
      * {@code DORIS_HTTP_PORT}（缺省 8030）；Stream Load 的 HTTP base = addr 的 host + 该端口。
      * 地址在构造期过一次 SSRF 校验（同
@@ -182,7 +182,7 @@ public class RetrievalEngineWiringConfig {
         }
         String database = env("DORIS_DATABASE");
         if (database.isEmpty()) {
-            database = "weknora";
+            database = "ragagent";
         }
         String username = env("DORIS_USERNAME");
         if (username.isEmpty()) {
@@ -309,7 +309,7 @@ public class RetrievalEngineWiringConfig {
      * env-path 的腾讯 VectorDB 注册——{@code TENCENT_VECTORDB_ADDR}
      * / {@code TENCENT_VECTORDB_USERNAME} / {@code TENCENT_VECTORDB_API_KEY} <b>三者缺一即拒</b>
      * （打 "Missing Tencent VectorDB configuration" 日志并跳过）+ {@code TENCENT_VECTORDB_DATABASE}
-     * （缺省 {@code weknora}）。HTTP 客户端构造不拨号（首个请求才连）。
+     * （缺省 {@code ragagent}）。HTTP 客户端构造不拨号（首个请求才连）。
      */
     private static void envTencentVectorDb(EngineRegistry registry, SsrfGuard guard) {
         String label = "tencent_vectordb";
@@ -334,7 +334,7 @@ public class RetrievalEngineWiringConfig {
 
     /**
      * env-path 的 SQLite 注册。独立 SQLite 文件，路径 {@code SQLITE_PATH}（缺省
-     * {@code ./data/weknora-retrieval.sqlite}）。建表/建 FTS 在构造期完成；
+     * {@code ./data/ragagent-retrieval.sqlite}）。建表/建 FTS 在构造期完成；
      * 失败只记日志不炸装配。
      */
     private static void envSqlite(EngineRegistry registry) {

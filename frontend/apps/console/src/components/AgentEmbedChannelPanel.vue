@@ -330,7 +330,6 @@
       <div v-else-if="editingId" class="im-step-body">
         <section class="setting-drawer__section embed-drawer__section">
           <h4 class="setting-drawer__section-title">{{ $t('embedPublish.sectionDeploy') }}</h4>
-          <p class="form-desc form-desc--block">{{ $t('embedPublish.deployIntro') }}</p>
 
           <div class="deploy-block">
             <h5 class="deploy-block__title">{{ $t('embedPublish.deployStepEmbed') }}</h5>
@@ -352,12 +351,6 @@
                     :disabled="identityModeSelected" />
                   <t-option value="secure" :label="$t('embedPublish.credSecure')" />
                 </t-select>
-                <p v-if="identityModeSelected && credMode === 'secure'" class="form-desc">
-                  {{ $t('embedPublish.credSecureHint') }}
-                </p>
-                <p v-if="identityModeSelected" class="form-desc form-desc--warn">
-                  {{ $t('embedPublish.credPublicDisabledHint') }}
-                </p>
               </div>
             </div>
             <p v-if="credMode === 'secure'" class="snippet-note snippet-note--ok">
@@ -390,7 +383,6 @@
             </div>
 
             <template v-if="credMode === 'secure'">
-              <p class="snippet-scenario">{{ $t('embedPublish.secureServerLabel') }}</p>
               <t-tabs v-model="secureServerLangTab" class="snippet-tabs server-lang-tabs">
                 <t-tab-panel value="page" :label="$t('embedPublish.tabServerPage')" />
                 <t-tab-panel value="node" :label="$t('embedPublish.tabServerNode')" />
@@ -481,7 +473,7 @@
                 @confirm="revokeSso(drawerChannel.id)">
                 <t-button size="small" variant="text" theme="warning" :loading="revokingSso"
                   :title="$t('embedPublish.ssoSecretRevoke')">
-                  <t-icon name="lock-off" />
+                  <t-icon name="delete" />
                 </t-button>
               </t-popconfirm>
             </div>

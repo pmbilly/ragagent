@@ -4,7 +4,7 @@
 #   2. 默认关闭 Swagger 时 /v3/api-docs 404；
 #   3. 进程能被正常停掉。
 #
-# 依赖：backend job 的 PG（默认 localhost:15432 / WeKnora）；本地 dev DB 同端口即可复用。
+# 依赖：backend job 的 PG（默认 localhost:15432 / RagAgent）；本地 dev DB 同端口即可复用。
 # Redis 不强制：冒烟只验证 HTTP 启动面，能力报告关闭后不会因 Redis 不可达而失败。
 set -euo pipefail
 
@@ -41,7 +41,7 @@ echo "==> smoke: $(basename "$JAR") on :$PORT"
     SERVER_PORT="$PORT" \
     DB_HOST="${DB_HOST:-localhost}" \
     DB_PORT="${DB_PORT:-15432}" \
-    DB_NAME="${DB_NAME:-WeKnora}" \
+    DB_NAME="${DB_NAME:-RagAgent}" \
     DB_USER="${DB_USER:-postgres}" \
     DB_PASSWORD="${DB_PASSWORD:-postgres123!@#}" \
     REDIS_HOST="${REDIS_HOST:-localhost}" \

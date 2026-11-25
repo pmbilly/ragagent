@@ -28,8 +28,8 @@ import org.slf4j.LoggerFactory;
  *
  * <h2>协议口径</h2>
  * 本仓统一自持 REST（见 {@link WeaviateRestClient}），GraphQL 查询串逐字节对齐客户端
- * {@code Build()} 的实测形态（{@code WeaviateGql}）。类名默认 {@code Weknora_embeddings}——
- * <b>沿用既有部署的拼写</b>（"Weknora"，不是 WeKnora），改名会与既有部署的类名不匹配。
+ * {@code Build()} 的实测形态（{@code WeaviateGql}）。类名默认 {@code Ragagent_embeddings}，
+ * 按维度追加后缀。
  *
  * <h2>语义要点</h2>
  * <ul>
@@ -61,8 +61,8 @@ public class WeaviateRetrieveRepository
 
     private static final Logger log = LoggerFactory.getLogger(WeaviateRetrieveRepository.class);
 
-    /** 缺省 collection 名（沿用既有部署的拼写）。 */
-    public static final String DEFAULT_COLLECTION_NAME = "Weknora_embeddings";
+    /** 缺省 collection 名。 */
+    public static final String DEFAULT_COLLECTION_NAME = "Ragagent_embeddings";
     /** collection 名环境键。 */
     public static final String ENV_WEAVIATE_COLLECTION = "WEAVIATE_COLLECTION";
 
@@ -235,7 +235,7 @@ public class WeaviateRetrieveRepository
     static ObjectNode classBody(String className, int dimension) {
         ObjectNode body = Json.object();
         body.put("class", className);
-        body.put("description", "WeKnora embeddings collection with dimension " + dimension);
+        body.put("description", "RagAgent embeddings collection with dimension " + dimension);
 
         ObjectNode vectorConfig = body.putObject("vectorConfig");
         ObjectNode embedding = vectorConfig.putObject(FIELD_EMBEDDING);

@@ -139,16 +139,16 @@ class WeaviateRetrieveRepositoryTest {
     @Test
     @DisplayName("惰性建类：判存 → POST /v1/schema（命名向量/gse/可过滤属性 + cluster 选项）；缓存生效")
     void ensureCollectionCreatesClass() throws Exception {
-        statuses.put("GET /v1/schema/Weknora_embeddings_3", 404);
+        statuses.put("GET /v1/schema/Ragagent_embeddings_3", 404);
         WeaviateRetrieveRepository repo = new WeaviateRetrieveRepository(
-                new WeaviateRestClient(base, "http", "", null), "Weknora_embeddings", 2, 3);
+                new WeaviateRestClient(base, "http", "", null), "Ragagent_embeddings", 2, 3);
         repo.save(info(CHUNK, CHUNK), embeddings(CHUNK, new float[] {1f, 2f, 3f}));
 
         Captured create = byMethodPath("POST", "/v1/schema");
         JsonNode body = create.json();
-        assertThat(body.path("class").asText()).isEqualTo("Weknora_embeddings_3");
+        assertThat(body.path("class").asText()).isEqualTo("Ragagent_embeddings_3");
         assertThat(body.path("description").asText())
-                .isEqualTo("WeKnora embeddings collection with dimension 3");
+                .isEqualTo("RagAgent embeddings collection with dimension 3");
         JsonNode embedding = body.path("vectorConfig").path("embedding");
         assertThat(embedding.path("vectorIndexType").asText()).isEqualTo("hnsw");
         assertThat(embedding.path("vectorIndexConfig").path("distance").asText())
@@ -178,12 +178,12 @@ class WeaviateRetrieveRepositoryTest {
     @Test
     @DisplayName("单对象创建：POST /v1/objects（id=chunkID + properties 全字段 + vector）；空向量拒收")
     void saveObjectShape() throws Exception {
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         repo.save(info(CHUNK, CHUNK), embeddings(CHUNK, new float[] {0.5f}));
 
         Captured created = byMethodPath("POST", "/v1/objects");
         JsonNode body = created.json();
-        assertThat(body.path("class").asText()).isEqualTo("Weknora_embeddings_1");
+        assertThat(body.path("class").asText()).isEqualTo("Ragagent_embeddings_1");
         assertThat(body.path("id").asText()).isEqualTo(CHUNK);
         assertThat(body.path("vector").get(0).asDouble()).isEqualTo(0.5);
         JsonNode props = body.path("properties");
@@ -204,7 +204,7 @@ class WeaviateRetrieveRepositoryTest {
     void batchSaveShape() throws Exception {
         responses.put("POST /v1/batch/objects",
                 "[{\"result\":{\"status\":\"FAILED\",\"errors\":{\"error\":[{\"message\":\"boom\"}]}}}]");
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         List<IndexInfo> infos = new ArrayList<>();
         Map<String, float[]> vectors = new LinkedHashMap<>();
         for (int i = 0; i < 3; i++) {
@@ -228,13 +228,13 @@ class WeaviateRetrieveRepositoryTest {
     @Test
     @DisplayName("批量删除：DELETE /v1/batch/objects（output=minimal + ContainsAny + valueTextArray）")
     void batchDeleteShape() throws Exception {
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         repo.deleteByChunkIdList(List.of(CHUNK), 3, "document");
         Captured del = byMethodPath("DELETE", "/v1/batch/objects");
         JsonNode body = del.json();
         assertThat(body.path("output").asText()).isEqualTo("minimal");
         assertThat(body.path("match").path("class").asText())
-                .isEqualTo("Weknora_embeddings_3");
+                .isEqualTo("Ragagent_embeddings_3");
         JsonNode where = body.path("match").path("where");
         assertThat(where.path("operator").asText()).isEqualTo("ContainsAny");
         assertThat(where.path("path").get(0).asText()).isEqualTo("chunk_id");
@@ -245,24 +245,24 @@ class WeaviateRetrieveRepositoryTest {
     @DisplayName("批量更新用 PATCH merge（有意修正）：只发单字段 + 集合前缀过滤 + 失败不冒泡")
     void batchUpdateUsesMerge() throws Exception {
         responses.put("GET /v1/schema",
-                "{\"classes\":[{\"class\":\"Weknora_embeddings_3\"},"
+                "{\"classes\":[{\"class\":\"Ragagent_embeddings_3\"},"
                         + "{\"class\":\"other_base\"}]}");
-        statuses.put("PATCH /v1/objects/Weknora_embeddings_3/" + CHUNK, 204);
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        statuses.put("PATCH /v1/objects/Ragagent_embeddings_3/" + CHUNK, 204);
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         Map<String, Boolean> status = new LinkedHashMap<>();
         status.put(CHUNK, false);
         repo.batchUpdateChunkEnabledStatus(status);
 
-        Captured patch = byMethodPath("PATCH", "/v1/objects/Weknora_embeddings_3/" + CHUNK);
+        Captured patch = byMethodPath("PATCH", "/v1/objects/Ragagent_embeddings_3/" + CHUNK);
         JsonNode body = patch.json();
-        assertThat(body.path("class").asText()).isEqualTo("Weknora_embeddings_3");
+        assertThat(body.path("class").asText()).isEqualTo("Ragagent_embeddings_3");
         assertThat(body.path("id").asText()).isEqualTo(CHUNK);
         assertThat(body.path("properties").path("is_enabled").asBoolean()).isFalse();
         assertThat(body.path("properties").size()).isEqualTo(1); // merge：只发变更字段
         assertThat(captured.stream().noneMatch(c -> c.path().contains("other_base"))).isTrue();
 
         // 逐对象失败只记日志
-        statuses.put("PATCH /v1/objects/Weknora_embeddings_3/" + CHUNK, 500);
+        statuses.put("PATCH /v1/objects/Ragagent_embeddings_3/" + CHUNK, 500);
         repo.batchUpdateChunkTagId(Map.of(CHUNK, "t9"));
     }
 
@@ -272,11 +272,11 @@ class WeaviateRetrieveRepositoryTest {
     @DisplayName("向量检索：GraphQL 串逐字发出、certainty→score、类不存在短路")
     void vectorRetrieve() throws Exception {
         responses.put("POST /v1/graphql",
-                "{\"data\":{\"Get\":{\"Weknora_embeddings_2\":[{\"content\":\"hello\","
+                "{\"data\":{\"Get\":{\"Ragagent_embeddings_2\":[{\"content\":\"hello\","
                         + "\"source_id\":\"s1\",\"source_type\":0,\"chunk_id\":\"c1\","
                         + "\"knowledge_id\":\"k1\",\"knowledge_base_id\":\"kb1\",\"tag_id\":\"\","
                         + "\"_additional\":{\"id\":\"p1\",\"certainty\":0.93}}]}}}");
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {0.5f, -0.25f};
@@ -289,7 +289,7 @@ class WeaviateRetrieveRepositoryTest {
         Captured gql = byMethodPath("POST", "/v1/graphql");
         String query = gql.json().path("query").asText();
         assertThat(query).isEqualTo(
-                "{Get {Weknora_embeddings_2 (where:{operator: And operands:[{operator: Equal "
+                "{Get {Ragagent_embeddings_2 (where:{operator: And operands:[{operator: Equal "
                         + "path: [\"is_enabled\"] valueBoolean: true},{operator: ContainsAny "
                         + "path: [\"knowledge_base_id\"] valueText: [\"kb1\"]}]}, "
                         + "nearVector:{certainty: 0.7 vector: [0.5,-0.25]}, limit: 5) "
@@ -305,8 +305,8 @@ class WeaviateRetrieveRepositoryTest {
         int gqlCalls = captured.stream()
                 .filter(c -> c.method().equals("POST") && c.path().equals("/v1/graphql")).toList()
                 .size();
-        statuses.put("GET /v1/schema/Weknora_embeddings_2", 404);
-        WeaviateRetrieveRepository missing = repo("Weknora_embeddings");
+        statuses.put("GET /v1/schema/Ragagent_embeddings_2", 404);
+        WeaviateRetrieveRepository missing = repo("Ragagent_embeddings");
         assertThat(missing.retrieve(params).get(0).results()).isEmpty();
         assertThat(captured.stream().filter(c -> c.method().equals("POST")
                 && c.path().equals("/v1/graphql")).toList()).hasSize(gqlCalls);
@@ -316,17 +316,17 @@ class WeaviateRetrieveRepositoryTest {
     @DisplayName("关键词检索：跨集合 BM25 + score 恒 1.0 + TopK 截断；单集合失败直接抛（照 Go）")
     void keywordsRetrieve() throws Exception {
         responses.put("GET /v1/schema",
-                "{\"classes\":[{\"class\":\"Weknora_embeddings_2\"},"
+                "{\"classes\":[{\"class\":\"Ragagent_embeddings_2\"},"
                         + "{\"class\":\"other_base\"}]}");
         // score 用真服务端返回的字符串形态，并混一条缺失 score 的
         responses.put("POST /v1/graphql",
-                "{\"data\":{\"Get\":{\"Weknora_embeddings_2\":["
+                "{\"data\":{\"Get\":{\"Ragagent_embeddings_2\":["
                         + "{\"content\":\"a\",\"chunk_id\":\"c1\",\"_additional\":{\"id\":\"p1\","
                         + "\"score\":\"0.48952064\"}},"
                         + "{\"content\":\"b\",\"chunk_id\":\"c2\",\"_additional\":{\"id\":\"p2\","
                         + "\"score\":\"0.16285032\"}},"
                         + "{\"content\":\"c\",\"chunk_id\":\"c3\",\"_additional\":{\"id\":\"p3\"}}]}}}");
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
         params.query = "中文 检索";
@@ -352,7 +352,7 @@ class WeaviateRetrieveRepositoryTest {
     void graphqlErrorsBecomeFailure() throws Exception {
         responses.put("POST /v1/graphql",
                 "{\"errors\":[{\"message\":\"boom\"}]}");
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {1f};
@@ -365,7 +365,7 @@ class WeaviateRetrieveRepositoryTest {
     @Test
     @DisplayName("检索类型分派：未知类型 → Go 原文")
     void invalidRetrieverType() {
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = "bogus";
         assertThatThrownBy(() -> repo.retrieve(params))
@@ -381,7 +381,7 @@ class WeaviateRetrieveRepositoryTest {
         String c1 = UUID.randomUUID().toString();
         String c2 = UUID.randomUUID().toString();
         responses.put("POST /v1/graphql",
-                "{\"data\":{\"Get\":{\"Weknora_embeddings_2\":["
+                "{\"data\":{\"Get\":{\"Ragagent_embeddings_2\":["
                         + "{\"content\":\"a\",\"source_id\":\"" + c1 + "\",\"source_type\":0,"
                         + "\"chunk_id\":\"" + c1 + "\",\"knowledge_id\":\"k1\","
                         + "\"knowledge_base_id\":\"srcKb\",\"tag_id\":\"t\","
@@ -392,7 +392,7 @@ class WeaviateRetrieveRepositoryTest {
                         + "\"_additional\":{\"id\":\"p2\",\"vectors\":{\"embedding\":[0.1]}}}"
                         + "]}}}");
         responses.put("PUT /v1/objects", null);
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
         repo.copyIndices("srcKb", Map.of("k1", "tk1"), Map.of(c1, c2), "targetKb", 2, "document");
 
         Captured gql = byMethodPath("POST", "/v1/graphql");
@@ -414,7 +414,7 @@ class WeaviateRetrieveRepositoryTest {
                 .isEqualTo(c2 + "-q7");
 
         // 空映射 → 短路
-        WeaviateRetrieveRepository untouched = repo("Weknora_embeddings");
+        WeaviateRetrieveRepository untouched = repo("Ragagent_embeddings");
         untouched.copyIndices("srcKb", Map.of("k1", "tk1"), Map.of(), "targetKb", 2, "document");
     }
 
@@ -423,10 +423,10 @@ class WeaviateRetrieveRepositoryTest {
     void moveIndices() throws Exception {
         String id1 = UUID.randomUUID().toString();
         responses.put("POST /v1/graphql",
-                "{\"data\":{\"Get\":{\"Weknora_embeddings_2\":[{\"_additional\":{\"id\":\""
+                "{\"data\":{\"Get\":{\"Ragagent_embeddings_2\":[{\"_additional\":{\"id\":\""
                         + id1 + "\"}}]}}}");
-        statuses.put("PATCH /v1/objects/Weknora_embeddings_2/" + id1, 204);
-        WeaviateRetrieveRepository repo = repo("Weknora_embeddings");
+        statuses.put("PATCH /v1/objects/Ragagent_embeddings_2/" + id1, 204);
+        WeaviateRetrieveRepository repo = repo("Ragagent_embeddings");
 
         // 第二页返回同样的 id → no progress（循环只跑一轮即抓到）
         assertThatThrownBy(() -> repo.moveKnowledgeIndices("srcKb", "targetKb", "k1",
@@ -434,14 +434,14 @@ class WeaviateRetrieveRepositoryTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("move indices made no progress for " + id1);
 
-        Captured patch = byMethodPath("PATCH", "/v1/objects/Weknora_embeddings_2/" + id1);
+        Captured patch = byMethodPath("PATCH", "/v1/objects/Ragagent_embeddings_2/" + id1);
         assertThat(patch.json().path("properties").path("knowledge_base_id").asText())
                 .isEqualTo("targetKb");
         assertThat(patch.json().path("properties").path("tag_id").asText()).isEmpty();
 
         // 空页 → 正常收束
         responses.put("POST /v1/graphql",
-                "{\"data\":{\"Get\":{\"Weknora_embeddings_2\":[]}}}");
+                "{\"data\":{\"Get\":{\"Ragagent_embeddings_2\":[]}}}");
         repo.moveKnowledgeIndices("srcKb", "targetKb", "k1", List.of(), 2, "document");
     }
 
@@ -471,7 +471,7 @@ class WeaviateRetrieveRepositoryTest {
     }
 
     @Test
-    @DisplayName("类名解析：prefix > name > 缺省（Go 原文拼写 Weknora_embeddings）")
+    @DisplayName("类名解析：prefix > name > 缺省（Go 原文拼写 Ragagent_embeddings）")
     void resolveCollectionName() {
         IndexConfig withPrefix =
                 new IndexConfig();
@@ -484,7 +484,7 @@ class WeaviateRetrieveRepositoryTest {
         withName.collectionName = "name";
         assertThat(WeaviateRetrieveRepository.resolveCollectionName(withName)).isEqualTo("name");
         assertThat(WeaviateRetrieveRepository.resolveCollectionName(null))
-                .isEqualTo("Weknora_embeddings");
+                .isEqualTo("Ragagent_embeddings");
     }
 
     @Test

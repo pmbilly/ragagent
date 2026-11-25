@@ -88,8 +88,8 @@ class KnowledgeContractTest {
         jdbc.update("INSERT INTO storage_backends (id, tenant_id, name, provider) VALUES (?, ?, ?, ?)",
                 STORAGE_BACKEND_ID, 10002L, "local-default", "local");
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@weknora.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@weknora.test");
+        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test");
+        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@ragagent.test");
         insertMember("11111111-2222-3333-4444-555555555501", "owner");
         insertMember("11111111-2222-3333-4444-555555555504", "viewer");
     }
@@ -122,7 +122,7 @@ class KnowledgeContractTest {
 
     @Test
     void kbCrudLifecycle() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
 
         // 1. probe-kb（无 golden，作为 list/move-targets 的确定性地基）
         mockMvc.perform(post("/api/v1/knowledge-bases")
@@ -207,7 +207,7 @@ class KnowledgeContractTest {
 
     @Test
     void kbCreateForbiddenForViewer() throws Exception {
-        String token = login("java-phase1-viewer@weknora.test");
+        String token = login("java-phase1-viewer@ragagent.test");
         MvcResult gb2 = mockMvc.perform(post("/api/v1/knowledge-bases")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
@@ -221,7 +221,7 @@ class KnowledgeContractTest {
 
     @Test
     void knowledgeLifecycle() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         // 建 KB（无存储后端的解析差异：种子已含默认后端）
         MvcResult kb = mockMvc.perform(post("/api/v1/knowledge-bases")
                         .header("Authorization", "Bearer " + token)
@@ -340,7 +340,7 @@ class KnowledgeContractTest {
      */
     @Test
     void listKnowledgeBasesExcludesTemporary() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
 
         MvcResult visible = mockMvc.perform(post("/api/v1/knowledge-bases")
                         .header("Authorization", "Bearer " + token)

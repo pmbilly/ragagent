@@ -48,7 +48,7 @@ public class Gate implements ToolApprovalGate, AutoCloseable {
     private static final Logger log = LoggerFactory.getLogger(Gate.class);
 
     /** 跨副本广播 Resolve 的 Redis 频道前缀 */
-    public static final String PUBSUB_CHANNEL_BASE = "weknora:mcp_approval:resolve";
+    public static final String PUBSUB_CHANNEL_BASE = "ragagent:mcp_approval:resolve";
 
     /**
      * 频道命名空间环境变量：频道会追加该后缀，

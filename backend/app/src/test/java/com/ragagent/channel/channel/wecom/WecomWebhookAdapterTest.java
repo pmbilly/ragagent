@@ -155,7 +155,7 @@ class WecomWebhookAdapterTest {
 
         IncomingMessage group = a.parseCallback(callback(
                 "<xml><FromUserName>u2</FromUserName><MsgType>text</MsgType>"
-                        + "<Content>@WeKnora  北京天气</Content><ChatId>WR1</ChatId>"
+                        + "<Content>@RagAgent  北京天气</Content><ChatId>WR1</ChatId>"
                         + "<MsgId>m2</MsgId></xml>"));
         assertEquals(ImTypes.CHAT_TYPE_GROUP, group.chatType);
         assertEquals("WR1", group.chatId);

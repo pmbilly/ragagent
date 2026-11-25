@@ -66,11 +66,11 @@ class WecomLongConnTest {
         WecomLongConnClient client = client("");
 
         // 双空格：学名 + 剥离
-        assertEquals("/stop", client.stripAtMention("@WeKnora Bot  /stop"));
-        assertEquals("WeKnora Bot", client.botDisplayName);
+        assertEquals("/stop", client.stripAtMention("@RagAgent Bot  /stop"));
+        assertEquals("RagAgent Bot", client.botDisplayName);
 
         // 学到名后：单空格前缀剥离
-        assertEquals("北京天气", client.stripAtMention("@WeKnora Bot 北京天气"));
+        assertEquals("北京天气", client.stripAtMention("@RagAgent Bot 北京天气"));
 
         // 非 @ 开头原样；CJK 正文走启发式
         assertEquals("你好", client.stripAtMention("你好"));
@@ -216,7 +216,7 @@ class WecomLongConnTest {
         channel.setId("ch-ws");
         channel.setMode("websocket");
         channel.setCredentials("{\"bot_id\":\"B1\",\"bot_secret\":\"S1\","
-                + "\"ws_endpoint\":\"wss://127.0.0.1:1/\",\"bot_name\":\"WeKnora Bot\"}");
+                + "\"ws_endpoint\":\"wss://127.0.0.1:1/\",\"bot_name\":\"RagAgent Bot\"}");
 
         ImTurnOrchestrator.AdapterRegistration reg =
                 new WecomAdapterFactory((SsrfGuard) null)

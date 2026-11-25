@@ -77,8 +77,8 @@ class AgentContractTest {
         jdbc.execute("INSERT INTO tenants (id, name, description, business, status) VALUES "
                 + "(10005, 'ag-batch-tenant', '', '', 'active')");
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
-                + "(?, 'agbatch', 'ag-batch@weknora.test', ?, 10005, true),"
-                + "(?, 'agviewer', 'ag-batch-viewer@weknora.test', ?, 10005, true)",
+                + "(?, 'agbatch', 'ag-batch@ragagent.test', ?, 10005, true),"
+                + "(?, 'agviewer', 'ag-batch-viewer@ragagent.test', ?, 10005, true)",
                 AGU, BCRYPT, AGV, BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10005, 'owner', 'active'), (?, 10005, 'viewer', 'active')", AGU, AGV);
@@ -113,7 +113,7 @@ class AgentContractTest {
                 + "'{\"embeddingParameters\":{\"dimension\":1024}}', FALSE, 'active', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 MD_EMB);
-        token = login("ag-batch@weknora.test");
+        token = login("ag-batch@ragagent.test");
         bearer = "Bearer " + token;
     }
 

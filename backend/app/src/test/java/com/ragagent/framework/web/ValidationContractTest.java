@@ -50,7 +50,7 @@ import org.springframework.web.bind.annotation.RestController;
 class ValidationContractTest {
 
     private static final long TENANT = 10002L;
-    private static final String EMAIL = "validation-contract@weknora.test";
+    private static final String EMAIL = "validation-contract@ragagent.test";
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
 

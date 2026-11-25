@@ -7,7 +7,7 @@ import com.ragagent.mcp.protocol.McpContext;
 /**
  * 对依赖传输<b>隐藏本地过期时间</b>的 token 存储。
  *
- * <p><b>设计要点</b>：WeKnora 在每次操作前自己检查落库的
+ * <p><b>设计要点</b>：RagAgent 在每次操作前自己检查落库的
  * {@code ExpiresAt} 并执行<b>协调过的</b>刷新（跨实例刷新租约）。如果让依赖库也自动刷新，
  * 就会绕过租约、并把"刷新临时失败"塌缩成一个笼统的 "authorization required" 错误。</p>
  *

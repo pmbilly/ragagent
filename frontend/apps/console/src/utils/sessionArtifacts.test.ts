@@ -72,11 +72,11 @@ test('artifacts after a live inject use the persisted assistant ID regardless of
   const assistant = { id: 'assistant', requestId: 'request', role: 'assistant' }
   const list = [assistant]
   const continuation = forkAfterInjectedUser(list, assistant, { id: 'user', role: 'user' }, 'steer')
-  continuation.artifacts = [{ fileName: 'WeKnora-示例文档.docx', index: 3 }]
+  continuation.artifacts = [{ fileName: 'RagAgent-示例文档.docx', index: 3 }]
   const items = collectSessionArtifacts(list)
   assert.equal(items[0]?.messageId, 'assistant')
   assert.equal(items[0]?.index, 3)
-  assert.equal(items[0]?.fileName, 'WeKnora-示例文档.docx')
+  assert.equal(items[0]?.fileName, 'RagAgent-示例文档.docx')
 })
 
 test('history-split artifacts keep their persisted download address after refresh', () => {

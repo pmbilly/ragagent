@@ -31,7 +31,7 @@ public class StorageUrlWiringConfig {
      * 进程级默认文件服务（只暴露 {@code GetFileURL} 的窄口）。
      *
      * <p>本地根目录与 {@link FileProxyService} 用同一个属性链
-     * （{@code weknora.storage.local-base-dir} → {@code LOCAL_STORAGE_BASE_DIR} →
+     * （{@code ragagent.storage.local-base-dir} → {@code LOCAL_STORAGE_BASE_DIR} →
      * {@code ${user.home}/ragagent-data/files}），避免两处对"根在哪"有分歧。</p>
      */
     /**
@@ -52,7 +52,7 @@ public class StorageUrlWiringConfig {
     @Bean
     public FileUrlPort storageUrlDefaultFileService(
             StorageFileResolver resolver,
-            @Value("${weknora.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}")
+            @Value("${ragagent.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}")
                     String localBaseDir) {
         return new DefaultFileUrlPort(resolver.globalFileService(localBaseDir));
     }

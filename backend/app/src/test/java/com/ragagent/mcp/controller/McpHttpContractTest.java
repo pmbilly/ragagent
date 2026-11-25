@@ -83,8 +83,8 @@ class McpHttpContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "mcpowner", "mcp-owner@weknora.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "mcpviewer", "mcp-viewer@weknora.test");
+        insertUser("11111111-2222-3333-4444-555555555501", "mcpowner", "mcp-owner@ragagent.test");
+        insertUser("11111111-2222-3333-4444-555555555504", "mcpviewer", "mcp-viewer@ragagent.test");
         insertMember("11111111-2222-3333-4444-555555555501", "owner");
         insertMember("11111111-2222-3333-4444-555555555504", "viewer");
     }
@@ -116,11 +116,11 @@ class McpHttpContractTest {
     }
 
     private String loginOwner() throws Exception {
-        return login("mcp-owner@weknora.test");
+        return login("mcp-owner@ragagent.test");
     }
 
     private String loginViewer() throws Exception {
-        return login("mcp-viewer@weknora.test");
+        return login("mcp-viewer@ragagent.test");
     }
 
     private String login(String email) throws Exception {

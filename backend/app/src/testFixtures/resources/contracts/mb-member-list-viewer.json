@@ -5,7 +5,7 @@
     "members": [
       {
         "userId": "11111111-2222-3333-4444-555555555501",
-        "email": "java-phase1@weknora.test",
+        "email": "java-phase1@ragagent.test",
         "username": "phase1test",
         "avatar": null,
         "role": "owner",
@@ -15,7 +15,7 @@
       },
       {
         "userId": "11111111-2222-3333-4444-555555555504",
-        "email": "java-phase1-viewer@weknora.test",
+        "email": "java-phase1-viewer@ragagent.test",
         "username": "phase1viewer",
         "avatar": null,
         "role": "viewer",
@@ -25,7 +25,7 @@
       },
       {
         "userId": "11111111-2222-3333-4444-555555555505",
-        "email": "java-phase1-contrib@weknora.test",
+        "email": "java-phase1-contrib@ragagent.test",
         "username": "phase1contrib",
         "avatar": null,
         "role": "contributor",

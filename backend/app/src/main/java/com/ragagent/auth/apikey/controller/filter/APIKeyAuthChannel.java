@@ -253,7 +253,7 @@ public class APIKeyAuthChannel {
     /**
      * HS256 手工校验（jjwt 强制 HS256 密钥 ≥ 256bit，而契约要求接受任意长度
      * 密钥，故手写 HMAC）。
-     * 校验链：三段式 → alg=HS256 → 签名 → aud 含 "weknora" → exp 必需 →
+     * 校验链：三段式 → alg=HS256 → 签名 → aud 含 "ragagent" → exp 必需 →
      * TTL ≤ 24h → nbf → tenant_id 匹配 → sub 非空。失败返回 null。
      */
     private static String verifyExternalUserJwt(String token, long tenantId, String secret) {
@@ -282,14 +282,14 @@ public class APIKeyAuthChannel {
             }
             com.fasterxml.jackson.databind.JsonNode claims = JSON_MAPPER.readTree(
                     java.util.Base64.getUrlDecoder().decode(parts[1]));
-            // aud 含 "weknora"（字符串或数组）
+            // aud 含 "ragagent"（字符串或数组）
             com.fasterxml.jackson.databind.JsonNode aud = claims.get("aud");
             boolean audOk = false;
             if (aud != null && aud.isTextual()) {
-                audOk = "weknora".equals(aud.asText());
+                audOk = "ragagent".equals(aud.asText());
             } else if (aud != null && aud.isArray()) {
                 for (com.fasterxml.jackson.databind.JsonNode a : aud) {
-                    if ("weknora".equals(a.asText())) {
+                    if ("ragagent".equals(a.asText())) {
                         audOk = true;
                         break;
                     }

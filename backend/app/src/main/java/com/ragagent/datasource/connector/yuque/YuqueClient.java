@@ -55,7 +55,7 @@ public class YuqueClient {
     /** 客户端常量。 */
     public static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
     public static final int DEFAULT_PAGE_SIZE = 100;
-    public static final String USER_AGENT = "WeKnora-Yuque-Connector/1.0";
+    public static final String USER_AGENT = "RagAgent-Yuque-Connector/1.0";
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

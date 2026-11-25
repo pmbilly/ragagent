@@ -30,7 +30,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * wiki 流式同步的核心不变式（Tencent/WeKnora#2136）：<b>抓取失败不推进游标</b>、
+ * wiki 流式同步的核心不变式（Tencent/RagAgent#2136）：<b>抓取失败不推进游标</b>、
  * <b>续跑会收敛</b>、<b>Emit 失败立刻中止</b>、<b>检查点按数量与时间两条规则触发</b>。
  *
  * <p>"任务被取消"在 Java 侧表现为"handler 抛异常"——测试里的

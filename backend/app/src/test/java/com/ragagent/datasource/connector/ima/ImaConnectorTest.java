@@ -331,7 +331,7 @@ class ImaConnectorTest {
 
     /**
      * 没有固定扩展名的
-     * 媒体类型，当 IMA 附带鉴权头时 URL 指向 IMA 托管存储，WeKnora 自己抓不了，
+     * 媒体类型，当 IMA 附带鉴权头时 URL 指向 IMA 托管存储，RagAgent 自己抓不了，
      * 所以连接器必须在这里下载并把头带上。
      */
     @Test
@@ -356,7 +356,7 @@ class ImaConnectorTest {
 
     /**
      * 没有鉴权头说明链接公网可达，
-     * 那就把 URL 交给 ingest 层，让 WeKnora 抓实时页面而不是快照。
+     * 那就把 URL 交给 ingest 层，让 RagAgent 抓实时页面而不是快照。
      */
     @Test
     void publicUrlStaysUrlOnly() throws Exception {

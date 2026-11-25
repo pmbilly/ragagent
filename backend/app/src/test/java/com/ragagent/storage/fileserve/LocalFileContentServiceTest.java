@@ -107,7 +107,7 @@ class LocalFileContentServiceTest {
     @Test
     void getFileURLSignsWithExternalURL() throws IOException {
         LocalFileContentService svc = new LocalFileContentService(tmp.toString(),
-                "https://weknora.example.com/");
+                "https://ragagent.example.com/");
         String p = "local://10002/exports/a.png";
         String url = svc.getFileURL(p);
         if (StoragePaths.systemHmacKey() == null) {
@@ -115,7 +115,7 @@ class LocalFileContentServiceTest {
             assertEquals(p, url);
             return;
         }
-        assertTrue(url.startsWith("https://weknora.example.com/api/v1/files/presigned?"), url);
+        assertTrue(url.startsWith("https://ragagent.example.com/api/v1/files/presigned?"), url);
         assertTrue(url.contains("file_path=local%3A%2F%2F10002%2Fexports%2Fa.png"), url);
         assertTrue(url.contains("tenant_id=10002"), url);
         assertTrue(url.contains("expires="), url);

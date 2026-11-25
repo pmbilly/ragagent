@@ -57,8 +57,8 @@ class W5cFileProxyContractTest {
     private static final String SYS_LOCAL = "c730730a-70f5-4d86-a7e1-58972cf27567";
     private static final String OWNER = "11111111-2222-3333-4444-555555555501";
     private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
-    private static final String OWNER_EMAIL = "java-phase1@weknora.test";
-    private static final String VIEWER_EMAIL = "java-phase1-viewer@weknora.test";
+    private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
+    private static final String VIEWER_EMAIL = "java-phase1-viewer@ragagent.test";
 
     private static final String KB_MAIN = "5c000000-0000-0000-0000-000000000000";
     private static final String KB_NOBIND = "5c000000-0000-0000-0000-000000000099";

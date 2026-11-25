@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  * {@code x-langfuse-ingestion-version: 4}（LiteFuse/Langfuse v3 直写门，
  * 缺失时服务端 400 "requires Python SDK >= 4.0.0"）+ SDK 标识头。
  *
- * <p>resource/scope 装配：resource = service.name=weknora +
+ * <p>resource/scope 装配：resource = service.name=ragagent +
  * langfuse.public.key [+environment/release]；scope = langfuse-sdk/4.0.0 +
  * 属性 public_key。Span 侧：INTERNAL kind、hex→bytes 的 id、属性全为 string、
  * 异常记录 → exception 事件、错误 → Status{ERROR}。</p>

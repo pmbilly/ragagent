@@ -84,7 +84,7 @@ class MemoryHttpContractTest {
 
     private static final long TENANT = 10002L;
     private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
-    private static final String USER_EMAIL = "memory-contract@weknora.test";
+    private static final String USER_EMAIL = "memory-contract@ragagent.test";
     /** 主体 ID 约定：web 主体是 {@code web_user:<user_id>}。 */
     private static final String SUBJECT_ID = "web_user:" + USER_ID;
 
@@ -493,7 +493,7 @@ class MemoryHttpContractTest {
      * 空仓库导出：{@code "data":null}（<b>不是</b> {@code []}）+ 两个响应头。
      *
      * <h2>Content-Disposition</h2>
-     * <p>逐字节断言：{@code attachment; filename="weknora-memories.json"}。
+     * <p>逐字节断言：{@code attachment; filename="ragagent-memories.json"}。
      * 它是这条端点唯一真正的"下载"信号——<b>文件本体仍然是普通 JSON</b>，
      * 不是 {@code application/octet-stream}（实测，别照直觉改）。</p>
      *
@@ -516,7 +516,7 @@ class MemoryHttpContractTest {
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals(golden("memory-export-empty.json"), raw(r));
-        assertEquals("attachment; filename=\"weknora-memories.json\"",
+        assertEquals("attachment; filename=\"ragagent-memories.json\"",
                 r.getResponse().getHeader("Content-Disposition"));
 
         String contentType = r.getResponse().getHeader("Content-Type");

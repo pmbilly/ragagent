@@ -125,7 +125,7 @@ final class FeishuMediaOps {
         String fileName = "image." + mimeType.substring("image/".length());
         log.info("[{}] uploading image: bytes={} mime={}", region.label(), data.length,
                 mimeType);
-        String boundary = "----WeKnoraBoundary" + System.nanoTime();
+        String boundary = "----RagAgentBoundary" + System.nanoTime();
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         String prefix = "--" + boundary + "\r\n"
                 + "Content-Disposition: form-data; name=\"image_type\"\r\n\r\n"

@@ -76,8 +76,8 @@ class W5aSundryRoutesContractTest {
         jdbc.execute("INSERT INTO tenants (id, name, description, business, status, storage_quota) VALUES "
                 + "(10002, 'phase1-test-tenant', '', '', 'active', 10737418240)");
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
-                + "(?, 'phase1test', 'java-phase1@weknora.test', ?, 10002, true),"
-                + "(?, 'phase1viewer', 'java-phase1-viewer@weknora.test', ?, 10002, true)",
+                + "(?, 'phase1test', 'java-phase1@ragagent.test', ?, 10002, true),"
+                + "(?, 'phase1viewer', 'java-phase1-viewer@ragagent.test', ?, 10002, true)",
                 OWNER, BCRYPT, VIEWER, BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10002, 'owner', 'active'), (?, 10002, 'viewer', 'active')", OWNER, VIEWER);
@@ -85,8 +85,8 @@ class W5aSundryRoutesContractTest {
         jdbc.update("INSERT INTO storage_backends (id, tenant_id, name, provider, config, source, "
                 + "status, legacy_alias) VALUES (?, ?, 'System LOCAL', 'local', '{}', 'env', "
                 + "'active', TRUE)", "5b5b0000-0000-0000-0000-000000000001", 10002);
-        owner = "Bearer " + login("java-phase1@weknora.test");
-        viewer = "Bearer " + login("java-phase1-viewer@weknora.test");
+        owner = "Bearer " + login("java-phase1@ragagent.test");
+        viewer = "Bearer " + login("java-phase1-viewer@ragagent.test");
     }
 
     @Test
@@ -111,7 +111,7 @@ class W5aSundryRoutesContractTest {
                 "{\"refreshToken\":\"garbage.token.value\"}"), 401,
                 "w5a-auth-refresh-garbage.json");
 
-        String refreshToken = loginForRefresh("java-phase1@weknora.test");
+        String refreshToken = loginForRefresh("java-phase1@ragagent.test");
         // 录制脚本同款：同秒 JWT 会逐字节相同（iat 秒级），sleep 保证轮换值不同
         Thread.sleep(2100);
         assertGolden(postJson("/api/v1/auth/refresh", null,
@@ -140,7 +140,7 @@ class W5aSundryRoutesContractTest {
 
     /** logout 场景（单独方法：吊销 owner 全部 token，必须最后跑）。 */
     private void logoutFace() throws Exception {
-        String fresh = login("java-phase1@weknora.test");
+        String fresh = login("java-phase1@ragagent.test");
         assertGolden(postJson("/api/v1/auth/logout", "Bearer " + fresh, null), 204, "w5a-auth-logout-ok.json");
         assertGolden(get("/api/v1/auth/validate", "Bearer " + fresh), 401,
                 "w5a-auth-logout-revoked.json");

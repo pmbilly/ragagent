@@ -30,8 +30,8 @@ test('首帧不再转圈：静态段直接按 localStorage 画骨架', () => {
 test('宿主遮罩只画转圈，并在静态骨架就绪时立即交接', () => {
   assert.match(html, /type: 'shell_ready'/, '嵌入页解析出静态骨架后要立刻通知宿主')
   assert.match(widget, /case 'shell_ready':[\s\S]{0,80}hideBootShield\(\)/)
-  assert.match(widget, /weknora-shield-spinner/, '遮罩内容是一个转圈')
-  assert.doesNotMatch(widget, /weknora-shield-skel|embed-boot__header/, '宿主不再画假头部/骨架块')
+  assert.match(widget, /ragagent-shield-spinner/, '遮罩内容是一个转圈')
+  assert.doesNotMatch(widget, /ragagent-shield-skel|embed-boot__header/, '宿主不再画假头部/骨架块')
 })
 
 test('setup 瞬间的 watch 不能把会话骨架改成欢迎骨架', () => {

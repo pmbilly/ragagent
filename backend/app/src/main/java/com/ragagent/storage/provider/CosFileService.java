@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  * <b>遗留 URL 形态</b> {@code https://{bucket}.cos.{region}.myqcloud.com/{objectKey}}；
  * 其它 provider scheme 一律拒绝（{@code cos file service cannot resolve X path}）；
  * 对象名 {@code {pathPrefix}/{tenantId}/{knowledgeId}/{uuid}{ext}}（pathPrefix 默认
- * {@code weknora}，<b>不</b>补斜杠）、SaveBytes 主桶
+ * {@code ragagent}，<b>不</b>补斜杠）、SaveBytes 主桶
  * {@code {prefix}/{tenantId}/exports/{uuid}{ext}} / 临时桶
  * {@code exports/{tenantId}/{uuid}{ext}} 且返回<b>遗留桶 URL</b>（自动过期桶兼容旧格式）；
  * 服务端 CopyObject（源用无 scheme 的 host 形式）；预签名 24 小时。</p>

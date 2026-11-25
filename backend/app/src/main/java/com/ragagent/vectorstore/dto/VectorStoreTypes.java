@@ -28,7 +28,7 @@ public final class VectorStoreTypes {
                         field("username", "string", false, "Username", "elastic"),
                         secret("password", "Password")),
                 listOf(
-                        field("indexName", "string", false, "Index Name", "weknora"),
+                        field("indexName", "string", false, "Index Name", "ragagent"),
                         numField("number_of_shards", false, "Shards", 4, null, null),
                         numField("number_of_replicas", false, "Replicas", 1, null, null))));
 
@@ -40,7 +40,7 @@ public final class VectorStoreTypes {
                         secret("apiKey", "API Key"),
                         boolField("useTls", false, "Use TLS", false)),
                 listOf(
-                        field("collectionPrefix", "string", false, "Collection Prefix", "weknora_embeddings"),
+                        field("collectionPrefix", "string", false, "Collection Prefix", "ragagent_embeddings"),
                         numField("shard_number", false, "Shard Number", 1, null, null),
                         numField("replication_factor", false, "Replication Factor", 1, null, null))));
 
@@ -52,7 +52,7 @@ public final class VectorStoreTypes {
                         field("username", "string", false, "Username", "root"),
                         secret("password", "Password")),
                 listOf(
-                        field("collectionName", "string", false, "Collection Name", "weknora_embeddings"),
+                        field("collectionName", "string", false, "Collection Name", "ragagent_embeddings"),
                         numField("shards_num", false, "Shards (write parallelism)", 1, null, null),
                         numField("replica_number", false, "In-memory Replicas (read HA)", 1, null, null))));
 
@@ -62,9 +62,9 @@ public final class VectorStoreTypes {
                         field("addr", "string", true, "Address", "http://localhost:8080"),
                         field("username", "string", true, "Username", null),
                         secretRequired("apiKey", "API Key"),
-                        field("database", "string", false, "Database", "weknora")),
+                        field("database", "string", false, "Database", "ragagent")),
                 listOf(
-                        field("collectionName", "string", false, "Collection Name", "weknora_embeddings"),
+                        field("collectionName", "string", false, "Collection Name", "ragagent_embeddings"),
                         numField("shards_num", false, "Shards", 1, null, null),
                         numField("replica_number", false, "Replicas", tencentReplicas, null, null))));
 
@@ -76,7 +76,7 @@ public final class VectorStoreTypes {
                         field("scheme", "string", false, "Scheme", "http"),
                         secret("apiKey", "API Key")),
                 listOf(
-                        field("collectionPrefix", "string", false, "Collection Prefix", "Weknora_embeddings"),
+                        field("collectionPrefix", "string", false, "Collection Prefix", "Ragagent_embeddings"),
                         numField("desired_shard_count", false, "Shard Count", 1, null, null),
                         numField("replication_factor", false, "Replication Factor", 1, null, null))));
 
@@ -85,11 +85,11 @@ public final class VectorStoreTypes {
                 listOf(
                         field("addr", "string", true, "FE MySQL Address (host:port)", "doris-fe:9030"),
                         numField("http_port", false, "FE HTTP Port (Stream Load)", 8030, null, null),
-                        field("database", "string", true, "Database", "weknora"),
+                        field("database", "string", true, "Database", "ragagent"),
                         field("username", "string", false, "Username", "root"),
                         secret("password", "Password")),
                 listOf(
-                        field("collectionPrefix", "string", false, "Table Prefix", "weknora_embeddings"),
+                        field("collectionPrefix", "string", false, "Table Prefix", "ragagent_embeddings"),
                         numField("buckets_num", false, "Buckets per table", 10, null, null),
                         numField("replication_num", false, "Replication Num", 1, null, null))));
 
@@ -103,7 +103,7 @@ public final class VectorStoreTypes {
                                 "Skip TLS certificate verification. For self-signed dev clusters only — "
                                         + "never enable in production.", false)),
                 listOf(
-                        field("indexName", "string", false, "Index Name", "weknora"),
+                        field("indexName", "string", false, "Index Name", "ragagent"),
                         numField("number_of_shards", false, "Shards", 4, 1.0, 64.0),
                         numField("number_of_replicas", false, "Replicas", 1, 0.0, 10.0),
                         immutableNum("hnsw_m", "HNSW graph degree (M). Immutable after index creation.",

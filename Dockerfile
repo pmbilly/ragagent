@@ -1,51 +1,48 @@
-# ragagent 服务端镜像（组合根模块 = :boot）。
+# ragagent 服务端镜像（组合根模块 = backend/app）。
 # 构建：docker build -t ragagent-server .
 # 运行：环境变量见 .env.example（DB_*/REDIS_*/SYSTEM_AES_KEY/DOCREADER_ADDR）。
 #
 # 多阶段：
-#   1. gradle+JDK21 构建 bootJar（含 proto 生成、migrations 同步）
+#   1. maven+JDK21 构建 app.jar（含 proto 生成、migrations 同步）
 #   2. JRE 21 运行时
 # 前端是独立的 nginx 容器（frontend/Dockerfile），与本镜像仅通过 HTTP/SSE 通信。
 #
-# ⚠️ 本文件曾经失效且从未被验证过（长期只存在于仓库、不进 CI）：模块名沿用已裁撤的
-# `server`、漏拷三个模块、proto 源目录未拷 ⇒ `docker build` 必然失败。**镜像构建现已进入
-# CI 的 `docker` job**（.github/workflows/ci.yml），路径腐化会被当场逮住，别再让它悄悄烂掉。
+# 镜像构建已进入 CI 的 `docker` job（.github/workflows/ci.yml），模块路径腐化会被当场逮住。
 
 FROM maven:3.9-eclipse-temurin-21 AS builder
 WORKDIR /build
 
 # 先拷贝全部 pom（含根 pom），最大化层缓存
 COPY pom.xml ./
-COPY contract/pom.xml ./contract/
-COPY platform/pom.xml ./platform/
-COPY model-runtime/pom.xml ./model-runtime/
-COPY retrieval-engine/pom.xml ./retrieval-engine/
-COPY agent-engine/pom.xml ./agent-engine/
-COPY domains/pom.xml ./domains/
-COPY boot/pom.xml ./boot/
-# proto 源目录是生成代码的唯一来源（platform 的 OTLP、domains 的 docreader）——漏拷即编译失败
+COPY backend/framework/pom.xml ./backend/framework/
+COPY backend/model-runtime/pom.xml ./backend/model-runtime/
+COPY backend/retrieval-engine/pom.xml ./backend/retrieval-engine/
+COPY backend/agent-engine/pom.xml ./backend/agent-engine/
+COPY backend/app/pom.xml ./backend/app/
+# proto 源目录是生成代码的唯一来源（framework 的 OTLP、app 的 docreader）——漏拷即编译失败
 COPY otlp-proto ./otlp-proto
 COPY docreader ./docreader
 COPY migrations ./migrations
-# 七个 Maven 模块：每个模块目录同时带上 pom（上面的分层拷贝只为缓存友好）
-COPY contract ./contract
-COPY platform ./platform
-COPY model-runtime ./model-runtime
-COPY retrieval-engine ./retrieval-engine
-COPY agent-engine ./agent-engine
-COPY domains ./domains
-COPY boot ./boot
+# 后端模块整目录拷贝（含 backend/config 的 checkstyle 配置）
+COPY backend ./backend
 
-# 产物名随 Maven 坐标（boot-0.0.1-SNAPSHOT.jar）；repackage 会留下 .jar.original，不能误取。
+# 产物名随 Maven 坐标（app-0.0.1-SNAPSHOT.jar）；repackage 会留下 .jar.original，不能误取。
 # cache mount 让重复构建复用 ~/.m2（BuildKit）。
 # -DskipTests：镜像构建不跑测试（闸门在 CI 的 backend job）。
 # spotless ratchet 自 seed tag 需 .git 上下文，而 .dockerignore 排除了 .git ⇒ 显式跳过。
 RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -DskipTests -Dspotless.check.skip=true package \
-    && cp boot/target/boot-0.0.1-SNAPSHOT.jar /app.jar \
+    && cp backend/app/target/app-0.0.1-SNAPSHOT.jar /app.jar \
     && test -s /app.jar
 
 FROM eclipse-temurin:21-jre
+
+# CI / 本地构建可注入镜像身份；未传则保持 unknown，不伪造版本号。
+ARG VERSION=unknown
+ARG BUILD_TIME=
+ENV RAGAGENT_SYSTEM_VERSION=$VERSION \
+    RAGAGENT_SYSTEM_BUILD_TIME=$BUILD_TIME
+
 WORKDIR /app
 
 # 健康检查要发 HTTP（探 TCP 端口在 Spring 上下文起来之前就会通过，等于没检）。

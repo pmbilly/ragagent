@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  * <p>同一份代码同时服务飞书与 Lark：两朵云的 wiki/docx/drive API 面<b>完全一致</b>，
  * 由 {@link FeishuRegion} 选云。</p>
  *
- * <h2>惰性加载（Tencent/WeKnora#1672 的修复）</h2>
+ * <h2>惰性加载（Tencent/RagAgent#1672 的修复）</h2>
  * <p>{@link #listResources} 一次只加载<b>一层</b>：过去在这里就递归整棵树，
  * 大 wiki 会超时；递归现在只发生在同步时（{@code listWikiNodesRecursiveFrom}）。</p>
  *
@@ -231,7 +231,7 @@ public class WikiConnector implements StreamingConnector {
      *
      * <p>把全量与增量统一成一条路径：{@code cursor == null} 时抓全部，有游标时跳过
      * 编辑时间未变的节点——正是这套机制让"遍历中途超时的同步"能从最后一个检查点续跑，
-     * 而不是从头再来（Tencent/WeKnora#2136）。</p>
+     * 而不是从头再来（Tencent/RagAgent#2136）。</p>
      */
     @Override
     public SyncCursor fetchStream(DataSourceConfig config, SyncCursor cursor, StreamHandler handler) {

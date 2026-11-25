@@ -9,7 +9,7 @@ import java.util.Map;
  *
  * LiteLLM（https://github.com/BerriAI/litellm）暴露单一 OpenAI 兼容端点，背后路由到 100+
  * 厂商（OpenAI/Anthropic/Gemini/Bedrock/Vertex/Azure/...），故与其它网关型 provider 一样接
- * WeKnora 的 OpenAI 兼容传输层。
+ * RagAgent 的 OpenAI 兼容传输层。
  */
 public class LiteLLMProvider implements Provider {
 

@@ -512,8 +512,8 @@ public class ImaConnector implements Connector {
         String ext = ImaFormats.extensionForMediaType(info.getMediaType());
 
         // 没有固定扩展名的媒体（网页、公众号文章……）通常以**裸 URL** 交给 ingest 层，
-        // 让 WeKnora 自己去抓。这只有对公网可达的链接才成立：IMA 附带鉴权头时
-        // URL 指向 IMA 自己的存储，WeKnora 的抓取（带不了那些头）会被拒。
+        // 让 RagAgent 自己去抓。这只有对公网可达的链接才成立：IMA 附带鉴权头时
+        // URL 指向 IMA 自己的存储，RagAgent 的抓取（带不了那些头）会被拒。
         // 那就这里下载——头在我们手上——并从响应反推扩展名。
         if (ext.isEmpty()) {
             if (info.getUrlInfo().getHeaders() == null || info.getUrlInfo().getHeaders().isEmpty()) {

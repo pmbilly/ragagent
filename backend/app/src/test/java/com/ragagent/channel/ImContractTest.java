@@ -62,8 +62,8 @@ class ImContractTest {
                 + "(10006, 'emb-batch-tenant', '', '', 'active'), "
                 + "(10007, 'emb-foreign-tenant', '', '', 'active')");
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
-                + "(?, 'embbatch', 'emb-batch@weknora.test', ?, 10006, true),"
-                + "(?, 'embviewer', 'emb-batch-viewer@weknora.test', ?, 10006, true)",
+                + "(?, 'embbatch', 'emb-batch@ragagent.test', ?, 10006, true),"
+                + "(?, 'embviewer', 'emb-batch-viewer@ragagent.test', ?, 10006, true)",
                 EMU, BCRYPT, EMV, BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10006, 'owner', 'active'), (?, 10006, 'viewer', 'active')", EMU, EMV);
@@ -72,8 +72,8 @@ class ImContractTest {
                 + "(?, 'emb-agent', 'embed batch agent', '', FALSE, 10006, ?, '{}'), "
                 + "(?, 'emb-agent-2', 'second agent', '', FALSE, 10006, ?, '{}')",
                 AG, EMU, AGP, EMU);
-        owner = "Bearer " + login("emb-batch@weknora.test");
-        viewer = "Bearer " + login("emb-batch-viewer@weknora.test");
+        owner = "Bearer " + login("emb-batch@ragagent.test");
+        viewer = "Bearer " + login("emb-batch-viewer@ragagent.test");
     }
 
     @Test

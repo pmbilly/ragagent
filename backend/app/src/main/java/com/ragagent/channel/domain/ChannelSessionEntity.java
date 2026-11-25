@@ -9,7 +9,7 @@ import com.ragagent.framework.persistence.JsonbRawStringTypeHandler;
 import java.time.OffsetDateTime;
 
 /**
- * IM 渠道会话：平台 (user×chat[×thread]) 组合 ↔ WeKnora 会话的映射。
+ * IM 渠道会话：平台 (user×chat[×thread]) 组合 ↔ RagAgent 会话的映射。
  * IM 集成靠它维持会话连续性。
  *
  * <h2>落库行为清单</h2>

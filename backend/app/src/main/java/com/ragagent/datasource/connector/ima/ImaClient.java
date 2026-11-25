@@ -64,7 +64,7 @@ public class ImaClient {
     public static final int DEFAULT_PAGE_SIZE = 50;
     /** IMA 硬上限：{@code search_knowledge_base} 最大 limit=20（{@code get_knowledge_list} 是 50）。 */
     public static final int SEARCH_PAGE_SIZE = 20;
-    public static final String USER_AGENT = "WeKnora-IMA-Connector/1.0";
+    public static final String USER_AGENT = "RagAgent-IMA-Connector/1.0";
     /** 单文件下载字节上限（与 IMA 最大的单文件一致）。 */
     public static final long MAX_DOWNLOAD_BYTES = 200L * 1024 * 1024;
 

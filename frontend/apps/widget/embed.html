@@ -33,7 +33,7 @@
     }
     // 静态骨架已经进 DOM：立刻让宿主撤掉它那层占位（等 load 会多盖几百毫秒）
     if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ source: 'weknora-embed', type: 'shell_ready' }, '*');
+      window.parent.postMessage({ source: 'ragagent-embed', type: 'shell_ready' }, '*');
     }
   } catch (e) {
     // 隐私模式等读不到 storage：保持欢迎骨架

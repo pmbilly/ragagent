@@ -10,7 +10,7 @@
 # 前置条件（不满足时脚本照常跑，但模型看不到图）：
 #   - 目标 agent 的 `image_upload_enabled=true`，且其配置模型 `supports_vision=true`
 #     （图片经 ResolveForPrompt 的 ImageURLs → reqCtx.images → 多模态请求下发）；
-#   - 运行实例的 `LOCAL_STORAGE_BASE_DIR` 与上传侧一致（dev = /tmp/weknora-java-files），
+#   - 运行实例的 `LOCAL_STORAGE_BASE_DIR` 与上传侧一致（dev = /tmp/ragagent-java-files），
 #     否则 `local://` 手柄读不回字节。
 #
 # 脚本自建临时会话（`vision-check-*`），退出时删除会话与附件；SSE 原文留在

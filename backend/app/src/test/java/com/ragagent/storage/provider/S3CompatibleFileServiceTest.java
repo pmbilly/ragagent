@@ -74,8 +74,8 @@ class S3CompatibleFileServiceTest {
         assertThrows(IllegalArgumentException.class, () -> new S3CompatibleFileService.Config(
                 "s3", "", "ak", "", "b", "r", "", false));
 
-        S3CompatibleFileService svc = service("ks3", "b", "weknora", true);
-        assertEquals("weknora/", svc.pathPrefix());
+        S3CompatibleFileService svc = service("ks3", "b", "ragagent", true);
+        assertEquals("ragagent/", svc.pathPrefix());
         assertEquals("ks3://", svc.objectScheme());
     }
 
@@ -132,7 +132,7 @@ class S3CompatibleFileServiceTest {
         sec.getS3().setSecretKey("sk");
         FileServiceFactory.Created created = FileServiceFactory.fromStorageConfig("s3", sec, "/tmp");
         assertEquals("s3", created.provider());
-        assertEquals("weknora/", ((S3CompatibleFileService) created.service()).pathPrefix());
+        assertEquals("ragagent/", ((S3CompatibleFileService) created.service()).pathPrefix());
 
         StorageEngineConfig obsSec = new StorageEngineConfig();
         obsSec.setObs(new StorageEngineConfig.ObsEngineConfig());

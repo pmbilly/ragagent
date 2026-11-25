@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  *
  * <p>HTML 端点优先（{@code html.duckduckgo.com/html/?q=&kl=cn-zh} + 桌面 UA），
  * 失败或空结果回落 Instant Answer API（{@code api.duckduckgo.com/?q=&format=json&
- * no_html=1&skip_disambig=1} + UA WeKnora/1.0）。<b>HTML 解析是有界实现</b>：
+ * no_html=1&skip_disambig=1} + UA RagAgent/1.0）。<b>HTML 解析是有界实现</b>：
  * 用正则切 {@code .web-result} 块里的 {@code .result__a}（标题+
  * href）与 {@code .result__snippet}，正常页面的
  * 抽取结果一致，病态嵌套可能有差。</p>
@@ -151,7 +151,7 @@ public final class DuckDuckGoProvider implements WebSearchProvider {
                 + URLEncoder.encode(query, StandardCharsets.UTF_8)
                 + "&skip_disambig=1";
         var req = SearchHttp.request(url, TIMEOUT)
-                .header("User-Agent", "WeKnora/1.0")
+                .header("User-Agent", "RagAgent/1.0")
                 .GET()
                 .build();
         SearchHttp.Result resp = SearchHttp.sendFollowRedirects(req, null);

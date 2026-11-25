@@ -22,7 +22,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * <p><b>过期清理（Redis 键 TTL 的内存等价物）</b>：写入路径按 {@code ttl/2}
  * （下限 100ms）节流触发一次全扫，删除 {@code lastUpdated} 超过 {@code ttl} 的流，
  * 避免长期运行的实例无限累积；ttl 与 Redis 后端同源
- * （{@code weknora.stream.ttl}，默认 1h）。live-run 标记是「当前生成中」的短命状态，
+ * （{@code ragagent.stream.ttl}，默认 1h）。live-run 标记是「当前生成中」的短命状态，
  * 正常流程显式清除，不参与清扫。</p>
  *
  * <p>锁结构：外层一把读写锁护住两张表（streams / liveRuns），
@@ -58,7 +58,7 @@ public class MemoryStreamManager implements StreamManager {
     /** 同一时刻只允许一个线程执行全扫。 */
     private final AtomicBoolean sweeping = new AtomicBoolean();
 
-    /** 默认 1h 过期（与 application.yml 的 {@code weknora.stream.ttl} 默认一致）。 */
+    /** 默认 1h 过期（与 application.yml 的 {@code ragagent.stream.ttl} 默认一致）。 */
     public MemoryStreamManager() {
         this(Duration.ofHours(1));
     }

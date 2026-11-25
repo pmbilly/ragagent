@@ -60,7 +60,7 @@ class W5dTerminalEmbedContractTest {
         jdbc.execute("INSERT INTO tenants (id, name, description, business, status) VALUES "
                 + "(10008, 'w5d-batch-tenant', '', '', 'active')");
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) "
-                + "VALUES (?, 'w5dbatch', 'w5d-batch@weknora.test', ?, 10008, true)", WU, BCRYPT);
+                + "VALUES (?, 'w5dbatch', 'w5d-batch@ragagent.test', ?, 10008, true)", WU, BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10008, 'owner', 'active')", WU);
         jdbc.update("INSERT INTO custom_agents (id, name, description, avatar, is_builtin, "

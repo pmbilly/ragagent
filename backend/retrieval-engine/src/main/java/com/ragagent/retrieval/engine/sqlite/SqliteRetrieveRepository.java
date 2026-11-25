@@ -38,7 +38,7 @@ import org.sqlite.Function;
  * <h2>本仓口径</h2>
  * <ol>
  *   <li><b>存储介质</b>：一颗<b>独立的 SQLite 文件</b>（{@code SQLITE_PATH}，缺省
- *       {@code ./data/weknora-retrieval.sqlite}）——引擎名与对外语义不变，介质就近成文件；
+ *       {@code ./data/ragagent-retrieval.sqlite}）——引擎名与对外语义不变，介质就近成文件；
  *       驱动用 {@code org.xerial:sqlite-jdbc}（平台 native 随 Maven 分发，仓内零二进制）。</li>
  *   <li><b>vec0 → 普通表 + Java 标量函数</b>：sqlite-vec 扩展未随包分发，改存
  *       {@code embedding BLOB}（小端 float32），
@@ -56,7 +56,7 @@ public class SqliteRetrieveRepository
     private static final Logger log = LoggerFactory.getLogger(SqliteRetrieveRepository.class);
 
     public static final String ENV_SQLITE_PATH = "SQLITE_PATH";
-    public static final String DEFAULT_PATH = "./data/weknora-retrieval.sqlite";
+    public static final String DEFAULT_PATH = "./data/ragagent-retrieval.sqlite";
 
     static final String TABLE_EMBEDDINGS = "lite_embeddings";
     static final String TABLE_FTS = "lite_embeddings_fts";
@@ -98,12 +98,12 @@ public class SqliteRetrieveRepository
     }
 
     /** 系统属性口（测试/运维便利；优先级在 store 配置之后、env 之前）。 */
-    public static final String PROP_SQLITE_PATH = "weknora.sqlite.path";
+    public static final String PROP_SQLITE_PATH = "ragagent.sqlite.path";
 
     /**
      * 路径解析：store 配置（{@code connection_config.addr}，若像路径）→ 系统属性
-     * {@code weknora.sqlite.path} → env {@code SQLITE_PATH} → 缺省
-     * {@code ./data/weknora-retrieval.sqlite}。
+     * {@code ragagent.sqlite.path} → env {@code SQLITE_PATH} → 缺省
+     * {@code ./data/ragagent-retrieval.sqlite}。
      */
     public static String resolvePath(String configured) {
         if (configured != null && !configured.trim().isEmpty()) {

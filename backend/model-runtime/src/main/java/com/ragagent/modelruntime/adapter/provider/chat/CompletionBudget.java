@@ -9,7 +9,7 @@ import com.ragagent.llm.provider.ProviderName;
  *
  * 核心契约：**一个内部预算，出站恰好一个字段**。OpenAI 视 max_tokens 与
  * max_completion_tokens 为互斥；火山 Ark 之类的网关会直接拒绝同时携带两者的请求
- * （Tencent/WeKnora#3014）。ChatOptions 上的两个字段是同一预算的输入别名
+ * （Tencent/RagAgent#3014）。ChatOptions 上的两个字段是同一预算的输入别名
  * （YAML、老调用方、agent UI 各喂其中一个），都设时取较新的 MaxCompletionTokens
  * ——该逻辑在 {@link com.ragagent.llm.api.ChatOptions#completionBudget()}。
  */
@@ -33,7 +33,7 @@ public enum CompletionBudget {
      *
      * 默认 max_completion_tokens（OpenAI Chat Completions / Azure / Ark）。
      * 只有文档（或 Pi 目录）使用旧名的 provider 留在 max_tokens；
-     * 仅 WeKnora 使用、文档写 max_tokens 的主机（LKEAP）也在列。
+     * 仅 RagAgent 使用、文档写 max_tokens 的主机（LKEAP）也在列。
      * 未知的 OpenAI 兼容主机——包括阿里云 DashScope——保持默认。
      * GPT-5 / o 系列永远用 max_completion_tokens。
      */

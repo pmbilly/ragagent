@@ -92,8 +92,8 @@ class McpToolListingTest {
         private void runCase(String label, JsonRpcResponse secondPage) {
             int[] calls = {0};
             FakeTransport transport = new FakeTransport(request -> {
-                assertTrue(String.valueOf(request.id()).contains("weknora-tools-"),
-                        label + "：请求 ID 必须是 weknora-tools- 前缀的字符串");
+                assertTrue(String.valueOf(request.id()).contains("ragagent-tools-"),
+                        label + "：请求 ID 必须是 ragagent-tools- 前缀的字符串");
                 assertEquals(McpProtocol.METHOD_TOOLS_LIST, request.method());
                 if (++calls[0] == 1) {
                     assertEquals(Map.of(), request.params(), label + "：首屏 params 是空对象");

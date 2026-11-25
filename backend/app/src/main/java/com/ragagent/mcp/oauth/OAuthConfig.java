@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * OAuth handler 的配置。
  *
- * <p>只保留 WeKnora 实际设置的字段：{@code authServerMetadataUrl} 来自
+ * <p>只保留 RagAgent 实际设置的字段：{@code authServerMetadataUrl} 来自
  * MCP 服务的 AuthConfig（{@code McpAuthConfig.authServerMetadataUrl}，可空 → 走自动发现），
  * {@code tokenStore} 是按 principal 隔离的 {@code DbTokenStore}，
  * 出站 HTTP 统一走 Java 侧的 SSRF 安全实现（{@link OAuthHttp}）。</p>
@@ -21,7 +21,7 @@ public final class OAuthConfig {
     private List<String> scopes = List.of();
     private OAuthTokenStore tokenStore;
     private String authServerMetadataUrl = "";
-    /** RFC 9728 的 protected-resource metadata URL；WeKnora 不预置，恒为空（走 well-known 推导）。 */
+    /** RFC 9728 的 protected-resource metadata URL；RagAgent 不预置，恒为空（走 well-known 推导）。 */
     private String protectedResourceMetadataUrl = "";
     private boolean pkceEnabled = true;
     /** 出站 HTTP 超时（OAuth 流程统一 30s）。 */

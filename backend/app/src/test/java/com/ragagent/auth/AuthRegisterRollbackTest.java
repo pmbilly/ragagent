@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 class AuthRegisterRollbackTest {
 
     private static final String USERNAME = "rollback-user";
-    private static final String EMAIL = "rollback@weknora.test";
+    private static final String EMAIL = "rollback@ragagent.test";
 
     @Autowired
     private MockMvc mockMvc;

@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
  * <p><b>为什么 tools/list 走原始 JSON-RPC</b>：依赖 SDK 的强类型
  * ToolInputSchema 会丢掉 {@code oneOf} 这类根级关键字，并把 {@code definitions} 改写成
  * {@code $defs} 却不改引用——所以必须用同一套已鉴权的传输通道自己读原始 schema。
- * 用字符串请求 ID（{@code "weknora-tools-<uuid>"}）确保不会与客户端的数字自增 ID 撞车。</p>
+ * 用字符串请求 ID（{@code "ragagent-tools-<uuid>"}）确保不会与客户端的数字自增 ID 撞车。</p>
  */
 public final class DefaultMcpClient implements McpClient {
 
@@ -224,7 +224,7 @@ public final class DefaultMcpClient implements McpClient {
             }
             // 字符串 ID：不会与客户端数字自增 ID 撞车
             JsonRpcRequest request = new JsonRpcRequest(
-                    "weknora-tools-" + UUID.randomUUID(), McpProtocol.METHOD_TOOLS_LIST, params);
+                    "ragagent-tools-" + UUID.randomUUID(), McpProtocol.METHOD_TOOLS_LIST, params);
             JsonRpcResponse response = transport.send(request, ctx);
             if (response == null) {
                 throw new McpException(McpErrorCode.INVALID_RESPONSE, "empty tools/list response");

@@ -139,8 +139,8 @@ class DorisRetrieveRepositoryTest {
 
     private static DorisRetrieveRepository repo(FakeSql sql, DorisCompatMode mode) {
         return new DorisRetrieveRepository(sql,
-                new DorisStreamLoadClient("http://127.0.0.1:1", "weknora", "", "", null),
-                "weknora", "weknora_embeddings", 0, 0, mode);
+                new DorisStreamLoadClient("http://127.0.0.1:1", "ragagent", "", "", null),
+                "ragagent", "ragagent_embeddings", 0, 0, mode);
     }
 
     private static Map<String, Object> embeddings(Object... sourceIdAndVectorPairs) {
@@ -204,14 +204,14 @@ class DorisRetrieveRepositoryTest {
 
         // dim 2 先于 dim 3（TreeMap 升序）：DELETE + INSERT
         assertThat(executedSql(sql, 0)).isEqualTo(
-                "DELETE FROM `weknora_embeddings_2` WHERE id IN (?)");
-        assertThat(executedSql(sql, 1)).isEqualTo("INSERT INTO `weknora_embeddings_2` "
+                "DELETE FROM `ragagent_embeddings_2` WHERE id IN (?)");
+        assertThat(executedSql(sql, 1)).isEqualTo("INSERT INTO `ragagent_embeddings_2` "
                 + "(id, content, source_id, source_type, chunk_id, knowledge_id, knowledge_base_id,"
                 + " tag_id, is_enabled, embedding) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, [0.6,0.8])");
         assertThat(sql.executed.get(1).args()).containsExactly("row-2", "hello", "s2", 0,
                 "c2", "k1", "kb1", "", true);
-        assertThat(executedSql(sql, 3)).isEqualTo("INSERT INTO `weknora_embeddings_3` "
+        assertThat(executedSql(sql, 3)).isEqualTo("INSERT INTO `ragagent_embeddings_3` "
                 + "(id, content, source_id, source_type, chunk_id, knowledge_id, "
                 + "knowledge_base_id, tag_id, is_enabled, embedding) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, [1,0,0])");
@@ -314,10 +314,10 @@ class DorisRetrieveRepositoryTest {
         FakeSql mismatch = fakeSql();
         mismatch.rowsProvider = (q, a) -> {
             if (q.startsWith("SELECT TABLE_NAME FROM information_schema.tables")) {
-                return List.of(tableRow("weknora_embeddings_3"));
+                return List.of(tableRow("ragagent_embeddings_3"));
             }
             if (q.startsWith("SHOW CREATE TABLE")) {
-                return List.of(ddlRow("weknora_embeddings_3", "CREATE TABLE x UNIQUE KEY(id)"));
+                return List.of(ddlRow("ragagent_embeddings_3", "CREATE TABLE x UNIQUE KEY(id)"));
             }
             return List.of();
         };
@@ -326,21 +326,21 @@ class DorisRetrieveRepositoryTest {
                 embeddings("s1", new float[] {1f})))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Doris compat mode \"inner_product_duplicate\" does not match existing"
-                        + " embedding tables (detected \"legacy\" from weknora_embeddings_3)."
-                        + " DORIS_COMPAT_MODE is not interchangeable after weknora_embeddings_*"
-                        + " tables are created. Recreate the existing weknora_embeddings_* tables"
+                        + " embedding tables (detected \"legacy\" from ragagent_embeddings_3)."
+                        + " DORIS_COMPAT_MODE is not interchangeable after ragagent_embeddings_*"
+                        + " tables are created. Recreate the existing ragagent_embeddings_* tables"
                         + " before switching modes, or set DORIS_COMPAT_MODE=legacy");
 
         FakeSql mixed = fakeSql();
         mixed.rowsProvider = (q, a) -> {
             if (q.startsWith("SELECT TABLE_NAME FROM information_schema.tables")) {
-                return List.of(tableRow("weknora_embeddings_2"), tableRow("weknora_embeddings_3"));
+                return List.of(tableRow("ragagent_embeddings_2"), tableRow("ragagent_embeddings_3"));
             }
-            if (q.startsWith("SHOW CREATE TABLE `weknora_embeddings_2`")) {
-                return List.of(ddlRow("weknora_embeddings_2", "DUPLICATE KEY(id)"));
+            if (q.startsWith("SHOW CREATE TABLE `ragagent_embeddings_2`")) {
+                return List.of(ddlRow("ragagent_embeddings_2", "DUPLICATE KEY(id)"));
             }
-            if (q.startsWith("SHOW CREATE TABLE `weknora_embeddings_3`")) {
-                return List.of(ddlRow("weknora_embeddings_3", "UNIQUE KEY(id)"));
+            if (q.startsWith("SHOW CREATE TABLE `ragagent_embeddings_3`")) {
+                return List.of(ddlRow("ragagent_embeddings_3", "UNIQUE KEY(id)"));
             }
             return List.of();
         };
@@ -373,16 +373,16 @@ class DorisRetrieveRepositoryTest {
         DorisRetrieveRepository repo = repo(sql, DorisCompatMode.INNER_PRODUCT_DUPLICATE);
         repo.deleteByChunkIdList(List.of("c1", "c2"), 2, "document");
         assertThat(executedSql(sql, 0))
-                .isEqualTo("DELETE FROM `weknora_embeddings_2` WHERE chunk_id IN (?, ?)");
+                .isEqualTo("DELETE FROM `ragagent_embeddings_2` WHERE chunk_id IN (?, ?)");
         assertThat(sql.executed.get(0).args()).containsExactly("c1", "c2");
 
         repo.deleteByKnowledgeIdList(List.of("k1"), 2, "document");
         assertThat(executedSql(sql, 1)).isEqualTo(
-                "DELETE FROM `weknora_embeddings_2` WHERE knowledge_id IN (?)");
+                "DELETE FROM `ragagent_embeddings_2` WHERE knowledge_id IN (?)");
 
         repo.deleteBySourceIdList(List.of("s1"), 3, "faq");
         assertThat(executedSql(sql, 2)).isEqualTo(
-                "DELETE FROM `weknora_embeddings_3` WHERE source_id IN (?)");
+                "DELETE FROM `ragagent_embeddings_3` WHERE source_id IN (?)");
 
         repo.deleteByChunkIdList(List.of(), 2, "document");
         assertThat(sql.executed).hasSize(3);
@@ -415,7 +415,7 @@ class DorisRetrieveRepositoryTest {
                 "SELECT id, content, source_id, source_type, chunk_id, knowledge_id, "
                         + "knowledge_base_id, tag_id, is_enabled, "
                         + "inner_product_approximate(`embedding`, [0.6,0.8]) AS score "
-                        + "FROM `weknora_embeddings_2` WHERE is_enabled = ? "
+                        + "FROM `ragagent_embeddings_2` WHERE is_enabled = ? "
                         + "AND knowledge_base_id IN (?, ?) AND chunk_id NOT IN (?) "
                         + "HAVING score >= ? ORDER BY score DESC LIMIT 10");
         assertThat(query.args()).containsExactly(true, "kb1", "kb2", "c9", 0.7);
@@ -457,12 +457,12 @@ class DorisRetrieveRepositoryTest {
         FakeSql sql = fakeSql();
         sql.rowsProvider = (q, a) -> {
             if (q.startsWith("SELECT TABLE_NAME FROM information_schema.tables")) {
-                return List.of(tableRow("weknora_embeddings_2"), tableRow("weknora_embeddings_3"));
+                return List.of(tableRow("ragagent_embeddings_2"), tableRow("ragagent_embeddings_3"));
             }
-            if (q.contains("`weknora_embeddings_2`")) {
+            if (q.contains("`ragagent_embeddings_2`")) {
                 return List.of(keywordRow("h1"), keywordRow("h2"), keywordRow("h3"));
             }
-            if (q.contains("`weknora_embeddings_3`")) {
+            if (q.contains("`ragagent_embeddings_3`")) {
                 throw new SQLException("table gone");
             }
             return List.of();
@@ -478,7 +478,7 @@ class DorisRetrieveRepositoryTest {
         assertThat(query.sql()).isEqualTo(
                 "SELECT id, content, source_id, source_type, chunk_id, knowledge_id, "
                         + "knowledge_base_id, tag_id, is_enabled "
-                        + "FROM `weknora_embeddings_2` WHERE is_enabled = ? "
+                        + "FROM `ragagent_embeddings_2` WHERE is_enabled = ? "
                         + "AND content MATCH_ANY ? LIMIT 2");
         assertThat(query.args()).containsExactly(true, "知识库");
         assertThat(results.get(0).results()).hasSize(2); // topK 截断（第 3 条丢弃）
@@ -544,7 +544,7 @@ class DorisRetrieveRepositoryTest {
         assertThat(scan.sql()).isEqualTo(
                 "SELECT id, content, source_id, source_type, chunk_id, knowledge_id, "
                         + "knowledge_base_id, tag_id, is_enabled, embedding "
-                        + "FROM `weknora_embeddings_2` WHERE knowledge_base_id = ? "
+                        + "FROM `ragagent_embeddings_2` WHERE knowledge_base_id = ? "
                         + "ORDER BY id LIMIT 64 OFFSET 0");
         assertThat(scan.args()).containsExactly("srcKb");
 
@@ -578,10 +578,10 @@ class DorisRetrieveRepositoryTest {
         FakeSql sql = fakeSql();
         sql.rowsProvider = (q, a) -> {
             if (q.startsWith("SELECT TABLE_NAME FROM information_schema.tables")) {
-                return List.of(tableRow("weknora_embeddings_2"));
+                return List.of(tableRow("ragagent_embeddings_2"));
             }
             if (q.startsWith("SHOW CREATE TABLE")) {
-                return List.of(ddlRow("weknora_embeddings_2", "DUPLICATE KEY(id)"));
+                return List.of(ddlRow("ragagent_embeddings_2", "DUPLICATE KEY(id)"));
             }
             if (q.startsWith("SELECT id, content, source_id") && q.contains("chunk_id IN")) {
                 return List.of(copyRow("r1", "c1", "k1", "s1", "[1]"),
@@ -595,9 +595,9 @@ class DorisRetrieveRepositoryTest {
         assertThat(queriedContaining(sql, "chunk_id IN").sql()).isEqualTo(
                 "SELECT id, content, source_id, source_type, chunk_id, knowledge_id, "
                         + "knowledge_base_id, tag_id, is_enabled, embedding "
-                        + "FROM `weknora_embeddings_2` WHERE chunk_id IN (?)");
+                        + "FROM `ragagent_embeddings_2` WHERE chunk_id IN (?)");
         assertThat(executedSql(sql, 0)).isEqualTo(
-                "DELETE FROM `weknora_embeddings_2` WHERE id IN (?)");
+                "DELETE FROM `ragagent_embeddings_2` WHERE id IN (?)");
         assertThat(sql.executed.get(0).args()).containsExactly("r1");
         Call insert = executedContaining(sql, "INSERT");
         assertThat(insert.args()).containsExactly("r1", "content", "s1", 0, "c1", "k1",
@@ -625,7 +625,7 @@ class DorisRetrieveRepositoryTest {
         FakeSql legacySql = fakeSql();
         DorisRetrieveRepository legacy = repo(legacySql, DorisCompatMode.LEGACY);
         legacy.moveKnowledgeIndices("srcKb", "targetKb", "k1", List.of(), 2, "document");
-        assertThat(executedSql(legacySql, 0)).isEqualTo("UPDATE `weknora_embeddings_2` SET "
+        assertThat(executedSql(legacySql, 0)).isEqualTo("UPDATE `ragagent_embeddings_2` SET "
                 + "knowledge_base_id = ?, tag_id = '' WHERE knowledge_base_id = ? "
                 + "AND knowledge_id = ?");
         assertThat(legacySql.executed.get(0).args())

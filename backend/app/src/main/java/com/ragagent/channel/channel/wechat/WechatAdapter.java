@@ -29,11 +29,11 @@ import java.time.Duration;
  * <ul>
  *   <li>基址 {@code https://ilinkai.weixin.qq.com}、CDN 基址
  *       {@code https://novac2c.cdn.weixin.qq.com/c2c}；</li>
- *   <li>每个请求体都带 {@code base_info:{channel_version:"weknora-1.0.0"}}；</li>
+ *   <li>每个请求体都带 {@code base_info:{channel_version:"ragagent-1.0.0"}}；</li>
  *   <li>认证头：{@code AuthorizationType: ilink_bot_token} + {@code Authorization: Bearer <token>}
  *       + 随机 {@code X-WECHAT-UIN}（随机 uint32 → 十进制串 → base64）；</li>
  *   <li>发消息 {@code /ilink/bot/sendmessage}：{@code msg{from_user_id:"", to_user_id,
- *       client_id:"weknora_<纳秒>", message_type:2(BOT), message_state:2(FINISH),
+ *       client_id:"ragagent_<纳秒>", message_type:2(BOT), message_state:2(FINISH),
  *       item_list:[{type:1(TEXT), text_item:{text}}], context_token}}（context_token 来自消息 extra，
  *       文本<b>原样</b>不做展示格式化）；</li>
  *   <li>输入中 {@code /ilink/bot/sendtyping}：{@code {ilink_user_id, status:1}}；</li>
@@ -46,7 +46,7 @@ public class WechatAdapter implements AdapterInterfaces.Adapter, AdapterInterfac
     public static final String ILINK_BASE_URL = "https://ilinkai.weixin.qq.com";
     public static final String CDN_BASE_URL = "https://novac2c.cdn.weixin.qq.com/c2c";
     public static final String DEFAULT_BOT_TYPE = "3";
-    public static final String CHANNEL_VERSION = "weknora-1.0.0";
+    public static final String CHANNEL_VERSION = "ragagent-1.0.0";
     static final String UNSUPPORTED_CALLBACK = "WeChat adapter does not support webhook callbacks";
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
@@ -115,7 +115,7 @@ public class WechatAdapter implements AdapterInterfaces.Adapter, AdapterInterfac
         ObjectNode msg = MAPPER.createObjectNode();
         msg.put("from_user_id", "");
         msg.put("to_user_id", incoming.userId == null ? "" : incoming.userId);
-        msg.put("client_id", "weknora_" + System.nanoTime());
+        msg.put("client_id", "ragagent_" + System.nanoTime());
         msg.put("message_type", 2);   // BOT
         msg.put("message_state", 2);  // FINISH
         msg.set("item_list", itemList);

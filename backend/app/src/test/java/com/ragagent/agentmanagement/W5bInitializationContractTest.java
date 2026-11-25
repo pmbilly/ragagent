@@ -97,8 +97,8 @@ class W5bInitializationContractTest {
         jdbc.execute("INSERT INTO tenants (id, name, description, business, status) VALUES "
                 + "(10005, 'ag-batch-tenant', '', '', 'active')");
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
-                + "(?, 'agbatch', 'ag-batch@weknora.test', ?, 10005, true),"
-                + "(?, 'agviewer', 'ag-batch-viewer@weknora.test', ?, 10005, true)",
+                + "(?, 'agbatch', 'ag-batch@ragagent.test', ?, 10005, true),"
+                + "(?, 'agviewer', 'ag-batch-viewer@ragagent.test', ?, 10005, true)",
                 AGU, BCRYPT, AGV, BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10005, 'owner', 'active'), (?, 10005, 'viewer', 'active')", AGU, AGV);
@@ -108,7 +108,7 @@ class W5bInitializationContractTest {
                 + "(?, 10005, 'KnowledgeQA', 'w5b-stub-llm', 'remote', 'W5B stub chat model', "
                 + "'{}', FALSE, 'active', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 MD_STUB);
-        bearer = "Bearer " + login("ag-batch@weknora.test");
+        bearer = "Bearer " + login("ag-batch@ragagent.test");
     }
 
     @AfterAll
@@ -344,7 +344,7 @@ class W5bInitializationContractTest {
     }
 
     private String viewerBearer() throws Exception {
-        return "Bearer " + login("ag-batch-viewer@weknora.test");
+        return "Bearer " + login("ag-batch-viewer@ragagent.test");
     }
 
     private MockHttpServletRequestBuilder get(String url, String bearerToken) {

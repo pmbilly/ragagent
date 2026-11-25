@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
  * 这样避开了 TenantLine 的三个硬伤：与 {@code tenant_id IS NULL = 平台内置}
  * 的语义冲突、方言 SQL 解析失败即炸、ignore 表清单维护。</p>
  *
- * <p><b>三档模式</b>（{@code weknora.persistence.tenant-filter-guard}，默认 enforce）：
+ * <p><b>三档模式</b>（{@code ragagent.persistence.tenant-filter-guard}，默认 enforce）：
  * {@code off} 关闭；{@code alert} 只告警（盘面用）；{@code enforce} 抛
  * {@link MybatisPlusException}——已完成逐表定性（72 条存量语句归入
  * {@link #ALLOWED_STATEMENTS}），默认档为 enforce；未登记的新增

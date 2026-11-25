@@ -136,12 +136,12 @@ class APIKeyAuthChannelPrincipalTest {
                 .isEqualTo(TENANT + ":ext-user-1");
     }
 
-    /** signed_token：合法 JWT（aud=weknora, exp, tenant_id, sub）→ external principal。 */
+    /** signed_token：合法 JWT（aud=ragagent, exp, tenant_id, sub）→ external principal。 */
     @Test
     void signedTokenAcceptsValidJwt() throws Exception {
         APIPrincipalConfig c = cfg(APIPrincipalConfig.MODE_SIGNED_TOKEN);
         c.hmacSecret = SECRET;
-        String jwt = hs256("{\"sub\":\"ext-9\",\"aud\":\"weknora\",\"tenant_id\":" + TENANT
+        String jwt = hs256("{\"sub\":\"ext-9\",\"aud\":\"ragagent\",\"tenant_id\":" + TENANT
                 + ",\"exp\":" + (System.currentTimeMillis() / 1000 + 600) + "}");
         MockHttpServletResponse response = authenticateExpecting(c, null, jwt);
         assertThat(response.getStatus()).isEqualTo(200);
@@ -153,7 +153,7 @@ class APIKeyAuthChannelPrincipalTest {
     void signedTokenRejectsTenantMismatch() throws Exception {
         APIPrincipalConfig c = cfg(APIPrincipalConfig.MODE_SIGNED_TOKEN);
         c.hmacSecret = SECRET;
-        String jwt = hs256("{\"sub\":\"ext-9\",\"aud\":\"weknora\",\"tenant_id\":999"
+        String jwt = hs256("{\"sub\":\"ext-9\",\"aud\":\"ragagent\",\"tenant_id\":999"
                 + ",\"exp\":" + (System.currentTimeMillis() / 1000 + 600) + "}");
         MockHttpServletResponse response = authenticateExpecting(c, null, jwt);
         assertThat(response.getStatus()).isEqualTo(401);
@@ -166,13 +166,13 @@ class APIKeyAuthChannelPrincipalTest {
     void signedTokenRejectsOverlongTtl() throws Exception {
         APIPrincipalConfig c = cfg(APIPrincipalConfig.MODE_SIGNED_TOKEN);
         c.hmacSecret = SECRET;
-        String jwt = hs256("{\"sub\":\"ext-9\",\"aud\":\"weknora\",\"tenant_id\":" + TENANT
+        String jwt = hs256("{\"sub\":\"ext-9\",\"aud\":\"ragagent\",\"tenant_id\":" + TENANT
                 + ",\"exp\":" + (System.currentTimeMillis() / 1000 + 25 * 3600) + "}");
         MockHttpServletResponse response = authenticateExpecting(c, null, jwt);
         assertThat(response.getStatus()).isEqualTo(401);
     }
 
-    /** signed_token：aud 不含 weknora → 拒绝。 */
+    /** signed_token：aud 不含 ragagent → 拒绝。 */
     @Test
     void signedTokenRejectsWrongAudience() throws Exception {
         APIPrincipalConfig c = cfg(APIPrincipalConfig.MODE_SIGNED_TOKEN);

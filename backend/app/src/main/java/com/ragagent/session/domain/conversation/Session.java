@@ -58,7 +58,7 @@ public class Session {
     private Long tenantId;
 
     /**
-     * 会话的所有者范围。WeKnora 用户 UUID、API 外部用户主体、embed 访客主体**共用这一列**。
+     * 会话的所有者范围。RagAgent 用户 UUID、API 外部用户主体、embed 访客主体**共用这一列**。
      *
      * <p>值为空的行是历史的/由 API 创建的租户级会话——可见性判定要把它们算进来
      * （见 {@code SessionRepository.applyUserScope}）。</p>

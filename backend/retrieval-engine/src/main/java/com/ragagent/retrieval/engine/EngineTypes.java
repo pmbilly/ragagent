@@ -44,7 +44,7 @@ public final class EngineTypes {
     public static final String ENV_ELASTICSEARCH_INDEX = "ELASTICSEARCH_INDEX";
     public static final String ENV_OPENSEARCH_INDEX = "OPENSEARCH_INDEX";
     public static final String DEFAULT_INDEX = "xwrag_default";
-    public static final String DEFAULT_OPENSEARCH_INDEX = "weknora";
+    public static final String DEFAULT_OPENSEARCH_INDEX = "ragagent";
 
     /**
      * 索引名解析：indexCfg.IndexName &gt; env &gt; defaultVal。

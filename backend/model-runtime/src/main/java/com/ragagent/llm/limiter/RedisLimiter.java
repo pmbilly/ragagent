@@ -50,7 +50,7 @@ public class RedisLimiter implements ModelConcurrencyLimiter, RuntimeInspectable
     static final long DEFAULT_POLL_MILLIS = 200L;
 
     /** 信号量 ZSET 键前缀。 */
-    static final String KEY_PREFIX = "weknora:modelsem:";
+    static final String KEY_PREFIX = "ragagent:modelsem:";
 
     /**
      * 取槽脚本：清过期 → 计数 → 未满则登记（score=到期时刻）并续键 TTL。

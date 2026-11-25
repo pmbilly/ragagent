@@ -1186,7 +1186,7 @@ class JsonContractRoundTripTest {
         conn.useTls = true;
         conn.grpcAddress = "weaviate:50051";
         conn.scheme = "https";
-        conn.database = "weknora";
+        conn.database = "ragagent";
         conn.useDefaultConnection = true;
         conn.httpPort = 8030;
         conn.version = "7.10.1";
@@ -1194,11 +1194,11 @@ class JsonContractRoundTripTest {
                 "types.ConnectionConfig ← vectorstore.domain.ConnectionConfig（全字段 omitempty + GetEndpoint @JsonIgnore）");
 
         var idx = new IndexConfig();
-        idx.indexName = "weknora";
+        idx.indexName = "ragagent";
         idx.numberOfShards = 4;
         idx.numberOfReplicas = 1;
-        idx.collectionPrefix = "weknora_embeddings";
-        idx.collectionName = "weknora_embeddings";
+        idx.collectionPrefix = "ragagent_embeddings";
+        idx.collectionName = "ragagent_embeddings";
         idx.shardNumber = 1;
         idx.replicationFactor = 1;
         idx.shardsNum = 1;
@@ -1263,7 +1263,7 @@ class JsonContractRoundTripTest {
         var prefs = new UserPreferences();
         prefs.setLastActiveTenantId(10002L);
         var info = new UserInfo(
-                "u-1", "probe", "probe@weknora.test", "", 10002L,
+                "u-1", "probe", "probe@ragagent.test", "", 10002L,
                 true, false, false, prefs, null, null);
         assertRoundTrips(info, UserInfo.class,
                 "types.UserInfo ← auth.dto.UserInfo（无 deleted_at，preferences 恒输出）");
@@ -1272,7 +1272,7 @@ class JsonContractRoundTripTest {
         var user = new User();
         user.setId("u-1");
         user.setUsername("reg-probe");
-        user.setEmail("reg@weknora.test");
+        user.setEmail("reg@ragagent.test");
         user.setTenantId(10002L);
         user.setIsActive(true);
         user.setPreferences(new UserPreferences());

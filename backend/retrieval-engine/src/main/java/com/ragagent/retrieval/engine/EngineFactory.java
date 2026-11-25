@@ -286,7 +286,7 @@ public final class EngineFactory {
             OpenSearchRetrieveRepository.AuditSink auditSink) {
         // **忽略 store 的 connection_config**——SQLite 引擎不按店连接，
         // 介质是一颗独立 SQLite 文件：路径取 connection_config.addr（若像路径）
-        // → env SQLITE_PATH → 缺省 ./data/weknora-retrieval.sqlite。
+        // → env SQLITE_PATH → 缺省 ./data/ragagent-retrieval.sqlite。
         // 地址免 SSRF（无网络面）。
         ConnectionConfig cc = connectionConfig(store);
         SqliteRetrieveRepository repo = SqliteRetrieveRepository.create(

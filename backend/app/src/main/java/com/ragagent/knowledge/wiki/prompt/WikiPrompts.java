@@ -64,7 +64,7 @@ Output format:
 }""";
 
     /**
-     * <p>为新入库文档生成结构化摘要页。<b>文件名与标题刻意不传给 LLM</b>：WeKnora 里上传的文档常带与内容无关的文件名（例如按扫描仪型号命名的 {@code MX5280.pdf}），真实抽取内容单薄时把这种文件名喂给模型会诱发幻觉摘要。模型只能依据下方给出的文档正文。</p>
+     * <p>为新入库文档生成结构化摘要页。<b>文件名与标题刻意不传给 LLM</b>：RagAgent 里上传的文档常带与内容无关的文件名（例如按扫描仪型号命名的 {@code MX5280.pdf}），真实抽取内容单薄时把这种文件名喂给模型会诱发幻觉摘要。模型只能依据下方给出的文档正文。</p>
      */
     public static final String WIKI_SUMMARY_PROMPT = """
 You are a wiki editor. Given the following document content, create a structured wiki summary page in Markdown format.

@@ -13,7 +13,7 @@ import java.util.List;
  * Keenable 搜索 provider。
  *
  * <p><b>默认免钥</b>：无 key 走 {@code /v1/search/public}（限流）；配了 key 切
- * {@code /v1/search}（带 X-API-Key）。恒发 {@code X-Keenable-Title: WeKnora}
+ * {@code /v1/search}（带 X-API-Key）。恒发 {@code X-Keenable-Title: RagAgent}
  * （集成流量归因）与 {@code {"query":...,"mode":"pro"}}。maxResults 缺省 5。
  * Keenable 同时返回短 description 与长 snippet：description 做 Snippet、
  * snippet 做 Content（RAG 压缩用），二者互为回落。</p>
@@ -21,7 +21,7 @@ import java.util.List;
 public final class KeenableProvider implements WebSearchProvider {
 
     static final String DEFAULT_BASE_URL = "https://api.keenable.ai";
-    static final String TITLE_TAG = "WeKnora";
+    static final String TITLE_TAG = "RagAgent";
     static final int DEFAULT_RESULTS = 5;
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
 

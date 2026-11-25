@@ -55,7 +55,7 @@ import org.slf4j.LoggerFactory;
  *   <li>{@code fetchVisited} 里有 → 跳过。这个 map 装的是
  *       {@code discoverAllResources} 返回的"**可见但不在任何选中根之下**"的集合
  *       ——也就是用户在 picker 里<b>主动取消勾选</b>的那些。它们仍在源站存在，
- *       报成"已删除"会把用户在 WeKnora 侧的文档删掉；</li>
+ *       报成"已删除"会把用户在 RagAgent 侧的文档删掉；</li>
  *   <li>剩下的才真的消失了 → 发 {@code IsDeleted} 条目。</li>
  * </ol>
  * <p>而"用户从没见过的页面"（上次配置保存之后新建的）<b>不在</b>排除集里，

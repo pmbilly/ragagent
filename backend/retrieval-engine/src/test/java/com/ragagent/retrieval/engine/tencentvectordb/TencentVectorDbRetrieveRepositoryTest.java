@@ -79,11 +79,11 @@ class TencentVectorDbRetrieveRepositoryTest {
         int status = statuses.getOrDefault(key, 200);
         if (body == null) {
             switch (path) {
-                case "/database/list" -> body = "{\"code\":0,\"databases\":[\"weknora\"]}";
+                case "/database/list" -> body = "{\"code\":0,\"databases\":[\"ragagent\"]}";
                 case "/collection/describe" -> body = "{\"code\":0}";
                 case "/collection/list" ->
                         body = "{\"code\":0,\"collections\":["
-                                + "{\"collectionName\":\"weknora_embeddings_3\"}]}";
+                                + "{\"collectionName\":\"ragagent_embeddings_3\"}]}";
                 case "/document/query" -> body = "{\"code\":0,\"documents\":[],\"count\":0}";
                 case "/document/search", "/document/fullTextSearch" ->
                         body = "{\"code\":0,\"documents\":[]}";
@@ -99,7 +99,7 @@ class TencentVectorDbRetrieveRepositoryTest {
 
     private TencentVectorDbRetrieveRepository repo(String baseName, boolean dimensionSuffix) {
         TencentVectorDbRetrieveRepository repo = new TencentVectorDbRetrieveRepository(
-                new TencentVectorDbRestClient(addr, "root", "key-1", null), "weknora", baseName,
+                new TencentVectorDbRestClient(addr, "root", "key-1", null), "ragagent", baseName,
                 dimensionSuffix, 1, 1);
         repo.useBm25ForTest(TencentVectorDbBm25.inMemory(0.75, 1.2, 1000, 100,
                 Map.of("613153351", 10.0), TencentVectorDbBm25.fixedTokenizer(List.of("hello"))));
@@ -141,13 +141,13 @@ class TencentVectorDbRetrieveRepositoryTest {
     @DisplayName("HTTP 形状：Authorization: Bearer account=…&api_key=… + Sdk-Version + 静态路径")
     void wireShape() throws Exception {
         responses.put("POST /collection/describe", "{\"code\":15202,\"msg\":\"not exist\"}");
-        repo("weknora_embeddings", true).batchSave(List.of(info(CHUNK, CHUNK)),
+        repo("ragagent_embeddings", true).batchSave(List.of(info(CHUNK, CHUNK)),
                 embeddings(CHUNK, new float[] {1f, 0f, 0f}));
         Captured upsert = last("/document/upsert");
         assertThat(upsert.auth()).isEqualTo("Bearer account=root&api_key=key-1");
         assertThat(upsert.sdkVersion()).isEqualTo("v1.8.4");
         assertThat(last("/collection/create").json().path("database").asText())
-                .isEqualTo("weknora");
+                .isEqualTo("ragagent");
     }
 
     @Test
@@ -166,7 +166,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @DisplayName("信封：code != 0 → 「code: N, message: …」（照 Go 的 handleResponse）")
     void envelopeErrors() {
         responses.put("POST /collection/describe", "{\"code\":15202,\"msg\":\"collection not exist\"}");
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         // existsCollection 把 15202 当"不存在"
         assertThat(repo).isNotNull();
         statuses.put("POST /collection/create", 503);
@@ -183,12 +183,12 @@ class TencentVectorDbRetrieveRepositoryTest {
     void createCollectionShape() throws Exception {
         responses.put("GET /database/list", "{\"code\":0,\"databases\":[]}");
         responses.put("POST /collection/describe", "{\"code\":15202,\"msg\":\"not exist\"}");
-        repo("weknora_embeddings", true).batchSave(List.of(info(CHUNK, CHUNK)),
+        repo("ragagent_embeddings", true).batchSave(List.of(info(CHUNK, CHUNK)),
                 embeddings(CHUNK, new float[] {1f, 2f, 3f}));
 
         assertThat(captured.stream().anyMatch(c -> c.path().equals("/database/create"))).isTrue();
         JsonNode create = last("/collection/create").json();
-        assertThat(create.path("collection").asText()).isEqualTo("weknora_embeddings_3");
+        assertThat(create.path("collection").asText()).isEqualTo("ragagent_embeddings_3");
         assertThat(create.path("shardNum").asInt()).isEqualTo(1);
         assertThat(create.path("replicaNum").asInt()).isEqualTo(1);
         JsonNode indexes = create.path("indexes");
@@ -209,7 +209,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @Test
     @DisplayName("写入：文档体（id/vector/sparse_vector 对 + 8 字段）；id 兜底 SourceID；维度分组")
     void upsertShape() throws Exception {
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         IndexInfo noId = info("src-1", "chunk-1");
         repo.batchSave(List.of(noId), embeddings("src-1", new float[] {0.5f, 0.25f, 0f}));
 
@@ -250,7 +250,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @Test
     @DisplayName("删除：filter 形态 field in (\"a\",\"b\")（照 tcvectordb.In）；空列表不发请求")
     void deleteFilters() throws Exception {
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         repo.deleteByChunkIdList(List.of("a", "b"), 3, "document");
         assertThat(last("/document/delete").json().path("query").path("filter").asText())
                 .isEqualTo("chunk_id in (\"a\",\"b\")");
@@ -269,7 +269,7 @@ class TencentVectorDbRetrieveRepositoryTest {
                         + "\"source_id\":\"s1\",\"source_type\":2,\"chunk_id\":\"c1\","
                         + "\"knowledge_id\":\"k1\",\"knowledge_base_id\":\"kb1\","
                         + "\"tag_id\":\"t\",\"is_enabled\":1,\"score\":0.93}]]}");
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_VECTOR;
         params.embedding = new float[] {1f, 0f, 0f};
@@ -308,13 +308,13 @@ class TencentVectorDbRetrieveRepositoryTest {
     @DisplayName("关键词检索：BM25 查询向量进 match.data + fieldName=sparse_vector；score 降序截 TopK；全失败报错")
     void keywordsRetrieve() throws Exception {
         responses.put("POST /collection/list",
-                "{\"code\":0,\"collections\":[{\"collectionName\":\"weknora_embeddings_3\"},"
+                "{\"code\":0,\"collections\":[{\"collectionName\":\"ragagent_embeddings_3\"},"
                         + "{\"collectionName\":\"other_base\"}]}");
         responses.put("POST /document/fullTextSearch",
                 "{\"code\":0,\"documents\":[[{\"id\":\"p1\",\"chunk_id\":\"c1\",\"score\":0.2},"
                         + "{\"id\":\"p2\",\"chunk_id\":\"c2\",\"score\":0.9},"
                         + "{\"id\":\"p3\",\"chunk_id\":\"c3\",\"score\":0.5}]]}");
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
         params.query = "  hello  ";
@@ -344,7 +344,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @Test
     @DisplayName("enabled/tag 更新：Update API（query.filter + update 字段），跨匹配集合；失败即抛")
     void batchUpdates() throws Exception {
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         repo.batchUpdateChunkEnabledStatus(new LinkedHashMap<>(Map.of(CHUNK, false)));
         JsonNode update = last("/document/update").json();
         assertThat(update.path("query").path("filter").asText())
@@ -358,7 +358,7 @@ class TencentVectorDbRetrieveRepositoryTest {
         statuses.put("POST /document/update", 500);
         assertThatThrownBy(() -> repo.batchUpdateChunkTagId(Map.of(CHUNK, "t1")))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("update chunks in weknora_embeddings_3");
+                .hasMessageContaining("update chunks in ragagent_embeddings_3");
     }
 
     @Test
@@ -374,7 +374,7 @@ class TencentVectorDbRetrieveRepositoryTest {
                         + "\"knowledge_base_id\":\"srcKb\",\"tag_id\":\"t\",\"is_enabled\":0,"
                         + "\"vector\":[0.5,0.25,0]}"
                         + "]}");
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         String c2 = UUID.randomUUID().toString();
         repo.copyIndices("srcKb", Map.of("k1", "tk1"), Map.of(c1, c2), "targetKb", 3, "document");
 
@@ -426,10 +426,10 @@ class TencentVectorDbRetrieveRepositoryTest {
     @Test
     @DisplayName("move：Update API 一次改 kb + 清 tag（照 move.go，无 seen 守卫）")
     void moveIndices() throws Exception {
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         repo.moveKnowledgeIndices("srcKb", "targetKb", "k1", List.of(), 3, "document");
         JsonNode update = last("/document/update").json();
-        assertThat(update.path("collection").asText()).isEqualTo("weknora_embeddings_3");
+        assertThat(update.path("collection").asText()).isEqualTo("ragagent_embeddings_3");
         assertThat(update.path("query").path("filter").asText())
                 .isEqualTo("knowledge_base_id in (\"srcKb\") and knowledge_id in (\"k1\")");
         assertThat(update.path("update").path("knowledge_base_id").asText())
@@ -443,7 +443,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @DisplayName("纯函数：存储估算（content 计两次）/ UTF-8 清理 / 库名与分片解析 / 探针")
     void pureFunctions() {
         // 存储估算：content 3B + 向量 8B + content×2 6B + (s+c+k1+kb1=1+1+2+3=7) + 256
-        TencentVectorDbRetrieveRepository estimating = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository estimating = repo("ragagent_embeddings", true);
         IndexInfo info = info("s", "c");
         info.content = "中";
         assertThat(estimating.estimateStorageSize(List.of(info),
@@ -454,9 +454,9 @@ class TencentVectorDbRetrieveRepositoryTest {
         assertThat(TencentVectorDbRetrieveRepository.cleanInvalidUtf8("a\uD800b")).isEqualTo("ab");
         assertThat(TencentVectorDbRetrieveRepository.cleanInvalidUtf8("\uD83D\uDE00"))
                 .isEqualTo("\uD83D\uDE00");
-        assertThat(TencentVectorDbRetrieveRepository.resolveDatabase(null)).isEqualTo("weknora");
+        assertThat(TencentVectorDbRetrieveRepository.resolveDatabase(null)).isEqualTo("ragagent");
         assertThat(TencentVectorDbRetrieveRepository.resolveCollectionBase(null))
-                .isEqualTo("weknora_embeddings");
+                .isEqualTo("ragagent_embeddings");
         assertThat(TencentVectorDbRetrieveRepository.resolveReplicaNumber(null)).isEqualTo(1);
         assertThat(TencentVectorDbRetrieveRepository.in("f", List.of())).isEmpty();
         assertThat(TencentVectorDbRetrieveRepository.notIn("f", List.of("a")))
@@ -474,7 +474,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @Test
     @DisplayName("retrieve 类型分派：未知类型 → Go 原文")
     void invalidRetrieverType() {
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         RetrieveParams bogus = new RetrieveParams();
         bogus.retrieverType = "bogus";
         assertThatThrownBy(() -> repo.retrieve(bogus))
@@ -487,7 +487,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @DisplayName("关键词检索：无匹配集合 → 空结果（不报全失败）")
     void keywordsNoMatchedCollections() throws Exception {
         responses.put("POST /collection/list", "{\"code\":0,\"collections\":[]}");
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
         params.query = "hello";
@@ -499,7 +499,7 @@ class TencentVectorDbRetrieveRepositoryTest {
     @Test
     @DisplayName("关键词检索：空查询短路")
     void keywordsEmptyQuery() throws Exception {
-        TencentVectorDbRetrieveRepository repo = repo("weknora_embeddings", true);
+        TencentVectorDbRetrieveRepository repo = repo("ragagent_embeddings", true);
         RetrieveParams params = new RetrieveParams();
         params.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
         params.query = "   ";

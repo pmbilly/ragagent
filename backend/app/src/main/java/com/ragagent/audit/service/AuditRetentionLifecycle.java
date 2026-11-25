@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  * <p>用 {@link SmartLifecycle} 驱动生命周期：
  * 上下文刷新完成后启动，关停前停止。</p>
  *
- * <p>保留期读 {@code weknora.audit.retention-days}，<b>缺省 90</b>。
+ * <p>保留期读 {@code ragagent.audit.retention-days}，<b>缺省 90</b>。
  * 配 0 即彻底关掉清扫（{@code AuditLogRetentionRunner.start} 变成 no-op）。</p>
  *
  * <p>时区/时钟语义：清扫用 {@code AuditLogService} 自己的时钟（生产 =
@@ -27,7 +27,7 @@ public class AuditRetentionLifecycle implements SmartLifecycle {
 
     public AuditRetentionLifecycle(
             AuditLogService auditLogService,
-            @Value("${weknora.audit.retention-days:90}") int retentionDays) {
+            @Value("${ragagent.audit.retention-days:90}") int retentionDays) {
         this.auditLogService = auditLogService;
         this.retentionDays = retentionDays;
     }

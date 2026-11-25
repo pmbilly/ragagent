@@ -138,9 +138,9 @@ class DorisPureFunctionsTest {
     @Test
     @DisplayName("buildCreateTableDdl：内积副本模式（DUPLICATE KEY + inner_product）")
     void createTableDdlInnerProduct() {
-        String ddl = DorisSql.buildCreateTableDdl("weknora_embeddings_768", 768, 10, 1,
+        String ddl = DorisSql.buildCreateTableDdl("ragagent_embeddings_768", 768, 10, 1,
                 DorisCompatMode.INNER_PRODUCT_DUPLICATE);
-        assertThat(ddl).contains("CREATE TABLE IF NOT EXISTS `weknora_embeddings_768` (");
+        assertThat(ddl).contains("CREATE TABLE IF NOT EXISTS `ragagent_embeddings_768` (");
         assertThat(ddl).contains("DUPLICATE KEY(id)");
         assertThat(ddl).contains("\"metric_type\"=\"inner_product\"");
         assertThat(ddl).contains("\"dim\"=\"768\"");
@@ -155,7 +155,7 @@ class DorisPureFunctionsTest {
     @Test
     @DisplayName("buildCreateTableDdl：legacy 模式（UNIQUE KEY + cosine_distance + MoW）")
     void createTableDdlLegacy() {
-        String ddl = DorisSql.buildCreateTableDdl("weknora_embeddings_3", 3, 4, 2,
+        String ddl = DorisSql.buildCreateTableDdl("ragagent_embeddings_3", 3, 4, 2,
                 DorisCompatMode.LEGACY);
         assertThat(ddl).contains("UNIQUE KEY(id)");
         assertThat(ddl).contains("\"metric_type\"=\"cosine_distance\"");

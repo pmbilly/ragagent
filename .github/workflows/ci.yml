@@ -47,7 +47,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres123!@#
-          POSTGRES_DB: WeKnora
+          POSTGRES_DB: RagAgent
         ports:
           - 15432:5432
         options: >-
@@ -75,7 +75,7 @@ jobs:
         run: |
           for f in migrations/versioned/V*.sql; do
             echo "applying $f"
-            psql -h localhost -p 15432 -U postgres -d WeKnora -v ON_ERROR_STOP=1 -q -f "$f"
+            psql -h localhost -p 15432 -U postgres -d RagAgent -v ON_ERROR_STOP=1 -q -f "$f"
           done
       - name: Spotless check（ratchet 自 seed，仅检查触碰过的文件）
         run: mvn -B spotless:check
@@ -110,7 +110,11 @@ jobs:
       # 应用层行为由 backend job 在真 PG 上覆盖）。
       # 提速空间（未取）：换 `docker/build-push-action` + `cache-from: type=gha` 可复用依赖层。
       - name: 构建镜像
-        run: docker build -t ragagent-server:ci .
+        run: >-
+          docker build
+          --build-arg VERSION=${GITHUB_SHA::7}
+          --build-arg BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          -t ragagent-server:ci .
       # 构建能过 ≠ 镜像能启动：Flyway 的 `filesystem:./build/generated-migrations` 是**相对工作目录**
       # 的路径，漏落地则全新容器静默无 schema（classpath 位置是空的，不报错，直到第一条查询才炸）。
       - name: 自检：迁移目录随镜像落地（Flyway filesystem 路径）

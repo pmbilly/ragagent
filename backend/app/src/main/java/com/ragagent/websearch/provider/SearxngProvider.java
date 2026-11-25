@@ -62,7 +62,7 @@ public final class SearxngProvider implements WebSearchProvider {
                 + URLEncoder.encode(query, StandardCharsets.UTF_8);
         var req = SearchHttp.request(url, TIMEOUT)
                 .header("Accept", "application/json")
-                .header("User-Agent", "WeKnora/1.0")
+                .header("User-Agent", "RagAgent/1.0")
                 .GET()
                 .build();
         SearchHttp.Result resp = SearchHttp.sendFollowRedirects(req, null);

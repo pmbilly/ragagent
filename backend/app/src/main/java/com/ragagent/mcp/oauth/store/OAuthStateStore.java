@@ -40,7 +40,7 @@ public class OAuthStateStore {
     /** 环境变量：多套部署共享同一 Redis 时用命名空间隔开。 */
     static final String REDIS_NAMESPACE_ENV = "RAGAGENT_REDIS_NAMESPACE";
 
-    private static final String KEY_PREFIX = "weknora:mcp_oauth_state:";
+    private static final String KEY_PREFIX = "ragagent:mcp_oauth_state:";
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
     /** 旧 blob 的键名 → 新键名（仅用于 {@link #migrateLegacyKeys}，窗口过后连同该方法删除）。 */
@@ -77,7 +77,7 @@ public class OAuthStateStore {
     private record MemEntry<T>(T value, Instant expiresAt) {
     }
 
-    /** 键形：`weknora:mcp_oauth_state:[<ns>:]<state>`。 */
+    /** 键形：`ragagent:mcp_oauth_state:[<ns>:]<state>`。 */
     String key(String state) {
         String ns = trimToEmpty(AppEnvLookup.get(REDIS_NAMESPACE_ENV));
         if (!ns.isEmpty()) {

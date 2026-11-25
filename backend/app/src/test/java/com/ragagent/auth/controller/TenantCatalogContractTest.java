@@ -52,7 +52,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * PromptTemplateCatalog 装载 vendored yaml + LocalizeTemplates 本地化，
  * 本类直接对 ct-kv-get-prompt-templates.json 断言 200 逐字节一致。</p>
  */
-@SpringBootTest(properties = "weknora.tenant.enable-cross-tenant-access=true")
+@SpringBootTest(properties = "ragagent.tenant.enable-cross-tenant-access=true")
 @AutoConfigureMockMvc
 class TenantCatalogContractTest {
 
@@ -63,10 +63,10 @@ class TenantCatalogContractTest {
     private static final String SUPER_ID = "11111111-2222-3333-4444-555555555702";
     private static final String VIEWER_ID = "11111111-2222-3333-4444-555555555703";
     private static final String SELF_ID = "11111111-2222-3333-4444-555555555704";
-    private static final String SYS_EMAIL = "java-sys-admin@weknora.test";
-    private static final String SUPER_EMAIL = "ct-super@weknora.test";
-    private static final String VIEWER_EMAIL = "ct-viewer@weknora.test";
-    private static final String SELF_EMAIL = "ct-self@weknora.test";
+    private static final String SYS_EMAIL = "java-sys-admin@ragagent.test";
+    private static final String SUPER_EMAIL = "ct-super@ragagent.test";
+    private static final String VIEWER_EMAIL = "ct-viewer@ragagent.test";
+    private static final String SELF_EMAIL = "ct-self@ragagent.test";
     /** 录制脚本用的 dev DB 真实 embedding 模型 id（字面量写进请求体） */
     private static final String EMBEDDING_MODEL = "9aa07763-6b4f-4152-9f2b-3ad0e2d2f69f";
 

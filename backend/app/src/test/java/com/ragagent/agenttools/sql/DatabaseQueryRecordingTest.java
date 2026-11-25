@@ -42,7 +42,7 @@ class DatabaseQueryRecordingTest {
     @BeforeAll
     static void seed() throws Exception {
         String url = System.getenv().getOrDefault("ZZ_PG_JDBC",
-                "jdbc:postgresql://localhost:15432/WeKnora");
+                "jdbc:postgresql://localhost:15432/RagAgent");
         String user = System.getenv().getOrDefault("ZZ_PG_USER", "postgres");
         String pass = System.getenv().getOrDefault("ZZ_PG_PASS", "postgres123!@#");
         db = DriverManager.getConnection(url, user, pass);

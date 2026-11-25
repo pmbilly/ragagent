@@ -12,7 +12,7 @@ import {
   type SessionMutationDetail,
 } from './sessionMutationsCore'
 
-export const SESSION_MUTATION_EVENT = 'weknora:session-mutation'
+export const SESSION_MUTATION_EVENT = 'ragagent:session-mutation'
 
 export type {
   SessionMutationPatch,

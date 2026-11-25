@@ -106,8 +106,8 @@ class WikiContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@weknora.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@weknora.test");
+        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test");
+        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@ragagent.test");
         insertMember("11111111-2222-3333-4444-555555555501", "admin");
         insertMember("11111111-2222-3333-4444-555555555504", "viewer");
 
@@ -158,7 +158,7 @@ class WikiContractTest {
 
     @Test
     void pageCrudLifecycle() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         String base = "/api/v1/knowledgebase/" + kbId + "/wiki";
 
         // 1. create → golden 掩码比对（钉住字段序与键名；data 直出裸实体）
@@ -229,7 +229,7 @@ class WikiContractTest {
 
     @Test
     void folderEndpoints() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         String base = "/api/v1/knowledgebase/" + kbId + "/wiki";
 
         // 空列表 → 逐字节 golden（data = {"folders":[],"parentId":""}）
@@ -250,7 +250,7 @@ class WikiContractTest {
 
     @Test
     void aggregateEndpoints() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         String base = "/api/v1/knowledgebase/" + kbId + "/wiki";
 
         // index → {intro,version,groups:[{type,total,items}]}
@@ -287,7 +287,7 @@ class WikiContractTest {
 
     @Test
     void viewerCannotCreatePage() throws Exception {
-        String token = login("java-phase1-viewer@weknora.test");
+        String token = login("java-phase1-viewer@ragagent.test");
         MvcResult gb3 = mockMvc.perform(post("/api/v1/knowledgebase/" + kbId + "/wiki/pages")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
@@ -303,7 +303,7 @@ class WikiContractTest {
      */
     @Test
     void unknownKbIsNotFound() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         MvcResult r = mockMvc.perform(get("/api/v1/knowledgebase/00000000-0000-0000-0000-000000000099/wiki/pages")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())

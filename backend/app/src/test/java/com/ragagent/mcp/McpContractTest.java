@@ -92,8 +92,8 @@ class McpContractTest {
         tenant.setStatus("active");
         tenantMapper.insert(tenant);
 
-        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@weknora.test");
-        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@weknora.test");
+        insertUser("11111111-2222-3333-4444-555555555501", "phase1test", "java-phase1@ragagent.test");
+        insertUser("11111111-2222-3333-4444-555555555504", "phase1viewer", "java-phase1-viewer@ragagent.test");
         insertMember("11111111-2222-3333-4444-555555555501", "admin"); // golden 录制者对该租户是 admin
         insertMember("11111111-2222-3333-4444-555555555504", "viewer");
     }
@@ -129,7 +129,7 @@ class McpContractTest {
 
     @Test
     void mcpServiceLifecycle() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
 
         // 1. create 成功 → 掩码比对
         MvcResult created = mockMvc.perform(post("/api/v1/mcp-services")
@@ -274,7 +274,7 @@ class McpContractTest {
      */
     @Test
     void createWithAuthConfigEchoesOnlyNonSecretFields() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         MvcResult r = mockMvc.perform(post("/api/v1/mcp-services")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
@@ -301,7 +301,7 @@ class McpContractTest {
      */
     @Test
     void createRejectsSsrfUnsafeUrl() throws Exception {
-        String token = login("java-phase1@weknora.test");
+        String token = login("java-phase1@ragagent.test");
         MvcResult gb3 = mockMvc.perform(post("/api/v1/mcp-services")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
@@ -315,7 +315,7 @@ class McpContractTest {
     /** Viewer 无权创建 MCP 服务（创建要求 Admin）。 */
     @Test
     void createForbiddenForViewer() throws Exception {
-        String token = login("java-phase1-viewer@weknora.test");
+        String token = login("java-phase1-viewer@ragagent.test");
         MvcResult gb4 = mockMvc.perform(post("/api/v1/mcp-services")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")

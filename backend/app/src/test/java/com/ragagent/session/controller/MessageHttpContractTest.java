@@ -61,7 +61,7 @@ class MessageHttpContractTest {
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
     private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
-    private static final String USER_EMAIL = "message-contract@weknora.test";
+    private static final String USER_EMAIL = "message-contract@ragagent.test";
     private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
 
     /** 与录制脚本一致的固定 id（掩码后不比对，保持语义可读）。 */

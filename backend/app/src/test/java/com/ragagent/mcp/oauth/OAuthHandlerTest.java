@@ -255,10 +255,10 @@ class OAuthHandlerTest {
         server.registerBody = Map.of("client_id", "dyn-9", "client_secret", "sec-9");
         server.registerStatus = 201;
 
-        handler.registerClient(McpContext.none(), "WeKnora");
+        handler.registerClient(McpContext.none(), "RagAgent");
 
         assertEquals(1, server.registerRequests());
-        assertEquals("WeKnora", server.lastRegisterBody().get("client_name"));
+        assertEquals("RagAgent", server.lastRegisterBody().get("client_name"));
         assertEquals("none", server.lastRegisterBody().get("token_endpoint_auth_method"));
         assertEquals("dyn-9", handler.getClientId(), "client_id 必须就地回填");
         assertEquals("sec-9", handler.getClientSecret());
@@ -275,7 +275,7 @@ class OAuthHandlerTest {
         server.metadataAvailable = false;
 
         OAuthProtocolException e = assertThrows(OAuthProtocolException.class,
-                () -> handler.registerClient(McpContext.none(), "WeKnora"));
+                () -> handler.registerClient(McpContext.none(), "RagAgent"));
         assertTrue(e.getMessage().contains("failed to load authorization server metadata"),
                 e.getMessage());
         assertEquals(0, server.registerRequests(), "元数据都没有，不该去打注册端点");
@@ -288,7 +288,7 @@ class OAuthHandlerTest {
         OAuthHandler handler = newHandler(Map.of("client_id", ""));
 
         OAuthProtocolException e = assertThrows(OAuthProtocolException.class,
-                () -> handler.registerClient(McpContext.none(), "WeKnora"));
+                () -> handler.registerClient(McpContext.none(), "RagAgent"));
         assertEquals("server does not support dynamic client registration", e.getMessage());
     }
 

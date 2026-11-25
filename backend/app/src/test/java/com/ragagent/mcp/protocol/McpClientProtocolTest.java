@@ -82,7 +82,7 @@ class McpClientProtocolTest {
                         .findFirst().orElseThrow();
                 assertEquals("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":"
                         + "{\"protocolVersion\":\"2025-11-25\",\"clientInfo\":"
-                        + "{\"name\":\"WeKnora\",\"version\":\"1.0.0\"},\"capabilities\":{}}}", initBody);
+                        + "{\"name\":\"RagAgent\",\"version\":\"1.0.0\"},\"capabilities\":{}}}", initBody);
                 assertEquals("stub-server", result.serverInfo().name());
                 assertEquals("Stub", result.serverInfo().title());
                 assertEquals("full server instructions", result.instructions());

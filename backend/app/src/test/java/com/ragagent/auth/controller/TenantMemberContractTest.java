@@ -61,11 +61,11 @@ class TenantMemberContractTest {
     private static final String NEW_MEMBER = "11111111-2222-3333-4444-555555555603";
     private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
 
-    private static final String OWNER_EMAIL = "java-phase1@weknora.test";
-    private static final String VIEWER_EMAIL = "java-phase1-viewer@weknora.test";
-    private static final String A_EMAIL = "java-mb-invitee-a@weknora.test";
-    private static final String B_EMAIL = "java-mb-invitee-b@weknora.test";
-    private static final String NEW_EMAIL = "java-mb-newmember@weknora.test";
+    private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
+    private static final String VIEWER_EMAIL = "java-phase1-viewer@ragagent.test";
+    private static final String A_EMAIL = "java-mb-invitee-a@ragagent.test";
+    private static final String B_EMAIL = "java-mb-invitee-b@ragagent.test";
+    private static final String NEW_EMAIL = "java-mb-newmember@ragagent.test";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
 
@@ -112,7 +112,7 @@ class TenantMemberContractTest {
 
         seedUser(OWNER, "phase1test", OWNER_EMAIL);
         seedUser(VIEWER, "phase1viewer", VIEWER_EMAIL);
-        seedUser(CONTRIBUTOR, "phase1contrib", "java-phase1-contrib@weknora.test");
+        seedUser(CONTRIBUTOR, "phase1contrib", "java-phase1-contrib@ragagent.test");
         seedUser(INVITEE_A, "mbinviteea", A_EMAIL);
         seedUser(INVITEE_B, "mbinviteeb", B_EMAIL);
         seedUser(NEW_MEMBER, "mbnewmember", NEW_EMAIL);
@@ -266,7 +266,7 @@ class TenantMemberContractTest {
         assertEquals(golden("mb-member-add-missing.json"), raw(mi));
 
         MvcResult un = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
-                "{\"email\":\"nobody@weknora.test\",\"role\":\"viewer\"}")).andReturn();
+                "{\"email\":\"nobody@ragagent.test\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(404, un.getResponse().getStatus(), raw(un));
         assertEquals(golden("mb-member-add-unregistered.json"), raw(un));
     }
@@ -476,12 +476,12 @@ class TenantMemberContractTest {
         assertEquals(golden("mb-inv-create-dup.json"), raw(d));
 
         MvcResult am = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
-                "{\"email\":\"java-phase1-contrib@weknora.test\",\"role\":\"viewer\"}")).andReturn();
+                "{\"email\":\"java-phase1-contrib@ragagent.test\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(409, am.getResponse().getStatus(), raw(am));
         assertEquals(golden("mb-inv-create-already-member.json"), raw(am));
 
         MvcResult un = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
-                "{\"email\":\"nobody@weknora.test\",\"role\":\"viewer\"}")).andReturn();
+                "{\"email\":\"nobody@ragagent.test\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(404, un.getResponse().getStatus(), raw(un));
         assertEquals(golden("mb-inv-create-unregistered.json"), raw(un));
 

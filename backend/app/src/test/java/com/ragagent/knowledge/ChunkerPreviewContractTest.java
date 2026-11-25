@@ -49,7 +49,7 @@ class ChunkerPreviewContractTest {
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
     private static final String OWNER = "11111111-2222-3333-4444-555555555501";
-    private static final String OWNER_EMAIL = "java-phase1@weknora.test";
+    private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
 
     /** 与录制脚本逐字相同的 markdown 样本（分块结果是它的纯函数）。 */
     private static final String MARKDOWN = "# Chapter One\n\n"

@@ -263,7 +263,7 @@ public final class FeishuSupport {
     }
 
     /**
-     * 嗅探图片字节，返回 WeKnora 接受的
+     * 嗅探图片字节，返回 RagAgent 接受的
      * 独立图片知识条目能用的扩展名与 content type（png/jpg/gif ——
      * {@code isValidFileType} 认可的图片集合）。
      *

@@ -71,9 +71,9 @@ class SessionHttpContractTest {
     private static final long TENANT = 10002L;
     /** 与录制时相同的用户 UUID（掩码后不比对，但保持语义可读）。 */
     private static final String USER_ID = "11111111-2222-3333-4444-555555555501";
-    private static final String USER_EMAIL = "session-contract@weknora.test";
+    private static final String USER_EMAIL = "session-contract@ragagent.test";
     private static final String VIEWER_ID = "11111111-2222-3333-4444-555555555504";
-    private static final String VIEWER_EMAIL = "session-contract-viewer@weknora.test";
+    private static final String VIEWER_EMAIL = "session-contract-viewer@ragagent.test";
     private static final String UNKNOWN_ID = "11111111-2222-3333-4444-999999999999";
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");

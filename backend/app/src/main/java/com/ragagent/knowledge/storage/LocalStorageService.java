@@ -31,7 +31,7 @@ public class LocalStorageService {
     private final Path baseDir;
 
     public LocalStorageService(
-            @Value("${weknora.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}") String baseDir) {
+            @Value("${ragagent.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}") String baseDir) {
         this.baseDir = Path.of(baseDir);
     }
 

@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * WeKnora 发回 IM 平台的回复。
+ * RagAgent 发回 IM 平台的回复。
  */
 public final class ReplyMessage {
 

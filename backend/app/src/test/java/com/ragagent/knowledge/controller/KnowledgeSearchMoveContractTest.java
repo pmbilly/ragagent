@@ -50,9 +50,9 @@ class KnowledgeSearchMoveContractTest {
     private static final String OWNER = "11111111-2222-3333-4444-555555555501";
     private static final String VIEWER = "11111111-2222-3333-4444-555555555504";
     private static final String CONTRIBUTOR = "11111111-2222-3333-4444-555555555505";
-    private static final String OWNER_EMAIL = "ks-contract-owner@weknora.test";
-    private static final String VIEWER_EMAIL = "ks-contract-viewer@weknora.test";
-    private static final String CONTRA_EMAIL = "ks-contract-contrib@weknora.test";
+    private static final String OWNER_EMAIL = "ks-contract-owner@ragagent.test";
+    private static final String VIEWER_EMAIL = "ks-contract-viewer@ragagent.test";
+    private static final String CONTRA_EMAIL = "ks-contract-contrib@ragagent.test";
     private static final String UNKNOWN = "11111111-2222-3333-4444-999999999999";
 
     private static final String KB1 = "eda10001-0000-0000-0000-000000000001";

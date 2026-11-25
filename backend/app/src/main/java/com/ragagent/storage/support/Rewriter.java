@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
  * 把内部存储引用替换成客户端可直接加载的 HTTP URL。
  *
  * <h2>它处理什么</h2>
- * <p>WeKnora 用两种内部引用形态持久化文件：稳定的 {@code resource://<handle>} 应用身份，
+ * <p>RagAgent 用两种内部引用形态持久化文件：稳定的 {@code resource://<handle>} 应用身份，
  * 以及历史/规范化的 provider 路径（{@code local://…}、{@code minio://…}、
  * {@code storage://<backend-id>/cos://…}）。两者浏览器与第三方应用都取不到，
  * 只能为每张图去调认证过的 {@code /files} 代理。</p>

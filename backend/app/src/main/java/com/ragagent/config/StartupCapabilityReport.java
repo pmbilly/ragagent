@@ -44,7 +44,7 @@ public class StartupCapabilityReport implements InitializingBean {
             JwtProperties jwt,
             StreamProperties stream,
             Environment environment,
-            @Value("${weknora.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}")
+            @Value("${ragagent.storage.local-base-dir:${LOCAL_STORAGE_BASE_DIR:${user.home}/ragagent-data/files}}")
                     String storageBaseDir) {
         this.retrieval = retrieval;
         this.engineRegistry = engineRegistry;

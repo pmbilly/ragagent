@@ -31,7 +31,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  *
  * <pre>
  * # 起真例（与 docker-compose.yml 的 weaviate 服务同款）
- * docker run -d --name WeKnora-weaviate-local -p 9035:8080 -p 50052:50051 \
+ * docker run -d --name RagAgent-weaviate-local -p 9035:8080 -p 50052:50051 \
  *   -e DEFAULT_VECTORIZER_MODULE=none -e ENABLE_MODULES=none \
  *   -e AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED=true -e ENABLE_TOKENIZER_GSE=true \
  *   semitechnologies/weaviate:1.28.4

@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
  * <h2>语义要点</h2>
  * <ul>
  *   <li><b>按维度分集合</b> {@code <base>_<dim>}；collection 名由
- *       {@code ResolveCollectionName(indexCfg, QDRANT_COLLECTION, "weknora_embeddings")} 决定；</li>
+ *       {@code ResolveCollectionName(indexCfg, QDRANT_COLLECTION, "ragagent_embeddings")} 决定；</li>
  *   <li>建集合时带 keyword 索引（chunk/knowledge/kb/source）+ bool 索引（is_enabled）+
  *       content 的 multilingual text 索引（lowercase=true）——索引创建失败只 WARN；</li>
  *   <li>点 ID 恒为新 UUID（Qdrant 不承载业务主键）；payload 字符串过
@@ -61,7 +61,7 @@ public class QdrantRetrieveRepository
     private static final Logger log = LoggerFactory.getLogger(QdrantRetrieveRepository.class);
 
     /** 缺省 collection 名。 */
-    public static final String DEFAULT_COLLECTION_NAME = "weknora_embeddings";
+    public static final String DEFAULT_COLLECTION_NAME = "ragagent_embeddings";
     /** collection 名环境键。 */
     public static final String ENV_QDRANT_COLLECTION = "QDRANT_COLLECTION";
 

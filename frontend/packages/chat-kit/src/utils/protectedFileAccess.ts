@@ -51,10 +51,10 @@ const accessState: ProtectedFileAccessState = (() => {
   const fresh = (): ProtectedFileAccessState => ({ current: TENANT_ACCESS });
   if (typeof window === 'undefined') return fresh();
   const scope = window as typeof window & {
-    __weknoraProtectedFileAccessV1__?: ProtectedFileAccessState;
+    __ragagentProtectedFileAccessV1__?: ProtectedFileAccessState;
   };
-  scope.__weknoraProtectedFileAccessV1__ ||= fresh();
-  return scope.__weknoraProtectedFileAccessV1__;
+  scope.__ragagentProtectedFileAccessV1__ ||= fresh();
+  return scope.__ragagentProtectedFileAccessV1__;
 })();
 
 /**
