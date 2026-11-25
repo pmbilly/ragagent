@@ -16,14 +16,16 @@ import org.slf4j.LoggerFactory;
  * Milvus 引擎的写入/删除/批量更新/拷贝簇：新 UUID 行主键 Upsert、按字段 in-filter 删除、
  * "查整行→改字段→回写"批量更新（enabled 失败聚合冒泡 / tag 只 WARN）、offset 分页拷贝。
  */
-final class MilvusWriteOps {
+final class MilvusIndexWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(MilvusWriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(MilvusIndexWriter.class);
 
-    private final MilvusRetrieveRepository service;
+    private final MilvusRestClient client;
+    private final MilvusCollections collections;
 
-    MilvusWriteOps(MilvusRetrieveRepository service) {
-        this.service = service;
+    MilvusIndexWriter(MilvusRestClient client, MilvusCollections collections) {
+        this.client = client;
+        this.collections = collections;
     }
 
     // ── 写入 ────────────────────────────────────────────────────────────────
@@ -38,12 +40,12 @@ final class MilvusWriteOps {
             throw e;
         }
         int dimension = row.embedding.length;
-        service.ensureCollection(dimension);
+        collections.ensureCollection(dimension);
         row.id = UUID.randomUUID().toString();
         ArrayNode rows = Json.array();
         rows.add(MilvusRetrieveRepository.rowNode(row));
         try {
-            service.client.upsert(service.collectionName(dimension), rows);
+            client.upsert(collections.collectionName(dimension), rows);
         } catch (RuntimeException e) {
             log.error("[Milvus] Failed to save index", e);
             throw new IllegalStateException(e.getMessage() == null ? e.toString()
@@ -76,15 +78,15 @@ final class MilvusWriteOps {
         int totalSaved = 0;
         for (Map.Entry<Integer, List<MilvusVectorEmbedding>> entry : byDimension.entrySet()) {
             int dimension = entry.getKey();
-            service.ensureCollection(dimension);
-            String collection = service.collectionName(dimension);
+            collections.ensureCollection(dimension);
+            String collection = collections.collectionName(dimension);
             ArrayNode rows = Json.array();
             for (MilvusVectorEmbedding row : entry.getValue()) {
                 row.id = UUID.randomUUID().toString();
                 rows.add(MilvusRetrieveRepository.rowNode(row));
             }
             try {
-                service.client.upsert(collection, rows);
+                client.upsert(collection, rows);
             } catch (RuntimeException e) {
                 log.error("[Milvus] Failed to execute batch operation for dimension {}", dimension, e);
                 throw new IllegalStateException("failed to batch save (dimension " + dimension
@@ -127,11 +129,11 @@ final class MilvusWriteOps {
             log.warn("[Milvus] {}", emptyWarning);
             return;
         }
-        String collection = service.collectionName(dimension);
+        String collection = collections.collectionName(dimension);
         log.info("[Milvus] Deleting indices by {} from {}, count: {}", field, collection,
                 ids.size());
         try {
-            service.client.delete(collection, MilvusRetrieveRepository.inFilter(field, ids));
+            client.delete(collection, MilvusRetrieveRepository.inFilter(field, ids));
         } catch (RuntimeException e) {
             log.error("[Milvus] {}", errorPrefix, e);
             throw new IllegalStateException(errorPrefix + ": " + e.getMessage(), e);
@@ -148,7 +150,7 @@ final class MilvusWriteOps {
             return;
         }
         log.info("[Milvus] Batch updating chunk enabled status, count: {}", chunkStatusMap.size());
-        List<String> collections = service.listCollectionsOrThrow();
+        List<String> names = collections.listCollectionsOrThrow();
         List<String> enabledChunkIds = new ArrayList<>();
         List<String> disabledChunkIds = new ArrayList<>();
         for (Map.Entry<String, Boolean> entry : chunkStatusMap.entrySet()) {
@@ -159,8 +161,8 @@ final class MilvusWriteOps {
             }
         }
         List<String> failures = new ArrayList<>();
-        for (String collection : collections) {
-            if (!service.isPrefixed(collection)) {
+        for (String collection : names) {
+            if (!collections.isPrefixed(collection)) {
                 continue;
             }
             try {
@@ -198,7 +200,7 @@ final class MilvusWriteOps {
             row.isEnabled = enabled;
             data.add(MilvusRetrieveRepository.rowNode(row));
         }
-        service.client.upsert(collection, data);
+        client.upsert(collection, data);
     }
 
     void batchUpdateChunkTagId(Map<String, String> chunkTagMap) throws Exception {
@@ -207,14 +209,14 @@ final class MilvusWriteOps {
             return;
         }
         log.info("[Milvus] Batch updating chunk tag ID, count: {}", chunkTagMap.size());
-        List<String> collections = service.listCollectionsOrThrow();
+        List<String> names = collections.listCollectionsOrThrow();
         Map<String, List<String>> tagGroups = new TreeMap<>();
         for (Map.Entry<String, String> entry : chunkTagMap.entrySet()) {
             tagGroups.computeIfAbsent(entry.getValue() == null ? "" : entry.getValue(),
                     k -> new ArrayList<>()).add(entry.getKey());
         }
-        for (String collection : collections) {
-            if (!service.isPrefixed(collection)) {
+        for (String collection : names) {
+            if (!collections.isPrefixed(collection)) {
                 continue;
             }
             for (Map.Entry<String, List<String>> group : tagGroups.entrySet()) {
@@ -235,7 +237,7 @@ final class MilvusWriteOps {
                     data.add(MilvusRetrieveRepository.rowNode(row));
                 }
                 try {
-                    service.client.upsert(collection, data);
+                    client.upsert(collection, data);
                 } catch (RuntimeException e) {
                     log.warn("[Milvus] Failed to update chunks in {}", collection, e);
                 }
@@ -253,7 +255,7 @@ final class MilvusWriteOps {
         } catch (RuntimeException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
-        JsonNode rows = service.client.query(collection, filter, List.of("*"), null, null);
+        JsonNode rows = client.query(collection, filter, List.of("*"), null, null);
         List<MilvusVectorEmbedding> out = new ArrayList<>();
         if (rows != null && rows.isArray()) {
             for (JsonNode row : rows) {
@@ -276,8 +278,8 @@ final class MilvusWriteOps {
             log.debug("[Milvus] Empty mapping, skipping copy");
             return;
         }
-        String collection = service.collectionName(dimension);
-        service.ensureCollection(dimension);
+        String collection = collections.collectionName(dimension);
+        collections.ensureCollection(dimension);
         MilvusFilter.Condition filter = MilvusFilter.Condition.equal(MilvusRetrieveRepository.FIELD_KNOWLEDGE_BASE_ID,
                 sourceKnowledgeBaseId);
         int offset = 0;
@@ -285,7 +287,7 @@ final class MilvusWriteOps {
         while (true) {
             JsonNode page;
             try {
-                page = service.client.query(collection, MilvusFilter.expr(filter), List.of("*"),
+                page = client.query(collection, MilvusFilter.expr(filter), List.of("*"),
                         MilvusRetrieveRepository.COPY_PAGE_SIZE, offset);
             } catch (RuntimeException e) {
                 log.error("[Milvus] Failed to query source points", e);
@@ -326,7 +328,7 @@ final class MilvusWriteOps {
             }
             if (!targets.isEmpty()) {
                 try {
-                    service.client.upsert(collection, targets);
+                    client.upsert(collection, targets);
                 } catch (RuntimeException e) {
                     log.error("[Milvus] Failed to batch upsert target points", e);
                     throw new IllegalStateException(e.getMessage(), e);

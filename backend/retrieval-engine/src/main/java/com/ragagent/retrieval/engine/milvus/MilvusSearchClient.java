@@ -16,14 +16,16 @@ import org.slf4j.LoggerFactory;
  * Milvus 引擎的检索簇：vector（判存 + 范围搜索，threshold 走 radius）与 keywords
  * （跨前缀集合 BM25 全文，单集合失败只跳过、score 恒 1.0）两路，命中解析与结果包装。
  */
-final class MilvusSearchOps {
+final class MilvusSearchClient {
 
-    private static final Logger log = LoggerFactory.getLogger(MilvusSearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(MilvusSearchClient.class);
 
-    private final MilvusRetrieveRepository service;
+    private final MilvusRestClient client;
+    private final MilvusCollections collections;
 
-    MilvusSearchOps(MilvusRetrieveRepository service) {
-        this.service = service;
+    MilvusSearchClient(MilvusRestClient client, MilvusCollections collections) {
+        this.client = client;
+        this.collections = collections;
     }
 
     List<RetrieveResult> retrieve(RetrieveParams params) throws Exception {
@@ -48,10 +50,10 @@ final class MilvusSearchOps {
         int dimension = embedding.length;
         log.info("[Milvus] Vector retrieval: dim={}, topK={}, threshold={}",
                 dimension, params.topK, params.threshold);
-        String collection = service.collectionName(dimension);
+        String collection = collections.collectionName(dimension);
         boolean has;
         try {
-            has = service.client.hasCollection(collection);
+            has = client.hasCollection(collection);
         } catch (RuntimeException e) {
             log.error("[Milvus] Failed to check collection existence", e);
             throw new IllegalStateException("failed to check collection: " + e.getMessage(), e);
@@ -74,7 +76,7 @@ final class MilvusSearchOps {
         }
         JsonNode hits;
         try {
-            hits = service.client.search(collection, data, MilvusRetrieveRepository.FIELD_EMBEDDING, filter, params.topK,
+            hits = client.search(collection, data, MilvusRetrieveRepository.FIELD_EMBEDDING, filter, params.topK,
                     List.of("*"), params.threshold > 0 ? params.threshold : null);
         } catch (RuntimeException e) {
             log.error("[Milvus] Vector search failed", e);
@@ -97,10 +99,10 @@ final class MilvusSearchOps {
         String query = params.query == null ? "" : params.query;
         log.info("[Milvus] Performing keywords retrieval with query: {}, topK: {}", query,
                 params.topK);
-        List<String> collections = service.listCollectionsOrThrow();
+        List<String> names = collections.listCollectionsOrThrow();
         List<IndexWithScore> allResults = new ArrayList<>();
-        for (String collection : collections) {
-            if (!service.isPrefixed(collection)) {
+        for (String collection : names) {
+            if (!collections.isPrefixed(collection)) {
                 continue;
             }
             String filter;
@@ -114,7 +116,7 @@ final class MilvusSearchOps {
             data.add(query);
             JsonNode hits;
             try {
-                hits = service.client.search(collection, data, MilvusRetrieveRepository.FIELD_CONTENT_SPARSE, filter, params.topK,
+                hits = client.search(collection, data, MilvusRetrieveRepository.FIELD_CONTENT_SPARSE, filter, params.topK,
                         List.of("*"), null);
             } catch (RuntimeException e) {
                 log.error("[Milvus] Keywords search failed", e);

@@ -178,37 +178,37 @@ class HybridSearchServiceStoreGroupTest {
 
     @Test
     void mixedEngineTypesDetection() {
-        assertThat(HybridSearchService.hasMixedEngineTypes(List.of())).isFalse();
-        assertThat(HybridSearchService.hasMixedEngineTypes(List.of(
+        assertThat(HybridStoreGroupRouter.hasMixedEngineTypes(List.of())).isFalse();
+        assertThat(HybridStoreGroupRouter.hasMixedEngineTypes(List.of(
                 new RetrieveResult(List.of(), "postgres", "vector")))).isFalse();
-        assertThat(HybridSearchService.hasMixedEngineTypes(List.of(
+        assertThat(HybridStoreGroupRouter.hasMixedEngineTypes(List.of(
                 new RetrieveResult(List.of(), "postgres", "vector"),
                 new RetrieveResult(List.of(), "postgres", "keywords")))).isFalse();
-        assertThat(HybridSearchService.hasMixedEngineTypes(List.of(
+        assertThat(HybridStoreGroupRouter.hasMixedEngineTypes(List.of(
                 new RetrieveResult(List.of(), "postgres", "vector"),
                 new RetrieveResult(List.of(), "elasticsearch", "vector")))).isTrue();
     }
 
     @Test
     void knownEngineTypesMatchGoTable() {
-        assertThat(HybridSearchService.isKnownEngineType("postgres")).isTrue();
-        assertThat(HybridSearchService.isKnownEngineType("elasticsearch")).isTrue();
-        assertThat(HybridSearchService.isKnownEngineType("elastic_faiss")).isTrue();
-        assertThat(HybridSearchService.isKnownEngineType("infinity")).isTrue();
-        assertThat(HybridSearchService.isKnownEngineType("tencent_vectordb")).isTrue();
-        assertThat(HybridSearchService.isKnownEngineType("sqlite")).isTrue();
-        assertThat(HybridSearchService.isKnownEngineType("mystery")).isFalse();
+        assertThat(HybridStoreGroupRouter.isKnownEngineType("postgres")).isTrue();
+        assertThat(HybridStoreGroupRouter.isKnownEngineType("elasticsearch")).isTrue();
+        assertThat(HybridStoreGroupRouter.isKnownEngineType("elastic_faiss")).isTrue();
+        assertThat(HybridStoreGroupRouter.isKnownEngineType("infinity")).isTrue();
+        assertThat(HybridStoreGroupRouter.isKnownEngineType("tencent_vectordb")).isTrue();
+        assertThat(HybridStoreGroupRouter.isKnownEngineType("sqlite")).isTrue();
+        assertThat(HybridStoreGroupRouter.isKnownEngineType("mystery")).isFalse();
     }
 
     @Test
     void storeKindLabelNeverEchoesUuid() {
-        assertThat(HybridSearchService.storeKindLabel("")).isEqualTo("env");
-        assertThat(HybridSearchService.storeKindLabel("some-uuid")).isEqualTo("bound");
+        assertThat(HybridStoreGroupRouter.storeKindLabel("")).isEqualTo("env");
+        assertThat(HybridStoreGroupRouter.storeKindLabel("some-uuid")).isEqualTo("bound");
     }
 
     @Test
     void multiStoreTimeoutDefaultsTo30s() {
-        assertThat(HybridSearchService.multiStoreRetrieveTimeout()).isEqualTo(30);
+        assertThat(HybridStoreGroupRouter.multiStoreRetrieveTimeout()).isEqualTo(30);
     }
 
     @Test
@@ -226,7 +226,9 @@ class HybridSearchServiceStoreGroupTest {
                 "", TENANT, List.of("kb-1"), compositeOf(engine),
                 List.of(base), 42);
 
-        List<RetrieveResult> out = service.retrieveFromStores(List.of(group));
+        HybridStoreGroupRouter router =
+                new HybridStoreGroupRouter(null, null, null, null);
+        List<RetrieveResult> out = router.retrieveFromStores(List.of(group));
 
         assertThat(out).hasSize(1).as("RecordingRepo 返回一条命中");
         assertThat(out.get(0).results().get(0).chunkId).isEqualTo("c-42").as("TopK 进了检索参数");
@@ -248,7 +250,9 @@ class HybridSearchServiceStoreGroupTest {
                 List.of("kb-2"), compositeOf(engineOf(bad)),
                 List.of(vectorParams(5)), 5);
 
-        assertThatThrownBy(() -> service.retrieveFromStores(List.of(g1, g2)))
+        HybridStoreGroupRouter router =
+                new HybridStoreGroupRouter(null, null, null, null);
+        assertThatThrownBy(() -> router.retrieveFromStores(List.of(g1, g2)))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().code()).isEqualTo(2201);
                     assertThat(e.appError().message())

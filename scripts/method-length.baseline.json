@@ -643,16 +643,8 @@
       "lines": 105,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridResultOps.java#processSearchResults": {
-      "lines": 122,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridSearchService.java#hybridSearch": {
       "lines": 126,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/elasticsearch/ElasticsearchV8WriteOps.java#copyIndices": {
-      "lines": 94,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/opensearch/OpenSearchWriteOps.java#copyIndices": {
@@ -674,6 +666,14 @@
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java#updateMCPService": {
       "lines": 170,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
+    },
+    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridResultAssembler.java#processSearchResults": {
+      "lines": 122,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/elasticsearch/ElasticsearchV8IndexWriter.java#copyIndices": {
+      "lines": 94,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
     }
   }
 }

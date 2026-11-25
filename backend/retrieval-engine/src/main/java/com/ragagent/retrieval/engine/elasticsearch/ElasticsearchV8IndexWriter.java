@@ -1,6 +1,7 @@
 package com.ragagent.retrieval.engine.elasticsearch;
 
 import com.fasterxml.jackson.databind.JsonNode;
+
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.retrieval.engine.EngineTypes.IndexInfo;
@@ -20,13 +21,13 @@ import org.slf4j.LoggerFactory;
  * _delete_by_query terms、_update_by_query painless 批量改状态/标签、
  * CopyIndices 分页（from/size 500）+ SourceID 三态 + 目标向量回填。
  */
-final class ElasticsearchV8WriteOps {
+final class ElasticsearchV8IndexWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(ElasticsearchV8WriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(ElasticsearchV8IndexWriter.class);
 
     private final ElasticsearchV8RetrieveRepository service;
 
-    ElasticsearchV8WriteOps(ElasticsearchV8RetrieveRepository service) {
+    ElasticsearchV8IndexWriter(ElasticsearchV8RetrieveRepository service) {
         this.service = service;
     }
 
@@ -75,7 +76,7 @@ final class ElasticsearchV8WriteOps {
      * 静默丢数据且无日志。部分失败视为批量失败（与 OpenSearch 语义一致）。
      */
     void inspectBulkResponse(String body) throws Exception {
-        com.fasterxml.jackson.databind.JsonNode root;
+        JsonNode root;
         try {
             root = ElasticsearchV8RetrieveRepository.MAPPER.readTree(body);
         } catch (Exception e) {
@@ -89,14 +90,14 @@ final class ElasticsearchV8WriteOps {
         }
         int total = 0;
         List<String> msgs = new ArrayList<>();
-        for (com.fasterxml.jackson.databind.JsonNode item : root.path("items")) {
+        for (JsonNode item : root.path("items")) {
             var it = item.fields();
             if (!it.hasNext()) {
                 continue;
             }
             String opName = it.next().getKey();
-            com.fasterxml.jackson.databind.JsonNode op = item.path(opName);
-            com.fasterxml.jackson.databind.JsonNode err = op.path("error");
+            JsonNode op = item.path(opName);
+            JsonNode err = op.path("error");
             if (err.isMissingNode() || err.isNull()) {
                 continue;
             }

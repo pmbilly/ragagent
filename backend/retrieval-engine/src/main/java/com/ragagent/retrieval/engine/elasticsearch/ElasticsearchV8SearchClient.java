@@ -17,11 +17,11 @@ import java.util.List;
  * vector（script_score + cosineSimilarity + min_score）与 keywords（bool filter+match）两路、
  * 命中解析。
  */
-final class ElasticsearchV8SearchOps {
+final class ElasticsearchV8SearchClient {
 
     private final ElasticsearchV8RetrieveRepository service;
 
-    ElasticsearchV8SearchOps(ElasticsearchV8RetrieveRepository service) {
+    ElasticsearchV8SearchClient(ElasticsearchV8RetrieveRepository service) {
         this.service = service;
     }
 

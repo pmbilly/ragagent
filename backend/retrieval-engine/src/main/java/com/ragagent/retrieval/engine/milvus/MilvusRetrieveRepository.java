@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -95,15 +94,15 @@ public class MilvusRetrieveRepository
 
     final MilvusRestClient client;
     private final String collectionBaseName;
+    /** 集合管理（Search/Write 协议客户端共享同一实例）。 */
+    MilvusCollections collections;
     private final String metricType;
     private final int shardsNum;
     private final int replicaNumber;
 
-    final MilvusSearchOps searchOps;
-    final MilvusWriteOps writeOps;
+    final MilvusSearchClient searchOps;
+    final MilvusIndexWriter writeOps;
 
-    private final ConcurrentHashMap<Integer, Boolean> initializedCollections =
-            new ConcurrentHashMap<>();
 
     public MilvusRetrieveRepository(MilvusRestClient client, String collectionBaseName,
                                     String metricType, int shardsNum, int replicaNumber) {
@@ -113,8 +112,10 @@ public class MilvusRetrieveRepository
         this.metricType = metricType == null || metricType.isEmpty() ? "IP" : metricType;
         this.shardsNum = shardsNum;
         this.replicaNumber = replicaNumber;
-        this.searchOps = new MilvusSearchOps(this);
-        this.writeOps = new MilvusWriteOps(this);
+        this.collections = new MilvusCollections(client, collectionBaseName, metricType,
+                shardsNum, replicaNumber);
+        this.searchOps = new MilvusSearchClient(client, collections);
+        this.writeOps = new MilvusIndexWriter(client, collections);
     }
 
     /** 构造入口：建 client + 解析集合名/度量类型。 */
@@ -230,130 +231,10 @@ public class MilvusRetrieveRepository
 
     // ── 集合管理 ────────────────────────────────────────────────────────────
 
-    String collectionName(int dimension) {
-        return collectionBaseName + "_" + dimension;
-    }
 
-    void ensureCollection(int dimension) {
-        if (initializedCollections.containsKey(dimension)) {
-            return;
-        }
-        String name = collectionName(dimension);
-        boolean has;
-        try {
-            has = client.hasCollection(name);
-        } catch (RuntimeException e) {
-            log.error("[Milvus] Failed to check collection existence", e);
-            throw new IllegalStateException(
-                    "failed to check collection existence: " + e.getMessage(), e);
-        }
-        if (!has) {
-            log.info("[Milvus] Creating collection {} with dimension {}", name, dimension);
-            try {
-                client.createCollection(collectionBody(name, dimension));
-            } catch (RuntimeException e) {
-                log.error("[Milvus] Failed to create collection", e);
-                throw new IllegalStateException(
-                        "failed to create collection: " + e.getMessage(), e);
-            }
-            log.info("[Milvus] Successfully created collection {}", name);
-        }
-        try {
-            client.loadCollection(name, replicaNumber);
-        } catch (RuntimeException e) {
-            log.error("[Milvus] Failed to load collection", e);
-            throw new IllegalStateException("failed to load collection: " + e.getMessage(), e);
-        }
-        initializedCollections.put(dimension, true);
-    }
 
-    /** 集合体：schema（含 BM25 函数）+ indexParams（按字段写入序）。 */
-    ObjectNode collectionBody(String name, int dimension) {
-        ObjectNode body = Json.object();
-        body.put("collectionName", name);
-        if (shardsNum > 0) {
-            body.put("shardsNum", shardsNum);
-        }
-        ObjectNode schema = body.putObject("schema");
-        schema.put("autoID", false);
-        schema.put("enableDynamicField", false);
-        schema.put("description", "RagAgent embeddings collection with dimension " + dimension);
-        ArrayNode fields = schema.putArray("fields");
-        fields.add(varcharField(FIELD_ID, 1024, true));
-        fields.add(floatVectorField(FIELD_EMBEDDING, dimension));
-        ObjectNode content = varcharField(FIELD_CONTENT, 65535, false);
-        // 保留 max_length，再补 analyzer/match 开关
-        ObjectNode contentParams = (ObjectNode) content.path("elementTypeParams");
-        contentParams.put("enable_analyzer", true);
-        contentParams.put("enable_match", true);
-        fields.add(content);
-        ObjectNode sparse = Json.object();
-        sparse.put("fieldName", FIELD_CONTENT_SPARSE);
-        sparse.put("dataType", "SparseFloatVector");
-        fields.add(sparse);
-        fields.add(varcharField(FIELD_SOURCE_ID, 255, false));
-        ObjectNode sourceType = Json.object();
-        sourceType.put("fieldName", FIELD_SOURCE_TYPE);
-        sourceType.put("dataType", "Int64");
-        fields.add(sourceType);
-        fields.add(varcharField(FIELD_CHUNK_ID, 255, false));
-        fields.add(varcharField(FIELD_KNOWLEDGE_ID, 255, false));
-        fields.add(varcharField(FIELD_KNOWLEDGE_BASE_ID, 255, false));
-        fields.add(varcharField(FIELD_TAG_ID, 255, false));
-        ObjectNode enabled = Json.object();
-        enabled.put("fieldName", FIELD_IS_ENABLED);
-        enabled.put("dataType", "Bool");
-        fields.add(enabled);
 
-        ArrayNode functions = schema.putArray("functions");
-        ObjectNode bm25 = functions.addObject();
-        bm25.put("name", "text_bm25_emb");
-        bm25.put("type", "BM25");
-        bm25.putArray("inputFieldNames").add(FIELD_CONTENT);
-        bm25.putArray("outputFieldNames").add(FIELD_CONTENT_SPARSE);
 
-        ArrayNode indexParams = body.putArray("indexParams");
-        ObjectNode embeddingIndex = indexParams.addObject();
-        embeddingIndex.put("fieldName", FIELD_EMBEDDING);
-        embeddingIndex.put("indexName", FIELD_EMBEDDING);
-        embeddingIndex.put("metricType", metricType);
-        embeddingIndex.put("indexType", "HNSW");
-        ObjectNode params = embeddingIndex.putObject("params");
-        params.put("M", HNSW_M);
-        params.put("efConstruction", HNSW_EF_CONSTRUCTION);
-        ObjectNode sparseIndex = indexParams.addObject();
-        sparseIndex.put("fieldName", FIELD_CONTENT_SPARSE);
-        sparseIndex.put("indexName", FIELD_CONTENT_SPARSE);
-        sparseIndex.put("metricType", "BM25");
-        sparseIndex.put("indexType", "AUTOINDEX");
-        for (String scalar : List.of(FIELD_CHUNK_ID, FIELD_KNOWLEDGE_ID, FIELD_KNOWLEDGE_BASE_ID,
-                FIELD_SOURCE_ID, FIELD_IS_ENABLED)) {
-            ObjectNode index = indexParams.addObject();
-            index.put("fieldName", scalar);
-            index.put("indexName", scalar);
-            index.put("indexType", "AUTOINDEX");
-        }
-        return body;
-    }
-
-    private static ObjectNode varcharField(String name, int maxLength, boolean primary) {
-        ObjectNode field = Json.object();
-        field.put("fieldName", name);
-        field.put("dataType", "VarChar");
-        if (primary) {
-            field.put("isPrimary", true);
-        }
-        field.putObject("elementTypeParams").put("max_length", maxLength);
-        return field;
-    }
-
-    private static ObjectNode floatVectorField(String name, int dimension) {
-        ObjectNode field = Json.object();
-        field.put("fieldName", name);
-        field.put("dataType", "FloatVector");
-        field.putObject("elementTypeParams").put("dim", dimension);
-        return field;
-    }
 
 
     /** 行体（REST 行式 JSON；列名与 schema 一致）。 */
@@ -386,20 +267,7 @@ public class MilvusRetrieveRepository
         return field + " in [" + String.join(",", rendered) + "]";
     }
 
-    List<String> listCollectionsOrThrow() {
-        try {
-            return client.listCollections();
-        } catch (RuntimeException e) {
-            log.error("[Milvus] Failed to list collections", e);
-            throw new IllegalStateException("failed to list collections: " + e.getMessage(), e);
-        }
-    }
 
-    /** 集合名前缀过滤：严格长于 base 且以此为前缀。 */
-    boolean isPrefixed(String collection) {
-        return collection.length() > collectionBaseName.length()
-                && collection.startsWith(collectionBaseName);
-    }
 
     // ── 过滤器 ─────────────────────────────────────────────────────────────
 
@@ -533,7 +401,7 @@ public class MilvusRetrieveRepository
     public void moveKnowledgeIndices(String sourceKb, String targetKb, String knowledgeId,
                                      List<String> chunkIds, int dimension, String knowledgeType)
             throws Exception {
-        String collection = collectionName(dimension);
+        String collection = collections.collectionName(dimension);
         MilvusFilter.Condition filter = MilvusFilter.Condition.and(List.of(
                 MilvusFilter.Condition.equal(FIELD_KNOWLEDGE_BASE_ID, sourceKb),
                 MilvusFilter.Condition.equal(FIELD_KNOWLEDGE_ID, knowledgeId)));

@@ -18,13 +18,13 @@ import org.slf4j.LoggerFactory;
  * Elasticsearch v7 引擎的写入/删除/批量更新/拷贝簇：bulk NDJSON、terms 删除、
  * CopyIndices（分页 + SourceID 三态，复用 V8 的文档静态面）、update_by_query 批量改状态/标签。
  */
-final class ElasticsearchV7WriteOps {
+final class ElasticsearchV7IndexWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(ElasticsearchV7WriteOps.class);
+    private static final Logger log = LoggerFactory.getLogger(ElasticsearchV7IndexWriter.class);
 
     private final ElasticsearchV7RetrieveRepository service;
 
-    ElasticsearchV7WriteOps(ElasticsearchV7RetrieveRepository service) {
+    ElasticsearchV7IndexWriter(ElasticsearchV7RetrieveRepository service) {
         this.service = service;
     }
 

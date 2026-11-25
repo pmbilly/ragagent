@@ -32,7 +32,7 @@ class HybridResultOpsMediaMetadataTest {
                 "posterRef", "local://1/exports/c.jpg",
                 "mediaRef", "local://1/exports/v.mp4"));
 
-        SearchResult r = HybridResultOps.buildSearchResult(chunk(), doc(metadata), 0.9, 0, "");
+        SearchResult r = HybridResultAssembler.buildSearchResult(chunk(), doc(metadata), 0.9, 0, "");
 
         assertThat(r.getMetadata()).containsKey("mediaRefs");
         assertThat(r.getMetadata().get("mediaRefs")).contains("local://1/exports/v.mp4");
@@ -40,7 +40,7 @@ class HybridResultOpsMediaMetadataTest {
 
     @Test
     void nullMetadataStaysEmptyMap() {
-        SearchResult r = HybridResultOps.buildSearchResult(chunk(), doc(null), 0.5, 1, "");
+        SearchResult r = HybridResultAssembler.buildSearchResult(chunk(), doc(null), 0.5, 1, "");
 
         assertThat(r.getMetadata()).isEmpty();
     }

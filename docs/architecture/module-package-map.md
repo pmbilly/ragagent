@@ -11,7 +11,7 @@
 | `:contract` |  | 0 | 0 | 0 |
 | `:framework` | `framework` | 22 | 169 | 1 |
 | `:model-runtime` | `embedding`、`llm`、`modelcontext`、`modelruntime`、`rerank` | 25 | 235 | 0 |
-| `:retrieval-engine` | `retrieval` | 17 | 141 | 0 |
+| `:retrieval-engine` | `retrieval` | 17 | 142 | 0 |
 | `:agent-engine` | `agent`、`agentengine` | 11 | 126 | 0 |
 | `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 301 | 2032 | 60 |
 

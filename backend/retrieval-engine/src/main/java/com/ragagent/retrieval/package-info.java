@@ -4,7 +4,7 @@
  * 与图谱/VLM 辅助。
  *
  * <p><b>两层职责</b>：{@code engine/} 是**引擎适配**（把统一检索参数翻成各厂商协议，纯技术）；
- * {@link com.ragagent.retrieval.HybridFusionOps} 是**检索编排**（向量/关键词融合、租户过滤、
+ * {@link com.ragagent.retrieval.HybridFusionService} 是**检索编排**（向量/关键词融合、租户过滤、
  * chunk 回查）——后者已带业务语义，这也是本域不能被当作纯技术模块的原因。</p>
  *
  * <p>消费方：{@code session}（7 处）、{@code knowledge}（2 处），一律经

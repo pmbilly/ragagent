@@ -28,7 +28,7 @@ class HybridFusionOpsStoreRankTest {
         List<IndexWithScore> storeB = List.of(hit("b-1", 1.0), hit("b-2", 0.9));
         List<IndexWithScore> keyword = List.of(hit("k-1", 1.0));
 
-        List<IndexWithScore> fused = HybridFusionOps.fuseOrDeduplicate(
+        List<IndexWithScore> fused = HybridFusionService.fuseOrDeduplicate(
                 List.of(storeA, storeB), List.of(keyword), RC);
 
         assertThat(scoreOf(fused, "b-1"))
@@ -46,9 +46,9 @@ class HybridFusionOpsStoreRankTest {
         List<IndexWithScore> storeB = List.of(hit("b-1", 1.0), hit("b-2", 0.9));
         List<IndexWithScore> keyword = List.of(hit("k-1", 1.0));
 
-        List<String> forward = ids(HybridFusionOps.fuseOrDeduplicate(
+        List<String> forward = ids(HybridFusionService.fuseOrDeduplicate(
                 List.of(storeA, storeB), List.of(keyword), RC));
-        List<String> backward = ids(HybridFusionOps.fuseOrDeduplicate(
+        List<String> backward = ids(HybridFusionService.fuseOrDeduplicate(
                 List.of(storeB, storeA), List.of(keyword), RC));
 
         assertThat(backward).as("换 store 顺序不得改变输出顺序").isEqualTo(forward);
@@ -61,7 +61,7 @@ class HybridFusionOpsStoreRankTest {
         List<IndexWithScore> vector = List.of(hit("z-vec", 1.0));
         List<IndexWithScore> keyword = List.of(hit("a-kw", 1.0));
 
-        List<String> ids = ids(HybridFusionOps.fuseOrDeduplicate(
+        List<String> ids = ids(HybridFusionService.fuseOrDeduplicate(
                 List.of(vector), List.of(keyword), RC));
 
         assertThat(ids).as("同分按 chunkId 升序，插入顺序（向量在前）不得决定输出")
@@ -74,7 +74,7 @@ class HybridFusionOpsStoreRankTest {
         List<IndexWithScore> storeA = List.of(hit("a-1", 1.0), hit("a-2", 0.9));
         List<IndexWithScore> storeB = List.of(hit("b-1", 0.95));
 
-        List<String> ids = ids(HybridFusionOps.fuseOrDeduplicate(
+        List<String> ids = ids(HybridFusionService.fuseOrDeduplicate(
                 List.of(storeA, storeB), List.of(), RC));
 
         assertThat(ids).containsExactly("a-1", "b-1", "a-2");

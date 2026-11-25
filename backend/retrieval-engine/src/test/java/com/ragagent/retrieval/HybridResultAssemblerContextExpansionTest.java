@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 /**
  * K9：**上下文扩展块必须输出**（或压根别读）。
  *
- * <p>缺陷现场：`HybridResultOps` 收集了父块 / 相邻块 / 关系块并逐条 `fetchChunk` 取回，
+ * <p>缺陷现场：`HybridResultAssembler` 收集了父块 / 相邻块 / 关系块并逐条 `fetchChunk` 取回，
  * 但装配循环只遍历原命中 ⇒ 这些读取全是白读，请求里 `skipContextEnrichment=false`
  * （= 明确要求扩展）也拿不到任何上下文块。</p>
  */
@@ -44,7 +44,7 @@ class HybridResultOpsContextExpansionTest {
 
     private final Map<String, ChunkFacts> chunkRows = new LinkedHashMap<>();
     private final Map<String, KnowledgeDocumentFacts> docs = new LinkedHashMap<>();
-    private HybridResultOps ops;
+    private HybridResultAssembler ops;
 
     @BeforeEach
     void setUp() {
@@ -65,7 +65,7 @@ class HybridResultOpsContextExpansionTest {
                 mock(ModelFactsPort.class), mock(TenantConfigLookup.class), mock(EmbeddingPort.class),
                 mock(RetrieveEngineRegistry.class),
                 mock(TenantStoreOwnership.class), new RetrievalDriverProperties(null));
-        ops = new HybridResultOps(service);
+        ops = new HybridResultAssembler(chunkGateway, documentGateway);
     }
 
     @Test

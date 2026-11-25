@@ -7,6 +7,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.retrieval.HybridSearchService.RetrievalConfigView;
 import com.ragagent.retrieval.HybridSearchService.StoreGroup;
 import com.ragagent.retrieval.api.ChunkFacts;
+import com.ragagent.retrieval.api.ChunkSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.engine.EngineTypes;
@@ -18,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,14 +27,16 @@ import org.slf4j.LoggerFactory;
  * HybridSearch 的融合与 FAQ 后处理簇：RRF 融合/按分去重、FAQ 迭代取回（只涨 TopK，
  * 引擎分组复用）、负向问题过滤。融合作业为纯静态，FAQ 侧经由门面扇出与 chunk 网关。
  */
-final class HybridFusionOps {
+final class HybridFusionService {
 
-    private static final Logger log = LoggerFactory.getLogger(HybridFusionOps.class);
+    private static final Logger log = LoggerFactory.getLogger(HybridFusionService.class);
 
-    private final HybridSearchService service;
+    private final ChunkSearchGateway chunkGateway;
+    private final HybridStoreGroupRouter storeGroupRouter;
 
-    HybridFusionOps(HybridSearchService service) {
-        this.service = service;
+    HybridFusionService(ChunkSearchGateway chunkGateway, HybridStoreGroupRouter storeGroupRouter) {
+        this.chunkGateway = chunkGateway;
+        this.storeGroupRouter = storeGroupRouter;
     }
 
     // ── 融合 ─────────────────────────────────────────────────────────────
@@ -191,9 +195,9 @@ final class HybridFusionOps {
             }
             List<EngineTypes.IndexWithScore> iterationResults = new ArrayList<>();
             try {
-                iterationResults = service.retrieveFromStores(groups).stream()
+                iterationResults = storeGroupRouter.retrieveFromStores(groups).stream()
                         .flatMap(rr -> rr.results().stream())
-                        .collect(java.util.stream.Collectors.toList());
+                        .collect(Collectors.toList());
             } catch (BizException e) {
                 // 类型化失败（组超时/绑定失效）如实上抛——不静默截断。
                 log.warn("Iterative retrieval surfaced typed failure at iteration {}", i + 1, e);
@@ -215,7 +219,7 @@ final class HybridFusionOps {
             }
             if (!newChunkIds.isEmpty() && tenantId != null) {
                 try {
-                    List<ChunkFacts> fresh = service.chunkGateway.findChunks(tenantId, newChunkIds);
+                    List<ChunkFacts> fresh = chunkGateway.findChunks(tenantId, newChunkIds);
                     for (ChunkFacts c : fresh) {
                         chunkDataCache.put(c.id(), c);
                     }
@@ -295,7 +299,7 @@ final class HybridFusionOps {
         List<String> ids = chunks.stream().map(c -> c.chunkId).toList();
         Map<String, ChunkFacts> cache = new HashMap<>();
         try {
-            for (ChunkFacts c : service.chunkGateway.findChunks(tenantId, ids)) {
+            for (ChunkFacts c : chunkGateway.findChunks(tenantId, ids)) {
                 cache.put(c.id(), c);
             }
         } catch (Exception e) {

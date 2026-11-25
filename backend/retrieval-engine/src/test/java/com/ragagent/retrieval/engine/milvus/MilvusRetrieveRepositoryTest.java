@@ -187,10 +187,10 @@ class MilvusRetrieveRepositoryTest {
     @DisplayName("建集合：indexCfg.shardsNum>0 才带 shardsNum（服务端忽略是已知差异，配置面照传）")
     void shardsNumPropagation() {
         MilvusRestClient client = new MilvusRestClient(addr, "", "", "", null);
-        JsonNode withShards = new MilvusRetrieveRepository(client, "base", "IP", 4, 0)
+        JsonNode withShards = new MilvusCollections(client, "base", "IP", 4, 0)
                 .collectionBody("base_2", 2);
         assertThat(withShards.path("shardsNum").asInt()).isEqualTo(4);
-        JsonNode withoutShards = new MilvusRetrieveRepository(client, "base", "IP", 0, 0)
+        JsonNode withoutShards = new MilvusCollections(client, "base", "IP", 0, 0)
                 .collectionBody("base_2", 2);
         assertThat(withoutShards.has("shardsNum")).isFalse();
     }

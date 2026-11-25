@@ -108,8 +108,8 @@ public class ElasticsearchV8RetrieveRepository
     private final HttpClient http;
     private volatile boolean useKeywordSuffix;
 
-    final ElasticsearchV8SearchOps searchOps;
-    final ElasticsearchV8WriteOps writeOps;
+    final ElasticsearchV8SearchClient searchOps;
+    final ElasticsearchV8IndexWriter writeOps;
 
     public ElasticsearchV8RetrieveRepository(String addr, String indexName, int numberOfShards,
                                              int numberOfReplicas, String username,
@@ -149,8 +149,8 @@ public class ElasticsearchV8RetrieveRepository
             log.error("[Elasticsearch] Failed to create index", e);
         }
         detectFieldTypes();
-        this.searchOps = new ElasticsearchV8SearchOps(this);
-        this.writeOps = new ElasticsearchV8WriteOps(this);
+        this.searchOps = new ElasticsearchV8SearchClient(this);
+        this.writeOps = new ElasticsearchV8IndexWriter(this);
     }
 
     /** 索引名解析：indexName > env > default（共享助手）。 */

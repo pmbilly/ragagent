@@ -5,7 +5,9 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.llm.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkFacts;
+import com.ragagent.retrieval.api.ChunkSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeDocumentFacts;
+import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
 import com.ragagent.retrieval.engine.EngineTypes;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,13 +21,15 @@ import java.util.Set;
 /**
  * HybridSearch 的结果装配簇：命中 → SearchResult（chunk 元数据补全 + FAQ 问题回填）。
  */
-final class HybridResultOps {
+final class HybridResultAssembler {
 
 
-    private final HybridSearchService service;
+    private final ChunkSearchGateway chunkGateway;
+    private final KnowledgeDocumentGateway documentGateway;
 
-    HybridResultOps(HybridSearchService service) {
-        this.service = service;
+    HybridResultAssembler(ChunkSearchGateway chunkGateway, KnowledgeDocumentGateway documentGateway) {
+        this.chunkGateway = chunkGateway;
+        this.documentGateway = documentGateway;
     }
 
     // ── 结果装配 ─────────────────────────────────────────────────────────
@@ -50,7 +54,7 @@ final class HybridResultOps {
             matchedContents.put(c.chunkId, c.content);
         }
 
-        List<KnowledgeDocumentFacts> knowledgeList = service.documentGateway.findAccessibleDocuments(
+        List<KnowledgeDocumentFacts> knowledgeList = documentGateway.findAccessibleDocuments(
                 tenantId == null ? 0 : tenantId, new ArrayList<>(knowledgeIds));
         Map<String, KnowledgeDocumentFacts> knowledgeMap = new HashMap<>();
         for (KnowledgeDocumentFacts k : knowledgeList) {
@@ -58,7 +62,7 @@ final class HybridResultOps {
         }
 
         List<ChunkFacts> allChunks = tenantId == null ? List.of()
-                : service.chunkGateway.findChunks(tenantId, chunkIds);
+                : chunkGateway.findChunks(tenantId, chunkIds);
         Map<String, ChunkFacts> chunkMap = new HashMap<>();
         for (ChunkFacts c : allChunks) {
             chunkMap.put(c.id(), c);
@@ -114,7 +118,7 @@ final class HybridResultOps {
             }
             // 关系块可能跨文档：其文档同样要过可访问性闸门（与主命中同一道）。
             if (!extraKnowledgeIds.isEmpty()) {
-                for (KnowledgeDocumentFacts k : service.documentGateway.findAccessibleDocuments(
+                for (KnowledgeDocumentFacts k : documentGateway.findAccessibleDocuments(
                         tenantId, new ArrayList<>(extraKnowledgeIds))) {
                     knowledgeMap.put(k.id(), k);
                 }
@@ -156,7 +160,7 @@ final class HybridResultOps {
 
     ChunkFacts fetchChunk(Long tenantId, String id) {
         try {
-            List<ChunkFacts> rows = service.chunkGateway.findChunks(tenantId, List.of(id));
+            List<ChunkFacts> rows = chunkGateway.findChunks(tenantId, List.of(id));
             return rows.isEmpty() ? null : rows.get(0);
         } catch (Exception e) {
             return null;

@@ -18,13 +18,13 @@ import org.slf4j.LoggerFactory;
  * vector（script_score）与 keywords（bool filter+match）两路、命中解析。
  * v7 的 Retrieve 只分派 keywords（vector → invalid retriever type）。
  */
-final class ElasticsearchV7SearchOps {
+final class ElasticsearchV7SearchClient {
 
-    private static final Logger log = LoggerFactory.getLogger(ElasticsearchV7SearchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(ElasticsearchV7SearchClient.class);
 
     private final ElasticsearchV7RetrieveRepository service;
 
-    ElasticsearchV7SearchOps(ElasticsearchV7RetrieveRepository service) {
+    ElasticsearchV7SearchClient(ElasticsearchV7RetrieveRepository service) {
         this.service = service;
     }
 

@@ -69,8 +69,8 @@ public class ElasticsearchV7RetrieveRepository
     private final HttpClient http;
     private volatile boolean useKeywordSuffix;
 
-    final ElasticsearchV7SearchOps searchOps;
-    final ElasticsearchV7WriteOps writeOps;
+    final ElasticsearchV7SearchClient searchOps;
+    final ElasticsearchV7IndexWriter writeOps;
 
     public ElasticsearchV7RetrieveRepository(String addr, String indexName, int numberOfShards,
                                              int numberOfReplicas, String username,
@@ -109,8 +109,8 @@ public class ElasticsearchV7RetrieveRepository
             log.error("[ElasticsearchV7] Failed to create index", e);
         }
         detectFieldTypes();
-        this.searchOps = new ElasticsearchV7SearchOps(this);
-        this.writeOps = new ElasticsearchV7WriteOps(this);
+        this.searchOps = new ElasticsearchV7SearchClient(this);
+        this.writeOps = new ElasticsearchV7IndexWriter(this);
     }
 
     /** 供测试观察。 */
