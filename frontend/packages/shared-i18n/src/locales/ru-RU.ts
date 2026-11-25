@@ -2298,7 +2298,7 @@ export default {
     }
   },
   error: {
-    networkError: 'Ошибка сети, проверьте подключение',
+    networkError: 'Не удалось подключиться к сервису. Проверьте соединение или повторите позже.',
     invalidCredentials: 'Неверное имя пользователя или пароль',
     tokenRefreshFailed: 'Не удалось обновить токен',
     pleaseRelogin: 'Пожалуйста, войдите снова',
@@ -2365,9 +2365,6 @@ export default {
     retry: 'Повторить',
     versionLabel: 'Версия приложения',
     versionDescription: 'Версия backend-сервиса',
-    frontendVersionLabel: 'Версия UI',
-    frontendVersionDescription: 'Версия консоли администратора',
-    versionMismatch: 'Не совпадает с версией приложения',
     buildTimeLabel: 'Время сборки',
     buildTimeDescription: 'Время, когда система была собрана',
     javaVersionLabel: 'Версия Java',

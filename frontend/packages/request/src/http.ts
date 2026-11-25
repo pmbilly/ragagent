@@ -220,6 +220,15 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
         }
       }
 
+      // 网关/重启窗口：nginx 502/503/504 的错误体通常是 HTML，直接透出会把整段
+      // HTML 当成 toast 文案；统一按「服务不可达」提示。
+      if ([502, 503, 504].includes(error.response.status)) {
+        return Promise.reject(withHttpStatus({
+          status: error.response.status,
+          message: t('error.networkError'),
+        }, error.response.status))
+      }
+
       // Nginx 413 Request Entity Too Large
       const ERR_ENTITY_TOO_LARGE = 413
       if (error.response.status === ERR_ENTITY_TOO_LARGE) {

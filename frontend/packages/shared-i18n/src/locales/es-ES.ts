@@ -3200,9 +3200,6 @@ export default {
     retry: 'Reintentar',
     versionLabel: 'Versión de la aplicación',
     versionDescription: 'Versión del servicio backend',
-    frontendVersionLabel: 'Versión de la UI',
-    frontendVersionDescription: 'Versión de la consola de administración',
-    versionMismatch: 'No coincide con la versión de la aplicación',
     buildTimeLabel: 'Hora de build',
     buildTimeDescription: 'Hora en que se compiló el sistema',
     javaVersionLabel: 'Versión de Java',
@@ -3779,7 +3776,7 @@ export default {
     }
   },
   error: {
-    networkError: 'Error de red, por favor revisa tu conexión',
+    networkError: 'No se puede conectar al servicio. Comprueba tu conexión o inténtalo más tarde.',
     invalidCredentials: 'Nombre de usuario o contraseña inválidos',
     tokenRefreshFailed: 'Error al refrescar el token',
     pleaseRelogin: 'Por favor inicia sesión de nuevo',

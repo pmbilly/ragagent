@@ -736,7 +736,7 @@ const loadAllModels = async (force = false) => {
     allModels.value = chatResources.allModels || []
   } catch (error) {
     console.error('Failed to load model list:', error)
-    MessagePlugin.error(t('knowledgeEditor.messages.loadModelsFailed'))
+    MessagePlugin.error((error as { message?: string })?.message || t('knowledgeEditor.messages.loadModelsFailed'))
     allModels.value = []
   }
 }

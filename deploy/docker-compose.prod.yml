@@ -72,6 +72,8 @@ services:
       OCR_MAX_IMAGE_SIDE: ${OCR_MAX_IMAGE_SIDE:-1600}
       RETRIEVE_DRIVER: postgres
       SERVER_PORT: "8080"
+      # 页面「应用版本」的唯一来源：服务器 .env 手动维护，容器重建即生效（无需重建镜像）。
+      RAGAGENT_SYSTEM_VERSION: ${APP_VERSION:-latest}
       LOCAL_STORAGE_BASE_DIR: /app/data/files
       # 公网地址：把 local:// / resource:// 引用签成可外链的 /r/{token}（IM 发图、对外分享依赖它）
       APP_EXTERNAL_URL: ${APP_EXTERNAL_URL:-}

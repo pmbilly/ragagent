@@ -12,7 +12,12 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BUILD="$ROOT/deploy/.build"
 PLATFORM=${PLATFORM:-linux/amd64}
-VERSION=${VERSION:-$(git -C "$ROOT" rev-parse --short HEAD)}
+# 版本口径：显式 VERSION > 本机 .env 的 APP_VERSION（与页面展示同源）> git 短 sha。
+ENV_APP_VERSION=""
+if [ -f "$ROOT/.env" ]; then
+  ENV_APP_VERSION=$(grep -m1 '^APP_VERSION=' "$ROOT/.env" | cut -d= -f2- | tr -d '\r' | sed 's/[[:space:]]*$//')
+fi
+VERSION=${VERSION:-${ENV_APP_VERSION:-$(git -C "$ROOT" rev-parse --short HEAD)}}
 # 构建时间随镜像烘焙：页面「版本信息」显示的是这枚镜像的构建时间，不是容器启动时间。
 BUILD_TIME=${BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 

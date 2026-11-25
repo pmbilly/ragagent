@@ -66,6 +66,9 @@ export JWT_SECRET="${JWT_SECRET:-java-e2e-jwt-secret-key-0123456789abcdef}"
 export LOCAL_STORAGE_BASE_DIR="${LOCAL_STORAGE_BASE_DIR:-$(env_value LOCAL_STORAGE_BASE_DIR)}"
 export LOCAL_STORAGE_BASE_DIR="${LOCAL_STORAGE_BASE_DIR:-${HOME}/ragagent-data/files}"
 
+# 页面「应用版本」：手动维护在 .env；未配置时由 java-server-up.sh 回落到 git 短 sha。
+export APP_VERSION="${APP_VERSION:-$(env_value APP_VERSION)}"
+
 # Langfuse 可观测（B228 自建栈起）。**不注入 = 静默 disabled**：启动日志只有一行
 # "[Langfuse] disabled (no LANGFUSE_PUBLIC_KEY/SECRET_KEY)"，之后所有链路都无记录
 # ⇒ 走查/调试时表现为"明明提了问，Langfuse 里什么都没有"（2026-10-12 实测踩到）。

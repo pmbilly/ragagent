@@ -22,49 +22,14 @@
 
     <!-- Content -->
     <div v-else class="settings-group">
-      <!-- System version -->
+      <!-- Application version：只显示手动维护的版本号 -->
       <div class="setting-row">
         <div class="setting-info">
           <label>{{ $t('system.versionLabel') }}</label>
           <p class="desc">{{ $t('system.versionDescription') }}</p>
         </div>
         <div class="setting-control">
-          <span class="info-value">
-              {{ systemInfo?.version || $t('system.unknown') }}
-              <t-tag
-                v-if="systemInfo?.edition"
-                :theme="systemInfo.edition === 'lite' ? 'primary' : 'default'"
-                variant="light"
-                size="small"
-                style="margin-left: 8px;"
-              >{{ systemInfo.edition === 'lite' ? 'Lite' : 'Standard' }}</t-tag>
-              <span v-if="systemInfo?.commitId" class="commit-info">
-                ({{ systemInfo.commitId }})
-              </span>
-          </span>
-        </div>
-      </div>
-
-      <!-- Frontend version -->
-      <div class="setting-row">
-        <div class="setting-info">
-          <label>{{ $t('system.frontendVersionLabel') }}</label>
-          <p class="desc">{{ $t('system.frontendVersionDescription') }}</p>
-        </div>
-        <div class="setting-control">
-          <span class="info-value">
-            {{ frontendVersion }}
-            <t-tag
-              v-if="systemInfo?.version && systemInfo.version !== 'unknown' && frontendVersion !== 'unknown' && systemInfo.version !== frontendVersion"
-              theme="warning"
-              variant="light"
-              size="small"
-              style="margin-left: 8px;"
-            >{{ $t('system.versionMismatch') }}</t-tag>
-            <span v-if="frontendCommit && frontendCommit !== 'unknown'" class="commit-info">
-              ({{ frontendCommit }})
-            </span>
-          </span>
+          <span class="info-value">{{ systemInfo?.version || $t('system.unknown') }}</span>
         </div>
       </div>
 

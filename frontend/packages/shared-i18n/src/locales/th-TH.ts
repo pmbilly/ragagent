@@ -3200,9 +3200,6 @@ export default {
     retry: 'ลองอีกครั้ง',
     versionLabel: 'เวอร์ชันแอป',
     versionDescription: 'เวอร์ชันของบริการแบ็กเอนด์',
-    frontendVersionLabel: 'เวอร์ชัน UI',
-    frontendVersionDescription: 'เวอร์ชันของคอนโซลผู้ดูแลระบบ',
-    versionMismatch: 'ไม่ตรงกับเวอร์ชันแอป',
     buildTimeLabel: 'เวลาบิลด์',
     buildTimeDescription: 'เวลาที่ระบบถูกบิลด์',
     javaVersionLabel: 'เวอร์ชัน Java',
@@ -3779,7 +3776,7 @@ export default {
     }
   },
   error: {
-    networkError: 'ข้อผิดพลาดเครือข่าย กรุณาตรวจสอบการเชื่อมต่อของคุณ',
+    networkError: 'ไม่สามารถเชื่อมต่อบริการได้ โปรดตรวจสอบการเชื่อมต่อหรือลองใหม่ภายหลัง',
     invalidCredentials: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
     tokenRefreshFailed: 'รีเฟรชโทเค็นไม่สำเร็จ',
     pleaseRelogin: 'กรุณาเข้าสู่ระบบอีกครั้ง',

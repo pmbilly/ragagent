@@ -2300,7 +2300,7 @@ export default {
     }
   },
   error: {
-    networkError: '网络错误，请检查您的网络连接',
+    networkError: '无法连接服务，请检查网络或稍后重试',
     invalidCredentials: '用户名或密码错误',
     tokenRefreshFailed: 'Token刷新失败',
     pleaseRelogin: '请重新登录',
@@ -2367,9 +2367,6 @@ export default {
     retry: '重试',
     versionLabel: '应用版本',
     versionDescription: '当前后端服务的版本号',
-    frontendVersionLabel: 'UI 版本',
-    frontendVersionDescription: '当前管理后台界面的版本号',
-    versionMismatch: '与应用版本不一致',
     buildTimeLabel: '构建时间',
     buildTimeDescription: '系统构建的时间',
     javaVersionLabel: 'Java 版本',

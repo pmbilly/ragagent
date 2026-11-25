@@ -3200,9 +3200,6 @@ export default {
     retry: '重試',
     versionLabel: '應用程式版本',
     versionDescription: '目前後端服務的版本號',
-    frontendVersionLabel: 'UI 版本',
-    frontendVersionDescription: '目前管理後台介面的版本號',
-    versionMismatch: '與應用程式版本不符',
     buildTimeLabel: '建置時間',
     buildTimeDescription: '系統建置的時間',
     javaVersionLabel: 'Java 版本',
@@ -3779,7 +3776,7 @@ export default {
     }
   },
   error: {
-    networkError: '網絡錯誤，請檢查您的連接',
+    networkError: '無法連接服務，請檢查網絡或稍後再試',
     invalidCredentials: '使用者名稱或密碼錯誤',
     tokenRefreshFailed: '權杖重新整理失敗',
     pleaseRelogin: '請重新登入',

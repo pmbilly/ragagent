@@ -1193,7 +1193,7 @@ const loadOllamaModels = async () => {
     ollamaModelList.value = models
   } catch (error) {
     console.error(t('model.editor.loadModelListFailed'), error)
-    MessagePlugin.error(t('model.editor.loadModelListFailed'))
+    MessagePlugin.error((error as { message?: string })?.message || t('model.editor.loadModelListFailed'))
   } finally {
     loadingOllamaModels.value = false
   }

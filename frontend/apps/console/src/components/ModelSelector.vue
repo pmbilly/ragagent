@@ -145,7 +145,7 @@ const loadModels = async () => {
     models.value = filterModelsByType(chatResources.allModels, props.modelType)
   } catch (error) {
     console.error(t('model.loadFailed'), error)
-    MessagePlugin.error(t('model.loadFailed'))
+    MessagePlugin.error((error as { message?: string })?.message || t('model.loadFailed'))
     models.value = []
   } finally {
     loading.value = false

@@ -61,8 +61,10 @@ RUN_DIR="${HOME}/.ragagent/run"
 mkdir -p "${RUN_DIR}"
 cp -f backend/app/target/app-0.0.1-SNAPSHOT.jar "${RUN_DIR}/app.jar"
 
-# dev 版本口径与部署一致：git 短 sha + 本次构建时刻；显式 env 优先。
-export RAGAGENT_SYSTEM_VERSION="${RAGAGENT_SYSTEM_VERSION:-$(git -C "${RAGAGENT_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)}"
+# 页面「应用版本」取 .env 的 APP_VERSION（手动维护）；未配置时回落 git 短 sha。
+DEV_COMMIT="$(git -C "${RAGAGENT_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+export RAGAGENT_SYSTEM_VERSION="${RAGAGENT_SYSTEM_VERSION:-${APP_VERSION:-${DEV_COMMIT}}}"
+export RAGAGENT_SYSTEM_COMMIT_ID="${RAGAGENT_SYSTEM_COMMIT_ID:-${DEV_COMMIT}}"
 export RAGAGENT_SYSTEM_BUILD_TIME="${RAGAGENT_SYSTEM_BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 
 SERVER_PORT="${JAVA_PORT}" \

@@ -487,7 +487,7 @@ const loadModels = async () => {
     chatResources.replaceModels(models)
   } catch (error: any) {
     console.error('加载模型列表失败:', error)
-    MessagePlugin.error(error.message)
+    MessagePlugin.error(error?.message || t('model.loadFailed'))
   } finally {
     loading.value = false
   }

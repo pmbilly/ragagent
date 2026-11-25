@@ -16,7 +16,8 @@
               <div class="sidebar-header">
                 <h2 class="sidebar-title">{{ $t('general.settings') }}</h2>
               </div>
-              <div class="settings-nav">
+              <div class="settings-nav" :class="{ 'is-scrolling': navScrolling }"
+                @scroll.passive="markScrolling('nav')">
                 <template v-for="group in navGroups" :key="group.key">
                   <div class="nav-group-title">{{ group.label }}</div>
                   <template v-for="item in group.items" :key="item.key">
@@ -59,9 +60,10 @@
             </div>
 
             <!-- 右侧内容区域 -->
-            <div class="settings-content">
+            <div class="settings-content" :class="{ 'is-scrolling': contentScrolling }"
+              @scroll.passive="markScrolling('content')">
               <div class="content-wrapper" :class="{
-                'content-wrapper--wide': currentSection === 'members',
+                'content-wrapper--wide': currentSection === 'members' || currentSection === 'customers',
                 'content-wrapper--full': SYSTEM_ADMIN_SECTIONS.has(currentSection) || isIntegrationSection(currentSection),
               }">
                 <!-- 角色不允许访问当前 section（deep-link 进来 / 跨空间切换后角色降级）—— 优先于具体 section 渲染。
@@ -254,6 +256,24 @@ const deploymentCapabilities = useDeploymentCapabilitiesStore()
 const { t } = useI18n()
 
 const currentSection = ref<string>('general')
+
+// 两侧滚动条：滚动时显形，停止 1 秒后自动隐藏。
+const navScrolling = ref(false)
+const contentScrolling = ref(false)
+let navScrollTimer: ReturnType<typeof setTimeout> | null = null
+let contentScrollTimer: ReturnType<typeof setTimeout> | null = null
+
+function markScrolling(which: 'nav' | 'content') {
+  if (which === 'nav') {
+    navScrolling.value = true
+    if (navScrollTimer) clearTimeout(navScrollTimer)
+    navScrollTimer = setTimeout(() => { navScrolling.value = false }, 1000)
+    return
+  }
+  contentScrolling.value = true
+  if (contentScrollTimer) clearTimeout(contentScrollTimer)
+  contentScrollTimer = setTimeout(() => { contentScrolling.value = false }, 1000)
+}
 const currentSubSection = ref<string>('')
 const expandedMenus = ref<string[]>([])
 
@@ -604,6 +624,8 @@ watch(currentSection, () => {
 onUnmounted(() => {
   window.removeEventListener('keydown', handleEscape)
   window.removeEventListener('settings-nav', handleSettingsNav as EventListener)
+  if (navScrollTimer) clearTimeout(navScrollTimer)
+  if (contentScrollTimer) clearTimeout(contentScrollTimer)
 })
 </script>
 
@@ -834,20 +856,20 @@ onUnmounted(() => {
   // descriptions without the form fields stretching to the full
   // panel width — which would look stranger than a small gutter.
   max-width: 760px;
-  padding: 32px 36px 40px;
+  padding: 36px 36px 40px;
 
   /* 成员 / 审计表格列多，600px 会把操作列挤到贴边；铺满右侧内容列更稳。 */
   &--wide {
     max-width: none;
     width: 100%;
-    padding: 32px 36px 40px;
+    padding: 36px 36px 40px;
     box-sizing: border-box;
   }
 
   &--full {
     max-width: none;
     width: 100%;
-    padding: 32px 36px 40px;
+    padding: 36px 36px 40px;
     box-sizing: border-box;
   }
 }
@@ -890,35 +912,42 @@ onUnmounted(() => {
   opacity: 0;
 }
 
-/* 滚动条样式 */
+/* 滚动条：默认透明，滚动时显形，停止 1 秒后由 is-scrolling 类隐藏 */
+.settings-nav,
+.settings-content {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.settings-nav.is-scrolling,
+.settings-content.is-scrolling {
+  scrollbar-color: var(--td-gray-color-5) transparent;
+}
+
 .settings-nav::-webkit-scrollbar,
 .settings-content::-webkit-scrollbar {
   width: 6px;
 }
 
-.settings-nav::-webkit-scrollbar-track {
-  background: var(--td-bg-color-secondarycontainer);
-}
-
-.settings-nav::-webkit-scrollbar-thumb {
-  background: var(--td-gray-color-5);
-  border-radius: 3px;
-}
-
-.settings-nav::-webkit-scrollbar-thumb:hover {
-  background: var(--td-gray-color-6);
-}
-
+.settings-nav::-webkit-scrollbar-track,
 .settings-content::-webkit-scrollbar-track {
-  background: var(--td-bg-color-container);
+  background: transparent;
 }
 
+.settings-nav::-webkit-scrollbar-thumb,
 .settings-content::-webkit-scrollbar-thumb {
-  background: var(--td-gray-color-5);
+  background: transparent;
   border-radius: 3px;
+  transition: background-color 0.2s ease;
 }
 
-.settings-content::-webkit-scrollbar-thumb:hover {
+.settings-nav.is-scrolling::-webkit-scrollbar-thumb,
+.settings-content.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--td-gray-color-5);
+}
+
+.settings-nav.is-scrolling::-webkit-scrollbar-thumb:hover,
+.settings-content.is-scrolling::-webkit-scrollbar-thumb:hover {
   background: var(--td-gray-color-6);
 }
 

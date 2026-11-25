@@ -3200,9 +3200,6 @@ export default {
     retry: 'Retry',
     versionLabel: 'App Version',
     versionDescription: 'Version of the backend service',
-    frontendVersionLabel: 'UI Version',
-    frontendVersionDescription: 'Version of the admin console',
-    versionMismatch: 'Mismatch with app version',
     buildTimeLabel: 'Build Time',
     buildTimeDescription: 'Time when the system was built',
     javaVersionLabel: 'Java Version',
@@ -3779,7 +3776,7 @@ export default {
     }
   },
   error: {
-    networkError: 'Network error, please check your connection',
+    networkError: 'Unable to reach the service. Check your connection or try again later.',
     invalidCredentials: 'Invalid username or password',
     tokenRefreshFailed: 'Token refresh failed',
     pleaseRelogin: 'Please log in again',
