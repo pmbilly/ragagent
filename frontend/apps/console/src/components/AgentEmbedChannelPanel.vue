@@ -526,6 +526,7 @@ import {
   buildSecureWidgetSnippet,
   buildSecureIframeSnippet,
   buildSecureServerNodeExample,
+  buildSecureHostPageExample,
   buildSecureServerGoExample,
   getEmbedChannelStats,
   clearEmbedStoredChatSession,
@@ -578,7 +579,7 @@ const originsError = ref('')
  *  登录模式非 anonymous 时公开凭据置灰（服务端同样拒绝，见 EmbedAccessPolicy）。 */
 const embedFormMode = ref<'floating' | 'inline'>('floating')
 const credMode = ref<'public' | 'secure'>('public')
-const secureServerLangTab = ref<'node' | 'go'>('node')
+const secureServerLangTab = ref<'page' | 'node' | 'go'>('page')
 const sessionStats = ref<Record<string, number>>({})
 const agents = ref<CustomAgent[]>([])
 const createAgentId = ref('')
@@ -945,16 +946,20 @@ const secureSnippet = (ch: EmbedChannel) => {
 const secureServerExample = computed(() => {
   const ch = drawerChannel.value
   if (!ch) return ''
+  if (secureServerLangTab.value === 'page') {
+    return buildSecureHostPageExample(ch.id)
+  }
   return secureServerLangTab.value === 'go'
     ? buildSecureServerGoExample(ch.id)
     : buildSecureServerNodeExample(ch.id)
 })
 
-const secureServerCodeLabel = computed(() =>
-  secureServerLangTab.value === 'go'
+const secureServerCodeLabel = computed(() => {
+  if (secureServerLangTab.value === 'page') return t('embedPublish.tabServerPage')
+  return secureServerLangTab.value === 'go'
     ? t('embedPublish.tabServerGo')
-    : t('embedPublish.tabServerNode'),
-)
+    : t('embedPublish.tabServerNode')
+})
 
 const drawerSnippet = computed(() => {
   const ch = drawerChannel.value

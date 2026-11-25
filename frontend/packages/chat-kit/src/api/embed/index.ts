@@ -900,6 +900,43 @@ export function buildSecureServerNodeExample(channelId: string, opts?: { baseUrl
   ].join('\n')
 }
 
+/**
+ * 宿主页面（前端）接入示例：装载器 script + 登录/登出联动。
+ * 与后端取令牌端点示例（buildSecureServerNodeExample / Go）配对使用——
+ * 身份模式下宿主页面必须处理 login_requested，并在登录/登出时调用
+ * refreshIdentity() / logout()。
+ */
+export function buildSecureHostPageExample(channelId: string, opts?: { baseUrl?: string }) {
+  const base = safeBaseUrl(opts?.baseUrl)
+  return [
+    `<!-- 宿主页面：引入装载器（浮窗）；页面不持有任何长期凭据。 -->`,
+    `<script src="${escapeHtmlAttr(`${base}/ragagent-widget.js`)}"`,
+    `        data-channel="${escapeHtmlAttr(channelId)}"`,
+    `        data-token-endpoint="/api/embed-token"></script>`,
+    ``,
+    `<script>`,
+    `  // 登录成功后（你的登录流程完成时）：让挂件换发带身份的票`,
+    `  // RagAgent.refreshIdentity();`,
+    ``,
+    `  // 登出后：清掉挂件里的会话与身份`,
+    `  // RagAgent.logout();`,
+    ``,
+    `  // 身份模式（required）：未登录访客在挂件里点「去登录」时会触发——`,
+    `  // 宿主在这里打开自己的登录界面。`,
+    `  window.addEventListener('message', (e) => {`,
+    `    if (e.data && e.data.type === 'login_requested') {`,
+    `      location.href = '/login?redirect=' + encodeURIComponent(location.pathname);`,
+    `    }`,
+    `  });`,
+    ``,
+    `  // 可选事件`,
+    `  window.RagAgent.on('ready', () => console.log('widget ready'));`,
+    `  window.RagAgent.on('message_sent', (e) => console.log('sent', e.sessionId));`,
+    `  window.RagAgent.on('message_received', (e) => console.log('received', e.sessionId));`,
+    `</script>`,
+  ].join('\n')
+}
+
 export function buildSecureServerGoExample(channelId: string, opts?: { baseUrl?: string }) {
   const base = safeBaseUrl(opts?.baseUrl)
   const exchangeUrl = `${base}/api/v1/embed/${channelId}/exchange`
