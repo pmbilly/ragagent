@@ -16,6 +16,7 @@ import com.ragagent.datasource.domain.connector.ConnectorException;
 import com.ragagent.datasource.domain.connector.StreamHandler;
 import com.ragagent.datasource.domain.connector.StreamingConnector;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
+import java.lang.reflect.Method;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ final class DataSourceSyncExecutor {
      */
     private void processSyncStreaming(StreamingConnector sc, DataSource ds, SyncLog syncLog,
                                       DataSourceConfig config, DataSourceSyncPayload payload,
-                                      boolean wasPaused, DataSourceSupport.ActivityTask activityTask) {
+                                      boolean wasPaused, DataSourceSyncAuditWriter.ActivityTask activityTask) {
         if (!service.tenantService.exists(ds.getTenantId())) {
             log.error("[datasource] failed to get tenant info");
             service.resultOps.updateSyncRunResult(ds, syncLog, new SyncResult(), null,
@@ -59,7 +60,7 @@ final class DataSourceSyncExecutor {
             throw new DataSourceException("tenant not found");
         }
 
-        List<String> autoTagIds = service.support.resolveAutoTagIds(ds);
+        List<String> autoTagIds = resolveAutoTagIds(ds);
 
         boolean forceFull = payload.forceFull()
                 || DataSourceConstants.SYNC_MODE_FULL.equals(ds.getSyncMode());
@@ -97,7 +98,7 @@ final class DataSourceSyncExecutor {
         }
 
         com.fasterxml.jackson.databind.JsonNode resultJson = result.toJSON();
-        String allFailed = DataSourceSyncResultOps.allFetchedItemsFailedError(result);
+        String allFailed = DataSourceSyncResultService.allFetchedItemsFailedError(result);
         if (allFailed != null) {
             log.error("[datasource] streaming sync failed while processing fetched items: {}", allFailed);
             service.resultOps.updateSyncRunResult(ds, syncLog, result, resultJson,
@@ -263,7 +264,7 @@ final class DataSourceSyncExecutor {
     void handle(DataSourceSyncPayload payload) {
         // 发起人空串 = 系统任务；审计 details 带上 trigger。
         // ⚠️ 进程内队列拿不到任务 ID → task_id 缺席（已记入类注释）。
-        DataSourceSupport.ActivityTask activityTask = new DataSourceSupport.ActivityTask("", payload.trigger());
+        DataSourceSyncAuditWriter.ActivityTask activityTask = new DataSourceSyncAuditWriter.ActivityTask("", payload.trigger());
 
         log.info("[datasource] processing data source sync: ds={} syncLog={}",
                 payload.dataSourceId(), payload.syncLogId());
@@ -283,7 +284,7 @@ final class DataSourceSyncExecutor {
                 syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_CANCELED);
                 syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
                 syncLog.setErrorMessage("data source has been deleted");
-                service.support.bestEffortUpdateLog(syncLog);
+                service.auditWriter.bestEffortUpdateLog(syncLog);
             }
             return;
         }
@@ -303,7 +304,7 @@ final class DataSourceSyncExecutor {
             syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_CANCELED);
             syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
             syncLog.setErrorMessage("knowledge base has been deleted");
-            service.support.bestEffortUpdateLog(syncLog);
+            service.auditWriter.bestEffortUpdateLog(syncLog);
             return;
         }
         if (!Objects.equals(kb.getTenantId(), ds.getTenantId())) {
@@ -322,12 +323,12 @@ final class DataSourceSyncExecutor {
             syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_FAILED);
             syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
             syncLog.setErrorMessage("Connector not found: " + ds.getType());
-            service.support.bestEffortUpdateLog(syncLog);
+            service.auditWriter.bestEffortUpdateLog(syncLog);
             if (!wasPaused) {
                 ds.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_ERROR);
             }
             ds.setErrorMessage(syncLog.getErrorMessage());
-            service.support.bestEffortUpdate(ds);
+            service.auditWriter.bestEffortUpdate(ds);
             throw e;
         }
 
@@ -345,17 +346,17 @@ final class DataSourceSyncExecutor {
             syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_FAILED);
             syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
             syncLog.setErrorMessage("Invalid configuration: invalid configuration");
-            service.support.bestEffortUpdateLog(syncLog);
+            service.auditWriter.bestEffortUpdateLog(syncLog);
             if (!wasPaused) {
                 ds.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_ERROR);
             }
             ds.setErrorMessage(syncLog.getErrorMessage());
-            service.support.bestEffortUpdate(ds);
+            service.auditWriter.bestEffortUpdate(ds);
             return;
         }
         // 把 KB 的多模态/VLM 开关透给连接器——它据此决定要不要抽内嵌图片做 OCR。
         // **从不落库**（DataSourceConfig 上该字段是 @JsonIgnore）。
-        config.setMultimodalEnabled(DataSourceSupport.isMultimodalEnabled(kb));
+        config.setMultimodalEnabled(isMultimodalEnabled(kb));
 
         if (connector instanceof StreamingConnector sc) {
             processSyncStreaming(sc, ds, syncLog, config, payload, wasPaused, activityTask);
@@ -400,12 +401,12 @@ final class DataSourceSyncExecutor {
             syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_FAILED);
             syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
             syncLog.setErrorMessage("Fetch failed: " + fetchErr.getMessage());
-            service.support.bestEffortUpdateLog(syncLog);
+            service.auditWriter.bestEffortUpdateLog(syncLog);
             if (!wasPaused) {
                 ds.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_ERROR);
             }
             ds.setErrorMessage(syncLog.getErrorMessage());
-            service.support.bestEffortUpdate(ds);
+            service.auditWriter.bestEffortUpdate(ds);
             throw fetchErr;
         }
 
@@ -417,17 +418,17 @@ final class DataSourceSyncExecutor {
             syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_FAILED);
             syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
             syncLog.setErrorMessage("Failed to get tenant info: tenant not found");
-            service.support.bestEffortUpdateLog(syncLog);
+            service.auditWriter.bestEffortUpdateLog(syncLog);
             if (!wasPaused) {
                 ds.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_ERROR);
             }
             ds.setErrorMessage(syncLog.getErrorMessage());
-            service.support.bestEffortUpdate(ds);
+            service.auditWriter.bestEffortUpdate(ds);
             throw new DataSourceException("tenant not found");
         }
         // tenant 作为参数传给知识库写入路径（KnowledgeBridge 显式收租户），不放 ThreadLocal。
 
-        List<String> autoTagIds = service.support.resolveAutoTagIds(ds);
+        List<String> autoTagIds = resolveAutoTagIds(ds);
 
         if (items != null) {
             for (FetchedItem item : items) {
@@ -439,7 +440,7 @@ final class DataSourceSyncExecutor {
         }
 
         com.fasterxml.jackson.databind.JsonNode resultJson = result.toJSON();
-        String allFailed = DataSourceSyncResultOps.allFetchedItemsFailedError(result);
+        String allFailed = DataSourceSyncResultService.allFetchedItemsFailedError(result);
         if (allFailed != null) {
             log.error("[datasource] data source sync failed while processing fetched items: {}", allFailed);
             service.resultOps.updateSyncRunResult(ds, syncLog, result, resultJson,
@@ -485,4 +486,36 @@ final class DataSourceSyncExecutor {
                 payload.dataSourceId(), syncLog.getItemsCreated(), syncLog.getItemsUpdated(),
                 syncLog.getItemsDeleted());
     }
+    /** KB 的多模态开关：缺失时等价于 false。 */
+    private static boolean isMultimodalEnabled(KnowledgeBaseRowView kb) {
+        try {
+            Method m = kb.getClass().getMethod("isMultimodalEnabled");
+            Object v = m.invoke(kb);
+            return v instanceof Boolean b && b;
+        } catch (ReflectiveOperationException e) {
+            // KB 没有 VLM 配置入口 → 等价于"没开多模态"（连接器因此不抽图片）
+            return false;
+        }
+    }
+
+    /**
+     * 找/建本次数据源的自动标签。
+     *
+     * <p><b>标签失败不致命</b>：同步照常进行、条目只是没有标签。</p>
+     */
+    private List<String> resolveAutoTagIds(DataSource ds) {
+        List<String> autoTagIds = new ArrayList<>();
+        try {
+            String tagId = service.autoTagProvider.findOrCreateTagId(ds.getKnowledgeBaseId(), ds.getName());
+            if (tagId != null) {
+                autoTagIds.add(tagId);
+                log.info("[datasource] using auto-tag \"{}\" (id={}) for data source sync",
+                        ds.getName(), tagId);
+            }
+        } catch (RuntimeException e) {
+            log.warn("[datasource] failed to find/create auto-tag \"{}\" (proceeding without tag)", ds.getName(), e);
+        }
+        return autoTagIds;
+    }
+
 }

@@ -7,9 +7,9 @@ import com.ragagent.datasource.connector.feishu.core.DocxFetcher;
 import com.ragagent.datasource.connector.feishu.core.FeishuApiTypes;
 import com.ragagent.datasource.connector.feishu.core.FeishuApiTypes.DriveFile;
 import com.ragagent.datasource.connector.feishu.core.FeishuClient;
+import com.ragagent.datasource.connector.feishu.core.FeishuContentTypeResolver;
 import com.ragagent.datasource.connector.feishu.core.FeishuCursorCodec;
 import com.ragagent.datasource.connector.feishu.core.FeishuRegion;
-import com.ragagent.datasource.connector.feishu.core.FeishuSupport;
 import com.ragagent.datasource.connector.feishu.core.FeishuTestServer;
 import com.ragagent.datasource.connector.feishu.core.FeishuTestSupport;
 import com.ragagent.datasource.connector.feishu.core.SyncEngine;
@@ -418,7 +418,7 @@ class DriveConnectorTest {
     void fetchStreamDocxBlocksMultiItem() {
         DocxFetcher.parseMode = () -> "blocks";
         String attToken = "ft-drv-att";
-        byte[] attContent = repeat("x", FeishuSupport.MIN_ATTACHMENT_BYTES + 1);
+        byte[] attContent = repeat("x", FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES + 1);
 
         folders.put("folder1", List.of(fileJson("fdoc1", "Drive Doc", "docx", "folder1", "500")));
         server.handle("/open-apis/docx/v1/documents/fdoc1/blocks", (ex, body) ->

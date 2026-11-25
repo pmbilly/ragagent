@@ -20,14 +20,14 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link FeishuClient} 回引以借用其请求能力；本类不得独立实例化。</p>
  */
-final class FeishuDriveOps {
+final class FeishuDriveClient {
 
-    private static final Logger log = LoggerFactory.getLogger(FeishuDriveOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FeishuDriveClient.class);
 
-    private final FeishuClient client;
+    private final FeishuTransport transport;
 
-    FeishuDriveOps(FeishuClient client) {
-        this.client = client;
+    FeishuDriveClient(FeishuTransport transport) {
+        this.transport = transport;
     }
 
     /**
@@ -42,14 +42,14 @@ final class FeishuDriveOps {
                     + "(root folder is not paginated and does not return shortcuts)");
         }
 
-        String path = "/open-apis/drive/v1/files?folder_token=" + FeishuSupport.queryEscape(folderToken);
+        String path = "/open-apis/drive/v1/files?folder_token=" + FeishuRequestCodec.queryEscape(folderToken);
         path += "&page_size=200"; // 上限
         path += "&order_by=EditedTime&direction=DESC";
         if (pageToken != null && !pageToken.isEmpty()) {
-            path += "&page_token=" + FeishuSupport.queryEscape(pageToken);
+            path += "&page_token=" + FeishuRequestCodec.queryEscape(pageToken);
         }
 
-        DriveFileListResponse resp = client.doRequest("GET", path, null, DriveFileListResponse.class);
+        DriveFileListResponse resp = transport.doRequest("GET", path, null, DriveFileListResponse.class);
         if (resp == null || resp.code() != 0) {
             int code = resp == null ? -1 : resp.code();
             String msg = resp == null ? "" : resp.msg();
@@ -71,8 +71,8 @@ final class FeishuDriveOps {
         if (folderToken == null || folderToken.isEmpty()) {
             throw new ConnectorException("root folder not supported; specify a concrete folder_token");
         }
-        String path = "/open-apis/drive/explorer/v2/folder/" + FeishuSupport.queryEscape(folderToken) + "/meta";
-        DriveFolderMetaResponse resp = client.doRequest("GET", path, null, DriveFolderMetaResponse.class);
+        String path = "/open-apis/drive/explorer/v2/folder/" + FeishuRequestCodec.queryEscape(folderToken) + "/meta";
+        DriveFolderMetaResponse resp = transport.doRequest("GET", path, null, DriveFolderMetaResponse.class);
         if (resp == null || resp.code() != 0) {
             int code = resp == null ? -1 : resp.code();
             String msg = resp == null ? "" : resp.msg();
@@ -114,14 +114,14 @@ final class FeishuDriveOps {
         Set<String> visited = new HashSet<>();
         List<DriveFile> all = new ArrayList<>();
         List<DriveFileListFailure> failures = new ArrayList<>();
-        walkDriveFolder(client, folderToken, visited, all, failures);
+        walkDriveFolder( folderToken, visited, all, failures);
         if (!failures.isEmpty()) {
             throw new PartialDriveFileListException(all, failures);
         }
         return all;
     }
 
-    private static void walkDriveFolder(FeishuClient client, String folderToken, Set<String> visited,
+    private void walkDriveFolder(String folderToken, Set<String> visited,
                                         List<DriveFile> all, List<DriveFileListFailure> failures) {
         if (visited.contains(folderToken)) {
             return;
@@ -130,7 +130,7 @@ final class FeishuDriveOps {
 
         List<DriveFile> files;
         try {
-            files = client.listDriveFilesAllPages(folderToken);
+            files = listDriveFilesAllPages(folderToken);
         } catch (RuntimeException e) {
             RuntimeException wrapped = new ConnectorException(
                     "list children of " + folderToken + ": " + e.getMessage(), e);
@@ -141,7 +141,7 @@ final class FeishuDriveOps {
 
         for (DriveFile f : files) {
             switch (f.getType()) {
-                case "folder" -> walkDriveFolder(client, f.getToken(), visited, all, failures);
+                case "folder" -> walkDriveFolder( f.getToken(), visited, all, failures);
                 case "shortcut" -> {
                     DriveShortcutInfo info = f.getShortcutInfo();
                     if (info != null && info.targetToken() != null && !info.targetToken().isEmpty()) {

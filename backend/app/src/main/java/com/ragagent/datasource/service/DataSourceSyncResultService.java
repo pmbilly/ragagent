@@ -24,20 +24,20 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link DataSourceService} 回引以访问其仓储与共享常/工具；本类不得独立实例化。</p>
  */
-final class DataSourceSyncResultOps {
+final class DataSourceSyncResultService {
 
-    private static final Logger log = LoggerFactory.getLogger(DataSourceSyncResultOps.class);
+    private static final Logger log = LoggerFactory.getLogger(DataSourceSyncResultService.class);
 
     private final DataSourceRepository dsRepo;
     private final SyncLogRepository syncLogRepo;
-    private final DataSourceSupport support;
+    private final DataSourceSyncAuditWriter auditWriter;
 
-    DataSourceSyncResultOps(DataSourceRepository dsRepo,
+    DataSourceSyncResultService(DataSourceRepository dsRepo,
                             SyncLogRepository syncLogRepo,
-                            DataSourceSupport support) {
+                            DataSourceSyncAuditWriter auditWriter) {
         this.dsRepo = dsRepo;
         this.syncLogRepo = syncLogRepo;
-        this.support = support;
+        this.auditWriter = auditWriter;
     }
 
     /**
@@ -51,7 +51,7 @@ final class DataSourceSyncResultOps {
     void updateSyncRunResult(DataSource ds, SyncLog syncLog, SyncResult result,
                              com.fasterxml.jackson.databind.JsonNode resultJson,
                              String status, String errorMessage, boolean wasPaused,
-                             DataSourceSupport.ActivityTask activityTask) {
+                             DataSourceSyncAuditWriter.ActivityTask activityTask) {
         syncLog.setItemsTotal(result.getTotal());
         syncLog.setItemsCreated(result.getCreated());
         syncLog.setItemsUpdated(result.getUpdated());
@@ -93,9 +93,9 @@ final class DataSourceSyncResultOps {
         } else if (DataSourceConstants.SYNC_LOG_STATUS_PARTIAL.equals(status)) {
             outcome = AuditOutcome.PARTIAL;
         }
-        support.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(), action,
+        auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(), action,
                 "data_source", ds.getId(), outcome,
-                DataSourceSupport.mapOf("name", ds.getName(), "type", ds.getType(),
+                DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType(),
                         "syncLogId", syncLog.getId(),
                         "total", result.getTotal(), "created", result.getCreated(),
                         "updated", result.getUpdated(), "deleted", result.getDeleted(),

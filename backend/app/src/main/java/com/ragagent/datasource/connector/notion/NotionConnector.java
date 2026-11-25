@@ -85,7 +85,7 @@ public final class NotionConnector implements Connector {
     private final ClientFactory clientFactory;
 
     /** 抓取协作者（构造期装配）。 */
-    final NotionFetchOps fetchOps;
+    final NotionContentFetcher fetchOps;
 
     /** 构造（默认客户端工厂）。 */
     public NotionConnector() {
@@ -94,7 +94,7 @@ public final class NotionConnector implements Connector {
 
     public NotionConnector(ClientFactory clientFactory) {
         this.clientFactory = clientFactory;
-        this.fetchOps = new NotionFetchOps(this);
+        this.fetchOps = new NotionContentFetcher();
     }
 
     @Override
@@ -312,7 +312,7 @@ public final class NotionConnector implements Connector {
             log.debug("[Notion] changed: {} ({}, {})", page.title, page.id(), page.object());
             if (page.isDatabase()) {
                 // 数据库的增量：查记录、与 cursor 差分，只对真正变化的记录抓块内容
-                NotionFetchOps.DatabaseIncremental incremental = fetchOps.fetchDatabaseIncremental(
+                NotionContentFetcher.DatabaseIncremental incremental = fetchOps.fetchDatabaseIncremental(
                         client, page.id(), prevEditTimes, fetchVisited);
                 changedItems.addAll(incremental.items);
                 newEditTimes.putAll(incremental.recordEditTimes);
@@ -574,21 +574,6 @@ public final class NotionConnector implements Connector {
             return pid;
         }
         return "";
-    }
-
-    /**
-     * 取库/数据源元数据：先试
-     * {@code GET /v1/data_sources/{id}}（Search 返回的是 data_source ID），
-     * 失败再回落 {@code GET /v1/databases/{id}}（child_database 块给的是
-     * database ID）。
-     */
-    NotionDatabaseInfo getDatabaseOrDataSourceInfo(NotionClient client, String id) {
-        try {
-            NotionPage ds = client.getDataSourceInfo(id);
-            return new NotionDatabaseInfo(ds, id);
-        } catch (ConnectorException e) {
-            return client.getDatabaseInfo(id);
-        }
     }
 
     /**

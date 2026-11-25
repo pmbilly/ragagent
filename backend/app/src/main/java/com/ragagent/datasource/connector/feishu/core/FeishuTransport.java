@@ -148,12 +148,12 @@ final class FeishuTransport {
             String respBody = resp.bodyAsString();
             log.info("[Feishu] {} {} → status={} bodyLen={} body={}",
                     method, path, resp.status(), resp.body() == null ? 0 : resp.body().length,
-                    FeishuSupport.truncate(respBody, 1000));
+                    FeishuRequestCodec.truncate(respBody, 1000));
 
             if (resp.status() == 429) {
                 Duration wait = parseRetryAfter(resp.header("Retry-After"), backoffAt(attempt));
                 lastErr = new ConnectorException(
-                        "feishu rate limited: status=429 body=" + FeishuSupport.truncate(respBody, 500));
+                        "feishu rate limited: status=429 body=" + FeishuRequestCodec.truncate(respBody, 500));
                 if (attempt < FeishuClient.MAX_RETRIES) {
                     Connector.sleep(wait.toMillis());
                     continue;
@@ -163,7 +163,7 @@ final class FeishuTransport {
 
             if (resp.status() >= 500 && resp.status() < 600) {
                 lastErr = new ConnectorException("feishu server error: status=" + resp.status()
-                        + " body=" + FeishuSupport.truncate(respBody, 500));
+                        + " body=" + FeishuRequestCodec.truncate(respBody, 500));
                 if (attempt < FeishuClient.MAX_5XX_RETRIES) {
                     Connector.sleep(FeishuClient.retry5xxDelay.toMillis());
                     continue;

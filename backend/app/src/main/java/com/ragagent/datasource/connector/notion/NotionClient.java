@@ -704,4 +704,19 @@ public final class NotionClient {
     public interface Sleeper {
         void sleep(long millis);
     }
+
+    /**
+     * 取库/数据源元数据：先试
+     * {@code GET /v1/data_sources/{id}}（Search 返回的是 data_source ID），
+     * 失败再回落 {@code GET /v1/databases/{id}}（child_database 块给的是
+     * database ID）。
+     */
+    public NotionDatabaseInfo getDatabaseOrDataSourceInfo(String id) {
+        try {
+            NotionPage ds = getDataSourceInfo(id);
+            return new NotionDatabaseInfo(ds, id);
+        } catch (ConnectorException e) {
+            return getDatabaseInfo(id);
+        }
+    }
 }

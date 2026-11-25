@@ -104,11 +104,12 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
     /** 传输层协作者（构造期装配）。 */
     final FeishuTransport transport;
 
-    /** Drive 文件列举协作者（构造期装配）。 */
-    final FeishuDriveOps driveOps;
+    /** wiki 树协议客户端（组合，无回引：ops 直用 transport）。 */
+    private final FeishuWikiTreeClient treeOps;
+    /** 云盘协议客户端（组合，无回引：ops 直用 transport）。 */
+    private final FeishuDriveClient driveOps;
 
-    /** wiki 树遍历协作者（构造期装配）。 */
-    final FeishuWikiTreeOps treeOps;
+
 
     /** 从配置构造。 */
     public FeishuClient(FeishuConfig config) {
@@ -128,8 +129,8 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
         this.location = location;
         this.httpClient = httpClient;
         this.transport = new FeishuTransport(appId, appSecret, baseUrl, httpClient);
-        this.driveOps = new FeishuDriveOps(this);
-        this.treeOps = new FeishuWikiTreeOps(this);
+        this.treeOps = new FeishuWikiTreeClient(transport);
+        this.driveOps = new FeishuDriveClient(transport);
     }
 
     public String baseUrl() {
@@ -164,48 +165,41 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
         return FeishuTransport.parseRetryAfter(header, fallback);
     }
 
-    /** 实现见 {@link FeishuWikiTreeOps}。 */
-        public List<WikiSpace> listWikiSpaces() {
+    // ── wiki 树 / 云盘（实现随协议客户端，本类只做组合转发） ──
+
+    public List<WikiSpace> listWikiSpaces() {
         return treeOps.listWikiSpaces();
     }
 
-    /** 实现见 {@link FeishuWikiTreeOps}。 */
-        public List<WikiNode> listWikiNodes(String spaceId, String parentNodeToken) {
+    public List<WikiNode> listWikiNodes(String spaceId, String parentNodeToken) {
         return treeOps.listWikiNodes(spaceId, parentNodeToken);
     }
 
-    /** 实现见 {@link FeishuWikiTreeOps}。 */
-        public WikiNode getWikiNode(String spaceId, String nodeToken) {
+    public WikiNode getWikiNode(String spaceId, String nodeToken) {
         return treeOps.getWikiNode(spaceId, nodeToken);
     }
 
-    /** 实现见 {@link FeishuWikiTreeOps}。 */
-        public List<WikiNode> listAllWikiNodesRecursive(String spaceId) {
+    public List<WikiNode> listAllWikiNodesRecursive(String spaceId) {
         return treeOps.listAllWikiNodesRecursive(spaceId);
     }
 
-    /** 实现见 {@link FeishuWikiTreeOps}。 */
-        public List<WikiNode> listWikiNodesRecursiveFrom(String spaceId, String nodeToken) {
+    public List<WikiNode> listWikiNodesRecursiveFrom(String spaceId, String nodeToken) {
         return treeOps.listWikiNodesRecursiveFrom(spaceId, nodeToken);
     }
 
-    /** 实现见 {@link FeishuDriveOps}。 */
-        public DriveFilePage listDriveFiles(String folderToken, String pageToken) {
+    public DriveFilePage listDriveFiles(String folderToken, String pageToken) {
         return driveOps.listDriveFiles(folderToken, pageToken);
     }
 
-    /** 实现见 {@link FeishuDriveOps}。 */
-        public DriveFolderMetaResponse getDriveFolderMeta(String folderToken) {
+    public DriveFolderMetaResponse getDriveFolderMeta(String folderToken) {
         return driveOps.getDriveFolderMeta(folderToken);
     }
 
-    /** 实现见 {@link FeishuDriveOps}。 */
-        public List<DriveFile> listDriveFilesAllPages(String folderToken) {
+    public List<DriveFile> listDriveFilesAllPages(String folderToken) {
         return driveOps.listDriveFilesAllPages(folderToken);
     }
 
-    /** 实现见 {@link FeishuDriveOps}。 */
-        public List<DriveFile> listDriveFilesRecursiveFrom(String folderToken) {
+    public List<DriveFile> listDriveFilesRecursiveFrom(String folderToken) {
         return driveOps.listDriveFilesRecursiveFrom(folderToken);
     }
 
@@ -348,7 +342,7 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
      */
     public byte[] downloadMediaFile(String fileToken) {
         return downloadRawBytes("/open-apis/drive/v1/medias/"
-                + FeishuSupport.pathEscape(fileToken) + "/download");
+                + FeishuRequestCodec.pathEscape(fileToken) + "/download");
     }
 
     /** 带鉴权的 GET，返回原始响应体。 */
@@ -380,7 +374,7 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
             if (resp.status() == 429) {
                 Duration wait = parseRetryAfter(resp.header("Retry-After"), FeishuTransport.backoffAt(attempt));
                 lastErr = new ConnectorException("download rate limited: status=429 body="
-                        + FeishuSupport.truncate(resp.bodyAsString(), 500));
+                        + FeishuRequestCodec.truncate(resp.bodyAsString(), 500));
                 if (attempt < MAX_RETRIES) {
                     Connector.sleep(wait.toMillis());
                     continue;
@@ -390,7 +384,7 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
 
             if (resp.status() >= 500 && resp.status() < 600) {
                 lastErr = new ConnectorException("download server error: status=" + resp.status()
-                        + " body=" + FeishuSupport.truncate(resp.bodyAsString(), 500));
+                        + " body=" + FeishuRequestCodec.truncate(resp.bodyAsString(), 500));
                 if (attempt < MAX_5XX_RETRIES) {
                     Connector.sleep(retry5xxDelay.toMillis());
                     continue;
@@ -400,7 +394,7 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
 
             if (resp.status() != 200) {
                 log.error("[Feishu] download GET {} → status={} body={}", path, resp.status(),
-                        FeishuSupport.truncate(resp.bodyAsString(), 500));
+                        FeishuRequestCodec.truncate(resp.bodyAsString(), 500));
                 throw new ConnectorException("download failed: status=" + resp.status()
                         + " body=" + resp.bodyAsString());
             }
@@ -438,10 +432,10 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
         String pageToken = "";
         while (true) {
             String path = "/open-apis/docx/v1/documents/"
-                    + FeishuSupport.pathEscape(documentId)
+                    + FeishuRequestCodec.pathEscape(documentId)
                     + "/blocks?page_size=500&document_revision_id=-1";
             if (!pageToken.isEmpty()) {
-                path += "&page_token=" + FeishuSupport.queryEscape(pageToken);
+                path += "&page_token=" + FeishuRequestCodec.queryEscape(pageToken);
             }
             DocxBlocks.DocxBlocksResponse resp =
                     doRequest("GET", path, null, DocxBlocks.DocxBlocksResponse.class);
@@ -493,9 +487,9 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
         String sheetId = embedToken.substring(idx + 1);
 
         String path = "/open-apis/sheets/v2/spreadsheets/"
-                + FeishuSupport.pathEscape(spreadsheetToken)
+                + FeishuRequestCodec.pathEscape(spreadsheetToken)
                 + "/values/"
-                + FeishuSupport.pathEscape(sheetId)
+                + FeishuRequestCodec.pathEscape(sheetId)
                 + "?valueRenderOption=ToString";
         DocxBlocks.SheetValuesResponse resp =
                 doRequest("GET", path, null, DocxBlocks.SheetValuesResponse.class);
@@ -532,15 +526,15 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
 
         List<DocxBlocks.BitableColumn> cols = new ArrayList<>();
         String baseFPath = "/open-apis/bitable/v1/apps/"
-                + FeishuSupport.pathEscape(appToken)
+                + FeishuRequestCodec.pathEscape(appToken)
                 + "/tables/"
-                + FeishuSupport.pathEscape(tableId)
+                + FeishuRequestCodec.pathEscape(tableId)
                 + "/fields?page_size=" + DocxBlocks.MAX_BITABLE_FIELD_PAGE_SIZE;
         String fieldPageToken = "";
         while (true) {
             String fpath = baseFPath;
             if (!fieldPageToken.isEmpty()) {
-                fpath += "&page_token=" + FeishuSupport.queryEscape(fieldPageToken);
+                fpath += "&page_token=" + FeishuRequestCodec.queryEscape(fieldPageToken);
             }
             DocxBlocks.BitableFieldsResponse fieldsResp =
                     doRequest("GET", fpath, null, DocxBlocks.BitableFieldsResponse.class);
@@ -584,15 +578,15 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
         // 靠 page_token 翻页到底；所以带筛选的默认视图会漏掉被筛掉的记录——
         // 对 RAG 可接受，但不是字面意义上的"全部记录"。
         String baseRPath = "/open-apis/bitable/v1/apps/"
-                + FeishuSupport.pathEscape(appToken)
+                + FeishuRequestCodec.pathEscape(appToken)
                 + "/tables/"
-                + FeishuSupport.pathEscape(tableId)
+                + FeishuRequestCodec.pathEscape(tableId)
                 + "/records/search?page_size=500";
         String pageToken = "";
         while (true) {
             String rpath = baseRPath;
             if (!pageToken.isEmpty()) {
-                rpath += "&page_token=" + FeishuSupport.queryEscape(pageToken);
+                rpath += "&page_token=" + FeishuRequestCodec.queryEscape(pageToken);
             }
             DocxBlocks.BitableRecordsResponse rec =
                     doRequest("POST", rpath, new LinkedHashMap<String, Object>(),

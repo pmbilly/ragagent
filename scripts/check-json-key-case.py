@@ -64,7 +64,7 @@ FROZEN_PREFIXES = (
     # 下列文件是**对方 API 的载荷类型与客户端**——键名由外部服务定义，改名会导致请求/解析失败：
     #   · 飞书：docx block 结构 / 各 API 响应类型 / 客户端 / 错误码
     #   · Notion：block·page·parent·rich-text·paginated 等响应结构（NotionConnector/NotionCursor/
-    #     NotionFetchOps **不在**名单里——它们的键是我们自己的，B140/B141 已换锚）
+    #     NotionContentFetcher **不在**名单里——它们的键是我们自己的，B140/B141 已换锚）
     #   · GitLab：响应字段（ref/per_page/page 等查询参数与响应结构）
     #   · Ima：响应类型 + 请求体字段（req.put("knowledge_base_id"…) 等，见 ImaClient）
     #   · 语雀：响应类型
@@ -300,7 +300,7 @@ BASELINE: dict[str, set[str]] = {
     # 数据库表名（SqlGuard 的 {"knowledge_bases","knowledges","chunks"} 表名单，SQL 注入分析的词表）
     'agenttools/sql/SqlInjectionAnalyzer.java': {'knowledge_bases'},
     # 冻结写侧的透传（写侧在 FROZEN_PREFIXES 里的 FeishuErrors；读侧必须与冻结面一致 ⇒ 保留 snake）
-    'datasource/service/DataSourceSyncResultOps.java': {'error_reason', 'error_reason_code', 'error_reason_code_value'},
+    'datasource/service/DataSourceSyncResultService.java': {'error_reason', 'error_reason_code', 'error_reason_code_value'},
     # 注释里的历史说明（描述该面 SQL 的口径；正文 SQL 已随 B144 改 camel）
     'datasource/service/KnowledgeBridge.java': {'datasource_id'},
     # 外部部署配置（./config/builtin_models.yaml，env BUILTIN_MODELS_CONFIG；文档 §4.4 记为可选、默认 no-op ⇒ 键名是对外契约，同 docreader 的 config_overrides）

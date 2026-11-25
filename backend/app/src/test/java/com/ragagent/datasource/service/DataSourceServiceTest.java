@@ -300,8 +300,10 @@ class DataSourceServiceTest {
                 .thenReturn(mock());
         Scheduler scheduler = new Scheduler(dsRepo, syncLogRepo, queue, cron);
 
+        DataSourceSyncAuditWriter syncAuditWriter =
+                new DataSourceSyncAuditWriter(dsRepo, syncLogRepo, auditWriter);
         service = new DataSourceService(dsRepo, syncLogRepo, bridge, queue, registry, scheduler,
-                tenantService, auditWriter, (kbId, name) -> null);
+                tenantService, syncAuditWriter, (kbId, name) -> null);
     }
 
     private KnowledgeBaseRowView newKnowledgeBase() {
@@ -935,7 +937,7 @@ class DataSourceServiceTest {
         for (int i = 0; i < 150; i++) {
             SyncItemError e = new SyncItemError();
             e.setMessage("e" + i);
-            DataSourceSyncResultOps.recordSyncError(result, e);
+            DataSourceSyncResultService.recordSyncError(result, e);
         }
         assertThat(result.getErrors()).hasSize(100);
         assertThat(result.getErrors().get(0).getMessage()).isEqualTo("e0");
@@ -943,26 +945,26 @@ class DataSourceServiceTest {
 
     @Test
     void allFetchedItemsFailedOnlyWhenEveryItemFailed() {
-        assertThat(DataSourceSyncResultOps.allFetchedItemsFailedError(null)).isNull();
+        assertThat(DataSourceSyncResultService.allFetchedItemsFailedError(null)).isNull();
 
         SyncResult empty = new SyncResult();
-        assertThat(DataSourceSyncResultOps.allFetchedItemsFailedError(empty)).isNull();
+        assertThat(DataSourceSyncResultService.allFetchedItemsFailedError(empty)).isNull();
 
         SyncResult partial = new SyncResult();
         partial.setTotal(2);
         partial.setFailed(1);
-        assertThat(DataSourceSyncResultOps.allFetchedItemsFailedError(partial)).isNull();
+        assertThat(DataSourceSyncResultService.allFetchedItemsFailedError(partial)).isNull();
 
         SyncResult withSkips = new SyncResult();
         withSkips.setTotal(2);
         withSkips.setFailed(2);
         withSkips.setSkipped(1);
-        assertThat(DataSourceSyncResultOps.allFetchedItemsFailedError(withSkips)).isNull();
+        assertThat(DataSourceSyncResultService.allFetchedItemsFailedError(withSkips)).isNull();
 
         SyncResult allFailed = new SyncResult();
         allFailed.setTotal(3);
         allFailed.setFailed(3);
-        assertThat(DataSourceSyncResultOps.allFetchedItemsFailedError(allFailed))
+        assertThat(DataSourceSyncResultService.allFetchedItemsFailedError(allFailed))
                 .isEqualTo("all fetched items failed during sync (3/3)");
     }
 
@@ -976,7 +978,7 @@ class DataSourceServiceTest {
         e.setMessage("x".repeat(600));
         result.setErrors(List.of(e));
 
-        String message = DataSourceSyncResultOps.allFetchedItemsFailedError(result);
+        String message = DataSourceSyncResultService.allFetchedItemsFailedError(result);
         assertThat(message).endsWith("...");
         assertThat(message.length()).isLessThan(600 + 80);
     }
@@ -991,7 +993,7 @@ class DataSourceServiceTest {
         meta.put("error_reason", "token expired");
         it.setMetadata(meta);
 
-        SyncItemError e = DataSourceSyncResultOps.fetchFailureSyncError(it, "raw message");
+        SyncItemError e = DataSourceSyncResultService.fetchFailureSyncError(it, "raw message");
 
         assertThat(e.getCode()).isEqualTo("FEISHU_TOKEN_EXPIRED");
         assertThat(e.getParams()).containsEntry("code", "99991663");
@@ -1003,7 +1005,7 @@ class DataSourceServiceTest {
         FetchedItem it = new FetchedItem();
         it.setTitle("doc");
 
-        SyncItemError e = DataSourceSyncResultOps.fetchFailureSyncError(it, "raw message");
+        SyncItemError e = DataSourceSyncResultService.fetchFailureSyncError(it, "raw message");
 
         assertThat(e.getCode()).isEmpty();
         assertThat(e.getMessage()).isEqualTo("raw message");
@@ -1023,12 +1025,12 @@ class DataSourceServiceTest {
 
     @Test
     void syntheticUserIdMatchesGoRule() {
-        assertThat(DataSourceSupport.isSyntheticUserId("system-42")).isTrue();
-        assertThat(DataSourceSupport.isSyntheticUserId("system-")).isFalse();
-        assertThat(DataSourceSupport.isSyntheticUserId("system-4a2")).isFalse();
-        assertThat(DataSourceSupport.isSyntheticUserId("user-1")).isFalse();
-        assertThat(DataSourceSupport.isSyntheticUserId("")).isFalse();
-        assertThat(DataSourceSupport.isSyntheticUserId(null)).isFalse();
+        assertThat(DataSourceSyncInitiatorResolver.isSyntheticUserId("system-42")).isTrue();
+        assertThat(DataSourceSyncInitiatorResolver.isSyntheticUserId("system-")).isFalse();
+        assertThat(DataSourceSyncInitiatorResolver.isSyntheticUserId("system-4a2")).isFalse();
+        assertThat(DataSourceSyncInitiatorResolver.isSyntheticUserId("user-1")).isFalse();
+        assertThat(DataSourceSyncInitiatorResolver.isSyntheticUserId("")).isFalse();
+        assertThat(DataSourceSyncInitiatorResolver.isSyntheticUserId(null)).isFalse();
     }
 
     /** paused 的源跑完一次成功的同步后仍然 paused（手动同步不改它的排期状态）。 */

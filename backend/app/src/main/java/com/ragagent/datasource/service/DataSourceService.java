@@ -1,10 +1,8 @@
 package com.ragagent.datasource.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.audit.api.ActivityAuditRecorder;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditOutcome;
-import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.DataSourceConstants;
@@ -22,6 +20,7 @@ import com.ragagent.datasource.repository.SyncLogRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tracing.TraceInjector;
+import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -118,17 +117,19 @@ public class DataSourceService implements DataSourceSyncHandler {
     final ConnectorRegistry connectorRegistry;
     final DataSourceSchedulePort scheduler;
     final TenantConfigLookup tenantService;
-    final ActivityAuditRecorder activityAudit;
     final AutoTagProvider autoTagProvider;
 
     /** 结果落库协作者（构造期装配）。 */
-    final DataSourceSyncResultOps resultOps;
+    final DataSourceSyncResultService resultOps;
 
-    /** 支撑件协作者（构造期装配）。 */
-    final DataSourceSupport support;
+    /** 审计与尽力而为落库协作者（构造期装配）。 */
+    final DataSourceSyncAuditWriter auditWriter;
 
     /** 条目灌入协作者（构造期装配）。 */
-    final DataSourceItemOps itemOps;
+    final DataSourceItemWriter itemOps;
+
+    /** 配置解析与校验（构造期装配）。 */
+    final DataSourceConfigCodec configCodec;
 
     /** 同步执行协作者（构造期装配）。 */
     final DataSourceSyncExecutor executor;
@@ -140,7 +141,7 @@ public class DataSourceService implements DataSourceSyncHandler {
                              ConnectorRegistry connectorRegistry,
                              DataSourceSchedulePort scheduler,
                              TenantConfigLookup tenantService,
-                             AuditWritePort auditWriter,
+                             DataSourceSyncAuditWriter auditWriter,
                              AutoTagProvider autoTagProvider) {
         this.dsRepo = dsRepo;
         this.syncLogRepo = syncLogRepo;
@@ -149,14 +150,30 @@ public class DataSourceService implements DataSourceSyncHandler {
         this.connectorRegistry = connectorRegistry;
         this.scheduler = scheduler;
         this.tenantService = tenantService;
-        this.activityAudit = new ActivityAuditRecorder(auditWriter);
         this.autoTagProvider = autoTagProvider;
-        this.support = new DataSourceSupport(connectorRegistry, dsRepo, syncLogRepo,
-                knowledge, activityAudit, autoTagProvider);
-        this.resultOps = new DataSourceSyncResultOps(dsRepo, syncLogRepo, support);
-        this.itemOps = new DataSourceItemOps(knowledge);
+        this.auditWriter = auditWriter;
+        this.configCodec = new DataSourceConfigCodec(connectorRegistry);
+        this.resultOps = new DataSourceSyncResultService(dsRepo, syncLogRepo, auditWriter);
+        this.itemOps = new DataSourceItemWriter(knowledge);
         this.executor = new DataSourceSyncExecutor(this);
     }
+
+    /**
+     * 知识库归属校验：
+     * 找不到 → {@code knowledge base not found}；租户不符 → <b>同一个</b>错误
+     * （不泄漏"这个 id 确实存在，只是不属于你"）。
+     */
+    KnowledgeBaseRowView requireOwnedKnowledgeBase(String kbId, Long tenantId) {
+        KnowledgeBaseRowView kb = knowledge.findKnowledgeBase(kbId);
+        if (kb == null) {
+            throw new DataSourceException(ERR_KNOWLEDGE_BASE_NOT_FOUND);
+        }
+        if (!Objects.equals(kb.getTenantId(), tenantId)) {
+            throw new DataSourceException(ERR_KNOWLEDGE_BASE_NOT_FOUND);
+        }
+        return kb;
+    }
+
 
     // ── 管理面 ──
 
@@ -173,7 +190,7 @@ public class DataSourceService implements DataSourceSyncHandler {
         if (ds == null) {
             throw new DataSourceException(ERR_DATA_SOURCE_INVALID);
         }
-        support.requireOwnedKnowledgeBase(ds.getKnowledgeBaseId(), ds.getTenantId());
+        requireOwnedKnowledgeBase(ds.getKnowledgeBaseId(), ds.getTenantId());
         connectorRegistry.get(ds.getType());
 
         DataSourceConfig cfg = ds.parseConfig();
@@ -181,7 +198,7 @@ public class DataSourceService implements DataSourceSyncHandler {
             cfg.stripNonSecretCredentials(ds.getType());
             ds.setConfig(cfg.toJSON());
         }
-        support.validateDataSourceConfig(ds);
+        configCodec.validateDataSourceConfig(ds);
 
         dsRepo.create(ds);
 
@@ -196,9 +213,9 @@ public class DataSourceService implements DataSourceSyncHandler {
 
         log.info("[datasource] data source created: id={} type={} kb={}",
                 ds.getId(), ds.getType(), ds.getKnowledgeBaseId());
-        support.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_CREATED, "data_source", ds.getId(),
-                AuditOutcome.SUCCESS, DataSourceSupport.mapOf("name", ds.getName(), "type", ds.getType()),
+                AuditOutcome.SUCCESS, DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType()),
                 null, false);
         return ds;
     }
@@ -299,12 +316,12 @@ public class DataSourceService implements DataSourceSyncHandler {
 
         boolean configActuallyChanged = true;
         if (mergedCfg != null && existingParsedCfg != null) {
-            configActuallyChanged = !DataSourceSupport.configDeepEquals(mergedCfg, existingParsedCfg);
+            configActuallyChanged = !DataSourceConfigCodec.configDeepEquals(mergedCfg, existingParsedCfg);
         }
         boolean hasCreds = mergedCfg != null
                 && mergedCfg.hasConfiguredCredentials(ds.getType());
         if (hasCreds && (!Objects.equals(ds.getType(), existing.getType()) || configActuallyChanged)) {
-            support.validateDataSourceConfig(ds);
+            configCodec.validateDataSourceConfig(ds);
         }
 
         try {
@@ -321,10 +338,10 @@ public class DataSourceService implements DataSourceSyncHandler {
         }
 
         log.info("[datasource] data source updated: id={}", ds.getId());
-        support.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_UPDATED, "data_source", ds.getId(),
                 AuditOutcome.SUCCESS,
-                DataSourceSupport.mapOf("name", ds.getName(), "type", ds.getType(),
+                DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType(),
                         "changed_fields", List.of("settings")),
                 null, false);
         return ds;
@@ -351,13 +368,13 @@ public class DataSourceService implements DataSourceSyncHandler {
         parsed.stripNonSecretCredentials(existing.getType());
         existing.setConfig(parsed.toJSON());
 
-        support.validateDataSourceConfig(existing);
+        configCodec.validateDataSourceConfig(existing);
         dsRepo.update(existing);
         log.info("[datasource] DataSource credentials updated: id={}", id);
-        support.recordKbActivity(existing.getTenantId(), existing.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(existing.getTenantId(), existing.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_UPDATED, "data_source", existing.getId(),
                 AuditOutcome.SUCCESS,
-                DataSourceSupport.mapOf("name", existing.getName(), "type", existing.getType(),
+                DataSourceSyncAuditWriter.mapOf("name", existing.getName(), "type", existing.getType(),
                         "changed_fields", List.of("credentials")),
                 null, false);
         return existing;
@@ -388,10 +405,10 @@ public class DataSourceService implements DataSourceSyncHandler {
         existing.setConfig(parsed.toJSON());
         dsRepo.update(existing);
         log.info("[datasource] DataSource credentials cleared by user: id={}", id);
-        support.recordKbActivity(existing.getTenantId(), existing.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(existing.getTenantId(), existing.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_UPDATED, "data_source", existing.getId(),
                 AuditOutcome.SUCCESS,
-                DataSourceSupport.mapOf("name", existing.getName(), "type", existing.getType(),
+                DataSourceSyncAuditWriter.mapOf("name", existing.getName(), "type", existing.getType(),
                         "changed_fields", List.of("credentials")),
                 null, false);
     }
@@ -421,10 +438,10 @@ public class DataSourceService implements DataSourceSyncHandler {
         }
 
         log.info("[datasource] data source deleted: id={}", id);
-        support.recordKbActivity(existing.getTenantId(), existing.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(existing.getTenantId(), existing.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_DELETED, "data_source", existing.getId(),
                 AuditOutcome.SUCCESS,
-                DataSourceSupport.mapOf("name", existing.getName(), "type", existing.getType()),
+                DataSourceSyncAuditWriter.mapOf("name", existing.getName(), "type", existing.getType()),
                 null, false);
     }
 
@@ -439,19 +456,19 @@ public class DataSourceService implements DataSourceSyncHandler {
     public void validateConnection(String dsId) {
         DataSource ds = getDataSource(dsId);
         Connector connector = connectorRegistry.get(ds.getType());
-        DataSourceConfig config = DataSourceSupport.parseConfigOrInvalid(ds);
+        DataSourceConfig config = DataSourceConfigCodec.parseConfigOrInvalid(ds);
         try {
             connector.validate(config);
         } catch (RuntimeException e) {
             ds.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_ERROR);
             ds.setErrorMessage(e.getMessage());
-            support.bestEffortUpdate(ds);
+            auditWriter.bestEffortUpdate(ds);
             throw e;
         }
         if (DataSourceConstants.DATA_SOURCE_STATUS_ERROR.equals(ds.getStatus())) {
             ds.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_ACTIVE);
             ds.setErrorMessage("");
-            support.bestEffortUpdate(ds);
+            auditWriter.bestEffortUpdate(ds);
         }
     }
 
@@ -471,7 +488,7 @@ public class DataSourceService implements DataSourceSyncHandler {
     public List<Resource> listAvailableResources(String dsId, String parentId) {
         DataSource ds = getDataSource(dsId);
         Connector connector = connectorRegistry.get(ds.getType());
-        DataSourceConfig config = DataSourceSupport.parseConfigOrInvalid(ds);
+        DataSourceConfig config = DataSourceConfigCodec.parseConfigOrInvalid(ds);
         List<Resource> resources;
         try {
             resources = connector.listResources(config, parentId);
@@ -495,7 +512,7 @@ public class DataSourceService implements DataSourceSyncHandler {
         }
         DataSource ds = getDataSource(dsId);
         Connector connector = connectorRegistry.get(ds.getType());
-        DataSourceConfig config = DataSourceSupport.parseConfigOrInvalid(ds);
+        DataSourceConfig config = DataSourceConfigCodec.parseConfigOrInvalid(ds);
         List<String> ancestors;
         try {
             ancestors = connector.resolveResourceAncestors(config, resourceIds);
@@ -548,7 +565,7 @@ public class DataSourceService implements DataSourceSyncHandler {
         // 入队侧注入追踪上下文：把请求的
         // traceparent 打进载荷（嵌套 tracing 键），worker 侧续接同一棵树
         DataSourceSyncPayload payload = DataSourceSyncPayload.withTracing(
-                DataSourceSupport.taskInitiatorFromContext(), "manual", dsId, ds.getTenantId(),
+                DataSourceSyncInitiatorResolver.taskInitiatorFromContext(), "manual", dsId, ds.getTenantId(),
                 syncLog.getId(), false, 0,
                 TraceInjector.inject());
 
@@ -561,26 +578,26 @@ public class DataSourceService implements DataSourceSyncHandler {
             syncLog.setStatus(DataSourceConstants.SYNC_LOG_STATUS_FAILED);
             syncLog.setFinishedAt(OffsetDateTime.now(ZoneOffset.UTC));
             syncLog.setErrorMessage(e.getMessage());
-            support.bestEffortUpdateLog(syncLog);
+            auditWriter.bestEffortUpdateLog(syncLog);
             if (!DataSourceConstants.DATA_SOURCE_STATUS_PAUSED.equals(ds.getStatus())) {
                 ds.setStatus(DataSourceConstants.DATA_SOURCE_STATUS_ERROR);
             }
             ds.setErrorMessage("Failed to enqueue sync: " + e.getMessage());
-            support.bestEffortUpdate(ds);
-            support.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
+            auditWriter.bestEffortUpdate(ds);
+            auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
                     AuditAction.DATASOURCE_SYNC_FAILED, "data_source", ds.getId(),
                     AuditOutcome.FAILED,
-                    DataSourceSupport.mapOf("name", ds.getName(), "type", ds.getType(),
+                    DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType(),
                             "syncLogId", syncLog.getId(), "trigger", "manual"),
                     null, false);
             throw e;
         }
 
         log.info("[datasource] sync task enqueued: ds={} syncLog={}", dsId, syncLog.getId());
-        support.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_SYNC_STARTED, "data_source", ds.getId(),
                 AuditOutcome.ACCEPTED,
-                DataSourceSupport.mapOf("name", ds.getName(), "type", ds.getType(),
+                DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType(),
                         "syncLogId", syncLog.getId(), "taskId", taskId,
                         "trigger", "manual", "processing_status", "pending"),
                 null, false);
@@ -599,10 +616,10 @@ public class DataSourceService implements DataSourceSyncHandler {
         }
         scheduler.remove(id);
         log.info("[datasource] data source paused: id={}", id);
-        support.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_PAUSED, "data_source", ds.getId(),
                 AuditOutcome.SUCCESS,
-                DataSourceSupport.mapOf("name", ds.getName(), "type", ds.getType()), null, false);
+                DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType()), null, false);
     }
 
     /** 恢复数据源：置 active 并重新注册 cron。 */
@@ -621,10 +638,10 @@ public class DataSourceService implements DataSourceSyncHandler {
             log.warn("[datasource] failed to re-register cron for ds={}", ds.getId(), e);
         }
         log.info("[datasource] data source resumed: id={}", id);
-        support.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
+        auditWriter.recordKbActivity(ds.getTenantId(), ds.getKnowledgeBaseId(),
                 AuditAction.DATASOURCE_RESUMED, "data_source", ds.getId(),
                 AuditOutcome.SUCCESS,
-                DataSourceSupport.mapOf("name", ds.getName(), "type", ds.getType()), null, false);
+                DataSourceSyncAuditWriter.mapOf("name", ds.getName(), "type", ds.getType()), null, false);
     }
 
     /** 查询某数据源的同步日志列表。 */

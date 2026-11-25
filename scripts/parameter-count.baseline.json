@@ -91,11 +91,11 @@
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceSupport.java#recordKbActivity": {
+    "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceSyncAuditWriter.java#recordKbActivity": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceSyncResultOps.java#updateSyncRunResult": {
+    "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceSyncResultService.java#updateSyncRunResult": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },

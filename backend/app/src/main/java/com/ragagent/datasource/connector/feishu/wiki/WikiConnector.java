@@ -7,10 +7,12 @@ import com.ragagent.datasource.connector.feishu.core.FeishuApiTypes.WikiNode;
 import com.ragagent.datasource.connector.feishu.core.FeishuApiTypes.WikiNodeListFailure;
 import com.ragagent.datasource.connector.feishu.core.FeishuClient;
 import com.ragagent.datasource.connector.feishu.core.FeishuConfig;
+import com.ragagent.datasource.connector.feishu.core.FeishuConfigCodec;
+import com.ragagent.datasource.connector.feishu.core.FeishuContentTypeResolver;
 import com.ragagent.datasource.connector.feishu.core.FeishuCursorCodec;
 import com.ragagent.datasource.connector.feishu.core.FeishuErrors;
 import com.ragagent.datasource.connector.feishu.core.FeishuRegion;
-import com.ragagent.datasource.connector.feishu.core.FeishuSupport;
+import com.ragagent.datasource.connector.feishu.core.FeishuRequestCodec;
 import com.ragagent.datasource.connector.feishu.core.SyncEngine;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.FetchedItem;
@@ -77,7 +79,7 @@ public class WikiConnector implements StreamingConnector {
     /** 真实连一次飞书验活。 */
     @Override
     public void validate(DataSourceConfig config) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
         try {
             client.ping();
@@ -92,7 +94,7 @@ public class WikiConnector implements StreamingConnector {
      */
     @Override
     public List<Resource> listResources(DataSourceConfig config, String parentId) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
         String parent = parentId == null ? "" : parentId;
 
@@ -151,7 +153,7 @@ public class WikiConnector implements StreamingConnector {
      */
     @Override
     public List<String> resolveResourceAncestors(DataSourceConfig config, List<String> resourceIds) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
 
         Set<String> seen = new LinkedHashSet<>();
@@ -205,9 +207,9 @@ public class WikiConnector implements StreamingConnector {
      */
     @Override
     public List<FetchedItem> fetchAll(DataSourceConfig config, List<String> resourceIds) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
-        return SyncEngine.fetchAllEngine(client, config, resourceIds, new WikiOps(region));
+        return SyncEngine.fetchAllEngine(client, config, resourceIds, new WikiNodeAdapter(region));
     }
 
     /**
@@ -217,9 +219,9 @@ public class WikiConnector implements StreamingConnector {
      */
     @Override
     public FetchIncrementalResult fetchIncremental(DataSourceConfig config, SyncCursor cursor) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
-        WikiOps ops = new WikiOps(region);
+        WikiNodeAdapter ops = new WikiNodeAdapter(region);
         if (config.getResourceIds() == null || config.getResourceIds().isEmpty()) {
             throw new ConnectorException(ops.emptyResourceIdsError());
         }
@@ -235,9 +237,9 @@ public class WikiConnector implements StreamingConnector {
      */
     @Override
     public SyncCursor fetchStream(DataSourceConfig config, SyncCursor cursor, StreamHandler handler) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
-        WikiOps ops = new WikiOps(region);
+        WikiNodeAdapter ops = new WikiNodeAdapter(region);
         if (config.getResourceIds() == null || config.getResourceIds().isEmpty()) {
             throw new ConnectorException(ops.emptyResourceIdsError());
         }
@@ -251,25 +253,25 @@ public class WikiConnector implements StreamingConnector {
      * 编解码 wiki 的游标线格式（{@code space_node_times}），
      * 让引擎保持格式无关。
      */
-    static final class WikiOps implements SyncEngine.NodeOps<WikiNode> {
+    static final class WikiNodeAdapter implements SyncEngine.NodePort<WikiNode> {
 
         private final FeishuRegion region;
 
-        WikiOps(FeishuRegion region) {
+        WikiNodeAdapter(FeishuRegion region) {
             this.region = region;
         }
 
         @Override
-        public SyncEngine.NodeOps.ListResult<WikiNode> list(FeishuClient client, String resourceId) {
+        public SyncEngine.NodePort.ListResult<WikiNode> list(FeishuClient client, String resourceId) {
             String[] parts = parseWikiResourceId(resourceId);
             try {
                 List<WikiNode> nodes = client.listWikiNodesRecursiveFrom(parts[0], parts[1]);
-                return SyncEngine.NodeOps.ListResult.ok(nodes);
+                return SyncEngine.NodePort.ListResult.ok(nodes);
             } catch (PartialWikiNodeListException partial) {
                 // 部分列举：nodes 仍可用；失败的子树经 listFailureItems 暴露，同步继续。
-                return SyncEngine.NodeOps.ListResult.partial(partial.getNodes(), partial);
+                return SyncEngine.NodePort.ListResult.partial(partial.getNodes(), partial);
             } catch (RuntimeException err) {
-                return SyncEngine.NodeOps.ListResult.failed(err);
+                return SyncEngine.NodePort.ListResult.failed(err);
             }
         }
 
@@ -366,7 +368,7 @@ public class WikiConnector implements StreamingConnector {
     static List<FetchedItem> fetchNodeContent(FeishuClient client, WikiNode node, String spaceId,
                                               String resourceId, boolean multimodalEnabled,
                                               FeishuRegion region) {
-        if (!FeishuSupport.isSupportedDocType(node.getObjType())) {
+        if (!FeishuConfigCodec.isSupportedDocType(node.getObjType())) {
             return List.of();
         }
 
@@ -379,7 +381,7 @@ public class WikiConnector implements StreamingConnector {
         baseMeta.put("spaceId", spaceId);
         baseMeta.put("creator", node.getCreator());
         baseMeta.put("owner", node.getOwner());
-        baseMeta.put("channel", FeishuSupport.CHANNEL_FEISHU);
+        baseMeta.put("channel", FeishuConfigCodec.CHANNEL_FEISHU);
 
         switch (node.getObjType()) {
             case "docx": {
@@ -430,10 +432,10 @@ public class WikiConnector implements StreamingConnector {
                 FeishuConfig.OBJ_TYPE_TO_EXPORT_FILE_EXTENSION.get(node.getObjType()));
         String fileName = exported.fileName();
         if (fileName == null || fileName.isEmpty()) {
-            fileName = FeishuSupport.sanitizeFileName(node.getTitle()) + ext;
+            fileName = FeishuContentTypeResolver.sanitizeFileName(node.getTitle()) + ext;
         } else if (!fileName.toLowerCase(Locale.ROOT).endsWith(ext)) {
             // 飞书常返回不带扩展名的文档标题——补上
-            fileName = FeishuSupport.sanitizeFileName(fileName) + ext;
+            fileName = FeishuContentTypeResolver.sanitizeFileName(fileName) + ext;
         }
 
         FetchedItem item = new FetchedItem();
@@ -491,32 +493,32 @@ public class WikiConnector implements StreamingConnector {
      * {@code node_edit_time} 会在重命名或树上移动（内容没变）时就变动。</p>
      */
     static OffsetDateTime contentEditTime(WikiNode node) {
-        OffsetDateTime t = FeishuSupport.parseFeishuTimestamp(node.getObjEditTime());
+        OffsetDateTime t = FeishuConfigCodec.parseFeishuTimestamp(node.getObjEditTime());
         if (t != null) {
             return t;
         }
-        return FeishuSupport.orGoZero(FeishuSupport.parseFeishuTimestamp(node.getNodeEditTime()));
+        return FeishuConfigCodec.orGoZero(FeishuConfigCodec.parseFeishuTimestamp(node.getNodeEditTime()));
     }
 
     /** {@code obj_create_time}，回落 {@code node_create_time}。 */
     static OffsetDateTime contentCreateTime(WikiNode node) {
-        OffsetDateTime t = FeishuSupport.parseFeishuTimestamp(node.getObjCreateTime());
+        OffsetDateTime t = FeishuConfigCodec.parseFeishuTimestamp(node.getObjCreateTime());
         if (t != null) {
             return t;
         }
-        return FeishuSupport.orGoZero(FeishuSupport.parseFeishuTimestamp(node.getNodeCreateTime()));
+        return FeishuConfigCodec.orGoZero(FeishuConfigCodec.parseFeishuTimestamp(node.getNodeCreateTime()));
     }
 
     // 辅助函数
 
     /** 拼 {@code "spaceID:nodeToken"} 形式的资源 ID。 */
     static String makeWikiNodeResourceId(String spaceId, String nodeToken) {
-        return spaceId + FeishuSupport.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR + nodeToken;
+        return spaceId + FeishuRequestCodec.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR + nodeToken;
     }
 
     /** 在<b>第一个</b>冒号处切分。 */
     static String[] parseWikiResourceId(String resourceId) {
-        return FeishuSupport.cut(resourceId, FeishuSupport.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR);
+        return FeishuRequestCodec.cut(resourceId, FeishuRequestCodec.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR);
     }
 
     /** 把列表结果里的一个节点转成选择器 Resource。 */
@@ -533,9 +535,9 @@ public class WikiConnector implements StreamingConnector {
             name = node.getNodeToken();
         }
 
-        OffsetDateTime modifiedAt = FeishuSupport.parseFeishuTimestamp(node.getObjEditTime());
+        OffsetDateTime modifiedAt = FeishuConfigCodec.parseFeishuTimestamp(node.getObjEditTime());
         if (modifiedAt == null) {
-            modifiedAt = FeishuSupport.parseFeishuTimestamp(node.getNodeEditTime());
+            modifiedAt = FeishuConfigCodec.parseFeishuTimestamp(node.getNodeEditTime());
         }
 
         Resource r = new Resource();
@@ -545,7 +547,7 @@ public class WikiConnector implements StreamingConnector {
         r.setUrl(region.wikiUrl(node.getNodeToken()));
         r.setParentId(parentId);
         r.setHasChildren(node.isHasChild());
-        r.setModifiedAt(FeishuSupport.orGoZero(modifiedAt));
+        r.setModifiedAt(FeishuConfigCodec.orGoZero(modifiedAt));
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("spaceId", spaceId);
         meta.put("nodeToken", node.getNodeToken());
@@ -569,7 +571,7 @@ public class WikiConnector implements StreamingConnector {
                 title = node.getNodeToken();
             }
             Map<String, String> extra = new LinkedHashMap<>();
-            extra.put("channel", FeishuSupport.CHANNEL_FEISHU);
+            extra.put("channel", FeishuConfigCodec.CHANNEL_FEISHU);
             extra.put("nodeToken", node.getNodeToken());
             extra.put("spaceId", spaceId);
             extra.put("failureStage", "list_children");

@@ -6,10 +6,12 @@ import com.ragagent.datasource.connector.feishu.core.FeishuApiTypes.DriveFileLis
 import com.ragagent.datasource.connector.feishu.core.FeishuApiTypes.PartialDriveFileListException;
 import com.ragagent.datasource.connector.feishu.core.FeishuClient;
 import com.ragagent.datasource.connector.feishu.core.FeishuConfig;
+import com.ragagent.datasource.connector.feishu.core.FeishuConfigCodec;
+import com.ragagent.datasource.connector.feishu.core.FeishuContentTypeResolver;
 import com.ragagent.datasource.connector.feishu.core.FeishuCursorCodec;
 import com.ragagent.datasource.connector.feishu.core.FeishuErrors;
 import com.ragagent.datasource.connector.feishu.core.FeishuRegion;
-import com.ragagent.datasource.connector.feishu.core.FeishuSupport;
+import com.ragagent.datasource.connector.feishu.core.FeishuRequestCodec;
 import com.ragagent.datasource.connector.feishu.core.SyncEngine;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.FetchedItem;
@@ -81,7 +83,7 @@ public class DriveConnector implements StreamingConnector {
      */
     @Override
     public void validate(DataSourceConfig config) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
         try {
             client.ping();
@@ -103,7 +105,7 @@ public class DriveConnector implements StreamingConnector {
      */
     @Override
     public List<Resource> listResources(DataSourceConfig config, String parentId) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
         String parent = parentId == null ? "" : parentId;
 
@@ -171,7 +173,7 @@ public class DriveConnector implements StreamingConnector {
      */
     @Override
     public List<String> resolveResourceAncestors(DataSourceConfig config, List<String> resourceIds) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
 
         Set<String> seen = new LinkedHashSet<>();
@@ -263,9 +265,9 @@ public class DriveConnector implements StreamingConnector {
      */
     @Override
     public List<FetchedItem> fetchAll(DataSourceConfig config, List<String> resourceIds) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
-        return SyncEngine.fetchAllEngine(client, config, resourceIds, new DriveOps(region));
+        return SyncEngine.fetchAllEngine(client, config, resourceIds, new DriveNodeAdapter(region));
     }
 
     /**
@@ -274,9 +276,9 @@ public class DriveConnector implements StreamingConnector {
      */
     @Override
     public FetchIncrementalResult fetchIncremental(DataSourceConfig config, SyncCursor cursor) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
-        DriveOps ops = new DriveOps(region);
+        DriveNodeAdapter ops = new DriveNodeAdapter(region);
         if (config.getResourceIds() == null || config.getResourceIds().isEmpty()) {
             throw new ConnectorException(ops.emptyResourceIdsError());
         }
@@ -289,9 +291,9 @@ public class DriveConnector implements StreamingConnector {
      */
     @Override
     public SyncCursor fetchStream(DataSourceConfig config, SyncCursor cursor, StreamHandler handler) {
-        FeishuConfig feishuConfig = FeishuSupport.parseFeishuConfig(config, region);
+        FeishuConfig feishuConfig = FeishuConfigCodec.parseFeishuConfig(config, region);
         FeishuClient client = new FeishuClient(feishuConfig);
-        DriveOps ops = new DriveOps(region);
+        DriveNodeAdapter ops = new DriveNodeAdapter(region);
         if (config.getResourceIds() == null || config.getResourceIds().isEmpty()) {
             throw new ConnectorException(ops.emptyResourceIdsError());
         }
@@ -304,23 +306,23 @@ public class DriveConnector implements StreamingConnector {
      * 携带 region（用于 channel 与 URL），并负责编解码
      * 云盘的游标线格式（{@code file_times}）。
      */
-    static final class DriveOps implements SyncEngine.NodeOps<DriveFile> {
+    static final class DriveNodeAdapter implements SyncEngine.NodePort<DriveFile> {
 
         private final FeishuRegion region;
 
-        DriveOps(FeishuRegion region) {
+        DriveNodeAdapter(FeishuRegion region) {
             this.region = region;
         }
 
         @Override
-        public SyncEngine.NodeOps.ListResult<DriveFile> list(FeishuClient client, String resourceId) {
+        public SyncEngine.NodePort.ListResult<DriveFile> list(FeishuClient client, String resourceId) {
             try {
                 List<DriveFile> files = listDriveFilesForResource(client, resourceId);
-                return SyncEngine.NodeOps.ListResult.ok(files);
+                return SyncEngine.NodePort.ListResult.ok(files);
             } catch (PartialDriveFileListException partial) {
-                return SyncEngine.NodeOps.ListResult.partial(partial.getFiles(), partial);
+                return SyncEngine.NodePort.ListResult.partial(partial.getFiles(), partial);
             } catch (RuntimeException err) {
-                return SyncEngine.NodeOps.ListResult.failed(err);
+                return SyncEngine.NodePort.ListResult.failed(err);
             }
         }
 
@@ -362,8 +364,8 @@ public class DriveConnector implements StreamingConnector {
         /** LarkDrive → {@code lark_drive}，否则 {@code feishu_drive}。 */
         String channel() {
             return "lark_drive".equals(region.connectorType())
-                    ? FeishuSupport.CHANNEL_LARK_DRIVE
-                    : FeishuSupport.CHANNEL_FEISHU_DRIVE;
+                    ? FeishuConfigCodec.CHANNEL_LARK_DRIVE
+                    : FeishuConfigCodec.CHANNEL_FEISHU_DRIVE;
         }
 
         @Override
@@ -410,19 +412,19 @@ public class DriveConnector implements StreamingConnector {
     static List<FetchedItem> fetchDriveFileContent(FeishuClient client, DriveFile file,
                                                    String resourceId, boolean multimodalEnabled,
                                                    FeishuRegion region) {
-        if (!FeishuSupport.isSupportedDocType(file.getType())) {
+        if (!FeishuConfigCodec.isSupportedDocType(file.getType())) {
             return List.of();
         }
 
-        OffsetDateTime editTime = FeishuSupport.orGoZero(
-                FeishuSupport.parseFeishuTimestamp(file.getModifiedTime()));
-        OffsetDateTime createTime = FeishuSupport.orGoZero(
-                FeishuSupport.parseFeishuTimestamp(file.getCreatedTime()));
+        OffsetDateTime editTime = FeishuConfigCodec.orGoZero(
+                FeishuConfigCodec.parseFeishuTimestamp(file.getModifiedTime()));
+        OffsetDateTime createTime = FeishuConfigCodec.orGoZero(
+                FeishuConfigCodec.parseFeishuTimestamp(file.getCreatedTime()));
         // Channel 标记知识的"来源"标签。云盘用自己的渠道（feishu_drive / lark_drive），
         // 于是云盘文档显示"飞书云盘"/"Lark 云盘"，与 wiki 连接器的"飞书"区分开。
         String channel = "lark_drive".equals(region.connectorType())
-                ? FeishuSupport.CHANNEL_LARK_DRIVE
-                : FeishuSupport.CHANNEL_FEISHU_DRIVE;
+                ? FeishuConfigCodec.CHANNEL_LARK_DRIVE
+                : FeishuConfigCodec.CHANNEL_FEISHU_DRIVE;
         Map<String, String> baseMeta = new LinkedHashMap<>();
         baseMeta.put("objToken", file.getToken());
         baseMeta.put("objType", file.getType());
@@ -457,9 +459,9 @@ public class DriveConnector implements StreamingConnector {
                         FeishuConfig.OBJ_TYPE_TO_EXPORT_FILE_EXTENSION.get(file.getType()));
                 String fileName = exported.fileName();
                 if (fileName == null || fileName.isEmpty()) {
-                    fileName = FeishuSupport.sanitizeFileName(file.getName()) + ext;
+                    fileName = FeishuContentTypeResolver.sanitizeFileName(file.getName()) + ext;
                 } else if (!fileName.toLowerCase(Locale.ROOT).endsWith(ext)) {
-                    fileName = FeishuSupport.sanitizeFileName(fileName) + ext;
+                    fileName = FeishuContentTypeResolver.sanitizeFileName(fileName) + ext;
                 }
 
                 FetchedItem item = new FetchedItem();
@@ -517,12 +519,12 @@ public class DriveConnector implements StreamingConnector {
         if (fileToken == null || fileToken.isEmpty()) {
             return rootFolderToken;
         }
-        return rootFolderToken + FeishuSupport.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR + fileToken;
+        return rootFolderToken + FeishuRequestCodec.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR + fileToken;
     }
 
     /** 按 {@code ':'} 切成（rootFolderToken, fileToken）两段。 */
     static String[] parseDriveResourceId(String resourceId) {
-        return FeishuSupport.cut(resourceId, FeishuSupport.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR);
+        return FeishuRequestCodec.cut(resourceId, FeishuRequestCodec.FEISHU_WIKI_NODE_RESOURCE_SEPARATOR);
     }
 
     /**
@@ -640,7 +642,7 @@ public class DriveConnector implements StreamingConnector {
             name = file.getToken();
         }
 
-        OffsetDateTime modifiedAt = FeishuSupport.parseFeishuTimestamp(file.getModifiedTime());
+        OffsetDateTime modifiedAt = FeishuConfigCodec.parseFeishuTimestamp(file.getModifiedTime());
 
         String parentId = makeDriveResourceId(rootFolderToken, file.getParentToken());
         if (file.getParentToken().equals(rootFolderToken) || file.getParentToken().isEmpty()) {
@@ -655,7 +657,7 @@ public class DriveConnector implements StreamingConnector {
         r.setUrl(file.getUrl());
         r.setParentId(parentId);
         r.setHasChildren("folder".equals(file.getType()));
-        r.setModifiedAt(FeishuSupport.orGoZero(modifiedAt));
+        r.setModifiedAt(FeishuConfigCodec.orGoZero(modifiedAt));
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("fileToken", file.getToken());
         meta.put("objType", file.getType());

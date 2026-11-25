@@ -8,9 +8,9 @@ import ch.qos.logback.core.read.ListAppender;
 import com.ragagent.datasource.connector.feishu.core.FeishuApiTypes;
 import com.ragagent.datasource.connector.feishu.core.FeishuClient;
 import com.ragagent.datasource.connector.feishu.core.FeishuConfig;
+import com.ragagent.datasource.connector.feishu.core.FeishuContentTypeResolver;
 import com.ragagent.datasource.connector.feishu.core.FeishuCursorCodec;
 import com.ragagent.datasource.connector.feishu.core.FeishuRegion;
-import com.ragagent.datasource.connector.feishu.core.FeishuSupport;
 import com.ragagent.datasource.connector.feishu.core.FeishuTestServer;
 import com.ragagent.datasource.connector.feishu.core.FeishuTestSupport;
 import com.ragagent.datasource.connector.feishu.core.SyncEngine;
@@ -616,7 +616,7 @@ class WikiConnectorTest {
         void multiItem() {
             WikiFixtures.useBlocksParseMode();
             String attToken = "ft-att-1";
-            byte[] attContent = WikiFixtures.repeat("x", FeishuSupport.MIN_ATTACHMENT_BYTES + 1);
+            byte[] attContent = WikiFixtures.repeat("x", FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES + 1);
 
             fakeFeishu(WikiFixtures.Node.withNodeTime("nt-docx", "obj-docx", "docx",
                     "My Blocks Doc", "1711468800"));
@@ -720,7 +720,7 @@ class WikiConnectorTest {
             WikiFixtures.useBlocksParseMode();
             String imgToken = "media-img-1";
             byte[] png = concat(new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'},
-                    WikiFixtures.repeat("x", FeishuSupport.MIN_ATTACHMENT_BYTES));
+                    WikiFixtures.repeat("x", FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES));
 
             fakeFeishu(WikiFixtures.Node.withNodeTime("nt-docx-img", "obj-docx-img", "docx",
                     "Doc With Image", "1711468800"));
@@ -796,7 +796,7 @@ class WikiConnectorTest {
         void nonWhitelistedExtNotPromoted() {
             WikiFixtures.useBlocksParseMode();
             String attToken = "ft-icon";
-            byte[] content = WikiFixtures.repeat("x", FeishuSupport.MIN_ATTACHMENT_BYTES + 100);
+            byte[] content = WikiFixtures.repeat("x", FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES + 100);
 
             fakeFeishu(WikiFixtures.Node.withNodeTime("nt-docx-png", "obj-docx-png", "docx",
                     "Doc With PNG", "1711468800"));
@@ -840,7 +840,7 @@ class WikiConnectorTest {
         void goldenRichDocxAllCapabilities() {
             WikiFixtures.useBlocksParseMode();
             String docToken = "obj-golden";
-            byte[] bigPdf = WikiFixtures.repeat("A", FeishuSupport.MIN_ATTACHMENT_BYTES + 512);
+            byte[] bigPdf = WikiFixtures.repeat("A", FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES + 512);
             byte[] tinyPdf = WikiFixtures.repeat("B", 100);
 
             fakeFeishu(WikiFixtures.Node.withNodeTime("nt-golden", docToken, "docx",
@@ -886,7 +886,7 @@ class WikiConnectorTest {
                             "{\"code\":0,\"msg\":\"\",\"data\":{\"has_more\":false,\"page_token\":\"\","
                                     + "\"items\":[{\"fields\":{\"任务\":\"写码\",\"状态\":\"完成\"}}]}}"));
             WikiFixtures.mediaRoute(server, Map.of("tok-big", bigPdf, "tok-small", tinyPdf,
-                    "img-tok-SECRET", WikiFixtures.repeat("x", FeishuSupport.MIN_ATTACHMENT_BYTES)));
+                    "img-tok-SECRET", WikiFixtures.repeat("x", FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES)));
 
             List<FetchedItem> items = connector().fetchAll(config(List.of("space1")),
                     List.of("space1"));

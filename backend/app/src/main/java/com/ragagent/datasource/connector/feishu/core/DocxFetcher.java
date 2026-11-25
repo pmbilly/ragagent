@@ -92,10 +92,10 @@ public final class DocxFetcher {
 
         public String resourceId = "";
 
-        public OffsetDateTime editTime = FeishuSupport.orGoZero(null);
+        public OffsetDateTime editTime = FeishuConfigCodec.orGoZero(null);
 
         /** 飞书侧的文档创建时间；未知时归一为零值时间。 */
-        public OffsetDateTime createTime = FeishuSupport.orGoZero(null);
+        public OffsetDateTime createTime = FeishuConfigCodec.orGoZero(null);
 
         /** 基础 metadata（各连接器自己拼，含 obj_token/obj_type/channel…）。 */
         public Map<String, String> baseMeta = new LinkedHashMap<>();
@@ -144,7 +144,7 @@ public final class DocxFetcher {
         main.setTitle(in.title);
         main.setContent(md.markdown());
         main.setContentType("text/markdown");
-        main.setFileName(FeishuSupport.sanitizeFileName(in.title) + ".md");
+        main.setFileName(FeishuContentTypeResolver.sanitizeFileName(in.title) + ".md");
         main.setUrl(in.url);
         main.setUpdatedAt(in.editTime);
         main.setCreatedAt(in.createTime);
@@ -161,13 +161,13 @@ public final class DocxFetcher {
         for (PendingAttachment a : md.attachments()) {
             String childId = SubtreeChildIds.subtreeChildId(in.docToken, "file", a.fileToken());
             keep.add(childId); // 文档里还在 → 绝不能当成过期清扫掉
-            String ext = FeishuSupport.fileExt(a.name()).toLowerCase(Locale.ROOT);
+            String ext = FeishuContentTypeResolver.fileExt(a.name()).toLowerCase(Locale.ROOT);
             if (ext.isEmpty()) {
                 log.debug("[Feishu] doc {}: skipping attachment with no usable filename (token={} name=\"{}\")",
                         in.objToken, a.fileToken(), a.name());
                 continue;
             }
-            if (!FeishuSupport.PARSEABLE_ATTACHMENT_EXTS.containsKey(ext)) {
+            if (!FeishuContentTypeResolver.PARSEABLE_ATTACHMENT_EXTS.containsKey(ext)) {
                 continue;
             }
             byte[] data;
@@ -183,10 +183,10 @@ public final class DocxFetcher {
                 items.add(errItem);
                 continue;
             }
-            if (data.length < FeishuSupport.MIN_ATTACHMENT_BYTES) {
+            if (data.length < FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES) {
                 log.info("[Feishu] doc {}: skipping tiny attachment \"{}\" (token={}, {} bytes < {})",
                         in.objToken, a.name(), a.fileToken(), data.length,
-                        FeishuSupport.MIN_ATTACHMENT_BYTES);
+                        FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES);
                 continue;
             }
             FetchedItem att = new FetchedItem();
@@ -194,7 +194,7 @@ public final class DocxFetcher {
             att.setTitle(a.name());
             att.setContent(data);
             att.setContentType("application/octet-stream");
-            att.setFileName(FeishuSupport.sanitizeFileName(a.name()));
+            att.setFileName(FeishuContentTypeResolver.sanitizeFileName(a.name()));
             att.setUrl(in.url);
             att.setUpdatedAt(in.editTime);
             att.setCreatedAt(in.createTime);
@@ -229,10 +229,10 @@ public final class DocxFetcher {
                 items.add(errItem);
                 continue;
             }
-            if (data.length < FeishuSupport.MIN_ATTACHMENT_BYTES) {
+            if (data.length < FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES) {
                 continue; // 装饰性微图（图标/占位符）
             }
-            FeishuSupport.ImageExt sniffed = FeishuSupport.supportedImageExt(data);
+            FeishuContentTypeResolver.ImageExt sniffed = FeishuContentTypeResolver.supportedImageExt(data);
             if (!sniffed.ok()) {
                 log.debug("[Feishu] doc {}: skipping image (token={}) of unsupported type \"{}\"",
                         in.objToken, img.token(), sniffed.contentType());
@@ -289,10 +289,10 @@ public final class DocxFetcher {
                 FeishuConfig.OBJ_TYPE_TO_EXPORT_FILE_EXTENSION.get("docx"));
         String fileName = exported.fileName();
         if (fileName == null || fileName.isEmpty()) {
-            fileName = FeishuSupport.sanitizeFileName(in.title) + ext;
+            fileName = FeishuContentTypeResolver.sanitizeFileName(in.title) + ext;
         } else if (!fileName.toLowerCase(Locale.ROOT).endsWith(ext)) {
             // 飞书常返回不带扩展名的文档标题——补上
-            fileName = FeishuSupport.sanitizeFileName(fileName) + ext;
+            fileName = FeishuContentTypeResolver.sanitizeFileName(fileName) + ext;
         }
 
         FetchedItem item = new FetchedItem();

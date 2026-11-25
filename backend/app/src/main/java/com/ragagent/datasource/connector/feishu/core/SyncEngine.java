@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
  * wiki 与云盘<b>共用</b>的泛型流式同步引擎。
  *
  * <p>各连接器的差异（节点类型、列举 API、编辑时间字段、游标线格式、抓取派发、日志标签）
- * 全部隔离在 {@link NodeOps} 适配器后面。{@code fetchAll} / {@code fetchIncremental} 是
+ * 全部隔离在 {@link NodePort} 适配器后面。{@code fetchAll} / {@code fetchIncremental} 是
  * 同一引擎的薄封装：把 Emit 收进列表而不是流式外发。</p>
  *
  * <h2>三条刻意保留的行为</h2>
@@ -70,7 +70,7 @@ public final class SyncEngine {
      *
      * <p>每个方法都是纯访问器或薄封装——<b>引擎逻辑不在这里</b>。</p>
      */
-    public interface NodeOps<N> {
+    public interface NodePort<N> {
 
         /**
          * 列举一个资源下的全部节点。
@@ -170,7 +170,7 @@ public final class SyncEngine {
      */
     public static <N> SyncCursor runSync(FeishuClient client, DataSourceConfig config,
                                          List<String> resourceIds, SyncCursor cursor,
-                                         StreamHandler handler, NodeOps<N> ops) {
+                                         StreamHandler handler, NodePort<N> ops) {
         Map<String, Map<String, String>> prevTimes = null;
         if (cursor != null && cursor.getConnectorCursor() != null) {
             prevTimes = ops.decodeCursorTimes(cursor.getConnectorCursor());
@@ -184,7 +184,7 @@ public final class SyncEngine {
         // null 按空列表处理，一次都不跑。
         List<String> ids = resourceIds == null ? List.of() : resourceIds;
         for (String resourceId : ids) {
-            NodeOps.ListResult<N> listed = ops.list(client, resourceId);
+            NodePort.ListResult<N> listed = ops.list(client, resourceId);
             if (listed.err() != null) {
                 throw new ConnectorException("list " + ops.resourceNoun() + " for resource "
                         + resourceId + ": " + messageOf(listed.err()), listed.err());
@@ -312,7 +312,7 @@ public final class SyncEngine {
      * {@code lastCheckpoint}。
      */
     private static <N> boolean checkpointIfDue(int processed, Instant lastCheckpoint,
-                                               StreamHandler handler, NodeOps<N> ops,
+                                               StreamHandler handler, NodePort<N> ops,
                                                Map<String, Map<String, String>> newTimes,
                                                OffsetDateTime lastSync) {
         boolean dueByCount = checkpointInterval > 0 && processed % checkpointInterval == 0;
@@ -337,7 +337,7 @@ public final class SyncEngine {
      */
     public static <N> SyncCursor fetchStreamEngine(FeishuClient client, DataSourceConfig config,
                                                    SyncCursor cursor, StreamHandler handler,
-                                                   NodeOps<N> ops) {
+                                                   NodePort<N> ops) {
         return runSync(client, config, config.getResourceIds(), cursor, handler, ops);
     }
 
@@ -348,7 +348,7 @@ public final class SyncEngine {
      * 会把之前收集的全部丢掉）。
      */
     public static <N> List<FetchedItem> fetchAllEngine(FeishuClient client, DataSourceConfig config,
-                                                       List<String> resourceIds, NodeOps<N> ops) {
+                                                       List<String> resourceIds, NodePort<N> ops) {
         CollectHandler ch = new CollectHandler();
         runSync(client, config, resourceIds, null, ch, ops);
         return ch.items();
@@ -359,7 +359,7 @@ public final class SyncEngine {
      * resourceIDs 取自 {@code config.resourceIds}（非空检查是调用方的责任）。
      */
     public static <N> Connector.FetchIncrementalResult fetchIncrementalEngine(
-            FeishuClient client, DataSourceConfig config, SyncCursor cursor, NodeOps<N> ops) {
+            FeishuClient client, DataSourceConfig config, SyncCursor cursor, NodePort<N> ops) {
         CollectHandler ch = new CollectHandler();
         SyncCursor next = runSync(client, config, config.getResourceIds(), cursor, ch, ops);
         return new Connector.FetchIncrementalResult(ch.items(), next);

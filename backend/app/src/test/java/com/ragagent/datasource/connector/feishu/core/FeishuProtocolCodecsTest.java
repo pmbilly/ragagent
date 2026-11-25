@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code FeishuSupport} / {@code FeishuConfig} 纯函数段的语义测试
+ * {@code FeishuConfigCodec} / {@code FeishuContentTypeResolver} / {@code FeishuRequestCodec} / {@code FeishuConfig} 纯函数段的语义测试
  * （{@code isSupportedDocType} / {@code sanitizeFileName} / {@code parseFeishuTimestamp} /
  * {@code parseFeishuConfig} / 导出类型映射 / {@code supportedImageExt} /
  * {@code resolveLocation}）。
@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
  * <p>所有"期望值"都是<b>逐字节钉死</b>的既有输出（含边界与防御分支），
  * 改任何一处格式都会被抓住。</p>
  */
-class FeishuSupportTest {
+class FeishuProtocolCodecsTest {
 
     @BeforeAll
     static void ssrf() {
@@ -102,7 +102,7 @@ class FeishuSupportTest {
             DataSourceConfig ds = new DataSourceConfig();
             ds.setCredentials(creds);
 
-            FeishuConfig cfg = FeishuSupport.parseFeishuConfig(ds, FeishuRegion.FEISHU);
+            FeishuConfig cfg = FeishuConfigCodec.parseFeishuConfig(ds, FeishuRegion.FEISHU);
             assertThat(cfg.getAppId()).isEqualTo("id1");
             assertThat(cfg.getAppSecret()).isEqualTo("sec1");
             assertThat(cfg.getBaseUrl()).isEqualTo("https://open.feishu.cn");
@@ -128,14 +128,14 @@ class FeishuSupportTest {
                 }
                 DataSourceConfig ds = new DataSourceConfig();
                 ds.setCredentials(creds);
-                FeishuConfig cfg = FeishuSupport.parseFeishuConfig(ds, regions[i]);
+                FeishuConfig cfg = FeishuConfigCodec.parseFeishuConfig(ds, regions[i]);
                 assertThat(cfg.resolveBaseUrl()).isEqualTo(cases[i][0]);
             }
         }
 
         @Test
         void nilConfig() {
-            assertThatThrownBy(() -> FeishuSupport.parseFeishuConfig(null, FeishuRegion.FEISHU))
+            assertThatThrownBy(() -> FeishuConfigCodec.parseFeishuConfig(null, FeishuRegion.FEISHU))
                     .isInstanceOf(ConnectorException.class)
                     .hasMessage("config is nil");
         }
@@ -147,7 +147,7 @@ class FeishuSupportTest {
             DataSourceConfig ds = new DataSourceConfig();
             ds.setCredentials(creds);
 
-            assertThatThrownBy(() -> FeishuSupport.parseFeishuConfig(ds, FeishuRegion.FEISHU))
+            assertThatThrownBy(() -> FeishuConfigCodec.parseFeishuConfig(ds, FeishuRegion.FEISHU))
                     .isInstanceOf(ConnectorException.class)
                     .hasMessage("feishu appId and appSecret are required");
         }
@@ -155,7 +155,7 @@ class FeishuSupportTest {
         @Test
         void nilCredentialsIsRejectedNotNpe() {
             DataSourceConfig ds = new DataSourceConfig();
-            assertThatThrownBy(() -> FeishuSupport.parseFeishuConfig(ds, FeishuRegion.LARK))
+            assertThatThrownBy(() -> FeishuConfigCodec.parseFeishuConfig(ds, FeishuRegion.LARK))
                     .isInstanceOf(ConnectorException.class)
                     .hasMessage("lark appId and appSecret are required");
         }
@@ -170,7 +170,7 @@ class FeishuSupportTest {
             ds.setCredentials(creds);
             ds.setSettings(new LinkedHashMap<>(Map.of("timezone", "  Asia/Shanghai  ")));
 
-            FeishuConfig cfg = FeishuSupport.parseFeishuConfig(ds, FeishuRegion.FEISHU);
+            FeishuConfig cfg = FeishuConfigCodec.parseFeishuConfig(ds, FeishuRegion.FEISHU);
             assertThat(cfg.getTimezone()).isEqualTo("Asia/Shanghai");
         }
 
@@ -184,7 +184,7 @@ class FeishuSupportTest {
             ds.setCredentials(creds);
             ds.setSettings(new LinkedHashMap<>(Map.of("timezone", 8)));
 
-            FeishuConfig cfg = FeishuSupport.parseFeishuConfig(ds, FeishuRegion.FEISHU);
+            FeishuConfig cfg = FeishuConfigCodec.parseFeishuConfig(ds, FeishuRegion.FEISHU);
             assertThat(cfg.getTimezone()).isEmpty();
         }
     }
@@ -195,16 +195,16 @@ class FeishuSupportTest {
 
     @Test
     void isSupportedDocType() {
-        assertThat(FeishuSupport.isSupportedDocType("docx")).isTrue();
-        assertThat(FeishuSupport.isSupportedDocType("doc")).isTrue();
-        assertThat(FeishuSupport.isSupportedDocType("sheet")).isTrue();
-        assertThat(FeishuSupport.isSupportedDocType("bitable")).isTrue();
-        assertThat(FeishuSupport.isSupportedDocType("file")).isTrue();
-        assertThat(FeishuSupport.isSupportedDocType("mindnote")).isFalse();
-        assertThat(FeishuSupport.isSupportedDocType("slides")).isFalse();
-        assertThat(FeishuSupport.isSupportedDocType("unknown")).isFalse();
-        assertThat(FeishuSupport.isSupportedDocType("")).isFalse();
-        assertThat(FeishuSupport.isSupportedDocType(null)).isFalse();
+        assertThat(FeishuConfigCodec.isSupportedDocType("docx")).isTrue();
+        assertThat(FeishuConfigCodec.isSupportedDocType("doc")).isTrue();
+        assertThat(FeishuConfigCodec.isSupportedDocType("sheet")).isTrue();
+        assertThat(FeishuConfigCodec.isSupportedDocType("bitable")).isTrue();
+        assertThat(FeishuConfigCodec.isSupportedDocType("file")).isTrue();
+        assertThat(FeishuConfigCodec.isSupportedDocType("mindnote")).isFalse();
+        assertThat(FeishuConfigCodec.isSupportedDocType("slides")).isFalse();
+        assertThat(FeishuConfigCodec.isSupportedDocType("unknown")).isFalse();
+        assertThat(FeishuConfigCodec.isSupportedDocType("")).isFalse();
+        assertThat(FeishuConfigCodec.isSupportedDocType(null)).isFalse();
     }
 
     // ──────────────────────────────────────────────────────────────────
@@ -217,32 +217,32 @@ class FeishuSupportTest {
 
         @Test
         void basicCases() {
-            assertThat(FeishuSupport.sanitizeFileName("hello")).isEqualTo("hello");
-            assertThat(FeishuSupport.sanitizeFileName("")).isEqualTo("untitled");
-            assertThat(FeishuSupport.sanitizeFileName(null)).isEqualTo("untitled");
-            assertThat(FeishuSupport.sanitizeFileName("a/b\\c:d*e")).isEqualTo("a_b_c_d_e");
-            assertThat(FeishuSupport.sanitizeFileName("normal file.docx")).isEqualTo("normal file.docx");
-            assertThat(FeishuSupport.sanitizeFileName("a.b.c.d")).isEqualTo("a.b.c.d");
-            assertThat(FeishuSupport.sanitizeFileName("trailing.")).isEqualTo("trailing.");
-            assertThat(FeishuSupport.sanitizeFileName(".hidden")).isEqualTo(".hidden");
-            assertThat(FeishuSupport.sanitizeFileName("a?b\"c<d>e|f"))
+            assertThat(FeishuContentTypeResolver.sanitizeFileName("hello")).isEqualTo("hello");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName("")).isEqualTo("untitled");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName(null)).isEqualTo("untitled");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName("a/b\\c:d*e")).isEqualTo("a_b_c_d_e");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName("normal file.docx")).isEqualTo("normal file.docx");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName("a.b.c.d")).isEqualTo("a.b.c.d");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName("trailing.")).isEqualTo("trailing.");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName(".hidden")).isEqualTo(".hidden");
+            assertThat(FeishuContentTypeResolver.sanitizeFileName("a?b\"c<d>e|f"))
                     .isEqualTo("a_b_c_d_e_f");
         }
 
         @Test
         @DisplayName("300 个 a → Go 实录就是 200 个 a（无扩展名）")
         void truncatesAscii() {
-            String got = FeishuSupport.sanitizeFileName("a".repeat(300));
+            String got = FeishuContentTypeResolver.sanitizeFileName("a".repeat(300));
             assertThat(got).isEqualTo("a".repeat(200));
-            assertThat(FeishuSupport.utf8Length(got)).isEqualTo(200);
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isEqualTo(200);
         }
 
         @Test
         @DisplayName("每 3 字节的『测』×100 → Go 实录 198 字节（不劈开码点）")
         void truncatesAtRuneBoundary() {
-            String got = FeishuSupport.sanitizeFileName("测试".repeat(100));
+            String got = FeishuContentTypeResolver.sanitizeFileName("测试".repeat(100));
             assertThat(got).hasSize(66); // 66 * 3 bytes = 198
-            assertThat(FeishuSupport.utf8Length(got)).isEqualTo(198);
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isEqualTo(198);
             assertThat(new String(got.getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8))
                     .isEqualTo(got);
             assertThat(got).doesNotContain("�");
@@ -252,37 +252,37 @@ class FeishuSupportTest {
         @DisplayName("『报告』×150 + \".pdf\" → Go 实录保留 .pdf，总长 199 字节")
         void preservesExtensionOnTruncation() {
             String long_ = "报告".repeat(150) + ".pdf";
-            String got = FeishuSupport.sanitizeFileName(long_);
+            String got = FeishuContentTypeResolver.sanitizeFileName(long_);
             assertThat(got).endsWith(".pdf");
-            assertThat(FeishuSupport.utf8Length(got)).isEqualTo(199);
-            assertThat(FeishuSupport.utf8Length(got)).isLessThanOrEqualTo(200);
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isEqualTo(199);
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isLessThanOrEqualTo(200);
         }
 
         @Test
         @DisplayName("『名』×300 + \".tar.gz\" → Go 实录保留最后一段扩展名 .gz，198 字节")
         void extensionIsOnlyTheLastDot() {
-            String got = FeishuSupport.sanitizeFileName("名".repeat(300) + ".tar.gz");
+            String got = FeishuContentTypeResolver.sanitizeFileName("名".repeat(300) + ".tar.gz");
             assertThat(got).endsWith(".gz");
-            assertThat(FeishuSupport.utf8Length(got)).isEqualTo(198);
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isEqualTo(198);
         }
 
         @Test
         @DisplayName("≈200 字节边界：198+『.pdf』=202 → 裁到 200 并保留 .pdf")
         void justOverTheLimit() {
-            String got = FeishuSupport.sanitizeFileName("x".repeat(198) + ".pdf");
-            assertThat(FeishuSupport.utf8Length(got)).isEqualTo(200);
+            String got = FeishuContentTypeResolver.sanitizeFileName("x".repeat(198) + ".pdf");
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isEqualTo(200);
             assertThat(got).endsWith(".pdf");
 
-            String got2 = FeishuSupport.sanitizeFileName("x".repeat(197) + ".pdf");
-            assertThat(FeishuSupport.utf8Length(got2)).isEqualTo(200);
+            String got2 = FeishuContentTypeResolver.sanitizeFileName("x".repeat(197) + ".pdf");
+            assertThat(FeishuContentTypeResolver.utf8Length(got2)).isEqualTo(200);
             assertThat(got2).endsWith(".pdf");
         }
 
         @Test
         @DisplayName("『名』×70 = 210 字节 → Go 实录 198 字节（截断后无残缺码点）")
         void cjkOnly() {
-            String got = FeishuSupport.sanitizeFileName("名".repeat(70));
-            assertThat(FeishuSupport.utf8Length(got)).isEqualTo(198);
+            String got = FeishuContentTypeResolver.sanitizeFileName("名".repeat(70));
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isEqualTo(198);
             assertThat(got).isEqualTo("名".repeat(66));
         }
 
@@ -290,31 +290,31 @@ class FeishuSupportTest {
         @DisplayName("病态：扩展名自己就超预算 → 丢掉扩展名（Go 的 ext = \"\" 分支）")
         void pathologicalExtensionDropped() {
             String name = "a" + "." + "b".repeat(250);
-            String got = FeishuSupport.sanitizeFileName(name);
-            assertThat(FeishuSupport.utf8Length(got)).isLessThanOrEqualTo(200);
+            String got = FeishuContentTypeResolver.sanitizeFileName(name);
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isLessThanOrEqualTo(200);
             // ext（251 字节）超预算被丢掉，再对整串裁到 200 字节
             assertThat(got).isEqualTo("a." + "b".repeat(198));
-            assertThat(FeishuSupport.utf8Length(got)).isEqualTo(200);
+            assertThat(FeishuContentTypeResolver.utf8Length(got)).isEqualTo(200);
         }
     }
 
     @Test
     @DisplayName("truncateUtf8（Go 实录：『测』×10 截 8 → 2 个『测』；截 9 → 3 个）")
     void truncateUtf8() {
-        assertThat(FeishuSupport.truncateUtf8("测".repeat(10), 8)).isEqualTo("测测");
-        assertThat(FeishuSupport.truncateUtf8("测".repeat(10), 9)).isEqualTo("测测测");
-        assertThat(FeishuSupport.truncateUtf8("abcdef", 3)).isEqualTo("abc");
-        assertThat(FeishuSupport.truncateUtf8("abc", 10)).isEqualTo("abc");
-        assertThat(FeishuSupport.truncateUtf8("abc", 0)).isEmpty();
+        assertThat(FeishuContentTypeResolver.truncateUtf8("测".repeat(10), 8)).isEqualTo("测测");
+        assertThat(FeishuContentTypeResolver.truncateUtf8("测".repeat(10), 9)).isEqualTo("测测测");
+        assertThat(FeishuContentTypeResolver.truncateUtf8("abcdef", 3)).isEqualTo("abc");
+        assertThat(FeishuContentTypeResolver.truncateUtf8("abc", 10)).isEqualTo("abc");
+        assertThat(FeishuContentTypeResolver.truncateUtf8("abc", 0)).isEmpty();
     }
 
     @Test
     void fileExtMatchesGoFilepathExt() {
-        assertThat(FeishuSupport.fileExt("a.txt")).isEqualTo(".txt");
-        assertThat(FeishuSupport.fileExt("a.tar.gz")).isEqualTo(".gz");
-        assertThat(FeishuSupport.fileExt("noext")).isEmpty();
-        assertThat(FeishuSupport.fileExt(".hidden")).isEqualTo(".hidden");
-        assertThat(FeishuSupport.fileExt("trailing.")).isEqualTo(".");
+        assertThat(FeishuContentTypeResolver.fileExt("a.txt")).isEqualTo(".txt");
+        assertThat(FeishuContentTypeResolver.fileExt("a.tar.gz")).isEqualTo(".gz");
+        assertThat(FeishuContentTypeResolver.fileExt("noext")).isEmpty();
+        assertThat(FeishuContentTypeResolver.fileExt(".hidden")).isEqualTo(".hidden");
+        assertThat(FeishuContentTypeResolver.fileExt("trailing.")).isEqualTo(".");
     }
 
     // ──────────────────────────────────────────────────────────────────
@@ -323,27 +323,27 @@ class FeishuSupportTest {
 
     @Test
     void parseFeishuTimestamp() {
-        OffsetDateTime t = FeishuSupport.parseFeishuTimestamp("1711468800");
+        OffsetDateTime t = FeishuConfigCodec.parseFeishuTimestamp("1711468800");
         assertThat(t).isNotNull();
         assertThat(t.toEpochSecond()).isEqualTo(1711468800L);
 
-        assertThat(FeishuSupport.parseFeishuTimestamp("")).isNull();
-        assertThat(FeishuSupport.parseFeishuTimestamp("invalid")).isNull();
-        assertThat(FeishuSupport.parseFeishuTimestamp(null)).isNull();
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp("")).isNull();
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp("invalid")).isNull();
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp(null)).isNull();
         // "0" 是合法的 epoch，不是零值
-        assertThat(FeishuSupport.parseFeishuTimestamp("0")).isNotNull();
-        assertThat(FeishuSupport.parseFeishuTimestamp("0").toEpochSecond()).isZero();
-        assertThat(FeishuSupport.parseFeishuTimestamp("-5").toEpochSecond()).isEqualTo(-5L);
-        assertThat(FeishuSupport.parseFeishuTimestamp("1711468800.5")).isNull();
-        assertThat(FeishuSupport.parseFeishuTimestamp("99999999999999999999")).isNull();
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp("0")).isNotNull();
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp("0").toEpochSecond()).isZero();
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp("-5").toEpochSecond()).isEqualTo(-5L);
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp("1711468800.5")).isNull();
+        assertThat(FeishuConfigCodec.parseFeishuTimestamp("99999999999999999999")).isNull();
     }
 
     @Test
     void orGoZeroFallsBackToGoZeroLiteral() {
-        assertThat(FeishuSupport.orGoZero(null).toInstant())
+        assertThat(FeishuConfigCodec.orGoZero(null).toInstant())
                 .isEqualTo(java.time.Instant.parse("0001-01-01T00:00:00Z"));
-        OffsetDateTime t = FeishuSupport.parseFeishuTimestamp("1711468800");
-        assertThat(FeishuSupport.orGoZero(t)).isSameAs(t);
+        OffsetDateTime t = FeishuConfigCodec.parseFeishuTimestamp("1711468800");
+        assertThat(FeishuConfigCodec.orGoZero(t)).isSameAs(t);
     }
 
     // ──────────────────────────────────────────────────────────────────
@@ -403,68 +403,68 @@ class FeishuSupportTest {
         // 期望值按既有 MIME 嗅探行为逐字钉死
         byte[] png = concat(new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'},
                 "rest".getBytes(StandardCharsets.UTF_8));
-        assertThat(FeishuSupport.supportedImageExt(png).ext()).isEqualTo(".png");
-        assertThat(FeishuSupport.supportedImageExt(png).contentType()).isEqualTo("image/png");
-        assertThat(FeishuSupport.supportedImageExt(png).ok()).isTrue();
+        assertThat(FeishuContentTypeResolver.supportedImageExt(png).ext()).isEqualTo(".png");
+        assertThat(FeishuContentTypeResolver.supportedImageExt(png).contentType()).isEqualTo("image/png");
+        assertThat(FeishuContentTypeResolver.supportedImageExt(png).ok()).isTrue();
 
         byte[] jpeg = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0,
                 0x00, 0x10, 'J', 'F', 'I', 'F'};
-        assertThat(FeishuSupport.supportedImageExt(jpeg).ext()).isEqualTo(".jpg");
-        assertThat(FeishuSupport.supportedImageExt(jpeg).contentType()).isEqualTo("image/jpeg");
-        assertThat(FeishuSupport.supportedImageExt(jpeg).ok()).isTrue();
+        assertThat(FeishuContentTypeResolver.supportedImageExt(jpeg).ext()).isEqualTo(".jpg");
+        assertThat(FeishuContentTypeResolver.supportedImageExt(jpeg).contentType()).isEqualTo("image/jpeg");
+        assertThat(FeishuContentTypeResolver.supportedImageExt(jpeg).ok()).isTrue();
 
         byte[] gif = new byte[]{'G', 'I', 'F', '8', '9', 'a', 0x01, 0x00, 0x01, 0x00};
-        assertThat(FeishuSupport.supportedImageExt(gif).ext()).isEqualTo(".gif");
-        assertThat(FeishuSupport.supportedImageExt(gif).ok()).isTrue();
+        assertThat(FeishuContentTypeResolver.supportedImageExt(gif).ext()).isEqualTo(".gif");
+        assertThat(FeishuContentTypeResolver.supportedImageExt(gif).ok()).isTrue();
 
         byte[] gif87 = new byte[]{'G', 'I', 'F', '8', '7', 'a', 0x01, 0x00, 0x01, 0x00};
-        assertThat(FeishuSupport.supportedImageExt(gif87).ext()).isEqualTo(".gif");
+        assertThat(FeishuContentTypeResolver.supportedImageExt(gif87).ext()).isEqualTo(".gif");
 
         // WEBP 签名按通配模式 "RIFF????WEBPVP" 匹配（中间 4 字节被掩掉）
         byte[] webp = concat(
                 new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P', 'V', 'P', '8', ' '},
                 new byte[8]);
-        assertThat(FeishuSupport.supportedImageExt(webp).ok()).isFalse();
-        assertThat(FeishuSupport.supportedImageExt(webp).ext()).isEmpty();
-        assertThat(FeishuSupport.supportedImageExt(webp).contentType()).isEqualTo("image/webp");
+        assertThat(FeishuContentTypeResolver.supportedImageExt(webp).ok()).isFalse();
+        assertThat(FeishuContentTypeResolver.supportedImageExt(webp).ext()).isEmpty();
+        assertThat(FeishuContentTypeResolver.supportedImageExt(webp).contentType()).isEqualTo("image/webp");
 
         byte[] text = "just some plain text, not an image at all".getBytes(StandardCharsets.UTF_8);
-        assertThat(FeishuSupport.supportedImageExt(text).ok()).isFalse();
-        assertThat(FeishuSupport.supportedImageExt(text).contentType())
+        assertThat(FeishuContentTypeResolver.supportedImageExt(text).ok()).isFalse();
+        assertThat(FeishuContentTypeResolver.supportedImageExt(text).contentType())
                 .isEqualTo("text/plain; charset=utf-8");
 
-        assertThat(FeishuSupport.supportedImageExt(new byte[0]).contentType())
+        assertThat(FeishuContentTypeResolver.supportedImageExt(new byte[0]).contentType())
                 .isEqualTo("text/plain; charset=utf-8");
-        assertThat(FeishuSupport.supportedImageExt(new byte[]{0x00, 0x01, 0x02}).contentType())
+        assertThat(FeishuContentTypeResolver.supportedImageExt(new byte[]{0x00, 0x01, 0x02}).contentType())
                 .isEqualTo("application/octet-stream");
     }
 
     @Test
     @DisplayName("URL 转义与 Go 的 PathEscape / QueryEscape 同形")
     void urlEscaping() {
-        assertThat(FeishuSupport.queryEscape("a b")).isEqualTo("a+b");
-        assertThat(FeishuSupport.queryEscape("a/b?c=d&e")).isEqualTo("a%2Fb%3Fc%3Dd%26e");
-        assertThat(FeishuSupport.queryEscape("tok-1_2.3~4")).isEqualTo("tok-1_2.3~4");
-        assertThat(FeishuSupport.pathEscape("a b")).isEqualTo("a%20b");
-        assertThat(FeishuSupport.pathEscape("a/b")).isEqualTo("a%2Fb");
+        assertThat(FeishuRequestCodec.queryEscape("a b")).isEqualTo("a+b");
+        assertThat(FeishuRequestCodec.queryEscape("a/b?c=d&e")).isEqualTo("a%2Fb%3Fc%3Dd%26e");
+        assertThat(FeishuRequestCodec.queryEscape("tok-1_2.3~4")).isEqualTo("tok-1_2.3~4");
+        assertThat(FeishuRequestCodec.pathEscape("a b")).isEqualTo("a%20b");
+        assertThat(FeishuRequestCodec.pathEscape("a/b")).isEqualTo("a%2Fb");
         // path 段转义不处理这几个子分隔符
-        assertThat(FeishuSupport.pathEscape("a+b:c=d@e&f$g")).isEqualTo("a+b:c=d@e&f$g");
-        assertThat(FeishuSupport.queryEscape("测")).isEqualTo("%E6%B5%8B");
+        assertThat(FeishuRequestCodec.pathEscape("a+b:c=d@e&f$g")).isEqualTo("a+b:c=d@e&f$g");
+        assertThat(FeishuRequestCodec.queryEscape("测")).isEqualTo("%E6%B5%8B");
     }
 
     @Test
     void cutMatchesGoStringsCut() {
-        assertThat(FeishuSupport.cut("a:b:c", ":")).containsExactly("a", "b:c");
-        assertThat(FeishuSupport.cut("abc", ":")).containsExactly("abc", "");
-        assertThat(FeishuSupport.cut(":x", ":")).containsExactly("", "x");
-        assertThat(FeishuSupport.cut(null, ":")).containsExactly("", "");
+        assertThat(FeishuRequestCodec.cut("a:b:c", ":")).containsExactly("a", "b:c");
+        assertThat(FeishuRequestCodec.cut("abc", ":")).containsExactly("abc", "");
+        assertThat(FeishuRequestCodec.cut(":x", ":")).containsExactly("", "x");
+        assertThat(FeishuRequestCodec.cut(null, ":")).containsExactly("", "");
     }
 
     @Test
     void truncateAppendsEllipsis() {
-        assertThat(FeishuSupport.truncate("hello", 3)).isEqualTo("hel...");
-        assertThat(FeishuSupport.truncate("hi", 3)).isEqualTo("hi");
-        assertThat(FeishuSupport.truncate(null, 3)).isEmpty();
+        assertThat(FeishuRequestCodec.truncate("hello", 3)).isEqualTo("hel...");
+        assertThat(FeishuRequestCodec.truncate("hi", 3)).isEqualTo("hi");
+        assertThat(FeishuRequestCodec.truncate(null, 3)).isEmpty();
     }
 
     // ──────────────────────────────────────────────────────────────────
@@ -514,13 +514,13 @@ class FeishuSupportTest {
 
     @Test
     void attachmentWhitelistAndMinSize() {
-        assertThat(FeishuSupport.MIN_ATTACHMENT_BYTES).isEqualTo(2048);
+        assertThat(FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES).isEqualTo(2048);
         for (String ext : List.of(".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
                 ".txt", ".md", ".csv")) {
-            assertThat(FeishuSupport.PARSEABLE_ATTACHMENT_EXTS).containsKey(ext);
+            assertThat(FeishuContentTypeResolver.PARSEABLE_ATTACHMENT_EXTS).containsKey(ext);
         }
-        assertThat(FeishuSupport.PARSEABLE_ATTACHMENT_EXTS).doesNotContainKey(".png");
-        assertThat(FeishuSupport.PARSEABLE_ATTACHMENT_EXTS).hasSize(10);
+        assertThat(FeishuContentTypeResolver.PARSEABLE_ATTACHMENT_EXTS).doesNotContainKey(".png");
+        assertThat(FeishuContentTypeResolver.PARSEABLE_ATTACHMENT_EXTS).hasSize(10);
     }
 
     private static byte[] concat(byte[] a, byte[] b) {

@@ -19,14 +19,14 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link FeishuClient} 回引以借用其请求能力；本类不得独立实例化。</p>
  */
-final class FeishuWikiTreeOps {
+final class FeishuWikiTreeClient {
 
-    private static final Logger log = LoggerFactory.getLogger(FeishuWikiTreeOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FeishuWikiTreeClient.class);
 
-    private final FeishuClient client;
+    private final FeishuTransport transport;
 
-    FeishuWikiTreeOps(FeishuClient client) {
-        this.client = client;
+    FeishuWikiTreeClient(FeishuTransport transport) {
+        this.transport = transport;
     }
 
     /** 列出应用可见的全部 wiki 空间（自动翻页）。 */
@@ -39,7 +39,7 @@ final class FeishuWikiTreeOps {
                 path += "&page_token=" + pageToken;
             }
 
-            WikiSpaceListResponse resp = client.doRequest("GET", path, null, WikiSpaceListResponse.class);
+            WikiSpaceListResponse resp = transport.doRequest("GET", path, null, WikiSpaceListResponse.class);
             if (resp == null || resp.code() != 0) {
                 int code = resp == null ? -1 : resp.code();
                 String msg = resp == null ? "" : resp.msg();
@@ -87,7 +87,7 @@ final class FeishuWikiTreeOps {
                 path += "&page_token=" + pageToken;
             }
 
-            WikiNodeListResponse resp = client.doRequest("GET", path, null, WikiNodeListResponse.class);
+            WikiNodeListResponse resp = transport.doRequest("GET", path, null, WikiNodeListResponse.class);
             if (resp == null || resp.code() != 0) {
                 int code = resp == null ? -1 : resp.code();
                 String msg = resp == null ? "" : resp.msg();
@@ -119,9 +119,9 @@ final class FeishuWikiTreeOps {
     /** 取单个 wiki 节点的元数据。 */
     public WikiNode getWikiNode(String spaceId, String nodeToken) {
         String path = "/open-apis/wiki/v2/spaces/get_node?token="
-                + FeishuSupport.queryEscape(nodeToken);
+                + FeishuRequestCodec.queryEscape(nodeToken);
 
-        WikiNodeInfoResponse resp = client.doRequest("GET", path, null, WikiNodeInfoResponse.class);
+        WikiNodeInfoResponse resp = transport.doRequest("GET", path, null, WikiNodeInfoResponse.class);
         if (resp == null || resp.code() != 0) {
             int code = resp == null ? -1 : resp.code();
             String msg = resp == null ? "" : resp.msg();
@@ -149,7 +149,7 @@ final class FeishuWikiTreeOps {
 
         List<WikiNode> allNodes = new ArrayList<>();
         List<WikiNodeListFailure> failures = new ArrayList<>();
-        walkWikiNodes(client, spaceId, topNodes, allNodes, failures);
+        walkWikiNodes(spaceId, topNodes, allNodes, failures);
 
         if (!failures.isEmpty()) {
             throw new PartialWikiNodeListException(allNodes, failures);
@@ -182,7 +182,7 @@ final class FeishuWikiTreeOps {
         }
     }
 
-    private static void walkWikiNodes(FeishuClient client, String spaceId, List<WikiNode> nodes,
+    private void walkWikiNodes(String spaceId, List<WikiNode> nodes,
                                       List<WikiNode> allNodes, List<WikiNodeListFailure> failures) {
         for (WikiNode node : nodes) {
             allNodes.add(node);
@@ -191,7 +191,7 @@ final class FeishuWikiTreeOps {
             }
             List<WikiNode> children;
             try {
-                children = client.listWikiNodes(spaceId, node.getNodeToken());
+                children = listWikiNodes(spaceId, node.getNodeToken());
             } catch (RuntimeException e) {
                 RuntimeException wrapped = new ConnectorException(
                         "list children of " + node.getNodeToken() + ": " + e.getMessage(), e);
@@ -199,7 +199,7 @@ final class FeishuWikiTreeOps {
                 log.warn("[Feishu] partial wiki node listing failure: space={} node={}", spaceId, node.getNodeToken(), e);
                 continue;
             }
-            walkWikiNodes(client, spaceId, children, allNodes, failures);
+            walkWikiNodes(spaceId, children, allNodes, failures);
         }
     }
 
@@ -221,7 +221,7 @@ final class FeishuWikiTreeOps {
 
         List<WikiNode> allNodes = new ArrayList<>();
         List<WikiNodeListFailure> failures = new ArrayList<>();
-        walkWikiNodes(client, spaceId, children, allNodes, failures);
+        walkWikiNodes(spaceId, children, allNodes, failures);
         if (!failures.isEmpty()) {
             throw new PartialWikiNodeListException(allNodes, failures);
         }

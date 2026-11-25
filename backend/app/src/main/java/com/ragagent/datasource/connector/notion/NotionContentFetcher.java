@@ -16,15 +16,10 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link NotionConnector} 回引以复用其数据库信息解析与父节点判定；本类不得独立实例化。</p>
  */
-final class NotionFetchOps {
+final class NotionContentFetcher {
 
-    private static final Logger log = LoggerFactory.getLogger(NotionFetchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(NotionContentFetcher.class);
 
-    private final NotionConnector connector;
-
-    NotionFetchOps(NotionConnector connector) {
-        this.connector = connector;
-    }
 
     /**
      * 抓单页的正文与附件；页面本身是数据库记录时
@@ -53,7 +48,7 @@ final class NotionFetchOps {
                 || NotionConstants.PARENT_TYPE_DATA_SOURCE_ID.equals(parent.type())) {
             String dbTitle = "";
             try {
-                NotionDatabaseInfo dbInfo = connector.getDatabaseOrDataSourceInfo(client, parent.parentId());
+                NotionDatabaseInfo dbInfo = client.getDatabaseOrDataSourceInfo(parent.parentId());
                 dbTitle = dbInfo.page.title == null ? "" : dbInfo.page.title;
             } catch (ConnectorException e) {
                 log.debug("[Notion] failed to resolve parent db title for record {}", page.id(), e);
@@ -278,7 +273,7 @@ final class NotionFetchOps {
     QueryDatabaseResult queryDatabaseRecords(NotionClient client, String id) {
         NotionDatabaseInfo dbInfo;
         try {
-            dbInfo = connector.getDatabaseOrDataSourceInfo(client, id);
+            dbInfo = client.getDatabaseOrDataSourceInfo(id);
         } catch (ConnectorException e) {
             log.warn("[Notion] failed to get database/data_source info {}", id, e);
             throw e;

@@ -3,9 +3,9 @@ package com.ragagent.datasource.connector.feishu.wiki;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ragagent.datasource.connector.feishu.core.FeishuContentTypeResolver;
 import com.ragagent.datasource.connector.feishu.core.FeishuCursorCodec;
 import com.ragagent.datasource.connector.feishu.core.FeishuRegion;
-import com.ragagent.datasource.connector.feishu.core.FeishuSupport;
 import com.ragagent.datasource.connector.feishu.core.FeishuTestServer;
 import com.ragagent.datasource.connector.feishu.core.FeishuTestSupport;
 import com.ragagent.datasource.connector.feishu.core.SyncEngine;
@@ -226,7 +226,7 @@ class WikiConnectorStreamTest {
         String nodeToken = "nt-blocks";
         String objToken = "obj-blocks";
         String attToken = "ft-stream-att";
-        byte[] attContent = WikiFixtures.repeat("a", FeishuSupport.MIN_ATTACHMENT_BYTES + 1);
+        byte[] attContent = WikiFixtures.repeat("a", FeishuContentTypeResolver.MIN_ATTACHMENT_BYTES + 1);
 
         fakeFeishu(WikiFixtures.Node.of(nodeToken, objToken, "docx", "Stream Blocks Doc", "500"));
         WikiFixtures.blocksRoute(server, objToken, WikiFixtures.blocks(

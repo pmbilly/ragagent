@@ -1,13 +1,17 @@
 package com.ragagent.datasource.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceException;
 import com.ragagent.datasource.domain.FetchedItem;
 import com.ragagent.datasource.domain.SubtreeChildIds;
 import com.ragagent.datasource.domain.SyncItemError;
 import com.ragagent.datasource.domain.SyncResult;
+import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.error.DuplicateKnowledgeException;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -23,13 +27,13 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link DataSourceService} 回引以访问知识桥与共享常量；本类不得独立实例化。</p>
  */
-final class DataSourceItemOps {
+final class DataSourceItemWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(DataSourceItemOps.class);
+    private static final Logger log = LoggerFactory.getLogger(DataSourceItemWriter.class);
 
     private final KnowledgeBridge knowledge;
 
-    DataSourceItemOps(KnowledgeBridge knowledge) {
+    DataSourceItemWriter(KnowledgeBridge knowledge) {
         this.knowledge = knowledge;
     }
 
@@ -68,7 +72,7 @@ final class DataSourceItemOps {
                 log.warn("[datasource] item \"{}\" (external_id={}) fetch failed: {}",
                         item.getTitle(), item.getExternalId(), errMsg);
                 result.setFailed(result.getFailed() + 1);
-                DataSourceSyncResultOps.recordSyncError(result, DataSourceSyncResultOps.fetchFailureSyncError(item, errMsg));
+                DataSourceSyncResultService.recordSyncError(result, DataSourceSyncResultService.fetchFailureSyncError(item, errMsg));
             } else {
                 log.info("[datasource] skipping item \"{}\" (external_id={}): no content or URL",
                         item.getTitle(), item.getExternalId());
@@ -102,7 +106,7 @@ final class DataSourceItemOps {
             e.setTitle(item.getTitle());
             e.setCode("ingest_failed");
             e.setMessage("Ingest failed; see server logs");
-            DataSourceSyncResultOps.recordSyncError(result, e);
+            DataSourceSyncResultService.recordSyncError(result, e);
             return;
         }
         if (isUpdate) {
@@ -151,7 +155,7 @@ final class DataSourceItemOps {
             err.setTitle(item.getTitle());
             err.setCode("deletion_lookup_failed");
             err.setMessage("Failed to look up the item before deletion; see server logs");
-            DataSourceSyncResultOps.recordSyncError(result, err);
+            DataSourceSyncResultService.recordSyncError(result, err);
             return;
         }
         if (existing == null) {
@@ -165,7 +169,7 @@ final class DataSourceItemOps {
             result.setFailed(result.getFailed() + 1);
             result.setDeletionFailed(result.getDeletionFailed() + 1);
             log.error("[datasource] failed to delete knowledge {} for external_id={} (ds={})", existing.getId(), item.getExternalId(), ds.getId(), deleteErr);
-            DataSourceSyncResultOps.recordSyncError(result, DataSourceSyncResultOps.deletionFailedError(item));
+            DataSourceSyncResultService.recordSyncError(result, DataSourceSyncResultService.deletionFailedError(item));
             return;
         }
         try {
@@ -174,7 +178,7 @@ final class DataSourceItemOps {
             result.setFailed(result.getFailed() + 1);
             result.setDeletionFailed(result.getDeletionFailed() + 1);
             log.error("[datasource] failed to hard-delete knowledge {} for external_id={} (ds={})", existing.getId(), item.getExternalId(), ds.getId(), herr);
-            DataSourceSyncResultOps.recordSyncError(result, DataSourceSyncResultOps.deletionFailedError(item));
+            DataSourceSyncResultService.recordSyncError(result, DataSourceSyncResultService.deletionFailedError(item));
             return;
         }
         result.setDeleted(result.getDeleted() + 1);
@@ -205,11 +209,11 @@ final class DataSourceItemOps {
         metadata.put("datasourceId", ds.getId());
         // 源系统自己的最后修改时间：knowledge 行的 updated_at 每次重解析都会动，
         // 所以这是"这份文档本身有多旧"的唯一记录。
-        if (!DataSourceSupport.isZeroTime(item.getUpdatedAt())) {
+        if (!isZeroTime(item.getUpdatedAt())) {
             metadata.put("sourceUpdatedAt", item.getUpdatedAt().toInstant()
                     .atOffset(ZoneOffset.UTC).format(DataSourceService.RFC3339));
         }
-        if (!DataSourceSupport.isZeroTime(item.getCreatedAt())) {
+        if (!isZeroTime(item.getCreatedAt())) {
             metadata.put("sourceCreatedAt", item.getCreatedAt().toInstant()
                     .atOffset(ZoneOffset.UTC).format(DataSourceService.RFC3339));
         }
@@ -285,7 +289,7 @@ final class DataSourceItemOps {
         if (dup == null || dup.existing() == null) {
             return false;
         }
-        String externalId = DataSourceSupport.readMetadataValue(dup.existing(), "externalId");
+        String externalId = readMetadataValue(dup.existing(), "externalId");
         return Objects.equals(externalId, item.getExternalId());
     }
 
@@ -316,10 +320,10 @@ final class DataSourceItemOps {
         List<String> ids = new ArrayList<>();
         for (KnowledgeRowView child : children) {
             // 限定本次数据源：同一个知识库里另一个连接器的同前缀 externalId 不该被清扫
-            if (!Objects.equals(DataSourceSupport.readMetadataValue(child, "datasourceId"), ds.getId())) {
+            if (!Objects.equals(readMetadataValue(child, "datasourceId"), ds.getId())) {
                 continue;
             }
-            if (subtreeKeep.contains(DataSourceSupport.readMetadataValue(child, "externalId"))) {
+            if (subtreeKeep.contains(readMetadataValue(child, "externalId"))) {
                 continue;
             }
             ids.add(child.getId());
@@ -340,4 +344,18 @@ final class DataSourceItemOps {
             log.warn("[datasource] failed to hard-delete {} stale sub-item(s) of external_id={}", ids.size(), item.getExternalId(), herr);
         }
     }
+    /** 零值时间判定（本模块只用来判"连接器有没有给时间"）。 */
+    private static boolean isZeroTime(OffsetDateTime t) {
+        return t == null || ZeroTimeSerializer.isZeroValue(t);
+    }
+
+    private static String readMetadataValue(KnowledgeRowView k, String key) {
+        JsonNode md = JsonMappers.toJsonNode(k.getMetadata());
+        if (md == null || !md.isObject()) {
+            return null;
+        }
+        JsonNode v = md.get(key);
+        return v == null || v.isNull() ? null : v.asText();
+    }
+
 }
