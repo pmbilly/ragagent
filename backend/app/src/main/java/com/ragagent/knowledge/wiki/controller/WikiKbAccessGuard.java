@@ -47,7 +47,7 @@ final class WikiKbAccessGuard {
     KnowledgeBaseView requireWikiKB(String kbId, boolean write) {
         if (kbId == null || kbId.isEmpty()) {
             throw BizException.badRequest(
-                    WikiRequestSupport.appErrorText(400, "Knowledge base ID is required"));
+                    WikiErrorMapper.appErrorText(400, "Knowledge base ID is required"));
         }
 
         // API-Key 数据面 KB 白名单（在 KB 查找之前）：
@@ -78,7 +78,7 @@ final class WikiKbAccessGuard {
 
         if (!kb.isWikiEnabled()) {
             throw BizException.badRequest(
-                    WikiRequestSupport.appErrorText(400, "Wiki feature is not enabled for this knowledge base"));
+                    WikiErrorMapper.appErrorText(400, "Wiki feature is not enabled for this knowledge base"));
         }
         return kb;
     }

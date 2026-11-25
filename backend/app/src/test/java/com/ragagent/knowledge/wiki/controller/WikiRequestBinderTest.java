@@ -8,17 +8,17 @@ import com.ragagent.framework.error.BizException;
 import org.junit.jupiter.api.Test;
 
 /** 请求体绑定的 400 文案钉子（非对象 body / EOF）。 */
-class WikiRequestSupportTest {
+class WikiRequestBinderTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @Test
     void nonObjectBodyYieldsJsonTypeName() {
-        assertThatThrownBy(() -> WikiRequestSupport.readJsonBody(MAPPER, "[1,2]"))
+        assertThatThrownBy(() -> WikiRequestBinder.readJsonBody(MAPPER, "[1,2]"))
                 .isInstanceOf(BizException.class)
                 .satisfies(e -> assertThat(((BizException) e).appError().message())
                         .isEqualTo("Invalid request body: expected JSON object, got array"));
-        assertThatThrownBy(() -> WikiRequestSupport.readJsonBody(MAPPER, "\"s\""))
+        assertThatThrownBy(() -> WikiRequestBinder.readJsonBody(MAPPER, "\"s\""))
                 .isInstanceOf(BizException.class)
                 .satisfies(e -> assertThat(((BizException) e).appError().message())
                         .isEqualTo("Invalid request body: expected JSON object, got string"));
@@ -26,7 +26,7 @@ class WikiRequestSupportTest {
 
     @Test
     void emptyBodyKeepsEofMessage() {
-        assertThatThrownBy(() -> WikiRequestSupport.readJsonBody(MAPPER, " "))
+        assertThatThrownBy(() -> WikiRequestBinder.readJsonBody(MAPPER, " "))
                 .isInstanceOf(BizException.class)
                 .satisfies(e -> assertThat(((BizException) e).appError().message())
                         .isEqualTo("Invalid request body: EOF"));

@@ -1,16 +1,18 @@
 package com.ragagent.knowledge.wiki.controller;
 
-import static com.ragagent.knowledge.wiki.controller.WikiRequestSupport.currentTenantId;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestSupport.errText;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestSupport.internal;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestSupport.requiredFieldErrors;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestSupport.sanitize;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestSupport.trimSpace;
+import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.errText;
+import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
+import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.currentTenantId;
+import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.requiredFieldErrors;
+import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.sanitize;
+import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.trimSpace;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResponse;
+import com.ragagent.framework.web.ApiResult;
+import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.folder.WikiFolder;
 import com.ragagent.knowledge.wiki.domain.folder.WikiFolderCreateRequest;
@@ -19,25 +21,40 @@ import com.ragagent.knowledge.wiki.domain.folder.WikiFolderNode;
 import com.ragagent.knowledge.wiki.domain.folder.WikiFolderUpdateRequest;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageMoveRequest;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 文件夹资源端点的执行体：目录列表/新建/改名移动/删除，以及 move-page
  * （页面 slug 走请求体——层级 slug 会撞 catch-all 路由）。
  */
-final class WikiFolderOps {
+@RestController
+@ApiResult
+@RequestMapping("/api/v1/knowledgebase/{kbId}/wiki")
+@Tag(name = "Wiki")
+public class WikiFolderController {
 
     private final WikiPageService wikiService;
     private final WikiKbAccessGuard kbGuard;
     private final ObjectMapper json;
 
-    WikiFolderOps(WikiPageService wikiService, WikiKbAccessGuard kbGuard, ObjectMapper json) {
+    public WikiFolderController(WikiPageService wikiService,
+                                KnowledgeBaseLookup kbLookup,
+                                ObjectMapper json) {
         this.wikiService = wikiService;
-        this.kbGuard = kbGuard;
+        this.kbGuard = new WikiKbAccessGuard(kbLookup);
         this.json = json;
     }
 
@@ -46,7 +63,8 @@ final class WikiFolderOps {
      *
      * <p>空结果显式归一成 {@code []}，所以响应是 {@code "folders":[]} 而不是 null。</p>
      */
-    ResponseEntity<?> listFolders(String kbId, HttpServletRequest request) {
+    @GetMapping("/folders")
+    public ResponseEntity<?> listFolders(@PathVariable("kbId") String kbId, HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);
 
         String parentId = trimSpace(request.getParameter("parentId"));
@@ -78,32 +96,34 @@ final class WikiFolderOps {
     }
 
     /** 新建目录——写端点（创建者/Admin+ + KB 写权限）；201。 */
-    ResponseEntity<?> createFolder(String kbId,
-                                          String rawBody) {
+    @PostMapping("/folders")
+    public ResponseEntity<?> createFolder(@PathVariable("kbId") String kbId,
+                                          @RequestBody(required = false) String rawBody) {
         kbGuard.requireWikiKB(kbId, true);
 
-        WikiFolderCreateRequest req = WikiRequestSupport.bind(json, rawBody, WikiFolderCreateRequest.class);
+        WikiFolderCreateRequest req = WikiRequestBinder.bind(json, rawBody, WikiFolderCreateRequest.class);
         WikiFolder folder;
         try {
             // 只 trim parentID，name 原样交给服务层（服务层自己 trim 并校验）
             folder = wikiService.createFolder(kbId, currentTenantId(), trimSpace(req.parentId()), req.name());
         } catch (RuntimeException e) {
-            throw WikiRequestSupport.mapFolderError(e);
+            throw WikiErrorMapper.mapFolderError(e);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(folder);
     }
 
     /** 重命名/移动目录——写端点（创建者/Admin+ + KB 写权限）。 */
-    ResponseEntity<?> updateFolder(String kbId,
-                                          String folderIdParam,
-                                          String rawBody) {
+    @PutMapping("/folders/{folderId}")
+    public ResponseEntity<?> updateFolder(@PathVariable("kbId") String kbId,
+                                          @PathVariable("folderId") String folderIdParam,
+                                          @RequestBody(required = false) String rawBody) {
         kbGuard.requireWikiKB(kbId, true);
 
         String folderId = sanitize(folderIdParam);
         if (folderId.isEmpty()) {
             throw BizException.badRequest("Folder ID is required");
         }
-        WikiFolderUpdateRequest req = WikiRequestSupport.bind(json, rawBody, WikiFolderUpdateRequest.class);
+        WikiFolderUpdateRequest req = WikiRequestBinder.bind(json, rawBody, WikiFolderUpdateRequest.class);
 
         WikiFolder folder;
         try {
@@ -111,14 +131,15 @@ final class WikiFolderOps {
             folder = wikiService.renameOrMoveFolder(kbId, folderId, req.name(),
                     trimSpace(req.parentId()), req.moveParent());
         } catch (RuntimeException e) {
-            throw WikiRequestSupport.mapFolderError(e);
+            throw WikiErrorMapper.mapFolderError(e);
         }
         return ResponseEntity.ok(folder);
     }
 
     /** 删除目录——写端点（创建者/Admin+ + KB 写权限）；204。 */
-    ResponseEntity<?> deleteFolder(String kbId,
-                                          String folderIdParam) {
+    @DeleteMapping("/folders/{folderId}")
+    public ResponseEntity<?> deleteFolder(@PathVariable("kbId") String kbId,
+                                          @PathVariable("folderId") String folderIdParam) {
         kbGuard.requireWikiKB(kbId, true);
 
         String folderId = sanitize(folderIdParam);
@@ -128,7 +149,7 @@ final class WikiFolderOps {
         try {
             wikiService.deleteFolder(kbId, folderId);
         } catch (RuntimeException e) {
-            throw WikiRequestSupport.mapFolderError(e);
+            throw WikiErrorMapper.mapFolderError(e);
         }
         return ResponseEntity.ok(ApiResponse.ok());   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -137,17 +158,18 @@ final class WikiFolderOps {
      * 移动页面——写端点（创建者/Admin+ + KB 写权限）。
      * 页面 slug 在请求体里（层级 slug 会撞 catch-all 路由）。
      */
-    ResponseEntity<?> movePage(String kbId,
-                                      String rawBody) {
+    @PutMapping("/move-page")
+    public ResponseEntity<?> movePage(@PathVariable("kbId") String kbId,
+                                      @RequestBody(required = false) String rawBody) {
         kbGuard.requireWikiKB(kbId, true);
 
-        JsonNode node = WikiRequestSupport.readJsonBody(json, rawBody);
+        JsonNode node = WikiRequestBinder.readJsonBody(json, rawBody);
         String bindingErrors = requiredFieldErrors(node, "Slug");
         if (bindingErrors != null) {
             throw BizException.badRequest(
                     "Invalid request body: " + bindingErrors);
         }
-        WikiPageMoveRequest req = WikiRequestSupport.toType(json, node, WikiPageMoveRequest.class);
+        WikiPageMoveRequest req = WikiRequestBinder.toType(json, node, WikiPageMoveRequest.class);
 
         String slug = trimSpace(req.slug());
         if (slug.isEmpty()) {
@@ -159,7 +181,7 @@ final class WikiFolderOps {
         try {
             page = wikiService.movePage(kbId, slug, trimSpace(req.folderId()));
         } catch (RuntimeException e) {
-            throw WikiRequestSupport.mapFolderError(e);
+            throw WikiErrorMapper.mapFolderError(e);
         }
         return ResponseEntity.ok(page);
     }

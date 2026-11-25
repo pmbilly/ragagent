@@ -45,7 +45,7 @@ final class WikiActivityRecorder {
             audit.wikiContentChanged(tenantId, page.getKnowledgeBaseId(), actions);
         } catch (RuntimeException e) {
             log.warn("record wiki activity failed: kb={} action={} err={}",
-                    page.getKnowledgeBaseId(), action, WikiRequestSupport.errText(e));
+                    page.getKnowledgeBaseId(), action, WikiErrorMapper.errText(e));
         }
     }
 }

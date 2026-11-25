@@ -9,7 +9,7 @@
 
 | 种类 | 域数 | 文件 | 控制器 | 说明 |
 |---|---:|---:|---:|---|
-| **产品能力** | 6 | 1021 | 21 | 直接产生用户价值、按产品需求演进的业务能力。 |
+| **产品能力** | 6 | 1021 | 24 | 直接产生用户价值、按产品需求演进的业务能力。 |
 | **集成适配** | 5 | 649 | 17 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
 | **控制面** | 3 | 235 | 12 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
 | **能力配置** | 2 | 72 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
@@ -19,7 +19,7 @@
 
 | 域 | 种类 | 文件 | 控制器 | 对外契约面 | 前端页面 |
 |---|---|---:|---:|---:|---|
-| `knowledge` | 产品能力 | 559 | 9 | — | `views/knowledge · views/knowledge/wiki` |
+| `knowledge` | 产品能力 | 559 | 12 | — | `views/knowledge · views/knowledge/wiki` |
 | `session` | 产品能力 | 231 | 8 | — | `views/chat` |
 | `memory` | 产品能力 | 114 | 1 | — | `views/settings/MemorySettings.vue · views/settings/MemoryWorkspaceSettings.vue` |
 | `agenttools` | 产品能力 | 68 | — | — | `views/chat（工具结果渲染）` |
@@ -43,7 +43,7 @@
 
 | 域 | HTTP 入口 | 对外契约面 |
 |---|---|---|
-| `knowledge` | `ChunkController`、`ChunkerPreviewController`、`FaqController`、`KnowledgeBaseController`、`KnowledgeBaseFileProxyController`、`KnowledgeController`、`KnowledgeOperationsController`、`KnowledgeTagController`、`WikiPageController` | — |
+| `knowledge` | `ChunkController`、`ChunkerPreviewController`、`FaqController`、`KnowledgeBaseController`、`KnowledgeBaseFileProxyController`、`KnowledgeController`、`KnowledgeOperationsController`、`KnowledgeTagController`、`WikiFolderController`、`WikiMaintenanceController`、`WikiPageController`、`WikiStatsController` | — |
 | `session` | `KnowledgeQaController`、`MessageController`、`MessageFileProxyController`、`MessageSuggestionController`、`SessionController`、`SessionStreamController`、`SteerController`、`TemporaryDocumentController` | — |
 | `memory` | `MemoryController` | — |
 | `agenttools` | —（无 HTTP 面） | — |

@@ -7,26 +7,19 @@ import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.RequestFields;
-import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
-import com.ragagent.knowledge.wiki.domain.folder.WikiFolderConflictException;
-import com.ragagent.knowledge.wiki.domain.folder.WikiFolderNotEmptyException;
-import com.ragagent.knowledge.wiki.domain.folder.WikiFolderNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import org.springframework.http.ResponseEntity;
 
 /**
- * WikiPageController 的静态解析与绑定助手：查询参数清洗、宽松整数解析、
- * 空白裁剪、错误文案与错误信封、raw-JSON 请求体绑定（必填校验文案逐字固定）。
+ * Wiki HTTP 层的请求解析与绑定：查询参数清洗、宽松整数解析、
+ * 空白裁剪、raw-JSON 请求体绑定（必填校验文案逐字固定）。
  * 全部静态、零字段依赖；绑定三件以 ObjectMapper 首参传入
  * ——必须沿用 Spring 注入的 mapper（其 lenient 语义是行为的一部分）。
  */
-final class WikiRequestSupport {
+final class WikiRequestBinder {
 
-    private WikiRequestSupport() {}
+    private WikiRequestBinder() {}
 
     /**
      * catch-all 路径参数捕获值带前导 "/"，
@@ -122,43 +115,6 @@ final class WikiRequestSupport {
         return s.substring(start, end);
     }
 
-    /** 空白判定（两个判定取并集才覆盖完整 Unicode 空白集合）。 */
-    private static boolean isUnicodeWhitespace(int cp) {
-        return Character.isWhitespace(cp) || Character.isSpaceChar(cp);
-    }
-
-    /** 异常文案（BizException 的 message 即对外错误文案，逐字透传）。 */
-    static String errText(RuntimeException e) {
-        return e.getMessage() == null ? "" : e.getMessage();
-    }
-
-    /**
-     * 统一错误文案格式：
-     * {@code "error code: %d, error message: %s"}。
-     */
-    static String appErrorText(int code, String message) {
-        return "error code: " + code + ", error message: " + message;
-    }
-
-    /** handler 直写错误信封：单键 {@code {"error":...}} map。 */
-    static ResponseEntity<Map<String, Object>> rawError(int status, String message) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("error", message);
-        return ResponseEntity.status(status).body(body);
-    }
-
-    /** 500 错误。 */
-    static BizException internal(String message) {
-        return BizException.internal(message);
-    }
-
-    /** 单键 {@code {"message":...}} 响应。 */
-    static Map<String, Object> message(String text) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("message", text);
-        return body;
-    }
-
     static long currentTenantId() {
         Long tenantId = TenantContext.currentTenantId();
         return tenantId == null ? 0L : tenantId;
@@ -166,20 +122,6 @@ final class WikiRequestSupport {
 
     static String sanitize(String value) {
         return LogSanitizer.sanitize(value);
-    }
-
-    /**
-     * 文件夹/页面的 sentinel error → 状态码。
-     * 其余错误一律 500，文案取异常消息。
-     */
-    static BizException mapFolderError(RuntimeException e) {
-        if (e instanceof WikiFolderNotFoundException || e instanceof WikiPageNotFoundException) {
-            return BizException.notFound(errText(e));
-        }
-        if (e instanceof WikiFolderConflictException || e instanceof WikiFolderNotEmptyException) {
-            return BizException.conflict(errText(e));
-        }
-        return internal(errText(e));
     }
 
     /**
@@ -248,6 +190,11 @@ final class WikiRequestSupport {
             sb.append(RequestFields.message(field, "required"));
         }
         return sb.length() == 0 ? null : sb.toString();
+    }
+
+    /** 空白判定（两个判定取并集才覆盖完整 Unicode 空白集合）。 */
+    private static boolean isUnicodeWhitespace(int cp) {
+        return Character.isWhitespace(cp) || Character.isSpaceChar(cp);
     }
 
     /** 字段名 → JSON 键（本模块涉及的字段都是单驼峰转蛇形，逐字列出避免猜错）。 */
