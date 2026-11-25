@@ -233,10 +233,10 @@ class MemoryExtractionHelpersTest {
                     item("i1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL"),
                     item("i2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成"));
             // 实测：["i1"]
-            assertThat(MemoryRecallOps.residentItemsWithinBlock(items, "- 生产库用的是 MySQL\n- 别的东西"))
+            assertThat(MemoryRecallService.residentItemsWithinBlock(items, "- 生产库用的是 MySQL\n- 别的东西"))
                     .extracting(MemoryItem::getId).containsExactly("i1");
             // 空块 → 空（实测：[]）
-            assertThat(MemoryRecallOps.residentItemsWithinBlock(items, "")).isEmpty();
+            assertThat(MemoryRecallService.residentItemsWithinBlock(items, "")).isEmpty();
         }
 
         private MemoryItem itemWith(boolean inferred, String origin) {

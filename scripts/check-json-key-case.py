@@ -319,9 +319,9 @@ BASELINE: dict[str, set[str]] = {
     # Langfuse 任务 span 载荷（同上，观测面）
 
     # span 观测面（同本文件既有条目）
-    'memory/service/MemoryInsightOps.java': {'candidate_count', 'lexical_hits', 'matched_count', 'ranking_mode', 'subject_id', 'tenant_id', 'vector_hits', 'vector_outside', 'vector_skip'},
+    'memory/service/MemoryInsightService.java': {'candidate_count', 'lexical_hits', 'matched_count', 'ranking_mode', 'subject_id', 'tenant_id', 'vector_hits', 'vector_outside', 'vector_skip'},
     # span 观测面（同本文件既有条目）
-    'memory/service/MemoryRecallOps.java': {'block_runes', 'candidate_count', 'fused_candidates', 'interest_injected', 'interest_relevant', 'interest_total', 'lexical_hits', 'matched_count', 'prompt_runes', 'ranking_mode', 'resident_count', 'subject_id', 'tenant_id', 'used_count', 'vector_hits', 'vector_outside', 'vector_skip'},
+    'memory/service/MemoryRecallService.java': {'block_runes', 'candidate_count', 'fused_candidates', 'interest_injected', 'interest_relevant', 'interest_total', 'lexical_hits', 'matched_count', 'prompt_runes', 'ranking_mode', 'resident_count', 'subject_id', 'tenant_id', 'used_count', 'vector_hits', 'vector_outside', 'vector_skip'},
     # Langfuse 任务 span 载荷（同上，观测面）
 
     # 工具名（模型可见的函数名；§2.4 只管字段名，B88 决策：工具名与 enum 值保留 snake。同族见 contract/tool/ToolCapabilities.java 的登记（B257 改名自 agent/tools/，B260 迁入 agent/tool/，A③-⑨ 迁入 contract/tool/））

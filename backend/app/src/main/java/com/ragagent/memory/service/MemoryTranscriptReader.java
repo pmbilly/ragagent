@@ -17,13 +17,13 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link MemoryExtractionService} 回引以访问其仓储；本类不得独立实例化。</p>
  */
-final class MemoryTranscriptOps {
+final class MemoryTranscriptReader {
 
-    private static final Logger log = LoggerFactory.getLogger(MemoryTranscriptOps.class);
+    private static final Logger log = LoggerFactory.getLogger(MemoryTranscriptReader.class);
 
     private final MessageTranscriptPort sessionMessages;
 
-    MemoryTranscriptOps(MessageTranscriptPort sessionMessages) {
+    MemoryTranscriptReader(MessageTranscriptPort sessionMessages) {
         this.sessionMessages = sessionMessages;
     }
 

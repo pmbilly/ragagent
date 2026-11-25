@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
  *
  * <h2>本类与兄弟类的边界</h2>
  * <ul>
- *   <li>召回装配 → {@link MemoryRecallOps}</li>
+ *   <li>召回装配 → {@link MemoryRecallService}</li>
  *   <li>向量运算 → {@link MemoryVectorService}</li>
  *   <li>排序与选取 → {@link MemoryRecallSelector}</li>
  *   <li>话题解析 → {@link MemoryTopicResolver}</li>
@@ -73,13 +73,13 @@ public class MemoryService {
     final MemoryExtractionModelResolver extractionModelResolver;
 
     /** 目录管理协作者（构造期装配）。 */
-    final MemoryCatalogOps catalogOps;
+    final MemoryCatalogService catalogService;
 
     /** 检索/亲和协作者（构造期装配）。 */
-    final MemoryInsightOps insightOps;
+    final MemoryInsightService insightService;
 
     /** 召回装配协作者（构造期装配）。 */
-    final MemoryRecallOps recallOps;
+    final MemoryRecallService recallService;
 
     /** 用量回写（召回与搜索共享同一实例）。 */
     final MemoryUsageWriter usageWriter;
@@ -95,10 +95,10 @@ public class MemoryService {
         this.writePipeline = new MemoryWritePipeline(repo, vectorService);
         this.extractionModelResolver = new MemoryExtractionModelResolver(modelResolver);
         this.usageWriter = new MemoryUsageWriter(repo);
-        this.catalogOps = new MemoryCatalogOps(repo, scopeGate, writePipeline, vectorService);
-        this.insightOps = new MemoryInsightOps(repo, scopeGate, recallSelector, topicResolver,
-                extractionModelResolver, usageWriter, catalogOps);
-        this.recallOps = new MemoryRecallOps(repo, scopeGate, recallSelector, usageWriter);
+        this.catalogService = new MemoryCatalogService(repo, scopeGate, writePipeline, vectorService);
+        this.insightService = new MemoryInsightService(repo, scopeGate, recallSelector, topicResolver,
+                extractionModelResolver, usageWriter, catalogService);
+        this.recallService = new MemoryRecallService(repo, scopeGate, recallSelector, usageWriter);
         this.tenantService = tenantService;
         this.vectorService = vectorService;
         this.recallSelector = recallSelector;
@@ -108,49 +108,49 @@ public class MemoryService {
 
     /** 实现随协作者。 */
     List<String> observeTopics(MemoryScope scope, MemoryConfig cfg, String modelId, List<String> topics, MemoryRunBudget budget) {
-        return insightOps.observeTopics(scope, cfg, modelId, topics, budget);
+        return insightService.observeTopics(scope, cfg, modelId, topics, budget);
     }
 
-    // ── 记忆管理器/检索侧：实现随协作者（MemoryCatalogOps / MemoryInsightOps） ──
+    // ── 记忆管理器/检索侧：实现随协作者（MemoryCatalogService / MemoryInsightService） ──
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public PageResult<MemoryItem> listItems(String status, int limit, int offset) {
-        return catalogOps.listItems(status, limit, offset);
+        return catalogService.listItems(status, limit, offset);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public PageResult<MemoryTopicView> listTopics(int limit, int offset) {
-        return catalogOps.listTopics(limit, offset);
+        return catalogService.listTopics(limit, offset);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public MemoryItem promoteTopic(String id) {
-        return catalogOps.promoteTopic(id);
+        return catalogService.promoteTopic(id);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public void deleteTopic(String id) {
-        catalogOps.deleteTopic(id);
+        catalogService.deleteTopic(id);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public PageResult<MemoryDocView> listDocuments(int limit, int offset) {
-        return catalogOps.listDocuments(limit, offset);
+        return catalogService.listDocuments(limit, offset);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public void deleteDocument(String id) {
-        catalogOps.deleteDocument(id);
+        catalogService.deleteDocument(id);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public List<String> familiarKnowledgeIds() {
-        return catalogOps.familiarKnowledgeIds();
+        return catalogService.familiarKnowledgeIds();
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public MemoryItem createItem(String kind, String content, int importance) {
-        return catalogOps.createItem(kind, content, importance);
+        return catalogService.createItem(kind, content, importance);
     }
 
     // ── 控制面读模型（控制器不再 import MemoryItem） ─────────────────────
@@ -177,64 +177,64 @@ public class MemoryService {
         return MemoryItemResponse.from(promoteTopic(id));
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public MemoryItem updateItem(String id, String content, int importance) {
-        return catalogOps.updateItem(id, content, importance);
+        return catalogService.updateItem(id, content, importance);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public void deleteItem(String id) {
-        catalogOps.deleteItem(id);
+        catalogService.deleteItem(id);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public long clear() {
-        return catalogOps.clear();
+        return catalogService.clear();
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public MemorySettings getSettings() {
-        return catalogOps.getSettings();
+        return catalogService.getSettings();
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public void setEnabled(boolean enabled) {
-        catalogOps.setEnabled(enabled);
+        catalogService.setEnabled(enabled);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public MemoryItem confirmItem(String id) {
-        return catalogOps.confirmItem(id);
+        return catalogService.confirmItem(id);
     }
 
-    /** 实现随协作者 {@link MemoryCatalogOps}。 */
+    /** 实现随协作者 {@link MemoryCatalogService}。 */
         public void rejectItem(String id) {
-        catalogOps.rejectItem(id);
+        catalogService.rejectItem(id);
     }
 
-    /** 实现随协作者 {@link MemoryInsightOps}。 */
+    /** 实现随协作者 {@link MemoryInsightService}。 */
         public MemoryRetrievalContext retrievalContextFor() {
-        return insightOps.retrievalContextFor();
+        return insightService.retrievalContextFor();
     }
 
-    /** 实现随协作者 {@link MemoryInsightOps}。 */
+    /** 实现随协作者 {@link MemoryInsightService}。 */
         public Map<String, Integer> documentAffinity(List<String> knowledgeIds) {
-        return insightOps.documentAffinity(knowledgeIds);
+        return insightService.documentAffinity(knowledgeIds);
     }
 
-    /** 实现随协作者 {@link MemoryInsightOps}。 */
+    /** 实现随协作者 {@link MemoryInsightService}。 */
         public void recordAnswerSources(List<MemoryDocAffinity> refs) {
-        insightOps.recordAnswerSources(refs);
+        insightService.recordAnswerSources(refs);
     }
 
-    /** 实现随协作者 {@link MemoryInsightOps}。 */
+    /** 实现随协作者 {@link MemoryInsightService}。 */
         public List<String> observeQuestionTopics(List<String> topics) {
-        return insightOps.observeQuestionTopics(topics);
+        return insightService.observeQuestionTopics(topics);
     }
 
-    /** 实现随协作者 {@link MemoryInsightOps}。 */
+    /** 实现随协作者 {@link MemoryInsightService}。 */
         public MemorySearchResult searchMemory(String query, int limit) {
-        return insightOps.searchMemory(query, limit);
+        return insightService.searchMemory(query, limit);
     }
 
     // 开关：工作区配置与三层判定
@@ -289,10 +289,10 @@ public class MemoryService {
      * 装配一轮要注入的记忆。
      *
      * <p>它**永不调用模型、永不返回错误**：记忆是增强，任何失败都必须退化成一个普通回答，
-     * 而不是一次失败的请求。实现随协作者 {@link MemoryRecallOps}。</p>
+     * 而不是一次失败的请求。实现随协作者 {@link MemoryRecallService}。</p>
      */
     public MemoryRecall recall(String query) {
-        return recallOps.recall(query);
+        return recallService.recall(query);
     }
 
     // 写入路径（唯一的插入口）

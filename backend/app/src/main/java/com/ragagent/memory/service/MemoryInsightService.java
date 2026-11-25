@@ -24,9 +24,9 @@ import org.slf4j.LoggerFactory;
  *
  * <p>直接持有作用域判定、排序选取、主题解析与目录服务，不回引 {@link MemoryService}。</p>
  */
-final class MemoryInsightOps {
+final class MemoryInsightService {
 
-    private static final Logger log = LoggerFactory.getLogger(MemoryInsightOps.class);
+    private static final Logger log = LoggerFactory.getLogger(MemoryInsightService.class);
 
     private final MemoryRepository repo;
     private final MemoryScopeGate scopeGate;
@@ -34,19 +34,19 @@ final class MemoryInsightOps {
     private final MemoryTopicResolver topicResolver;
     private final MemoryExtractionModelResolver extractionModelResolver;
     private final MemoryUsageWriter usageWriter;
-    private final MemoryCatalogOps catalogOps;
+    private final MemoryCatalogService catalogService;
 
-    MemoryInsightOps(MemoryRepository repo, MemoryScopeGate scopeGate,
+    MemoryInsightService(MemoryRepository repo, MemoryScopeGate scopeGate,
                      MemoryRecallSelector recallSelector, MemoryTopicResolver topicResolver,
                      MemoryExtractionModelResolver extractionModelResolver,
-                     MemoryUsageWriter usageWriter, MemoryCatalogOps catalogOps) {
+                     MemoryUsageWriter usageWriter, MemoryCatalogService catalogService) {
         this.repo = repo;
         this.scopeGate = scopeGate;
         this.recallSelector = recallSelector;
         this.topicResolver = topicResolver;
         this.extractionModelResolver = extractionModelResolver;
         this.usageWriter = usageWriter;
-        this.catalogOps = catalogOps;
+        this.catalogService = catalogService;
     }
 
     /**
@@ -263,10 +263,10 @@ final class MemoryInsightOps {
             if (key.isEmpty()) {
                 continue;
             }
-            if (catalogOps.topicWasForgotten(scope, canonicalTopic, resolution.surface())) {
+            if (catalogService.topicWasForgotten(scope, canonicalTopic, resolution.surface())) {
                 continue;
             }
-            int aliasesBefore = catalogOps.topicAliasCount(scope, key);
+            int aliasesBefore = catalogService.topicAliasCount(scope, key);
             MemoryTopicStat stat;
             try {
                 stat = repo.bumpTopic(scope, canonicalTopic, key, resolution.surface());
@@ -290,10 +290,10 @@ final class MemoryInsightOps {
             // 新的措辞改变了这个主体的兴趣应当嵌入成什么，而向量是在提升那一刻写的一次。
             // 丢掉它，让维护补扫带上新措辞重建。
             if (stat.getAliases() != null && stat.getAliases().size() > aliasesBefore) {
-                catalogOps.invalidateInterestEmbedding(scope, canonicalTopic);
+                catalogService.invalidateInterestEmbedding(scope, canonicalTopic);
             }
             if (resolution.mergedLabel() != null && !resolution.mergedLabel().isEmpty()) {
-                String[] renamed = catalogOps.renameTopic(scope, stat, resolution.mergedLabel(), key);
+                String[] renamed = catalogService.renameTopic(scope, stat, resolution.mergedLabel(), key);
                 canonicalTopic = renamed[0];
                 key = renamed[1];
             }
@@ -301,7 +301,7 @@ final class MemoryInsightOps {
             if (stat.getPromotedAt() != null || stat.getHits() < threshold) {
                 continue;
             }
-            catalogOps.promoteInterest(scope, cfg, canonicalTopic, key);
+            catalogService.promoteInterest(scope, cfg, canonicalTopic, key);
             promoted.add(canonicalTopic);
         }
         if (!promoted.isEmpty()) {

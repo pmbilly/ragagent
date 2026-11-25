@@ -30,16 +30,16 @@ import org.slf4j.LoggerFactory;
  *
  * <p>直接持有作用域判定、排序选取与用量回写，不回引 {@link MemoryService}。</p>
  */
-final class MemoryRecallOps {
+final class MemoryRecallService {
 
-    private static final Logger log = LoggerFactory.getLogger(MemoryRecallOps.class);
+    private static final Logger log = LoggerFactory.getLogger(MemoryRecallService.class);
 
     private final MemoryRepository repo;
     private final MemoryScopeGate scopeGate;
     private final MemoryRecallSelector recallSelector;
     private final MemoryUsageWriter usageWriter;
 
-    MemoryRecallOps(MemoryRepository repo, MemoryScopeGate scopeGate,
+    MemoryRecallService(MemoryRepository repo, MemoryScopeGate scopeGate,
                     MemoryRecallSelector recallSelector, MemoryUsageWriter usageWriter) {
         this.repo = repo;
         this.scopeGate = scopeGate;

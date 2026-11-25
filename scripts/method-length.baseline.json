@@ -431,15 +431,15 @@
       "lines": 120,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/memory/service/MemoryInsightOps.java#observeTopics": {
+    "backend/app/src/main/java/com/ragagent/memory/service/MemoryInsightService.java#observeTopics": {
       "lines": 106,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/memory/service/MemoryInsightOps.java#searchMemory": {
+    "backend/app/src/main/java/com/ragagent/memory/service/MemoryInsightService.java#searchMemory": {
       "lines": 84,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/memory/service/MemoryRecallOps.java#recall": {
+    "backend/app/src/main/java/com/ragagent/memory/service/MemoryRecallService.java#recall": {
       "lines": 152,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },

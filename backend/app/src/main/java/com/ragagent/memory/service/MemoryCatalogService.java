@@ -27,16 +27,16 @@ import org.slf4j.LoggerFactory;
  *
  * <p>直接持有写路径管线与作用域判定，不回引 {@link MemoryService}。</p>
  */
-final class MemoryCatalogOps {
+final class MemoryCatalogService {
 
-    private static final Logger log = LoggerFactory.getLogger(MemoryCatalogOps.class);
+    private static final Logger log = LoggerFactory.getLogger(MemoryCatalogService.class);
 
     private final MemoryRepository repo;
     private final MemoryScopeGate scopeGate;
     private final MemoryWritePipeline writePipeline;
     private final MemoryVectorService vectorService;
 
-    MemoryCatalogOps(MemoryRepository repo, MemoryScopeGate scopeGate,
+    MemoryCatalogService(MemoryRepository repo, MemoryScopeGate scopeGate,
                      MemoryWritePipeline writePipeline, MemoryVectorService vectorService) {
         this.repo = repo;
         this.scopeGate = scopeGate;
@@ -105,7 +105,7 @@ final class MemoryCatalogOps {
     /**
      * 把一个已到阈值的主体落成抽取来的兴趣条目，并记下提升状态。
      *
-     * <p>主题观察（{@link MemoryInsightOps}）在阈值到达时走到这里；
+     * <p>主题观察（{@link MemoryInsightService}）在阈值到达时走到这里；
      * 写入失败不改变主体本身的提升标记——观察侧照常上报，避免同一条
      * 主题在下一轮被重新计数。</p>
      */

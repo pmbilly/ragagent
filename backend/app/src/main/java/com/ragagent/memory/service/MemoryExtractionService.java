@@ -125,7 +125,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
     final MemoryExtractionLlm llmOps;
 
     /** 片段收集协作者（构造期装配）。 */
-    final MemoryTranscriptOps transcriptOps;
+    final MemoryTranscriptReader transcriptReader;
 
     public MemoryExtractionService(MemoryRepository repo,
                                    MemoryService memoryService,
@@ -140,7 +140,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         this.consolidationService = consolidationService;
         this.queueProvider = queueProvider;
         this.llmOps = new MemoryExtractionLlm(repo, memoryService, vectorService);
-        this.transcriptOps = new MemoryTranscriptOps(sessionMessages);
+        this.transcriptReader = new MemoryTranscriptReader(sessionMessages);
     }
 
     // 投递
@@ -333,7 +333,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
             int processed = 0;
             RuntimeException retryErr = null;
             for (MemoryExtractionSession session : batch.getSessions()) {
-                MemoryTranscriptOps.CollectedSegments collected = transcriptOps.collectSessionSegments(session);
+                MemoryTranscriptReader.CollectedSegments collected = transcriptReader.collectSessionSegments(session);
                 List<TranscriptSegment> segments = collected.segments();
                 if (segments.isEmpty()) {
                     repo.checkpointExtraction(scope, leaseId, session, session.getCursor(), true);
