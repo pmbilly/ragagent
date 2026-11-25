@@ -376,6 +376,11 @@ public class EmbedChannelService {
         return getOwned(tenantId, id);
     }
 
+    /** 只按 id 的跨租户只读查询（nginx frame-policy 子请求专用，SQL 自带软删过滤）。 */
+    public EmbedChannelEntity findAnyById(String id) {
+        return repo.getById(id == null ? "" : id.trim());
+    }
+
     /**
      * 换票验签用的渠道密钥视图（实体里是密文，这里解密出明文两把与旧钥到期时刻）。
      * 公开路径专用：解密失败按未配置处理，不把密钥基础设施问题变成 500。

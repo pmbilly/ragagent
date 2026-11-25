@@ -579,6 +579,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("POST", "/api/v1/embed/*/knowledge-chat/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/claim");
+        rbac.addPublicRule("GET", "/api/v1/embed-frame-policy/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/events");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/mcp-oauth-resolutions/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/mcp-oauth-resolutions/*/cancel");

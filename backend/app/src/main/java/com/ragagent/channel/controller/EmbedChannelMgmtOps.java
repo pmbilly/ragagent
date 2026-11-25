@@ -8,6 +8,7 @@ import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
 import com.ragagent.channel.service.EmbedSsoSecretOps;
 import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
+import com.ragagent.channel.support.EmbedFramePolicy;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
 import java.util.List;
@@ -218,6 +219,27 @@ final class EmbedChannelMgmtOps {
 
     /** 回显结果：{ssoSecret}。 */
     public record RevealResponse(String ssoSecret) {
+    }
+
+    /**
+     * 嵌入来源校验策略（L9，部署侧 nginx auth_request 子请求消费）：渠道
+     * allowedOrigins → {@code Content-Security-Policy: frame-ancestors …} 响应头。
+     * 渠道不存在/允许所有时无头（部署侧 fail-open；挂件页自身会显示渠道无效）。
+     * 子请求无租户上下文——按 id 跨租户只读，端点仅回显清单派生策略，不含租户信息。
+     */
+    public ResponseEntity<Void> framePolicy(String channelId) {
+        // 始终 200：auth_request 子请求 5xx 会让 nginx 对 /embed/ 整体 500（fail-closed），
+        // 嵌入页不可用——内部错误降级为"不下发 CSP 头"。
+        try {
+            EmbedChannelEntity ch = service.findAnyById(EmbedChannelController.trim(channelId));
+            if (ch == null) {
+                return ResponseEntity.ok().build();
+            }
+            return EmbedChannelController.framePolicyResponse(
+                    EmbedFramePolicy.forAllowlist(EmbedChannelService.allowedOriginsList(ch)));
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok().build();
+        }
     }
 
     /** 回显 SSO 密钥明文（仅 ADMIN；未配置 404；每次回显写审计）。 */

@@ -125,6 +125,14 @@ public class AuthFilter extends OncePerRequestFilter {
             return;
         }
 
+        // 通道 1.55：嵌入来源校验策略（L9）——消费方是 nginx auth_request 子请求
+        //（机器调用，无凭据）；端点仅回显 allowedOrigins 派生的 CSP 指令值，
+        // RBAC 层登记为公开规则（RbacRoutePolicies addPublicRule）。
+        if (request.getRequestURI().startsWith("/api/v1/embed-frame-policy/")) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         // 通道 1.6：IM 平台回调（注册在认证链之前——IM 平台用自己的签名校验，
         // 签名校验在 handler 内做）。
         if (request.getRequestURI().startsWith("/api/v1/im/callback/")) {

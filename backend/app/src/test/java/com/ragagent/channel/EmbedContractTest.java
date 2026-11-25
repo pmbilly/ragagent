@@ -417,6 +417,14 @@ class EmbedContractTest {
         assertGolden(post("/api/v1/embed/" + cidReq + "/sessions", null, null)
                 .header("Authorization", reqEa).header("Origin", origin), 403,
                 "emb-pub-req-kee-nosession.json");
+        // L9 frame-policy：普通渠道 200 + CSP 头；渠道不存在 200 无头（fail-open）
+        MvcResult fp = mockMvc.perform(get("/api/v1/embed-frame-policy/" + cid, null)).andReturn();
+        assertEquals(200, fp.getResponse().getStatus());
+        assertEquals("frame-ancestors 'self' https://a.example.com *.b.example.com https://c.example.com",
+                fp.getResponse().getHeader("Content-Security-Policy"), "CSP 头应派生自 allowedOrigins");
+        assertGolden(get("/api/v1/embed-frame-policy/" + cid, null), 200, "emb-pub-frame-policy.json");
+        assertGolden(get("/api/v1/embed-frame-policy/b9999999-0000-0000-0000-000000000001", null),
+                200, "emb-pub-frame-policy-unknown.json");
         // 渠道切到 required 后，存量匿名票立即失效：降回 anonymous 换一张票，再切回 required
         assertGolden(putJson("/api/v1/embed-channels/" + cidReq, owner,
                 "{\"authMode\":\"anonymous\",\"allowedOrigins\":[\"https://a.example.com\"]}"),

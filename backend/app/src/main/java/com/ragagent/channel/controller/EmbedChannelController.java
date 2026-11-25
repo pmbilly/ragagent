@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -220,6 +221,17 @@ final FileProxyPort fileProxyService;
     public ResponseEntity<EmbedChannelPublicOps.ClaimResponse> claim(
             @PathVariable("channelId") String channelId) {
         return publicOps.claim(channelId);
+    }
+
+    /**
+     * 嵌入来源校验策略（L9）：nginx auth_request 子请求消费——200 + 可空的
+     * {@code Content-Security-Policy: frame-ancestors …} 头（渠道不存在/允许所有
+     * 时无头 = 部署侧不下发；空清单 = 'none' 与过滤器一致）。始终 200，
+     * 子请求失败不应打断嵌入页本身。
+     */
+    @GetMapping("/api/v1/embed-frame-policy/{channelId}")
+    public ResponseEntity<Void> framePolicy(@PathVariable("channelId") String channelId) {
+        return mgmtOps.framePolicy(channelId);
     }
 
     @PostMapping("/api/v1/embed/{channelId}/sessions")
@@ -433,6 +445,14 @@ void ensureSession(String sessionId) {
     }
 
     // ── 响应组构件 ──
+
+    /** 组 frame-ancestors 响应：策略为空 → 无 CSP 头（部署侧 fail-open）。 */
+    static ResponseEntity<Void> framePolicyResponse(Optional<String> policy) {
+        if (policy.isEmpty()) {
+            return ResponseEntity.ok().build();
+        }
+        return ResponseEntity.ok().header("Content-Security-Policy", policy.get()).build();
+    }
 
     static <T> ResponseEntity<T> plainError(int status, String message) {
         throw new BizException(AppError.ofHttpStatus(status, message));   // 恒抛（调用点一行不动 ✓）
