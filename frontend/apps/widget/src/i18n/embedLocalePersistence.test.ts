@@ -34,7 +34,7 @@ function installStubs(search: string, navLang: string) {
   })
 }
 
-const mod = await import('./embed.ts')
+const mod = await import('./index.ts')
 
 test('派生语言不落持久值；显式选择才落；跟随模式可清除；<html lang> 跟随', () => {
   store.clear()

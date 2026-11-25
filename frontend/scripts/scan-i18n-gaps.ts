@@ -8,11 +8,12 @@ import {
   collectLocaleKeys,
   collectReferencedLocaleKeys,
   collectStaticI18nKeysFromSources,
-} from './localeKeyAudit.ts'
+} from '../apps/console/src/i18n/localeKeyAudit.ts'
 
-const SOURCE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const HERE = dirname(fileURLToPath(import.meta.url))
+const SOURCE_ROOT = join(HERE, '..', 'apps', 'console', 'src')
 const EXT = /\.(vue|ts|js|mjs)$/
-const SKIP = /\/i18n\/locales\/|localeGapScan\.ts$|\.test\.(ts|mjs|js)$/
+const SKIP = /\/i18n\/locales\/|scan-i18n-gaps\.ts$|\.test\.(ts|mjs|js)$/
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const ent of readdirSync(dir, { withFileTypes: true })) {
@@ -157,14 +158,14 @@ for (const [root, files] of tmRoots) {
 }
 
 // embed bundle audit
-// EMBED_LOCALES 是 locale → 导入标识符的映射（键集合实际在 packages/shared-i18n/src/locales/embed/*.ts），
+// EMBED_LOCALES 是 locale → 导入标识符的映射（键集合实际在 apps/widget/src/i18n/locales/*.ts），
 // 因此先从 import 语句解析标识符 → 文件路径，再实际加载各语言包取键集合。
 // 定位或解析失败必须抛错，不允许静默降级为空 bundle。
-const embedFile = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'packages', 'shared-i18n', 'src', 'embed-locales.ts')
+const embedFile = join(HERE, '..', 'apps', 'widget', 'src', 'i18n', 'locales.ts')
 const embedSource = readFileSync(embedFile, 'utf8')
 const embedMessagesMatch = embedSource.match(/export const EMBED_LOCALES = \{([\s\S]*?)\n\} as const/)
 if (!embedMessagesMatch) {
-  throw new Error('localeGapScan: cannot locate "export const EMBED_LOCALES" in packages/shared-i18n/src/embed-locales.ts')
+  throw new Error('scan-i18n-gaps: cannot locate "export const EMBED_LOCALES" in apps/widget/src/i18n/locales.ts')
 }
 
 const embedImportPaths = new Map<string, string>()
@@ -187,7 +188,7 @@ while ((entryMatch = embedEntryRe.exec(embedMessagesMatch[1]))) {
 }
 
 if (Object.keys(embedMessages).length === 0) {
-  throw new Error('localeGapScan: EMBED_MESSAGES resolved to 0 locales')
+  throw new Error('scan-i18n-gaps: EMBED_MESSAGES resolved to 0 locales')
 }
 
 const embedKeysByLocale = Object.fromEntries(

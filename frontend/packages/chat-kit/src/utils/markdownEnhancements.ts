@@ -1,4 +1,4 @@
-// 文案走 activeI18n 访问器：直接 import '@ragagent/shared-i18n' 会静态引入平台全部 7 种语言包
+// 文案走 activeI18n 访问器：直接 import 语言包会把它静态打进 chat-kit 的每个使用方
 // （源文件 2 MB+），嵌入页会因此把整包语言资源带进首屏。
 import { tText } from '@ragagent/shared-utils/activeI18n';
 import { getHljs, loadHighlight } from './highlightRuntime.ts';

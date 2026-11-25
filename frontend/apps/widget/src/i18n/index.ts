@@ -1,8 +1,8 @@
 import { createI18n } from 'vue-i18n'
 
-// 访客侧（浮标 + iframe 聊天）语言包在 `locales/embed/`，本文件只放实例与语言协商。
+// 访客侧（浮标 + iframe 聊天）语言包在 `locales/`，本文件只放实例与语言协商。
 // 键集合必须与 zh-CN 包完全一致（embedLocale.test.ts 有守卫）。
-import { EMBED_LOCALES } from './embed-locales.ts'
+import { EMBED_LOCALES } from './locales.ts'
 
 export const SUPPORTED_LOCALES = [
   'zh-CN',

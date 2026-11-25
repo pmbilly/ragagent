@@ -1,8 +1,8 @@
 /**
- * 管理后台消息包（`locales/<lang>.ts`），供 console i18n 实例与应用侧语言审计工具消费。
+ * 管理后台消息包（`i18n/locales/<lang>.ts`），供 console i18n 实例与应用侧语言审计工具消费。
  *
- * 与访客侧文案分文件导出：embed 入口只认 `embed-locales.ts`，不因共享包把
- * 2MB+ 的后台语言包拖进挂件首屏。
+ * 与访客侧分属两个应用：widget 只认自己的 i18n 入口，不会把后台语言包
+ * 拖进挂件首屏。
  */
 import zhCN from './locales/zh-CN.ts'
 import zhHK from './locales/zh-HK.ts'

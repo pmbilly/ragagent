@@ -1,5 +1,5 @@
 import { createI18n } from 'vue-i18n'
-import { CONSOLE_LOCALES } from './console-locales.ts'
+import { CONSOLE_LOCALES } from './locales.ts'
 import { BUILT_IN_DEFAULT, resolveDefaultLocale } from './resolveDefaultLocale.ts'
 
 // User's explicit past choice wins; otherwise use the deployment default.

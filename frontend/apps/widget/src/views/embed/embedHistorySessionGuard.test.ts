@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { EMBED_MESSAGES, SUPPORTED_LOCALES } from '@ragagent/shared-i18n/embed'
+import { EMBED_MESSAGES, SUPPORTED_LOCALES } from '../../i18n/index.ts'
 
 // 回归守卫：embed 历史会话（懒创建 + 抽屉）。
 // 两条实锤约束：

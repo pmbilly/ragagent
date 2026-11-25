@@ -2,7 +2,7 @@
  * Embed 访客侧文案（zh-HK）：一个语言一个文件，全量手写维护。
  *
  * 与 admin 的 `src/i18n/locales/` 相互独立：这里只放挂件（浮标 + iframe 聊天）用到的键，
- * 键集合必须与 `src/i18n/embed.ts` 里的 zh-CN 语言包完全一致（`embedLocale.test.ts` 有守卫）。
+ * 键集合必须与 `src/i18n/index.ts` 里的 zh-CN 语言包完全一致（`embedLocale.test.ts` 有守卫）。
  */
 export default {
   mermaid: {

@@ -6,7 +6,7 @@ import vue from '@vitejs/plugin-vue'
 import { createSSRApp, h, type Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createI18n } from 'vue-i18n'
-import { CONSOLE_LOCALES } from '@ragagent/shared-i18n/console-locales'
+import { CONSOLE_LOCALES } from '../i18n/locales.ts'
 
 const en = CONSOLE_LOCALES['en-US']
 
@@ -15,7 +15,7 @@ let Renderer: Component
 before(async () => {
   server = await createServer({
     configFile: false,
-    root: fileURLToPath(new URL('../../../..', import.meta.url)), optimizeDeps: { noDiscovery: true, entries: [] }, plugins: [
+    root: fileURLToPath(new URL('../../../../packages/chat-kit', import.meta.url)), optimizeDeps: { noDiscovery: true, entries: [] }, plugins: [
       {
         name: 'isolate-mcp-renderer',
         enforce: 'pre',
@@ -29,7 +29,7 @@ before(async () => {
       },
       vue(),
     ],
-    resolve: { alias: { '@': fileURLToPath(new URL('../../../', import.meta.url)) } },
+    resolve: { alias: { '@': fileURLToPath(new URL('../../../../packages/chat-kit/src', import.meta.url)) } },
     server: { middlewareMode: true }, appType: 'custom',
   })
   Renderer = (await server.ssrLoadModule('/src/views/chat/components/ToolResultRenderer.vue')).default

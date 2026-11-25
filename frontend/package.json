@@ -15,7 +15,7 @@
     "type-check": "npm run type-check -w @ragagent/console && npm run type-check -w @ragagent/widget",
     "test": "tsx --test",
     "check-i18n": "npm run check-i18n -w @ragagent/console",
-    "scan-i18n-gaps": "npm run scan-i18n-gaps -w @ragagent/console",
+    "scan-i18n-gaps": "tsx scripts/scan-i18n-gaps.ts",
     "regenerate-i18n-locales": "npm run regenerate-i18n-locales -w @ragagent/console",
     "dev:widget": "npm run dev -w @ragagent/widget",
     "build:console": "npm run build-only -w @ragagent/console",

@@ -16,9 +16,9 @@ import {
 import { AUDIT_ACTION_LOCALE_DEFAULTS, getAuditActionLocaleDefault } from './auditActionLocaleDefaults.ts'
 import { writeLocaleModule } from './localeSerialize.ts'
 
-import { CONSOLE_LOCALES } from '@ragagent/shared-i18n/console-locales'
+import { CONSOLE_LOCALES } from './locales.ts'
 
-/** 管理后台语言包（数据来自 @ragagent/shared-i18n，审计逻辑留在应用侧）。 */
+/** 管理后台语言包（数据在 ./locales，审计逻辑同目录）。 */
 export const LOCALE_BUNDLES = CONSOLE_LOCALES
 
 export type LocaleName = keyof typeof LOCALE_BUNDLES
@@ -506,7 +506,7 @@ export function findAllLocaleMessageCompileErrors(
 type LocaleTree = Record<string, unknown>
 
 const LOCALE_ORDER: LocaleName[] = ['en-US', 'zh-CN', 'zh-HK', 'ru-RU', 'es-ES', 'pt-BR', 'th-TH']
-const LOCALES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'packages', 'shared-i18n', 'src', 'locales')
+const LOCALES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'locales')
 
 function getLocaleValueAtPathParts(current: unknown, parts: string[]): unknown {
   if (parts.length === 0) return current
@@ -696,7 +696,7 @@ export async function loadFullLocaleBundlesFromGit(
   try {
     const bundles = {} as Record<LocaleName, LocaleTree>
     for (const localeName of LOCALE_ORDER) {
-      const relativePath = `frontend/packages/shared-i18n/src/locales/${localeName}.ts`
+      const relativePath = `frontend/apps/console/src/i18n/locales/${localeName}.ts`
       const content = execSync(`git show ${ref}:${relativePath}`, {
         cwd: REPO_ROOT,
         encoding: 'utf8',

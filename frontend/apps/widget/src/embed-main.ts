@@ -14,7 +14,7 @@ import {
 import 'tdesign-vue-next/es/style/index.css'
 import '@ragagent/shared-ui/theme/theme.css'
 import { installTDesignIconOfflineGuard } from '@ragagent/chat-kit/utils/tdesign-icon-offline.ts'
-import i18n from '@ragagent/shared-i18n/embed'
+import i18n from '@/i18n'
 import { setActiveI18n } from '@ragagent/shared-utils/activeI18n'
 import EmbedPage from '@/views/embed/EmbedPage.vue'
 import ProtectedResourcePreview from '@ragagent/chat-kit/components/ProtectedResourcePreview.vue'

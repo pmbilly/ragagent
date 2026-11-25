@@ -30,7 +30,7 @@ import {
   readHostPageLocaleFromUrl,
   resolveBrowserEmbedLocale,
   syncEmbedLocaleFromUrl,
-} from '@ragagent/shared-i18n/embed'
+} from '@/i18n'
 import { registerEmbedTokenRefresher } from '@ragagent/chat-kit/utils/embedTokenRefresh.ts'
 
 // Persist the chat session id per channel so a page refresh resumes the same

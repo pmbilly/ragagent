@@ -5,14 +5,14 @@ import {
   EMBED_MESSAGES,
   normalizeEmbedLocale,
   SUPPORTED_LOCALES,
-} from './embed.ts'
-import zhCNBundle from './locales/embed/zh-CN.ts'
-import zhHK from './locales/embed/zh-HK.ts'
-import enUS from './locales/embed/en-US.ts'
-import ruRU from './locales/embed/ru-RU.ts'
-import esES from './locales/embed/es-ES.ts'
-import ptBR from './locales/embed/pt-BR.ts'
-import thTH from './locales/embed/th-TH.ts'
+} from './index.ts'
+import zhCNBundle from './locales/zh-CN.ts'
+import zhHK from './locales/zh-HK.ts'
+import enUS from './locales/en-US.ts'
+import ruRU from './locales/ru-RU.ts'
+import esES from './locales/es-ES.ts'
+import ptBR from './locales/pt-BR.ts'
+import thTH from './locales/th-TH.ts'
 
 /** 访客侧语言包：一个语言一个文件，键集合必须与 zh-CN 完全一致（缺键会静默回落英文）。 */
 const EMBED_LOCALE_FILES = {
