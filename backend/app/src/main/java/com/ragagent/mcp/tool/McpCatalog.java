@@ -412,7 +412,7 @@ public final class McpCatalog {
                     if (e instanceof McpOAuthRequiredException
                             || e instanceof McpAuthorizationRequiredException
                             || e instanceof OAuthReauthorizationRequiredException
-                            || McpOAuthPromptSupport.isAuthorizationRequired(e)) {
+                            || McpOAuthToolBridge.isAuthorizationRequired(e)) {
                         errStatus = "needs_auth";
                     }
                     entry.store(service, null, errStatus);

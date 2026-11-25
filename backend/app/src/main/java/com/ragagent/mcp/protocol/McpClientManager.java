@@ -47,12 +47,12 @@ public final class McpClientManager {
     private final Map<String, ManagedMcpClient> clients = new HashMap<>();
     private final Map<String, PendingConnection> connecting = new HashMap<>();
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-    private final McpOAuthSupport oauthSupport;
+    private final McpOAuthPort oauthSupport;
     /** manager 级取消信号：Shutdown 时级联取消所有连接生命周期。 */
     private final McpCancellation managerCancellation = new McpCancellation();
     private final ScheduledExecutorService idleCleaner;
 
-    public McpClientManager(McpOAuthSupport oauthSupport) {
+    public McpClientManager(McpOAuthPort oauthSupport) {
         this.oauthSupport = oauthSupport;
         AtomicInteger seq = new AtomicInteger();
         this.idleCleaner = Executors.newSingleThreadScheduledExecutor(r -> {

@@ -17,7 +17,7 @@ import java.util.Map;
  *   <li>{@link #createRuntime}——token 生命周期。</li>
  * </ol>
  */
-public interface McpOAuthSupport {
+public interface McpOAuthPort {
 
     /** 是否已装配 OAuth 能力。未装配时连 OAuth 服务会报错。 */
     default boolean isAvailable() {

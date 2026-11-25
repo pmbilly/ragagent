@@ -3,7 +3,6 @@ package com.ragagent.mcp.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -13,7 +12,6 @@ import com.ragagent.framework.web.JsonBodyErrors;
 import com.ragagent.llm.api.ModelCatalogPort;
 import com.ragagent.llm.api.ModelRuntime;
 import com.ragagent.mcp.dto.McpMetadata;
-import com.ragagent.mcp.dto.McpServiceCreateRequest;
 import com.ragagent.mcp.dto.McpToolApprovalPolicyRequest;
 import com.ragagent.mcp.dto.McpToolApprovalResponse;
 import com.ragagent.mcp.dto.RoleVisibility;
@@ -27,7 +25,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -55,8 +52,9 @@ import org.springframework.web.bind.annotation.RestController;
  * GET    /api/v1/mcp-services/{id}/tool-approvals           Viewer+
  * PUT    /api/v1/mcp-services/{id}/tool-approvals/{toolName}  Admin+
  * </pre>
- * <p>凭据子资源见 {@link McpCredentialsController}；{@code /agent/tool-approvals/{pendingId}}
- * 见 {@link AgentToolApprovalController}（挂在 /agent 组）。</p>
+ * <p>CRUD 八端点（create/list/get/update/delete/test/tools/resources）在
+ * {@link McpServiceAdminController}；凭据子资源见 {@link McpCredentialsController}；
+ * {@code /agent/tool-approvals/{pendingId}} 见 {@link AgentToolApprovalController}（挂在 /agent 组）。</p>
  *
  * <p><b>响应形态</b>：全端点成功响应包统一外壳 {@code {code,message,data}}（{@code @ApiResult}），
  * 创建保持 201（外壳只包 body、不碰状态码），删除无业务数据。</p>
@@ -78,10 +76,7 @@ public class McpServiceController {
     final ModelRuntime modelRuntime;
 
     /** 使用说明生成协作者。 */
-    final McpUsageInstructionsOps usageOps;
-
-    /** MCP 服务 CRUD 协作者。 */
-    final McpServiceCrudOps crudOps;
+    final McpUsageInstructionsGenerator usageOps;
 
     public McpServiceController(McpServiceManagement mcpServiceService,
                                 McpMetadataService mcpMetadataService,
@@ -95,53 +90,11 @@ public class McpServiceController {
         this.ssrfGuard = ssrfGuard;
         this.modelCatalog = modelCatalog;
         this.modelRuntime = modelRuntime;
-        this.usageOps = new McpUsageInstructionsOps(mcpServiceService, mcpMetadataService,
+        this.usageOps = new McpUsageInstructionsGenerator(mcpServiceService, mcpMetadataService,
                 mcpToolApprovalService, modelCatalog, modelRuntime);
-        this.crudOps = new McpServiceCrudOps(mcpServiceService, ssrfGuard);
     }
 
 
-    @PostMapping
-    public ResponseEntity<?> createMCPService(
-            @RequestBody(required = false) McpServiceCreateRequest req) {
-        return crudOps.createMCPService(req);
-    }
-
-    @GetMapping
-    public ResponseEntity<?> listMCPServices() {
-        return crudOps.listMCPServices();
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<?> getMCPService(@PathVariable("id") String id) {
-        return crudOps.getMCPService(id);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateMCPService(@PathVariable("id") String id,
-                                              @RequestBody(required = false) JsonNode updateData) {
-        return crudOps.updateMCPService(id, updateData);
-    }
-
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteMCPService(@PathVariable("id") String id) {
-        return crudOps.deleteMCPService(id);
-    }
-
-    @PostMapping("/{id}/test")
-    public ResponseEntity<?> testMCPService(@PathVariable("id") String id) {
-        return crudOps.testMCPService(id);
-    }
-
-    @GetMapping("/{id}/tools")
-    public ResponseEntity<?> getMCPServiceTools(@PathVariable("id") String id) {
-        return crudOps.getMCPServiceTools(id);
-    }
-
-    @GetMapping("/{id}/resources")
-    public ResponseEntity<?> getMCPServiceResources(@PathVariable("id") String id) {
-        return crudOps.getMCPServiceResources(id);
-    }
 
 
     // ── 目录快照 ─────────────────────────────────────────────────────────
@@ -164,8 +117,8 @@ public class McpServiceController {
     }
 
     private ResponseEntity<Object> mcpMetadata(String id, boolean refresh) {
-        long tenant = requireTenant();
-        String serviceId = sanitize(id);
+        long tenant = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
 
         // ⚠️ 服务存在性校验与 Admin 门禁必须**在**重映射 try 之外：
         // 这两处直接抛业务异常后返回，不经过 mcpMetadataAppError。
@@ -241,9 +194,9 @@ public class McpServiceController {
         return usageOps.generateMCPUsageInstructions(id, body);
     }
 
-    /** 薄委托：见 {@link McpUsageInstructionsOps#mcpUsageExcerpt}。 */
+    /** 薄委托：见 {@link McpUsageInstructionsGenerator#mcpUsageExcerpt}。 */
     static String mcpUsageExcerpt(String value, int limit) {
-        return McpUsageInstructionsOps.mcpUsageExcerpt(value, limit);
+        return McpUsageInstructionsGenerator.mcpUsageExcerpt(value, limit);
     }
 
     // ── 工具审批策略 ─────────────────────────────────────────────────────
@@ -251,8 +204,8 @@ public class McpServiceController {
     /** 权限 Viewer+。 */
     @GetMapping("/{id}/tool-approvals")
     public ResponseEntity<List<McpToolApprovalResponse>> listMCPToolApprovals(@PathVariable("id") String id) {
-        long tenantId = requireTenant();
-        String serviceId = sanitize(id);
+        long tenantId = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
         List<McpToolApprovalResponse> out;
         try {
             out = mcpToolApprovalService.listByService(tenantId, serviceId).stream()
@@ -260,10 +213,10 @@ public class McpServiceController {
         } catch (RuntimeException e) {
             // 区分"服务不存在"与内部错误，让客户端拿到准确状态码而不是一概 404
             if (isNotFound(e)) {
-                throw BizException.notFound(rawMessage(e));
+                throw BizException.notFound(McpControllerSupport.rawMessage(e));
             }
             log.error("Failed to list MCP tool approvals, service_id={}", serviceId, e);
-            throw BizException.internal(rawMessage(e));
+            throw BizException.internal(McpControllerSupport.rawMessage(e));
         }
         // 列表返回裸数组（不再是 {data:[...],success:true}）
         return ResponseEntity.ok(out);
@@ -279,8 +232,8 @@ public class McpServiceController {
     public ApiResponse<Void> setMCPToolApproval(@PathVariable("id") String id,
                                                 @PathVariable("toolName") String toolName,
                                                 @RequestBody(required = false) McpToolApprovalPolicyRequest body) {
-        long tenantId = requireTenant();
-        String serviceId = sanitize(id);
+        long tenantId = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
         if (body == null) {
             throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
         }
@@ -294,9 +247,9 @@ public class McpServiceController {
                     body.requireApproval(), body.enabled());
         } catch (RuntimeException e) {
             if (isNotFound(e)) {
-                throw BizException.notFound(rawMessage(e));
+                throw BizException.notFound(McpControllerSupport.rawMessage(e));
             }
-            throw BizException.internal(rawMessage(e));
+            throw BizException.internal(McpControllerSupport.rawMessage(e));
         }
         // 策略写入是无业务数据的受理回执
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
@@ -304,28 +257,6 @@ public class McpServiceController {
 
     // ── 工具方法 ─────────────────────────────────────────────────────────
 
-
-    /** 租户 ID 缺失或为 0 时抛 400 */
-    static long requireTenant() {
-        Long tenantId = TenantContext.currentTenantId();
-        long value = tenantId == null ? 0L : tenantId;
-        if (value == 0) {
-            throw BizException.badRequest("Workspace ID cannot be empty");
-        }
-        return value;
-    }
-
-    static boolean canViewIntegrationSecrets() {
-        return RoleVisibility.canViewIntegrationSecrets();
-    }
-
-    /** 取业务文案而非包装串 */
-    static String rawMessage(RuntimeException e) {
-        if (e instanceof BizException be) {
-            return be.appError().message();
-        }
-        return e.getMessage() == null ? "" : e.getMessage();
-    }
 
     /** 判别"服务不存在"类错误 */
     private static boolean isNotFound(RuntimeException e) {
@@ -337,12 +268,4 @@ public class McpServiceController {
 
 
 
-    /** 成功响应：HTTP 200 + 裸资源。 */
-    static <T> ResponseEntity<T> ok(T body) {
-        return ResponseEntity.ok(body);
-    }
-
-    static String sanitize(String value) {
-        return LogSanitizer.sanitize(value);
-    }
 }

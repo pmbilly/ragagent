@@ -5,7 +5,7 @@ import com.ragagent.mcp.approval.ToolApprovalGate;
 import com.ragagent.mcp.approval.ToolApprovalGateFactory;
 import com.ragagent.mcp.approval.ToolPolicyChecker;
 import com.ragagent.mcp.protocol.McpClientManager;
-import com.ragagent.mcp.protocol.McpOAuthSupport;
+import com.ragagent.mcp.protocol.McpOAuthPort;
 import com.ragagent.mcp.service.Adapter;
 import com.ragagent.mcp.service.McpToolApprovalService;
 import org.springframework.beans.factory.ObjectProvider;
@@ -28,7 +28,7 @@ public class McpWiring {
      * MCP 连接池。OAuth 支持由 {@link com.ragagent.mcp.oauth.wiring.McpOAuthSupportImpl} 提供（协议层预留的注入点）。
      */
     @Bean(destroyMethod = "shutdown")
-    public McpClientManager mcpClientManager(ObjectProvider<McpOAuthSupport> oauthSupport) {
+    public McpClientManager mcpClientManager(ObjectProvider<McpOAuthPort> oauthSupport) {
         return new McpClientManager(oauthSupport.getIfAvailable());
     }
 

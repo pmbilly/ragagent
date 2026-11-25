@@ -23,14 +23,14 @@ public final class McpClientConfig {
      */
     private final String userId;
     /** OAuth 装配（可为 null——非 OAuth 服务不需要）。 */
-    private final McpOAuthSupport oauthSupport;
+    private final McpOAuthPort oauthSupport;
 
     public McpClientConfig(McpService service) {
         this(service, null, null, null, null);
     }
 
     public McpClientConfig(McpService service, Long tenantId, TenantContext.Principal principal,
-                           String userId, McpOAuthSupport oauthSupport) {
+                           String userId, McpOAuthPort oauthSupport) {
         this.service = service;
         this.tenantId = tenantId;
         this.principal = principal;
@@ -54,7 +54,7 @@ public final class McpClientConfig {
         return userId;
     }
 
-    public McpOAuthSupport oauthSupport() {
+    public McpOAuthPort oauthSupport() {
         return oauthSupport;
     }
 

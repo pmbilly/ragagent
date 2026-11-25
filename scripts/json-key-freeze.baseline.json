@@ -51,7 +51,7 @@
     "llm/ollama/OllamaService.java": "llm/",
     "llm/provider/Config.java": "llm/",
     "mcp/oauth/OAuthDiscovery.java": "mcp/oauth",
-    "mcp/oauth/OAuthTokenOps.java": "mcp/oauth",
+    "mcp/oauth/OAuthProtocolClient.java": "mcp/oauth",
     "mcp/oauth/error/OAuthError.java": "mcp/oauth",
     "mcp/oauth/model/AuthServerMetadata.java": "mcp/oauth",
     "mcp/oauth/model/OAuthProtectedResource.java": "mcp/oauth",

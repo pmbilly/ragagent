@@ -40,9 +40,9 @@ import org.springframework.web.bind.annotation.RequestBody;
  * 60 秒限时 LLM 调用与模型选择。
  * 持门面回引（ctrl）取各 service 依赖；错误形态助手经门面类名调用。
  */
-final class McpUsageInstructionsOps {
+final class McpUsageInstructionsGenerator {
 
-    private static final Logger log = LoggerFactory.getLogger(McpUsageInstructionsOps.class);
+    private static final Logger log = LoggerFactory.getLogger(McpUsageInstructionsGenerator.class);
 
     private final McpServiceManagement mcpServiceService;
     private final McpMetadataService mcpMetadataService;
@@ -50,7 +50,7 @@ final class McpUsageInstructionsOps {
     private final ModelCatalogPort modelCatalog;
     private final ModelRuntime modelRuntime;
 
-    McpUsageInstructionsOps(McpServiceManagement mcpServiceService,
+    McpUsageInstructionsGenerator(McpServiceManagement mcpServiceService,
                             McpMetadataService mcpMetadataService,
                             McpToolApprovalService mcpToolApprovalService,
                             ModelCatalogPort modelCatalog,
@@ -96,8 +96,8 @@ final class McpUsageInstructionsOps {
      */
     public ResponseEntity<Map<String, String>> generateMCPUsageInstructions(@PathVariable("id") String id,
                                                           @RequestBody(required = false) JsonNode body) {
-        long tenant = McpServiceController.requireTenant();
-        String serviceId = McpServiceController.sanitize(id);
+        long tenant = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
         String language = "Simplified Chinese";
         if (body != null && body.path("language").isTextual()) {
             String mapped = LANGUAGE_MAP.get(body.get("language").asText());
@@ -135,7 +135,7 @@ final class McpUsageInstructionsOps {
         try {
             input = buildMCPUsageInput(service, snapshot, policies);
         } catch (BizException e) {
-            throw BizException.badRequest(McpServiceController.rawMessage(e));
+            throw BizException.badRequest(McpControllerSupport.rawMessage(e));
         }
 
         ModelRowView selected = selectChatModel();
@@ -171,7 +171,7 @@ final class McpUsageInstructionsOps {
                     "Generated instructions were empty or too long; try again"));
         }
         // 裸对象（无 {data,success} 信封），键名＝DTO 字段名
-        return McpServiceController.ok(Map.of("usageInstructions", text));
+        return McpControllerSupport.ok(Map.of("usageInstructions", text));
     }
 
     /**

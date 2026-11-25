@@ -58,7 +58,7 @@ public final class McpAuthHeaders {
                 }
             }
             case OAUTH -> {
-                // OAuth 策略不注入静态头（由 OAuth 运行时接管，见 McpOAuthSupport）。
+                // OAuth 策略不注入静态头（由 OAuth 运行时接管，见 McpOAuthPort）。
             }
         }
         if (ac.getCustomHeaders() != null) {

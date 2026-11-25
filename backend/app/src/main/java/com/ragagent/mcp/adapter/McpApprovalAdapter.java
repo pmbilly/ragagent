@@ -1,7 +1,7 @@
 package com.ragagent.mcp.adapter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agentengine.api.McpApprovalOps;
+import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.mcp.dto.ResolveToolApprovalRequest;
@@ -12,21 +12,21 @@ import com.ragagent.mcp.service.McpOAuthFlowService.ResolveRequest;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link McpApprovalOps} 的 mcp 侧实现：把 embed 渠道传来的原始 body 解析成既有 DTO，再调用例层。
+ * {@link McpApprovalPort} 的 mcp 侧实现：把 embed 渠道传来的原始 body 解析成既有 DTO，再调用例层。
  *
  * <p><b>零行为变化</b>：请求体解析（含解析失败的 {@code BizException.badRequest} 语义）由 embedchannel
  * 移到本类，其余（租户/主体校验、闸门调用、错误映射）走用例层（原先在 controller，方向倒挂已解）；
  * 返回值与 HTTP 响应体一致（恒 200 + body）。</p>
  */
 @Component
-public class McpApprovalOpsAdapter implements McpApprovalOps {
+public class McpApprovalAdapter implements McpApprovalPort {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final McpOAuthFlowService oauth;
     private final AgentToolApprovalService toolApproval;
 
-    public McpApprovalOpsAdapter(McpOAuthFlowService oauth, AgentToolApprovalService toolApproval) {
+    public McpApprovalAdapter(McpOAuthFlowService oauth, AgentToolApprovalService toolApproval) {
         this.oauth = oauth;
         this.toolApproval = toolApproval;
     }

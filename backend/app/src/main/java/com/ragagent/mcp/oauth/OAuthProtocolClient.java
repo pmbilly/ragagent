@@ -6,22 +6,30 @@ import com.ragagent.mcp.oauth.model.AuthServerMetadata;
 import com.ragagent.mcp.oauth.model.OAuthToken;
 import com.ragagent.mcp.protocol.McpContext;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * OAuth 协议交换协作者（自 {@link OAuthHandler} 拆出）：token 刷新与落库、RFC 7591 动态注册、
+ * OAuth 协议客户端：token 刷新与落库、RFC 7591 动态注册、
  * 授权 URL 组装（state 副作用）、CSRF 校验先行 code 交换，及表单编码与
- * OAuth 错误解析静态工具。持门面回引取 config/timeout/CSRF 态与发现委托。
+ * OAuth 错误解析静态工具。直接持有配置、发现与共享 CSRF 协议状态。
  */
-final class OAuthTokenOps {
+final class OAuthProtocolClient {
 
-    private final OAuthHandler service;
+    private final OAuthConfig config;
+    private final OAuthDiscovery discovery;
+    private final Duration timeout;
+    private final OAuthProtocolState protocolState;
 
-    OAuthTokenOps(OAuthHandler service) {
-        this.service = service;
+    OAuthProtocolClient(OAuthConfig config, OAuthDiscovery discovery, Duration timeout,
+                        OAuthProtocolState protocolState) {
+        this.config = config;
+        this.discovery = discovery;
+        this.timeout = timeout;
+        this.protocolState = protocolState;
     }
 
     // ── 刷新 ───────────────────────────────────────────────────────────
@@ -34,23 +42,23 @@ final class OAuthTokenOps {
      * （轮换型 refresh token 的常见形态）。</p>
      */
     public OAuthToken refreshToken(McpContext ctx, String refreshToken) {
-        AuthServerMetadata metadata = service.getServerMetadata(ctx);
+        AuthServerMetadata metadata = discovery.getServerMetadata(ctx);
 
         Map<String, String> form = new LinkedHashMap<>();
         form.put("grant_type", "refresh_token");
         form.put("refresh_token", refreshToken);
-        form.put("client_id", service.config.clientId());
-        if (!service.config.clientSecret().isEmpty()) {
-            form.put("client_secret", service.config.clientSecret());
+        form.put("client_id", config.clientId());
+        if (!config.clientSecret().isEmpty()) {
+            form.put("client_secret", config.clientSecret());
         }
         // RFC 8707：刷新请求也要带 resource
-        if (!service.getResourceUrl().isEmpty()) {
-            form.put("resource", service.getResourceUrl());
+        if (!discovery.getResourceUrl().isEmpty()) {
+            form.put("resource", discovery.getResourceUrl());
         }
 
         byte[] body = encodeForm(form).getBytes(StandardCharsets.UTF_8);
         OAuthHttp.Response resp = OAuthHttp.post(metadata.tokenEndpoint(),
-                "application/x-www-form-urlencoded", "application/json", body, service.timeout);
+                "application/x-www-form-urlencoded", "application/json", body, timeout);
 
         if (resp.status() < 200 || resp.status() >= 300) {
             throw extractOAuthError(resp.body(), resp.status(), "refresh token request failed");
@@ -69,7 +77,7 @@ final class OAuthTokenOps {
         if (token.refreshToken().isEmpty()) {
             token.setRefreshToken(refreshToken);
         }
-        service.config.tokenStore().saveToken(ctx, token);
+        config.tokenStore().saveToken(ctx, token);
         return token;
     }
 
@@ -82,26 +90,26 @@ final class OAuthTokenOps {
      * {@link #getClientId} 才拿得到新值，调用方才能把 client_id 回填持久化。</p>
      */
     public void registerClient(McpContext ctx, String clientName) {
-        AuthServerMetadata metadata = service.getServerMetadata(ctx);
+        AuthServerMetadata metadata = discovery.getServerMetadata(ctx);
         if (metadata.registrationEndpoint().isEmpty()) {
             throw OAuthProtocolException.of("server does not support dynamic client registration");
         }
 
         Map<String, Object> regRequest = new LinkedHashMap<>();
         regRequest.put("client_name", clientName);
-        regRequest.put("redirect_uris", List.of(service.config.redirectUri()));
+        regRequest.put("redirect_uris", List.of(config.redirectUri()));
         regRequest.put("token_endpoint_auth_method", "none"); // 公共客户端
         regRequest.put("grant_types", List.of("authorization_code", "refresh_token"));
         regRequest.put("response_types", List.of("code"));
-        regRequest.put("scope", String.join(" ", service.config.scopes()));
-        if (!service.config.clientUri().isEmpty()) {
-            regRequest.put("client_uri", service.config.clientUri());
+        regRequest.put("scope", String.join(" ", config.scopes()));
+        if (!config.clientUri().isEmpty()) {
+            regRequest.put("client_uri", config.clientUri());
         }
-        if (!service.config.clientSecret().isEmpty()) {
+        if (!config.clientSecret().isEmpty()) {
             regRequest.put("token_endpoint_auth_method", "client_secret_post");
         }
-        if (!service.getResourceUrl().isEmpty()) {
-            regRequest.put("resource", service.getResourceUrl());
+        if (!discovery.getResourceUrl().isEmpty()) {
+            regRequest.put("resource", discovery.getResourceUrl());
         }
 
         byte[] body;
@@ -112,7 +120,7 @@ final class OAuthTokenOps {
         }
 
         OAuthHttp.Response resp = OAuthHttp.post(metadata.registrationEndpoint(),
-                "application/json", "application/json", body, service.timeout);
+                "application/json", "application/json", body, timeout);
 
         if (resp.status() != 201 && resp.status() != 200) {
             throw extractOAuthError(resp.body(), resp.status(), "registration request failed");
@@ -126,9 +134,9 @@ final class OAuthTokenOps {
         }
         String clientId = stringOf(regResponse.get("client_id"));
         String clientSecret = stringOf(regResponse.get("client_secret"));
-        service.config.clientId(clientId);
+        config.clientId(clientId);
         if (!clientSecret.isEmpty()) {
-            service.config.clientSecret(clientSecret);
+            config.clientSecret(clientSecret);
         }
     }
 
@@ -143,23 +151,23 @@ final class OAuthTokenOps {
      * （见 {@code OAuthManager.CompleteAuthorization} 的说明）。</p>
      */
     public String getAuthorizationUrl(McpContext ctx, String state, String codeChallenge) {
-        AuthServerMetadata metadata = service.getServerMetadata(ctx);
-        service.setExpectedState(state);
+        AuthServerMetadata metadata = discovery.getServerMetadata(ctx);
+        protocolState.setExpectedState(state);
 
         Map<String, String> params = new TreeMap<>();
         params.put("response_type", "code");
-        params.put("client_id", service.config.clientId());
-        params.put("redirect_uri", service.config.redirectUri());
+        params.put("client_id", config.clientId());
+        params.put("redirect_uri", config.redirectUri());
         params.put("state", state);
-        if (!service.config.scopes().isEmpty()) {
-            params.put("scope", String.join(" ", service.config.scopes()));
+        if (!config.scopes().isEmpty()) {
+            params.put("scope", String.join(" ", config.scopes()));
         }
-        if (service.config.pkceEnabled() && !codeChallenge.isEmpty()) {
+        if (config.pkceEnabled() && !codeChallenge.isEmpty()) {
             params.put("code_challenge", codeChallenge);
             params.put("code_challenge_method", "S256");
         }
-        if (!service.getResourceUrl().isEmpty()) {
-            params.put("resource", service.getResourceUrl());
+        if (!discovery.getResourceUrl().isEmpty()) {
+            params.put("resource", discovery.getResourceUrl());
         }
         return metadata.authorizationEndpoint() + "?" + encodeForm(params);
     }
@@ -175,40 +183,40 @@ final class OAuthTokenOps {
      */
     public void processAuthorizationResponse(McpContext ctx, String code, String state,
                                              String codeVerifier) {
-        service.stateLock.lock();
+        protocolState.lock().lock();
         try {
-            if (service.expectedState.isEmpty()) {
+            if (protocolState.expectedState().isEmpty()) {
                 throw OAuthProtocolException.of(
                         "no expected state found, authorization flow may not have been initiated properly");
             }
-            if (!state.equals(service.expectedState)) {
+            if (!state.equals(protocolState.expectedState())) {
                 throw OAuthProtocolException.of(OAuthHandler.INVALID_STATE_MESSAGE);
             }
-            service.expectedState = "";
+            protocolState.clearExpectedState();
         } finally {
-            service.stateLock.unlock();
+            protocolState.lock().unlock();
         }
 
-        AuthServerMetadata metadata = service.getServerMetadata(ctx);
+        AuthServerMetadata metadata = discovery.getServerMetadata(ctx);
 
         Map<String, String> form = new LinkedHashMap<>();
         form.put("grant_type", "authorization_code");
         form.put("code", code);
-        form.put("client_id", service.config.clientId());
-        form.put("redirect_uri", service.config.redirectUri());
-        if (!service.config.clientSecret().isEmpty()) {
-            form.put("client_secret", service.config.clientSecret());
+        form.put("client_id", config.clientId());
+        form.put("redirect_uri", config.redirectUri());
+        if (!config.clientSecret().isEmpty()) {
+            form.put("client_secret", config.clientSecret());
         }
-        if (service.config.pkceEnabled() && !codeVerifier.isEmpty()) {
+        if (config.pkceEnabled() && !codeVerifier.isEmpty()) {
             form.put("code_verifier", codeVerifier);
         }
-        if (!service.getResourceUrl().isEmpty()) {
-            form.put("resource", service.getResourceUrl());
+        if (!discovery.getResourceUrl().isEmpty()) {
+            form.put("resource", discovery.getResourceUrl());
         }
 
         byte[] body = encodeForm(form).getBytes(StandardCharsets.UTF_8);
         OAuthHttp.Response resp = OAuthHttp.post(metadata.tokenEndpoint(),
-                "application/x-www-form-urlencoded", "application/json", body, service.timeout);
+                "application/x-www-form-urlencoded", "application/json", body, timeout);
 
         if (resp.status() < 200 || resp.status() >= 300) {
             throw extractOAuthError(resp.body(), resp.status(), "token request failed");
@@ -223,7 +231,7 @@ final class OAuthTokenOps {
         if (token.expiresIn() > 0) {
             token.applyExpiresIn(token.expiresIn());
         }
-        service.config.tokenStore().saveToken(ctx, token);
+        config.tokenStore().saveToken(ctx, token);
     }
     /** 结构化错误优先，否则回落到 "with status N: <body>"。 */
     static OAuthProtocolException extractOAuthError(String body, int statusCode, String context) {

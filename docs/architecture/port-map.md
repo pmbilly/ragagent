@@ -5,8 +5,8 @@
 
 ## 统计
 
-- 域内（可评估内联）：**12**
-- 域间（解耦）：**33**
+- 域内（可评估内联）：**13**
+- 域间（解耦）：**34**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**10**
@@ -58,6 +58,8 @@
 | `KnowledgeQaEventPort` | `KnowledgeQaEventAdapter` | backend/app | — | 域内（可评估内联） |
 | `KnowledgeReadPort` | `KnowledgeService` | backend/app | knowledge | 域内（可评估内联） |
 | `KnowledgeSpanPort` | `KnowledgeSpanAdapter` | backend/app | knowledge | 域内（可评估内联） |
+| `McpApprovalPort` | `McpApprovalAdapter` | backend/app | channel、mcp | 域间（解耦） |
+| `McpOAuthPort` | `McpOAuthSupportImpl` | backend/app | mcp | 域内（可评估内联） |
 | `McpToolRegistrationPort` | `McpToolRegistrationAdapter` | backend/app | backend/agent-engine | 跨模块（必要） |
 | `MemoryQueryPort` | `MemoryPipelineAdapter` | backend/app | session | 域间（解耦） |
 | `MessageTranscriptPort` | `MessageTranscriptAdapter` | backend/app | memory | 域间（解耦） |

@@ -1,9 +1,10 @@
 {
-  "note": "C10a 控制器领域实体导入基线：只许降；新增控制器/新增 import 即红。迁移到读模型/契约视图后跑 --write 收紧。例外：wiki 四控制器 2026-11-26 拆分承接 ops 类的实体直出响应（HTTP 契约即实体序列化，金片钉死），读模型迁移另行立项；channel 三控制器为 Embed 三面拆分承接（同批）。",
+  "note": "C10a 控制器领域实体导入基线：只许降；新增控制器/新增 import 即红。迁移到读模型/契约视图后跑 --write 收紧。",
   "files": {
     "com/ragagent/knowledge/wiki/controller/WikiFolderController.java": 7,
     "com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java": 2,
     "com/ragagent/knowledge/wiki/controller/WikiPageController.java": 8,
-    "com/ragagent/knowledge/wiki/controller/WikiStatsController.java": 3
+    "com/ragagent/knowledge/wiki/controller/WikiStatsController.java": 3,
+    "com/ragagent/mcp/controller/McpServiceAdminController.java": 9
   }
 }

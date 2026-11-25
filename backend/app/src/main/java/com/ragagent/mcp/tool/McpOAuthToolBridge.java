@@ -30,12 +30,12 @@ import java.time.Instant;
  * <p><b>显式参数</b>：等待所需的 tenant/user/requestID 身份由调用方
  * （工具，引擎内嵌）显式传入，成功重试直接回到原调用点。</p>
  */
-public final class McpOAuthPromptSupport {
+public final class McpOAuthToolBridge {
 
     /** 工具执行的缺省超时。 */
     static final Duration DEFAULT_MCP_TOOL_EXEC_TIMEOUT = Duration.ofSeconds(60);
 
-    private McpOAuthPromptSupport() {
+    private McpOAuthToolBridge() {
     }
 
     /**

@@ -1,6 +1,6 @@
 package com.ragagent.mcp.controller;
 
-import com.ragagent.agentengine.api.McpApprovalOps;
+import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
@@ -81,7 +81,7 @@ public class McpOAuthController {
     // ── 1. 发起授权 ────────────────────────────────────────────────────
 
     @PostMapping("/mcp-services/{id}/oauth/authorize-url")
-    public ResponseEntity<McpApprovalOps.AuthorizationUrl> authorizeUrl(@PathVariable("id") String serviceId,
+    public ResponseEntity<McpApprovalPort.AuthorizationUrl> authorizeUrl(@PathVariable("id") String serviceId,
                                                             @RequestBody(required = false) AuthorizeRequest req) {
         return ResponseEntity.ok(flowService.authorizeUrl(serviceId, req));
     }

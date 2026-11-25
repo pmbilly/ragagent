@@ -75,12 +75,12 @@ public final class McpExposure {
             McpService service,
             McpClientManager mcpManager,
             ToolApprovalGate gate,
-            McpOAuthPromptSupport.McpOAuthSession oauthSess,
+            McpOAuthToolBridge.McpOAuthSession oauthSess,
             McpMetadataIO metadata,
             boolean live,
             boolean hasToolExecContext,
-            McpOAuthPromptSupport.OAuthWaiter waiter,
-            McpOAuthPromptSupport.CallerIdentity caller) throws Exception {
+            McpOAuthToolBridge.OAuthWaiter waiter,
+            McpOAuthToolBridge.CallerIdentity caller) throws Exception {
         if (metadata == null || metadata.get == null) {
             return new LoadedDirectory(loadMcpServiceTools(service, mcpManager, gate, oauthSess,
                     waiter, caller), "");
@@ -118,15 +118,15 @@ public final class McpExposure {
             McpService service,
             McpClientManager mcpManager,
             ToolApprovalGate gate,
-            McpOAuthPromptSupport.McpOAuthSession oauthSess,
-            McpOAuthPromptSupport.OAuthWaiter waiter,
-            McpOAuthPromptSupport.CallerIdentity caller) throws Exception {
+            McpOAuthToolBridge.McpOAuthSession oauthSess,
+            McpOAuthToolBridge.OAuthWaiter waiter,
+            McpOAuthToolBridge.CallerIdentity caller) throws Exception {
         String serviceId = service.getId();
         String toolCallId = "mcp-discover-" + serviceId;
         boolean isStdio = "stdio".equals(service.getTransportType());
         McpClient client;
         try {
-            client = McpOAuthPromptSupport.getOrCreateMcpClientWithOAuthRetry(
+            client = McpOAuthToolBridge.getOrCreateMcpClientWithOAuthRetry(
                     mcpManager, service, waiter, oauthSess, "", toolCallId, caller);
         } catch (RuntimeException e) {
             throw e;
@@ -163,12 +163,12 @@ public final class McpExposure {
     private record McpClientRetry(
             McpClientManager manager,
             McpService service,
-            McpOAuthPromptSupport.OAuthWaiter waiter,
-            McpOAuthPromptSupport.McpOAuthSession oauthSess,
+            McpOAuthToolBridge.OAuthWaiter waiter,
+            McpOAuthToolBridge.McpOAuthSession oauthSess,
             String toolCallId,
-            McpOAuthPromptSupport.CallerIdentity caller) {
+            McpOAuthToolBridge.CallerIdentity caller) {
         McpClient fresh() {
-            return McpOAuthPromptSupport.getOrCreateMcpClientWithOAuthRetry(
+            return McpOAuthToolBridge.getOrCreateMcpClientWithOAuthRetry(
                     manager, service, waiter, oauthSess, "", toolCallId(), caller);
         }
     }
@@ -188,11 +188,11 @@ public final class McpExposure {
             McpCatalog.McpServiceLookup lookup,
             McpMetadataIO metadata,
             boolean hasToolExecContext,
-            McpOAuthPromptSupport.OAuthWaiter waiter) throws Exception {
+            McpOAuthToolBridge.OAuthWaiter waiter) throws Exception {
         McpCatalog.McpCatalogLoader loader = (service, live) -> {
-            McpOAuthPromptSupport.McpOAuthSession oauthSess = new McpOAuthPromptSupport.McpOAuthSession(
+            McpOAuthToolBridge.McpOAuthSession oauthSess = new McpOAuthToolBridge.McpOAuthSession(
                     null, "", "", "", "", null, java.time.Duration.ZERO, authWaitTimeoutSeconds);
-            McpOAuthPromptSupport.CallerIdentity caller = new McpOAuthPromptSupport.CallerIdentity(
+            McpOAuthToolBridge.CallerIdentity caller = new McpOAuthToolBridge.CallerIdentity(
                     tenantId, "", "", false);
             LoadedDirectory dir = loadMcpDirectory(service, mcpManager, gate, oauthSess, metadata,
                     live, hasToolExecContext, waiter, caller);

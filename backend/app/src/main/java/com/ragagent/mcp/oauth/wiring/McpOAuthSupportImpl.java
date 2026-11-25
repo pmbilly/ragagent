@@ -14,8 +14,8 @@ import com.ragagent.mcp.oauth.store.ManagedTokenStore;
 import com.ragagent.mcp.oauth.store.OAuthRepository;
 import com.ragagent.mcp.protocol.McpClientConfig;
 import com.ragagent.mcp.protocol.McpException;
+import com.ragagent.mcp.protocol.McpOAuthPort;
 import com.ragagent.mcp.protocol.McpOAuthRuntime;
-import com.ragagent.mcp.protocol.McpOAuthSupport;
 import com.ragagent.mcp.protocol.McpProtocol;
 import com.ragagent.mcp.protocol.McpTransport;
 import java.net.URI;
@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@link McpOAuthSupport} 的生产实现——<b>这就是"接上协议层注入点"的那一段</b>。
+ * {@link McpOAuthPort} 的生产实现——<b>这就是"接上协议层注入点"的那一段</b>。
  *
  * <p>三个动作：</p>
  * <ol>
@@ -42,7 +42,7 @@ import java.util.Map;
  * <p>两处都<b>不</b>调 {@code McpServiceUrls.validateServiceOutboundUrls}——那已经在
  * {@code McpClientFactory.createClient} 的开头做过一次了。</p>
  */
-public class McpOAuthSupportImpl implements McpOAuthSupport {
+public class McpOAuthSupportImpl implements McpOAuthPort {
 
     private final OAuthRepository repo;
 

@@ -206,7 +206,7 @@
   "backend/app/src/main/java/com/ragagent/mcp/tool/McpDiscoverTool.java": 4,
   "backend/app/src/main/java/com/ragagent/mcp/tool/McpExposure.java": 16,
   "backend/app/src/main/java/com/ragagent/mcp/tool/McpJsonCodec.java": 1,
-  "backend/app/src/main/java/com/ragagent/mcp/tool/McpOAuthPromptSupport.java": 3,
+  "backend/app/src/main/java/com/ragagent/mcp/tool/McpOAuthToolBridge.java": 3,
   "backend/app/src/main/java/com/ragagent/mcp/tool/McpToolWrapper.java": 3,
   "backend/app/src/main/java/com/ragagent/memory/domain/MemoryExtractionSession.java": 2,
   "backend/app/src/main/java/com/ragagent/memory/domain/MemoryExtractionStateTypeHandler.java": 1,

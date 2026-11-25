@@ -1,7 +1,7 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agentengine.api.McpApprovalOps;
+import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionCatalogPort;
 import com.ragagent.channel.api.EmbedSessionPort;
@@ -53,14 +53,14 @@ public class EmbedInteractionController {
     private static final ObjectMapper MAPPER = EmbedChannelSupport.MAPPER;
 
     /** MCP OAuth 授权与工具审批解析（L1 端口；实现由 mcp 提供）。 */
-    private final McpApprovalOps mcpApprovalOps;
+    private final McpApprovalPort mcpApprovalOps;
     /** 会话对外操作面（L1 端口；实现由 session 提供）。 */
     private final EmbedSessionPort sessionPort;
     private final FileProxyPort fileProxyService;
     private final EmbedSessionCatalogPort embedSessionOps;
 
     public EmbedInteractionController(EmbedSessionPort sessionPort,
-                                      McpApprovalOps mcpApprovalOps,
+                                      McpApprovalPort mcpApprovalOps,
                                       FileProxyPort fileProxyService,
                                       EmbedSessionCatalogPort embedSessionOps) {
         this.sessionPort = sessionPort;
@@ -226,7 +226,7 @@ public class EmbedInteractionController {
 
     /** MCP OAuth 授权 URL（委托 McpOAuthController）。 */
     @PostMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/mcp-services/{svcId}/oauth/authorize-url")
-    public ResponseEntity<McpApprovalOps.AuthorizationUrl> mcpAuthorize(
+    public ResponseEntity<McpApprovalPort.AuthorizationUrl> mcpAuthorize(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("svcId") String serviceId,
             @RequestBody(required = false) String rawBody) {

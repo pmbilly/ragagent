@@ -21,8 +21,8 @@ import com.ragagent.mcp.protocol.McpClientConfig;
 import com.ragagent.mcp.protocol.McpClientFactory;
 import com.ragagent.mcp.protocol.McpClientManager;
 import com.ragagent.mcp.protocol.McpContext;
+import com.ragagent.mcp.protocol.McpOAuthPort;
 import com.ragagent.mcp.protocol.McpOAuthRequiredException;
-import com.ragagent.mcp.protocol.McpOAuthSupport;
 import com.ragagent.mcp.protocol.McpServiceUrls;
 import com.ragagent.mcp.repository.McpServiceRepository;
 import java.time.Duration;
@@ -74,13 +74,13 @@ public class McpServiceManagement {
     /** 协议模块未接线时为 null（接线期降级，见 closeClientQuietly / clients）。 */
     private final McpClientManager clientManager;
     /** 可缺省装配：协议模块未接线时为 null。 */
-    private final McpOAuthSupport oauthSupport;
+    private final McpOAuthPort oauthSupport;
 
     public McpServiceManagement(McpServiceRepository mcpServiceRepo,
                              McpMetadataService metadataService,
                              SsrfGuard ssrfGuard,
                              ObjectProvider<McpClientManager> clientManager,
-                             ObjectProvider<McpOAuthSupport> oauthSupport) {
+                             ObjectProvider<McpOAuthPort> oauthSupport) {
         this.mcpServiceRepo = mcpServiceRepo;
         this.metadataService = metadataService;
         this.clientManager = clientManager.getIfAvailable();

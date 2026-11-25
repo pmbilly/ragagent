@@ -9,7 +9,6 @@ import com.ragagent.mcp.protocol.McpContext;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * OAuth2 授权码流程客户端：发现 → 动态客户端注册 → 授权跳转 → code 交换 → 刷新。
@@ -43,18 +42,18 @@ public class OAuthHandler {
     /** 元数据发现协作者。 */
     final OAuthDiscovery discovery;
 
-    /** 协议交换协作者（刷新/注册/授权/code 交换）。 */
-    final OAuthTokenOps tokenOps;
+    /** OAuth 协议客户端（刷新/注册/授权/code 交换）。 */
+    final OAuthProtocolClient tokenOps;
     final Duration timeout;
 
-    final ReentrantLock stateLock = new ReentrantLock();
-    String expectedState = "";
+    /** CSRF 协议状态（与协议客户端共享同一实例）。 */
+    private final OAuthProtocolState protocolState = new OAuthProtocolState();
 
     public OAuthHandler(OAuthConfig config) {
         this.config = config;
         this.timeout = config.httpTimeout();
         this.discovery = new OAuthDiscovery(config, timeout);
-        this.tokenOps = new OAuthTokenOps(this);
+        this.tokenOps = new OAuthProtocolClient(config, discovery, timeout, protocolState);
     }
 
     /** 薄委托：发现状态见 {@link OAuthDiscovery#setBaseUrl}。 */
@@ -98,35 +97,35 @@ public class OAuthHandler {
     }
 
 
-    /** 薄委托：刷新语义见 {@link OAuthTokenOps#refreshToken}。 */
+    /** 薄委托：刷新语义见 {@link OAuthProtocolClient#refreshToken}。 */
     public OAuthToken refreshToken(McpContext ctx, String refreshToken) {
         return tokenOps.refreshToken(ctx, refreshToken);
     }
 
-    /** 薄委托：见 {@link OAuthTokenOps#registerClient}。 */
+    /** 薄委托：见 {@link OAuthProtocolClient#registerClient}。 */
     public void registerClient(McpContext ctx, String clientName) {
         tokenOps.registerClient(ctx, clientName);
     }
 
-    /** 薄委托：见 {@link OAuthTokenOps#getAuthorizationUrl}。 */
+    /** 薄委托：见 {@link OAuthProtocolClient#getAuthorizationUrl}。 */
     public String getAuthorizationUrl(McpContext ctx, String state, String codeChallenge) {
         return tokenOps.getAuthorizationUrl(ctx, state, codeChallenge);
     }
 
-    /** 薄委托：见 {@link OAuthTokenOps#processAuthorizationResponse}。 */
+    /** 薄委托：见 {@link OAuthProtocolClient#processAuthorizationResponse}。 */
     public void processAuthorizationResponse(McpContext ctx, String code, String state,
                                              String codeVerifier) {
         tokenOps.processAuthorizationResponse(ctx, code, state, codeVerifier);
     }
 
-    /** 薄委托：见 {@link OAuthTokenOps#encodeForm}。 */
+    /** 薄委托：见 {@link OAuthProtocolClient#encodeForm}。 */
     static String encodeForm(Map<String, String> params) {
-        return OAuthTokenOps.encodeForm(params);
+        return OAuthProtocolClient.encodeForm(params);
     }
 
-    /** 薄委托：见 {@link OAuthTokenOps#queryEscape}。 */
+    /** 薄委托：见 {@link OAuthProtocolClient#queryEscape}。 */
     static String queryEscape(String s) {
-        return OAuthTokenOps.queryEscape(s);
+        return OAuthProtocolClient.queryEscape(s);
     }
 
 
@@ -146,22 +145,12 @@ public class OAuthHandler {
 
     /** 记录本次授权流程的期望 state（跨请求重建 handler 后校验用）。 */
     public void setExpectedState(String value) {
-        stateLock.lock();
-        try {
-            this.expectedState = value == null ? "" : value;
-        } finally {
-            stateLock.unlock();
-        }
+        protocolState.setExpectedState(value);
     }
 
     /** 读取期望 state。 */
     public String getExpectedState() {
-        stateLock.lock();
-        try {
-            return expectedState;
-        } finally {
-            stateLock.unlock();
-        }
+        return protocolState.expectedState();
     }
 
     // ── 授权头 ─────────────────────────────────────────────────────────

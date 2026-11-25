@@ -15,8 +15,8 @@ import com.ragagent.mcp.protocol.McpClient;
 import com.ragagent.mcp.protocol.McpClientConfig;
 import com.ragagent.mcp.protocol.McpClientFactory;
 import com.ragagent.mcp.protocol.McpContext;
+import com.ragagent.mcp.protocol.McpOAuthPort;
 import com.ragagent.mcp.protocol.McpOAuthRequiredException;
-import com.ragagent.mcp.protocol.McpOAuthSupport;
 import com.ragagent.mcp.repository.McpMetadataRepository;
 import com.ragagent.mcp.repository.McpServiceRepository;
 import java.nio.charset.StandardCharsets;
@@ -66,11 +66,11 @@ public class McpMetadataService {
     private final McpServiceRepository mcpServiceRepo;
     private final McpMetadataRepository metadataRepo;
     /** 可缺省装配：协议模块未接线时为 null（不是可选优化，是接线期降级）。 */
-    private final McpOAuthSupport oauthSupport;
+    private final McpOAuthPort oauthSupport;
 
     public McpMetadataService(McpServiceRepository mcpServiceRepo,
                               McpMetadataRepository metadataRepo,
-                              ObjectProvider<McpOAuthSupport> oauthSupport) {
+                              ObjectProvider<McpOAuthPort> oauthSupport) {
         this.mcpServiceRepo = mcpServiceRepo;
         this.metadataRepo = metadataRepo;
         this.oauthSupport = oauthSupport.getIfAvailable();

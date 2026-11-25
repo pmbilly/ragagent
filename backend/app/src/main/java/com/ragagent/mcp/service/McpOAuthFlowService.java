@@ -1,6 +1,6 @@
 package com.ragagent.mcp.service;
 
-import com.ragagent.agentengine.api.McpApprovalOps;
+import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.LogSanitizer;
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
  * MCP OAuth 流程的用例层：发起授权、授权状态查询、会话内 OAuth 决议与取消。
  *
  * <p>HTTP 端点（{@code McpOAuthController}）与 embed 委托面
- * （{@code mcp.api.McpApprovalOpsAdapter}）共用本类——两个面语义恒一致；
+ * （{@code mcp.api.McpApprovalAdapter}）共用本类——两个面语义恒一致；
  * 原先 embed 面直接回调控制器，方向倒挂（api → controller），已改经本层。
  * 公开回调（callback）与撤销（revoke）是纯 HTTP 面，留在控制器。</p>
  */
@@ -57,7 +57,7 @@ public class McpOAuthFlowService {
     }
 
     /** 发起授权：200 + {authorizationUrl, authorizationAttempt}。 */
-    public McpApprovalOps.AuthorizationUrl authorizeUrl(String serviceId, AuthorizeRequest req) {
+    public McpApprovalPort.AuthorizationUrl authorizeUrl(String serviceId, AuthorizeRequest req) {
         long tenantId = tenantIdOrZero();
         TenantContext.Principal principal = McpPrincipal.oauthPrincipalFromContext();
         if (tenantId == 0 || !McpPrincipal.valid(principal)) {
@@ -98,7 +98,7 @@ public class McpOAuthFlowService {
             throw BizException.internal("failed to start authorization: " + e.getMessage());
         }
 
-        return new McpApprovalOps.AuthorizationUrl(result.authorizationUrl(), result.attemptId());
+        return new McpApprovalPort.AuthorizationUrl(result.authorizationUrl(), result.attemptId());
     }
 
     /**

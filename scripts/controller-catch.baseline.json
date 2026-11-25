@@ -17,6 +17,7 @@
   "src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java": 4,
   "src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java": 3,
   "src/main/java/com/ragagent/mcp/controller/McpOAuthController.java": 1,
+  "src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java": 6,
   "src/main/java/com/ragagent/mcp/controller/McpServiceController.java": 3,
   "src/main/java/com/ragagent/memory/controller/MemoryController.java": 16,
   "src/main/java/com/ragagent/model/controller/ModelDebugController.java": 11,

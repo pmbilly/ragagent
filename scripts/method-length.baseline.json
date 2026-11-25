@@ -375,10 +375,6 @@
       "lines": 253,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceCrudOps.java#updateMCPService": {
-      "lines": 170,
-      "reason": "存量基线（M1 首次登记，2026-10-20）"
-    },
     "backend/app/src/main/java/com/ragagent/mcp/oauth/OAuthDiscovery.java#discover": {
       "lines": 112,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
@@ -674,6 +670,10 @@
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/support/KeywordScoreNormalizer.java#normalizeKeywordScores": {
       "lines": 88,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java#updateMCPService": {
+      "lines": 170,
+      "reason": "存量基线（M1 首次登记，2026-10-20）"
     }
   }
 }

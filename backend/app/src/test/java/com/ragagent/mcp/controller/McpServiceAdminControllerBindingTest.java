@@ -7,13 +7,13 @@ import com.ragagent.framework.error.BizException;
 import org.junit.jupiter.api.Test;
 
 /** updateMCPService 的请求体形态 400 文案钉子（原先 0 金片覆盖）。 */
-class McpServiceCrudOpsBindingTest {
+class McpServiceAdminControllerBindingTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @Test
     void nonObjectBodyYieldsJsonTypeName() throws Exception {
-        McpServiceCrudOps ops = new McpServiceCrudOps(null, null);
+        McpServiceAdminController ops = new McpServiceAdminController(null, null);
         assertThatThrownBy(() -> ops.updateMCPService("svc", MAPPER.readTree("[1]")))
                 .isInstanceOf(BizException.class)
                 .extracting(e -> ((BizException) e).appError().message())

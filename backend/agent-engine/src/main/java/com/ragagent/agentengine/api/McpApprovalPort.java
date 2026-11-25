@@ -10,7 +10,7 @@ package com.ragagent.agentengine.api;
  * {@code AgentToolApprovalController}（**跨域直调他域 controller**，违反 硬规则 1 ✗），
  * 还要把访客请求体解析成 mcp 的嵌套 DTO（{@code McpOAuthController.AuthorizeRequest} /
  * {@code ResolveToolApprovalRequest}）✗。本端口把这一族操作收回 mcp 实现
- * （{@code mcp/api/McpApprovalOpsAdapter}），调用方只传**原始 body 字符串**。</p>
+ * （{@code mcp/api/McpApprovalAdapter}），调用方只传**原始 body 字符串**。</p>
  *
  * <p><b>为什么不直接走 {@code ToolApprovalGate.resolve}</b>：mcp 的审批 controller 在闸门之前还做了
  * 租户/主体校验与错误映射（{@code BizException} 语义）——embed 路由依赖这套校验 ✗，
@@ -19,7 +19,7 @@ package com.ragagent.agentengine.api;
  * <p><b>返回形态</b>：与既有 HTTP 面一致（恒 200 + body）——授权 URL 返回 {@link AuthorizationUrl} 载荷；
  * 状态查询返回 {@code Object}（调用方原样作响应体）。</p>
  */
-public interface McpApprovalOps {
+public interface McpApprovalPort {
 
     /** 授权 URL 载荷：{authorizationUrl, authorizationAttempt}。 */
     record AuthorizationUrl(String authorizationUrl, String authorizationAttempt) {

@@ -6,6 +6,7 @@ import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResponse;
+import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.JsonBodyErrors;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
@@ -20,6 +21,7 @@ import com.ragagent.mcp.dto.McpServiceCreateRequest;
 import com.ragagent.mcp.dto.McpServiceResponse;
 import com.ragagent.mcp.protocol.McpServiceUrls;
 import com.ragagent.mcp.service.McpServiceManagement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,22 +29,32 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * MCP 服务 CRUD 协作者（自 {@link McpServiceController} 拆出）：创建/列表/详情/更新/删除、
  * 连接测试、工具与资源读取。更新端点为存在性映射的 210 行单函数。
  * 持门面回引（ctrl）取 mcpServiceService/ssrfGuard；响应助手经门面类名调用。
  */
-final class McpServiceCrudOps {
+@RestController
+@ApiResult
+@RequestMapping("/api/v1/mcp-services")
+@Tag(name = "MCP")
+public class McpServiceAdminController {
 
-    private static final Logger log = LoggerFactory.getLogger(McpServiceCrudOps.class);
+    private static final Logger log = LoggerFactory.getLogger(McpServiceAdminController.class);
 
     private final McpServiceManagement mcpServiceService;
     private final SsrfGuard ssrfGuard;
 
-    McpServiceCrudOps(McpServiceManagement mcpServiceService, SsrfGuard ssrfGuard) {
+    public McpServiceAdminController(McpServiceManagement mcpServiceService, SsrfGuard ssrfGuard) {
         this.mcpServiceService = mcpServiceService;
         this.ssrfGuard = ssrfGuard;
     }
@@ -50,13 +62,14 @@ final class McpServiceCrudOps {
     // ── 创建 ─────────────────────────────────────────────────────────────
 
     /** 权限 Admin+。 */
+    @PostMapping
     public ResponseEntity<McpServiceResponse> createMCPService(
             @RequestBody(required = false) McpServiceCreateRequest req) {
         if (req == null) {
             // 空 body → "No content to map due to end-of-input"
             throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
         }
-        long tenantId = McpServiceController.requireTenant();
+        long tenantId = McpControllerSupport.requireTenant();
         McpService service = req.toService();
         service.setTenantId(tenantId);
         // 落库语义：非指针 bool 的零值会被列默认值 true 替换并回写内存结构，
@@ -79,41 +92,43 @@ final class McpServiceCrudOps {
         } catch (BizException e) {
             log.error("Failed to create MCP service, service_name={}",
                     LogSanitizer.sanitize(service.getName()), e);
-            throw BizException.internal("Failed to create MCP service: " + McpServiceController.rawMessage(e));
+            throw BizException.internal("Failed to create MCP service: " + McpControllerSupport.rawMessage(e));
         }
 
         // 响应用 McpServiceResponse：密钥字段在构造期就不存在，无需运行时脱敏。
         // 创建类端点 → 201 + 资源视图
         return ResponseEntity.status(201).body(
-                McpServiceResponse.from(service, McpServiceController.canViewIntegrationSecrets()));
+                McpServiceResponse.from(service, McpControllerSupport.canViewIntegrationSecrets()));
     }
 
     // ── 列表 / 详情 ──────────────────────────────────────────────────────
 
     /** 权限 Viewer+。 */
+    @GetMapping
     public ResponseEntity<List<McpServiceResponse>> listMCPServices() {
-        long tenantId = McpServiceController.requireTenant();
+        long tenantId = McpControllerSupport.requireTenant();
         List<McpService> services;
         try {
             services = mcpServiceService.listMCPServices(tenantId);
         } catch (BizException e) {
             log.error("Failed to list MCP services, tenant_id={}", tenantId, e);
-            throw BizException.internal("Failed to list MCP services: " + McpServiceController.rawMessage(e));
+            throw BizException.internal("Failed to list MCP services: " + McpControllerSupport.rawMessage(e));
         }
-        return McpServiceController.ok(mcpServiceResponses(tenantId, services));
+        return McpControllerSupport.ok(mcpServiceResponses(tenantId, services));
     }
 
     /** 权限 Viewer+。 */
+    @GetMapping("/{id}")
     public ResponseEntity<McpServiceResponse> getMCPService(@PathVariable("id") String id) {
-        long tenantId = McpServiceController.requireTenant();
+        long tenantId = McpControllerSupport.requireTenant();
         McpService service;
         try {
-            service = mcpServiceService.getMCPServiceById(tenantId, McpServiceController.sanitize(id));
+            service = mcpServiceService.getMCPServiceById(tenantId, McpControllerSupport.sanitize(id));
         } catch (RuntimeException e) {
-            log.debug("MCP service not found, service_id={}", McpServiceController.sanitize(id));
+            log.debug("MCP service not found, service_id={}", McpControllerSupport.sanitize(id));
             throw BizException.notFound("MCP service not found");
         }
-        return McpServiceController.ok(mcpServiceResponses(tenantId, List.of(service)).get(0));
+        return McpControllerSupport.ok(mcpServiceResponses(tenantId, List.of(service)).get(0));
     }
 
     // ── 更新（handler 210 行单函数：存在性语义 + 凭据保护 + 连接失效 + DTO 组装） ──
@@ -125,6 +140,7 @@ final class McpServiceCrudOps {
      * "没传"与"显式清空"；非标量字段按类型判断，类型不符即静默跳过。
      * 秘密字段（auth_config.api_key / token）<b>永不</b>从主 PUT 读取，只记一条 deprecation 日志。</p>
      */
+    @PutMapping("/{id}")
     public ResponseEntity<McpServiceResponse> updateMCPService(@PathVariable("id") String id,
                                               @RequestBody(required = false) JsonNode updateData) {
         if (updateData == null) {
@@ -134,8 +150,8 @@ final class McpServiceCrudOps {
             throw BizException.badRequest(
                     ToolJson.expectedObjectMessage(updateData));
         }
-        long tenantId = McpServiceController.requireTenant();
-        String serviceId = McpServiceController.sanitize(id);
+        long tenantId = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
 
         McpService service = new McpService();
         service.setId(serviceId);
@@ -281,7 +297,7 @@ final class McpServiceCrudOps {
             mcpServiceService.updateMCPService(service, updateFields);
         } catch (BizException e) {
             log.error("Failed to update MCP service, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to update MCP service: " + McpServiceController.rawMessage(e));
+            throw BizException.internal("Failed to update MCP service: " + McpControllerSupport.rawMessage(e));
         }
 
         log.info("MCP service updated successfully: {}", serviceId);
@@ -291,22 +307,23 @@ final class McpServiceCrudOps {
         try {
             stored = mcpServiceService.getMCPServiceById(tenantId, serviceId);
         } catch (RuntimeException e) {
-            throw BizException.internal("Failed to fetch updated MCP service: " + McpServiceController.rawMessage(e));
+            throw BizException.internal("Failed to fetch updated MCP service: " + McpControllerSupport.rawMessage(e));
         }
-        return McpServiceController.ok(mcpServiceResponses(tenantId, List.of(stored)).get(0));
+        return McpControllerSupport.ok(mcpServiceResponses(tenantId, List.of(stored)).get(0));
     }
 
     // ── 删除 ─────────────────────────────────────────────────────────────
 
     /** 权限 Admin+。 */
+    @DeleteMapping("/{id}")
     public ApiResponse<Void> deleteMCPService(@PathVariable("id") String id) {
-        long tenantId = McpServiceController.requireTenant();
-        String serviceId = McpServiceController.sanitize(id);
+        long tenantId = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
         try {
             mcpServiceService.deleteMCPService(tenantId, serviceId);
         } catch (BizException e) {
             log.error("Failed to delete MCP service, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to delete MCP service: " + McpServiceController.rawMessage(e));
+            throw BizException.internal("Failed to delete MCP service: " + McpControllerSupport.rawMessage(e));
         }
         log.info("MCP service deleted successfully: {}", serviceId);
         // 同步完成的删除，无业务数据
@@ -321,9 +338,10 @@ final class McpServiceCrudOps {
      * <p>与其它端点不同：连接失败也返回 <b>200</b>，把失败装进
      * {@code data.success=false} 的业务结果里，前端据此渲染测试面板。</p>
      */
+    @PostMapping("/{id}/test")
     public ResponseEntity<McpTestResult> testMCPService(@PathVariable("id") String id) {
-        long tenantId = McpServiceController.requireTenant();
-        String serviceId = McpServiceController.sanitize(id);
+        long tenantId = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
         log.info("Testing MCP service: {}", serviceId);
 
         McpTestResult result;
@@ -331,41 +349,43 @@ final class McpServiceCrudOps {
             result = mcpServiceService.testMCPService(tenantId, serviceId);
         } catch (RuntimeException e) {
             log.error("MCP service test failed, service_id={}", serviceId, e);
-            return McpServiceController.ok(McpTestResult.fail("Test failed: " + McpServiceController.rawMessage(e)));
+            return McpControllerSupport.ok(McpTestResult.fail("Test failed: " + McpControllerSupport.rawMessage(e)));
         }
         log.info("MCP service test completed: {}, success: {}", serviceId, result.isSuccess());
-        return McpServiceController.ok(result);
+        return McpControllerSupport.ok(result);
     }
 
     /** 权限 Viewer+（不落库）。 */
+    @GetMapping("/{id}/tools")
     public ResponseEntity<List<McpTool>> getMCPServiceTools(@PathVariable("id") String id) {
-        long tenantId = McpServiceController.requireTenant();
-        String serviceId = McpServiceController.sanitize(id);
+        long tenantId = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
         List<McpTool> tools;
         try {
             tools = mcpServiceService.getMCPServiceTools(tenantId, serviceId);
         } catch (BizException e) {
             log.error("Failed to get MCP service tools, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to get MCP service tools: " + McpServiceController.rawMessage(e));
+            throw BizException.internal("Failed to get MCP service tools: " + McpControllerSupport.rawMessage(e));
         }
-        return McpServiceController.ok(tools);
+        return McpControllerSupport.ok(tools);
     }
 
     /** 权限 Viewer+。 */
+    @GetMapping("/{id}/resources")
     public ResponseEntity<List<McpResource>> getMCPServiceResources(@PathVariable("id") String id) {
-        long tenantId = McpServiceController.requireTenant();
-        String serviceId = McpServiceController.sanitize(id);
+        long tenantId = McpControllerSupport.requireTenant();
+        String serviceId = McpControllerSupport.sanitize(id);
         List<McpResource> resources;
         try {
             resources = mcpServiceService.getMCPServiceResources(tenantId, serviceId);
         } catch (BizException e) {
             log.error("Failed to get MCP service resources, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to get MCP service resources: " + McpServiceController.rawMessage(e));
+            throw BizException.internal("Failed to get MCP service resources: " + McpControllerSupport.rawMessage(e));
         }
-        return McpServiceController.ok(resources);
+        return McpControllerSupport.ok(resources);
     }
     private List<McpServiceResponse> mcpServiceResponses(long tenantId, List<McpService> services) {
-        List<McpServiceResponse> resp = McpServiceResponse.listOf(services, McpServiceController.canViewIntegrationSecrets());
+        List<McpServiceResponse> resp = McpServiceResponse.listOf(services, McpControllerSupport.canViewIntegrationSecrets());
         if (services.isEmpty()) {
             return resp;
         }

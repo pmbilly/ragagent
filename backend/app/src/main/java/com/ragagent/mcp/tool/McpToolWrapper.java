@@ -57,15 +57,15 @@ public class McpToolWrapper implements AgentTool {
     /** schema 编译一次按工具快照缓存（见 McpInputSchemaValidator）。 */
     private final McpInputSchemaValidator schemaValidator;
     /** OAuth 等待门（装配层传 gate::requestOAuthAndWait）。 */
-    private volatile McpOAuthPromptSupport.OAuthWaiter oauthWaiter;
+    private volatile McpOAuthToolBridge.OAuthWaiter oauthWaiter;
 
     /** 子类读取当前等待门。 */
-    protected McpOAuthPromptSupport.OAuthWaiter oauthWaiter() {
+    protected McpOAuthToolBridge.OAuthWaiter oauthWaiter() {
         return oauthWaiter;
     }
 
     /** 挂 OAuth 等待门（null = 该 gate 不支持等待）。 */
-    public McpToolWrapper withOAuthWaiter(McpOAuthPromptSupport.OAuthWaiter waiter) {
+    public McpToolWrapper withOAuthWaiter(McpOAuthToolBridge.OAuthWaiter waiter) {
         this.oauthWaiter = waiter;
         return this;
     }
@@ -268,8 +268,8 @@ public class McpToolWrapper implements AgentTool {
         }
 
         boolean isStdio = "stdio".equals(service.getTransportType());
-        McpOAuthPromptSupport.McpOAuthSession oauthSess = null;
-        McpOAuthPromptSupport.McpOAuthSession tmpSess = McpOAuthPromptSupport.oauthSessionFromToolExec(meta);
+        McpOAuthToolBridge.McpOAuthSession oauthSess = null;
+        McpOAuthToolBridge.McpOAuthSession tmpSess = McpOAuthToolBridge.oauthSessionFromToolExec(meta);
         if (tmpSess != null) {
             oauthSess = tmpSess.withAuthWaitTimeout(authWaitTimeoutSeconds);
         }
@@ -277,8 +277,8 @@ public class McpToolWrapper implements AgentTool {
         long policyTenant = tenantId;
         String principalUser = meta != null ? meta.userId() : "";
         String requestId = meta != null ? meta.requestId() : "";
-        McpOAuthPromptSupport.CallerIdentity caller =
-                new McpOAuthPromptSupport.CallerIdentity(policyTenant, principalUser, requestId, false);
+        McpOAuthToolBridge.CallerIdentity caller =
+                new McpOAuthToolBridge.CallerIdentity(policyTenant, principalUser, requestId, false);
         Duration callWindow = callToolTimeout(meta != null ? Duration.ofMillis(meta.execTimeoutMillis()) : Duration.ZERO);
 
         final Map<String, Object> effectiveInput = input;
@@ -292,7 +292,7 @@ public class McpToolWrapper implements AgentTool {
         } catch (Exception err) {
             ToolResult r = new ToolResult();
             r.setSuccess(false);
-            r.setError(McpOAuthPromptSupport.oauthAwareConnectError(service, err));
+            r.setError(McpOAuthToolBridge.oauthAwareConnectError(service, err));
             return r;
         }
 
@@ -325,10 +325,10 @@ public class McpToolWrapper implements AgentTool {
 
     /** 连接并调用；非 stdio 失败时断开重连一次。 */
     private CallToolResult connectAndCall(McpContext callCtx, boolean isStdio,
-            McpOAuthPromptSupport.McpOAuthSession oauthSess, String toolName, String toolCallId,
-            McpOAuthPromptSupport.CallerIdentity caller, Map<String, Object> input) throws Exception {
-        McpOAuthPromptSupport.OAuthWaiter waiter = this.oauthWaiter;
-        McpClient client = McpOAuthPromptSupport.getOrCreateMcpClientWithOAuthRetry(
+            McpOAuthToolBridge.McpOAuthSession oauthSess, String toolName, String toolCallId,
+            McpOAuthToolBridge.CallerIdentity caller, Map<String, Object> input) throws Exception {
+        McpOAuthToolBridge.OAuthWaiter waiter = this.oauthWaiter;
+        McpClient client = McpOAuthToolBridge.getOrCreateMcpClientWithOAuthRetry(
                 mcpManager, service, waiter, oauthSess, toolName, toolCallId, caller);
         if (isStdio) {
             try {
@@ -350,7 +350,7 @@ public class McpToolWrapper implements AgentTool {
             } catch (Exception ignored) {
                 // 显式忽略
             }
-            McpClient fresh = McpOAuthPromptSupport.getOrCreateMcpClientWithOAuthRetry(
+            McpClient fresh = McpOAuthToolBridge.getOrCreateMcpClientWithOAuthRetry(
                     mcpManager, service, waiter, oauthSess, toolName, toolCallId, caller);
             return fresh.callTool(toolName, input, callCtx);
         }

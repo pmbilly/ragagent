@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
  * 待审批 MCP 工具调用的决议用例：鉴权闸门前置 + 决议解析 + gate 调用与错误映射。
  *
  * <p>HTTP 端点（{@code AgentToolApprovalController}）与 embed 委托面
- * （{@code mcp.api.McpApprovalOpsAdapter}）共用本类——两个面语义恒一致；
+ * （{@code mcp.api.McpApprovalAdapter}）共用本类——两个面语义恒一致；
  * 原先 embed 面直接回调控制器，方向倒挂（api → controller），已改经本层。
  * 真正的越权防线是 gate 内的 tenant/user 校验（fail-close）。</p>
  */

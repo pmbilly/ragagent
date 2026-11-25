@@ -13,9 +13,9 @@ import java.util.Map;
  * <p><b>六分支 = 3 种传输 × {OAuth, 非 OAuth}</b>（stdio 与未知类型是拒绝分支）：</p>
  * <ol>
  *   <li>{@code sse} × 非 OAuth → {@link SseTransport}</li>
- *   <li>{@code sse} × OAuth → {@link McpOAuthSupport#createTransport}</li>
+ *   <li>{@code sse} × OAuth → {@link McpOAuthPort#createTransport}</li>
  *   <li>{@code http-streamable} × 非 OAuth → {@link StreamableHttpTransport}</li>
- *   <li>{@code http-streamable} × OAuth → {@link McpOAuthSupport#createTransport}</li>
+ *   <li>{@code http-streamable} × OAuth → {@link McpOAuthPort#createTransport}</li>
  *   <li>{@code stdio} → 硬拒绝（命令注入风险）</li>
  *   <li>未知/空类型 → {@code ErrUnsupportedTransport}</li>
  * </ol>
@@ -51,7 +51,7 @@ public final class McpClientFactory {
         boolean useOAuth = isOAuth(service);
         if (useOAuth) {
             // OAuth 装配检查发生在传输分支之前
-            McpOAuthSupport support = config.oauthSupport();
+            McpOAuthPort support = config.oauthSupport();
             if (support == null || !support.isAvailable()) {
                 throw new McpException("OAuth repository is required for OAuth MCP services");
             }
