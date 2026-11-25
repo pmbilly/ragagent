@@ -336,20 +336,36 @@
             <h5 class="deploy-block__title">{{ $t('embedPublish.deployStepEmbed') }}</h5>
             <p class="deploy-block__desc">{{ $t('embedPublish.deployStepEmbedDesc') }}</p>
 
-            <t-tabs v-model="drawerSnippetTab" class="snippet-tabs">
-              <t-tab-panel value="iframe" :label="$t('embedPublish.tabIframe')" />
-              <t-tab-panel value="widget" :label="$t('embedPublish.tabWidget')" />
-              <t-tab-panel value="secure" :label="$t('embedPublish.tabSecure')" />
-            </t-tabs>
+            <div class="snippet-selects">
+              <div class="snippet-select">
+                <label class="form-label">{{ $t('embedPublish.embedFormLabel') }}</label>
+                <t-select v-model="embedFormMode" class="snippet-select__control" :disabled="!isAdmin">
+                  <t-option value="floating" :label="$t('embedPublish.embedFormFloating')" />
+                  <t-option value="inline" :label="$t('embedPublish.embedFormInline')" />
+                </t-select>
+              </div>
+              <div class="snippet-select">
+                <label class="form-label">{{ $t('embedPublish.credModeLabel') }}</label>
+                <t-select v-model="credMode" class="snippet-select__control" :disabled="!isAdmin"
+                  :popup-props="{ overlayClassName: 'cred-mode-select' }">
+                  <t-option value="public" :label="$t('embedPublish.credPublic')"
+                    :disabled="identityModeSelected" />
+                  <t-option value="secure" :label="$t('embedPublish.credSecure')" />
+                </t-select>
+                <p v-if="identityModeSelected && credMode === 'secure'" class="form-desc">
+                  {{ $t('embedPublish.credSecureHint') }}
+                </p>
+                <p v-if="identityModeSelected" class="form-desc form-desc--warn">
+                  {{ $t('embedPublish.credPublicDisabledHint') }}
+                </p>
+              </div>
+            </div>
             <p class="snippet-scenario">{{ snippetScenarioHint }}</p>
-            <p v-if="drawerSnippetTab === 'widget'" class="snippet-note">
-              {{ $t('embedPublish.widgetTokenNote') }}
-            </p>
-            <p v-else-if="drawerSnippetTab === 'secure'" class="snippet-note snippet-note--ok">
+            <p v-if="credMode === 'secure'" class="snippet-note snippet-note--ok">
               {{ $t('embedPublish.secureTokenNote') }}
             </p>
 
-            <div v-if="drawerSnippetTab !== 'secure'" class="embed-token-warning" role="note">
+            <div v-if="credMode === 'public'" class="embed-token-warning" role="note">
               <t-icon name="error-circle" class="embed-token-warning__icon" />
               <p>{{ $t('embedPublish.publishTokenWarning') }}</p>
             </div>
@@ -357,10 +373,10 @@
             <div class="code-panel">
               <div class="code-panel__toolbar">
                 <span class="code-panel__label">
-                  {{ drawerSnippetTab === 'iframe' ? $t('embedPublish.embedCode') : $t('embedPublish.widgetCode') }}
+                  {{ $t('embedPublish.embedCode') }}
                 </span>
                 <div class="code-panel__actions">
-                  <t-button v-if="drawerSnippetTab !== 'secure'" size="small" variant="text" :loading="previewLoading"
+                  <t-button v-if="credMode === 'public'" size="small" variant="text" :loading="previewLoading"
                     @click="openPreviewFromDrawer">
                     <template #icon><t-icon name="browse" /></template>
                     {{ $t('embedPublish.preview') }}
@@ -374,7 +390,7 @@
               <pre class="code-panel__pre">{{ drawerSnippet }}</pre>
             </div>
 
-            <template v-if="drawerSnippetTab === 'secure'">
+            <template v-if="credMode === 'secure'">
               <p class="snippet-scenario">{{ $t('embedPublish.secureServerLabel') }}</p>
               <t-tabs v-model="secureServerLangTab" class="snippet-tabs server-lang-tabs">
                 <t-tab-panel value="node" :label="$t('embedPublish.tabServerNode')" />
@@ -436,7 +452,9 @@
               <t-input :model-value="ssoSecretDisplay" readonly type="text"
                 class="mono-text-input channel-key-input"
                 :placeholder="$t('embedPublish.ssoSecretMissing')" />
-              <template v-if="hasSsoSecret">
+              <!-- 回显/复制走 reveal 端点（ADMIN，服务端写审计）——密钥是冒充任意客户的凭据，
+                   与只读渠道配置不同级，VIEWER 不给入口 -->
+              <template v-if="isAdmin && hasSsoSecret">
                 <t-button size="small" variant="text"
                   :title="revealedSso ? $t('embedPublish.hideKey') : $t('embedPublish.revealKey')"
                   @click="toggleRevealSso">
@@ -447,13 +465,22 @@
                   <t-icon name="file-copy" />
                 </t-button>
               </template>
-              <t-popconfirm v-if="isAdmin" theme="warning" :content="$t('embedPublish.ssoSecretRotateConfirm')"
+              <t-popconfirm v-if="isAdmin" theme="warning" :content="rotateConfirmText"
                 :confirm-btn="{ content: $t('embedPublish.ssoSecretRotate'), theme: 'danger' }"
                 :cancel-btn="{ content: $t('common.cancel') }"
-                @confirm="generateSsoSecret(drawerChannel.id)">
+                @confirm="generateSsoSecret(drawerChannel.id, 86400)">
                 <t-button size="small" variant="text" theme="danger" :loading="rotatingSso"
                   :title="$t('embedPublish.ssoSecretRotate')">
                   <t-icon name="refresh" />
+                </t-button>
+              </t-popconfirm>
+              <t-popconfirm v-if="isAdmin" theme="warning" :content="$t('embedPublish.ssoRotateRevokeConfirm')"
+                :confirm-btn="{ content: $t('embedPublish.ssoRotateRevokeOk'), theme: 'danger' }"
+                :cancel-btn="{ content: $t('common.cancel') }"
+                @confirm="generateSsoSecret(drawerChannel.id, 0)">
+                <t-button size="small" variant="text" theme="danger" :loading="rotatingSso"
+                  :title="$t('embedPublish.ssoRotateRevokeBtn')">
+                  <t-icon name="bug-report" />
                 </t-button>
               </t-popconfirm>
               <t-popconfirm v-if="isAdmin && drawerChannel.hasSsoSecretPrev" theme="warning"
@@ -487,7 +514,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MessagePlugin } from 'tdesign-vue-next'
+import { DialogPlugin, MessagePlugin } from 'tdesign-vue-next'
 import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts'
 import { useAuthStore } from '@/stores/auth.ts'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
@@ -506,6 +533,7 @@ import {
   buildEmbedSnippet,
   buildWidgetSnippet,
   buildSecureWidgetSnippet,
+  buildSecureIframeSnippet,
   buildSecureServerNodeExample,
   buildSecureServerGoExample,
   getEmbedChannelStats,
@@ -555,7 +583,10 @@ const editingEnabled = ref(true)
 const wizardStep = ref(0)
 const originsText = ref('')
 const originsError = ref('')
-const drawerSnippetTab = ref<'iframe' | 'widget' | 'secure'>('iframe')
+/** 接入形态（浮窗 / 内嵌 iframe）× 凭据方式（公开渠道密钥 / 安全取票）二维选择；
+ *  登录模式非 anonymous 时公开凭据置灰（服务端同样拒绝，见 EmbedAccessPolicy）。 */
+const embedFormMode = ref<'floating' | 'inline'>('floating')
+const credMode = ref<'public' | 'secure'>('public')
 const secureServerLangTab = ref<'node' | 'go'>('node')
 const sessionStats = ref<Record<string, number>>({})
 const agents = ref<CustomAgent[]>([])
@@ -908,11 +939,15 @@ const widgetSnippet = (ch: EmbedChannel) => {
 }
 
 const secureSnippet = (ch: EmbedChannel) => {
+  if (embedFormMode.value === 'inline') {
+    return buildSecureIframeSnippet(ch.id, { tokenEndpoint: '/api/embed-token' })
+  }
   const position = (ch.widgetPosition as WidgetPosition) || 'bottom-right'
   return buildSecureWidgetSnippet(ch.id, {
     primaryColor: ch.primaryColor,
     title: ch.pageTitle || ch.name,
     position,
+    tokenEndpoint: '/api/embed-token',
   })
 }
 
@@ -933,15 +968,36 @@ const secureServerCodeLabel = computed(() =>
 const drawerSnippet = computed(() => {
   const ch = drawerChannel.value
   if (!ch) return ''
-  if (drawerSnippetTab.value === 'secure') return secureSnippet(ch)
-  return drawerSnippetTab.value === 'widget' ? widgetSnippet(ch) : iframeSnippet(ch)
+  if (credMode.value === 'secure') return secureSnippet(ch)
+  return embedFormMode.value === 'inline' ? iframeSnippet(ch) : widgetSnippet(ch)
 })
 
 const snippetScenarioHint = computed(() => {
-  if (drawerSnippetTab.value === 'secure') return t('embedPublish.embedSecureDesc')
-  return drawerSnippetTab.value === 'widget'
-    ? t('embedPublish.embedWidgetDesc')
-    : t('embedPublish.embedIframeDesc')
+  if (credMode.value === 'secure') {
+    return embedFormMode.value === 'inline'
+      ? t('embedPublish.embedSecureInlineDesc')
+      : t('embedPublish.embedSecureDesc')
+  }
+  return embedFormMode.value === 'inline'
+    ? t('embedPublish.embedIframeDesc')
+    : t('embedPublish.embedWidgetDesc')
+})
+
+/** 登录模式非 anonymous（新表单按当前选择、编辑按渠道值）：公开凭据不可用。 */
+const identityModeSelected = computed(() =>
+  (drawerChannel.value?.authMode || form.value.authMode || 'anonymous') !== 'anonymous')
+
+// 身份模式切到公开凭据的瞬间强制回安全（选项已置灰，这里兜住程序化赋值）
+watch(identityModeSelected, (identity) => {
+  if (identity) credMode.value = 'secure'
+})
+
+/** 轮换确认文案：已有更早的旧密钥时明示会被丢弃。 */
+const rotateConfirmText = computed(() => {
+  const base = t('embedPublish.ssoSecretRotateConfirm')
+  return drawerChannel.value?.hasSsoSecretPrev
+    ? `${base} ${t('embedPublish.ssoDroppedPreviousWarn')}`
+    : base
 })
 
 const fillFormFromChannel = (ch: EmbedChannel) => {
@@ -971,7 +1027,8 @@ const fillFormFromChannel = (ch: EmbedChannel) => {
   originsError.value = ''
   ssoSecretPlain.value = ''
   revealedSso.value = false
-  drawerSnippetTab.value = 'iframe'
+  embedFormMode.value = 'floating'
+  credMode.value = identityModeSelected.value ? 'secure' : 'public'
   secureServerLangTab.value = 'node'
 }
 
@@ -985,7 +1042,8 @@ const openCreate = () => {
   applyDefaultChannelNameIfNeeded()
   originsText.value = ''
   originsError.value = ''
-  drawerSnippetTab.value = 'iframe'
+  embedFormMode.value = 'floating'
+  credMode.value = form.value.authMode !== 'anonymous' ? 'secure' : 'public'
   secureServerLangTab.value = 'node'
   showDrawer.value = true
 }
@@ -1045,6 +1103,23 @@ const saveForm = async () => {
     return
   }
   originsError.value = ''
+  // 切到「必须登录」是破坏性动作（在线匿名访客被要求登录、公开凭据片段失效）：二次确认
+  const switchingToRequired = form.value.authMode === 'required'
+    && (drawerChannel.value?.authMode || 'anonymous') !== 'required'
+  if (switchingToRequired && !requiredSwitchConfirmed.value) {
+    const dialog = DialogPlugin.confirm({
+      header: t('embedPublish.authModeRequiredConfirm'),
+      confirmBtn: { content: t('common.confirm'), theme: 'danger' },
+      cancelBtn: { content: t('common.cancel') },
+      onConfirm: () => {
+        requiredSwitchConfirmed.value = true
+        dialog.destroy()
+        void saveForm()
+      },
+    })
+    return
+  }
+  requiredSwitchConfirmed.value = false
   saving.value = true
   try {
     const payload = {
@@ -1126,10 +1201,10 @@ const saveForm = async () => {
 const openPreviewFromDrawer = async () => {
   const ch = drawerChannel.value
   if (!ch) return
-  const mode = drawerSnippetTab.value === 'secure' || drawerSnippetTab.value === 'widget'
-    ? 'widget'
-    : 'iframe'
-  await openPreviewForChannel(ch, { useDraft: true, mode })
+  await openPreviewForChannel(ch, {
+    useDraft: true,
+    mode: embedFormMode.value === 'inline' ? 'iframe' : 'widget',
+  })
 }
 
 async function openPreviewForChannel(
@@ -1186,6 +1261,8 @@ const copyDrawerSnippet = async () => {
   await copyWithToast(drawerSnippet.value, 'embedPublish.copied')
 }
 
+/** required 切换的二次确认门闩（确认后本次 saveForm 直接放行） */
+const requiredSwitchConfirmed = ref(false)
 const ssoSecretPlain = ref('')
 const rotatingSso = ref(false)
 
@@ -1258,12 +1335,15 @@ async function revokeSso(id: string) {
   }
 }
 
-async function generateSsoSecret(id: string) {
+async function generateSsoSecret(id: string, graceSeconds: number) {
   rotatingSso.value = true
   try {
-    const res = await rotateSsoSecret(id)
+    const res = await rotateSsoSecret(id, graceSeconds)
     ssoSecretPlain.value = res?.ssoSecret || ''
     MessagePlugin.success(t('embedPublish.ssoSecretGenerated'))
+    if (res?.droppedPrevious) {
+      MessagePlugin.warning(t('embedPublish.ssoDroppedPreviousWarn'))
+    }
     await load()
   } catch (error) {
     MessagePlugin.error((error as { message?: string })?.message || t('embedPublish.ssoSecretFailed'))
@@ -1632,6 +1712,21 @@ const toggleEnabled = async (ch: EmbedChannel, enabled: boolean) => {
 .mono-text-input :deep(input) {
   font-family: var(--app-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 12px;
+}
+
+.snippet-selects {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  .snippet-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .snippet-select__control {
+    width: 100%;
+  }
 }
 
 .snippet-tabs {

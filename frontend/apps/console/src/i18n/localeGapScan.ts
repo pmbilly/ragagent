@@ -160,7 +160,7 @@ for (const [root, files] of tmRoots) {
 // EMBED_LOCALES 是 locale → 导入标识符的映射（键集合实际在 packages/shared-i18n/src/locales/embed/*.ts），
 // 因此先从 import 语句解析标识符 → 文件路径，再实际加载各语言包取键集合。
 // 定位或解析失败必须抛错，不允许静默降级为空 bundle。
-const embedFile = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'packages', 'shared-i18n', 'src', 'embed-locales.ts')
+const embedFile = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'packages', 'shared-i18n', 'src', 'embed-locales.ts')
 const embedSource = readFileSync(embedFile, 'utf8')
 const embedMessagesMatch = embedSource.match(/export const EMBED_LOCALES = \{([\s\S]*?)\n\} as const/)
 if (!embedMessagesMatch) {
