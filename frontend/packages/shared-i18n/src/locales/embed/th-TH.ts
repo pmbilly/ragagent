@@ -36,6 +36,8 @@ export default {
     missingChannel: 'ไม่มีช่องทางฝังหรือ token',
     invalidChannel: 'ช่องทางฝังไม่ถูกต้อง',
     sessionFailed: 'สร้างเซสชันแชตไม่สำเร็จ โปรดลองอีกครั้ง',
+    loginRequiredTitle: 'ช่องทางนี้ต้องเข้าสู่ระบบก่อนจึงจะแชทได้',
+    loginRequiredAction: 'เข้าสู่ระบบ',
     channelDisabled: 'ช่องทางฝังนี้ถูกปิดใช้งาน เปิดใช้งานอีกครั้งในการแก้ไขเอเจนต์ → ฝังหน้าเว็บ',
     loading: 'กำลังโหลด...',
     tabIframe: 'iframe',

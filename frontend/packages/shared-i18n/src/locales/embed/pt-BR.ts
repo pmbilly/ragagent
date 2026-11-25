@@ -36,6 +36,8 @@ export default {
     missingChannel: 'Falta canal de embed ou token',
     invalidChannel: 'Canal de embed inválido',
     sessionFailed: 'Falha ao criar sessão de chat, tente novamente',
+    loginRequiredTitle: 'Este canal exige login para conversar',
+    loginRequiredAction: 'Entrar',
     channelDisabled: 'Este canal de embed está desativado. Reative-o em Editor de agente → Incorporação em página web',
     loading: 'Carregando...',
     tabIframe: 'iframe',

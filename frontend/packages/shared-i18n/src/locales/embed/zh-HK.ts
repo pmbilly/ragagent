@@ -36,6 +36,8 @@ export default {
     missingChannel: '缺少嵌入頻道或權杖',
     invalidChannel: '無效的嵌入頻道',
     sessionFailed: '建立對話工作階段失敗，請重試',
+    loginRequiredTitle: '該渠道要求登入後才能對話',
+    loginRequiredAction: '去登入',
     channelDisabled: '此嵌入頻道已停用。請至智慧體編輯器 → 網頁嵌入重新啟用',
     loading: '載入中...',
     tabIframe: 'iframe',

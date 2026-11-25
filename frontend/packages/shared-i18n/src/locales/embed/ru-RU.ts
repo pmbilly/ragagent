@@ -64,6 +64,8 @@ export default {
     missingChannel: 'Отсутствует канал встраивания или токен',
     invalidChannel: 'Недействительный канал встраивания',
     sessionFailed: 'Не удалось создать сессию чата, попробуйте позже',
+    loginRequiredTitle: 'Для этого канала требуется вход',
+    loginRequiredAction: 'Войти',
     channelDisabled: 'Канал встраивания отключён. Включите в редакторе агента → Встраивание на веб-страницу',
     loading: 'Загрузка...',
     tabIframe: 'iframe',

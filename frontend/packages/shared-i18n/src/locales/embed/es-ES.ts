@@ -36,6 +36,8 @@ export default {
     missingChannel: 'Falta el canal de embebido o el token',
     invalidChannel: 'Canal de embebido no válido',
     sessionFailed: 'Error al crear la sesión de chat, inténtelo de nuevo',
+    loginRequiredTitle: 'Este canal requiere iniciar sesión para chatear',
+    loginRequiredAction: 'Iniciar sesión',
     channelDisabled: 'Este canal de embebido está desactivado. Vuelva a activarlo en Editor de agente → Embebido en página web',
     loading: 'Cargando...',
     tabIframe: 'iframe',

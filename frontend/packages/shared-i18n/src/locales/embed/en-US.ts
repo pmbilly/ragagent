@@ -64,6 +64,8 @@ export default {
     missingChannel: 'Missing embed channel or token',
     invalidChannel: 'Invalid embed channel',
     sessionFailed: 'Failed to create chat session, please try again',
+    loginRequiredTitle: 'This channel requires signing in to chat',
+    loginRequiredAction: 'Sign in',
     channelDisabled: 'This embed channel is disabled. Re-enable it under Agent editor → Web Page Embed',
     loading: 'Loading...',
     tabIframe: 'iframe',

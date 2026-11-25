@@ -64,6 +64,8 @@ export default {
     missingChannel: '缺少嵌入渠道或 Token',
     invalidChannel: '无效的嵌入渠道',
     sessionFailed: '无法创建对话会话，请稍后重试',
+    loginRequiredTitle: '该渠道要求登录后才能对话',
+    loginRequiredAction: '去登录',
     channelDisabled: '嵌入渠道已停用，请在 Agent 编辑器的「网页嵌入」中重新启用',
     loading: '加载中...',
     tabIframe: 'iframe',

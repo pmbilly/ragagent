@@ -15,6 +15,9 @@ import {
   parseEmbedTokenFromLocation,
   postEmbedBootstrapRequest,
   postEmbedReady,
+  claimEmbedSessions,
+  getEmbedViewer,
+  onEmbedHostIdentityReset,
   type EmbedChannelPublicConfig,
 } from '@ragagent/chat-kit/api/embed/index.ts'
 import {
@@ -107,10 +110,16 @@ export function useEmbedBridge(channelId: Ref<string>) {
    */
   const restoringSession = ref(false)
   const hostContext = ref<Record<string, unknown>>({})
+  /** 当前访问者身份（空 customerId = 匿名）；required 模式匿名时挂件显示登录态。 */
+  const viewerCustomerId = ref('')
+  const viewerDisplayName = ref('')
+  /** 渠道要求登录而当前匿名（config.authMode === 'required' 且票未绑客户）。 */
+  const loginRequired = ref(false)
 
   let removeHostListener: (() => void) | null = null
   let removeLocaleListener: (() => void) | null = null
   let removeTokenListener: (() => void) | null = null
+  let removeIdentityResetListener: (() => void) | null = null
   let bootstrapped = false
   // 宿主推来的发布票（长期有效）：换过会话票后仍要留存——会话票 30 分钟过期时靠它再换。
   let hostPublishToken = ''
@@ -196,6 +205,27 @@ export function useEmbedBridge(channelId: Ref<string>) {
         return
       }
       config.value = res
+
+      // 身份对齐：谁在用这个挂件（匿名/客户）？身份变化时清掉本地会话句柄，
+      // 避免上一个人的历史在这次加载里出现；登录客户顺手把访客名下历史改归自己。
+      try {
+        const viewer = await getEmbedViewer(id, apiToken)
+        const previousCustomer = viewerCustomerId.value
+        viewerCustomerId.value = viewer?.customerId || ''
+        viewerDisplayName.value = viewer?.displayName || ''
+        if (previousCustomer && previousCustomer !== viewerCustomerId.value) {
+          writeStoredSession(id, null)
+          sessionId.value = ''
+          sessionSig.value = ''
+        }
+        if (viewerCustomerId.value && visitorId.value) {
+          await claimEmbedSessions(id, apiToken, visitorId.value).catch(() => {})
+        }
+        loginRequired.value =
+          String(res.authMode || '') === 'required' && !viewerCustomerId.value
+      } catch {
+        // viewer/claim 是体验增强：失败不拦聊天
+      }
 
       // 语言优先级：宿主显式声明（URL ?locale= / set_locale）> 渠道默认语言
       // > 宿主页面声明的语言（<html lang>，widget 脚本经 ?hostLocale= 传入）
@@ -371,6 +401,16 @@ export function useEmbedBridge(channelId: Ref<string>) {
       applyEmbedLocale(locale, activeLocale)
     })
 
+    removeIdentityResetListener = onEmbedHostIdentityReset(() => {
+      // 宿主宣告身份变化（登出/切换账号）：先清本地句柄，随后的 provide_token 会带来新票
+      writeStoredSession(channelId.value, null)
+      sessionId.value = ''
+      sessionSig.value = ''
+      viewerCustomerId.value = ''
+      viewerDisplayName.value = ''
+      bootstrapped = false
+    })
+
     removeTokenListener = onEmbedHostToken((providedToken, providedChannelId) => {
       if (providedChannelId && providedChannelId !== channelId.value) return
       const waiter = pendingHostToken
@@ -411,6 +451,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
     removeHostListener?.()
     removeLocaleListener?.()
     removeTokenListener?.()
+    removeIdentityResetListener?.()
   })
 
   return {
@@ -424,6 +465,9 @@ export function useEmbedBridge(channelId: Ref<string>) {
     bootstrapping,
     restoringSession,
     hostContext,
+    viewerCustomerId,
+    viewerDisplayName,
+    loginRequired,
     ensureSession,
     selectSession,
     startNewSession,

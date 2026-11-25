@@ -8,6 +8,15 @@
       </t-button>
     </div>
     <template v-else-if="config">
+      <!-- required 渠道 + 匿名票：显示登录态，聊天主体不挂载 -->
+      <div v-if="loginRequired" class="embed-login-required">
+        <img class="embed-login-required__icon" :src="errorIcon" alt="" />
+        <p class="embed-login-required__text">{{ $t('embedPublish.loginRequiredTitle') }}</p>
+        <t-button theme="primary" @click="requestLogin">
+          {{ $t('embedPublish.loginRequiredAction') }}
+        </t-button>
+      </div>
+      <template v-else>
       <!-- 右上角主题色光晕：只在新对话态出现，进入会话后淡出 -->
       <Transition name="embed-glow">
         <span v-if="chatBooted && !chatHasMessages && !chatLoadingHistory" class="embed-page__glow" aria-hidden="true" />
@@ -106,6 +115,7 @@
           />
         </Transition>
       </div>
+      </template>
     </template>
     <template v-else>
       <header class="embed-header" :class="{ 'embed-header--hero': bootVariant === 'welcome' }">
@@ -168,6 +178,7 @@ import {
   hasStoredEmbedSession,
   listEmbedVisitorSessions,
   type EmbedVisitorSessionSummary,
+  postEmbedLoginRequested,
 } from '@ragagent/chat-kit/api/embed/index.ts'
 import { useEmbedBridge } from '@/composables/useEmbedBridge'
 import { setDefaultProtectedFileAccess } from '@ragagent/chat-kit/utils/protectedFileAccess.ts'
@@ -222,10 +233,14 @@ const {
   // 漏解构会报「ComponentPublicInstance 上不存在属性 restoringSession」
   restoringSession,
   hostContext,
+  loginRequired,
   ensureSession,
   selectSession,
   startNewSession,
 } = useEmbedBridge(channelId)
+
+/** required 渠道匿名访客点「去登录」：通知宿主打开自己的登录界面。 */
+const requestLogin = () => postEmbedLoginRequested(channelId.value)
 
 // 存量会话被服务端判定失效（或换绑 agent）时，骨架形态回落欢迎页
 // 只在「校验过 → 结束」且确实没有可用会话时回落欢迎骨架。
@@ -687,4 +702,28 @@ watch(headerTitle, (title) => {
   }
 }
 
+
+/* required 渠道匿名访客的登录态 */
+.embed-login-required {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100vh;
+  padding: 24px;
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+    opacity: 0.6;
+  }
+
+  &__text {
+    margin: 0;
+    color: var(--td-text-color-secondary, #444);
+    font-size: 14px;
+    text-align: center;
+  }
+}
 </style>

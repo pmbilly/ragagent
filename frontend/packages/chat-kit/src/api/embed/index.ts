@@ -437,6 +437,33 @@ export async function exchangeEmbedSession(channelId: string, publishToken: stri
   )
 }
 
+/** 当前访问者身份：customerId 为空表示匿名（挂件据此判断显示登录入口还是聊天）。 */
+export interface EmbedViewer {
+  customerId: string
+  displayName: string
+  avatar: string
+}
+
+export async function getEmbedViewer(channelId: string, token: string) {
+  return get<EmbedViewer>(
+    `/api/v1/embed/${channelId}/viewer`,
+    { headers: { Authorization: `Embed ${token}` } },
+  )
+}
+
+/** 登录改归：把该访客在本渠道的历史会话全部改到客户名下（幂等）。 */
+export async function claimEmbedSessions(channelId: string, token: string, visitorId: string) {
+  const headers: Record<string, string> = {
+    Authorization: `Embed ${token}`,
+    'X-Embed-Visitor': visitorId,
+  }
+  return post<{ claimed: number }>(
+    `/api/v1/embed/${channelId}/sessions/claim`,
+    {},
+    { headers },
+  )
+}
+
 export async function stopEmbedSession(
   channelId: string,
   token: string,
@@ -871,6 +898,47 @@ export function onEmbedHostContext(handler: (payload: Record<string, unknown>) =
   const listener = (e: MessageEvent) => {
     if (!isTrustedParentMessage(e) || e.data.type !== 'set_context') return
     handler(e.data.payload || {})
+  }
+  window.addEventListener('message', listener)
+  return () => window.removeEventListener('message', listener)
+}
+
+/** Notify the parent page that the visitor tapped "sign in" (required mode). */
+export function postEmbedLoginRequested(channelId: string) {
+  postToParent(
+    { type: 'login_requested', channel_id: channelId },
+    { sensitive: false },
+  )
+}
+
+/** Host tells the widget its login requirement blocked a token mint (401 at the endpoint). */
+export function onEmbedHostLoginRequired(handler: () => void) {
+  const listener = (e: MessageEvent) => {
+    if (!isTrustedParentMessage(e) || e.data.type !== 'login_required') return
+    handler()
+  }
+  window.addEventListener('message', listener)
+  return () => window.removeEventListener('message', listener)
+}
+
+/** Host tells the widget the token endpoint failed for a non-auth reason. */
+export function onEmbedHostTokenError(handler: () => void) {
+  const listener = (e: MessageEvent) => {
+    if (!isTrustedParentMessage(e) || e.data.type !== 'token_error') return
+    handler()
+  }
+  window.addEventListener('message', listener)
+  return () => window.removeEventListener('message', listener)
+}
+
+/**
+ * Host tells the widget the identity changed (logout / account switch): drop the local
+ * session handle BEFORE the next provide_token arrives, so the new identity starts clean.
+ */
+export function onEmbedHostIdentityReset(handler: () => void) {
+  const listener = (e: MessageEvent) => {
+    if (!isTrustedParentMessage(e) || e.data.type !== 'identity_reset') return
+    handler()
   }
   window.addEventListener('message', listener)
   return () => window.removeEventListener('message', listener)

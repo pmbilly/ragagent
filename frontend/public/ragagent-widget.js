@@ -139,6 +139,10 @@
     // session token (by server-side exchange of the publish token). The widget
     // fetches a fresh token here and refreshes it before expiry.
     var tokenEndpoint = opts.tokenEndpoint || opts.token_endpoint || '';
+    // Host-owned iframe mode: instead of building the floating panel, only fetch and
+    // refresh tokens and hand them to the iframe the host embedded (data-iframe selector).
+    var hostFrameSelector = opts.iframe || opts.iframeSelector
+      || (opts.scriptEl ? opts.scriptEl.getAttribute('data-iframe') : '') || '';
     if (!channelId || (!staticToken && !tokenEndpoint)) {
       console.warn('[RagAgent] channel and (token or tokenEndpoint) are required');
       return null;
@@ -174,7 +178,11 @@
         headers: { Accept: 'application/json' },
       })
         .then(function (res) {
-          if (!res.ok) throw new Error('token endpoint HTTP ' + res.status);
+          if (!res.ok) {
+        var err = new Error('token endpoint HTTP ' + res.status);
+        err.status = res.status;
+        throw err;
+      }
           return res.json();
         })
         .then(function (data) {
@@ -192,6 +200,7 @@
         })
         .catch(function (e) {
           console.error('[RagAgent] failed to load token', e);
+          notifyTokenFailure(e && e.status);
           throw e;
         })
         .then(function (tok) { tokenInFlight = null; return tok; }, function (e) { tokenInFlight = null; throw e; });
@@ -390,11 +399,30 @@
       return origin === embedOrigin;
     }
 
+    function targetWindow() {
+      if (hostFrameSelector) {
+        var el = document.querySelector(hostFrameSelector);
+        if (el && el.contentWindow) return el;
+      }
+      return iframe;
+    }
+
     function postToIframe(message) {
-      if (!iframe.contentWindow) return;
+      var frame = targetWindow();
+      if (!frame || !frame.contentWindow) return;
       // Always target the known embed origin; never fall back to '*' so the
       // publish token can't leak to an unexpected document.
-      iframe.contentWindow.postMessage(message, embedOrigin || '/');
+      frame.contentWindow.postMessage(message, embedOrigin || '/');
+    }
+
+    // Token fetch failed at the integrator's endpoint: 401 means "sign in first"
+    // (required mode), anything else is a transient mint failure.
+    function notifyTokenFailure(status) {
+      postToIframe({
+        source: HOST_SOURCE,
+        type: status === 401 ? 'login_required' : 'token_error',
+        channel_id: channelId,
+      });
     }
 
     function provideToken() {
@@ -616,6 +644,24 @@
     }
     loadChannelAppearance();
 
+    // Host login succeeded: force a fresh token (the endpoint will now mint an
+    // identity-bound one) and hand it over.
+    function refreshIdentity() {
+      loadToken(true).then(function (tok) {
+        if (tok) provideToken();
+      }).catch(function () { /* notifyTokenFailure already ran */ });
+    }
+
+    // Host logout: tell the iframe to drop its local session handle, then stop
+    // providing identity-bound tokens until the next login.
+    function logout() {
+      postToIframe({
+        source: HOST_SOURCE,
+        type: 'identity_reset',
+        channel_id: channelId,
+      });
+    }
+
     return {
       open: open,
       close: close,
@@ -626,6 +672,8 @@
       setContext: setContext,
       openWithQuery: openWithQuery,
       setLocale: setLocale,
+      refreshIdentity: refreshIdentity,
+      logout: logout,
     };
   }
 
@@ -655,6 +703,8 @@
     setContext: function (ctx) { if (instance) instance.setContext(ctx); },
     openWithQuery: function (query) { if (instance) instance.openWithQuery(query); },
     setLocale: function (locale) { if (instance) instance.setLocale(locale); },
+    refreshIdentity: function () { if (instance) instance.refreshIdentity(); },
+    logout: function () { if (instance) instance.logout(); },
   };
 
   global.RagAgent = api;
@@ -664,11 +714,13 @@
     var legacyChannel = legacyScript.getAttribute('data-channel');
     var legacyToken = legacyScript.getAttribute('data-token');
     var legacyTokenEndpoint = legacyScript.getAttribute('data-token-endpoint');
+    var legacyIframe = legacyScript.getAttribute('data-iframe');
     if (legacyChannel && (legacyToken || legacyTokenEndpoint)) {
       api.init({
         channel: legacyChannel,
         token: legacyToken,
         tokenEndpoint: legacyTokenEndpoint,
+        iframe: legacyIframe,
         scriptEl: legacyScript,
         position: legacyScript.getAttribute('data-position'),
         primaryColor: legacyScript.getAttribute('data-primary-color'),
