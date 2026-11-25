@@ -5,6 +5,8 @@
   "src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java": 1,
   "src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java": 1,
   "src/main/java/com/ragagent/auth/system/controller/SystemController.java": 2,
+  "src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java": 1,
+  "src/main/java/com/ragagent/channel/controller/EmbedChannelPublicController.java": 5,
   "src/main/java/com/ragagent/channel/controller/ImChannelController.java": 7,
   "src/main/java/com/ragagent/datasource/controller/DataSourceController.java": 15,
   "src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java": 4,

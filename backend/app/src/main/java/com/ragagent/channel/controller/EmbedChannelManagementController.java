@@ -2,7 +2,6 @@ package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.channel.api.EmbedSessionOps;
-import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
 import com.ragagent.channel.service.EmbedSsoSecretOps;
@@ -11,109 +10,126 @@ import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedFramePolicy;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
+import com.ragagent.framework.web.ApiResult;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * embed 渠道管理面协作者（自 {@link EmbedChannelController} 拆出的管理段）：
- * create/list/get/update/delete、
- * rotate-token/preview-session/stats。错误经 {@code writeMgmtError} 统一形态。
- * 持门面回引（ctrl）取 EmbedChannelService 与 sessionRepository；绑定与响应
- * 组构件经门面类名调用。
+ * embed 渠道管理面（JWT + RBAC + API-Key manage_channels 门）：POST/GET
+ * /agents/:id/embed-channels、GET/PUT/DELETE /embed-channels/:channelId、
+ * rotate-token、rotate/reveal/revoke-sso-secret、preview-session、stats 与
+ * embed-frame-policy。错误经 {@code writeMgmtError} 统一形态。
+ *
+ * <h2>响应形态</h2>
+ * <ul>
+ * <li>管理面响应键<b>字母序</b>（TreeMap 构建）；create 是 201；</li>
+ * <li>错误是纯字符串 {@code {"error":"…"}}。</li>
+ * </ul>
  */
-final class EmbedChannelMgmtOps {
+@RestController
+@ApiResult
+@Tag(name = "Embed Channel")
+public class EmbedChannelManagementController {
 
     private final EmbedChannelService service;
     private final EmbedSsoSecretOps ssoSecretOps;
     private final EmbedSessionOps embedSessionOps;
 
-    EmbedChannelMgmtOps(EmbedChannelService service, EmbedSessionOps embedSessionOps,
-                        EmbedSsoSecretOps ssoSecretOps) {
+    public EmbedChannelManagementController(EmbedChannelService service, EmbedSessionOps embedSessionOps,
+                                            EmbedSsoSecretOps ssoSecretOps) {
         this.service = service;
         this.embedSessionOps = embedSessionOps;
         this.ssoSecretOps = ssoSecretOps;
     }
 
-    // ── 管理面 ──
-
-    /** 创建渠道：201 + 裸对象（键字母序）。 */
+    @PostMapping("/api/v1/agents/{id}/embed-channels")
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> create(@PathVariable("id") String agentId,
                                                       @RequestBody(required = false) String rawBody) {
-        EmbedChannelController.EmbedChannelRequest req = EmbedChannelController.bind(rawBody);
+        EmbedChannelSupport.EmbedChannelRequest req = EmbedChannelSupport.bind(rawBody);
         try {
-            service.validateAllowedOrigins(EmbedChannelController.stringList(req.allowedOrigins()));
+            service.validateAllowedOrigins(EmbedChannelSupport.stringList(req.allowedOrigins()));
             if (req.launcherIcon() != null) {
                 EmbedChannelValidations.validateLauncherIcon(req.launcherIcon().trim());
             }
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
-        EmbedChannelEntity input = new EmbedChannelEntity();
-        input.setName(EmbedChannelController.orEmpty(req.name()));
+        var input = EmbedChannelSupport.newChannelInput();
+        input.setName(EmbedChannelSupport.orEmpty(req.name()));
         input.setEnabled(Boolean.TRUE.equals(req.enabled()));
-        input.setAllowedOrigins(EmbedChannelController.allowedOriginsColumn(req.allowedOrigins()));
-        input.setWelcomeMessage(EmbedChannelController.orEmpty(req.welcomeMessage()));
+        input.setAllowedOrigins(EmbedChannelSupport.allowedOriginsColumn(req.allowedOrigins()));
+        input.setWelcomeMessage(EmbedChannelSupport.orEmpty(req.welcomeMessage()));
         input.setRateLimitPerMinute(req.rateLimitPerMinute() == null ? 0 : req.rateLimitPerMinute());
         input.setRateLimitPerDay(req.rateLimitPerDay() == null ? 0 : req.rateLimitPerDay());
-        input.setPrimaryColor(EmbedChannelController.orEmpty(req.primaryColor()));
-        input.setPageTitle(EmbedChannelController.orEmpty(req.pageTitle()));
-        input.setHeaderTitleMode(EmbedChannelController.orEmpty(req.headerTitleMode()));
+        input.setPrimaryColor(EmbedChannelSupport.orEmpty(req.primaryColor()));
+        input.setPageTitle(EmbedChannelSupport.orEmpty(req.pageTitle()));
+        input.setHeaderTitleMode(EmbedChannelSupport.orEmpty(req.headerTitleMode()));
         input.setAuthMode(req.authMode());
         input.setShowSuggestedQuestions(!Boolean.FALSE.equals(req.showSuggestedQuestions()));
         input.setShowThinking(Boolean.TRUE.equals(req.showThinking()));
-        input.setWidgetPosition(EmbedChannelController.orEmpty(req.widgetPosition()));
+        input.setWidgetPosition(EmbedChannelSupport.orEmpty(req.widgetPosition()));
         input.setAllowWebSearch(Boolean.TRUE.equals(req.allowWebSearch()));
         input.setAllowFileUpload(Boolean.TRUE.equals(req.allowFileUpload()));
-        input.setDefaultLocale(EmbedChannelService.normalizeDefaultLocale(EmbedChannelController.orEmpty(req.defaultLocale())));
-        input.setLauncherIcon(EmbedChannelController.orEmpty(req.launcherIcon()));
+        input.setDefaultLocale(EmbedChannelService.normalizeDefaultLocale(EmbedChannelSupport.orEmpty(req.defaultLocale())));
+        input.setLauncherIcon(EmbedChannelSupport.orEmpty(req.launcherIcon()));
         try {
-            EmbedChannelEntity ch = service.create(EmbedChannelController.currentTenant(), LogSanitizer.sanitize(agentId), input);
+            var ch = service.create(EmbedChannelSupport.currentTenant(), LogSanitizer.sanitize(agentId), input);
             // 201 + 裸对象
             return ResponseEntity.status(201).body(EmbedChannelRows.row(ch, true));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
     /** 渠道列表（按 agent；列表行不含 publish token）。 */
+    @GetMapping("/api/v1/agents/{id}/embed-channels")
     public ResponseEntity<List<EmbedChannelRows.EmbedChannelRow>> listByAgent(@PathVariable("id") String agentId) {
         try {
-            List<EmbedChannelEntity> rows =
-                    service.listByAgent(EmbedChannelController.currentTenant(), LogSanitizer.sanitize(agentId));
+            var rows =
+                    service.listByAgent(EmbedChannelSupport.currentTenant(), LogSanitizer.sanitize(agentId));
             return ResponseEntity.ok(EmbedChannelRows.rows(rows));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
     /** 全租户渠道列表（跨 agent，publish token 永不出现在列表里）。 */
+    @GetMapping("/api/v1/embed-channels")
     public ResponseEntity<List<EmbedChannelRows.EmbedChannelRow>> listAll() {
         try {
-            return ResponseEntity.ok(EmbedChannelRows.rows(service.listByTenant(EmbedChannelController.currentTenant())));
+            return ResponseEntity.ok(EmbedChannelRows.rows(service.listByTenant(EmbedChannelSupport.currentTenant())));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
     /** 管理详情（**含** publish token）。 */
+    @GetMapping("/api/v1/embed-channels/{channelId}")
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> get(@PathVariable("channelId") String channelId) {
         try {
-            EmbedChannelEntity ch = service.getOwnedChannel(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
+            var ch = service.getOwnedChannel(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
             return ResponseEntity.ok(EmbedChannelRows.row(ch, true));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
     /** 更新渠道：200 + 行视图（不含 publish token）。 */
+    @PutMapping("/api/v1/embed-channels/{channelId}")
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> update(@PathVariable("channelId") String channelId,
                                                       @RequestBody(required = false) String rawBody) {
-        EmbedChannelController.EmbedChannelRequest req = EmbedChannelController.bind(rawBody);
+        EmbedChannelSupport.EmbedChannelRequest req = EmbedChannelSupport.bind(rawBody);
         try {
             if (req.allowedOrigins() != null) {
-                service.validateAllowedOrigins(EmbedChannelController.stringList(req.allowedOrigins()));
+                service.validateAllowedOrigins(EmbedChannelSupport.stringList(req.allowedOrigins()));
             }
             if (req.webhookUrl() != null) {
                 EmbedChannelValidations.validateWebhookUrl(req.webhookUrl());
@@ -122,10 +138,10 @@ final class EmbedChannelMgmtOps {
                 EmbedChannelValidations.validateLauncherIcon(req.launcherIcon().trim());
             }
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
         UpdateCommand cmd = new UpdateCommand();
-        cmd.name = EmbedChannelController.orEmpty(req.name());
+        cmd.name = EmbedChannelSupport.orEmpty(req.name());
         cmd.welcomeMessage = req.welcomeMessage();
         cmd.primaryColor = req.primaryColor();
         cmd.pageTitle = req.pageTitle();
@@ -148,30 +164,32 @@ final class EmbedChannelMgmtOps {
         cmd.allowedOriginsColumn = req.allowedOrigins() == null
                 ? "null" : req.allowedOrigins().toString();
         try {
-            EmbedChannelEntity ch = service.update(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId), cmd);
+            var ch = service.update(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId), cmd);
             return ResponseEntity.ok(EmbedChannelRows.row(ch, false));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
     /** 删除渠道 → **204**（同步完成的删除无响应体，不回 {"success":true}）。 */
+    @DeleteMapping("/api/v1/embed-channels/{channelId}")
     public ApiResponse<Void> delete(@PathVariable("channelId") String channelId) {
         try {
-            service.delete(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
+            service.delete(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 
     /** 轮换发布令牌：200 + 含新 token 的行。 */
+    @PostMapping("/api/v1/embed-channels/{channelId}/rotate-token")
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> rotate(@PathVariable("channelId") String channelId) {
         try {
-            var result = service.rotateToken(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
+            var result = service.rotateToken(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
             return ResponseEntity.ok(EmbedChannelRows.row(result.channel(), result.token()));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
@@ -183,14 +201,15 @@ final class EmbedChannelMgmtOps {
      * 轮换 SSO 密钥：200 + 一次性明文（列表/详情/回显之外的响应永不含密钥）。
      * 请求体可选 {@code {"graceSeconds":0}}：0 = 不保留旧密钥（立即切断），缺省 24 小时过渡。
      */
-    public ResponseEntity<SsoSecretResponse> rotateSsoSecret(String channelId,
-                                                             @RequestBody(required = false) String rawBody) {
+    @PostMapping("/api/v1/embed-channels/{channelId}/rotate-sso-secret")
+    public ResponseEntity<SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId,
+                                                                                 @RequestBody(required = false) String rawBody) {
         try {
-            var result = ssoSecretOps.rotate(EmbedChannelController.currentTenant(),
-                    EmbedChannelController.trim(channelId), parseGraceSeconds(rawBody));
+            var result = ssoSecretOps.rotate(EmbedChannelSupport.currentTenant(),
+                    EmbedChannelSupport.trim(channelId), parseGraceSeconds(rawBody));
             return ResponseEntity.ok(new SsoSecretResponse(result.ssoSecret(), result.droppedPrevious()));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
@@ -201,7 +220,7 @@ final class EmbedChannelMgmtOps {
             return EmbedSsoSecretOps.PREV_GRACE_SECONDS;
         }
         try {
-            JsonNode node = EmbedChannelController.MAPPER.readTree(body);
+            JsonNode node = EmbedChannelSupport.MAPPER.readTree(body);
             if (node == null || !node.has("graceSeconds")) {
                 return EmbedSsoSecretOps.PREV_GRACE_SECONDS;
             }
@@ -221,35 +240,16 @@ final class EmbedChannelMgmtOps {
     public record RevealResponse(String ssoSecret) {
     }
 
-    /**
-     * 嵌入来源校验策略（L9，部署侧 nginx auth_request 子请求消费）：渠道
-     * allowedOrigins → {@code Content-Security-Policy: frame-ancestors …} 响应头。
-     * 渠道不存在/允许所有时无头（部署侧 fail-open；挂件页自身会显示渠道无效）。
-     * 子请求无租户上下文——按 id 跨租户只读，端点仅回显清单派生策略，不含租户信息。
-     */
-    public ResponseEntity<Void> framePolicy(String channelId) {
-        // 始终 200：auth_request 子请求 5xx 会让 nginx 对 /embed/ 整体 500（fail-closed），
-        // 嵌入页不可用——内部错误降级为"不下发 CSP 头"。
-        try {
-            EmbedChannelEntity ch = service.findAnyById(EmbedChannelController.trim(channelId));
-            if (ch == null) {
-                return ResponseEntity.ok().build();
-            }
-            return EmbedChannelController.framePolicyResponse(
-                    EmbedFramePolicy.forAllowlist(EmbedChannelService.allowedOriginsList(ch)));
-        } catch (RuntimeException e) {
-            return ResponseEntity.ok().build();
-        }
-    }
-
     /** 回显 SSO 密钥明文（仅 ADMIN；未配置 404；每次回显写审计）。 */
-    public ResponseEntity<RevealResponse> revealSsoSecret(String channelId) {
+    @PostMapping("/api/v1/embed-channels/{channelId}/reveal-sso-secret")
+    public ResponseEntity<RevealResponse> revealSsoSecret(
+            @PathVariable("channelId") String channelId) {
         try {
-            String secret = ssoSecretOps.reveal(EmbedChannelController.currentTenant(),
-                    EmbedChannelController.trim(channelId));
+            String secret = ssoSecretOps.reveal(EmbedChannelSupport.currentTenant(),
+                    EmbedChannelSupport.trim(channelId));
             return ResponseEntity.ok(new RevealResponse(secret));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
@@ -258,30 +258,33 @@ final class EmbedChannelMgmtOps {
     }
 
     /** 立即吊销旧 SSO 密钥（没有旧密钥时返回 revoked=false，不报错——幂等）。 */
-    public ResponseEntity<RevokeResponse> revokeSsoSecretPrev(String channelId) {
+    @PostMapping("/api/v1/embed-channels/{channelId}/revoke-sso-secret-prev")
+    public ResponseEntity<RevokeResponse> revokeSsoSecretPrev(
+            @PathVariable("channelId") String channelId) {
         try {
-            boolean revoked = ssoSecretOps.revoke(EmbedChannelController.currentTenant(),
-                    EmbedChannelController.trim(channelId));
+            boolean revoked = ssoSecretOps.revoke(EmbedChannelSupport.currentTenant(),
+                    EmbedChannelSupport.trim(channelId));
             return ResponseEntity.ok(new RevokeResponse(revoked));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
     }
 
-    /** 预览会话签发：禁用渠道 → 403 "embed channel is disabled"（专用分支）。 */
     /** 预览会话：{expiresIn, sessionToken}。 */
     public record PreviewResponse(int expiresIn, String sessionToken) {
     }
 
+    /** 预览会话签发：禁用渠道 → 403 "embed channel is disabled"（专用分支）。 */
+    @PostMapping("/api/v1/embed-channels/{channelId}/preview-session")
     public ResponseEntity<PreviewResponse> preview(@PathVariable("channelId") String channelId) {
         EmbedChannelService.IssueResult result;
         try {
-            result = service.issuePreviewSession(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
+            result = service.issuePreviewSession(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.CHANNEL_DISABLED) {
-                return EmbedChannelController.plainError(403, "embed channel is disabled");
+                return EmbedChannelSupport.plainError(403, "embed channel is disabled");
             }
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
         return ResponseEntity.ok(new PreviewResponse(result.expiresIn(), result.token()));
     }
@@ -290,13 +293,36 @@ final class EmbedChannelMgmtOps {
     public record StatsResponse(long sessionCount) {
     }
 
+    @GetMapping("/api/v1/embed-channels/{channelId}/stats")
     public ResponseEntity<StatsResponse> stats(@PathVariable("channelId") String channelId) {
         try {
-            service.getOwnedChannel(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
+            service.getOwnedChannel(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
         } catch (EmbedError e) {
-            throw EmbedChannelController.writeMgmtError(e);
+            throw EmbedChannelSupport.writeMgmtError(e);
         }
-        long total = embedSessionOps.countSessions(EmbedChannelController.currentTenant(), EmbedChannelController.trim(channelId));
+        long total = embedSessionOps.countSessions(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
         return ResponseEntity.ok(new StatsResponse(total));
+    }
+
+    /**
+     * 嵌入来源校验策略（L9，部署侧 nginx auth_request 子请求消费）：渠道
+     * allowedOrigins → {@code Content-Security-Policy: frame-ancestors …} 响应头。
+     * 渠道不存在/允许所有时无头（部署侧 fail-open；挂件页自身会显示渠道无效）。
+     * 子请求无租户上下文——按 id 跨租户只读，端点仅回显清单派生策略，不含租户信息。
+     */
+    @GetMapping("/api/v1/embed-frame-policy/{channelId}")
+    public ResponseEntity<Void> framePolicy(@PathVariable("channelId") String channelId) {
+        // 始终 200：auth_request 子请求 5xx 会让 nginx 对 /embed/ 整体 500（fail-closed），
+        // 嵌入页不可用——内部错误降级为"不下发 CSP 头"。
+        try {
+            var ch = service.findAnyById(EmbedChannelSupport.trim(channelId));
+            if (ch == null) {
+                return ResponseEntity.ok().build();
+            }
+            return EmbedChannelSupport.framePolicyResponse(
+                    EmbedFramePolicy.forAllowlist(EmbedChannelService.allowedOriginsList(ch)));
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok().build();
+        }
     }
 }

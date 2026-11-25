@@ -34,7 +34,7 @@ class EmbedChatPayloadPatchTest {
 
     private CreateKnowledgeQARequest patch(String rawBody, boolean allowWebSearch,
             boolean allowFileUpload, boolean agentMode) {
-        String patched = EmbedChannelDelegateOps.patchEmbedChatPayload(rawBody,
+        String patched = EmbedChannelSupport.patchEmbedChatPayload(rawBody,
                 channel(allowWebSearch, allowFileUpload), agentMode);
         try {
             return MAPPER.readValue(patched, CreateKnowledgeQARequest.class);
@@ -58,7 +58,7 @@ class EmbedChatPayloadPatchTest {
         // 渠道 KB 由服务端注入（此处渠道未配 KB → 空数组，不是 null）
         assertThat(req.knowledgeBaseIds()).isEmpty();
         ObjectNode patched = (ObjectNode) MAPPER.readTree(
-                EmbedChannelDelegateOps.patchEmbedChatPayload("{}", channel(true, true), true));
+                EmbedChannelSupport.patchEmbedChatPayload("{}", channel(true, true), true));
         assertThat(patched.has("knowledgeBaseIds")).isTrue();
         assertThat(patched.get("knowledgeBaseIds").isArray()).isTrue();
     }
@@ -73,7 +73,7 @@ class EmbedChatPayloadPatchTest {
 
     @Test
     void fileUploadDisabledStripsClientPayloads() throws Exception {
-        String patched = EmbedChannelDelegateOps.patchEmbedChatPayload("""
+        String patched = EmbedChannelSupport.patchEmbedChatPayload("""
                 {"query":"q","images":[{"data":"x"}],"attachmentUploads":[{"data":"x","fileName":"a.txt","fileSize":1}],
                  "attachmentIds":["att-1"]}
                 """, channel(true, false), false);
@@ -84,7 +84,7 @@ class EmbedChatPayloadPatchTest {
         assertThat(node.has("attachmentIds")).isFalse();
 
         // 渠道允许上传时原样保留（键名不变形）
-        String kept = EmbedChannelDelegateOps.patchEmbedChatPayload("""
+        String kept = EmbedChannelSupport.patchEmbedChatPayload("""
                 {"query":"q","attachmentIds":["att-1"]}
                 """, channel(true, true), false);
         assertThat(MAPPER.readTree(kept).path("attachmentIds").get(0).asText()).isEqualTo("att-1");
@@ -97,7 +97,7 @@ class EmbedChatPayloadPatchTest {
         // 字面量 null → 视同空体
         assertThat(patch("null", true, true, false).query).isEmpty();
         // 非对象 → 400 invalid json（PlainErrorException 带 400）
-        assertThatThrownBy(() -> EmbedChannelDelegateOps.patchEmbedChatPayload(
+        assertThatThrownBy(() -> EmbedChannelSupport.patchEmbedChatPayload(
                 "123", channel(true, true), false))
                 .hasMessageContaining("invalid json");
     }
