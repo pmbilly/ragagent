@@ -55,10 +55,6 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java#AuthController": {
-      "count": 9,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java#TenantCatalogController": {
       "count": 10,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"

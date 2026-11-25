@@ -15,6 +15,7 @@ import com.ragagent.auth.controller.vo.TenantRespVo;
 import com.ragagent.auth.controller.vo.TokenPairRespVo;
 import com.ragagent.auth.controller.vo.UserCapabilitiesVo;
 import com.ragagent.auth.controller.vo.UserInfoVo;
+import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.APIPrincipalDtos;
 import com.ragagent.auth.dto.AuthConfigResponse;
 import com.ragagent.auth.dto.AuthLoginResponse;
@@ -26,15 +27,49 @@ import com.ragagent.auth.dto.OidcConfigResponse;
 import com.ragagent.auth.dto.TenantInvitationResponse;
 import com.ragagent.auth.dto.TenantMemberResponse;
 import com.ragagent.auth.dto.TenantResponse;
+import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.dto.TokenPairResponse;
 import com.ragagent.auth.dto.UserCapabilities;
 import com.ragagent.auth.dto.UserInfo;
+import com.ragagent.framework.tenant.TenantRole;
 import java.util.List;
 
 /** 认证域响应 DTO 到 HTTP VO 的装配。 */
 public final class AuthAssembler {
 
     private AuthAssembler() {
+    }
+
+    /**
+     * 登录响应组装规则：active tenant 按 membership 角色决定秘密字段是否输出。
+     * 接受 Object 入口，控制器不 import 实体。
+     */
+    public static AuthLoginResponse toAuthLoginResponse(Object user, TenantRowView activeTenant,
+            List<Membership> memberships, String token, String refreshToken) {
+        TenantResponse tenantResp = null;
+        if (activeTenant != null) {
+            String role = membershipRoleForTenant(memberships, activeTenant.getId());
+            tenantResp = TenantResponse.from(activeTenant,
+                    TenantRole.fromString(role).hasPermission(TenantRole.ADMIN));
+        }
+        return new AuthLoginResponse((User) user, tenantResp, memberships, token, refreshToken);
+    }
+
+    /**
+     * 取用户在指定空间的成员角色；无成员或角色无效返回空串。
+     *
+     * <p>登录响应与 switch-tenant 响应共用同一「active tenant 秘密字段裁剪」口径。</p>
+     */
+    public static String membershipRoleForTenant(List<Membership> memberships, long tenantId) {
+        if (memberships == null) {
+            return "";
+        }
+        for (Membership m : memberships) {
+            if (m != null && m.tenantId() == tenantId && TenantRole.fromString(m.role()).isValid()) {
+                return m.role();
+            }
+        }
+        return "";
     }
 
     /** 装配认证配置。 */

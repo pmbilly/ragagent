@@ -279,7 +279,7 @@ BASELINE: dict[str, set[str]] = {
     # OIDC/JWT claim 名（IdP 定义，非我们的 JSON 面）
     'auth/apikey/controller/filter/APIKeyAuthChannel.java': {'tenant_id'},
     # OAuth 响应字段（IdP 契约）
-    'auth/controller/AuthSessionOps.java': {'refresh_token'},
+    'auth/controller/AuthSessionController.java': {'refresh_token'},
     # JWT claim 名（IdP 契约）
     'auth/service/JwtService.java': {'tenant_id'},
     # OIDC 标准参数名（协议契约）
@@ -287,7 +287,7 @@ BASELINE: dict[str, set[str]] = {
     # JWT claim 名（IdP 契约）
     'auth/service/UserService.java': {'user_id'},
     # JWT claim 名（IdP 契约）
-    'auth/service/UserSessionOps.java': {'user_id'},
+    'auth/service/UserSessionService.java': {'user_id'},
     # websearch metadata（§15.3 ① 外部决定）
     'session/rag/support/ReferencesSupport.java': {'published_at'},
     # 提示词模板变量（数据值，非 JSON 键）

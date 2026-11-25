@@ -1,6 +1,5 @@
 package com.ragagent.auth.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.assembler.AuthAssembler;
@@ -8,9 +7,6 @@ import com.ragagent.auth.controller.vo.AuthConfigRespVo;
 import com.ragagent.auth.controller.vo.AuthLoginRespVo;
 import com.ragagent.auth.controller.vo.CurrentUserRespVo;
 import com.ragagent.auth.controller.vo.InvitationLookupRespVo;
-import com.ragagent.auth.controller.vo.OidcAuthUrlRespVo;
-import com.ragagent.auth.controller.vo.OidcConfigRespVo;
-import com.ragagent.auth.controller.vo.TokenPairRespVo;
 import com.ragagent.auth.controller.vo.UserInfoVo;
 import com.ragagent.auth.dto.AuthConfigResponse;
 import com.ragagent.auth.dto.AuthLoginResponse;
@@ -30,20 +26,17 @@ import com.ragagent.auth.dto.UserCapabilities;
 import com.ragagent.auth.dto.UserInfo;
 import com.ragagent.auth.service.AuthAccountService;
 import com.ragagent.auth.service.LoginResult;
-import com.ragagent.auth.service.OidcConfig;
-import com.ragagent.auth.service.OidcService;
-import com.ragagent.auth.service.OidcStateCodec;
 import com.ragagent.auth.service.PasswordPolicy;
 import com.ragagent.auth.service.TenantInvitationReadService;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.auth.service.TokenValidationException;
 import com.ragagent.auth.service.UserService;
+import com.ragagent.auth.service.UserSessionService;
 import com.ragagent.auth.service.ValidatedToken;
 import com.ragagent.auth.system.dto.SystemSettingRegistry;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -53,8 +46,6 @@ import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.framework.web.RejectEmptyBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.SecureRandom;
 import java.time.ZoneOffset;
@@ -75,7 +66,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -92,11 +82,11 @@ import org.springframework.web.bind.annotation.RestController;
  * - GET  /me                嵌套 map 每层字母序
  * - PUT  /me/preferences    PATCH 语义合并
  * - POST /change-password   错误分派到三种 details 令牌
- * - GET  /oidc/{config,url,start,callback}：
- *   302 的字节行为（body=`<a href="<html 转义 Location>">Found</a>.\n\n`，
- *   Content-Type: text/html; charset=utf-8）；enabled 后的网络步整体推迟
  *
  * map 响应：键一律按字母序输出 → LinkedHashMap 按字母序构造。
+ *
+ * <p>同域拆分：OIDC 四端点在 {@link AuthOidcController}，会话三端点
+ * （logout / refresh / switch-tenant）在 {@link AuthSessionController}。</p>
  */
 @RestController
 @ApiResult
@@ -121,22 +111,12 @@ public class AuthController {
                     + "|[a-zA-Z0-9-]*[a-zA-Z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]"
                     + "|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])$");
 
-    static final ObjectMapper MAPPER = JsonMappers.lenient();
-
     final UserService userService;
     final TenantService tenantService;
     private final TenantInvitationReadService invitationReadService;
     private final AuthAccountService accountService;
     private final SystemSettingGateway settingService;
     private final TenantProperties tenantProperties;
-    final OidcConfig oidcConfig;
-    final OidcService oidcService;
-    final OidcStateCodec oidcStateCodec;
-
-    final AuthOidcOps oidcOps;
-    final AuthSessionOps sessionOps;
-    final AuthBindingSupport bindingSupport;
-
     /** 部署形态常量（构建期注入，默认 "standard"）。 */
     @Value("${ragagent.system.edition:standard}")
     private String edition;
@@ -150,22 +130,13 @@ public class AuthController {
                           TenantInvitationReadService invitationReadService,
                           AuthAccountService accountService,
                           SystemSettingGateway settingService,
-                          TenantProperties tenantProperties,
-                          OidcConfig oidcConfig,
-                          OidcService oidcService,
-                          OidcStateCodec oidcStateCodec) {
+                          TenantProperties tenantProperties) {
         this.userService = userService;
         this.tenantService = tenantService;
         this.invitationReadService = invitationReadService;
         this.accountService = accountService;
         this.settingService = settingService;
         this.tenantProperties = tenantProperties;
-        this.oidcConfig = oidcConfig;
-        this.oidcService = oidcService;
-        this.oidcStateCodec = oidcStateCodec;
-        this.oidcOps = new AuthOidcOps(this);
-        this.sessionOps = new AuthSessionOps(this);
-        this.bindingSupport = new AuthBindingSupport();
     }
 
     @PostMapping("/login")
@@ -182,7 +153,7 @@ public class AuthController {
             bindingErrors.add(bindingError("Password", "min"));
         }
         if (!bindingErrors.isEmpty()) {
-            throw AuthBindingSupport.invalidParams("Invalid login parameters",
+            throw AuthRequestValidator.invalidParams("Invalid login parameters",
                     String.join("\n", bindingErrors));
         }
 
@@ -219,7 +190,7 @@ public class AuthController {
             bindingErrors.add(bindingError("Password", "min"));
         }
         if (!bindingErrors.isEmpty()) {
-            throw AuthBindingSupport.invalidParams("Invalid registration parameters",
+            throw AuthRequestValidator.invalidParams("Invalid registration parameters",
                     String.join("\n", bindingErrors));
         }
         // 3) 消毒（密码刻意不消毒：SanitizeForLog 会改写控制字符，导致注册成功却登录不上）
@@ -233,7 +204,7 @@ public class AuthController {
         // 5) 注册（租户供应模式服务端决定，不从请求读）
         try {
             var user = userService.register(
-                    username, email, req.password(), resolveDefaultTenantMode());
+                    username, email, req.password(), AuthDefaultTenantMode.resolve(settingService));
             // 返回投影而非实体：passwordHash 不再依赖 @JsonIgnore 兜底，
             // 形状与 /auth/me 一致（UserInfo）
             return ResponseEntity.status(201)
@@ -320,7 +291,7 @@ public class AuthController {
             bindingErrors.add(bindingError("Password", "min"));
         }
         if (!bindingErrors.isEmpty()) {
-            throw AuthBindingSupport.invalidParams("Invalid registration parameters",
+            throw AuthRequestValidator.invalidParams("Invalid registration parameters",
                     String.join("\n", bindingErrors));
         }
         String token = UnicodeText.trim(req.token());
@@ -445,7 +416,7 @@ public class AuthController {
         UserPreferences prefs;
         try {
             prefs = userService.updateUserPreferences(userId, patch);
-        } catch (UserService.PreferencesException e) {
+        } catch (UserSessionService.PreferencesException e) {
             throw new BizException(AppError.badRequest("Failed to update preferences")
                     .withDetails(e.getMessage()));
         }
@@ -479,33 +450,6 @@ public class AuthController {
     }
 
 
-    @GetMapping("/oidc/config")
-    public ResponseEntity<OidcConfigRespVo> getOidcConfig() {
-        return oidcOps.getOidcConfig();
-    }
-
-    @GetMapping("/oidc/url")
-    public ResponseEntity<OidcAuthUrlRespVo> getOidcAuthorizationUrl(
-            @RequestParam(value = "redirect_uri", required = false) String redirectUri,
-            HttpServletRequest request, HttpServletResponse response) {
-        return oidcOps.getOidcAuthorizationUrl(redirectUri, request, response);
-    }
-
-    @GetMapping("/oidc/start")
-    public ResponseEntity<String> oidcStart(HttpServletRequest request, HttpServletResponse response) {
-        return oidcOps.oidcStart(request, response);
-    }
-
-    @GetMapping("/oidc/callback")
-    public ResponseEntity<String> oidcRedirectCallback(
-            @RequestParam(value = "error", required = false) String providerError,
-            @RequestParam(value = "error_description", required = false) String errorDescription,
-            @RequestParam(value = "state", required = false) String state,
-            @RequestParam(value = "code", required = false) String code,
-            HttpServletRequest request, HttpServletResponse response) {
-        return oidcOps.oidcRedirectCallback(providerError, errorDescription, state, code, request, response);
-    }
-
     // ── 策略解析 ──────────────────────────────────────────────────────────
 
     /** 注册模式解析：DB system_settings > cfg > self_serve */
@@ -514,14 +458,6 @@ public class AuthController {
                 ? SystemSettingRegistry.AUTH_REGISTRATION_MODE_DEFAULT
                 : configuredRegistrationMode.trim();
         return settingService.getString("auth.registration_mode", "", def);
-    }
-
-    /** 默认租户模式解析：DB > ENV > cfg（cfg 兜底 create_personal） */
-    String resolveDefaultTenantMode() {
-        String mode = settingService.getString("auth.default_tenant_mode",
-                "RAGAGENT_AUTH_DEFAULT_TENANT_MODE", "create_personal");
-        return "tenantless".equals(mode)
-                ? UserService.PROVISIONING_TENANTLESS : UserService.PROVISIONING_CREATE_PERSONAL;
     }
 
     /** 自助建租户开关：DB > ENV > cfg(默认 true) */
@@ -574,57 +510,10 @@ public class AuthController {
         return TenantRole.fromString(role == null ? "" : role).hasPermission(TenantRole.ADMIN);
     }
 
-    /** 登录响应组装规则：active_tenant 按 membership 角色决定秘密字段是否输出 */
-    /**
-     * POST /auth/logout。AuthFilter 已把它列入 tenant-optional（tenantless 也可登出）。
-     * 成功无响应体。
-     */
-    /**
-     * POST /auth/refresh。noAuthAPI 白名单路径
-     * （无鉴权）；绑定失败 400 "Invalid refresh token request"+details，
-     * service 失败 401 "Token refresh failed"+details。成功体见 AuthLoginResponse。
-     */
-    /**
-     * POST /auth/switch-tenant。tenant-optional
-     * （tenantless 主体可调用，切换成功即有空间）。绑定失败 400
-     * "Invalid workspace switch request"+details；未认证 401 "not authenticated"；
-     * service 失败 403 "workspace switch failed"+details；成功 = 登录响应同形
-     * （AuthLoginResponse，message="Workspace switched"）。
-     */
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout(
-            @RequestHeader(value = "Authorization", required = false) String authHeader) {
-        return sessionOps.logout(authHeader);
-    }
-
-    @PostMapping("/refresh")
-    public ResponseEntity<TokenPairRespVo> refreshToken(
-            @RequestBody(required = false) String rawBody) {
-        return sessionOps.refreshToken(rawBody);
-    }
-
-    @PostMapping("/switch-tenant")
-    public ResponseEntity<AuthLoginRespVo> switchTenant(
-            @RequestBody(required = false) String rawBody) {
-        return sessionOps.switchTenant(rawBody);
-    }
     /** login 用的响应组装。 */
     private AuthLoginRespVo toResponse(LoginResult r) {
         return AuthAssembler.toLoginVo(buildAuthLoginResponse(
                 r.user(), r.activeTenant(), r.memberships(), r.token(), r.refreshToken()));
-    }
-
-    /** 取用户在指定空间的成员角色；无成员或角色无效返回空串。 */
-    static String membershipRoleForTenant(List<Membership> memberships, long tenantId) {
-        if (memberships == null) {
-            return "";
-        }
-        for (Membership m : memberships) {
-            if (m != null && m.tenantId() == tenantId && TenantRole.fromString(m.role()).isValid()) {
-                return m.role();
-            }
-        }
-        return "";
     }
 
     static boolean isBlank(String s) {
@@ -633,16 +522,15 @@ public class AuthController {
 
     AuthLoginResponse buildAuthLoginResponse(Object user,
             TenantRowView activeTenant, List<Membership> memberships, String token, String refreshToken) {
-        return bindingSupport.buildAuthLoginResponse(user, activeTenant,
-                memberships, token, refreshToken);
+        return AuthAssembler.toAuthLoginResponse(user, activeTenant, memberships, token, refreshToken);
     }
 
     String bindingError(String field, String tag) {
-        return AuthBindingSupport.bindingError(field, tag);
+        return AuthRequestValidator.bindingError(field, tag);
     }
 
     BizException invalidParams(String message, String details) {
-        return AuthBindingSupport.invalidParams(message, details);
+        return AuthRequestValidator.invalidParams(message, details);
     }
 
 

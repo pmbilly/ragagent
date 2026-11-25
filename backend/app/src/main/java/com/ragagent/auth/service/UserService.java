@@ -3,7 +3,6 @@ package com.ragagent.auth.service;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.domain.AuthToken;
-import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.LoginRequest;
 import com.ragagent.auth.dto.Membership;
@@ -15,9 +14,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import io.jsonwebtoken.Claims;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -29,10 +26,8 @@ import org.springframework.stereotype.Service;
  * 方法面：
  * - login：失败不抛异常，编码在 LoginResult.success/message
  * - validateToken：JWT 校验 + DB 撤销检查
- * - buildLoginMemberships：登录响应的空间成员组装
- * - resolveLoginTenantID / homeOrFirstMembershipTenant / resolveFirstMembershipTenant
- *   / clearStaleHomeTenant / clearLastActiveTenantPreference：登录空间解析
- * - generateTokensForTenant：签发 + 落 auth_tokens（错误忽略）
+ * - logout / refresh / switch-tenant / 登录空间解析 / 令牌签发 / membership 组装 /
+ *   偏好更新 → {@link UserSessionService}（本类保留对外委托）
  *
  * bcrypt：BCryptPasswordEncoder 默认 cost=10。
  */
@@ -40,36 +35,30 @@ import org.springframework.stereotype.Service;
 public class UserService implements UserNameLookup {
 
     static final Logger log = LoggerFactory.getLogger(UserService.class);
-    private static final String TOKEN_TYPE_ACCESS = "access_token";
-    static final String TOKEN_TYPE_REFRESH = "refresh_token";
 
     private final UserRepository userRepo;
     final AuthTokenRepository authTokenRepo;
     final TenantService tenantService;
-    final TenantMemberService memberService;
-    private final UserSessionOps sessionOps;
-    final JwtService jwtService;
     private final SystemSettingGateway settingService;
     private final UserRegistrationService registrationService;
-    private final LoginTenantResolver loginTenantResolver;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    final UserSessionService sessionService;
+    private final JwtService jwtService;
 
     public UserService(UserRepository userRepo,
                        AuthTokenRepository authTokenRepo,
                        TenantService tenantService,
-                       TenantMemberService memberService,
                        JwtService jwtService,
                        SystemSettingGateway settingService,
-                       UserRegistrationService registrationService) {
+                       UserRegistrationService registrationService,
+                       UserSessionService sessionService) {
         this.userRepo = userRepo;
         this.authTokenRepo = authTokenRepo;
         this.tenantService = tenantService;
-        this.memberService = memberService;
-        this.jwtService = jwtService;
         this.settingService = settingService;
         this.registrationService = registrationService;
-        this.loginTenantResolver = new LoginTenantResolver(userRepo, tenantService, memberService);
-        this.sessionOps = new UserSessionOps(this);
+        this.sessionService = sessionService;
+        this.jwtService = jwtService;
     }
 
     // ── 登录 ─────────────────────────────────────────────────────────────
@@ -93,11 +82,11 @@ public class UserService implements UserNameLookup {
             return LoginResult.failure("Invalid email or password");
         }
 
-        long resolvedTenantId = resolveLoginTenantId(user);
+        long resolvedTenantId = sessionService.resolveLoginTenantId(user);
         String accessToken;
         String refreshToken;
         try {
-            String[] tokens = generateTokensForTenant(user, resolvedTenantId);
+            String[] tokens = sessionService.generateTokensForTenant(user, resolvedTenantId);
             accessToken = tokens[0];
             refreshToken = tokens[1];
         } catch (RuntimeException e) {
@@ -114,7 +103,7 @@ public class UserService implements UserNameLookup {
             }
         }
 
-        List<Membership> memberships = buildLoginMemberships(user, tenant);
+        List<Membership> memberships = sessionService.buildLoginMemberships(user, tenant);
         return LoginResult.success(user, tenant, memberships, accessToken, refreshToken);
     }
 
@@ -144,7 +133,7 @@ public class UserService implements UserNameLookup {
         if (tokenRecord == null || tokenRecord.isIsRevoked()) {
             throw new TokenValidationException("token is revoked");
         }
-        if (TOKEN_TYPE_REFRESH.equals(tokenRecord.getTokenType())) {
+        if (UserSessionService.TOKEN_TYPE_REFRESH.equals(tokenRecord.getTokenType())) {
             throw new TokenValidationException("refresh token cannot be used as access token");
         }
 
@@ -216,89 +205,14 @@ public class UserService implements UserNameLookup {
         userRepo.deleteById(id);
     }
 
-    // ── memberships 组装 ──────────────────────────────────────────────────
+    // ── memberships 组装（实现随 {@link UserSessionService}） ─────────────
 
     /**
      * 错误不传播：membership 查不到 → 空数组。
      * 仅 status=active 且 tenant 行存在（名字非空白）的行进入响应。
      */
     public List<Membership> buildLoginMemberships(User user, TenantRowView activeTenant) {
-        if (user == null) {
-            return new ArrayList<>();
-        }
-        List<TenantMember> rows = memberService.listByUser(user.getId());
-        if (rows.isEmpty()) {
-            return new ArrayList<>();
-        }
-        List<Long> needsLookup = new ArrayList<>();
-        for (TenantMember m : rows) {
-            if (m == null || !TenantMemberService.STATUS_ACTIVE.equals(m.getStatus())) {
-                continue;
-            }
-            if (activeTenant != null && m.getTenantId().equals(activeTenant.getId())) {
-                continue;
-            }
-            needsLookup.add(m.getTenantId());
-        }
-        java.util.Map<Long, TenantRowView> tenantById = tenantService.getTenantsByIds(needsLookup);
-
-        List<Membership> out = new ArrayList<>(rows.size());
-        for (TenantMember m : rows) {
-            if (m == null || !TenantMemberService.STATUS_ACTIVE.equals(m.getStatus())) {
-                continue;
-            }
-            String name = "";
-            if (activeTenant != null && m.getTenantId().equals(activeTenant.getId())) {
-                name = activeTenant.getName();
-            } else {
-                TenantRowView t = tenantById.get(m.getTenantId());
-                if (t != null) {
-                    name = t.getName();
-                }
-            }
-            // tenant 行已删除/名字空白 → 丢弃该 membership
-            if (name == null || name.trim().isEmpty()) {
-                continue;
-            }
-            out.add(new Membership(m.getTenantId(), name, m.getRole()));
-        }
-        return out;
-    }
-
-    // ── 登录空间解析（preference → home → 首个 membership） ────────────────
-
-    /** 解析登录目标空间；状态机与失效自愈见 {@link LoginTenantResolver}。 */
-    long resolveLoginTenantId(User user) {
-        return loginTenantResolver.resolve(user);
-    }
-
-    // ── Token 签发 ────────────────────────────────────────────────────────
-
-    /**
-     * 签发 access(24h)/refresh(7d) 并各插一条 auth_tokens（插入错误忽略，不使调用失败）。
-     */
-    String[] generateTokensForTenant(User user, long activeTenantId) {
-        String accessToken = jwtService.generateAccessToken(user, activeTenantId);
-        String refreshToken = jwtService.generateRefreshToken(user);
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        insertToken(user.getId(), accessToken, TOKEN_TYPE_ACCESS, now.plusHours(24));
-        insertToken(user.getId(), refreshToken, TOKEN_TYPE_REFRESH, now.plusDays(7));
-        return new String[]{accessToken, refreshToken};
-    }
-
-    private void insertToken(String userId, String tokenValue, String tokenType, OffsetDateTime expiresAt) {
-        try {
-            AuthToken record = new AuthToken();
-            record.setId(UUID.randomUUID().toString());
-            record.setUserId(userId);
-            record.setToken(tokenValue);
-            record.setTokenType(tokenType);
-            record.setExpiresAt(expiresAt);
-            authTokenRepo.insert(record);
-        } catch (RuntimeException e) {
-            // 落库失败不使登录失败
-            log.warn("Failed to persist {} (user={})", tokenType, userId, e);
-        }
+        return sessionService.buildLoginMemberships(user, activeTenant);
     }
 
     // ── 注册 ─────────────────────────────────────────────────────────────
@@ -333,37 +247,17 @@ public class UserService implements UserNameLookup {
         return getUserById(userId);
     }
 
-    // ── 偏好 ─────────────────────────────────────────────────────────────
+    // ── 偏好（实现随 {@link UserSessionService}） ─────────────────────────
 
     /**
      * PATCH 语义合并（null = 未携带，保持原值）。
      * last_active_tenant_id=0 → 清偏好。
      */
     public UserPreferences updateUserPreferences(String userId, UserPreferences patch) {
-        User user = getUserById(userId);
-        if (user == null) {
-            throw new PreferencesException("record not found");
-        }
-        UserPreferences merged = user.getPreferences() != null ? user.getPreferences() : new UserPreferences();
-        if (patch.getLastActiveTenantId() != null) {
-            // 0 = 「忘掉我的偏好」哨兵；其余正值直接存（成员关系下次登录时校验）
-            merged.setLastActiveTenantId(
-                    patch.getLastActiveTenantId() == 0 ? null : patch.getLastActiveTenantId());
-        }
-        user.setPreferences(merged);
-        user.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
-        userRepo.updateById(user);
-        return merged;
+        return sessionService.updateUserPreferences(userId, patch);
     }
 
-    /** 偏好更新失败：message = 服务端错误原文（controller 包成 400 BadRequest "Failed to update preferences"）。 */
-    public static final class PreferencesException extends RuntimeException {
-        public PreferencesException(String message) {
-            super(message);
-        }
-    }
-
-    // ── 修改密码 ──────────────────────────────────────────────────────────
+    // ── 修改密码 ─────────────────────────────────────────────────────────
 
     /** change-password 的失败分类（controller 按此分派 HTTP 状态与文案）。 */
     public enum ChangePasswordFailure {NONE, INVALID_OLD, SAME_AS_OLD, POLICY, OTHER}
@@ -427,66 +321,16 @@ public class UserService implements UserNameLookup {
         authTokenRepo.revokeByUserId(userId);
     }
 
-    /** 按 token 串查一条（缺失返回 null）。 */
-    AuthToken findTokenByString(String token) {
-        return authTokenRepo.findByToken(token);
-    }
-
-    /** 整行写回并吊销（刷新 updated_at）。 */
-    void revokeTokenRecord(AuthToken record) {
-        authTokenRepo.revoke(record);
-    }
-
-    // ── logout / refresh / switch-tenant（实现外提至 {@link UserSessionOps}） ────
-
-    /** 解出 user_id 后吊销该用户全部会话（失败通道见本类 LogoutException）。 */
-    public void logout(String tokenString) {
-        sessionOps.logout(tokenString);
-    }
-
-    /** 校验并吊销旧 refresh，按 last-active 偏好签发新令牌对。 */
-    public String[] refreshToken(String refreshTokenString) {
-        return sessionOps.refreshToken(refreshTokenString);
-    }
-
-    /** 校验成员关系 → 记偏好 → 签发 → 尽力吊销旧 refresh。 */
-    public LoginResult switchTenant(User user, long targetTenantId, String currentRefreshToken) {
-        return sessionOps.switchTenant(user, targetTenantId, currentRefreshToken);
-    }
-
-    /** logout 的失败通道（controller 包成 500 "Logout failed"）。 */
-    public static final class LogoutException extends RuntimeException {
-        public LogoutException(String message) {
-            super(message);
-        }
-    }
-    /** refresh 的失败通道（controller 包成 401 "Token refresh failed"）。 */
-    public static final class RefreshTokenException extends RuntimeException {
-        public RefreshTokenException(String message) {
-            super(message);
-        }
-    }
-    /** switch-tenant 的失败通道（controller 包成 403 "workspace switch failed"）。 */
-    public static final class SwitchTenantException extends RuntimeException {
-        public SwitchTenantException(String message) {
-            super(message);
-        }
-
-        public SwitchTenantException(String message, Throwable cause) {
-            super(message, cause);
-        }
-    }
-
-    // ── Token 签发（对外） ─────────────────────────────────────────────────
+    // ── Token 签发（对外，实现随 {@link UserSessionService}） ──────────────
 
     /** 按登录空间解析结果签发令牌对。 */
     /** Object 入口：控制器不 import User 时的薄适配。 */
     public String[] generateTokensFor(Object user) {
-        return generateTokens((User) user);
+        return sessionService.generateTokensFor(user);
     }
 
     public String[] generateTokens(User user) {
-        return generateTokensForTenant(user, resolveLoginTenantId(user));
+        return sessionService.generateTokens(user);
     }
 
     // ── 工具 ──────────────────────────────────────────────────────────────

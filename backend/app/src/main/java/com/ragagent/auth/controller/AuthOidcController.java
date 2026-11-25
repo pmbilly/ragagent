@@ -1,50 +1,77 @@
 package com.ragagent.auth.controller;
 
+import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.OidcAuthUrlRespVo;
 import com.ragagent.auth.controller.vo.OidcConfigRespVo;
 import com.ragagent.auth.dto.OidcAuthUrlResponse;
 import com.ragagent.auth.dto.OidcConfigResponse;
+import com.ragagent.auth.service.OidcConfig;
 import com.ragagent.auth.service.OidcService;
 import com.ragagent.auth.service.OidcStateCodec;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.text.UnicodeText;
+import com.ragagent.framework.web.ApiResult;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * AuthController 的 OIDC 簇：/oidc/config|url|start|callback 四端点执行体与
+ * OIDC 端点：/oidc/config|url|start|callback 四端点与
  * 共享辅助（nonce cookie 绑定、state 解码、302 字节形态、HTML/URL 转义）。
+ *
+ * 端点行为（与 AuthController 其余端点同域）：
+ * - GET /oidc/{config,url,start,callback}：
+ *   302 的字节行为（body=`<a href="<html 转义 Location>">Found</a>.\n\n`，
+ *   Content-Type: text/html; charset=utf-8）；enabled 后的网络步整体推迟。
  */
-final class AuthOidcOps {
+@RestController
+@ApiResult
+@RequestMapping("/api/v1/auth")
+@Tag(name = "Auth")
+public class AuthOidcController {
 
-    private static final Logger log = LoggerFactory.getLogger(AuthOidcOps.class);
+    private static final Logger log = LoggerFactory.getLogger(AuthOidcController.class);
 
-    private final AuthController service;
+    private final OidcConfig oidcConfig;
+    private final OidcService oidcService;
+    private final OidcStateCodec oidcStateCodec;
+    private final SystemSettingGateway settingService;
 
-    AuthOidcOps(AuthController service) {
-        this.service = service;
+    public AuthOidcController(OidcConfig oidcConfig,
+                              OidcService oidcService,
+                              OidcStateCodec oidcStateCodec,
+                              SystemSettingGateway settingService) {
+        this.oidcConfig = oidcConfig;
+        this.oidcService = oidcService;
+        this.oidcStateCodec = oidcStateCodec;
+        this.settingService = settingService;
     }
 
     // ── GET /oidc/config（无鉴权公共读） ────────────────────────────────────
 
-    ResponseEntity<OidcConfigRespVo> getOidcConfig() {
-        boolean enabled = service.oidcConfig != null && service.oidcConfig.isEnable();
-        String providerDisplayName = service.oidcConfig == null ? ""
-                : UnicodeText.trim(service.oidcConfig.getProviderDisplayName());
+    @GetMapping("/oidc/config")
+    public ResponseEntity<OidcConfigRespVo> getOidcConfig() {
+        boolean enabled = oidcConfig != null && oidcConfig.isEnable();
+        String providerDisplayName = oidcConfig == null ? ""
+                : UnicodeText.trim(oidcConfig.getProviderDisplayName());
         return ResponseEntity.ok(
                 AuthAssembler.toOidcConfigVo(new OidcConfigResponse(enabled, providerDisplayName)));
     }
 
     // ── GET /oidc/url ───────────────────────────────────────────────────────
 
-    ResponseEntity<OidcAuthUrlRespVo> getOidcAuthorizationUrl(
+    @GetMapping("/oidc/url")
+    public ResponseEntity<OidcAuthUrlRespVo> getOidcAuthorizationUrl(
             @RequestParam(value = "redirect_uri", required = false) String redirectUri,
             HttpServletRequest request, HttpServletResponse response) {
         String trimmed = UnicodeText.trim(redirectUri == null ? "" : redirectUri);
@@ -60,15 +87,17 @@ final class AuthOidcOps {
 
     // ── GET /oidc/start（直接 302 到 IdP） ─────────────────────────────────
 
-    ResponseEntity<String> oidcStart(HttpServletRequest request, HttpServletResponse response) {
+    @GetMapping("/oidc/start")
+    public ResponseEntity<String> oidcStart(HttpServletRequest request, HttpServletResponse response) {
         OidcService.AuthorizationUrl result = authorizationUrlOr403(oidcCallbackUrl(request));
         setOidcNonceCookie(request, response, result.nonce());
-        return AuthOidcOps.redirectFound(result.authorizationUrl());
+        return AuthOidcController.redirectFound(result.authorizationUrl());
     }
 
     // ── GET /oidc/callback ──────────────────────────────────────────────────
 
-    ResponseEntity<String> oidcRedirectCallback(
+    @GetMapping("/oidc/callback")
+    public ResponseEntity<String> oidcRedirectCallback(
             @RequestParam(value = "error", required = false) String providerError,
             @RequestParam(value = "error_description", required = false) String errorDescription,
             @RequestParam(value = "state", required = false) String state,
@@ -78,33 +107,33 @@ final class AuthOidcOps {
 
         String err = UnicodeText.trim(providerError == null ? "" : providerError);
         if (!err.isEmpty()) {
-            String redirectUrl = frontendRedirectUri + "#oidc_error=" + AuthOidcOps.urlQueryEscape(err);
+            String redirectUrl = frontendRedirectUri + "#oidc_error=" + AuthOidcController.urlQueryEscape(err);
             String desc = UnicodeText.trim(errorDescription == null ? "" : errorDescription);
             if (!desc.isEmpty()) {
-                redirectUrl += "&oidc_error_description=" + AuthOidcOps.urlQueryEscape(desc);
+                redirectUrl += "&oidc_error_description=" + AuthOidcController.urlQueryEscape(desc);
             }
-            return AuthOidcOps.redirectFound(redirectUrl);
+            return AuthOidcController.redirectFound(redirectUrl);
         }
 
         OidcStateCodec.Payload decoded = decodeOidcState(
                 UnicodeText.trim(state == null ? "" : state), request);
         if (decoded == null) {
-            return AuthOidcOps.redirectFound(frontendRedirectUri + "#oidc_error=" + AuthOidcOps.urlQueryEscape("invalid_state"));
+            return AuthOidcController.redirectFound(frontendRedirectUri + "#oidc_error=" + AuthOidcController.urlQueryEscape("invalid_state"));
         }
         // 一次性：校验后立即清除绑定 cookie
-        response.addHeader("Set-Cookie", AuthOidcOps.OIDC_NONCE_COOKIE_NAME + "=; Path=/; Max-Age=0; HttpOnly");
+        response.addHeader("Set-Cookie", AuthOidcController.OIDC_NONCE_COOKIE_NAME + "=; Path=/; Max-Age=0; HttpOnly");
 
         String trimmedCode = UnicodeText.trim(code == null ? "" : code);
         if (trimmedCode.isEmpty()) {
-            return AuthOidcOps.redirectFound(frontendRedirectUri + "#oidc_error=" + AuthOidcOps.urlQueryEscape("missing_code"));
+            return AuthOidcController.redirectFound(frontendRedirectUri + "#oidc_error=" + AuthOidcController.urlQueryEscape("missing_code"));
         }
 
         try {
-            service.oidcService.loginWithOidc(trimmedCode, UnicodeText.trim(decoded.redirectUri()),
-                    service.resolveDefaultTenantMode());
+            oidcService.loginWithOidc(trimmedCode, UnicodeText.trim(decoded.redirectUri()),
+                    AuthDefaultTenantMode.resolve(settingService));
         } catch (OidcService.OidcException e) {
-            return AuthOidcOps.redirectFound(frontendRedirectUri + "#oidc_error=" + AuthOidcOps.urlQueryEscape("login_failed")
-                    + "&oidc_error_description=" + AuthOidcOps.urlQueryEscape(e.getMessage()));
+            return AuthOidcController.redirectFound(frontendRedirectUri + "#oidc_error=" + AuthOidcController.urlQueryEscape("login_failed")
+                    + "&oidc_error_description=" + AuthOidcController.urlQueryEscape(e.getMessage()));
         }
         // 成功分支不可达：loginWithOidc 的网络步整体推迟，必抛 OidcException。
         // encodeOIDCCallbackPayload / !resp.Success 分支随之推迟。
@@ -120,7 +149,7 @@ final class AuthOidcOps {
 
     OidcService.AuthorizationUrl authorizationUrlOr403(String redirectUri) {
         try {
-            return service.oidcService.getAuthorizationUrl(redirectUri);
+            return oidcService.getAuthorizationUrl(redirectUri);
         } catch (OidcService.OidcException e) {
             log.error("Failed to generate OIDC authorization URL", e);
             throw new BizException(AppError.forbidden("OIDC authorization unavailable")
@@ -134,8 +163,8 @@ final class AuthOidcOps {
         }
         boolean secure = request.isSecure()
                 || "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto"));
-        StringBuilder sb = new StringBuilder(AuthOidcOps.OIDC_NONCE_COOKIE_NAME).append('=').append(nonce)
-                .append("; Path=/; Max-Age=").append(AuthOidcOps.OIDC_NONCE_COOKIE_MAX_AGE);
+        StringBuilder sb = new StringBuilder(AuthOidcController.OIDC_NONCE_COOKIE_NAME).append('=').append(nonce)
+                .append("; Path=/; Max-Age=").append(AuthOidcController.OIDC_NONCE_COOKIE_MAX_AGE);
         if (secure) {
             sb.append("; Secure");
         }
@@ -152,7 +181,7 @@ final class AuthOidcOps {
     OidcStateCodec.Payload decodeOidcState(String rawState, HttpServletRequest request) {
         OidcStateCodec.Payload payload;
         try {
-            payload = service.oidcStateCodec.verify(rawState);
+            payload = oidcStateCodec.verify(rawState);
         } catch (OidcStateCodec.StateException e) {
             return null;
         }
@@ -160,7 +189,7 @@ final class AuthOidcOps {
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
             for (Cookie c : cookies) {
-                if (AuthOidcOps.OIDC_NONCE_COOKIE_NAME.equals(c.getName())) {
+                if (AuthOidcController.OIDC_NONCE_COOKIE_NAME.equals(c.getName())) {
                     cookieNonce = c.getValue();
                     break;
                 }
