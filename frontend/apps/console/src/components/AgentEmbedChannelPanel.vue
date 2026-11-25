@@ -393,6 +393,7 @@
             <template v-if="credMode === 'secure'">
               <p class="snippet-scenario">{{ $t('embedPublish.secureServerLabel') }}</p>
               <t-tabs v-model="secureServerLangTab" class="snippet-tabs server-lang-tabs">
+                <t-tab-panel value="page" :label="$t('embedPublish.tabServerPage')" />
                 <t-tab-panel value="node" :label="$t('embedPublish.tabServerNode')" />
                 <t-tab-panel value="go" :label="$t('embedPublish.tabServerGo')" />
               </t-tabs>
