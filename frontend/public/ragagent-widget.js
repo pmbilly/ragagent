@@ -256,6 +256,42 @@
     var iframeOrigin = '';
     warmUpOrigin(embedOrigin);
 
+    // Host-iframe mode: no floating UI at all — only token lifecycle + message relay.
+    if (hostFrameSelector) {
+      var messageRelay = function (e) {
+        if (e.source !== (document.querySelector(hostFrameSelector) || {}).contentWindow) return;
+        if (!isTrustedOrigin(e.origin)) return;
+        if (!e.data || e.data.source !== EMBED_SOURCE) return;
+        if (e.data.channel_id && e.data.channel_id !== channelId) return;
+        if (e.data.type === 'bootstrap_request') provideToken();
+      };
+      global.addEventListener('message', messageRelay);
+      if (iframe) { /* unreachable in this mode */ }
+      return {
+        open: function () {}, close: function () {}, toggle: function () {},
+        destroy: function () {
+          destroyed = true;
+          if (refreshTimer) clearTimeout(refreshTimer);
+          global.removeEventListener('message', messageRelay);
+          listeners = {};
+          if (instance === api) instance = null;
+        },
+        isOpen: function () { return false; },
+        isReady: function () { return true; },
+        setContext: function () {},
+        openWithQuery: function () {},
+        setLocale: function () {},
+        refreshIdentity: function () {
+          loadToken(true).then(function (tok) {
+            if (tok) provideToken();
+          }).catch(function () {});
+        },
+        logout: function () {
+          postToIframe({ source: HOST_SOURCE, type: 'identity_reset', channel_id: channelId });
+        },
+      };
+    }
+
     var launcher = document.createElement('button');
     launcher.type = 'button';
     launcher.setAttribute('aria-label', title);

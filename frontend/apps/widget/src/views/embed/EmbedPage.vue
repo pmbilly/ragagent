@@ -1,22 +1,21 @@
 <template>
   <div class="embed-page" :style="[pageStyle, glowStyle]">
-    <div v-if="loadError" class="embed-error">
-      <img class="embed-error__icon" :src="errorIcon" alt="" />
-      <p class="embed-error__text">{{ loadError }}</p>
-      <t-button theme="primary" @click="handleReload">
-        {{ $t('embedPublish.refresh') }}
-      </t-button>
-    </div>
-    <!-- required 渠道 + 匿名票：登录态优先于一切（宿主 401 时 config 尚未加载也要显示） -->
-    <div v-else-if="loginRequired" class="embed-login-required">
+    <div v-if="loginRequired" class="embed-login-required">
       <img class="embed-login-required__icon" :src="errorIcon" alt="" />
       <p class="embed-login-required__text">{{ $t('embedPublish.loginRequiredTitle') }}</p>
       <t-button theme="primary" @click="requestLogin">
         {{ $t('embedPublish.loginRequiredAction') }}
       </t-button>
     </div>
+    <!-- required 渠道缺票时 loadError 同时有值——登录入口优先于错误态 -->
+    <div v-else-if="loadError" class="embed-error">
+      <img class="embed-error__icon" :src="errorIcon" alt="" />
+      <p class="embed-error__text">{{ loadError }}</p>
+      <t-button theme="primary" @click="handleReload">
+        {{ $t('embedPublish.refresh') }}
+      </t-button>
+    </div>
     <template v-else-if="config">
-      <template v-else>
       <!-- 右上角主题色光晕：只在新对话态出现，进入会话后淡出 -->
       <Transition name="embed-glow">
         <span v-if="chatBooted && !chatHasMessages && !chatLoadingHistory" class="embed-page__glow" aria-hidden="true" />
@@ -115,7 +114,6 @@
           />
         </Transition>
       </div>
-      </template>
     </template>
     <template v-else>
       <header class="embed-header" :class="{ 'embed-header--hero': bootVariant === 'welcome' }">
