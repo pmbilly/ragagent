@@ -21,14 +21,14 @@ import org.springframework.http.HttpHeaders;
  * HTTP 传输协作者（自 {@link RemoteApiChat} 拆出）：组请求头、发请求与非 200 错误文本。
  * 持门面回引用 adapter（可变，测试可替换）/鉴权三值/自定义头/模型名（日志）。
  */
-final class RemoteHttpOps {
+final class RemoteApiHttpClient {
 
-    private static final Logger log = LoggerFactory.getLogger(RemoteHttpOps.class);
+    private static final Logger log = LoggerFactory.getLogger(RemoteApiHttpClient.class);
 
-    private final RemoteApiChat service;
+    private final RemoteApiClientContext ctx;
 
-    RemoteHttpOps(RemoteApiChat service) {
-        this.service = service;
+    RemoteApiHttpClient(RemoteApiClientContext ctx) {
+        this.ctx = ctx;
     }
 
     /** 不允许被用户自定义头覆盖的关键头。 */
@@ -40,18 +40,18 @@ final class RemoteHttpOps {
     private HttpHeaders buildHeaders(RemoteApiChat.Outbound out, byte[] bodyBytes, boolean isStream) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("Content-Type", "application/json");
-        service.adapter().auth(headers, authCreds(), bodyBytes);
+        ctx.adapter().auth(headers, authCreds(), bodyBytes);
         if (isStream) {
             headers.set("Accept", "text/event-stream");
         }
-        applyCustomHeaders(headers, service.customHeaders);
+        applyCustomHeaders(headers, ctx.customHeaders);
         PromptCache.attachPromptCacheHeaders(headers, out.policy(), out.sessionId());
         return headers;
     }
 
     /** 组装鉴权凭据。 */
     private ProviderAdapter.AuthCreds authCreds() {
-        return new ProviderAdapter.AuthCreds(service.apiKey);
+        return new ProviderAdapter.AuthCreds(ctx.apiKey);
     }
 
     /** 保留头跳过，其余覆盖。 */
@@ -77,7 +77,7 @@ final class RemoteHttpOps {
             throw BizException.internal("endpoint SSRF check failed: " + e.getMessage());
         }
         log.info("[LLM Request] Remote HTTP, endpoint={}, model={}, stream={}\n{}",
-                out.endpoint(), service.modelName, isStream,
+                out.endpoint(), ctx.modelName, isStream,
                 RemoteApiChat.compactForLog(new String(bodyBytes, StandardCharsets.UTF_8)));
 
         HttpRequest.Builder builder;

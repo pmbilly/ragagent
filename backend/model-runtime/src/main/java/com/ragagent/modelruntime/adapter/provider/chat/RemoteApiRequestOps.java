@@ -19,14 +19,14 @@ import java.util.List;
 /**
  * 出站组装协作者（自 {@link RemoteApiChat} 拆出）：
  * 消息转换与标准 OpenAI 请求体组装。持门面回引用 adapter/modelName/provider——
- * adapter 是可变字段（测试 setAdapter 替换），必须每处经 {@code service.adapter()} 取当前值。
+ * adapter 是可变字段（测试 setAdapter 替换），必须每处经 {@code ctx.adapter()} 取当前值。
  */
-final class RemoteApiRequestOps {
+final class RemoteApiRequestFactory {
 
-    private final RemoteApiChat service;
+    private final RemoteApiClientContext ctx;
 
-    RemoteApiRequestOps(RemoteApiChat service) {
-        this.service = service;
+    RemoteApiRequestFactory(RemoteApiClientContext ctx) {
+        this.ctx = ctx;
     }
 
     // 出站组装
@@ -120,16 +120,16 @@ final class RemoteApiRequestOps {
      */
     public ObjectNode shapedRequest(List<ChatMessage> messages, ChatOptions opts, boolean isStream) {
         List<ChatMessage> converted = convertMessages(messages);
-        converted = service.adapter().transformMessages(converted);
+        converted = ctx.adapter().transformMessages(converted);
         ObjectNode body = buildBodyFromConverted(converted, opts, isStream);
-        service.adapter().shapeRequest(body, opts, isStream);
+        ctx.adapter().shapeRequest(body, opts, isStream);
         return body;
     }
 
     /** 已转消息 → 请求体。 */
     private ObjectNode buildBodyFromConverted(List<ChatMessage> converted, ChatOptions opts, boolean isStream) {
         ObjectNode body = RemoteApiChat.MAPPER.createObjectNode();
-        body.put("model", service.modelName);
+        body.put("model", ctx.modelName);
         ArrayNode messagesNode = body.putArray("messages");
         for (ChatMessage m : converted) {
             messagesNode.add(messageToJson(m));
@@ -157,7 +157,7 @@ final class RemoteApiRequestOps {
         }
 
         // 恰好一个 token 字段
-        CompletionBudget.wireField(service.provider, service.modelName).apply(body, opts.completionBudget());
+        CompletionBudget.wireField(ctx.provider, ctx.modelName).apply(body, opts.completionBudget());
 
         if (opts.getTools() != null && !opts.getTools().isEmpty()) {
             ArrayNode tools = body.putArray("tools");
@@ -297,7 +297,7 @@ final class RemoteApiRequestOps {
                         fn.put("arguments", fc.getArguments());
                     }
                 }
-                service.adapter().injectToolCallMetadata(call, ProviderMetadataMaps.toNodeMap(tc.getProviderMetadata()));
+                ctx.adapter().injectToolCallMetadata(call, ProviderMetadataMaps.toNodeMap(tc.getProviderMetadata()));
             }
         }
 

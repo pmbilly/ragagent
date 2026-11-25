@@ -13,12 +13,12 @@ import java.util.List;
  * 持门面回引用 adapter（可变，测试可替换）与 provider，共享 static {@code textOrEmpty}
  * 经门面类名访问。
  */
-final class RemoteApiResponseOps {
+final class RemoteApiResponseParser {
 
-    private final RemoteApiChat service;
+    private final RemoteApiClientContext ctx;
 
-    RemoteApiResponseOps(RemoteApiChat service) {
-        this.service = service;
+    RemoteApiResponseParser(RemoteApiClientContext ctx) {
+        this.ctx = ctx;
     }
 
     // 非流式响应解析
@@ -35,7 +35,7 @@ final class RemoteApiResponseOps {
         ChatResponse response = new ChatResponse();
         response.setContent(removeThinkingContent(RemoteApiChat.textOrEmpty(message.get("content"))));
         response.setFinishReason(RemoteApiChat.textOrEmpty(choice.get("finish_reason")));
-        response.setUsage(PromptCache.tokenUsageFromOpenAI(resp.get("usage"), service.provider));
+        response.setUsage(PromptCache.tokenUsageFromOpenAI(resp.get("usage"), ctx.provider));
 
         JsonNode toolCalls = message.get("tool_calls");
         if (toolCalls != null && toolCalls.isArray() && !toolCalls.isEmpty()) {
@@ -76,7 +76,7 @@ final class RemoteApiResponseOps {
             if (idx >= 0 && idx < result.getToolCalls().size()) {
                 result.getToolCalls().get(idx)
                         .setProviderMetadata(ProviderMetadataMaps.toObjectMap(
-                                service.adapter().extractToolCallMetadata(rawToolCall)));
+                                ctx.adapter().extractToolCallMetadata(rawToolCall)));
             }
             fallbackIndex++;
         }

@@ -21,14 +21,14 @@ import org.slf4j.LoggerFactory;
  * 持门面回引用 adapter（可变，测试可替换）/provider/modelName，共享 static
  * {@code textOrEmpty} 与 {@code MAPPER} 经门面类名访问。
  */
-final class RemoteApiStreamOps {
+final class RemoteApiStreamParser {
 
-    private static final Logger log = LoggerFactory.getLogger(RemoteApiStreamOps.class);
+    private static final Logger log = LoggerFactory.getLogger(RemoteApiStreamParser.class);
 
-    private final RemoteApiChat service;
+    private final RemoteApiClientContext ctx;
 
-    RemoteApiStreamOps(RemoteApiChat service) {
-        this.service = service;
+    RemoteApiStreamParser(RemoteApiClientContext ctx) {
+        this.ctx = ctx;
     }
 
     /** thinking 工具名特例（thought 参数增量转成 thinking 分片）。 */
@@ -86,7 +86,7 @@ final class RemoteApiStreamOps {
 
                 JsonNode usageNode = chunk.get("usage");
                 if (usageNode != null && !usageNode.isNull()) {
-                    TokenUsage usage = PromptCache.tokenUsageFromOpenAI(usageNode, service.provider);
+                    TokenUsage usage = PromptCache.tokenUsageFromOpenAI(usageNode, ctx.provider);
                     PromptCache.applyRawPromptCacheUsage(data, usage);
                     state.usage = usage;
                 }
@@ -106,9 +106,9 @@ final class RemoteApiStreamOps {
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.debug("[LLM Stream] interrupted, closing stream for model={}", service.modelName);
+            log.debug("[LLM Stream] interrupted, closing stream for model={}", ctx.modelName);
         } catch (IOException e) {
-            log.debug("[LLM Stream] failed to close stream body for model={}", service.modelName, e);
+            log.debug("[LLM Stream] failed to close stream body for model={}", ctx.modelName, e);
         }
     }
 
@@ -119,7 +119,7 @@ final class RemoteApiStreamOps {
      * {@code state.lastFinishReason}（字段省略式序列化，未观察到时仍是省略）。</p>
      */
     private StreamResponse terminalResponse(OpenAiStreamState state, boolean rawPath) {
-        service.logUsage(state.usage);
+        ctx.logUsage(state.usage);
         StreamResponse done = StreamResponse.of(ResponseType.ANSWER, "", true);
         done.setToolCalls(state.buildOrderedToolCalls());
         done.setUsage(state.usage);
@@ -348,7 +348,7 @@ final class RemoteApiStreamOps {
             return;
         }
         for (JsonNode rawToolCall : toolCalls) {
-            Map<String, JsonNode> metadata = service.adapter().extractToolCallMetadata(rawToolCall);
+            Map<String, JsonNode> metadata = ctx.adapter().extractToolCallMetadata(rawToolCall);
             if (metadata == null || metadata.isEmpty()) {
                 continue;
             }

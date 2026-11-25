@@ -29,7 +29,6 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.regex.Pattern;
@@ -106,16 +105,19 @@ public class RemoteApiChat implements LlmChatClient {
     private final ThinkingStrategy thinkingOverride;
 
     /** 响应解析协作者。 */
-    final RemoteApiResponseOps responseOps;
+    final RemoteApiResponseParser responseOps;
 
     /** 流式解析协作者。 */
-    final RemoteApiStreamOps streamOps;
+    final RemoteApiStreamParser streamOps;
 
     /** HTTP 传输协作者。 */
-    final RemoteHttpOps httpOps;
+    final RemoteApiHttpClient httpOps;
 
     /** 出站组装协作者。 */
-    final RemoteApiRequestOps requestOps;
+    /** 模型配置身份（四个协议协作者共享同一实例）。 */
+    private final RemoteApiClientContext context;
+
+    final RemoteApiRequestFactory requestOps;
 
     /**
      * 校验 baseURL（SSRF）、解析 provider、确定 baseURL 与模型名。
@@ -172,25 +174,27 @@ public class RemoteApiChat implements LlmChatClient {
         this.azureApiVersion = providerName == ProviderName.AZURE_OPEN_AI
                 ? (isBlank(apiVersion) ? DEFAULT_AZURE_API_VERSION : apiVersion)
                 : null;
-        this.requestOps = new RemoteApiRequestOps(this);
-        this.httpOps = new RemoteHttpOps(this);
-        this.streamOps = new RemoteApiStreamOps(this);
-        this.responseOps = new RemoteApiResponseOps(this);
+        this.context = new RemoteApiClientContext(() -> adapter,
+                providerName, this.modelName, this.apiKey, this.customHeaders);
+        this.requestOps = new RemoteApiRequestFactory(context);
+        this.httpOps = new RemoteApiHttpClient(context);
+        this.streamOps = new RemoteApiStreamParser(context);
+        this.responseOps = new RemoteApiResponseParser(context);
     }
 
     /**
-     * 薄委托：见 {@link RemoteApiRequestOps#convertMessages}。
+     * 薄委托：见 {@link RemoteApiRequestFactory#convertMessages}。
      */
     public List<ChatMessage> convertMessages(List<ChatMessage> messages) {
         return requestOps.convertMessages(messages);
     }
 
-    /** 薄委托：见 {@link RemoteApiRequestOps#buildChatCompletionRequest}。 */
+    /** 薄委托：见 {@link RemoteApiRequestFactory#buildChatCompletionRequest}。 */
     public ObjectNode buildChatCompletionRequest(List<ChatMessage> messages, ChatOptions opts, boolean isStream) {
         return requestOps.buildChatCompletionRequest(messages, opts, isStream);
     }
 
-    /** 薄委托：见 {@link RemoteApiRequestOps#shapedRequest}。 */
+    /** 薄委托：见 {@link RemoteApiRequestFactory#shapedRequest}。 */
     public ObjectNode shapedRequest(List<ChatMessage> messages, ChatOptions opts, boolean isStream) {
         return requestOps.shapedRequest(messages, opts, isStream);
     }
@@ -264,19 +268,19 @@ public class RemoteApiChat implements LlmChatClient {
         return RemoteApiBodyCodec.byteOrderSorted(node);
     }
 
-    /** 薄委托：传输细节见 {@link RemoteHttpOps}。 */
+    /** 薄委托：传输细节见 {@link RemoteApiHttpClient}。 */
     private HttpResponse<InputStream> sendRequest(Outbound out, Duration timeout, boolean isStream) {
         return httpOps.sendRequest(out, timeout, isStream);
     }
 
-    /** 薄委托：见 {@link RemoteHttpOps#readAll}。 */
+    /** 薄委托：见 {@link RemoteApiHttpClient#readAll}。 */
     private static String readAll(InputStream in) {
-        return RemoteHttpOps.readAll(in);
+        return RemoteApiHttpClient.readAll(in);
     }
 
-    /** 薄委托：见 {@link RemoteHttpOps#statusError}。 */
+    /** 薄委托：见 {@link RemoteApiHttpClient#statusError}。 */
     private static String statusError(HttpResponse<?> resp, String body) {
-        return RemoteHttpOps.statusError(resp, body);
+        return RemoteApiHttpClient.statusError(resp, body);
     }
     // 非流式
 
@@ -387,51 +391,42 @@ public class RemoteApiChat implements LlmChatClient {
         }
     }
 
-    /** 薄委托：SSE 消费循环见 {@link RemoteApiStreamOps#processRawHttpStream}。 */
+    /** 薄委托：SSE 消费循环见 {@link RemoteApiStreamParser#processRawHttpStream}。 */
     void processRawHttpStream(InputStream input, BlockingQueue<StreamResponse> streamChan,
                               boolean rawPath) {
         streamOps.processRawHttpStream(input, streamChan, rawPath);
     }
 
-    /** 薄委托：delta 逐块产出顺序见 {@link RemoteApiStreamOps#processStreamDelta}。 */
+    /** 薄委托：delta 逐块产出顺序见 {@link RemoteApiStreamParser#processStreamDelta}。 */
     void processStreamDelta(JsonNode choice, OpenAiStreamState state,
                             BlockingQueue<StreamResponse> streamChan, String reasoningContent)
             throws InterruptedException {
         streamOps.processStreamDelta(choice, state, streamChan, reasoningContent);
     }
 
-    /** 薄委托：见 {@link RemoteApiStreamOps#applyStreamToolCallMetadata}。 */
+    /** 薄委托：见 {@link RemoteApiStreamParser#applyStreamToolCallMetadata}。 */
     void applyStreamToolCallMetadata(JsonNode chunk, OpenAiStreamState state) {
         streamOps.applyStreamToolCallMetadata(chunk, state);
     }
-    /** 薄委托：见 {@link RemoteApiResponseOps#parseCompletionResponse}。 */
+    /** 薄委托：见 {@link RemoteApiResponseParser#parseCompletionResponse}。 */
     ChatResponse parseCompletionResponse(JsonNode resp) {
         return responseOps.parseCompletionResponse(resp);
     }
 
-    /** 薄委托：见 {@link RemoteApiResponseOps#applyCompletionToolCallMetadata}。 */
+    /** 薄委托：见 {@link RemoteApiResponseParser#applyCompletionToolCallMetadata}。 */
     void applyCompletionToolCallMetadata(JsonNode body, ChatResponse result) {
         responseOps.applyCompletionToolCallMetadata(body, result);
     }
 
-    /** 薄委托：见 {@link RemoteApiResponseOps#removeThinkingContent}。 */
+    /** 薄委托：见 {@link RemoteApiResponseParser#removeThinkingContent}。 */
     static String removeThinkingContent(String content) {
-        return RemoteApiResponseOps.removeThinkingContent(content);
+        return RemoteApiResponseParser.removeThinkingContent(content);
     }
     // 日志与访问器
 
     /** null 安全的标准用量日志行。 */
     void logUsage(TokenUsage usage) {
-        if (usage == null) {
-            return;
-        }
-        log.info("[LLM Usage] model={}, prompt_tokens={}, completion_tokens={}, total_tokens={}, "
-                        + "cached_tokens={}, cache_read_tokens={}, cache_write_tokens={}, "
-                        + "cache_miss_tokens={}, cache_hit_rate={}%, cache_reported={}, cache_status={}",
-                modelName, usage.getPromptTokens(), usage.getCompletionTokens(), usage.getTotalTokens(),
-                usage.getCachedTokens(), usage.getCacheReadTokens(), usage.getCacheWriteTokens(),
-                usage.getCacheMissTokens(), String.format(Locale.ROOT, "%.1f", usage.promptCacheHitRate()),
-                usage.isCacheReported(), usage.getCacheStatus() == null ? "" : usage.getCacheStatus().value());
+        context.logUsage(usage);
     }
 
     /** 截断 data URL 与整行长度后再落日志。 */
