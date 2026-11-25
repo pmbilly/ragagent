@@ -468,19 +468,10 @@
               <t-popconfirm v-if="isAdmin" theme="warning" :content="rotateConfirmText"
                 :confirm-btn="{ content: $t('embedPublish.ssoSecretRotate'), theme: 'danger' }"
                 :cancel-btn="{ content: $t('common.cancel') }"
-                @confirm="generateSsoSecret(drawerChannel.id, 86400)">
+                @confirm="generateSsoSecret(drawerChannel.id)">
                 <t-button size="small" variant="text" theme="danger" :loading="rotatingSso"
                   :title="$t('embedPublish.ssoSecretRotate')">
                   <t-icon name="refresh" />
-                </t-button>
-              </t-popconfirm>
-              <t-popconfirm v-if="isAdmin" theme="warning" :content="$t('embedPublish.ssoRotateRevokeConfirm')"
-                :confirm-btn="{ content: $t('embedPublish.ssoRotateRevokeOk'), theme: 'danger' }"
-                :cancel-btn="{ content: $t('common.cancel') }"
-                @confirm="generateSsoSecret(drawerChannel.id, 0)">
-                <t-button size="small" variant="text" theme="danger" :loading="rotatingSso"
-                  :title="$t('embedPublish.ssoRotateRevokeBtn')">
-                  <t-icon name="bug-report" />
                 </t-button>
               </t-popconfirm>
               <t-popconfirm v-if="isAdmin && drawerChannel.hasSsoSecretPrev" theme="warning"
@@ -1283,13 +1274,16 @@ const ssoVisible = computed(() => (form.value.authMode || 'anonymous') !== 'anon
 /** 是否已配置：以服务端标记为准，否则保存后（列表行不带明文）会误显示「未生成」。 */
 const hasSsoSecret = computed(() => Boolean(drawerChannel.value?.hasSsoSecret || ssoSecretValue.value))
 
+/** SSO 密钥标准长度（es_ 前缀 + 32 字节 base64url）；未取回明文时按该长度占位。 */
+const SSO_SECRET_PLACEHOLDER_LENGTH = 46
+
 const ssoSecretDisplay = computed(() => {
   const secret = ssoSecretValue.value
   if (secret) {
-    return revealedSso.value ? secret : '•'.repeat(Math.min(secret.length, 32))
+    // 脱敏点数与渠道密钥同规则：按实际长度全量打点
+    return revealedSso.value ? secret : '•'.repeat(secret.length)
   }
-  // 已配置但明文尚未取回（列表/详情行不带密钥）：先给等长占位，点显示再经回显端点取。
-  return hasSsoSecret.value ? '•'.repeat(16) : ''
+  return hasSsoSecret.value ? '•'.repeat(SSO_SECRET_PLACEHOLDER_LENGTH) : ''
 })
 
 /** 明文不在本地时按需回显（reveal 端点；仅 ADMIN 可达，服务端写审计）。 */
@@ -1340,10 +1334,10 @@ async function revokeSso(id: string) {
   }
 }
 
-async function generateSsoSecret(id: string, graceSeconds: number) {
+async function generateSsoSecret(id: string) {
   rotatingSso.value = true
   try {
-    const res = await rotateSsoSecret(id, graceSeconds)
+    const res = await rotateSsoSecret(id)
     ssoSecretPlain.value = res?.ssoSecret || ''
     MessagePlugin.success(t('embedPublish.ssoSecretGenerated'))
     if (res?.droppedPrevious) {
