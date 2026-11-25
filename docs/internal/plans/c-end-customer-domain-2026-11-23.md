@@ -374,7 +374,7 @@ Mattermost | ❌ | 自建站点账号体系，无扫码 |
 | `C5a` ✅ 2026-11-24 | 管理面后端 API：`GET /api/v1/customers`（分页/状态过滤）、`GET /api/v1/customers/{id}`、`PUT /api/v1/customers/{id}`（展示名/配额/启停） | **实测**：标识脱敏单测 2/2；路由 390 条无缺口；OpenAPI 快照重录；51 守卫绿 |
 | `C5b` ✅ 2026-11-24 | 前端「设置 → 工作区 → 客户管理」分区：列表（检索/状态筛选/总数）、启停 switch、配额与显示名编辑、删除二次确认（提示同步清记忆） | **实测**：分区登记进 navItems/navGroups/canSeeSection（`customers: admin`）；`settingsNavGroups` 守卫通过；7 语言包各补 21 键、`localeKeyAudit` 键对齐通过；根测试 837/837；console build 绿；前端契约键基线 49 无新增 |
 | `C5c` ✅ 2026-11-24 | 删除客户 + 记忆硬删：`DELETE /api/v1/customers/{id}`，先擦记忆再软删客户（擦除失败则客户保留可重试）；擦除覆盖条目 → 向量 → 主题 → 文档亲和度 → 主体行 | **实测**：擦除端口 `customer.api.CustomerMemoryErasurePort` + 记忆域适配器；隔离守卫 M2 放行 `customer.api`（其余 customer 包仍禁），红态探针：记忆域 import `customer.service` → 红，还原 → 绿；记忆/客户测试 **187/187**；51 守卫绿 |
-| `C5d` | 端点级金片：带 `customerToken` 的 `exchange`、`identify` | 金片新增并签字；匿名路径零变化 |
+| `C5d` ✅ 2026-11-25 | 端点级金片：带 `customerToken` 的 `exchange` + 登录改归/当前身份面（claim/viewer/exchange-customer 共 9 份，见 [embed-login-mode-sso-remediation-2026-11-24.md](embed-login-mode-sso-remediation-2026-11-24.md) L2/L4）；`identify` 端点在 L4 被移除（与 exchange 重复） | 金片新增并签字（1364）；匿名路径行为零变化（响应值零变化，仅金片所在渠道 authMode 变 upgradeable 的键值如实更新） |
 
 **每批边界**：不改 `users` 语义、不改现有 embed 未登录契约、不动后台 JWT 链。
 
