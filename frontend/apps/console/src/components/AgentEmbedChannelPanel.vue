@@ -360,7 +360,6 @@
                 </p>
               </div>
             </div>
-            <p class="snippet-scenario">{{ snippetScenarioHint }}</p>
             <p v-if="credMode === 'secure'" class="snippet-note snippet-note--ok">
               {{ $t('embedPublish.secureTokenNote') }}
             </p>
@@ -395,7 +394,7 @@
               <t-tabs v-model="secureServerLangTab" class="snippet-tabs server-lang-tabs">
                 <t-tab-panel value="page" :label="$t('embedPublish.tabServerPage')" />
                 <t-tab-panel value="node" :label="$t('embedPublish.tabServerNode')" />
-                <t-tab-panel value="go" :label="$t('embedPublish.tabServerGo')" />
+                <t-tab-panel value="java" :label="$t('embedPublish.tabServerJava')" />
               </t-tabs>
               <div class="code-panel">
                 <div class="code-panel__toolbar">
@@ -528,7 +527,7 @@ import {
   buildSecureIframeSnippet,
   buildSecureServerNodeExample,
   buildSecureHostPageExample,
-  buildSecureServerGoExample,
+  buildSecureServerJavaExample,
   getEmbedChannelStats,
   clearEmbedStoredChatSession,
   clearEmbedStoredChatSessionIfAgentMismatch,
@@ -580,7 +579,7 @@ const originsError = ref('')
  *  登录模式非 anonymous 时公开凭据置灰（服务端同样拒绝，见 EmbedAccessPolicy）。 */
 const embedFormMode = ref<'floating' | 'inline'>('floating')
 const credMode = ref<'public' | 'secure'>('public')
-const secureServerLangTab = ref<'page' | 'node' | 'go'>('page')
+const secureServerLangTab = ref<'page' | 'node' | 'java'>('page')
 const sessionStats = ref<Record<string, number>>({})
 const agents = ref<CustomAgent[]>([])
 const createAgentId = ref('')
@@ -950,15 +949,15 @@ const secureServerExample = computed(() => {
   if (secureServerLangTab.value === 'page') {
     return buildSecureHostPageExample(ch.id)
   }
-  return secureServerLangTab.value === 'go'
-    ? buildSecureServerGoExample(ch.id)
+  return secureServerLangTab.value === 'java'
+    ? buildSecureServerJavaExample(ch.id)
     : buildSecureServerNodeExample(ch.id)
 })
 
 const secureServerCodeLabel = computed(() => {
   if (secureServerLangTab.value === 'page') return t('embedPublish.tabServerPage')
-  return secureServerLangTab.value === 'go'
-    ? t('embedPublish.tabServerGo')
+  return secureServerLangTab.value === 'java'
+    ? t('embedPublish.tabServerJava')
     : t('embedPublish.tabServerNode')
 })
 
@@ -969,16 +968,6 @@ const drawerSnippet = computed(() => {
   return embedFormMode.value === 'inline' ? iframeSnippet(ch) : widgetSnippet(ch)
 })
 
-const snippetScenarioHint = computed(() => {
-  if (credMode.value === 'secure') {
-    return embedFormMode.value === 'inline'
-      ? t('embedPublish.embedSecureInlineDesc')
-      : t('embedPublish.embedSecureDesc')
-  }
-  return embedFormMode.value === 'inline'
-    ? t('embedPublish.embedIframeDesc')
-    : t('embedPublish.embedWidgetDesc')
-})
 
 /** 登录模式非 anonymous（新表单按当前选择、编辑按渠道值）：公开凭据不可用。 */
 const identityModeSelected = computed(() =>
@@ -1750,13 +1739,6 @@ const toggleEnabled = async (ch: EmbedChannel, enabled: boolean) => {
 
 .server-lang-tabs {
   margin-top: 4px;
-}
-
-.snippet-scenario {
-  margin: 0 0 8px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--td-text-color-secondary);
 }
 
 .snippet-note {
