@@ -30,7 +30,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { sanitizeHTML } from '../../../../utils/security.ts';
-import { highlightText, highlightRegex } from '../../../../components/GlobalCommandPalette/useHighlight.ts';
+import { highlightText, highlightRegex } from '../../../../utils/highlightText.ts';
 import { cleanContent } from './contentClean';
 
 interface ChunkContent {

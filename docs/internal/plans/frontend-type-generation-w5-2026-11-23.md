@@ -1,5 +1,7 @@
 # W5 前端类型生成——执行计划
 
+> **2026-11-26 更新**：试点已撤。`packages/api-client` 与 `apps/console/src/api/generated.ts` 无真实消费方，漂移门也未接 CI，已整体删除；后端契约仍由 W2 OpenAPI 快照门守护。待有真实域迁移需求时按本方案重建。
+
 - **日期**：2026-11-23　**状态**：执行中（包骨架/schema 生成已完成；typecheck 与单测待修绿）
 - **上游**：蓝图计划1 Task 12（`docs/blueprint/plans/2026-11-10-rebuild-01-skeleton-and-safety-net.md` §Task 12）；W2 已产出的 OpenAPI 快照门（`OpenApiExportTest` + `openapi-snapshot.json`）
 - **前置事实**：frontend 单包（name `knowledage-base`，**无 workspaces**）；`frontend/src/api` 31 文件 8072 行、266 个手写 `interface/type`；springdoc 已产 `backend/app/target/openapi.json`（300 路径 / 242 schema）
