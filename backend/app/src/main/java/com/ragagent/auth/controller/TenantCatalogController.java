@@ -59,13 +59,13 @@ public class TenantCatalogController {
     final ObjectMapper springMapper;
 
     /** 创建租户协作者。 */
-    final TenantCreateOps createOps;
+    final TenantCreationService creationService;
 
     /** tenants CRUD 协作者。 */
-    final TenantCrudOps crudOps;
+    final TenantManagementService managementService;
 
     /** KV 配置分发协作者。 */
-    final TenantConfigOps configOps;
+    final TenantConfigurationService configurationService;
 
     public TenantCatalogController(TenantService tenantService,
                                    TenantMemberService memberService,
@@ -87,23 +87,23 @@ public class TenantCatalogController {
         this.ssrfGuard = ssrfGuard;
         this.storageAllowList = storageAllowList;
         this.springMapper = springMapper;
-        this.createOps = new TenantCreateOps(tenantService, memberService, userService,
+        this.creationService = new TenantCreationService(tenantService, memberService, userService,
                 systemSettingService, apiKeyAdmin, tenantProperties, springMapper);
-        this.crudOps = new TenantCrudOps(tenantService);
-        this.configOps = new TenantConfigOps(tenantService, knowledgeProvisioner, ssrfGuard);
+        this.managementService = new TenantManagementService(tenantService);
+        this.configurationService = new TenantConfigurationService(tenantService, knowledgeProvisioner, ssrfGuard);
     }
 
 
     @PostMapping("/api/v1/tenants")
     public ResponseEntity<?> createTenant(
             @RequestBody(required = false) String rawBody) {
-        return createOps.createTenant(rawBody);
+        return creationService.createTenant(rawBody);
     }
 
 
     @GetMapping("/api/v1/tenants")
     public Map<String, Object> listTenants() {
-        return crudOps.listTenants();
+        return managementService.listTenants();
     }
 
     /** GET /tenants/search —— 分页 + keyword/tenantId（裸分页形态 {items,total,page,pageSize}）。 */
@@ -131,30 +131,30 @@ public class TenantCatalogController {
 
     @GetMapping("/api/v1/tenants/{id}")
     public Object getTenant(@PathVariable("id") String id) {
-        return crudOps.getTenant(id);
+        return managementService.getTenant(id);
     }
 
     @PutMapping("/api/v1/tenants/{id}")
     public Object updateTenant(@PathVariable("id") String id,
                                             @RequestBody(required = false) String rawBody) {
-        return crudOps.updateTenant(id, rawBody);
+        return managementService.updateTenant(id, rawBody);
     }
 
     @DeleteMapping("/api/v1/tenants/{id}")
     public Object deleteTenant(@PathVariable("id") String id) {
-        return crudOps.deleteTenant(id);
+        return managementService.deleteTenant(id);
     }
 
     @GetMapping("/api/v1/tenants/kv/{key}")
     public Object getTenantKV(@PathVariable String key,
                               jakarta.servlet.http.HttpServletRequest request) {
-        return configOps.getTenantKV(key, request);
+        return configurationService.getTenantKV(key, request);
     }
 
     @PutMapping("/api/v1/tenants/kv/{key}")
     public Object updateTenantKV(@PathVariable String key,
                                  @RequestBody(required = false) String rawBody) {
-        return configOps.updateTenantKV(key, rawBody);
+        return configurationService.updateTenantKV(key, rawBody);
     }
 
 }

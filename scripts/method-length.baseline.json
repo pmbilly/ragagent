@@ -115,7 +115,7 @@
       "lines": 151,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCreateOps.java#createTenant": {
+    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java#createTenant": {
       "lines": 135,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },

@@ -9,7 +9,7 @@ import com.ragagent.auth.apikey.controller.filter.AllowFileServeAPIKeyIntercepto
 import com.ragagent.auth.apikey.controller.filter.DenyAPIKeyPrincipalInterceptor;
 import com.ragagent.auth.apikey.service.TenantAPIKeyService;
 import com.ragagent.auth.controller.filter.AuthFilter;
-import com.ragagent.auth.controller.filter.WsAuthSupport;
+import com.ragagent.auth.controller.filter.WsAuthService;
 import com.ragagent.auth.service.UserService;
 import com.ragagent.auth.system.service.DeploymentCapabilitiesHolder;
 import com.ragagent.config.route.RoutePolicyInterceptor;
@@ -116,11 +116,11 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
     /** 认证过滤器（全局，覆盖 /*）。JWT 认证装配链在
-     *  {@link com.ragagent.auth.controller.filter.WsAuthSupport}（@Component），
+     *  {@link com.ragagent.auth.controller.filter.WsAuthService}（@Component），
      *  本过滤器只组装三通道分派。 */
     @Bean
     public FilterRegistrationBean<AuthFilter> authFilter(UserService userService,
-                                                         WsAuthSupport wsAuthSupport,
+                                                         WsAuthService wsAuthSupport,
                                                          APIKeyAuthChannel apiKeyAuthChannel) {
         FilterRegistrationBean<AuthFilter> bean =
                 new FilterRegistrationBean<>(new AuthFilter(userService, wsAuthSupport,

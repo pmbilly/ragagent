@@ -21,11 +21,11 @@ import org.springframework.web.bind.annotation.RequestBody;
  * updateTenantRequest 的手写绑定（legacy 绑定错误文案）。
  * 持门面回引取 tenantService。
  */
-final class TenantCrudOps {
+final class TenantManagementService {
 
     private final TenantService tenantService;
 
-    TenantCrudOps(TenantService tenantService) {
+    TenantManagementService(TenantService tenantService) {
         this.tenantService = tenantService;
     }
 
@@ -70,14 +70,14 @@ final class TenantCrudOps {
         // 注意：绑定（400 语义层）先于租户加载
 
         if (req.name != null) {
-            String trimmed = TenantBindSupport.trimGo(req.name);
+            String trimmed = TenantRequestValidator.trimGo(req.name);
             if (trimmed.isEmpty()) {
                 throw new BizException(AppError.validation("name cannot be blank"));
             }
             existing.setName(trimmed);
         }
         if (req.description != null) {
-            existing.setDescription(TenantBindSupport.trimGo(req.description));
+            existing.setDescription(TenantRequestValidator.trimGo(req.description));
         }
 
         try {
@@ -106,28 +106,28 @@ final class TenantCrudOps {
      */
     private UpdateTenantRequest bindUpdateTenantRequest(String rawBody) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw TenantBindSupport.invalidParams("Invalid request data", JsonBodyErrors.EMPTY_BODY);
+            throw TenantRequestValidator.invalidParams("Invalid request data", JsonBodyErrors.EMPTY_BODY);
         }
         com.fasterxml.jackson.databind.JsonNode root;
         try {
-            root = TenantBindSupport.MAPPER.readTree(rawBody);
+            root = TenantRequestValidator.MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw TenantBindSupport.invalidParams("Invalid request data",
+            throw TenantRequestValidator.invalidParams("Invalid request data",
                     e.getMessage());
         }
         if (root == null || !root.isObject()) {
             if (root == null || root.isNull()) {
                 return new UpdateTenantRequest();
             }
-            throw TenantBindSupport.invalidParams("Invalid request data",
+            throw TenantRequestValidator.invalidParams("Invalid request data",
                     ToolJson.expectedObjectMessage(root));
         }
-        String typeError = TenantBindSupport.stringFieldTypeError(root, "name");
+        String typeError = TenantRequestValidator.stringFieldTypeError(root, "name");
         if (typeError == null) {
-            typeError = TenantBindSupport.stringFieldTypeError(root, "description");
+            typeError = TenantRequestValidator.stringFieldTypeError(root, "description");
         }
         if (typeError != null) {
-            throw TenantBindSupport.invalidParams("Invalid request data", typeError);
+            throw TenantRequestValidator.invalidParams("Invalid request data", typeError);
         }
         UpdateTenantRequest req = new UpdateTenantRequest();
         req.name = root.get("name") == null || root.get("name").isNull() ? null : root.get("name").asText();
@@ -137,16 +137,16 @@ final class TenantCrudOps {
         if (req.name != null) {
             int len = req.name.codePointCount(0, req.name.length());
             if (len < 1) {
-                errors.add(TenantBindSupport.bindingError("Name", "min"));
+                errors.add(TenantRequestValidator.bindingError("Name", "min"));
             } else if (len > 128) {
-                errors.add(TenantBindSupport.bindingError("Name", "max"));
+                errors.add(TenantRequestValidator.bindingError("Name", "max"));
             }
         }
         if (req.description != null && req.description.codePointCount(0, req.description.length()) > 512) {
-            errors.add(TenantBindSupport.bindingError("Description", "max"));
+            errors.add(TenantRequestValidator.bindingError("Description", "max"));
         }
         if (!errors.isEmpty()) {
-            throw TenantBindSupport.invalidParams("Invalid request data", String.join("\n", errors));
+            throw TenantRequestValidator.invalidParams("Invalid request data", String.join("\n", errors));
         }
         return req;
     }

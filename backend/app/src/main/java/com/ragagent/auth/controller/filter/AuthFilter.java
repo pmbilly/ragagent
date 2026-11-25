@@ -25,7 +25,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * 通道顺序（严格固定）：
  *  1. OPTIONS 预检 / noAuthAPI 白名单 → 直接放行
  *  2. Bearer JWT → UserService.validateToken；成功走 authenticateJWTUser
- *     （空间解析 → TENANT_REQUIRED/角色解析，委托 {@link WsAuthSupport}）；失败不立即拒绝，继续通道 3
+ *     （空间解析 → TENANT_REQUIRED/角色解析，委托 {@link WsAuthService}）；失败不立即拒绝，继续通道 3
  *  3. X-API-Key → TenantAPIKeyService 全量接线（APIKeyAuthChannel）：
  *     租户/平台 Key 鉴权 + 作用域注入
  *  全部未命中 → 401（bearerPresented 决定消息区分"未登录"与"登录态过期"）
@@ -34,7 +34,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * 未匹配 controller 的放行请求由 DispatcherServlet 返回 404（端点随模块补齐）。
  *
  * JWT 认证装配链（attach/authenticate/tenant 解析/角色装配）已抽至
- * {@link WsAuthSupport}——本过滤器不是 Spring bean（WebConfig 里 new 进
+ * {@link WsAuthService}——本过滤器不是 Spring bean（WebConfig 里 new 进
  * FilterRegistrationBean），而 SandboxTerminalController 需要注入同一能力。
  */
 public class AuthFilter extends OncePerRequestFilter {
@@ -59,11 +59,11 @@ public class AuthFilter extends OncePerRequestFilter {
             Map.entry("/api/v1/files/presigned", Set.of("GET", "HEAD")));
 
     private final UserService userService;
-    private final WsAuthSupport wsAuthSupport;
+    private final WsAuthService wsAuthSupport;
     private final APIKeyAuthChannel apiKeyAuthChannel;
 
     public AuthFilter(UserService userService,
-                      WsAuthSupport wsAuthSupport,
+                      WsAuthService wsAuthSupport,
                       APIKeyAuthChannel apiKeyAuthChannel) {
         this.userService = userService;
         this.wsAuthSupport = wsAuthSupport;
@@ -195,7 +195,7 @@ public class AuthFilter extends OncePerRequestFilter {
         }
 
         // 全部未命中
-        WsAuthSupport.writeUnauthorized(response, bearerPresented
+        WsAuthService.writeUnauthorized(response, bearerPresented
                 ? "Unauthorized: invalid or expired token"
                 : "Unauthorized: missing authentication");
     }
@@ -262,15 +262,15 @@ public class AuthFilter extends OncePerRequestFilter {
 
     /** 401 响应体：{"error":"Unauthorized: ..."} */
     static void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
-        WsAuthSupport.writeUnauthorized(response, message);
+        WsAuthService.writeUnauthorized(response, message);
     }
 
     static void writePlainError(HttpServletResponse response, int status, String message) throws IOException {
-        WsAuthSupport.writePlainError(response, status, message);
+        WsAuthService.writePlainError(response, status, message);
     }
 
     static void writeJson(HttpServletResponse response, String body) throws IOException {
-        WsAuthSupport.writeJson(response, body);
+        WsAuthService.writeJson(response, body);
     }
 
     /** API-Key 契约结果的边界写出（与 Channel 原实现逐字一致）。 */

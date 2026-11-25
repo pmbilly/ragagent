@@ -31,9 +31,9 @@ import org.springframework.web.bind.annotation.RequestBody;
  * TOCTOU 复检、owner 引导与 tenantless 回填、auto_create_api_key 兼容。
  * 持门面回引取各 service 依赖（可变面归门面）。
  */
-final class TenantCreateOps {
+final class TenantCreationService {
 
-    private static final Logger log = LoggerFactory.getLogger(TenantCreateOps.class);
+    private static final Logger log = LoggerFactory.getLogger(TenantCreationService.class);
 
     private final TenantService tenantService;
     private final TenantMemberService memberService;
@@ -43,7 +43,7 @@ final class TenantCreateOps {
     private final TenantProperties tenantProperties;
     private final ObjectMapper springMapper;
 
-    TenantCreateOps(TenantService tenantService,
+    TenantCreationService(TenantService tenantService,
                     TenantMemberService memberService,
                     UserService userService,
                     SystemSettingGateway systemSettingService,
@@ -88,17 +88,17 @@ final class TenantCreateOps {
         TenantRowView tenantData;
         if (catalogManager) {
             // 超管/平台 Key：全字段兼容路径（整实体绑定）
-            tenantData = TenantBindSupport.bindBody(rawBody, TenantRowView.class, "Invalid request parameters");
+            tenantData = TenantRequestValidator.bindBody(rawBody, TenantRowView.class, "Invalid request parameters");
             if (tenantData == null) {
                 tenantData = new TenantRowView(); // body "null" → 零值对象
             }
             tenantData.setId(null); // 主键恒由 DB 生成
         } else {
-            CreateTenantRequest req = TenantBindSupport.bindBody(rawBody, CreateTenantRequest.class,
+            CreateTenantRequest req = TenantRequestValidator.bindBody(rawBody, CreateTenantRequest.class,
                     "Invalid request parameters");
             List<String> bindingErrors = validateCreateBinding(req);
             if (!bindingErrors.isEmpty()) {
-                throw TenantBindSupport.invalidParams("Invalid request parameters", String.join("\n", bindingErrors));
+                throw TenantRequestValidator.invalidParams("Invalid request parameters", String.join("\n", bindingErrors));
             }
             // 配额预检：cap>0 且 owner 计数 ≥ cap → 429
             int cap = resolveMaxOwnedTenantsPerUser();
@@ -114,8 +114,8 @@ final class TenantCreateOps {
                 }
             }
             tenantData = new TenantRowView();
-            tenantData.setName(TenantBindSupport.trimGo(req.name()));
-            tenantData.setDescription(TenantBindSupport.trimGo(req.description()));
+            tenantData.setName(TenantRequestValidator.trimGo(req.name()));
+            tenantData.setDescription(TenantRequestValidator.trimGo(req.description()));
         }
 
         // 默认配额：StorageQuota≤0 → settings 的 GB 值（≤0 再回 10）
@@ -261,18 +261,18 @@ final class TenantCreateOps {
         List<String> errors = new ArrayList<>();
         String name = req == null ? null : req.name();
         if (name == null || name.isEmpty()) {
-            errors.add(TenantBindSupport.bindingError("Name", "required"));
+            errors.add(TenantRequestValidator.bindingError("Name", "required"));
         } else {
             int len = name.codePointCount(0, name.length());
             if (len < 1) {
-                errors.add(TenantBindSupport.bindingError("Name", "min"));
+                errors.add(TenantRequestValidator.bindingError("Name", "min"));
             } else if (len > 128) {
-                errors.add(TenantBindSupport.bindingError("Name", "max"));
+                errors.add(TenantRequestValidator.bindingError("Name", "max"));
             }
         }
         String description = req == null ? null : req.description();
         if (description != null && description.codePointCount(0, description.length()) > 512) {
-            errors.add(TenantBindSupport.bindingError("Description", "max"));
+            errors.add(TenantRequestValidator.bindingError("Description", "max"));
         }
         return errors;
     }

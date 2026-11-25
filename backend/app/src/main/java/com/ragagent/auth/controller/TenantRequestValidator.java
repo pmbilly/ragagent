@@ -13,7 +13,7 @@ import com.ragagent.framework.web.RequestFields;
  * 请求绑定 mapper（EOF/语法/类型错误 → legacy 文案）、
  * validator 错误文案、Unicode trim。四簇协作者共用。
  */
-final class TenantBindSupport {
+final class TenantRequestValidator {
 
     /** 请求绑定 mapper：忽略未知字段（FAIL_ON_UNKNOWN off）；
      *  JavaTimeModule 供含 created_at 等时间字段的全路径往返 */

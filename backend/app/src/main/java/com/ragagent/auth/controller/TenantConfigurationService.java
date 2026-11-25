@@ -31,13 +31,13 @@ import org.springframework.web.bind.annotation.RequestBody;
  * 敏感 key 的 admin 门、jsonb 强类型解析与各配置段校验。
  * 持门面回引取 tenantService/ssrfGuard/storageAllowList/knowledgeProvisioner。
  */
-final class TenantConfigOps {
+final class TenantConfigurationService {
 
     private final TenantService tenantService;
     private final KnowledgeBaseProvisioner knowledgeProvisioner;
     private final SsrfGuard ssrfGuard;
 
-    TenantConfigOps(TenantService tenantService,
+    TenantConfigurationService(TenantService tenantService,
                     KnowledgeBaseProvisioner knowledgeProvisioner,
                     SsrfGuard ssrfGuard) {
         this.tenantService = tenantService;
@@ -138,7 +138,7 @@ final class TenantConfigOps {
             if (node.isNull()) {
                 return type.getDeclaredConstructor().newInstance();
             }
-            return TenantBindSupport.MAPPER.treeToValue(node, type);
+            return TenantRequestValidator.MAPPER.treeToValue(node, type);
         } catch (Exception e) {
             throw new IllegalStateException("failed to decode tenant config jsonb: " + e.getMessage(), e);
         }
@@ -161,7 +161,7 @@ final class TenantConfigOps {
     }
 
     private Object putWebSearch(String rawBody) {
-        WebSearchConfig cfg = TenantBindSupport.bindBody(rawBody, WebSearchConfig.class, "Invalid request data");
+        WebSearchConfig cfg = TenantRequestValidator.bindBody(rawBody, WebSearchConfig.class, "Invalid request data");
         if (cfg == null) {
             cfg = new WebSearchConfig();
         }
@@ -171,7 +171,7 @@ final class TenantConfigOps {
         if (merged.getMaxResults() < 1 || merged.getMaxResults() > 50) {
             throw new BizException(AppError.badRequest("max_results must be between 1 and 50"));
         }
-        tenant.setWebSearchConfig(TenantBindSupport.MAPPER.valueToTree(merged));
+        tenant.setWebSearchConfig(TenantRequestValidator.MAPPER.valueToTree(merged));
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
@@ -190,7 +190,7 @@ final class TenantConfigOps {
     }
 
     private Object putParserEngine(String rawBody) {
-        ParserEngineConfig cfg = TenantBindSupport.bindBody(rawBody, ParserEngineConfig.class, "Invalid request data");
+        ParserEngineConfig cfg = TenantRequestValidator.bindBody(rawBody, ParserEngineConfig.class, "Invalid request data");
         if (cfg == null) {
             cfg = new ParserEngineConfig();
         }
@@ -198,7 +198,7 @@ final class TenantConfigOps {
         ParserEngineConfig merged = TenantConfigRedaction.mergeParserEngine(
                 cfg, parseConfig(JsonMappers.toJsonNode(tenant.getParserEngineConfig()), ParserEngineConfig.class));
         validateParserEngineOutboundUrls(merged);
-        tenant.setParserEngineConfig(TenantBindSupport.MAPPER.valueToTree(merged));
+        tenant.setParserEngineConfig(TenantRequestValidator.MAPPER.valueToTree(merged));
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
@@ -254,7 +254,7 @@ final class TenantConfigOps {
     }
 
     private Object putChatHistory(String rawBody) {
-        ChatHistoryConfig req = TenantBindSupport.bindBody(rawBody, ChatHistoryConfig.class, "Invalid request data");
+        ChatHistoryConfig req = TenantRequestValidator.bindBody(rawBody, ChatHistoryConfig.class, "Invalid request data");
         if (req == null) {
             req = new ChatHistoryConfig();
         }
@@ -285,7 +285,7 @@ final class TenantConfigOps {
             cfg.setKnowledgeBaseId(kbId);
         }
 
-        tenant.setChatHistoryConfig(TenantBindSupport.MAPPER.valueToTree(cfg));
+        tenant.setChatHistoryConfig(TenantRequestValidator.MAPPER.valueToTree(cfg));
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
@@ -303,7 +303,7 @@ final class TenantConfigOps {
     }
 
     private Object putRetrieval(String rawBody) {
-        RetrievalConfig cfg = TenantBindSupport.bindBody(rawBody, RetrievalConfig.class, "Invalid request data");
+        RetrievalConfig cfg = TenantRequestValidator.bindBody(rawBody, RetrievalConfig.class, "Invalid request data");
         if (cfg == null) {
             cfg = new RetrievalConfig();
         }
@@ -324,7 +324,7 @@ final class TenantConfigOps {
             throw new BizException(AppError.badRequest("rerankTopK must be between 0 and 200"));
         }
         TenantRowView tenant = requireContextTenant();
-        tenant.setRetrievalConfig(TenantBindSupport.MAPPER.valueToTree(cfg));
+        tenant.setRetrievalConfig(TenantRequestValidator.MAPPER.valueToTree(cfg));
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
@@ -346,7 +346,7 @@ final class TenantConfigOps {
     }
 
     private Object putMemory(String rawBody) {
-        MemoryConfig cfg = TenantBindSupport.bindBody(rawBody, MemoryConfig.class, "Invalid request data");
+        MemoryConfig cfg = TenantRequestValidator.bindBody(rawBody, MemoryConfig.class, "Invalid request data");
         if (cfg == null) {
             cfg = new MemoryConfig();
         }
@@ -388,7 +388,7 @@ final class TenantConfigOps {
         }
         cfg.normalize();
         TenantRowView tenant = requireContextTenant();
-        tenant.setMemoryConfig(TenantBindSupport.MAPPER.valueToTree(cfg));
+        tenant.setMemoryConfig(TenantRequestValidator.MAPPER.valueToTree(cfg));
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {

@@ -31,15 +31,15 @@ import org.springframework.stereotype.Component;
  * （Bearer JWT）同样委托本类，保证两条入口的认证装配逻辑只有一份。</p>
  */
 @Component
-public class WsAuthSupport {
+public class WsAuthService {
 
-    private static final Logger log = LoggerFactory.getLogger(WsAuthSupport.class);
+    private static final Logger log = LoggerFactory.getLogger(WsAuthService.class);
 
     private final TenantService tenantService;
     private final TenantMemberService memberService;
     private final TenantProperties tenantProperties;
 
-    public WsAuthSupport(TenantService tenantService,
+    public WsAuthService(TenantService tenantService,
                          TenantMemberService memberService,
                          TenantProperties tenantProperties) {
         this.tenantService = tenantService;

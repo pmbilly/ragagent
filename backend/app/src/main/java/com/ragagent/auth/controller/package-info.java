@@ -1,7 +1,7 @@
 /**
  * auth 域控制器的 HTTP 端点与协作类（7 个协作类）。
 
- * <p><b>本包含控制器的「包私有协作类」</b>（{@code {@code AuthBindingSupport} / {@code AuthOidcOps} / {@code AuthSessionOps} / {@code TenantBindSupport} / {@code TenantConfigOps} / {@code TenantCreateOps} / {@code TenantCrudOps}}）：它们是**表现层的一部分**，不是放错位置。</p>
+ * <p><b>本包含控制器的「包私有协作类」</b>（{@code {@code AuthBindingSupport} / {@code AuthOidcOps} / {@code AuthSessionOps} / {@code TenantRequestValidator} / {@code TenantConfigurationService} / {@code TenantCreationService} / {@code TenantManagementService}}）：它们是**表现层的一部分**，不是放错位置。</p>
  *
  * <p><b>判据与证据</b>（全仓核过）：controller 包里的 25 个非控制器文件 —— 21 个直接依赖
  * Web/MVC 类型（{@code org.springframework.web} / {@code jakarta.servlet} / {@code com.ragagent.framework.web}）；
