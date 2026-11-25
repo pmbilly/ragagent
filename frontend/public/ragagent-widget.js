@@ -264,6 +264,7 @@
         if (!e.data || e.data.source !== EMBED_SOURCE) return;
         if (e.data.channel_id && e.data.channel_id !== channelId) return;
         if (e.data.type === 'bootstrap_request') provideToken();
+        if (e.data.type === 'login_requested') emit('login_requested', { channelId: channelId });
       };
       global.addEventListener('message', messageRelay);
       if (iframe) { /* unreachable in this mode */ }
@@ -585,6 +586,10 @@
             sessionId: e.data.session_id,
             content: e.data.content,
           });
+          break;
+        case 'login_requested':
+          // required mode: the anonymous visitor tapped "Sign in" inside the widget
+          emit('login_requested', { channelId: channelId });
           break;
         default:
           break;

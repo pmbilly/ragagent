@@ -48,3 +48,8 @@ test('取票失败分类事件：401 -> login_required，其余 -> token_error�
   assert.match(widgetSource, /type: status === 401 \? 'login_required' : 'token_error',/)
   assert.match(widgetSource, /type: 'identity_reset',/)
 })
+
+test('身份模式事件：挂件的 login_requested 以装载器事件转发给宿主（浮窗与只递票两条路径）', () => {
+  assert.match(widgetSource, /emit\('login_requested', \{ channelId: channelId \}\)/)
+  assert.match(widgetSource, /e\.data\.type === 'login_requested'\) emit\('login_requested'/)
+})
