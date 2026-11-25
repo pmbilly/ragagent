@@ -8,7 +8,6 @@ import com.ragagent.memory.api.MemoryRecall;
 import com.ragagent.memory.api.MemoryRetrievalContext;
 import com.ragagent.memory.config.MemorySettings;
 import com.ragagent.memory.domain.MemoryExtractPayload;
-import com.ragagent.memory.domain.MemoryTopicStat;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.scope.MemoryScope;
 import com.ragagent.memory.dto.MemoryDocAffinity;
@@ -18,7 +17,6 @@ import com.ragagent.memory.dto.MemoryTopicView;
 import com.ragagent.memory.repository.MemoryRepository;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -36,9 +34,10 @@ import org.springframework.stereotype.Service;
  *   <li>话题解析 → {@link MemoryTopicResolver}</li>
  *   <li>后台蒸馏与整仓回顾 → {@link MemoryExtractionService} /
  *       {@link MemoryConsolidationService}</li>
+ *   <li>用量回写 → {@link MemoryUsageWriter}</li>
  * </ul>
  * <p>它们都是同一个包里的兄弟类，靠<b>包级可见性</b>调用本类里的写路径
- * （{@code write*} / {@code rebuildBlock} / {@code enforceCapacity} / {@code observeTopics}）
+ * （{@code write*} / {@code rebuildBlock} / {@code observeTopics}）
  * ——用同一个包保住那个边界，
  * 而不是把它们开成 public 让 handler 也能绕过写路径。</p>
  *
@@ -82,6 +81,9 @@ public class MemoryService {
     /** 召回装配协作者（构造期装配）。 */
     final MemoryRecallOps recallOps;
 
+    /** 用量回写（召回与搜索共享同一实例）。 */
+    final MemoryUsageWriter usageWriter;
+
     public MemoryService(MemoryRepository repo,
                          TenantConfigLookup tenantService,
                          MemoryVectorService vectorService,
@@ -92,9 +94,11 @@ public class MemoryService {
         this.scopeGate = new MemoryScopeGate(repo, tenantService);
         this.writePipeline = new MemoryWritePipeline(repo, vectorService);
         this.extractionModelResolver = new MemoryExtractionModelResolver(modelResolver);
-        this.catalogOps = new MemoryCatalogOps(this);
-        this.insightOps = new MemoryInsightOps(this);
-        this.recallOps = new MemoryRecallOps(this);
+        this.usageWriter = new MemoryUsageWriter(repo);
+        this.catalogOps = new MemoryCatalogOps(repo, scopeGate, writePipeline, vectorService);
+        this.insightOps = new MemoryInsightOps(repo, scopeGate, recallSelector, topicResolver,
+                extractionModelResolver, usageWriter, catalogOps);
+        this.recallOps = new MemoryRecallOps(repo, scopeGate, recallSelector, usageWriter);
         this.tenantService = tenantService;
         this.vectorService = vectorService;
         this.recallSelector = recallSelector;
@@ -103,53 +107,8 @@ public class MemoryService {
     }
 
     /** 实现随协作者。 */
-    boolean topicWasForgotten(MemoryScope scope, String... labels) {
-        return catalogOps.topicWasForgotten(scope, labels);
-    }
-
-    /** 实现随协作者。 */
-    void tombstoneTopic(MemoryScope scope, MemoryTopicStat stat) {
-        catalogOps.tombstoneTopic(scope, stat);
-    }
-
-    /** 实现随协作者。 */
     List<String> observeTopics(MemoryScope scope, MemoryConfig cfg, String modelId, List<String> topics, MemoryRunBudget budget) {
         return insightOps.observeTopics(scope, cfg, modelId, topics, budget);
-    }
-
-    /** 实现随协作者。 */
-    void tombstoneEverything(MemoryScope scope) {
-        catalogOps.tombstoneEverything(scope);
-    }
-
-    /** 实现随协作者。 */
-    void renameInterestItem(MemoryScope scope, String oldLabel, String newLabel) {
-        catalogOps.renameInterestItem(scope, oldLabel, newLabel);
-    }
-
-    /** 实现随协作者。 */
-    int topicAliasCount(MemoryScope scope, String key) {
-        return catalogOps.topicAliasCount(scope, key);
-    }
-
-    /** 实现随协作者。 */
-    void invalidateInterestEmbedding(MemoryScope scope, String topic) {
-        catalogOps.invalidateInterestEmbedding(scope, topic);
-    }
-
-    /** 实现随协作者。 */
-    String[] renameTopic(MemoryScope scope, MemoryTopicStat stat, String newLabel, String currentKey) {
-        return catalogOps.renameTopic(scope, stat, newLabel, currentKey);
-    }
-
-    /** 实现随协作者。 */
-    MemoryTopicStat unpromotedTopic(MemoryScope scope, String id) {
-        return catalogOps.unpromotedTopic(scope, id);
-    }
-
-    /** 实现随协作者。 */
-    List<String> topDocumentTitles(MemoryScope scope) {
-        return insightOps.topDocumentTitles(scope);
     }
 
     // ── 记忆管理器/检索侧：实现随协作者（MemoryCatalogOps / MemoryInsightOps） ──
@@ -336,35 +295,6 @@ public class MemoryService {
         return recallOps.recall(query);
     }
 
-    /**
- * 记下使用情况，但不给请求的关键路径增加一次写。
- *
- * <p>它跑在异步线程上，HTTP handler 返回之后仍然活着。
- * 注意它<b>只</b>用显式传进去的 scope，
- * 不读 {@code TenantContext}——跨线程读 ThreadLocal 正是 禁止的。</p>
- */
-    void touchAsync(MemoryScope scope, List<MemoryItem> items) {
-        if (items == null || items.isEmpty()) {
-            return;
-        }
-        List<String> ids = new ArrayList<>(items.size());
-        for (MemoryItem item : items) {
-            if (item != null) {
-                ids.add(item.getId());
-            }
-        }
-        if (ids.isEmpty()) {
-            return;
-        }
-        Thread.ofVirtual().name("memory-touch").start(() -> {
-            try {
-                repo.touchUsed(scope, ids);
-            } catch (RuntimeException e) {
-                log.warn("memory: touch used failed", e);
-            }
-        });
-    }
-
     // 写入路径（唯一的插入口）
 
     /**
@@ -391,11 +321,6 @@ public class MemoryService {
     /** 立刻生效还是等确认；规则见 {@link MemoryWritePipeline#statusForWrite}。 */
     static String statusForWrite(MemoryItem item) {
         return MemoryWritePipeline.statusForWrite(item);
-    }
-
-    /** 容量维护；实现见 {@link MemoryWritePipeline#enforceCapacity}。 */
-    void enforceCapacity(MemoryScope scope, MemoryConfig cfg) {
-        writePipeline.enforceCapacity(scope, cfg);
     }
 
     /** 重建常驻块；实现见 {@link MemoryWritePipeline#rebuildBlock}。 */

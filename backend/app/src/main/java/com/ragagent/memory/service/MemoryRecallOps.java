@@ -9,6 +9,7 @@ import com.ragagent.memory.domain.MemoryText;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.scope.MemoryScope;
 import com.ragagent.memory.domain.scope.MemorySubject;
+import com.ragagent.memory.repository.MemoryRepository;
 import com.ragagent.memory.runtime.MemoryTrace;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -27,18 +28,23 @@ import org.slf4j.LoggerFactory;
  * 与块内命中筛选 {@code residentItemsWithinBlock}。它**永不调用模型、永不返回错误**：
  * 记忆是增强，任何失败都必须退化成一个普通回答，而不是一次失败的请求。</p>
  *
- * <p>持有 {@link MemoryService} 回引以访问仓储与共享工具（三层开关判定
- * {@code enabledScope} / {@code scopeDisableReason}、用量回写 {@code touchAsync}）；
- * 本类不得独立实例化。</p>
+ * <p>直接持有作用域判定、排序选取与用量回写，不回引 {@link MemoryService}。</p>
  */
 final class MemoryRecallOps {
 
     private static final Logger log = LoggerFactory.getLogger(MemoryRecallOps.class);
 
-    private final MemoryService service;
+    private final MemoryRepository repo;
+    private final MemoryScopeGate scopeGate;
+    private final MemoryRecallSelector recallSelector;
+    private final MemoryUsageWriter usageWriter;
 
-    MemoryRecallOps(MemoryService service) {
-        this.service = service;
+    MemoryRecallOps(MemoryRepository repo, MemoryScopeGate scopeGate,
+                    MemoryRecallSelector recallSelector, MemoryUsageWriter usageWriter) {
+        this.repo = repo;
+        this.scopeGate = scopeGate;
+        this.recallSelector = recallSelector;
+        this.usageWriter = usageWriter;
     }
 
     /**
@@ -51,9 +57,9 @@ final class MemoryRecallOps {
         MemoryTrace.Span recallSpan = MemoryTrace.start("memory.recall", Map.of(
                 "query", MemoryTrace.truncateRunes(query, MemoryRecallSelector.recallQueryPreviewRunes())));
 
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok()) {
-            String reason = service.scopeDisableReason();
+            String reason = scopeGate.evaluate().reason();
             log.info("memory: recall skipped ({})", reason);
             Map<String, Object> disabled = new LinkedHashMap<>();
             disabled.put("outcome", "disabled");
@@ -66,7 +72,7 @@ final class MemoryRecallOps {
 
         MemorySubject subject;
         try {
-            subject = service.repo.getSubject(scope);
+            subject = repo.getSubject(scope);
         } catch (RuntimeException e) {
             subject = null;
             String reason = "subject_load_failed";
@@ -81,7 +87,7 @@ final class MemoryRecallOps {
 
         List<MemoryItem> residentItems;
         try {
-            residentItems = service.repo.listActiveResident(scope, 60);
+            residentItems = repo.listActiveResident(scope, 60);
         } catch (RuntimeException e) {
             log.warn("memory: load resident items failed", e);
             residentItems = null;
@@ -109,7 +115,7 @@ final class MemoryRecallOps {
 
         List<MemoryItem> situational;
         try {
-            situational = service.repo.listActiveByKinds(scope,
+            situational = repo.listActiveByKinds(scope,
                     List.of(MemoryKinds.KIND_FACT, MemoryKinds.KIND_TASK),
                     MemoryRecallSelector.lexicalPoolSize(cfg));
         } catch (RuntimeException e) {
@@ -138,7 +144,7 @@ final class MemoryRecallOps {
                 scope.subjectId(), residentItems == null ? 0 : residentItems.size(),
                 candidates.size(), MemoryKeys.runeLength(block));
 
-        MemoryRecallSelector.Outcome outcome = service.recallSelector.selectRecallWithTrace(scope, cfg,
+        MemoryRecallSelector.Outcome outcome = recallSelector.selectRecallWithTrace(scope, cfg,
                 new MemoryRecallSelector.Selection(query, candidates,
                         List.of(MemoryKinds.KIND_FACT, MemoryKinds.KIND_TASK),
                         resident, MemoryKinds.RECALL_MAX_ITEMS, MemoryKinds.RECALL_RUNE_BUDGET));
@@ -167,7 +173,7 @@ final class MemoryRecallOps {
         List<MemoryItem> used = new ArrayList<>(residentItemsWithinBlock(standing, block));
         used.addAll(residentItemsWithinBlock(relevantInterests, block));
         used.addAll(matched);
-        service.touchAsync(scope, used);
+        usageWriter.touchAsync(scope, used);
 
         log.info("memory: recall done subject={} used={} matched={} outside_pool={} "
                         + "interest_injected={} interest_relevant={} mode={} prompt_runes={}",

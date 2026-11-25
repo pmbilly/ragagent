@@ -13,6 +13,7 @@ import com.ragagent.memory.domain.scope.MemorySubject;
 import com.ragagent.memory.dto.MemoryDocAffinity;
 import com.ragagent.memory.dto.MemoryDocView;
 import com.ragagent.memory.dto.MemoryTopicView;
+import com.ragagent.memory.repository.MemoryRepository;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,29 +25,36 @@ import org.slf4j.LoggerFactory;
  * 记忆目录的管理面：条目 CRUD、主题的晋升/改名/别名、文档视图、清空与墓碑、设置开关、
  * 确认/拒绝，以及容量重建的触发。
  *
- * <p>持有 {@link MemoryService} 回引以访问仓储与共享工具；本类不得独立实例化。</p>
+ * <p>直接持有写路径管线与作用域判定，不回引 {@link MemoryService}。</p>
  */
 final class MemoryCatalogOps {
 
     private static final Logger log = LoggerFactory.getLogger(MemoryCatalogOps.class);
 
-    private final MemoryService service;
+    private final MemoryRepository repo;
+    private final MemoryScopeGate scopeGate;
+    private final MemoryWritePipeline writePipeline;
+    private final MemoryVectorService vectorService;
 
-    MemoryCatalogOps(MemoryService service) {
-        this.service = service;
+    MemoryCatalogOps(MemoryRepository repo, MemoryScopeGate scopeGate,
+                     MemoryWritePipeline writePipeline, MemoryVectorService vectorService) {
+        this.repo = repo;
+        this.scopeGate = scopeGate;
+        this.writePipeline = writePipeline;
+        this.vectorService = vectorService;
     }
 
     /** 记忆管理器的条目列表。 */
     public PageResult<MemoryItem> listItems(String status, int limit, int offset) {
         MemoryScope scope = MemoryScopes.resolve();
-        return service.repo.listItems(scope, status, limit, offset);
+        return repo.listItems(scope, status, limit, offset);
     }
 
     /** 已计数但还没被提升的主体的视图。 */
     public PageResult<MemoryTopicView> listTopics(int limit, int offset) {
         MemoryScope scope = MemoryScopes.resolve();
-        PageResult<MemoryTopicStat> page = service.repo.listUnpromotedTopics(scope, limit, offset);
-        int threshold = service.workspaceConfig(scope.tenantId()).effectiveInterestThreshold();
+        PageResult<MemoryTopicStat> page = repo.listUnpromotedTopics(scope, limit, offset);
+        int threshold = scopeGate.workspaceConfig(scope.tenantId()).effectiveInterestThreshold();
         List<MemoryTopicView> views = new ArrayList<>(page.items().size());
         for (MemoryTopicStat stat : page.items()) {
             MemoryTopicView view = MemoryTopicView.fromStat(stat, threshold);
@@ -65,7 +73,7 @@ final class MemoryCatalogOps {
      * 那条注释同一个理由。</p>
      */
     MemoryTopicStat unpromotedTopic(MemoryScope scope, String id) {
-        MemoryTopicStat stat = service.repo.topicById(scope, id);
+        MemoryTopicStat stat = repo.topicById(scope, id);
         if (stat == null || stat.getPromotedAt() != null) {
             throw new MemoryScopeExceptions.ItemNotFound();
         }
@@ -74,7 +82,7 @@ final class MemoryCatalogOps {
 
     /** 把一个被计数的主体立刻变成兴趣，不再等剩余命中数。 */
     public MemoryItem promoteTopic(String id) {
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok()) {
             throw new MemoryScopeExceptions.Disabled();
         }
@@ -85,13 +93,43 @@ final class MemoryCatalogOps {
         item.setContent(stat.getTopic());
         item.setImportance(3);
         item.setOrigin(MemoryKinds.ORIGIN_MANUAL);
-        MemoryItem created = service.write(state.scope(), state.cfg(), item);
+        MemoryItem created = writePipeline.write(state.scope(), state.cfg(), item);
         try {
-            service.repo.markTopicPromoted(state.scope(), stat.getNormalizedKey());
+            repo.markTopicPromoted(state.scope(), stat.getNormalizedKey());
         } catch (RuntimeException e) {
             log.warn("memory: mark topic promoted failed", e);
         }
         return created;
+    }
+
+    /**
+     * 把一个已到阈值的主体落成抽取来的兴趣条目，并记下提升状态。
+     *
+     * <p>主题观察（{@link MemoryInsightOps}）在阈值到达时走到这里；
+     * 写入失败不改变主体本身的提升标记——观察侧照常上报，避免同一条
+     * 主题在下一轮被重新计数。</p>
+     */
+    void promoteInterest(MemoryScope scope, MemoryConfig cfg, String topic, String key) {
+        MemoryItem interest = new MemoryItem();
+        interest.setKind(MemoryKinds.KIND_INTEREST);
+        interest.setTopic(topic);
+        interest.setContent(topic);
+        interest.setImportance(3);
+        interest.setOrigin(MemoryKinds.ORIGIN_EXTRACTED);
+        try {
+            writePipeline.write(scope, cfg, interest);
+        } catch (MemoryScopeExceptions.PreviouslyForgotten e) {
+            // 用户忘过一次的主题不该在之后每一个问题上重新自我提议。
+        } catch (MemoryScopeExceptions.SensitiveContent e) {
+            // 同上：不算失败。
+        } catch (RuntimeException e) {
+            log.warn("memory: promote interest failed", e);
+        }
+        try {
+            repo.markTopicPromoted(scope, key);
+        } catch (RuntimeException e) {
+            log.warn("memory: mark topic promoted failed", e);
+        }
     }
 
     /**
@@ -102,13 +140,13 @@ final class MemoryCatalogOps {
         MemoryScope scope = MemoryScopes.resolve();
         MemoryTopicStat stat = unpromotedTopic(scope, id);
         tombstoneTopic(scope, stat);
-        service.repo.deleteTopic(scope, id);
+        repo.deleteTopic(scope, id);
     }
 
     /** 当作习惯被引用过足够多次的文档。 */
     public PageResult<MemoryDocView> listDocuments(int limit, int offset) {
         MemoryScope scope = MemoryScopes.resolve();
-        PageResult<MemoryDocAffinity> page = service.repo.listFamiliarDocs(
+        PageResult<MemoryDocAffinity> page = repo.listFamiliarDocs(
                 scope, MemoryConfig.MEMORY_DOC_AFFINITY_MIN_HITS, limit, offset);
         List<MemoryDocView> views = new ArrayList<>(page.items().size());
         for (MemoryDocAffinity row : page.items()) {
@@ -123,10 +161,10 @@ final class MemoryCatalogOps {
     /** 不再把某个文档当个人检索信号。 */
     public void deleteDocument(String id) {
         MemoryScope scope = MemoryScopes.resolve();
-        if (service.repo.docAffinityById(scope, id) == null) {
+        if (repo.docAffinityById(scope, id) == null) {
             throw new MemoryScopeExceptions.ItemNotFound();
         }
-        service.repo.deleteDocAffinity(scope, id);
+        repo.deleteDocAffinity(scope, id);
     }
 
     /**
@@ -143,7 +181,7 @@ final class MemoryCatalogOps {
         }
         List<MemoryDocAffinity> rows;
         try {
-            rows = service.repo.topDocAffinity(scope, 200);
+            rows = repo.topDocAffinity(scope, 200);
         } catch (RuntimeException e) {
             log.warn("memory: load familiar documents failed", e);
             return null;
@@ -180,7 +218,7 @@ final class MemoryCatalogOps {
             }
             boolean forgotten;
             try {
-                forgotten = service.repo.hasTombstone(scope, fingerprint);
+                forgotten = repo.hasTombstone(scope, fingerprint);
             } catch (RuntimeException e) {
                 log.warn("memory: check forgotten topic failed", e);
                 continue;
@@ -215,7 +253,7 @@ final class MemoryCatalogOps {
                 continue;
             }
             try {
-                service.repo.addTombstone(scope, stat.getTopic(), fingerprint, "");
+                repo.addTombstone(scope, stat.getTopic(), fingerprint, "");
             } catch (RuntimeException e) {
                 log.warn("memory: record topic tombstone failed", e);
             }
@@ -229,7 +267,7 @@ final class MemoryCatalogOps {
      * 抽取出来的一条，而不是并排躺着。</p>
      */
     public MemoryItem createItem(String kind, String content, int importance) {
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok()) {
             throw new MemoryScopeExceptions.Disabled();
         }
@@ -244,7 +282,7 @@ final class MemoryCatalogOps {
         item.setContent(content);
         item.setImportance(importance);
         item.setOrigin(MemoryKinds.ORIGIN_MANUAL);
-        return service.write(state.scope(), state.cfg(), item);
+        return writePipeline.write(state.scope(), state.cfg(), item);
     }
 
     /**
@@ -253,7 +291,7 @@ final class MemoryCatalogOps {
      */
     public MemoryItem updateItem(String id, String content, int importance) {
         MemoryScope scope = MemoryScopes.resolve();
-        MemoryItem existing = service.repo.getItem(scope, id);
+        MemoryItem existing = repo.getItem(scope, id);
         if (existing == null) {
             throw new MemoryScopeExceptions.ItemNotFound();
         }
@@ -272,10 +310,10 @@ final class MemoryCatalogOps {
         // 而复用主题正是让这条更正能够取代未来某次抽取的原因。
         String normalizedKey = MemoryKeys.itemKey(existing.getTopic(), sanitized);
         int clamped = MemoryText.clampImportance(importance);
-        service.repo.updateItemContent(scope, id, sanitized, normalizedKey, clamped);
-    service.rebuildBlock(scope);
-        MemoryItem updated = service.repo.getItem(scope, id);
-        service.vectorService.storeItemEmbedding(scope, service.workspaceConfig(scope.tenantId()), updated);
+        repo.updateItemContent(scope, id, sanitized, normalizedKey, clamped);
+    writePipeline.rebuildBlock(scope);
+        MemoryItem updated = repo.getItem(scope, id);
+        vectorService.storeItemEmbedding(scope, scopeGate.workspaceConfig(scope.tenantId()), updated);
         return updated;
     }
 
@@ -284,20 +322,20 @@ final class MemoryCatalogOps {
      */
     public void deleteItem(String id) {
         MemoryScope scope = MemoryScopes.resolve();
-        MemoryItem existing = service.repo.getItem(scope, id);
+        MemoryItem existing = repo.getItem(scope, id);
         if (existing == null) {
             throw new MemoryScopeExceptions.ItemNotFound();
         }
         // 在删行之前先记下这次拒绝。删掉一条蒸馏马上要从同一条消息重新推导出来的记忆，
         // 正是用户"同一个东西删两次然后不再信任这个功能"的来路。
         try {
-            service.repo.addTombstone(scope, existing.getTopic(),
+            repo.addTombstone(scope, existing.getTopic(),
                     MemoryText.fingerprint(existing.getContent()), existing.getSourceMessageId());
         } catch (RuntimeException e) {
             log.warn("memory: record tombstone failed", e);
         }
-        service.repo.deleteItem(scope, id);
-    service.rebuildBlock(scope);
+        repo.deleteItem(scope, id);
+    writePipeline.rebuildBlock(scope);
     }
 
     /** 忘掉调用者记忆空间里的一切。 */
@@ -305,10 +343,10 @@ final class MemoryCatalogOps {
         MemoryScope scope = MemoryScopes.resolve();
         // 清空是对当前存着的一切的拒绝，所以它留下的墓碑与逐条删除一样。
         tombstoneEverything(scope);
-        long removed = service.repo.deleteAll(scope);
-        service.repo.deleteAllTopics(scope);
-        service.repo.deleteAllDocAffinity(scope);
-    service.rebuildBlock(scope);
+        long removed = repo.deleteAll(scope);
+        repo.deleteAllTopics(scope);
+        repo.deleteAllDocAffinity(scope);
+    writePipeline.rebuildBlock(scope);
         return removed;
     }
 
@@ -333,7 +371,7 @@ final class MemoryCatalogOps {
             }
             PageResult<MemoryItem> page;
             try {
-                page = service.repo.listItems(scope, status, budget, 0);
+                page = repo.listItems(scope, status, budget, 0);
             } catch (RuntimeException e) {
                 log.warn("memory: list {} items during clear failed", status, e);
                 continue;
@@ -343,7 +381,7 @@ final class MemoryCatalogOps {
                     continue;
                 }
                 try {
-                    service.repo.addTombstone(scope, item.getTopic(), MemoryText.fingerprint(item.getContent()),
+                    repo.addTombstone(scope, item.getTopic(), MemoryText.fingerprint(item.getContent()),
                             item.getSourceMessageId());
                 } catch (RuntimeException e) {
                     log.warn("memory: record tombstone during clear failed", e);
@@ -356,7 +394,7 @@ final class MemoryCatalogOps {
     /** 设置界面渲染的那个合并视图。 */
     public MemorySettings getSettings() {
         MemoryScope scope = MemoryScopes.resolve();
-        MemoryConfig cfg = service.workspaceConfig(scope.tenantId());
+        MemoryConfig cfg = scopeGate.workspaceConfig(scope.tenantId());
         MemorySettings settings = new MemorySettings();
         settings.setWorkspaceEnabled(cfg.memoryEnabled());
         settings.setUserEnabled(true);
@@ -365,13 +403,13 @@ final class MemoryCatalogOps {
         if (settings.getWriteMode().isEmpty()) {
             settings.setWriteMode(MemoryConfig.WRITE_MODE_EXPLICIT_ONLY);
         }
-        MemorySubject subject = service.repo.getSubject(scope);
+        MemorySubject subject = repo.getSubject(scope);
         if (subject != null) {
             settings.setUserEnabled(subject.isEnabled());
             settings.setItemCount(subject.getItemCount());
         }
         try {
-            settings.setItemCount((int) service.repo.countActive(scope));
+            settings.setItemCount((int) repo.countActive(scope));
         } catch (RuntimeException e) {
             // 计数查询失败时保留主体行上的那一份。
         }
@@ -382,20 +420,20 @@ final class MemoryCatalogOps {
     /** 翻转调用者自己的退出开关。 */
     public void setEnabled(boolean enabled) {
         MemoryScope scope = MemoryScopes.resolve();
-        service.repo.updateSubjectEnabled(scope, enabled);
+        repo.updateSubjectEnabled(scope, enabled);
     }
 
     /** 接受系统推断出来的东西，让它开始被使用。 */
     public MemoryItem confirmItem(String id) {
         MemoryScope scope = MemoryScopes.resolve();
-        MemoryItem existing = service.repo.getItem(scope, id);
+        MemoryItem existing = repo.getItem(scope, id);
         if (existing == null) {
             throw new MemoryScopeExceptions.ItemNotFound();
         }
-        service.repo.confirmPendingItem(scope, id);
-    service.enforceCapacity(scope, service.workspaceConfig(scope.tenantId()));
-    service.rebuildBlock(scope);
-        return service.repo.getItem(scope, id);
+        repo.confirmPendingItem(scope, id);
+    writePipeline.enforceCapacity(scope, scopeGate.workspaceConfig(scope.tenantId()));
+    writePipeline.rebuildBlock(scope);
+        return repo.getItem(scope, id);
     }
 
     /**
@@ -419,7 +457,7 @@ final class MemoryCatalogOps {
         String newKey = MemoryKeys.normalizeTopicKey(newLabel);
         boolean renamed;
         try {
-            renamed = service.repo.renameTopic(scope, currentKey, newKey, newLabel);
+            renamed = repo.renameTopic(scope, currentKey, newKey, newLabel);
         } catch (RuntimeException e) {
             log.warn("memory: rename topic {} failed", stat.getTopic(), e);
             return new String[]{stat.getTopic(), currentKey};
@@ -441,7 +479,7 @@ final class MemoryCatalogOps {
     void renameInterestItem(MemoryScope scope, String oldLabel, String newLabel) {
         List<MemoryItem> items;
         try {
-            items = service.repo.listActiveByKinds(scope, List.of(MemoryKinds.KIND_INTEREST), 100);
+            items = repo.listActiveByKinds(scope, List.of(MemoryKinds.KIND_INTEREST), 100);
         } catch (RuntimeException e) {
             log.warn("memory: load interests for rename failed", e);
             return;
@@ -454,7 +492,7 @@ final class MemoryCatalogOps {
                 continue;
             }
             try {
-                service.repo.updateItemContent(scope, item.getId(), newLabel,
+                repo.updateItemContent(scope, item.getId(), newLabel,
                         MemoryKeys.itemKey(newLabel, newLabel), item.getImportance());
             } catch (RuntimeException e) {
                 log.warn("memory: rename interest item failed", e);
@@ -462,11 +500,11 @@ final class MemoryCatalogOps {
             }
             // 向量里还拼着旧标签，所以语义召回会继续匹配一个这个主体已经不再用的名字。
             try {
-                service.repo.deleteItemEmbedding(scope, item.getId());
+                repo.deleteItemEmbedding(scope, item.getId());
             } catch (RuntimeException e) {
                 log.warn("memory: drop renamed interest embedding failed", e);
             }
-    service.rebuildBlock(scope);
+    writePipeline.rebuildBlock(scope);
             return;
         }
     }
@@ -475,7 +513,7 @@ final class MemoryCatalogOps {
     int topicAliasCount(MemoryScope scope, String key) {
         MemoryTopicStat stat;
         try {
-            stat = service.repo.topicByKey(scope, key);
+            stat = repo.topicByKey(scope, key);
         } catch (RuntimeException e) {
             return 0;
         }
@@ -493,7 +531,7 @@ final class MemoryCatalogOps {
     void invalidateInterestEmbedding(MemoryScope scope, String topic) {
         List<MemoryItem> items;
         try {
-            items = service.repo.listActiveByKinds(scope, List.of(MemoryKinds.KIND_INTEREST), 100);
+            items = repo.listActiveByKinds(scope, List.of(MemoryKinds.KIND_INTEREST), 100);
         } catch (RuntimeException e) {
             log.warn("memory: load interests for re-embedding failed", e);
             return;
@@ -506,7 +544,7 @@ final class MemoryCatalogOps {
                 continue;
             }
             try {
-                service.repo.deleteItemEmbedding(scope, item.getId());
+                repo.deleteItemEmbedding(scope, item.getId());
             } catch (RuntimeException e) {
                 log.warn("memory: drop interest embedding failed", e);
             }

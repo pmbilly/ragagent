@@ -10,6 +10,7 @@ import com.ragagent.memory.domain.MemoryTopicStat;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.scope.MemoryScope;
 import com.ragagent.memory.dto.MemoryDocAffinity;
+import com.ragagent.memory.repository.MemoryRepository;
 import com.ragagent.memory.runtime.MemoryTrace;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,16 +22,31 @@ import org.slf4j.LoggerFactory;
 /**
  * 记忆的检索侧：召回上下文装配、文档亲和（读写与标题聚合）、问题主题观察与搜索。
  *
- * <p>持有 {@link MemoryService} 回引以访问仓储与共享工具；本类不得独立实例化。</p>
+ * <p>直接持有作用域判定、排序选取、主题解析与目录服务，不回引 {@link MemoryService}。</p>
  */
 final class MemoryInsightOps {
 
     private static final Logger log = LoggerFactory.getLogger(MemoryInsightOps.class);
 
-    private final MemoryService service;
+    private final MemoryRepository repo;
+    private final MemoryScopeGate scopeGate;
+    private final MemoryRecallSelector recallSelector;
+    private final MemoryTopicResolver topicResolver;
+    private final MemoryExtractionModelResolver extractionModelResolver;
+    private final MemoryUsageWriter usageWriter;
+    private final MemoryCatalogOps catalogOps;
 
-    MemoryInsightOps(MemoryService service) {
-        this.service = service;
+    MemoryInsightOps(MemoryRepository repo, MemoryScopeGate scopeGate,
+                     MemoryRecallSelector recallSelector, MemoryTopicResolver topicResolver,
+                     MemoryExtractionModelResolver extractionModelResolver,
+                     MemoryUsageWriter usageWriter, MemoryCatalogOps catalogOps) {
+        this.repo = repo;
+        this.scopeGate = scopeGate;
+        this.recallSelector = recallSelector;
+        this.topicResolver = topicResolver;
+        this.extractionModelResolver = extractionModelResolver;
+        this.usageWriter = usageWriter;
+        this.catalogOps = catalogOps;
     }
 
     /**
@@ -41,11 +57,11 @@ final class MemoryInsightOps {
      */
     public MemoryRetrievalContext retrievalContextFor() {
         MemoryTrace.Span condSpan = MemoryTrace.start("memory.retrieval_context", null);
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok() || !state.cfg().retrievalConditioningEnabled()) {
             String reason;
             if (!state.ok()) {
-                reason = service.scopeDisableReason();
+                reason = scopeGate.evaluate().reason();
             } else if (!state.cfg().retrievalConditioningEnabled()) {
                 reason = "retrieval_conditioning_disabled";
             } else {
@@ -61,7 +77,7 @@ final class MemoryInsightOps {
 
         List<MemoryItem> items;
         try {
-            items = service.repo.listActiveByKinds(scope,
+            items = repo.listActiveByKinds(scope,
                     List.of(MemoryKinds.KIND_PROFILE, MemoryKinds.KIND_INTEREST), 30);
         } catch (RuntimeException e) {
             log.warn("memory: load retrieval context failed", e);
@@ -119,7 +135,7 @@ final class MemoryInsightOps {
     List<String> topDocumentTitles(MemoryScope scope) {
         List<MemoryDocAffinity> rows;
         try {
-            rows = service.repo.topDocAffinity(scope, 5);
+            rows = repo.topDocAffinity(scope, 5);
         } catch (RuntimeException e) {
             log.warn("memory: load document affinity failed", e);
             return null;
@@ -143,13 +159,13 @@ final class MemoryInsightOps {
 
     /** 按这个人以前对它们的依赖给文档打分。 */
     public Map<String, Integer> documentAffinity(List<String> knowledgeIds) {
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok() || !state.cfg().retrievalConditioningEnabled()
                 || knowledgeIds == null || knowledgeIds.isEmpty()) {
             return null;
         }
         try {
-            return service.repo.docAffinity(state.scope(), knowledgeIds);
+            return repo.docAffinity(state.scope(), knowledgeIds);
         } catch (RuntimeException e) {
             log.warn("memory: read document affinity failed", e);
             return null;
@@ -166,18 +182,18 @@ final class MemoryInsightOps {
         if (refs == null || refs.isEmpty()) {
             return;
         }
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok() || !state.cfg().retrievalConditioningEnabled()) {
             return;
         }
         try {
-            service.repo.ensureSubject(state.scope());
+            repo.ensureSubject(state.scope());
         } catch (RuntimeException e) {
             log.warn("memory: ensure subject for affinity failed", e);
             return;
         }
         try {
-            service.repo.bumpDocAffinity(state.scope(), refs);
+            repo.bumpDocAffinity(state.scope(), refs);
         } catch (RuntimeException e) {
             log.warn("memory: record answer sources failed", e);
         }
@@ -191,12 +207,12 @@ final class MemoryInsightOps {
         if (topics == null || topics.isEmpty()) {
             return null;
         }
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok()) {
             return null;
         }
         return observeTopics(state.scope(), state.cfg(),
-    service.extractionModelId(state.cfg(), MemoryExtractPayload.empty()), topics,
+    extractionModelResolver.extractionModelId(state.cfg(), MemoryExtractPayload.empty()), topics,
                 MemoryRunBudget.UNBOUNDED);
     }
 
@@ -212,7 +228,7 @@ final class MemoryInsightOps {
             return null;
         }
         try {
-            service.repo.ensureSubject(scope);
+            repo.ensureSubject(scope);
         } catch (RuntimeException e) {
             log.warn("memory: ensure subject for topics failed", e);
             return null;
@@ -232,7 +248,7 @@ final class MemoryInsightOps {
             return null;
         }
         List<MemoryTopicResolver.Resolution> resolutions =
-                service.topicResolver.resolveTopics(scope, modelId, surfaces, budget);
+                topicResolver.resolveTopics(scope, modelId, surfaces, budget);
 
         int threshold = cfg.effectiveInterestThreshold();
         List<String> promoted = new ArrayList<>();
@@ -247,13 +263,13 @@ final class MemoryInsightOps {
             if (key.isEmpty()) {
                 continue;
             }
-            if (service.topicWasForgotten(scope, canonicalTopic, resolution.surface())) {
+            if (catalogOps.topicWasForgotten(scope, canonicalTopic, resolution.surface())) {
                 continue;
             }
-            int aliasesBefore = service.topicAliasCount(scope, key);
+            int aliasesBefore = catalogOps.topicAliasCount(scope, key);
             MemoryTopicStat stat;
             try {
-                stat = service.repo.bumpTopic(scope, canonicalTopic, key, resolution.surface());
+                stat = repo.bumpTopic(scope, canonicalTopic, key, resolution.surface());
             } catch (RuntimeException e) {
                 log.warn("memory: count topic {} failed", canonicalTopic, e);
                 continue;
@@ -274,10 +290,10 @@ final class MemoryInsightOps {
             // 新的措辞改变了这个主体的兴趣应当嵌入成什么，而向量是在提升那一刻写的一次。
             // 丢掉它，让维护补扫带上新措辞重建。
             if (stat.getAliases() != null && stat.getAliases().size() > aliasesBefore) {
-                service.catalogOps.invalidateInterestEmbedding(scope, canonicalTopic);
+                catalogOps.invalidateInterestEmbedding(scope, canonicalTopic);
             }
             if (resolution.mergedLabel() != null && !resolution.mergedLabel().isEmpty()) {
-                String[] renamed = service.renameTopic(scope, stat, resolution.mergedLabel(), key);
+                String[] renamed = catalogOps.renameTopic(scope, stat, resolution.mergedLabel(), key);
                 canonicalTopic = renamed[0];
                 key = renamed[1];
             }
@@ -285,26 +301,7 @@ final class MemoryInsightOps {
             if (stat.getPromotedAt() != null || stat.getHits() < threshold) {
                 continue;
             }
-            MemoryItem interest = new MemoryItem();
-            interest.setKind(MemoryKinds.KIND_INTEREST);
-            interest.setTopic(canonicalTopic);
-            interest.setContent(canonicalTopic);
-            interest.setImportance(3);
-            interest.setOrigin(MemoryKinds.ORIGIN_EXTRACTED);
-            try {
-    service.write(scope, cfg, interest);
-            } catch (MemoryScopeExceptions.PreviouslyForgotten e) {
-                // 用户忘过一次的主题不该在之后每一个问题上重新自我提议。
-            } catch (MemoryScopeExceptions.SensitiveContent e) {
-                // 同上：不算失败。
-            } catch (RuntimeException e) {
-                log.warn("memory: promote interest failed", e);
-            }
-            try {
-                service.repo.markTopicPromoted(scope, key);
-            } catch (RuntimeException e) {
-                log.warn("memory: mark topic promoted failed", e);
-            }
+            catalogOps.promoteInterest(scope, cfg, canonicalTopic, key);
             promoted.add(canonicalTopic);
         }
         if (!promoted.isEmpty()) {
@@ -334,9 +331,9 @@ final class MemoryInsightOps {
                 "query", MemoryTrace.truncateRunes(trimmed, MemoryRecallSelector.recallQueryPreviewRunes()),
                 "limit", limit));
 
-        MemoryService.ScopeState state = service.enabledScope();
+        MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok()) {
-            String reason = service.scopeDisableReason();
+            String reason = scopeGate.evaluate().reason();
             log.info("memory: search skipped ({})", reason);
             Map<String, Object> disabled = new LinkedHashMap<>();
             disabled.put("outcome", "disabled");
@@ -367,7 +364,7 @@ final class MemoryInsightOps {
 
         List<MemoryItem> candidates;
         try {
-            candidates = service.repo.listActiveByKinds(scope, MemoryKinds.ALL,
+            candidates = repo.listActiveByKinds(scope, MemoryKinds.ALL,
                     MemoryRecallSelector.lexicalPoolSize(cfg));
         } catch (RuntimeException e) {
             log.warn("memory: load search candidates failed", e);
@@ -381,7 +378,7 @@ final class MemoryInsightOps {
             candidates = List.of();
         }
 
-        MemoryRecallSelector.Outcome outcome = service.recallSelector.selectRecallWithTrace(scope, cfg,
+        MemoryRecallSelector.Outcome outcome = recallSelector.selectRecallWithTrace(scope, cfg,
                 new MemoryRecallSelector.Selection(trimmed, candidates, MemoryKinds.ALL,
                         null, effectiveLimit, MemoryKinds.SEARCH_RUNE_BUDGET));
         List<MemoryItem> matched = outcome.matched();
@@ -389,7 +386,7 @@ final class MemoryInsightOps {
 
         // 被搜索到的记忆与注入的一样确凿地被模型读过，所以它算"用过"。没有这一步，
         // 只有通过搜索够得到的条目会看起来永远没用过，在容量上限下次决定归档谁时排名最低。
-    service.touchAsync(scope, matched);
+    usageWriter.touchAsync(scope, matched);
 
         log.info("memory: search done subject={} candidates={} vector_hits={} outside_pool={} "
                         + "matched={} mode={}",
