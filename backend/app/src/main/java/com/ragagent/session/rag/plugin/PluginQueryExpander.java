@@ -21,12 +21,12 @@ import java.util.concurrent.Semaphore;
 /**
  * 查询扩展协作者（自 {@link PluginSearch} 拆出）：
  * 低召回时的本地变体检索（并发窗口 16）与变体查询生成（关键词/短语/去疑问词）。
- * 持门面回引取 knowledgeBaseService；{@code withTenant}/{@code QueryTextOps} 经类名访问。
+ * 持门面回引取 knowledgeBaseService；{@code withTenant}/{@code QueryTextAnalyzer} 经类名访问。
  */
-final class PluginExpansionOps {
+final class PluginQueryExpander {
     private final KnowledgeBaseQueryPort knowledgeBaseService;
 
-    PluginExpansionOps(KnowledgeBaseQueryPort knowledgeBaseService) {
+    PluginQueryExpander(KnowledgeBaseQueryPort knowledgeBaseService) {
         this.knowledgeBaseService = knowledgeBaseService;
     }
 
@@ -163,25 +163,25 @@ final class PluginExpansionOps {
         }
 
         // 1. 去停用词 → 纯关键词变体
-        List<String> keywords = QueryTextOps.extractKeywords(query);
+        List<String> keywords = QueryTextAnalyzer.extractKeywords(query);
         if (keywords.size() >= 2) {
             addIfNew(expansions, seen, String.join(" ", keywords));
         }
 
         // 2. 引号短语
-        for (String phrase : QueryTextOps.extractPhrases(query)) {
+        for (String phrase : QueryTextAnalyzer.extractPhrases(query)) {
             addIfNew(expansions, seen, phrase);
         }
 
         // 3. 分隔符切段取长段（按 UTF-8 字节数 &gt; 5：CJK 短语按字节计入）
-        for (String seg : QueryTextOps.splitByDelimiters(query)) {
+        for (String seg : QueryTextAnalyzer.splitByDelimiters(query)) {
             if (seg.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 5) {
                 addIfNew(expansions, seen, seg);
             }
         }
 
         // 4. 去疑问词
-        String cleaned = QueryTextOps.removeQuestionWords(query);
+        String cleaned = QueryTextAnalyzer.removeQuestionWords(query);
         if (!cleaned.equals(query)) {
             addIfNew(expansions, seen, cleaned);
         }

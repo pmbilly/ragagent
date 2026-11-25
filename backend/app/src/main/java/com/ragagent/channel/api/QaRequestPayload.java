@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 /**
  * QA 请求载荷（L1）：IM 等装配面构造、会话面消费的最小字段集。
  *
- * <p><b>为什么单独一个载荷</b>：会话域的运行容器 {@code QaSupport.QaRequest} 含
+ * <p><b>为什么单独一个载荷</b>：会话域的运行容器 {@code QaRequestAssembler.QaRequest} 含
  * family 类型字段（{@code CustomAgentEntity} / {@code SteerSink}）与大量会话内部状态，
  * 不能上提 L1；而装配面（IM）只填下面这些字段。字段名与语义与容器**逐字对应**，
  * 会话侧适配器按字段一一搬运（其余字段保持容器默认值，与装配面直建容器时的行为一致）。</p>

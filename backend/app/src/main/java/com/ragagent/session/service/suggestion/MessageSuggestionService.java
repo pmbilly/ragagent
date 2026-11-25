@@ -528,7 +528,7 @@ public class MessageSuggestionService {
      * ec.tagScopes（jsonb map 形态）→ TagScope。
      *
      * <p>内层键一律 camel（{@code knowledgeBaseId}/{@code tagIds}）：这里是跨模块
-     * TagScope 的透传面，按 {@code QaSupport.TagScope} 的字段名（camelCase）读写，
+     * TagScope 的透传面，按 {@code QaRequestAssembler.TagScope} 的字段名（camelCase）读写，
      * 不至于静默丢作用域。</p>
      */
     private static List<TagScope> tagScopes(MessageExecutionContext ec) {

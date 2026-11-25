@@ -22,7 +22,7 @@ final class ChatManageFactory {
     }
 
     /** 身份/请求/运行时句柄：query、会话、租户、多模态、附件、事件总线。 */
-    static ChatManage create(QaSupport.QaRequest req, String sessionId, long tenantId,
+    static ChatManage create(QaRequestAssembler.QaRequest req, String sessionId, long tenantId,
                              EventBusInterface eventBus) {
         ChatManage cm = new ChatManage();
         cm.setQuery(req.query);
@@ -76,7 +76,7 @@ final class ChatManageFactory {
     }
 
     /** Web 搜索/抓取开关（provider 解析依赖租户）。 */
-    static void applyWeb(ChatManage cm, QaSupport.QaRequest req, long tenantId,
+    static void applyWeb(ChatManage cm, QaRequestAssembler.QaRequest req, long tenantId,
                          QaWebSearchParams webSearchParams) {
         cm.setWebSearchEnabled(req.webSearchEnabled);
         cm.setWebSearchProviderId(webSearchParams.resolveWebSearchProviderId(req, tenantId));

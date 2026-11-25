@@ -27,7 +27,7 @@ final class QaModelSelection {
         this.service = service;
     }
 
-    public String resolveChatModelId(QaSupport.QaRequest req, List<String> knowledgeBaseIds,
+    public String resolveChatModelId(QaRequestAssembler.QaRequest req, List<String> knowledgeBaseIds,
             List<String> knowledgeIds) {
         String summaryModelId = req.summaryModelId == null ? "" : req.summaryModelId.trim();
         String configuredAgentModelId = "";

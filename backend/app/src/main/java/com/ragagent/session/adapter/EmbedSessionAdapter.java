@@ -18,7 +18,7 @@ import com.ragagent.session.domain.message.MessageSuggestionSet;
 import com.ragagent.session.dto.StopSessionRequest;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;
-import com.ragagent.session.service.suggestion.MessageSuggestionFacade;
+import com.ragagent.session.service.suggestion.MessageSuggestionRequestService;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link EmbedSessionPort} 的会话域实现：逐参数转发到与 HTTP 面**同一套用例层**
  * （QA 入口 {@link QaEntryRunner}、消息历史 {@link MessageHistoryService}、
- * 停止 {@link SessionStopService}、追问建议 {@link MessageSuggestionFacade}
+ * 停止 {@link SessionStopService}、追问建议 {@link MessageSuggestionRequestService}
  * 的双面门面），不新增校验、不改错误口径——两个面语义恒一致。
  *
  * <p>原先逐参数回调控制器公共方法（api → controller 方向倒挂），本类改为经用例层。</p>
@@ -39,12 +39,12 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
     private final QaEntryRunner qaEntryRunner;
     private final MessageHistoryService messageHistory;
     private final SessionStopService sessionStop;
-    private final MessageSuggestionFacade suggestionFacade;
+    private final MessageSuggestionRequestService suggestionFacade;
 
     public EmbedSessionAdapter(QaEntryRunner qaEntryRunner,
                                MessageHistoryService messageHistory,
                                SessionStopService sessionStop,
-                               MessageSuggestionFacade suggestionFacade) {
+                               MessageSuggestionRequestService suggestionFacade) {
         this.qaEntryRunner = qaEntryRunner;
         this.messageHistory = messageHistory;
         this.sessionStop = sessionStop;
@@ -124,14 +124,14 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
     @Override
     public EmbedReply<MessageSuggestionView> getSuggestions(String sessionId, String messageId) {
         MessageSuggestionSet set = suggestionFacade.getFollowUpsSanitized(sessionId, messageId);
-        return new EmbedReply<>(MessageSuggestionFacade.statusFor(set), toView(set));
+        return new EmbedReply<>(MessageSuggestionRequestService.statusFor(set), toView(set));
     }
 
     @Override
     public EmbedReply<MessageSuggestionView> ensureSuggestions(String sessionId, String messageId,
             String rawBody) {
         MessageSuggestionSet set = suggestionFacade.ensureFollowUpsBody(sessionId, messageId, rawBody);
-        return new EmbedReply<>(MessageSuggestionFacade.statusFor(set), toView(set));
+        return new EmbedReply<>(MessageSuggestionRequestService.statusFor(set), toView(set));
     }
 
     @Override

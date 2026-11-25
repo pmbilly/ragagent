@@ -1,5 +1,6 @@
 package com.ragagent.session.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.agentengine.api.MentionedItem;
 import com.ragagent.agentengine.api.SteerSink;
@@ -23,9 +24,9 @@ import java.util.Set;
 /**
  * QA 请求上下文与共享辅助。
  */
-public final class QaSupport {
+public final class QaRequestAssembler {
 
-    private QaSupport() {}
+    private QaRequestAssembler() {}
 
     /** 附件上传的单请求数量 / 总字节上限。 */
     public static final int MAX_ATTACHMENT_UPLOADS_PER_REQUEST = 5;
@@ -534,5 +535,18 @@ public final class QaSupport {
          * {@code setCancellationSource(Supplier)} 的契约一致。
          */
         public java.util.function.Supplier<String> cancellationProbe;
+    }
+
+    /** 文本数组字段解析（非数组/非文本项忽略）。 */
+    public static List<String> stringListOf(JsonNode arr) {
+        List<String> out = new ArrayList<>();
+        if (arr != null && arr.isArray()) {
+            for (JsonNode n : arr) {
+                if (n.isTextual()) {
+                    out.add(n.asText());
+                }
+            }
+        }
+        return out;
     }
 }

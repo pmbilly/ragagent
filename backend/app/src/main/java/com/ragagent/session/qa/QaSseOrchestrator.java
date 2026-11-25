@@ -20,9 +20,9 @@ import com.ragagent.session.conversation.AgentStreamBridge;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.QaSupport.QaMode;
-import com.ragagent.session.service.QaSupport.QaRequestContext;
-import com.ragagent.session.service.QaSupport.SseStreamContext;
+import com.ragagent.session.service.QaRequestAssembler.QaMode;
+import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.service.QaRequestAssembler.SseStreamContext;
 import com.ragagent.session.service.SteerSinkBridge;
 import com.ragagent.session.service.TurnLifecycle;
 import com.ragagent.session.service.TurnMessageGate;
@@ -243,7 +243,7 @@ public final class QaSseOrchestrator {
         });
     }
     private static void appendQuickAnswerToolCall(Message msg, AgentToolCall call) {
-        AgentStep step = QaTurnSupport.ensureQuickAnswerStep(msg);
+        AgentStep step = QaTurnSteps.ensureQuickAnswerStep(msg);
         if (step.getToolCalls() != null) {
             for (int i = 0; i < step.getToolCalls().size(); i++) {
                 if (step.getToolCalls().get(i).getId().equals(call.getId())) {

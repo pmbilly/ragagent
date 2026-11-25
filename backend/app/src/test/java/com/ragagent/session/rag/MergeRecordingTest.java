@@ -10,7 +10,7 @@ import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.llm.api.SearchResult;
 import com.ragagent.retrieval.api.SearchChunkMerge;
 import com.ragagent.session.rag.plugin.PluginMerge;
-import com.ragagent.session.rag.support.SearchSupport;
+import com.ragagent.session.rag.support.SearchResultNormalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -392,7 +392,7 @@ class MergeRecordingTest {
         assertRec("merge_history", "empty",
                 json(searchResultsShape(PluginMerge.filterHistoryResults(cm2, new ArrayList<>()))));
 
-        List<SearchResult> raw = SearchSupport.getSearchResultFromHistory(cm);
+        List<SearchResult> raw = SearchResultNormalizer.getSearchResultFromHistory(cm);
         assertRec("merge_history", "from_history", json(searchResultsShape(raw)));
     }
 

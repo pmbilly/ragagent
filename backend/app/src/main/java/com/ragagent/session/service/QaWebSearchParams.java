@@ -34,7 +34,7 @@ final class QaWebSearchParams {
 
     // web search 解析
 
-    String resolveWebSearchProviderId(QaSupport.QaRequest req, long tenantId) {
+    String resolveWebSearchProviderId(QaRequestAssembler.QaRequest req, long tenantId) {
         if (req.agentConfig != null) {
             String providerId = req.agentConfig.path("webSearchProviderId").asText("");
             if (!providerId.isEmpty()) {
@@ -49,14 +49,14 @@ final class QaWebSearchParams {
         return "";
     }
 
-    boolean resolveWebFetchEnabled(QaSupport.QaRequest req) {
+    boolean resolveWebFetchEnabled(QaRequestAssembler.QaRequest req) {
         if (req.agentConfig != null) {
             return req.agentConfig.path("webFetchEnabled").asBoolean(false);
         }
         return false;
     }
 
-    int resolveWebFetchTopN(QaSupport.QaRequest req) {
+    int resolveWebFetchTopN(QaRequestAssembler.QaRequest req) {
         if (req.agentConfig != null) {
             int topN = req.agentConfig.path("webFetchTopN").asInt(0);
             if (topN > 0) {
@@ -66,7 +66,7 @@ final class QaWebSearchParams {
         return 3;
     }
 
-    int resolveWebSearchMaxResults(QaSupport.QaRequest req) {
+    int resolveWebSearchMaxResults(QaRequestAssembler.QaRequest req) {
         if (req.agentConfig != null) {
             int max = req.agentConfig.path("webSearchMaxResults").asInt(0);
             if (max > 0) {

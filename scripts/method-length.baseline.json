@@ -487,11 +487,11 @@
       "lines": 84,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/session/rag/plugin/MergeParentOps.java#expandShortContextWithNeighbors": {
+    "backend/app/src/main/java/com/ragagent/session/rag/plugin/ParentChunkMerger.java#expandShortContextWithNeighbors": {
       "lines": 223,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
-    "backend/app/src/main/java/com/ragagent/session/rag/plugin/MergeParentOps.java#resolveParentChunks": {
+    "backend/app/src/main/java/com/ragagent/session/rag/plugin/ParentChunkMerger.java#resolveParentChunks": {
       "lines": 169,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
@@ -503,7 +503,7 @@
       "lines": 110,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginExpansionOps.java#runQueryExpansion": {
+    "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginQueryExpander.java#runQueryExpansion": {
       "lines": 110,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
@@ -531,7 +531,7 @@
       "lines": 86,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginSearchOps.java#searchModelGroup": {
+    "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginSearchExecutor.java#searchModelGroup": {
       "lines": 109,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
@@ -543,7 +543,7 @@
       "lines": 88,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/session/rag/support/ReferencesSupport.java#prepareMessagesWithModelContext": {
+    "backend/app/src/main/java/com/ragagent/session/rag/support/ChatReferenceAssembler.java#prepareMessagesWithModelContext": {
       "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },

@@ -1,6 +1,6 @@
 package com.ragagent.session.qa;
 
-import static com.ragagent.session.service.QaSupport.KnowledgeTargets;
+import static com.ragagent.session.service.QaRequestAssembler.KnowledgeTargets;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentLookup;
@@ -20,8 +20,8 @@ import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import com.ragagent.session.service.AgentResolver;
-import com.ragagent.session.service.QaSupport;
-import com.ragagent.session.service.QaSupport.QaRequestContext;
+import com.ragagent.session.service.QaRequestAssembler;
+import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
 import com.ragagent.session.support.AgentConfigSnapshot;
 import com.ragagent.session.support.SessionNotFoundException;
 import com.ragagent.storage.support.FileResolverFactory;
@@ -82,7 +82,7 @@ public final class QaRequestParser {
             throw BizException.badRequest("invalid session id");
         }
         rc.sessionId = sessionId;
-        rc.query = QaSupport.orEmpty(request.query);
+        rc.query = QaRequestAssembler.orEmpty(request.query);
         rc.requestId = TenantContext.currentRequestId() == null ? "" : TenantContext.currentRequestId();
 
         if (request.query == null || request.query.isEmpty()) {
@@ -142,7 +142,7 @@ public final class QaRequestParser {
         }
 
         // @mention 合并
-        KnowledgeTargets merged = QaSupport.mergeKnowledgeTargets(
+        KnowledgeTargets merged = QaRequestAssembler.mergeKnowledgeTargets(
                 request.knowledgeBaseIds(), request.knowledgeIds(), request.mentionedItems());
         TenantAPIKeyScope.authorizeKnowledgeTargets(
                 merged.kbIds(), merged.knowledgeIds());
@@ -166,7 +166,7 @@ public final class QaRequestParser {
         rc.knowledgeIds = merged.knowledgeIds();
         rc.summaryModelId = request.summaryModelId;
         rc.webSearchEnabled = request.webSearchEnabled;
-        rc.mentionedItems = QaSupport.convertMentionedItems(request.mentionedItems());
+        rc.mentionedItems = QaRequestAssembler.convertMentionedItems(request.mentionedItems());
         rc.channel = request.channel;
         rc.reqAgentEnabled = request.agentEnabled;
         rc.reqAgentId = request.agentId;
@@ -185,20 +185,20 @@ public final class QaRequestParser {
         }
         long tenantId = rc.session.getTenantId();
         for (var img : request.images()) {
-            QaSupport.QaRequestsImage view = new QaSupport.QaRequestsImage();
+            QaRequestAssembler.QaRequestsImage view = new QaRequestAssembler.QaRequestsImage();
             if (img.data != null && !img.data.isEmpty()) {
                 byte[] bytes;
                 try {
-                    bytes = Base64Support.decode(img.data);
+                    bytes = DataUrlDecoder.decode(img.data);
                 } catch (RuntimeException e) {
                     throw BizException.badRequest("image decode failed: " + e.getMessage());
                 }
                 if (bytes.length == 0) {
                     throw BizException.badRequest("image decode failed: empty payload");
                 }
-                if (bytes.length > QaTurnSupport.maxFileBytes()) {
+                if (bytes.length > QaAttachmentPolicy.maxFileBytes()) {
                     throw BizException.badRequest(
-                            "image exceeds size limit of " + QaTurnSupport.maxFileBytes() + " bytes");
+                            "image exceeds size limit of " + QaAttachmentPolicy.maxFileBytes() + " bytes");
                 }
                 try {
                     view.url = temporaryDocuments.saveInlineImageBytes(tenantId, bytes);
@@ -218,15 +218,15 @@ public final class QaRequestParser {
     // 内联附件（base64 直传，落临时附件表后走既有的 attachment_ids 解析链）
     if (!request.attachmentUploads().isEmpty()) {
         QaRequestBinder.decodeAndValidateAttachmentUploads(request.attachmentUploads(),
-                QaSupport.MAX_ATTACHMENT_UPLOADS_PER_REQUEST,
-                QaTurnSupport.maxFileBytes(),
-                QaSupport.MAX_ATTACHMENT_UPLOAD_TOTAL_BYTES);
+                QaRequestAssembler.MAX_ATTACHMENT_UPLOADS_PER_REQUEST,
+                QaAttachmentPolicy.maxFileBytes(),
+                QaRequestAssembler.MAX_ATTACHMENT_UPLOAD_TOTAL_BYTES);
         long tenantId = rc.session.getTenantId();
         int i = 1;
         for (var up : request.attachmentUploads()) {
             byte[] data;
             try {
-                data = Base64Support.decode(up.data);
+                data = DataUrlDecoder.decode(up.data);
             } catch (RuntimeException e) {
                 throw BizException.badRequest("attachment " + i + " decode failed: " + e.getMessage());
             }
@@ -249,7 +249,7 @@ public final class QaRequestParser {
             String sessionId) {
     // 预上传附件：只取元数据（内容在 SSE 起流后解析）
     if (!request.attachmentIds().isEmpty()) {
-        List<String> normalizedIds = QaSupport.normalizeTemporaryAttachmentIds(
+        List<String> normalizedIds = QaRequestAssembler.normalizeTemporaryAttachmentIds(
                 request.attachmentIds(), 5);
         long tenantId = rc.session.getTenantId();
         for (String id : normalizedIds) {
@@ -265,7 +265,7 @@ public final class QaRequestParser {
                                 + " was not found in this session");
             }
             if (rc.agentConfig != null) {
-                List<String> supported = QaTurnSupport.stringListOf(rc.agentConfig.get("supportedFileTypes"));
+                List<String> supported = QaRequestAssembler.stringListOf(rc.agentConfig.get("supportedFileTypes"));
                 String ext = doc.getFileType() == null ? ""
                         : (doc.getFileType().startsWith(".")
                                 ? doc.getFileType().substring(1).toLowerCase()
@@ -292,20 +292,20 @@ public final class QaRequestParser {
     private void collectMentionScopes(QaRequestContext rc, CreateKnowledgeQARequest request,
             KnowledgeTargets merged) {
     // tag scopes / ids / mcp / skills
-    List<QaSupport.TagScope> mentionScopes = QaSupport.tagScopesFromMentionedItems(request.mentionedItems());
-    List<String> requestTagIds = QaSupport.dedupRequestStrings(request.tagIds());
-    String tagError = QaSupport.validateUnscopedTagIds(
-            QaSupport.orphanTagIdsForScope(requestTagIds, mentionScopes), merged.kbIds());
+    List<QaRequestAssembler.TagScope> mentionScopes = QaRequestAssembler.tagScopesFromMentionedItems(request.mentionedItems());
+    List<String> requestTagIds = QaRequestAssembler.dedupRequestStrings(request.tagIds());
+    String tagError = QaRequestAssembler.validateUnscopedTagIds(
+            QaRequestAssembler.orphanTagIdsForScope(requestTagIds, mentionScopes), merged.kbIds());
     if (tagError != null) {
         throw BizException.badRequest(tagError);
     }
-    rc.tagScopes = QaSupport.mergeTagScopesFromRequestIds(mentionScopes, requestTagIds, merged.kbIds());
-    List<String> tagIds = QaSupport.dedupRequestStrings(QaRequestBinder.appendAll(request.tagIds(),
-            QaSupport.mentionedIdsByType(request.mentionedItems(), "tag")));
-    List<String> mcpServiceIds = QaSupport.dedupRequestStrings(QaRequestBinder.appendAll(request.mcpServiceIds(),
-            QaSupport.mentionedIdsByType(request.mentionedItems(), "mcp")));
-    List<String> skillNames = QaSupport.dedupRequestStrings(QaRequestBinder.appendAll(request.skillNames(),
-            QaSupport.mentionedIdsByType(request.mentionedItems(), "skill")));
+    rc.tagScopes = QaRequestAssembler.mergeTagScopesFromRequestIds(mentionScopes, requestTagIds, merged.kbIds());
+    List<String> tagIds = QaRequestAssembler.dedupRequestStrings(QaRequestBinder.appendAll(request.tagIds(),
+            QaRequestAssembler.mentionedIdsByType(request.mentionedItems(), "tag")));
+    List<String> mcpServiceIds = QaRequestAssembler.dedupRequestStrings(QaRequestBinder.appendAll(request.mcpServiceIds(),
+            QaRequestAssembler.mentionedIdsByType(request.mentionedItems(), "mcp")));
+    List<String> skillNames = QaRequestAssembler.dedupRequestStrings(QaRequestBinder.appendAll(request.skillNames(),
+            QaRequestAssembler.mentionedIdsByType(request.mentionedItems(), "skill")));
 
         rc.tagIds = tagIds;
         rc.mcpServiceIds = mcpServiceIds;

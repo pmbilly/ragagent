@@ -8,7 +8,7 @@ import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineState;
-import com.ragagent.session.rag.support.ReferencesSupport;
+import com.ragagent.session.rag.support.ChatReferenceAssembler;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -56,7 +56,7 @@ public final class PluginChatCompletion implements Plugin {
         PipelineLog.info("Completion", "messages_ready", mr);
 
         LlmChatClient chatModel = prepared.chatModel();
-        var assembly = ReferencesSupport.prepareMessagesWithModelContext(chatManage);
+        var assembly = ChatReferenceAssembler.prepareMessagesWithModelContext(chatManage);
         var chatMessages = assembly.registry().encodeMessages(assembly.messages());
 
         Map<String, Object> mc = new LinkedHashMap<>();

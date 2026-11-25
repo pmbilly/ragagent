@@ -22,7 +22,7 @@ import com.ragagent.session.rag.plugin.PluginChatCompletionStream;
 import com.ragagent.session.rag.plugin.PluginError;
 import com.ragagent.session.rag.plugin.PluginIntoChatMessage;
 import com.ragagent.session.rag.plugin.PluginWebFetch;
-import com.ragagent.session.rag.support.ReferencesSupport;
+import com.ragagent.session.rag.support.ChatReferenceAssembler;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -309,7 +309,7 @@ class PipelineLifecycleRecordingTest {
         c1.setKnowledgeTitle("标题一");
         cm.getMerged().setResults(new ArrayList<>(List.of(c1)));
         cm.getAnswer().setUserContent("Q");
-        var out1 = ReferencesSupport.prepareMessagesWithModelContext(cm);
+        var out1 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm);
         Map<String, Object> s1 = new LinkedHashMap<>();
         s1.put("messages", msgsJSON(out1.messages()));
         s1.put("prompt_len", out1.registry().protocolPrompt().length());
@@ -339,7 +339,7 @@ class PipelineLifecycleRecordingTest {
         w2.setKnowledgeSource("web_search");
         cm2.getMerged().setResults(new ArrayList<>(List.of(k1, w1, k2, w2)));
         cm2.getAnswer().setUserContent("Q");
-        var out2 = ReferencesSupport.prepareMessagesWithModelContext(cm2);
+        var out2 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm2);
         assertRec("references", "citations_on", mask(json(msgsJSON(out2.messages()))));
 
         // 3) RenderedContexts 替换
@@ -356,7 +356,7 @@ class PipelineLifecycleRecordingTest {
         k3.setKnowledgeTitle("T");
         k3.setChunkType("text");
         cm3.getMerged().setResults(new ArrayList<>(List.of(k3)));
-        var out3 = ReferencesSupport.prepareMessagesWithModelContext(cm3);
+        var out3 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm3);
         assertRec("references", "rendered_replacement", mask(json(msgsJSON(out3.messages()))));
 
         // 4) FAQ order
@@ -379,13 +379,13 @@ class PipelineLifecycleRecordingTest {
         f2.setChunkType("faq");
         f2.setChunkIndex(1);
         cm4.getMerged().setResults(new ArrayList<>(List.of(d1, f1, f2)));
-        var out4 = ReferencesSupport.prepareMessagesWithModelContext(cm4);
+        var out4 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm4);
         assertRec("references", "faq_order", mask(json(msgsJSON(out4.messages()))));
 
         // 5) empty
         ChatManage cm5 = new ChatManage();
         cm5.setQuery("x");
-        var out5 = ReferencesSupport.prepareMessagesWithModelContext(cm5);
+        var out5 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm5);
         assertRec("references", "empty", json(msgsJSON(out5.messages())));
     }
 

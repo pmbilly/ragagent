@@ -5,7 +5,7 @@ import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineState;
-import com.ragagent.session.rag.support.SearchSupport;
+import com.ragagent.session.rag.support.SearchResultNormalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -101,7 +101,7 @@ public final class PluginSearchParallel implements Plugin {
         if (entityCM.getSearchOutcome().getResults() != null) {
             merged.addAll(entityCM.getSearchOutcome().getResults());
         }
-        chatManage.getSearchOutcome().setResults(SearchSupport.removeDuplicateResults(merged));
+        chatManage.getSearchOutcome().setResults(SearchResultNormalizer.removeDuplicateResults(merged));
 
         for (Map.Entry<String, PluginError> e : errs.entrySet()) {
             Map<String, Object> f = new LinkedHashMap<>();

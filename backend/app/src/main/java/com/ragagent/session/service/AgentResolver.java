@@ -57,7 +57,7 @@ public class AgentResolver {
      * 给未带实体的请求补 {@code agentRow}（im 面：请求只带 agentId）。
      * 已解析（web 面已填视图）或 id 为空 ⇒ 不动；解析失败 ⇒ 保持 null（与 {@link #resolve} 的宽松语义一致）。
      */
-    public void resolveInto(QaSupport.QaRequest req) {
+    public void resolveInto(QaRequestAssembler.QaRequest req) {
         if (req.agentRow != null || req.agentId == null || req.agentId.isEmpty()) {
             return;
         }

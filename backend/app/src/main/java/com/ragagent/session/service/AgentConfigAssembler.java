@@ -33,7 +33,7 @@ final class AgentConfigAssembler {
         this.knowledgeQa = knowledgeQa;
     }
 
-    QaAgentConfig buildAgentConfig(QaSupport.QaRequest req, long agentTenantId) {
+    QaAgentConfig buildAgentConfig(QaRequestAssembler.QaRequest req, long agentTenantId) {
         ObjectNode c = AgentConfigJson.ensureDefaults(req.agentConfig);
         QaAgentConfig ac = new QaAgentConfig();
         ac.setMaxIterations(c.path("maxIterations").asInt(0));
@@ -139,7 +139,7 @@ final class AgentConfigAssembler {
         return ac;
     }
     private record Prompts(String system, String context) {}
-    private Prompts resolveAgentPrompts(QaSupport.QaRequest req) {
+    private Prompts resolveAgentPrompts(QaRequestAssembler.QaRequest req) {
         ObjectNode c = req.agentConfig;
         String system = c.path("systemPrompt").asText("");
         String context = c.path("contextTemplate").asText("");

@@ -31,7 +31,7 @@ final class QaMentionTagScope {
         this.kbScope = kbScope;
     }
 
-    public SessionKnowledgeQaService.KnowledgeResolution resolveKnowledgeBases(QaSupport.QaRequest req) {
+    public SessionKnowledgeQaService.KnowledgeResolution resolveKnowledgeBases(QaRequestAssembler.QaRequest req) {
         List<String> kbIds = new ArrayList<>(req.knowledgeBaseIds);
         List<String> knowledgeIds = new ArrayList<>(req.knowledgeIds);
         List<String> requestedKbIds = new ArrayList<>(req.knowledgeBaseIds);
@@ -106,16 +106,16 @@ final class QaMentionTagScope {
         }
         return new SessionQaResolution.MentionScope(filteredKbs, filteredKnowledge);
     }
-    public List<QaSupport.TagScope> restrictTagScopesToAgentScope(
+    public List<QaRequestAssembler.TagScope> restrictTagScopesToAgentScope(
             AgentLookup.AgentView agent, ObjectNode agentCfg,
-            long sessionTenantId, List<QaSupport.TagScope> tagScopes) {
+            long sessionTenantId, List<QaRequestAssembler.TagScope> tagScopes) {
         if (tagScopes == null || tagScopes.isEmpty()) {
             return new ArrayList<>();
         }
         List<String> allowed = kbScope.resolveKnowledgeBasesFromAgent(agent, agentCfg, sessionTenantId);
         Set<String> allowedSet = new HashSet<>(allowed);
-        List<QaSupport.TagScope> filtered = new ArrayList<>();
-        for (QaSupport.TagScope scope : tagScopes) {
+        List<QaRequestAssembler.TagScope> filtered = new ArrayList<>();
+        for (QaRequestAssembler.TagScope scope : tagScopes) {
             if (allowedSet.contains(scope.knowledgeBaseId)) {
                 filtered.add(scope);
             } else {

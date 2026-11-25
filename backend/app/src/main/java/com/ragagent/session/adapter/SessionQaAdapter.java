@@ -11,14 +11,14 @@ import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.QaSupport;
+import com.ragagent.session.service.QaRequestAssembler;
 import com.ragagent.session.service.SessionAgentQaService;
 import com.ragagent.session.service.SessionKnowledgeQaService;
 import org.springframework.stereotype.Component;
 
 /**
  * {@link SessionQaPort} 的会话域实现：消息落库与会话读取逐字转发；
- * 两条 QA 管线先把 L1 载荷**逐字段**搬到运行容器 {@code QaSupport.QaRequest}
+ * 两条 QA 管线先把 L1 载荷**逐字段**搬到运行容器 {@code QaRequestAssembler.QaRequest}
  * （其余字段保持容器默认值——与装配面原先直建容器的行为一致），再分发。
  */
 @Component
@@ -81,8 +81,8 @@ public class SessionQaAdapter implements SessionQaPort {
     }
 
     /** 载荷 → 运行容器：同名字段一一搬运（未列字段保持容器默认值）。 */
-    private static QaSupport.QaRequest toContainer(QaRequestPayload payload) {
-        QaSupport.QaRequest req = new QaSupport.QaRequest();
+    private static QaRequestAssembler.QaRequest toContainer(QaRequestPayload payload) {
+        QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         req.session = toEntity(payload.session);
         req.query = payload.query;
         req.assistantMessageId = payload.assistantMessageId;

@@ -19,11 +19,11 @@ import java.util.Map;
  * PluginMerge 的父块解析与短上下文扩展簇：resolveParentChunks（父子关联）、
  * expandShortContextWithNeighbors（短文本邻居补充）。
  */
-final class MergeParentOps {
+final class ParentChunkMerger {
 
     private final ChunkQueryPort chunkRepo;
 
-    MergeParentOps(ChunkQueryPort chunkRepo) {
+    ParentChunkMerger(ChunkQueryPort chunkRepo) {
         this.chunkRepo = chunkRepo;
     }
 

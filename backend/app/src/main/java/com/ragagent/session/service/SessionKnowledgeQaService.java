@@ -1,6 +1,6 @@
 package com.ragagent.session.service;
 
-import static com.ragagent.session.service.QaSupport.TagScope;
+import static com.ragagent.session.service.QaRequestAssembler.TagScope;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -102,11 +102,11 @@ public class SessionKnowledgeQaService {
         return SessionQaResolution.isAgentMode(c);
     }
 
-    public long resolveRetrievalTenantId(QaSupport.QaRequest req) {
+    public long resolveRetrievalTenantId(QaRequestAssembler.QaRequest req) {
         return resolution.resolveRetrievalTenantId(req);
     }
 
-    public String resolveChatModelId(QaSupport.QaRequest req, List<String> knowledgeBaseIds,
+    public String resolveChatModelId(QaRequestAssembler.QaRequest req, List<String> knowledgeBaseIds,
             List<String> knowledgeIds) {
         return resolution.resolveChatModelId(req, knowledgeBaseIds, knowledgeIds);
     }
@@ -117,7 +117,7 @@ public class SessionKnowledgeQaService {
         return resolution.restrictMentionsToAgentScope(agent, agentCfg, sessionTenantId, kbIds, knowledgeIds);
     }
 
-    public KnowledgeResolution resolveKnowledgeBases(QaSupport.QaRequest req) {
+    public KnowledgeResolution resolveKnowledgeBases(QaRequestAssembler.QaRequest req) {
         return resolution.resolveKnowledgeBases(req);
     }
 
@@ -132,7 +132,7 @@ public class SessionKnowledgeQaService {
 
     // KnowledgeQA 主流程
 
-    public void knowledgeQA(QaSupport.QaRequest req, EventBusInterface eventBus) {
+    public void knowledgeQA(QaRequestAssembler.QaRequest req, EventBusInterface eventBus) {
         agentResolver.resolveInto(req);
         String sessionId = req.session.getId();
         log.info("Knowledge base question answering parameters, session ID: {}, query: {}, webSearchEnabled: {}",

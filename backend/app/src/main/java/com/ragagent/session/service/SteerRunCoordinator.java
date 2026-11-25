@@ -31,7 +31,7 @@ public class SteerRunCoordinator {
 
     /** follow-up 启动器（executeQA 传入 runFollowUp，避免 controller 循环依赖）。 */
     public interface FollowUpLauncher {
-        void launch(QaSupport.QaRequestContext followUp);
+        void launch(QaRequestAssembler.QaRequestContext followUp);
     }
 
     /** 停止路径：把未消费的 steer backlog 全部标 consumed。 */
@@ -43,14 +43,14 @@ public class SteerRunCoordinator {
             log.warn("steer backlog read failed for session {}", sessionId, e);
             return;
         }
-        List<StreamEvent> backlog = QaSupport.selectSteerBacklog(all, injected);
+        List<StreamEvent> backlog = QaRequestAssembler.selectSteerBacklog(all, injected);
         if (backlog.isEmpty()) {
             return;
         }
         markSteerEventsConsumed(sessionId, assistantMessageId, backlog);
         try {
             List<StreamEvent> lateAll = streamManager.getSteerEvents(sessionId, assistantMessageId, 0).events();
-            List<StreamEvent> late = QaSupport.selectSteerBacklog(lateAll, injected);
+            List<StreamEvent> late = QaRequestAssembler.selectSteerBacklog(lateAll, injected);
             if (!late.isEmpty()) {
                 markSteerEventsConsumed(sessionId, assistantMessageId, late);
                 backlog.addAll(late);
@@ -65,9 +65,9 @@ public class SteerRunCoordinator {
      * drain 未注入的 steer
      * 消息，把第一条作为 query 启动 follow-up run（follow-up 在返回前已 ClaimLiveRun）。
      */
-    public boolean kickNextRunFromSteerBacklog(QaSupport.QaRequestContext prevReqCtx,
-            QaSupport.SseStreamContext prevStreamCtx, FollowUpLauncher launcher) {
-        QaSupport.QaRequestContext followUp = claimNextSteerFollowUp(prevReqCtx, prevStreamCtx);
+    public boolean kickNextRunFromSteerBacklog(QaRequestAssembler.QaRequestContext prevReqCtx,
+            QaRequestAssembler.SseStreamContext prevStreamCtx, FollowUpLauncher launcher) {
+        QaRequestAssembler.QaRequestContext followUp = claimNextSteerFollowUp(prevReqCtx, prevStreamCtx);
         if (followUp == null) {
             return false;
         }
@@ -76,8 +76,8 @@ public class SteerRunCoordinator {
     }
 
     /** 从 backlog 取下一条未注入的 steer 消息，组装成 follow-up 上下文。 */
-    private QaSupport.QaRequestContext claimNextSteerFollowUp(QaSupport.QaRequestContext prevReqCtx,
-            QaSupport.SseStreamContext prevStreamCtx) {
+    private QaRequestAssembler.QaRequestContext claimNextSteerFollowUp(QaRequestAssembler.QaRequestContext prevReqCtx,
+            QaRequestAssembler.SseStreamContext prevStreamCtx) {
         String prevMessageId = prevStreamCtx.assistantMessage.getId();
         List<StreamEvent> all;
         try {
@@ -88,12 +88,12 @@ public class SteerRunCoordinator {
         }
         Set<String> injected = prevStreamCtx.steerSink != null
                 ? prevStreamCtx.steerSink.injectedIds() : new LinkedHashSet<>();
-        List<StreamEvent> backlog = QaSupport.selectSteerBacklog(all, injected);
+        List<StreamEvent> backlog = QaRequestAssembler.selectSteerBacklog(all, injected);
         if (backlog.isEmpty()) {
             try {
                 List<StreamEvent> lateAll = streamManager
                         .getSteerEvents(prevReqCtx.sessionId, prevMessageId, 0).events();
-                backlog = QaSupport.selectSteerBacklog(lateAll, injected);
+                backlog = QaRequestAssembler.selectSteerBacklog(lateAll, injected);
             } catch (RuntimeException ignored) {
                 // 迟到的错误直接放弃
             }
@@ -108,10 +108,10 @@ public class SteerRunCoordinator {
         log.info("Steer backlog detected after run completion, session={}, count={}, injected={}",
                 prevReqCtx.sessionId, backlog.size(), injected.size());
 
-        QaSupport.QaRequestContext followUp = shallowCopy(prevReqCtx);
+        QaRequestAssembler.QaRequestContext followUp = shallowCopy(prevReqCtx);
         followUp.query = first.getContent();
         followUp.requestId = UUID.randomUUID().toString();
-        followUp.channel = QaSupport.getString(first.getData(), "channel");
+        followUp.channel = QaRequestAssembler.getString(first.getData(), "channel");
         if (followUp.channel.isEmpty()) {
             followUp.channel = "web";
         }
@@ -170,7 +170,7 @@ public class SteerRunCoordinator {
         try {
             List<StreamEvent> lateAll = streamManager
                     .getSteerEvents(prevReqCtx.sessionId, prevMessageId, 0).events();
-            List<StreamEvent> late = QaSupport.selectSteerBacklog(lateAll, injected);
+            List<StreamEvent> late = QaRequestAssembler.selectSteerBacklog(lateAll, injected);
             if (!late.isEmpty()) {
                 markSteerEventsConsumed(prevReqCtx.sessionId, prevMessageId, late);
                 followUp.steerCarryOver.addAll(late);
@@ -195,14 +195,14 @@ public class SteerRunCoordinator {
         for (StreamEvent evt : events) {
             try {
                 streamManager.updateSteerEventData(sessionId, assistantId, evt.getId(),
-                        java.util.Map.of(QaSupport.STEER_DATA_CONSUMED, true));
+                        java.util.Map.of(QaRequestAssembler.STEER_DATA_CONSUMED, true));
             } catch (RuntimeException e) {
                 log.warn("steer consume flag failed for session {} steer {}", sessionId, evt.getId(), e);
             }
         }
     }
 
-    private void rollback(QaSupport.QaRequestContext followUp) {
+    private void rollback(QaRequestAssembler.QaRequestContext followUp) {
         try {
             if (!followUp.userMessageId.isEmpty()) {
                 messageService.deleteMessage(followUp.sessionId, followUp.userMessageId);
@@ -216,8 +216,8 @@ public class SteerRunCoordinator {
     }
 
     /** 请求上下文的拷贝：标量字段直抄，集合字段换成新列表避免与源共享。 */
-    private static QaSupport.QaRequestContext shallowCopy(QaSupport.QaRequestContext src) {
-        QaSupport.QaRequestContext copy = new QaSupport.QaRequestContext();
+    private static QaRequestAssembler.QaRequestContext shallowCopy(QaRequestAssembler.QaRequestContext src) {
+        QaRequestAssembler.QaRequestContext copy = new QaRequestAssembler.QaRequestContext();
         copy.sessionId = src.sessionId;
         copy.requestId = src.requestId;
         copy.receivedAt = src.receivedAt;

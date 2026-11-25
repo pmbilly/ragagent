@@ -16,7 +16,7 @@ import com.ragagent.session.rag.plugin.PluginMemoryAffinity;
 import com.ragagent.session.rag.plugin.PluginMemoryRecall;
 import com.ragagent.session.rag.plugin.PluginRerank;
 import com.ragagent.session.rag.plugin.PluginWikiBoost;
-import com.ragagent.session.rag.support.ReferencesSupport;
+import com.ragagent.session.rag.support.ChatReferenceAssembler;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -128,7 +128,7 @@ class RerankRecordingTest {
         }
         for (int i = 0; i < corpus.size(); i++) {
             Map<String, Object> shape = new LinkedHashMap<>();
-            shape.put("out", ReferencesSupport.getEnrichedPassageForChat(corpus.get(i)));
+            shape.put("out", ChatReferenceAssembler.getEnrichedPassageForChat(corpus.get(i)));
             assertRec("rerank_passage", String.format("chat%02d", i), json(shape));
         }
     }

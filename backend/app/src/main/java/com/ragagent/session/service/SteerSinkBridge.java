@@ -72,13 +72,13 @@ public final class SteerSinkBridge implements SteerSink {
         StreamBatch batch = streamManager.getSteerEvents(sessionId, messageId, 0);
         List<Map<String, Object>> out = new java.util.ArrayList<>();
         for (StreamEvent evt : batch.events()) {
-            if (QaSupport.STEER_DELIVERY_AFTER.equals(QaSupport.steerDeliveryOfEvent(evt))) {
+            if (QaRequestAssembler.STEER_DELIVERY_AFTER.equals(QaRequestAssembler.steerDeliveryOfEvent(evt))) {
                 continue;
             }
-            if (hasInjected(evt.getId()) || QaSupport.steerEventConsumed(evt)) {
+            if (hasInjected(evt.getId()) || QaRequestAssembler.steerEventConsumed(evt)) {
                 continue;
             }
-            if (out.size() >= QaSupport.STEER_DRAIN_BATCH_LIMIT) {
+            if (out.size() >= QaRequestAssembler.STEER_DRAIN_BATCH_LIMIT) {
                 break;
             }
             markInjected(evt.getId());
@@ -116,7 +116,7 @@ public final class SteerSinkBridge implements SteerSink {
     }
 
     private boolean hasInjected(String id) {
-        if (QaSupport.isEmpty(id)) {
+        if (QaRequestAssembler.isEmpty(id)) {
             return false;
         }
         synchronized (mu) {
@@ -125,7 +125,7 @@ public final class SteerSinkBridge implements SteerSink {
     }
 
     private void markInjected(String id) {
-        if (QaSupport.isEmpty(id)) {
+        if (QaRequestAssembler.isEmpty(id)) {
             return;
         }
         synchronized (mu) {
@@ -134,7 +134,7 @@ public final class SteerSinkBridge implements SteerSink {
     }
 
     private void unmarkInjected(String id) {
-        if (QaSupport.isEmpty(id)) {
+        if (QaRequestAssembler.isEmpty(id)) {
             return;
         }
         synchronized (mu) {
@@ -198,8 +198,8 @@ public final class SteerSinkBridge implements SteerSink {
             return "";
         }
         Map<String, Object> patch = new LinkedHashMap<>();
-        patch.put(QaSupport.STEER_DATA_CONSUMED, true);
-        patch.put(QaSupport.STEER_DATA_USER_MESSAGE_ID, created.getId());
+        patch.put(QaRequestAssembler.STEER_DATA_CONSUMED, true);
+        patch.put(QaRequestAssembler.STEER_DATA_USER_MESSAGE_ID, created.getId());
         boolean updated;
         try {
             updated = streamManager.updateSteerEventData(sessionId, messageId, steerId, patch);
@@ -233,14 +233,14 @@ public final class SteerSinkBridge implements SteerSink {
 
     /** 查该 steer 事件已落库的 user 消息 id（没有则空串）。 */
     private String persistedUserMessageId(String sid, String messageId, String steerId) {
-        if (streamManager == null || QaSupport.isEmpty(steerId)) {
+        if (streamManager == null || QaRequestAssembler.isEmpty(steerId)) {
             return "";
         }
         try {
             StreamBatch batch = streamManager.getSteerEvents(sid, messageId, 0);
             for (StreamEvent evt : batch.events()) {
                 if (evt.getId().equals(steerId)) {
-                    return QaSupport.getString(evt.getData(), QaSupport.STEER_DATA_USER_MESSAGE_ID);
+                    return QaRequestAssembler.getString(evt.getData(), QaRequestAssembler.STEER_DATA_USER_MESSAGE_ID);
                 }
             }
         } catch (RuntimeException e) {

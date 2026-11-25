@@ -9,9 +9,9 @@ import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.QaSupport;
-import com.ragagent.session.service.QaSupport.QaRequestContext;
-import com.ragagent.session.service.QaSupport.SseStreamContext;
+import com.ragagent.session.service.QaRequestAssembler;
+import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.service.QaRequestAssembler.SseStreamContext;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -124,7 +124,7 @@ public final class QaAttachmentResolver {
         List<MessageAttachment> attachments = resolved.attachments();
         // agent 配置的 supported_file_types 再过滤一层（不支持的附件不进提示词）
         if (reqCtx.agentConfig != null && !attachments.isEmpty()) {
-            List<String> supported = QaTurnSupport.stringListOf(reqCtx.agentConfig.get("supportedFileTypes"));
+            List<String> supported = QaRequestAssembler.stringListOf(reqCtx.agentConfig.get("supportedFileTypes"));
             if (!supported.isEmpty()) {
                 attachments.removeIf(att -> {
                     String ext = att.getFileType() == null
@@ -143,7 +143,7 @@ public final class QaAttachmentResolver {
         if (reqCtx.agentConfig != null
                 && reqCtx.agentConfig.path("imageUploadEnabled").asBoolean(false)) {
             for (String imageUrl : resolved.imageUrls()) {
-                QaSupport.QaRequestsImage image = new QaSupport.QaRequestsImage();
+                QaRequestAssembler.QaRequestsImage image = new QaRequestAssembler.QaRequestsImage();
                 image.url = imageUrl;
                 reqCtx.images.add(image);
             }

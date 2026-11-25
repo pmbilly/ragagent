@@ -27,14 +27,14 @@ final class SessionQaResolution {
     /** agent 覆盖簇。 */
     private final QaSearchTargets searchTargets;
 
-    public List<SessionKnowledgeQaService.SearchTargetView> buildSearchTargets(long tenantId, List<String> knowledgeBaseIds, List<String> knowledgeIds, List<QaSupport.TagScope> tagScopes) {
+    public List<SessionKnowledgeQaService.SearchTargetView> buildSearchTargets(long tenantId, List<String> knowledgeBaseIds, List<String> knowledgeIds, List<QaRequestAssembler.TagScope> tagScopes) {
         return searchTargets.buildSearchTargets(tenantId, knowledgeBaseIds, knowledgeIds, tagScopes);
     }
 
     /** agent 覆盖簇。 */
     private final QaChatManageOverrides chatOverrides;
 
-    void applyAgentOverridesToChatManage(QaSupport.QaRequest req, ChatManage cm) {
+    void applyAgentOverridesToChatManage(QaRequestAssembler.QaRequest req, ChatManage cm) {
         chatOverrides.applyAgentOverridesToChatManage(req, cm);
     }
 
@@ -45,7 +45,7 @@ final class SessionQaResolution {
     /** mention/tag 收敛簇。 */
     private final QaMentionTagScope mentionTagScope;
 
-    public SessionKnowledgeQaService.KnowledgeResolution resolveKnowledgeBases(QaSupport.QaRequest req) {
+    public SessionKnowledgeQaService.KnowledgeResolution resolveKnowledgeBases(QaRequestAssembler.QaRequest req) {
         return mentionTagScope.resolveKnowledgeBases(req);
     }
 
@@ -58,7 +58,7 @@ final class SessionQaResolution {
     }
 
     /** 按允许 KB 集过滤 tag 范围；空输入返回空列表。 */
-    public List<QaSupport.TagScope> restrictTagScopesToAgentScope(AgentLookup.AgentView agent, ObjectNode agentCfg, long sessionTenantId, List<QaSupport.TagScope> tagScopes) {
+    public List<QaRequestAssembler.TagScope> restrictTagScopesToAgentScope(AgentLookup.AgentView agent, ObjectNode agentCfg, long sessionTenantId, List<QaRequestAssembler.TagScope> tagScopes) {
         return mentionTagScope.restrictTagScopesToAgentScope(agent, agentCfg, sessionTenantId, tagScopes);
     }
 
@@ -74,7 +74,7 @@ final class SessionQaResolution {
         return QaKbScope.kbSatisfiesAgentRequirements(kb, agentCfg);
     }
 
-    public long resolveRetrievalTenantId(QaSupport.QaRequest req) {
+    public long resolveRetrievalTenantId(QaRequestAssembler.QaRequest req) {
         return kbScope.resolveRetrievalTenantId(req);
     }
 
@@ -86,7 +86,7 @@ final class SessionQaResolution {
     /** 模型选择簇。 */
     private final QaModelSelection modelSelection;
 
-    public String resolveChatModelId(QaSupport.QaRequest req, List<String> knowledgeBaseIds, List<String> knowledgeIds) {
+    public String resolveChatModelId(QaRequestAssembler.QaRequest req, List<String> knowledgeBaseIds, List<String> knowledgeIds) {
         return modelSelection.resolveChatModelId(req, knowledgeBaseIds, knowledgeIds);
     }
 

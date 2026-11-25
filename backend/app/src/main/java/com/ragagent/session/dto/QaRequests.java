@@ -10,7 +10,7 @@ import java.util.List;
  *
  * <p><b>键名＝Java 字段名（camelCase）</b>：这些类不带 {@code @JsonProperty} /
  * {@code @JsonInclude} 注解——它们**只做入参**（解析后转
- * {@code QaSupport.QaRequest} 内部模型），注解对入参没有语义，留着只会让下一个读者
+ * {@code QaRequestAssembler.QaRequest} 内部模型），注解对入参没有语义，留着只会让下一个读者
  * 以为响应面也受影响。</p>
  *
  * <p>绑定错误文案由 {@code RequestFields} 统一产出（字段级、camelCase 字段名）。</p>

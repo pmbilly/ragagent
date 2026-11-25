@@ -18,9 +18,9 @@ import java.util.Map;
  * plugin 主体在 {@link com.ragagent.session.rag.plugin.PluginSearch}；removePartialOverlaps 里的
  * 归一化/包含/重叠率全部走 searchutil。
  */
-public final class SearchSupport {
+public final class SearchResultNormalizer {
 
-    private SearchSupport() {}
+    private SearchResultNormalizer() {}
 
     /**
      * 从最近一轮带引用的历史里取引用，

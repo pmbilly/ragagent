@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ragagent.channel.api.SessionLastRequestState;
-import com.ragagent.session.service.QaSupport.QaMode;
-import com.ragagent.session.service.QaSupport.QaRequestContext;
+import com.ragagent.session.service.QaRequestAssembler.QaMode;
+import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;

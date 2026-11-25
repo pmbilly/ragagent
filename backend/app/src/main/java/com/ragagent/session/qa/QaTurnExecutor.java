@@ -20,10 +20,10 @@ import com.ragagent.modelruntime.stream.StreamManager;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.QaSupport;
-import com.ragagent.session.service.QaSupport.QaMode;
-import com.ragagent.session.service.QaSupport.QaRequestContext;
-import com.ragagent.session.service.QaSupport.SseStreamContext;
+import com.ragagent.session.service.QaRequestAssembler;
+import com.ragagent.session.service.QaRequestAssembler.QaMode;
+import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.service.QaRequestAssembler.SseStreamContext;
 import com.ragagent.session.service.SessionAgentQaService;
 import com.ragagent.session.service.SessionKnowledgeQaService;
 import com.ragagent.session.service.SteerRunCoordinator;
@@ -189,7 +189,7 @@ public final class QaTurnExecutor {
         streamCtx.eventBus.on(EventType.EVENT_AGENT_THOUGHT, evt -> {
             if (evt.getData() instanceof AgentThoughtData data && !data.getContent().isEmpty()) {
                 synchronized (streamCtx.messageGate.monitor()) {
-                    QaTurnSupport.appendQuickAnswerReasoning(
+                    QaTurnSteps.appendQuickAnswerReasoning(
                             streamCtx.assistantMessage, data.getContent());
                 }
             }
@@ -204,7 +204,7 @@ public final class QaTurnExecutor {
             }
             Message am = streamCtx.assistantMessage;
             synchronized (streamCtx.messageGate.monitor()) {
-                am.setContent(am.getContent() + QaSupport.orEmpty(data.getContent()));
+                am.setContent(am.getContent() + QaRequestAssembler.orEmpty(data.getContent()));
                 if (data.isFallback()) {
                     am.setFallback(true);
                 }
@@ -266,7 +266,7 @@ public final class QaTurnExecutor {
                 // 租户范围——共享 agent 场景下当前主体不是属主，带 user 范围会查不到。
                 SessionLookupScope.mark();
                 attachmentResolver.resolveTemporaryAttachments(streamCtx, reqCtx);
-                QaSupport.QaRequest qaReq = reqCtx.buildQaRequest();
+                QaRequestAssembler.QaRequest qaReq = reqCtx.buildQaRequest();
                 // 用户停止 → 引擎取消（取消探针贯穿 think/act/审批等待三条路）：
                 // 探针读 streamCtx.cancelled（stop 处理器置位），语义 null=未取消。
                 qaReq.cancellationProbe = () -> streamCtx.cancelled ? "context canceled" : null;
@@ -486,7 +486,7 @@ public final class QaTurnExecutor {
         m.setCompleted(true);
         m.setMentionedItems(reqCtx.mentionedItems);
         List<MessageImage> images = new ArrayList<>();
-        for (QaSupport.QaRequestsImage img : reqCtx.images) {
+        for (QaRequestAssembler.QaRequestsImage img : reqCtx.images) {
             MessageImage mi = new MessageImage();
             mi.setUrl(img.url);
             mi.setCaption(img.caption);

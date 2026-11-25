@@ -27,15 +27,15 @@ import org.springframework.stereotype.Service;
  * </ul>
  */
 @Service
-public class MessageSuggestionFacade {
+public class MessageSuggestionRequestService {
 
-    private static final Logger log = LoggerFactory.getLogger(MessageSuggestionFacade.class);
+    private static final Logger log = LoggerFactory.getLogger(MessageSuggestionRequestService.class);
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final MessageSuggestionService suggestionService;
 
-    public MessageSuggestionFacade(MessageSuggestionService suggestionService) {
+    public MessageSuggestionRequestService(MessageSuggestionService suggestionService) {
         this.suggestionService = suggestionService;
     }
 

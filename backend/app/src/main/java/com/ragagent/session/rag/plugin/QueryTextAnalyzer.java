@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * 查询关键词/分词静态工具（自 {@link PluginSearch} 拆出，全静态）：中英停用词、疑问词剥离、
  * 引号短语/分隔符切分与中英混合 tokenize。
  */
-final class QueryTextOps {
+final class QueryTextAnalyzer {
 
     // ── 中英停用词 ──
 

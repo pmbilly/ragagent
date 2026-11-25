@@ -24,7 +24,7 @@ final class QaChatManageOverrides {
     QaChatManageOverrides() {
     }
 
-    void applyAgentOverridesToChatManage(QaSupport.QaRequest req, ChatManage cm) {
+    void applyAgentOverridesToChatManage(QaRequestAssembler.QaRequest req, ChatManage cm) {
         if (req.agentConfig == null) {
             return;
         }

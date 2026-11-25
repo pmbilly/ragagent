@@ -19,7 +19,7 @@ import com.ragagent.session.rag.plugin.PluginFilterTopK;
 import com.ragagent.session.rag.plugin.PluginSearch;
 import com.ragagent.session.rag.plugin.PluginSearchEntity;
 import com.ragagent.session.rag.plugin.PluginSearchParallel;
-import com.ragagent.session.rag.support.SearchSupport;
+import com.ragagent.session.rag.support.SearchResultNormalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -139,8 +139,8 @@ class SearchRecordingTest {
                 Rec46cSupport.sr("c", "完全不同的一段内容", "k2", 0.6),
                 Rec46cSupport.sr("d", "", "k2", 0.5)));
         assertRec("dedup", "id_and_signature",
-                json(searchResultsShape(SearchSupport.removeDuplicateResults(rs))));
-        assertRec("dedup", "empty", json(searchResultsShape(SearchSupport.removeDuplicateResults(null))));
+                json(searchResultsShape(SearchResultNormalizer.removeDuplicateResults(rs))));
+        assertRec("dedup", "empty", json(searchResultsShape(SearchResultNormalizer.removeDuplicateResults(null))));
     }
 
     @Test
@@ -152,7 +152,7 @@ class SearchRecordingTest {
                 Rec46cSupport.sr("short", shortText, "k2", 0.9),
                 Rec46cSupport.sr("other", "完全无关的另一段文字内容，讲的是别的事情。", "k3", 0.8)));
         assertRec("overlap", "containment",
-                json(searchResultsShape(SearchSupport.removePartialOverlaps(rs))));
+                json(searchResultsShape(SearchResultNormalizer.removePartialOverlaps(rs))));
 
         String a = "alpha beta gamma delta epsilon zeta";
         String b = "alpha beta gamma delta epsilon eta";
@@ -164,13 +164,13 @@ class SearchRecordingTest {
                 Rec46cSupport.sr("A", a, "k1", 0.9),
                 Rec46cSupport.sr("B", b, "k2", 0.8)));
         assertRec("overlap", "token_ratio",
-                json(searchResultsShape(SearchSupport.removePartialOverlaps(rs2))));
+                json(searchResultsShape(SearchResultNormalizer.removePartialOverlaps(rs2))));
 
         List<SearchResult> rs3 = new ArrayList<>(List.of(
                 Rec46cSupport.sr("A", a, "k1", 0.5),
                 Rec46cSupport.sr("B", b, "k2", 0.8)));
         assertRec("overlap", "score_ties",
-                json(searchResultsShape(SearchSupport.removePartialOverlaps(rs3))));
+                json(searchResultsShape(SearchResultNormalizer.removePartialOverlaps(rs3))));
     }
 
     @Test

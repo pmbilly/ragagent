@@ -19,7 +19,7 @@ import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
-import com.ragagent.session.service.QaSupport.SseStreamContext;
+import com.ragagent.session.service.QaRequestAssembler.SseStreamContext;
 import com.ragagent.session.service.sse.JsonSseFrameSink;
 import com.ragagent.session.service.sse.StreamEventEmitter;
 import com.ragagent.storage.support.StreamRewriter;

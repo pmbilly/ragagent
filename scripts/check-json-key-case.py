@@ -128,7 +128,7 @@ FROZEN_PREFIXES = (
     'storage/provider',
     # 检索引擎适配器族（ES/OpenSearch/Milvus/Qdrant 的 DSL 字段）与检索观测面
     'retrieval/engine/', 'retrieval/telemetry/',
-    # 2026-10-09 B134：`ReferencesSupport`（0 蛇键）与 `PipelineProgress`（5 键已换锚）摘除。
+    # 2026-10-09 B134：`ChatReferenceAssembler`（0 蛇键）与 `PipelineProgress`（5 键已换锚）摘除。
     # 原先的冻结理由＝「存量回放面」（B25 判定：引用随 messages.knowledge_references 落库、
     # 前端 rag-pipeline-history 以同形键重建）⇒ 该理由属 B92 已整体作废的「兼容历史数据」类；
     # 两者改完后随 §15.3「已解除」表一起出册，本棘轮自此覆盖这两个文件。
@@ -193,7 +193,7 @@ BASELINE: dict[str, set[str]] = {
     # wire 键**（管线 stage 记录与插件元数据，前端/录制夹具消费），键名不动、只换路径。
 'session/rag/PipelineBuilder.java': {'chat_history_stream', 'chat_stream', 'rag_stream'},
     # PipelineLog 观测面（日志字段，非契约）
-    'session/rag/support/SearchSupport.java': {'chunk_id', 'dropped_id', 'kept_id', 'match_type'},
+    'session/rag/support/SearchResultNormalizer.java': {'chunk_id', 'dropped_id', 'kept_id', 'match_type'},
     # langfuse 线上字段（第三方契约）
     # MDC 日志键（非 JSON）
     'framework/web/RequestIdFilter.java': {'request_id'},
@@ -231,7 +231,7 @@ BASELINE: dict[str, set[str]] = {
     # 键名由外部 yaml 决定、改键会破坏存量配置）——换包换锚，键名不动。
     # ImageInfo 面（§15.3 冻结族）
     # websearch metadata 的 published_at（§15.3 ① 外部决定：键名由搜索服务给，非我们的 JSON 面）。
-    # B147a 复核改标：原写「存量面」是错的——与 ReferencesSupport 同族，属外部词汇而非历史数据。
+    # B147a 复核改标：原写「存量面」是错的——与 ChatReferenceAssembler 同族，属外部词汇而非历史数据。
     # R3b 换锚：`WebResultConverter` 由 retrieval/support 上提契约面。写进检索结果 metadata 的
     # `published_at` 是既有 wire 键（第三方搜索响应时间，前端/API 消费）——换包换锚，键名不动。
     'retrieval/api/WebResultConverter.java': {'published_at'},
@@ -289,7 +289,7 @@ BASELINE: dict[str, set[str]] = {
     # JWT claim 名（IdP 契约）
     'auth/service/UserSessionService.java': {'user_id'},
     # websearch metadata（§15.3 ① 外部决定）
-    'session/rag/support/ReferencesSupport.java': {'published_at'},
+    'session/rag/support/ChatReferenceAssembler.java': {'published_at'},
     # 提示词模板变量（数据值，非 JSON 键）
     # provider 配置字段（对方词汇）
     'embedding/EmbedderFactory.java': {'api_version'},

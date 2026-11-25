@@ -10,7 +10,7 @@ import com.ragagent.llm.api.SearchResult;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineState;
-import com.ragagent.session.rag.support.SearchSupport;
+import com.ragagent.session.rag.support.SearchResultNormalizer;
 import com.ragagent.websearch.api.WebSearchRunPort;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -42,10 +42,10 @@ public final class PluginSearch implements Plugin {
     final TenantWebSearchConfigPort tenantService;
 
     /** 查询扩展协作者。 */
-    final PluginExpansionOps expansionOps;
+    final PluginQueryExpander expansionOps;
 
     /** 检索执行协作者。 */
-    final PluginSearchOps searchOps;
+    final PluginSearchExecutor searchOps;
 
     public PluginSearch(KnowledgeBaseQueryPort knowledgeBaseService,
                         WebSearchRunPort webSearchService,
@@ -53,8 +53,8 @@ public final class PluginSearch implements Plugin {
         this.knowledgeBaseService = knowledgeBaseService;
         this.webSearchService = webSearchService;
         this.tenantService = tenantService;
-        this.expansionOps = new PluginExpansionOps(knowledgeBaseService);
-        this.searchOps = new PluginSearchOps(knowledgeBaseService, tenantService, webSearchService);
+        this.expansionOps = new PluginQueryExpander(knowledgeBaseService);
+        this.searchOps = new PluginSearchExecutor(knowledgeBaseService, tenantService, webSearchService);
     }
 
     @Override
@@ -130,7 +130,7 @@ public final class PluginSearch implements Plugin {
 
         chatManage.getSearchOutcome().setResults(allResults);
 
-        SearchSupport.logSearchScoreSample("result_score_before_normalize", chatManage.getSearchOutcome().getResults());
+        SearchResultNormalizer.logSearchScoreSample("result_score_before_normalize", chatManage.getSearchOutcome().getResults());
 
         // 低召回 → 本地查询扩展补召回
         int minRecall = Math.max(1, chatManage.getEmbeddingTopK());
@@ -141,7 +141,7 @@ public final class PluginSearch implements Plugin {
             }
         }
 
-        SearchSupport.logSearchScoreSample("final_score", chatManage.getSearchOutcome().getResults());
+        SearchResultNormalizer.logSearchScoreSample("final_score", chatManage.getSearchOutcome().getResults());
 
         if (!chatManage.getSearchOutcome().getResults().isEmpty()) {
             Map<String, Object> f = new LinkedHashMap<>();
@@ -182,12 +182,12 @@ public final class PluginSearch implements Plugin {
         }
     }
 
-    /** 薄委托：见 {@link PluginSearchOps#searchByTargets}。 */
+    /** 薄委托：见 {@link PluginSearchExecutor#searchByTargets}。 */
     public List<SearchResult> searchByTargets(PipelineState chatManage) {
         return searchOps.searchByTargets(chatManage);
     }
 
-    /** 薄委托：见 {@link PluginSearchOps#searchWebIfEnabled}（onEvent 消费）。 */
+    /** 薄委托：见 {@link PluginSearchExecutor#searchWebIfEnabled}（onEvent 消费）。 */
     List<SearchResult> searchWebIfEnabled(PipelineState chatManage) {
         return searchOps.searchWebIfEnabled(chatManage);
     }
@@ -197,37 +197,37 @@ public final class PluginSearch implements Plugin {
 
 
 
-    /** 薄委托：见 {@link QueryTextOps#extractKeywords}（测试直调）。 */
+    /** 薄委托：见 {@link QueryTextAnalyzer#extractKeywords}（测试直调）。 */
     public static List<String> extractKeywords(String text) {
-        return QueryTextOps.extractKeywords(text);
+        return QueryTextAnalyzer.extractKeywords(text);
     }
 
-    /** 薄委托：见 {@link QueryTextOps#extractPhrases}（测试直调）。 */
+    /** 薄委托：见 {@link QueryTextAnalyzer#extractPhrases}（测试直调）。 */
     public static List<String> extractPhrases(String text) {
-        return QueryTextOps.extractPhrases(text);
+        return QueryTextAnalyzer.extractPhrases(text);
     }
 
-    /** 薄委托：见 {@link QueryTextOps#splitByDelimiters}（测试直调）。 */
+    /** 薄委托：见 {@link QueryTextAnalyzer#splitByDelimiters}（测试直调）。 */
     public static List<String> splitByDelimiters(String text) {
-        return QueryTextOps.splitByDelimiters(text);
+        return QueryTextAnalyzer.splitByDelimiters(text);
     }
 
-    /** 薄委托：见 {@link QueryTextOps#removeQuestionWords}（测试直调）。 */
+    /** 薄委托：见 {@link QueryTextAnalyzer#removeQuestionWords}（测试直调）。 */
     public static String removeQuestionWords(String text) {
-        return QueryTextOps.removeQuestionWords(text);
+        return QueryTextAnalyzer.removeQuestionWords(text);
     }
 
-    /** 薄委托：见 {@link QueryTextOps#tokenize}（测试直调）。 */
+    /** 薄委托：见 {@link QueryTextAnalyzer#tokenize}（测试直调）。 */
     public static List<String> tokenize(String text) {
-        return QueryTextOps.tokenize(text);
+        return QueryTextAnalyzer.tokenize(text);
     }
 
-    /** 薄委托：见 {@link PluginExpansionOps#runQueryExpansion}。 */
+    /** 薄委托：见 {@link PluginQueryExpander#runQueryExpansion}。 */
     public List<SearchResult> runQueryExpansion(PipelineState chatManage) {
         return expansionOps.runQueryExpansion(chatManage);
     }
 
-    /** 薄委托：见 {@link PluginExpansionOps#expandQueries}。 */
+    /** 薄委托：见 {@link PluginQueryExpander#expandQueries}。 */
     public List<String> expandQueries(PipelineState chatManage) {
         return expansionOps.expandQueries(chatManage);
     }

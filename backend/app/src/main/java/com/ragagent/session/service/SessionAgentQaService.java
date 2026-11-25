@@ -109,7 +109,7 @@ public class SessionAgentQaService {
      *
      * <p>七步各自独立成方法：单看本方法能读出整条链路顺序，细节按需下钻。</p>
      */
-    public TurnLifecycle.State agentQA(QaSupport.QaRequest req, EventBusInterface eventBus) {
+    public TurnLifecycle.State agentQA(QaRequestAssembler.QaRequest req, EventBusInterface eventBus) {
         agentResolver.resolveInto(req);
         String sessionId = req.session.getId();
         if (req.agentConfig == null) {
@@ -146,7 +146,7 @@ public class SessionAgentQaService {
     }
 
     /** VLM 覆盖、chat 模型解析、上下文窗口、按需 rerank。 */
-    private AgentModels applyModelConfig(QaSupport.QaRequest req, QaAgentConfig agentConfig) {
+    private AgentModels applyModelConfig(QaRequestAssembler.QaRequest req, QaAgentConfig agentConfig) {
         String vlm = req.agentConfig.path("vlmModelId").asText("");
         if (!vlm.isEmpty()) {
             agentConfig.setVlmModelId(vlm);
@@ -212,7 +212,7 @@ public class SessionAgentQaService {
     }
 
     /** 长期记忆召回：注入 prompt + 发 {@code EVENT_MEMORY_RECALLED}（失败不阻断）。 */
-    private void attachMemory(AgentEngineHandle engine, QaSupport.QaRequest req,
+    private void attachMemory(AgentEngineHandle engine, QaRequestAssembler.QaRequest req,
             String sessionId, EventBusInterface eventBus) {
         if (memoryService == null || !req.agentConfig.path("memoryEnabled").asBoolean(false)) {
             return;
@@ -242,7 +242,7 @@ public class SessionAgentQaService {
     }
 
     /** steer 交接与用户停止的取消源（两者都可空）。 */
-    private void attachSteerAndCancel(AgentEngineHandle engine, QaSupport.QaRequest req) {
+    private void attachSteerAndCancel(AgentEngineHandle engine, QaRequestAssembler.QaRequest req) {
         if (req.steerSink != null) {
             engine.setSteerSink(req.steerSink);
         }
@@ -252,7 +252,7 @@ public class SessionAgentQaService {
     }
 
     /** 查询组装：视觉直传图片，否则把 VLM 描述拼进文本；再补引用与附件。 */
-    private AgentQuery buildAgentQuery(QaSupport.QaRequest req, boolean supportsVision) {
+    private AgentQuery buildAgentQuery(QaRequestAssembler.QaRequest req, boolean supportsVision) {
         String text = req.query;
         List<String> imageUrls = new ArrayList<>();
         if (supportsVision && req.imageUrls != null && !req.imageUrls.isEmpty()) {
@@ -280,7 +280,7 @@ public class SessionAgentQaService {
      * 再补一份 error 事件会让客户端看到两次报错。其余 {@link RuntimeException} 属引擎入口自身
      * 失败（建 span / 组装 prompt / 建工具集），没有对应 error 事件，需本层补发。</p>
      */
-    boolean executeAgent(AgentEngineHandle engine, QaSupport.QaRequest req, String sessionId,
+    boolean executeAgent(AgentEngineHandle engine, QaRequestAssembler.QaRequest req, String sessionId,
             AgentQuery query, List<ChatMessage> llmContext, EventBusInterface eventBus) {
         try {
             engine.execute(sessionId, req.assistantMessageId, query.text(), llmContext, query.imageUrls());

@@ -6,7 +6,7 @@ import com.ragagent.framework.event.EventBusInterface;
  * 会话问答面端口（L1）：装配面（IM 等）触发会话 QA、读写会话与消息所需的窄面。
  *
  * <p><b>为什么是端口</b>：触发链路（消息落库 → 容器构造 → 两条 QA 管线）与会话内部状态
- * （{@code QaSupport.QaRequest} / agent 实体解析）都在会话域；装配面只该给出载荷与事件总线。
+ * （{@code QaRequestAssembler.QaRequest} / agent 实体解析）都在会话域；装配面只该给出载荷与事件总线。
  * 端口实现（会话侧适配器）负责"载荷 → 容器"的逐字段搬运与两条管线分发。</p>
  *
  * <p><b>失败语义</b>与域实现一致：异常原样上抛（装配面按既有 catch 处理）。</p>

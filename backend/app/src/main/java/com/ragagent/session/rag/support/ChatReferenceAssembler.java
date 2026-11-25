@@ -26,9 +26,9 @@ import java.util.Map;
  * <p>FAQ 优先时 orderedPipelineReferences 把 FAQ 结果排到前面注册（句柄序 = 引用序）。
  * Registry 承担句柄表/协议提示词/工具结果渲染的全部字节面。</p>
  */
-public final class ReferencesSupport {
+public final class ChatReferenceAssembler {
 
-    private ReferencesSupport() {}
+    private ChatReferenceAssembler() {}
 
     /**
      * 返回消息与 Registry 的组装结果。

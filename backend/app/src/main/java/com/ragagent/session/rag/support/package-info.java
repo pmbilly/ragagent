@@ -1,8 +1,8 @@
 /**
- * chat 管线的**纯逻辑辅助**：检索结果去重/去包含（{@link com.ragagent.session.rag.support.SearchSupport}）、
+ * chat 管线的**纯逻辑辅助**：检索结果去重/去包含（{@link com.ragagent.session.rag.support.SearchResultNormalizer}）、
  * 查询分词与关键词抽取（{@link com.ragagent.session.rag.support.QueryTokenizer}）、
  * 图片信息聚合（{@link com.ragagent.session.rag.support.ImageInfoCollector}）、
- * 引用装配（{@link com.ragagent.session.rag.support.ReferencesSupport}）、
+ * 引用装配（{@link com.ragagent.session.rag.support.ChatReferenceAssembler}）、
  * 记忆投影（{@link com.ragagent.session.rag.support.MemoryUsedMemories}）与匹配常量
  * （{@link com.ragagent.session.rag.support.MatchTypes}）。
  *

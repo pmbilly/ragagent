@@ -10,9 +10,9 @@ import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.QaSupport;
-import com.ragagent.session.service.QaSupport.QaMode;
-import com.ragagent.session.service.QaSupport.QaRequestContext;
+import com.ragagent.session.service.QaRequestAssembler;
+import com.ragagent.session.service.QaRequestAssembler.QaMode;
+import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
 import com.ragagent.session.service.SessionKnowledgeQaService;
 import com.ragagent.session.service.suggestion.MessageSuggestionService;
 import java.time.OffsetDateTime;
@@ -118,7 +118,7 @@ public final class QaTurnFinalizer {
             agentEnabled = SessionKnowledgeQaService.isAgentMode(reqCtx.agentConfig);
         }
         SessionLastRequestState state = new SessionLastRequestState();
-        state.setAgentId(QaSupport.orEmpty(reqCtx.reqAgentId));
+        state.setAgentId(QaRequestAssembler.orEmpty(reqCtx.reqAgentId));
         state.setAgentEnabled(agentEnabled);
         state.setModelId(reqCtx.summaryModelId);
         state.setKnowledgeBaseIds(copy(reqCtx.knowledgeBaseIds));

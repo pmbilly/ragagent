@@ -11,7 +11,7 @@ import com.ragagent.modelruntime.stream.StreamBatch;
 import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
 import com.ragagent.session.api.StopData;
-import com.ragagent.session.service.QaSupport.SseStreamContext;
+import com.ragagent.session.service.QaRequestAssembler.SseStreamContext;
 import com.ragagent.session.service.TurnLifecycle;
 import com.ragagent.session.service.sse.SseFrameSink;
 import com.ragagent.session.service.sse.StreamEventEmitter;

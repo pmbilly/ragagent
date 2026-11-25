@@ -24,7 +24,7 @@ class SessionQaResolutionOverridesTest {
     @Test
     void nullAgentConfigIsSafeNoOp() {
         SessionQaResolution r = newResolution();
-        QaSupport.QaRequest req = new QaSupport.QaRequest();
+        QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         req.agentConfig = null;
         ChatManage cm = new ChatManage();
         assertThatCode(() -> r.applyAgentOverridesToChatManage(req, cm)).doesNotThrowAnyException();
@@ -33,7 +33,7 @@ class SessionQaResolutionOverridesTest {
     @Test
     void agentConfigWithSystemPromptDoesNotThrow() {
         SessionQaResolution r = newResolution();
-        QaSupport.QaRequest req = new QaSupport.QaRequest();
+        QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         ObjectNode cfg = new ObjectMapper().createObjectNode();
         cfg.put("systemPrompt", "S");
         req.agentConfig = cfg;

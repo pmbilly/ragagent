@@ -5,7 +5,7 @@ import com.ragagent.framework.web.ApiResult;
 import com.ragagent.session.assembler.SessionAssembler;
 import com.ragagent.session.controller.vo.MessageSuggestionRespVo;
 import com.ragagent.session.dto.MessageSuggestionResponse;
-import com.ragagent.session.service.suggestion.MessageSuggestionFacade;
+import com.ragagent.session.service.suggestion.MessageSuggestionRequestService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <li>RecordEvent：<b>200</b> + {@code ApiResponse} 外壳（无业务数据）。</li>
  * </ul>
  *
- * <p>用例本体（绑定、消毒、错误映射）在 {@link MessageSuggestionFacade} 的
+ * <p>用例本体（绑定、消毒、错误映射）在 {@link MessageSuggestionRequestService} 的
  * 双面门面（{@code ensureFollowUpsBody}/{@code getFollowUpsSanitized}/{@code recordEventBody}）
  * ——HTTP 面与 embed 委托面共用；writeError 的子串映射顺序语义见该类。</p>
  */
@@ -33,9 +33,9 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Session")
 public class MessageSuggestionController {
 
-    private final MessageSuggestionFacade suggestionFacade;
+    private final MessageSuggestionRequestService suggestionFacade;
 
-    public MessageSuggestionController(MessageSuggestionFacade suggestionFacade) {
+    public MessageSuggestionController(MessageSuggestionRequestService suggestionFacade) {
         this.suggestionFacade = suggestionFacade;
     }
 
@@ -50,7 +50,7 @@ public class MessageSuggestionController {
             @PathVariable("messageId") String messageId,
             @RequestBody(required = false) String rawBody) {
         var set = suggestionFacade.ensureFollowUpsBody(sessionId, messageId, rawBody);
-        return ResponseEntity.status(MessageSuggestionFacade.statusFor(set))
+        return ResponseEntity.status(MessageSuggestionRequestService.statusFor(set))
                 .body(SessionAssembler.toSuggestionVo(MessageSuggestionResponse.from(set)));
     }
 
@@ -66,7 +66,7 @@ public class MessageSuggestionController {
             @PathVariable("messageId") String messageId) {
         String sid = sessionId == null || sessionId.isEmpty() ? idFallback : sessionId;
         var set = suggestionFacade.getFollowUpsSanitized(sid, messageId);
-        return ResponseEntity.status(MessageSuggestionFacade.statusFor(set))
+        return ResponseEntity.status(MessageSuggestionRequestService.statusFor(set))
                 .body(SessionAssembler.toSuggestionVo(MessageSuggestionResponse.from(set)));
     }
 

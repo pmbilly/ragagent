@@ -130,7 +130,7 @@ EVENT_MAP_FILES = {
         '进度事件生产侧（B134 已 camel；棘轮自此覆盖）',
     'session/controller/SteerController.java':
         'steer 事件载荷生产侧（B135c 已 camel）',
-    'session/service/QaSupport.java':
+    'session/service/QaRequestAssembler.java':
         'mention 载荷生产侧（B135c 已 camel）',
     'session/service/SteerSinkBridge.java':
         'mention 载荷读取/规范化侧（B135c 已 camel）',

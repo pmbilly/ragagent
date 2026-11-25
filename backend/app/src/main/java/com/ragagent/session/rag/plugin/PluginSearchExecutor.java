@@ -30,13 +30,13 @@ import java.util.concurrent.Executors;
  * 租户 web 配置合并。{@code withTenant}/{@code joinQuietly} 留门面（与 onEvent/扩展簇
  * 共用），经类名访问。
  */
-final class PluginSearchOps {
+final class PluginSearchExecutor {
 
     private final KnowledgeBaseQueryPort knowledgeBaseService;
     private final TenantWebSearchConfigPort tenantService;
     private final WebSearchRunPort webSearchService;
 
-    PluginSearchOps(KnowledgeBaseQueryPort knowledgeBaseService,
+    PluginSearchExecutor(KnowledgeBaseQueryPort knowledgeBaseService,
                     TenantWebSearchConfigPort tenantService,
                     WebSearchRunPort webSearchService) {
         this.knowledgeBaseService = knowledgeBaseService;

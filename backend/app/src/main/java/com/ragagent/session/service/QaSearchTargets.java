@@ -31,7 +31,7 @@ final class QaSearchTargets {
     }
 
     public List<SessionKnowledgeQaService.SearchTargetView> buildSearchTargets(long tenantId, List<String> knowledgeBaseIds,
-            List<String> knowledgeIds, List<QaSupport.TagScope> tagScopes) {
+            List<String> knowledgeIds, List<QaRequestAssembler.TagScope> tagScopes) {
         List<SessionKnowledgeQaService.SearchTargetView> targets = new ArrayList<>();
         Map<String, List<String>> tagIdsByKb = SessionKnowledgeQaService.mergeTagScopesByKb(tagScopes);
         Map<String, Long> kbTenantMap = new LinkedHashMap<>();

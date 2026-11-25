@@ -18,7 +18,7 @@ import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineState;
 import com.ragagent.session.rag.support.ImageInfoCollector;
 import com.ragagent.session.rag.support.MatchTypes;
-import com.ragagent.session.rag.support.SearchSupport;
+import com.ragagent.session.rag.support.SearchResultNormalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -130,7 +130,7 @@ public final class PluginSearchEntity implements Plugin {
             chatManage.getSearchOutcome().setResults(new ArrayList<>());
         }
         chatManage.getSearchOutcome().getResults().addAll(entityResults);
-        chatManage.getSearchOutcome().setResults(SearchSupport.removeDuplicateResults(chatManage.getSearchOutcome().getResults()));
+        chatManage.getSearchOutcome().setResults(SearchResultNormalizer.removeDuplicateResults(chatManage.getSearchOutcome().getResults()));
         if (chatManage.getSearchOutcome().getResults() == null || chatManage.getSearchOutcome().getResults().isEmpty()) {
             Map<String, Object> f = new LinkedHashMap<>();
             f.put("sessionId", chatManage.getSessionId());

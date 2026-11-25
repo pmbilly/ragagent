@@ -19,7 +19,7 @@ import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineState;
 import com.ragagent.session.rag.support.MatchTypes;
-import com.ragagent.session.rag.support.SearchSupport;
+import com.ragagent.session.rag.support.SearchResultNormalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,11 +40,11 @@ import java.util.Map;
 public final class PluginMerge implements Plugin {
 
     final ChunkQueryPort chunkRepo;
-    final MergeParentOps parentOps;
+    final ParentChunkMerger parentOps;
 
     public PluginMerge(ChunkQueryPort chunkRepo) {
         this.chunkRepo = chunkRepo;
-        this.parentOps = new MergeParentOps(chunkRepo);
+        this.parentOps = new ParentChunkMerger(chunkRepo);
     }
 
     @Override
@@ -100,7 +100,7 @@ public final class PluginMerge implements Plugin {
 
         // Step 8: 终去重
         mergedChunks = dedup("final_dedup", mergedChunks);
-        mergedChunks = SearchSupport.removePartialOverlaps(mergedChunks);
+        mergedChunks = SearchResultNormalizer.removePartialOverlaps(mergedChunks);
 
         chatManage.getMerged().setResults(mergedChunks);
         return next.next();
@@ -124,7 +124,7 @@ public final class PluginMerge implements Plugin {
     /** 带前后日志的去重（removeDuplicateResults）。 */
     private List<SearchResult> dedup(String label, List<SearchResult> results) {
         int before = results == null ? 0 : results.size();
-        List<SearchResult> out = SearchSupport.removeDuplicateResults(results);
+        List<SearchResult> out = SearchResultNormalizer.removeDuplicateResults(results);
         if (out != null && out.size() < before) {
             Map<String, Object> f = new LinkedHashMap<>();
             f.put("before", before);
@@ -146,7 +146,7 @@ public final class PluginMerge implements Plugin {
         PipelineLog.info("Merge", "history_inject", f);
         List<SearchResult> combined = new ArrayList<>(current);
         combined.addAll(historyResults);
-        return SearchSupport.removeDuplicateResults(combined);
+        return SearchResultNormalizer.removeDuplicateResults(combined);
     }
 
     /** KnowledgeID+ChunkType 分组 → 组内顺序合并 → 全局确定性排序。 */
@@ -399,7 +399,7 @@ public final class PluginMerge implements Plugin {
         final double historyScoreDiscount = 0.6;
         final int maxHistoryResults = 3;
 
-        List<SearchResult> raw = SearchSupport.getSearchResultFromHistory(chatManage);
+        List<SearchResult> raw = SearchResultNormalizer.getSearchResultFromHistory(chatManage);
         if (raw == null || raw.isEmpty()) {
             return null;
         }

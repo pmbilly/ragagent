@@ -82,7 +82,7 @@ final class QaKbScope {
         var st = kb.getIndexingStrategy();
         return st.vectorEnabled() || st.keywordEnabled() || st.wikiEnabled();
     }
-    public long resolveRetrievalTenantId(QaSupport.QaRequest req) {
+    public long resolveRetrievalTenantId(QaRequestAssembler.QaRequest req) {
         long retrievalTenantId = req.session.getTenantId();
         if (req.agentRow != null && req.agentRow.tenantId() != null && req.agentRow.tenantId() != 0) {
             retrievalTenantId = req.agentRow.tenantId();

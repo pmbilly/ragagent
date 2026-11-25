@@ -11,7 +11,7 @@ import com.ragagent.llm.api.SearchResult;
 import com.ragagent.session.dto.QaRequests.SearchKnowledgeRequest;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;
-import com.ragagent.session.service.QaSupport;
+import com.ragagent.session.service.QaRequestAssembler;
 import com.ragagent.session.service.SessionKnowledgeQaService;
 import com.ragagent.storage.support.Mode;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -152,14 +152,14 @@ public class KnowledgeQaController {
             knowledgeBaseIds.add(request.knowledgeBaseId);
         }
 
-        List<QaSupport.TagScope> mentionScopes = QaSupport.tagScopesFromMentionedItems(request.mentionedItems());
-        List<String> requestTagIds = QaSupport.dedupRequestStrings(request.tagIds());
-        String tagError = QaSupport.validateUnscopedTagIds(
-                QaSupport.orphanTagIdsForScope(requestTagIds, mentionScopes), knowledgeBaseIds);
+        List<QaRequestAssembler.TagScope> mentionScopes = QaRequestAssembler.tagScopesFromMentionedItems(request.mentionedItems());
+        List<String> requestTagIds = QaRequestAssembler.dedupRequestStrings(request.tagIds());
+        String tagError = QaRequestAssembler.validateUnscopedTagIds(
+                QaRequestAssembler.orphanTagIdsForScope(requestTagIds, mentionScopes), knowledgeBaseIds);
         if (tagError != null) {
             throw BizException.badRequest(tagError);
         }
-        List<QaSupport.TagScope> tagScopes = QaSupport.mergeTagScopesFromRequestIds(
+        List<QaRequestAssembler.TagScope> tagScopes = QaRequestAssembler.mergeTagScopesFromRequestIds(
                 mentionScopes, requestTagIds, knowledgeBaseIds);
 
         if (knowledgeBaseIds.isEmpty() && request.knowledgeIds().isEmpty() && tagScopes.isEmpty()) {

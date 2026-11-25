@@ -3,9 +3,9 @@ package com.ragagent.session.qa;
 import java.util.Base64;
 
 /** 附件 data URL 解码（原为 {@code KnowledgeQaController} 的内嵌类）。 */
-public final class Base64Support {
+public final class DataUrlDecoder {
 
-    private Base64Support() {
+    private DataUrlDecoder() {
     }
 
     public static byte[] decode(String data) {

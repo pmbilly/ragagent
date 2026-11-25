@@ -12,7 +12,7 @@ import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineMessageStore;
 import com.ragagent.session.rag.PipelineState;
-import com.ragagent.session.rag.support.ReferencesSupport;
+import com.ragagent.session.rag.support.ChatReferenceAssembler;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -160,7 +160,7 @@ public final class PluginIntoChatMessage implements Plugin {
             contextsBuilder.append("<source type=\"faq\" priority=\"high\">\n");
             for (int i = 0; i < faqResults.size(); i++) {
                 SearchResult result = faqResults.get(i);
-                String passage = ReferencesSupport.getEnrichedPassageForChat(result);
+                String passage = ChatReferenceAssembler.getEnrichedPassageForChat(result);
                 if (hasHighConfidenceFAQ && i == 0) {
                     contextsBuilder.append(String.format(
                             "<context id=\"FAQ-%d\" match=\"exact\">%s</context>\n", i + 1, passage));
@@ -175,7 +175,7 @@ public final class PluginIntoChatMessage implements Plugin {
                 contextsBuilder.append("<source type=\"document\" priority=\"supplementary\">\n");
                 for (int i = 0; i < docResults.size(); i++) {
                     SearchResult result = docResults.get(i);
-                    String passage = ReferencesSupport.getEnrichedPassageForChat(result);
+                    String passage = ChatReferenceAssembler.getEnrichedPassageForChat(result);
                     contextsBuilder.append(String.format(
                             "<context id=\"DOC-%d\">%s</context>\n", i + 1, passage));
                 }
@@ -184,7 +184,7 @@ public final class PluginIntoChatMessage implements Plugin {
         } else {
             for (int i = 0; i < mergeResult.size(); i++) {
                 SearchResult result = mergeResult.get(i);
-                String passage = ReferencesSupport.getEnrichedPassageForChat(result);
+                String passage = ChatReferenceAssembler.getEnrichedPassageForChat(result);
                 if (i > 0) {
                     contextsBuilder.append("\n");
                 }
