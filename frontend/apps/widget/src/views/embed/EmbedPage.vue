@@ -7,15 +7,15 @@
         {{ $t('embedPublish.refresh') }}
       </t-button>
     </div>
+    <!-- required 渠道 + 匿名票：登录态优先于一切（宿主 401 时 config 尚未加载也要显示） -->
+    <div v-else-if="loginRequired" class="embed-login-required">
+      <img class="embed-login-required__icon" :src="errorIcon" alt="" />
+      <p class="embed-login-required__text">{{ $t('embedPublish.loginRequiredTitle') }}</p>
+      <t-button theme="primary" @click="requestLogin">
+        {{ $t('embedPublish.loginRequiredAction') }}
+      </t-button>
+    </div>
     <template v-else-if="config">
-      <!-- required 渠道 + 匿名票：显示登录态，聊天主体不挂载 -->
-      <div v-if="loginRequired" class="embed-login-required">
-        <img class="embed-login-required__icon" :src="errorIcon" alt="" />
-        <p class="embed-login-required__text">{{ $t('embedPublish.loginRequiredTitle') }}</p>
-        <t-button theme="primary" @click="requestLogin">
-          {{ $t('embedPublish.loginRequiredAction') }}
-        </t-button>
-      </div>
       <template v-else>
       <!-- 右上角主题色光晕：只在新对话态出现，进入会话后淡出 -->
       <Transition name="embed-glow">

@@ -18,6 +18,7 @@ import {
   claimEmbedSessions,
   getEmbedViewer,
   onEmbedHostIdentityReset,
+  onEmbedHostLoginRequired,
   type EmbedChannelPublicConfig,
 } from '@ragagent/chat-kit/api/embed/index.ts'
 import {
@@ -120,6 +121,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
   let removeLocaleListener: (() => void) | null = null
   let removeTokenListener: (() => void) | null = null
   let removeIdentityResetListener: (() => void) | null = null
+  let removeLoginRequiredListener: (() => void) | null = null
   let bootstrapped = false
   // 宿主推来的发布票（长期有效）：换过会话票后仍要留存——会话票 30 分钟过期时靠它再换。
   let hostPublishToken = ''
@@ -190,9 +192,14 @@ export function useEmbedBridge(channelId: Ref<string>) {
             throw new Error('embed session exchange returned no token')
           }
         } catch (exchangeErr) {
-          // In production we refuse to downgrade to the publish token; only the
-          // dev build keeps the convenience fallback for local testing.
-          if (!import.meta.env.DEV) {
+          // required 渠道的匿名票换不出（403 customer token required）：这不是加载
+          // 失败 —— 渠道密钥仍可读 config（过滤器白名单），登录态界面据此渲染。
+          const msg = String((exchangeErr as { message?: string })?.message || '')
+          if (msg.includes('customer token required')) {
+            loginRequired.value = true
+          } else if (!import.meta.env.DEV) {
+            // In production we refuse to downgrade to the publish token; only the
+            // dev build keeps the convenience fallback for local testing.
             throw exchangeErr
           }
         }
@@ -401,6 +408,11 @@ export function useEmbedBridge(channelId: Ref<string>) {
       applyEmbedLocale(locale, activeLocale)
     })
 
+    removeLoginRequiredListener = onEmbedHostLoginRequired(() => {
+      // 宿主 tokenEndpoint 对未登录访客返回 401：显示登录态（聊天不装配）
+      loginRequired.value = true
+    })
+
     removeIdentityResetListener = onEmbedHostIdentityReset(() => {
       // 宿主宣告身份变化（登出/切换账号）：先清本地句柄，随后的 provide_token 会带来新票
       writeStoredSession(channelId.value, null)
@@ -452,6 +464,7 @@ export function useEmbedBridge(channelId: Ref<string>) {
     removeLocaleListener?.()
     removeTokenListener?.()
     removeIdentityResetListener?.()
+    removeLoginRequiredListener?.()
   })
 
   return {
