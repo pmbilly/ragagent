@@ -28,14 +28,14 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link DefaultWikiPageService} 回引以访问仓储与工具;本类不得独立实例化。</p>
  */
-final class WikiPageFolderSupport {
+final class WikiFolderService {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiPageFolderSupport.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiFolderService.class);
 
     private final WikiFolderRepository folderRepo;
     private final WikiPageRepository repo;
 
-    WikiPageFolderSupport(WikiFolderRepository folderRepo, WikiPageRepository repo) {
+    WikiFolderService(WikiFolderRepository folderRepo, WikiPageRepository repo) {
         this.folderRepo = folderRepo;
         this.repo = repo;
     }

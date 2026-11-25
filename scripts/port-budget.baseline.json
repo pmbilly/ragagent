@@ -11,7 +11,8 @@
     "WikiIngestPort",
     "AdminUserPort",
     "AdminUserCommandPort",
-    "DataSourceSchedulePort"
+    "DataSourceSchedulePort",
+    "WikiDedupPort"
   ],
   "reasons": {
     "ChunkPort": "knowledge 域内：分块能力面，存量；随 shared 解散批次评估内联或收敛为域间端口",

@@ -95,7 +95,7 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
         // 绑定批任务的租户上下文。
         // 进程内 worker 线程**没有** HTTP 请求上下文，而模型工厂/仓储的可见性判定都读
         // TenantContext（空 ⇒ tid=0 ⇒ 解析得 "model not found"）——不绑定这条链路必失败。
-        // 绑定/恢复样式照 WikiBatchSupport 的同款纪律（clear 后仅在原值非空时恢复）。
+        // 绑定/恢复样式照 WikiBatchExecutor 的同款纪律（clear 后仅在原值非空时恢复）。
         var prevPrincipal = TenantContext.currentPrincipal();
         Long prevTenant = TenantContext.currentTenantId();
         String prevRole = TenantContext.currentRole();

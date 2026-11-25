@@ -11,7 +11,7 @@ import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
-import com.ragagent.knowledge.wiki.api.WikiPageOpsPort;
+import com.ragagent.knowledge.wiki.api.WikiPagePort;
 import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.memory.api.MemorySearchHit;
 import com.ragagent.memory.api.MemorySearchHits;
@@ -59,7 +59,7 @@ class AgentToolBackendsKbToolTest {
                 mock(ConversationProperties.class),
                 messageService,
                 memorySearch,
-                mock(WikiPageOpsPort.class),
+                mock(WikiPagePort.class),
                 mock(WebSearchExecutor.class),
                 mock(TenantService.class),
                 mock(DataSource.class),

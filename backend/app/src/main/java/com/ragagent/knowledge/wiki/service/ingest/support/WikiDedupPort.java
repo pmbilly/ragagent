@@ -27,7 +27,7 @@ import java.util.Set;
  * 宁可让主入口完整可用并留下明确的接线点，也不在半成品状态假装去重已经工作。
  * <b>接线前不要把本模块当作"去重已实现"。</b></p>
  */
-public interface WikiDedupSupport {
+public interface WikiDedupPort {
 
     /** 逐项 trigram 相似候选的 top-K */
     int DEDUP_CANDIDATE_TOP_K = 5;

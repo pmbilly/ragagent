@@ -29,7 +29,7 @@ import com.ragagent.knowledge.wiki.service.WikiImageEnricher;
 import com.ragagent.knowledge.wiki.service.ingest.support.DocIngestResult;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiBatchContext;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiCleanupScope;
-import com.ragagent.knowledge.wiki.service.ingest.support.WikiDedupSupport;
+import com.ragagent.knowledge.wiki.service.ingest.support.WikiDedupPort;
 import com.ragagent.knowledge.wiki.service.page.WikiCrossLinker;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
 import com.ragagent.llm.api.ChunkView;
@@ -70,7 +70,7 @@ import org.springframework.stereotype.Service;
  * <h2>接缝</h2>
  * <ul>
  *   <li>{@link WikiIngestTaskHandler} —— 批次执行（Map → Reduce → finalize）的落点；</li>
- *   <li>{@link WikiDedupSupport} —— 抽取去重辅助函数的落点；</li>
+ *   <li>{@link WikiDedupPort} —— 抽取去重辅助函数的落点；</li>
  *   <li>{@code NewSlugFromCitation} / {@code ExtractedItem} 等共享类型 —— cite 侧复用；</li>
  *   <li>{@code WikiBatchContext} / {@code SlugUpdate} / {@code DocIngestResult} ——
  *       Map/Reduce 阶段的数据载体。</li>
@@ -97,7 +97,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     final ObjectProvider<WikiDeletedTombstoneStore> tombstoneStore;
     final ObjectProvider<WikiIngestTaskQueue> taskQueue;
     final ObjectProvider<WikiCrossLinker> crossLinker;
-    final ObjectProvider<WikiDedupSupport> dedupSupport;
+    final ObjectProvider<WikiDedupPort> dedupSupport;
     final ObjectProvider<WikiKnowledgeFinalizer> knowledgeFinalizer;
     final ObjectProvider<WikiImageEnricher> imageEnricher;
     final ObjectProvider<WikiIngestTaskHandler> taskHandler;
@@ -143,7 +143,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     public static String formatExistingTaxonomyForPrompt(java.util.List<java.util.List<String>> paths) {
-        return WikiIngestIndexOps.formatExistingTaxonomyForPrompt(paths);
+        return WikiIndexWriter.formatExistingTaxonomyForPrompt(paths);
     }
 
     public void publishDraftPages(String kbId, java.util.List<String> slugs) {
@@ -177,14 +177,14 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     /** 摄取阶段协作者(构造期装配)。 */
-    final WikiIngestContentSupport contentOps;
-    final WikiIngestSettleOps settleOps;
-    final WikiIngestQueueOps queueOps;
-    final WikiIngestEnqueueOps enqueueOps;
-    final WikiIngestPageOps pageOps;
-    final WikiIngestIndexOps indexOps;
+    final WikiContentAssembler contentOps;
+    final WikiIngestSettler settleOps;
+    final WikiPendingQueue queueOps;
+    final WikiIngestEnqueuer enqueueOps;
+    final WikiPageWriter pageOps;
+    final WikiIndexWriter indexOps;
     final WikiIngestExtractDedup extractDedup;
-    final WikiIngestLlmSupport llm;
+    final WikiLlmAdapter llm;
 
     public WikiIngestService(WikiPageService wikiService,
                              TaskPendingOpsRepository pendingRepo,
@@ -195,7 +195,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
                              ObjectProvider<WikiDeletedTombstoneStore> tombstoneStore,
                              ObjectProvider<WikiIngestTaskQueue> taskQueue,
                              ObjectProvider<WikiCrossLinker> crossLinker,
-                             ObjectProvider<WikiDedupSupport> dedupSupport,
+                             ObjectProvider<WikiDedupPort> dedupSupport,
                              ObjectProvider<WikiKnowledgeFinalizer> knowledgeFinalizer,
                              ObjectProvider<WikiImageEnricher> imageEnricher,
                              ObjectProvider<WikiIngestTaskHandler> taskHandler) {
@@ -212,13 +212,13 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
         this.knowledgeFinalizer = knowledgeFinalizer;
         this.imageEnricher = imageEnricher;
         this.taskHandler = taskHandler;
-        this.contentOps = new WikiIngestContentSupport(kbLookup, tombstoneStore, imageEnricher);
-        this.queueOps = new WikiIngestQueueOps(pendingRepo);
-        this.settleOps = new WikiIngestSettleOps(deadLetterRepo, knowledgeFinalizer, pendingRepo, queueOps);
-        this.enqueueOps = new WikiIngestEnqueueOps(pendingRepo, taskQueue);
-        this.pageOps = new WikiIngestPageOps(crossLinker, wikiService);
-        this.llm = new WikiIngestLlmSupport(llmState);
-        this.indexOps = new WikiIngestIndexOps(llm, wikiService);
+        this.contentOps = new WikiContentAssembler(kbLookup, tombstoneStore, imageEnricher);
+        this.queueOps = new WikiPendingQueue(pendingRepo);
+        this.settleOps = new WikiIngestSettler(deadLetterRepo, knowledgeFinalizer, pendingRepo, queueOps);
+        this.enqueueOps = new WikiIngestEnqueuer(pendingRepo, taskQueue);
+        this.pageOps = new WikiPageWriter(crossLinker, wikiService);
+        this.llm = new WikiLlmAdapter(llmState);
+        this.indexOps = new WikiIndexWriter(llm, wikiService);
         this.extractDedup = new WikiIngestExtractDedup(dedupSupport, llm, wikiService);
     }
 
@@ -233,7 +233,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
      * 见 {@code com.ragagent.knowledge.wiki.WikiRedisWiring}）。</p>
      *
      * <p>本判据只影响批次入口的路径选择（Lite 锁 + peek vs
-     * Standard 认领，见 {@code WikiIngestRunSupport}）；
+     * Standard 认领，见 {@code WikiIngestRunner}）；
      * <b>启动重放</b>的判据是 {@link #isQueueInProcess()}，不是本方法——
      * 重放补偿的是"队列重启即丢"，与锁族是否 Redis 无关。</p>
      */
@@ -333,7 +333,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
         }
     }
 
-    // 投递 / Finalize 通道（实现移至 WikiIngestEnqueueOps，门面薄委托）
+    // 投递 / Finalize 通道（实现移至 WikiIngestEnqueuer，门面薄委托）
 
     public boolean enqueueWikiPendingOp(TaskPendingOp op) {
         return enqueueOps.enqueueWikiPendingOp(op);
@@ -347,7 +347,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
         return enqueueOps.newWikiIngestPendingOp(tenantId, kbId, knowledgeId);
     }
 
-    /** 队列侧任务级重试耗尽后的槽位收尾——见 {@code WikiIngestSettleOps#releaseSlotsForAbandonedTask}。 */
+    /** 队列侧任务级重试耗尽后的槽位收尾——见 {@code WikiIngestSettler#releaseSlotsForAbandonedTask}。 */
     @Override
     public void releaseSlotsForAbandonedTask(String kbId) {
         settleOps.releaseSlotsForAbandonedTask(kbId);
@@ -370,7 +370,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     public static List<String> uniqueWikiFolderIDs(List<String> values) {
-        return WikiIngestEnqueueOps.uniqueWikiFolderIDs(values);
+        return WikiIngestEnqueuer.uniqueWikiFolderIDs(values);
     }
 
     public void scheduleFinalize(WikiIngestPayload payload) {
@@ -389,7 +389,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
         return enqueueOps.scheduleStaleClaimRecheck(payload);
     }
 
-    // 队列消费（实现移至 WikiIngestQueueOps，门面薄委托）
+    // 队列消费（实现移至 WikiPendingQueue，门面薄委托）
 
     public PendingBatch peekPendingList(String kbId, int limit) {
         return queueOps.peekPendingList(kbId, limit);
@@ -411,7 +411,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
         queueOps.trimPendingListDetached(ids);
     }
 
-    // 失败结算（实现移至 WikiIngestSettleOps，门面薄委托）
+    // 失败结算（实现移至 WikiIngestSettler，门面薄委托）
 
     public void finalizeWikiSubtask(String knowledgeId) {
         settleOps.finalizeWikiSubtask(knowledgeId);
@@ -425,7 +425,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
         return settleOps.requeueFailedOpsDetached(payload, ops);
     }
 
-    // 文档存活与正文重建（实现移至 WikiIngestContentSupport，门面薄委托）
+    // 文档存活与正文重建（实现移至 WikiContentAssembler，门面薄委托）
 
     public boolean isKnowledgeGone(String kbId, String knowledgeId) {
         return contentOps.isKnowledgeGone(kbId, knowledgeId);
@@ -436,7 +436,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     public static String reconstructContent(List<ChunkView> chunks) {
-        return WikiIngestContentSupport.reconstructContent(chunks);
+        return WikiContentAssembler.reconstructContent(chunks);
     }
 
     public String reconstructEnrichedContent(List<ChunkView> chunks, long tenantId) {

@@ -35,15 +35,15 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link WikiIngestBatchHandler} 回引以访问其依赖字段;本类不得独立实例化。</p>
  */
-final class WikiIngestRunSupport {
+final class WikiIngestRunner {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestRunSupport.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiIngestRunner.class);
 
 
     final WikiIngestBatchHandler handler;
     final WikiIngestFinalizePhase finalize;
 
-    WikiIngestRunSupport(WikiIngestBatchHandler handler) {
+    WikiIngestRunner(WikiIngestBatchHandler handler) {
         this.handler = handler;
         this.finalize = new WikiIngestFinalizePhase(this);
     }
@@ -244,7 +244,7 @@ final class WikiIngestRunSupport {
                     synchronized (mapMu) {
                         stats.ingestFailed++;
                         failedOps.add(op);
-                        if (WikiBatchSupport.isLikelyRateLimitError(failure)) {
+                        if (WikiBatchExecutor.isLikelyRateLimitError(failure)) {
                             rateLimited.set(true);
                         }
                     }
@@ -282,7 +282,7 @@ final class WikiIngestRunSupport {
                 }
             });
         }
-        WikiBatchSupport.fanOut(stats.mapParallel, mapBodies);
+        WikiBatchExecutor.fanOut(stats.mapParallel, mapBodies);
 
         // 每个 map worker 都选完 slug 之后重读身份认领，让同一标题的并发罗马化在目录规划
         // 与 Reduce 按 slug 加锁之前收敛。
@@ -352,7 +352,7 @@ final class WikiIngestRunSupport {
                 if (r.error() != null) {
                     log.warn("wiki ingest: reduce failed for slug {}", slug, r.error());
                     collectUnapplied(reduceMu, unappliedSlugKIDs, updates);
-                    if (WikiBatchSupport.isLikelyRateLimitError(r.error())) {
+                    if (WikiBatchExecutor.isLikelyRateLimitError(r.error())) {
                         synchronized (reduceMu) {
                             rateLimited.set(true);
                         }
@@ -370,7 +370,7 @@ final class WikiIngestRunSupport {
                 }
             });
         }
-        WikiBatchSupport.fanOut(stats.reduceParallel, reduceBodies);
+        WikiBatchExecutor.fanOut(stats.reduceParallel, reduceBodies);
 
         // 索引重建之前，先净化本批次产出的文档摘要页。摘要 LLM 在 map 阶段可以自由地注入
         // 它看到的每个 slug 的 [[entity/foo|name]] 链接，但 reduce 可能没能把其中一些 slug

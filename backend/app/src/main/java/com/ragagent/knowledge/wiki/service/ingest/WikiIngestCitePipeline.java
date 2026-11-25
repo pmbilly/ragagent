@@ -212,7 +212,7 @@ public class WikiIngestCitePipeline {
      * 抽取结果的统一收尾：去重 → 建 slug 索引。
      *
      * <p>去重预筛面向 wiki 页仓储的相似度检索；
-     * 未接线 {@link WikiDedupSupport} 时它退化为"不去重"——这是<b>安全默认</b>
+     * 未接线 {@link WikiDedupPort} 时它退化为"不去重"——这是<b>安全默认</b>
      * （LLM 合并调用拿不到候选列表，条目原样通过）。</p>
      */
     private WikiIngestCitePipeline.CandidateSlugs dedupeAndIndex(LlmChatClient chatModel,
@@ -469,7 +469,7 @@ public class WikiIngestCitePipeline {
                 }
             });
         }
-        WikiBatchSupport.fanOut(WikiBatchConstants.MAX_CITATION_BATCH_CONCURRENCY, bodies);
+        WikiBatchExecutor.fanOut(WikiBatchConstants.MAX_CITATION_BATCH_CONCURRENCY, bodies);
 
         // 建立稳定的 chunk 顺序，让最终引用按文档序输出。
         Map<String, Integer> chunkOrder = new LinkedHashMap<>();

@@ -29,7 +29,7 @@ import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.service.enrichment.KnowledgeSummaryService;
 import com.ragagent.knowledge.service.query.KnowledgeSearchService;
 import com.ragagent.knowledge.service.query.KnowledgeSpanService;
@@ -82,7 +82,7 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
     private final TenantFileStorage fileStorage;
     private final KnowledgeIngest knowledgeIngest;
     /** 门面 helper 收敛点：requireKb/getKnowledge 等访问原语。 */
-    private final KnowledgeAccessHelper access;
+    private final KnowledgeAccessService access;
     private final ChunkVectorIndexer chunkVectorIndexer;
     /** 图库仓储：知识移动后清源命名空间。 */
     private final KnowledgeMoveService moveService;
@@ -103,7 +103,7 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
                             KnowledgeTagRepository tagRepository,
                             TenantFileStorage fileStorage,
                             KnowledgeIngest knowledgeIngest,
-                            KnowledgeAccessHelper access,
+                            KnowledgeAccessService access,
                             ChunkVectorIndexer chunkVectorIndexer,
                             KnowledgeMoveService moveService,
                             KnowledgeCloneService cloneService,
@@ -144,7 +144,7 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
         return KnowledgeTenants.tenantId();
     }
 
-    /** 按 id 查 KB（软删不可见）。实现下沉在 {@link KnowledgeAccessHelper}。 */
+    /** 按 id 查 KB（软删不可见）。实现下沉在 {@link KnowledgeAccessService}。 */
     public KnowledgeBase findKb(String kbId) {
         return access.findKb(kbId);
     }

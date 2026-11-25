@@ -41,7 +41,7 @@ import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.ChunkPageView;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
-import com.ragagent.knowledge.wiki.api.WikiPageOpsPort;
+import com.ragagent.knowledge.wiki.api.WikiPagePort;
 import com.ragagent.llm.api.Reranker;
 import com.ragagent.llm.api.ToolDefinitions;
 import com.ragagent.memory.api.MemoryAccess;
@@ -97,7 +97,7 @@ public class AgentToolBackends {
                              ConversationProperties conversation,
                              MessageService messageService,
                              MemoryAccess memorySearch,
-                             WikiPageOpsPort wikiPageOps,
+                             WikiPagePort wikiPageOps,
                              WebSearchExecutor webSearchExecutor,
                              TenantConfigLookup tenantService,
                              DataSource dataSource,

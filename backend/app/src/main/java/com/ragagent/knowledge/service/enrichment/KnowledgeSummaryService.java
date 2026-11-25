@@ -18,7 +18,7 @@ import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.support.ChunkRowViews;
 import com.ragagent.knowledge.support.KnowledgeProcessedEvent;
 import com.ragagent.knowledge.support.KnowledgeTaskRunner;
@@ -57,7 +57,7 @@ public class KnowledgeSummaryService {
     private final ModelRuntime modelRuntimeAssembler;
     private final ChunkVectorIndexer chunkVectorIndexer;
     private final ConversationProperties conversationProps;
-    private final KnowledgeAccessHelper access;
+    private final KnowledgeAccessService access;
     /** 后台任务执行器（统一命名与关停）。 */
     private final KnowledgeTaskRunner taskExecutor;
 
@@ -69,7 +69,7 @@ public class KnowledgeSummaryService {
                             ModelRuntime modelRuntimeAssembler,
                             ChunkVectorIndexer chunkVectorIndexer,
                             ConversationProperties conversationProps,
-                            KnowledgeAccessHelper access) {
+                            KnowledgeAccessService access) {
 
         this.taskExecutor = taskExecutor;
         this.knowledgeRepository = knowledgeRepository;

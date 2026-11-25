@@ -42,7 +42,7 @@
     "knowledge/wiki/service/ingest/WikiIngestCitePipeline.java": "knowledge/wiki/",
     "knowledge/wiki/service/ingest/WikiIngestMapPhase.java": "knowledge/wiki/",
     "knowledge/wiki/service/ingest/WikiIngestReducePhase.java": "knowledge/wiki/",
-    "knowledge/wiki/service/ingest/WikiIngestRunSupport.java": "knowledge/wiki/",
+    "knowledge/wiki/service/ingest/WikiIngestRunner.java": "knowledge/wiki/",
     "knowledge/wiki/service/page/NewSlugFromCitation.java": "knowledge/wiki/",
     "llm/json/ContractJsonMixinsModel.java": "llm/",
     "llm/json/ContractJsonMixinsModelChat.java": "llm/",

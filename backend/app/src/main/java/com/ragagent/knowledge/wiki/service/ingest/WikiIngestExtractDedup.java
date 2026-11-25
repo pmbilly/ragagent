@@ -8,7 +8,7 @@ import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageLite;
 import com.ragagent.knowledge.wiki.prompt.WikiPrompts;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiBatchContext;
-import com.ragagent.knowledge.wiki.service.ingest.support.WikiDedupSupport;
+import com.ragagent.knowledge.wiki.service.ingest.support.WikiDedupPort;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
 import com.ragagent.knowledge.wiki.service.page.WikiTextUtils;
 import com.ragagent.llm.api.LlmChatClient;
@@ -34,12 +34,12 @@ final class WikiIngestExtractDedup {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private final ObjectProvider<WikiDedupSupport> dedupSupport;
-    private final WikiIngestLlmSupport llm;
+    private final ObjectProvider<WikiDedupPort> dedupSupport;
+    private final WikiLlmAdapter llm;
     private final WikiPageService wikiService;
 
-    WikiIngestExtractDedup(ObjectProvider<WikiDedupSupport> dedupSupport,
-                           WikiIngestLlmSupport llm,
+    WikiIngestExtractDedup(ObjectProvider<WikiDedupPort> dedupSupport,
+                           WikiLlmAdapter llm,
                            WikiPageService wikiService) {
         this.dedupSupport = dedupSupport;
         this.llm = llm;
@@ -138,7 +138,7 @@ final class WikiIngestExtractDedup {
      * prompt 只看到扁平化的并集，而 {@code dedupMergeRejectReason} 用这份逐条目作用域
      * 拒绝"目标是为另一个条目召回的"合并——那正是并集否则会放行的幻觉类型。</p>
      *
-     * <h2>未接线 {@link WikiDedupSupport} 时的行为</h2>
+     * <h2>未接线 {@link WikiDedupPort} 时的行为</h2>
      * <p>整个去重退化为"跳过 LLM 调用 + 恒等 stabilize"（见该接口的说明）。
      * 这是可见的降级，不是静默的错误答案。</p>
      */
@@ -147,7 +147,7 @@ final class WikiIngestExtractDedup {
         try {
             return wikiService.findSimilarPages(kbId, q,
                     List.of(WikiConstants.PAGE_TYPE_ENTITY, WikiConstants.PAGE_TYPE_CONCEPT),
-                    WikiDedupSupport.DEDUP_CANDIDATE_TOP_K);
+                    WikiDedupPort.DEDUP_CANDIDATE_TOP_K);
         } catch (Exception e) {
             log.warn("wiki ingest: dedup FindSimilarPages({}) failed", q, e);
             return List.of();
@@ -172,7 +172,7 @@ final class WikiIngestExtractDedup {
                                                          List<ExtractedItem> entities,
                                                          List<ExtractedItem> concepts,
                                                          WikiBatchContext batchCtx) {
-        WikiDedupSupport dedup = dedupSupport.getIfAvailable();
+        WikiDedupPort dedup = dedupSupport.getIfAvailable();
         if (dedup == null) {
             log.info("wiki ingest: dedup support not wired, skipping deduplication for {} + {} items",
                     entities.size(), concepts.size());
@@ -317,7 +317,7 @@ final class WikiIngestExtractDedup {
     }
 
     /** 对 entities 与 concepts 施加身份稳定化（合并/改名落定），返回投影。 */
-    ExtractedProjection stabilize(WikiDedupSupport dedup, String kbId,
+    ExtractedProjection stabilize(WikiDedupPort dedup, String kbId,
                                           List<ExtractedItem> entities, List<ExtractedItem> concepts,
                                           Map<String, String> mergeTargets,
                                           Map<String, String> exactTargets,

@@ -23,14 +23,14 @@ import org.springframework.beans.factory.ObjectProvider;
  *
  * <p>持有 {@link WikiIngestService} 回引以访问其依赖与队列原语;本类不得独立实例化。</p>
  */
-public final class WikiIngestPageOps {
+public final class WikiPageWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestPageOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiPageWriter.class);
 
     private final ObjectProvider<WikiCrossLinker> crossLinker;
     private final WikiPageService wikiService;
 
-    WikiIngestPageOps(ObjectProvider<WikiCrossLinker> crossLinker,
+    WikiPageWriter(ObjectProvider<WikiCrossLinker> crossLinker,
                       WikiPageService wikiService) {
         this.crossLinker = crossLinker;
         this.wikiService = wikiService;

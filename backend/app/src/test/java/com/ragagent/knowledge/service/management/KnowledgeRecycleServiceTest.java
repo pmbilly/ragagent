@@ -21,7 +21,7 @@ import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.index.KnowledgeIndexCleaner;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
 import com.ragagent.knowledge.storage.TenantFileStorage;
 import java.time.OffsetDateTime;
@@ -44,7 +44,7 @@ class KnowledgeRecycleServiceTest {
     private TenantFileStorage fileStorage;
     private ExtractedImageStore extractedImageStore;
     private KnowledgeIndexCleaner indexCleaner;
-    private KnowledgeAccessHelper access;
+    private KnowledgeAccessService access;
     private KnowledgeRecycleService service;
 
     @BeforeEach
@@ -54,7 +54,7 @@ class KnowledgeRecycleServiceTest {
         fileStorage = mock(TenantFileStorage.class);
         extractedImageStore = mock(ExtractedImageStore.class);
         indexCleaner = mock(KnowledgeIndexCleaner.class);
-        access = mock(KnowledgeAccessHelper.class);
+        access = mock(KnowledgeAccessService.class);
         service = new KnowledgeRecycleService(knowledgeRepository, chunkRepository, fileStorage,
                 extractedImageStore, indexCleaner, access);
         TenantContext.set(TENANT, null, null, false, "u-1", false);

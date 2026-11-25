@@ -8,7 +8,7 @@ import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTenants;
 import com.ragagent.knowledge.domain.span.SpanTracker;
 import com.ragagent.knowledge.repository.DocumentParser;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.support.KnowledgeMetadataOverrides;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 public class KnowledgeParseService {
 
 
-    private final KnowledgeAccessHelper access;
+    private final KnowledgeAccessService access;
     private final KnowledgeFolderService folderService;
     private final KnowledgeFileService fileService;
     private final DocumentParser documentParser;
@@ -29,7 +29,7 @@ public class KnowledgeParseService {
     private final KnowledgeIngest knowledgeIngest;
 
     public KnowledgeParseService(
-                            KnowledgeAccessHelper access,
+                            KnowledgeAccessService access,
                             KnowledgeFolderService folderService,
                             KnowledgeFileService fileService,
                             DocumentParser documentParser,

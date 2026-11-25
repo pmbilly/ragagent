@@ -273,7 +273,7 @@ BASELINE: dict[str, set[str]] = {
     # 去向 handler.spans.endSpan(...)；FE 零命中 ⇒ 同 ActPhase 面，非 JSON 契约）
     'wiki/service/ingest/WikiIngestReducePhase.java': {'addition_failed', 'affected_type', 'chunk_refs', 'content_preview', 'page_summary', 'page_title', 'page_type', 'source_refs'},
     # span 观测面（B136 复核改标：同上——mapsStats→endSpan 的收尾输出，FE 零命中）
-    'wiki/service/ingest/WikiIngestRunSupport.java': {'failed_slug_writes', 'pages_dropped', 'pages_dropped_preview', 'pages_total', 'pages_written', 'pages_written_preview'},
+    'wiki/service/ingest/WikiIngestRunner.java': {'failed_slug_writes', 'pages_dropped', 'pages_dropped_preview', 'pages_total', 'pages_written', 'pages_written_preview'},
     # 模型输出契约（LLM 载荷）
     # ── 读侧形态族（B143 落第 5 种形态时逐条复核；全是外部契约/数据值，非我们的 JSON 面）──
     # OIDC/JWT claim 名（IdP 定义，非我们的 JSON 面）

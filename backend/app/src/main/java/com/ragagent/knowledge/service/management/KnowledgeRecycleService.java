@@ -6,7 +6,7 @@ import com.ragagent.knowledge.domain.KnowledgeTenants;
 import com.ragagent.knowledge.index.KnowledgeIndexCleaner;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.service.access.ChunkAccessGuard;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
 import com.ragagent.knowledge.storage.TenantFileStorage;
@@ -42,14 +42,14 @@ public class KnowledgeRecycleService {
     private final TenantFileStorage fileStorage;
     private final ExtractedImageStore extractedImageStore;
     private final KnowledgeIndexCleaner indexCleaner;
-    private final KnowledgeAccessHelper access;
+    private final KnowledgeAccessService access;
 
     public KnowledgeRecycleService(KnowledgeRepository knowledgeRepository,
                                    ChunkRepository chunkRepository,
                                    TenantFileStorage fileStorage,
                                    ExtractedImageStore extractedImageStore,
                                    KnowledgeIndexCleaner indexCleaner,
-                                   KnowledgeAccessHelper access) {
+                                   KnowledgeAccessService access) {
         this.knowledgeRepository = knowledgeRepository;
         this.chunkRepository = chunkRepository;
         this.fileStorage = fileStorage;

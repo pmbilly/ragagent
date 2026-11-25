@@ -4,7 +4,7 @@
  *
  * <p><b>种类</b>：产品能力<br>
  * <b>入口</b>：{@code WikiPageController}<br>
- * <b>对外契约面</b>：{@code WikiPageOpsPort}<br>
+ * <b>对外契约面</b>：{@code WikiPagePort}<br>
  * <b>依赖</b>：{@code contract}、{@code platform}、同族 {@code knowledge}。</p>
  */
 package com.ragagent.knowledge.wiki;

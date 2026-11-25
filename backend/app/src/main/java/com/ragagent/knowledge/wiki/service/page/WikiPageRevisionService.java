@@ -20,13 +20,13 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link DefaultWikiPageService} 回引以访问仓储与工具;本类不得独立实例化。</p>
  */
-final class WikiPageRevisionOps {
+final class WikiPageRevisionService {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiPageRevisionOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiPageRevisionService.class);
 
     private final DefaultWikiPageService service;
 
-    WikiPageRevisionOps(DefaultWikiPageService service) {
+    WikiPageRevisionService(DefaultWikiPageService service) {
         this.service = service;
     }
 

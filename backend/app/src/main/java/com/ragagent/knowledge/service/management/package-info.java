@@ -8,8 +8,8 @@
  * {@code KnowledgeMoveService}、{@code KnowledgeBaseLookupAdapter}。</p>
  *
  * <p><b>为什么能搬（/两次动前断言）</b>：门面的包内代码级 in-degree 已归零；
- * 的 4 类经实测——顶层残余（{@code KnowledgeAccessHelper} 等）**不引用**它们、它们对子面
- * 零依赖 ⇒ 搬迁只产生 {@code management → service}（4 类用顶层 {@code KnowledgeAccessHelper}）
+ * 的 4 类经实测——顶层残余（{@code KnowledgeAccessService} 等）**不引用**它们、它们对子面
+ * 零依赖 ⇒ 搬迁只产生 {@code management → service}（4 类用顶层 {@code KnowledgeAccessService}）
  * 与外部（控制器 / 跨域消费方）→ {@code management} 的**单向边**，包级 SCC 不扩大。
  * **注意 {@code KnowledgeParseService} 必须与 {@code KnowledgeFileService}/
  * {@code KnowledgeFolderService} 同批搬**：它既引用后二者、又被门面/批处理引用，

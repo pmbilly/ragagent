@@ -4,7 +4,7 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.wiki.api.WikiIndex;
 import com.ragagent.knowledge.wiki.api.WikiLinkRepairResult;
 import com.ragagent.knowledge.wiki.api.WikiPageIssueView;
-import com.ragagent.knowledge.wiki.api.WikiPageOpsPort;
+import com.ragagent.knowledge.wiki.api.WikiPagePort;
 import com.ragagent.knowledge.wiki.api.WikiPageView;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.WikiPageIssue;
@@ -14,18 +14,18 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link WikiPageOpsPort} 的 wiki 域实现：逐字转发 {@link WikiPageService}。
+ * {@link WikiPagePort} 的 wiki 域实现：逐字转发 {@link WikiPageService}。
  *
  * <p><b>editSource 归因</b>是本适配器的实现细节：写面用
  * {@link WikiEditContext#callWith}/{@code runWith} 携带来源（原会话接缝的
  * 逐调用传递语义不变）；读面不经上下文。</p>
  */
 @Component
-public class WikiPageOpsAdapter implements WikiPageOpsPort {
+public class WikiPageAdapter implements WikiPagePort {
 
     private final WikiPageService wikiPageService;
 
-    public WikiPageOpsAdapter(WikiPageService wikiPageService) {
+    public WikiPageAdapter(WikiPageService wikiPageService) {
         this.wikiPageService = wikiPageService;
     }
 
@@ -84,7 +84,7 @@ public class WikiPageOpsAdapter implements WikiPageOpsPort {
     @Override
     public List<WikiPageIssueView> listIssues(String kbId, String slug, String status) {
         return wikiPageService.listIssues(kbId, slug, status).stream()
-                .map(WikiPageOpsAdapter::toIssueView).toList();
+                .map(WikiPageAdapter::toIssueView).toList();
     }
 
     @Override
@@ -103,7 +103,7 @@ public class WikiPageOpsAdapter implements WikiPageOpsPort {
     @Override
     public List<WikiPageView> searchPages(String kbId, String query, int limit) {
         return wikiPageService.searchPages(kbId, query, limit).stream()
-                .map(WikiPageOpsAdapter::toPageView).toList();
+                .map(WikiPageAdapter::toPageView).toList();
     }
 
     @Override

@@ -23,13 +23,13 @@ import org.springframework.stereotype.Component;
  * （数据访问契约与门面公开语义一致）。</p>
  */
 @Component
-public class KnowledgeAccessHelper {
+public class KnowledgeAccessService {
 
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeBaseRepository kbRepository;
     private final KnowledgeTagRepository tagRepository;
 
-    public KnowledgeAccessHelper(KnowledgeRepository knowledgeRepository,
+    public KnowledgeAccessService(KnowledgeRepository knowledgeRepository,
                                  KnowledgeBaseRepository kbRepository,
                                  KnowledgeTagRepository tagRepository) {
         this.knowledgeRepository = knowledgeRepository;

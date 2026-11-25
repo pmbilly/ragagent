@@ -6,7 +6,7 @@ import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageLite;
 import com.ragagent.knowledge.wiki.repository.ingest.WikiIdentityClaimStore;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiBatchContext;
-import com.ragagent.knowledge.wiki.service.ingest.support.WikiDedupSupport;
+import com.ragagent.knowledge.wiki.service.ingest.support.WikiDedupPort;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 /**
  * 实体/概念去重与身份收敛。
  *
- * <p>本类实现 {@link WikiDedupSupport} 端口，把 ingest 主入口依赖的五个 dedup 函数补齐，
+ * <p>本类实现 {@link WikiDedupPort} 端口，把 ingest 主入口依赖的五个 dedup 函数补齐，
  * 恢复「同类型同标题收敛到同一 slug」保证；另含 {@code reclaimExtractedIdentities} /
  * {@code remapSlugUpdatesByIdentity} 两个由批次主干直接调用的入口。</p>
  *
@@ -37,7 +37,7 @@ import org.springframework.stereotype.Service;
  * <p>纯算法（预筛/打分、身份归一与合并）抽在 {@link WikiIdentityDedup}。</p>
  */
 @Service
-public class WikiIngestDedupService implements WikiDedupSupport {
+public class WikiIngestDedupService implements WikiDedupPort {
 
     private static final Logger log = LoggerFactory.getLogger(WikiIngestDedupService.class);
 
@@ -149,7 +149,7 @@ public class WikiIngestDedupService implements WikiDedupSupport {
         return claim;
     }
 
-    // 身份收敛（WikiDedupSupport）
+    // 身份收敛（WikiDedupPort）
 
     /**
      * 应用确定性

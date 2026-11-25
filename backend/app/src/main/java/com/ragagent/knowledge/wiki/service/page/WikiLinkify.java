@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  * <ul>
  *   <li>{@link WikiPageService#injectCrossLinks}——用<b>全量页面</b>的
  *       title/aliases 作为 refs，服务 agent 写页后的全局补链；</li>
- *   <li>ingest 收尾（WikiIngestPageOps）——只用本批次
+ *   <li>ingest 收尾（WikiPageWriter）——只用本批次
  *       受影响页面 + 新鲜 slug 作为 refs，服务 ingest 收尾。</li>
  * </ul>
  * <p>两个入口共享同一个 linkify 内核（本类）。本类注册为 bean 后

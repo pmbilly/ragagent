@@ -20,15 +20,15 @@ import org.slf4j.LoggerFactory;
  * FaqImportService 的校验簇：append/replace 两种模式的逐条校验（重复检测、
  * question 冲突、tag 校验）与基础 payload 校验、失败条目工厂。
  */
-final class FaqValidateOps {
+final class FaqImportValidator {
 
-    private static final Logger log = LoggerFactory.getLogger(FaqValidateOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FaqImportValidator.class);
 
     private final FaqChunkCodec faqChunkCodec;
     private final FaqChunkRepository faqChunkRepository;
     private final FaqImportTaskStore taskStore;
 
-    FaqValidateOps(FaqChunkCodec faqChunkCodec,
+    FaqImportValidator(FaqChunkCodec faqChunkCodec,
                    FaqChunkRepository faqChunkRepository,
                    FaqImportTaskStore taskStore) {
         this.faqChunkCodec = faqChunkCodec;

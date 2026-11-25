@@ -95,7 +95,7 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
     /** 阶段共享依赖上下文（map/reduce/finalize/run 读它，不再读 handler 自身）。 */
     final WikiIngestStageContext stageCtx;
 
-    final WikiIngestRunSupport run;
+    final WikiIngestRunner run;
     final WikiIngestMapPhase map;
     final WikiIngestReducePhase reduce;
 
@@ -128,7 +128,7 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
         this.spans = spanTrackerPort;
         this.stageCtx = new WikiIngestStageContext(
                 ingestService, wikiService, citePipeline, dedupService, spans, chunkPort, kbLookup);
-        this.run = new WikiIngestRunSupport(this);
+        this.run = new WikiIngestRunner(this);
         this.map = new WikiIngestMapPhase(stageCtx);
         this.reduce = new WikiIngestReducePhase(stageCtx);
     }
@@ -425,7 +425,7 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
             // 批次跑在队列线程上，没有 HTTP Filter 链填过 TenantContext，而模型解析
             // （ModelService.getModelById 按租户可见性过滤）需要它——这里显式进入租户作用域。
             try (TenantScopes.TenantScope ignored =
-                         WikiBatchSupport.enterTenantScope(payload.tenantId())) {
+                         WikiBatchExecutor.enterTenantScope(payload.tenantId())) {
                 run.runIngest(payload, stats);
             }
         } finally {

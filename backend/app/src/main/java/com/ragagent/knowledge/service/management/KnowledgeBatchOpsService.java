@@ -5,7 +5,7 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTenants;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.service.access.ChunkAccessGuard;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
  * 批量面：批量删除 / 批量重解析 / 重建索引 / 清空 KB 内容。
  * <p>复位/全列写复用 {@link KnowledgeFileService}/{@link KnowledgeParseService}（同包开放），
  * moving 状态防线复用 {@link ChunkAccessGuard#rejectMovingKnowledge}；
- * 门面 helper（requireKb/getKnowledge/tenantId）下沉在 {@link KnowledgeAccessHelper}，直接依赖不回注门面。</p>
+ * 门面 helper（requireKb/getKnowledge/tenantId）下沉在 {@link KnowledgeAccessService}，直接依赖不回注门面。</p>
  */
 @Service
 public class KnowledgeBatchOpsService {
@@ -25,13 +25,13 @@ public class KnowledgeBatchOpsService {
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeIngest knowledgeIngest;
     private final KnowledgeFileService knowledgeFileService;
-    private final KnowledgeAccessHelper access;
+    private final KnowledgeAccessService access;
     private final KnowledgeRecycleService recycleService;
 
     public KnowledgeBatchOpsService(KnowledgeRepository knowledgeRepository,
                                     KnowledgeIngest knowledgeIngest,
                                     KnowledgeFileService knowledgeFileService,
-                                    KnowledgeAccessHelper access,
+                                    KnowledgeAccessService access,
                                     KnowledgeRecycleService recycleService) {
         this.knowledgeRepository = knowledgeRepository;
         this.knowledgeIngest = knowledgeIngest;

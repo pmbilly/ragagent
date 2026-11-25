@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * wiki 提示词预热的运行态状态：单飞锁、预热标记表、标记回收器。
  *
  * <p><b>为什么单独成类</b>：这三样是<b>运行态状态</b>而非注入依赖，原先直接挂在
- * {@code WikiIngestService} 字段上，由 {@code WikiIngestLlmSupport} 通过回引访问。
+ * {@code WikiIngestService} 字段上，由 {@code WikiLlmAdapter} 通过回引访问。
  * 抽出来后 ingest 主服务与 llm 协作者<b>共享同一实例</b>——两侧必须拿到同一个对象，
  * 否则单飞锁与预热标记各算各的，并发合并与预热串行都会静默失效。</p>
  *

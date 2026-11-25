@@ -5,7 +5,7 @@
 
 ## 统计
 
-- 域内（可评估内联）：**11**
+- 域内（可评估内联）：**12**
 - 域间（解耦）：**33**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
@@ -80,5 +80,6 @@
 | `WebSearchProviderPort` | `WebSearchSupportAdapter` | backend/app | session | 域间（解耦） |
 | `WebSearchRunPort` | `WebSearchBackendsAdapter` | backend/app | session | 域间（解耦） |
 | `WebSearchTempStatePort` | `WebSearchSupportAdapter` | backend/app | session | 域间（解耦） |
+| `WikiDedupPort` | `WikiIngestDedupService` | backend/app | knowledge | 域内（可评估内联） |
 | `WikiIngestPort` | `WikiIngestService` | backend/app | knowledge | 域内（可评估内联） |
-| `WikiPageOpsPort` | `WikiPageOpsAdapter` | backend/app | session | 域间（解耦） |
+| `WikiPagePort` | `WikiPageAdapter` | backend/app | session | 域间（解耦） |

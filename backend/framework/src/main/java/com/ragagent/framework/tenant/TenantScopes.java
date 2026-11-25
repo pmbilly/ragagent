@@ -8,7 +8,7 @@ package com.ragagent.framework.tenant;
  * {@code modelruntime.application.ModelRuntimeAssembler}）按<b>租户可见性</b>过滤
  * （{@code tenant_id = 当前租户 OR is_builtin}），空租户（按 0 查）会让用户<b>自建模型</b>
  * 查不到 ⇒ 整条链以 "Model not found"（1003）失败。wiki 摄取早已用局部实现修过同款
- * （{@code WikiBatchSupport.enterTenantScope}）；本类把它提为共享助手，供 knowledge 处理链、
+ * （{@code WikiBatchExecutor.enterTenantScope}）；本类把它提为共享助手，供 knowledge 处理链、
  * 富化队列、memory 抽取等<b>一切非请求线程</b>使用。</p>
  *
  * <p><b>用法</b>：{@code try (TenantScopes.TenantScope s = TenantScopes.enter(tenantId)) { … }}

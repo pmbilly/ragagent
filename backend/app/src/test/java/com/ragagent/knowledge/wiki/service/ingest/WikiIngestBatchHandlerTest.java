@@ -384,16 +384,16 @@ class WikiIngestBatchHandlerTest {
     @Test
     @DisplayName("剥离内联 chunk 引用")
     void stripInlineChunkCitations() {
-        assertThat(WikiBatchSupport.stripInlineChunkCitations("正文 [c003] 之后"))
+        assertThat(WikiBatchExecutor.stripInlineChunkCitations("正文 [c003] 之后"))
                 .isEqualTo("正文 之后");
-        assertThat(WikiBatchSupport.stripInlineChunkCitations("[c003, c007;c009]"))
+        assertThat(WikiBatchExecutor.stripInlineChunkCitations("[c003, c007;c009]"))
                 .isEmpty();
-        assertThat(WikiBatchSupport.stripInlineChunkCitations("[c01]"))
+        assertThat(WikiBatchExecutor.stripInlineChunkCitations("[c01]"))
                 .as("少于 3 位的编号不是合法句柄")
                 .isEqualTo("[c01]");
-        assertThat(WikiBatchSupport.stripInlineChunkCitations("普通 [链接](url)"))
+        assertThat(WikiBatchExecutor.stripInlineChunkCitations("普通 [链接](url)"))
                 .isEqualTo("普通 [链接](url)");
-        assertThat(WikiBatchSupport.stripInlineChunkCitations("")).isEmpty();
+        assertThat(WikiBatchExecutor.stripInlineChunkCitations("")).isEmpty();
     }
 
     /**
@@ -402,17 +402,17 @@ class WikiIngestBatchHandlerTest {
     @Test
     @DisplayName("速率限制错误分类")
     void rateLimitErrorClassification() {
-        assertThat(WikiBatchSupport.isLikelyRateLimitError(null)).isFalse();
-        assertThat(WikiBatchSupport.isLikelyRateLimitError(
+        assertThat(WikiBatchExecutor.isLikelyRateLimitError(null)).isFalse();
+        assertThat(WikiBatchExecutor.isLikelyRateLimitError(
                 new IllegalStateException("HTTP 429 Too Many Requests"))).isTrue();
-        assertThat(WikiBatchSupport.isLikelyRateLimitError(
+        assertThat(WikiBatchExecutor.isLikelyRateLimitError(
                 new IllegalStateException("Rate Limit exceeded"))).isTrue();
-        assertThat(WikiBatchSupport.isLikelyRateLimitError(
+        assertThat(WikiBatchExecutor.isLikelyRateLimitError(
                 new IllegalStateException("ratelimit: quota exhausted"))).isTrue();
-        assertThat(WikiBatchSupport.isLikelyRateLimitError(
+        assertThat(WikiBatchExecutor.isLikelyRateLimitError(
                 new IllegalStateException("connection refused"))).isFalse();
         // 异常链上的 cause 也要被看到（Java 特有的包装形态）
-        assertThat(WikiBatchSupport.isLikelyRateLimitError(new IllegalStateException("LLM call failed",
+        assertThat(WikiBatchExecutor.isLikelyRateLimitError(new IllegalStateException("LLM call failed",
                 new java.io.IOException("429 too many requests")))).isTrue();
     }
 

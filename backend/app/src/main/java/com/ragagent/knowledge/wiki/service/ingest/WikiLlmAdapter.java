@@ -33,15 +33,15 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link WikiIngestService} 回引以访问其依赖与队列原语;本类不得独立实例化。</p>
  */
-final class WikiIngestLlmSupport {
+final class WikiLlmAdapter {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestLlmSupport.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiLlmAdapter.class);
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final LlmWarmupState state;
 
-    WikiIngestLlmSupport(LlmWarmupState state) {
+    WikiLlmAdapter(LlmWarmupState state) {
         this.state = state;
     }
 

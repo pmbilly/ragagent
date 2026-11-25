@@ -451,7 +451,7 @@ final class WikiIngestReducePhase {
 
         // 较早生成的页面可能仍含 [c003] 这类短 chunk 别名。它们是内部摄取元数据；
         // 保持编辑语境干净，让后续更新不会把它们复制进重写的正文。
-        String existingContent = WikiBatchSupport.stripInlineChunkCitations(page.getContent());
+        String existingContent = WikiBatchExecutor.stripInlineChunkCitations(page.getContent());
         existingContent = slugHandles.encodeContent(existingContent, known);
         if (!draft.exists || existingContent.isEmpty()) {
             existingContent = "(New page)";

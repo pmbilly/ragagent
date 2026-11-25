@@ -211,7 +211,7 @@
 | `:backend` | `com.ragagent.knowledge.support.access` | 知识 · 路由守卫支撑：批量访问检查与任务 id 解析（非 service 层）。 |
 | `:backend` | `com.ragagent.knowledge.task` | 知识库异步任务：队列、进度与执行。 |
 | `:backend` | `com.ragagent.knowledge.wiki` | wiki 域：知识库内联百科（页面/修订/文件夹树/链接图/摄取管线）。 |
-| `:backend` | `com.ragagent.knowledge.wiki.adapter` | Wiki · 端口实现：WikiPageOpsAdapter。 |
+| `:backend` | `com.ragagent.knowledge.wiki.adapter` | Wiki · 端口实现：WikiPageAdapter。 |
 | `:backend` | `com.ragagent.knowledge.wiki.api` | Wiki 域对外契约。 |
 | `:backend` | `com.ragagent.knowledge.wiki.controller` | wiki 的 @RestController:页面 CRUD/修订/文件夹/索引/图谱/统计/问题端点(raw-JSON 对齐形态,契约换锚时整体重写为 DTO)。 |
 | `:backend` | `com.ragagent.knowledge.wiki.domain` | wiki 域留存面（拆簇后）：WikiConfig / WikiConstants / WikiException / WikiExtractionGranularity / WikiSourceRe |

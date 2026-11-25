@@ -18,19 +18,19 @@ import org.springframework.beans.factory.ObjectProvider;
  * wiki 摄取的失败结算面：批内失败的重试记账（incr fail count → 释放认领 / 归档死信）、
  * 子任务 finalizing 计数的排空。结算错误逐条返回，调用方据此判定批次是否可标记为已结算。
  */
-final class WikiIngestSettleOps {
+final class WikiIngestSettler {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestSettleOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiIngestSettler.class);
 
     private final ObjectProvider<TaskDeadLetterRepository> deadLetterRepo;
     private final ObjectProvider<WikiKnowledgeFinalizer> knowledgeFinalizer;
     private final TaskPendingOpsRepository pendingRepo;
-    private final WikiIngestQueueOps queueOps;
+    private final WikiPendingQueue queueOps;
 
-    WikiIngestSettleOps(ObjectProvider<TaskDeadLetterRepository> deadLetterRepo,
+    WikiIngestSettler(ObjectProvider<TaskDeadLetterRepository> deadLetterRepo,
                         ObjectProvider<WikiKnowledgeFinalizer> knowledgeFinalizer,
                         TaskPendingOpsRepository pendingRepo,
-                        WikiIngestQueueOps queueOps) {
+                        WikiPendingQueue queueOps) {
         this.deadLetterRepo = deadLetterRepo;
         this.knowledgeFinalizer = knowledgeFinalizer;
         this.pendingRepo = pendingRepo;

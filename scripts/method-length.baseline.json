@@ -295,7 +295,7 @@
       "lines": 147,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqBatchOps.java#executeImportBatches": {
+    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportBatchService.java#executeImportBatches": {
       "lines": 118,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
@@ -303,7 +303,7 @@
       "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqValidateOps.java#validateReplaceMode": {
+    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportValidator.java#validateReplaceMode": {
       "lines": 128,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
@@ -331,11 +331,11 @@
       "lines": 192,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestIndexOps.java#rebuildIndexPage": {
+    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIndexWriter.java#rebuildIndexPage": {
       "lines": 99,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestLlmSupport.java#generateWithTemplate": {
+    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiLlmAdapter.java#generateWithTemplate": {
       "lines": 120,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
@@ -355,7 +355,7 @@
       "lines": 90,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestRunSupport.java#runIngestPhases": {
+    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestRunner.java#runIngestPhases": {
       "lines": 372,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },

@@ -16,15 +16,15 @@ import org.springframework.beans.factory.ObjectProvider;
  * wiki 摄取的文档支撑面：源知识存活性判定（墓碑快路径 + 数据库回落）、
  * reduce 期的存活过滤、以及从 chunk 重建正文（含 OCR/caption 富化）。
  */
-final class WikiIngestContentSupport {
+final class WikiContentAssembler {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestContentSupport.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiContentAssembler.class);
 
     private final KnowledgeBaseLookup kbLookup;
     private final ObjectProvider<WikiDeletedTombstoneStore> tombstoneStore;
     private final ObjectProvider<WikiImageEnricher> imageEnricher;
 
-    WikiIngestContentSupport(KnowledgeBaseLookup kbLookup,
+    WikiContentAssembler(KnowledgeBaseLookup kbLookup,
                              ObjectProvider<WikiDeletedTombstoneStore> tombstoneStore,
                              ObjectProvider<WikiImageEnricher> imageEnricher) {
         this.kbLookup = kbLookup;

@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
 /**
  * wiki 批次摄取的 Finalize 阶段协作者:终稿落库与批次收尾(从 RunSupport 分解)。
  *
- * <p>持有 {@link WikiIngestRunSupport} 回引;本类不得独立实例化。</p>
+ * <p>持有 {@link WikiIngestRunner} 回引;本类不得独立实例化。</p>
  */
 final class WikiIngestFinalizePhase {
 
@@ -35,7 +35,7 @@ final class WikiIngestFinalizePhase {
 
     private final WikiIngestBatchHandler handler;
 
-    WikiIngestFinalizePhase(WikiIngestRunSupport run) {
+    WikiIngestFinalizePhase(WikiIngestRunner run) {
         this.handler = run.handler;
     }
 
@@ -69,7 +69,7 @@ final class WikiIngestFinalizePhase {
         try {
             // 同 processWikiIngest：队列线程上没有 HTTP Filter 链填过 TenantContext
             try (TenantScopes.TenantScope ignored =
-                         WikiBatchSupport.enterTenantScope(payload.tenantId())) {
+                         WikiBatchExecutor.enterTenantScope(payload.tenantId())) {
                 runFinalize(payload, startedAt);
             }
         } finally {

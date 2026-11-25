@@ -16,7 +16,7 @@ import com.ragagent.knowledge.domain.KnowledgeTenants;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.storage.LocalStorageService;
 import com.ragagent.knowledge.storage.TenantFileStorage;
 import com.ragagent.knowledge.support.KnowledgePaths;
@@ -48,7 +48,7 @@ public class KnowledgeFileService {
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final ChunkVectorIndexer chunkVectorIndexer;
-    private final KnowledgeAccessHelper access;
+    private final KnowledgeAccessService access;
     private final KnowledgeFolderService folderService;
     private final TenantFileStorage fileStorage;
     private final KnowledgeRepository knowledgeRepository;
@@ -59,7 +59,7 @@ public class KnowledgeFileService {
                             KnowledgeRepository knowledgeRepository,
                             ChunkRepository chunkRepository,
                             ChunkVectorIndexer chunkVectorIndexer,
-                            KnowledgeAccessHelper access,
+                            KnowledgeAccessService access,
                             KnowledgeFolderService folderService,
                             TenantFileStorage fileStorage,
                             KnowledgeIngest knowledgeIngest) {

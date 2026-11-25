@@ -15,7 +15,7 @@ import com.ragagent.knowledge.wiki.api.WikiIndexEntry;
 import com.ragagent.knowledge.wiki.api.WikiLinkRepairResult;
 import com.ragagent.knowledge.wiki.api.WikiPageIssueView;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
-import com.ragagent.knowledge.wiki.api.WikiPageOpsPort;
+import com.ragagent.knowledge.wiki.api.WikiPagePort;
 import com.ragagent.knowledge.wiki.api.WikiPageView;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,14 +31,14 @@ import java.util.List;
  */
 final class AgentToolWikiBackends {
 
-    private final WikiPageOpsPort wikiPageOps;
+    private final WikiPagePort wikiPageOps;
 
-    AgentToolWikiBackends(WikiPageOpsPort wikiPageOps) {
+    AgentToolWikiBackends(WikiPagePort wikiPageOps) {
         this.wikiPageOps = wikiPageOps;
     }
 
     /**
-     * 桥到 {@link WikiPageOpsPort} 的真实实现。
+     * 桥到 {@link WikiPagePort} 的真实实现。
      *
      * <p>三处契约转换：</p>
      * <ol>

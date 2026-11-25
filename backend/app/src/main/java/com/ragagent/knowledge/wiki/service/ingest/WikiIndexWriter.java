@@ -23,14 +23,14 @@ import org.slf4j.LoggerFactory;
  *
  * <p>持有 {@link WikiIngestService} 回引以访问其依赖与队列原语;本类不得独立实例化。</p>
  */
-final class WikiIngestIndexOps {
+final class WikiIndexWriter {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestIndexOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiIndexWriter.class);
 
-    private final WikiIngestLlmSupport llm;
+    private final WikiLlmAdapter llm;
     private final WikiPageService wikiService;
 
-    WikiIngestIndexOps(WikiIngestLlmSupport llm,
+    WikiIndexWriter(WikiLlmAdapter llm,
                        WikiPageService wikiService) {
         this.llm = llm;
         this.wikiService = wikiService;

@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Wiki 侧埋点两类：{@code WikiPageOps} 经 {@code WikiActivityRecorder} 的 4 处人工埋点
  * （manual_create / manual_edit / manual_delete / revert），
- * 以及 {@code WikiIngestRunSupport} 在摄取收尾写入的 ingest / retract 批量摘要。</p>
+ * 以及 {@code WikiIngestRunner} 在摄取收尾写入的 ingest / retract 批量摘要。</p>
  *
  * <h2>写入口径</h2>
  * <ul>

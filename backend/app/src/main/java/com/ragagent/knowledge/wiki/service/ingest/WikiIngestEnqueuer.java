@@ -28,14 +28,14 @@ import org.springframework.beans.factory.ObjectProvider;
  * wiki 摄取的写面：待办 op 持久化（task_pending_ops）、ingest/retract 投递、
  * finalize 通道与各路防抖触发调度。经由门面 WikiIngestService 的包内字段访问仓储与队列。
  */
-final class WikiIngestEnqueueOps {
+final class WikiIngestEnqueuer {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestEnqueueOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiIngestEnqueuer.class);
 
     private final TaskPendingOpsRepository pendingRepo;
     private final ObjectProvider<WikiIngestTaskQueue> taskQueue;
 
-    WikiIngestEnqueueOps(TaskPendingOpsRepository pendingRepo,
+    WikiIngestEnqueuer(TaskPendingOpsRepository pendingRepo,
                          ObjectProvider<WikiIngestTaskQueue> taskQueue) {
         this.pendingRepo = pendingRepo;
         this.taskQueue = taskQueue;

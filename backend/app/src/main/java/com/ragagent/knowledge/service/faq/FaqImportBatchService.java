@@ -31,9 +31,9 @@ import org.slf4j.LoggerFactory;
 /**
  * FaqImportService 的批量导入簇：分批写入+进度回报、CSV 生成、结果落库与消息组装。
  */
-final class FaqBatchOps {
+final class FaqImportBatchService {
 
-    private static final Logger log = LoggerFactory.getLogger(FaqBatchOps.class);
+    private static final Logger log = LoggerFactory.getLogger(FaqImportBatchService.class);
 
     static final int FAQ_IMPORT_BATCH_SIZE = 50;
 
@@ -41,7 +41,7 @@ final class FaqBatchOps {
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeTagRepository tagRepository;
 
-    FaqBatchOps(FaqImportService service, KnowledgeRepository knowledgeRepository,
+    FaqImportBatchService(FaqImportService service, KnowledgeRepository knowledgeRepository,
                 KnowledgeTagRepository tagRepository) {
         this.service = service;
         this.knowledgeRepository = knowledgeRepository;
@@ -65,8 +65,8 @@ final class FaqBatchOps {
         List<FaqSuccessEntry> successEntries = progress.successEntries() == null
                 ? new ArrayList<>() : new ArrayList<>(progress.successEntries());
 
-        for (int i = 0; i < valid.size(); i += FaqBatchOps.FAQ_IMPORT_BATCH_SIZE) {
-            int end = Math.min(i + FaqBatchOps.FAQ_IMPORT_BATCH_SIZE, valid.size());
+        for (int i = 0; i < valid.size(); i += FaqImportBatchService.FAQ_IMPORT_BATCH_SIZE) {
+            int end = Math.min(i + FaqImportBatchService.FAQ_IMPORT_BATCH_SIZE, valid.size());
             List<Chunk> chunks = new ArrayList<>(end - i);
             for (int k = i; k < end; k++) {
                 int entryIdx = valid.get(k); // dry-run 校验给出的原始条目下标

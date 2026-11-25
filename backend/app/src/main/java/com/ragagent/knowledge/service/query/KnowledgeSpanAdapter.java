@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link KnowledgeSpanPort} 的 knowledge 侧实现。
  *
- * <p>逻辑整体搬自 wiki 侧的 {@code WikiBatchSupport.WikiSpans}（含
+ * <p>逻辑整体搬自 wiki 侧的 {@code WikiBatchExecutor.WikiSpans}（含
  * {@code latestAttempt → lookupStage(postprocess) → beginSubSpan} 的三步与 best-effort 语义），
  * 只是把 {@code SpanHandle} 收成不透明包装。</p>
  */

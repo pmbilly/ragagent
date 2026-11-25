@@ -4,7 +4,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -24,11 +24,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class KnowledgeTagBatchService {
 
-    private final KnowledgeAccessHelper access;
+    private final KnowledgeAccessService access;
     private final KnowledgeFolderService folderService;
     private final KnowledgeTagRepository tagRepository;
 
-    public KnowledgeTagBatchService(KnowledgeAccessHelper access,
+    public KnowledgeTagBatchService(KnowledgeAccessService access,
                                     KnowledgeFolderService folderService,
                                     KnowledgeTagRepository tagRepository) {
         this.access = access;

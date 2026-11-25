@@ -15,7 +15,7 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.span.SpanTracker;
 import com.ragagent.knowledge.repository.DocumentParser;
-import com.ragagent.knowledge.service.KnowledgeAccessHelper;
+import com.ragagent.knowledge.service.KnowledgeAccessService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -24,7 +24,7 @@ class KnowledgeParseServiceReparseOverridesTest {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private final KnowledgeAccessHelper access = mock(KnowledgeAccessHelper.class);
+    private final KnowledgeAccessService access = mock(KnowledgeAccessService.class);
     private final KnowledgeFolderService folderService = mock(KnowledgeFolderService.class);
     private final KnowledgeFileService fileService = mock(KnowledgeFileService.class);
     private final DocumentParser documentParser = mock(DocumentParser.class);

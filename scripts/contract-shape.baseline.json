@@ -5,7 +5,7 @@
       "methods": 14,
       "reason": "agent 技能目录（列表/查找/增删改/引用/指令）；H6 拆窄"
     },
-    "WikiPageOpsPort": {
+    "WikiPagePort": {
       "methods": 13,
       "reason": "wiki 页面操作门面；H6 拆窄"
     },

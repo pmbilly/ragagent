@@ -11,9 +11,9 @@ import java.util.regex.Pattern;
 /**
  * 批次执行用到的零散工具：错误分类、正文清洗、有界并发扇出、span 门面。
  */
-public final class WikiBatchSupport {
+public final class WikiBatchExecutor {
 
-    private WikiBatchSupport() {}
+    private WikiBatchExecutor() {}
 
     // 错误分类
 

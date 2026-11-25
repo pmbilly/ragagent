@@ -1,7 +1,7 @@
 /**
  * 知识库用例层（顶层残部）。按能力的职责地图（队列/客户端/存储/守卫已各自分包）：
  * <ul>
- * <li><b>访问原语</b>：{@code KnowledgeAccessHelper}（租户内读行 + API Key 作用域校验，被门面与
+ * <li><b>访问原语</b>：{@code KnowledgeAccessService}（租户内读行 + API Key 作用域校验，被门面与
  * 若干子服务共用；搬入 {@code service.management} 会与"门面 → 摘要服务"
  * 组成 {@code enrichment ⇄ management} 环，故暂留本层）；</li>
  * <li><b>支撑</b>：{@code HousekeepingService}（定时清理）+ {@code EmbeddingModelAdapter}

@@ -89,12 +89,12 @@ public class DefaultWikiPageService implements WikiPageService {
     final WikiPageLinkService linkService;
 
     /** 修订/问题域协作者(构造期装配;只存 service 引用,调用期才解引)。 */
-    final WikiPageRevisionOps revisionOps;
+    final WikiPageRevisionService revisionOps;
 
     /** 页面域协作者(构造期装配;只存 service 引用,调用期才解引)。 */
-    final WikiPageFolderSupport folderSupport;
+    final WikiFolderService folderSupport;
     final WikiPageLinkRepair linkRepair;
-    final WikiPageViewsSupport views;
+    final WikiPageViewService views;
 
     public DefaultWikiPageService(WikiPageRepository repo,
                                WikiFolderRepository folderRepo,
@@ -109,11 +109,11 @@ public class DefaultWikiPageService implements WikiPageService {
         this.chunkCleaner = chunkCleaner;
         this.pendingOps = pendingOps;
         this.activeFlag = activeFlag;
-        this.revisionOps = new WikiPageRevisionOps(this);
+        this.revisionOps = new WikiPageRevisionService(this);
         this.linkService = linkService;
-        this.folderSupport = new WikiPageFolderSupport(folderRepo, repo);
+        this.folderSupport = new WikiFolderService(folderRepo, repo);
         this.linkRepair = new WikiPageLinkRepair(repo);
-        this.views = new WikiPageViewsSupport(this);
+        this.views = new WikiPageViewService(this);
     }
 
     @Override
@@ -207,7 +207,7 @@ public class DefaultWikiPageService implements WikiPageService {
 
             // 快照被取代的版本 + 原子写入新版本：每个历史版本的正文都被保住，
             // 且更新失败时不会留下半份快照
-            repo.updateWithRevision(existing, WikiPageRevisionOps.revisionFromPage(prev));
+            repo.updateWithRevision(existing, WikiPageRevisionService.revisionFromPage(prev));
             // 限制单页历史；尽力而为——剪枝失败只意味着多占一点存储，直到下次内容变更
             revisionOps.pruneRevisions(existing.getId(), existing.getVersion());
         } else {
@@ -657,7 +657,7 @@ public class DefaultWikiPageService implements WikiPageService {
         return views.getStats(kbId);
     }
 
-    // ── 修订历史 / 页面问题:实现随协作者(WikiPageRevisionOps) ──
+    // ── 修订历史 / 页面问题:实现随协作者(WikiPageRevisionService) ──
 
     @Override
     public WikiPageRevisionListResponse listRevisions(String kbId, String slug, int limit,

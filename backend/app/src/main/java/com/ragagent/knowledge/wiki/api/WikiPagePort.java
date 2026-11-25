@@ -13,7 +13,7 @@ import java.util.List;
  * <p><b>失败语义</b>与 wiki 域一致：页不存在 ⇒ {@link WikiPageNotFoundException}
  * （工具接缝把它转 null）；其余异常原样上抛。</p>
  */
-public interface WikiPageOpsPort {
+public interface WikiPagePort {
 
     /** 按 KB + slug 取页；不存在 ⇒ {@link WikiPageNotFoundException}。 */
     WikiPageView getPageBySlug(String kbId, String slug);

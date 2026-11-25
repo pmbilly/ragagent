@@ -540,7 +540,7 @@ final class WikiIngestMapPhase {
                     WikiIngestPreviews.previewNewSlugs(citationResult.newSlugs(), 8));
             ctx.spans.endSpan(classifySpan, classifyOut);
         });
-        WikiBatchSupport.fanOut(2, parallel);
+        WikiBatchExecutor.fanOut(2, parallel);
 
         // 把引用合并回条目结构（不失败；没有引用的条目简单保留 Description+Details 回落）。
         WikiIngestCitePipeline.MergedCitations merged = WikiIngestCitePipeline.mergeCitationsIntoItems(

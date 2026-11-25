@@ -253,7 +253,7 @@ class ArchitectureRulesTest {
 
     /**
      * 棘轮基线：已清空（2026-10-05 解环专项落地）。拆法：
-     * 门面 helper 下沉 {@code KnowledgeAccessHelper}（子服务不再回注门面）；
+     * 门面 helper 下沉 {@code KnowledgeAccessService}（子服务不再回注门面）；
      * enqueue 端口外提为 {@code KnowledgeProcessingQueue}（提交方不再依赖 worker 类型）；
      * worker 的摘要触发改同步领域事件 {@code KnowledgeProcessedEvent}（订阅方
      * KnowledgeSummaryService）。本规则现为零基线纯禁令。

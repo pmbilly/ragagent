@@ -18,13 +18,13 @@ import org.slf4j.LoggerFactory;
  * wiki 摄取的队列消费面：按 FIFO 窥视/原子认领待办 op（last-write-wins 去重）、
  * 已消费行的删除（含脱钩路径）。PendingBatch 载体留在门面，跨包消费方不受影响。
  */
-final class WikiIngestQueueOps {
+final class WikiPendingQueue {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiIngestQueueOps.class);
+    private static final Logger log = LoggerFactory.getLogger(WikiPendingQueue.class);
 
     private final TaskPendingOpsRepository pendingRepo;
 
-    WikiIngestQueueOps(TaskPendingOpsRepository pendingRepo) {
+    WikiPendingQueue(TaskPendingOpsRepository pendingRepo) {
         this.pendingRepo = pendingRepo;
     }
 

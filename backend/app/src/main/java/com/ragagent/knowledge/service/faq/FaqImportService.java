@@ -49,8 +49,8 @@ public class FaqImportService {
     private static final Logger log = LoggerFactory.getLogger(FaqImportService.class);
 
     final FaqChunkRepository faqChunkRepository;
-    final FaqValidateOps validateOps;
-    final FaqBatchOps batchOps;
+    final FaqImportValidator validateOps;
+    final FaqImportBatchService batchOps;
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeTagRepository tagRepository;
     final FaqImportTaskStore taskStore;
@@ -75,8 +75,8 @@ public class FaqImportService {
                             FaqChunkRepository faqChunkRepository) {
 
         this.taskExecutor = taskExecutor;
-        this.validateOps = new FaqValidateOps(faqChunkCodec, faqChunkRepository, taskStore);
-        this.batchOps = new FaqBatchOps(this, knowledgeRepository, tagRepository);
+        this.validateOps = new FaqImportValidator(faqChunkCodec, faqChunkRepository, taskStore);
+        this.batchOps = new FaqImportBatchService(this, knowledgeRepository, tagRepository);
         this.faqChunkRepository = faqChunkRepository;
         this.knowledgeRepository = knowledgeRepository;
         this.tagRepository = tagRepository;
@@ -336,7 +336,7 @@ public class FaqImportService {
                 progress.mergedCount(), progress.failedCount(), progress.partialFailedCount());
     }
     String buildImportResultMessage(String prefix, FaqImportProgress p) {
-        return FaqBatchOps.buildImportResultMessage(prefix, p);
+        return FaqImportBatchService.buildImportResultMessage(prefix, p);
     }
 
 
