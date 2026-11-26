@@ -109,3 +109,12 @@
 
 - `McpPreloadTenantScopeTest` 2/2：`preloadSnapshot` 在裸虚拟线程内让 lookup 看到目录租户；
   对照用例证明直接 `snapshot` 仍看到空租户（修复前行为）。
+
+## 6. P0-3：memory 客户擦除与后台抽取（2026-11-26）
+
+| ID | 入口 | 调用链 | 触发线程 | 目标租户来源 | 进入前 C/G | 分类 | 当前结果 | 修复/结论 | 测试 |
+|---|---|---|---|---|---|---|---|---|---|
+| MEM-ERASE-01 | `CustomerAdminController.delete` | `service.delete(currentTenant(), id)` → `CustomerMemoryErasureAdapter.eraseAll(tenantId, customerId)` → `MemoryRepository.deleteAll/deleteAllTopics/deleteAllDocAffinity` + `deleteAllInScope` + `deleteByScope` | 请求线程 | `currentTenant()`（已认证上下文） | `C=目标租户`；G 由 TenantAwareDataSource 绑定 | `SAME` | 五条语句都用显式 `MemoryScope`；上下文不一致时原先会静默删空 | **加 fail-fast 守卫**：`TenantContext` 非空且不等于目标租户时，在第一次数据库访问前抛 `IllegalStateException`；无上下文路径保持原行为（后台显式租户） | `CustomerMemoryErasureAdapterTest` 3/3（一致执行 / 不一致拒绝且零交互 / 无上下文执行） |
+| MEM-EXTRACT-01 | `MemoryExtractionService.handle`（队列 worker） | `handle` → `TenantScopes.enter(payload.tenantId())` → `handleInScope` → `ensureSubject(scope)` / `claimPendingSessions(scope, …)` | worker 线程 | 任务载荷 `tenantId` | 进入前通常无上下文（worker 不继承） | `SAME` | `scope()` 由同一 payload 的 `tenantId + subjectId` 构造，**不可能出现 payload/scope 租户不一致**；`scope.valid()` 在租户 ≤0 或 subject 为空时于首次数据库访问前返回 | 不改代码；`TenantScopes.enter(≤0)` 不改上下文这一点由 `valid()` 早退兜住（无 DB 访问） | 现有 `*Memory*Test` 355/355（本批回归） |
+
+**说明**：本批未删任何 SQL 条件、未新增 `@IgnoreTenant`，也未把后台路径改成 SYSTEM。

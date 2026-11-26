@@ -29,6 +29,14 @@ public class CustomerMemoryErasureAdapter implements CustomerMemoryErasurePort {
 
     @Override
     public long eraseAll(long tenantId, String customerId) {
+        // 显式 scope 不是 TenantContext 的替代品：上下文指向别的租户时，
+        // TenantLine 会追加 tenant_id = 上下文，导致 5 条删除全部静默不中。
+        Long current = TenantContext.currentTenantId();
+        if (current != null && current > 0 && current != tenantId) {
+            throw new IllegalStateException(
+                    "customer memory erasure tenant mismatch: context=" + current
+                            + " target=" + tenantId);
+        }
         MemoryScope scope = new MemoryScope(tenantId, TenantContext.PrincipalTypes.CUSTOMER + ":" + customerId);
         long deleted = repository.deleteAll(scope);
         embeddingMapper.deleteAllInScope(tenantId, scope.subjectId());
