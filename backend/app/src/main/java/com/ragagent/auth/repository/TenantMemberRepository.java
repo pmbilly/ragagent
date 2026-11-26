@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.mapper.TenantMemberMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PageRequests;
 import java.time.OffsetDateTime;
 import java.util.Collection;
@@ -35,6 +36,7 @@ public class TenantMemberRepository {
     }
 
     /** 用户的成员行列表：joined_at、id 升序（稳定序）。 */
+    @IgnoreTenant(purpose = "当前用户跨空间 membership 读取")
     public List<TenantMember> listByUser(String userId) {
         return mapper.selectList(new LambdaQueryWrapper<TenantMember>()
                 .eq(TenantMember::getUserId, userId)

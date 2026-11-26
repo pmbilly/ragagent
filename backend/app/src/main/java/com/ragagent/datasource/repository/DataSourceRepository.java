@@ -8,6 +8,7 @@ import com.ragagent.datasource.domain.DataSourceConstants;
 import com.ragagent.datasource.domain.DataSourceException;
 import com.ragagent.datasource.mapper.DataSourceMapper;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import com.ragagent.framework.persistence.TxTemplate;
 import java.time.OffsetDateTime;
@@ -258,6 +259,7 @@ public class DataSourceRepository {
      *
      * <p>无行时回**空列表**。注意它**不按租户过滤**——这是刻意的：调度器跨租户跑。</p>
      */
+    @IgnoreTenant(purpose = "数据源同步的全局调度发现")
     public List<DataSource> findActive() {
         List<DataSource> rows = mapper.selectActive(DataSourceConstants.DATA_SOURCE_STATUS_ACTIVE);
         return rows == null ? new ArrayList<>() : rows;

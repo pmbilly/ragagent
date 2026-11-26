@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service;
 
 
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.config.HousekeepingProperties;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.support.KnowledgeTaskRunner;
@@ -182,6 +183,7 @@ public class HousekeepingService {
         }
     }
 
+    @IgnoreTenant(purpose = "超时清理：跨租户扫描")
     public void runSweep() {
         Duration threshold = staleThreshold();
         OffsetDateTime cutoff = OffsetDateTime.now(ZoneOffset.UTC).minus(threshold);

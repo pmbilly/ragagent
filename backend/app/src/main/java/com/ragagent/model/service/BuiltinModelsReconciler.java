@@ -1,6 +1,7 @@
 package com.ragagent.model.service;
 
 import com.ragagent.framework.config.AppEnvLookup;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.llm.api.ModelParameters;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.repository.ModelRepository;
@@ -46,6 +47,7 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
     }
 
     @Override
+    @IgnoreTenant(purpose = "内置模型目录 reconciler")
     public void run(ApplicationArguments args) {
         String pathEnv = AppEnvLookup.get("BUILTIN_MODELS_CONFIG");
         Path path = Path.of(pathEnv != null && !pathEnv.isEmpty() ? pathEnv : "./config/builtin_models.yaml");

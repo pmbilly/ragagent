@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ragagent.auth.domain.TenantInvitation;
 import com.ragagent.auth.mapper.TenantInvitationMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PageRequests;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -61,6 +62,7 @@ public class TenantInvitationRepository {
     }
 
     /** 跨空间收件箱：id DESC，无分页。 */
+    @IgnoreTenant(purpose = "邀请收件箱跨空间读取")
     public List<TenantInvitation> listByInvitee(String inviteeUserId, boolean includeTerminal) {
         LambdaQueryWrapper<TenantInvitation> q = new LambdaQueryWrapper<TenantInvitation>()
                 .eq(TenantInvitation::getInviteeUserId, inviteeUserId)
@@ -73,6 +75,7 @@ public class TenantInvitationRepository {
     }
 
     /** 收件箱 pending 计数。 */
+    @IgnoreTenant(purpose = "邀请收件箱计数")
     public long countPendingByInvitee(String inviteeUserId) {
         Long count = mapper.selectCount(new LambdaQueryWrapper<TenantInvitation>()
                 .eq(TenantInvitation::getInviteeUserId, inviteeUserId)
@@ -82,6 +85,7 @@ public class TenantInvitationRepository {
     }
 
     /** 按明文 token 找 pending 行（空/未知返回 null，由调用方折叠成统一错误）。 */
+    @IgnoreTenant(purpose = "邀请链接按 token 定位")
     public TenantInvitation findPendingByToken(String token) {
         return mapper.selectOne(new LambdaQueryWrapper<TenantInvitation>()
                 .eq(TenantInvitation::getToken, token)
@@ -125,6 +129,7 @@ public class TenantInvitationRepository {
     }
 
     /** 惰性清扫：过期 pending 行批量翻成 expired。 */
+    @IgnoreTenant(purpose = "过期邀请全局清理")
     public int sweepExpired() {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         return mapper.update(null, new LambdaUpdateWrapper<TenantInvitation>()

@@ -4,6 +4,7 @@ import com.ragagent.auth.apikey.TenantAPIKeyNotFoundException;
 import com.ragagent.auth.apikey.domain.APIKeyStringListTypeHandler;
 import com.ragagent.auth.apikey.domain.TenantAPIKey;
 import com.ragagent.auth.apikey.mapper.TenantAPIKeyMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.security.CryptoService;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -55,6 +56,7 @@ public class TenantAPIKeyRepository {
      * 做认证后的 last_used 节流。本 INSERT 是批量标量参数，拿不到生成键，
      * 因此插入后按唯一键 {@code key_hash} 复查一次把 id 拷回内存对象。</p>
      */
+    @IgnoreTenant(purpose = "API Key 创建（含平台 Key 的 tenant_id=NULL）")
     public void create(TenantAPIKey key) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         if (key.getCreatedAt() == null) {
@@ -117,6 +119,7 @@ public class TenantAPIKeyRepository {
     }
 
     /** 撤销平台级 Key，零行 → not found。 */
+    @IgnoreTenant(purpose = "平台 Key 撤销")
     public void revokePlatform(long id) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         if (mapper.revokePlatform(id, now, now) == 0) {
@@ -125,6 +128,7 @@ public class TenantAPIKeyRepository {
     }
 
     /** 迁移回填用：更新 key_hash，**不带租户边界**（刻意如此）。 */
+    @IgnoreTenant(purpose = "占位摘要启动迁移")
     public void updateKeyHash(long id, String hash) {
         mapper.updateKeyHash(id, hash, OffsetDateTime.now(ZoneOffset.UTC));
     }
@@ -144,6 +148,7 @@ public class TenantAPIKeyRepository {
      * capabilities 这些非秘密列。真实用户拿到明文 {@code api_key} 的路径是
      * 管理端点的 List/Update。</p>
      */
+    @IgnoreTenant(purpose = "API Key 认证按 hash 定位")
     public TenantAPIKey getByHash(String hash) {
         TenantAPIKey key = mapper.selectByHash(hash);
         if (key == null) {
@@ -158,6 +163,7 @@ public class TenantAPIKeyRepository {
     }
 
     /** 平台 Key 列表：逐行解密。 */
+    @IgnoreTenant(purpose = "平台 Key 列表")
     public List<TenantAPIKey> listPlatform() {
         return decryptAll(mapper.listPlatform());
     }
@@ -166,6 +172,7 @@ public class TenantAPIKeyRepository {
      * 是否存在占位摘要的 Key：{@code SELECT id ... LIMIT 1}，
      * 零行 → null → false。
      */
+    @IgnoreTenant(purpose = "占位摘要启动检测")
     public boolean hasKeysWithPlaceholderHash() {
         Long id = mapper.selectFirstPlaceholderHashId(TenantAPIKeyMapper.PLACEHOLDER_HASH_PREFIX + "%");
         return id != null && id != 0L;
@@ -175,6 +182,7 @@ public class TenantAPIKeyRepository {
      * 占位摘要 Key 列表：**逐行解密**，
      * 调用方拿到的是解密后的明文，用于重算真实 SHA-256。
      */
+    @IgnoreTenant(purpose = "占位摘要启动迁移")
     public List<TenantAPIKey> listKeysWithPlaceholderHash() {
         return decryptAll(mapper.listByPlaceholderHash(TenantAPIKeyMapper.PLACEHOLDER_HASH_PREFIX + "%"));
     }

@@ -3,9 +3,12 @@ package com.ragagent.auth.apikey.service;
 import com.ragagent.auth.apikey.TenantAPIKeyNotFoundException;
 import com.ragagent.auth.apikey.domain.TenantAPIKey;
 import com.ragagent.auth.apikey.repository.TenantAPIKeyRepository;
+import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.security.Hashes;
 import com.ragagent.framework.tenant.APIKeyCapability;
 import com.ragagent.framework.tenant.APIKeyScopeType;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
@@ -158,7 +161,7 @@ public class TenantAPIKeyService {
                 && OffsetDateTime.now(ZoneOffset.UTC).toInstant().isAfter(key.getExpiresAt().toInstant())) {
             throw new TenantAPIKeyNotFoundException();
         }
-        touchLastUsedAsync(key.getId());
+        touchLastUsedAsync(key);
         return key;
     }
 
@@ -168,16 +171,28 @@ public class TenantAPIKeyService {
      * <p>写失败时**删除节流标记**，
      * 让下一次认证立刻重试。</p>
      */
-    void touchLastUsedAsync(long keyId) {
+    void touchLastUsedAsync(TenantAPIKey key) {
+        long keyId = key.getId();
         Instant now = Instant.now();
         Instant previous = lastUsedTouch.get(keyId);
         if (previous != null && Duration.between(previous, now).compareTo(LAST_USED_MIN_INTERVAL) < 0) {
             return;
         }
         lastUsedTouch.put(keyId, now);
+        // 认证发生在 TenantContext 填充之前：租户 Key 用 key.tenantId 建显式执行租户，
+        // 平台 Key（tenant_id=NULL）才走窄系统通道；不把全部 last-used 更新标成 system。
+        Long tenantId = key.getTenantId();
+        TenantContextSnapshot snapshot =
+                tenantId == null || tenantId <= 0 ? null : TenantContextSnapshot.capture().withTenantId(tenantId);
         Thread.ofVirtual().name("apikey-touch-" + keyId).start(() -> {
             try {
-                repo.updateLastUsed(keyId, OffsetDateTime.now(ZoneOffset.UTC));
+                Runnable update =
+                        () -> repo.updateLastUsed(keyId, OffsetDateTime.now(ZoneOffset.UTC));
+                if (snapshot == null) {
+                    TenantSystemScope.run("平台 API Key last-used 更新", update);
+                } else {
+                    TenantScope.run(snapshot, update);
+                }
             } catch (RuntimeException e) {
                 log.warn("failed to update tenant api key last_used_at (id={})", keyId, e);
                 lastUsedTouch.remove(keyId);

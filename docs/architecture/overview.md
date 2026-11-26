@@ -79,12 +79,13 @@ graph TD
 
 ## 装配点（`@Configuration`）
 
-全仓 23 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
+全仓 26 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
 
-**组合根（`:boot/config`，8 个）**——跨模块 Bean 的唯一集中地：
+**组合根（`:boot/config`，11 个）**——跨模块 Bean 的唯一集中地：
 
 | 装配点 | 负责什么 |
 |---|---|
+| `TenantDataSourceWiring` | 租户感知 DataSource（PG 绑定/清理 `app.tenant_id`，H2 直通） |
 | `EnvLookupWiring` | 向量库 env 族查找面（`System::getenv` → Spring `Environment`，测试可覆盖） |
 | `ImAdapterWiringConfig` | 9 个 IM 渠道适配器工厂逐行注册进编排器 |
 | `ModelConcurrencyGovernorWiring` | 模型并发闸门（limit 取 DB → env → 缺省，后端可选进程内/共享实现） |

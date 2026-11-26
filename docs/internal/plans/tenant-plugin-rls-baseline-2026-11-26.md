@@ -433,3 +433,25 @@ grep -rn '"tenant_id", ' backend/app/src/main/java --include='*.java' | wc -l
 - 真 PG 隔离库跑完整迁移链 V1~V11：5 表回填后 `tenant_id=910001`，6 个索引齐；跨租户 tag 关联探针使 V11 中止并输出“1 行父子租户冲突”（临时库已清理）。
 - H2 定向测试：`PgVectorEngineRepositoryTest` 8 · `MessageRepositoryTest` 21 · `KnowledgeSpanRepositoryTest` 9 · `StorageWriteFaceContractTest` 7 · `KnowledgeTagRelationTenantTest` 1，全绿。
 - 全量闸门读数见 HANDOFF §12。
+
+## 10. PR 2：数据库身份绑定 + 系统通道（2026-11-26）
+
+**框架原语**（`framework/persistence`，与 `framework/tenant` 的词汇面分开）
+
+- `TenantDatabaseScope`：NORMAL = `TenantContext.currentTenantId()`（正整数），0/负数/缺失归一空串；SYSTEM 只能经受控入口进入。
+- `TenantAwareDataSource`：PG 生效（H2 由装配层直通）。借出绑定（事务内 `set_config(..., true)`，自动提交 `false`）；归还会话级清空并回读校验，失败 `abort` 物理连接；事务内作用域切换走 `rebindCurrentTransaction()`。
+- `TenantSystemScope`：嵌套快照恢复，Java 身份不动；进入/退出各触发一次事务内重绑。
+- `@IgnoreTenant(purpose)` + `TenantSystemChannelAspect`（优先级高于事务）。
+- `scripts/system-channels.json` + `SystemChannelRegistryTest`：44 条用途逐条比对，新增/改 purpose/标到非公开方法都红。
+
+**首批通道**
+
+D 类四表仓储（UserRepository/AuthTokenRepository/PassportRepository/SystemSettingRepository）、API Key 按 hash 与平台管理、跨空间成员/邀请读取、capability token 按 hash 定位 resource、数据源与同步日志的全局发现/清理、启动恢复与超时清理、内置模型 reconciler。
+
+API Key last-used：认证早于 `TenantContext` 填充，改为在调用线程捕获快照并附带 `key.tenantId`；平台 Key（`tenant_id=NULL`）才走 `TenantSystemScope`。
+
+**验证**
+
+- 框架单测 10（取值/嵌套/异常/重绑/假 JDBC 绑定与清理）。
+- 应用单测 26（切面 2、清单 1、API Key 服务 26 内新增 2 条 last-used 作用域断言）。
+- H2 全量测试不受影响；真 PG 的 RLS 隔离矩阵按方案 §11 留到 PR 3。

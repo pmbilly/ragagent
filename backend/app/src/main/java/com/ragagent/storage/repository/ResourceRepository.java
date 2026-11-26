@@ -1,5 +1,6 @@
 package com.ragagent.storage.repository;
 
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.storage.domain.StoredResource;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -159,6 +160,7 @@ public class ResourceRepository {
     }
 
     /** 行存在但 revoked → empty（NotFound 语义）。 */
+    @IgnoreTenant(purpose = "capability token 按 hash 定位资源")
     public Optional<String> getValidGrantResourceId(String tokenHash, OffsetDateTime now) {
         return jdbc.sql("SELECT resource_id FROM resource_access_grants "
                         + "WHERE token_hash = ? AND revoked_at IS NULL AND expires_at > ?")

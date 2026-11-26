@@ -1,5 +1,6 @@
 package com.ragagent.config;
 
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.recovery.KnowledgeStartupRecovery;
 import com.ragagent.knowledge.service.management.KnowledgeRecycleService;
 import java.time.OffsetDateTime;
@@ -92,6 +93,7 @@ public class StartupTaskRecovery {
     }
 
     @EventListener(ApplicationReadyEvent.class)
+    @IgnoreTenant(purpose = "启动恢复：跨租户重置 pending 任务")
     public void resetPendingTasks() {
         resetPendingTasks(knowledgeRedisEnabled, datasourceRedisEnabled);
     }

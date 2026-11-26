@@ -17,9 +17,13 @@ import static org.mockito.Mockito.when;
 import com.ragagent.auth.apikey.domain.TenantAPIKey;
 import com.ragagent.auth.apikey.repository.TenantAPIKeyRepository;
 import com.ragagent.auth.apikey.service.TenantAPIKeyService;
+import com.ragagent.framework.persistence.TenantDatabaseScope;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -359,6 +363,45 @@ class TenantAPIKeyServiceTest {
         assertThat(t1).startsWith("sk-").isNotEqualTo(t2);
         // 32 字节 base64url 无填充 = 43 字符
         assertThat(t1.substring(3)).hasSize(43).doesNotContain("=").doesNotContain("+").doesNotContain("/");
+    }
+
+    /** 租户 Key：异步 last-used 在 key.tenantId 的执行租户作用域里跑。 */
+    @Test
+    void lastUsedUpdateRunsInKeyTenantScope() throws Exception {
+        TenantAPIKey key = keyWith("hash-scope");
+        when(repo.getByHash(anyString())).thenReturn(key);
+        List<String> scopes = new CopyOnWriteArrayList<>();
+        java.util.concurrent.CountDownLatch latch = new CountDownLatch(1);
+        doAnswer(inv -> {
+            scopes.add(TenantDatabaseScope.settingValue());
+            latch.countDown();
+            return null;
+        }).when(repo).updateLastUsed(anyLong(), any());
+
+        service.authenticate("sk-scope");
+
+        assertThat(latch.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(scopes).containsExactly("42");
+    }
+
+    /** 平台 Key（tenant_id=NULL）：只有这条路径使用窄系统通道。 */
+    @Test
+    void platformKeyLastUsedUsesSystemScope() throws Exception {
+        TenantAPIKey key = keyWith("hash-platform");
+        key.setTenantId(null);
+        when(repo.getByHash(anyString())).thenReturn(key);
+        List<String> scopes = new CopyOnWriteArrayList<>();
+        java.util.concurrent.CountDownLatch latch = new CountDownLatch(1);
+        doAnswer(inv -> {
+            scopes.add(TenantDatabaseScope.settingValue());
+            latch.countDown();
+            return null;
+        }).when(repo).updateLastUsed(anyLong(), any());
+
+        service.authenticate("sk-platform");
+
+        assertThat(latch.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(scopes).containsExactly("system");
     }
 
     private static TenantAPIKey keyWith(String hash) {

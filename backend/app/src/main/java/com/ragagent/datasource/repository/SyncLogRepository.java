@@ -6,6 +6,7 @@ import com.ragagent.datasource.domain.DataSourceException;
 import com.ragagent.datasource.domain.SyncLog;
 import com.ragagent.datasource.mapper.SyncLogMapper;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -195,6 +196,7 @@ public class SyncLogRepository {
      * （{@code started_at < NOW() - INTERVAL ? DAY} 的 PG 写法 H2 不认；语义等价，
      * {@code NOW()} 与"调用时刻"的差别在微秒级）。</p>
      */
+    @IgnoreTenant(purpose = "同步日志全局清理")
     public void cleanupOldLogs(int retentionDays) {
         int days = retentionDays <= 0
                 ? DataSourceConstants.FALLBACK_RETENTION_DAYS : retentionDays;

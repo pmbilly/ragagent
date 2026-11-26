@@ -1,0 +1,181 @@
+{
+  "note": "系统通道（数据库 system 作用域）用途清单：@IgnoreTenant 与 TenantSystemScope 的已评审入口。新增/修改必须同步本文件，SystemChannelRegistryTest 会逐条比对；真 PG 隔离证据在 RLS 批次补齐。",
+  "channels": [
+    {
+      "method": "com.ragagent.auth.apikey.repository.TenantAPIKeyRepository#create",
+      "purpose": "API Key 创建（含平台 Key 的 tenant_id=NULL）"
+    },
+    {
+      "method": "com.ragagent.auth.apikey.repository.TenantAPIKeyRepository#revokePlatform",
+      "purpose": "平台 Key 撤销"
+    },
+    {
+      "method": "com.ragagent.auth.apikey.repository.TenantAPIKeyRepository#updateKeyHash",
+      "purpose": "占位摘要启动迁移"
+    },
+    {
+      "method": "com.ragagent.auth.apikey.repository.TenantAPIKeyRepository#getByHash",
+      "purpose": "API Key 认证按 hash 定位"
+    },
+    {
+      "method": "com.ragagent.auth.apikey.repository.TenantAPIKeyRepository#listPlatform",
+      "purpose": "平台 Key 列表"
+    },
+    {
+      "method": "com.ragagent.auth.apikey.repository.TenantAPIKeyRepository#hasKeysWithPlaceholderHash",
+      "purpose": "占位摘要启动检测"
+    },
+    {
+      "method": "com.ragagent.auth.apikey.repository.TenantAPIKeyRepository#listKeysWithPlaceholderHash",
+      "purpose": "占位摘要启动迁移"
+    },
+    {
+      "method": "com.ragagent.auth.repository.AuthTokenRepository#findByToken",
+      "purpose": "refresh/登出按 token 定位"
+    },
+    {
+      "method": "com.ragagent.auth.repository.AuthTokenRepository#insert",
+      "purpose": "签发 refresh token"
+    },
+    {
+      "method": "com.ragagent.auth.repository.AuthTokenRepository#revoke",
+      "purpose": "单条 token 吊销"
+    },
+    {
+      "method": "com.ragagent.auth.repository.AuthTokenRepository#revokeActiveByUserId",
+      "purpose": "按用户吊销活跃 token"
+    },
+    {
+      "method": "com.ragagent.auth.repository.AuthTokenRepository#revokeByUserId",
+      "purpose": "按用户吊销全部 token"
+    },
+    {
+      "method": "com.ragagent.auth.repository.TenantInvitationRepository#listByInvitee",
+      "purpose": "邀请收件箱跨空间读取"
+    },
+    {
+      "method": "com.ragagent.auth.repository.TenantInvitationRepository#countPendingByInvitee",
+      "purpose": "邀请收件箱计数"
+    },
+    {
+      "method": "com.ragagent.auth.repository.TenantInvitationRepository#findPendingByToken",
+      "purpose": "邀请链接按 token 定位"
+    },
+    {
+      "method": "com.ragagent.auth.repository.TenantInvitationRepository#sweepExpired",
+      "purpose": "过期邀请全局清理"
+    },
+    {
+      "method": "com.ragagent.auth.repository.TenantMemberRepository#listByUser",
+      "purpose": "当前用户跨空间 membership 读取"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#findById",
+      "purpose": "登录/刷新按 id 读全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#findByEmail",
+      "purpose": "登录按邮箱读全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#findByUsername",
+      "purpose": "登录按用户名读全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#findByTenantIdFirst",
+      "purpose": "home 工作空间身份选择（历史语义）"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#listByIds",
+      "purpose": "按 id 集合批量读全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#listIdsByKeyword",
+      "purpose": "管理面按关键字查成员候选"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#insert",
+      "purpose": "注册写全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#insertTenantless",
+      "purpose": "注册（无空间）写全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#updateById",
+      "purpose": "用户资料/密码写全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#clearTenantId",
+      "purpose": "成员移除时清 home 元数据"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#restoreTenantless",
+      "purpose": "成员移除回退为 tenantless"
+    },
+    {
+      "method": "com.ragagent.auth.repository.UserRepository#deleteById",
+      "purpose": "删除全局身份"
+    },
+    {
+      "method": "com.ragagent.auth.system.repository.SystemSettingRepository#listAll",
+      "purpose": "全局系统设置读取"
+    },
+    {
+      "method": "com.ragagent.auth.system.repository.SystemSettingRepository#findByKey",
+      "purpose": "全局系统设置按 key 读取"
+    },
+    {
+      "method": "com.ragagent.auth.system.repository.SystemSettingRepository#insert",
+      "purpose": "全局系统设置写入"
+    },
+    {
+      "method": "com.ragagent.auth.system.repository.SystemSettingRepository#updateById",
+      "purpose": "全局系统设置更新"
+    },
+    {
+      "method": "com.ragagent.auth.system.repository.SystemSettingRepository#deleteByKey",
+      "purpose": "全局系统设置删除"
+    },
+    {
+      "method": "com.ragagent.config.StartupTaskRecovery#resetPendingTasks",
+      "purpose": "启动恢复：跨租户重置 pending 任务"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportRepository#findActive",
+      "purpose": "customer 身份按 (kind, identifier) 定位"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportRepository#selectById",
+      "purpose": "passport 按 id 定位"
+    },
+    {
+      "method": "com.ragagent.customer.repository.PassportRepository#insert",
+      "purpose": "首次登录写 passport 身份"
+    },
+    {
+      "method": "com.ragagent.datasource.repository.DataSourceRepository#findActive",
+      "purpose": "数据源同步的全局调度发现"
+    },
+    {
+      "method": "com.ragagent.datasource.repository.SyncLogRepository#cleanupOldLogs",
+      "purpose": "同步日志全局清理"
+    },
+    {
+      "method": "com.ragagent.knowledge.recovery.KnowledgeStartupRecovery#resetStuck",
+      "purpose": "启动恢复：跨租户重置卡住知识"
+    },
+    {
+      "method": "com.ragagent.knowledge.service.HousekeepingService#runSweep",
+      "purpose": "超时清理：跨租户扫描"
+    },
+    {
+      "method": "com.ragagent.model.service.BuiltinModelsReconciler#run",
+      "purpose": "内置模型目录 reconciler"
+    },
+    {
+      "method": "com.ragagent.storage.repository.ResourceRepository#getValidGrantResourceId",
+      "purpose": "capability token 按 hash 定位资源"
+    }
+  ]
+}

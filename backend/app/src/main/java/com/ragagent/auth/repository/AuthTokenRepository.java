@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ragagent.auth.domain.AuthToken;
 import com.ragagent.auth.mapper.AuthTokenMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.springframework.stereotype.Repository;
@@ -24,6 +25,7 @@ public class AuthTokenRepository {
     }
 
     /** 按 token 串查一条（缺失返回 {@code null}）。 */
+    @IgnoreTenant(purpose = "refresh/登出按 token 定位")
     public AuthToken findByToken(String token) {
         return mapper.selectOne(new LambdaQueryWrapper<AuthToken>()
                 .eq(AuthToken::getToken, token)
@@ -31,11 +33,13 @@ public class AuthTokenRepository {
     }
 
     /** 新增一条令牌记录。 */
+    @IgnoreTenant(purpose = "签发 refresh token")
     public void insert(AuthToken record) {
         mapper.insert(record);
     }
 
     /** 整行写回并把 {@code is_revoked} 置真、刷新 {@code updated_at}。 */
+    @IgnoreTenant(purpose = "单条 token 吊销")
     public void revoke(AuthToken record) {
         record.setIsRevoked(true);
         record.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -43,6 +47,7 @@ public class AuthTokenRepository {
     }
 
     /** 吊销该用户全部**未吊销**令牌（不刷 updated_at；成员移除清理用）。 */
+    @IgnoreTenant(purpose = "按用户吊销活跃 token")
     public void revokeActiveByUserId(String userId) {
         mapper.update(null, new LambdaUpdateWrapper<AuthToken>()
                 .eq(AuthToken::getUserId, userId)
@@ -51,6 +56,7 @@ public class AuthTokenRepository {
     }
 
     /** 吊销该用户全部令牌：{@code is_revoked=true}，同时刷 {@code updated_at}。 */
+    @IgnoreTenant(purpose = "按用户吊销全部 token")
     public void revokeByUserId(String userId) {
         mapper.update(null, new LambdaUpdateWrapper<AuthToken>()
                 .eq(AuthToken::getUserId, userId)

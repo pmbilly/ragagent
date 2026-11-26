@@ -9,6 +9,10 @@
       "kind": "composition-root",
       "why": "并发原语装配：分布式锁与去重标记的统一端口（DistributedLock/RedisDistributedLock）"
     },
+    "com.ragagent.config.TenantDataSourceWiring": {
+      "kind": "composition-root",
+      "why": "租户感知 DataSource：PostgreSQL 借出绑定 / 归还清理 app.tenant_id，H2 显式 no-op"
+    },
     "com.ragagent.config.EnvLookupWiring": {
       "kind": "composition-root",
       "why": "向量库 env 族的查找面：把 System::getenv 收敛到 Spring Environment，测试可覆盖"

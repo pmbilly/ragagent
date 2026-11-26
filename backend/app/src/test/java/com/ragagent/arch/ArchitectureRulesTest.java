@@ -310,6 +310,8 @@ class ArchitectureRulesTest {
      */
     private static final Map<String, String> JDBC_BASELINE = Map.ofEntries(
             Map.entry("com.ragagent.framework.persistence.DatabaseDialects", "方言探测（收敛点）"),
+            Map.entry("com.ragagent.framework.persistence.TenantAwareDataSource",
+                    "PG 专有 SQL（app.tenant_id 的 set_config 绑定/清理，连接借出/归还钩子）"),
             Map.entry("com.ragagent.config.StartupTaskRecovery", "启动期任务修复（同步日志面）"),
             Map.entry("com.ragagent.knowledge.recovery.KnowledgeStartupRecovery", "启动恢复（知识/摘要复位，自 boot 下沉）"),
             Map.entry("com.ragagent.agent.skills.SkillCatalogService", "PG 专有 SQL（技能目录）"),

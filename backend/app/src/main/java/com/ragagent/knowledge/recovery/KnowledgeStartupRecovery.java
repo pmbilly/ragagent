@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.recovery;
 
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.repository.KnowledgeSpanRepository;
 import java.util.List;
@@ -43,6 +44,7 @@ public class KnowledgeStartupRecovery {
     }
 
     /** 知识面复位（解析态 + summary 态），两者各自容错、互不影响。 */
+    @IgnoreTenant(purpose = "启动恢复：跨租户重置卡住知识")
     public void resetStuck(boolean distributed) {
         try {
             resetStuckKnowledge(distributed);
