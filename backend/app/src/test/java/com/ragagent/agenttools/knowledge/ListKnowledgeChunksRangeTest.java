@@ -3,7 +3,7 @@ package com.ragagent.agenttools.knowledge;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.agentengine.api.ToolRequest;
-import com.ragagent.agenttools.api.DocChunkSupport;
+import com.ragagent.agenttools.api.DocChunkAssembler;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.llm.api.ToolResult;
@@ -24,11 +24,11 @@ class ListKnowledgeChunksRangeTest {
                 index, 0, 0, 0, "", "", "", null, null, "");
     }
 
-    private static final DocChunkSupport.KnowledgeInfoReader READER =
-            new DocChunkSupport.KnowledgeInfoReader() {
+    private static final DocChunkAssembler.KnowledgeInfoReader READER =
+            new DocChunkAssembler.KnowledgeInfoReader() {
                 @Override
-                public DocChunkSupport.KnowledgeInfoRow byIdOnly(String id) {
-                    return new DocChunkSupport.KnowledgeInfoRow(id, 10002, "kb-1", "Doc 1", "",
+                public DocChunkAssembler.KnowledgeInfoRow byIdOnly(String id) {
+                    return new DocChunkAssembler.KnowledgeInfoRow(id, 10002, "kb-1", "Doc 1", "",
                             "file", "upload", "", "", 0, "parsed", Map.of());
                 }
 
@@ -38,23 +38,23 @@ class ListKnowledgeChunksRangeTest {
                 }
             };
 
-    private static DocChunkSupport.PagedChunks paged() {
+    private static DocChunkAssembler.PagedChunks paged() {
         List<ChunkFacts> all = IntStream.range(0, TOTAL)
                 .mapToObj(ListKnowledgeChunksRangeTest::chunk).toList();
-        return new DocChunkSupport.PagedChunks() {
+        return new DocChunkAssembler.PagedChunks() {
             @Override
-            public DocChunkSupport.ChunkPage listPaged(long tenantId, String knowledgeId, int page, int pageSize) {
+            public DocChunkAssembler.ChunkPage listPaged(long tenantId, String knowledgeId, int page, int pageSize) {
                 return listRange(tenantId, knowledgeId,
                         Math.max(page - 1, 0) * Math.max(pageSize, 0), pageSize);
             }
 
             @Override
-            public DocChunkSupport.ChunkPage listRange(long tenantId, String knowledgeId, int offset, int limit) {
+            public DocChunkAssembler.ChunkPage listRange(long tenantId, String knowledgeId, int offset, int limit) {
                 if (limit <= 0 || offset >= all.size()) {
-                    return new DocChunkSupport.ChunkPage(List.of(), TOTAL);
+                    return new DocChunkAssembler.ChunkPage(List.of(), TOTAL);
                 }
                 int end = Math.min(offset + limit, all.size());
-                return new DocChunkSupport.ChunkPage(new ArrayList<>(all.subList(offset, end)), TOTAL);
+                return new DocChunkAssembler.ChunkPage(new ArrayList<>(all.subList(offset, end)), TOTAL);
             }
         };
     }

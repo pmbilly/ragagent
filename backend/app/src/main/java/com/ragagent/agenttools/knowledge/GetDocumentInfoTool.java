@@ -4,11 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.BaseTool;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
-import com.ragagent.agenttools.api.DocChunkSupport;
-import com.ragagent.agenttools.api.DocChunkSupport.ChunkPage;
-import com.ragagent.agenttools.api.DocChunkSupport.KnowledgeInfoReader;
-import com.ragagent.agenttools.api.DocChunkSupport.KnowledgeInfoRow;
-import com.ragagent.agenttools.api.DocChunkSupport.PagedChunks;
+import com.ragagent.agenttools.api.DocChunkAssembler;
+import com.ragagent.agenttools.api.DocChunkAssembler.ChunkPage;
+import com.ragagent.agenttools.api.DocChunkAssembler.KnowledgeInfoReader;
+import com.ragagent.agenttools.api.DocChunkAssembler.KnowledgeInfoRow;
+import com.ragagent.agenttools.api.DocChunkAssembler.PagedChunks;
 import com.ragagent.agenttools.knowledge.FaqSnippet.SimilarQuestionsDisplay;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.SearchAuth;
@@ -126,7 +126,7 @@ public class GetDocumentInfoTool extends BaseTool {
             ChunkFacts chunk;
             try {
                 chunk = SearchAuth.authorizeDomainChunkInSearchTargets(searchTargets, faqId,
-                        chunkById, DocChunkSupport.asScopeReader(knowledgeReader));
+                        chunkById, DocChunkAssembler.asScopeReader(knowledgeReader));
             } catch (RuntimeException e) {
                 info.err = "FAQ entry is not accessible: " + e.getMessage();
                 results.put("faq:" + faqId, info);
@@ -147,7 +147,7 @@ public class GetDocumentInfoTool extends BaseTool {
             KnowledgeInfoRow knowledge;
             try {
                 SearchAuth.authorizeKnowledgeInSearchTargets(searchTargets, knowledgeId,
-                        DocChunkSupport.asScopeReader(knowledgeReader));
+                        DocChunkAssembler.asScopeReader(knowledgeReader));
                 knowledge = knowledgeReader == null ? null : knowledgeReader.byIdOnly(knowledgeId);
             } catch (RuntimeException e) {
                 info.err = "failed to get document info: " + e.getMessage();
@@ -259,7 +259,7 @@ public class GetDocumentInfoTool extends BaseTool {
                 output.append("  Metadata:\n");
                 for (Map.Entry<String, Object> e : k.metadata().entrySet()) {
                     output.append(String.format("    - %s: %s\n", e.getKey(),
-                            DocChunkSupport.valueText(e.getValue())));
+                            DocChunkAssembler.valueText(e.getValue())));
                 }
             }
 
@@ -276,7 +276,7 @@ public class GetDocumentInfoTool extends BaseTool {
             formatted.put("fileSize", k.fileSize());
             formatted.put("parseStatus", k.parseStatus());
             formatted.put("chunkCount", doc.chunkCount);
-            formatted.put("metadata", DocChunkSupport.knowledgeMetadataMap(k.metadata()));
+            formatted.put("metadata", DocChunkAssembler.knowledgeMetadataMap(k.metadata()));
             formatted.put("isFaq", false);
             formattedDocs.add(formatted);
         }

@@ -3,8 +3,8 @@ package com.ragagent.agenttools.knowledge;
 import static com.ragagent.agenttools.knowledge.KnowledgeSearchTool.nz;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agenttools.api.DocChunkSupport;
-import com.ragagent.agenttools.api.DocChunkSupport.ImageInfoRow;
+import com.ragagent.agenttools.api.DocChunkAssembler;
+import com.ragagent.agenttools.api.DocChunkAssembler.ImageInfoRow;
 import com.ragagent.agenttools.knowledge.KnowledgeSearchTool.ChunkInfoBackend;
 import com.ragagent.agenttools.knowledge.KnowledgeSearchTool.ResultWithMeta;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -320,7 +320,7 @@ final class KnowledgeSearchOutputFormatter {
 
         if (!nz(result.sr.imageInfo).isEmpty()) {
             for (ImageInfoRow img : parseImageInfoList(result.sr.imageInfo)) {
-                String md = DocChunkSupport.buildImageInfoMarkdownWithURL(img.url(), img);
+                String md = DocChunkAssembler.buildImageInfoMarkdownWithURL(img.url(), img);
                 if (!md.isEmpty()) {
                     ob.append(md).append('\n');
                 }

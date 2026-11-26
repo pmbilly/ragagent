@@ -14,12 +14,12 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
  * 反例（本机制的边界）：{@code AuthFilter} 这类 **Filter** 在 DispatcherServlet 之前就写出响应，
  * 本机制覆盖不到，其形态保持不变（见约定文档的「已知例外」）。</p>
  */
-public final class ApiResultSupport {
+public final class ApiResultMarkers {
 
     /** 请求属性名（本包内使用）。 */
-    static final String REQUEST_ATTRIBUTE = ApiResultSupport.class.getName() + ".ACTIVE";
+    static final String REQUEST_ATTRIBUTE = ApiResultMarkers.class.getName() + ".ACTIVE";
 
-    private ApiResultSupport() {
+    private ApiResultMarkers() {
     }
 
     /** 类型（含元注解）上是否有 {@link ApiResult}。 */

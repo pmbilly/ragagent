@@ -49,12 +49,12 @@ public class ProviderFileStoreAdapter implements ProviderFileStorePort {
             return new Resolution(pr.provider(), pr.error(), null);
         }
         return new Resolution(pr.provider(), null,
-                new ProviderOps(pr.service(), new ProviderFileContentService(pr.service())));
+                new ProviderStore(pr.service(), new ProviderFileContentService(pr.service())));
     }
 
-    /** {@link Ops} 实现：直连 provider 服务（写面用原始服务，不经营销 catalog 装饰）。 */
-    private record ProviderOps(FileService service, ProviderFileContentService contentService)
-            implements Ops {
+    /** {@link Store} 实现：直连 provider 服务（写面用原始服务，不经营销 catalog 装饰）。 */
+    private record ProviderStore(FileService service, ProviderFileContentService contentService)
+            implements Store {
 
         @Override
         public String saveFile(byte[] content, String fileName, long tenantId, String knowledgeId) {

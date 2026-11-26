@@ -102,7 +102,7 @@ class TenantFileStorageTest {
         // local 的 provider 服务为 null（写面解析的"走本地"信号）。
         // 经租户 defaultProvider 表达——显式传 provider 会走 legacy alias 查询（要 DB 仓储）。
         ProviderFileStorePort.Resolution r = providerStore(dir, tenant).resolve(7L, null);
-        assertNull(r.ops());
+        assertNull(r.store());
         assertNull(r.error());
         assertFalse(r.ok());
     }
@@ -122,7 +122,7 @@ class TenantFileStorageTest {
         ProviderFileStorePort.Resolution r = providerStore(dir, tenant).resolve(9L, null);
         assertTrue(r.ok(), r.error());
         assertEquals("cos", r.provider());
-        assertNotNull(r.ops());
+        assertNotNull(r.store());
     }
 
     @Test

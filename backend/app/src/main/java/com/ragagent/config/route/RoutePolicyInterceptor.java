@@ -13,7 +13,7 @@ import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
-import com.ragagent.framework.web.ApiResultSupport;
+import com.ragagent.framework.web.ApiResultMarkers;
 import com.ragagent.framework.web.DeniedAuditorRegistry;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
@@ -186,7 +186,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         String message = rule.sysAdminOnly()
                 ? "Forbidden: system administrator required"
                 : "Forbidden: insufficient workspace role";
-        if (ApiResultSupport.isActive(request)) {
+        if (ApiResultMarkers.isActive(request)) {
             response.getWriter().write(forbiddenEnvelope(message));
             return false;
         }
@@ -226,7 +226,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         String message = "Forbidden: no route policy";
-        if (ApiResultSupport.isActive(request)) {
+        if (ApiResultMarkers.isActive(request)) {
             response.getWriter().write(forbiddenEnvelope(message));
             return false;
         }

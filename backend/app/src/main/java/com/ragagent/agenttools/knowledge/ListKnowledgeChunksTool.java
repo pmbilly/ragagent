@@ -4,13 +4,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.BaseTool;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
-import com.ragagent.agenttools.api.DocChunkSupport;
-import com.ragagent.agenttools.api.DocChunkSupport.ChunkPage;
-import com.ragagent.agenttools.api.DocChunkSupport.ImageInfoCollector;
-import com.ragagent.agenttools.api.DocChunkSupport.ImageInfoRow;
-import com.ragagent.agenttools.api.DocChunkSupport.KnowledgeInfoReader;
-import com.ragagent.agenttools.api.DocChunkSupport.KnowledgeInfoRow;
-import com.ragagent.agenttools.api.DocChunkSupport.PagedChunks;
+import com.ragagent.agenttools.api.DocChunkAssembler;
+import com.ragagent.agenttools.api.DocChunkAssembler.ChunkPage;
+import com.ragagent.agenttools.api.DocChunkAssembler.ImageInfoCollector;
+import com.ragagent.agenttools.api.DocChunkAssembler.ImageInfoRow;
+import com.ragagent.agenttools.api.DocChunkAssembler.KnowledgeInfoReader;
+import com.ragagent.agenttools.api.DocChunkAssembler.KnowledgeInfoRow;
+import com.ragagent.agenttools.api.DocChunkAssembler.PagedChunks;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
@@ -125,7 +125,7 @@ public class ListKnowledgeChunksTool extends BaseTool {
         KnowledgeInfoRow knowledge;
         try {
             SearchAuth.authorizeKnowledgeInSearchTargets(searchTargets, knowledgeId,
-                    DocChunkSupport.asScopeReader(knowledgeReader));
+                    DocChunkAssembler.asScopeReader(knowledgeReader));
             knowledge = knowledgeReader == null ? null : knowledgeReader.byIdOnly(knowledgeId);
         } catch (RuntimeException e) {
             return failure("Knowledge is not accessible: " + e.getMessage());
@@ -191,7 +191,7 @@ public class ListKnowledgeChunksTool extends BaseTool {
 
         // 图片富化（惰性）
         if (fetched > 0) {
-            DocChunkSupport.enrichChunkImageInfo(imageCollector, effectiveTenantId, chunks);
+            DocChunkAssembler.enrichChunkImageInfo(imageCollector, effectiveTenantId, chunks);
         }
 
         String knowledgeTitle = lookupKnowledgeTitle(knowledgeId);
@@ -217,7 +217,7 @@ public class ListKnowledgeChunksTool extends BaseTool {
 
             String imageInfo = c.imageInfo();
             if (imageInfo != null && !imageInfo.isEmpty()) {
-                List<ImageInfoRow> imageInfos = DocChunkSupport.parseImageInfoList(imageInfo);
+                List<ImageInfoRow> imageInfos = DocChunkAssembler.parseImageInfoList(imageInfo);
                 if (imageInfos != null && !imageInfos.isEmpty()) {
                     List<Map<String, String>> imageList = new ArrayList<>();
                     for (ImageInfoRow img : imageInfos) {
@@ -266,7 +266,7 @@ public class ListKnowledgeChunksTool extends BaseTool {
         ChunkFacts chunk;
         try {
             chunk = SearchAuth.authorizeDomainChunkInSearchTargets(searchTargets, chunkId,
-                    chunkById, DocChunkSupport.asScopeReader(knowledgeReader));
+                    chunkById, DocChunkAssembler.asScopeReader(knowledgeReader));
         } catch (RuntimeException e) {
             return failure("chunk is not accessible: " + e.getMessage());
         }
@@ -286,7 +286,7 @@ public class ListKnowledgeChunksTool extends BaseTool {
                 String merged = infoMap == null ? null : infoMap.get(chunk.id());
                 if (merged != null && !merged.isEmpty()) {
                     // L1 载荷不可变：富化 = 复制-替换
-                    chunk = DocChunkSupport.withImageInfo(chunk, merged);
+                    chunk = DocChunkAssembler.withImageInfo(chunk, merged);
                     chunks = List.of(chunk);
                 }
             }
@@ -406,12 +406,12 @@ public class ListKnowledgeChunksTool extends BaseTool {
         if (imageInfo == null || imageInfo.isEmpty()) {
             return;
         }
-        List<ImageInfoRow> imageInfos = DocChunkSupport.parseImageInfoList(imageInfo);
+        List<ImageInfoRow> imageInfos = DocChunkAssembler.parseImageInfoList(imageInfo);
         if (imageInfos == null || imageInfos.isEmpty()) {
             return;
         }
         for (ImageInfoRow img : imageInfos) {
-            String md = DocChunkSupport.buildImageInfoMarkdownWithURL(img.url(), img);
+            String md = DocChunkAssembler.buildImageInfoMarkdownWithURL(img.url(), img);
             if (!md.isEmpty()) {
                 b.append(md).append('\n');
             }

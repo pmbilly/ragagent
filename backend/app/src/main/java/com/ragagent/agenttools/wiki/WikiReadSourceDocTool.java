@@ -4,12 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.BaseTool;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
-import com.ragagent.agenttools.api.DocChunkSupport;
-import com.ragagent.agenttools.api.DocChunkSupport.ChunkPage;
-import com.ragagent.agenttools.api.DocChunkSupport.ImageInfoCollector;
-import com.ragagent.agenttools.api.DocChunkSupport.KnowledgeInfoReader;
-import com.ragagent.agenttools.api.DocChunkSupport.KnowledgeInfoRow;
-import com.ragagent.agenttools.api.DocChunkSupport.PagedChunks;
+import com.ragagent.agenttools.api.DocChunkAssembler;
+import com.ragagent.agenttools.api.DocChunkAssembler.ChunkPage;
+import com.ragagent.agenttools.api.DocChunkAssembler.ImageInfoCollector;
+import com.ragagent.agenttools.api.DocChunkAssembler.KnowledgeInfoReader;
+import com.ragagent.agenttools.api.DocChunkAssembler.KnowledgeInfoRow;
+import com.ragagent.agenttools.api.DocChunkAssembler.PagedChunks;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
@@ -94,7 +94,7 @@ public class WikiReadSourceDocTool extends BaseTool {
         if (searchTargets != null) {
             try {
                 SearchAuth.authorizeKnowledgeInSearchTargets(
-                        searchTargets, knowledgeId, DocChunkSupport.asScopeReader(knowledgeReader));
+                        searchTargets, knowledgeId, DocChunkAssembler.asScopeReader(knowledgeReader));
             } catch (RuntimeException e) {
                 return failure("Document not found: " + e.getMessage());
             }
@@ -196,11 +196,11 @@ public class WikiReadSourceDocTool extends BaseTool {
                 break;
             }
 
-            DocChunkSupport.enrichChunkImageInfo(imageCollector, tenantId, chunks);
+            DocChunkAssembler.enrichChunkImageInfo(imageCollector, tenantId, chunks);
 
             for (ChunkFacts c : chunks) {
                 int chunkNum = c.chunkIndex() + 1;
-                String chunkContent = DocChunkSupport.enrichChunkContent(c);
+                String chunkContent = DocChunkAssembler.enrichChunkContent(c);
 
                 if (hasRangeFinal) {
                     if (chunkNum < startFinal) {
@@ -224,7 +224,7 @@ public class WikiReadSourceDocTool extends BaseTool {
 
                     if (reFinal != null && prevChunk != null
                             && !outputtedIndices.contains(prevChunk.chunkIndex())) {
-                        String prevContent = DocChunkSupport.enrichChunkContent(prevChunk);
+                        String prevContent = DocChunkAssembler.enrichChunkContent(prevChunk);
                         chunksOutput.append("<chunk index=\"").append(prevChunk.chunkIndex() + 1)
                                 .append("\" type=\"context_before\">\n").append(prevContent)
                                 .append("\n</chunk>\n");

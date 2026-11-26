@@ -15,7 +15,7 @@ import java.io.InputStream;
  * <ul>
  *   <li>{@link Resolution#none()} —— 无租户 / 租户无存储行：<b>当作没有云配置</b>，调用方走本地契约；</li>
  *   <li>{@code error} 非空 —— 配了云但解析失败：**不能静默退回本地**，调用方按各自姿态抛错；</li>
- *   <li>{@link Resolution#ok()} —— 解析出可用 provider 服务，经 {@link Ops} 操作。</li>
+ *   <li>{@link Resolution#ok()} —— 解析出可用 provider 服务，经 {@link Store} 操作。</li>
  * </ul>
  */
 public interface ProviderFileStorePort {
@@ -35,7 +35,7 @@ public interface ProviderFileStorePort {
      * @param error    解析失败原因（{@code null} 表示未失败）
      * @param ops      可用的操作面（未解析出 ⇒ {@code null}）
      */
-    record Resolution(String provider, String error, Ops ops) {
+    record Resolution(String provider, String error, Store store) {
 
         /** 无租户 / 租户无存储行：调用方走本地契约。 */
         public static Resolution none() {
@@ -44,12 +44,12 @@ public interface ProviderFileStorePort {
 
         /** 是否解析出可用服务。 */
         public boolean ok() {
-            return error == null && ops != null;
+            return error == null && store != null;
         }
     }
 
     /** 单个 provider 服务上的文件操作。 */
-    interface Ops {
+    interface Store {
 
         /** 保存内容 → 落库的 file_path（provider 引用形态）。 */
         String saveFile(byte[] content, String fileName, long tenantId, String knowledgeId);

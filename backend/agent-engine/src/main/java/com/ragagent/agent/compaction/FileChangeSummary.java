@@ -19,7 +19,7 @@ import java.util.List;
  *
  * <p>收集时三套集合，渲染时两个列表：写过的文件即使也被读过，只按"已修改"上报。</p>
  */
-final class FileOps {
+final class FileChangeSummary {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
@@ -55,8 +55,8 @@ final class FileOps {
      * 上一次压缩继承下来的块——摘要已不进入自身后继的输入，它不再属于本次被摘要的
      * 消息范围。
      */
-    static FileOps extractFileOps(String previousSummary, List<List<ChatMessage>> groups) {
-        FileOps ops = new FileOps();
+    static FileChangeSummary extractFileOps(String previousSummary, List<List<ChatMessage>> groups) {
+        FileChangeSummary ops = new FileChangeSummary();
         ops.inherit(previousSummary);
         if (groups != null) {
             for (List<ChatMessage> group : groups) {

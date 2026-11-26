@@ -1,7 +1,7 @@
 package com.ragagent.session.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agenttools.api.DocChunkSupport;
+import com.ragagent.agenttools.api.DocChunkAssembler;
 import com.ragagent.agenttools.api.GrepChunkHit;
 import com.ragagent.agenttools.knowledge.GrepChunksTool;
 import com.ragagent.agenttools.knowledge.KnowledgeSearchTool;
@@ -392,15 +392,15 @@ final class AgentToolKbBackends {
             return null;
         }
     }
-    public DocChunkSupport.KnowledgeInfoReader knowledgeInfoReader() {
-        return new DocChunkSupport.KnowledgeInfoReader() {
+    public DocChunkAssembler.KnowledgeInfoReader knowledgeInfoReader() {
+        return new DocChunkAssembler.KnowledgeInfoReader() {
             @Override
-            public DocChunkSupport.KnowledgeInfoRow byIdOnly(String knowledgeId) {
+            public DocChunkAssembler.KnowledgeInfoRow byIdOnly(String knowledgeId) {
                 KnowledgeRowView k = knowledgeCatalog.getKnowledgeByIdOnly(knowledgeId);
                 if (k == null) {
                     return null;
                 }
-                return new DocChunkSupport.KnowledgeInfoRow(
+                return new DocChunkAssembler.KnowledgeInfoRow(
                         k.getId(), k.getTenantId() == null ? 0L : k.getTenantId(),
                         AgentToolBackends.nz(k.getKnowledgeBaseId()), AgentToolBackends.nz(k.getTitle()), AgentToolBackends.nz(k.getDescription()),
                         AgentToolBackends.nz(k.getType()), AgentToolBackends.nz(k.getSource()), AgentToolBackends.nz(k.getFileName()), AgentToolBackends.nz(k.getFileType()),
@@ -431,20 +431,20 @@ final class AgentToolKbBackends {
     public java.util.function.Function<String, ChunkFacts> chunkById() {
         return id -> ChunkProjectionAdapter.factsOf(knowledgeCatalog.getChunkByIdOnly(id));
     }
-    public DocChunkSupport.PagedChunks pagedChunks() {
-        return new DocChunkSupport.PagedChunks() {
+    public DocChunkAssembler.PagedChunks pagedChunks() {
+        return new DocChunkAssembler.PagedChunks() {
             @Override
-            public DocChunkSupport.ChunkPage listPaged(long tenantId, String knowledgeId, int page, int pageSize) {
+            public DocChunkAssembler.ChunkPage listPaged(long tenantId, String knowledgeId, int page, int pageSize) {
                 return listRange(tenantId, knowledgeId,
                         Math.max(page - 1, 0) * Math.max(pageSize, 0), pageSize);
             }
 
             @Override
-            public DocChunkSupport.ChunkPage listRange(long tenantId, String knowledgeId, int offset, int limit) {
+            public DocChunkAssembler.ChunkPage listRange(long tenantId, String knowledgeId, int offset, int limit) {
                 ChunkPageView page1 = knowledgeCatalog.listPagedChunksByKnowledgeId(
                         tenantId, knowledgeId, Math.max(offset, 0), limit,
                         TEXT_FAQ_TYPES, null, "", "", "", "", Boolean.TRUE);
-                return new DocChunkSupport.ChunkPage(ChunkProjectionAdapter.factsAll(page1.items()), page1.total());
+                return new DocChunkAssembler.ChunkPage(ChunkProjectionAdapter.factsAll(page1.items()), page1.total());
             }
         };
     }
@@ -454,7 +454,7 @@ final class AgentToolKbBackends {
                 tenantId, knowledgeId, 0, 1, TEXT_FAQ_TYPES, null, "", "", "", "",
                 Boolean.TRUE).total();
     }
-    public DocChunkSupport.ImageInfoCollector imageInfoCollector() {
+    public DocChunkAssembler.ImageInfoCollector imageInfoCollector() {
         return (tenantId, chunkIds) -> ImageInfoEnricher.collectImageInfoByChunkIds(
                 (tid, pids) -> ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksByParentIDs(tid, pids)),
                 tenantId, chunkIds);

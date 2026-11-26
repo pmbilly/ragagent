@@ -32,9 +32,9 @@ import java.util.Map;
  *       其内部合并实现属基础设施侧。</li>
  * </ul>
  */
-public final class DocChunkSupport {
+public final class DocChunkAssembler {
 
-    private DocChunkSupport() {
+    private DocChunkAssembler() {
     }
 
     /** knowledge 文档富视图（跨模块被用字段）。 */

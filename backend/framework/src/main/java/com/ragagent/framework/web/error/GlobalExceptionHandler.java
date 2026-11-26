@@ -4,7 +4,7 @@ import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.web.ApiResponse;
-import com.ragagent.framework.web.ApiResultSupport;
+import com.ragagent.framework.web.ApiResultMarkers;
 import com.ragagent.framework.web.PageParams;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
@@ -20,10 +20,10 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 统一错误形态：{@code {"code": N, "message": "...", "data": details}}。
- * 未标注 {@code @ApiResult} 的存量控制器由 {@code ApiResultSupport} 分派为
+ * 未标注 {@code @ApiResult} 的存量控制器由 {@code ApiResultMarkers} 分派为
  * {@code {"error": {code, message, details}}}——清单只许减（见 check-api-envelope）。
  *
- * <p>分派依据是 {@link ApiResultSupport#isActive} 读的请求属性（由 {@code ApiResultInterceptor}
+ * <p>分派依据是 {@link ApiResultMarkers#isActive} 读的请求属性（由 {@code ApiResultInterceptor}
  * 在门禁之前打标）。有一种形态**无论哪种控制器都保持原样**：未映射路径的 404
  * {@code text/plain "404 page not found"} —— 它没有 Handler，打不上标。</p>
  */
@@ -226,7 +226,7 @@ public class GlobalExceptionHandler {
      * {@code {code, message, data}}（data 承载 details）；其余路由 → 存量信封形态。
      */
     private ResponseEntity<Object> respond(AppError e, HttpServletRequest req) {
-        Object body = ApiResultSupport.isActive(req)
+        Object body = ApiResultMarkers.isActive(req)
                 ? ApiResponse.fail(e.code(), e.message(), e.details())
                 : errorBody(e);
         return ResponseEntity.status(e.httpCode()).body(body);

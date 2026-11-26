@@ -3,7 +3,7 @@ package com.ragagent.session.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.AgentTool;
-import com.ragagent.agenttools.api.DocChunkSupport;
+import com.ragagent.agenttools.api.DocChunkAssembler;
 import com.ragagent.agenttools.datasource.AnalysisDuckDbJdbc;
 import com.ragagent.agenttools.datasource.DataAnalysisTool;
 import com.ragagent.agenttools.datasource.DataSchemaTool;
@@ -135,7 +135,7 @@ public class AgentToolBackends {
                             chunkById(), pagedChunks(), imageInfoCollector(), targets);
             case ToolDefinitions.TOOL_QUERY_KNOWLEDGE_GRAPH ->
                     new QueryKnowledgeGraphTool(graphSearch(), targets,
-                            DocChunkSupport.asScopeReader(knowledgeInfoReader()));
+                            DocChunkAssembler.asScopeReader(knowledgeInfoReader()));
             case ToolDefinitions.TOOL_GET_DOCUMENT_INFO ->
                     new GetDocumentInfoTool(knowledgeInfoReader(),
                             chunkById(), pagedChunks(), targets);
@@ -248,7 +248,7 @@ public class AgentToolBackends {
         return kbBackends.grepChunkSearch();
     }
 
-    public DocChunkSupport.KnowledgeInfoReader knowledgeInfoReader() {
+    public DocChunkAssembler.KnowledgeInfoReader knowledgeInfoReader() {
         return kbBackends.knowledgeInfoReader();
     }
 
@@ -256,11 +256,11 @@ public class AgentToolBackends {
         return kbBackends.chunkById();
     }
 
-    public DocChunkSupport.PagedChunks pagedChunks() {
+    public DocChunkAssembler.PagedChunks pagedChunks() {
         return kbBackends.pagedChunks();
     }
 
-    public DocChunkSupport.ImageInfoCollector imageInfoCollector() {
+    public DocChunkAssembler.ImageInfoCollector imageInfoCollector() {
         return kbBackends.imageInfoCollector();
     }
 
@@ -282,7 +282,7 @@ public class AgentToolBackends {
             List<String> wikiKbIds, WikiRouteResolver routes) {
         WikiPages pages = wikiBackends.wikiPages();
         SearchAuth.KnowledgeScopeReader scopeReader =
-                DocChunkSupport.asScopeReader(knowledgeInfoReader());
+                DocChunkAssembler.asScopeReader(knowledgeInfoReader());
         return switch (toolName) {
             case ToolDefinitions.TOOL_WIKI_READ_PAGE ->
                     new WikiReadPageTool(pages, scopeReader, scopes, routes);
@@ -458,7 +458,7 @@ public class AgentToolBackends {
             SearchTarget.SearchTargets targets) {
         return knowledgeId -> {
             SearchAuth.KnowledgeView scoped = SearchAuth.authorizeKnowledgeInSearchTargets(
-                    targets, knowledgeId, DocChunkSupport.asScopeReader(knowledgeInfoReader()));
+                    targets, knowledgeId, DocChunkAssembler.asScopeReader(knowledgeInfoReader()));
             KnowledgeRowView k = knowledgeCatalog.getKnowledgeByIdOnly(scoped.id());
             return new DataSchemaTool.KnowledgeView(scoped.id(),
                     k == null || k.getTenantId() == null ? 0L : k.getTenantId());

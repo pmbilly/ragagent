@@ -14,8 +14,8 @@ public class ApiResultInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         if (handler instanceof HandlerMethod handlerMethod
-                && ApiResultSupport.isAnnotated(handlerMethod.getBeanType())) {
-            ApiResultSupport.markActive(request);
+                && ApiResultMarkers.isAnnotated(handlerMethod.getBeanType())) {
+            ApiResultMarkers.markActive(request);
         }
         return true;
     }

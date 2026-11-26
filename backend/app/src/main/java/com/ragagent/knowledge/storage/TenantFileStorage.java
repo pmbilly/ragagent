@@ -45,7 +45,7 @@ public class TenantFileStorage {
     public String save(long tenantId, String knowledgeId, String fileName, byte[] content) {
         ProviderFileStorePort.Resolution resolved = providerStore.resolve(tenantId, null);
         if (resolved.ok()) {
-            String path = resolved.ops().saveFile(content, fileName, tenantId, knowledgeId);
+            String path = resolved.store().saveFile(content, fileName, tenantId, knowledgeId);
             log.info("stored knowledge file on provider {}: knowledge_id={} path={}",
                     resolved.provider(), knowledgeId, path);
             return path;
@@ -72,8 +72,8 @@ public class TenantFileStorage {
     public Exported saveExportedBytesToUrl(long tenantId, String fileName, byte[] data, boolean temp) {
         ProviderFileStorePort.Resolution resolved = providerStore.resolve(tenantId, null);
         if (resolved.ok()) {
-            String ref = resolved.ops().saveBytes(data, tenantId, fileName, temp);
-            String url = resolved.ops().getFileURL(ref);
+            String ref = resolved.store().saveBytes(data, tenantId, fileName, temp);
+            String url = resolved.store().getFileURL(ref);
             log.info("exported bytes on provider {}: ref={}", resolved.provider(), ref);
             return new Exported(url, true);
         }
@@ -93,7 +93,7 @@ public class TenantFileStorage {
     public String saveExportBytes(long tenantId, String fileName, byte[] data) {
         ProviderFileStorePort.Resolution resolved = providerStore.resolve(tenantId, null);
         if (resolved.ok()) {
-            String ref = resolved.ops().saveBytes(data, tenantId, fileName, false);
+            String ref = resolved.store().saveBytes(data, tenantId, fileName, false);
             log.info("exported bytes on provider {}: ref={}", resolved.provider(), ref);
             return ref;
         }
@@ -116,7 +116,7 @@ public class TenantFileStorage {
                 log.debug("delete export skipped: provider={} err={}", provider, resolved.error());
                 return;
             }
-            resolved.ops().deleteFile(filePath);
+            resolved.store().deleteFile(filePath);
         } catch (RuntimeException e) {
             log.warn("delete export failed: path={}", filePath, e);
         }
@@ -176,7 +176,7 @@ public class TenantFileStorage {
                 throw new IllegalStateException("read from provider \"" + provider + "\" failed: "
                         + resolved.error());
             }
-            return resolved.ops().open(filePath);
+            return resolved.store().open(filePath);
         } catch (BizException e) {
             throw e;
         } catch (IOException | RuntimeException e) {
@@ -204,7 +204,7 @@ public class TenantFileStorage {
                         provider, resolved.error());
                 return;
             }
-            resolved.ops().deleteFile(filePath);
+            resolved.store().deleteFile(filePath);
             log.info("deleted provider object: provider={} path={}", provider, filePath);
         } catch (RuntimeException e) {
             log.warn("delete provider object failed: path={}", filePath, e);
@@ -223,7 +223,7 @@ public class TenantFileStorage {
             throw new IllegalStateException("read from provider \"" + provider + "\" failed: "
                     + resolved.error());
         }
-        try (InputStream in = resolved.ops().getFile(filePath)) {
+        try (InputStream in = resolved.store().getFile(filePath)) {
             return in == null ? new byte[0] : in.readAllBytes();
         } catch (IOException e) {
             throw new IllegalStateException("failed to read file: " + e.getMessage(), e);

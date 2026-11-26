@@ -23,11 +23,11 @@ public final class CompactionPreparation {
     private final boolean splitTurn;
     private final String previousSummary;
     private final int tokensBefore;
-    private final FileOps fileOps;
+    private final FileChangeSummary fileOps;
 
     private CompactionPreparation(int firstKeptIdx, List<ChatMessage> messagesToSummarize,
             List<ChatMessage> turnPrefixMessages, boolean splitTurn, String previousSummary,
-            int tokensBefore, FileOps fileOps) {
+            int tokensBefore, FileChangeSummary fileOps) {
         this.firstKeptIdx = firstKeptIdx;
         this.messagesToSummarize = messagesToSummarize;
         this.turnPrefixMessages = turnPrefixMessages;
@@ -65,7 +65,7 @@ public final class CompactionPreparation {
         return tokensBefore;
     }
 
-    FileOps fileOps() {
+    FileChangeSummary fileOps() {
         return fileOps;
     }
 
@@ -121,7 +121,7 @@ public final class CompactionPreparation {
         return new CompactionPreparation(
                 cut.getFirstKeptIdx(), safeToSummarize, safeTurnPrefix, cut.isSplitTurn(),
                 previousSummary, estimator.estimateMessages(messages),
-                FileOps.extractFileOps(previousSummary,
+                FileChangeSummary.extractFileOps(previousSummary,
                         List.of(safeToSummarize, safeTurnPrefix)));
     }
 

@@ -28,7 +28,7 @@ public class ApiResultAdvice implements ResponseBodyAdvice<Object> {
             // 与端点已写入的裸响应**双写** ✗（{@code ImCallbackController} 属于这一类）。
             return false;
         }
-        return ApiResultSupport.isAnnotated(returnType.getContainingClass());
+        return ApiResultMarkers.isAnnotated(returnType.getContainingClass());
     }
 
     @Override
