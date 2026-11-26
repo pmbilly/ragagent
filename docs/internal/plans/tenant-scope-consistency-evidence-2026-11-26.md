@@ -140,3 +140,38 @@
 | AGENT-403-01 | `CustomAgentRepository.getByIdAndTenant` / 共享 Agent effective tenant | `SAME`（显式） | `(id, tenant)` 查询是 403/404 契约前提，保留显式条件；执行面 effective tenant 由 QA 执行器显式传递 | 待审：共享 Agent 执行体上下文断言 |
 
 **本批未改 customer/auth/agentmanagement 代码**：未发现可复现的作用域不一致；不为凑批次改语义。
+
+## 9. P0-6：汇总裁决与 P1 交接（2026-11-27）
+
+### 9.1 P0 完成度
+
+| 项 | 状态 |
+|---|---|
+| 入口逐调用路径分类（MCP / memory / channel / customer / auth / agentmanagement） | 已分类（见 §1/§6/§7/§8） |
+| 已修复的高风险路径 | MCP 建连（P0-1）、MCP 预加载（P0-2）、客户记忆擦除（P0-3）、IM 回调反查与配置刷新（P0-4）、Embed 预认证（P0-5） |
+| 已修路径的正常/异常恢复测试 | 有（各批单测；Embed 复用既有 69 条） |
+| 未扩大 SYSTEM 通道 | 新增 2 条窄通道（IM `getByIdAny`、Embed `getById`），均登记 purpose；未把普通单租户操作改成 SYSTEM |
+| 未删 SQL 条件 / Guard / 白名单 | 本阶段 0 条删除 |
+| 真 PG 证据 | P0-1 有（`McpOAuthTenantScopePostgresTest`）；其余修复为 Java 作用域单测 |
+| 剩余待补证据 | OAuth lease release 同域、共享 Agent 执行体、customer 并发建档回读、`IM-EMBED` 业务链的 customer/session 段 |
+
+**结论**：P0 不能宣告“全部已证明”。已修复路径可解释、可测试、可恢复；剩余项均有明确入口与待办，不计入“已证明安全”。
+
+### 9.2 给 P1 的输入
+
+1. **pgvector 调用入口**
+   - 写/索引：`VectorStoreService`（`embeddings` 写入按 `knowledge_base_id` 解析租户，PR1 已加 `requireTenantForKnowledgeBase`）；
+   - 复制/移动：`PgVectorEngineRepository.copyKnowledgeIndices/moveKnowledgeIndices`（PR1 已校验源/目标同租户）；
+   - 检索入口：待列出编排层（`retrieval-engine` 查询 API 与 HNSW/fallback 分支）。
+2. **HNSW 与 fallback 的 C/G**：待测。需分别记录事务内（HNSW）与事务外（fallback）建立连接时的 `TenantContext` 与 `app.tenant_id`。
+3. **DatabaseQueryTool**
+   - 入口：`backend/app/src/main/java/com/ragagent/agenttools/sql/DatabaseQueryTool.java`；
+   - 守卫：`SqlGuard.java`（同目录）；
+   - 待列：执行 DataSource、实际数据库角色、只读与超时配置、是否复用 `TenantAwareDataSource`。
+4. **SqlGuard 条件分类**：待逐条标注属于租户隔离、软删除、隐藏 KB、chunk enabled、知识范围或危险函数防护；本阶段未改。
+5. **非 MyBatis 数据库访问清单**：`JdbcTemplate` 出现在 9 个主码文件中（含 `VectorStoreService`、`PgVectorEngineRepository`、`TenantAwareDataSource` 绑定/清理），P1 需逐文件标注是否经过租户感知 DataSource。
+6. **可复用的真 PG 基座**
+   - `TenantRlsPolicyPostgresTest`：临时库 + `SET ROLE`，证明策略层；
+   - `TenantLinePostgresCoexistenceTest`：完整 Spring 上下文 + `tenant-line=auto`；
+   - `McpOAuthTenantScopePostgresTest`：`TenantAwareDataSource` + 裸虚拟线程 + 非属主角色；
+   - `PgClusterLock`：跨 JVM 串行，避免 V12 的 `ALTER ROLE` 并发。
