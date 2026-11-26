@@ -2,6 +2,7 @@ package com.ragagent.channel.repository;
 
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.mapper.EmbedChannelMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.stereotype.Repository;
@@ -43,6 +44,7 @@ public class EmbedChannelRepository {
     }
 
     /** 按 id 取（不含租户过滤；调用方自行校验归属）。 */
+    @IgnoreTenant(purpose = "Embed 渠道按 id 解析：票据/预览/nginx 子请求（上下文尚未建立，归属由调用方校验）")
     public EmbedChannelEntity getById(String id) {
         return mapper.getById(id);
     }

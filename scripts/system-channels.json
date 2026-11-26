@@ -150,6 +150,10 @@
       "purpose": "全局系统设置删除"
     },
     {
+      "method": "com.ragagent.channel.repository.EmbedChannelRepository#getById",
+      "purpose": "Embed 渠道按 id 解析：票据/预览/nginx 子请求（上下文尚未建立，归属由调用方校验）"
+    },
+    {
       "method": "com.ragagent.channel.repository.ImChannelRepository#getByIdAny",
       "purpose": "IM 回调：按渠道 id 反查归属租户（上下文尚未建立）"
     },
