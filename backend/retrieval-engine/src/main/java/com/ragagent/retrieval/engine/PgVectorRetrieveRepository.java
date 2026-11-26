@@ -1,5 +1,6 @@
 package com.ragagent.retrieval.engine;
 
+import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.retrieval.api.SearchParams;
 import java.util.ArrayList;
 import java.util.List;
@@ -82,6 +83,14 @@ public class PgVectorRetrieveRepository {
         StringBuilder where = new StringBuilder();
         List<Object> vars = new ArrayList<>();
         boolean first = true;
+        Long tenant = currentTenant();
+        if (tenant != null) {
+            // raw JDBC 不受 TenantLine 保护：请求线程带上下文时显式加租户谓词，
+            // 与 RLS/GUC 形成双保险；无上下文的后台路径保持原语义（由 GUC/RLS 兜底）。
+            where.append("tenant_id = ?");
+            vars.add(tenant);
+            first = false;
+        }
         if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
             where.append("knowledge_base_id IN (").append(placeholders(knowledgeBaseIds.size()))
                     .append(')');
@@ -145,6 +154,11 @@ public class PgVectorRetrieveRepository {
         List<Object> vars = new ArrayList<>();
         vars.add(queryVector); // $1 向量占位
         vars.add(dimension);
+        Long tenant = currentTenant();
+        if (tenant != null) {
+            where.append("AND tenant_id = ? ");
+            vars.add(tenant);
+        }
         if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
             where.append("AND knowledge_base_id IN (").append(placeholders(knowledgeBaseIds.size()))
                     .append(") ");
@@ -260,6 +274,12 @@ public class PgVectorRetrieveRepository {
                 rs.getString("content"),
                 rs.getDouble("score"),
                 MATCH_EMBEDDING);
+    }
+
+    /** 请求线程的当前租户（缺失/非正数返回 null，不加谓词）。 */
+    private static Long currentTenant() {
+        Long tenant = TenantContext.currentTenantId();
+        return tenant == null || tenant <= 0 ? null : tenant;
     }
 
     private static String placeholders(int n) {

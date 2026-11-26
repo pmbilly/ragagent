@@ -186,7 +186,7 @@
 |---|---|---|---|
 | 写索引 | `VectorStoreService.saveIndexRows`（`embeddings` INSERT） | `knowledge_base_id` → `knowledge_bases.tenant_id`（PR1 的 `requireTenantForKnowledgeBase`） | 跨租户批次直接拒绝 |
 | 复制/移动索引 | `PgVectorEngineRepository.copyIndices` / `moveKnowledgeIndices` | 源/目标 KB 行（PR1 已校验同租户） | 跨租户拒绝 |
-| 检索 | `PgVectorRetrieveRepository.retrieve`（raw JDBC，`embeddings`） | **无 `tenant_id` 谓词**：只按 `knowledge_base_id IN (授权范围)` + `is_enabled` 过滤 | 依赖 RLS；TenantLine 对 JdbcTemplate **不生效** |
+| 检索 | `PgVectorRetrieveRepository.keywordsRetrieve/vectorRetrieve`（raw JDBC，`embeddings`） | **已补显式谓词**：上下文存在时加 `tenant_id = ?`；无上下文路径保持原 SQL | TenantLine 对 JdbcTemplate 不生效，故由应用层 + RLS/GUC 双保险 |
 
 关键事实：`RetrievalEngineWiringConfig` 注入的是应用 `DataSource`（TenantAwareDataSource），所以 GUC 会被绑定；但检索 SQL 自身不带租户条件。当前 dev/默认连接是 `postgres`（超级用户），**RLS 不生效时该查询的租户边界只剩“KB 授权范围”**。
 
@@ -220,3 +220,12 @@
 
 `TenantRlsPolicyPostgresTest`（SET ROLE）、`TenantLinePostgresCoexistenceTest`（整机）、
 `McpOAuthTenantScopePostgresTest`（TenantAwareDataSource + 虚拟线程）、`PgClusterLock`（跨 JVM 串行）。
+
+### 10.5 P1-2：pgvector 检索租户谓词（2026-11-27，已实施）
+
+- `keywordsRetrieve` / `vectorRetrieve` 在 `TenantContext` 为正整数时追加 `tenant_id = ?`；
+  无上下文（后台/迁移）保持原 SQL，避免把未建立上下文的路径误判为跨租户。
+- 测试 `PgVectorRetrieveRepositoryTenantTest` 2/2：有上下文时 SQL 含谓词且参数为租户；
+  无上下文时 SQL 不含 `tenant_id`（对照）。
+- 未实施：`DatabaseQueryTool` 的独立 `ragagent_tool` 只读 DataSource（需部署角色/口令），
+  留 P1-3。
