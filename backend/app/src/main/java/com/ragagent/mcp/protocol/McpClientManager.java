@@ -1,6 +1,8 @@
 package com.ragagent.mcp.protocol;
 
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.mcp.domain.McpResource;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpTool;
@@ -202,8 +204,11 @@ public final class McpClientManager {
                 PendingConnection created = new PendingConnection(life, version);
                 connecting.put(key, created);
                 McpClientConfig config = new McpClientConfig(service, tenantId, principal, null, oauthSupport);
+                // 快照在调用线程捕获（保留 principal/role），建连线程只覆盖执行租户；
+                // 裸虚拟线程拿不到调用方 ThreadLocal，必须在任务体里重建。
+                TenantContextSnapshot callerSnapshot = TenantContextSnapshot.capture();
                 Thread.ofVirtual().name("mcp-connect-" + service.getId())
-                        .start(() -> connectClient(life, key, config, created));
+                        .start(() -> connectClient(life, key, config, created, callerSnapshot));
                 current = created;
             }
             pending = current;
@@ -249,9 +254,51 @@ public final class McpClientManager {
         }
     }
 
-    /** 建连 + initialize，跑在独立虚拟线程里。 */
-    private void connectClient(McpCancellation life, String key, McpClientConfig config, PendingConnection pending) {
+    /** 建连 + initialize，跑在独立虚拟线程里；任务体按目标租户重建执行作用域。 */
+    private void connectClient(McpCancellation life, String key, McpClientConfig config,
+                               PendingConnection pending, TenantContextSnapshot callerSnapshot) {
         McpContext ctx = McpContext.cancellable(life);
+        try {
+            runForTenant(config, callerSnapshot, () -> connectInScope(life, key, config, pending, ctx));
+        } catch (IllegalArgumentException e) {
+            failPending(key, pending, life, new McpException(
+                    McpErrorCode.CONNECTION_CLOSED, e.getMessage(), e));
+        }
+    }
+
+    /** 以服务所属租户执行建连任务体；目标租户非法时在数据库访问前失败。 */
+    static void runForTenant(McpClientConfig config, TenantContextSnapshot callerSnapshot,
+                             Runnable body) {
+        Long tenantId = config.tenantId();
+        if (tenantId == null || tenantId <= 0) {
+            // 非 OAuth 建连不触达租户表；OAuth 建连会读 client/token，必须拒绝。
+            if (McpClientFactory.isOAuth(config.service())) {
+                throw new IllegalArgumentException("MCP 连接缺少目标租户，拒绝建连");
+            }
+            body.run();
+            return;
+        }
+        TenantScope.run(callerSnapshot.withTenantId(tenantId), body);
+    }
+
+    /** 建连失败收尾：错误交给等待者并清理 pending（与成功路径同锁）。 */
+    private void failPending(String key, PendingConnection pending, McpCancellation life,
+                             RuntimeException error) {
+        lock.writeLock().lock();
+        try {
+            pending.error = error;
+            life.cancel();
+            if (connecting.get(key) == pending) {
+                connecting.remove(key);
+            }
+            pending.done.complete(null);
+        } finally {
+            lock.writeLock().unlock();
+        }
+    }
+
+    private void connectInScope(McpCancellation life, String key, McpClientConfig config,
+                                PendingConnection pending, McpContext ctx) {
         // 取消 ⇒ 中断本线程：阻塞的 HTTP 调用靠中断立即返回，
         // 阻塞式 HttpClient.send 只能这样达到同样效果。
         life.onCancelInterrupt(Thread.currentThread());

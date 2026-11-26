@@ -1,0 +1,78 @@
+# P0 租户作用域一致性：证据台账
+
+> 对应方案：`tenant-scope-consistency-audit-2026-11-26.md`
+> 批次：**P0-0（建立台账 + MCP OAuth 代表性调用链）**
+> 原则：一行一条调用路径；未跑真 PG 的路径不得标记“已证明 RLS 正确”。
+
+## 0. P0-0 结论
+
+1. MCP 的建连与预加载确实跨了**无上下文的虚拟线程**：`McpClientManager.getOrCreateClient`
+   与 `McpTooling.prepare` 都是 `Thread.ofVirtual()` 新线程，不继承 `ThreadLocal`。
+2. 由此产生的不是“查空”而是**连接直接失败**：`McpOAuthSupportImpl.buildConfig` 在裸线程里
+   调 `repo.getClient(...)`，`tenant-line=auto` 下会抛“缺少租户上下文”。
+3. 已用最小 characterization 测试复现该边界（`McpOAuthRuntimeTenantScopeTest`，2/2 绿）：
+   同一段 `createRuntime` 在调用线程看到 `TENANT`，在裸虚拟线程看到 `null`。
+4. P0-0 未改业务代码；**P0-1 已修**：建连任务体按目标租户建立作用域（见 §4）。
+
+## 1. 调用路径台账
+
+| ID | 入口 | 完整调用链 | 触发线程 | 目标租户来源 | 授权证据 | 进入前 C/G | 事务/连接时点 | 涉及语句 | 分类 | 当前结果 | 修复位置 | 测试 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MCP-CONNECT-01 | `McpClientManager.getOrCreateClient` | `getOrCreateClient` → `new McpClientConfig(service, tenantId, …)` → `Thread.ofVirtual().start(connectClient)` → `McpClientFactory.createClient` → `McpOAuthSupportImpl.createRuntime` / `createTransport` → `buildConfig` → `OAuthRepository.getClient` | **新建虚拟线程**（不继承 ThreadLocal） | 调用方传入的 `tenantId`（MCP 服务所属租户） | 调用方在解析 MCP 服务时已按其租户过滤；本段只读该服务的 OAuth client | `C=空`、`G=空` | 无事务；建连前无预借连接 | `mcp_oauth_clients` 按 `(tenant_id, service_id)` 读 | `SCOPED` | **缺上下文异常**（`tenant-line=auto`）；插件关闭时 `G=空`，非属主角色下等价于查空 | `connectClient` 任务体经 `runForTenant` 进入 `TenantScope(callerSnapshot.withTenantId(tenantId))`，连接、initialize、失败清理同域；非 OAuth 且无租户时放行（不触达租户表），OAuth 服务缺租户直接拒绝 | `McpConnectScopeTest` 4/4 · `McpOAuthRuntimeTenantScopeTest` 2/2 | **已修复（P0-1）** |
+| MCP-PRELOAD-01 | `McpTooling.prepare` | `prepare` → `Thread.ofVirtual().start` → 固定 8 线程虚拟池 → `McpCatalog.snapshot(id,false)` → 元数据/服务读取（含 `McpMetadataRepository`） | **新建虚拟线程池** | `McpCatalog` 中各服务行的 tenant | 目录由当前租户解析 | `C=空`、`G=空` | 无事务 | `mcp_metadata` / `mcp_services` 读 | `SCOPED`（每个服务一段） | 预期缺上下文异常或空快照（未单独复现） | 在池任务的**执行体**按服务 tenant 建作用域，不在提交体建 | 待加（P0-2） | 待审 |
+| MCP-OAUTH-REFRESH-01 | `DefaultMcpClient` 调用链（工具执行期间） | `DefaultMcpClient.ensureFresh` → `OAuthRuntime.ensureFreshWith` → `getTokenForPrincipal` → `refreshWithLease` → `tryAcquireTokenRefreshLease` → `refreshAsLeaseOwner` → `handler.refreshToken`（HTTP）→ token 保存 | 执行 MCP 工具调用的线程；`ActPhase` 已捕获快照并在 `TenantScope.supply` 内执行（ActPhase:209/268） | `OAuthRuntime.tenantId`（来自建连配置） | 同 MCP-CONNECT-01 | 静态：`C=租户`（待测证明） | 无事务（多次独立 repo 调用） | `mcp_oauth_tokens` 读/更新/删除、lease CAS | `SAME`（疑似） | 静态：工具执行体已由 `TenantScope` 包裹；仍缺“异常后恢复 + lease release 同域”的直接断言 | 在工具执行入口建立作用域（若尚未），lease 获取/刷新/保存在同一作用域；`finally` 释放不跨线程 | 待加：A 上下文 → 目标 B 的可失败用例 + lease release 观察 | 待审 |
+| MCP-APPROVAL-01 | `McpWiring` 审批谓词 → `McpToolApprovalService` | `McpWiring` lambda → `toolApprovalService.isRequired/isEnabled` → `McpToolApprovalRepository` | 同 MCP-OAUTH-REFRESH-01（`ActPhase` 作用域内） | 调用方租户 | 同上 | 静态：`C=租户`（待测证明） | 无事务 | `mcp_tool_approvals` 读 | `SAME`（疑似） | 静态未见独立作用域问题；随 P0-1 补一条执行体断言 | 无需单独修 | 待加（P0-2） | 待审 |
+| MCP-SHARED-01 | 服务目录读取 | `McpServiceRepository` → `McpServiceMapper` 4 条共享读 | 请求线程 | 当前上下文 | 共享目录：本租户 + 内置 | `C=租户` | 无 | `(tenant_id = ? OR is_builtin)` | `SHARED` | 正常（TenantLine 跳过注入，条件自带） | 不改 | 既有测试 | 已证明（静态 + 既有契约测试） |
+
+## 2. 复现证据
+
+`McpOAuthRuntimeTenantScopeTest`（`backend/app/src/test/java/com/ragagent/mcp/oauth/`）：
+
+- `createRuntimeSeesTenantOnCallingThread`：调用线程 `C=910001`，`OAuthRepository.getClient`
+  观察到 `910001`。
+- `createRuntimeOnBareVirtualThreadLosesTenant`：同一调用换到裸 `Thread.ofVirtual()`，
+  观察到 `null`。
+
+结论：`McpClientManager` 的建连虚拟线程就是 `C` 丢失点；`tenant-line=auto` 下这条路径
+会在 `repo.getClient` 直接抛错，属于**功能性阻断**，不是静默查空。
+
+## 3. 未决与下一步（P0-1）
+
+1. 在 `connectClient` 的任务体外包 `TenantScope`，并把 `createClient`、`connect`、
+   `initializeClient`、失败清理全部纳入；**不在提交体**建作用域（提交体可能已返回）。
+2. 把 characterization 测试的第二条期望翻转为“看到目标租户”，并补：
+   - 原上下文 A、目标 B：连接体看到 B、返回后恢复 A；
+   - 异常路径：同样恢复 A，且连接被关闭；
+   - `finally` 清理仍看到 B。
+3. 需要真 PG 证明的路径：连接体触达 `mcp_oauth_clients` 的读写；使用非属主
+   `ragagent_app` + `SET ROLE` 证据链，不以超级用户结果代替。
+4. `MCP-OAUTH-REFRESH-01` / `MCP-APPROVAL-01` 初判为 `SAME`：`ActPhase` 在
+   `TenantContextSnapshot.capture()`（:209）后以 `TenantScope.supply`（:268）执行工具段。
+   P0-1 仍需补一条“执行体看到目标租户、异常后恢复、lease release 仍在同域”的直接断言，
+   不能只凭静态包裹。
+
+## 4. P0-1：MCP 建连作用域修复（2026-11-26）
+
+**改动**（`McpClientManager`）
+
+- 在 `getOrCreateClient` 的**提交线程**捕获 `TenantContextSnapshot`（保留 principal/role/userId），再交给建连虚拟线程；
+- `connectClient` 通过 `runForTenant` 进入 `TenantScope(snapshot.withTenantId(tenantId))`，`createClient`、`connect`、`initializeClient`、失败清理全部在同一任务体内；
+- 目标租户非法（null/0/负）：OAuth 服务在数据库访问前失败并回填 `pending.error`；非 OAuth 服务放行（建连不触达租户表）；
+- 修复点在应用边界（连接管理），不修改任何 Repository、不在业务代码手写 `set_config`。
+
+**测试**
+
+- `McpConnectScopeTest` 4/4：任务体看到目标租户、返回后恢复调用方、异常后恢复、非法租户在 body 前失败、虚拟线程 + 作用域下 OAuth runtime 读到目标租户；
+- `McpOAuthRuntimeTenantScopeTest` 2/2：保留裸线程 characterization（说明边界仍在，必须经作用域进入）；
+- 既有 `McpClientManagerTest` 4/4、`McpStubABTest` 1/1 未回归（非 OAuth 连接路径不受影响）。
+
+**验证**
+
+- 全量 `mvn -B clean verify`：**5361/0/2**（framework 165 · model-runtime 333〔跳 1〕· retrieval-engine 326〔跳 1〕· agent-engine 158 · app 4379）
+- 守卫 **55/55**。
+
+**未完成**
+
+- 真 PG 的 `mcp_oauth_clients` 读写证据（需非属主角色）——P0-1 只做了 Java 作用域与单测；
+- `MCP-PRELOAD-01`（`McpTooling.prepare` 虚拟池）仍待 P0-2；
+- `MCP-OAUTH-REFRESH-01` / `MCP-APPROVAL-01` 的“执行体断言 + lease release 同域”待补。
