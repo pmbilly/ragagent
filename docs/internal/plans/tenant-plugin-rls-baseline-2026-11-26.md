@@ -482,3 +482,30 @@ API Key last-used：认证早于 `TenantContext` 填充，改为在调用线程�
 - 独立临时库脚本：22 项断言全 PASS（含 INSERT 他租户被 RLS 拒绝、非法 tenant 值报错）。
 - 未做：连接池复用/认证全链/pgvector 的真 PG 矩阵（PR 4 与各域 PR），部署脚本启用 LOGIN 与
   属主迁移（部署步骤，非迁移内容）。
+
+## 12. PR 4：TenantLine 共存（2026-11-26）
+
+**实现**
+
+- `TenantLineInterceptor`（继承 MP `TenantLineInnerInterceptor`）：system 作用域对 SELECT 与
+  INSERT/UPDATE/DELETE 都跳过；改写前把 MappedStatement id 放进线程上下文，供共享目录判断。
+- `TenantLineSqlHandler`：普通表补 `tenant_id = 当前租户`；缺上下文/0/负数抛
+  `MybatisPlusException`；D 类 4 表与 `tenants` 不注入；B 类 4 表只有
+  `SharedCatalogStatements`（8 条：models/skills 的 selectOne/selectList、mcp_services 四条）
+  跳过等值注入；INSERT 已显式写 `tenant_id` 时不再加列。
+- 插件链：TenantLine → 分页 → 全表防护 → 租户探测 → 软删探测。
+- 配置：`ragagent.persistence.tenant-line=off|auto`，**默认 off**。
+
+**为什么默认 off**
+
+开启后任何缺 `TenantContext` 的普通查询都会抛错（这是设计要求）。IM 调度、部分后台线程
+仍有用例手写条件且未建系统通道，直接开启会让运行时炸；按方案 §12，逐域删条件（PR 5+）
+时逐域打开，并在该域补真 PG 用例。
+
+**验证**
+
+- `TenantLineInterceptorTest` 10/10：SELECT/COUNT、JOIN 双别名、UNION/CTE、INSERT 缺列与
+  已含列、UPDATE/DELETE、D 类、共享目录跳过、system 不改写、缺上下文抛错、解析失败
+  fail-loud。
+- 装配顺序：off 档 4 个（分页在首）；auto 档 5 个（TenantLine 在首）。
+- 全量 verify 与守卫读数见 HANDOFF §12；金片未动。

@@ -70,6 +70,9 @@ grpc:
 # 流管理器：memory（单实例，进程内）| redis（跨实例共享，多实例部署时用）
 ragagent:
   persistence:
+    # off | auto：TenantLine 自动注入。默认 off——各域删完重复手写条件（PR 5+）后再逐域开启；
+    # 开启前必须先审完后台/调度路径的 TenantScope 覆盖（缺上下文会直接抛错，不放行）
+    tenant-line: ${RAGAGENT_TENANT_LINE:off}
     tenant-filter-guard: ${RAGAGENT_TENANT_FILTER_GUARD:enforce}   # off | alert | enforce：SELECT 缺失租户谓词探测（B71 定性后默认 enforce；降档排障用 alert/off）
     soft-delete-guard: ${RAGAGENT_SOFT_DELETE_GUARD:enforce}        # off | alert | enforce：SELECT 缺失 deleted_at 谓词探测（默认 enforce；降档排障用 alert/off）
   stream:

@@ -114,7 +114,7 @@ class FullTableWriteGuardTest {
     @DisplayName("插件链装配顺序：分页在前、防护殿后、租户/软删探测末位")
     void wiringOrder() {
         var chain = new MybatisPlusConfig()
-                .mybatisPlusInterceptor(TenantFilterGuard.Mode.ALERT, SoftDeleteFilterGuard.Mode.ALERT)
+                .mybatisPlusInterceptor(TenantFilterGuard.Mode.ALERT, SoftDeleteFilterGuard.Mode.ALERT, "off")
                 .getInterceptors();
         assertThat(chain).hasSize(4);
         InnerInterceptor pagination = chain.get(0);

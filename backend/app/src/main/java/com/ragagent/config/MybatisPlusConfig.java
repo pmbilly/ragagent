@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerIntercept
 import com.ragagent.framework.persistence.FullTableWriteGuard;
 import com.ragagent.framework.persistence.SoftDeleteFilterGuard;
 import com.ragagent.framework.persistence.TenantFilterGuard;
+import com.ragagent.framework.persistence.TenantLineInterceptor;
+import com.ragagent.framework.persistence.TenantLineSqlHandler;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,8 +25,13 @@ public class MybatisPlusConfig {
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor(
             @Value("${ragagent.persistence.tenant-filter-guard:enforce}") TenantFilterGuard.Mode guardMode,
-            @Value("${ragagent.persistence.soft-delete-guard:enforce}") SoftDeleteFilterGuard.Mode softDeleteMode) {
+            @Value("${ragagent.persistence.soft-delete-guard:enforce}") SoftDeleteFilterGuard.Mode softDeleteMode,
+            @Value("${ragagent.persistence.tenant-line:off}") String tenantLineMode) {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
+        if (!"off".equalsIgnoreCase(tenantLineMode)) {
+            interceptor.addInnerInterceptor(new TenantLineInterceptor(
+                    new TenantLineSqlHandler(SharedCatalogStatements.IDS)));
+        }
         PaginationInnerInterceptor pagination = new PaginationInnerInterceptor();
         pagination.setMaxLimit(1000L);
         interceptor.addInnerInterceptor(pagination);

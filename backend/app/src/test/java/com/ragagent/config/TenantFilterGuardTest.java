@@ -145,14 +145,20 @@ class TenantFilterGuardTest {
     }
 
     @Test
-    @DisplayName("装配顺序：分页 → 全表防护 → 租户探测 → 软删探测")
+    @DisplayName("装配顺序：分页 → 全表防护 → 租户探测 → 软删探测；TenantLine 开启时排最前")
     void wiringOrder() {
         var chain = new MybatisPlusConfig().mybatisPlusInterceptor(
-                TenantFilterGuard.Mode.ALERT, SoftDeleteFilterGuard.Mode.ALERT).getInterceptors();
+                TenantFilterGuard.Mode.ALERT, SoftDeleteFilterGuard.Mode.ALERT, "off").getInterceptors();
         assertThat(chain).hasSize(4);
         assertThat(chain.get(0)).isInstanceOf(com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor.class);
         assertThat(chain.get(1)).isInstanceOf(FullTableWriteGuard.class);
         assertThat(chain.get(2)).isInstanceOf(TenantFilterGuard.class);
         assertThat(chain.get(3)).isInstanceOf(SoftDeleteFilterGuard.class);
+
+        var withLine = new MybatisPlusConfig().mybatisPlusInterceptor(
+                TenantFilterGuard.Mode.ALERT, SoftDeleteFilterGuard.Mode.ALERT, "auto").getInterceptors();
+        assertThat(withLine).hasSize(5);
+        assertThat(withLine.get(0)).isInstanceOf(com.ragagent.framework.persistence.TenantLineInterceptor.class);
+        assertThat(withLine.get(1)).isInstanceOf(com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor.class);
     }
 }
