@@ -62,6 +62,11 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 未设置}
       DB_NAME: ${DB_NAME:-RagAgent}
+      # 运行时/迁移账号拆分（V12 已建角色；部署脚本启用 LOGIN/密码后填写）
+      DB_APP_USER: ${DB_APP_USER:-${DB_USER:-postgres}}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD 未设置}}
+      DB_OWNER_USER: ${DB_OWNER_USER:-${DB_USER:-postgres}}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD 未设置}}
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       DOCREADER_ADDR: docreader:50051

@@ -31,8 +31,9 @@ spring:
   datasource:
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:15432}/${DB_NAME:RagAgent}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:postgres123!@#}
+    # 运行时账号必须是非属主、NOSUPERUSER NOBYPASSRLS（迁移建角色，部署脚本启用 LOGIN/密码）
+    username: ${DB_APP_USER:${DB_USER:postgres}}
+    password: ${DB_APP_PASSWORD:${DB_PASSWORD:postgres123!@#}}
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -50,6 +51,9 @@ spring:
     locations: classpath:db/migration,filesystem:./build/generated-migrations
     baseline-on-migrate: true   # 存量库自动 baseline，不重复执行历史迁移
     table: flyway_schema_history
+    # DDL 走 owner；未配置时回落到运行时账号（本地/测试）
+    user: ${DB_OWNER_USER:${DB_USER:postgres}}
+    password: ${DB_OWNER_PASSWORD:${DB_PASSWORD:postgres123!@#}}
 
 mybatis-plus:
   configuration:

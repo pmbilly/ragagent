@@ -455,3 +455,30 @@ API Key last-used：认证早于 `TenantContext` 填充，改为在调用线程�
 - 框架单测 10（取值/嵌套/异常/重绑/假 JDBC 绑定与清理）。
 - 应用单测 26（切面 2、清单 1、API Key 服务 26 内新增 2 条 last-used 作用域断言）。
 - H2 全量测试不受影响；真 PG 的 RLS 隔离矩阵按方案 §11 留到 PR 3。
+
+## 11. PR 3：角色 + FORCE RLS + 策略（2026-11-26）
+
+`migrations/versioned/V12__tenant_rls_roles_and_policies.sql`
+
+- 角色：`ragagent_owner` / `ragagent_app` / `ragagent_tool`（不存在才创建；已存在只收紧
+  NOSUPERUSER/NOBYPASSRLS/NOCREATEDB/NOCREATEROLE，不动 LOGIN/密码）。
+- 函数：`ragagent_system_scope()` / `ragagent_tenant_id()`，SECURITY INVOKER；system 名单只含
+  app/owner，tool 即使伪造 `app.tenant_id='system'` 也无行。
+- 策略：A 48 表 `tenant_isolation`；B 4 表 `tenant_directory_{read,insert,update,delete}`；
+  C `tenants` 用 `id`；D 4 表 `system_only`。全部 ENABLE + FORCE。
+- 收紧：五列 `SET NOT NULL`，仍有 NULL 即中止。
+- 授权：app 全表 DML + 序列；tool 只读 `knowledge_bases`/`knowledges`/`chunks`；
+  `flyway_schema_history` 收回 app 写权限。
+- 配置：`DB_APP_USER/DB_APP_PASSWORD`（运行时）与 `DB_OWNER_USER/DB_OWNER_PASSWORD`
+  （Flyway），未设置时回落 `DB_USER/DB_PASSWORD`；启动断言 app/tool 必须非超级用户、
+  非 BYPASSRLS、非表属主，其它账号只告警（本地 postgres 仍是唯一偏差）。
+
+**验证**
+
+- `scripts/check-tenant-rls-policies.py`：57 表 ENABLE+FORCE+策略、角色、函数、授权、NOT NULL；
+  四项红态探针（删 ENABLE / 删 tool 授权 / 改 SECURITY DEFINER / 删 B 读策略）实测可红。
+- `TenantRlsPolicyPostgresTest`（真 PG）：临时库跑 V1~V12，`SET ROLE` 切换 app/tool/owner，
+  覆盖 A/B 读写删越权、D 类与空上下文、tool 无 system 且不可写、owner FORCE、五列 NOT NULL，6/6。
+- 独立临时库脚本：22 项断言全 PASS（含 INSERT 他租户被 RLS 拒绝、非法 tenant 值报错）。
+- 未做：连接池复用/认证全链/pgvector 的真 PG 矩阵（PR 4 与各域 PR），部署脚本启用 LOGIN 与
+  属主迁移（部署步骤，非迁移内容）。

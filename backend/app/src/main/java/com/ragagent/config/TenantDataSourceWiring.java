@@ -2,7 +2,13 @@ package com.ragagent.config;
 
 import com.ragagent.framework.persistence.TenantAwareDataSource;
 import com.ragagent.framework.persistence.TenantDatabaseBinding;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
@@ -15,9 +21,15 @@ import org.springframework.context.annotation.Primary;
  *
  * <p>{@code ragagent.persistence.tenant-binding=off} 可整体关闭绑定（排障用；
  * 关闭后 RLS 批次不会回退到属主连接的安全网，仅限本地）。</p>
+ *
+ * <p>启动断言：运行时账号名为 {@code ragagent_app}/{@code ragagent_tool} 时，
+ * 必须是 NOSUPERUSER、NOBYPASSRLS 且不是 public 表属主；其它账号（本地 postgres）
+ * 只告警——超级用户连接上 RLS 不构成兜底。</p>
  */
 @Configuration
 public class TenantDataSourceWiring {
+
+    private static final Logger log = LoggerFactory.getLogger(TenantDataSourceWiring.class);
 
     @Bean(destroyMethod = "close")
     @Primary
@@ -27,6 +39,7 @@ public class TenantDataSourceWiring {
         if (!"auto".equalsIgnoreCase(mode) || !isPostgres(properties)) {
             return target;
         }
+        assertRuntimeRole(target, properties.getUsername());
         TenantAwareDataSource aware = new TenantAwareDataSource(target);
         TenantDatabaseBinding.register(aware);
         return aware;
@@ -39,5 +52,42 @@ public class TenantDataSourceWiring {
         }
         String driver = properties.getDriverClassName();
         return driver != null && driver.contains("postgresql");
+    }
+
+    private static void assertRuntimeRole(DataSource target, String username) {
+        boolean enforced = username != null
+                && (username.startsWith("ragagent_app") || username.startsWith("ragagent_tool"));
+        try (Connection connection = target.getConnection()) {
+            boolean privileged;
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user");
+                 ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return;
+                }
+                privileged = rs.getBoolean(1) || rs.getBoolean(2);
+            }
+            boolean ownsTables;
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT count(*) FROM pg_class c JOIN pg_roles r ON r.oid = c.relowner"
+                            + " WHERE r.rolname = current_user AND c.relnamespace = 'public'::regnamespace"
+                            + " AND c.relkind IN ('r', 'p') AND c.relname <> 'flyway_schema_history'");
+                 ResultSet rs = ps.executeQuery()) {
+                ownsTables = rs.next() && rs.getLong(1) > 0;
+            }
+            if (enforced && (privileged || ownsTables)) {
+                throw new IllegalStateException("运行时角色 " + username
+                        + " 具备 SUPERUSER/BYPASSRLS 或是表属主，行级安全不会生效");
+            }
+            if (!enforced && privileged) {
+                log.warn("[TenantDataSourceWiring] 运行时账号 {} 是超级用户/绕过 RLS，"
+                        + "行级安全不构成兜底（仅限本地/排障）", username);
+            }
+        } catch (SQLException e) {
+            if (enforced) {
+                throw new IllegalStateException("无法校验运行时角色属性：" + username, e);
+            }
+            log.warn("[TenantDataSourceWiring] 运行时角色校验跳过", e);
+        }
     }
 }

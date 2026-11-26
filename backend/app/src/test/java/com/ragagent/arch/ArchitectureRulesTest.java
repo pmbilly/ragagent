@@ -313,6 +313,8 @@ class ArchitectureRulesTest {
             Map.entry("com.ragagent.framework.persistence.TenantAwareDataSource",
                     "PG 专有 SQL（app.tenant_id 的 set_config 绑定/清理，连接借出/归还钩子）"),
             Map.entry("com.ragagent.config.StartupTaskRecovery", "启动期任务修复（同步日志面）"),
+            Map.entry("com.ragagent.config.TenantDataSourceWiring",
+                    "启动期角色断言（pg_roles / pg_class 元数据查询）"),
             Map.entry("com.ragagent.knowledge.recovery.KnowledgeStartupRecovery", "启动恢复（知识/摘要复位，自 boot 下沉）"),
             Map.entry("com.ragagent.agent.skills.SkillCatalogService", "PG 专有 SQL（技能目录）"),
             Map.entry("com.ragagent.agenttools.datasource.AnalysisDuckDbJdbc", "非业务库引擎（DuckDB）"),

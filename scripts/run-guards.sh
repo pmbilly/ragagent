@@ -79,6 +79,7 @@ run '入库链路文档（ingest-flow.md 引用的类必须存在）' python3 sc
 run '版本一致性（Boot / springdoc / MyBatis-Plus jsqlparser / wrapper / Dockerfile）' python3 scripts/check-version-consistency.py
 run 'schema 对账（TestSchema 建表 vs migrations/versioned）' python3 scripts/check-schema-parity.py
 run '租户表分类（57 表 A/B/C/D 全覆盖，与迁移和探测注册表三方对账）' python3 scripts/check-tenant-table-classification.py
+run 'RLS 策略（每表 ENABLE+FORCE+分类策略；角色/函数/授权/收紧）' python3 scripts/check-tenant-rls-policies.py
 
 echo
 # 汇总行**自计数**（B267 结项实测的漂移）：加第 12 个守卫时头注释/README/CI 都改了，唯独这里
