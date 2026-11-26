@@ -41,7 +41,7 @@ public class KnowledgeSearchService {
     public SearchOutcome searchKnowledge(String keyword, int offset, int limit, List<String> fileTypes) {
         long tid = TenantContext.currentTenantId();
         List<KnowledgeSearchScope> scopes = new ArrayList<>();
-        for (KnowledgeBase kb : kbRepository.listByTenant(tid)) {
+        for (KnowledgeBase kb : kbRepository.listAll()) {
             if ("document".equals(kb.getType())) {
                 scopes.add(new KnowledgeSearchScope(tid, kb.getId()));
             }
@@ -65,7 +65,7 @@ public class KnowledgeSearchService {
         List<KnowledgeSearchScope> valid = new ArrayList<>();
         Map<KnowledgeSearchScope, KnowledgeBase> kbByScope = new HashMap<>();
         for (KnowledgeSearchScope s : scopes) {
-            KnowledgeBase kb = kbRepository.findById(s.tenantId(), s.kbId());
+            KnowledgeBase kb = kbRepository.findById(s.kbId());
             if (kb == null) {
                 continue;
             }

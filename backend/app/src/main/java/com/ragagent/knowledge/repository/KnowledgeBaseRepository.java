@@ -26,14 +26,13 @@ public class KnowledgeBaseRepository {
 
     /** 插入新行。 */
     /**
- * 同租户 + 未软删的全部 KB（**含临时库、不排序**）。
+ * 当前租户 + 未软删的全部 KB（**含临时库、不排序**）。
  *
- * <p>与 {@link #listActiveByTenant(long)} 的区别是后者额外排除临时库并按 created_at 倒序；
- * 检索面要的是"租户下所有库"（由 {@code KnowledgeSearchService} 的直连搬入）。</p>
+ * <p>租户范围由 TenantLine 注入（生产）+ RLS 兜底；本方法不再手写 tenant_id。
+ * 与 {@link #listActive()} 的区别是后者额外排除临时库并按 created_at 倒序。</p>
  */
-    public List<KnowledgeBase> listByTenant(long tenantId) {
+    public List<KnowledgeBase> listAll() {
         return kbMapper.selectList(new LambdaQueryWrapper<KnowledgeBase>()
-                .eq(KnowledgeBase::getTenantId, tenantId)
                 .isNull(KnowledgeBase::getDeletedAt));
     }
 
@@ -41,11 +40,10 @@ public class KnowledgeBaseRepository {
         kbMapper.insert(kb);
     }
 
-    /** 租户内 + 未软删按 id 取行（找不到返回 {@code null}）。 */
-    public KnowledgeBase findById(long tenantId, String id) {
+    /** 当前租户 + 未软删按 id 取行（找不到返回 {@code null}）；租户范围由 TenantLine + RLS 承担。 */
+    public KnowledgeBase findById(String id) {
         return kbMapper.selectOne(new LambdaQueryWrapper<KnowledgeBase>()
                 .eq(KnowledgeBase::getId, id)
-                .eq(KnowledgeBase::getTenantId, tenantId)
                 .isNull(KnowledgeBase::getDeletedAt)
                 .last("LIMIT 1"));
     }
@@ -65,20 +63,17 @@ public class KnowledgeBaseRepository {
         return kbMapper.selectById(id);
     }
 
-    /** 租户内非临时库，created_at DESC（两处列表查询同形，合并为一份）。 */
-    public List<KnowledgeBase> listActiveByTenant(long tenantId) {
+    /** 当前租户非临时库，created_at DESC（两处列表查询同形，合并为一份）。 */
+    public List<KnowledgeBase> listActive() {
         return kbMapper.selectList(new LambdaQueryWrapper<KnowledgeBase>()
-                .eq(KnowledgeBase::getTenantId, tenantId)
                 .eq(KnowledgeBase::isIsTemporary, false)
                 .isNull(KnowledgeBase::getDeletedAt)
                 .orderByDesc(KnowledgeBase::getCreatedAt));
     }
 
-    /** 移动目标列表：同租户 + 同 type + 同 embedding_model_id + 非临时 + 排除自身；created_at DESC。 */
-    public List<KnowledgeBase> listMoveTargets(long tenantId, String type, String embeddingModelId,
-                                                         String excludeId) {
+    /** 移动目标列表：同 type + 同 embedding_model_id + 非临时 + 排除自身；created_at DESC。 */
+    public List<KnowledgeBase> listMoveTargets(String type, String embeddingModelId, String excludeId) {
         return kbMapper.selectList(new LambdaQueryWrapper<KnowledgeBase>()
-                .eq(KnowledgeBase::getTenantId, tenantId)
                 .eq(KnowledgeBase::getType, type)
                 .eq(KnowledgeBase::getEmbeddingModelId, embeddingModelId == null ? "" : embeddingModelId)
                 .eq(KnowledgeBase::isIsTemporary, false)

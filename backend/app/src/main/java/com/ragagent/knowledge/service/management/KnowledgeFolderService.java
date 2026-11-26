@@ -307,7 +307,7 @@ public class KnowledgeFolderService {
             throw BizException.notFound("knowledge not found");
         }
         ChunkAccessGuard.rejectMovingKnowledge(k);
-        KnowledgeBase kb = kbRepository.findById(k.getTenantId(), k.getKnowledgeBaseId());
+        KnowledgeBase kb = kbRepository.findById(k.getKnowledgeBaseId());
         if (kb == null || !kb.getId().equals(k.getKnowledgeBaseId())
                 || !kb.getTenantId().equals(k.getTenantId())) {
             throw BizException.forbidden("knowledge does not belong to its knowledge base");

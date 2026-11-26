@@ -283,7 +283,7 @@ public class KnowledgeBaseService
 
     /** 本租户 + 未删除 */
     public KnowledgeBase getById(long tid, String id) {
-        return kbRepository.findById(tid, id);
+        return kbRepository.findById(id);
     }
 
     /**
@@ -441,7 +441,7 @@ public class KnowledgeBaseService
      * knowledge_count、faq→chunk_count），processing 状态只算 pending/processing。
      */
     public List<KnowledgeBase> listKnowledgeBasesByTenantId(long tenantId) {
-        List<KnowledgeBase> all = kbRepository.listActiveByTenant(tenantId);
+        List<KnowledgeBase> all = kbRepository.listActive();
         for (KnowledgeBase kb : all) {
             // 对零值策略原样返回（capabilities 全假），见 W5sSharedAgentContractTest.kbListAgentBranch。
             fillCountsForSharedList(kb);
@@ -474,7 +474,7 @@ public class KnowledgeBaseService
  */
     public List<KnowledgeBase> listKnowledgeBases(String creator) {
         // 按 created_at DESC 排序，最新在前
-        List<KnowledgeBase> all = kbRepository.listActiveByTenant(tenantId());
+        List<KnowledgeBase> all = kbRepository.listActive();
         String uid = TenantContext.currentUserId();
         List<KnowledgeBase> out = new ArrayList<>(all.size());
         for (KnowledgeBase kb : all) {
@@ -641,7 +641,7 @@ public class KnowledgeBaseService
         if (source == null) {
             throw new BizException(AppError.notFound("knowledge base not found"));
         }
-        return kbRepository.listMoveTargets(tenantId(), source.getType(),
+        return kbRepository.listMoveTargets(source.getType(),
                 source.getEmbeddingModelId() == null ? "" : source.getEmbeddingModelId(), id);
     }
 }

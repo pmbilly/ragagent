@@ -111,12 +111,12 @@ class TenantLinePostgresCoexistenceTest {
     void tenantLineIsolatesKnowledgeBases() {
         TenantContext.set(TENANT_A, null, null, false, null, false);
 
-        KnowledgeBase mine = knowledgeBases.findById(TENANT_A, "kb-a");
+        KnowledgeBase mine = knowledgeBases.findById("kb-a");
         assertThat(mine).isNotNull();
         assertThat(mine.getTenantId()).isEqualTo(TENANT_A);
 
-        assertThat(knowledgeBases.findById(TENANT_A, "kb-b")).isNull();
-        assertThat(knowledgeBases.listByTenant(TENANT_A)).extracting(KnowledgeBase::getId)
+        assertThat(knowledgeBases.findById("kb-b")).isNull();
+        assertThat(knowledgeBases.listAll()).extracting(KnowledgeBase::getId)
                 .containsExactly("kb-a");
     }
 
@@ -125,7 +125,7 @@ class TenantLinePostgresCoexistenceTest {
     void switchTenantSeesOnlyOwn() {
         TenantContext.set(TENANT_B, null, null, false, null, false);
 
-        assertThat(knowledgeBases.findById(TENANT_B, "kb-b")).isNotNull();
-        assertThat(knowledgeBases.findById(TENANT_B, "kb-a")).isNull();
+        assertThat(knowledgeBases.findById("kb-b")).isNotNull();
+        assertThat(knowledgeBases.findById("kb-a")).isNull();
     }
 }

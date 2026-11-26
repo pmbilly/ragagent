@@ -108,7 +108,7 @@ public class KnowledgeCloneService {
 
     private void runKBClone(long tenantId, String taskId, String sourceId, String targetId,
                             boolean createTarget, String creatorId) {
-        KnowledgeBase source = kbRepository.findById(tenantId, sourceId);
+        KnowledgeBase source = kbRepository.findById(sourceId);
         if (source == null) {
             progressStore.saveClone(new KBCloneProgress(
                     taskId, sourceId, targetId, "failed", 0, 0, 0, "Clone preflight failed",
@@ -190,7 +190,7 @@ public class KnowledgeCloneService {
     private KnowledgeBase targetRowForClone(long tenantId, String targetId, boolean create,
                                             String creatorId, KnowledgeBase source) {
         if (!create) {
-            return kbRepository.findById(tenantId, targetId);
+            return kbRepository.findById(targetId);
         }
         KnowledgeBase kb = new KnowledgeBase();
         kb.setId(targetId);
@@ -330,7 +330,7 @@ public class KnowledgeCloneService {
      * 计数/置顶/临时全清零，EnsureDefaults + Normalize 后落库。**只复制设置**——
      */
     public KnowledgeBase duplicateKnowledgeBase(String sourceId) {
-        KnowledgeBase source = kbRepository.findById(TenantContext.currentTenantId(), sourceId);
+        KnowledgeBase source = kbRepository.findById(sourceId);
         if (source == null) {
             throw new BizException(AppError.notFound("knowledge base not found"));
         }
@@ -381,7 +381,7 @@ public class KnowledgeCloneService {
         }
         String suffix = " 副本";
         Set<String> existing = new HashSet<>();
-        for (KnowledgeBase kb : kbRepository.listByTenant(tid)) {
+        for (KnowledgeBase kb : kbRepository.listAll()) {
             existing.add(kb.getName());
         }
         String candidate = baseName + suffix;

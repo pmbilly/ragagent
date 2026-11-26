@@ -46,7 +46,7 @@ public class KnowledgeAccessService {
         // KB 受限的 API Key 不能触碰白名单外的库。
         TenantAPIKeyScope.authorizeKnowledgeBases(
                 kbId == null ? List.of() : List.of(kbId));
-        KnowledgeBase kb = kbRepository.findById(KnowledgeTenants.tenantId(), kbId);
+        KnowledgeBase kb = kbRepository.findById(kbId);
         if (kb == null) {
             throw new BizException(AppError.notFound("knowledge base not found"));
         }

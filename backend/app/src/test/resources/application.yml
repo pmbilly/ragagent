@@ -14,8 +14,10 @@ spring:
 
 ragagent:
   persistence:
-    # H2 不模拟 RLS/TenantLine：注入行为由 TenantLineInterceptorTest 与真 PG 用例覆盖
+    # H2 不模拟 RLS/TenantLine：注入行为由 TenantLineInterceptorTest 与真 PG 用例覆盖；
+    # 手写条件删除后探测在 H2 只会误报，故降为 alert（生产仍 enforce）
     tenant-line: "off"
+    tenant-filter-guard: alert
   # /system/info 的固定值：build-info.properties 在测试 classpath 里同样存在，但
   # version/commit/build_time 随构建漂移会让 golden 不稳定 → 全部用配置固定。
   system:

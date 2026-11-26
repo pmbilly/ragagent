@@ -115,7 +115,7 @@ public class ChunkAccessGuard {
         if (k == null) {
             return; // ErrResourceNotFound → 中间件放行
         }
-        KnowledgeBase kb = kbRepository.findById(k.getTenantId(), k.getKnowledgeBaseId());
+        KnowledgeBase kb = kbRepository.findById(k.getKnowledgeBaseId());
         if (kb == null) {
             return; // ErrKnowledgeBaseNotFound → 同上
         }
@@ -134,7 +134,7 @@ public class ChunkAccessGuard {
         if (tenantId == null || c.getTenantId() == null || !tenantId.equals(c.getTenantId())) {
             return; // 跨租户撞库挡在 ownership（显式重校验租户）
         }
-        KnowledgeBase kb = kbRepository.findById(tenantId, c.getKnowledgeBaseId());
+        KnowledgeBase kb = kbRepository.findById(c.getKnowledgeBaseId());
         if (kb == null) {
             return;
         }
@@ -168,7 +168,7 @@ public class ChunkAccessGuard {
      * FAQ 的写路由（POST /entry 等）用这条；判定顺序 契约样例依赖，不能重排。
      */
     public void requireOwnedKbInCallerSpace(String kbId) {
-        KnowledgeBase kb = kbRepository.findById(TenantContext.currentTenantId(), kbId);
+        KnowledgeBase kb = kbRepository.findById(kbId);
         if (kb == null) {
             return; // ErrResourceNotFound → 中间件放行
         }
