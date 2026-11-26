@@ -19,9 +19,9 @@
 | ID | 入口 | 完整调用链 | 触发线程 | 目标租户来源 | 授权证据 | 进入前 C/G | 事务/连接时点 | 涉及语句 | 分类 | 当前结果 | 修复位置 | 测试 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | MCP-CONNECT-01 | `McpClientManager.getOrCreateClient` | `getOrCreateClient` → `new McpClientConfig(service, tenantId, …)` → `Thread.ofVirtual().start(connectClient)` → `McpClientFactory.createClient` → `McpOAuthSupportImpl.createRuntime` / `createTransport` → `buildConfig` → `OAuthRepository.getClient` | **新建虚拟线程**（不继承 ThreadLocal） | 调用方传入的 `tenantId`（MCP 服务所属租户） | 调用方在解析 MCP 服务时已按其租户过滤；本段只读该服务的 OAuth client | `C=空`、`G=空` | 无事务；建连前无预借连接 | `mcp_oauth_clients` 按 `(tenant_id, service_id)` 读 | `SCOPED` | **缺上下文异常**（`tenant-line=auto`）；插件关闭时 `G=空`，非属主角色下等价于查空 | `connectClient` 任务体经 `runForTenant` 进入 `TenantScope(callerSnapshot.withTenantId(tenantId))`，连接、initialize、失败清理同域；非 OAuth 且无租户时放行（不触达租户表），OAuth 服务缺租户直接拒绝 | `McpConnectScopeTest` 4/4 · `McpOAuthRuntimeTenantScopeTest` 2/2 | **已修复（P0-1）** |
-| MCP-PRELOAD-01 | `McpTooling.prepare` | `prepare` → `Thread.ofVirtual().start` → 固定 8 线程虚拟池 → `McpCatalog.snapshot(id,false)` → 元数据/服务读取（含 `McpMetadataRepository`） | **新建虚拟线程池** | `McpCatalog` 中各服务行的 tenant | 目录由当前租户解析 | `C=空`、`G=空` | 无事务 | `mcp_metadata` / `mcp_services` 读 | `SCOPED`（每个服务一段） | 预期缺上下文异常或空快照（未单独复现） | 在池任务的**执行体**按服务 tenant 建作用域，不在提交体建 | 待加（P0-2） | 待审 |
-| MCP-OAUTH-REFRESH-01 | `DefaultMcpClient` 调用链（工具执行期间） | `DefaultMcpClient.ensureFresh` → `OAuthRuntime.ensureFreshWith` → `getTokenForPrincipal` → `refreshWithLease` → `tryAcquireTokenRefreshLease` → `refreshAsLeaseOwner` → `handler.refreshToken`（HTTP）→ token 保存 | 执行 MCP 工具调用的线程；`ActPhase` 已捕获快照并在 `TenantScope.supply` 内执行（ActPhase:209/268） | `OAuthRuntime.tenantId`（来自建连配置） | 同 MCP-CONNECT-01 | 静态：`C=租户`（待测证明） | 无事务（多次独立 repo 调用） | `mcp_oauth_tokens` 读/更新/删除、lease CAS | `SAME`（疑似） | 静态：工具执行体已由 `TenantScope` 包裹；仍缺“异常后恢复 + lease release 同域”的直接断言 | 在工具执行入口建立作用域（若尚未），lease 获取/刷新/保存在同一作用域；`finally` 释放不跨线程 | 待加：A 上下文 → 目标 B 的可失败用例 + lease release 观察 | 待审 |
-| MCP-APPROVAL-01 | `McpWiring` 审批谓词 → `McpToolApprovalService` | `McpWiring` lambda → `toolApprovalService.isRequired/isEnabled` → `McpToolApprovalRepository` | 同 MCP-OAUTH-REFRESH-01（`ActPhase` 作用域内） | 调用方租户 | 同上 | 静态：`C=租户`（待测证明） | 无事务 | `mcp_tool_approvals` 读 | `SAME`（疑似） | 静态未见独立作用域问题；随 P0-1 补一条执行体断言 | 无需单独修 | 待加（P0-2） | 待审 |
+| MCP-PRELOAD-01 | `McpTooling.prepare` | `prepare` → `Thread.ofVirtual().start` → 固定 8 线程虚拟池 → `McpCatalog.snapshot(id,false)` → 元数据/服务读取（含 `McpMetadataRepository`） | **新建虚拟线程池** | `McpCatalog` 中各服务行的 tenant | 目录由当前租户解析 | `C=空`、`G=空` | 无事务 | `mcp_metadata` / `mcp_services` 读 | `SCOPED`（每个服务一段） | 预期缺上下文异常或空快照（未单独复现） | 池任务执行体经 `McpTooling.preloadSnapshot` 按目录租户建作用域；提交线程捕获身份 | `McpPreloadTenantScopeTest` 2/2（正向 + 裸线程对照） | **已修复（P0-2）** |
+| MCP-OAUTH-REFRESH-01 | `DefaultMcpClient` 调用链（工具执行期间） | `DefaultMcpClient.ensureFresh` → `OAuthRuntime.ensureFreshWith` → `getTokenForPrincipal` → `refreshWithLease` → `tryAcquireTokenRefreshLease` → `refreshAsLeaseOwner` → `handler.refreshToken`（HTTP）→ token 保存 | 执行 MCP 工具调用的线程；`ActPhase` 已捕获快照并在 `TenantScope.supply` 内执行（ActPhase:209/268） | `OAuthRuntime.tenantId`（来自建连配置） | 同 MCP-CONNECT-01 | 静态：`C=租户`（待测证明） | 无事务（多次独立 repo 调用） | `mcp_oauth_tokens` 读/更新/删除、lease CAS | `SAME`（疑似） | 静态：工具执行体已由 `TenantScope` 包裹；仍缺“异常后恢复 + lease release 同域”的直接断言 | 在工具执行入口建立作用域（若尚未），lease 获取/刷新/保存在同一作用域；`finally` 释放不跨线程 | 无需改作用域（`ActPhase` 已包裹）；仍缺执行体与 lease release 的直接断言 | 分类已定，断言待补 | `SAME`（静态确认） |
+| MCP-APPROVAL-01 | `McpWiring` 审批谓词 → `McpToolApprovalService` | `McpWiring` lambda → `toolApprovalService.isRequired/isEnabled` → `McpToolApprovalRepository` | 同 MCP-OAUTH-REFRESH-01（`ActPhase` 作用域内） | 调用方租户 | 同上 | 静态：`C=租户`（待测证明） | 无事务 | `mcp_tool_approvals` 读 | `SAME`（疑似） | 静态未见独立作用域问题；随 P0-1 补一条执行体断言 | 无需单独修 | 随 P0-1 补执行体断言 | `SAME`（静态确认） |
 | MCP-SHARED-01 | 服务目录读取 | `McpServiceRepository` → `McpServiceMapper` 4 条共享读 | 请求线程 | 当前上下文 | 共享目录：本租户 + 内置 | `C=租户` | 无 | `(tenant_id = ? OR is_builtin)` | `SHARED` | 正常（TenantLine 跳过注入，条件自带） | 不改 | 既有测试 | 已证明（静态 + 既有契约测试） |
 
 ## 2. 复现证据
@@ -88,3 +88,24 @@
 - `MCP-PRELOAD-01`（`McpTooling.prepare` 虚拟池）仍待 P0-2；
 - `MCP-OAUTH-REFRESH-01` / `MCP-APPROVAL-01` 的“执行体断言 + lease release 同域”待补；
 - 本证据覆盖的是 SQL/RLS 层，未经过 MyBatis 参数绑定（该层由渲染矩阵与共存测试覆盖）。
+
+## 5. P0-2：预加载作用域与 metadata/approval 分类（2026-11-26）
+
+**修复**（`McpTooling`）
+
+- `prepare` 在**提交线程**捕获 `TenantContextSnapshot`；
+- 虚拟池的执行体改为 `preloadSnapshot(catalog, snapshot, id)`：按 `catalog.tenantId` 进入
+  `TenantScope` 后再 `snapshot`，读取服务/工具（含 metadata）都在目标租户内；
+- 目录租户为 0 时保持原行为（授权检查本就会拒绝），不新增系统通道。
+
+**分类结论**
+
+- `MCP-OAUTH-REFRESH-01` / `MCP-APPROVAL-01`：入口在 `ActPhase` 的工具执行段，
+  已由 `TenantContextSnapshot.capture()` + `TenantScope.supply` 包裹，判为 `SAME`；
+  仍缺“执行体/lease release 同域”的直接断言，记录为后续补证，不改代码。
+- `MCP-SHARED-01` 保持 `SHARED`，未改。
+
+**测试**
+
+- `McpPreloadTenantScopeTest` 2/2：`preloadSnapshot` 在裸虚拟线程内让 lookup 看到目录租户；
+  对照用例证明直接 `snapshot` 仍看到空租户（修复前行为）。

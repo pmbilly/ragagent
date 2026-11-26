@@ -7,6 +7,8 @@ import com.ragagent.agentengine.api.McpToolingGateway;
 import com.ragagent.agentengine.api.ToolCallTarget;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.ToolCall;
 import com.ragagent.llm.api.ToolDefinitions;
@@ -59,6 +61,17 @@ public final class McpTooling implements McpToolingGateway {
         return direct;
     }
 
+    /** 预热单个服务：在目录目标租户作用域内读取服务/工具（虚拟线程不继承调用方上下文）。 */
+    static void preloadSnapshot(McpCatalog catalog, TenantContextSnapshot callerSnapshot,
+                                String serviceId) {
+        if (catalog.tenantId <= 0) {
+            catalog.snapshot(serviceId, false);
+            return;
+        }
+        TenantScope.run(callerSnapshot.withTenantId(catalog.tenantId),
+                () -> catalog.snapshot(serviceId, false));
+    }
+
     /**
      * 预先广告来源，describe 之后才加载完整函数。
      * 这是应用层的"按需加载"——生产 reader 用持久化元数据，不做上游发现。
@@ -78,6 +91,8 @@ public final class McpTooling implements McpToolingGateway {
             if (!c.preloadStarted) {
                 c.preloadStarted = true;
                 // 引擎准备阶段不安装 ToolExecContext——此路径无法为每个服务打开会话内 OAuth 提示。
+                // 预热跑在裸虚拟线程：必须在提交线程捕获身份，再按目录租户重建执行作用域。
+                TenantContextSnapshot callerSnapshot = TenantContextSnapshot.capture();
                 Thread.ofVirtual().start(() -> {
                     List<String> ids = new ArrayList<>(c.servers.keySet());
                     Collections.sort(ids);
@@ -92,7 +107,7 @@ public final class McpTooling implements McpToolingGateway {
                         pool.submit(() -> {
                             String id;
                             while ((id = jobs.poll()) != null) {
-                                c.snapshot(id, false);
+                                preloadSnapshot(c, callerSnapshot, id);
                             }
                         });
                     }
