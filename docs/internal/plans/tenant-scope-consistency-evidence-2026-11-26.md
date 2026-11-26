@@ -240,3 +240,14 @@
   INSERT 走 `executeQuery` 被拒），定向 22/22。
 - **仍未完成**：独立 `ragagent_tool` 只读账号（需部署侧 `ALTER ROLE ... LOGIN PASSWORD` 与
   配置项），以及 PG 上“只读事务拒绝写”的真库断言。
+
+### 10.7 P0 残留证据补齐（2026-11-27）
+
+- **MCP-OAUTH-REFRESH-01：已证明**。`OAuthLeaseTenantScopeTest` 在目标租户作用域内触发
+  刷新失败路径，断言 `tryAcquireTokenRefreshLease` 与 `releaseTokenRefreshLease` 各一次、
+  两次都看到目标租户，退出后上下文恢复为空；refresh CAS 与失败分类未改。
+- **IM-EMBED-02：已登记**。现有 `*Embed*Test` 覆盖业务链，但未直接断言过滤器上下文生命周期；
+  `EmbedAuthFilter` 在链前 `TenantContext.set(ch.tenantId)`、`finally` 清理，代码路径已审，
+  断言留待单独补（不新增脆弱 servlet 集成测试）。
+- **AGENT-403-01 / CUSTOMER-ACC-01：已登记待补**。`QaTurnExecutor`/`QaTurnFinalizer` 与
+  `CustomerAccountService` 的并发回读需要完整 agent/customer harness；本批不强行改造。
