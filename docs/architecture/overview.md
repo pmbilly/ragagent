@@ -79,12 +79,13 @@ graph TD
 
 ## 装配点（`@Configuration`）
 
-全仓 26 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
+全仓 28 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
 
-**组合根（`:boot/config`，11 个）**——跨模块 Bean 的唯一集中地：
+**组合根（`:boot/config`，12 个）**——跨模块 Bean 的唯一集中地：
 
 | 装配点 | 负责什么 |
 |---|---|
+| `ErrorCodeWiring` | 全部业务域业务码集中注册（CodeCache + 对外码映射，启动期 fail-fast） |
 | `TenantDataSourceWiring` | 租户感知 DataSource（PG 绑定/清理 `app.tenant_id`，H2 直通） |
 | `EnvLookupWiring` | 向量库 env 族查找面（`System::getenv` → Spring `Environment`，测试可覆盖） |
 | `ImAdapterWiringConfig` | 9 个 IM 渠道适配器工厂逐行注册进编排器 |
@@ -113,10 +114,11 @@ graph TD
 | `StorageUrlWiringConfig` | 存储 URL 签名策略（策略与 provider 面都在本域） |
 | `WikiRedisWiring` | wiki 队列与分布式锁的 Redis 实现选择 |
 
-**能力模块内装配（`platform` / `retrieval-engine`，4 个）**——模块自己的基建装配：
+**能力模块内装配（`framework` / `platform` / `retrieval-engine`，5 个）**——模块自己的基建装配：
 
 | 装配点 | 负责什么 |
 |---|---|
+| `ErrorI18nConfig` | 错误文案 i18n 基建：双 basename MessageSource + 渲染器 |
 | `LlmTransportWiring` | 把可运行时调谐的 `SsrfGuard` 单例交给 LLM 传输层 |
 | `StreamManagerConfig` | SSE 流管理器 Memory/Redis 选择；选 Redis 时启动即 Ping |
 | `LangfuseWiring` | 追踪装饰器装配（未配置即 no-op，配置无效拒启） |

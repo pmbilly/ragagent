@@ -104,6 +104,14 @@
     "com.ragagent.storage.fileserve.StorageUrlWiringConfig": {
       "kind": "domain-internal",
       "why": "存储 URL 签名策略装配：策略与 provider 面都在本域"
+    },
+    "com.ragagent.framework.web.error.ErrorI18nConfig": {
+      "kind": "module-internal",
+      "why": "错误文案 i18n 基建：双 basename MessageSource + 渲染器，framework 能力模块自有装配"
+    },
+    "com.ragagent.config.ErrorCodeWiring": {
+      "kind": "composition-root",
+      "why": "全部业务域业务码集中注册（CodeCache + 对外码映射），启动期重复/非法码 fail-fast"
     }
   }
 }

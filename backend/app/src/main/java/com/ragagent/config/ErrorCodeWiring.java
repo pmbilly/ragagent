@@ -1,0 +1,26 @@
+package com.ragagent.config;
+
+import com.ragagent.customer.api.CustomerCode;
+import com.ragagent.framework.error.CodeCache;
+import com.ragagent.framework.error.ErrorResponseCodeMapper;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * 全部业务域业务码的集中注册点：各域 {@code <Domain>Code} 枚举在此显式登记，
+ * 启动即完成重复数字码 / 非法模块段校验（fail-fast）。
+ *
+ * <p>注册集中在组合根而非每个域各设装配类：注册只依赖枚举常量、不装配 Bean，
+ * 集中一处可让全部业务码的注册表在启动日志里一眼对账（偏离记录见
+ * {@code docs/internal/plans/error-i18n-baseline/README.md} 偏离表）。
+ * framework 通用码由 {@code ErrorI18nConfig} 自行注册，不在此重复。
+ * 域迁移业务码时在此追加一行；删除域枚举时同步删除对应行。</p>
+ */
+@Configuration
+public class ErrorCodeWiring {
+
+    public ErrorCodeWiring() {
+        CodeCache.register(CustomerCode.class, CustomerCode.values());
+        ErrorResponseCodeMapper.registerAll(CustomerCode.values(),
+                c -> ((CustomerCode) c).legacyResponseCode());
+    }
+}

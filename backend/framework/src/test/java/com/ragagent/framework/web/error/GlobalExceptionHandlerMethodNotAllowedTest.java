@@ -16,7 +16,9 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
  */
 class GlobalExceptionHandlerMethodNotAllowedTest {
 
-    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+    private final GlobalExceptionHandler handler = new GlobalExceptionHandler(
+            new MessageSourceErrorRenderer(ErrorI18nConfig.defaultErrorMessageSource()),
+            new ErrorLocaleResolver());
 
     @Test
     @DisplayName("HttpRequestMethodNotSupportedException ⇒ 405 + 通用段码信封")

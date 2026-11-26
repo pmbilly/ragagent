@@ -15,10 +15,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.framework.web.error.GlobalExceptionHandler;
 import com.ragagent.mcp.approval.Decision;
 import com.ragagent.mcp.approval.ToolApprovalException;
 import com.ragagent.mcp.approval.ToolApprovalGate;
@@ -123,7 +123,7 @@ class McpOAuthControllerTest {
                 new com.ragagent.mcp.service.McpOAuthFlowService(manager, svc,
                         beans.getBeanProvider(ToolApprovalGate.class)));
         return MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new GlobalExceptionHandler())
+                .setControllerAdvice(ErrorHandlerTestFixtures.handler())
                 .build();
     }
 

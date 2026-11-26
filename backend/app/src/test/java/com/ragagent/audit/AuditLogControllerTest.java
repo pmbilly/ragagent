@@ -18,6 +18,7 @@ import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.audit.dto.AuditLogListResponse;
 import com.ragagent.audit.dto.AuditLogQuery;
 import com.ragagent.audit.service.AuditLogService;
+import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.error.GlobalExceptionHandler;
 import java.nio.charset.StandardCharsets;
@@ -64,7 +65,7 @@ class AuditLogControllerTest {
                         listFn.apply(inv.getArgument(0), inv.getArgument(1))));
         mvc = MockMvcBuilders
                 .standaloneSetup(new AuditLogController(svc, kbGateway))
-                .setControllerAdvice(new GlobalExceptionHandler())
+                .setControllerAdvice(ErrorHandlerTestFixtures.handler())
                 .build();
     }
 

@@ -3,11 +3,13 @@ package com.ragagent.framework.web.error;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorCode;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResultMarkers;
 import com.ragagent.framework.web.PageParams;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,9 +34,23 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    private final ErrorMessageRenderer renderer;
+    private final ErrorLocaleResolver localeResolver;
+
+    public GlobalExceptionHandler(ErrorMessageRenderer renderer, ErrorLocaleResolver localeResolver) {
+        this.renderer = renderer;
+        this.localeResolver = localeResolver;
+    }
+
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Object> handleBiz(BizException ex, HttpServletRequest req) {
-        return respond(ex.appError(), req);
+        AppError e = ex.appError();
+        if (e.hasBusinessCode()) {
+            // 业务码错误在边界按请求语言渲染；对外 code 字段保持映射后的响应码不变
+            Locale locale = localeResolver.resolve(req);
+            e = e.withRenderedMessage(renderer.render(e, locale));
+        }
+        return respond(e, req);
     }
 
     /**

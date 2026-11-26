@@ -591,6 +591,28 @@ npm run scan-i18n-gaps
 
 ## 11. 执行记录要求
 
+### 11.0 实施台账
+
+#### B0（2026-11-27，commit cfd073324）
+
+- 基线核销：1,172 创建点**零漂移**（`scripts/error-i18n-inventory.py`，inventory.tsv + `--check` 守卫；按域对账与 §3.2 完全一致；形态 literal 831/concat 125/expression 191/constant 25，与 §3.2 的 860/124/184/4 属口径差异——constant 按引用点计、wrapper 递归内层形态）。
+- 双清单：旧码消费清单（前端运行时分支仅 5 组语义：2005/2200/2201/2300/2400-2401；金片 676 文件含数值码；SSE 文本码 7 处）+ 非 BizException 出口清单（Filter 直写 26、SSE 14、后台落库 12、Validation 自定义 56、5 个独立 `{"error":}` 写出原语），见 `docs/internal/plans/error-i18n-baseline/`。
+- 偏离：D1 en-US 已同步蓝图 5.6-3 与 roadmap 3.6-4；D2 furnace 缺席改 Spring basename（roadmap 3.4-1 加注）。
+- 交付：七语种术语表（workspace 口径）、16 个空 properties、结构测试骨架（framework 3 + app 2）、闸门基线 verify 5375/0/0/2 · guards 55/55 · 前端 837/0 · OpenAPI 308 路径 sha d0c23dcbf2dc6bb6。
+- 无金片重录、无 OpenAPI 变化、无行为变化。
+
+#### B1（2026-11-27）
+
+- 新增（framework）：`DomainCode` 接口、`CodeCache`（重复码/非法模块段/序号 000 启动失败；模块段 001-022/030-033）、`FrameworkCode`（模块 001，序号 001-011 ↔ 旧 1000-1010）、`ErrorResponseCodeMapper`（集中映射，HTTP 语义回落）、`ErrorMessageRenderer` 接口（error 包，纯 JDK）、`MessageSourceErrorRenderer` + `ErrorI18nConfig`（web/error 包——`framework/error` 是契约段只许纯 JDK，Spring 类不得入内，契约纯度守卫拦截后调整）、`ErrorLocaleResolver`（q 权重 + 别名 + 默认 en-US + 关系统回落）。
+- AppError：6 参 record（+businessCode/messageArgs，四参构造兼容存量）；`of(DomainCode, httpStatus, args...)` 的 `code()` 存映射后对外响应码——既有写出路径零改动保持响应码不变。
+- BizException：新增 `of()`；wire 前缀 N 仍为对外码。
+- 资源：framework `i18n/messages*.properties` 11 码 × 7 语种 + en_US 继承入口；app `app-messages*` 仍为空骨架。
+- 装配点登记：`ErrorI18nConfig` → module-internal（wiring-points.baseline.json + overview.md，26→27）。
+- 新增测试：CodeCacheTest 10、ErrorLocaleResolverTest 7（语言表全行 + 系统 Locale 干扰）、FrameworkCodeRenderTest 10（七语种渲染/显式 en-US=默认文件/UTF-8/wire 前缀/未注册 fail-fast/纯文案绕过渲染）、结构测试升格。
+- 守卫教训（已修复并全绿）：内联全限定名棘轮、主码注释禁批次号/日期戳与迁移叙事（现在时改写）、装配点三处一致（类名须 `*Config`/`*Wiring` 后缀——`ErrorI18nConfiguration` 更名 `ErrorI18nConfig`）、契约段纯度（error 包不许 Spring）、模块/包映射重生成。
+- 闸门：framework 190/0；app 定向（ValidationContractTest 8 + AppMessagesStructureTest 2）绿；全量 verify 与守卫数见本批提交说明。
+- 待后续：占位符/撇号 MessageFormat 实测随首个带参业务码落地；GlobalExceptionHandler 渲染接线在 B2/B3；业务域注册模式由 B2 customer 试点定型。
+
 每批完成后在本文更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
 
 - 批次、提交 hash、域和实际创建点数。

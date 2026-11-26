@@ -1,8 +1,8 @@
 package com.ragagent.customer.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.customer.service.CustomerAdminService;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
@@ -99,12 +99,12 @@ public class CustomerAdminController {
         try {
             return MAPPER.readValue(rawBody, UpdateBody.class);
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest("invalid request body"));
+            throw BizException.of(CustomerCode.REQUEST_BODY_INVALID, 400);
         }
     }
 
     private static BizException notFound() {
-        return new BizException(AppError.notFound("customer not found"));
+        return BizException.of(CustomerCode.CUSTOMER_NOT_FOUND, 404);
     }
 
     private static long currentTenant() {
