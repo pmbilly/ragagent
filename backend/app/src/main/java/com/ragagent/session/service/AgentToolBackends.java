@@ -60,6 +60,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongSupplier;
 import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -94,6 +96,11 @@ public class AgentToolBackends {
     private final WebSearchExecutor webSearchExecutor;
     private final TenantConfigLookup tenantService;
     private final JdbcTemplate jdbc;
+
+    /** 受控 SQL 专用只读模板；未配置 tool 账号时为 null，回落 {@link #jdbc}。 */
+    @Autowired(required = false)
+    @Qualifier("ragagentToolJdbc")
+    private JdbcTemplate toolJdbc;
 
     public AgentToolBackends(KnowledgeCatalogPort knowledgeCatalog,
                              HybridSearchPort hybridSearchService,
@@ -477,7 +484,8 @@ public class AgentToolBackends {
     }
 
     private DatabaseQueryTool.QueryResult executeSecuredSql(String securedSql) {
-        return jdbc.execute((ConnectionCallback<DatabaseQueryTool.QueryResult>) connection -> {
+        JdbcTemplate queryJdbc = toolJdbc != null ? toolJdbc : jdbc;
+        return queryJdbc.execute((ConnectionCallback<DatabaseQueryTool.QueryResult>) connection -> {
             boolean wasReadOnly = connection.isReadOnly();
             try {
                 // 只读事务：即使 SqlGuard 漏掉写语义，数据库也会拒绝（PG 会下发会话级只读特征）。

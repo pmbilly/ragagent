@@ -71,6 +71,14 @@ grpc:
 
 # 流管理器：memory（单实例，进程内）| redis（跨实例共享，多实例部署时用）
 ragagent:
+  # 受控 SQL（DatabaseQueryTool）专用只读账号；由部署侧创建/授权后启用。
+  # 未启用时工具查询回落主 DataSource（仍受 READ ONLY + queryTimeout 保护）。
+  tools:
+    db:
+      enabled: ${RAGAGENT_TOOL_DB_ENABLED:false}
+      url: ${RAGAGENT_TOOL_DB_URL:}
+      username: ${RAGAGENT_TOOL_DB_USER:}
+      password: ${RAGAGENT_TOOL_DB_PASSWORD:}
   persistence:
     # off | auto：TenantLine 自动注入。默认 auto；缺上下文的普通查询直接抛错（不放行）
     tenant-line: "${RAGAGENT_TENANT_LINE:auto}"

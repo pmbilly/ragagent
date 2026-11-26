@@ -2,6 +2,8 @@ package com.ragagent.config;
 
 import com.ragagent.framework.persistence.TenantAwareDataSource;
 import com.ragagent.framework.persistence.TenantDatabaseBinding;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -9,11 +11,15 @@ import java.sql.SQLException;
 import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 租户感知 DataSource 装配：PostgreSQL 用 {@link TenantAwareDataSource} 包一层
@@ -43,6 +49,43 @@ public class TenantDataSourceWiring {
         TenantAwareDataSource aware = new TenantAwareDataSource(target);
         TenantDatabaseBinding.register(aware);
         return aware;
+    }
+
+    /**
+     * 可选：受控 SQL（DatabaseQueryTool）专用只读账号。配置齐全才建，缺失时回落主 DataSource。
+     *
+     * <p>独立池 + {@code readOnly=true}：工具 SQL 不与应用写连接共用权限；
+     * 仍包 {@link TenantAwareDataSource}，借出时绑定 {@code app.tenant_id} 供 RLS 兜底。</p>
+     */
+    @Bean(name = "ragagentToolDataSource", destroyMethod = "close")
+    @ConditionalOnProperty(prefix = "ragagent.tools.db", name = "enabled", havingValue = "true")
+    public DataSource ragagentToolDataSource(
+            @Value("${ragagent.tools.db.url:}") String url,
+            @Value("${ragagent.tools.db.username:}") String username,
+            @Value("${ragagent.tools.db.password:}") String password) {
+        if (url.isBlank() || username.isBlank()) {
+            throw new IllegalStateException(
+                    "ragagent.tools.db 已启用但 url/username 未配置");
+        }
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(url);
+        config.setUsername(username);
+        config.setPassword(password);
+        config.setReadOnly(true);
+        config.setMaximumPoolSize(2);
+        config.setMinimumIdle(0);
+        config.setPoolName("ragagent-tool");
+        HikariDataSource target = new HikariDataSource(config);
+        assertRuntimeRole(target, username);
+        return new TenantAwareDataSource(target);
+    }
+
+    /** 工具 SQL 专用模板；未配置时不创建，调用方回落到主模板。 */
+    @Bean(name = "ragagentToolJdbc")
+    @ConditionalOnBean(name = "ragagentToolDataSource")
+    public JdbcTemplate ragagentToolJdbc(
+            @Qualifier("ragagentToolDataSource") DataSource toolDataSource) {
+        return new JdbcTemplate(toolDataSource);
     }
 
     private static boolean isPostgres(DataSourceProperties properties) {
