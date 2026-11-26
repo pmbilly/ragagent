@@ -18,7 +18,9 @@
 3. **C 端客户域（C1~C3 已完成，C4 已回退）**——方案：[c-end-customer-domain-2026-11-23.md](plans/c-end-customer-domain-2026-11-23.md)。剩余：**C5** 管理后台「客户管理」+ 端点级金片（带 `customerToken` 的 exchange / identify 尚未录金片）；**IM 绑定暂缓**（§6.1~6.3 保留调研与回退理由，重启勿重做评估）。
 4. **存量 266 个手写类型按域渐进替换**（auth→knowledge→session，消费 packages/api-client 的生成类型）。
 
-**挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起，触发=SaaS 强度隔离拍板或 guard 系统性失效证据）；Sa-Token 3-B（触发=C 端登录立项/多端会话管理需求）；JobRunr WP5（触发=多实例部署/api-worker 角色拆分）。
+**挂起项（勿主动开工）**：Sa-Token 3-B（触发=C 端登录立项/多端会话管理需求）；JobRunr WP5（触发=多实例部署/api-worker 角色拆分）。
+
+**RLS 已解挂（2026-11-26）**：结束 W6 C+ 挂起，按 [tenant-plugin-rls-remediation-2026-11-26.md](plans/tenant-plugin-rls-remediation-2026-11-26.md) 分批实施；PR 0 基线与分类守卫已完成（[基线](plans/tenant-plugin-rls-baseline-2026-11-26.md)），下一批为 PR 1 expand schema。
 
 **新工作流（必知，效率关键）**：改代码先 `mvn -B process-test-classes`（**~75 秒静态面**：编译+50 守卫+格式检查）→ 局部改动 `mvn -pl app -am test -Dtest=XxxTest` → 全量 `mvn -B clean verify` 仅最终验收跑一次。原"verify 跑 4~5 分钟才发现守卫问题"的坑已通过 fail-fast 前移解决（详见 §8 前说明）。
 
@@ -142,8 +144,10 @@
 | **C5b** | 客户管理面前端分区 | 方案 §7 | ✅ 2026-11-24 |
 | **C5c** | 删除客户 + 记忆硬删 | 方案 §5/§9 | ✅ 2026-11-24 |
 | **TYPE-xxx** | 存量 266 个手写类型按域渐进替换（auth→knowledge→session），消费 packages/api-client 生成类型 | W5 文档 §0 渐进策略 | 待开工 |
+| **RLS-PR0** | 2026-11-26 | **租户插件 + RLS 基线与分类守卫**（方案 [tenant-plugin-rls-remediation-2026-11-26.md](plans/tenant-plugin-rls-remediation-2026-11-26.md) §12 PR 0）：57 表分类单一事实源 `scripts/tenant-table-classification.json`（A 48 · B 4 · C 1 · D 4，5 张待加列）；新增 `scripts/check-tenant-table-classification.py` 三方对账（迁移覆盖 / 列一致 / 与 `TenantFilterGuard.TENANT_TABLES` 双向棘轮）并接入守卫入口；`customers` 补进探测注册表（47→48）+ 定向测试；Mapper 方法级 `tenant_id` 清单 201 条落盘基线文档 | 守卫 **54/54 绿**（F1~F3 四项红态探针实测可红）· `TenantFilterGuardTest` **7/7** · 全量 `mvn -B clean verify` **5316/0/2**（framework 145 · model-runtime 333〔跳 1〕· retrieval-engine 326〔跳 1〕· agent-engine 158 · app 4354）· 金片 1366 未动 |
+| **RLS-PR1** | 待开工 | expand schema：5 表加 `tenant_id` + 索引 + H2 对账 + 写入路径填值 + 分批回填 | 方案 §9.1 / §12 PR 1 | 待开工 |
 
-**挂起项（勿主动开工）**：RLS 全量批（W6 C+ 已拍板挂起）；Sa-Token 3-B；JobRunr WP5。触发条件见各方案文档。
+**挂起项（勿主动开工）**：Sa-Token 3-B；JobRunr WP5。触发条件见各方案文档。RLS 已解挂（2026-11-26），按上表 PR 序号推进。
 
 **P2 顺序**（文件数从小到大；前 6 个域用来跑顺流程）：`favorite`(13) → `system`(18) → `vectorstore`(20) → `audit`(20) → `embedchannel`(25) → `agentmanagement`(27) → `model`(38) → `websearch`(52) → `agenttools`(59) → `storage`(62) → `memory`(91) → `im`(106) → `auth`(122) → `datasource`(147) → `wiki`(165) → `mcp`(171) → `session`(212) → `knowledge`(283)。
 
@@ -404,6 +408,7 @@ app             1489 件（17 个业务域 + config 装配根）
 | **FF** | 2026-11-23 | **fail-fast 闸门优化**：guards+spotless 从 verify（测试之后）前移 process-test-classes（测试运行前）；静态面 `mvn process-test-classes` 仅 ~75s，探针 6.6s 即被棘轮拦截；新工作流=先静态面→增量测试→全量 verify 仅最终验收 | verify 4292/0/0 · 50 守卫全绿 · fail-fast 实测生效 |
 | **FS-预研** | 2026-11-23 | **前端拆分预研**：widget 构建期已是独立 vite 入口（embed.html 非待拆 SPA 路由），拆分实质=包管理拆分+共享面抽 packages/*；迁移 S0~S7（先抽 packages 再建 apps）；§8 测试验证方案 L1~L6（后端金片仅反向保障，前端单测迁移 819 用例对账+type-check 双锚+构建产物+api-client 双消费+部署手工冒烟，无 e2e 不新建套件）；守卫 FE_DIRS 锚点同步清单 | 方案文档落盘待评审实施 |
 | **C-拍板** | 2026-11-23 | **C 端账号按蓝图 D21 独立体系**（passport+customer 两表，不合并 users 加 kind——合一方案已否决）；users 员工语义纯净/RBAC 不混淆；widget 代客登录与 IM 绑定指向 customer；宿主不可读客户私人记忆 | 拍板记录于 WP3 文档「C 端账号体系拍板」节 |
+| **RLS-PR0** | 2026-11-26 | **租户插件 + RLS 基线与分类守卫**：57 表分类单一事实源 + `check-tenant-table-classification.py`（F1 覆盖/F2 列一致/F3 注册表双向棘轮）；`customers` 补进 `TENANT_TABLES`；Mapper 方法级 `tenant_id` 清单 201 条与读数落盘 [基线文档](plans/tenant-plugin-rls-baseline-2026-11-26.md) | 守卫 **54/54**（四项红态探针实测可红）· `TenantFilterGuardTest` 7/7 · verify **5316/0/2**（app 4354）· 金片 1366 未动 |
 | **OSR** | 2026-11-26 | **Ops/Support 命名收口与回引分类收口**（方案 ops-support-back-reference-remediation-2026-11-26）：B1~B10 全批落地——Memory 三协作者窄依赖化+MemoryUsageWriter 外提；Auth OIDC/会话端点归位双控制器+UserSessionService 正向化；Embed 渠道三面拆三控制器+EmbedChannelSupport；Wiki 四控制器去转发+WikiRequestSupport 拆 Binder/ErrorMapper；DataSourceSupport 解散三件+FeishuSupport 拆三协议件+MilvusCollections 提取；Session/RAG 插件十类正名；MCP 管理端点去转发+OAuthProtocolState 共享协议态；model-runtime RemoteApiClientContext（四协作者改窄依赖，per-config 生命周期保持）；retrieval Hybrid 三协作者+Milvus/ES 六类正名（六冻结引擎逐项未动）；B10 FileOps/DocChunk/Port.Ops/ApiResult 正名+LangfuseTestSupport 迁 testFixtures。**保留回引台账**：WikiIngestRunner（编排工厂）/WikiPageRevisionService/WikiPageViewService（父类真实业务）/FaqImportBatchService（导入生命周期链）/SessionQaResolution（五子协作者装配）/DataSourceSyncExecutor（9 成员）/ES V7V8 四类（volatile idField）/AgentSuggestedQuestions（getAgentById 业务链）/ImStreamPipeline+ImQaRunner（inflight 运行态）。**显式例外**：六冻结引擎 14 类；EmbedChannelSupport/McpControllerSupport 为本批新建共享 HTTP 件（章程注释钉住范围） | 见批次验证各条；终态 verify 见最终行；logger 名漂移（观测面，消息/级别不变）：switch-tenant WARN（→UserSessionService）、multi-store retrieve WARN ×2 与 resolve store engine（→HybridStoreGroupRouter）、Milvus 集合日志 ×5（→MilvusCollections）、memory touch/promote WARN（→MemoryUsageWriter / MemoryCatalogService）、LLM Usage（→RemoteApiClientContext，已在 B8 披露）；I-2 端口拆窄已落地：EmbedSessionCatalogPort 10 → GatePort 3 + LifecyclePort 7，contract-shape 基线条目删除 |
 
 
@@ -421,7 +426,9 @@ app             1489 件（17 个业务域 + config 装配根）
 | `docs/internal/plans/c-end-customer-domain-2026-11-23.md` | **C 端客户域方案**：passport/customer/customer_im_binding 三表 · 主体 `customer` · 记忆隔离边界 · C0~C5 分批 |
 | `docs/internal/plans/quality-gates-and-security-headers-2026-11-23.md` | WPQ 质量硬门批方案与执行台账（已收官） |
 | `docs/internal/plans/frontend-type-generation-w5-2026-11-23.md` | W5 前端类型生成方案与收官台账（含 packages/ 落点拍板 A + 双应用终态约束） |
-| `docs/internal/plans/w6-rls-quantify-first-2026-11-23.md` + `w6-d2-quantification-report-2026-11-23.md` | W6 RLS 量化先行方案 + D2 核查报告（拍板 C+，RLS 全量批挂起） |
+| `docs/internal/plans/w6-rls-quantify-first-2026-11-23.md` + `w6-d2-quantification-report-2026-11-23.md` | W6 RLS 量化先行方案 + D2 核查报告（C+ 结论；2026-11-26 起由下方方案解挂） |
+| `docs/internal/plans/tenant-plugin-rls-remediation-2026-11-26.md` | **当前主线**：租户插件 + PostgreSQL RLS 双层隔离方案（57 表分类 · 分批 PR 0~最终） |
+| `docs/internal/plans/tenant-plugin-rls-baseline-2026-11-26.md` | RLS PR 0 基线：分类守卫、73 条白名单族别、Mapper 方法级清单与读数 |
 | `docs/blueprint/architecture-blueprint.md` | 未来架构蓝图（只作参考，本次只抽取分包一项） |
 | `docs/internal/handoff/archive/HANDOFF-v0.10.x-2026-11-19.md` | v0.10.x 全文快照（v0.5.0~v0.11.x 全部逐批记录、各专项明细与否决理由） |
 | `docs/internal/handoff/archive/HANDOFF-v0.2.0-2026-10-16.md` | v0.2.0 全文（结构规范 / 方法论全量 / 逐批记录） |

@@ -1,0 +1,410 @@
+# 租户插件 + RLS 改造 · PR 0 基线与表分类（2026-11-26）
+
+- 上游方案：[tenant-plugin-rls-remediation-2026-11-26.md](tenant-plugin-rls-remediation-2026-11-26.md) §12 PR 0
+- 本批性质：**无行为变化**（唯一 Java 改动是把已存在的 `customers` 纳入探测注册表）
+- 分类单一事实源：`scripts/tenant-table-classification.json`，由 `scripts/check-tenant-table-classification.py` 与迁移、`TenantFilterGuard.TENANT_TABLES` 三方对账
+- 未执行：DDL、数据回填、角色与 RLS、TenantLine 插件（分别在 PR 1~PR 4）
+
+## 1. 本批读数
+
+| 项 | 读数 | 复现命令 |
+|---|---:|---|
+| 物理表 | 57 | `python3 scripts/check-tenant-table-classification.py --verbose` |
+| 分类 A / B / C / D | 48 / 4 / 1 / 4 | 同上 |
+| 含 `tenant_id` 的表 | 48 | 同上 |
+| 无 `tenant_id` 的表 | 9（其中 5 张待加列） | 同上 |
+| `TenantFilterGuard.TENANT_TABLES` | 47 → **48**（补 `customers`） | 同上（F3） |
+| `ALLOWED_STATEMENTS` | 73（认证 8 · 调度 5 · 跨空间关系 4 · 按 id/父键 51 · 内部任务队列 5） | `grep -c` 类注释族别 |
+| 注释 SQL 中含 `tenant_id` 的方法 | 201 条 / 29 个 Mapper（附录 A） | 见 §6 扫描口径 |
+| Wrapper 租户条件 | `.eq(...::getTenantId)` 89 处 / 18 文件 | 见 §6 |
+| Wrapper 租户赋值 | `.set(...::getTenantId)` 4 处（写入，保留） | 见 §6 |
+| JdbcTemplate `tenant_id` 参数 | 27 处 | 见 §6 |
+| `tenant_id` 文本分布 | 125 文件 / 486 次（方案记为 126 / ~496，差异见 §7） | `grep -rho` |
+| 契约金片 | 1366（键签名） | `python3 scripts/check-contract-sync.py` |
+| OpenAPI 快照 | 308 路径 / 250 schema | `backend/app/src/test/resources/contracts/openapi-snapshot.json` |
+| 路由 / 规则 | 395 / 383 | `python3 scripts/check-route-policy.py` |
+| schema 对账 | 迁移 V1 55 表 / 测试 57 表 | `python3 scripts/check-schema-parity.py` |
+| 守卫总数 | 53 → **54** | `grep -c '^run ' scripts/run-guards.sh` |
+
+## 2. 表分类（57 = A 48 + B 4 + C 1 + D 4）
+
+**A 类（48）**：43 张已有 `tenant_id` + 5 张待加列。待加列清单与权威父行：
+
+| 表 | 权威父行 | 状态 |
+|---|---|---|
+| `embeddings` | `knowledge_bases.id = knowledge_base_id` | pending |
+| `messages` | `sessions.id = session_id` | pending |
+| `knowledge_processing_spans` | `knowledges.id = knowledge_id` | pending |
+| `knowledge_tag_relations` | `knowledges.id = knowledge_id` | pending |
+| `resource_access_grants` | `resources.id = resource_id` | pending |
+
+**B 类（4）**：`skills`（内置 = `tenant_id IS NULL`）、`models` / `mcp_services` / `custom_agents`（内置 = `is_builtin`）。
+
+**C 类（1）**：`tenants`（租户键 = `id`）。
+
+**D 类（4）**：`users`（`tenant_id` 仅是 home 元数据）、`auth_tokens`、`passports`、`system_settings`。
+
+守卫的双向棘轮：新增表未登记分类即红；分类里的表在迁移中消失即红；A 类 `pending` 表一旦加上列即红（逼迫 expand 批次同步改状态）；`probeRegistry=true` 集合必须与 `TENANT_TABLES` 完全一致。
+
+红态探针（2026-11-26 实测，四项均红后还原复绿）：
+
+1. 加未分类的 `CREATE TABLE probe_unclassified` → `F1 未分类的新表`
+2. 从分类 JSON 删 `customers` → `F1 未分类的新表：customers`
+3. 从 `TENANT_TABLES` 删 `customers` → `F3 分类要求探测但未登记：customers`
+4. 把 `messages` 的 `columnState` 写成 `present` → `F2 声明已有租户列，但迁移里没有 tenant_id`
+
+## 3. 白名单族别（73 条）
+
+| 族别 | 条数 | 说明 |
+|---|---:|---|
+| 认证面 | 8 | 按 hash / bot 身份 / 邮箱定位，请求期无租户上下文 |
+| 调度面 | 5 | IM 渠道投递、数据源同步、过期附件回收，天然跨租户 |
+| 跨空间身份关系面 | 4 | 成员 / 邀请 / 收藏按 user 维度 |
+| 按 id / 父键传递 | 51 | 上层守卫（requireKb / ChunkAccessGuard）校验归属 |
+| 内部任务队列 | 5 | `(task_type, scope, scope_id)` 三元组即租户边界 |
+
+白名单只在本批存档；删除计划见方案 §12 PR 5+ 与最终 PR。**不得**把本表当作“已确认安全”的证据——每一项的保留理由仍需在删条件时逐条复核。
+
+## 4. 现有行为基线（后续批次对照用）
+
+- **契约金片**：1366 份键签名，`check-contract-sync.py` 逐份校验；重录需签字。
+- **OpenAPI 快照**：308 路径 / 250 schema，`OpenApiExportTest` drift 即红。
+- **真实 SQL 结果**：`GrepChunksRecordingTest`（grep_chunks 的 `~*` 正则、scopeClause OR、`created_at DESC LIMIT 500`、COUNT 回填）与 `DatabaseQueryRecordingTest` 已在真 PG 上录制；CI 用 ParadeDB 同镜像跑。
+- **分页 COUNT**：`TenantCatalogContractTest`（`items` + `total`）、`WikiContractTest`（`pages/total/page/pageSize/totalPages`）、`ChunkContractTest`、`ListKnowledgeChunksRangeTest` 断言现有分页信封。
+- 这两类测试当前都用 `ZZ_PG_JDBC` 默认账号（`postgres`）建种子与执行；**PR 3 必须拆 owner/app 角色后再当作 RLS 证据**（方案 §11.1）。
+
+## 5. 与本批方案基线的差异
+
+| 项 | 方案记录 | 实测 | 处置 |
+|---|---|---|---|
+| `tenant_id` 文本分布 | 126 文件 / 469~470 处可执行口径 | 125 文件 / 486 次（含注释与 DTO） | 只作存档；验收按 Mapper 方法级清单，不按文本数 |
+| `ALLOWED_STATEMENTS` 注释 | 72 | 73 | 本批修正注释 |
+| `TENANT_TABLES` | 缺 `customers` | 确认缺失，已补 | 本批完成 |
+| 迁移版本号 | V11/V12/V13 逻辑名 | 当前最新为 V10 | PR 1 使用当时下一个可用版本号 |
+
+## 6. 扫描口径（可复现）
+
+```bash
+# 表分类（守卫本体）
+python3 scripts/check-tenant-table-classification.py --verbose
+
+# 注释 SQL 中含 tenant_id 的方法：解析 @Select/@Insert/@Update/@Delete 注解块
+# Wrapper 条件 / 赋值
+grep -rn '\.eq([A-Za-z]*::getTenantId' backend/app/src/main/java --include='*.java' | wc -l
+grep -rn '\.set([A-Za-z]*::getTenantId' backend/app/src/main/java --include='*.java' | wc -l
+# JdbcTemplate 参数
+grep -rn '"tenant_id", ' backend/app/src/main/java --include='*.java' | wc -l
+```
+
+## 7. 附录 A：Mapper 方法级 `tenant_id` 清单（201 条）
+
+口径：注解 SQL 文本包含 `tenant_id` 即计入，**不区分**“归属谓词 / 写入列 / 语义条件”。逐条分类留到各域 PR（方案 §10），本批只做快照。标 `(白名单)` 者同时在 `ALLOWED_STATEMENTS`。
+
+### com/ragagent/agentmanagement/mapper/AgentQuestionMapper.java
+
+- SELECT listRecommendedFaqChunks
+- SELECT listRecentDocumentChunksWithQuestions
+- SELECT findKbs (白名单)
+- SELECT findTags
+- SELECT listKnowledgeIdsByTagIds
+
+### com/ragagent/agentmanagement/mapper/CustomAgentMapper.java
+
+- SELECT getByIdAndTenant
+- SELECT listByTenant
+- INSERT insertAgent
+- UPDATE updateAgent
+- UPDATE softDelete
+
+### com/ragagent/auth/apikey/mapper/TenantAPIKeyMapper.java
+
+- SELECT listByTenant
+- SELECT selectByIdForTenant
+- INSERT insert
+- UPDATE updateForTenant
+- UPDATE revokeForTenant
+
+### com/ragagent/channel/mapper/ChannelSessionMapper.java
+
+- SELECT findUserSession
+- SELECT findThreadSession
+- INSERT insert
+- SELECT findUserSessionIds
+
+### com/ragagent/channel/mapper/EmbedChannelMapper.java
+
+- SELECT listByAgent
+- SELECT listByTenant
+- INSERT insertChannel
+- UPDATE updateSsoSecrets
+- DELETE deleteHard
+- UPDATE softDelete
+
+### com/ragagent/channel/mapper/ImChannelMapper.java
+
+- SELECT getByIdAndTenant
+- SELECT listByAgent
+- SELECT listByTenantWithAgent
+- INSERT insertChannel
+- UPDATE softDelete
+- DELETE deleteHardByAgent
+
+### com/ragagent/customer/mapper/CustomerMapper.java
+
+- SELECT findActive
+- SELECT findActiveById
+- SELECT listPaged
+- SELECT countPaged
+- UPDATE updateStatus
+- UPDATE updateProfile
+- UPDATE softDelete
+
+### com/ragagent/favorite/mapper/UserResourceFavoriteMapper.java
+
+- SELECT list
+- SELECT find
+- INSERT insert
+- DELETE delete
+
+### com/ragagent/knowledge/mapper/ChunkMapper.java
+
+- SELECT selectIdsByTag
+- UPDATE updateAllFieldsExceptSeqId
+- SELECT findFaqDuplicateChunk
+
+### com/ragagent/knowledge/mapper/KnowledgeTagMapper.java
+
+- SELECT selectTagsWithKnowledgeId
+- SELECT selectByTenantAndIds
+- SELECT selectKnowledgeIdsByTagIds
+- SELECT selectByTenantAndSeqId
+- SELECT selectByTenantAndSeqIds
+- SELECT selectByTenantKbAndName
+- SELECT listByKB
+- INSERT insertTag
+- INSERT insertTagPg
+- DELETE deleteUnusedTags
+- SELECT selectByTenantAndId
+- SELECT listByKBKeyword
+- SELECT countByKB
+- UPDATE updateTag
+- DELETE deleteByTenantAndId
+- SELECT countKnowledgeRefs
+- SELECT countChunkRefs
+- SELECT batchCountKnowledgeRefs
+- SELECT batchCountChunkRefs
+
+### com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java
+
+- SELECT listRecentForSuggestions
+
+### com/ragagent/knowledge/wiki/mapper/WikiPageRevisionMapper.java
+
+- INSERT insertSnapshotDoNothing
+
+### com/ragagent/mcp/mapper/McpMetadataMapper.java
+
+- SELECT getMetadata
+- SELECT listSummariesPostgres
+- SELECT listSummariesDefault
+- UPDATE updateIfNotOlder
+- SELECT countByKey
+- INSERT insertSnapshot
+- SELECT selectSyncedAt
+
+### com/ragagent/mcp/mapper/McpOAuthClientMapper.java
+
+- SELECT find
+- UPDATE updateExisting
+- DELETE deleteForService
+
+### com/ragagent/mcp/mapper/McpOAuthTokenMapper.java
+
+- SELECT findForPrincipal
+- UPDATE updateExisting
+- DELETE deleteForPrincipal
+- UPDATE tryAcquireLease
+- UPDATE releaseLease
+
+### com/ragagent/mcp/mapper/McpServiceMapper.java
+
+- SELECT getByIdForTenant
+- SELECT listForTenant
+- SELECT listEnabledForTenant
+- SELECT listByIdsForTenant
+- UPDATE updatePartial
+- UPDATE softDelete
+
+### com/ragagent/mcp/mapper/McpToolApprovalMapper.java
+
+- SELECT listByService
+- SELECT selectRequireApproval
+- SELECT selectEnabled
+- UPDATE updatePolicy
+- INSERT insertPolicy
+
+### com/ragagent/memory/mapper/MemoryDocAffinityMapper.java
+
+- INSERT insertIfAbsentPostgres
+- INSERT insertIfAbsentOther
+- UPDATE bump
+- SELECT selectByKnowledgeIds
+- SELECT topAffinity
+- SELECT selectScopedById
+- SELECT countFamiliar
+- SELECT listFamiliar
+- DELETE deleteScoped
+- DELETE deleteAllInScope
+
+### com/ragagent/memory/mapper/MemoryExtractionSessionMapper.java
+
+- INSERT insertIfAbsentPostgres
+- INSERT insertIfAbsentOther
+- INSERT upsertBumpPostgres
+- UPDATE bumpExisting
+- SELECT listPending
+- SELECT countPendingProbe
+- SELECT selectBySessionId
+- UPDATE checkpoint
+- UPDATE recordFailure
+
+### com/ragagent/memory/mapper/MemoryItemEmbeddingMapper.java
+
+- INSERT upsertPostgres
+- INSERT insertRow
+- SELECT selectByItemId (白名单)
+- DELETE deleteByItemId
+- DELETE deleteAllInScope
+- SELECT selectByItemIds
+- SELECT selectScopedVectors
+- SELECT selectPendingVectorColumn
+- SELECT rankInDatabase
+
+### com/ragagent/memory/mapper/MemoryItemMapper.java
+
+- SELECT selectScoped
+- SELECT countByStatus
+- SELECT listActiveByKinds
+- SELECT listActiveResident
+- SELECT countListItems
+- SELECT listItems
+- SELECT listLive
+- SELECT findLiveByKey
+- SELECT listByNormalizedKey
+- SELECT selectByIds
+- DELETE deleteScoped
+- DELETE deleteAllInScope
+- SELECT selectSurvivorIds
+- UPDATE archiveExcept
+- UPDATE expireOverdue
+- UPDATE touchUsed
+- SELECT itemsMissingEmbeddings
+- UPDATE supersedeByIds
+- UPDATE supersedeItem
+- UPDATE supersedeProposalsOf
+- UPDATE updateItemContent
+- UPDATE supersedePendingReplacements
+- UPDATE supersedeForConfirm
+- UPDATE activateItem
+
+### com/ragagent/memory/mapper/MemorySubjectMapper.java
+
+- SELECT selectByScope
+- SELECT selectByScopeForUpdate
+- INSERT insertIfAbsentPostgres
+- INSERT insertIfAbsentOther
+- UPDATE updateEnabled
+- UPDATE updateBlock
+- UPDATE saveExtractionState
+- UPDATE updateLastExtractedAt
+- UPDATE markConsolidated
+- UPDATE markForcedConsolidated
+- DELETE deleteByScope
+
+### com/ragagent/memory/mapper/MemoryTombstoneMapper.java
+
+- INSERT insertIfAbsentPostgres
+- INSERT insertIfAbsentOther
+- SELECT selectNewestIds
+- DELETE deleteExcept
+- SELECT listTombstones
+- SELECT countByFingerprint
+- SELECT countBySourceMessage
+
+### com/ragagent/memory/mapper/MemoryTopicStatMapper.java
+
+- INSERT insertIfAbsentPostgres
+- INSERT insertIfAbsentOther
+- UPDATE bumpHits
+- UPDATE updateAliases
+- UPDATE rename
+- UPDATE markPromoted
+- SELECT selectByKey
+- SELECT countByKey
+- SELECT selectScopedById
+- SELECT topTopics
+- SELECT countUnpromoted
+- SELECT listUnpromoted
+- DELETE deleteScoped
+- DELETE deleteAllInScope
+
+### com/ragagent/model/mapper/ModelUsageMapper.java
+
+- SELECT listKnowledgeBaseRows
+- SELECT listCustomAgentRows
+
+### com/ragagent/session/mapper/MessageSuggestionMapper.java
+
+- INSERT insertIfAbsentPostgres
+- INSERT insertIfAbsentOther
+- INSERT insertEvent
+
+### com/ragagent/session/mapper/SessionMapper.java
+
+- SELECT selectImPlatform
+- SELECT countSessionExists
+- UPDATE updateLastRequestState
+- SELECT queryPaged
+- SELECT listEmbedVisitorSessions
+- UPDATE claimVisitorSessions
+- SELECT listEmbedCustomerSessions
+- SELECT selectActivityByCustomers
+- SELECT selectIdsByCustomer
+- UPDATE softDeleteByCustomer
+
+### com/ragagent/vectorstore/mapper/VectorStoreMapper.java
+
+- SELECT getById
+- SELECT list
+- UPDATE updateName
+- UPDATE updateConnectionConfig
+- UPDATE delete
+
+### com/ragagent/websearch/mapper/WebSearchProviderMapper.java
+
+- SELECT getById
+- SELECT list
+- UPDATE update
+- UPDATE delete
+- UPDATE clearDefault
+
+## 8. 本批改动、验证与回退
+
+**改动**
+
+1. 新增 `scripts/tenant-table-classification.json`（57 表分类 + 5 张待加列 + `probeRegistry`）。
+2. 新增 `scripts/check-tenant-table-classification.py`（F1 覆盖 / F2 列一致 / F3 注册表对账），接入 `scripts/run-guards.sh`。
+3. `TenantFilterGuard.TENANT_TABLES` 补 `customers`（47 → 48），注释同步为当前事实。
+4. `TenantFilterGuardTest` 新增 `customersRegistered`（无谓词红 / 带谓词放行）。
+
+**验证**
+
+- `python3 scripts/check-tenant-table-classification.py --verbose` → 绿（57 = 48/4/1/4，注册表 48 一致）。
+- 四项红态探针 → 均红，还原后复绿（§2）。
+- `TenantFilterGuardTest` 定向测试 → 绿（见批次报告）。
+- 守卫全量与全量闸门 → 见批次报告（HANDOFF §12 回填）。
+
+**回退点**
+
+- 纯增量：删两个 `scripts/` 新文件 + 还原 `TenantFilterGuard` 的 `customers` 条目即可，无 DDL、无数据变更。
+- `customers` 的探测在 enforce 档下会拦截“无租户谓词”的 SELECT；该表当前所有查询都显式带 `tenant_id`，无已知旁路。

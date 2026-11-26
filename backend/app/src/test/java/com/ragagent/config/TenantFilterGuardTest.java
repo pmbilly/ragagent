@@ -96,6 +96,18 @@ class TenantFilterGuardTest {
     }
 
     @Test
+    @DisplayName("customers 已登记：无租户谓词红、带谓词放行")
+    void customersRegistered() {
+        assertThatExceptionOfType(MybatisPlusException.class)
+                .isThrownBy(() -> query(enforce, ms("probe.customers.noTenant", SqlCommandType.SELECT,
+                        "SELECT * FROM customers WHERE deleted_at IS NULL")))
+                .withMessageContaining("customers");
+        query(enforce, ms("probe.customers.tenant", SqlCommandType.SELECT,
+                "SELECT * FROM customers WHERE tenant_id = ? AND deleted_at IS NULL"));
+        assertThat(warns()).as("带租户谓词不应有告警").isZero();
+    }
+
+    @Test
     @DisplayName("未注册表（无租户列/自引用表）不检查")
     void unregisteredTableIgnored() {
         query(enforce, ms("probe.authTokens", SqlCommandType.SELECT,

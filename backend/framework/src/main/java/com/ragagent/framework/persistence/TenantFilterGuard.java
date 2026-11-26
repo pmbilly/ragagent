@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p><b>三档模式</b>（{@code ragagent.persistence.tenant-filter-guard}，默认 enforce）：
  * {@code off} 关闭；{@code alert} 只告警（盘面用）；{@code enforce} 抛
- * {@link MybatisPlusException}——已完成逐表定性（72 条存量语句归入
+ * {@link MybatisPlusException}——已完成逐表定性（73 条存量语句归入
  * {@link #ALLOWED_STATEMENTS}），默认档为 enforce；未登记的新增
  * 无租户谓词查询会在执行期直接红。</p>
  *
@@ -34,8 +34,10 @@ import org.slf4j.LoggerFactory;
  * （同 {@link FullTableWriteGuard} 的 fail-open）。这些边界收窄都登记在本注释里，
  * 收紧时改这里。</p>
  *
- * <p><b>表注册表</b>：由 migrations 推导（{@code V1__baseline.sql}：带 {@code tenant_id} 的 46 表
- * + {@code skills}；V4/V5 已折叠进 V1）。解析脚本输出直接粘贴，新增带租户列的表时同步维护。</p>
+ * <p><b>表注册表</b>：与 {@code migrations/versioned} 中带 {@code tenant_id} 的 48 张表一一对应
+ * （含共享目录表 {@code skills}、{@code models} 与全局身份表 {@code users} 的 home 语义查询）。
+ * 新增带租户列的表时同步维护；{@code scripts/check-tenant-table-classification.py}
+ * 会与表分类清单双向对账，只改一边即红。</p>
  *
  * <p><b>系统维护通道（非本守卫失效）</b>：以下路径由 {@code ApplicationReadyEvent}
  * 系统启动事件触发，执行有意的全局维护（启动恢复/超时清理），经 JdbcTemplate
@@ -59,7 +61,7 @@ public class TenantFilterGuard implements InnerInterceptor {
  * alert 档盘面后，属传递范围的表迁出本表、改在调用面注释范围语义。
  */
     public static final Set<String> TENANT_TABLES = Set.of(
-            "audit_logs", "chunk_revisions", "chunks", "custom_agents", "data_sources",
+            "audit_logs", "chunk_revisions", "chunks", "custom_agents", "customers", "data_sources",
             "embed_channels", "im_channel_sessions", "im_channels", "knowledge_bases",
             "knowledge_tags", "knowledges", "mcp_metadata", "mcp_oauth_clients",
             "mcp_oauth_tokens", "mcp_services", "mcp_tool_approvals", "memory_doc_affinity",
@@ -79,7 +81,7 @@ public class TenantFilterGuard implements InnerInterceptor {
     }
 
     /**
- * 语句级白名单（逐表定性，；首次盘面 72 条语句全部归类）。
+ * 语句级白名单（逐表定性，73 条语句全部归类）。
  * 增删条目必须注明族别。族别口径：
  * <ul>
  * <li><b>认证面</b>——按 hash/bot 身份/邮箱定位，请求期不存在租户上下文；</li>
