@@ -95,9 +95,9 @@ public class HybridSearchService implements HybridSearchPort {
     private final EmbeddingPort embeddingPort;
     final RetrieveEngineRegistry engineRegistry;
 
-    final HybridFusionService fusionOps;
-    final HybridResultAssembler resultOps;
-    final HybridStoreGroupRouter storeGroupOps;
+    final HybridFusionService fusionService;
+    final HybridResultAssembler resultAssembler;
+    final HybridStoreGroupRouter storeGroupRouter;
 
     public HybridSearchService(KnowledgeBaseSearchGateway kbGateway,
             KnowledgeDocumentGateway documentGateway, ChunkSearchGateway chunkGateway,
@@ -111,10 +111,10 @@ public class HybridSearchService implements HybridSearchPort {
         this.tenantConfigLookup = tenantConfigLookup;
         this.embeddingPort = embeddingPort;
         this.engineRegistry = engineRegistry;
-        this.storeGroupOps = new HybridStoreGroupRouter(this, engineRegistry, storeOwnership,
+        this.storeGroupRouter = new HybridStoreGroupRouter(this, engineRegistry, storeOwnership,
                 driverProperties.driver());
-        this.fusionOps = new HybridFusionService(chunkGateway, storeGroupOps);
-        this.resultOps = new HybridResultAssembler(chunkGateway, documentGateway);
+        this.fusionService = new HybridFusionService(chunkGateway, storeGroupRouter);
+        this.resultAssembler = new HybridResultAssembler(chunkGateway, documentGateway);
     }
 
     // ── 检索命中（复用引擎仓库的 EngineTypes.IndexWithScore） ────
@@ -243,7 +243,7 @@ public class HybridSearchService implements HybridSearchPort {
                                 "retrieve", retrieveInput, retrieveMeta));
         List<EngineTypes.RetrieveResult> results;
         try {
-            results = storeGroupOps.retrieveFromStores(groups);
+            results = storeGroupRouter.retrieveFromStores(groups);
         } catch (RuntimeException retrieveErr) {
             // 检索失败：span 带错误收尾后再抛出。
             retrieveSpan.finish(null, null, retrieveErr.toString());
@@ -280,7 +280,7 @@ public class HybridSearchService implements HybridSearchPort {
                 fuseOrDeduplicate(vectorStores, keywordStores, rc);
 
         // FAQ 后处理（按 storeGroups 扇出——迭代 TopK 对全部绑定店统一生长）。
-        deduped = fusionOps.applyFaqPostProcessing(primary, deduped, flattenStores(vectorStores),
+        deduped = fusionService.applyFaqPostProcessing(primary, deduped, flattenStores(vectorStores),
                 groups, params, overMatchCount);
 
         // 截断到主匹配上限。
@@ -405,7 +405,7 @@ public class HybridSearchService implements HybridSearchPort {
 
     private List<StoreGroup> resolveStoreGroups(KnowledgeBaseSearchFacts primary, List<KnowledgeBaseSearchFacts> kbs,
                                                 SearchParams params, int matchCount) {
-        return storeGroupOps.resolveStoreGroups(primary, kbs, params, matchCount);
+        return storeGroupRouter.resolveStoreGroups(primary, kbs, params, matchCount);
     }
 
     // ── 检索参数构建 ───────────────────────────────────────────────────────
@@ -584,7 +584,7 @@ public class HybridSearchService implements HybridSearchPort {
 
     private List<SearchResult> processSearchResults(
             List<EngineTypes.IndexWithScore> chunks, boolean skipEnrichment) {
-        return resultOps.processSearchResults(chunks, skipEnrichment);
+        return resultAssembler.processSearchResults(chunks, skipEnrichment);
     }
 
 }

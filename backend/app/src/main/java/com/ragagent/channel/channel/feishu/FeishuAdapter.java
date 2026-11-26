@@ -101,16 +101,16 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
     final SsrfGuard ssrfGuard;
 
     /** 回调验签/解析协作者。 */
-    final FeishuCallbackHandler callbackOps;
+    final FeishuCallbackHandler callbackHandler;
 
     /** 发送协作者。 */
-    final FeishuMessageSender sendOps;
+    final FeishuMessageSender sender;
 
     /** CardKit 流式卡片协作者。 */
-    final FeishuCardStreamer streamOps;
+    final FeishuCardStreamer streamer;
 
     /** 媒体协作者。 */
-    final FeishuMediaClient mediaOps;
+    final FeishuMediaClient media;
 
     /** tenant_access_token 的取值与缓存（单实例，三个协作者共享）。 */
     final FeishuTokenProvider tokens;
@@ -135,10 +135,10 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
         this.tokens = new FeishuTokenProvider(this.appId, this.appSecret, this.apiBaseUrl, this.http);
-        this.callbackOps = new FeishuCallbackHandler(region, verificationToken, encryptKey);
-        this.sendOps = new FeishuMessageSender(tokens, http, region);
-        this.mediaOps = new FeishuMediaClient(tokens, http, region, appId, ssrfGuard);
-        this.streamOps = new FeishuCardStreamer(tokens, http, region, sendOps, mediaOps);
+        this.callbackHandler = new FeishuCallbackHandler(region, verificationToken, encryptKey);
+        this.sender = new FeishuMessageSender(tokens, http, region);
+        this.media = new FeishuMediaClient(tokens, http, region, appId, ssrfGuard);
+        this.streamer = new FeishuCardStreamer(tokens, http, region, sender, media);
     }
 
     /**
@@ -191,17 +191,17 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
 
     /** 薄委托：验签/解析见 {@link FeishuCallbackHandler}。 */
     public Exception verifyCallback(CallbackExchange exchange) {
-        return callbackOps.verifyCallback(exchange);
+        return callbackHandler.verifyCallback(exchange);
     }
 
     /** 薄委托：见 {@link FeishuCallbackHandler#handleURLVerification}。 */
     public boolean handleURLVerification(CallbackExchange exchange) {
-        return callbackOps.handleURLVerification(exchange);
+        return callbackHandler.handleURLVerification(exchange);
     }
 
     /** 薄委托：见 {@link FeishuCallbackHandler#parseCallback}。 */
     public IncomingMessage parseCallback(CallbackExchange exchange) throws Exception {
-        return callbackOps.parseCallback(exchange);
+        return callbackHandler.parseCallback(exchange);
     }
 
     /** 薄委托：见 {@link FeishuCallbackHandler#stripBotMention}（LarkEventConverter 消费）。 */
@@ -214,14 +214,14 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
     /** 薄委托：发送语义见 {@link FeishuMessageSender#sendReply}。 */
     @Override
     public void sendReply(IncomingMessage incoming, ReplyMessage reply) throws Exception {
-        sendOps.sendReply(incoming, reply);
+        sender.sendReply(incoming, reply);
     }
 
     /** 薄委托：/ 消费（reply 优先、可回落）。 */
     void sendWithFallback(String accessToken, IncomingMessage incoming,
                           Map<String, Object> replyPayload, Map<String, Object> fallbackPayload,
                           String receiveIdType) throws Exception {
-        sendOps.sendWithFallback(accessToken, incoming, replyPayload, fallbackPayload, receiveIdType);
+        sender.sendWithFallback(accessToken, incoming, replyPayload, fallbackPayload, receiveIdType);
     }
 
     /** 薄委托：测试直调 + 消费。 */
@@ -239,27 +239,27 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
     /** 薄委托：流式卡片见 {@link FeishuCardStreamer}。 */
     @Override
     public String startStream(IncomingMessage incoming) throws Exception {
-        return streamOps.startStream(incoming);
+        return streamer.startStream(incoming);
     }
 
     /** 薄委托：见 {@link FeishuCardStreamer#updateStreamContent}。 */
     @Override
     public void updateStreamContent(IncomingMessage incoming, String streamId, String fullContent)
             throws Exception {
-        streamOps.updateStreamContent(incoming, streamId, fullContent);
+        streamer.updateStreamContent(incoming, streamId, fullContent);
     }
 
     /** 薄委托：见 {@link FeishuCardStreamer#finalizeStream}。 */
     @Override
     public void finalizeStream(IncomingMessage incoming, String streamId, String finalContent)
             throws Exception {
-        streamOps.finalizeStream(incoming, streamId, finalContent);
+        streamer.finalizeStream(incoming, streamId, finalContent);
     }
 
     /** 薄委托：见 {@link FeishuCardStreamer#endStream}。 */
     @Override
     public void endStream(IncomingMessage incoming, String streamId) throws Exception {
-        streamOps.endStream(incoming, streamId);
+        streamer.endStream(incoming, streamId);
     }
 
     /** 薄委托：见 {@link FeishuCardStreamer#cardSummaryPreview}（测试直调）。 */
@@ -272,13 +272,13 @@ public class FeishuAdapter implements AdapterInterfaces.Adapter,
 
     /** 薄委托：图片降级语义见 {@link FeishuMediaClient#resolveMarkdownImages}（测试直调）。 */
     String resolveMarkdownImages(String accessToken, String content) {
-        return mediaOps.resolveMarkdownImages(accessToken, content);
+        return media.resolveMarkdownImages(accessToken, content);
     }
 
     /** 薄委托：文件下载见 {@link FeishuMediaClient#downloadFile}。 */
     @Override
     public DownloadedFile downloadFile(IncomingMessage msg) throws Exception {
-        return mediaOps.downloadFile(msg);
+        return media.downloadFile(msg);
     }
 
 

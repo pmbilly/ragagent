@@ -40,11 +40,11 @@ import java.util.Map;
 public final class PluginMerge implements Plugin {
 
     final ChunkQueryPort chunkRepo;
-    final ParentChunkMerger parentOps;
+    final ParentChunkMerger parentMerger;
 
     public PluginMerge(ChunkQueryPort chunkRepo) {
         this.chunkRepo = chunkRepo;
-        this.parentOps = new ParentChunkMerger(chunkRepo);
+        this.parentMerger = new ParentChunkMerger(chunkRepo);
     }
 
     @Override
@@ -256,11 +256,11 @@ public final class PluginMerge implements Plugin {
     // FAQ 答案回填
 
     public List<SearchResult> resolveParentChunks(PipelineState chatManage, List<SearchResult> results) {
-        return parentOps.resolveParentChunks(chatManage, results);
+        return parentMerger.resolveParentChunks(chatManage, results);
     }
 
     public List<SearchResult> expandShortContextWithNeighbors(PipelineState chatManage, List<SearchResult> results) {
-        return parentOps.expandShortContextWithNeighbors(chatManage, results);
+        return parentMerger.expandShortContextWithNeighbors(chatManage, results);
     }
 
     public List<SearchResult> populateFAQAnswers(PipelineState chatManage, List<SearchResult> results) {

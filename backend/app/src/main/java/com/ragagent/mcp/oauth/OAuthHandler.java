@@ -43,7 +43,7 @@ public class OAuthHandler {
     final OAuthDiscovery discovery;
 
     /** OAuth 协议客户端（刷新/注册/授权/code 交换）。 */
-    final OAuthProtocolClient tokenOps;
+    final OAuthProtocolClient protocolClient;
     final Duration timeout;
 
     /** CSRF 协议状态（与协议客户端共享同一实例）。 */
@@ -53,7 +53,7 @@ public class OAuthHandler {
         this.config = config;
         this.timeout = config.httpTimeout();
         this.discovery = new OAuthDiscovery(config, timeout);
-        this.tokenOps = new OAuthProtocolClient(config, discovery, timeout, protocolState);
+        this.protocolClient = new OAuthProtocolClient(config, discovery, timeout, protocolState);
     }
 
     /** 薄委托：发现状态见 {@link OAuthDiscovery#setBaseUrl}。 */
@@ -99,23 +99,23 @@ public class OAuthHandler {
 
     /** 薄委托：刷新语义见 {@link OAuthProtocolClient#refreshToken}。 */
     public OAuthToken refreshToken(McpContext ctx, String refreshToken) {
-        return tokenOps.refreshToken(ctx, refreshToken);
+        return protocolClient.refreshToken(ctx, refreshToken);
     }
 
     /** 薄委托：见 {@link OAuthProtocolClient#registerClient}。 */
     public void registerClient(McpContext ctx, String clientName) {
-        tokenOps.registerClient(ctx, clientName);
+        protocolClient.registerClient(ctx, clientName);
     }
 
     /** 薄委托：见 {@link OAuthProtocolClient#getAuthorizationUrl}。 */
     public String getAuthorizationUrl(McpContext ctx, String state, String codeChallenge) {
-        return tokenOps.getAuthorizationUrl(ctx, state, codeChallenge);
+        return protocolClient.getAuthorizationUrl(ctx, state, codeChallenge);
     }
 
     /** 薄委托：见 {@link OAuthProtocolClient#processAuthorizationResponse}。 */
     public void processAuthorizationResponse(McpContext ctx, String code, String state,
                                              String codeVerifier) {
-        tokenOps.processAuthorizationResponse(ctx, code, state, codeVerifier);
+        protocolClient.processAuthorizationResponse(ctx, code, state, codeVerifier);
     }
 
     /** 薄委托：见 {@link OAuthProtocolClient#encodeForm}。 */

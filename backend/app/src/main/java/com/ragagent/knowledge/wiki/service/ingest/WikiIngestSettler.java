@@ -25,16 +25,16 @@ final class WikiIngestSettler {
     private final ObjectProvider<TaskDeadLetterRepository> deadLetterRepo;
     private final ObjectProvider<WikiKnowledgeFinalizer> knowledgeFinalizer;
     private final TaskPendingOpsRepository pendingRepo;
-    private final WikiPendingQueue queueOps;
+    private final WikiPendingQueue queue;
 
     WikiIngestSettler(ObjectProvider<TaskDeadLetterRepository> deadLetterRepo,
                         ObjectProvider<WikiKnowledgeFinalizer> knowledgeFinalizer,
                         TaskPendingOpsRepository pendingRepo,
-                        WikiPendingQueue queueOps) {
+                        WikiPendingQueue queue) {
         this.deadLetterRepo = deadLetterRepo;
         this.knowledgeFinalizer = knowledgeFinalizer;
         this.pendingRepo = pendingRepo;
-        this.queueOps = queueOps;
+        this.queue = queue;
     }
 
     /**
@@ -54,7 +54,7 @@ final class WikiIngestSettler {
         try {
             // 复用消费面的解码（rows → WikiPendingOp：含 payload 解析与 last-write-wins 去重），
             // 而不是直接读 domain 行——域行里没有 knowledgeId/isIngest 这些语义字段
-            batch = queueOps.peekPendingList(kbId, WikiIngestConstants.MAX_DOCS_PER_BATCH);
+            batch = queue.peekPendingList(kbId, WikiIngestConstants.MAX_DOCS_PER_BATCH);
         } catch (RuntimeException e) {
             log.warn("wiki ingest: list pending ops for abandoned batch {} failed", kbId, e);
             return;

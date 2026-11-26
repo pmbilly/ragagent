@@ -53,20 +53,20 @@ public class EmbedInteractionController {
     private static final ObjectMapper MAPPER = EmbedChannelSupport.MAPPER;
 
     /** MCP OAuth 授权与工具审批解析（L1 端口；实现由 mcp 提供）。 */
-    private final McpApprovalPort mcpApprovalOps;
+    private final McpApprovalPort mcpApprovalPort;
     /** 会话对外操作面（L1 端口；实现由 session 提供）。 */
     private final EmbedSessionPort sessionPort;
     private final FileProxyPort fileProxyService;
-    private final EmbedSessionCatalogPort embedSessionOps;
+    private final EmbedSessionCatalogPort embedSessionCatalog;
 
     public EmbedInteractionController(EmbedSessionPort sessionPort,
-                                      McpApprovalPort mcpApprovalOps,
+                                      McpApprovalPort mcpApprovalPort,
                                       FileProxyPort fileProxyService,
-                                      EmbedSessionCatalogPort embedSessionOps) {
+                                      EmbedSessionCatalogPort embedSessionCatalog) {
         this.sessionPort = sessionPort;
-        this.mcpApprovalOps = mcpApprovalOps;
+        this.mcpApprovalPort = mcpApprovalPort;
         this.fileProxyService = fileProxyService;
-        this.embedSessionOps = embedSessionOps;
+        this.embedSessionCatalog = embedSessionCatalog;
     }
 
     // ── QA / 文件代理委托 ──
@@ -231,7 +231,7 @@ public class EmbedInteractionController {
             @PathVariable("svcId") String serviceId,
             @RequestBody(required = false) String rawBody) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        return ResponseEntity.ok(mcpApprovalOps.authorizeUrl(serviceId, rawBody));
+        return ResponseEntity.ok(mcpApprovalPort.authorizeUrl(serviceId, rawBody));
     }
 
     /** MCP OAuth 状态查询（委托 McpOAuthController）。 */
@@ -240,7 +240,7 @@ public class EmbedInteractionController {
             @PathVariable("sessionId") String sessionId,
             @PathVariable("svcId") String serviceId) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        return ResponseEntity.ok(mcpApprovalOps.authorizationStatus(serviceId, null));
+        return ResponseEntity.ok(mcpApprovalPort.authorizationStatus(serviceId, null));
     }
 
     /** MCP OAuth 解析（gate 依赖分支；Gate 未接线时 500——实现边界）。 */
@@ -250,7 +250,7 @@ public class EmbedInteractionController {
             @PathVariable("pendingId") String pendingId,
             @RequestBody(required = false) String rawBody) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        mcpApprovalOps.resolveAuthorization(pendingId, rawBody);
+        mcpApprovalPort.resolveAuthorization(pendingId, rawBody);
         return ApiResponse.ok();
     }
 
@@ -260,7 +260,7 @@ public class EmbedInteractionController {
             @PathVariable("sessionId") String sessionId,
             @PathVariable("pendingId") String pendingId) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        mcpApprovalOps.cancelAuthorization(pendingId);
+        mcpApprovalPort.cancelAuthorization(pendingId);
         return ApiResponse.ok();
     }
 
@@ -270,7 +270,7 @@ public class EmbedInteractionController {
                                            @PathVariable("pendingId") String pendingId,
                                            @RequestBody(required = false) String rawBody) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        mcpApprovalOps.resolveToolApproval(pendingId, rawBody);
+        mcpApprovalPort.resolveToolApproval(pendingId, rawBody);
         return ApiResponse.ok();
     }
 
@@ -286,7 +286,7 @@ public class EmbedInteractionController {
         if (sessionId == null || sessionId.isEmpty()) {
             throw BizException.badRequest("session_id is required");
         }
-        EmbedSessionCatalogPort.OwnershipView sess = embedSessionOps.ownership(tenantId, sessionId);
+        EmbedSessionCatalogPort.OwnershipView sess = embedSessionCatalog.ownership(tenantId, sessionId);
         if (sess == null) {
             throw BizException.notFound("session not found");
         }
@@ -296,7 +296,7 @@ public class EmbedInteractionController {
             throw BizException.forbidden("session not allowed for this embed channel");
         }
         if (sess.userId() == null || sess.userId().trim().isEmpty()) {
-            embedSessionOps.attachOwner(tenantId, ch.getId(), sessionId);
+            embedSessionCatalog.attachOwner(tenantId, ch.getId(), sessionId);
         }
         String sig = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("X-Embed-Session"));
         if (!EmbedTokens.verifyHandle(ch, sessionId, sig)) {

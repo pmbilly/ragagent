@@ -49,8 +49,8 @@ public class FaqImportService {
     private static final Logger log = LoggerFactory.getLogger(FaqImportService.class);
 
     final FaqChunkRepository faqChunkRepository;
-    final FaqImportValidator validateOps;
-    final FaqImportBatchService batchOps;
+    final FaqImportValidator validator;
+    final FaqImportBatchService batchService;
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeTagRepository tagRepository;
     final FaqImportTaskStore taskStore;
@@ -75,8 +75,8 @@ public class FaqImportService {
                             FaqChunkRepository faqChunkRepository) {
 
         this.taskExecutor = taskExecutor;
-        this.validateOps = new FaqImportValidator(faqChunkCodec, faqChunkRepository, taskStore);
-        this.batchOps = new FaqImportBatchService(this, knowledgeRepository, tagRepository);
+        this.validator = new FaqImportValidator(faqChunkCodec, faqChunkRepository, taskStore);
+        this.batchService = new FaqImportBatchService(this, knowledgeRepository, tagRepository);
         this.faqChunkRepository = faqChunkRepository;
         this.knowledgeRepository = knowledgeRepository;
         this.tagRepository = tagRepository;
@@ -235,7 +235,7 @@ public class FaqImportService {
                 markImportFailed(job, progress, e.getMessage());
                 return;
             }
-            batchOps.executeImportBatches(job, kb, knowledge, embeddingModel, progress);
+            batchService.executeImportBatches(job, kb, knowledge, embeddingModel, progress);
         } finally {
             TenantContext.clear();
         }
@@ -262,12 +262,12 @@ public class FaqImportService {
      */
     private List<Integer> validateAppendMode(long tenantId, String kbId,
             List<FaqEntryPayload> entries, FaqImportProgress progress) {
-        return validateOps.validateAppendMode(tenantId, kbId, entries, progress);
+        return validator.validateAppendMode(tenantId, kbId, entries, progress);
     }
 
     private List<Integer> validateReplaceMode(List<FaqEntryPayload> entries,
             FaqImportProgress progress) {
-        return validateOps.validateReplaceMode(entries, progress);
+        return validator.validateReplaceMode(entries, progress);
     }
 
     void finalizeImport(ImportJob job, FaqImportProgress progress, int originalTotalEntries) {
@@ -276,7 +276,7 @@ public class FaqImportService {
         String failedEntriesUrl = progress.failedEntriesUrl();
         String message = progress.message();
         if (!failedEntries.isEmpty()) {
-            String csvUrl = batchOps.generateFailedEntriesCsv(job.tenantId(), job.taskId(), failedEntries);
+            String csvUrl = batchService.generateFailedEntriesCsv(job.tenantId(), job.taskId(), failedEntries);
             if (csvUrl != null && !csvUrl.isEmpty()) {
                 failedEntriesUrl = csvUrl;
                 message = message + " (失败记录已导出为CSV)";
@@ -316,7 +316,7 @@ public class FaqImportService {
         taskStore.saveProgress(progress);
 
         if (!job.dryRun()) {
-            batchOps.saveImportResultToDatabase(job, progress, originalTotalEntries);
+            batchService.saveImportResultToDatabase(job, progress, originalTotalEntries);
             if ("replace".equals(job.mode())) {
                 int deleted = tagRepository.deleteUnusedTags(job.tenantId(), job.kbId());
                 if (deleted > 0) {

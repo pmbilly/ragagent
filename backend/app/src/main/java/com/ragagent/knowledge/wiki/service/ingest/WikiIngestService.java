@@ -124,16 +124,16 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
 
     public void sanitizeDeadSummaryLinks(String kbId, java.util.List<DocIngestResult> docResults,
             java.util.Set<String> failedAdditionSlugs, WikiBatchContext batchCtx) {
-        pageOps.sanitizeDeadSummaryLinks(kbId, docResults, failedAdditionSlugs, batchCtx);
+        pageWriter.sanitizeDeadSummaryLinks(kbId, docResults, failedAdditionSlugs, batchCtx);
     }
 
     public void cleanDeadLinks(String kbId, java.util.List<String> affectedSlugs, WikiBatchContext batchCtx) {
-        pageOps.cleanDeadLinks(kbId, affectedSlugs, batchCtx);
+        pageWriter.cleanDeadLinks(kbId, affectedSlugs, batchCtx);
     }
 
     public void injectCrossLinks(String kbId, java.util.List<String> affectedSlugs,
             java.util.List<WikiCrossLinker.LinkRef> freshRefs, WikiBatchContext batchCtx) {
-        pageOps.injectCrossLinks(kbId, affectedSlugs, freshRefs, batchCtx);
+        pageWriter.injectCrossLinks(kbId, affectedSlugs, freshRefs, batchCtx);
     }
 
     public WikiIngestExtractDedup.ExtractedProjection deduplicateExtractedBatch(
@@ -147,7 +147,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     public void publishDraftPages(String kbId, java.util.List<String> slugs) {
-        indexOps.publishDraftPages(kbId, slugs);
+        indexWriter.publishDraftPages(kbId, slugs);
     }
 
     public int promptWarmupCount() {
@@ -163,7 +163,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     public java.util.Set<String> getExistingPageSlugsForKnowledge(String kbId, String knowledgeId) {
-        return indexOps.getExistingPageSlugsForKnowledge(kbId, knowledgeId);
+        return indexWriter.getExistingPageSlugsForKnowledge(kbId, knowledgeId);
     }
 
     public String generateWithTemplate(LlmChatClient chatModel, String promptTpl,
@@ -173,16 +173,16 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
 
     public void rebuildIndexPage(LlmChatClient chatModel, WikiIngestPayload payload,
             String changeDesc, String lang, String customInstructions) {
-        indexOps.rebuildIndexPage(chatModel, payload, changeDesc, lang, customInstructions);
+        indexWriter.rebuildIndexPage(chatModel, payload, changeDesc, lang, customInstructions);
     }
 
     /** 摄取阶段协作者(构造期装配)。 */
-    final WikiContentAssembler contentOps;
-    final WikiIngestSettler settleOps;
-    final WikiPendingQueue queueOps;
-    final WikiIngestEnqueuer enqueueOps;
-    final WikiPageWriter pageOps;
-    final WikiIndexWriter indexOps;
+    final WikiContentAssembler contentAssembler;
+    final WikiIngestSettler settler;
+    final WikiPendingQueue queue;
+    final WikiIngestEnqueuer enqueuer;
+    final WikiPageWriter pageWriter;
+    final WikiIndexWriter indexWriter;
     final WikiIngestExtractDedup extractDedup;
     final WikiLlmAdapter llm;
 
@@ -212,13 +212,13 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
         this.knowledgeFinalizer = knowledgeFinalizer;
         this.imageEnricher = imageEnricher;
         this.taskHandler = taskHandler;
-        this.contentOps = new WikiContentAssembler(kbLookup, tombstoneStore, imageEnricher);
-        this.queueOps = new WikiPendingQueue(pendingRepo);
-        this.settleOps = new WikiIngestSettler(deadLetterRepo, knowledgeFinalizer, pendingRepo, queueOps);
-        this.enqueueOps = new WikiIngestEnqueuer(pendingRepo, taskQueue);
-        this.pageOps = new WikiPageWriter(crossLinker, wikiService);
+        this.contentAssembler = new WikiContentAssembler(kbLookup, tombstoneStore, imageEnricher);
+        this.queue = new WikiPendingQueue(pendingRepo);
+        this.settler = new WikiIngestSettler(deadLetterRepo, knowledgeFinalizer, pendingRepo, queue);
+        this.enqueuer = new WikiIngestEnqueuer(pendingRepo, taskQueue);
+        this.pageWriter = new WikiPageWriter(crossLinker, wikiService);
         this.llm = new WikiLlmAdapter(llmState);
-        this.indexOps = new WikiIndexWriter(llm, wikiService);
+        this.indexWriter = new WikiIndexWriter(llm, wikiService);
         this.extractDedup = new WikiIngestExtractDedup(dedupSupport, llm, wikiService);
     }
 
@@ -336,29 +336,29 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     // 投递 / Finalize 通道（实现移至 WikiIngestEnqueuer，门面薄委托）
 
     public boolean enqueueWikiPendingOp(TaskPendingOp op) {
-        return enqueueOps.enqueueWikiPendingOp(op);
+        return enqueuer.enqueueWikiPendingOp(op);
     }
 
     public WikiEnqueueResult enqueueWikiIngest(long tenantId, String kbId, String knowledgeId) {
-        return enqueueOps.enqueueWikiIngest(tenantId, kbId, knowledgeId);
+        return enqueuer.enqueueWikiIngest(tenantId, kbId, knowledgeId);
     }
 
     public TaskPendingOp newWikiIngestPendingOp(long tenantId, String kbId, String knowledgeId) throws Exception {
-        return enqueueOps.newWikiIngestPendingOp(tenantId, kbId, knowledgeId);
+        return enqueuer.newWikiIngestPendingOp(tenantId, kbId, knowledgeId);
     }
 
     /** 队列侧任务级重试耗尽后的槽位收尾——见 {@code WikiIngestSettler#releaseSlotsForAbandonedTask}。 */
     @Override
     public void releaseSlotsForAbandonedTask(String kbId) {
-        settleOps.releaseSlotsForAbandonedTask(kbId);
+        settler.releaseSlotsForAbandonedTask(kbId);
     }
 
     public void enqueueWikiIngestTrigger(long tenantId, String kbId) {
-        enqueueOps.enqueueWikiIngestTrigger(tenantId, kbId);
+        enqueuer.enqueueWikiIngestTrigger(tenantId, kbId);
     }
 
     public void enqueueWikiRetract(WikiRetractPayload payload) {
-        enqueueOps.enqueueWikiRetract(payload);
+        enqueuer.enqueueWikiRetract(payload);
     }
 
     public void enqueueFinalize(WikiIngestPayload payload,
@@ -366,7 +366,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
                                 Map<String, String> freshTitleBySlug,
                                 List<WikiFinalizeChange> changes,
                                 List<String> folderIds) {
-        enqueueOps.enqueueFinalize(payload, affectedSlugs, freshTitleBySlug, changes, folderIds);
+        enqueuer.enqueueFinalize(payload, affectedSlugs, freshTitleBySlug, changes, folderIds);
     }
 
     public static List<String> uniqueWikiFolderIDs(List<String> values) {
@@ -374,65 +374,65 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     public void scheduleFinalize(WikiIngestPayload payload) {
-        enqueueOps.scheduleFinalize(payload);
+        enqueuer.scheduleFinalize(payload);
     }
 
     public void scheduleFinalizeRetry(WikiIngestPayload payload) {
-        enqueueOps.scheduleFinalizeRetry(payload);
+        enqueuer.scheduleFinalizeRetry(payload);
     }
 
     public void scheduleCappedRetry(WikiIngestPayload payload) {
-        enqueueOps.scheduleCappedRetry(payload);
+        enqueuer.scheduleCappedRetry(payload);
     }
 
     public boolean scheduleStaleClaimRecheck(WikiIngestPayload payload) {
-        return enqueueOps.scheduleStaleClaimRecheck(payload);
+        return enqueuer.scheduleStaleClaimRecheck(payload);
     }
 
     // 队列消费（实现移至 WikiPendingQueue，门面薄委托）
 
     public PendingBatch peekPendingList(String kbId, int limit) {
-        return queueOps.peekPendingList(kbId, limit);
+        return queue.peekPendingList(kbId, limit);
     }
 
     public PendingBatch claimPendingList(String kbId, int limit) {
-        return queueOps.claimPendingList(kbId, limit);
+        return queue.claimPendingList(kbId, limit);
     }
 
     public PendingBatch decodePendingRows(List<TaskPendingOp> rows) {
-        return queueOps.decodePendingRows(rows);
+        return queue.decodePendingRows(rows);
     }
 
     public void trimPendingList(List<Long> ids) {
-        queueOps.trimPendingList(ids);
+        queue.trimPendingList(ids);
     }
 
     public void trimPendingListDetached(List<Long> ids) {
-        queueOps.trimPendingListDetached(ids);
+        queue.trimPendingListDetached(ids);
     }
 
     // 失败结算（实现移至 WikiIngestSettler，门面薄委托）
 
     public void finalizeWikiSubtask(String knowledgeId) {
-        settleOps.finalizeWikiSubtask(knowledgeId);
+        settler.finalizeWikiSubtask(knowledgeId);
     }
 
     public List<Exception> requeueFailedOps(WikiIngestPayload payload, List<WikiPendingOp> ops) {
-        return settleOps.requeueFailedOps(payload, ops);
+        return settler.requeueFailedOps(payload, ops);
     }
 
     public List<Exception> requeueFailedOpsDetached(WikiIngestPayload payload, List<WikiPendingOp> ops) {
-        return settleOps.requeueFailedOpsDetached(payload, ops);
+        return settler.requeueFailedOpsDetached(payload, ops);
     }
 
     // 文档存活与正文重建（实现移至 WikiContentAssembler，门面薄委托）
 
     public boolean isKnowledgeGone(String kbId, String knowledgeId) {
-        return contentOps.isKnowledgeGone(kbId, knowledgeId);
+        return contentAssembler.isKnowledgeGone(kbId, knowledgeId);
     }
 
     public List<SlugUpdate> filterLiveUpdates(String kbId, List<SlugUpdate> updates) {
-        return contentOps.filterLiveUpdates(kbId, updates);
+        return contentAssembler.filterLiveUpdates(kbId, updates);
     }
 
     public static String reconstructContent(List<ChunkView> chunks) {
@@ -440,7 +440,7 @@ public class WikiIngestService implements WikiIngestSlotReleaser, WikiIngestPort
     }
 
     public String reconstructEnrichedContent(List<ChunkView> chunks, long tenantId) {
-        return contentOps.reconstructEnrichedContent(chunks, tenantId);
+        return contentAssembler.reconstructEnrichedContent(chunks, tenantId);
     }
 
 

@@ -83,7 +83,7 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
     final ImQaRequests qaRequests;
     final ImAttachmentPreparer attachmentPreparer;
     /** 跨实例 /stop 全链路（自本类外提；与门面共享 inflight 表）。 */
-    final ImTurnStopService stopOps;
+    final ImTurnStopService stopService;
     /** 消息入口闸门：去重与限流（自本类外提；两张进程内回落表随之搬家）。 */
     final ImInboundGuard inboundGuard;
     /** IM ↔ 知识库域接面：命令的 KB/检索读取 + 附件异步入库（自本类外提）。 */
@@ -149,7 +149,7 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
             qaRunner.executeQARequest(t);
         }, store, globalMaxWorkers, null);
         this.qaQueue.start();
-        this.stopOps = new ImTurnStopService(store, qaQueue, inflight, () -> streamManagerRef);
+        this.stopService = new ImTurnStopService(store, qaQueue, inflight, () -> streamManagerRef);
         this.inboundGuard = new ImInboundGuard(store, rateLimitWindowSec, rateLimitMax);
         this.knowledgeBridge = new ImKnowledgeBridge(knowledgeServices);
         this.channelRuntime = new ImChannelRuntime(channels, channelStates, qaQueue,
@@ -369,7 +369,7 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
             // 软删当前映射：下条 IM 消息解析出全新会话。
             channelSessions.softDelete(channelSession.getId(), OffsetDateTime.now());
         } else if (result.action == Commands.ACTION_STOP) {
-            stopOps.doLocalStop(channel, msg, channelSession);
+            stopService.doLocalStop(channel, msg, channelSession);
         }
 
         boolean sent = false;
@@ -392,17 +392,17 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
 
     /** 执行前 /stop 检查。实现见 {@link ImTurnStopService#checkAndClearStopMarker}。 */
     boolean checkAndClearStopMarker(String userKey) {
-        return stopOps.checkAndClearStopMarker(userKey);
+        return stopService.checkAndClearStopMarker(userKey);
     }
 
     /** 在途登记（assistant message 创建后调用）。实现见 {@link ImTurnStopService#bindInflight}。 */
     void bindInflight(QaAttach attach, String assistantMessageId) {
-        stopOps.bindInflight(attach, assistantMessageId);
+        stopService.bindInflight(attach, assistantMessageId);
     }
 
     /** 在途映射退场（QA 结束调用）。实现见 {@link ImTurnStopService#unbindInflight}。 */
     void unbindInflight(String userKey) {
-        stopOps.unbindInflight(userKey);
+        stopService.unbindInflight(userKey);
     }
 
     /** 附件异步入库。实现见 {@link ImKnowledgeBridge#ingestAttachmentToKnowledgeBase}。 */

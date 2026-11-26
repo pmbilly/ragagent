@@ -97,7 +97,7 @@ public class AgentToolBackends {
                              ConversationProperties conversation,
                              MessageService messageService,
                              MemoryAccess memorySearch,
-                             WikiPagePort wikiPageOps,
+                             WikiPagePort wikiPagePort,
                              WebSearchExecutor webSearchExecutor,
                              TenantConfigLookup tenantService,
                              DataSource dataSource,
@@ -111,7 +111,7 @@ public class AgentToolBackends {
         this.jdbc = new JdbcTemplate(dataSource);
         this.kbBackends = new AgentToolKbBackends(knowledgeCatalog,
                 hybridSearchService, conversation, jdbc);
-        this.wikiBackends = new AgentToolWikiBackends(wikiPageOps);
+        this.wikiBackends = new AgentToolWikiBackends(wikiPagePort);
     }
 
     /**

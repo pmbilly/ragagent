@@ -42,10 +42,10 @@ public final class PluginSearch implements Plugin {
     final TenantWebSearchConfigPort tenantService;
 
     /** 查询扩展协作者。 */
-    final PluginQueryExpander expansionOps;
+    final PluginQueryExpander queryExpander;
 
     /** 检索执行协作者。 */
-    final PluginSearchExecutor searchOps;
+    final PluginSearchExecutor searchExecutor;
 
     public PluginSearch(KnowledgeBaseQueryPort knowledgeBaseService,
                         WebSearchRunPort webSearchService,
@@ -53,8 +53,8 @@ public final class PluginSearch implements Plugin {
         this.knowledgeBaseService = knowledgeBaseService;
         this.webSearchService = webSearchService;
         this.tenantService = tenantService;
-        this.expansionOps = new PluginQueryExpander(knowledgeBaseService);
-        this.searchOps = new PluginSearchExecutor(knowledgeBaseService, tenantService, webSearchService);
+        this.queryExpander = new PluginQueryExpander(knowledgeBaseService);
+        this.searchExecutor = new PluginSearchExecutor(knowledgeBaseService, tenantService, webSearchService);
     }
 
     @Override
@@ -184,12 +184,12 @@ public final class PluginSearch implements Plugin {
 
     /** 薄委托：见 {@link PluginSearchExecutor#searchByTargets}。 */
     public List<SearchResult> searchByTargets(PipelineState chatManage) {
-        return searchOps.searchByTargets(chatManage);
+        return searchExecutor.searchByTargets(chatManage);
     }
 
     /** 薄委托：见 {@link PluginSearchExecutor#searchWebIfEnabled}（onEvent 消费）。 */
     List<SearchResult> searchWebIfEnabled(PipelineState chatManage) {
-        return searchOps.searchWebIfEnabled(chatManage);
+        return searchExecutor.searchWebIfEnabled(chatManage);
     }
 
 
@@ -224,11 +224,11 @@ public final class PluginSearch implements Plugin {
 
     /** 薄委托：见 {@link PluginQueryExpander#runQueryExpansion}。 */
     public List<SearchResult> runQueryExpansion(PipelineState chatManage) {
-        return expansionOps.runQueryExpansion(chatManage);
+        return queryExpander.runQueryExpansion(chatManage);
     }
 
     /** 薄委托：见 {@link PluginQueryExpander#expandQueries}。 */
     public List<String> expandQueries(PipelineState chatManage) {
-        return expansionOps.expandQueries(chatManage);
+        return queryExpander.expandQueries(chatManage);
     }
 }

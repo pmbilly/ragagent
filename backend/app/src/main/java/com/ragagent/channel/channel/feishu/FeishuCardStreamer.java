@@ -28,16 +28,16 @@ final class FeishuCardStreamer {
     private final FeishuTokenProvider tokens;
     private final HttpClient http;
     private final FeishuRegion region;
-    private final FeishuMessageSender sendOps;
-    private final FeishuMediaClient mediaOps;
+    private final FeishuMessageSender sender;
+    private final FeishuMediaClient media;
 
     FeishuCardStreamer(FeishuTokenProvider tokens, HttpClient http, FeishuRegion region,
-                        FeishuMessageSender sendOps, FeishuMediaClient mediaOps) {
+                        FeishuMessageSender sender, FeishuMediaClient media) {
         this.tokens = tokens;
         this.http = http;
         this.region = region;
-        this.sendOps = sendOps;
-        this.mediaOps = mediaOps;
+        this.sender = sender;
+        this.media = media;
     }
 
     /** 流式卡片里承载内容的元素 id。 */
@@ -70,7 +70,7 @@ final class FeishuCardStreamer {
         String accessToken = tokens.getTenantAccessToken();
 
         // 卡片 markdown 只接受上传后的 image_key（外链会 200570）→ 先换 image_key
-        String content = mediaOps.resolveMarkdownImages(accessToken, fullContent);
+        String content = media.resolveMarkdownImages(accessToken, fullContent);
 
         cardkitUpdateElement(accessToken, streamId, STREAMING_ELEMENT_ID, content, seq);
 
@@ -204,7 +204,7 @@ final class FeishuCardStreamer {
         fallbackPayload.put("msg_type", "interactive");
         fallbackPayload.put("content", contentJson);
 
-        sendOps.sendWithFallback(accessToken, incoming, replyPayload, fallbackPayload, receive[0]);
+        sender.sendWithFallback(accessToken, incoming, replyPayload, fallbackPayload, receive[0]);
     }
 
     /** PUT 元素内容（带 sequence）。 */

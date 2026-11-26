@@ -44,13 +44,13 @@ public class EmbedChannelPublicController {
     private static final int MAX_HISTORY_SESSIONS = 50;
 
     private final EmbedChannelService service;
-    private final EmbedSessionCatalogPort embedSessionOps;
+    private final EmbedSessionCatalogPort embedSessionCatalog;
     private final CustomerAccountPort customerAccountPort;
 
-    public EmbedChannelPublicController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionOps,
+    public EmbedChannelPublicController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionCatalog,
                                         CustomerAccountPort customerAccountPort) {
         this.service = service;
-        this.embedSessionOps = embedSessionOps;
+        this.embedSessionCatalog = embedSessionCatalog;
         this.customerAccountPort = customerAccountPort;
     }
 
@@ -184,9 +184,9 @@ public class EmbedChannelPublicController {
         String createdId;
         try {
             createdId = customerId.isEmpty()
-                    ? embedSessionOps.createVisitorSession(tenantId, ch.getId(),
+                    ? embedSessionCatalog.createVisitorSession(tenantId, ch.getId(),
                             EmbedChannelService.embedSessionDescription(ch.getId()), visitor)
-                    : embedSessionOps.createCustomerSession(tenantId, ch.getId(),
+                    : embedSessionCatalog.createCustomerSession(tenantId, ch.getId(),
                             EmbedChannelService.embedSessionDescription(ch.getId()), customerId);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(500, "failed to create session");
@@ -220,9 +220,9 @@ public class EmbedChannelPublicController {
         boolean deleted;
         try {
             deleted = customerId.isEmpty()
-                    ? embedSessionOps.deleteVisitorSession(tenantId,
+                    ? embedSessionCatalog.deleteVisitorSession(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), visitor, sessionId)
-                    : embedSessionOps.deleteCustomerSession(tenantId,
+                    : embedSessionCatalog.deleteCustomerSession(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), customerId, sessionId);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(500, "failed to delete session");
@@ -262,10 +262,10 @@ public class EmbedChannelPublicController {
         List<EmbedSessionCatalogPort.VisitorSessionRow> rows;
         try {
             rows = customerId.isEmpty()
-                    ? embedSessionOps.visitorSessions(tenantId,
+                    ? embedSessionCatalog.visitorSessions(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), visitor,
                             MAX_HISTORY_SESSIONS)
-                    : embedSessionOps.customerSessions(tenantId,
+                    : embedSessionCatalog.customerSessions(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), customerId,
                             MAX_HISTORY_SESSIONS);
         } catch (RuntimeException e) {
@@ -328,7 +328,7 @@ public class EmbedChannelPublicController {
         long tenantId = EmbedChannelSupport.currentTenant();
         int claimed;
         try {
-            claimed = embedSessionOps.claimVisitorSessions(tenantId,
+            claimed = embedSessionCatalog.claimVisitorSessions(tenantId,
                     EmbedChannelService.embedSessionDescription(ch.getId()), customerId, visitor);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(500, "failed to claim sessions");

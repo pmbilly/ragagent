@@ -40,14 +40,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmbedChannelManagementController {
 
     private final EmbedChannelService service;
-    private final EmbedSsoSecretService ssoSecretOps;
-    private final EmbedSessionCatalogPort embedSessionOps;
+    private final EmbedSsoSecretService ssoSecretService;
+    private final EmbedSessionCatalogPort embedSessionCatalog;
 
-    public EmbedChannelManagementController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionOps,
-                                            EmbedSsoSecretService ssoSecretOps) {
+    public EmbedChannelManagementController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionCatalog,
+                                            EmbedSsoSecretService ssoSecretService) {
         this.service = service;
-        this.embedSessionOps = embedSessionOps;
-        this.ssoSecretOps = ssoSecretOps;
+        this.embedSessionCatalog = embedSessionCatalog;
+        this.ssoSecretService = ssoSecretService;
     }
 
     @PostMapping("/api/v1/agents/{id}/embed-channels")
@@ -205,7 +205,7 @@ public class EmbedChannelManagementController {
     public ResponseEntity<SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId,
                                                                                  @RequestBody(required = false) String rawBody) {
         try {
-            var result = ssoSecretOps.rotate(EmbedChannelSupport.currentTenant(),
+            var result = ssoSecretService.rotate(EmbedChannelSupport.currentTenant(),
                     EmbedChannelSupport.trim(channelId), parseGraceSeconds(rawBody));
             return ResponseEntity.ok(new SsoSecretResponse(result.ssoSecret(), result.droppedPrevious()));
         } catch (EmbedError e) {
@@ -245,7 +245,7 @@ public class EmbedChannelManagementController {
     public ResponseEntity<RevealResponse> revealSsoSecret(
             @PathVariable("channelId") String channelId) {
         try {
-            String secret = ssoSecretOps.reveal(EmbedChannelSupport.currentTenant(),
+            String secret = ssoSecretService.reveal(EmbedChannelSupport.currentTenant(),
                     EmbedChannelSupport.trim(channelId));
             return ResponseEntity.ok(new RevealResponse(secret));
         } catch (EmbedError e) {
@@ -262,7 +262,7 @@ public class EmbedChannelManagementController {
     public ResponseEntity<RevokeResponse> revokeSsoSecretPrev(
             @PathVariable("channelId") String channelId) {
         try {
-            boolean revoked = ssoSecretOps.revoke(EmbedChannelSupport.currentTenant(),
+            boolean revoked = ssoSecretService.revoke(EmbedChannelSupport.currentTenant(),
                     EmbedChannelSupport.trim(channelId));
             return ResponseEntity.ok(new RevokeResponse(revoked));
         } catch (EmbedError e) {
@@ -300,7 +300,7 @@ public class EmbedChannelManagementController {
         } catch (EmbedError e) {
             throw EmbedChannelSupport.writeMgmtError(e);
         }
-        long total = embedSessionOps.countSessions(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+        long total = embedSessionCatalog.countSessions(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
         return ResponseEntity.ok(new StatsResponse(total));
     }
 

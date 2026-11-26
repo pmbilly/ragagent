@@ -26,15 +26,15 @@ import java.util.List;
  *
  * <p>为什么单独一类：这一簇只服务 wiki 类工具（读页、列版本、报问题、索引概览），
  * 与 KB 检索、web、datasource 各簇无交集；门面保留 {@code createWikiTool} 装配点与
- * {@code wikiPages()} 薄委托（契约测试直调面）。共享项：{@code wikiPageOps}
+ * {@code wikiPages()} 薄委托（契约测试直调面）。共享项：{@code wikiPagePort}
  * 门面装配也在用 → 经构造参数传入。</p>
  */
 final class AgentToolWikiBackends {
 
-    private final WikiPagePort wikiPageOps;
+    private final WikiPagePort wikiPagePort;
 
-    AgentToolWikiBackends(WikiPagePort wikiPageOps) {
-        this.wikiPageOps = wikiPageOps;
+    AgentToolWikiBackends(WikiPagePort wikiPagePort) {
+        this.wikiPagePort = wikiPagePort;
     }
 
     /**
@@ -56,7 +56,7 @@ final class AgentToolWikiBackends {
             @Override
             public PageView getPageBySlug(String kbId, String slug) {
                 try {
-                    return toPageView(wikiPageOps.getPageBySlug(kbId, slug));
+                    return toPageView(wikiPagePort.getPageBySlug(kbId, slug));
                 } catch (WikiPageNotFoundException e) {
                     return null;
                 }
@@ -68,29 +68,29 @@ final class AgentToolWikiBackends {
                 // 工具经 PageView.copy() 会带来旧 ID，必须在接缝处清掉——
                 // 新建路径语义是"由 service 生成新 UUID"，否则与旧页撞主键。
                 entity.setId(null);
-                return toPageView(wikiPageOps.createPage(entity, editSource));
+                return toPageView(wikiPagePort.createPage(entity, editSource));
             }
 
             @Override
             public void updatePage(PageView page, String editSource) {
-                wikiPageOps.updatePage(toEntity(page), editSource);
+                wikiPagePort.updatePage(toEntity(page), editSource);
             }
 
             @Override
             public void updateAutoLinkedContent(PageView page, String editSource) {
-                wikiPageOps.updateAutoLinkedContent(toEntity(page), editSource);
+                wikiPagePort.updateAutoLinkedContent(toEntity(page), editSource);
             }
 
             @Override
             public void deletePage(String kbId, String slug, String editSource) {
-                wikiPageOps.deletePage(kbId, slug, editSource);
+                wikiPagePort.deletePage(kbId, slug, editSource);
             }
 
             @Override
             public RepairResult repairContentLinks(String kbId, String slug, String content) {
                 try {
                     WikiLinkRepairResult r =
-                            wikiPageOps.repairContentLinks(kbId, slug, content);
+                            wikiPagePort.repairContentLinks(kbId, slug, content);
                     return r == null ? null : new RepairResult(r.content(), r.changed());
                 } catch (RuntimeException e) {
                     // 修复失败永不阻塞写入
@@ -100,18 +100,18 @@ final class AgentToolWikiBackends {
 
             @Override
             public void injectCrossLinks(String kbId, List<String> slugs) {
-                wikiPageOps.injectCrossLinks(kbId, slugs);
+                wikiPagePort.injectCrossLinks(kbId, slugs);
             }
 
             @Override
             public void rebuildIndexPage(String kbId) {
-                wikiPageOps.rebuildIndexPage(kbId);
+                wikiPagePort.rebuildIndexPage(kbId);
             }
 
             @Override
             public List<IssueView> listIssues(String kbId, String slug, String status) {
                 List<IssueView> out = new ArrayList<>();
-                for (WikiPageIssueView issue : wikiPageOps.listIssues(kbId, slug, status)) {
+                for (WikiPageIssueView issue : wikiPagePort.listIssues(kbId, slug, status)) {
                     if (issue != null) {
                         out.add(toIssueView(issue));
                     }
@@ -130,18 +130,18 @@ final class AgentToolWikiBackends {
                 entity.setSuspectedKnowledgeIds(issue.suspectedKnowledgeIds());
                 entity.setStatus(issue.status());
                 entity.setReportedBy(issue.reportedBy());
-                return toIssueView(wikiPageOps.createIssue(entity));
+                return toIssueView(wikiPagePort.createIssue(entity));
             }
 
             @Override
             public void updateIssueStatus(String issueId, String status) {
-                wikiPageOps.updateIssueStatus(issueId, status);
+                wikiPagePort.updateIssueStatus(issueId, status);
             }
 
             @Override
             public List<PageView> searchPages(String kbId, String query, int limit) {
                 List<PageView> out = new ArrayList<>();
-                for (WikiPageView page : wikiPageOps.searchPages(kbId, query, limit)) {
+                for (WikiPageView page : wikiPagePort.searchPages(kbId, query, limit)) {
                     if (page != null) {
                         out.add(toPageView(page));
                     }
@@ -154,7 +154,7 @@ final class AgentToolWikiBackends {
                 try {
                     // 索引视图（无过滤、全量统计）
                     WikiIndex.Response resp =
-                            wikiPageOps.getIndexView(kbId, topK);
+                            wikiPagePort.getIndexView(kbId, topK);
                     return toIndexOverviewView(resp);
                 } catch (RuntimeException e) {
                     // 获取失败或无 overview 时静默跳过

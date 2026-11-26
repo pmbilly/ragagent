@@ -105,19 +105,19 @@ public class RemoteApiChat implements LlmChatClient {
     private final ThinkingStrategy thinkingOverride;
 
     /** 响应解析协作者。 */
-    final RemoteApiResponseParser responseOps;
+    final RemoteApiResponseParser responseParser;
 
     /** 流式解析协作者。 */
-    final RemoteApiStreamParser streamOps;
+    final RemoteApiStreamParser streamParser;
 
     /** HTTP 传输协作者。 */
-    final RemoteApiHttpClient httpOps;
+    final RemoteApiHttpClient httpClient;
 
     /** 出站组装协作者。 */
     /** 模型配置身份（四个协议协作者共享同一实例）。 */
     private final RemoteApiClientContext context;
 
-    final RemoteApiRequestFactory requestOps;
+    final RemoteApiRequestFactory requestFactory;
 
     /**
      * 校验 baseURL（SSRF）、解析 provider、确定 baseURL 与模型名。
@@ -176,27 +176,27 @@ public class RemoteApiChat implements LlmChatClient {
                 : null;
         this.context = new RemoteApiClientContext(() -> adapter,
                 providerName, this.modelName, this.apiKey, this.customHeaders);
-        this.requestOps = new RemoteApiRequestFactory(context);
-        this.httpOps = new RemoteApiHttpClient(context);
-        this.streamOps = new RemoteApiStreamParser(context);
-        this.responseOps = new RemoteApiResponseParser(context);
+        this.requestFactory = new RemoteApiRequestFactory(context);
+        this.httpClient = new RemoteApiHttpClient(context);
+        this.streamParser = new RemoteApiStreamParser(context);
+        this.responseParser = new RemoteApiResponseParser(context);
     }
 
     /**
      * 薄委托：见 {@link RemoteApiRequestFactory#convertMessages}。
      */
     public List<ChatMessage> convertMessages(List<ChatMessage> messages) {
-        return requestOps.convertMessages(messages);
+        return requestFactory.convertMessages(messages);
     }
 
     /** 薄委托：见 {@link RemoteApiRequestFactory#buildChatCompletionRequest}。 */
     public ObjectNode buildChatCompletionRequest(List<ChatMessage> messages, ChatOptions opts, boolean isStream) {
-        return requestOps.buildChatCompletionRequest(messages, opts, isStream);
+        return requestFactory.buildChatCompletionRequest(messages, opts, isStream);
     }
 
     /** 薄委托：见 {@link RemoteApiRequestFactory#shapedRequest}。 */
     public ObjectNode shapedRequest(List<ChatMessage> messages, ChatOptions opts, boolean isStream) {
-        return requestOps.shapedRequest(messages, opts, isStream);
+        return requestFactory.shapedRequest(messages, opts, isStream);
     }
 
     // 出站流水线
@@ -270,7 +270,7 @@ public class RemoteApiChat implements LlmChatClient {
 
     /** 薄委托：传输细节见 {@link RemoteApiHttpClient}。 */
     private HttpResponse<InputStream> sendRequest(Outbound out, Duration timeout, boolean isStream) {
-        return httpOps.sendRequest(out, timeout, isStream);
+        return httpClient.sendRequest(out, timeout, isStream);
     }
 
     /** 薄委托：见 {@link RemoteApiHttpClient#readAll}。 */
@@ -394,28 +394,28 @@ public class RemoteApiChat implements LlmChatClient {
     /** 薄委托：SSE 消费循环见 {@link RemoteApiStreamParser#processRawHttpStream}。 */
     void processRawHttpStream(InputStream input, BlockingQueue<StreamResponse> streamChan,
                               boolean rawPath) {
-        streamOps.processRawHttpStream(input, streamChan, rawPath);
+        streamParser.processRawHttpStream(input, streamChan, rawPath);
     }
 
     /** 薄委托：delta 逐块产出顺序见 {@link RemoteApiStreamParser#processStreamDelta}。 */
     void processStreamDelta(JsonNode choice, OpenAiStreamState state,
                             BlockingQueue<StreamResponse> streamChan, String reasoningContent)
             throws InterruptedException {
-        streamOps.processStreamDelta(choice, state, streamChan, reasoningContent);
+        streamParser.processStreamDelta(choice, state, streamChan, reasoningContent);
     }
 
     /** 薄委托：见 {@link RemoteApiStreamParser#applyStreamToolCallMetadata}。 */
     void applyStreamToolCallMetadata(JsonNode chunk, OpenAiStreamState state) {
-        streamOps.applyStreamToolCallMetadata(chunk, state);
+        streamParser.applyStreamToolCallMetadata(chunk, state);
     }
     /** 薄委托：见 {@link RemoteApiResponseParser#parseCompletionResponse}。 */
     ChatResponse parseCompletionResponse(JsonNode resp) {
-        return responseOps.parseCompletionResponse(resp);
+        return responseParser.parseCompletionResponse(resp);
     }
 
     /** 薄委托：见 {@link RemoteApiResponseParser#applyCompletionToolCallMetadata}。 */
     void applyCompletionToolCallMetadata(JsonNode body, ChatResponse result) {
-        responseOps.applyCompletionToolCallMetadata(body, result);
+        responseParser.applyCompletionToolCallMetadata(body, result);
     }
 
     /** 薄委托：见 {@link RemoteApiResponseParser#removeThinkingContent}。 */

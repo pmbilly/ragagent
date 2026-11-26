@@ -89,7 +89,7 @@ public class DefaultWikiPageService implements WikiPageService {
     final WikiPageLinkService linkService;
 
     /** 修订/问题域协作者(构造期装配;只存 service 引用,调用期才解引)。 */
-    final WikiPageRevisionService revisionOps;
+    final WikiPageRevisionService revisionService;
 
     /** 页面域协作者(构造期装配;只存 service 引用,调用期才解引)。 */
     final WikiFolderService folderSupport;
@@ -109,7 +109,7 @@ public class DefaultWikiPageService implements WikiPageService {
         this.chunkCleaner = chunkCleaner;
         this.pendingOps = pendingOps;
         this.activeFlag = activeFlag;
-        this.revisionOps = new WikiPageRevisionService(this);
+        this.revisionService = new WikiPageRevisionService(this);
         this.linkService = linkService;
         this.folderSupport = new WikiFolderService(folderRepo, repo);
         this.linkRepair = new WikiPageLinkRepair(repo);
@@ -209,7 +209,7 @@ public class DefaultWikiPageService implements WikiPageService {
             // 且更新失败时不会留下半份快照
             repo.updateWithRevision(existing, WikiPageRevisionService.revisionFromPage(prev));
             // 限制单页历史；尽力而为——剪枝失败只意味着多占一点存储，直到下次内容变更
-            revisionOps.pruneRevisions(existing.getId(), existing.getVersion());
+            revisionService.pruneRevisions(existing.getId(), existing.getVersion());
         } else {
             // 没有用户可见的变化——持久化记账字段但保留 version，
             // 让下游消费方能依赖它
@@ -277,7 +277,7 @@ public class DefaultWikiPageService implements WikiPageService {
 
         repo.delete(kbId, slug);
 
-        revisionOps.deletePageRevisions(page);
+        revisionService.deletePageRevisions(page);
 
         deleteChunkForPage(page);
     }
@@ -662,32 +662,32 @@ public class DefaultWikiPageService implements WikiPageService {
     @Override
     public WikiPageRevisionListResponse listRevisions(String kbId, String slug, int limit,
                                                      int offset) {
-        return revisionOps.listRevisions(kbId, slug, limit, offset);
+        return revisionService.listRevisions(kbId, slug, limit, offset);
     }
 
     @Override
     public WikiPageRevision getRevision(String kbId, String slug, int version) {
-        return revisionOps.getRevision(kbId, slug, version);
+        return revisionService.getRevision(kbId, slug, version);
     }
 
     @Override
     public WikiPage revertPageToVersion(String kbId, String slug, int version) {
-        return revisionOps.revertPageToVersion(kbId, slug, version);
+        return revisionService.revertPageToVersion(kbId, slug, version);
     }
 
     @Override
     public WikiPageIssue createIssue(WikiPageIssue issue) {
-        return revisionOps.createIssue(issue);
+        return revisionService.createIssue(issue);
     }
 
     @Override
     public List<WikiPageIssue> listIssues(String kbId, String slug, String status) {
-        return revisionOps.listIssues(kbId, slug, status);
+        return revisionService.listIssues(kbId, slug, status);
     }
 
     @Override
     public void updateIssueStatus(String issueId, String status) {
-        revisionOps.updateIssueStatus(issueId, status);
+        revisionService.updateIssueStatus(issueId, status);
     }
 
     // ── 链接维护:实现随协作者(WikiPageLinkService) ──

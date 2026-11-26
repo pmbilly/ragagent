@@ -76,7 +76,7 @@ public class McpServiceController {
     final ModelRuntime modelRuntime;
 
     /** 使用说明生成协作者。 */
-    final McpUsageInstructionsGenerator usageOps;
+    final McpUsageInstructionsGenerator usageGenerator;
 
     public McpServiceController(McpServiceManagement mcpServiceService,
                                 McpMetadataService mcpMetadataService,
@@ -90,7 +90,7 @@ public class McpServiceController {
         this.ssrfGuard = ssrfGuard;
         this.modelCatalog = modelCatalog;
         this.modelRuntime = modelRuntime;
-        this.usageOps = new McpUsageInstructionsGenerator(mcpServiceService, mcpMetadataService,
+        this.usageGenerator = new McpUsageInstructionsGenerator(mcpServiceService, mcpMetadataService,
                 mcpToolApprovalService, modelCatalog, modelRuntime);
     }
 
@@ -191,7 +191,7 @@ public class McpServiceController {
     @PostMapping("/{id}/usage-instructions/generate")
     public ResponseEntity<Map<String, String>> generateMCPUsageInstructions(@PathVariable("id") String id,
                                                           @RequestBody(required = false) JsonNode body) {
-        return usageOps.generateMCPUsageInstructions(id, body);
+        return usageGenerator.generateMCPUsageInstructions(id, body);
     }
 
     /** 薄委托：见 {@link McpUsageInstructionsGenerator#mcpUsageExcerpt}。 */

@@ -105,9 +105,9 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
     final FeishuTransport transport;
 
     /** wiki 树协议客户端（组合，无回引：ops 直用 transport）。 */
-    private final FeishuWikiTreeClient treeOps;
+    private final FeishuWikiTreeClient wikiTreeClient;
     /** 云盘协议客户端（组合，无回引：ops 直用 transport）。 */
-    private final FeishuDriveClient driveOps;
+    private final FeishuDriveClient driveClient;
 
 
 
@@ -129,8 +129,8 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
         this.location = location;
         this.httpClient = httpClient;
         this.transport = new FeishuTransport(appId, appSecret, baseUrl, httpClient);
-        this.treeOps = new FeishuWikiTreeClient(transport);
-        this.driveOps = new FeishuDriveClient(transport);
+        this.wikiTreeClient = new FeishuWikiTreeClient(transport);
+        this.driveClient = new FeishuDriveClient(transport);
     }
 
     public String baseUrl() {
@@ -168,39 +168,39 @@ public class FeishuClient implements DocxMarkdown.SheetReader {
     // ── wiki 树 / 云盘（实现随协议客户端，本类只做组合转发） ──
 
     public List<WikiSpace> listWikiSpaces() {
-        return treeOps.listWikiSpaces();
+        return wikiTreeClient.listWikiSpaces();
     }
 
     public List<WikiNode> listWikiNodes(String spaceId, String parentNodeToken) {
-        return treeOps.listWikiNodes(spaceId, parentNodeToken);
+        return wikiTreeClient.listWikiNodes(spaceId, parentNodeToken);
     }
 
     public WikiNode getWikiNode(String spaceId, String nodeToken) {
-        return treeOps.getWikiNode(spaceId, nodeToken);
+        return wikiTreeClient.getWikiNode(spaceId, nodeToken);
     }
 
     public List<WikiNode> listAllWikiNodesRecursive(String spaceId) {
-        return treeOps.listAllWikiNodesRecursive(spaceId);
+        return wikiTreeClient.listAllWikiNodesRecursive(spaceId);
     }
 
     public List<WikiNode> listWikiNodesRecursiveFrom(String spaceId, String nodeToken) {
-        return treeOps.listWikiNodesRecursiveFrom(spaceId, nodeToken);
+        return wikiTreeClient.listWikiNodesRecursiveFrom(spaceId, nodeToken);
     }
 
     public DriveFilePage listDriveFiles(String folderToken, String pageToken) {
-        return driveOps.listDriveFiles(folderToken, pageToken);
+        return driveClient.listDriveFiles(folderToken, pageToken);
     }
 
     public DriveFolderMetaResponse getDriveFolderMeta(String folderToken) {
-        return driveOps.getDriveFolderMeta(folderToken);
+        return driveClient.getDriveFolderMeta(folderToken);
     }
 
     public List<DriveFile> listDriveFilesAllPages(String folderToken) {
-        return driveOps.listDriveFilesAllPages(folderToken);
+        return driveClient.listDriveFilesAllPages(folderToken);
     }
 
     public List<DriveFile> listDriveFilesRecursiveFrom(String folderToken) {
-        return driveOps.listDriveFilesRecursiveFrom(folderToken);
+        return driveClient.listDriveFilesRecursiveFrom(folderToken);
     }
 
     // 认证
