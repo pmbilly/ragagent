@@ -257,6 +257,8 @@ public final class QaTurnExecutor {
             log.info("Using effective tenant {} for shared agent (model/KB/MCP)",
                     reqCtx.effectiveTenantId);
         }
+        // 请求线程上捕获错误文案语言（启动虚拟线程之前）；异步线程显式闭包捕获，无 ThreadLocal 传递
+        final Locale errorLocale = sseOrchestrator.resolveErrorLocale();
         Thread.Builder.OfVirtual runner = Thread.ofVirtual();
         runner.start(() -> TenantScope.run(requestTenant, () -> {
             streamCtx.runner = Thread.currentThread();
@@ -288,7 +290,7 @@ public final class QaTurnExecutor {
                 // 错误文案取 wireText：**带** "error code: N, error message: M" 前缀，
                 // 前缀本身是契约（见 docs/known-issues/09-e2e-observations.md 的记录），
                 // 不要剥成裸 message；只需保证不吐 Java 异常类名。
-                errData.setError(BizException.wireText(serviceErr));
+                errData.setError(sseOrchestrator.wireText(serviceErr, errorLocale));
                 errData.setStage(mode == QaMode.NORMAL ? "knowledge_qa_execution" : "agent_execution");
                 errData.setSessionId(sessionId);
                 errEvt.setData(errData);

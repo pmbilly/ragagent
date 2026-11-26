@@ -5,12 +5,15 @@ import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.AgentToolCall;
 import com.ragagent.agentengine.api.AgentToolCallData;
 import com.ragagent.agentengine.api.AgentToolResultData;
+import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.event.EventBusFactory;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.web.SseSink;
+import com.ragagent.framework.web.error.ErrorLocaleResolver;
 import com.ragagent.llm.api.ResponseType;
 import com.ragagent.llm.api.ToolResult;
 import com.ragagent.modelruntime.stream.LiveRunExistsException;
@@ -30,12 +33,17 @@ import com.ragagent.session.service.TurnMessageHandle;
 import com.ragagent.session.service.sse.SseFrameSink;
 import com.ragagent.session.service.sse.StreamEventEmitter;
 import com.ragagent.storage.support.StreamRewriter;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -51,8 +59,7 @@ import org.springframework.stereotype.Component;
 @Component
 public final class QaSseOrchestrator {
 
-    private static final org.slf4j.Logger log =
-            org.slf4j.LoggerFactory.getLogger(QaSseOrchestrator.class);
+    private static final Logger log = LoggerFactory.getLogger(QaSseOrchestrator.class);
 
     /** STOP 兜底窗口：执行体未在此时限内收尾则强制提交 CANCELLED。 */
     private static final long STOP_FALLBACK_MILLIS = 3000L;
@@ -67,6 +74,11 @@ public final class QaSseOrchestrator {
     /** 每轮一个独立总线（生命周期随轮次）；经工厂端口创建，不 new 实现类。 */
     private final EventBusFactory eventBusFactory;
 
+    /** 用户侧 SSE 错误文案的渲染能力与请求语言解析（错误边界专用；null=旧文案直通）。
+     *  经 optional setter 注入：构造器保持原 7 参（构造器参数预算只许减，不新增 ≥8 参形态）。 */
+    private ErrorMessageRenderer errorRenderer;
+    private ErrorLocaleResolver errorLocaleResolver;
+
     public QaSseOrchestrator(StreamManager streamManager, StreamEventEmitter emitter, SessionService sessionService, MessageService messageService, SseFrameSink sseFrameWriter, QaTurnFinalizer turnFinalizer, EventBusFactory eventBusFactory) {
         this.streamManager = streamManager;
         this.emitter = emitter;
@@ -75,6 +87,44 @@ public final class QaSseOrchestrator {
         this.sseFrameWriter = sseFrameWriter;
         this.turnFinalizer = turnFinalizer;
         this.eventBusFactory = eventBusFactory;
+    }
+
+    @Autowired(required = false)
+    void setErrorRenderer(ErrorMessageRenderer errorRenderer) {
+        this.errorRenderer = errorRenderer;
+    }
+
+    @Autowired(required = false)
+    void setErrorLocaleResolver(ErrorLocaleResolver errorLocaleResolver) {
+        this.errorLocaleResolver = errorLocaleResolver;
+    }
+
+    /**
+     * 在**请求线程**上捕获错误文案语言（须在启动虚拟线程之前调用；异步收尾无请求
+     * 上下文时返回 null → 调用方按 en-US 或旧文案兜底）。这里不用 ThreadLocal 传递：
+     * 渲染方法显式收 Locale，虚拟线程直接闭包捕获，天然无泄漏面。
+     */
+    public Locale resolveErrorLocale() {
+        if (errorLocaleResolver == null) {
+            return null;
+        }
+        if (!(org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes attrs)) {
+            return null;
+        }
+        HttpServletRequest request = attrs.getRequest();
+        return request == null ? null : errorLocaleResolver.resolve(request);
+    }
+
+    /**
+     * 用户侧 SSE 错误文案：带业务码的异常按 locale 渲染（保留 wire 前缀契约），
+     * 其余异常走旧 static wireText 口径。errorLocale 传 null 按默认语言（en-US）渲染。
+     */
+    public String wireText(Throwable err, Locale locale) {
+        if (errorRenderer == null) {
+            return BizException.wireText(err);
+        }
+        return errorRenderer.wireText(err, locale == null ? Locale.forLanguageTag("en-US") : locale);
     }
 
     public SseStreamContext setupSSEStream(QaRequestContext reqCtx, boolean generateTitle, QaMode mode) {

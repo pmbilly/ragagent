@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.jsonbind.ToolJson;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -29,19 +29,20 @@ public final class JsonBodies {
      */
     public static JsonNode bindObject(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.badRequest(JsonBodyErrors.EMPTY_BODY));
+            throw new BizException(AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400));
         }
         JsonNode node;
         try {
             node = MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
+            // Jackson 原文进日志；用户文案是稳定业务码模板
+            throw new BizException(AppError.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400));
         }
         if (node == null) {
             node = MAPPER.createObjectNode();
         }
         if (!node.isObject()) {
-            throw new BizException(AppError.badRequest(ToolJson.expectedObjectMessage(node)));
+            throw new BizException(AppError.of(FrameworkCode.JSON_EXPECTED_OBJECT, 400));
         }
         return node;
     }

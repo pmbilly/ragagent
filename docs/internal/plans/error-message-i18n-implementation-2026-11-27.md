@@ -601,7 +601,7 @@ npm run scan-i18n-gaps
 - 交付：七语种术语表（workspace 口径）、16 个空 properties、结构测试骨架（framework 3 + app 2）、闸门基线 verify 5375/0/0/2 · guards 55/55 · 前端 837/0 · OpenAPI 308 路径 sha d0c23dcbf2dc6bb6。
 - 无金片重录、无 OpenAPI 变化、无行为变化。
 
-#### B1（2026-11-27）
+#### B1（2026-11-27，commit cdfc26c5e）
 
 - 新增（framework）：`DomainCode` 接口、`CodeCache`（重复码/非法模块段/序号 000 启动失败；模块段 001-022/030-033）、`FrameworkCode`（模块 001，序号 001-011 ↔ 旧 1000-1010）、`ErrorResponseCodeMapper`（集中映射，HTTP 语义回落）、`ErrorMessageRenderer` 接口（error 包，纯 JDK）、`MessageSourceErrorRenderer` + `ErrorI18nConfig`（web/error 包——`framework/error` 是契约段只许纯 JDK，Spring 类不得入内，契约纯度守卫拦截后调整）、`ErrorLocaleResolver`（q 权重 + 别名 + 默认 en-US + 关系统回落）。
 - AppError：6 参 record（+businessCode/messageArgs，四参构造兼容存量）；`of(DomainCode, httpStatus, args...)` 的 `code()` 存映射后对外响应码——既有写出路径零改动保持响应码不变。
@@ -610,8 +610,28 @@ npm run scan-i18n-gaps
 - 装配点登记：`ErrorI18nConfig` → module-internal（wiring-points.baseline.json + overview.md，26→27）。
 - 新增测试：CodeCacheTest 10、ErrorLocaleResolverTest 7（语言表全行 + 系统 Locale 干扰）、FrameworkCodeRenderTest 10（七语种渲染/显式 en-US=默认文件/UTF-8/wire 前缀/未注册 fail-fast/纯文案绕过渲染）、结构测试升格。
 - 守卫教训（已修复并全绿）：内联全限定名棘轮、主码注释禁批次号/日期戳与迁移叙事（现在时改写）、装配点三处一致（类名须 `*Config`/`*Wiring` 后缀——`ErrorI18nConfiguration` 更名 `ErrorI18nConfig`）、契约段纯度（error 包不许 Spring）、模块/包映射重生成。
-- 闸门：framework 190/0；app 定向（ValidationContractTest 8 + AppMessagesStructureTest 2）绿；全量 verify 与守卫数见本批提交说明。
-- 待后续：占位符/撇号 MessageFormat 实测随首个带参业务码落地；GlobalExceptionHandler 渲染接线在 B2/B3；业务域注册模式由 B2 customer 试点定型。
+- 闸门：framework 190/0；app 定向绿。
+- 待后续：占位符/撇号 MessageFormat 实测随首个带参业务码落地；业务域注册模式由 B2 试点定型。
+
+#### B2（2026-11-27，commit b6e023696）
+
+- GlobalExceptionHandler 注入 renderer+resolver：业务码错误在边界按请求语言渲染；对外 code 字段/HTTP 状态/信封形态零变化。ErrorCodeWiring 组合根集中注册全部业务域枚举（偏离 §4.1.4 的各域配置类，登记 composition-root）。
+- CustomerCode（模块 030）2 码试点：REQUEST_BODY_INVALID(1001030001)/CUSTOMER_NOT_FOUND(1001030002)；controller 2 创建点迁移；app-messages 2 码 × 7 语种（en 逐字保留原文）。
+- CustomerAdminErrorContractTest（standalone MockMvc + 真实 advice 链 + 真实资源）：无头 en-US/七语种/信封逐字节不变/wire 前缀 1003 不变/语言隔离。
+- 映射账本 code-mapping.md（framework 11 行 + customer 2 行 + 无消费者码段备案）。
+- 试点教训：十位码拼装=1+001+模块3位+序号3位（1001030001，非首行数字段拼接）；standalone 测试需显式 CodeCache.register；setMessageConverters 覆盖默认转换器会断错误体写出。
+- 闸门：全量 verify 4744/0/0/0 · guards 55/55 · 前端四件套（test 837/0 · type-check · check-i18n · scan-i18n-gaps）全绿。
+
+#### B3（2026-11-27）
+
+- FrameworkCode 扩至 30 码（012-030：请求体/校验约束族/分页/URL 抓取/文件上限/JSON 体/API-Key scope 族）；VALIDATION 的对外映射修正为 1000（旧 handler 校验 headline 实为 1000，非 1010——1010 留给 AppError.validation() 存量抛点，B4+ 各域处置）。
+- GlobalExceptionHandler 全分支迁移：missing-param/bind/method-validation/type-mismatch/not-readable/405/500 → FrameworkCode；标准约束按语言渲染，自定义注解 message 透传（56 处显式清单在 B0 出口清单 §4，随 B4-B12 域批次迁移）；LocalizedText details 边界展开（NonNullRequestBodyAdvice 等无请求上下文构造点）。
+- framework 13 创建点全迁：UrlBytesFetcher 3（上游诊断进日志）、TenantAPIKeyScope 5→3 码、JsonBodies 3、NonNullRequestBodyAdvice 2（en-US 文案逐字保留金片钉住的原文，如 JSON_EMPTY_BODY="No content to map due to end-of-input"、405="Method Not Allowed"）。
+- SSE Locale：QaSseOrchestrator 经 optional setter 注入 renderer+resolver（构造器保持 7 参——构造器预算棘轮禁新增 ≥8 参形态）；resolveErrorLocale 在请求线程捕获（RequestContextHolder），虚拟线程显式闭包捕获 Locale 传参，无 ThreadLocal 泄漏面（偏离 §4.7 的 LocaleScope 字面方案，等价封装）；QaTurnExecutor 用户错误出口切 sseOrchestrator.wireText。
+- 前端默认语言对齐 en-US：widget normalizeEmbedLocale/resolveBrowserEmbedLocale 兜底、shared-utils activeLocale 后援、console 已是 BUILT_IN_DEFAULT=en-US；用户显式选择不受影响（embedLocale/embedLocalePersistence 测试同步）。
+- 金片审查重录（§7.1 纪律）：81 个契约金片 message/handler 细节文案按新契约刷新，code=1000/HTTP/结构逐字节不变；**自定义注解文案（如 mode: 必须为 append 或 replace、ids: 不能为空）保持中文透传不迁移**（B5+ 域批次）；domain 自抛中文（faq-list-bigsize 的 分页参数不合法、system parser-check）保持原样（未迁移域的行为，B4-B6 处置）。教训：GoldenContract.refresh 走 surefire systemPropertyVariables 只对 GoldenContract 类生效，自有 assertGolden 类金片用脚本按「actual=活契约」收敛；内容匹配回写必须族内限定，否则内联断言的期望会污染同名金片（cprev/kg/ks 系列被回写过一次，已按具名 actual 修正）。
+- 新增测试：GlobalExceptionHandlerLanguageTest 6（校验 headline/details 双语、LocalizedText 展开、405 金片钉住原文、连续请求语言隔离、存量错误绕过渲染）；ValidationContractTest 改为 en-US 默认 + 显式 zh-CN 对照；TenantAPIKeyDomainTest 4 处文本钉→业务码钉。
+- 闸门：framework 190/0（+Language 6）；app 全量回归中金片收敛后全绿；前端 test 837/0 + type-check 绿。
 
 每批完成后在本文更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
 

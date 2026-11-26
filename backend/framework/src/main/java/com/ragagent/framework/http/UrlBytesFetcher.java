@@ -2,6 +2,7 @@ package com.ragagent.framework.http;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.storage.config.UploadLimits;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -9,6 +10,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.function.Consumer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * URL → 字节的**统一抓取**：知识库 URL 导入与数据源同步共用一份口径。
@@ -22,6 +25,8 @@ import java.util.function.Consumer;
  * 后台同步/队列没有 controller ⇒ 自己传 {@code ssrfGuard::validateURLForSSRF}。</p>
  */
 public final class UrlBytesFetcher {
+
+    private static final Logger log = LoggerFactory.getLogger(UrlBytesFetcher.class);
 
     private UrlBytesFetcher() {
     }
@@ -66,18 +71,20 @@ public final class UrlBytesFetcher {
                     .build();
             var resp = client.send(req, HttpResponse.BodyHandlers.ofByteArray());
             if (resp.statusCode() / 100 != 2) {
-                throw new BizException(AppError.badRequest("failed to fetch URL: HTTP " + resp.statusCode()));
+                throw new BizException(AppError.of(FrameworkCode.URL_FETCH_FAILED, 400, resp.statusCode()));
             }
             body = resp.body();
             contentType = resp.headers().firstValue("Content-Type").orElse("");
         } catch (BizException e) {
             throw e;
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest("failed to fetch URL: " + e.getMessage()));
+            // 上游连接级诊断只进日志；用户文案是稳定业务码模板
+            log.warn("URL fetch failed: {}", url, e);
+            throw new BizException(AppError.of(FrameworkCode.URL_FETCH_UNREACHABLE, 400));
         }
         if (body.length > UploadLimits.maxFileSizeBytes()) {
-            throw new BizException(AppError.badRequest(
-                    String.format("文件大小不能超过%dMB", UploadLimits.maxFileSizeMb())));
+            throw new BizException(AppError.of(FrameworkCode.FILE_SIZE_LIMIT_EXCEEDED, 400,
+                    UploadLimits.maxFileSizeMb()));
         }
         return new FetchedUrl(body, contentType);
     }

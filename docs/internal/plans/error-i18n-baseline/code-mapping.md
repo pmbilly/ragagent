@@ -23,7 +23,8 @@
 | 1007 | 内部错误 | FrameworkCode.INTERNAL_SERVER | 1001001008 | 500 | catch-all 500 | 45 | 同上 | mapped |
 | 1008 | 服务不可用 | FrameworkCode.SERVICE_UNAVAILABLE | 1001001009 | 503 | 503 面 | — | 同上 | mapped |
 | 1009 | 超时 | FrameworkCode.TIMEOUT | 1001001010 | — | — | — | 未迁移业务抛点（B8/B9 处置） | mapped |
-| 1010 | 参数校验失败 | FrameworkCode.VALIDATION | 1001001011 | 400 | Validation 面 | 76 | B3 迁移 Validation 时接线 | mapped |
+| 1000（校验 headline 专用） | 通用参数校验失败 headline | FrameworkCode.VALIDATION | 1001001011 | 400 | Validation 面 | 76 | B3 迁移 Validation 时接线；对外码保持 1000 | mapped |
+| 1010 | AppError.validation() 专用码（auth apikey 等存量抛点） | （待各域在 B4+ 分配自有码，旧 1010 保持直通） | — | 400 | auth apikey | 76 | 各域迁移时逐点处置 | pending |
 
 注：B1-B2 的 framework 行是「码已注册 + 映射在册」；GlobalExceptionHandler 的通用分支（校验/400/405/500）
 改为消费 FrameworkCode 在 B3 完成。B14 前所有对外响应码保持旧值。

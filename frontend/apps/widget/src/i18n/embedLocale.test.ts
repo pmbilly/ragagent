@@ -166,18 +166,18 @@ test('locale-specific translations match expected strings for missing keys', () 
   assert.equal(ruCommon.close, 'Закрыть')
 })
 
-test('normalizeEmbedLocale maps tags accurately with fallback to zh-CN', () => {
+test('normalizeEmbedLocale maps tags accurately with fallback to en-US', () => {
   assert.equal(normalizeEmbedLocale('zh-CN'), 'zh-CN')
   assert.equal(normalizeEmbedLocale('zh'), 'zh-CN')
   assert.equal(normalizeEmbedLocale('ZH-cn'), 'zh-CN')
   assert.equal(normalizeEmbedLocale('en-US'), 'en-US')
   assert.equal(normalizeEmbedLocale('en'), 'en-US')
   assert.equal(normalizeEmbedLocale('EN-gb'), 'en-US')
-  // 已下线的语言回落到兜底 zh-CN
-  assert.equal(normalizeEmbedLocale('ja-JP'), 'zh-CN')
-  assert.equal(normalizeEmbedLocale('ko'), 'zh-CN')
+  // 已下线的语言回落到兜底 en-US
+  assert.equal(normalizeEmbedLocale('ja-JP'), 'en-US')
+  assert.equal(normalizeEmbedLocale('ko'), 'en-US')
   assert.equal(normalizeEmbedLocale('ru-RU'), 'ru-RU')
   assert.equal(normalizeEmbedLocale('ru'), 'ru-RU')
-  assert.equal(normalizeEmbedLocale('unknown-locale'), 'zh-CN')
-  assert.equal(normalizeEmbedLocale('   '), 'zh-CN')
+  assert.equal(normalizeEmbedLocale('unknown-locale'), 'en-US')
+  assert.equal(normalizeEmbedLocale('   '), 'en-US')
 })

@@ -89,8 +89,8 @@ test('宿主页面语言：严格归一化（认不出返回 null）+ 从 hostLo
   assert.equal(mod.matchEmbedLocale('EN-us'), 'en-US')
   assert.equal(mod.matchEmbedLocale('de-DE'), null)
   assert.equal(mod.matchEmbedLocale(''), null)
-  // 宽容归一化仍保留旧语义（认不出 → zh-CN）
-  assert.equal(mod.normalizeEmbedLocale('de-DE'), 'zh-CN')
+  // 宽容归一化：认不出 → en-US
+  assert.equal(mod.normalizeEmbedLocale('de-DE'), 'en-US')
 
   assert.equal(mod.readHostPageLocaleFromUrl(), 'zh-CN')
   installStubs('', 'en-US')

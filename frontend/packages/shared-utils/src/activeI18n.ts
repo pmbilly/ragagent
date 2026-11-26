@@ -39,8 +39,8 @@ export function activeLocale(): string {
   const value = (locale as { value?: string } | undefined)?.value
   if (value) return value
   try {
-    return localStorage.getItem('locale') || 'zh-CN'
+    return localStorage.getItem('locale') || 'en-US'
   } catch {
-    return 'zh-CN'
+    return 'en-US'
   }
 }

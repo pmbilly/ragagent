@@ -2,6 +2,8 @@ package com.ragagent.framework.web;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import java.lang.reflect.Type;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpInputMessage;
@@ -34,7 +36,8 @@ public class NonNullRequestBodyAdvice implements RequestBodyAdvice {
     public Object afterBodyRead(Object body, HttpInputMessage inputMessage, MethodParameter parameter,
             Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
         if (body == null && parameter.hasParameterAnnotation(NonNullBody.class)) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("请求体不能为空"));
+            throw new BizException(AppError.of(FrameworkCode.VALIDATION, 400)
+                    .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY)));
         }
         return body;
     }
@@ -43,7 +46,8 @@ public class NonNullRequestBodyAdvice implements RequestBodyAdvice {
     public Object handleEmptyBody(Object body, HttpInputMessage inputMessage, MethodParameter parameter,
             Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
         if (parameter.hasParameterAnnotation(RejectEmptyBody.class)) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("请求体不能为空"));
+            throw new BizException(AppError.of(FrameworkCode.VALIDATION, 400)
+                    .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY)));
         }
         return body;
     }

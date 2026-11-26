@@ -2,6 +2,7 @@ package com.ragagent.framework.tenant;
 
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -163,7 +164,7 @@ public final class TenantAPIKeyScope {
             return;
         }
         if (kbIds != null && !kbIds.isEmpty() && !scope.allowsKnowledgeBases(kbIds)) {
-            throw BizException.forbidden("API key scope does not allow one or more knowledge bases");
+            throw BizException.of(FrameworkCode.API_KEY_SCOPE_KB_DENIED, 403);
         }
     }
 
@@ -179,11 +180,10 @@ public final class TenantAPIKeyScope {
             return;
         }
         if (knowledgeIds != null && !knowledgeIds.isEmpty()) {
-            throw BizException.forbidden(
-                    "API key scope does not allow knowledge_ids without a verified knowledge base");
+            throw BizException.of(FrameworkCode.API_KEY_SCOPE_KB_REQUIRED, 403);
         }
         if (kbIds != null && !kbIds.isEmpty() && !scope.allowsKnowledgeBases(kbIds)) {
-            throw BizException.forbidden("API key scope does not allow one or more knowledge bases");
+            throw BizException.of(FrameworkCode.API_KEY_SCOPE_KB_DENIED, 403);
         }
     }
 
@@ -196,8 +196,7 @@ public final class TenantAPIKeyScope {
             return;
         }
         if (tagIds != null && !tagIds.isEmpty()) {
-            throw BizException.forbidden(
-                    "API key scope does not allow tag_ids without a verified knowledge base");
+            throw BizException.of(FrameworkCode.API_KEY_SCOPE_TAG_REQUIRED, 403);
         }
     }
 
@@ -215,7 +214,7 @@ public final class TenantAPIKeyScope {
         }
         if (requestedKbIds != null && !requestedKbIds.isEmpty()) {
             if (!scope.allowsKnowledgeBases(requestedKbIds)) {
-                throw BizException.forbidden("API key scope does not allow one or more knowledge bases");
+                throw BizException.of(FrameworkCode.API_KEY_SCOPE_KB_DENIED, 403);
             }
             return resolvedKbIds;
         }

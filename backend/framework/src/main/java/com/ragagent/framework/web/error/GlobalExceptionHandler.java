@@ -2,13 +2,16 @@ package com.ragagent.framework.web.error;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.error.ErrorMessageRenderer;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResultMarkers;
 import com.ragagent.framework.web.PageParams;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -25,9 +28,13 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * 未标注 {@code @ApiResult} 的存量控制器由 {@code ApiResultMarkers} 分派为
  * {@code {"error": {code, message, details}}}——清单只许减（见 check-api-envelope）。
  *
+ * <p>带业务码的错误在写出边界按请求语言渲染（{@code code_<业务码>} → MessageSource）；
+ * 纯文案错误（存量 BizException 与本处理器旧构造）原样透出。响应 {@code code} 字段
+ * 存集中映射后的对外响应码，客户端按数值分支的行为不受迁移影响。</p>
+ *
  * <p>分派依据是 {@link ApiResultMarkers#isActive} 读的请求属性（由 {@code ApiResultInterceptor}
  * 在门禁之前打标）。有一种形态**无论哪种控制器都保持原样**：未映射路径的 404
- * {@code text/plain "404 page not found"} —— 它没有 Handler，打不上标。</p>
+ * {@code text/plain "404 page not found"} —— 它没有 Handler，打不上标，且属协议文本不翻译。</p>
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -44,13 +51,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Object> handleBiz(BizException ex, HttpServletRequest req) {
-        AppError e = ex.appError();
-        if (e.hasBusinessCode()) {
-            // 业务码错误在边界按请求语言渲染；对外 code 字段保持映射后的响应码不变
-            Locale locale = localeResolver.resolve(req);
-            e = e.withRenderedMessage(renderer.render(e, locale));
-        }
-        return respond(e, req);
+        return respond(ex.appError(), req);
     }
 
     /**
@@ -75,34 +76,34 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleMissingParam(
             org.springframework.web.bind.MissingServletRequestParameterException ex,
             HttpServletRequest req) {
-        AppError e = new AppError(ErrorCode.BAD_REQUEST.value(), "请求参数不合法",
-                "缺少必填参数: " + ex.getParameterName(), 400);
+        AppError e = AppError.of(FrameworkCode.VALIDATION, 400)
+                .withDetails(LocalizedText.of(FrameworkCode.MISSING_REQUEST_PARAM, ex.getParameterName()));
         return respond(e, req);
     }
 
-    // ── 参数校验异常 → 400 信封（details 为字段级中文文案，多条 "\n" 连接）──
+    // ── 参数校验异常 → 400 信封（details 为字段级文案，多条 "\n" 连接）──
 
     /** 请求体约束校验失败（@Valid DTO）与 @ModelAttribute 绑定失败。 */
     @ExceptionHandler(org.springframework.validation.BindException.class)
     public ResponseEntity<Object> handleBind(org.springframework.validation.BindException ex,
             HttpServletRequest req) {
+        Locale locale = localeResolver.resolve(req);
         boolean pagination = ex.getTarget() instanceof PageParams
                 || ex.getBindingResult().getFieldErrors().stream()
                         .allMatch(fe -> "page".equals(fe.getField()) || "pageSize".equals(fe.getField())
                                 || "page_size".equals(fe.getField()));
-        java.util.List<String> lines = new java.util.ArrayList<>();
+        List<String> lines = new ArrayList<>();
         for (org.springframework.validation.FieldError fe : ex.getBindingResult().getFieldErrors()) {
-            String msg = translateConstraint(fe);
+            String msg = constraintText(fe, locale);
             // 校验注解已给出 "field: 说明" 完整文案时直接使用（字段名取线格式键名）
             lines.add(msg.matches("^[a-z][A-Za-z0-9_]*: .*") ? msg : fe.getField() + ": " + msg);
         }
         if (lines.isEmpty()) {
-            lines.add("请求参数不合法");
+            lines.add(renderer.render(FrameworkCode.VALIDATION.code(), locale));
         }
         java.util.Collections.sort(lines); // 校验器不保证字段顺序，多行 details 取字典序（确定性）
-        AppError e = new AppError(ErrorCode.BAD_REQUEST.value(),
-                pagination ? "分页参数不合法" : "请求参数不合法",
-                String.join("\n", lines), 400);
+        AppError e = AppError.of(pagination ? FrameworkCode.PAGINATION_INVALID : FrameworkCode.VALIDATION, 400)
+                .withDetails(String.join("\n", lines));
         return respond(e, req);
     }
 
@@ -111,18 +112,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleMethodValidation(
             org.springframework.web.method.annotation.HandlerMethodValidationException ex,
             HttpServletRequest req) {
-        java.util.List<String> lines = new java.util.ArrayList<>();
+        Locale locale = localeResolver.resolve(req);
+        List<String> lines = new ArrayList<>();
         ex.getAllValidationResults().forEach(r ->
                 r.getResolvableErrors().forEach(err -> {
-                    String msg = translateMessage(err.getDefaultMessage());
+                    String msg = constraintMessage(err.getDefaultMessage(), locale);
                     lines.add(msg.matches("^[a-z][A-Za-z0-9_]*: .*") ? msg : extractField(err) + ": " + msg);
                 }));
         java.util.Collections.sort(lines); // 与 handleBind 同款：多行 details 取字典序（确定性）
         if (lines.isEmpty()) {
-            lines.add("请求参数不合法");
+            lines.add(renderer.render(FrameworkCode.VALIDATION.code(), locale));
         }
-        AppError e = new AppError(ErrorCode.BAD_REQUEST.value(), "请求参数不合法",
-                String.join("\n", lines), 400);
+        AppError e = AppError.of(FrameworkCode.VALIDATION, 400)
+                .withDetails(String.join("\n", lines));
         return respond(e, req);
     }
 
@@ -131,11 +133,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleTypeMismatch(
             org.springframework.web.method.annotation.MethodArgumentTypeMismatchException ex,
             HttpServletRequest req) {
+        Locale locale = localeResolver.resolve(req);
         String name = ex.getName();
         boolean pagination = "page".equals(name) || "page_size".equals(name);
-        AppError e = new AppError(ErrorCode.BAD_REQUEST.value(),
-                pagination ? "分页参数不合法" : "请求参数不合法",
-                name + ": 类型不正确", 400);
+        AppError e = AppError.of(pagination ? FrameworkCode.PAGINATION_INVALID : FrameworkCode.VALIDATION, 400)
+                .withDetails(name + ": " + renderer.render(FrameworkCode.FIELD_TYPE_MISMATCH.code(), locale));
         return respond(e, req);
     }
 
@@ -144,59 +146,60 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleNotReadable(
             org.springframework.http.converter.HttpMessageNotReadableException ex,
             HttpServletRequest req) {
-        String details = "请求体格式不正确";
+        Locale locale = localeResolver.resolve(req);
+        String details = renderer.render(FrameworkCode.REQUEST_BODY_MALFORMED.code(), locale);
         Throwable cause = ex.getCause();
         if (ex.getMessage() != null && ex.getMessage().contains("Required request body")) {
-            details = "请求体不能为空";
+            details = renderer.render(FrameworkCode.REQUEST_BODY_EMPTY.code(), locale);
         } else if (cause instanceof com.fasterxml.jackson.databind.exc.MismatchedInputException mie
                 && !mie.getPath().isEmpty()) {
             String field = mie.getPath().get(mie.getPath().size() - 1).getFieldName();
             if (field != null) {
-                details = field + ": 类型不正确";
+                details = field + ": " + renderer.render(FrameworkCode.FIELD_TYPE_MISMATCH.code(), locale);
             }
         }
-        AppError e = new AppError(ErrorCode.BAD_REQUEST.value(), "请求参数不合法", details, 400);
+        AppError e = AppError.of(FrameworkCode.VALIDATION, 400).withDetails(details);
         return respond(e, req);
     }
 
-    /** 约束违规文案的中文归一：自定义消息原样，框架默认英文文案统一为固定中文措辞。 */
-    private String translateConstraint(org.springframework.validation.FieldError fe) {
-        String msg = fe.getDefaultMessage();
+    /**
+     * 约束文案按请求语言渲染：标准约束（空值/区间/上下限/正则/类型）走业务码；
+     * 自定义 message（注解 message 属性）原样透出——显式清单见
+     * {@code docs/internal/plans/error-i18n-baseline/README.md}。
+     */
+    private String constraintText(org.springframework.validation.FieldError fe, Locale locale) {
+        return constraintMessage(fe.getDefaultMessage(), locale);
+    }
+
+    private String constraintMessage(String msg, Locale locale) {
         if (msg == null) {
-            return "不合法";
+            return renderer.render(FrameworkCode.FIELD_INVALID.code(), locale);
         }
         if (msg.contains("type mismatch") || msg.contains("Failed to convert")
                 || msg.startsWith("Failed to convert")) {
-            return "类型不正确";
-        }
-        return translateMessage(msg);
-    }
-
-    private String translateMessage(String msg) {
-        if (msg == null) {
-            return "不合法";
+            return renderer.render(FrameworkCode.FIELD_TYPE_MISMATCH.code(), locale);
         }
         if (msg.contains("characters") && !msg.startsWith("size must be")) {
             return msg; // 自定义消息（如长度说明）原样保留
         }
         if (msg.equals("must not be blank") || msg.equals("must not be null") || msg.equals("must not be empty")) {
-            return "不能为空";
+            return renderer.render(FrameworkCode.FIELD_REQUIRED.code(), locale);
         }
         java.util.regex.Matcher m = java.util.regex.Pattern
                 .compile("must be greater than or equal to (\\d+)").matcher(msg);
         if (m.find()) {
-            return "必须不小于 " + m.group(1);
+            return renderer.render(FrameworkCode.FIELD_MIN_VALUE.code(), locale, m.group(1));
         }
         m = java.util.regex.Pattern.compile("must be less than or equal to (\\d+)").matcher(msg);
         if (m.find()) {
-            return "必须不大于 " + m.group(1);
+            return renderer.render(FrameworkCode.FIELD_MAX_VALUE.code(), locale, m.group(1));
         }
         m = java.util.regex.Pattern.compile("size must be between (\\d+) and (\\d+)").matcher(msg);
         if (m.find()) {
-            return "长度必须在 " + m.group(1) + "-" + m.group(2) + " 之间";
+            return renderer.render(FrameworkCode.FIELD_SIZE_RANGE.code(), locale, m.group(1), m.group(2));
         }
         if (msg.startsWith("must match")) {
-            return "格式不正确";
+            return renderer.render(FrameworkCode.FIELD_PATTERN_MISMATCH.code(), locale);
         }
         return msg;
     }
@@ -227,25 +230,34 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Object> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException ex, HttpServletRequest req) {
-        return respond(new AppError(ErrorCode.METHOD_NOT_ALLOWED.value(), "Method Not Allowed", null, 405), req);
+        return respond(AppError.of(FrameworkCode.METHOD_NOT_ALLOWED, 405), req);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleOther(Exception ex, HttpServletRequest req) {
         log.error("unhandled exception", ex);
-        AppError e = new AppError(ErrorCode.INTERNAL_SERVER.value(), "Internal server error", null, 500);
-        return respond(e, req);
+        return respond(AppError.of(FrameworkCode.INTERNAL_SERVER, 500), req);
     }
 
     /**
-     * 错误体形态分派：{@code @ApiResult} 路由 → 统一外壳
+     * 渲染 + 错误体形态分派：带业务码的错误按请求语言渲染 message（details 中的
+     * {@link LocalizedText} 一并渲染）；{@code @ApiResult} 路由 → 统一外壳
      * {@code {code, message, data}}（data 承载 details）；其余路由 → 存量信封形态。
      */
     private ResponseEntity<Object> respond(AppError e, HttpServletRequest req) {
+        AppError out = e;
+        if (out.hasBusinessCode()) {
+            Locale locale = localeResolver.resolve(req);
+            out = out.withRenderedMessage(renderer.render(out, locale));
+            Object details = out.details();
+            if (details instanceof LocalizedText lt) {
+                out = out.withDetails(renderer.render(lt.code().code(), locale, lt.args().toArray()));
+            }
+        }
         Object body = ApiResultMarkers.isActive(req)
-                ? ApiResponse.fail(e.code(), e.message(), e.details())
-                : errorBody(e);
-        return ResponseEntity.status(e.httpCode()).body(body);
+                ? ApiResponse.fail(out.code(), out.message(), out.details())
+                : errorBody(out);
+        return ResponseEntity.status(out.httpCode()).body(body);
     }
 
 

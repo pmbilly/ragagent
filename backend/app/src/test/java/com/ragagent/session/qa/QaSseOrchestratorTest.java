@@ -57,6 +57,8 @@ class QaSseOrchestratorTest {
                 frameWriter,
                 mock(QaTurnFinalizer.class),
                 mock(EventBusFactory.class));
+        orchestrator.setErrorRenderer(com.ragagent.fixtures.ErrorHandlerTestFixtures.renderer());
+        orchestrator.setErrorLocaleResolver(new com.ragagent.framework.web.error.ErrorLocaleResolver());
     }
 
     private SseSink sink() {

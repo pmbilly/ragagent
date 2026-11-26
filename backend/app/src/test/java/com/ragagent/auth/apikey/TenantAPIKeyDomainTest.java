@@ -138,7 +138,8 @@ class TenantAPIKeyDomainTest {
         assertThatThrownBy(() -> TenantAPIKeyScope.authorizeKnowledgeTargets(
                 List.of("kb-1"), List.of("doc-1")))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("knowledge_ids without a verified knowledge base");
+                .extracting(e -> ((BizException) e).appError().businessCode())
+                .isEqualTo(com.ragagent.framework.error.FrameworkCode.API_KEY_SCOPE_KB_REQUIRED.code());
     }
 
     @Test
@@ -156,7 +157,8 @@ class TenantAPIKeyDomainTest {
                 0L, "tenant", false, List.of("kb-1"), null));
         assertThatThrownBy(() -> TenantAPIKeyScope.authorizeKnowledgeTargets(List.of("kb-2"), null))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("one or more knowledge bases");
+                .extracting(e -> ((BizException) e).appError().businessCode())
+                .isEqualTo(com.ragagent.framework.error.FrameworkCode.API_KEY_SCOPE_KB_DENIED.code());
     }
 
     @Test
@@ -165,7 +167,8 @@ class TenantAPIKeyDomainTest {
                 0L, "tenant", false, List.of("kb-1"), null));
         assertThatThrownBy(() -> TenantAPIKeyScope.authorizeOptionalTagIds(List.of("tag-1")))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("tag_ids without a verified knowledge base");
+                .extracting(e -> ((BizException) e).appError().businessCode())
+                .isEqualTo(com.ragagent.framework.error.FrameworkCode.API_KEY_SCOPE_TAG_REQUIRED.code());
     }
 
     @Test
@@ -201,7 +204,8 @@ class TenantAPIKeyDomainTest {
         assertThatThrownBy(() -> TenantAPIKeyScope.filterKnowledgeBases(
                 List.of("kb-1", "kb-2"), List.of("kb-1", "kb-2")))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("one or more knowledge bases");
+                .extracting(e -> ((BizException) e).appError().businessCode())
+                .isEqualTo(com.ragagent.framework.error.FrameworkCode.API_KEY_SCOPE_KB_DENIED.code());
     }
 
     @Test

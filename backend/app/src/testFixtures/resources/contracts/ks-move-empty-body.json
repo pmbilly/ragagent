@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "message": "请求参数不合法",
-  "data": "knowledgeIds: 不能为空\nmode: 不能为空\nsource_kbId: 不能为空\ntarget_kbId: 不能为空"
+  "data": "knowledgeIds: 不能为空\nmode: 不能为空\nsource_kbId: 不能为空\ntarget_kbId: 不能为空",
+  "message": "Invalid request parameters"
 }

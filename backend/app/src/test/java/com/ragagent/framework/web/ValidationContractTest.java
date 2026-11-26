@@ -41,8 +41,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 全局参数校验异常的 400 契约：信封形态 {@code {success:false, error:{code:1000,
- * message, details}}}，message 保持中文类别文案，details 为字段级中文说明（多条
- * "\n" 连接）。探针端点仅存在于 test 源码。
+ * message, details}}}，message/details 按请求语言渲染——无 Accept-Language 头 =
+ * en-US 默认（D1 偏离后的默认语言），显式 zh-CN 得中文。探针端点仅存在于 test 源码。
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -138,8 +138,16 @@ class ValidationContractTest {
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
         JsonNode err = errorOf(r);
         assertThat(err.path("code").asInt()).isEqualTo(ErrorCode.BAD_REQUEST.value());
-        assertThat(err.path("message").asText()).isEqualTo("请求参数不合法");
-        assertThat(err.path("details").asText()).isEqualTo("url: 不能为空");
+        assertThat(err.path("message").asText()).isEqualTo("Invalid request parameters");
+        assertThat(err.path("details").asText()).isEqualTo("url: must not be blank");
+
+        // 显式 zh-CN 得中文（默认语言切换到 en-US 后中文仍可达）
+        MvcResult zh = mockMvc.perform(post("/test-only/validation/body")
+                .header("Authorization", owner).header("Accept-Language", "zh-CN")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"\",\"page_size\":5}")).andReturn();
+        assertThat(errorOf(zh).path("message").asText()).isEqualTo("请求参数不合法");
+        assertThat(errorOf(zh).path("details").asText()).isEqualTo("url: 不能为空");
     }
 
     @Test
@@ -148,7 +156,7 @@ class ValidationContractTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"https://x\",\"page_size\":0}")).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
-        assertThat(errorOf(r).path("details").asText()).isEqualTo("page_size: 必须不小于 1");
+        assertThat(errorOf(r).path("details").asText()).isEqualTo("page_size: must be greater than or equal to 1");
     }
 
     @Test
@@ -157,7 +165,7 @@ class ValidationContractTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("")).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
-        assertThat(errorOf(r).path("details").asText()).isEqualTo("请求体不能为空");
+        assertThat(errorOf(r).path("details").asText()).isEqualTo("Request body must not be blank");
     }
 
     @Test
@@ -168,7 +176,7 @@ class ValidationContractTest {
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
         JsonNode err = errorOf(r);
         assertThat(err.path("code").asInt()).isEqualTo(ErrorCode.BAD_REQUEST.value());
-        boolean malformed = "请求体格式不正确".equals(err.path("details").asText())
+        boolean malformed = "Malformed request body".equals(err.path("details").asText())
                 || err.path("details").asText().startsWith("url:");
         assertThat(malformed).isTrue();
     }
@@ -179,7 +187,7 @@ class ValidationContractTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"url\":\"https://x\",\"page_size\":\"abc\"}")).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
-        assertThat(errorOf(r).path("details").asText()).isEqualTo("page_size: 类型不正确");
+        assertThat(errorOf(r).path("details").asText()).isEqualTo("page_size: type mismatch");
     }
 
     @Test
@@ -188,7 +196,7 @@ class ValidationContractTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("null")).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
-        assertThat(errorOf(r).path("details").asText()).isEqualTo("请求体不能为空");
+        assertThat(errorOf(r).path("details").asText()).isEqualTo("Request body must not be blank");
     }
 
     @Test
@@ -196,14 +204,14 @@ class ValidationContractTest {
         MvcResult r = mockMvc.perform(get("/test-only/validation/page?page=abc").header("Authorization", owner)).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
         JsonNode err = errorOf(r);
-        assertThat(err.path("message").asText()).isEqualTo("分页参数不合法");
-        assertThat(err.path("details").asText()).isEqualTo("page: 类型不正确");
+        assertThat(err.path("message").asText()).isEqualTo("Invalid pagination parameters");
+        assertThat(err.path("details").asText()).isEqualTo("page: type mismatch");
     }
 
     @Test
     void pageOutOfRangeYieldsPaginationMessage() throws Exception {
         MvcResult r = mockMvc.perform(get("/test-only/validation/page?page=0").header("Authorization", owner)).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
-        assertThat(errorOf(r).path("message").asText()).isEqualTo("分页参数不合法");
+        assertThat(errorOf(r).path("message").asText()).isEqualTo("Invalid pagination parameters");
     }
 }

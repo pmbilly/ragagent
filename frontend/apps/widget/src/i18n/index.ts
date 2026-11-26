@@ -40,9 +40,9 @@ export function matchEmbedLocale(raw: string): EmbedLocale | null {
   return SUPPORTED_LOCALES.find((l) => l.toLowerCase() === s) || null
 }
 
-/** Map host-provided locale strings to a supported embed locale tag（认不出 → zh-CN）。 */
+/** Map host-provided locale strings to a supported embed locale tag（认不出 → en-US）。 */
 export function normalizeEmbedLocale(raw: string): EmbedLocale {
-  return matchEmbedLocale(raw) || 'zh-CN'
+  return matchEmbedLocale(raw) || 'en-US'
 }
 
 export function readEmbedLocaleFromUrl(): string {
@@ -59,10 +59,10 @@ export function readHostPageLocaleFromUrl(): string {
   return new URLSearchParams(window.location.search).get('hostLocale')?.trim() || ''
 }
 
-/** 浏览器语言 → 受支持的 embed 语言（跟随浏览器时的取值来源）。 */
+/** 浏览器语言 → 受支持的 embed 语言（跟随浏览器时的取值来源；无法解析时 en-US）。 */
 export function resolveBrowserEmbedLocale(): EmbedLocale {
   const nav = typeof navigator !== 'undefined' ? navigator.language : ''
-  return nav ? normalizeEmbedLocale(nav) : 'zh-CN'
+  return nav ? normalizeEmbedLocale(nav) : 'en-US'
 }
 
 /** 清掉持久值——渠道设为「跟随浏览器/宿主」时使用，避免旧值压过浏览器语言。 */
