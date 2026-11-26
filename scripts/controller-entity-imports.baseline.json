@@ -1,5 +1,5 @@
 {
-  "note": "C10a 控制器领域实体导入基线：只许降；新增控制器/新增 import 即红。迁移到读模型/契约视图后跑 --write 收紧。",
+  "note": "C10a 控制器领域实体导入基线：只许降；新增控制器/新增 import 即红。迁移到读模型/契约视图后跑 --write 收紧（--write 只收紧不新增，新控制器条目须手工登记）。2026-11-26 种子登记说明：基线 base 原为空，Wiki 四控制器与 MCP 管理控制器的实体触点是从 C10 计数面之外的包私有 Ops 类（WikiPageOps 8 处 / McpServiceCrudOps 9 处）随「控制器去转发」端点迁移**搬入**计数面——实体即响应形态（HTTP 契约金片钉死），非新增用量；channel 三控制器同批选择了去 import（Support 承接）。读模型迁移另行立项，届时跑 --write 收紧。",
   "files": {
     "com/ragagent/knowledge/wiki/controller/WikiFolderController.java": 7,
     "com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java": 2,

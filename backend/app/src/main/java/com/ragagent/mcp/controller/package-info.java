@@ -1,8 +1,11 @@
 /**
  * mcp 域控制器的 HTTP 端点与协作类（2 个协作类）。
 
- * <p><b>本包含控制器的「包私有协作类」</b>（{@code McpServiceAdminController} /
- * {@code McpUsageInstructionsGenerator}）：它们是**表现层的一部分**，不是放错位置。</p>
+ * <p>本包控制器：{@code McpServiceController}（目录快照/使用说明/工具审批）、
+ * {@code McpServiceAdminController}（CRUD 八端点）、{@code McpOAuthController}、
+ * {@code McpCredentialsController}、{@code AgentToolApprovalController}；
+ * 包私有协作类：{@code McpUsageInstructionsGenerator}（使用说明生成器）、
+ * {@code McpControllerSupport}（双控制器共享的无状态 HTTP 件）。它们是**表现层的一部分**，不是放错位置。</p>
  *
  * <p><b>判据与证据</b>（全仓核过）：controller 包里的 25 个非控制器文件 —— 21 个直接依赖
  * Web/MVC 类型（{@code org.springframework.web} / {@code jakarta.servlet} / {@code com.ragagent.common.web}）；

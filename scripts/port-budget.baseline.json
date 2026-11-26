@@ -26,6 +26,8 @@
     "WikiIngestPort": "knowledge 域内：wiki 摄取面（wiki 已并入 knowledge），存量",
     "AdminUserPort": "auth 域内：用户管理面（system 并入 auth 留下的域内端口）",
     "AdminUserCommandPort": "auth 域内：用户写面（同上）",
-    "DataSourceSchedulePort": "datasource 域内：调度面，存量"
+    "DataSourceSchedulePort": "datasource 域内：调度面，存量",
+    "WikiDedupPort": "ingest 侧 dedup 接缝（WikiDedupSupport 换名后落入预算）；ObjectProvider 可缺席接线，实现可不存在",
+    "McpOAuthPort": "OAuth 装配端口（McpOAuthSupport 换名后落入预算）；协议层预留注入点，McpOAuthSupportImpl 可缺席"
   }
 }

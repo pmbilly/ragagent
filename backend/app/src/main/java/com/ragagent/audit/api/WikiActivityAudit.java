@@ -18,7 +18,7 @@ import java.util.Map;
  *
  * <p><b>实现已就位</b>：{@code com.ragagent.audit.service.WikiActivityAuditRecorder}
  * （审计模块提供）实现了本接口，@Component 自动装配，因此
- * {@code WikiPageOps} 的 4 处人工埋点（经 {@code WikiActivityRecorder}）与 ingest 侧
+ * {@code WikiPageController} 的 4 处人工埋点（经 {@code WikiActivityRecorder}）与 ingest 侧
  * {@code WikiIngestRunner} 的批量摘要现在都<b>真正落库</b>为 {@code wiki.content_changed} 审计行。</p>
  */
 public interface WikiActivityAudit {

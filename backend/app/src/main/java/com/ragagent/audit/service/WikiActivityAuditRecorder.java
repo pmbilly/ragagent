@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link WikiActivityAudit} 的生产实现——把 Wiki 的埋点真正落进 audit_logs。
  *
- * <p>Wiki 侧埋点两类：{@code WikiPageOps} 经 {@code WikiActivityRecorder} 的 4 处人工埋点
+ * <p>Wiki 侧埋点两类：{@code WikiPageController} 经 {@code WikiActivityRecorder} 的 4 处人工埋点
  * （manual_create / manual_edit / manual_delete / revert），
  * 以及 {@code WikiIngestRunner} 在摄取收尾写入的 ingest / retract 批量摘要。</p>
  *
