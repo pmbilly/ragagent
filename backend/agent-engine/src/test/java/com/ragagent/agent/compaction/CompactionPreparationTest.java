@@ -54,7 +54,7 @@ class CompactionPreparationTest {
         assertThat(p.isSplitTurn()).isTrue();
         assertThat(p.getPreviousSummary()).isEmpty();
         assertThat(p.getTokensBefore()).isEqualTo(4867);
-        assertThat(p.fileOps().format()).isEmpty();
+        assertThat(p.fileChanges().format()).isEmpty();
     }
 
     @Test

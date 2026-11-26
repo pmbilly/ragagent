@@ -65,7 +65,7 @@ public final class Compactor {
         }
 
         SummaryWithFlag built = buildSummary(prep);
-        String summary = built.text() + prep.fileOps().format();
+        String summary = built.text() + prep.fileChanges().format();
         List<ChatMessage> compacted = CompactionPreparation.apply(messages, prep, summary);
 
         return new CompactionResult(

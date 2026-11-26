@@ -23,18 +23,18 @@ public final class CompactionPreparation {
     private final boolean splitTurn;
     private final String previousSummary;
     private final int tokensBefore;
-    private final FileChangeSummary fileOps;
+    private final FileChangeSummary fileChanges;
 
     private CompactionPreparation(int firstKeptIdx, List<ChatMessage> messagesToSummarize,
             List<ChatMessage> turnPrefixMessages, boolean splitTurn, String previousSummary,
-            int tokensBefore, FileChangeSummary fileOps) {
+            int tokensBefore, FileChangeSummary fileChanges) {
         this.firstKeptIdx = firstKeptIdx;
         this.messagesToSummarize = messagesToSummarize;
         this.turnPrefixMessages = turnPrefixMessages;
         this.splitTurn = splitTurn;
         this.previousSummary = previousSummary;
         this.tokensBefore = tokensBefore;
-        this.fileOps = fileOps;
+        this.fileChanges = fileChanges;
     }
 
     /** 原样尾部开始的下标。 */
@@ -65,8 +65,8 @@ public final class CompactionPreparation {
         return tokensBefore;
     }
 
-    FileChangeSummary fileOps() {
-        return fileOps;
+    FileChangeSummary fileChanges() {
+        return fileChanges;
     }
 
     /**

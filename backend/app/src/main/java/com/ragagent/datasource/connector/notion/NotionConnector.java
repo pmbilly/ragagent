@@ -85,7 +85,7 @@ public final class NotionConnector implements Connector {
     private final ClientFactory clientFactory;
 
     /** 抓取协作者（构造期装配）。 */
-    final NotionContentFetcher fetchOps;
+    final NotionContentFetcher contentFetcher;
 
     /** 构造（默认客户端工厂）。 */
     public NotionConnector() {
@@ -94,7 +94,7 @@ public final class NotionConnector implements Connector {
 
     public NotionConnector(ClientFactory clientFactory) {
         this.clientFactory = clientFactory;
-        this.fetchOps = new NotionContentFetcher();
+        this.contentFetcher = new NotionContentFetcher();
     }
 
     @Override
@@ -200,13 +200,13 @@ public final class NotionConnector implements Connector {
                 page = null;
             }
             if (page != null) {
-                allItems.addAll(fetchOps.fetchPage(client, page, visited));
+                allItems.addAll(contentFetcher.fetchPage(client, page, visited));
                 continue;
             }
             // 不是页面 → 当成 database / data_source 处理。
             // fetchDatabase 同时接受 data_source ID（Search 给的）与
             // database 容器 ID（child_database 块给的）。
-            List<FetchedItem> items = fetchOps.fetchDatabase(client, resourceId, visited);
+            List<FetchedItem> items = contentFetcher.fetchDatabase(client, resourceId, visited);
             if (items.isEmpty()) {
                 log.warn("[Notion] failed to fetch resource {} as page or database", resourceId);
             }
@@ -312,12 +312,12 @@ public final class NotionConnector implements Connector {
             log.debug("[Notion] changed: {} ({}, {})", page.title, page.id(), page.object());
             if (page.isDatabase()) {
                 // 数据库的增量：查记录、与 cursor 差分，只对真正变化的记录抓块内容
-                NotionContentFetcher.DatabaseIncremental incremental = fetchOps.fetchDatabaseIncremental(
+                NotionContentFetcher.DatabaseIncremental incremental = contentFetcher.fetchDatabaseIncremental(
                         client, page.id(), prevEditTimes, fetchVisited);
                 changedItems.addAll(incremental.items);
                 newEditTimes.putAll(incremental.recordEditTimes);
             } else {
-                changedItems.addAll(fetchOps.fetchPage(client, page, fetchVisited));
+                changedItems.addAll(contentFetcher.fetchPage(client, page, fetchVisited));
             }
         }
 

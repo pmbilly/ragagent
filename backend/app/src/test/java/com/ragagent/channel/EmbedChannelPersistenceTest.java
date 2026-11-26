@@ -46,7 +46,7 @@ class EmbedChannelPersistenceTest {
     @Autowired
     private EmbedChannelMapper mapper;
     @Autowired
-    private EmbedSsoSecretService ssoSecretOps;
+    private EmbedSsoSecretService ssoSecretService;
     @Autowired
     private EmbedSecretCodec codec;
     @Autowired
@@ -140,7 +140,7 @@ class EmbedChannelPersistenceTest {
         e.setSsoSecret("es_old_plain-0123456789abcdef0123456789abcd");
         mapper.insertChannel(e);
 
-        EmbedSsoSecretService.RotationResult result = ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
+        EmbedSsoSecretService.RotationResult result = ssoSecretService.rotate(TENANT, e.getId(), 3600L);
 
         assertThat(result.ssoSecret()).startsWith("es_");
         assertThat(result.droppedPrevious()).isFalse();
@@ -177,8 +177,8 @@ class EmbedChannelPersistenceTest {
         e.setSsoSecret("es_first");
         mapper.insertChannel(e);
 
-        ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
-        EmbedSsoSecretService.RotationResult second = ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
+        ssoSecretService.rotate(TENANT, e.getId(), 3600L);
+        EmbedSsoSecretService.RotationResult second = ssoSecretService.rotate(TENANT, e.getId(), 3600L);
 
         assertThat(second.droppedPrevious()).isTrue();
     }
@@ -189,10 +189,10 @@ class EmbedChannelPersistenceTest {
         mapper.insertChannel(e);
 
         org.assertj.core.api.Assertions
-                .assertThatThrownBy(() -> ssoSecretOps.rotate(TENANT, e.getId(), -1L))
+                .assertThatThrownBy(() -> ssoSecretService.rotate(TENANT, e.getId(), -1L))
                 .isInstanceOf(com.ragagent.channel.support.EmbedError.class);
         org.assertj.core.api.Assertions
-                .assertThatThrownBy(() -> ssoSecretOps.rotate(TENANT, e.getId(), 7 * 24 * 60 * 60L + 1))
+                .assertThatThrownBy(() -> ssoSecretService.rotate(TENANT, e.getId(), 7 * 24 * 60 * 60L + 1))
                 .isInstanceOf(com.ragagent.channel.support.EmbedError.class);
     }
 
@@ -202,15 +202,15 @@ class EmbedChannelPersistenceTest {
         EmbedChannelEntity e = newChannel();
         e.setSsoSecret("es_cur");
         mapper.insertChannel(e);
-        ssoSecretOps.rotate(TENANT, e.getId(), 3600L);
+        ssoSecretService.rotate(TENANT, e.getId(), 3600L);
 
-        assertThat(ssoSecretOps.revoke(TENANT, e.getId())).isTrue();
+        assertThat(ssoSecretService.revoke(TENANT, e.getId())).isTrue();
 
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT sso_secret_prev, sso_secret_prev_expires_at FROM embed_channels WHERE id = ?", e.getId());
         assertThat(row.get("sso_secret_prev")).isNull();
         assertThat(row.get("sso_secret_prev_expires_at")).isNull();
-        assertThat(ssoSecretOps.revoke(TENANT, e.getId())).isFalse();
+        assertThat(ssoSecretService.revoke(TENANT, e.getId())).isFalse();
         Integer revoked = jdbc.queryForObject(
                 "SELECT COUNT(1) FROM audit_logs WHERE action = 'embed_channel.sso_secret_revoked' "
                         + "AND target_id = ?",
@@ -237,7 +237,7 @@ class EmbedChannelPersistenceTest {
         e.setSsoSecret("es_old");
         mapper.insertChannel(e);
 
-        EmbedSsoSecretService.RotationResult result = ssoSecretOps.rotate(TENANT, e.getId(), 86400L);
+        EmbedSsoSecretService.RotationResult result = ssoSecretService.rotate(TENANT, e.getId(), 86400L);
 
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT sso_secret, sso_secret_prev FROM embed_channels WHERE id = ?", e.getId());

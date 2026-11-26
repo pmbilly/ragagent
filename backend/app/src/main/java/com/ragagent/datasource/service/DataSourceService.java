@@ -120,13 +120,13 @@ public class DataSourceService implements DataSourceSyncHandler {
     final AutoTagProvider autoTagProvider;
 
     /** 结果落库协作者（构造期装配）。 */
-    final DataSourceSyncResultService resultOps;
+    final DataSourceSyncResultService syncResultService;
 
     /** 审计与尽力而为落库协作者（构造期装配）。 */
     final DataSourceSyncAuditWriter auditWriter;
 
     /** 条目灌入协作者（构造期装配）。 */
-    final DataSourceItemWriter itemOps;
+    final DataSourceItemWriter itemWriter;
 
     /** 配置解析与校验（构造期装配）。 */
     final DataSourceConfigCodec configCodec;
@@ -153,8 +153,8 @@ public class DataSourceService implements DataSourceSyncHandler {
         this.autoTagProvider = autoTagProvider;
         this.auditWriter = auditWriter;
         this.configCodec = new DataSourceConfigCodec(connectorRegistry);
-        this.resultOps = new DataSourceSyncResultService(dsRepo, syncLogRepo, auditWriter);
-        this.itemOps = new DataSourceItemWriter(knowledge);
+        this.syncResultService = new DataSourceSyncResultService(dsRepo, syncLogRepo, auditWriter);
+        this.itemWriter = new DataSourceItemWriter(knowledge);
         this.executor = new DataSourceSyncExecutor(this);
     }
 

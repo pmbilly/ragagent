@@ -122,7 +122,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
     final ObjectProvider<MemoryExtractTaskQueue> queueProvider;
 
     /** 提示词/模型调用协作者（构造期装配）。 */
-    final MemoryExtractionLlm llmOps;
+    final MemoryExtractionLlm llm;
 
     /** 片段收集协作者（构造期装配）。 */
     final MemoryTranscriptReader transcriptReader;
@@ -139,7 +139,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         this.sessionMessages = sessionMessages;
         this.consolidationService = consolidationService;
         this.queueProvider = queueProvider;
-        this.llmOps = new MemoryExtractionLlm(repo, memoryService, vectorService);
+        this.llm = new MemoryExtractionLlm(repo, memoryService, vectorService);
         this.transcriptReader = new MemoryTranscriptReader(sessionMessages);
     }
 
@@ -431,7 +431,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
     /** 对一个片段跑一次抽取。 */
     void extractSegment(MemoryScope scope, MemoryConfig cfg, MemoryExtractPayload payload,
                         TranscriptSegment segment, MemoryRunBudget budget) {
-        List<MemoryItem> existing = llmOps.relevantExisting(scope, cfg, segment);
+        List<MemoryItem> existing = llm.relevantExisting(scope, cfg, segment);
         List<MemoryTombstone> forgotten;
         try {
             forgotten = repo.listTombstones(scope, 30);
@@ -444,7 +444,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         } catch (RuntimeException e) {
             throw new IllegalStateException("load known topics: " + e.getMessage(), e);
         }
-        MemoryExtractionLlm.ExtractionResponse parsed = llmOps.callExtractionModel(cfg, payload, segment, existing,
+        MemoryExtractionLlm.ExtractionResponse parsed = llm.callExtractionModel(cfg, payload, segment, existing,
                 forgotten, knownTopics, budget);
         applyDecisions(scope, cfg, segment, existing, parsed.memories);
         memoryService.observeTopics(scope, cfg, memoryService.extractionModelId(cfg, payload),

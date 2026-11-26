@@ -54,7 +54,7 @@ final class DataSourceSyncExecutor {
                                       boolean wasPaused, DataSourceSyncAuditWriter.ActivityTask activityTask) {
         if (!service.tenantService.exists(ds.getTenantId())) {
             log.error("[datasource] failed to get tenant info");
-            service.resultOps.updateSyncRunResult(ds, syncLog, new SyncResult(), null,
+            service.syncResultService.updateSyncRunResult(ds, syncLog, new SyncResult(), null,
                     DataSourceConstants.SYNC_LOG_STATUS_FAILED,
                     "Failed to get tenant info: tenant not found", wasPaused, activityTask);
             throw new DataSourceException("tenant not found");
@@ -72,7 +72,7 @@ final class DataSourceSyncExecutor {
             startCursor = streamStartCursor(ds, forceFull, attempt);
         } catch (RuntimeException e) {
             log.error("[datasource] failed to parse sync cursor", e);
-            service.resultOps.updateSyncRunResult(ds, syncLog, new SyncResult(), null,
+            service.syncResultService.updateSyncRunResult(ds, syncLog, new SyncResult(), null,
                     DataSourceConstants.SYNC_LOG_STATUS_FAILED,
                     "Invalid cursor: " + e.getMessage(), wasPaused, activityTask);
             throw e;
@@ -91,7 +91,7 @@ final class DataSourceSyncExecutor {
 
         if (fetchErr != null) {
             log.error("[datasource] streaming fetch failed", fetchErr);
-            service.resultOps.updateSyncRunResult(ds, syncLog, result, result.toJSON(),
+            service.syncResultService.updateSyncRunResult(ds, syncLog, result, result.toJSON(),
                     DataSourceConstants.SYNC_LOG_STATUS_FAILED,
                     "Fetch failed: " + fetchErr.getMessage(), wasPaused, activityTask);
             throw fetchErr;
@@ -101,7 +101,7 @@ final class DataSourceSyncExecutor {
         String allFailed = DataSourceSyncResultService.allFetchedItemsFailedError(result);
         if (allFailed != null) {
             log.error("[datasource] streaming sync failed while processing fetched items: {}", allFailed);
-            service.resultOps.updateSyncRunResult(ds, syncLog, result, resultJson,
+            service.syncResultService.updateSyncRunResult(ds, syncLog, result, resultJson,
                     DataSourceConstants.SYNC_LOG_STATUS_FAILED, allFailed, wasPaused, activityTask);
             throw new DataSourceException(allFailed);
         }
@@ -121,7 +121,7 @@ final class DataSourceSyncExecutor {
                         + " deletion failure(s) will only retry on the next full sync";
             }
         }
-        service.resultOps.updateSyncRunResult(ds, syncLog, result, resultJson, status, errMsg, wasPaused, activityTask);
+        service.syncResultService.updateSyncRunResult(ds, syncLog, result, resultJson, status, errMsg, wasPaused, activityTask);
         log.info("[datasource] streaming sync completed: ds={} created={} updated={} deleted={} "
                         + "skipped={} failed={}", payload.dataSourceId(), result.getCreated(),
                 result.getUpdated(), result.getDeleted(), result.getSkipped(), result.getFailed());
@@ -222,7 +222,7 @@ final class DataSourceSyncExecutor {
                 throw new ConnectorException("sync canceled");
             }
             result.setTotal(result.getTotal() + 1);
-            svc.itemOps.applyFetchedItem(ds, item, tagIds, result, true);
+            svc.itemWriter.applyFetchedItem(ds, item, tagIds, result, true);
         }
 
         /** cursor 落库 + 进度镜像进 sync_log（尽力而为）。 */
@@ -435,7 +435,7 @@ final class DataSourceSyncExecutor {
                 if (Thread.currentThread().isInterrupted()) {
                     break; // 被要求取消：中止灌入
                 }
-                service.itemOps.applyFetchedItem(ds, item, autoTagIds, result, true);
+                service.itemWriter.applyFetchedItem(ds, item, autoTagIds, result, true);
             }
         }
 
@@ -443,7 +443,7 @@ final class DataSourceSyncExecutor {
         String allFailed = DataSourceSyncResultService.allFetchedItemsFailedError(result);
         if (allFailed != null) {
             log.error("[datasource] data source sync failed while processing fetched items: {}", allFailed);
-            service.resultOps.updateSyncRunResult(ds, syncLog, result, resultJson,
+            service.syncResultService.updateSyncRunResult(ds, syncLog, result, resultJson,
                     DataSourceConstants.SYNC_LOG_STATUS_FAILED, allFailed, wasPaused, activityTask);
             throw new DataSourceException(allFailed);
         }
@@ -479,7 +479,7 @@ final class DataSourceSyncExecutor {
                         + " deletion failure(s) will only retry on the next full sync";
             }
         }
-        service.resultOps.updateSyncRunResult(ds, syncLog, result, resultJson, syncStatus, syncErrorMessage,
+        service.syncResultService.updateSyncRunResult(ds, syncLog, result, resultJson, syncStatus, syncErrorMessage,
                 wasPaused, activityTask);
 
         log.info("[datasource] data source sync completed: ds={} created={} updated={} deleted={}",
