@@ -175,3 +175,48 @@
    - `TenantLinePostgresCoexistenceTest`：完整 Spring 上下文 + `tenant-line=auto`；
    - `McpOAuthTenantScopePostgresTest`：`TenantAwareDataSource` + 裸虚拟线程 + 非属主角色；
    - `PgClusterLock`：跨 JVM 串行，避免 V12 的 `ALTER ROLE` 并发。
+
+## 10. P1 第一批：pgvector 与 DatabaseQueryTool 审计（2026-11-27）
+
+**本批未改业务代码**：未发现可复现的 `T ≠ C` 或 `C ≠ G`；以下为 P1 实施输入。
+
+### 10.1 pgvector
+
+| 入口 | 语句/路径 | 租户来源 | 兜底 |
+|---|---|---|---|
+| 写索引 | `VectorStoreService.saveIndexRows`（`embeddings` INSERT） | `knowledge_base_id` → `knowledge_bases.tenant_id`（PR1 的 `requireTenantForKnowledgeBase`） | 跨租户批次直接拒绝 |
+| 复制/移动索引 | `PgVectorEngineRepository.copyIndices` / `moveKnowledgeIndices` | 源/目标 KB 行（PR1 已校验同租户） | 跨租户拒绝 |
+| 检索 | `PgVectorRetrieveRepository.retrieve`（raw JDBC，`embeddings`） | **无 `tenant_id` 谓词**：只按 `knowledge_base_id IN (授权范围)` + `is_enabled` 过滤 | 依赖 RLS；TenantLine 对 JdbcTemplate **不生效** |
+
+关键事实：`RetrievalEngineWiringConfig` 注入的是应用 `DataSource`（TenantAwareDataSource），所以 GUC 会被绑定；但检索 SQL 自身不带租户条件。当前 dev/默认连接是 `postgres`（超级用户），**RLS 不生效时该查询的租户边界只剩“KB 授权范围”**。
+
+未发现事务内 HNSW / 事务外 fallback 的双路径：`retrieve` 是单条 SQL；待确认调用方是否总在请求事务内、以及连接建立时点。
+
+### 10.2 DatabaseQueryTool
+
+| 项 | 现状 |
+|---|---|
+| 入口 | `agenttools/sql/DatabaseQueryTool.execute` → `SqlGuard.validateAndSecure` → `SqlQueryExecutor` |
+| 执行 DataSource | `AgentToolBackends.sqlQueryExecutor()` 直接复用应用 `JdbcTemplate`（**app 角色**） |
+| 只读 | 未设置只读连接；写权限仅靠 `SqlGuard` 拦截 |
+| 超时 | 未设置 statement timeout |
+| 租户 | `tenantIdProvider.getAsLong()`（上下文租户）传入 SqlGuard 注入；执行连接由 TenantAwareDataSource 绑定 GUC |
+
+**P1 待办**：为工具执行提供独立 `ragagent_tool` DataSource（只读 + `statement_timeout`），或在连接级 `SET TRANSACTION READ ONLY`；不得只靠 SqlGuard 兜底。`SqlGuard` 条件分类待逐条标注（租户 / 软删 / 隐藏 KB / chunk enabled / 搜索范围 / 危险函数）。
+
+### 10.3 非 MyBatis 数据库访问清单（P1 逐文件核对）
+
+`JdbcTemplate` 出现在 12 个主码文件：
+
+- `retrieval/engine/VectorStoreService`、`PgVectorEngineRepository`、`PgVectorRetrieveRepository`
+- `knowledge/repository/KnowledgeSpanRepository`、`knowledge/recovery/KnowledgeStartupRecovery`
+- `config/StartupTaskRecovery`、`knowledge/service/HousekeepingService`
+- `session/service/AgentToolBackends`、`AgentToolKbBackends`、`AgentWebPages`
+- `vectorstore/service/VectorStoreConfigService`、`auth/adapter/TenantStorageQuotaAdapter`
+
+其中 `DatabaseQueryTool` 的执行面（经 `AgentToolBackends`）与非属主角色最需要优先处理。
+
+### 10.4 可复用基座
+
+`TenantRlsPolicyPostgresTest`（SET ROLE）、`TenantLinePostgresCoexistenceTest`（整机）、
+`McpOAuthTenantScopePostgresTest`（TenantAwareDataSource + 虚拟线程）、`PgClusterLock`（跨 JVM 串行）。
