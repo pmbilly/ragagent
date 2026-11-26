@@ -73,6 +73,9 @@ public class KnowledgeSpanRepository {
         row.setErrorCode(CleanInvalidUtf8.clean(row.getErrorCode()));
         row.setErrorMessage(CleanInvalidUtf8.clean(row.getErrorMessage()));
         row.setErrorDetail(CleanInvalidUtf8.clean(row.getErrorDetail()));
+        if (row.getTenantId() <= 0) {
+            row.setTenantId(resolveTenantId(row.getKnowledgeId()));
+        }
 
         List<String> cols = new ArrayList<>(BASE_UPDATE_COLS);
         if (row.getInput() != null) {
@@ -87,11 +90,11 @@ public class KnowledgeSpanRepository {
 
         if (postgres) {
             StringBuilder sql = new StringBuilder(
-                    "INSERT INTO knowledge_processing_spans (knowledge_id, attempt, span_id,"
+                    "INSERT INTO knowledge_processing_spans (knowledge_id, tenant_id, attempt, span_id,"
                             + " parent_span_id, name, kind, status, input, output, metadata,"
                             + " error_code, error_message, error_detail, started_at, finished_at,"
                             + " duration_ms, created_at, updated_at)"
-                            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+                            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
                             + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
                             + " ON CONFLICT (knowledge_id, attempt, span_id) DO UPDATE SET ");
             for (int i = 0; i < cols.size(); i++) {
@@ -146,11 +149,11 @@ public class KnowledgeSpanRepository {
             @Override
             public PreparedStatement createPreparedStatement(Connection con) throws SQLException {
                 PreparedStatement ps = con.prepareStatement(
-                        "INSERT INTO knowledge_processing_spans (knowledge_id, attempt, span_id,"
+                        "INSERT INTO knowledge_processing_spans (knowledge_id, tenant_id, attempt, span_id,"
                                 + " parent_span_id, name, kind, status, input, output, metadata,"
                                 + " error_code, error_message, error_detail, started_at, finished_at,"
                                 + " duration_ms, created_at, updated_at)"
-                                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+                                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
                                 + " CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
                 bindRow(ps, row, false);
                 return ps;
@@ -163,6 +166,11 @@ public class KnowledgeSpanRepository {
             throws SQLException {
         int i = 1;
         ps.setString(i++, row.getKnowledgeId());
+        if (row.getTenantId() > 0) {
+            ps.setLong(i++, row.getTenantId());
+        } else {
+            ps.setNull(i++, Types.BIGINT);
+        }
         ps.setInt(i++, row.getAttempt());
         ps.setString(i++, row.getSpanId());
         ps.setString(i++, row.getParentSpanId().isEmpty() ? null : row.getParentSpanId());
@@ -358,10 +366,22 @@ public class KnowledgeSpanRepository {
                 KnowledgeProcessingSpan.STATUS_RUNNING);
     }
 
+    /** 调用方未携带租户时的兜底解析；父行缺失返回 0（写入时按 NULL 落库，由 enforce 批次收口）。 */
+    private long resolveTenantId(String knowledgeId) {
+        try {
+            Long tenantId = jdbc.queryForObject(
+                    "SELECT tenant_id FROM knowledges WHERE id = ?", Long.class, knowledgeId);
+            return tenantId == null ? 0 : tenantId;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     private KnowledgeProcessingSpan mapRow(ResultSet rs) throws SQLException {
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setId(rs.getLong("id"));
         row.setKnowledgeId(rs.getString("knowledge_id"));
+        row.setTenantId(rs.getLong("tenant_id"));
         row.setAttempt(rs.getInt("attempt"));
         row.setSpanId(rs.getString("span_id"));
         row.setParentSpanId(rs.getString("parent_span_id"));

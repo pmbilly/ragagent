@@ -115,9 +115,9 @@ public class KnowledgeTagRepository {
         tagMapper.deleteRelations(knowledgeId);
     }
 
-    /** 建立标签关系。 */
-    public void insertRelation(String knowledgeId, String tagId) {
-        tagMapper.insertRelation(knowledgeId, tagId);
+    /** 建立标签关系（租户归属由调用方从 knowledge/tag 父行传入）。 */
+    public void insertRelation(String knowledgeId, String tagId, long tenantId) {
+        tagMapper.insertRelation(knowledgeId, tagId, tenantId);
     }
 
     public List<String> listKnowledgeIdsByTagIds(long tenantId, String kbId, List<String> tagIds) {

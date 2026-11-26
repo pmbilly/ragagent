@@ -128,7 +128,7 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
         // 分配本 attempt 的 span 树（best-effort——追踪器绝不阻断处理）
         int attempt = 0;
         try {
-            attempt = spanTracker.openAttempt(knowledgeId,
+            attempt = spanTracker.openAttempt(knowledgeId, current.getTenantId(),
                     LangfuseTracing.currentTraceId()).attempt();
         } catch (RuntimeException e) {
             log.warn("[SpanTracker] openAttempt failed kid={}", knowledgeId, e);

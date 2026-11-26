@@ -282,7 +282,9 @@ public class MessageService {
      */
     public Message createMessage(Message message) {
         long tenantId = requireTenantId();
-        sessionRepository.get(tenantId, SessionService.sessionUserIdForLookup(), message.getSessionId());
+        var session = sessionRepository.get(
+                tenantId, SessionService.sessionUserIdForLookup(), message.getSessionId());
+        message.setTenantId(session.getTenantId());
         return messageRepository.create(message);
     }
 

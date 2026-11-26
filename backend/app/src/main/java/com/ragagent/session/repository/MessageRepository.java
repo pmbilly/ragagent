@@ -77,8 +77,12 @@ public class MessageRepository {
 
     // ── 写 ──────────────────────────────────────────────────────────────────
 
-    /** 无条件生成新 ID。 */
+    /** 无条件生成新 ID；租户归属由调用方从已加载 session 复制，缺失即失败。 */
     public Message create(Message message) {
+        if (message.getTenantId() <= 0) {
+            throw new IllegalStateException(
+                    "message 缺少租户归属（tenant_id）：session=" + message.getSessionId());
+        }
         message.setId(UUID.randomUUID().toString());
         message.normalizeListsForInsert();
         mapper.insert(message);

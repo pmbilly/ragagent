@@ -101,7 +101,8 @@ public class ResourceCatalogService {
                 ? DEFAULT_GRANT_TTL : ttl;
         repo.deleteExpiredGrants(OffsetDateTime.now(ZoneOffset.UTC));
 
-        Optional<String> derived = reuseOrCreateDerivedGrant(resource.get().getId(), effective);
+        long tenantId = resource.get().getTenantId();
+        Optional<String> derived = reuseOrCreateDerivedGrant(resource.get().getId(), tenantId, effective);
         if (derived.isPresent()) {
             return derived;
         }
@@ -109,7 +110,7 @@ public class ResourceCatalogService {
             String token = randomToken();
             try {
                 repo.createGrant(UUID.randomUUID().toString(), locationHash(token), resource.get().getId(),
-                        "read", OffsetDateTime.now(ZoneOffset.UTC).plus(effective));
+                        "read", OffsetDateTime.now(ZoneOffset.UTC).plus(effective), tenantId);
                 return Optional.of(token);
             } catch (RuntimeException e) {
                 if (!isUniqueViolation(e)) {
@@ -121,7 +122,8 @@ public class ResourceCatalogService {
     }
 
     /** 复用同窗口已存在的派生令牌；无则按派生值新建。 */
-    private Optional<String> reuseOrCreateDerivedGrant(String resourceId, java.time.Duration ttl) {
+    private Optional<String> reuseOrCreateDerivedGrant(String resourceId, long tenantId,
+                                                       java.time.Duration ttl) {
         DerivedToken derived = derivedGrantToken(resourceId, ttl);
         if (derived == null) {
             return Optional.empty();
@@ -136,7 +138,7 @@ public class ResourceCatalogService {
         }
         try {
             repo.createGrant(UUID.randomUUID().toString(), derived.tokenHash(), resourceId,
-                    "read", derived.expiresAt());
+                    "read", derived.expiresAt(), tenantId);
             return Optional.of(derived.token());
         } catch (RuntimeException e) {
             if (!isUniqueViolation(e)) {

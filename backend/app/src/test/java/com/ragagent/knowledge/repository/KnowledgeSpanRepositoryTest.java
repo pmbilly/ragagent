@@ -54,6 +54,15 @@ class KnowledgeSpanRepositoryTest {
     }
 
     @Test
+    void upsertPersistsTenantFromCaller() {
+        KnowledgeProcessingSpan root = row("sp-tenant", "", "knowledge_processing", "root", "running");
+        root.setTenantId(10002L);
+        repo.upsert(root);
+
+        assertThat(repo.listByAttempt(KID, 1).get(0).getTenantId()).isEqualTo(10002L);
+    }
+
+    @Test
     void upsertInsertAndReadBack() {
         KnowledgeProcessingSpan root = row("sp-root", "", "knowledge_processing", "root", "running");
         root.setInput(Map.of("k", "v"));

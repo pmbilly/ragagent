@@ -28,15 +28,15 @@
 
 ## 2. 表分类（57 = A 48 + B 4 + C 1 + D 4）
 
-**A 类（48）**：43 张已有 `tenant_id` + 5 张待加列。待加列清单与权威父行：
+**A 类（48）**：PR 0 时 43 张已有 `tenant_id` + 5 张待加列；PR 1 已补齐 5 列（`V11__tenant_columns_expand.sql`）。权威父行：
 
 | 表 | 权威父行 | 状态 |
 |---|---|---|
-| `embeddings` | `knowledge_bases.id = knowledge_base_id` | pending |
-| `messages` | `sessions.id = session_id` | pending |
-| `knowledge_processing_spans` | `knowledges.id = knowledge_id` | pending |
-| `knowledge_tag_relations` | `knowledges.id = knowledge_id` | pending |
-| `resource_access_grants` | `resources.id = resource_id` | pending |
+| `embeddings` | `knowledge_bases.id = knowledge_base_id` | present（PR 1） |
+| `messages` | `sessions.id = session_id` | present（PR 1） |
+| `knowledge_processing_spans` | `knowledges.id = knowledge_id` | present（PR 1） |
+| `knowledge_tag_relations` | `knowledges.id = knowledge_id` | present（PR 1） |
+| `resource_access_grants` | `resources.id = resource_id` | present（PR 1） |
 
 **B 类（4）**：`skills`（内置 = `tenant_id IS NULL`）、`models` / `mcp_services` / `custom_agents`（内置 = `is_builtin`）。
 
@@ -408,3 +408,28 @@ grep -rn '"tenant_id", ' backend/app/src/main/java --include='*.java' | wc -l
 
 - 纯增量：删两个 `scripts/` 新文件 + 还原 `TenantFilterGuard` 的 `customers` 条目即可，无 DDL、无数据变更。
 - `customers` 的探测在 enforce 档下会拦截“无租户谓词”的 SELECT；该表当前所有查询都显式带 `tenant_id`，无已知旁路。
+
+## 9. PR 1：expand schema + 写入路径填值（2026-11-26）
+
+**迁移**：`migrations/versioned/V11__tenant_columns_expand.sql`
+
+- 5 表加可空 `tenant_id`（enforce 批次再设 NOT NULL）；未引入兼容触发器（系统未上线，写路径同批改造）。
+- 回填：`embeddings` 按 ctid 每批 10000 行；其余按父键集合更新。回填后发现 NULL 或 `knowledge_tag_relations` 父子租户冲突即 `RAISE EXCEPTION` 中止，不猜归属。
+- 索引：`idx_embeddings_tenant_kb`、`idx_messages_tenant_session_created`、`idx_kpspan_tenant_knowledge_attempt`、`idx_ktr_tenant_knowledge`、`idx_ktr_tenant_tag`、`idx_resource_access_grants_tenant_resource`。
+- H2 `TestSchema` 同步 5 列；`check-schema-parity` 与分类守卫 F2 均绿。
+
+**写入路径（全部从权威父行填值）**
+
+| 表 | 收口点 | 填值来源 / 失败语义 |
+|---|---|---|
+| `embeddings` | `VectorStoreService.saveIndexRows` / `PgVectorEngineRepository.insertCopyBatch`、`moveKnowledgeIndices` | 按 KB 集合一次查 `knowledge_bases.tenant_id`；同批跨租户或 KB 缺失即抛；copy/move 校验源/目标同租户 |
+| `messages` | `MessageService.createMessage` → `MessageRepository.create` | 从已加载 session 复制；缺租户直接抛（不写 NULL） |
+| `knowledge_processing_spans` | `SpanTracker` handles → `KnowledgeSpanRepository.upsert` | `openAttempt(kid, tenantId, …)` 起 root，子 span 继承；仓储对 `tenantId<=0` 按 `knowledges` 父行兜底 |
+| `knowledge_tag_relations` | `KnowledgeTagBatchService` → `KnowledgeTagMapper.insertRelation` | 从已校验的 knowledge/tag 租户传入 |
+| `resource_access_grants` | `ResourceCatalogService` → `ResourceRepository.createGrant` | 从 `StoredResource.tenantId` 复制 |
+
+**验证**
+
+- 真 PG 隔离库跑完整迁移链 V1~V11：5 表回填后 `tenant_id=910001`，6 个索引齐；跨租户 tag 关联探针使 V11 中止并输出“1 行父子租户冲突”（临时库已清理）。
+- H2 定向测试：`PgVectorEngineRepositoryTest` 8 · `MessageRepositoryTest` 21 · `KnowledgeSpanRepositoryTest` 9 · `StorageWriteFaceContractTest` 7 · `KnowledgeTagRelationTenantTest` 1，全绿。
+- 全量闸门读数见 HANDOFF §12。

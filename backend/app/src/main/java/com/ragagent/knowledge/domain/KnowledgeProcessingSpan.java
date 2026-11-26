@@ -45,6 +45,8 @@ public class KnowledgeProcessingSpan {
 
     private long id;
     private String knowledgeId = "";
+    /** 本行归属租户：写入时从 knowledge 复制（rootless 兜底由仓储按父行解析）。 */
+    private long tenantId;
     private int attempt;
     private String spanId = "";
     private String parentSpanId = "";
@@ -68,6 +70,9 @@ public class KnowledgeProcessingSpan {
 
     public String getKnowledgeId() { return knowledgeId == null ? "" : knowledgeId; }
     public void setKnowledgeId(String v) { knowledgeId = v == null ? "" : v; }
+
+    public long getTenantId() { return tenantId; }
+    public void setTenantId(long v) { tenantId = v; }
 
     public int getAttempt() { return attempt; }
     public void setAttempt(int v) { attempt = v; }
@@ -124,6 +129,7 @@ public class KnowledgeProcessingSpan {
         KnowledgeProcessingSpan c = new KnowledgeProcessingSpan();
         c.id = id;
         c.knowledgeId = knowledgeId;
+        c.tenantId = tenantId;
         c.attempt = attempt;
         c.spanId = spanId;
         c.parentSpanId = parentSpanId;

@@ -36,6 +36,16 @@ class PgVectorEngineRepositoryTest {
     void seed() {
         TestSchema.createTables(jdbc);
         TestSchema.resetData(jdbc);
+        knowledgeBase("kb-1");
+        knowledgeBase("kb");
+        knowledgeBase("kb-src");
+        knowledgeBase("kb-dst");
+    }
+
+    /** embeddings 的租户归属取自权威父行，写入前必须有知识库行。 */
+    private void knowledgeBase(String id) {
+        jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id) VALUES (?, ?, ?)",
+                id, "name-" + id, 10002L);
     }
 
     @Test
@@ -64,7 +74,9 @@ class PgVectorEngineRepositoryTest {
 
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT source_id, chunk_id, knowledge_id, knowledge_base_id, tag_id, content, "
-                        + "is_enabled, dimension FROM embeddings WHERE source_id = 'src-1'");
+                        + "is_enabled, dimension, tenant_id FROM embeddings WHERE source_id = 'src-1'");
+        assertThat(((Number) row.get("TENANT_ID")).longValue()).isEqualTo(10002L)
+                .as("租户归属从 knowledge_bases 父行复制");
         assertThat(row.get("SOURCE_ID")).isEqualTo("src-1");
         assertThat(row.get("CHUNK_ID")).isEqualTo("chunk-1");
         assertThat(row.get("TAG_ID")).isEqualTo("tag-1");
@@ -98,9 +110,11 @@ class PgVectorEngineRepositoryTest {
         adapter.moveKnowledgeIndices("kb-src", "kb-dst", "k1", List.of("c1"), 2, "");
 
         Map<String, Object> row = jdbc.queryForMap(
-                "SELECT knowledge_base_id, tag_id FROM embeddings WHERE source_id = 's1'");
+                "SELECT knowledge_base_id, tag_id, tenant_id FROM embeddings WHERE source_id = 's1'");
         assertThat(row.get("KNOWLEDGE_BASE_ID")).isEqualTo("kb-dst");
         assertThat(row.get("TAG_ID")).isEqualTo("").as("move.go：tag_id 清空");
+        assertThat(((Number) row.get("TENANT_ID")).longValue()).isEqualTo(10002L)
+                .as("move 后 tenant 取目标知识库");
     }
 
     @Test
@@ -126,9 +140,11 @@ class PgVectorEngineRepositoryTest {
                 "kb-dst", 2, "");
 
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT source_id, chunk_id, knowledge_id, knowledge_base_id, tag_id, is_enabled "
-                        + "FROM embeddings WHERE knowledge_base_id = 'kb-dst' ORDER BY source_id");
+                "SELECT source_id, chunk_id, knowledge_id, knowledge_base_id, tag_id, is_enabled, "
+                        + "tenant_id FROM embeddings WHERE knowledge_base_id = 'kb-dst' ORDER BY source_id");
         assertThat(rows).hasSize(2);
+        assertThat(rows).allSatisfy(r -> assertThat(((Number) r.get("TENANT_ID")).longValue())
+                .isEqualTo(10002L).as("复制行 tenant 取目标知识库"));
         assertThat(rows.get(0).get("SOURCE_ID")).isEqualTo("c1t").as("本块 → 目标 chunkID");
         assertThat(rows.get(0).get("KNOWLEDGE_ID")).isEqualTo("k1t");
         assertThat(rows.get(0).get("TAG_ID")).isEqualTo("").as("CopyIndices 不复制 tag_id");

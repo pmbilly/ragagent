@@ -63,6 +63,7 @@ class MessageRepositoryTest {
     private Message message(String role, String content, String requestId) {
         Message m = new Message();
         m.setSessionId(sessionId);
+        m.setTenantId(TENANT);
         m.setRole(role);
         m.setContent(content);
         m.setRequestId(requestId);
@@ -86,9 +87,19 @@ class MessageRepositoryTest {
     }
 
     @Test
+    void createPersistsTenantCopiedFromSession() {
+        Message m = message(Message.ROLE_USER, "hi", "r-tenant");
+
+        assertThat(jdbc.queryForObject(
+                "SELECT tenant_id FROM messages WHERE id = ?", Long.class, m.getId()))
+                .isEqualTo(TENANT);
+    }
+
+    @Test
     void createOverwritesAnyCallerSuppliedId() {
         Message m = new Message();
         m.setSessionId(sessionId);
+        m.setTenantId(TENANT);
         m.setRole(Message.ROLE_USER);
         m.setContent("x");
         m.setId("caller-id");

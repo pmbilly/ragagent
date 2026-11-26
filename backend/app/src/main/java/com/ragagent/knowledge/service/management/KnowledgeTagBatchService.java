@@ -99,12 +99,12 @@ public class KnowledgeTagBatchService {
             }
         }
         for (String knowledgeId : knowledgeIDs) {
-            setKnowledgeTags(knowledgeId, updates.get(knowledgeId));
+            setKnowledgeTags(knowledgeId, updates.get(knowledgeId), tenantId);
         }
     }
 
-    /** 删旧 + 插新（空/重复 id 跳过）。 */
-    private void setKnowledgeTags(String knowledgeId, List<String> tagIDs) {
+    /** 删旧 + 插新（空/重复 id 跳过）；租户归属从已校验的 knowledge 复制。 */
+    private void setKnowledgeTags(String knowledgeId, List<String> tagIDs, long tenantId) {
         tagRepository.deleteRelations(knowledgeId);
         if (tagIDs == null || tagIDs.isEmpty()) {
             return;
@@ -112,7 +112,7 @@ public class KnowledgeTagBatchService {
         Set<String> seen = new LinkedHashSet<>();
         for (String tagId : tagIDs) {
             if (tagId != null && !tagId.isEmpty() && seen.add(tagId)) {
-                tagRepository.insertRelation(knowledgeId, tagId);
+                tagRepository.insertRelation(knowledgeId, tagId, tenantId);
             }
         }
     }

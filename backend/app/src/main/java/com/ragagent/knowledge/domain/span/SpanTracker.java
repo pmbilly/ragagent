@@ -52,6 +52,7 @@ public class SpanTracker {
     /** 一个处理进度 span 的内存句柄（公共字段，直接读写）。 */
     public static final class SpanHandle {
         public String knowledgeId = "";
+        public long tenantId;
         public int attempt;
         public String spanId = "";
         public String parentSpanId = "";
@@ -163,7 +164,7 @@ public class SpanTracker {
     }
 
     /** 分配 attempt + 建 running root。失败抛异常（调用方决定是否吞）。 */
-    public AttemptHandle openAttempt(String knowledgeId, String langfuseTraceId) {
+    public AttemptHandle openAttempt(String knowledgeId, long tenantId, String langfuseTraceId) {
         int attempt = repo.nextAttempt(knowledgeId);
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         String rootId = newSpanId();
@@ -173,6 +174,7 @@ public class SpanTracker {
         }
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setKnowledgeId(knowledgeId);
+        row.setTenantId(tenantId);
         row.setAttempt(attempt);
         row.setSpanId(rootId);
         row.setName("knowledge_processing");
@@ -190,6 +192,7 @@ public class SpanTracker {
         touchKnowledgeHeartbeat(knowledgeId, KnowledgeProcessingSpan.KIND_ROOT);
         SpanHandle handle = new SpanHandle();
         handle.knowledgeId = knowledgeId;
+        handle.tenantId = tenantId;
         handle.attempt = attempt;
         handle.spanId = rootId;
         handle.name = "knowledge_processing";
@@ -237,10 +240,12 @@ public class SpanTracker {
             return null;
         }
         String rootId = "";
+        long tenantId = 0;
         KnowledgeProcessingSpan existing = null;
         for (KnowledgeProcessingSpan r : rows) {
             if (KnowledgeProcessingSpan.KIND_ROOT.equals(r.getKind()) && rootId.isEmpty()) {
                 rootId = r.getSpanId();
+                tenantId = r.getTenantId();
             }
             if (KnowledgeProcessingSpan.KIND_STAGE.equals(r.getKind())
                     && stage.equals(r.getName())) {
@@ -256,6 +261,7 @@ public class SpanTracker {
             // 重入：保留 span_id（已引用的子 span 不脱钩）→ 重置 running + 清终态字段
             KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
             row.setKnowledgeId(existing.getKnowledgeId());
+            row.setTenantId(existing.getTenantId() > 0 ? existing.getTenantId() : tenantId);
             row.setAttempt(existing.getAttempt());
             row.setSpanId(existing.getSpanId());
             row.setParentSpanId(existing.getParentSpanId());
@@ -271,6 +277,7 @@ public class SpanTracker {
             touchKnowledgeHeartbeat(knowledgeId, KnowledgeProcessingSpan.KIND_STAGE);
             SpanHandle handle = new SpanHandle();
             handle.knowledgeId = existing.getKnowledgeId();
+            handle.tenantId = row.getTenantId();
             handle.attempt = existing.getAttempt();
             handle.spanId = existing.getSpanId();
             handle.parentSpanId = existing.getParentSpanId();
@@ -283,6 +290,7 @@ public class SpanTracker {
         String id = newSpanId();
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setKnowledgeId(knowledgeId);
+        row.setTenantId(tenantId);
         row.setAttempt(attempt);
         row.setSpanId(id);
         row.setParentSpanId(rootId);
@@ -298,6 +306,7 @@ public class SpanTracker {
         touchKnowledgeHeartbeat(knowledgeId, KnowledgeProcessingSpan.KIND_STAGE);
         SpanHandle handle = new SpanHandle();
         handle.knowledgeId = knowledgeId;
+        handle.tenantId = tenantId;
         handle.attempt = attempt;
         handle.spanId = id;
         handle.parentSpanId = rootId;
@@ -332,6 +341,7 @@ public class SpanTracker {
         String id = newSpanId();
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setKnowledgeId(parent.knowledgeId);
+        row.setTenantId(parent.tenantId);
         row.setAttempt(parent.attempt);
         row.setSpanId(id);
         row.setParentSpanId(parent.spanId);
@@ -347,6 +357,7 @@ public class SpanTracker {
         touchKnowledgeHeartbeat(parent.knowledgeId, kind);
         SpanHandle handle = new SpanHandle();
         handle.knowledgeId = parent.knowledgeId;
+        handle.tenantId = parent.tenantId;
         handle.attempt = parent.attempt;
         handle.spanId = id;
         handle.parentSpanId = parent.spanId;
@@ -366,6 +377,7 @@ public class SpanTracker {
         long dur = durationSince(span, now);
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setKnowledgeId(span.knowledgeId);
+        row.setTenantId(span.tenantId);
         row.setAttempt(span.attempt);
         row.setSpanId(span.spanId);
         row.setParentSpanId(span.parentSpanId);
@@ -405,6 +417,7 @@ public class SpanTracker {
         }
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setKnowledgeId(span.knowledgeId);
+        row.setTenantId(span.tenantId);
         row.setAttempt(span.attempt);
         row.setSpanId(span.spanId);
         row.setParentSpanId(span.parentSpanId);
@@ -446,6 +459,7 @@ public class SpanTracker {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setKnowledgeId(span.knowledgeId);
+        row.setTenantId(span.tenantId);
         row.setAttempt(span.attempt);
         row.setSpanId(span.spanId);
         row.setParentSpanId(span.parentSpanId);
@@ -592,6 +606,7 @@ public class SpanTracker {
         }
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setKnowledgeId(root.getKnowledgeId());
+        row.setTenantId(root.getTenantId());
         row.setAttempt(root.getAttempt());
         row.setSpanId(root.getSpanId());
         row.setParentSpanId(root.getParentSpanId());
@@ -655,6 +670,7 @@ public class SpanTracker {
     private static SpanHandle toHandle(KnowledgeProcessingSpan r) {
         SpanHandle handle = new SpanHandle();
         handle.knowledgeId = r.getKnowledgeId();
+        handle.tenantId = r.getTenantId();
         handle.attempt = r.getAttempt();
         handle.spanId = r.getSpanId();
         handle.parentSpanId = r.getParentSpanId();

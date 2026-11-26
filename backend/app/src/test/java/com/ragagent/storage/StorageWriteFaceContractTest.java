@@ -11,6 +11,7 @@ import com.ragagent.storage.service.ResourceCatalogService;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -134,6 +135,16 @@ class StorageWriteFaceContractTest {
                 .isInstanceOf(java.io.IOException.class);
         assertThatThrownBy(() -> LocalFileContentService.safeFileName(".."))
                 .isInstanceOf(java.io.IOException.class);
+    }
+
+    @Test
+    void accessGrantCarriesResourceTenant(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        WritableFileContentService svc = resolver.globalFileService(tmp.toString());
+        String ref = svc.saveBytes("grant".getBytes(StandardCharsets.UTF_8), TENANT, "grant.md", false);
+
+        assertThat(catalog.createAccessGrant(ref, Duration.ofMinutes(5))).isPresent();
+        assertThat(jdbc.queryForObject("SELECT tenant_id FROM resource_access_grants", Long.class))
+                .isEqualTo(TENANT);
     }
 
     @Test

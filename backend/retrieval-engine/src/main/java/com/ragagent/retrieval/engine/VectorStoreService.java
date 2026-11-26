@@ -8,10 +8,14 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
 
 /**
@@ -48,14 +52,20 @@ public class VectorStoreService implements VectorIndexStore {
                     + (rows == null ? "null" : rows.size()) + " vectors="
                     + (vectors == null ? "null" : vectors.size()));
         }
+        if (rows.isEmpty()) {
+            return;
+        }
+        long tenantId = requireSingleTenant(rows);
         String sql = postgres
                 ? "INSERT INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
-                  + "knowledge_id, knowledge_base_id, tag_id, content, is_enabled, dimension, embedding) "
-                  + "VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?::halfvec) "
+                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, is_enabled, dimension, "
+                  + "embedding) "
+                  + "VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?::halfvec) "
                   + "ON CONFLICT (source_id, source_type) DO NOTHING"
                 : "MERGE INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
-                  + "knowledge_id, knowledge_base_id, tag_id, content, is_enabled, dimension, embedding) "
-                  + "KEY(source_id, source_type) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)";
+                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, is_enabled, dimension, "
+                  + "embedding) "
+                  + "KEY(source_id, source_type) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Timestamp now = Timestamp.from(Instant.now());
         List<Integer> indexes = new ArrayList<>(rows.size());
         for (int i = 0; i < rows.size(); i++) {
@@ -70,14 +80,55 @@ public class VectorStoreService implements VectorIndexStore {
             ps.setString(4, r.chunkId());
             ps.setString(5, r.knowledgeId());
             ps.setString(6, r.knowledgeBaseId());
-            ps.setString(7, r.tagId() == null ? "" : r.tagId());
-            ps.setString(8, r.content());
-            ps.setBoolean(9, r.isEnabled());
-            ps.setInt(10, vector.length);
+            ps.setLong(7, tenantId);
+            ps.setString(8, r.tagId() == null ? "" : r.tagId());
+            ps.setString(9, r.content());
+            ps.setBoolean(10, r.isEnabled());
+            ps.setInt(11, vector.length);
             // PG 侧 SQL 带 ?::halfvec 强转（pgvector 提供 text→halfvec cast），
             // String 参数经服务端 cast 入库；H2 走 MERGE 直接存字符串
-            ps.setString(11, toHalfvecLiteral(vector));
+            ps.setString(12, toHalfvecLiteral(vector));
         });
+    }
+
+    /**
+     * embeddings 的租户归属取自权威父行 {@code knowledge_bases.tenant_id}
+     * （同一批写入必须同一租户；任一知识库缺失即失败，不猜归属）。
+     */
+    public long requireTenantForKnowledgeBase(String knowledgeBaseId) {
+        if (knowledgeBaseId == null || knowledgeBaseId.isEmpty()) {
+            throw new IllegalStateException("embeddings 缺少 knowledge_base_id，无法确定租户归属");
+        }
+        return requireTenantForKnowledgeBases(List.of(knowledgeBaseId));
+    }
+
+    private long requireSingleTenant(List<IndexRow> rows) {
+        LinkedHashSet<String> kbIds = new LinkedHashSet<>();
+        for (IndexRow row : rows) {
+            if (row.knowledgeBaseId() == null || row.knowledgeBaseId().isEmpty()) {
+                throw new IllegalStateException("embeddings 行缺少 knowledge_base_id，无法确定租户归属");
+            }
+            kbIds.add(row.knowledgeBaseId());
+        }
+        return requireTenantForKnowledgeBases(List.copyOf(kbIds));
+    }
+
+    private long requireTenantForKnowledgeBases(List<String> kbIds) {
+        String placeholders = String.join(",", Collections.nCopies(kbIds.size(), "?"));
+        Map<String, Long> found = new LinkedHashMap<>();
+        jdbc.query("SELECT id, tenant_id FROM knowledge_bases WHERE id IN (" + placeholders + ")",
+                (RowCallbackHandler) rs -> found.put(rs.getString("id"), rs.getLong("tenant_id")),
+                kbIds.toArray());
+        for (String kbId : kbIds) {
+            if (!found.containsKey(kbId)) {
+                throw new IllegalStateException("知识库不存在，无法确定 embeddings 租户归属: " + kbId);
+            }
+        }
+        Set<Long> tenants = new HashSet<>(found.values());
+        if (tenants.size() != 1) {
+            throw new IllegalStateException("同一批 embeddings 跨租户（" + tenants + "）：" + kbIds);
+        }
+        return tenants.iterator().next();
     }
 
     /** {@code DELETE WHERE chunk_id IN (...)}（含生成问题/相似问行）。 */

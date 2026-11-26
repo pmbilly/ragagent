@@ -63,9 +63,9 @@ public interface KnowledgeTagMapper {
             """)
     List<String> selectKnowledgeIdsByTagIds(long tenantId, String kbId, List<String> tagIds);
 
-    @Insert("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id) "
-            + "VALUES (#{knowledgeId}, #{tagId})")
-    int insertRelation(String knowledgeId, String tagId);
+    @Insert("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id) "
+            + "VALUES (#{knowledgeId}, #{tagId}, #{tenantId})")
+    int insertRelation(String knowledgeId, String tagId, long tenantId);
 
     // ── FAQ 模块需要的 tag 读取/创建 ────────────
 

@@ -161,6 +161,12 @@ public class PgVectorEngineRepository
             log.warn("[Postgres] Mapping is empty, no need to copy");
             return;
         }
+        long sourceTenant = writeSvc.requireTenantForKnowledgeBase(sourceKnowledgeBaseId);
+        long targetTenant = writeSvc.requireTenantForKnowledgeBase(targetKnowledgeBaseId);
+        if (sourceTenant != targetTenant) {
+            throw new IllegalStateException("跨租户复制索引被拒绝：source=" + sourceTenant
+                    + " target=" + targetTenant);
+        }
         int offset = 0;
         long totalCopied = 0;
         while (true) {
@@ -212,7 +218,7 @@ public class PgVectorEngineRepository
                 targets.add(row);
             }
             if (!targets.isEmpty()) {
-                totalCopied += insertCopyBatch(targets, targetKnowledgeBaseId);
+                totalCopied += insertCopyBatch(targets, targetKnowledgeBaseId, targetTenant);
             }
             offset += COPY_BATCH_SIZE;
             if (source.size() < COPY_BATCH_SIZE) {
@@ -223,16 +229,16 @@ public class PgVectorEngineRepository
     }
 
     /** INSERT 列集不含 is_enabled：落库走 DB 默认 true（见类注释）。 */
-    private long insertCopyBatch(List<CopyRow> targets, String targetKnowledgeBaseId) {
+    private long insertCopyBatch(List<CopyRow> targets, String targetKnowledgeBaseId, long tenantId) {
         Timestamp now = Timestamp.from(Instant.now());
         String sql = postgres
                 ? "INSERT INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
-                  + "knowledge_id, knowledge_base_id, tag_id, content, dimension, embedding) "
-                  + "VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?::halfvec) "
+                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, dimension, embedding) "
+                  + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?::halfvec) "
                   + "ON CONFLICT (source_id, source_type) DO NOTHING"
                 : "MERGE INTO embeddings (created_at, updated_at, source_id, source_type, chunk_id, "
-                  + "knowledge_id, knowledge_base_id, tag_id, content, dimension, embedding) "
-                  + "KEY(source_id, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?)";
+                  + "knowledge_id, knowledge_base_id, tenant_id, tag_id, content, dimension, embedding) "
+                  + "KEY(source_id, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?)";
         int[][] counts = jdbc.batchUpdate(sql, targets, targets.size(), (ps, row) -> {
             ps.setTimestamp(1, now);
             ps.setTimestamp(2, now);
@@ -241,9 +247,10 @@ public class PgVectorEngineRepository
             ps.setString(5, row.targetChunkId);
             ps.setString(6, row.targetKnowledgeId);
             ps.setString(7, targetKnowledgeBaseId);
-            ps.setString(8, row.content);
-            ps.setInt(9, row.dimension);
-            ps.setString(10, row.embedding);
+            ps.setLong(8, tenantId);
+            ps.setString(9, row.content);
+            ps.setInt(10, row.dimension);
+            ps.setString(11, row.embedding);
         });
         long inserted = 0;
         for (int[] batch : counts) {
@@ -331,8 +338,15 @@ public class PgVectorEngineRepository
     public void moveKnowledgeIndices(String sourceKb, String targetKb, String knowledgeId,
                                      List<String> chunkIds, int dimension, String knowledgeType)
             throws Exception {
-        jdbc.update("UPDATE embeddings SET knowledge_base_id = ?, tag_id = '' "
-                + "WHERE knowledge_base_id = ? AND knowledge_id = ?", targetKb, sourceKb, knowledgeId);
+        long sourceTenant = writeSvc.requireTenantForKnowledgeBase(sourceKb);
+        long targetTenant = writeSvc.requireTenantForKnowledgeBase(targetKb);
+        if (sourceTenant != targetTenant) {
+            throw new IllegalStateException("跨租户移动索引被拒绝：source=" + sourceTenant
+                    + " target=" + targetTenant);
+        }
+        jdbc.update("UPDATE embeddings SET knowledge_base_id = ?, tag_id = '', tenant_id = ? "
+                        + "WHERE knowledge_base_id = ? AND knowledge_id = ?",
+                targetKb, targetTenant, sourceKb, knowledgeId);
     }
 
     // ── additionalParams 取值（embedding 按 SourceID / chunk_enabled 按 ChunkID） ──

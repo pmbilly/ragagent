@@ -147,12 +147,14 @@ public class ResourceRepository {
                 .update();
     }
 
-    /** 写入 access grant 行。 */
+    /** 写入 access grant 行；租户归属从 resource 父行复制。 */
     public void createGrant(String id, String tokenHash, String resourceId, String accessScope,
-            OffsetDateTime expiresAt) {
-        jdbc.sql("INSERT INTO resource_access_grants (id, token_hash, resource_id, access_scope, "
-                        + "expires_at, revoked_at, created_at) VALUES (?, ?, ?, ?, ?, NULL, ?)")
-                .params(id, tokenHash, resourceId, accessScope, expiresAt, OffsetDateTime.now())
+            OffsetDateTime expiresAt, long tenantId) {
+        jdbc.sql("INSERT INTO resource_access_grants (id, token_hash, resource_id, tenant_id, "
+                        + "access_scope, expires_at, revoked_at, created_at) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, NULL, ?)")
+                .params(id, tokenHash, resourceId, tenantId, accessScope, expiresAt,
+                        OffsetDateTime.now())
                 .update();
     }
 

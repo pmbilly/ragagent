@@ -67,6 +67,11 @@ public class Message {
 
     private String sessionId = "";
 
+    /** 本行归属租户：创建时从 session 复制，不随更新变化。**刻意不进 JSON**。 */
+    @TableField("tenant_id")
+    @JsonIgnore
+    private long tenantId;
+
     /** 追踪 API 请求用的请求 ID；同一次问答的用户/助手两条消息**共用一个**。 */
     private String requestId = "";
 
@@ -200,6 +205,14 @@ public class Message {
 
     public void setSessionId(String v) {
         this.sessionId = v == null ? "" : v;
+    }
+
+    public long getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(long v) {
+        this.tenantId = v;
     }
 
     public String getRequestId() {
