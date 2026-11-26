@@ -71,8 +71,20 @@
 - 全量 `mvn -B clean verify`：**5361/0/2**（framework 165 · model-runtime 333〔跳 1〕· retrieval-engine 326〔跳 1〕· agent-engine 158 · app 4379）
 - 守卫 **55/55**。
 
+**真 PG 证据（P0-1 补齐，2026-11-26）**
+
+`McpOAuthTenantScopePostgresTest`：临时库跑 V1~V12，起**裸虚拟线程**（无调用方上下文），
+经 `McpClientManager.runForTenant` → `TenantAwareDataSource` → `SET ROLE ragagent_app`
+（非属主、NOBYPASSRLS）访问 `mcp_oauth_clients`，1/1 绿：
+
+- `current_setting('app.tenant_id')` = `910001`（T = C = G）；
+- 可见行只有本租户 `svc-a`，另一租户 `svc-b` 不可见；
+- 写入 `tenant_id=910001` 成功，回读仍为 910001；
+- 写入 `tenant_id=910002` 被 RLS 拒绝（`row-level security`）；
+- 退出作用域后 `TenantContext` 恢复为空。
+
 **未完成**
 
-- 真 PG 的 `mcp_oauth_clients` 读写证据（需非属主角色）——P0-1 只做了 Java 作用域与单测；
 - `MCP-PRELOAD-01`（`McpTooling.prepare` 虚拟池）仍待 P0-2；
-- `MCP-OAUTH-REFRESH-01` / `MCP-APPROVAL-01` 的“执行体断言 + lease release 同域”待补。
+- `MCP-OAUTH-REFRESH-01` / `MCP-APPROVAL-01` 的“执行体断言 + lease release 同域”待补；
+- 本证据覆盖的是 SQL/RLS 层，未经过 MyBatis 参数绑定（该层由渲染矩阵与共存测试覆盖）。
