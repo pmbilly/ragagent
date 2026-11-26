@@ -202,7 +202,7 @@ public class ChunkExtractService implements ChunkExtractConsumer {
             return null;
         }
 
-        Chunk chunk = chunkRepository.getChunkById(p.tenantId(), p.chunkId());
+        Chunk chunk = chunkRepository.getChunkById(p.chunkId());
         if (chunk == null) {
             //：失败必须抛出——返回字符串会被队列当成成功 ack（既不重试也不按终态释放槽位）
             throw new IllegalStateException("failed to get chunk: " + p.chunkId());
@@ -239,7 +239,7 @@ public class ChunkExtractService implements ChunkExtractConsumer {
             throw new IllegalStateException("failed to extract entities: " + e.getMessage(), e);
         }
 
-        Chunk again = chunkRepository.getChunkById(p.tenantId(), p.chunkId());
+        Chunk again = chunkRepository.getChunkById(p.chunkId());
         if (again == null) {
             // 抽取期间分块消失（新 attempt 清理）→ 不当失败，记 skipped 即返回
             log.debug("graph ignore chunk {}: chunk disappeared", p.chunkId());

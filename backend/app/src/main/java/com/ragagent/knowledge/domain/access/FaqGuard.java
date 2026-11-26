@@ -195,7 +195,7 @@ public class FaqGuard {
         if (wanted.isEmpty()) {
             return result;
         }
-        List<Chunk> chunks = faqChunkRepository.listChunksBySeqId(kb.getTenantId(), new ArrayList<>(wanted));
+        List<Chunk> chunks = faqChunkRepository.listChunksBySeqId(new ArrayList<>(wanted));
         for (Chunk chunk : chunks) {
             if (chunk == null || !wanted.contains(chunk.getSeqId())) {
                 continue;

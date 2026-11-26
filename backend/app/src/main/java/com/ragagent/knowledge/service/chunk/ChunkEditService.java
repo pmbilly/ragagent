@@ -217,7 +217,7 @@ public class ChunkEditService {
      */
     public Chunk revertDocumentChunk(String chunkId, int revision, Integer expectedRevision) {
         long tenantId = mustTenantId();
-        ChunkRevision item = chunkRepository.getChunkRevision(tenantId, chunkId, revision);
+        ChunkRevision item = chunkRepository.getChunkRevision(chunkId, revision);
         if (item == null) {
             throw BizException.badRequest("record not found");
         }
@@ -226,7 +226,7 @@ public class ChunkEditService {
 
     /** revision DESC。 */
     public List<ChunkRevision> listChunkRevisions(String chunkId) {
-        return chunkRepository.listChunkRevisions(mustTenantId(), chunkId);
+        return chunkRepository.listChunkRevisions(chunkId);
     }
 
 
@@ -239,7 +239,7 @@ public class ChunkEditService {
     public void deleteChunk(String id) {
         guard.writableChunk(id);
         long tenantId = mustTenantId();
-        chunkRepository.deleteChunk(tenantId, id);
+        chunkRepository.deleteChunk(id);
         log.info("Chunk deleted successfully");
     }
 
@@ -261,7 +261,7 @@ public class ChunkEditService {
         ChunkAccessGuard.rejectMovingKnowledge(row);
         guard.knowledgeWriteKB(row);
         log.info("Start deleting all chunks by knowledge ID: {}", knowledgeId);
-        chunkRepository.deleteChunksByKnowledgeId(tenantId, knowledgeId);
+        chunkRepository.deleteChunksByKnowledgeId(knowledgeId);
         log.info("All chunks under knowledge deleted successfully");
     }
 
@@ -296,7 +296,7 @@ public class ChunkEditService {
      * 子块索引同步失败 → 子块标 failed 后<b>重抛</b>（上层把主块也标 failed）。
      */
     private void syncEditedChunkImages(Chunk chunk) {
-        List<Chunk> children = chunkRepository.listChunkByParentId(chunk.getTenantId(), chunk.getId());
+        List<Chunk> children = chunkRepository.listChunkByParentId(chunk.getId());
         Set<String> contentUrls = ChunkSearchUtil.imageURLsInContent(chunk.getContent());
         for (Chunk child : children) {
             if (!CHUNK_TYPE_IMAGE_OCR.equals(child.getChunkType())
@@ -332,8 +332,8 @@ public class ChunkEditService {
      */
     private void rebuildParentContent(Chunk edited) {
         long tenantId = edited.getTenantId();
-        Chunk parent = chunkRepository.getChunkById(tenantId, edited.getParentChunkId());
-        List<Chunk> children = chunkRepository.listChunkByParentId(tenantId, parent.getId());
+        Chunk parent = chunkRepository.getChunkById(edited.getParentChunkId());
+        List<Chunk> children = chunkRepository.listChunkByParentId(parent.getId());
         String base = parent.getSourceContent() == null ? "" : parent.getSourceContent();
         if (base.isEmpty()) {
             base = parent.getContent();
@@ -397,7 +397,7 @@ public class ChunkEditService {
 
     /** 未软删的 knowledge 行（租户过滤）。 */
     private Knowledge findKnowledgeRow(long tenantId, String id) {
-        return knowledgeRepository.findById(tenantId, id);
+        return knowledgeRepository.findById(id);
     }
 
     /** null（H2 可空列）按空串处理。 */

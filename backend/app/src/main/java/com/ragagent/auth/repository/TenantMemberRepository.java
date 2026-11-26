@@ -26,6 +26,7 @@ public class TenantMemberRepository {
     }
 
     /** 单条成员查询（按 id 升序取第一条；找不到返回 null）。 */
+    @IgnoreTenant(purpose = "认证：解析用户在当前空间的成员角色（TenantContext 尚未建立）")
     public TenantMember findMembership(String userId, long tenantId) {
         return mapper.selectOne(new LambdaQueryWrapper<TenantMember>()
                 .eq(TenantMember::getUserId, userId)
@@ -46,6 +47,7 @@ public class TenantMemberRepository {
     }
 
     /** 空间内指定状态的成员数。 */
+    @IgnoreTenant(purpose = "认证自愈：判断目标空间是否还有 active 成员（TenantContext 尚未建立）")
     public long countByStatus(long tenantId, String status) {
         Long count = mapper.selectCount(new LambdaQueryWrapper<TenantMember>()
                 .eq(TenantMember::getTenantId, tenantId)
@@ -65,6 +67,7 @@ public class TenantMemberRepository {
         return count == null ? 0 : count;
     }
 
+    @IgnoreTenant(purpose = "认证自愈：为用户补写成员行（tenant_id 由调用方显式给出）")
     public void insert(TenantMember member) {
         mapper.insert(member);
     }

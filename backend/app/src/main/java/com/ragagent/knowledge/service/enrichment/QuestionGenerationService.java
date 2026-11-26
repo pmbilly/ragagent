@@ -192,7 +192,7 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
             return null;
         }
         try {
-            return chunkRepository.getChunkById(tenantId, chunkId);
+            return chunkRepository.getChunkById(chunkId);
         } catch (RuntimeException e) {
             // 消失的分块优雅降级
             return null;

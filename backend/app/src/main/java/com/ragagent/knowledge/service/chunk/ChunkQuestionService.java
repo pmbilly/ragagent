@@ -282,7 +282,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         long tenantId = mustTenantId();
         Chunk chunk;
         try {
-            chunk = chunkRepository.getChunkById(tenantId, chunkId);
+            chunk = chunkRepository.getChunkById(chunkId);
         } catch (ChunkNotFoundException e) {
             throw BizException.badRequest("chunk not found");
         }
@@ -331,7 +331,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         // 重读 latestChunk，期间被编辑（revision 变化）则 409
         Chunk latest;
         try {
-            latest = chunkRepository.getChunkById(tenantId, chunkId);
+            latest = chunkRepository.getChunkById(chunkId);
         } catch (ChunkNotFoundException e) {
             throw BizException.badRequest("chunk not found");
         }
@@ -383,7 +383,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         }
         Chunk latest;
         try {
-            latest = chunkRepository.getChunkById(kb.getTenantId(), chunk.getId());
+            latest = chunkRepository.getChunkById(chunk.getId());
         } catch (RuntimeException e) {
             return 0;
         }
@@ -448,7 +448,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         }
         Chunk neighbor;
         try {
-            neighbor = chunkRepository.getChunkById(tenantId, neighborId);
+            neighbor = chunkRepository.getChunkById(neighborId);
         } catch (RuntimeException e) {
             return "";
         }

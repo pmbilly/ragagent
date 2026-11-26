@@ -139,10 +139,6 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/repository/FaqChunkRepository.java#updateChunkFieldsByTagId": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
     "backend/app/src/main/java/com/ragagent/knowledge/repository/KnowledgeRepository.java#searchPage": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"

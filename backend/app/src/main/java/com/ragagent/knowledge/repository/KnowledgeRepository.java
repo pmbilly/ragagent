@@ -53,11 +53,10 @@ public class KnowledgeRepository {
                 .last("LIMIT 1"));
     }
 
-    /** 按 id 取租户内未软删行（找不到返回 {@code null}）。 */
-    public Knowledge findById(long tenantId, String id) {
+    /** 按 id 取当前租户未软删行（找不到返回 {@code null}）；租户范围由 TenantLine + RLS 承担。 */
+    public Knowledge findById(String id) {
         return knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
-                .eq(Knowledge::getTenantId, tenantId)
                 .isNull(Knowledge::getDeletedAt)
                 .last("LIMIT 1"));
     }

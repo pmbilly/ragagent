@@ -172,7 +172,7 @@ final class AgentToolKbBackends {
                 return;
             }
             Map<String, String> infoMap = ImageInfoEnricher.collectImageInfoByChunkIds(
-                    (tid, pids) -> ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksByParentIDs(tid, pids)),
+                    (tid, pids) -> ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksByParentIDs(pids)),
                     tenantId, chunkIDs);
             if (infoMap == null || infoMap.isEmpty()) {
                 return;
@@ -456,7 +456,7 @@ final class AgentToolKbBackends {
     }
     public DocChunkAssembler.ImageInfoCollector imageInfoCollector() {
         return (tenantId, chunkIds) -> ImageInfoEnricher.collectImageInfoByChunkIds(
-                (tid, pids) -> ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksByParentIDs(tid, pids)),
+                (tid, pids) -> ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksByParentIDs(pids)),
                 tenantId, chunkIds);
     }
     public QueryKnowledgeGraphTool.GraphSearch graphSearch() {

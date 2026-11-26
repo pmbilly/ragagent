@@ -31,6 +31,16 @@ class AgentToolBackendsDbTest {
     private JdbcTemplate jdbc;
 
     @BeforeEach
+    void tenantContext() {
+        com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenantContext() {
+        com.ragagent.framework.tenant.TenantContext.clear();
+    }
+
+    @BeforeEach
     void seed() {
         TestSchema.createTables(jdbc);
         TestSchema.resetData(jdbc);

@@ -56,7 +56,7 @@ final class ParentChunkMerger {
         List<SearchResult> working = results;
         List<ChunkFacts> parentChunks;
         try {
-            parentChunks = chunkRepo.listChunksById(tenantId, new ArrayList<>(parentIds.keySet()));
+            parentChunks = chunkRepo.listChunksById(new ArrayList<>(parentIds.keySet()));
         } catch (RuntimeException e) {
             Map<String, Object> f = new LinkedHashMap<>();
             f.put("error", e.getMessage());
@@ -99,7 +99,7 @@ final class ParentChunkMerger {
             if (!grandparentIds.isEmpty()) {
                 List<ChunkFacts> grandparents;
                 try {
-                    grandparents = chunkRepo.listChunksById(tenantId, grandparentIds);
+                    grandparents = chunkRepo.listChunksById(grandparentIds);
                     for (ChunkFacts grandparent : grandparents) {
                         parentMap.put(grandparent.id(), grandparent);
                     }
@@ -304,7 +304,7 @@ final class ParentChunkMerger {
         Map<String, ChunkFacts> chunkMap = new LinkedHashMap<>();
         List<ChunkFacts> chunks;
         try {
-            chunks = chunkRepo.listChunksById(tenantId, baseIds);
+            chunks = chunkRepo.listChunksById(baseIds);
         } catch (RuntimeException e) {
             Map<String, Object> f = new LinkedHashMap<>();
             f.put("error", e.getMessage());
@@ -331,7 +331,7 @@ final class ParentChunkMerger {
         if (!neighborIdsSet.isEmpty()) {
             List<String> neighborIDs = new ArrayList<>(neighborIdsSet.keySet());
             try {
-                List<ChunkFacts> neighbors = chunkRepo.listChunksById(tenantId, neighborIDs);
+                List<ChunkFacts> neighbors = chunkRepo.listChunksById(neighborIDs);
                 for (ChunkFacts chunk : neighbors) {
                     chunkMap.put(chunk.id(), chunk);
                     Map<String, Object> f = new LinkedHashMap<>();
@@ -498,7 +498,7 @@ final class ParentChunkMerger {
 
         List<ChunkFacts> chunks;
         try {
-            chunks = chunkRepo.listChunksById(tenantId, missing);
+            chunks = chunkRepo.listChunksById(missing);
         } catch (RuntimeException e) {
             Map<String, Object> f = new LinkedHashMap<>();
             f.put("missing_cnt", missing.size());

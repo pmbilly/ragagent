@@ -22,7 +22,7 @@ public interface ChunkPort {
     List<ChunkView> chunksByIds(long tenantId, List<String> ids);
 
     /** 删除单个 chunk（重摄取幂等）。 */
-    void deleteChunk(long tenantId, String chunkId);
+    void deleteChunk(String chunkId);
 
     /** 把 wiki 图片标记解析成可渲染引用，替换正文里的占位。 */
     String enrichContentWithImageInfo(String content, long tenantId, List<String> textChunkIds);

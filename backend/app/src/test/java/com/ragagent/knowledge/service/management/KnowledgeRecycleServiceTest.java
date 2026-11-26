@@ -101,8 +101,8 @@ class KnowledgeRecycleServiceTest {
         Knowledge live = knowledge("k-live");
         Knowledge alreadyDeleted = knowledge("k-gone");
         when(access.findKb(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(TENANT, "k-live")).thenReturn(live);
-        when(knowledgeRepository.findById(TENANT, "k-gone")).thenReturn(alreadyDeleted);
+        when(knowledgeRepository.findById("k-live")).thenReturn(live);
+        when(knowledgeRepository.findById("k-gone")).thenReturn(alreadyDeleted);
         when(knowledgeRepository.softDeleteIfActive(eq("k-live"), any(OffsetDateTime.class))).thenReturn(1);
         when(knowledgeRepository.softDeleteIfActive(eq("k-gone"), any(OffsetDateTime.class))).thenReturn(0);
 
@@ -117,7 +117,7 @@ class KnowledgeRecycleServiceTest {
     @Test
     void recycleBatch_skipsUnknownIds() {
         when(access.findKb(KB)).thenReturn(kb());
-        when(knowledgeRepository.findById(TENANT, "missing")).thenReturn(null);
+        when(knowledgeRepository.findById("missing")).thenReturn(null);
 
         service.recycleBatch(KB, List.of("missing"));
 

@@ -119,8 +119,8 @@ class DatabaseQueryRecordingTest {
             ps.executeBatch();
         }
         try (var st = db.createStatement()) {
-            st.execute("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id)"
-                    + " VALUES ('aa45bqk2', 'aa45bqt1')");
+            st.execute("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id)"
+                    + " VALUES ('aa45bqk2', 'aa45bqt1', 910001)");
         }
     }
 

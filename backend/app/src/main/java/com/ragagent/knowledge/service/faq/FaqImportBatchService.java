@@ -239,7 +239,7 @@ final class FaqImportBatchService {
 
 
     void saveImportResultToDatabase(ImportJob job, FaqImportProgress progress, int originalTotalEntries) {
-        Knowledge knowledge = knowledgeRepository.findById(job.tenantId(), job.knowledgeId());
+        Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
         if (knowledge == null) {
             log.debug("FAQ import task {}: knowledge not found for result save", job.taskId());
             return;

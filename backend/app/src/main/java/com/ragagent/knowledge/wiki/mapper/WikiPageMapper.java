@@ -482,7 +482,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
      * <b>排除 index 页与归档页</b>，只取 published 且 title 非空。
      */
     @ResultMap("wikiPageResult")
-    @Select("<script>SELECT * FROM wiki_pages WHERE tenant_id = #{tenantId} AND deleted_at IS NULL "
+    @Select("<script>SELECT * FROM wiki_pages WHERE deleted_at IS NULL "
             + "AND knowledge_base_id IN <foreach collection='kbIds' item='kb' open='(' separator=',' close=')'>#{kb}</foreach> "
             + "AND page_type &lt;&gt; #{indexType} AND status = #{published} AND title &lt;&gt; '' "
             + "ORDER BY updated_at DESC LIMIT #{limit}"

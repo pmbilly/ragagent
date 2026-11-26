@@ -167,7 +167,7 @@ public class ExtractedImageStore {
         }
         List<String> contents;
         try {
-            contents = chunkRepository.listActiveByKnowledgeId(tenantId, knowledgeId)
+            contents = chunkRepository.listActiveByKnowledgeId(knowledgeId)
                     .stream().map(Chunk::getContent).toList();
         } catch (RuntimeException e) {
             log.warn("load chunks for image release failed: knowledge={}", knowledgeId, e);

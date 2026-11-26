@@ -66,8 +66,20 @@
       "purpose": "过期邀请全局清理"
     },
     {
+      "method": "com.ragagent.auth.repository.TenantMemberRepository#findMembership",
+      "purpose": "认证：解析用户在当前空间的成员角色（TenantContext 尚未建立）"
+    },
+    {
       "method": "com.ragagent.auth.repository.TenantMemberRepository#listByUser",
       "purpose": "当前用户跨空间 membership 读取"
+    },
+    {
+      "method": "com.ragagent.auth.repository.TenantMemberRepository#countByStatus",
+      "purpose": "认证自愈：判断目标空间是否还有 active 成员（TenantContext 尚未建立）"
+    },
+    {
+      "method": "com.ragagent.auth.repository.TenantMemberRepository#insert",
+      "purpose": "认证自愈：为用户补写成员行（tenant_id 由调用方显式给出）"
     },
     {
       "method": "com.ragagent.auth.repository.UserRepository#findById",
@@ -168,6 +180,10 @@
     {
       "method": "com.ragagent.knowledge.recovery.KnowledgeStartupRecovery#resetStuck",
       "purpose": "启动恢复：跨租户重置卡住知识"
+    },
+    {
+      "method": "com.ragagent.knowledge.repository.ChunkRepository#getChunkByIdOnly",
+      "purpose": "chunk 权限解析：按 id 跨租户定位（403/404 分歧前提）"
     },
     {
       "method": "com.ragagent.knowledge.service.HousekeepingService#runSweep",

@@ -5,7 +5,6 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
-import com.ragagent.knowledge.domain.KnowledgeTenants;
 import com.ragagent.knowledge.domain.span.SpanTracker;
 import com.ragagent.knowledge.repository.DocumentParser;
 import com.ragagent.knowledge.service.KnowledgeAccessService;
@@ -92,7 +91,7 @@ public class KnowledgeParseService {
      * deleting → 400 "知识正在删除中，无法取消解析"、其余状态（含 unknown）放行改 cancelled。
      */
     public Knowledge cancelKnowledgeParse(String id) {
-        Knowledge existing = documentParser.findById(KnowledgeTenants.tenantId(), id);
+        Knowledge existing = documentParser.findById(id);
         if (existing == null) {
             throw BizException.notFound("knowledge not found");
         }

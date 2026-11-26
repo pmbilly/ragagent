@@ -158,7 +158,7 @@ public class KnowledgeMoveService {
      */
     private void moveOneKnowledgeRow(long tenantId, String knowledgeId, String sourceKbId,
                                      String targetKbId, String mode) {
-        Knowledge row = knowledgeRepository.findById(tenantId, knowledgeId);
+        Knowledge row = knowledgeRepository.findById(knowledgeId);
         if (row == null) {
             throw new IllegalStateException("not found");
         }
@@ -244,7 +244,7 @@ public class KnowledgeMoveService {
             }
         }
         try {
-            chunkRepo.deleteChunksByKnowledgeId(row.getTenantId(), knowledgeId);
+            chunkRepo.deleteChunksByKnowledgeId(knowledgeId);
         } catch (RuntimeException e) {
             failures.add("delete knowledge chunks: " + e.getMessage());
         }
@@ -289,7 +289,7 @@ public class KnowledgeMoveService {
      */
     private void moveKnowledgeVectors(long tenantId, String knowledgeId, String sourceKbId,
                                       String targetKbId) {
-        Knowledge row = knowledgeRepository.findById(tenantId, knowledgeId);
+        Knowledge row = knowledgeRepository.findById(knowledgeId);
         KnowledgeBase sourceKb = kbRepository.findByIdOnly(sourceKbId);
         KnowledgeBase targetKb = kbRepository.findByIdOnly(targetKbId);
         if (row == null || sourceKb == null || targetKb == null) {

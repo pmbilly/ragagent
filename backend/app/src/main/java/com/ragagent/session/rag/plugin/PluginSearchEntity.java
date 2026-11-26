@@ -94,7 +94,7 @@ public final class PluginSearchEntity implements Plugin {
         }
         List<ChunkFacts> chunks;
         try {
-            chunks = chunkRepo.listChunksById(tenantId, chunkIDs);
+            chunks = chunkRepo.listChunksById(chunkIDs);
         } catch (RuntimeException e) {
             Map<String, Object> f = new LinkedHashMap<>();
             f.put("sessionId", chatManage.getSessionId());

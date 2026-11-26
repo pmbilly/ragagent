@@ -182,7 +182,7 @@ public class ChunkVectorIndexer {
             }
             Knowledge knowledge = knowledgeCache.get(chunk.getKnowledgeId());
             if (knowledge == null) {
-                knowledge = knowledgeRepository.findById(chunk.getTenantId(), chunk.getKnowledgeId());
+                knowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
                 if (knowledge == null) {
                     throw BizException.notFound("record not found");
                 }
@@ -252,7 +252,7 @@ public class ChunkVectorIndexer {
             }
             Knowledge knowledge = knowledgeCache.get(chunk.getKnowledgeId());
             if (knowledge == null) {
-                knowledge = knowledgeRepository.findById(chunk.getTenantId(), chunk.getKnowledgeId());
+                knowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
                 if (knowledge == null) {
                     throw BizException.notFound("record not found");
                 }

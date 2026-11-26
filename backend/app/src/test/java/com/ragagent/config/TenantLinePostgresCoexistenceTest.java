@@ -41,6 +41,7 @@ class TenantLinePostgresCoexistenceTest {
     private static String adminUrl;
     private static String dbUser;
     private static String dbPassword;
+    private static com.ragagent.PgClusterLock clusterLock;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -49,6 +50,7 @@ class TenantLinePostgresCoexistenceTest {
 
     @DynamicPropertySource
     static void datasource(DynamicPropertyRegistry registry) throws Exception {
+        clusterLock = com.ragagent.PgClusterLock.acquire();
         String jdbcUrl = System.getenv().getOrDefault("ZZ_PG_JDBC",
                 "jdbc:postgresql://localhost:15432/RagAgent");
         dbUser = System.getenv().getOrDefault("ZZ_PG_USER", "postgres");
@@ -71,12 +73,18 @@ class TenantLinePostgresCoexistenceTest {
 
     @AfterAll
     static void dropDatabase() throws Exception {
-        if (adminUrl == null) {
-            return;
+        try {
+            if (adminUrl == null) {
+                return;
+            }
+            execute(adminUrl, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+                    + " WHERE datname = '" + DB + "' AND pid <> pg_backend_pid()");
+            execute(adminUrl, "DROP DATABASE IF EXISTS " + DB);
+        } finally {
+            if (clusterLock != null) {
+                clusterLock.close();
+            }
         }
-        execute(adminUrl, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
-                + " WHERE datname = '" + DB + "' AND pid <> pg_backend_pid()");
-        execute(adminUrl, "DROP DATABASE IF EXISTS " + DB);
     }
 
     private static void execute(String url, String sql) throws Exception {

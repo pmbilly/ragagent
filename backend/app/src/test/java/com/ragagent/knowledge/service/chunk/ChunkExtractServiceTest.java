@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -130,7 +129,7 @@ class ChunkExtractServiceTest {
         chunk.setKnowledgeId("kn-1");
 
         when(modelRuntimeAssembler.getChatModel("m-1")).thenReturn(emptyGraphClient());
-        when(chunkRepository.getChunkById(7L, "ck-1")).thenReturn(chunk);
+        when(chunkRepository.getChunkById("ck-1")).thenReturn(chunk);
 
         service = new ChunkExtractService(modelRuntimeAssembler, chunkRepository, knowledgeRepository,
                 kbRepository, spanTracker, graphRepo, finalizer, new ExtractPrompts(),
@@ -173,7 +172,7 @@ class ChunkExtractServiceTest {
 
         assertTrue(graphRepo.addedGraphs.isEmpty());
         verify(finalizer, never()).finalizeWikiSubtask(anyString());
-        verify(chunkRepository, never()).getChunkById(anyLong(), anyString());
+        verify(chunkRepository, never()).getChunkById(anyString());
         verify(spanTracker, never()).lookupStage(anyString(), anyInt(), anyString());
     }
 
@@ -188,7 +187,7 @@ class ChunkExtractServiceTest {
         service.handle(payload());
 
         assertTrue(graphRepo.addedGraphs.isEmpty());
-        verify(chunkRepository, never()).getChunkById(anyLong(), anyString());
+        verify(chunkRepository, never()).getChunkById(anyString());
         verify(finalizer).finalizeWikiSubtask("kn-1");
     }
 
@@ -223,7 +222,7 @@ class ChunkExtractServiceTest {
     @Test
     @DisplayName("K5：失败且未到终态 —— 不释放槽位（留给重试的终态释放）")
     void failureWithoutTerminalDoesNotDrain() {
-        when(chunkRepository.getChunkById(anyLong(), anyString())).thenReturn(null);
+        when(chunkRepository.getChunkById(anyString())).thenReturn(null);
 
         assertThatThrownBy(() -> service.handle(payload(), false))
                 .isInstanceOf(IllegalStateException.class);
@@ -234,7 +233,7 @@ class ChunkExtractServiceTest {
     @Test
     @DisplayName("K5：失败且到终态 —— 释放一次（放弃重试后槽位必须归还，否则父知识卡在 finalizing）")
     void terminalFailureDrainsOnce() {
-        when(chunkRepository.getChunkById(anyLong(), anyString())).thenReturn(null);
+        when(chunkRepository.getChunkById(anyString())).thenReturn(null);
 
         assertThatThrownBy(() -> service.handle(payload(), true))
                 .isInstanceOf(IllegalStateException.class);
@@ -245,7 +244,7 @@ class ChunkExtractServiceTest {
     @Test
     @DisplayName("K5：失败重试链（非终态 → 终态）合计只释放一次槽位")
     void retryChainDrainsExactlyOnce() {
-        when(chunkRepository.getChunkById(anyLong(), anyString())).thenReturn(null);
+        when(chunkRepository.getChunkById(anyString())).thenReturn(null);
 
         assertThatThrownBy(() -> service.handle(payload(), false))
                 .isInstanceOf(IllegalStateException.class);

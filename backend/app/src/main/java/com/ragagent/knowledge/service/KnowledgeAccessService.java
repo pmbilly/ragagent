@@ -6,7 +6,6 @@ import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
-import com.ragagent.knowledge.domain.KnowledgeTenants;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
@@ -54,7 +53,7 @@ public class KnowledgeAccessService {
     }
 
     public Knowledge getKnowledge(String id) {
-        Knowledge k = knowledgeRepository.findById(KnowledgeTenants.tenantId(), id);
+        Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
             throw new BizException(AppError.notFound("Knowledge not found"));
         }
@@ -70,7 +69,7 @@ public class KnowledgeAccessService {
 
     /** 调用者空间内的可空读取。 */
     public Knowledge getKnowledgeInTenant(long tenantId, String id) {
-        return knowledgeRepository.findById(tenantId, id);
+        return knowledgeRepository.findById(id);
     }
 
     /**

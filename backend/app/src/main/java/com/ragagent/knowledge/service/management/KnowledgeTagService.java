@@ -322,7 +322,7 @@ public class KnowledgeTagService {
                                           List<String> excludeUUIDs) {
         List<String> deleted;
         try {
-            deleted = chunkRepo.deleteChunksByTagId(tenantId, kb.getId(), tag.getId(), excludeUUIDs);
+            deleted = chunkRepo.deleteChunksByTagId(kb.getId(), tag.getId(), excludeUUIDs);
         } catch (RuntimeException e) {
             // 仓储删除失败 → 500「删除标签下的数据失败」
             throw BizException.internal("删除标签下的数据失败");
@@ -446,7 +446,7 @@ public class KnowledgeTagService {
             }
             wanted.put(seqId, Boolean.TRUE);
         }
-        List<Chunk> chunks = faqChunkRepository.listChunksBySeqId(tenantId, excludeIds);
+        List<Chunk> chunks = faqChunkRepository.listChunksBySeqId(excludeIds);
         for (Chunk chunk : chunks) {
             if (chunk == null || chunk.getSeqId() == null || !wanted.containsKey(chunk.getSeqId())) {
                 continue;

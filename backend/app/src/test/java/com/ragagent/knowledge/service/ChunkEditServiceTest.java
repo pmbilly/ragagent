@@ -200,12 +200,12 @@ class ChunkEditServiceTest {
         assertThat(out.getLastEditorId()).isEqualTo("user-1");
 
         // 落库：source_content 惰性回填为编辑前正文；index_status=ready
-        assertThat(repo.getChunkById(TENANT, c.getId()).getContent()).isEqualTo("new body");
+        assertThat(repo.getChunkById(c.getId()).getContent()).isEqualTo("new body");
         assertThat(sourceContent(c.getId())).isEqualTo("old body");
         assertThat(indexStatus(c.getId())).isEqualTo("ready");
 
         // 快照：记旧内容与"上一个 editor"（不是本次 actor）
-        List<ChunkRevision> revisions = repo.listChunkRevisions(TENANT, c.getId());
+        List<ChunkRevision> revisions = repo.listChunkRevisions(c.getId());
         assertThat(revisions).hasSize(1);
         ChunkRevision snap = revisions.get(0);
         assertThat(snap.getRevision()).isEqualTo(0);
@@ -229,8 +229,8 @@ class ChunkEditServiceTest {
         assertThat(out.getIndexStatus()).isEqualTo("ready");
         assertThat(indexStatus(c.getId())).isEqualTo("ready");
         // revision 不动、快照不产生
-        assertThat(repo.getChunkById(TENANT, c.getId()).getContentRevision()).isZero();
-        assertThat(repo.listChunkRevisions(TENANT, c.getId())).isEmpty();
+        assertThat(repo.getChunkById(c.getId()).getContentRevision()).isZero();
+        assertThat(repo.listChunkRevisions(c.getId())).isEmpty();
     }
 
     @Test
@@ -243,8 +243,8 @@ class ChunkEditServiceTest {
                 .isInstanceOf(ChunkRevisionConflictException.class);
 
         // 库未动
-        assertThat(repo.getChunkById(TENANT, c.getId()).getContent()).isEqualTo("body");
-        assertThat(repo.listChunkRevisions(TENANT, c.getId())).isEmpty();
+        assertThat(repo.getChunkById(c.getId()).getContent()).isEqualTo("body");
+        assertThat(repo.listChunkRevisions(c.getId())).isEmpty();
     }
 
     @Test
@@ -309,7 +309,7 @@ class ChunkEditServiceTest {
         service.updateDocumentChunk(c.getId(), "body", null, null);
 
         // 图被删 → image_ocr 子块停用（软停用），索引同步走完回到 ready
-        Chunk after = repo.getChunkById(TENANT, ocr.getId());
+        Chunk after = repo.getChunkById(ocr.getId());
         assertThat(after.isIsEnabled()).isFalse();
         assertThat(after.getIndexStatus()).isEqualTo("ready");
     }
@@ -323,12 +323,12 @@ class ChunkEditServiceTest {
         ocr.setImageInfo("[{\"url\":\"local://1/a.png\"}]");
         setParent(ocr, c);
         chunkMapper.updateById(ocr);
-        OffsetDateTime before = repo.getChunkById(TENANT, ocr.getId()).getUpdatedAt();
+        OffsetDateTime before = repo.getChunkById(ocr.getId()).getUpdatedAt();
 
         service.updateDocumentChunk(c.getId(), "![x](local://1/a.png) edited body", null, null);
 
         // 图仍在：子块已 enabled 且 ready → 完全跳过（updated_at 不刷新）
-        Chunk after = repo.getChunkById(TENANT, ocr.getId());
+        Chunk after = repo.getChunkById(ocr.getId());
         assertThat(after.isIsEnabled()).isTrue();
         assertThat(after.getUpdatedAt()).isEqualTo(before);
     }
@@ -424,7 +424,7 @@ class ChunkEditServiceTest {
         assertThat(out.getContentRevision()).isEqualTo(3);
         assertThat(sourceContent(c.getId())).isEqualTo("v2 body"); // 惰性回填的是回滚前正文
         // 回滚本身也产生快照（revision=2，内容是回滚前的 v2 body）
-        List<ChunkRevision> revisions = repo.listChunkRevisions(TENANT, c.getId());
+        List<ChunkRevision> revisions = repo.listChunkRevisions(c.getId());
         assertThat(revisions).extracting(ChunkRevision::getRevision).containsExactly(2, 1);
         assertThat(revisions.get(0).getContent()).isEqualTo("v2 body");
         assertThat(indexStatus(c.getId())).isEqualTo("ready");
@@ -513,7 +513,7 @@ class ChunkEditServiceTest {
         // 编辑子块触发 rebuild（bodyChanged && parent 非空）
         service.updateDocumentChunk(child.getId(), "XXXX", null, null);
 
-        Chunk after = repo.getChunkById(TENANT, parent.getId());
+        Chunk after = repo.getChunkById(parent.getId());
         assertThat(after.getContent()).isEqualTo("AAAA.XXXX.CCCC.DDDD");
         // 父块 source_content 首次回填（原解析原文不丢）
         assertThat(after.getSourceContent()).isEqualTo("AAAA.BBBB.CCCC.DDDD");
@@ -549,7 +549,7 @@ class ChunkEditServiceTest {
         // 再编辑 newer 子块触发 rebuild；其当前正文 "NEW2" 落在 [2,6)
         service.updateDocumentChunk(newer.getId(), "NEW2", null, null);
 
-        Chunk after = repo.getChunkById(TENANT, parent.getId());
+        Chunk after = repo.getChunkById(parent.getId());
         // 最新编辑占住区间；被挤掉的 older 正文经 JoinChunkContent 追加（无重叠 → "\n\n" 相连）
         assertThat(after.getContent()).isEqualTo("01NEW26789abcdefghij\n\nOLD");
         assertThat(after.getSourceContent()).isEqualTo("0123456789abcdefghij");
@@ -572,7 +572,7 @@ class ChunkEditServiceTest {
         assertThat(indexStatus(c.getId())).isEqualTo("failed");
         // 行仍然保存（revision+1、快照在——UI 不能拿到假成功）
         assertThat(out.getContentRevision()).isEqualTo(1);
-        assertThat(repo.listChunkRevisions(TENANT, c.getId())).hasSize(1);
+        assertThat(repo.listChunkRevisions(c.getId())).hasSize(1);
     }
 
     @Test

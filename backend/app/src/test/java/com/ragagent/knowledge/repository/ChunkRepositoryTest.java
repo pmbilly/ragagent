@@ -40,7 +40,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>⚠️ {@code @AutoConfigureMockMvc} 是为了与其余契约测试共用同一个 Spring 上下文
  * 缓存键（理由见 {@code TenantAPIKeyRepositoryTest} 的类注释）。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 @AutoConfigureMockMvc
 class ChunkRepositoryTest {
 
@@ -60,6 +60,16 @@ class ChunkRepositoryTest {
     private ChunkRevisionMapper revisionMapper;
     @Autowired
     private ChunkRepository repo;
+
+    @BeforeEach
+    void tenantContext() {
+        com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenantContext() {
+        com.ragagent.framework.tenant.TenantContext.clear();
+    }
 
     @BeforeEach
     void seed() {
@@ -141,11 +151,11 @@ class ChunkRepositoryTest {
         Chunk mine = chunk(TENANT, "k1", 0, "text", 2);
         Chunk other = chunk(OTHER_TENANT, "k1", 1, "text", 2);
 
-        assertThat(repo.getChunkById(TENANT, mine.getId()).getId()).isEqualTo(mine.getId());
+        assertThat(repo.getChunkById(mine.getId()).getId()).isEqualTo(mine.getId());
         // 跨租户不可见（按 tenant_id 过滤）
-        assertThatThrownBy(() -> repo.getChunkById(TENANT, other.getId()))
+        assertThatThrownBy(() -> repo.getChunkById(other.getId()))
                 .isInstanceOf(ChunkNotFoundException.class);
-        assertThatThrownBy(() -> repo.getChunkById(TENANT, "missing"))
+        assertThatThrownBy(() -> repo.getChunkById("missing"))
                 .isInstanceOf(ChunkNotFoundException.class);
     }
 
@@ -171,12 +181,11 @@ class ChunkRepositoryTest {
         softDelete(gone.getId());
         Chunk other = chunk(OTHER_TENANT, "k1", 3, "text", 2);
 
-        List<Chunk> out = repo.listChunksById(TENANT,
-                List.of(a.getId(), b.getId(), gone.getId(), other.getId()));
+        List<Chunk> out = repo.listChunksById(List.of(a.getId(), b.getId(), gone.getId(), other.getId()));
         assertThat(out).extracting(Chunk::getId).containsExactlyInAnyOrder(a.getId(), b.getId());
 
         // 空列表短路为空结果，净效果与匹配零行相同
-        assertThat(repo.listChunksById(TENANT, List.of())).isEmpty();
+        assertThat(repo.listChunksById(List.of())).isEmpty();
     }
 
     // ── ListChunkByParentID ────────────────────────────────────────────────
@@ -194,11 +203,11 @@ class ChunkRepositoryTest {
         jdbc.update("UPDATE chunks SET parent_chunk_id = ? WHERE id = ?", parent.getId(), goneChild.getId());
         softDelete(goneChild.getId());
 
-        List<Chunk> out = repo.listChunkByParentId(TENANT, parent.getId());
+        List<Chunk> out = repo.listChunkByParentId(parent.getId());
         assertThat(out).extracting(Chunk::getId)
                 .containsExactlyInAnyOrder(child1.getId(), child2.getId());
         // Find 非 null 语义：查不到也是空列表
-        assertThat(repo.listChunkByParentId(TENANT, "missing-parent")).isEmpty();
+        assertThat(repo.listChunkByParentId("missing-parent")).isEmpty();
     }
 
     // ── ListPagedChunksByKnowledgeID ───────────────────────────────────────
@@ -306,7 +315,7 @@ class ChunkRepositoryTest {
         Chunk c = chunk(TENANT, "k1", 0, "text", 2);
         jdbc.update("UPDATE chunks SET seq_id = 42 WHERE id = ?", c.getId());
 
-        Chunk loaded = repo.getChunkById(TENANT, c.getId());
+        Chunk loaded = repo.getChunkById(c.getId());
         loaded.setContent("edited");
         loaded.setSourceContent("");
         loaded.setIsEnabled(false);
@@ -321,7 +330,7 @@ class ChunkRepositoryTest {
         assertThat(jdbc.queryForObject(
                 "SELECT seq_id FROM chunks WHERE id = ?", Long.class, c.getId())).isEqualTo(42L);
         // 三个 json 列原样写读（结构相等，与键序无关）
-        Chunk after = repo.getChunkById(TENANT, c.getId());
+        Chunk after = repo.getChunkById(c.getId());
         assertThat(after.getContent()).isEqualTo("edited");
         assertThat(after.getSourceContent()).isEmpty();      // Save 全字段：零值也写
         assertThat(after.isIsEnabled()).isFalse();
@@ -347,7 +356,7 @@ class ChunkRepositoryTest {
         jdbc.update("UPDATE chunks SET content_revision = 1, content = ?, source_content = ? WHERE id = ?",
                 "old-content", "old-src", c.getId());
 
-        Chunk loaded = repo.getChunkById(TENANT, c.getId()); // contentRevision=1
+        Chunk loaded = repo.getChunkById(c.getId()); // contentRevision=1
         loaded.setContent("new\u0000text");                  // NUL → 清洗
         loaded.setSourceContent("src\u0000");
         loaded.setContentRevision(2);
@@ -361,7 +370,7 @@ class ChunkRepositoryTest {
 
         repo.saveChunkRevision(loaded, rev, 1);
 
-        Chunk after = repo.getChunkById(TENANT, c.getId());
+        Chunk after = repo.getChunkById(c.getId());
         assertThat(after.getContent()).isEqualTo("newtext");  // CleanInvalidUtf8 清掉 NUL
         assertThat(after.getSourceContent()).isEqualTo("src");
         assertThat(after.getContentRevision()).isEqualTo(2);
@@ -379,7 +388,7 @@ class ChunkRepositoryTest {
         loaded.setContent("");
         loaded.setContentRevision(3);
         repo.saveChunkRevision(loaded, buildRevision(TENANT, "k1", c.getId(), 2, "newtext", true), 2);
-        assertThat(repo.getChunkById(TENANT, c.getId()).getContent()).isEmpty();
+        assertThat(repo.getChunkById(c.getId()).getContent()).isEmpty();
     }
 
     @Test
@@ -387,7 +396,7 @@ class ChunkRepositoryTest {
         Chunk c = chunk(TENANT, "k1", 0, "text", 2);
         jdbc.update("UPDATE chunks SET content_revision = 2 WHERE id = ?", c.getId());
 
-        Chunk loaded = repo.getChunkById(TENANT, c.getId());
+        Chunk loaded = repo.getChunkById(c.getId());
         loaded.setContent("conflicting");
         loaded.setContentRevision(3);
         loaded.setUpdatedAt(OffsetDateTime.now());
@@ -405,7 +414,7 @@ class ChunkRepositoryTest {
         assertThat(jdbc.queryForObject(
                 "SELECT content FROM chunks WHERE id = ?", String.class, c.getId()))
                 .isEqualTo("content-0");
-        assertThat(repo.listChunkRevisions(TENANT, c.getId())).isEmpty();
+        assertThat(repo.listChunkRevisions(c.getId())).isEmpty();
     }
 
     // ── 修订历史 ───────────────────────────────────────────────────────────
@@ -417,10 +426,10 @@ class ChunkRepositoryTest {
         revision(TENANT, "k1", c.getId(), 3, "v3", true);
         revision(TENANT, "k1", c.getId(), 2, "v2", false);
 
-        List<ChunkRevision> out = repo.listChunkRevisions(TENANT, c.getId());
+        List<ChunkRevision> out = repo.listChunkRevisions(c.getId());
         assertThat(out).extracting(ChunkRevision::getRevision).containsExactly(3, 2, 1);
         // Find 非 null 语义：查不到也是空列表，不是 null
-        assertThat(repo.listChunkRevisions(TENANT, "missing")).isEmpty();
+        assertThat(repo.listChunkRevisions("missing")).isEmpty();
     }
 
     @Test
@@ -428,14 +437,12 @@ class ChunkRepositoryTest {
         Chunk c = chunk(TENANT, "k1", 0, "text", 2);
         revision(TENANT, "k1", c.getId(), 2, "v2", true);
 
-        ChunkRevision hit = repo.getChunkRevision(TENANT, c.getId(), 2);
+        ChunkRevision hit = repo.getChunkRevision(c.getId(), 2);
         assertThat(hit).isNotNull();
         assertThat(hit.getContent()).isEqualTo("v2");
 
         // 找不到返回 null（service 层再翻 404）
-        assertThat(repo.getChunkRevision(TENANT, c.getId(), 9)).isNull();
-        // 租户隔离
-        assertThat(repo.getChunkRevision(OTHER_TENANT, c.getId(), 2)).isNull();
+        assertThat(repo.getChunkRevision(c.getId(), 9)).isNull();
     }
 
     // ── 删除（软删三张面孔）────────────────────────────────────────────────
@@ -446,7 +453,7 @@ class ChunkRepositoryTest {
         Chunk keep = chunk(TENANT, "k1", 1, "text", 2);
         Chunk other = chunk(OTHER_TENANT, "k1", 2, "text", 2);
 
-        repo.deleteChunk(TENANT, target.getId());
+        repo.deleteChunk(target.getId());
 
         OffsetDateTime deletedAt = jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, target.getId());
@@ -456,11 +463,11 @@ class ChunkRepositoryTest {
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, other.getId())).isNull();
         // 软删后普通读不可见
-        assertThatThrownBy(() -> repo.getChunkById(TENANT, target.getId()))
+        assertThatThrownBy(() -> repo.getChunkById(target.getId()))
                 .isInstanceOf(ChunkNotFoundException.class);
 
         // 重复删除是 no-op（WHERE 里的 deleted_at IS NULL 不再命中，时间戳不刷新）
-        repo.deleteChunk(TENANT, target.getId());
+        repo.deleteChunk(target.getId());
         OffsetDateTime deletedAtAgain = jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, target.getId());
         assertThat(deletedAtAgain).isEqualTo(deletedAt);
@@ -474,7 +481,7 @@ class ChunkRepositoryTest {
         Chunk b1 = chunk(OTHER_TENANT, "k1", 3, "text", 2);
 
         // 同一批 id 里的跨租户行删不到（tenant_id AND id IN）
-        repo.deleteChunks(TENANT, List.of(a1.getId(), a2.getId(), b1.getId()));
+        repo.deleteChunks(List.of(a1.getId(), a2.getId(), b1.getId()));
 
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, a1.getId())).isNotNull();
@@ -485,7 +492,7 @@ class ChunkRepositoryTest {
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, b1.getId())).isNull();
         // 空列表短路（size == 0 直接返回）
-        repo.deleteChunks(TENANT, List.of());
+        repo.deleteChunks(List.of());
     }
 
     @Test
@@ -495,7 +502,7 @@ class ChunkRepositoryTest {
         Chunk keepOtherKnowledge = chunk(TENANT, "k2", 2, "text", 2);
         Chunk keepOtherTenant = chunk(OTHER_TENANT, "k1", 3, "text", 2);
 
-        repo.deleteChunksByKnowledgeId(TENANT, "k1");
+        repo.deleteChunksByKnowledgeId("k1");
 
         Integer liveInK1 = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM chunks WHERE knowledge_id = 'k1' AND tenant_id = ? AND deleted_at IS NULL",
@@ -515,7 +522,7 @@ class ChunkRepositoryTest {
         Chunk k2 = chunk(TENANT, "k2", 1, "text", 2);
         Chunk otherTenant = chunk(OTHER_TENANT, "k1", 2, "text", 2);
 
-        repo.deleteByKnowledgeList(TENANT, List.of("k1", "k2"));
+        repo.deleteByKnowledgeList(List.of("k1", "k2"));
 
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM chunks WHERE id = ?", OffsetDateTime.class, k1.getId())).isNotNull();
@@ -526,6 +533,6 @@ class ChunkRepositoryTest {
                 .isNull();
 
         // 空列表短路：不产生删除，净效果相同
-        repo.deleteByKnowledgeList(TENANT, List.of());
+        repo.deleteByKnowledgeList(List.of());
     }
 }

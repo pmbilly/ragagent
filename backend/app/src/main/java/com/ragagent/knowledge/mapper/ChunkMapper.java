@@ -15,9 +15,9 @@ import org.apache.ibatis.annotations.Update;
 /** {@code chunks} 表的 MyBatis-Plus mapper。 */
 public interface ChunkMapper extends BaseMapper<Chunk> {
 
-    @Select("SELECT id FROM chunks WHERE tenant_id = #{tenantId} "
-            + "AND knowledge_base_id = #{kbId} AND tag_id = #{tagId} AND deleted_at IS NULL")
-    List<String> selectIdsByTag(long tenantId, String kbId, String tagId);
+    @Select("SELECT id FROM chunks WHERE knowledge_base_id = #{kbId} "
+            + "AND tag_id = #{tagId} AND deleted_at IS NULL")
+    List<String> selectIdsByTag(String kbId, String tagId);
 
     /**
      * 全字段 UPDATE。
@@ -69,7 +69,7 @@ public interface ChunkMapper extends BaseMapper<Chunk> {
      */
     @Select("<script>"
             + "SELECT id, metadata FROM chunks "
-            + "WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId} "
+            + "WHERE knowledge_base_id = #{kbId} "
             + "AND chunk_type = 'faq' AND status IN (0, 1, 2) AND id != #{excludeChunkId} "
             + "AND deleted_at IS NULL "
             + "AND (metadata->>'standardQuestion' IN "

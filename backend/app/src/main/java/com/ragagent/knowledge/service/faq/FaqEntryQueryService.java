@@ -139,7 +139,7 @@ public class FaqEntryQueryService {
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
 
-        Chunk chunk = faqChunkRepository.getChunkBySeqId(tid, entrySeqId);
+        Chunk chunk = faqChunkRepository.getChunkBySeqId(entrySeqId);
         if (chunk == null) {
             throw new BizException(AppError.notFound("FAQ条目不存在"));
         }
@@ -177,7 +177,7 @@ public class FaqEntryQueryService {
         Knowledge faqKnowledge = faqIndexWriter.findFAQKnowledge(tid, kb.getId());
         List<Chunk> chunks = faqKnowledge == null
                 ? List.of()
-                : faqChunkRepository.listAllFAQChunksForExport(tid, faqKnowledge.getId());
+                : faqChunkRepository.listAllFAQChunksForExport(faqKnowledge.getId());
         Map<String, String> tagMap = buildTagMap(tid, kbId);
         return buildFAQCSV(chunks, tagMap);
     }
@@ -189,7 +189,7 @@ public class FaqEntryQueryService {
         Knowledge faqKnowledge = faqIndexWriter.findFAQKnowledge(tid, kb.getId());
         List<Chunk> chunks = faqKnowledge == null
                 ? List.of()
-                : faqChunkRepository.listAllFAQChunksForExport(tid, faqKnowledge.getId());
+                : faqChunkRepository.listAllFAQChunksForExport(faqKnowledge.getId());
         Map<String, String> tagMap = buildTagMap(tid, kbId);
         return buildFAQJSON(chunks, tagMap);
     }
@@ -346,7 +346,7 @@ public class FaqEntryQueryService {
                     result.getMatchedContent() == null ? "" : result.getMatchedContent());
         }
 
-        List<Chunk> chunks = chunkRepository.listChunksById(tid, chunkIds);
+        List<Chunk> chunks = chunkRepository.listChunksById(chunkIds);
         List<FaqEntry> entries = convertSearchResults(kb, chunks, tid, matchCount,
                 hasPriorityFilter, firstPriorityTagUuids, secondPriorityTagUuids,
                 chunkScores, chunkMatchTypes, chunkMatchedContents);

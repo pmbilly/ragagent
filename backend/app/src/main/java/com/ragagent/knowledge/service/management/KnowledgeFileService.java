@@ -188,7 +188,7 @@ public class KnowledgeFileService {
      * （本地可 seek → 支持 Range；云按 provider 能力）。不整份读入内存。
      */
     public KnowledgeFileStream openKnowledgeFile(String id) {
-        Knowledge knowledge = knowledgeRepository.findById(KnowledgeTenants.tenantId(), id);
+        Knowledge knowledge = knowledgeRepository.findById(id);
         if (knowledge == null) {
             throw BizException.notFound("record not found");
         }
@@ -232,7 +232,7 @@ public class KnowledgeFileService {
         }
         JsonNode image = images.get(0);
 
-        Chunk chunk = chunkRepository.findByIdOrNull(KnowledgeTenants.tenantId(), chunkId);
+        Chunk chunk = chunkRepository.findByIdOrNull(chunkId);
         if (chunk == null) {
             // 父块缺失 "chunk not found"（handler 包 500）
             throw new BizException(AppError.internal("chunk not found"));
@@ -244,7 +244,7 @@ public class KnowledgeFileService {
         }
         chunk.setImageInfo(imageInfo);
         long tenantId = KnowledgeTenants.tenantId();
-        List<Chunk> chunkChildren = chunkRepository.listChunkByParentId(tenantId, chunkId);
+        List<Chunk> chunkChildren = chunkRepository.listChunkByParentId(chunkId);
 
         List<Chunk> updateChunks = new ArrayList<>();
         updateChunks.add(chunk);
@@ -312,7 +312,7 @@ public class KnowledgeFileService {
         //：提交后执行（本地事务回滚不了外部索引的 delete/batchIndex）。
         afterCommit(() -> chunkVectorIndexer.updateChunkVector(chunk.getKnowledgeBaseId(), vectorChunks));
         // 对照：knowledge.file_hash = calculateStr(knowledgeID, fileHash, imageInfo)
-        Knowledge fresh = knowledgeRepository.findById(tenantId, knowledgeId);
+        Knowledge fresh = knowledgeRepository.findById(knowledgeId);
         if (fresh != null) {
             String fileHash = LocalStorageService.md5Hex((knowledgeId + (fresh.getFileHash() == null
                     ? "" : fresh.getFileHash()) + imageInfo)

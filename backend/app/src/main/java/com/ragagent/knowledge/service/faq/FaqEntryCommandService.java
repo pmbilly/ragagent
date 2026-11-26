@@ -152,7 +152,7 @@ public class FaqEntryCommandService {
             try {
                 faqIndexWriter.indexFAQChunks(kb, faqKnowledge, List.of(chunk), embeddingModel, true);
             } catch (RuntimeException indexErr) {
-                chunkRepository.deleteChunk(tid, chunk.getId());
+                chunkRepository.deleteChunk(chunk.getId());
                 throw new IllegalStateException("failed to index chunk: " + indexErr.getMessage(), indexErr);
             }
 
@@ -182,7 +182,7 @@ public class FaqEntryCommandService {
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
 
-        Chunk chunk = faqChunkRepository.getChunkBySeqId(tid, entrySeqId);
+        Chunk chunk = faqChunkRepository.getChunkBySeqId(entrySeqId);
         if (chunk == null) {
             throw new BizException(AppError.notFound("FAQ条目不存在"));
         }
@@ -227,7 +227,7 @@ public class FaqEntryCommandService {
         chunk.setUpdatedAt(OffsetDateTime.now());
         chunkRepository.updateChunk(chunk);
 
-        Knowledge faqKnowledge = knowledgeRepository.findById(tid, chunk.getKnowledgeId());
+        Knowledge faqKnowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
         if (faqKnowledge == null) {
             throw new IllegalStateException("failed to get knowledge: record not found");
         }
@@ -256,7 +256,7 @@ public class FaqEntryCommandService {
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
 
-        Chunk chunk = faqChunkRepository.getChunkBySeqId(tid, entrySeqId);
+        Chunk chunk = faqChunkRepository.getChunkBySeqId(entrySeqId);
         if (chunk == null) {
             throw new BizException(AppError.notFound("FAQ条目不存在"));
         }
@@ -313,7 +313,7 @@ public class FaqEntryCommandService {
         chunk.setUpdatedAt(OffsetDateTime.now());
         chunkRepository.updateChunk(chunk);
 
-        Knowledge faqKnowledge = knowledgeRepository.findById(tid, chunk.getKnowledgeId());
+        Knowledge faqKnowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
         if (faqKnowledge == null) {
             throw new IllegalStateException("failed to get knowledge: record not found");
         }
@@ -367,7 +367,7 @@ public class FaqEntryCommandService {
         for (Long id : FaqGuard.sortedIds(selected.keySet())) {
             Chunk chunk = selected.get(id);
             if (!knowledges.containsKey(chunk.getKnowledgeId())) {
-                Knowledge knowledge = knowledgeRepository.findById(tid, chunk.getKnowledgeId());
+                Knowledge knowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
                 if (knowledge == null || knowledge.getTenantId() == null
                         || knowledge.getTenantId() != tid
                         || !kb.getId().equals(knowledge.getKnowledgeBaseId())
@@ -380,7 +380,7 @@ public class FaqEntryCommandService {
             chunksToRemove.add(chunk);
         }
         for (Chunk chunk : chunksToRemove) {
-            chunkRepository.deleteChunk(tid, chunk.getId());
+            chunkRepository.deleteChunk(chunk.getId());
         }
         for (Map.Entry<String, List<Chunk>> e : groups.entrySet()) {
             faqIndexWriter.deleteFAQChunkVectors(kb, knowledges.get(e.getKey()), e.getValue());

@@ -736,7 +736,7 @@ final class Rec46cSupport {
         final List<String> calls = new ArrayList<>();
 
         @Override
-        public List<ChunkFacts> listChunksById(long tenantId, List<String> ids) {
+        public List<ChunkFacts> listChunksById(List<String> ids) {
             calls.add(String.join(",", ids));
             if (listErr) {
                 throw new RuntimeException("db unavailable");

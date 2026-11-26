@@ -10,11 +10,11 @@ public interface ChunkFaqReadPort {
 
     ChunkRowView getChunkByIdOnly(String id);
 
-    List<ChunkRowView> listChunksById(long tenantId, List<String> ids);
+    List<ChunkRowView> listChunksById(List<String> ids);
 
-    List<ChunkRowView> listChunkByParentId(long tenantId, String parentId);
+    List<ChunkRowView> listChunkByParentId(String parentId);
 
-    List<ChunkRowView> listChunksByParentIDs(long tenantId, List<String> parentIds);
+    List<ChunkRowView> listChunksByParentIDs(List<String> parentIds);
 
     ChunkPageView listPagedChunksByKnowledgeId(long tenantId, String knowledgeId, int offset,
             int limit, List<String> chunkTypes, List<String> tagIds,

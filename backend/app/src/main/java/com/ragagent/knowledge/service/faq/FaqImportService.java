@@ -190,7 +190,7 @@ public class FaqImportService {
                 log.warn("FAQ import task {} aborted: KB invalid", job.taskId(), e);
                 return;
             }
-            Knowledge knowledge = knowledgeRepository.findById(job.tenantId(), job.knowledgeId());
+            Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
             if (knowledge == null || knowledge.getTenantId() == null
                     || knowledge.getTenantId() != job.tenantId()
                     || !job.kbId().equals(knowledge.getKnowledgeBaseId())
@@ -452,7 +452,7 @@ public class FaqImportService {
         }
         if ("completed".equals(progress.status()) && progress.knowledgeId() != null
                 && !progress.knowledgeId().isEmpty()) {
-            Knowledge knowledge = knowledgeRepository.findById(tenantId(), progress.knowledgeId());
+            Knowledge knowledge = knowledgeRepository.findById(progress.knowledgeId());
             if (knowledge != null) {
                 FaqImportResult result = parseImportResult(knowledge.getLastFaqImportResult());
                 if (result != null) {

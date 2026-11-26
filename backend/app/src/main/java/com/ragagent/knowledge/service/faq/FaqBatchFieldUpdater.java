@@ -79,8 +79,7 @@ final class FaqBatchFieldUpdater {
                             ? plan.tags.get(update.tagId()).getId()
                             : "";
                 }
-                List<String> affectedIds = faqChunkRepository.updateChunkFieldsByTagId(
-                        tid, kb.getId(), tag.getId(), update.enabled(),
+                List<String> affectedIds = faqChunkRepository.updateChunkFieldsByTagId(kb.getId(), tag.getId(), update.enabled(),
                         setFlags, clearFlags, newTagUuid, excludeUuids);
 
                 for (String id : affectedIds) {
@@ -154,7 +153,7 @@ final class FaqBatchFieldUpdater {
                 faqChunkRepository.updateChunks(chunksToUpdate);
             }
             if (!setFlags.isEmpty() || !clearFlags.isEmpty()) {
-                faqChunkRepository.updateChunkFlagsBatch(tid, kb.getId(), setFlags, clearFlags);
+                faqChunkRepository.updateChunkFlagsBatch(kb.getId(), setFlags, clearFlags);
             }
         }
 

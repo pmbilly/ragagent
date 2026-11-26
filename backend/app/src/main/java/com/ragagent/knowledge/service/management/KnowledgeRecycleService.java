@@ -87,7 +87,7 @@ public class KnowledgeRecycleService {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         List<CleanupTarget> targets = new ArrayList<>();
         for (String id : ids) {
-            Knowledge k = knowledgeRepository.findById(tenantId, id);
+            Knowledge k = knowledgeRepository.findById(id);
             if (k == null) {
                 continue;
             }
@@ -112,7 +112,7 @@ public class KnowledgeRecycleService {
         if (knowledgeId == null || knowledgeId.isEmpty()) {
             return;
         }
-        Knowledge k = knowledgeRepository.findById(tenantId, knowledgeId);
+        Knowledge k = knowledgeRepository.findById(knowledgeId);
         if (k == null) {
             return;
         }

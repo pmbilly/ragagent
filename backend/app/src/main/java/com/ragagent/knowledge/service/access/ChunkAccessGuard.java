@@ -111,7 +111,7 @@ public class ChunkAccessGuard {
      * knowledge 在调用者空间不存在 → <b>放行</b>；存在但调用者既非 Admin+ 也非创建者 → 403 纯字符串。
      */
     public void requireOwnedChunkKbByKnowledge(String knowledgeId) {
-        Knowledge k = knowledgeRepository.findById(TenantContext.currentTenantId(), knowledgeId);
+        Knowledge k = knowledgeRepository.findById(knowledgeId);
         if (k == null) {
             return; // ErrResourceNotFound → 中间件放行
         }
@@ -193,7 +193,7 @@ public class ChunkAccessGuard {
         long tenantId = writeExecutionTenant();
         Chunk chunk;
         try {
-            chunk = chunkRepository.getChunkById(tenantId, id);
+            chunk = chunkRepository.getChunkById(id);
         } catch (ChunkNotFoundException e) {
             throw BizException.notFound("chunk not found");
         }
@@ -288,7 +288,7 @@ public class ChunkAccessGuard {
         List<Chunk> parents = new ArrayList<>();
         parents.add(chunk);
         if (chunk.getParentChunkId() != null && !chunk.getParentChunkId().isEmpty()) {
-            Chunk parent = chunkRepository.getChunkById(tenantId, chunk.getParentChunkId());
+            Chunk parent = chunkRepository.getChunkById(chunk.getParentChunkId());
             if (parent == null || !chunk.getParentChunkId().equals(parent.getId())
                     || !sameChunkDocument(chunk, parent)) {
                 throw BizException.forbidden("parent chunk does not belong to its document");
@@ -296,7 +296,7 @@ public class ChunkAccessGuard {
             parents.add(parent);
         }
         for (Chunk parent : parents) {
-            for (Chunk child : chunkRepository.listChunkByParentId(tenantId, parent.getId())) {
+            for (Chunk child : chunkRepository.listChunkByParentId(parent.getId())) {
                 if (!sameChunkDocument(chunk, child) || !parent.getId().equals(child.getParentChunkId())) {
                     throw BizException.forbidden("child chunk does not belong to its document");
                 }
@@ -359,7 +359,7 @@ public class ChunkAccessGuard {
 
     /** 未软删的 knowledge 行（租户过滤）。 */
     private Knowledge findKnowledgeRow(long tenantId, String id) {
-        return knowledgeRepository.findById(tenantId, id);
+        return knowledgeRepository.findById(id);
     }
 
     /** 未软删的 KB 行（按 id 直查，无租户过滤——跨租户判定在其后）。 */

@@ -253,7 +253,7 @@ public class KnowledgeCloneService {
         copy.setUpdatedAt(now);
         copy.setErrorMessage(src.getErrorMessage());
         knowledgeRepository.insert(copy);
-        List<Chunk> chunks = chunkRepo.listActiveByKnowledgeId(src.getTenantId(), src.getId());
+        List<Chunk> chunks = chunkRepo.listActiveByKnowledgeId(src.getId());
         Map<String, String> srcToDstChunkIds = new LinkedHashMap<>();
         for (Chunk c : chunks) {
             Chunk nc = new Chunk();

@@ -26,9 +26,9 @@ public class DocumentParser {
     }
 
     /** 按 id 取租户内未软删行（软删不可见；找不到返回 {@code null}）。 */
-    public Knowledge findById(long tenantId, String id) {
+    public Knowledge findById(String id) {
         // 与 KnowledgeRepository.findById 同一查询 ⇒ 委托，保持单一实现。
-        return knowledgeRepository.findById(tenantId, id);
+        return knowledgeRepository.findById(id);
     }
 
     /** 落"用户取消解析"终态：状态 + 错误文案 + 子任务计数归零 + updated_at。 */

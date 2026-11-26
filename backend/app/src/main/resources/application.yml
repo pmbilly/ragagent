@@ -52,6 +52,8 @@ spring:
     baseline-on-migrate: true   # 存量库自动 baseline，不重复执行历史迁移
     table: flyway_schema_history
     # DDL 走 owner；未配置时回落到运行时账号（本地/测试）
+    # url 必须显式给出：主 DataSource 是 DelegatingDataSource 包装，Boot 无法从它推断 url
+    url: ${spring.datasource.url}
     user: ${DB_OWNER_USER:${DB_USER:postgres}}
     password: ${DB_OWNER_PASSWORD:${DB_PASSWORD:postgres123!@#}}
 

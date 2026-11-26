@@ -116,7 +116,7 @@ public class KnowledgeSummaryService {
     }
 
     private Knowledge doRegenerateKnowledgeSummary(String id, boolean willRetry) {
-        Knowledge knowledge = knowledgeRepository.findById(KnowledgeTenants.tenantId(), id);
+        Knowledge knowledge = knowledgeRepository.findById(id);
         if (knowledge == null) {
             throw BizException.notFound("record not found");
         }
@@ -124,7 +124,7 @@ public class KnowledgeSummaryService {
         if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
             throw new BizException(AppError.badRequest("summary model is not configured"));
         }
-        List<Chunk> allChunks = chunkRepo.listChunksByKnowledgeId(KnowledgeTenants.tenantId(), id);
+        List<Chunk> allChunks = chunkRepo.listChunksByKnowledgeId(id);
         List<Chunk> textChunks = new ArrayList<>();
         for (Chunk chunk : allChunks) {
             if ("text".equals(chunk.getChunkType()) && chunk.isIsEnabled()) {
@@ -304,7 +304,7 @@ public class KnowledgeSummaryService {
      */
     private boolean summarySourceChanged(long tenantId, String knowledgeId,
                                          String metadataVersion, List<Chunk> sourceChunks) {
-        Knowledge latest = knowledgeRepository.findById(tenantId, knowledgeId);
+        Knowledge latest = knowledgeRepository.findById(knowledgeId);
         if (latest == null) {
             throw BizException.notFound("record not found");
         }
@@ -312,7 +312,7 @@ public class KnowledgeSummaryService {
             return true;
         }
         for (Chunk sourceChunk : sourceChunks) {
-            Chunk latestChunk = chunkRepo.getChunkById(tenantId, sourceChunk.getId());
+            Chunk latestChunk = chunkRepo.getChunkById(sourceChunk.getId());
             if (latestChunk.getContentRevision() != sourceChunk.getContentRevision()
                     || latestChunk.isIsEnabled() != sourceChunk.isIsEnabled()) {
                 return true;
@@ -394,7 +394,7 @@ public class KnowledgeSummaryService {
         }
         Map<String, String> imageInfoMap = ImageInfoEnricher.collectImageInfoByChunkIds(
                 (tid, pids) -> ChunkProjectionAdapter.factsAll(
-                        ChunkRowViews.rowViews(chunkRepo.listChunksByParentIDs(tid, pids))),
+                        ChunkRowViews.rowViews(chunkRepo.listChunksByParentIDs(pids))),
                 knowledge.getTenantId(), chunkIds);
         String mergedImageInfo = ImageInfoEnricher.mergeImageInfoJson(imageInfoMap);
         if (mergedImageInfo != null && !mergedImageInfo.isEmpty()) {
@@ -572,7 +572,7 @@ public class KnowledgeSummaryService {
      * 进程内虚拟线程执行刷新，重试上限 MaxRetry(3)。
      */
     public void requestKnowledgeSummaryRefresh(String id) {
-        Knowledge k = knowledgeRepository.findById(KnowledgeTenants.tenantId(), id);
+        Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
             throw BizException.notFound("record not found");
         }

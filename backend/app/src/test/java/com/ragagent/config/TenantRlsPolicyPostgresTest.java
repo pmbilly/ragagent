@@ -32,8 +32,11 @@ class TenantRlsPolicyPostgresTest {
     private static String user;
     private static String password;
 
+    private static com.ragagent.PgClusterLock clusterLock;
+
     @BeforeAll
     static void migrateAndSeed() throws Exception {
+        clusterLock = com.ragagent.PgClusterLock.acquire();
         String jdbc = System.getenv().getOrDefault("ZZ_PG_JDBC",
                 "jdbc:postgresql://localhost:15432/RagAgent");
         user = System.getenv().getOrDefault("ZZ_PG_USER", "postgres");
@@ -56,13 +59,19 @@ class TenantRlsPolicyPostgresTest {
 
     @AfterAll
     static void dropDatabase() throws Exception {
-        if (adminUrl == null) {
-            return;
+        try {
+            if (adminUrl == null) {
+                return;
+            }
+            String base = adminUrl.substring(0, adminUrl.lastIndexOf('/'));
+            execute(base + "/postgres", "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+                    + " WHERE datname = '" + DB + "' AND pid <> pg_backend_pid()");
+            execute(base + "/postgres", "DROP DATABASE IF EXISTS " + DB);
+        } finally {
+            if (clusterLock != null) {
+                clusterLock.close();
+            }
         }
-        String base = adminUrl.substring(0, adminUrl.lastIndexOf('/'));
-        execute(base + "/postgres", "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
-                + " WHERE datname = '" + DB + "' AND pid <> pg_backend_pid()");
-        execute(base + "/postgres", "DROP DATABASE IF EXISTS " + DB);
     }
 
     private static void seed() throws SQLException {

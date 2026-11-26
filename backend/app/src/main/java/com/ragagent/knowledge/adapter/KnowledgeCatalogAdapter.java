@@ -147,18 +147,18 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
     }
 
     @Override
-    public List<ChunkRowView> listChunksById(long tenantId, List<String> ids) {
-        return ChunkRowViews.rowViews(chunkRepository.listChunksById(tenantId, ids));
+    public List<ChunkRowView> listChunksById(List<String> ids) {
+        return ChunkRowViews.rowViews(chunkRepository.listChunksById(ids));
     }
 
     @Override
-    public List<ChunkRowView> listChunkByParentId(long tenantId, String parentId) {
-        return ChunkRowViews.rowViews(chunkRepository.listChunkByParentId(tenantId, parentId));
+    public List<ChunkRowView> listChunkByParentId(String parentId) {
+        return ChunkRowViews.rowViews(chunkRepository.listChunkByParentId(parentId));
     }
 
     @Override
-    public List<ChunkRowView> listChunksByParentIDs(long tenantId, List<String> parentIds) {
-        return ChunkRowViews.rowViews(chunkRepository.listChunksByParentIDs(tenantId, parentIds));
+    public List<ChunkRowView> listChunksByParentIDs(List<String> parentIds) {
+        return ChunkRowViews.rowViews(chunkRepository.listChunksByParentIDs(parentIds));
     }
 
     @Override

@@ -93,7 +93,7 @@ final class FaqImportValidator {
 
     private ExistingIndex loadExistingIndex(long tenantId, String kbId) {
         List<Chunk> existingChunks = faqChunkRepository
-                .listAllFAQChunksWithMetadataByKnowledgeBaseId(tenantId, kbId);
+                .listAllFAQChunksWithMetadataByKnowledgeBaseId(kbId);
         Map<String, Chunk> stdQToChunk = new LinkedHashMap<>();
         Map<String, String> questionToChunkId = new LinkedHashMap<>();
         Map<String, Set<String>> chunkQuestions = new LinkedHashMap<>();

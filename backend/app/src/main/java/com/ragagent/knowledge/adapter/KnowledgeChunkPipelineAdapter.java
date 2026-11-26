@@ -24,15 +24,15 @@ public class KnowledgeChunkPipelineAdapter implements ChunkQueryPort {
     }
 
     @Override
-    public List<ChunkFacts> listChunksById(long tenantId, List<String> ids) {
-        return ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksById(tenantId, ids));
+    public List<ChunkFacts> listChunksById(List<String> ids) {
+        return ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksById(ids));
     }
 
     @Override
     public List<ChunkFacts> listChunksByParentIds(long tenantId, List<String> parentIds) {
         List<ChunkRowView> out = new ArrayList<>();
         for (String parentId : parentIds) {
-            out.addAll(knowledgeCatalog.listChunkByParentId(tenantId, parentId));
+            out.addAll(knowledgeCatalog.listChunkByParentId(parentId));
         }
         return ChunkProjectionAdapter.factsAll(out);
     }

@@ -302,7 +302,7 @@ public class KnowledgeFolderService {
     }
 
     public Knowledge loadKnowledgeWrite(String id) {
-        Knowledge k = knowledgeRepository.findById(KnowledgeTenants.tenantId(), id);
+        Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
             throw BizException.notFound("knowledge not found");
         }

@@ -37,7 +37,7 @@ public interface KnowledgeTagMapper {
                    knowledge_base_id AS knowledgeBaseId, name, color,
                    sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt
             FROM knowledge_tags
-            WHERE tenant_id = #{tenantId} AND deleted_at IS NULL AND id IN
+            WHERE deleted_at IS NULL AND id IN
             <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
             </script>
             """)
@@ -54,8 +54,7 @@ public interface KnowledgeTagMapper {
             SELECT DISTINCT k.id
             FROM knowledges k
             JOIN knowledge_tag_relations ktr ON k.id = ktr.knowledge_id
-            WHERE k.tenant_id = #{tenantId}
-              AND k.knowledge_base_id = #{kbId}
+            WHERE k.knowledge_base_id = #{kbId}
               AND k.deleted_at IS NULL
               AND ktr.tag_id IN
             <foreach collection="tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>
@@ -75,7 +74,7 @@ public interface KnowledgeTagMapper {
     @Select("SELECT id, seq_id AS seqId, tenant_id AS tenantId, "
             + "knowledge_base_id AS knowledgeBaseId, name, color, "
             + "sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt "
-            + "FROM knowledge_tags WHERE tenant_id = #{tenantId} AND seq_id = #{seqId} "
+            + "FROM knowledge_tags WHERE seq_id = #{seqId} "
             + "LIMIT 1")
     KnowledgeTag selectByTenantAndSeqId(long tenantId, long seqId);
 
@@ -84,7 +83,7 @@ public interface KnowledgeTagMapper {
             SELECT id, seq_id AS seqId, tenant_id AS tenantId,
                    knowledge_base_id AS knowledgeBaseId, name, color,
                    sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt
-            FROM knowledge_tags WHERE tenant_id = #{tenantId} AND seq_id IN
+            FROM knowledge_tags WHERE seq_id IN
             <foreach collection="seqIds" item="s" open="(" separator="," close=")">#{s}</foreach>
             </script>
             """)
@@ -93,7 +92,7 @@ public interface KnowledgeTagMapper {
     @Select("SELECT id, seq_id AS seqId, tenant_id AS tenantId, "
             + "knowledge_base_id AS knowledgeBaseId, name, color, "
             + "sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt "
-            + "FROM knowledge_tags WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId} "
+            + "FROM knowledge_tags WHERE knowledge_base_id = #{kbId} "
             + "AND name = #{name} LIMIT 1")
     KnowledgeTag selectByTenantKbAndName(long tenantId, String kbId, String name);
 
@@ -104,7 +103,7 @@ public interface KnowledgeTagMapper {
     @Select("SELECT id, seq_id AS seqId, tenant_id AS tenantId, "
             + "knowledge_base_id AS knowledgeBaseId, name, color, "
             + "sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt "
-            + "FROM knowledge_tags WHERE tenant_id = #{tenantId} AND knowledge_base_id = #{kbId} "
+            + "FROM knowledge_tags WHERE knowledge_base_id = #{kbId} "
             + "ORDER BY sort_order ASC, created_at DESC, seq_id DESC LIMIT #{limit} OFFSET #{offset}")
     List<KnowledgeTag> listByKB(long tenantId, String kbId, int limit, int offset);
 

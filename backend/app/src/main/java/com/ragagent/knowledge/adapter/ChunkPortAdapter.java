@@ -34,7 +34,7 @@ public class ChunkPortAdapter implements ChunkPort {
     }
 
     public List<ChunkView> textChunks(long tenantId, String knowledgeId) {
-        List<Chunk> rows = chunkRepository.listTextChunks(tenantId, knowledgeId);
+        List<Chunk> rows = chunkRepository.listTextChunks(knowledgeId);
         return ChunkProjectionAdapter.viewAll(ChunkRowViews.rowViews(rows));
     }
 
@@ -42,12 +42,12 @@ public class ChunkPortAdapter implements ChunkPort {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        List<Chunk> rows = chunkRepository.listChunksById(tenantId, ids);
+        List<Chunk> rows = chunkRepository.listChunksById(ids);
         return ChunkProjectionAdapter.viewAll(ChunkRowViews.rowViews(rows));
     }
 
-    public void deleteChunk(long tenantId, String chunkId) {
-        chunkRepository.deleteScoped(tenantId, chunkId);
+    public void deleteChunk(String chunkId) {
+        chunkRepository.deleteScoped(chunkId);
     }
 
     public String enrichContentWithImageInfo(String content, long tenantId, List<String> textChunkIds) {
@@ -66,7 +66,7 @@ public class ChunkPortAdapter implements ChunkPort {
         }
         Map<String, String> imageInfoMap = ImageInfoEnricher.collectImageInfoByChunkIds(
                 (tid, pids) -> ChunkProjectionAdapter.factsAll(
-                        ChunkRowViews.rowViews(chunkRepository.listChunksByParentIDs(tid, pids))),
+                        ChunkRowViews.rowViews(chunkRepository.listChunksByParentIDs(pids))),
                 tenantId, ids);
         String mergedImageInfo = ImageInfoEnricher.mergeImageInfoJson(imageInfoMap);
         if (mergedImageInfo == null || mergedImageInfo.isEmpty()) {

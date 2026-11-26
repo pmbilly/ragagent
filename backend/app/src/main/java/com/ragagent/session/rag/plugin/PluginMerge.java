@@ -295,7 +295,7 @@ public final class PluginMerge implements Plugin {
 
         List<ChunkFacts> chunks;
         try {
-            chunks = chunkRepo.listChunksById(tenantId, new ArrayList<>(chunkIdSet.keySet()));
+            chunks = chunkRepo.listChunksById(new ArrayList<>(chunkIdSet.keySet()));
         } catch (RuntimeException e) {
             Map<String, Object> f = new LinkedHashMap<>();
             f.put("error", e.getMessage());

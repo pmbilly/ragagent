@@ -155,7 +155,7 @@ class ExtractedImageStoreTest {
     void releaseForScansKnowledgeChunks() {
         Chunk c = new Chunk();
         c.setContent("![a](local://1/exports/a.jpg)");
-        when(chunkRepository.listActiveByKnowledgeId(1L, "k1")).thenReturn(List.of(c));
+        when(chunkRepository.listActiveByKnowledgeId("k1")).thenReturn(List.of(c));
 
         store.releaseFor(1L, "k1");
 

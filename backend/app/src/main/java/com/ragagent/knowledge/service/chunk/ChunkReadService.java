@@ -55,14 +55,14 @@ public class ChunkReadService {
 
     /** 按租户 + chunk id 取（不存在 → {@code ChunkNotFoundException}）。 */
     public Chunk getChunkById(long tenantId, String chunkId) {
-        return chunkRepository.getChunkById(tenantId, chunkId);
+        return chunkRepository.getChunkById(chunkId);
     }
 
     /**
      * 摘要状态重载用：取文档行；异常交给调用方处理（调用点只 WARN，不阻断主流程）。
      */
     public Knowledge findForSummaryReload(String knowledgeId, long tenantId) {
-        return knowledgeRepository.findById(tenantId, LogSanitizer.sanitize(knowledgeId));
+        return knowledgeRepository.findById(LogSanitizer.sanitize(knowledgeId));
     }
 
     /** 摘要状态投影：控制器不再 import Knowledge。 */

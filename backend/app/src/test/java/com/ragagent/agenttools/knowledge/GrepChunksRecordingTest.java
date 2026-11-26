@@ -143,7 +143,7 @@ class GrepChunksRecordingTest {
             ps.executeBatch();
         }
         try (var st = db.createStatement()) {
-            st.execute("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id) VALUES ('aa45bb06', 'aa45bd01')");
+            st.execute("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id) VALUES ('aa45bb06', 'aa45bd01', 910001)");
         }
     }
 
