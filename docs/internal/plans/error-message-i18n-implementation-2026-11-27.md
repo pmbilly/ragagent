@@ -1,21 +1,25 @@
-# 后端错误文案 i18n 分批实施方案
+# 后端错误码与错误文案 i18n 分批实施方案
 
 > 日期：2026-11-27  
+> 修订：v2（业务码为文案主键；默认回落 en-US；旧码集中切换）  
 > 状态：待实施  
 > 执行者：独立实施 Agent  
-> 蓝图依据：`docs/blueprint/architecture-blueprint.md` 5.3「多语言」、5.6 第 3 条、7 验收第 4 条  
-> 范围：后端业务异常、框架异常、REST / SSE 错误出口及七种语言文案资源  
+> 蓝图依据：`architecture-blueprint.md` 5.3、5.6 第 3 条、7 验收第 4 条；`plans/2026-11-10-rebuild-00-roadmap.md` 3.3、3.4、3.6  
+> 范围：后端业务错误码、业务异常、框架异常、REST / SSE 错误出口、七种语言文案资源及仓内客户端错误码切换  
+> 已确认偏离：原 roadmap 3.6 与总蓝图 5.6 的默认回落为 zh-CN；本方案经产品决策改为 **en-US**。B0 必须同步受影响蓝图或登记正式偏离，避免其他 Agent 继续按旧口径实施。  
 > 重要说明：本文按 2026-11-27 当前代码重新盘点，不沿用蓝图中的 650 处旧快照。本文是独立执行方案，不依赖讨论上下文。
 
 ## 1. 目标
 
-1. 业务异常在系统内部由「数值错误码 + i18n key + 参数」表达，不再把最终展示文案硬编码为 Java 英文字符串。
-2. 在错误离开系统的边界，由 Spring `MessageSource` 按请求语言渲染；业务 Service、Repository、模型 Provider 不自行解析请求头。
-3. 第一阶段语言取值顺序固定为：`Accept-Language` → `zh-CN`。不实现客户偏好，不让 `RAGAGENT_LANGUAGE` 改变错误响应语言。
-4. 覆盖前端现有七语种：`zh-CN`、`zh-HK`、`en-US`、`es-ES`、`pt-BR`、`ru-RU`、`th-TH`。
-5. REST 与 SSE 使用同一文案目录和同一参数语义；日志、模型内部诊断可以继续使用英文，但不能绕过用户侧本地化出口。
-6. 保持既有数值错误码、HTTP 状态、响应信封、`details` 结构和 SSE 事件结构稳定；文案变化必须经过显式契约差异审查。
-7. 建立可持续守卫：缺 key、七语种 key 不对齐、占位符不对齐、重新引入纯文案异常，都必须在 CI 中失败。
+1. 每个业务错误场景由唯一、稳定的十位业务错误码表达；文案 key 确定性地派生为 `code_<错误码>`。
+2. 业务异常在系统内部携带「业务码 + 参数 + details + HTTP 语义」，不再把最终展示文案硬编码为 Java 英文字符串。
+3. 在错误离开系统的边界，由 Spring `MessageSource` 按请求语言渲染；业务 Service、Repository、模型 Provider 不自行解析请求头。
+4. 第一阶段语言取值顺序固定为：有效且受支持的 `Accept-Language` → `en-US`。不实现客户偏好，不让 `RAGAGENT_LANGUAGE` 改变错误响应语言。
+5. 覆盖前端现有七语种：`zh-CN`、`zh-HK`、`en-US`、`es-ES`、`pt-BR`、`ru-RU`、`th-TH`。
+6. REST 与 SSE 使用同一业务码、文案目录和参数语义；日志、模型内部诊断可以继续使用英文，但不能绕过用户侧本地化出口。
+7. 迁移期保持既有对外响应码，避免翻译与客户端码切换互相放大风险；全部仓内消费者就绪后，在一个独立批次统一切换为十位业务码。
+8. 保持 HTTP 状态、响应信封、`details` 结构和 SSE 事件结构稳定；所有文案与响应码差异必须经过显式契约审查。
+9. 建立可持续守卫：重复码、未注册码、缺文案、七语种不对齐、占位符不对齐、重新引入纯文案异常，都必须在 CI 中失败。
 
 ## 2. 非目标与明确排除项
 
@@ -23,11 +27,12 @@
 
 - 不实现【第二阶段】客户偏好优先、欢迎语／开场白多语言编辑、一键 LLM 翻译。
 - 不改变 prompt 语言、知识库主语言、检索分析器或 `RequestLanguages` 对 prompt 的既有环境变量优先级。
-- 不重构前端 i18n 目录。前端普通请求和 SSE 已经发送 `Accept-Language`，只需补验证，不借本任务重做请求层。
+- 不重构前端 i18n 目录；只调整默认语言一致性、错误码分支和必要测试。
 - 不翻译日志、metrics 标签、异常类名、模型工具名、provider 请求／响应协议、MCP OAuth 协议字段、IM 平台 ACK。
 - 不翻译 Tomcat 在 HTTP 解析阶段产生的协议文本，例如 `400 Bad Request`、`404 page not found`；这些不是业务异常。
 - 不把上游供应商任意异常原文交给机器翻译，也不把密钥、令牌、密码、完整连接串或个人敏感信息放入文案参数。
-- 不为每条文案机械新增一个数值错误码。现有 `ErrorCode` 继续表达前端分支语义；只有确有客户端分支需求时才新增码。
+- 不把 1,172 个异常创建点机械变成 1,172 个业务码；相同业务场景必须复用码。
+- 不长期维护两套公开业务码，不在响应中永久增加 `legacyCode`、`businessCode` 或 `messageKey` 字段。
 - 不做数据库迁移，不批量改写历史已落库的英文错误文本，不做 Redis／Nacos 热刷新。
 
 ## 3. 当前事实与实施基线
@@ -39,11 +44,13 @@
 - 后端没有 `messages*.properties`，没有业务错误 `MessageSource` 渲染体系。
 - `backend/framework/src/main/java/com/ragagent/framework/error/AppError.java` 当前只保存最终 `message`。
 - `backend/framework/src/main/java/com/ragagent/framework/error/BizException.java` 同时提供构造器和静态工厂；`wireText` 还服务 Agent 工具与 SSE。
-- `backend/framework/src/main/java/com/ragagent/framework/web/error/GlobalExceptionHandler.java` 除 `BizException` 外，还直接包含参数校验、400、405、500 等硬编码文案。
-- `backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java` 在手工启动的虚拟线程中调用 `BizException.wireText`；普通请求线程的 Locale 不会自动可靠传入该线程。
-- `backend/app/src/testFixtures/java/com/ragagent/fixtures/GoldenContract.java` 支持 `-Dcontract.refresh=true` 重录，因此必须防止全量无差别重录掩盖非文案变化。
+- `backend/framework/src/main/java/com/ragagent/framework/error/ErrorCode.java` 是少量通用码和专用码的全局枚举；大量不同业务场景共用 1000 等通用码。
+- `GlobalExceptionHandler` 除 `BizException` 外，还直接包含参数校验、400、405、500 等硬编码文案。
+- `QaTurnExecutor` 在手工启动的虚拟线程中调用 `BizException.wireText`；普通请求线程的 Locale 不会自动可靠传入该线程。
+- `GoldenContract` 支持 `-Dcontract.refresh=true` 重录，因此必须防止全量无差别重录掩盖非预期变化。
 - 前端普通请求已在 `frontend/packages/request/src/http.ts` 写入 `Accept-Language`；SSE 已在 `frontend/packages/chat-kit/src/api/chat/streame.ts` 写入同一请求头。
-- console / widget 的七语种入口分别位于 `frontend/apps/console/src/i18n/locales.ts` 和 `frontend/apps/widget/src/i18n/locales.ts`。
+- console 内建默认语言与 widget 的文案 fallback 已偏向 en-US，但共享请求和 widget 仍有 zh-CN 后援路径；默认英文必须做端到端一致性审查，不能只改后端。
+- 前端已有按旧数值码分支的真实逻辑，例如 2200 / 2201；旧码切换不能当成后端私有重构。
 
 ### 3.2 当前 BizException 创建点实测
 
@@ -56,11 +63,11 @@
 
 | 类别 | 数量 | 实施含义 |
 |---|---:|---|
-| 纯字符串字面量 | 860 | 可在核对语义后迁移为固定 key；相同语义应去重 |
-| 字符串拼接等动态文案 | 124 | 必须提取参数，不得把整句拼接结果作为 key |
-| 变量、方法返回值、`getMessage()` 等表达式 | 184 | 必须逐条追溯来源，区分业务哨兵与上游诊断 |
+| 纯字符串字面量 | 860 | 核对业务场景后分配或复用业务码 |
+| 字符串拼接等动态文案 | 124 | 业务码 + 参数，不得把整句拼接结果作为 key |
+| 变量、方法返回值、`getMessage()` 等表达式 | 184 | 逐条追溯来源，区分业务哨兵与上游诊断 |
 | 常量 | 4 | 追溯常量定义与使用面后迁移 |
-| **合计** | **1,172** | 不等于 1,172 个唯一 key |
+| **合计** | **1,172** | 不等于 1,172 个唯一业务码 |
 
 按域分布如下；它是分批与对账基线，不是允许不经审查直接替换的数量：
 
@@ -78,65 +85,117 @@
 | config | 4 | customer | 2 |
 | **总计** | **1,172** | | |
 
-上表排版不影响分组：完整数值集合为 348、170、154、110、71、59、52、39、33、29、27、18、16、13、8、7、7、5、4、2，总和必须等于 1,172。
+完整数值集合为 348、170、154、110、71、59、52、39、33、29、27、18、16、13、8、7、7、5、4、2，总和必须等于 1,172。
 
 ### 3.3 不能机械替换的典型位置
 
-- `TenantRbacException` 的 `Kind` 与英文 message 同时承担身份和文案职责，部分 controller 还按端点重映射。必须保留 `Kind`，禁止根据英文文本 `switch` 反推 key。
-- `McpMetadataException` 同样按 `Kind` 和 `refresh` 上下文改变 HTTP 文案；OAuth 的 `details` 与协议元数据不属于待翻译正文。
-- `DuplicateKnowledgeException` 的错误码 2400 / 2401 和 `details.existingKnowledgeId` 是前端跳转契约，必须原样保留。
-- 分块预览的 2402 / 2403 及相应 `details` 不得被通用 BAD_REQUEST 替代。
-- `LoginResult.message()`、`SessionNotFoundException.getMessage()`、`ResourceModeException.getMessage()` 等表达式不能简单变成 `error.common.unknown`；要在源头引入明确 Reason / Kind 或让原异常直接携带 key。
-- `VectorStoreController` 等位置直接暴露 Jackson / 上游 `getMessage()`。用户侧应改为稳定的本地化业务文案，原始异常留日志；若原 `details` 已是对外契约，则逐项审查后保留。
+- `TenantRbacException` 的 `Kind` 与英文 message 同时承担身份和文案职责，部分 controller 还按端点重映射。必须保留 `Kind`，根据端点语义分配业务码，禁止根据英文文本反推。
+- `McpMetadataException` 同样按 `Kind` 和 `refresh` 上下文改变 HTTP 文案；不同业务文案需要不同业务码，OAuth 的 `details` 与协议元数据不属于待翻译正文。
+- `DuplicateKnowledgeException` 的旧码 2400 / 2401 和 `details.existingKnowledgeId` 是前端跳转契约。迁移期保留旧响应码，B14 才切换新码；details 永久保留。
+- 分块预览的 2402 / 2403 及相应 details 不得被通用 BAD_REQUEST 替代；应分配独立 knowledge 业务码并登记旧码映射。
+- `LoginResult.message()`、`SessionNotFoundException.getMessage()`、`ResourceModeException.getMessage()` 等表达式不能简单变成一个通用码；要在源头引入明确 Reason / Kind，或让原异常直接携带业务码。
+- `VectorStoreController` 等位置直接暴露 Jackson / 上游 `getMessage()`。用户侧应改为稳定的本地化业务文案，原始异常留日志；若原 details 已是对外契约，则逐项审查后保留。
 - Agent 内部 `wireText` 与用户 SSE 错误不是同一场景：前者可保持英文诊断，后者必须按请求 Locale 渲染。
 
 ## 4. 已拍板的技术设计
 
-### 4.1 对外契约：key 不新增到响应 JSON
+### 4.1 业务码结构、归属与注册
 
-内部异常必须带 i18n key，但本任务**不新增 `messageKey` 到对外响应**。原因是：
-
-- 蓝图要求「错误码 + i18n key，由 MessageSource 渲染」，不要求把 key 暴露给浏览器。
-- 保持 `{code,message,data}`、`{error:{code,message,details}}` 及 SSE `ErrorData` 形状不变，可避免 OpenAPI、前端生成类型和金片发生无关结构漂移。
-- 前端仍按稳定数值 `code` 分支，不应开始解析 message 或依赖内部资源 key。
-
-不得改变既有字段名、字段可空性、HTTP 状态或 SSE `type / stage / sessionId`。本任务预期的对外差异只有渲染后的自然语言文本，以及经审查的原上游原文收敛。
-
-### 4.2 文案资源与物理归属
-
-在 `backend/framework/src/main/resources` 建立统一错误资源目录：
+采用 roadmap 3.3 的十位结构：
 
 ```text
-messages.properties              # zh-CN，唯一默认与最终回落
-messages_zh_HK.properties
-messages_en_US.properties
-messages_es_ES.properties
-messages_pt_BR.properties
-messages_ru_RU.properties
-messages_th_TH.properties
+1 + 系统号 001 + 模块号 3 位 + 序号 3 位
 ```
 
-这是 **1 个 zh-CN 基包 + 6 个语言覆盖包 = 7 个逻辑语种**。不再复制一份 `messages_zh_CN.properties` 造成双源漂移。
+模块号按蓝图执行：
 
-选择 framework 作为物理资源位置的原因：framework 已被 model-runtime、retrieval-engine、agent-engine、app 共同依赖，底层模块抛出带 key 的异常时，其英文诊断和单元测试也能读取同一资源。framework 只拥有渲染机制和通用错误 key；业务 key 按域命名，不允许 framework Java 代码反向 import 任何业务类。
+| 模块号 | 归属 | 模块号 | 归属 |
+|---|---|---|---|
+| 001 | framework | 013 | agent（当前 agentmanagement） |
+| 002 | tenant | 014 | mcp |
+| 003 | auth | 015 | memory |
+| 004 | system（含 initialization / config） | 016 | favorite |
+| 005 | storage | 017 | channel |
+| 006 | model | 018 | session |
+| 007 | vectorstore | 019 | agenttools |
+| 008 | websearch | 020 | model-runtime |
+| 009 | audit | 021 | retrieval-engine |
+| 010 | knowledge | 022 | agent-engine |
+| 011 | wiki | 030～033 | customer / moderation / lead / handoff |
+| 012 | datasource | | |
 
-Spring 配置要求：
+规则：
 
-- `ResourceBundleMessageSource` 或 Boot 等价自动配置，basename 为 `messages`。
-- 显式 UTF-8。
-- `fallbackToSystemLocale = false`。
-- 禁止 `useCodeAsDefaultMessage = true`，不得把缺 key 静默返回给用户。
+1. 每个业务场景一个码；同场景多个抛出点复用。一个旧通用码可对应多个新业务码。
+2. 参数不同但业务场景相同，仍复用同一码和同一文案模板。
+3. 业务码在各域 `api` 包的 `<Domain>Code` 枚举中定义；framework 通用错误使用 `FrameworkCode`。
+4. 各域配置类启动时调用 `CodeCache.register`；重复数字码、重复注册冲突、非法模块段必须启动失败。
+5. 序号只增不复用。废弃码保留枚举并标记 deprecated / retired，防止后续新场景复用旧语义。
+6. 业务码不得根据 Java 类名自动生成，也不得在 controller 中散落数字字面量。
+7. HTTP 状态继续独立表达传输语义；业务码表达具体业务原因。
+
+### 4.2 对外契约：迁移期旧码，切换期新码
+
+内部异常必须能派生 `code_<业务码>`，但**不新增 messageKey 到对外响应**。
+
+保持 `{code,message,data}`、`{error:{code,message,details}}` 及 SSE `ErrorData` 形状不变，不长期增加第二个码字段。
+
+采用集中式响应码策略：
+
+- **B1～B13：兼容期。** 异常内部携带新十位业务码，同时保留旧响应码映射；REST 和 SSE 继续输出旧码，现有客户端行为不变。
+- **B14：统一切换。** 仓内前端分支、OpenAPI 示例、金片与文档一次性改用新码；响应仍只有原 `code` 字段，只是值变为十位业务码。
+- **B15：清理。** 删除旧响应码映射和旧全局 ErrorCode，不保留双码运行时分支。
+
+旧码映射是迁移设施，不是长期架构。响应码选择必须集中在 ErrorResponseCodeMapper / writer，不允许各 controller 自行决定输出新码还是旧码。
+
+如 B0 识别出仓库外开放 API 消费者，必须在 B14 前排定通知和迁移窗口；本方案不擅自发明查询参数、请求头或第二公开码字段。需要跨版本长期兼容时，应另立 API 版本化决策，不能静默延后本任务收尾。
+
+### 4.3 文案资源与物理归属
+
+按 roadmap 3.4 分成两组 basename：
+
+```text
+backend/framework/src/main/resources/i18n/
+  messages.properties                 # 默认英文，framework 通用错误
+  messages_en_US.properties           # 继承默认英文，可为空覆盖文件
+  messages_zh_CN.properties
+  messages_zh_HK.properties
+  messages_es_ES.properties
+  messages_pt_BR.properties
+  messages_ru_RU.properties
+  messages_th_TH.properties
+
+backend/app/src/main/resources/i18n/
+  app-messages.properties             # 默认英文，全部业务域错误
+  app-messages_en_US.properties       # 继承默认英文，可为空覆盖文件
+  app-messages_zh_CN.properties
+  app-messages_zh_HK.properties
+  app-messages_es_ES.properties
+  app-messages_pt_BR.properties
+  app-messages_ru_RU.properties
+  app-messages_th_TH.properties
+```
+
+这是「默认英文文件 + 七语种文件」的蓝图形态。默认文件是 en-US 的唯一手写英文来源；`*_en_US.properties` 只作显式 locale 的继承入口，不重复复制整份英文，避免双源漂移。其他六个非默认语种必须覆盖全部业务码。
+
+如果实施环境已经接入 furnace，使用 `gac.furnace.multilang.basenames=i18n/messages,i18n/app-messages`。当前仓库若没有 furnace，不得添加无效配置充数；使用 Spring 等价 basename 配置，并在偏离表记录配置前缀差异。
+
+共同要求：
+
+- UTF-8，`fallbackToSystemLocale = false`。
+- 禁止 `useCodeAsDefaultMessage = true`。
+- 两个 basename 中不允许出现重复业务码 key；由全局 CodeCache 和资源测试共同防止冲突。
 - 文案随 jar 发布，不接数据库、Redis、Nacos，不做运行期热更新。
 
-### 4.3 Locale 解析规则
+### 4.4 Locale 解析规则
 
-在 Web 边界配置错误响应专用 Locale 解析，不复用 `RequestLanguages.localeFromRequest`，因为后者的环境变量优先级服务 prompt，不是本任务的错误语言规则。
+在 Web 边界配置错误响应专用 Locale 解析，不复用 `RequestLanguages.localeFromRequest`，因为后者的环境变量优先级服务 prompt。
 
-按标准 `Accept-Language` language-range 与 q 权重选择，而不是简单取第一个逗号前的标签。结果只可能落到七种支持语言或 `zh-CN`：
+按标准 `Accept-Language` language-range 与 q 权重选择，而不是简单取第一个逗号前的标签。结果只可能落到七种支持语言或 `en-US`：
 
 | 输入示例 | 期望 |
 |---|---|
-| 无头、空白、无法解析 | `zh-CN` |
+| 无头、空白、无法解析 | `en-US` |
 | `zh-CN,zh;q=0.9` | `zh-CN` |
 | `zh-HK` / `zh-Hant` | `zh-HK` |
 | `en-US,en;q=0.8` / `en-GB` | `en-US` |
@@ -144,104 +203,100 @@ Spring 配置要求：
 | `pt-BR` / `pt` | `pt-BR` |
 | `ru-RU` / `ru` | `ru-RU` |
 | `th-TH` / `th` | `th-TH` |
-| 不支持的 `fr-FR` | `zh-CN` |
-| 系统默认 Locale 为英文、请求无头 | 仍为 `zh-CN` |
+| 不支持的 `fr-FR` | `en-US` |
+| 系统默认 Locale 为中文、请求无头 | 仍为 `en-US` |
 
-具体别名映射可集中在一个 `ErrorLocaleResolver`，但不要把语言码加入请求 VO。
+具体别名映射集中在一个 ErrorLocaleResolver，不要把语言码加入请求 VO。前端首次访问、URL locale、宿主 locale、localStorage 和未注册 i18n 后援也要对齐此默认，但不能覆盖用户明确选择的 zh-CN 等语言。
 
-### 4.4 异常模型：先兼容，后删除旧接口
+### 4.5 异常模型：业务码派生 key
 
-为避免一次性改 1,172 处，采用两阶段 API。
+最终模型不再同时保存语义 key 和数值码。业务码是唯一来源：
 
-#### 迁移期
+```java
+int businessCode = KnowledgeCode.KNOWLEDGE_BASE_NOT_FOUND.code();
+String messageKey = "code_" + businessCode;
+```
 
-保留现有纯文案构造器和工厂，让未迁移域保持原行为；新增带 key 的临时工厂，例如 `notFoundI18n`、`badRequestI18n`。`AppError` 增加不可变的 `messageKey` 与参数列表，旧四参构造器暂时保留。
+目标 AppError 只保存：
+
+```text
+businessCode / messageArgs / details / httpCode
+```
+
+`messageKey()` 是派生方法，不是可随意传入的第二套标识。最终 BizException 只接受带业务码的 AppError / DomainCode，不再接受最终展示字符串。
+
+为避免一次性改 1,172 处，迁移期可以保留旧纯文案 API，并新增带业务码的临时工厂，例如 `of(Code, httpStatus, args...)`。旧 API 保持原行为，新 API 同时携带旧响应码映射。
 
 ```java
 // 迁移前
 throw new BizException(AppError.notFound("Knowledge base not found"));
 throw BizException.badRequest("invalid model type: " + type);
 
-// 迁移期
-throw new BizException(AppError.notFoundI18n("error.knowledge.base.not-found"));
-throw BizException.badRequestI18n("error.model.type.invalid", type);
+// 迁移后：具体枚举名以 B0 场景清单为准
+throw new BizException(AppError.of(KnowledgeCode.KNOWLEDGE_BASE_NOT_FOUND, 404));
+throw new BizException(AppError.of(ModelCode.MODEL_TYPE_INVALID, 400, type));
 ```
 
-参数在异常内部使用不可变 `List<Object>` 或等价防御复制，不直接保留可变的调用方数组。参数只允许展示所需的字符串、数字、枚举稳定标识；禁止传 Entity、VO、异常对象或敏感配置。
+参数使用不可变 List 或等价防御复制，只允许展示所需的字符串、数字、枚举稳定标识；禁止传 Entity、VO、异常对象或敏感配置。
 
-#### 收尾期
+收尾时删除纯文案旧构造器、旧静态工厂和旧响应码映射。最终代码不再出现 `notFoundI18n("error.xxx")` 这类语义 key API。
 
-全部域迁移后：
+### 4.6 渲染边界
 
-- 删除纯文案旧构造器、旧工厂和临时 `*I18n` 名称。
-- 最终 `AppError` 只保存 `code / messageKey / messageArgs / details / httpCode`，不再保存每条异常的英文展示字符串。
-- 最终调用恢复为语义清晰的 `AppError.notFound(key, args...)`、`BizException.badRequest(key, args...)`。
-- 单独提交这次机械正名和旧 API 删除，不与业务域迁移混在同一提交。
+新增单一 ErrorMessageRenderer 接口及一个 MessageSource 实现（名称可微调，职责不得分裂）：
 
-这样每个域只迁移一次，收尾是一次可全局编译验证的 API 正名；不需要先机械改写全部旧调用两次。
+1. `render(AppError, Locale)`：给 GlobalExceptionHandler 使用，根据 `code_<businessCode>` 取文案。
+2. `wireText(Throwable, Locale)`：给用户侧 SSE 使用，沿 cause 链寻找最近的 BizException，保留 `error code: N, error message: M` 前缀，只本地化 M。
+3. 内部 Agent 工具／非请求诊断使用同一接口并显式传 en-US，不读取系统 Locale，也不读取请求线程状态。
+4. B14 前，既有用户侧与内部 wireText 前缀中的 N 都继续输出旧响应码，日志可以同时记录新业务码；B14 再统一切换，避免模型工具金片在域迁移期提前漂移。
 
-### 4.5 渲染边界
+业务层只构造业务码和参数，不注入 MessageSource，不预先翻译，禁止双重渲染。Agent 引擎通过既有执行上下文／配置对象注入 ErrorMessageRenderer，不新建静态 MessageSource 持有器；QaTurnExecutor 优先经现有 SSE 协作者取得渲染能力，不继续叠加构造参数。
 
-新增单一 `ErrorMessageRenderer`（名称可微调，职责不得分裂）：
-
-1. `render(AppError, Locale)`：给 `GlobalExceptionHandler` 使用。
-2. `wireText(Throwable, Locale)`：给用户侧 SSE 使用，沿 cause 链寻找最近的 `BizException`，保留既有 `error code: N, error message: M` 前缀，只本地化 `M`。
-3. 内部 Agent 工具／非请求诊断需要兼容 `BizException.wireText(Throwable)` 时，明确使用 `en-US` 资源，不读取系统 Locale，也不读取请求线程状态。
-
-业务层只构造 key 和参数，不注入 `MessageSource`，不预先翻译。禁止出现「Service 已翻译一次、Handler 又翻译一次」的双重渲染。
+资源归属必须与模块测试解耦：app-messages 只在应用集成测试中加载。agent-engine、model-runtime 等底层模块的独立单元测试使用确定性 fake renderer，不因测试 classpath 没有 app 而退回 key 或伪造第二份英文资源。静态 `BizException.wireText(Throwable)` 只在迁移期兼容旧文案，所有调用面迁走后于 B15 删除。
 
 缺 key 防御：
 
 - 测试和启动校验中：缺 key 直接失败。
-- 生产防御分支：记录带 key 的错误日志与指标，先尝试 `zh-CN` 同 key；若仍缺失，使用同 HTTP 语义的通用本地化文案，绝不把 key、堆栈或系统默认语言文本返回给用户。
+- 生产防御分支：记录带业务码的错误日志与指标，尝试默认英文同 key；若仍缺失，使用同 HTTP 语义的通用英文文案，绝不把 key、堆栈或系统默认语言文本返回给用户。
 - 防御分支不能替代完整性测试，也不能被用来放行缺失资源。
 
-### 4.6 REST 与 SSE
+### 4.7 REST、SSE 与后台任务
 
 REST：
 
-- `GlobalExceptionHandler` 在响应前调用 renderer。
-- 迁移期旧异常没有 key 时保持原文；新异常必须走资源。
-- 400 / 401 / 403 / 404 / 405 / 409 / 429 / 500 / 503 等通用错误使用 `error.common.*`。
-- Bean Validation 标准约束按约束类型和参数渲染；不得继续通过匹配整段英文 `defaultMessage` 作为主要长期机制。
+- GlobalExceptionHandler 在响应前调用 renderer，并通过统一响应码策略决定兼容期旧码或 B14 后新码。
+- 迁移期旧异常没有业务码时保持原文；新异常必须走资源。
+- 400 / 401 / 403 / 404 / 405 / 409 / 429 / 500 / 503 等通用错误使用 FrameworkCode。
+- Bean Validation 标准约束按约束类型和参数渲染；不得继续通过匹配整段英文 defaultMessage 作为长期机制。
 
 SSE：
 
-- 在启动虚拟线程**之前**捕获请求 Locale。
-- 用带 `try/finally` 的 `LocaleScope.run(...)` 或等价封装，在虚拟线程内设置并在结束后清理；不得只依赖普通 ThreadLocal 的自然传播。
-- `QaTurnExecutor` 的 `ErrorData.error` 通过 `wireText(serviceErr, requestLocale)` 生成。
-- 保持原事件类型、stage、错误码前缀、落库和完成事件顺序。
-- 非 BizException 的用户侧兜底返回本地化通用内部错误；原始异常只进日志。若既有金片钉住原文，必须列入显式差异表。
-- 后台任务没有请求语言时使用 `zh-CN`，不得继承上一个任务的 Locale。未来第二阶段才叠加客户偏好。
+- 在启动虚拟线程之前捕获请求 Locale。
+- 用带 `try/finally` 的 LocaleScope.run(...) 或等价封装，在虚拟线程内设置并清理；不得只依赖普通 ThreadLocal 的自然传播。
+- QaTurnExecutor 的 ErrorData.error 通过 `wireText(serviceErr, requestLocale)` 生成。
+- 保持原事件类型、stage、错误码前缀、落库和完成事件顺序；B14 前前缀中的 N 仍为旧响应码。
+- 非 BizException 的用户侧兜底返回本地化通用内部错误；原始异常只进日志。
+- 后台任务没有请求语言时使用 en-US，不得继承上一个任务的 Locale。未来第二阶段才叠加客户偏好。
 
-### 4.7 key 与参数规范
+### 4.8 key 与参数规范
 
-key 形态：
-
-```text
-error.common.<case>
-error.<domain>.<aggregate-or-feature>.<case>
-```
-
-示例：
+key 只有以下形式：
 
 ```properties
-error.auth.login.invalid-credentials=...
-error.knowledge.base.not-found=...
-error.knowledge.duplicate-file=...
-error.mcp.oauth.authorization-required=...
-error.session.attachment.decode-failed=...
+code_1001001001=...
+code_1001010001=...
 ```
 
 规则：
 
-- 使用稳定业务语义，不使用 Java 类名、行号、HTTP URL 或整句英文作为 key。
-- 相同业务语义复用 key；不同 HTTP 状态或不同前端分支不得为了复用而丢失语义。
+- key 由已注册业务码派生，禁止手写一个不对应枚举的数字 key。
+- 不使用 Java 类名、行号、HTTP URL、语义英文短语或整句英文作为 key。
+- 相同业务场景复用业务码；不同文案或不同客户端分支不得强行共用码。
 - 资源文件按 key 字典序排列，禁止重复 key。
-- 使用 `{0}`、`{1}` 占位符；七语种的占位符集合必须一致。
-- 注意 `MessageFormat` 对单引号的特殊语义，必须有用含撇号语言的实际格式化测试。
+- 使用 `{0}`、`{1}` 占位符；七语种逻辑输出的占位符集合必须一致。
+- 注意 MessageFormat 对单引号的特殊语义，必须有实际格式化测试。
 - 不在文案中拼接用户可控 HTML；前端仍按纯文本展示。
-- 初版 en-US 尽量逐字保留原英文，以降低契约 diff。语法优化和文案改写另批，不与机械迁移混合。
+- 初版 en-US 尽量逐字保留原英文，以降低契约 diff。语法优化和文案改写另批。
 
 ## 5. 动态文案与非字面量审计规则
 
@@ -249,19 +304,19 @@ error.session.attachment.decode-failed=...
 
 | 类别 | 处理 |
 |---|---|
-| A. 自有固定业务语义 | 固定 key，保留原错误码和 HTTP 状态 |
-| B. 自有带参数业务语义 | key + 最小展示参数，如类型、ID、上限 |
-| C. 领域哨兵／Result.message | 在源头增加 Reason / Kind / key；外层按明确枚举映射，不比较英文文本 |
-| D. 上游或框架任意诊断 | 用户 message 改稳定通用 key；原始诊断进日志，details 仅在既有契约明确允许时保留 |
-| E. 非用户侧模型／工具诊断 | 可保留英文 `wireText`，但若同一异常进入 REST / SSE，用户出口仍必须本地化 |
+| A. 自有固定业务语义 | 分配或复用业务码，保留 HTTP 状态，登记旧响应码 |
+| B. 自有带参数业务语义 | 业务码 + 最小展示参数，如类型、ID、上限 |
+| C. 领域哨兵／Result.message | 在源头增加 Reason / Kind / DomainCode；外层按明确枚举映射，不比较英文文本 |
+| D. 上游或框架任意诊断 | 用户 message 改稳定业务码文案；原始诊断进日志，details 仅在既有契约明确允许时保留 |
+| E. 非用户侧模型／工具诊断 | 可保留英文 wireText，但若同一异常进入 REST / SSE，用户出口仍必须本地化 |
 | F. 协议或框架底层文本 | 记录排除理由，不强行翻译；排除范围限于第 2 节 |
 
 不得出现以下伪完成：
 
-- `BizException.badRequest(e.getMessage())` 直接改成 `badRequestI18n(e.getMessage())`。
-- 用英文全文做 key，再在各 properties 中重复同一英文全文。
-- 为消除扫描告警而全部映射为 `error.common.internal`。
-- 在 controller 中按 `message.contains(...)` 选择 key。
+- `BizException.badRequest(e.getMessage())` 直接改成携带任意字符串 key 的调用。
+- 给所有相同旧码的场景只建一个新码，再在 Java 中传不同最终文案。
+- 为消除扫描告警而全部映射为一个通用内部错误码。
+- 在 controller 中按 `message.contains(...)` 选择业务码。
 - 把上游异常原文作为 `{0}` 传给所有语言，然后宣称该条已翻译。
 
 每批提交说明必须给出非字面量分类数；无法确认来源的项目保留在审计表，不得静默略过。
@@ -270,180 +325,205 @@ error.session.attachment.decode-failed=...
 
 每一批都是独立提交、独立回滚点。批次内先跑定向测试，再跑全量闸门；不得把多个域压成一个无法审查的大提交。
 
-### B0：冻结基线、建立清单与测试骨架（无行为变化）
+### B0：冻结基线、登记默认语言偏离与建立双清单（无行为变化）
 
-1. 从当前主码重新生成创建点清单，字段至少含：文件、行、域、调用形式、原文／表达式、错误码、HTTP 状态、是否进入 REST / SSE / 内部工具。
-2. 先核对总数是否为 1,172；若前置提交已改变数量，记录差值和原因，不强行迎合旧数字。
-3. 为 184 个表达式、124 个拼接、4 个常量建立 A～F 分类列。纯字面量也要标注重复语义，key 数不能按出现次数计算。
-4. 盘点 BizException 之外的用户错误出口：认证 Filter、路由门禁、直接 `ResponseEntity` 错误、`GlobalExceptionHandler`、Bean Validation、SSE、普通后台任务。`PlainTextErrorReportValve` 仅登记为协议排除项。
-5. 记录全量测试、守卫、前端测试和 OpenAPI 快照基线。金片数量只能增加或有明确迁移解释，不得减少。
-6. 建立术语表：workspace / tenant、agent、knowledge base、chunk、embedding、rerank、MCP、OAuth、channel 等在七语种中的统一译法。
-7. 新增目录完整性测试骨架，但本批不迁移业务文案、不刷新金片。
+1. 重新生成异常创建点清单：文件、行、域、调用形式、原文／表达式、旧码、HTTP 状态、是否进入 REST / SSE / 内部工具。
+2. 核对当前总数；若前置提交已改变 1,172 的基线，记录差值和原因。
+3. 为表达式、拼接、常量建立 A～F 分类；纯字面量按业务场景去重。
+4. 建立第二份「旧码消费清单」：前端数值分支、开放接口使用、SSE 文本码、金片、测试、文档。已知 2200 / 2201、2400～2403 等必须优先登记。
+5. 盘点 BizException 之外的认证 Filter、路由门禁、直接响应、Validation、SSE 和后台任务错误出口。
+6. 将默认 en-US 的决策同步到 roadmap 3.6、总蓝图 5.6，或按仓库流程登记 deviations 并更新受影响后续计划。
+7. 记录全量测试、守卫、前端测试和 OpenAPI 基线。
+8. 建立七语种术语表与资源测试骨架，本批不迁移业务文案、不刷新金片。
 
-验收：清单覆盖全部创建点，分类总数对账一致；工作树中只有本任务文件。发现其他未提交改动时不得 reset、checkout 或顺手提交。
+验收：创建点清单和旧码消费清单都完整，分类总数对账一致；不得 reset、checkout 或顺手提交其他未提交改动。
 
-### B1：MessageSource、异常模型与最小试点
+### B1：业务码注册、双 MessageSource 与异常模型
 
-1. 建立七个逻辑语种资源、UTF-8 配置、`ErrorLocaleResolver`、`ErrorMessageRenderer`。
-2. 为 `AppError / BizException` 增加迁移期 key + args 能力，旧 API 保持原行为。
-3. 实现语言别名、q 权重、默认 zh-CN、不支持语言回落和关闭系统 Locale 回落。
-4. 增加资源完整性测试：key 集合、重复 key、空文案、占位符集合、非法占位符、UTF-8 实际读取。
-5. 仅迁移 `customer` 的 2 个创建点作为纵向试点，打通 REST 实际响应。
-6. 对每个试点断言：无头为 zh-CN、en-US 为原英文、其余五语种返回各自译文，code/status/body shape 不变。
+1. 建立 CodeCache、DomainCode 公共接口、FrameworkCode 和启动重复注册检测。
+2. 建立 framework / app 两组 i18n 资源、UTF-8 配置、ErrorLocaleResolver、ErrorMessageRenderer。
+3. 为 AppError / BizException 增加业务码 + args + 旧响应码映射能力，旧 API 保持原行为。
+4. 实现语言别名、q 权重、默认 en-US、不支持语言回落和关闭系统 Locale 回落。
+5. 增加资源完整性测试：注册码必有 key、默认英文、七语种逻辑覆盖、占位符、空文案和非法 key。
+6. 用 FrameworkCode 的一条测试错误做纵向验证，不迁移动业务域。
 
-回滚：单提交 revert 即恢复；未迁移旧异常不受影响。
+### B2：旧码兼容设施与 customer 纵向试点
 
-### B2：框架错误、参数校验骨架与 SSE 语言传播
+1. 建立集中 ErrorResponseCodeMapper：内部新码，对外暂输出旧码；响应 JSON 不增加字段。
+2. 建立旧码映射表和兼容测试，证明 REST / SSE 的 code 在 B14 前不变。
+3. 迁移 customer 的 2 个创建点，建立 CustomerCode、七语种文案和真实 REST 测试。
+4. 对每个试点断言：无头为 en-US、zh-CN 为中文、其余五语种可取文案，旧响应码、HTTP 状态和 body shape 不变。
+5. 给出后续各域使用的映射表模板：
 
-1. 迁移 framework 的 13 个创建点和 `GlobalExceptionHandler` 自有通用文案。
-2. 标准校验约束先覆盖 NotBlank / NotNull / NotEmpty / Size / Min / Max / Pattern / 类型错误；保留字段名、换行连接、字典序和分页特殊语义。
+| 旧码 | 旧业务场景 | 新 DomainCode | 新十位码 | HTTP | 仓内消费者 | 金片 | 兼容验证 | 状态 |
+|---|---|---|---|---:|---|---|---|---|
+
+一个旧通用码对应多个新场景时必须拆成多行，禁止只写 `1000 → 新 BAD_REQUEST` 就结束。
+
+### B3：框架错误、Validation、SSE 与前端默认语言一致性
+
+1. 迁移 framework 的 13 个创建点和 GlobalExceptionHandler 自有通用文案。
+2. 标准校验约束覆盖 NotBlank / NotNull / NotEmpty / Size / Min / Max / Pattern / 类型错误；保留字段名、换行连接、字典序和分页语义。
 3. 自定义注解文案建立显式清单，不能仍靠整段中文或英文原样返回而漏检。
-4. 实现 SSE Locale 捕获、虚拟线程设置与 finally 清理；迁移 `QaTurnExecutor` 用户错误出口。
-5. 保留 `BizException.wireText` 对 Agent 内部诊断的英文兼容，并添加资源缺失时的确定性测试。
-6. 测试至少覆盖：普通 REST、SSE 错误帧、包装后的 BizException、非 Biz 异常、两个连续不同语言请求、虚拟线程复用后无语言污染。
+4. 实现 SSE Locale 捕获、虚拟线程设置与 finally 清理；迁移 QaTurnExecutor 用户错误出口。
+5. 保留 BizException.wireText 对 Agent 内部诊断的英文兼容。
+6. 对齐前端无有效语言信号时的默认 en-US，包括共享 activeLocale、widget 未识别 locale 和空浏览器语言后援；用户显式语言选择不变。
+7. 测试普通 REST、SSE 错误帧、包装异常、非 Biz 异常、连续不同语言请求和线程复用后的语言隔离。
 
-本批只允许通用错误和对应 SSE 金片发生审查后的文案差异，不得改 SSE 帧结构。
+本批只允许通用错误、默认语言和对应 SSE 金片发生审查后的差异，不得改 SSE 帧结构或旧响应码。
 
-### B3：auth 全域（170）
+### B4：auth / tenant / system 相关错误（170）
 
-建议再分 B3a / B3b 两个提交：
+建议再分 B4a / B4b：
 
-- B3a：登录、注册、会话、OIDC、账户与核心用户路径。
-- B3b：租户、成员、邀请、API Key、系统管理与 `TenantRbacException`。
-
-要求：
-
-- `LoginResult` 等结果对象用 Reason / Kind 表达失败原因，controller 不再翻译任意 `result.message()`。
-- `TenantRbacException.Kind` 保留；同一 Kind 在不同端点可有不同 key，映射必须依赖端点语义。
-- 401 / 403 / 404 / 409 和现有业务码不得串改。
-- 登录、邀请、owner 保护、API key 角色限制等已有金片逐条对拍。
-
-### B4：knowledge 管理、访问与 FAQ
-
-覆盖 `service/management`、`service/access`、`support/access`、`service/faq`、相关 controller 和 domain guard。
+- B4a：登录、注册、会话、OIDC、账户与核心用户路径。
+- B4b：租户、成员、邀请、API Key、系统管理与 TenantRbacException。
 
 要求：
 
-- 优先处理 `KnowledgeBaseService`、访问 Guard、FAQ 导入／查重等高频错误。
-- 相同「不存在／无权限／重复／状态冲突」语义在域内复用 key，但不得跨域建立无意义全能文案类。
+- 按 roadmap 模块号区分 tenant 002、auth 003、system 004，不因当前包都在 auth 下就全塞入一个枚举。
+- LoginResult 等结果对象用 Reason / Kind 表达失败原因。
+- TenantRbacException.Kind 保留；同一 Kind 在不同端点有不同文案时分配不同业务码。
+- 401 / 403 / 404 / 409 不变，旧响应码在 B14 前不变。
+- 登录、邀请、owner 保护、API key 角色限制等金片逐条对拍。
+
+### B5：knowledge 管理、访问与 FAQ
+
+覆盖 service/management、service/access、support/access、service/faq、相关 controller 和 domain guard。
+
+- knowledge 使用 010；wiki 专属场景使用 011，避免模块归属混淆。
+- 优先处理 KnowledgeBaseService、访问 Guard、FAQ 导入／查重等高频错误。
+- 相同业务场景复用码，不同客户端动作或不同文案不得强行复用。
 - FAQ 导入的行号、上限、重复项等参数保持顺序和 details 结构。
 
-### B5：knowledge 分块、Wiki、索引与存储
+### B6：knowledge 分块、Wiki、索引与存储
 
-覆盖 `service/chunk`、wiki、enrichment、index、storage、其余 knowledge 创建点。
+覆盖 service/chunk、wiki、enrichment、index、storage、其余 knowledge 创建点。
 
-要求：
-
-- `DuplicateKnowledgeException` 保留 2400 / 2401 与 `existingKnowledgeId`。
-- 2402 / 2403 保留专用码和预览行为。
-- `WikiErrorMapper` 依据异常类型 / Kind 映射，不从英文正文反推。
+- DuplicateKnowledgeException 建立新码与 2400 / 2401 旧码映射，保留 existingKnowledgeId。
+- 2402 / 2403 建立专用新码映射，保留预览行为。
+- WikiErrorMapper 依据异常类型 / Kind 映射，不从英文正文反推。
 - 文档解析、OCR、向量写入等上游错误区分用户可操作原因与内部诊断。
-- 完成后 knowledge 348 个基线创建点必须全部有去向，不允许「本批剩余」无表登记。
+- 完成后 knowledge 348 个基线创建点必须全部有去向。
 
-### B6：session 全域与 SSE 残口（154）
+### B7：session 全域与 SSE 残口（154）
 
-覆盖 controller、conversation、qa、service、adapter 等。
-
-要求：
-
-- `SessionNotFoundException`、`ResourceModeException` 等使用明确 Reason / 类型映射。
+- SessionNotFoundException、ResourceModeException 等使用明确 Reason / 类型映射。
 - 附件解析、data URL、图片落库等动态错误不得泄漏原始 Java 异常文本。
 - 普通消息、临时文档、stop / steer、知识问答、Agent 问答均验证。
-- 再次扫描 session 内 `BizException.wireText` 与直接 setError，确保没有绕过 renderer 的用户出口。
-- 保持停止、取消、断连、落库、重连语义不变。
+- 再次扫描 session 内 BizException.wireText 与直接 setError，确保没有绕过 renderer 的用户出口。
+- 保持停止、取消、断连、落库、重连语义及 B14 前旧响应码不变。
 
-### B7：model、vectorstore、retrieval-engine（85）
+### B8：model、vectorstore、retrieval-engine（85）
 
-1. 迁移 app model 的 59、vectorstore 的 18、retrieval-engine 的 8 个创建点。
-2. 模型连接测试和向量库连接测试保留原有成功／失败判定、错误码与详情形状。
-3. 配置 JSON 解析失败使用稳定的参数错误 key；原始 Jackson 路径可在既有 details 允许时保留，否则只进日志。
-4. 检索引擎专用异常码和 SSRF 指引不能被通用文案覆盖。
+1. 分别使用模块号 006、007、021。
+2. 模型连接测试和向量库连接测试保留原成功／失败判定与 details 形状。
+3. 配置 JSON 解析失败使用稳定业务码；原始 Jackson 路径仅在 details 契约允许时保留。
+4. 检索引擎专用错误和 SSRF 指引不能被通用文案覆盖。
+5. 为 2200 / 2201 等前端专用旧码建立明确新码映射，但本批不切换响应值。
 
-### B8：model-runtime（71）
+### B9：model-runtime 与 Agent 内部诊断（71 个创建点）
 
-1. 按 Provider 公共校验、Remote API、流式读取、各厂商配置分组迁移。
-2. 上游 HTTP 状态、provider code、request ID 等诊断继续用于日志；用户 message 使用自有稳定语义。
+1. 按 Provider 公共校验、Remote API、流式读取、各厂商配置分组迁移，model-runtime 使用模块号 020。
+2. 上游 HTTP 状态、provider code、request ID 继续用于日志；用户 message 使用自有稳定语义。
 3. 不翻译 provider 协议字段，不把 API key、base URL 凭据、请求体放入参数。
-4. Agent 内部英文 `wireText` 与 en-US 资源对拍；REST / SSE 同异常按请求语言渲染。
-5. 厂商测试中原英文断言优先改为 key + en-US 渲染断言，不再只调用 `getMessage()` 判断业务身份。
+4. 将 ToolRegistry、ToolBatchExecutor、ActPhase、AgentEngine 等内部 wireText 调用改为经既有执行上下文注入 ErrorMessageRenderer；确需新增 agent-engine 业务错误时使用模块号 022。
+5. 应用集成测试对拍真实 en-US 资源与 REST / SSE 本地化；底层模块单测使用 fake renderer，不依赖 app-messages。
+6. 厂商测试改为 DomainCode + 渲染断言，不再只用 getMessage() 判断业务身份。
 
-### B9：mcp（110）
+### B10：mcp（110）
 
-1. 处理 service、controller、repository、adapter 与 OAuth 流程。
-2. `McpMetadataException.Kind`、refresh 上下文和 OAuth required 专用文案必须保留。
-3. `details` 中的 OAuth 元数据、工具列表和协议字段不做翻译。
-4. 审批、授权、连接变化、目录过大、无效工具等分别使用明确 key。
-5. 后台 OAuth 刷新无请求 Locale 时使用 zh-CN 或保持内部英文诊断；若最终进入某个用户请求，必须在该请求边界按其 Locale 渲染。
+1. 使用模块号 014，处理 service、controller、repository、adapter 与 OAuth 流程。
+2. McpMetadataException.Kind、refresh 上下文和 OAuth required 专用文案必须保留。
+3. details 中的 OAuth 元数据、工具列表和协议字段不做翻译。
+4. 审批、授权、连接变化、目录过大、无效工具等分别使用明确业务码。
+5. 后台 OAuth 刷新无请求 Locale 时使用 en-US 或保持内部英文诊断；进入用户请求时按请求 Locale 渲染。
 
-### B10：datasource、channel、storage、websearch（124）
+### B11：datasource、channel、storage、websearch（124）
 
-1. datasource 52：连接、同步、标签、凭据和第三方连接器。
-2. channel 27：Embed、IM、回调及交互；第三方平台 ACK 原文不动。
-3. storage 29：存储配置、连接、文件与 Provider。
-4. websearch 16：Provider 配置、连接与查询。
-5. 对凭据和连接错误做敏感参数审查；不能为了「保留信息」把 secret 放进七语种资源参数。
-6. 外部回调无 Accept-Language 时不得向第三方平台返回平台不认识的本地化 ACK；只本地化本产品用户侧 API 响应。
+1. datasource 52：模块号 012，连接、同步、标签、凭据和第三方连接器。
+2. channel 27：模块号 017，Embed、IM、回调及交互；第三方平台 ACK 原文不动。
+3. storage 29：模块号 005，存储配置、连接、文件与 Provider。
+4. websearch 16：模块号 008，Provider 配置、连接与查询。
+5. 对凭据和连接错误做敏感参数审查。
+6. 外部回调不得向第三方平台返回平台不认识的本地化 ACK；只本地化本产品用户侧 API 响应。
 
-### B11：其余域清零（95）
+### B12：其余域清零（95）
 
-覆盖：
+覆盖 agentmanagement 33、initialization 39、audit 7、memory 7、favorite 5、config 4。
 
-- agentmanagement 33
-- initialization 39
-- audit 7
-- memory 7
-- favorite 5
-- config 4
+- agentmanagement 使用 agent 013。
+- initialization / config 按语义使用 system 004。
+- audit、memory、favorite 分别使用 009、015、016。
+- B2 已迁移 customer 2，此处不得重复。
 
-B1 已迁移 customer 2，此处不得重复。完成后按域重新扫描，1,172 个基线创建点必须全部有「已迁移 / 明确排除」记录，且 BizException 业务创建点原则上不应再有排除；真正排除项仅限第 2 节非业务范围。
+完成后按域重新扫描，1,172 个基线创建点必须全部有「已迁移 / 明确排除」记录；真正排除项仅限第 2 节非业务范围。
 
-### B12：非 BizException 用户出口补齐
+### B13：非 BizException 用户出口补齐
 
-1. 将 B0 发现的认证 Filter、路由门禁、直接响应、Bean Validation 自定义文案逐项本地化。
-2. Filter 不能简单抛 BizException 期待 `@RestControllerAdvice` 接管；应通过明确的错误响应写出器复用 renderer，并保持原信封。
-3. 不改变认证顺序、权限判断、状态码和 CORS／安全头行为。
+1. 将 B0 发现的认证 Filter、路由门禁、直接响应、Bean Validation 自定义文案逐项本地化并分配业务码。
+2. Filter 不能简单抛 BizException 期待 RestControllerAdvice 接管；应通过明确错误响应写出器复用 renderer 和响应码策略。
+3. 不改变认证顺序、权限判断、HTTP 状态、旧响应码和 CORS／安全头行为。
 4. 保持 Tomcat 协议错误和标准 reason phrase 排除，记录测试依据。
-5. 对所有用户错误出口做英文残留扫描；命中项按业务错误、内部诊断、协议排除三桶分类，而不是一律删除英文。
+5. 对所有用户错误出口做英文残留扫描，按业务错误、内部诊断、协议排除三桶分类。
 
-### B13：删除旧 API、翻译校对与最终验收
+### B14：对外十位业务码统一切换
 
-1. 删除迁移期纯文案 API，将 `*I18n` 机械正名为最终 API；编译器必须证明无旧调用残留。
-2. 启动或测试时验证全部资源可加载，七语种 key 和占位符一致。
-3. 机器翻译只生成初稿。zh-CN 与 en-US 先校对，再校对 zh-HK、es-ES、pt-BR、ru-RU、th-TH；术语、变量、标点、语序和敏感表述均需检查。
-4. Agent 不得把机器翻译标记为「人工校对完成」。工程验收与发布验收分开：
-   - **工程完成**：代码、资源、测试、七语种草稿齐全。
-   - **发布完成**：人工校对签字完成。
-5. 最终全量验证并更新 HANDOFF；如有尚未校对语种，只能交付工程完成状态，不能宣称蓝图验收全部完成。
+这是独立契约切换批，不与新域文案迁移混合。
+
+1. 确认 B0 旧码消费清单全部有负责人和处置，仓内前端不再依赖旧数值。
+2. 将前端 2200 / 2201、2400～2403 等所有专用分支改为新 DomainCode 对应数字；通用旧码分支按实际场景处理。
+3. ErrorResponseCodeMapper 从「输出旧码」切换为「输出新十位码」，不增加响应字段。
+4. REST、SSE、Agent 内部 wireText 的错误码前缀、OpenAPI 示例、金片、接口文档和调试工具同批切换。
+5. 先运行 contract.refresh=false 收集差异：本批允许 code 值变化，但 HTTP 状态、details、事件结构和 message 不得借此变化。
+6. 定向重录已审查金片，并逐文件检查 diff。
+7. 对仓外开放 API 消费者按 B0 确定的迁移窗口发布映射表和变更说明；未解决外部兼容阻断时，不得宣称本批可发布。
+8. 完整执行前后端闸门和真实 REST / SSE 冒烟。
+
+回滚必须同时 revert 后端响应码策略和仓内前端分支，避免只回滚一端。
+
+### B15：删除旧设施、翻译校对与最终验收
+
+1. 删除迁移期纯文案 API、旧全局 ErrorCode 和旧响应码映射；编译器与守卫证明无旧调用残留。
+2. 启动或测试时验证全部 DomainCode 已注册，全部业务码可取得默认英文和七语种逻辑文案。
+3. 机器翻译只生成初稿。先校对默认英文与 zh-CN，再校对 zh-HK、es-ES、pt-BR、ru-RU、th-TH。
+4. Agent 不得把机器翻译标记为人工校对完成：
+   - **工程完成**：代码、资源、测试、七语种草稿、响应码切换齐全。
+   - **发布完成**：人工校对和外部消费者迁移均完成。
+5. 最终全量验证并更新 HANDOFF；如有尚未校对语种，只能交付工程完成状态。
 
 ## 7. 金片、OpenAPI 与测试纪律
 
 ### 7.1 金片不得全量盲刷
 
-每个涉及文案的批次严格执行：
+B1～B13：
 
 1. 改前跑相关测试，记录原基线。
-2. 改后在 `contract.refresh=false` 下运行，收集真实差异。
-3. 逐文件确认只有预期的 `message`、字段级校验文案或 SSE 错误文本变化；code、status、details、事件类型和事件顺序均不变。
-4. 只对已审查的域测试运行 `-Dcontract.refresh=true`，禁止执行全量 `mvn -Dcontract.refresh=true clean verify`。
-5. 审查 `git diff` 中每份金片；提交说明列出重录文件数和代表性差异。
-6. 新增 en-US 显式请求测试锁住原英文，新增无头请求测试锁住 zh-CN，避免测试只能靠大量重录后失去旧行为锚点。
+2. 改后在 contract.refresh=false 下运行，收集真实差异。
+3. 逐文件确认只有预期的 message、字段级校验文案或 SSE 错误文本变化；旧响应 code、HTTP 状态、details、事件类型和事件顺序均不变。
+4. 只对已审查的域测试定向启用 contract.refresh，禁止全量盲刷。
+5. 审查每份金片 diff；提交说明列出重录文件数和代表性差异。
+6. 用显式 en-US 请求锁住原英文，用无头请求锁住默认英文。
 
-动态上游原文改为通用文案属于**有意的错误语义收紧**，必须在批次记录中单独列出，不能混在普通翻译 diff 中。
+B14 额外允许 code 值按已审查映射表变化，其他字段仍遵守上述纪律。动态上游原文改为通用文案属于有意的错误语义收紧，必须单独记录。
 
 ### 7.2 必增测试
 
 至少包括：
 
-- 七语种逐key完整性和占位符一致性。
+- CodeCache 重复码、非法模块段、重复注册和未注册码测试。
+- 每个 DomainCode 都能派生唯一 `code_<码>`，且默认英文非空。
+- 七语种逻辑文案覆盖和占位符一致性；en-US 默认文件与显式 en-US locale 结果一致。
 - 七语种各一条真实 REST 错误响应，不只测试 properties 文件。
 - 无头、非法头、q 权重、别名、不支持语言、系统 Locale 干扰。
 - 参数含撇号、双引号、Unicode、数字和空值时的格式化。
 - 缺 key 在测试中失败；生产防御分支不泄漏 key。
-- 数值错误码、HTTP 状态、响应信封和 details 不变。
+- B14 前旧响应码不变；B14 后新码与映射表完全一致。
+- HTTP 状态、响应信封和 details 不变。
 - SSE 虚拟线程 Locale 捕获、清理、连续请求隔离、包装异常、非 Biz 异常。
 - Agent 内部英文诊断不受请求 Locale 影响。
-- 后台任务默认 zh-CN，不继承前一任务语言。
-- OpenAPI schema 无结构漂移；若快照只剩描述或示例变化，也须逐条说明。
+- 后台任务默认 en-US，不继承前一任务语言。
+- OpenAPI 响应结构不增加第二码字段；B14 的示例和文档变化须逐条说明。
 
 ### 7.3 每批闸门
 
@@ -452,7 +532,7 @@ mvn -B clean verify
 bash scripts/run-guards.sh
 ```
 
-前端虽原则上无需改代码，但至少在 B1、B2、B6、B12、B13 以及任何触及请求层的批次执行：
+前端至少在 B2、B3、B7、B13、B14、B15 以及任何触及请求层／码分支的批次执行：
 
 ```bash
 cd frontend
@@ -466,90 +546,98 @@ npm run scan-i18n-gaps
 
 ## 8. 防回流守卫
 
-建议新增两类检查，而不是只依赖一次人工扫描：
+建议新增三类检查：
 
-1. **Java 资源测试**：加载全部 bundle，验证 key、占位符、重复项、默认回落和真实 MessageSource 渲染。
-2. **源码守卫**：沿用当前 `scripts/run-guards.sh` 体系，检查旧纯文案异常 API、可疑 `*I18n(e.getMessage())`、未登记英文错误出口和临时 `*I18n` 名称残留。
+1. **业务码注册测试**：重复码、模块段、未注册码、retired 码复用、DomainCode 与资源 key 一一对应。
+2. **Java 资源测试**：两组 basename、默认英文、七语种逻辑覆盖、占位符和真实 MessageSource 渲染。
+3. **源码守卫**：检查旧纯文案异常 API、任意语义 key、未注册数字码、未登记英文错误出口和旧响应码映射残留。
 
-源码守卫必须配红态探针：故意加入一处旧写法时确实失败，还原后复绿。扫描应排除注释和 testFixtures，但主码中的排除项必须有明确清单，不允许宽泛忽略整个域。
-
-如果后续整体架构已把源码规则迁入 Java 测试，可将第二项改成等价 Java 测试；本任务不为此单独重写仓库守卫体系。
+守卫必须配红态探针：故意加入一处旧写法或未注册码时确实失败，还原后复绿。扫描排除注释和 testFixtures，但主码排除项必须有明确清单，不允许宽泛忽略整个域。
 
 ## 9. 回滚策略
 
 - B0 纯清单和测试骨架可独立 revert。
-- B1 是增量能力，revert 后未迁移业务完全回到旧行为。
-- B2～B12 每域一个提交；某域译文或映射出错只 revert 该域，不影响其他域。
+- B1～B2 是增量能力，revert 后未迁移业务回到旧行为。
+- B3～B13 每域或每出口一个提交；某域译文或码映射出错只 revert 该批。
 - 单条译文错误优先只修资源文件，不改业务代码，不需要数据库回滚。
-- B13 旧 API 删除独立提交；若发现漏迁，revert B13 可暂时恢复兼容层，再补漏，不能紧急重新引入随意硬编码。
-- 无数据库迁移、无历史数据重写、无缓存失效负担。回滚只影响之后产生的响应语言，历史已落库错误文本保持原样。
+- B14 是独立前后端契约切换提交；回滚必须两端一起，恢复旧响应码和旧前端分支。
+- B15 旧设施删除独立提交；若发现漏迁，revert B15 恢复兼容层，再补漏。
+- 无数据库迁移、无历史数据重写、无缓存失效负担。历史已落库错误文本保持原样。
 
 ## 10. 风险与禁止事项
 
 | 风险 | 防止方式 |
 |---|---|
-| 把 650 当当前真值，漏掉后来新增的创建点 | 以 B0 重新扫描为准，当前基线是 1,172 |
-| 1,172 处被机械变成 1,172 个低质量 key | 按业务语义去重，保留现有码，逐域审查 |
-| `getMessage()` 同时承担业务身份 | 使用 Kind / Reason，禁止英文文本分支 |
-| 异步 SSE 仍显示默认语言或串语言 | 显式捕获、设置、finally 清理和并发测试 |
-| 缺 key 静默显示 key 或系统语言 | 关系统回落，完整性测试 + 安全通用兜底 |
-| 金片盲刷掩盖 code / details / SSE 变化 | 先 diff、后定向重录、逐文件审查 |
-| 翻译时泄露 secret 或上游敏感正文 | 参数白名单和日志／用户文案分离 |
-| MessageFormat 单引号、复数或语序错误 | 真实格式化测试 + 人工校对 |
-| 为清理英文而修改第三方协议或 Tomcat 文本 | 第 2 节排除清单 + 协议金片 |
+| 把 650 当当前真值 | 以 B0 重新扫描为准，当前基线是 1,172 |
+| 1,172 处被机械变成 1,172 个码 | 按业务场景去重 |
+| 多个文案仍共用一个业务码 | `code_<码>` 一对一文案检查，不同场景拆码 |
+| 新旧码同时散落，客户端行为随机 | 响应码集中映射，B14 单独切换 |
+| 只改后端码导致前端分支失效 | B0 消费清单 + B14 前后端同批 |
+| `getMessage()` 同时承担业务身份 | 使用 Kind / Reason / DomainCode |
+| 默认英文被前端 zh-CN 后援抵销 | B3 做端到端默认语言一致性测试 |
+| 异步 SSE 串语言 | 显式捕获、设置、finally 清理和并发测试 |
+| 缺 key 静默显示 key 或系统语言 | 关系统回落，完整性测试 + 英文安全兜底 |
+| 金片盲刷掩盖非预期变化 | 先 diff、后定向重录、逐文件审查 |
+| 翻译泄露 secret 或上游敏感正文 | 参数白名单和日志／用户文案分离 |
 | Agent 把机器翻译称为人工完成 | 工程完成 / 发布完成双状态 |
 
 此外禁止：
 
 - 在本任务中顺带改 API URL、rawBody、Ops/Support 命名、租户隔离或前端目录。
-- 修改与本任务无关的未提交文件，或用 `git reset --hard`、`git checkout --` 清理他人工作。
-- 为了省事一次性重写所有异常并只保留一个泛化错误码。
-- 以「测试通过」替代译文人工校对。
+- 修改与本任务无关的未提交文件，或用 git reset --hard、git checkout -- 清理他人工作。
+- 为省事一次性重写所有异常并只保留一个泛化错误码。
+- 在响应中永久保留两套码，或把内部 i18n key 暴露给前端作为新分支依据。
+- 以测试通过替代译文人工校对或外部消费者迁移。
 
 ## 11. 执行记录要求
 
-每批完成后在本文追加或更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
+每批完成后在本文更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
 
 - 批次、提交 hash、域和实际创建点数。
-- 新增／复用 key 数，累计已迁移数与剩余数。
-- A～F 动态文案分类数及需要后续决策的项目。
+- 新增／复用 DomainCode 数、对应旧码映射数、累计迁移数与剩余数。
+- A～F 动态文案分类数及待决策项目。
 - 定向测试、全量测试、守卫、前端闸门的真实结果。
 - 金片重录数量、OpenAPI 是否变化、SSE 是否实测。
-- 回滚点和遗留问题。
+- 回滚点、外部消费者状态和遗留问题。
 
 最终报告必须分别给出：
 
 1. 工程迁移覆盖率。
-2. 七语种资源完整性。
-3. REST / SSE / Filter / Validation 出口覆盖情况。
-4. 人工校对状态。
-5. 仍有英文的清单及其属于内部诊断、上游协议还是遗漏。
+2. 业务码注册和旧码切换覆盖率。
+3. 七语种资源完整性。
+4. REST / SSE / Filter / Validation 出口覆盖情况。
+5. 人工校对状态。
+6. 仍有英文的清单及其属于默认文案、内部诊断、上游协议还是遗漏。
 
 ## 12. 最终验收清单
 
-### 12.1 结构与代码
+### 12.1 业务码与代码
 
-- [ ] 主码所有业务 `BizException` 都有数值 code、i18n key 和必要的不可变参数。
-- [ ] 旧纯文案异常 API 与迁移期 `*I18n` 临时命名已删除。
-- [ ] 不存在把 `e.getMessage()` 直接当 key 的调用。
-- [ ] 不存在通过英文 message 判断业务类型的新增逻辑。
+- [ ] 所有业务异常都有已注册十位 DomainCode、必要不可变参数和派生 `code_<码>`。
+- [ ] 每个业务码只对应一个业务文案模板；同场景抛出点正确复用。
+- [ ] CodeCache 重复注册、非法模块段和未注册码会 fail-fast。
+- [ ] 旧纯文案异常 API、旧全局 ErrorCode 和旧响应码映射已删除。
+- [ ] 不存在把 e.getMessage() 当 key 或通过英文 message 判断业务类型的逻辑。
 - [ ] 业务 Service / Provider 未注入请求 MessageSource，渲染集中在边界。
-- [ ] 未引入客户偏好、Redis 热刷新或语言字段进 VO。
 
 ### 12.2 语言与资源
 
-- [ ] 七个逻辑语种完整，zh-CN 基包 + 六个覆盖包无重复 key、空值和孤立 key。
+- [ ] framework / app 两组 basename 均可用，默认英文文件是唯一英文手写来源。
+- [ ] 七个逻辑语种完整，无重复 key、空值、孤立 key 和未注册码 key。
 - [ ] 七语种占位符集合一致，实际 MessageSource 格式化通过。
-- [ ] 无请求头、非法头和不支持语言均回落 zh-CN，不受服务器默认 Locale 影响。
+- [ ] 无请求头、非法头和不支持语言均回落 en-US，不受服务器默认 Locale 影响。
+- [ ] 前端无有效语言信号时也默认 en-US，用户显式语言选择仍被尊重。
 - [ ] 机器初稿与人工校对状态被如实区分。
 
 ### 12.3 行为与契约
 
-- [ ] 既有数值错误码、HTTP 状态、响应信封和 details 无非预期变化。
+- [ ] 响应只有原 code 字段，B14 后值为新十位业务码，无第二公开码字段。
+- [ ] 仓内前端全部旧码分支已切换，专用业务动作回归通过。
+- [ ] HTTP 状态、响应信封和 details 无非预期变化。
 - [ ] REST 与 SSE 都按请求语言返回，SSE 事件结构、前缀和完成顺序不变。
 - [ ] Agent 内部诊断保持英文确定性，不串用请求语言。
 - [ ] 认证 Filter、Validation 等直接出口已覆盖或有协议级排除证据。
-- [ ] OpenAPI 无结构漂移，金片差异均经逐项审查。
+- [ ] OpenAPI 无结构漂移，B14 码值和示例差异均经审查。
 - [ ] 全量 Maven、守卫和相关前端闸门真实通过，测试数无 unexplained 减少。
 
-只有以上工程项和人工校对均完成，才能宣称蓝图「所有业务异常带错误码与 i18n key，messages 覆盖七语种，译文经人工校对」的验收项完成。
+只有以上工程项、人工校对和必要的外部消费者迁移均完成，才能宣称蓝图「所有业务异常带错误码与 i18n key，messages 覆盖七语种，译文经人工校对」的验收项完成。

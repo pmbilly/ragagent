@@ -68,7 +68,7 @@
 
 ## 3.4 多语言文案
 
-1. framework 的文案在 `backend/framework/src/main/resources/i18n/messages*.properties`，业务域文案统一放 `backend/app/src/main/resources/i18n/app-messages*.properties`，两组基名都由 `gac.furnace.multilang.basenames` 配置装入。
+1. framework 的文案在 `backend/framework/src/main/resources/i18n/messages*.properties`，业务域文案统一放 `backend/app/src/main/resources/i18n/app-messages*.properties`，两组基名由 MessageSource basename 配置装入（当前仓库无 furnace，用 Spring `spring.messages.basename` 等价配置；若日后引入 furnace 再切换 `gac.furnace.multilang.basenames`）。
 2. key 格式 `code_<错误码>`，语种为 zh-CN、zh-HK、en-US、es-ES、pt-BR、ru-RU、th-TH 加一份默认文件。
 3. 每个域计划的错误码任务产出表格：模块名称、功能点、业务场景、中文、English，表头沿用用户全局规则。其余五种语言由机器翻译出初稿，同一提交里入库，标注待人工校对。
 4. 每个域计划加一条测试：遍历该域全部错误码，七种语言各取一次文案，断言不等于 key 本身。
@@ -86,7 +86,7 @@
 1. 路径三组：管理面 `/api/admin/v1`，C 端访客 `/api/v1`，开放接口 `/api/open/v1`。后台登录用户用到的所有接口，包括控制台里的问答、会话、记忆与收藏，都归 `/api/admin/v1`。`/api/v1` 只给访客身份，也就是挂件与 H5 对话页。
 2. 资源路径用名词复数，层级不超过三级，动作类接口用 `POST /<资源>/{id}/<动词>`。同一资源在不同前缀下不重复实现，由同一个 Service 服务。
 3. 请求体一律 VO 加 `@Valid`。响应统一 `RestResponse`，流式接口除外。ID 序列化为字符串。
-4. 错误提示语言来自 `Accept-Language`，缺失或不支持回落 zh-CN。
+4. 错误提示语言来自 `Accept-Language`，缺失或不支持回落 en-US（2026-11-27 产品决策：由原定的 zh-CN 改为 en-US，与 console/widget 默认语言一致；见 `docs/internal/plans/error-message-i18n-implementation-2026-11-27.md`）。
 
 ## 3.7 租户与安全
 

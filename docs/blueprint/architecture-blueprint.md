@@ -255,7 +255,7 @@ contract 解散后的归属：
 
 1. URL 分三组：管理面 `/api/admin/v1`，C 端 `/api/v1`，开放接口 `/api/open/v1`，分别对应 Sa-Token 的三个账号体系。私有部署要求管理端只在内网时，在网关屏蔽 admin 前缀。
 2. 请求体一律用 VO 加 `@Valid`，取消 rawBody 手写绑定与 Go 兼容工具。
-3. 业务异常统一为错误码加 i18n key，由 `MessageSource` 按请求语言渲染。第一阶段语言取值顺序为 `Accept-Language`、`zh-CN`；【第二阶段】在最前面加上客户偏好。语种与前端现有 7 种一致：zh-CN、zh-HK、en-US、es-ES、pt-BR、ru-RU、th-TH。
+3. 业务异常统一为错误码加 i18n key，由 `MessageSource` 按请求语言渲染。第一阶段语言取值顺序为 `Accept-Language`、`en-US`（2026-11-27 产品决策：默认回落由原定的 zh-CN 改为 en-US，见 `docs/internal/plans/error-message-i18n-implementation-2026-11-27.md`）；【第二阶段】在最前面加上客户偏好。语种与前端现有 7 种一致：zh-CN、zh-HK、en-US、es-ES、pt-BR、ru-RU、th-TH。
 4. 【第二阶段】内置智能体、管理员开场问题、欢迎语共用一种多语言结构 `{default, zh-CN, en-US…}`，缺失回落 default。管理端提供一键翻译，保存时调用一次 LLM 生成草稿。知识库抽取的问题保持原文。第一阶段维持现有行为：内置智能体已按此结构存储，管理员配置项仍为单语言。
 5. 前端类型 100% 由 springdoc 导出的 OpenAPI 生成。
 6. 流式接口用 Spring MVC `SseEmitter`，不手工拼帧，不用 WebFlux。控制器返回 emitter 即释放请求线程，流泵在独立虚拟线程中串行调用 `send`；断连由 `onCompletion`、`onError`、`onTimeout` 回调感知，超时在构造 emitter 时统一配置。"引擎写 `StreamManager`、流泵增量读取推送"的模型保留，断线续接与多副本依赖它。删除 `SseFrameWriter`、`ServletSseSink` 与 `JacksonConfig` 中为对齐 Go 版而开的全局 HTML 转义。前端 `fetch-event-source`、mcp-server、接口调试页均按 SSE 规范解析，帧格式的细微变化不影响它们。
