@@ -198,8 +198,9 @@
 |---|---|
 | 入口 | `agenttools/sql/DatabaseQueryTool.execute` → `SqlGuard.validateAndSecure` → `SqlQueryExecutor` |
 | 执行 DataSource | `AgentToolBackends.sqlQueryExecutor()` 直接复用应用 `JdbcTemplate`（**app 角色**） |
-| 只读 | 未设置只读连接；写权限仅靠 `SqlGuard` 拦截 |
-| 超时 | 未设置 statement timeout |
+| 只读 | **已加固（P1-3）**：执行器把连接切到 `READ ONLY` 后再查，finally 恢复，避免污染连接池 |
+| 超时 | **已加固（P1-3）**：`Statement.setQueryTimeout(10s)` |
+| 角色 | 仍复用 app 角色的 DataSource；独立 `ragagent_tool` 只读账号留部署批（需 LOGIN/口令） |
 | 租户 | `tenantIdProvider.getAsLong()`（上下文租户）传入 SqlGuard 注入；执行连接由 TenantAwareDataSource 绑定 GUC |
 
 **P1 待办**：为工具执行提供独立 `ragagent_tool` DataSource（只读 + `statement_timeout`），或在连接级 `SET TRANSACTION READ ONLY`；不得只靠 SqlGuard 兜底。`SqlGuard` 条件分类待逐条标注（租户 / 软删 / 隐藏 KB / chunk enabled / 搜索范围 / 危险函数）。
@@ -229,3 +230,13 @@
   无上下文时 SQL 不含 `tenant_id`（对照）。
 - 未实施：`DatabaseQueryTool` 的独立 `ragagent_tool` 只读 DataSource（需部署角色/口令），
   留 P1-3。
+
+### 10.6 P1-3：DatabaseQueryTool 只读与超时（2026-11-27，已实施）
+
+- `AgentToolBackends.sqlQueryExecutor()` 改为连接级只读执行：`setReadOnly(true)` → `Statement`
+  （`setQueryTimeout(10s)`）→ `executeQuery`；`finally` 恢复只读标记。
+- 效果：即使 `SqlGuard` 漏掉写语义，连接事务只读会拒绝写；长查询有上限。
+- 测试：`AgentToolBackendsDbTest` 新增 `sqlQueryExecutorRejectsNonSelect`（SELECT 可执行、
+  INSERT 走 `executeQuery` 被拒），定向 22/22。
+- **仍未完成**：独立 `ragagent_tool` 只读账号（需部署侧 `ALTER ROLE ... LOGIN PASSWORD` 与
+  配置项），以及 PG 上“只读事务拒绝写”的真库断言。

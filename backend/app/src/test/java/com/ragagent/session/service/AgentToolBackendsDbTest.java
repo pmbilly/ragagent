@@ -114,6 +114,17 @@ class AgentToolBackendsDbTest {
         assertThat(backends.chunkInfoBackend().faqChunkById("atb-c1")).isNotNull();
     }
 
+    /** 受控 SQL 执行器：只接受查询；非 SELECT 在 JDBC 层被拒（只读/查询入口）。 */
+    @Test
+    void sqlQueryExecutorRejectsNonSelect() {
+        var exec = backends.sqlQueryExecutor();
+
+        assertThat(exec.query("SELECT 1 AS one").rows()).isNotEmpty();
+        org.assertj.core.api.Assertions
+                .assertThatThrownBy(() -> exec.query("INSERT INTO system_settings (key) VALUES ('x')"))
+                .isInstanceOf(RuntimeException.class);
+    }
+
     /** database_query 的行扫描：列名有序 + 值类型约定（整型→Long、布尔→Boolean）。 */
     @Test
     void sqlQueryExecutorScansColumnsAndRows() {

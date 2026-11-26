@@ -54,10 +54,13 @@ import com.ragagent.session.dto.MessageSearchGroupItem;
 import com.ragagent.session.dto.MessageSearchResult;
 import com.ragagent.websearch.api.ToolPageFetcher;
 import com.ragagent.websearch.api.WebSearchExecutor;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongSupplier;
 import javax.sql.DataSource;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -465,24 +468,48 @@ public class AgentToolBackends {
         };
     }
 
+    /** 受控 SQL 的只读执行：连接级 READ ONLY + statement timeout，防写与长查询。 */
+    private static final int SQL_TIMEOUT_SECONDS = 10;
+
     /** 执行受控 SQL 并遍历结果行（值类型约定见 seam 文档）。 */
     public DatabaseQueryTool.SqlQueryExecutor sqlQueryExecutor() {
-        return securedSql -> jdbc.query(securedSql, rs -> {
-            java.sql.ResultSetMetaData md = rs.getMetaData();
-            int n = md.getColumnCount();
-            List<String> columns = new ArrayList<>(n);
-            for (int i = 1; i <= n; i++) {
-                columns.add(md.getColumnLabel(i));
-            }
-            List<List<Object>> rows = new ArrayList<>();
-            while (rs.next()) {
-                List<Object> row = new ArrayList<>(n);
-                for (int i = 1; i <= n; i++) {
-                    row.add(coerceSqlValue(rs.getObject(i)));
+        return this::executeSecuredSql;
+    }
+
+    private DatabaseQueryTool.QueryResult executeSecuredSql(String securedSql) {
+        return jdbc.execute((ConnectionCallback<DatabaseQueryTool.QueryResult>) connection -> {
+            boolean wasReadOnly = connection.isReadOnly();
+            try {
+                // 只读事务：即使 SqlGuard 漏掉写语义，数据库也会拒绝（PG 会下发会话级只读特征）。
+                if (!wasReadOnly) {
+                    connection.setReadOnly(true);
                 }
-                rows.add(row);
+                try (Statement statement = connection.createStatement()) {
+                    statement.setQueryTimeout(SQL_TIMEOUT_SECONDS);
+                    try (ResultSet rs = statement.executeQuery(securedSql)) {
+                        java.sql.ResultSetMetaData md = rs.getMetaData();
+                        int n = md.getColumnCount();
+                        List<String> columns = new ArrayList<>(n);
+                        for (int i = 1; i <= n; i++) {
+                            columns.add(md.getColumnLabel(i));
+                        }
+                        List<List<Object>> rows = new ArrayList<>();
+                        while (rs.next()) {
+                            List<Object> row = new ArrayList<>(n);
+                            for (int i = 1; i <= n; i++) {
+                                row.add(coerceSqlValue(rs.getObject(i)));
+                            }
+                            rows.add(row);
+                        }
+                        return new DatabaseQueryTool.QueryResult(columns, rows);
+                    }
+                }
+            } finally {
+                // 归还前恢复，避免只读标记污染连接池里的下一位借用者。
+                if (!wasReadOnly) {
+                    connection.setReadOnly(false);
+                }
             }
-            return new DatabaseQueryTool.QueryResult(columns, rows);
         });
     }
 
