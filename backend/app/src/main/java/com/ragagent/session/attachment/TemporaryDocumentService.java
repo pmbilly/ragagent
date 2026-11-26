@@ -6,6 +6,8 @@ import com.ragagent.framework.config.AppEnvLookup;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.storage.config.UploadLimits;
 import com.ragagent.framework.tenant.TenantConfigLookup;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.knowledge.api.DocReaderParsePort;
 import com.ragagent.knowledge.api.DocumentChunkingPort;
@@ -103,7 +105,9 @@ public class TemporaryDocumentService {
             }
             for (TemporaryDocument document : documents) {
                 try {
-                    delete(document.getTenantId(), document.getSessionId(), document.getId());
+                    long tenantId = document.getTenantId() == null ? 0L : document.getTenantId();
+                    TenantScope.run(TenantContextSnapshot.capture().withTenantId(tenantId),
+                            () -> delete(tenantId, document.getSessionId(), document.getId()));
                 } catch (RuntimeException e) {
                     log.warn("cleanup temporary document failed: document_id={}", document.getId(), e);
                 }

@@ -28,7 +28,8 @@ public class MybatisPlusConfig {
             @Value("${ragagent.persistence.soft-delete-guard:enforce}") SoftDeleteFilterGuard.Mode softDeleteMode,
             @Value("${ragagent.persistence.tenant-line:off}") String tenantLineMode) {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        if (!"off".equalsIgnoreCase(tenantLineMode)) {
+        // 只认 auto；YAML 会把未加引号的 off 解析成布尔 false，不能按 !=off 判断
+        if ("auto".equalsIgnoreCase(tenantLineMode == null ? "" : tenantLineMode.trim())) {
             interceptor.addInnerInterceptor(new TenantLineInterceptor(
                     new TenantLineSqlHandler(SharedCatalogStatements.IDS)));
         }

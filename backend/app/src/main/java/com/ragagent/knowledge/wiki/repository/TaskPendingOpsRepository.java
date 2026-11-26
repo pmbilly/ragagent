@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.wiki.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PageRequests;
 import com.ragagent.knowledge.wiki.domain.TaskPendingOp;
 import com.ragagent.knowledge.wiki.mapper.TaskPendingOpMapper;
@@ -178,6 +179,7 @@ public class TaskPendingOpsRepository {
      *
      * <p>只返回 scope_id 单列；租户由该 KB 的任一行反查（见重放器）。</p>
      */
+    @IgnoreTenant(purpose = "wiki 重放：跨租户发现待处理知识库")
     public List<String> distinctIngestScopeIds(String taskType) {
         return mapper.distinctIngestScopeIds(taskType);
     }

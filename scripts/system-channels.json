@@ -138,6 +138,10 @@
       "purpose": "全局系统设置删除"
     },
     {
+      "method": "com.ragagent.channel.repository.ImChannelRepository#listEnabled",
+      "purpose": "IM 渠道轮询：跨租户列出启用渠道"
+    },
+    {
       "method": "com.ragagent.config.StartupTaskRecovery#resetPendingTasks",
       "purpose": "启动恢复：跨租户重置 pending 任务"
     },
@@ -170,8 +174,16 @@
       "purpose": "超时清理：跨租户扫描"
     },
     {
+      "method": "com.ragagent.knowledge.wiki.repository.TaskPendingOpsRepository#distinctIngestScopeIds",
+      "purpose": "wiki 重放：跨租户发现待处理知识库"
+    },
+    {
       "method": "com.ragagent.model.service.BuiltinModelsReconciler#run",
       "purpose": "内置模型目录 reconciler"
+    },
+    {
+      "method": "com.ragagent.session.repository.TemporaryDocumentRepository#listExpired",
+      "purpose": "过期临时附件清理：跨租户扫描"
     },
     {
       "method": "com.ragagent.storage.repository.ResourceRepository#getValidGrantResourceId",

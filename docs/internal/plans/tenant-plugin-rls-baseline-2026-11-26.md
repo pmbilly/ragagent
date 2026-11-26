@@ -509,3 +509,25 @@ API Key last-used：认证早于 `TenantContext` 填充，改为在调用线程�
   fail-loud。
 - 装配顺序：off 档 4 个（分页在首）；auto 档 5 个（TenantLine 在首）。
 - 全量 verify 与守卫读数见 HANDOFF §12；金片未动。
+
+## 13. PR 4.5：TenantLine 启用前置（2026-11-26）
+
+开启 TenantLine 的审计暴露 73 个测试类缺上下文，其中启动/调度路径会在应用就绪阶段直接抛错。
+本批补齐这些路径后，主配置默认 `auto`，H2 测试 profile 显式 `"off"`：
+
+| 路径 | 处理 |
+|---|---|
+| IM 渠道拉起 | `ImChannelRepository.listEnabled` 系统通道（跨租户发现）；每个渠道用自身 `tenantId` 建 `TenantScope` 再 `startChannel` |
+| wiki 重放 | `distinctIngestScopeIds` 系统通道；反查租户用 `TenantSystemScope`；入队按 KB 租户 `TenantScope` |
+| 过期临时附件 | `listExpired` 系统通道；逐行删除按行租户 `TenantScope` |
+| 原有启动恢复/清理 | PR 2 已建通道（`StartupTaskRecovery`、`KnowledgeStartupRecovery`、`HousekeepingService`、`BuiltinModelsReconciler`、数据源/同步日志发现） |
+
+**踩到的真实缺陷**：YAML 1.1 把未加引号的 `off` 解析为布尔 `false`，原先“值不是 off 就开启”
+的判断会让测试 profile 也开启插件；现改为只认字面量 `auto`，且配置值统一加引号。
+
+**验证**
+
+- `TenantLineStartupSmokeTest`：`tenant-line=auto` 下完整 Spring 上下文加载成功，插件链首位为
+  `TenantLineInterceptor`。
+- 抽样（审计/仓储/守卫）30/30；全量 verify 与守卫读数见 HANDOFF §12。
+- 仍未覆盖：真实 PG 上 MyBatis + TenantLine + RLS 的端到端用例（随 PR 5 第一域补）。

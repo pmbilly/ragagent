@@ -9,6 +9,8 @@ import com.ragagent.channel.runtime.ImRedisStore;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.runtime.QaQueue;
 import com.ragagent.framework.redis.RedisPubSub;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -170,10 +172,12 @@ final class ImChannelRuntime {
         }
     }
 
-    /** 启动时拉起全部 enabled 渠道。 */
+    /** 启动时拉起全部 enabled 渠道：发现走系统通道，每个渠道按自身租户执行。 */
     public void loadAndStartChannels() {
         for (ImChannelEntity ch : channels.listEnabled()) {
-            startChannel(ch);
+            long tenantId = ch.getTenantId() == null ? 0L : ch.getTenantId();
+            TenantScope.run(TenantContextSnapshot.capture().withTenantId(tenantId),
+                    () -> startChannel(ch));
         }
     }
 

@@ -13,6 +13,9 @@ spring:
       port: 16379
 
 ragagent:
+  persistence:
+    # H2 不模拟 RLS/TenantLine：注入行为由 TenantLineInterceptorTest 与真 PG 用例覆盖
+    tenant-line: "off"
   # /system/info 的固定值：build-info.properties 在测试 classpath 里同样存在，但
   # version/commit/build_time 随构建漂移会让 golden 不稳定 → 全部用配置固定。
   system:

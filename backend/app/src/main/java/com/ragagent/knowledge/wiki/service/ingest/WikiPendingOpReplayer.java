@@ -1,5 +1,8 @@
 package com.ragagent.knowledge.wiki.service.ingest;
 
+import com.ragagent.framework.persistence.TenantSystemScope;
+import com.ragagent.framework.tenant.TenantContextSnapshot;
+import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.knowledge.wiki.domain.TaskPendingOp;
 import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestConstants;
 import com.ragagent.knowledge.wiki.repository.TaskPendingOpsRepository;
@@ -64,7 +67,9 @@ public class WikiPendingOpReplayer {
                 continue;
             }
             try {
-                ingestService.enqueueWikiIngestTrigger(tenantOf(kbId), kbId);
+                long tenantId = tenantOf(kbId);
+                TenantScope.run(TenantContextSnapshot.capture().withTenantId(tenantId),
+                        () -> ingestService.enqueueWikiIngestTrigger(tenantId, kbId));
                 replayed++;
             } catch (RuntimeException e) {
                 log.warn("wiki orphan replay: enqueue for KB {} failed", kbId, e);
@@ -76,8 +81,9 @@ public class WikiPendingOpReplayer {
     /** 该 KB 在途 op 的租户（取一行即可；查不到时回落 0，与入队侧的缺省一致）。 */
     private long tenantOf(String kbId) {
         try {
-            List<TaskPendingOp> rows = pendingRepo.peekBatch(WikiIngestConstants.TASK_TYPE,
-                    WikiIngestConstants.TASK_SCOPE, kbId, 1);
+            List<TaskPendingOp> rows = TenantSystemScope.call("wiki 重放：反查在途 op 的租户",
+                    () -> pendingRepo.peekBatch(WikiIngestConstants.TASK_TYPE,
+                            WikiIngestConstants.TASK_SCOPE, kbId, 1));
             if (!rows.isEmpty() && rows.get(0).getTenantId() != null) {
                 return rows.get(0).getTenantId();
             }

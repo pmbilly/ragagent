@@ -2,6 +2,7 @@ package com.ragagent.session.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PageRequests;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.mapper.TemporaryDocumentMapper;
@@ -96,6 +97,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** {@code expires_at <= before}，按时间升序。 */
+    @IgnoreTenant(purpose = "过期临时附件清理：跨租户扫描")
     public List<TemporaryDocument> listExpired(OffsetDateTime before, int limit) {
         return mapper.selectList(PageRequests.cap(limit), new LambdaQueryWrapper<TemporaryDocument>()
                 .le(TemporaryDocument::getExpiresAt, before)

@@ -2,6 +2,7 @@ package com.ragagent.channel.repository;
 
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.mapper.ImChannelMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,7 @@ public class ImChannelRepository {
         return mapper.getByIdAndTenant(id, tenantId);
     }
 
+    @IgnoreTenant(purpose = "IM 渠道轮询：跨租户列出启用渠道")
     public List<ImChannelEntity> listEnabled() {
         return mapper.listEnabled();
     }
