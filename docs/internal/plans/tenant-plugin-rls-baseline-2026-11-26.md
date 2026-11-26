@@ -531,3 +531,24 @@ API Key last-used：认证早于 `TenantContext` 填充，改为在调用线程�
   `TenantLineInterceptor`。
 - 抽样（审计/仓储/守卫）30/30；全量 verify 与守卫读数见 HANDOFF §12。
 - 仍未覆盖：真实 PG 上 MyBatis + TenantLine + RLS 的端到端用例（随 PR 5 第一域补）。
+
+## 14. PR 5a：逐域删条件的验证底座（2026-11-26）
+
+**为什么先做底座**：删掉手写条件后，H2 用例（`tenant-line` off）既不能复现注入、也过不了
+`TenantFilterGuard`，因此删条件必须由真 PG 整机用例守。
+
+`TenantLinePostgresCoexistenceTest`：
+
+- `@DynamicPropertySource` 建独立库 `ragagent_tenantline_it`，Flyway 直接跑
+  `migrations/versioned`（与生产同链），datasource 指向临时库；
+- 完整 Spring 上下文 + `tenant-line=auto` + 租户感知 DataSource；
+- 用 `KnowledgeBaseRepository` 验证：A 只见 A、按 B 的 id 查为空、切到 B 只见 B；
+- 库不可达直接失败，不用 Assumptions；只允许本机库。
+
+**顺带修掉的共存缺陷**：`TenantFilterGuard` 原先在 system 作用域仍按“SELECT 必须含 tenant_id”
+拦截，而系统通道的 SQL 本就不带租户谓词（如内置模型 reconciler 的
+`ModelMapper.selectById`）——TenantLine 开启后会被自己的守卫打死。现在 system 作用域直接放行，
+并补了守卫用例。
+
+**下一步（PR 5b）**：knowledge + wiki 逐条删除重复 `tenant_id` 谓词与冗余参数，删除后用本类
+的 PG 用例断言 A/B 隔离；H2 继续 `tenant-line: off`（不模拟插件）。

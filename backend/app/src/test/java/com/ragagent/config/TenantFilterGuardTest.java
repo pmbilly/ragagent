@@ -108,6 +108,15 @@ class TenantFilterGuardTest {
     }
 
     @Test
+    @DisplayName("system 作用域：跨租户查询不再探测（显式通道语义）")
+    void systemScopeSkips() {
+        com.ragagent.framework.persistence.TenantSystemScope.run("守卫跳过用例",
+                () -> query(enforce, ms("probe.systemScope", SqlCommandType.SELECT,
+                        "SELECT * FROM sessions ORDER BY updated_at DESC")));
+        assertThat(warns()).isZero();
+    }
+
+    @Test
     @DisplayName("未注册表（无租户列/自引用表）不检查")
     void unregisteredTableIgnored() {
         query(enforce, ms("probe.authTokens", SqlCommandType.SELECT,

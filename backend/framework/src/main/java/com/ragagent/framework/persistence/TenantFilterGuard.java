@@ -39,6 +39,9 @@ import org.slf4j.LoggerFactory;
  * 新增带租户列的表时同步维护；{@code scripts/check-tenant-table-classification.py}
  * 会与表分类清单双向对账，只改一边即红。</p>
  *
+ * <p><b>system 作用域</b>：显式系统通道（{@code @IgnoreTenant} / {@code TenantSystemScope}）
+ * 内的 SQL 不带租户谓词是设计语义，本守卫直接跳过；普通请求仍逐条探测。</p>
+ *
  * <p><b>系统维护通道（非本守卫失效）</b>：以下路径由 {@code ApplicationReadyEvent}
  * 系统启动事件触发，执行有意的全局维护（启动恢复/超时清理），经 JdbcTemplate
  * 直写绕开本守卫（MyBatis 通道）属既定边界，SQL 不带 tenant 谓词是设计语义：
@@ -183,6 +186,9 @@ public class TenantFilterGuard implements InnerInterceptor {
                             org.apache.ibatis.mapping.BoundSql boundSql) {
         if (mode == Mode.OFF || ms.getSqlCommandType() != SqlCommandType.SELECT) {
             return;
+        }
+        if (TenantDatabaseScope.isSystem()) {
+            return; // 系统通道语义：跨租户查询由调用点负责范围
         }
         String sql = boundSql.getSql();
         Statement statement;
