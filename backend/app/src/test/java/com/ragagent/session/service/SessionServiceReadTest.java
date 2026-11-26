@@ -85,7 +85,7 @@ class SessionServiceReadTest {
     @Test
     void ownerScopedReadOfANormalSessionSucceeds() {
         Session session = normalSession();
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID))).thenReturn(session);
+        when(repo.get(anyString(), eq(SESSION_ID))).thenReturn(session);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("");
 
         assertThat(service.getSession(SESSION_ID)).isSameAs(session);
@@ -106,7 +106,7 @@ class SessionServiceReadTest {
         channelSession.setTenantId(TENANT);
         channelSession.setUserId("");
         channelSession.setDescription("embed_channel:chan-1");
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID))).thenReturn(channelSession);
+        when(repo.get(anyString(), eq(SESSION_ID))).thenReturn(channelSession);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("");
 
         assertThatThrownBy(() -> service.getSession(SESSION_ID))
@@ -117,7 +117,7 @@ class SessionServiceReadTest {
     @Test
     void nonEmptyImPlatformAloneMakesItChannelManaged() {
         Session session = normalSession();
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID))).thenReturn(session);
+        when(repo.get(anyString(), eq(SESSION_ID))).thenReturn(session);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("feishu");
 
         assertThatThrownBy(() -> service.getSession(SESSION_ID))
@@ -129,9 +129,9 @@ class SessionServiceReadTest {
     void adminFallsBackToTenantScopedReadForChannelSessions() {
         TenantContext.set(TENANT, null, "admin", false, "u-1", false);
         Session channelSession = apiKeySession();
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID)))
+        when(repo.get(anyString(), eq(SESSION_ID)))
                 .thenThrow(new SessionNotFoundException());
-        when(repo.getById(TENANT, SESSION_ID)).thenReturn(channelSession);
+        when(repo.getById(SESSION_ID)).thenReturn(channelSession);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("feishu");
 
         Session out = service.getSession(SESSION_ID);
@@ -150,9 +150,9 @@ class SessionServiceReadTest {
         Session otherUsersSession = new Session();
         otherUsersSession.setId(SESSION_ID);
         otherUsersSession.setUserId("someone-else");
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID)))
+        when(repo.get(anyString(), eq(SESSION_ID)))
                 .thenThrow(new SessionNotFoundException());
-        when(repo.getById(TENANT, SESSION_ID)).thenReturn(otherUsersSession);
+        when(repo.getById(SESSION_ID)).thenReturn(otherUsersSession);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("");
 
         assertThatThrownBy(() -> service.getSession(SESSION_ID))
@@ -163,9 +163,9 @@ class SessionServiceReadTest {
     @Test
     void secondHopMissReportsTheSameNotFound() {
         TenantContext.set(TENANT, null, "admin", false, "u-1", false);
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID)))
+        when(repo.get(anyString(), eq(SESSION_ID)))
                 .thenThrow(new SessionNotFoundException());
-        when(repo.getById(TENANT, SESSION_ID)).thenThrow(new SessionNotFoundException());
+        when(repo.getById(SESSION_ID)).thenThrow(new SessionNotFoundException());
 
         assertThatThrownBy(() -> service.getSession(SESSION_ID))
                 .isInstanceOf(SessionNotFoundException.class);
@@ -185,7 +185,7 @@ class SessionServiceReadTest {
         owned.setId(SESSION_ID);
         owned.setUserId(ownerId);
         owned.setDescription("embed_channel:chan-1");
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID))).thenReturn(owned);
+        when(repo.get(anyString(), eq(SESSION_ID))).thenReturn(owned);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("");
 
         assertThat(service.getSession(SESSION_ID)).isSameAs(owned);
@@ -201,7 +201,7 @@ class SessionServiceReadTest {
         Session other = new Session();
         other.setId(SESSION_ID);
         other.setUserId("embed_session:chan-1:visitor-2");
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID))).thenReturn(other);
+        when(repo.get(anyString(), eq(SESSION_ID))).thenReturn(other);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("");
 
         assertThatThrownBy(() -> service.getSession(SESSION_ID))
@@ -215,7 +215,7 @@ class SessionServiceReadTest {
                 new TenantContext.Principal(TenantContext.PrincipalTypes.WEB_USER, "u-1"),
                 "viewer", false, "u-1", false);
         Session channelSession = apiKeySession();
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID))).thenReturn(channelSession);
+        when(repo.get(anyString(), eq(SESSION_ID))).thenReturn(channelSession);
         when(repo.getImPlatform(anyLong(), anyString())).thenReturn("");
 
         assertThatThrownBy(() -> service.getSession(SESSION_ID))
@@ -231,7 +231,7 @@ class SessionServiceReadTest {
     @Test
     void getOwnedSessionHasNoAdminFallback() {
         TenantContext.set(TENANT, null, "admin", false, "u-1", false);
-        when(repo.get(eq(TENANT), anyString(), eq(SESSION_ID)))
+        when(repo.get(anyString(), eq(SESSION_ID)))
                 .thenThrow(new SessionNotFoundException());
 
         assertThatThrownBy(() -> service.getOwnedSession(SESSION_ID))

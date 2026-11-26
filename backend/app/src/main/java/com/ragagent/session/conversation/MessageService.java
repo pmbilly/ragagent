@@ -221,7 +221,7 @@ public class MessageService {
      */
     public void deleteMessage(String sessionId, String messageId) {
         long tenantId = requireTenantId();
-        sessionRepository.get(tenantId, SessionService.sessionUserIdForLookup(), sessionId);
+        sessionRepository.get(SessionService.sessionUserIdForLookup(), sessionId);
 
         Message msg = messageRepository.getMessage(sessionId, messageId);
 
@@ -250,7 +250,7 @@ public class MessageService {
      */
     public void clearSessionMessages(String sessionId) {
         long tenantId = requireTenantId();
-        sessionRepository.get(tenantId, SessionService.sessionUserIdForLookup(), sessionId);
+        sessionRepository.get(SessionService.sessionUserIdForLookup(), sessionId);
 
         try {
             List<String> knowledgeIds = messageRepository.getKnowledgeIdsBySessionId(sessionId);
@@ -282,8 +282,7 @@ public class MessageService {
      */
     public Message createMessage(Message message) {
         long tenantId = requireTenantId();
-        var session = sessionRepository.get(
-                tenantId, SessionService.sessionUserIdForLookup(), message.getSessionId());
+        var session = sessionRepository.get(SessionService.sessionUserIdForLookup(), message.getSessionId());
         message.setTenantId(session.getTenantId());
         return messageRepository.create(message);
     }
@@ -303,7 +302,7 @@ public class MessageService {
     /** 更新消息（严格 owner 范围校验后按零值跳过语义落库）。 */
     public void updateMessage(Message message) {
         long tenantId = requireTenantId();
-        sessionRepository.get(tenantId, SessionService.sessionUserIdForLookup(), message.getSessionId());
+        sessionRepository.get(SessionService.sessionUserIdForLookup(), message.getSessionId());
         messageRepository.update(message);
     }
 
@@ -317,7 +316,7 @@ public class MessageService {
      */
     public boolean completeMessageOnce(Message message) {
         long tenantId = requireTenantId();
-        sessionRepository.get(tenantId, SessionService.sessionUserIdForLookup(), message.getSessionId());
+        sessionRepository.get(SessionService.sessionUserIdForLookup(), message.getSessionId());
         return messageRepository.completeOnce(message);
     }
 

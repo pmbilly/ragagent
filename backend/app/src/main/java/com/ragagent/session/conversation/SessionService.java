@@ -143,7 +143,7 @@ public class SessionService {
 
         Session session;
         try {
-            session = repo.get(tenantId, ownerId, sessionId);
+            session = repo.get(ownerId, sessionId);
         } catch (SessionNotFoundException notFound) {
             if (!isAdmin) {
                 // 非管理员到此为止：连"存在但你看不到"都不该知道
@@ -157,7 +157,7 @@ public class SessionService {
             }
             Session byId;
             try {
-                byId = repo.getById(tenantId, sessionId);
+                byId = repo.getById(sessionId);
             } catch (SessionNotFoundException stillMissing) {
                 // 第二跳也没找到——返回**第一跳**的错误，别泄漏第二跳的存在性
                 throw notFound;
@@ -225,7 +225,7 @@ public class SessionService {
         if (id == null || id.isEmpty()) {
             throw new IllegalArgumentException("session id is required");
         }
-        return sessionRepository.get(requireTenantId(), SessionOwnerIds.currentSessionOwnerId(), id);
+        return sessionRepository.get(SessionOwnerIds.currentSessionOwnerId(), id);
     }
 
     /** 按租户 + id 加载，**不做 user 范围**。 */
@@ -236,7 +236,7 @@ public class SessionService {
         if (tenantId == 0) {
             throw new IllegalArgumentException("workspace id is required");
         }
-        return sessionRepository.getById(tenantId, id);
+        return sessionRepository.getById(id);
     }
 
     // ── 写方法 ─────────────────────
@@ -290,7 +290,7 @@ public class SessionService {
         }
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
-        return sessionRepository.setPinned(tenantId, userId, sessionId, pinned);
+        return sessionRepository.setPinned(userId, sessionId, pinned);
     }
 
     /** 更新输入条状态（KnowledgeQaController 的异步 UI memo 用）。 */
@@ -309,7 +309,7 @@ public class SessionService {
             throw new BizException(AppError.internal("session id is required"));
         }
         String userId = SessionOwnerIds.currentSessionOwnerId();
-        Session existing = sessionRepository.get(session.getTenantId(), userId, session.getId());
+        Session existing = sessionRepository.get(userId, session.getId());
         session.setDescription(Session.sanitizeClientSessionDescription(
                 session.getDescription(), existing.getDescription()));
         sessionRepository.update(session, userId);
@@ -343,7 +343,7 @@ public class SessionService {
 
         cleanupSessionResources(tenantId, id);
 
-        long rows = sessionRepository.delete(tenantId, ownerScopeForDelete(session, userId), id);
+        long rows = sessionRepository.delete(ownerScopeForDelete(session, userId), id);
         if (rows == 0) {
             throw new SessionNotFoundException();
         }
@@ -362,7 +362,7 @@ public class SessionService {
         String userId = SessionOwnerIds.currentSessionOwnerId();
 
         List<String> ownerScopedIds = new ArrayList<>(
-                sessionRepository.getByIds(tenantId, userId, ids).stream().map(Session::getId).toList());
+                sessionRepository.getByIds(userId, ids).stream().map(Session::getId).toList());
 
         // 列表 / 详情对管理员放开渠道托管行（embed / IM / API-Key）；删除必须对齐，
         // 否则控制台勾选它们必然 404。逐个补齐，不可见/已删的静默跳过。
@@ -393,10 +393,10 @@ public class SessionService {
         }
 
         if (!ownerScopedIds.isEmpty()) {
-            sessionRepository.batchDelete(tenantId, userId, ownerScopedIds);
+            sessionRepository.batchDelete(userId, ownerScopedIds);
         }
         if (!consoleIds.isEmpty()) {
-            sessionRepository.batchDelete(tenantId, null, consoleIds);
+            sessionRepository.batchDelete(null, consoleIds);
         }
         try {
             suggestionRepository.deleteBySessionIds(tenantId, deletableIds);
@@ -415,7 +415,7 @@ public class SessionService {
 
         List<Session> sessions;
         try {
-            sessions = sessionRepository.getByTenantId(tenantId, userId);
+            sessions = sessionRepository.getByTenantId(userId);
         } catch (RuntimeException e) {
             log.warn("Failed to list sessions for cleanup", e);
             sessions = null;
@@ -426,7 +426,7 @@ public class SessionService {
             }
         }
 
-        sessionRepository.deleteAllByTenantId(tenantId, userId);
+        sessionRepository.deleteAllByTenantId(userId);
 
         if (sessions != null && !sessions.isEmpty()) {
             List<String> sessionIds = sessions.stream().map(Session::getId).toList();

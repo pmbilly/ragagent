@@ -79,7 +79,7 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
     public void attachOwner(long tenantId, String channelId, String sessionId) {
         String owner = ownerOf(tenantId, channelId, sessionId);
         try {
-            sessionRepository.setOwnerId(tenantId, sessionId, owner);
+            sessionRepository.setOwnerId(sessionId, owner);
         } catch (RuntimeException e) {
             // 失败仅记 warn 后继续（与迁移前 embedchannel 的内联 try/catch 同语义）
         }
@@ -127,7 +127,7 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
         if (!owned) {
             return false;
         }
-        return sessionRepository.delete(tenantId, null, sessionId) > 0;
+        return sessionRepository.delete(null, sessionId) > 0;
     }
 
     @Override
@@ -142,7 +142,7 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
         if (!owned) {
             return false;
         }
-        return sessionRepository.delete(tenantId, null, sessionId) > 0;
+        return sessionRepository.delete(null, sessionId) > 0;
     }
 
     /** owner 串规则（{@code EMBED_SESSION_PREFIX + tenantId:channelId:sessionId}）只在本域成形。 */

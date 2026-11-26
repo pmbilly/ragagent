@@ -23,7 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 所以每一条分支都单独钉一个用例。H2 走的是非 postgres 分支
  * （{@code LOWER(...) LIKE LOWER(...)}，无 {@code NULLS LAST}）。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 @AutoConfigureMockMvc
 class SessionQueryPagedTest {
 
@@ -33,6 +33,16 @@ class SessionQueryPagedTest {
     private JdbcTemplate jdbc;
     @Autowired
     private SessionRepository repo;
+
+    @BeforeEach
+    void tenantContext() {
+        com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenantContext() {
+        com.ragagent.framework.tenant.TenantContext.clear();
+    }
 
     @BeforeEach
     void seed() {
@@ -87,7 +97,7 @@ class SessionQueryPagedTest {
     void listsOnlyTheTenantAndExcludesSoftDeleted() {
         create("mine", "", "u1");
         Session gone = create("gone", "", "u1");
-        repo.delete(TENANT, "u1", gone.getId());
+        repo.delete("u1", gone.getId());
         Session otherTenant = new Session();
         otherTenant.setTenantId(99999L);
         otherTenant.setTitle("other");
@@ -228,7 +238,7 @@ class SessionQueryPagedTest {
         create("older", "", "u1");
         Thread.sleep(5);
         Session pinned = create("pinnedButOlder", "", "u1");
-        repo.setPinned(TENANT, "u1", pinned.getId(), true);
+        repo.setPinned("u1", pinned.getId(), true);
         Thread.sleep(5);
         create("newer", "", "u1");
 

@@ -27,7 +27,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * Spring 上下文缓存键——多一个独立上下文键会波及 MCP 的静态 SsrfGuard 装配（详见
  * {@code TenantAPIKeyRepositoryTest} 的类注释）。沿用该惯例即可。</p>
  */
-@SpringBootTest
+@SpringBootTest(properties = "ragagent.persistence.tenant-line=auto")
 @AutoConfigureMockMvc
 class SessionRepositoryTest {
 
@@ -37,6 +37,16 @@ class SessionRepositoryTest {
     private JdbcTemplate jdbc;
     @Autowired
     private SessionRepository repo;
+
+    @BeforeEach
+    void tenantContext() {
+        com.ragagent.framework.tenant.TenantContext.set(TENANT, null, null, false, null, false);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenantContext() {
+        com.ragagent.framework.tenant.TenantContext.clear();
+    }
 
     @BeforeEach
     void seed() {
@@ -89,9 +99,9 @@ class SessionRepositoryTest {
         Session legacy = repo.create(newSession("legacy", ""));  // user_id = ''
         Session other = repo.create(newSession("other", "u2"));
 
-        assertThat(repo.get(TENANT, "u1", mine.getId()).getTitle()).isEqualTo("mine");
-        assertThat(repo.get(TENANT, "u1", legacy.getId()).getTitle()).isEqualTo("legacy");
-        assertThatThrownBy(() -> repo.get(TENANT, "u1", other.getId()))
+        assertThat(repo.get("u1", mine.getId()).getTitle()).isEqualTo("mine");
+        assertThat(repo.get("u1", legacy.getId()).getTitle()).isEqualTo("legacy");
+        assertThatThrownBy(() -> repo.get("u1", other.getId()))
                 .isInstanceOf(SessionNotFoundException.class);
     }
 
@@ -101,14 +111,16 @@ class SessionRepositoryTest {
         Session a = repo.create(newSession("a", "u1"));
         Session b = repo.create(newSession("b", "u2"));
 
-        assertThat(repo.getByTenantId(TENANT, "")).extracting(Session::getId)
+        assertThat(repo.getByTenantId("")).extracting(Session::getId)
                 .containsExactlyInAnyOrder(a.getId(), b.getId());
     }
 
     @Test
     void tenantIsolationIsEnforced() {
-        Session mine = repo.create(newSession("mine", "u1"));
-        assertThatThrownBy(() -> repo.get(99999L, "u1", mine.getId()))
+        Session other = newSession("other-tenant", "u1");
+        other.setTenantId(99999L);
+        repo.create(other);
+        assertThatThrownBy(() -> repo.get("u1", other.getId()))
                 .isInstanceOf(SessionNotFoundException.class);
     }
 
@@ -116,7 +128,7 @@ class SessionRepositoryTest {
     void getByIdSkipsTheOwnerScope() {
         // GetByID 是"管理员越权读"的第二跳，**不带** user 范围
         Session other = repo.create(newSession("other", "u2"));
-        assertThat(repo.getById(TENANT, other.getId()).getTitle()).isEqualTo("other");
+        assertThat(repo.getById(other.getId()).getTitle()).isEqualTo("other");
     }
 
     // ── 软删除 ──────────────────────────────────────────────────────────────
@@ -125,27 +137,27 @@ class SessionRepositoryTest {
     void deleteIsSoftAndHidesTheRowFromReads() {
         Session s = repo.create(newSession("t", "u1"));
 
-        assertThat(repo.delete(TENANT, "u1", s.getId())).isEqualTo(1);
+        assertThat(repo.delete("u1", s.getId())).isEqualTo(1);
         // 行还在，只是被标记
         assertThat(jdbc.queryForObject(
                 "SELECT deleted_at FROM sessions WHERE id = ?", Object.class, s.getId())).isNotNull();
-        assertThatThrownBy(() -> repo.get(TENANT, "u1", s.getId()))
+        assertThatThrownBy(() -> repo.get("u1", s.getId()))
                 .isInstanceOf(SessionNotFoundException.class);
     }
 
     @Test
     void deleteByAnotherUserAffectsNothing() {
         Session s = repo.create(newSession("t", "u1"));
-        assertThat(repo.delete(TENANT, "u2", s.getId())).isZero();
-        assertThat(repo.get(TENANT, "u1", s.getId())).isNotNull();
+        assertThat(repo.delete("u2", s.getId())).isZero();
+        assertThat(repo.get("u1", s.getId())).isNotNull();
     }
 
     @Test
     void batchDeleteWithEmptyIdsIsANoOp() {
         // 空 ids 直接返回 0，**不做**全租户删除
         repo.create(newSession("t", "u1"));
-        assertThat(repo.batchDelete(TENANT, "u1", List.of())).isZero();
-        assertThat(repo.getByTenantId(TENANT, "u1")).hasSize(1);
+        assertThat(repo.batchDelete("u1", List.of())).isZero();
+        assertThat(repo.getByTenantId("u1")).hasSize(1);
     }
 
     @Test
@@ -154,9 +166,9 @@ class SessionRepositoryTest {
         repo.create(newSession("b", "u1"));
         repo.create(newSession("c", "u2"));
 
-        assertThat(repo.deleteAllByTenantId(TENANT, "u1")).isEqualTo(2);
-        assertThat(repo.getByTenantId(TENANT, "u1")).isEmpty();
-        assertThat(repo.getByTenantId(TENANT, "u2")).hasSize(1);
+        assertThat(repo.deleteAllByTenantId("u1")).isEqualTo(2);
+        assertThat(repo.getByTenantId("u1")).isEmpty();
+        assertThat(repo.getByTenantId("u2")).hasSize(1);
     }
 
     // ── 更新 ────────────────────────────────────────────────────────────────
@@ -169,7 +181,7 @@ class SessionRepositoryTest {
 
         assertThat(repo.update(s, "u1")).isEqualTo(1);
 
-        Session after = repo.get(TENANT, "u1", s.getId());
+        Session after = repo.get("u1", s.getId());
         assertThat(after.getTitle()).isEmpty();
         assertThat(after.getDescription()).isEmpty();
     }
@@ -179,29 +191,29 @@ class SessionRepositoryTest {
         Session s = repo.create(newSession("old", "u1"));
         s.setTitle("hacked");
         assertThat(repo.update(s, "u2")).isZero();
-        assertThat(repo.get(TENANT, "u1", s.getId()).getTitle()).isEqualTo("old");
+        assertThat(repo.get("u1", s.getId()).getTitle()).isEqualTo("old");
     }
 
     @Test
     void setOwnerIdIgnoresTheUserScope() {
         // setOwnerId 刻意不做 user 范围
         Session s = repo.create(newSession("t", ""));
-        assertThat(repo.setOwnerId(TENANT, s.getId(), "u9")).isEqualTo(1);
-        assertThat(repo.getById(TENANT, s.getId()).getUserId()).isEqualTo("u9");
+        assertThat(repo.setOwnerId(s.getId(), "u9")).isEqualTo(1);
+        assertThat(repo.getById(s.getId()).getUserId()).isEqualTo("u9");
     }
 
     @Test
     void setPinnedTogglesBothColumns() {
         Session s = repo.create(newSession("t", "u1"));
 
-        assertThat(repo.setPinned(TENANT, "u1", s.getId(), true)).isEqualTo(1);
-        Session pinned = repo.get(TENANT, "u1", s.getId());
+        assertThat(repo.setPinned("u1", s.getId(), true)).isEqualTo(1);
+        Session pinned = repo.get("u1", s.getId());
         assertThat(pinned.isPinned()).isTrue();
         assertThat(pinned.getPinnedAt()).isNotNull();
 
         // 取消置顶要把 pinned_at 显式清成 NULL，不是"省略该列"
-        assertThat(repo.setPinned(TENANT, "u1", s.getId(), false)).isEqualTo(1);
-        Session unpinned = repo.get(TENANT, "u1", s.getId());
+        assertThat(repo.setPinned("u1", s.getId(), false)).isEqualTo(1);
+        Session unpinned = repo.get("u1", s.getId());
         assertThat(unpinned.isPinned()).isFalse();
         assertThat(unpinned.getPinnedAt()).isNull();
     }
@@ -220,7 +232,7 @@ class SessionRepositoryTest {
 
         assertThat(repo.updateLastRequestState(TENANT, "u1", s.getId(), state)).isEqualTo(1);
 
-        Session after = repo.get(TENANT, "u1", s.getId());
+        Session after = repo.get("u1", s.getId());
         // 这条路径**不碰** title/description
         assertThat(after.getTitle()).isEqualTo("keep-me");
         assertThat(after.getLastRequestState()).isNotNull();
@@ -281,17 +293,17 @@ class SessionRepositoryTest {
         }
 
         // page<1 → 1；pageSize<1 → 20
-        SessionRepository.PagedSessions all = repo.getPagedByTenantId(TENANT, "u1", 0, 0);
+        SessionRepository.PagedSessions all = repo.getPagedByTenantId("u1", 0, 0);
         assertThat(all.total()).isEqualTo(3);
         assertThat(all.sessions()).hasSize(3);
 
-        SessionRepository.PagedSessions firstPage = repo.getPagedByTenantId(TENANT, "u1", 1, 2);
+        SessionRepository.PagedSessions firstPage = repo.getPagedByTenantId("u1", 1, 2);
         assertThat(firstPage.total()).isEqualTo(3);
         assertThat(firstPage.sessions()).hasSize(2);
         // updated_at DESC：最后改的 s2 在最前
         assertThat(firstPage.sessions().get(0).getTitle()).isEqualTo("s2");
 
-        SessionRepository.PagedSessions secondPage = repo.getPagedByTenantId(TENANT, "u1", 2, 2);
+        SessionRepository.PagedSessions secondPage = repo.getPagedByTenantId("u1", 2, 2);
         assertThat(secondPage.sessions()).hasSize(1);
     }
 }

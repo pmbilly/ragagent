@@ -115,9 +115,8 @@ public class SessionRepository {
     }
 
     /** **不做 user 范围**，只按租户 + id。 */
-    public long setOwnerId(long tenantId, String id, String ownerId) {
+    public long setOwnerId(String id, String ownerId) {
         LambdaUpdateWrapper<Session> w = new LambdaUpdateWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .eq(Session::getId, id)
                 .isNull(Session::getDeletedAt)
                 .set(Session::getUserId, ownerId)
@@ -131,10 +130,9 @@ public class SessionRepository {
      * <p>取消置顶时 {@code pinned_at} 显式写 **NULL**——
      * 这不是"省略该列"，是清空它。</p>
      */
-    public long setPinned(long tenantId, String userId, String id, boolean pinned) {
+    public long setPinned(String userId, String id, boolean pinned) {
         OffsetDateTime now = OffsetDateTime.now();
         LambdaUpdateWrapper<Session> w = new LambdaUpdateWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .eq(Session::getId, id)
                 .isNull(Session::getDeletedAt)
                 .set(Session::isPinned, pinned)
@@ -159,9 +157,8 @@ public class SessionRepository {
     // ── 读 ──────────────────────────────────────────────────────────────────
 
     /** 租户 + id + user 范围；零行抛 404。 */
-    public Session get(long tenantId, String userId, String id) {
+    public Session get(String userId, String id) {
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .eq(Session::getId, id)
                 .isNull(Session::getDeletedAt);
         applyUserScope(w, userId);
@@ -176,12 +173,11 @@ public class SessionRepository {
      * 批量取可见会话（软删过滤 + user 范围）；缺失/不可见的 id 不在返回集中。
      * 批量删除用它替代逐条 {@link #get}。
      */
-    public List<Session> getByIds(long tenantId, String userId, List<String> ids) {
+    public List<Session> getByIds(String userId, List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .in(Session::getId, ids)
                 .isNull(Session::getDeletedAt);
         applyUserScope(w, userId);
@@ -189,9 +185,8 @@ public class SessionRepository {
     }
 
     /** **不带 user 范围**（管理员越权读的第二跳）。 */
-    public Session getById(long tenantId, String id) {
+    public Session getById(String id) {
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .eq(Session::getId, id)
                 .isNull(Session::getDeletedAt);
         Session session = mapper.selectOne(w);
@@ -209,9 +204,8 @@ public class SessionRepository {
         return platform == null ? "" : platform;
     }
 
-    public List<Session> getByTenantId(long tenantId, String userId) {
+    public List<Session> getByTenantId(String userId) {
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .isNull(Session::getDeletedAt)
                 .orderByDesc(Session::getUpdatedAt);
         applyUserScope(w, userId);
@@ -223,20 +217,18 @@ public class SessionRepository {
      *
      * @param page 从 1 起；OFFSET 为 {@code (page-1)*pageSize}
      */
-    public PagedSessions getPagedByTenantId(long tenantId, String userId, int page, int pageSize) {
+    public PagedSessions getPagedByTenantId(String userId, int page, int pageSize) {
         // 归一化兜底：
         // page < 1 → 1；pageSize < 1 → 20；pageSize > 1000 → 1000。别改成"0 就是不限"。
         int p = page < 1 ? 1 : page;
         int size = pageSize < 1 ? 20 : Math.min(pageSize, 1000);
 
         LambdaQueryWrapper<Session> countQ = new LambdaQueryWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .isNull(Session::getDeletedAt);
         applyUserScope(countQ, userId);
         long total = mapper.selectCount(countQ);
 
         LambdaQueryWrapper<Session> listQ = new LambdaQueryWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .isNull(Session::getDeletedAt)
                 .orderByDesc(Session::getUpdatedAt);
         applyUserScope(listQ, userId);
@@ -252,28 +244,27 @@ public class SessionRepository {
      * <p>这里用 UPDATE deleted_at 而不是 DELETE——硬删会连带触发
      * {@code im_channel_sessions_session_id_fkey} 的 ON DELETE CASCADE。</p>
      */
-    public long delete(long tenantId, String userId, String id) {
-        return softDelete(tenantId, List.of(id), userId);
+    public long delete(String userId, String id) {
+        return softDelete(List.of(id), userId);
     }
 
     /** 空 ids 直接返回 0。 */
-    public long batchDelete(long tenantId, String userId, List<String> ids) {
+    public long batchDelete(String userId, List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        return softDelete(tenantId, ids, userId);
+        return softDelete(ids, userId);
     }
 
     /** 没有 id 条件（全量软删）。 */
-    public long deleteAllByTenantId(long tenantId, String userId) {
-        return softDelete(tenantId, null, userId);
+    public long deleteAllByTenantId(String userId) {
+        return softDelete(null, userId);
     }
 
     /** 三条删除路径的公共实现；{@code userId} 为空时不加 owner 范围（对照 applySessionUserScope）。 */
-    private long softDelete(long tenantId, List<String> ids, String userId) {
+    private long softDelete(List<String> ids, String userId) {
         OffsetDateTime now = OffsetDateTime.now();
         LambdaUpdateWrapper<Session> w = new LambdaUpdateWrapper<Session>()
-                .eq(Session::getTenantId, tenantId)
                 .isNull(Session::getDeletedAt)
                 .set(Session::getDeletedAt, now);
         if (ids != null) {
