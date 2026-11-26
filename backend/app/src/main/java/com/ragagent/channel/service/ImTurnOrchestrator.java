@@ -181,7 +181,7 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
         if (st != null) {
             return st.channel().getTenantId();
         }
-        ImChannelEntity ch = channels.getById(channelId);
+        ImChannelEntity ch = channels.getByIdAny(channelId);
         if (ch == null) {
             throw new IllegalStateException("channel not found: " + channelId);
         }

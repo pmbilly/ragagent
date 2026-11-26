@@ -237,17 +237,33 @@ final class ImChannelRuntime {
      * 停旧启新（长连接必须主动建立）；webhook 型保持惰性启动（回调到达时才建适配器）。
      */
     private void reloadChannelFromDb(String channelId) {
-        ImChannelEntity fresh = channels.getById(channelId);
+        ImChannelEntity fresh = channels.getByIdAny(channelId);
         if (fresh == null || !fresh.isEnabled()) {
             stopChannel(channelId);
             return;
         }
+        // 广播线程没有回调请求的上下文：先按渠道行解析租户，再在目标租户内起停/读配置。
+        runInChannelTenant(fresh, () -> reloadChannelInScope(fresh));
+    }
+
+    /** 配置刷新的执行段：起停与适配器重建都必须在渠道租户内。 */
+    private void reloadChannelInScope(ImChannelEntity fresh) {
+        String channelId = fresh.getId();
         // 长连接持有的是创建时那份凭据：配置变更后必须 stop + start 才生效。
         // 选主在 startChannel 内（未接 IM Redis 时按单实例直接起）。
         if (isExclusiveChannel(fresh)) {
             stopChannel(channelId);
             startChannel(fresh);
         }
+    }
+
+    /** 在渠道所属租户内执行（广播/回调线程不继承调用方上下文）。 */
+    static void runInChannelTenant(ImChannelEntity channel, Runnable body) {
+        Long tenantId = channel.getTenantId();
+        if (tenantId == null || tenantId <= 0) {
+            throw new IllegalArgumentException("IM 渠道缺少归属租户，拒绝执行");
+        }
+        TenantScope.run(TenantContextSnapshot.capture().withTenantId(tenantId), body);
     }
 
     /** 独占长连接渠道：websocket 模式（多实例下只许一个实例持有连接）。 */

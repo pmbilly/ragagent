@@ -150,6 +150,10 @@
       "purpose": "全局系统设置删除"
     },
     {
+      "method": "com.ragagent.channel.repository.ImChannelRepository#getByIdAny",
+      "purpose": "IM 回调：按渠道 id 反查归属租户（上下文尚未建立）"
+    },
+    {
       "method": "com.ragagent.channel.repository.ImChannelRepository#listEnabled",
       "purpose": "IM 渠道轮询：跨租户列出启用渠道"
     },

@@ -22,6 +22,12 @@ public class ImChannelRepository {
         return mapper.getById(id);
     }
 
+    /** 回调/广播面按 id 反查归属租户：上下文尚未建立，走窄系统通道。 */
+    @IgnoreTenant(purpose = "IM 回调：按渠道 id 反查归属租户（上下文尚未建立）")
+    public ImChannelEntity getByIdAny(String id) {
+        return mapper.getById(id);
+    }
+
     public ImChannelEntity getByIdAndTenant(String id, long tenantId) {
         return mapper.getByIdAndTenant(id, tenantId);
     }

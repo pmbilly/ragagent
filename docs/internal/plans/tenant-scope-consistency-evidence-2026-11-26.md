@@ -118,3 +118,14 @@
 | MEM-EXTRACT-01 | `MemoryExtractionService.handle`（队列 worker） | `handle` → `TenantScopes.enter(payload.tenantId())` → `handleInScope` → `ensureSubject(scope)` / `claimPendingSessions(scope, …)` | worker 线程 | 任务载荷 `tenantId` | 进入前通常无上下文（worker 不继承） | `SAME` | `scope()` 由同一 payload 的 `tenantId + subjectId` 构造，**不可能出现 payload/scope 租户不一致**；`scope.valid()` 在租户 ≤0 或 subject 为空时于首次数据库访问前返回 | 不改代码；`TenantScopes.enter(≤0)` 不改上下文这一点由 `valid()` 早退兜住（无 DB 访问） | 现有 `*Memory*Test` 355/355（本批回归） |
 
 **说明**：本批未删任何 SQL 条件、未新增 `@IgnoreTenant`，也未把后台路径改成 SYSTEM。
+
+## 7. P0-4：channel 启动外路径（2026-11-26）
+
+| ID | 入口 | 调用链 | 触发线程 | 目标租户来源 | 分类 | 当前结果 | 修复/结论 | 测试 |
+|---|---|---|---|---|---|---|---|---|
+| IM-CALLBACK-01 | 适配器 `msgHandler` → `ImTurnOrchestrator.handleMessage` | `handleMessage` → `TenantScope.run(previous, …)` → 无上下文时 `channelTenantIdOrThrow` → `ImChannelRepository.getById` | webhook 请求线程 / 长连接 reader 虚拟线程 | 渠道行 `im_channels.tenant_id` | `SCOPED` | 原实现用租户过滤读反查租户，`tenant-line=auto` 下无上下文直接抛错 | 新增 `getByIdAny`（`@IgnoreTenant`，用途已登记）只用于“反查归属租户”；拿到租户后 `TenantContext.set` 再走原有业务读 | `SystemChannelRegistryTest` 1/1；`*Im*Test`/`*Channel*Test` 295/295 |
+| IM-RELOAD-01 | 配置刷新广播 → `ImChannelRuntime.reloadChannelFromDb` | `getById` → `stopChannel` / `startChannel` → `factory.create` | 广播监听线程（无上下文） | 渠道行 tenant | `SCOPED` | 原实现整段无上下文：读渠道行就可能抛错，`startChannel` 内的配置读取同样缺上下文 | 先 `getByIdAny` 解析渠道行，再 `runInChannelTenant` 进入目标租户执行起停；渠道 tenant 为空时在任务体前失败 | `ImChannelTenantScopeTest` 2/2（执行体看到渠道租户、返回恢复调用方；缺租户不执行） |
+| IM-START-01 | 启动恢复 / 惰性启动 | `loadAndStartChannels`（PR4.5 已按渠道作用域）· `handleMessage` 内 `startChannel`（已在渠道上下文内） | 启动线程 / 回调线程 | 渠道行 tenant | `SAME` | 启动路径已作用域化；回调内启动发生在 `TenantContext.set` 之后 | 不改代码 | 既有启动/IM 测试 |
+| IM-EMBED-01 | Embed 渠道身份定位后的 customer/session 操作 | `Embed*` service → customer/session 仓储 | 请求线程 | Embed 渠道 tenant | `BLOCKED`（未审） | 未沿调用链核实 | 留 P0-5；不得仅凭“有显式 tenant 参数”判定安全 | — |
+
+**说明**：本批只新增 1 个系统通道（`getByIdAny`）并登记 purpose；未删 SQL 条件、未扩大既有系统通道范围。
