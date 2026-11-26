@@ -123,7 +123,7 @@ public class FeishuConfig {
     /**
      * 没配就回飞书默认 origin。
      *
-     * <p>注意这是<b>二级兜底</b>：一级是 {@link FeishuSupport#parseFeishuConfig}
+     * <p>注意这是<b>二级兜底</b>：一级是 {@link FeishuConfigCodec#parseFeishuConfig}
      * 用 region 的 host 填上（那样 {@code baseUrl} 留空的老数据源能跟着 region 走）。</p>
      */
     public String resolveBaseUrl() {

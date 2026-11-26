@@ -33,7 +33,7 @@ public interface ProviderFileStorePort {
      *
      * @param provider 命中的 provider 名（无 ⇒ 空串）
      * @param error    解析失败原因（{@code null} 表示未失败）
-     * @param ops      可用的操作面（未解析出 ⇒ {@code null}）
+     * @param store    可用的操作面（未解析出 ⇒ {@code null}）
      */
     record Resolution(String provider, String error, Store store) {
 
