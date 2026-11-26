@@ -2,7 +2,7 @@ package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.channel.api.EmbedSessionCatalogPort;
+import com.ragagent.channel.api.EmbedSessionLifecyclePort;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
@@ -44,13 +44,13 @@ public class EmbedChannelPublicController {
     private static final int MAX_HISTORY_SESSIONS = 50;
 
     private final EmbedChannelService service;
-    private final EmbedSessionCatalogPort embedSessionCatalog;
+    private final EmbedSessionLifecyclePort sessionLifecycle;
     private final CustomerAccountPort customerAccountPort;
 
-    public EmbedChannelPublicController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionCatalog,
+    public EmbedChannelPublicController(EmbedChannelService service, EmbedSessionLifecyclePort sessionLifecycle,
                                         CustomerAccountPort customerAccountPort) {
         this.service = service;
-        this.embedSessionCatalog = embedSessionCatalog;
+        this.sessionLifecycle = sessionLifecycle;
         this.customerAccountPort = customerAccountPort;
     }
 
@@ -184,9 +184,9 @@ public class EmbedChannelPublicController {
         String createdId;
         try {
             createdId = customerId.isEmpty()
-                    ? embedSessionCatalog.createVisitorSession(tenantId, ch.getId(),
+                    ? sessionLifecycle.createVisitorSession(tenantId, ch.getId(),
                             EmbedChannelService.embedSessionDescription(ch.getId()), visitor)
-                    : embedSessionCatalog.createCustomerSession(tenantId, ch.getId(),
+                    : sessionLifecycle.createCustomerSession(tenantId, ch.getId(),
                             EmbedChannelService.embedSessionDescription(ch.getId()), customerId);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(500, "failed to create session");
@@ -220,9 +220,9 @@ public class EmbedChannelPublicController {
         boolean deleted;
         try {
             deleted = customerId.isEmpty()
-                    ? embedSessionCatalog.deleteVisitorSession(tenantId,
+                    ? sessionLifecycle.deleteVisitorSession(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), visitor, sessionId)
-                    : embedSessionCatalog.deleteCustomerSession(tenantId,
+                    : sessionLifecycle.deleteCustomerSession(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), customerId, sessionId);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(500, "failed to delete session");
@@ -259,20 +259,20 @@ public class EmbedChannelPublicController {
         if (customerId.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
             return EmbedChannelSupport.plainError(400, "invalid embed visitor id");
         }
-        List<EmbedSessionCatalogPort.VisitorSessionRow> rows;
+        List<EmbedSessionLifecyclePort.VisitorSessionRow> rows;
         try {
             rows = customerId.isEmpty()
-                    ? embedSessionCatalog.visitorSessions(tenantId,
+                    ? sessionLifecycle.visitorSessions(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), visitor,
                             MAX_HISTORY_SESSIONS)
-                    : embedSessionCatalog.customerSessions(tenantId,
+                    : sessionLifecycle.customerSessions(tenantId,
                             EmbedChannelService.embedSessionDescription(ch.getId()), customerId,
                             MAX_HISTORY_SESSIONS);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(500, "failed to load sessions");
         }
         List<SessionItem> sessions = new ArrayList<>(rows.size());
-        for (EmbedSessionCatalogPort.VisitorSessionRow row : rows) {
+        for (EmbedSessionLifecyclePort.VisitorSessionRow row : rows) {
             sessions.add(new SessionItem(row.id(), row.title() == null ? "" : row.title(),
                     row.updatedAt(), EmbedTokens.signHandle(ch, row.id())));
         }
@@ -328,7 +328,7 @@ public class EmbedChannelPublicController {
         long tenantId = EmbedChannelSupport.currentTenant();
         int claimed;
         try {
-            claimed = embedSessionCatalog.claimVisitorSessions(tenantId,
+            claimed = sessionLifecycle.claimVisitorSessions(tenantId,
                     EmbedChannelService.embedSessionDescription(ch.getId()), customerId, visitor);
         } catch (RuntimeException e) {
             return EmbedChannelSupport.plainError(500, "failed to claim sessions");

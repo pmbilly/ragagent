@@ -4,21 +4,15 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
- * embed 渠道需要的**会话读写操作**（L1）：会话归属校验、访客会话创建/列表、渠道会话计数。
+ * embed 渠道的**会话生命周期**（L1）：访客/客户会话的创建、历史列表、删除与登录改归。
  *
- * <p><b>为什么是端口</b>：embedchannel 此前直连 session 的 {@code SessionService}（域服务 ✗）、
- * {@code SessionRepository}（持久层 ✗）与 {@code Session} 实体 / {@code EmbedVisitorSessionRow}
- * 投影（实体出域 ✗），还要自己拼 {@code SessionOwnerIds.EMBED_SESSION_PREFIX} 的 owner 串 ✗。
- * 本端口把读写收回会话域实现（{@code session/api/EmbedSessionCatalogAdapter}），调用方只 import 本端口与两个视图。</p>
+ * <p>与 {@link EmbedSessionGatePort} 的边界：本端口只在用户动作（新建对话、打开历史、
+ * 删除会话、登录改归）时调用，不在每请求的门校验路径上。</p>
  *
- * <p><b>分段说明</b>：本端口只覆盖"服务侧"（会话元信息 / 访客会话）。QA 流、消息加载、建议与停止
- * 仍是 embedchannel 对 session controller 的 HTTP 委托 ✗（其中 QA 是 **servlet + SSE**、消息加载返回
- * **实体列表**）—— 属"会话实体 → 视图"的 K 级重设计范畴，单独立刀。</p>
+ * <p>实现仍在会话域（{@code session/adapter/EmbedSessionCatalogAdapter}）：owner 串规则、
+ * 描述标记与查询口径都不出域；调用方只 import 本端口与列表视图。</p>
  */
-public interface EmbedSessionCatalogPort {
-
-    /** 会话归属视图（embed 校验用）；不存在 / 查询失败 ⇒ {@code null}。 */
-    OwnershipView ownership(long tenantId, String sessionId);
+public interface EmbedSessionLifecyclePort {
 
     /**
      * 建访客会话并落库：空标题 + {@code marker} 描述 + 访客 id，并补齐 owner。
@@ -31,12 +25,6 @@ public interface EmbedSessionCatalogPort {
 
     /** 登录客户的会话（归属记 customer_id；匿名访客走上面那条）。 */
     String createCustomerSession(long tenantId, String channelId, String marker, String customerId);
-
-    /** 补齐 owner（owner 串规则在实现内，不出域）；失败静默——调用方语义是"尽力而为"。 */
-    void attachOwner(long tenantId, String channelId, String sessionId);
-
-    /** embed 渠道来源的会话计数（{@code source=embed:channelId}）。 */
-    long countSessions(long tenantId, String channelId);
 
     /** 访客历史会话行（按最后活动倒序，上限 {@code limit}）。 */
     List<VisitorSessionRow> visitorSessions(long tenantId, String marker, String visitorId, int limit);
@@ -61,14 +49,6 @@ public interface EmbedSessionCatalogPort {
      * @return 本次改归的会话数
      */
     int claimVisitorSessions(long tenantId, String marker, String customerId, String visitorId);
-
-    /**
-     * 会话归属视图（与 {@code Session} 实体同名同义）。客户/访客 id 是会话归属校验的依据：
-     * 调用方凭身份（客户票或访客头）比对这两个字段，不匹配按 404 处理。
-     */
-    record OwnershipView(Long tenantId, String description, String userId,
-                         String embedVisitorId, String customerId) {
-    }
 
     /** 访客历史会话的列表行（列表渲染三字段）。 */
     record VisitorSessionRow(String id, String title, OffsetDateTime updatedAt) {

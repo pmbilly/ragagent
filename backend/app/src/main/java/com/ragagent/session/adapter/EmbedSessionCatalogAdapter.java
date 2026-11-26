@@ -1,6 +1,7 @@
 package com.ragagent.session.adapter;
 
-import com.ragagent.channel.api.EmbedSessionCatalogPort;
+import com.ragagent.channel.api.EmbedSessionGatePort;
+import com.ragagent.channel.api.EmbedSessionLifecyclePort;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.EmbedVisitorSessionRow;
@@ -14,13 +15,15 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link EmbedSessionCatalogPort} 的会话域实现：owner 串规则、描述标记与查询口径都留在会话域内。
+ * {@link EmbedSessionGatePort} 与 {@link EmbedSessionLifecyclePort} 的会话域实现：
+ * owner 串规则、描述标记与查询口径都留在会话域内。
  *
- * <p>语义与 embed 渠道的四处调用逐一对齐（会话归属查询、建访客会话 + 补 owner、
- * 渠道会话计数、访客会话投影映射）。</p>
+ * <p>语义与 embed 渠道的调用逐一对齐（会话归属查询、建访客/客户会话 + 补 owner、
+ * 渠道会话计数、访客/客户会话投影映射、删除与登录改归）。两个端口共用一个实现类：
+ * 依赖同一份 {@code SessionService} / {@code SessionRepository}，拆开实现只会多一层空转发。</p>
  */
 @Component
-public class EmbedSessionCatalogAdapter implements EmbedSessionCatalogPort {
+public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSessionLifecyclePort {
 
     /** 归属校验的扫描上限：与公开列表同一量级，足够覆盖单访客历史。 */
     private static final int VISITOR_SESSION_SCAN_LIMIT = 200;

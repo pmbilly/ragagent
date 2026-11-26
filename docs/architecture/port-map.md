@@ -6,7 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**13**
-- 域间（解耦）：**34**
+- 域间（解耦）：**35**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**10**
@@ -32,7 +32,8 @@
 | `DocReaderAdminPort` | `DocReaderAdminAdapter` | backend/app | auth、knowledge | 域间（解耦） |
 | `DocReaderParsePort` | `DocReaderParseAdapter` | backend/app | channel、initialization、session | 域间（解耦） |
 | `DocumentChunkingPort` | `DocumentChunkingAdapter` | backend/app | session | 域间（解耦） |
-| `EmbedSessionCatalogPort` | `EmbedSessionCatalogAdapter` | backend/app | channel | 域间（解耦） |
+| `EmbedSessionGatePort` | `EmbedSessionCatalogAdapter` | backend/app | channel | 域间（解耦） |
+| `EmbedSessionLifecyclePort` | `EmbedSessionCatalogAdapter` | backend/app | channel | 域间（解耦） |
 | `EmbedSessionPort` | `EmbedSessionAdapter` | backend/app | channel | 域间（解耦） |
 | `EmbeddingModelPort` | `EmbeddingModelAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `EmbeddingPort` | `ModelRuntimeEmbeddingAdapter` | backend/model-runtime | backend/retrieval-engine、knowledge、memory | 跨模块（必要） |

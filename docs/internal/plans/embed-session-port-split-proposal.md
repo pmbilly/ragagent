@@ -1,7 +1,7 @@
 # EmbedSessionCatalogPort 拆窄提案（I-2 盘点）
 
 > 日期：2026-11-26
-> 状态：**提案，未实施**（等拍板）
+> 状态：**已实施（2026-11-26，拆法 1）**
 > 来源：`docs/internal/plans/ops-support-deferred-fixes-2026-11-26.md` 任务 C
 > 结论速览：推荐**拆法 1（两端口 3 + 7）**——零端点/金片改动，涉 7 个文件，两侧都进预算且不留新基线。
 
@@ -77,5 +77,13 @@
 
 ## 4. 不实施声明与验收
 
-- 本文件**只出提案**：不改任何 Java / 脚本 / 基线；不动端点与金片。
+- 本文件原文**只出提案**：不改任何 Java / 脚本 / 基线；不动端点与金片。
 - 验收：文档落盘即可；若拍板拆法 1，实施批次另行开任务书（预计 7 文件 + 删 1 条基线 + `EmbedContractTest`/`EmbedChannelPersistenceTest` 定向回归）。
+
+## 5. 实施记录（2026-11-26，拆法 1 已落地）
+
+- 契约：`EmbedSessionCatalogPort`(10) → `EmbedSessionGatePort`(3) + `EmbedSessionLifecyclePort`(7)；`OwnershipView` 随门端口、`VisitorSessionRow` 随生命周期端口内嵌。
+- 实现：`EmbedSessionCatalogAdapter` 同时实现两端口（单类、单份 `SessionService`/`SessionRepository` 依赖，无转发层）。
+- 消费方：`EmbedInteractionController` 注入门端口（ownership / attachOwner）；`EmbedChannelManagementController` 注入门端口（countSessions）；`EmbedChannelPublicController` 注入生命周期端口（创建 / 列表 / 删除 / 改归）。
+- 守卫：`scripts/contract-shape.baseline.json` 删除 `EmbedSessionCatalogPort` 条目，端口预算回到 0 例外；`port-map` / `module-package-map` / `domain-index` 已再生（端口 70 → 71）。
+- 验证：embed 四定向测试 23 绿；`mvn -B clean verify` 145/333/326/158/4353，守卫 53 绿。

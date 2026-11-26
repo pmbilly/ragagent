@@ -1,7 +1,7 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.channel.api.EmbedSessionCatalogPort;
+import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
 import com.ragagent.channel.service.EmbedSsoSecretService;
@@ -41,12 +41,12 @@ public class EmbedChannelManagementController {
 
     private final EmbedChannelService service;
     private final EmbedSsoSecretService ssoSecretService;
-    private final EmbedSessionCatalogPort embedSessionCatalog;
+    private final EmbedSessionGatePort sessionGate;
 
-    public EmbedChannelManagementController(EmbedChannelService service, EmbedSessionCatalogPort embedSessionCatalog,
+    public EmbedChannelManagementController(EmbedChannelService service, EmbedSessionGatePort sessionGate,
                                             EmbedSsoSecretService ssoSecretService) {
         this.service = service;
-        this.embedSessionCatalog = embedSessionCatalog;
+        this.sessionGate = sessionGate;
         this.ssoSecretService = ssoSecretService;
     }
 
@@ -300,7 +300,7 @@ public class EmbedChannelManagementController {
         } catch (EmbedError e) {
             throw EmbedChannelSupport.writeMgmtError(e);
         }
-        long total = embedSessionCatalog.countSessions(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
+        long total = sessionGate.countSessions(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
         return ResponseEntity.ok(new StatsResponse(total));
     }
 
