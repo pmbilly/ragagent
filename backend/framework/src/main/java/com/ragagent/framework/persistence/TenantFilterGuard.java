@@ -84,7 +84,7 @@ public class TenantFilterGuard implements InnerInterceptor {
     }
 
     /**
- * 语句级白名单（逐表定性，73 条语句全部归类）。
+ * 语句级白名单（逐表定性，73 条语句全部归类；由 TenantFilterGuardWhitelistTest 逐条核对方法存在且 WHERE 无 tenant_id）。
  * 增删条目必须注明族别。族别口径：
  * <ul>
  * <li><b>认证面</b>——按 hash/bot 身份/邮箱定位，请求期不存在租户上下文；</li>

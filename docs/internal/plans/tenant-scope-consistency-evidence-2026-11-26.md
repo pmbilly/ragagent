@@ -251,3 +251,22 @@
   断言留待单独补（不新增脆弱 servlet 集成测试）。
 - **AGENT-403-01 / CUSTOMER-ACC-01：已登记待补**。`QaTurnExecutor`/`QaTurnFinalizer` 与
   `CustomerAccountService` 的并发回读需要完整 agent/customer harness；本批不强行改造。
+
+### 10.8 P1-4 与白名单收尾（2026-11-27）
+
+**P1-4 工具只读连接**
+
+- `TenantDataSourceWiring` 新增可选 Bean：`ragagent.tools.db.enabled/url/username/password` 齐全时建
+  `HikariDataSource`（`readOnly=true`、池 2）→ 包 `TenantAwareDataSource`（借出绑定 GUC）→
+  `ragagentToolJdbc` 模板；未启用时 `AgentToolBackends` 回落主模板（只读 + 10s 超时不变）。
+- 角色断言复用既有 `assertRuntimeRole`：`ragagent_tool` 为 SUPERUSER/BYPASSRLS/表属主时拒绝启动。
+- `ToolRoleReadOnlyPostgresTest`：scratch 库 + `SET ROLE ragagent_tool`，READ ONLY 事务下
+  `SELECT knowledge_bases` 可、`INSERT` 报 `read-only`、查 `users` 报 `permission denied`。
+- 部署片段写入 `.env.example` / `deploy/env.prod.example`：`ALTER ROLE ragagent_tool LOGIN PASSWORD` + 4 个变量。
+
+**白名单收尾**
+
+- 新增 `TenantFilterGuardWhitelistTest`：逐条校验 73 条 `ALLOWED_STATEMENTS` 的 Mapper 方法与
+  WHERE 子句；`SELECT` 列里的 `tenant_id`、`@Results` 的 column 名均不算谓词。
+- 结果：**0 条死条目**（无方法缺失、无 WHERE 已带 tenant_id 的条目），因此本批未删除任何条目；
+  守卫测试防止后续退化。
