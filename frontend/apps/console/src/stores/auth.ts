@@ -270,13 +270,17 @@ export const useAuthStore = defineStore('auth', () => {
     const tenantChanged = previousTenantId !== tenantId
     selectedTenantId.value = tenantId
     selectedTenantName.value = tenantName
+    // 两个键都写：请求层（chat-kit/request）读 snake 键来附 X-Tenant-ID，
+    // 旧键保留给仍在读 camel 的页面/嵌入端，避免切空间后请求仍走 home 租户。
     if (tenantId !== null) {
       localStorage.setItem(StorageKeys.selectedTenantId, tenantId)
+      localStorage.setItem(StorageKeys.selectedTenantIdSnake, tenantId)
       if (tenantName) {
         localStorage.setItem(StorageKeys.selectedTenantName, tenantName)
       }
     } else {
       localStorage.removeItem(StorageKeys.selectedTenantId)
+      localStorage.removeItem(StorageKeys.selectedTenantIdSnake)
       localStorage.removeItem(StorageKeys.selectedTenantName)
     }
     if (tenantChanged) {
