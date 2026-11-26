@@ -552,3 +552,28 @@ API Key last-used：认证早于 `TenantContext` 填充，改为在调用线程�
 
 **下一步（PR 5b）**：knowledge + wiki 逐条删除重复 `tenant_id` 谓词与冗余参数，删除后用本类
 的 PG 用例断言 A/B 隔离；H2 继续 `tenant-line: off`（不模拟插件）。
+
+## 15. 其余域的删条件判定（2026-11-26）
+
+判据三条（按优先级）：
+
+1. **语句在 `SharedCatalogStatements`**：TenantLine 跳过注入 → 手写条件是唯一隔离，**必须保留**；
+2. **租户来自实体/入参而非环境**（`entity.getTenantId()`、显式 `tenantId` 参数，且调用面含认证前、后台、跨租户管理）：显式租户是权威，**保留**；
+3. **租户恒等于环境上下文**（`TenantIds`/`requireTenantId()`，HTTP 请求内）：可删，靠 TenantLine + RLS。
+
+| 域 | SQL 谓词（shared/read/write） | ambient vs 实体租户（近似指标） | 判定 |
+|---|---|---|---|
+| memory | 0/36/33 | 全显式 `MemoryScope` | **保留**：显式 scope 可能 ≠ 环境租户（跨租户删除保护依赖它） |
+| mcp | 6/5/8 | 部分 ambient | **保留**：4 条共享目录读被插件跳过；私有表走 MCP 执行/OAuth 刷新（含后台） |
+| channel | 0/8/5 | 4 ambient / 32 实体 | **保留**：IM 调度、Embed 渠道用显式租户 |
+| customer | 0/4/3 | 1 / 0 | **保留**：`findActive` 在认证前（无上下文），C 端路径 |
+| agentmanagement | 0/6/1 | 11 / 5 | **保留**：按 `(id, tenant)` 的显式查询是 403/404 分歧前提 |
+| auth | 0/2/2（另 11 wrapper） | 7 / 71 | **保留**：D 类系统通道 + 平台 Key 管理 |
+| knowledge（剩余） | 0/7/2（另 15 wrapper） | 58 / 155 | **读侧已收口**；剩 tag 写路径与端口适配，**保留** |
+| model | 0/2/0（另 5 wrapper） | 5 / 7 | **保留**：用量报表按实体租户 |
+| favorite / websearch / vectorstore | 0/6/4 | ambient 少 | **保留**：管理面显式租户 |
+| session | 已转换 10 方法 | — | **已完成**；剩余 mapper 读属 embed/admin，保留 |
+
+**结论**：批量删条件在 knowledge/session 的环境租户路径上已完成；其余域的错误不在"重复"，而在**租户是显式权威**。继续删会同时破坏两件事：跨租户管理路径的可达性、共享目录的内置可见性。
+
+**遗留风险（需单独立项）**：`tenant-line=auto` 下，显式租户查询会被再叠一层 `tenant_id = 环境租户`；当两者不等（跨租户管理、平台 Key、Embed 渠道）时会静默查空。H2 用例（插件 off）测不出，需要"显式租户 ≠ 上下文"路径清单 + 真 PG 用例，或在生产默认回到 `off`。
