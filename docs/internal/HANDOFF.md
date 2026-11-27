@@ -7,7 +7,32 @@
 > **纪律**：只留活信息；历史走归档 + `git log --grep`。
 > **分支**：`v0.11.x`（2026-11-08 自 `v0.10.x` 的 `b419993ac` 切出）。
 
-## 🚩 2026-11-23 交接更新（给接手 Agent 的 5 分钟导航）
+## 🚩 2026-11-27 交接更新（错误码 i18n：B0~B4 收官，B5 起待续）
+
+**当前状态**：分支 `v0.11.6`（自 v0.11.5 起 **6 个提交未推送**：`cfd073324` B0 / `cdfc26c5e` B1 / `b6e023696` B2 / `ba87afecb` B3 / `2ecba30d8` B4a / `f580322b4` B4b）。终态 verify **4750/0/0/0** · 守卫 **55/55** · 前端 **837/0 + type-check**。
+
+**本日已完成（错误码 i18n 分批实施，方案 [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md) v2，台账在其 §11.0）**：
+- **B0** 基线冻结：1,172 创建点零漂移核销（`scripts/error-i18n-inventory.py` + inventory.tsv + `--check` 守卫）、旧码消费清单（前端运行时分支仅 2005/2200/2201/2300/2400-2401 五组）、非 BizException 出口清单（Filter 26/SSE 14/后台落库 12/Validation 自定义 56）、七语种术语表、en-US 默认回落偏离已同步蓝图 5.6-3 与 roadmap 3.6-4；
+- **B1** 基建：`DomainCode`/`CodeCache`（重复码/非法模块段启动 fail-fast）/`FrameworkCode`/`ErrorResponseCodeMapper`/AppError 6 参双轨/`ErrorMessageRenderer`/`ErrorLocaleResolver`（默认 en-US，关系统回落）；
+- **B2** 边界接线 + customer 试点（2 码，信封逐字节不变验证）；
+- **B3** 框架 13 点全迁 + GlobalExceptionHandler 全分支 + Validation 双语 + SSE Locale（虚拟线程闭包传参，无 ThreadLocal）+ 前端默认 en-US 对齐 + 81 金片审查式重录；
+- **B4** auth 域全域清零：**AuthCode 67 + TenantCode 74（002）+ SystemCode 21（004）= 162 码**，资源 164 键 × 7 语种，~170 创建点迁移，auth 面金片零漂移（en 逐字保留原文）。
+
+**下一步（唯一来源）**：方案 §6 的 **B5**（knowledge 管理/访问/FAQ）→ B6（分块/wiki/存储）→ B7（session 154）→ B8~B12（逐域）→ B13（非 Biz 出口）→ B14（对外十位码切换，前后端同批）→ B15（删旧设施+人工校对）。**每批固定流程与坑位清单**见记忆文件 `error-i18n-progress-2026-11-27` 与账本 `docs/internal/plans/error-i18n-baseline/code-mapping.md`；工作量按 `inventory.tsv` 按 domain 过滤。
+
+**B4 实战坑位（新批必读，均已入账）**：
+- ErrorCodeWiring 注册域枚举必须 **CodeCache + ErrorResponseCodeMapper 双行**——漏 Mapper 时全族回落 HTTP 语义码（B4b 被金片当场拦下）；
+- MessageFormat 数字参数会加千分位（3600→"3,600"）——数值参数传 `String.valueOf`；
+- **en 模板逐字保留原英文**（含 "tenant" 原词，如 LAST_OWNER 哨兵），术语表 workspace 约束只管新写文案；zh 面用工作区措辞；
+- 多语种批量写资源后必跑结构测试（`AppMessagesStructureTest`）+ 单语断言——字段索引错位（en 串进 zh 文件）出过一次；
+- 刷新金片前先看原文件信封形（`{error:{...}}` vs `{code,message,data}`），shape 键数变化会被契约同步守卫拦；
+- 独立码在同端点旧对外码不同时必须拆码（密码策略：注册面 1010 / 管理面 1000 → 四个码）；
+- `BizException.of(` 已纳入 inventory 扫描为迁移标记（form=of），每批收官重跑生成器对账；
+- pending 留档：SystemAdminController settings 三处动态文案待 SystemSettingService 哨兵化。
+
+---
+
+## 🚩 2026-11-23 交接更新（历史，供回溯）
 
 **当前状态**：分支 `v0.11.x`，tag `v0.11.2` 后 **21 个提交未推送**。终态 verify **4292/0/0 + 50 守卫全绿**；前端 **819 测试全绿 + type-check 0 错**。
 
@@ -117,6 +142,7 @@
 
 | 批 | 内容 | 方案文档 | 状态 |
 |---|---|---|---|
+| **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（348 点中管理面部分）→ B6 分块/wiki/索引/存储 → B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch → B12 其余清零 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B4 已收官**（基线 1172 核销 + 基建 + auth 域 162 码全清） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B4 ✅ 2026-11-27**（六提交未推送）；B5 起待开工 |
 | **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | ✅ 2026-11-23 |
 | **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | S1 ✅ · S2 ✅ · S3 ✅ · S4 ✅；**S5 跳过**（无共享 store）；**S6a/S6b/S6c ✅ · S7 ✅** 2026-11-23（前端拆分 S0~S7 全部完成，剩发版冒烟） |
 | **FS-S6** | 建 apps/console + apps/widget | 同上 §3 | 待开工 |
@@ -365,6 +391,10 @@ app             1489 件（17 个业务域 + config 装配根）
 
 ## 12. 执行记录（本次重构；模板：批次｜内容｜读数｜验证）
 
+| 批 | 日期 | 内容 | 读数 / 验证 |
+|---|---|---|---|
+| **EI-B4a+B4b** | 2026-11-27 | **错误码 i18n：auth 域全域清零（提交 2ecba30d8 + f580322b4）**：`AuthCode`（模块 003）67 码（登录 3/参数 3/注册族 7/密码策略 4〔按端点拆码：注册面旧 1010、管理面 1000〕/auto-setup 3/邀请族 5〔410〕/认证头与令牌 8/改密 4/OIDC 3/管理员 4/API-Key 11/API-Principal 8）+ `TenantCode`（002）74 码（RBAC Kind 10 经 as* 助手映射 + 成员/邀请/配置〔阈值 5+上限 4 带 {0}〕/建区〔CREATION_DISABLED 保持 legacy 2005 前端分支〕/区管理〔BUCKET_NAME_CONFLICT {0}〕）+ `SystemCode`（004）21 码（管理员面/密码重置/平台 Key/任务队列/DocReader）。源头化：LoginResult.Reason、RegistrationException.Kind(+args)、TenantRbacException.as* 按 Kind 映射、四个 validator/助手收 DomainCode。坑位入账：ErrorCodeWiring 漏 Mapper 注册全族回落 HTTP 码（金片拦下）、MessageFormat 数字千分位（String.valueOf 解）、en 哨兵逐字（tenant 原词保留）、doublePrefix wire 文本直拼 | verify **4750/0/0/0** · 守卫 **55/55** · auth 面 64/64 + TenantCatalog 10 + TenantMember 23 + System 19 全绿 · 金片漂移仅 sys-reconnect 系 3 文件（新契约刷新，存量 error 信封形保持）· inventory 1174 行 / of:178 · 前端 837/0 + type-check |
+| **EI-B0~B3** | 2026-11-27 | **错误码 i18n：基线冻结 + 基建 + 边界接线 + 框架面（提交 cfd073324 / cdfc26c5e / b6e023696 / ba87afecb）**：`B0` 1,172 创建点零漂移核销（inventory.tsv + `--check` 守卫）+ 旧码消费/非 Biz 出口双清单 + 七语种术语表 + en-US 偏离同步蓝图/roadmap；`B1` DomainCode/CodeCache/FrameworkCode(30)/ErrorResponseCodeMapper/AppError 双轨/ErrorMessageRenderer/ErrorLocaleResolver（默认 en-US）；`B2` GlobalExceptionHandler 按请求语言渲染接线 + CustomerCode 试点 2 码（信封逐字节不变）；`B3` 框架 13 点全迁 + Validation 双语 + SSE Locale（虚拟线程闭包传参）+ 前端默认 en-US + 81 金片审查重录 | B0 闸门基线 verify 5375/0（注：含 per-class 双计，模块真实 4714）· B2 verify 4744/0 · B4b 终态 **4750/0/0/0** · 契约同步守卫签字 · 资产在 [error-i18n-baseline/](internal/plans/error-i18n-baseline/) |
 | 批 | 日期 | 内容 | 读数 / 验证 |
 |---|---|---|---|
 | **L1~L8** | 2026-11-25 | **挂件登录模式与宿主 SSO 收口（7 提交，方案 [embed-login-mode-sso-remediation-2026-11-24.md](internal/plans/embed-login-mode-sso-remediation-2026-11-24.md)）**：`L1` 三列密钥 AES-GCM 加密落库（V10，`EmbedSecretCodec` 严格口径：已配钥拒收明文行）+ ADMIN 回显端点（写审计）+ 轮换三列定向 UPDATE + prev 空到期即失效；`L2` 会话归属校验（客户票只碰自己会话/匿名出示同一访客 id，不符 404）+ 登录改归 `claim`（访客历史全改归客户）+ `viewer` 身份端点 + `EmbedIdentity(visitor,customer)` 单分量随快照传递 + 记忆主体认 embed 身份里的客户；`L3` 客户身份断言改标准 JWS（HS256，aud/sub/iat/exp 契约 + 8 原因码，`CustomerIdentityToken` 替换退役自定义两段式）；`L4` 登录模式服务端强制（`EmbedAccessPolicy` 九格矩阵；required 渠道匿名票 403/渠道密钥只通 exchange+config/切模式旧票立即失效；`identify` 移除；authMode 写入严格校验 + 身份模式自动生成密钥 + 客户停用 403）；`L5` 换票豁免按 IP 桶 + 装载器取票 no-store；`L6` 装载器只递票模式（data-iframe）+ `refreshIdentity`/`logout` + 嵌入页 viewer 对齐/自动 claim/登录态界面；`L7` 控制台「接入形态×凭据方式」二维片段选择 + 宿主示例全重写（真实闸门+JWS+no-store+超时）+ SSO 回显仅 ADMIN + 轮换立即作废按钮 + required 二次确认；`L8` 文档（docs/15 接入指南、17 换票行、18 治理表）+ 旧方案 C5d 回写 | verify **BUILD SUCCESS**（app **4346**/0/0）· 守卫 54 绿 · 契约金片 **1364** 份签字（新增 20：客户身份面/矩阵/入口规则）· OpenAPI 快照重录（identify 删除 + identityRejected）· 前端 **841/841** + type-check 0 错 + check-i18n/scan-i18n-gaps 绿 · 审计动作 5 个（sso_secret_rotated/revoked/revealed + publish_token_rotated + auth_mode_changed）· **待办**：L0 浏览器实测跨域白名单（决定 L9 frame-ancestors）与 L6 四条手工冒烟需运行环境 |
