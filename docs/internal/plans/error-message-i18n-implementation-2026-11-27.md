@@ -682,6 +682,17 @@ npm run scan-i18n-gaps
 - 闸门：verify **5426/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4411）· guards **55/55**。
 - 分类备注：`SteerController` 的读事件助手以参数收业务码，清单按首参形态记 `expression` 2 行（均已带码）。`SessionStreamController` 的两处防御性 404 仍手写 `{"error":…}`（形状固定、正常流程不可达），留档不改形状。
 
+#### B9（2026-11-27）
+
+- **ModelRuntimeCode 18 码（模块 020）**：25 个厂商的配置校验按场景归一为 8 码（`API_KEY_REQUIRED` / `MODEL_NAME_REQUIRED` / `BASE_URL_REQUIRED` / Azure 两码 / `MODEL_NIL` / `CHAT_CONFIG_REQUIRED` / `CHAT_SOURCE_UNSUPPORTED`，厂商展示名作 `{0}`），Remote API 出站与响应读取 10 码。资源 497→515 键 × 7 语种。
+- 迁移 71 个创建点：26 个 provider 文件 57 点、`RemoteApiChat` 7、`RemoteHttpOps` 5、`LlmChatClients` 2、`RemoteApiResponseOps` 1、`ModelRuntimeConfigs` 1；model-runtime 域清单 **71 行全 `of`**。
+- 去文本化：`statusError`/provider 响应体只进日志，用户 message 用稳定码；多模态降级判定仍在内部使用原始响应；`ModelRuntimeAssembler` 对已带业务码的异常原样上抛（不再摊平成派生 key），未带码旧诊断保持原行为。
+- **Agent 内部诊断**：`agent.tool.ErrorTexts` + `ErrorMessageRenderer` 注入 `ToolRegistry` / `AgentEngine` / `ActPhase` / `ToolBatchExecutor`（显式 `Locale.ENGLISH`），工具结果不再出现 `code_<业务码>`；`AgentEngineFactoryImpl` 经 `ObjectProvider` 接线，未注入时保留静态口径。
+- 调试面：`ModelDebugController` 对业务码异常按英文渲染（不跟随请求语言），`md-chat-bad-source` 金片零漂移。
+- 测试：新增 `AgentErrorRenderingTest` 3（注入/回退/英文渲染）与 `ModelRuntimeErrorI18nContractTest` 3（七语种/旧码/不含上游 body）；provider 与 Remote 测试改钉业务码。
+- 闸门：verify **5432/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4414）· guards **55/55**。
+- pending：`ModelRuntimeAssembler` 的 `model not found` / `model ID cannot be empty` / `base URL SSRF check failed` 仍是普通 RuntimeException（不在创建点清单，B13 统一出口时处置）。
+
 #### 顺带修正：TenantCode 模块段（2026-11-27）
 
 - B4b 的 TenantCode 74 码误用 `100102xxxx`（模块段 020，与 model-runtime 预留段冲突）；按蓝图 002 改为 `1001002xxx`（001-074），资源键同步重命名，码语义与对外映射不变。

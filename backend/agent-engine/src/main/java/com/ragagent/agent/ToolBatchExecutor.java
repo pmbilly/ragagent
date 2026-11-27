@@ -1,8 +1,9 @@
 package com.ragagent.agent;
 
+import com.ragagent.agent.tool.ErrorTexts;
 import com.ragagent.agent.tool.ExecutionPolicy;
 import com.ragagent.agentengine.api.AgentToolCall;
-import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
@@ -49,7 +50,7 @@ final class ToolBatchExecutor {
      * @param tenant 身份快照（子线程自行 replay/clear；null = 在当前线程上下文里执行）
      */
     static List<AgentToolCall> execute(List<ToolCall> calls, int round,
-            TenantContextSnapshot tenant, CallRunner runner) {
+            TenantContextSnapshot tenant, CallRunner runner, ErrorMessageRenderer errorRenderer) {
         int n = calls.size();
         log.info("[Agent][Round-{}] Parallel execution of {} tool calls", round, n);
         AgentToolCall[] results = new AgentToolCall[n];
@@ -86,7 +87,7 @@ final class ToolBatchExecutor {
                         // 外围（modelContext 解码/langfuse span/eventBus emit）抛错会让线程死亡、
                         // results[idx] 保持 null，收集循环直接 NPE 炸掉整轮。兜底落失败结果。
                         log.warn("[Agent][Round-{}] tool call crashed", round, fatal);
-                        results[idx] = crashed(calls.get(idx), BizException.wireText(fatal));
+                        results[idx] = crashed(calls.get(idx), ErrorTexts.wireText(fatal, errorRenderer));
                     } finally {
                         // acquire 被中断时并没有持票——此时 release 会让许可数虚增，
                         // 后续批次的并发上限被悄悄放宽。

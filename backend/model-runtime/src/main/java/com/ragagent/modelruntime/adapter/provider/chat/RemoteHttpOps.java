@@ -2,6 +2,7 @@ package com.ragagent.modelruntime.adapter.provider.chat;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.LlmTransport;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ProviderAdapter;
 import java.io.IOException;
 import java.io.InputStream;
@@ -74,7 +75,8 @@ final class RemoteApiHttpClient {
         try {
             LlmTransport.validateUrlForSsrf(out.endpoint());
         } catch (RuntimeException e) {
-            throw BizException.internal("endpoint SSRF check failed: " + e.getMessage());
+            log.warn("endpoint SSRF check failed", e);
+            throw BizException.of(ModelRuntimeCode.ENDPOINT_SSRF_FAILED, 500);
         }
         log.info("[LLM Request] Remote HTTP, endpoint={}, model={}, stream={}\n{}",
                 out.endpoint(), ctx.modelName, isStream,
@@ -86,7 +88,8 @@ final class RemoteApiHttpClient {
                     .timeout(timeout)
                     .POST(HttpRequest.BodyPublishers.ofByteArray(bodyBytes));
         } catch (IllegalArgumentException e) {
-            throw BizException.internal("create request: " + e.getMessage());
+            log.warn("Failed to create model request", e);
+            throw BizException.of(ModelRuntimeCode.REQUEST_CREATE_FAILED, 500);
         }
         buildHeaders(out, bodyBytes, isStream).forEach((name, values) ->
                 values.forEach(value -> builder.header(name, value)));
@@ -95,10 +98,11 @@ final class RemoteApiHttpClient {
             return LlmTransport.send(builder.build());
         } catch (IOException e) {
             // getMessage() 可能为 null（如 EOFException），兜底用异常类名。
-            throw BizException.internal("send request: " + ioDetail(e));
+            log.warn("Failed to send model request: {}", ioDetail(e));
+            throw BizException.of(ModelRuntimeCode.REQUEST_SEND_FAILED, 500);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw BizException.internal("send request interrupted");
+            throw BizException.of(ModelRuntimeCode.REQUEST_INTERRUPTED, 500);
         }
     }
 
@@ -111,7 +115,8 @@ final class RemoteApiHttpClient {
         try (in) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw BizException.internal("read response: " + e.getMessage());
+            log.warn("Failed to read model response", e);
+            throw BizException.of(ModelRuntimeCode.RESPONSE_READ_FAILED, 500);
         }
     }
 

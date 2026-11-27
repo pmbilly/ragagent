@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.storage.config.UploadLimits;
@@ -36,6 +37,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.http.ResponseEntity;
@@ -76,12 +78,22 @@ public class ModelDebugController {
     private final ModelService modelService;
     private final ModelRuntime runtimeFactory;
     private final AsrTranscriber asrTranscriber;
+    private final ErrorMessageRenderer errorRenderer;
 
     public ModelDebugController(ModelService modelService, ModelRuntime runtimeFactory,
-                                AsrTranscriber asrTranscriber) {
+                                AsrTranscriber asrTranscriber, ErrorMessageRenderer errorRenderer) {
         this.modelService = modelService;
         this.runtimeFactory = runtimeFactory;
         this.asrTranscriber = asrTranscriber;
+        this.errorRenderer = errorRenderer;
+    }
+
+    /** 调试面的错误正文：业务码按英文渲染（诊断面不跟随请求语言），其余沿用原文。 */
+    private String errorText(RuntimeException e) {
+        if (e instanceof BizException biz && biz.hasBusinessCode()) {
+            return errorRenderer.render(biz.appError(), Locale.ENGLISH);
+        }
+        return e.getMessage();
     }
 
     @PostMapping("/{id}/debug")
@@ -169,7 +181,7 @@ public class ModelDebugController {
         try {
             instance = runtimeFactory.getChatModel(model.id());
         } catch (RuntimeException e) {
-            return writeResult(startedNanos, requestPreview, null, e.getMessage(), observations);
+            return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         List<ChatMessage> messages = new ArrayList<>(2);
         if (opts.systemPrompt != null && !opts.systemPrompt.trim().isEmpty()) {
@@ -202,7 +214,7 @@ public class ModelDebugController {
         try {
             stream = instance.chatStream(messages, chatOpts);
         } catch (RuntimeException e) {
-            return writeResult(startedNanos, requestPreview, null, e.getMessage(), observations);
+            return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         ModelDebugChatResponse resp = new ModelDebugChatResponse();
         String streamError = null;
@@ -274,14 +286,14 @@ public class ModelDebugController {
         try {
             instance = runtimeFactory.getEmbeddingModel(model.id());
         } catch (RuntimeException e) {
-            return writeResult(startedNanos, requestPreview, null, e.getMessage(), observations);
+            return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         float[] vector = null;
         String error = null;
         try {
             vector = instance.embed(input);
         } catch (RuntimeException e) {
-            error = e.getMessage();
+            error = errorText(e);
         }
         observations.put("dimension", vector == null ? 0 : vector.length);
         return writeResult(startedNanos, requestPreview, vector, error, observations);
@@ -299,14 +311,14 @@ public class ModelDebugController {
         try {
             instance = runtimeFactory.getRerankModel(model.id());
         } catch (RuntimeException e) {
-            return writeResult(startedNanos, requestPreview, null, e.getMessage(), observations);
+            return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         List<RankResult> results = null;
         String error = null;
         try {
             results = instance.rerank(input, documents);
         } catch (RuntimeException e) {
-            error = e.getMessage();
+            error = errorText(e);
         }
         observations.put("resultCount", results == null ? 0 : results.size());
         return writeResult(startedNanos, requestPreview, results, error, observations);
@@ -324,7 +336,7 @@ public class ModelDebugController {
         try {
             vlmModel = runtimeFactory.getVlmModel(model.id());
         } catch (RuntimeException e) {
-            return writeResult(startedNanos, requestPreview, null, e.getMessage(), observations);
+            return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         // 装配（配置 + 构造期 SSRF 校验 + 观测装饰 + 并发闸门）整段走模型运行时端口
         // ——与 agent 侧 VLM 装配共用同一条链。
@@ -332,14 +344,14 @@ public class ModelDebugController {
         try {
             predictor = runtimeFactory.vlmPredictorFor(vlmModel);
         } catch (RuntimeException e) {
-            return writeResult(startedNanos, requestPreview, null, e.getMessage(), observations);
+            return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         String result = null;
         String error = null;
         try {
             result = predictor.predict(fileBytes, input);
         } catch (RuntimeException e) {
-            error = e.getMessage();
+            error = errorText(e);
         }
         String answer = result == null ? "" : result;
         observations.put("answerCharacters", answer.codePointCount(0, answer.length()));
@@ -357,7 +369,7 @@ public class ModelDebugController {
         try {
             runtimeFactory.getAsrModel(model.id());
         } catch (RuntimeException e) {
-            return writeResult(startedNanos, requestPreview, null, e.getMessage(), observations);
+            return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         ModelParameters p = model.parameters();
         // language 不从模型来（恒空），customHeaders 透传
@@ -369,7 +381,7 @@ public class ModelDebugController {
         try {
             result = asrTranscriber.transcribe(config, fileBytes, fileName);
         } catch (RuntimeException e) {
-            error = e.getMessage();
+            error = errorText(e);
         }
         ModelDebugAsrResponse raw = null;
         if (result != null) {

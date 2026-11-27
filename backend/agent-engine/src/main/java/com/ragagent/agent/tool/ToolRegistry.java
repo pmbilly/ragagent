@@ -11,7 +11,7 @@ import com.ragagent.agentengine.api.ToolExecContext;
 import com.ragagent.agentengine.api.ToolOutput;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.agentengine.api.ToolRequest;
-import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.llm.api.ChatMessage;
@@ -55,6 +55,8 @@ public class ToolRegistry {
     private McpToolingGateway mcpTooling;
     /** 工具输出上限（字符数）；0 = 用 {@code ToolOutput.DEFAULT_MAX_TOOL_OUTPUT}。 */
     private int maxToolOutputSize;
+    /** 内部诊断渲染器（装配期注入；缺省时退回静态 wireText）。 */
+    private ErrorMessageRenderer errorRenderer;
 
     // ── 校验失败的追加提示（文本属于各工具文件，registry 拼接点先就位） ──
     static final String WRITE_SANDBOX_MISSING_FIELD_HINT =
@@ -64,6 +66,11 @@ public class ToolRegistry {
             "\nIf the previous call was truncated, retry with a complete JSON object: "
                     + "put `path` first, then `edits` as an array of {old_string, new_string}. "
                     + "Do not send the whole file — this tool replaces snippets.";
+
+    /** 内部诊断渲染器（可选；不注入时沿用静态 {@code wireText} 口径）。 */
+    public void setErrorRenderer(ErrorMessageRenderer errorRenderer) {
+        this.errorRenderer = errorRenderer;
+    }
 
     /** 设置工具输出最大字符数；≤0 时用 {@code ToolOutput.DEFAULT_MAX_TOOL_OUTPUT}。 */
     public void setMaxToolOutputSize(int maxChars) {
@@ -254,7 +261,7 @@ public class ToolRegistry {
             // 工具抛了运行时异常时折进 error 文案：
             // BizException（AppError）要带 `error code: N, error message: `
             // 前缀；裸 getMessage() 会丢前缀（见 known-issues/09 第三节）。
-            String text = BizException.wireText(e);
+            String text = ErrorTexts.wireText(e, errorRenderer);
             ToolResult r = new ToolResult();
             r.setSuccess(false);
             r.setError(text.isEmpty() ? "tool returned no result" : text);

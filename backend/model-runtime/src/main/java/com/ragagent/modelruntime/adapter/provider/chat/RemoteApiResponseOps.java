@@ -3,6 +3,7 @@ package com.ragagent.modelruntime.adapter.provider.chat;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.llm.api.ChatResponse;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.llm.api.ToolCall;
 import com.ragagent.llm.domain.ProviderMetadataMaps;
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ final class RemoteApiResponseParser {
     ChatResponse parseCompletionResponse(JsonNode resp) {
         JsonNode choices = resp == null ? null : resp.get("choices");
         if (choices == null || !choices.isArray() || choices.isEmpty()) {
-            throw BizException.internal("no response from API");
+            throw BizException.of(ModelRuntimeCode.RESPONSE_EMPTY, 500);
         }
         JsonNode choice = choices.get(0);
         JsonNode message = choice.path("message");

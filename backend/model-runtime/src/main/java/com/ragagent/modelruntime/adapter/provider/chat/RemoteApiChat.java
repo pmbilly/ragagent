@@ -13,6 +13,7 @@ import com.ragagent.llm.api.ChatOptions;
 import com.ragagent.llm.api.ChatResponse;
 import com.ragagent.llm.api.ChatStream;
 import com.ragagent.llm.api.LlmChatClient;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.llm.api.StreamResponse;
 import com.ragagent.llm.api.TokenUsage;
 import com.ragagent.llm.provider.ProviderBaseURLs;
@@ -122,18 +123,19 @@ public class RemoteApiChat implements LlmChatClient {
     /**
      * 校验 baseURL（SSRF）、解析 provider、确定 baseURL 与模型名。
      *
-     * <p>配置类问题抛 {@link BizException#badRequest}（返回 400）。</p>
+     * <p>配置类问题抛业务码 400（{@link ModelRuntimeCode}）。</p>
      */
     public RemoteApiChat(ChatConfig chatConfig) {
         if (chatConfig == null) {
-            throw BizException.badRequest("chat config is required");
+            throw BizException.of(ModelRuntimeCode.CHAT_CONFIG_REQUIRED, 400);
         }
         String rawBaseUrl = chatConfig.getBaseUrl() == null ? "" : chatConfig.getBaseUrl();
         if (!rawBaseUrl.isEmpty()) {
             try {
                 LlmTransport.validateUrlForSsrf(rawBaseUrl);
             } catch (RuntimeException e) {
-                throw BizException.badRequest("baseURL SSRF check failed: " + e.getMessage());
+                log.warn("baseURL SSRF check failed", e);
+                throw BizException.of(ModelRuntimeCode.BASE_URL_SSRF_FAILED, 400);
             }
         }
 
@@ -258,7 +260,8 @@ public class RemoteApiChat implements LlmChatClient {
                 return RemoteApiBodyCodec.REQUEST_BODY_JSON.writeValueAsBytes(
                         cacheRewritten ? RemoteApiBodyCodec.byteOrderSorted(body) : RemoteApiBodyCodec.structSorted(body));
             } catch (IOException e) {
-                throw BizException.internal("marshal request: " + e.getMessage());
+                log.warn("Failed to marshal model request", e);
+                throw BizException.of(ModelRuntimeCode.REQUEST_MARSHAL_FAILED, 500);
             }
         }
     }
@@ -316,10 +319,12 @@ public class RemoteApiChat implements LlmChatClient {
                 status = resp.statusCode();
                 raw = readAll(resp.body());
                 if (status != 200) {
-                    throw BizException.internal(statusError(resp, raw));
+                    log.warn("Model provider request failed: {}", statusError(resp, raw));
+                    throw BizException.of(ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500);
                 }
             } else {
-                throw BizException.internal(message);
+                log.warn("Model provider request failed: {}", message);
+                throw BizException.of(ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500);
             }
         }
 
@@ -327,7 +332,8 @@ public class RemoteApiChat implements LlmChatClient {
         try {
             body = MAPPER.readTree(raw);
         } catch (IOException e) {
-            throw BizException.internal("decode response: " + e.getMessage());
+            log.warn("Failed to decode model response", e);
+            throw BizException.of(ModelRuntimeCode.RESPONSE_DECODE_FAILED, 500);
         }
         ChatResponse result = parseCompletionResponse(body);
         applyCompletionToolCallMetadata(body, result);
@@ -365,10 +371,12 @@ public class RemoteApiChat implements LlmChatClient {
                 resp = sendRequest(out, timeout, true);
                 status = resp.statusCode();
                 if (status != 200) {
-                    throw BizException.internal(statusError(resp, readAll(resp.body())));
+                    log.warn("Model provider stream failed: {}", statusError(resp, readAll(resp.body())));
+                    throw BizException.of(ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500);
                 }
             } else {
-                throw BizException.internal(message);
+                log.warn("Model provider stream failed: {}", message);
+                throw BizException.of(ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500);
             }
         }
 

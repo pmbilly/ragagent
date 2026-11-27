@@ -1,14 +1,15 @@
 package com.ragagent.modelruntime.application;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.LlmTransport;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.llm.api.ChatConfig;
 import com.ragagent.llm.api.LlmChatClient;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.modelruntime.adapter.provider.chat.RemoteApiChat;
 import com.ragagent.modelruntime.adapter.provider.chat.anthropic.AnthropicChat;
 import org.junit.jupiter.api.AfterAll;
@@ -77,14 +78,14 @@ class LlmChatClientsTest {
                 LlmChatClients.newRemoteChat(remote("https://api.openai.com/v1", "openai")));
     }
 
-    /** 未知 source 报错（消息含 "unsupported chat model source"）。 */
+    /** 未知 source 报业务码（上游来源仅作参数）。 */
     @Test
     void unsupportedSourceThrows() {
         ChatConfig c = new ChatConfig();
         c.setSource("aliyun");
         BizException e = assertThrows(BizException.class,
                 () -> LlmChatClients.create(c, null, null));
-        assertTrue(e.getMessage().contains("unsupported chat model source"),
-                "错误消息应含 Go 原文: " + e.getMessage());
+        assertEquals(ModelRuntimeCode.CHAT_SOURCE_UNSUPPORTED.code(), e.appError().businessCode());
+        assertEquals("aliyun", String.valueOf(e.appError().messageArgs().get(0)));
     }
 }

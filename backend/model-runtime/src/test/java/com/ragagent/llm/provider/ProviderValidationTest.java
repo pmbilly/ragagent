@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -18,8 +19,8 @@ class ProviderValidationTest {
         return new Config(null, "", apiKey, modelName, "", null);
     }
 
-    private static String messageOf(BizException e) {
-        return e.appError().message();
+    private static int codeOf(BizException e) {
+        return e.appError().businessCode();
     }
 
     // ---------------- Anthropic ----------------
@@ -32,7 +33,7 @@ class ProviderValidationTest {
 
         BizException missingKey = assertThrows(BizException.class,
                 () -> p.validateConfig(config("", "claude-sonnet-4-5")));
-        assertTrue(messageOf(missingKey).contains("API key"), messageOf(missingKey));
+        assertEquals(ModelRuntimeCode.API_KEY_REQUIRED.code(), codeOf(missingKey));
 
         ProviderInfo info = p.info();
         assertEquals(ProviderName.ANTHROPIC, info.name());
@@ -51,11 +52,11 @@ class ProviderValidationTest {
 
         BizException missingKey = assertThrows(BizException.class,
                 () -> p.validateConfig(config("", "gpt-4")));
-        assertTrue(messageOf(missingKey).contains("API key"), messageOf(missingKey));
+        assertEquals(ModelRuntimeCode.API_KEY_REQUIRED.code(), codeOf(missingKey));
 
         BizException missingModel = assertThrows(BizException.class,
                 () -> p.validateConfig(config("sk-test", "")));
-        assertTrue(messageOf(missingModel).contains("model name"), messageOf(missingModel));
+        assertEquals(ModelRuntimeCode.MODEL_NAME_REQUIRED.code(), codeOf(missingModel));
     }
 
     // ---------------- Aliyun ----------------
@@ -83,11 +84,11 @@ class ProviderValidationTest {
 
         BizException missingKey = assertThrows(BizException.class,
                 () -> p.validateConfig(config("", "MiniMax-M2.7")));
-        assertTrue(messageOf(missingKey).contains("API key"), messageOf(missingKey));
+        assertEquals(ModelRuntimeCode.API_KEY_REQUIRED.code(), codeOf(missingKey));
 
         BizException missingModel = assertThrows(BizException.class,
                 () -> p.validateConfig(config("test-key", "")));
-        assertTrue(messageOf(missingModel).contains("model name"), messageOf(missingModel));
+        assertEquals(ModelRuntimeCode.MODEL_NAME_REQUIRED.code(), codeOf(missingModel));
 
         ProviderInfo info = p.info();
         assertEquals(ProviderName.MINIMAX, info.name());
@@ -121,7 +122,7 @@ class ProviderValidationTest {
 
         BizException missingKey = assertThrows(BizException.class,
                 () -> p.validateConfig(config("", "openai/gpt-4o-mini")));
-        assertTrue(messageOf(missingKey).contains("API key"), messageOf(missingKey));
+        assertEquals(ModelRuntimeCode.API_KEY_REQUIRED.code(), codeOf(missingKey));
 
         ProviderInfo info = p.info();
         assertEquals(ProviderName.REQUESTY, info.name());
@@ -142,8 +143,8 @@ class ProviderValidationTest {
                 new QianfanProvider()}) {
             BizException e = assertThrows(BizException.class,
                     () -> p.validateConfig(config("k", "m")), p.info().name().value());
-            assertTrue(messageOf(e).contains("base URL"),
-                    p.info().name() + " 应先报 base URL，实际: " + messageOf(e));
+            assertEquals(ModelRuntimeCode.BASE_URL_REQUIRED.code(), codeOf(e),
+                    p.info().name() + " 应先报 base URL");
         }
     }
 
@@ -153,7 +154,7 @@ class ProviderValidationTest {
         AzureOpenAIProvider p = new AzureOpenAIProvider();
         BizException e = assertThrows(BizException.class,
                 () -> p.validateConfig(new Config(null, "", "k", "gpt-4o", "", null)));
-        assertTrue(messageOf(e).contains("base URL"), messageOf(e));
+        assertEquals(ModelRuntimeCode.AZURE_ENDPOINT_REQUIRED.code(), codeOf(e));
 
         assertDoesNotThrow(() -> p.validateConfig(
                 new Config(null, "https://res.openai.azure.com", "k", "gpt-4o", "", null)));

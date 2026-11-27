@@ -1,6 +1,7 @@
 package com.ragagent.llm.provider;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -27,10 +28,10 @@ public class LKEAPProvider implements Provider {
     @Override
     public void validateConfig(Config config) {
         if (config.apiKey().isEmpty()) {
-            throw BizException.badRequest("API key is required for LKEAP provider");
+            throw BizException.of(ModelRuntimeCode.API_KEY_REQUIRED, 400, "LKEAP provider");
         }
         if (config.modelName().isEmpty()) {
-            throw BizException.badRequest("model name is required");
+            throw BizException.of(ModelRuntimeCode.MODEL_NAME_REQUIRED, 400);
         }
     }
 

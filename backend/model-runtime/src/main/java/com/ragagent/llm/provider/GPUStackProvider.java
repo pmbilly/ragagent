@@ -1,6 +1,7 @@
 package com.ragagent.llm.provider;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import java.util.List;
 import java.util.Map;
 
@@ -31,13 +32,13 @@ public class GPUStackProvider implements Provider {
     public void validateConfig(Config config) {
         // 校验顺序：baseURL → API key → model name
         if (config.baseUrl().isEmpty()) {
-            throw BizException.badRequest("base URL is required for GPUStack provider");
+            throw BizException.of(ModelRuntimeCode.BASE_URL_REQUIRED, 400, "GPUStack provider");
         }
         if (config.apiKey().isEmpty()) {
-            throw BizException.badRequest("API key is required for GPUStack provider");
+            throw BizException.of(ModelRuntimeCode.API_KEY_REQUIRED, 400, "GPUStack provider");
         }
         if (config.modelName().isEmpty()) {
-            throw BizException.badRequest("model name is required");
+            throw BizException.of(ModelRuntimeCode.MODEL_NAME_REQUIRED, 400);
         }
     }
 }

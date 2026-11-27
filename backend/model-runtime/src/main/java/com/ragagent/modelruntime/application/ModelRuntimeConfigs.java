@@ -5,6 +5,7 @@ import com.ragagent.embedding.EmbedderConfigs;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.llm.api.ChatConfig;
 import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.llm.api.VlmConfig;
 import com.ragagent.llm.provider.Config;
 import com.ragagent.llm.provider.ProviderName;
@@ -42,7 +43,7 @@ public final class ModelRuntimeConfigs {
 
     public static Config providerConfig(ModelRowView model) {
         if (model == null) {
-            throw BizException.badRequest("model is nil");
+            throw BizException.of(ModelRuntimeCode.MODEL_NIL, 400);
         }
         ProviderName providerName = ProviderName.fromValue(model.parameters().getProvider());
         if (providerName == null) {

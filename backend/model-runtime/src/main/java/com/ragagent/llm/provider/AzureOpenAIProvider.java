@@ -1,6 +1,7 @@
 package com.ragagent.llm.provider;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import java.util.List;
 import java.util.Map;
 
@@ -40,13 +41,13 @@ public class AzureOpenAIProvider implements Provider {
     @Override
     public void validateConfig(Config config) {
         if (config.apiKey().isEmpty()) {
-            throw BizException.badRequest("API key is required for Azure OpenAI provider");
+            throw BizException.of(ModelRuntimeCode.API_KEY_REQUIRED, 400, "Azure OpenAI provider");
         }
         if (config.modelName().isEmpty()) {
-            throw BizException.badRequest("deployment name (model name) is required");
+            throw BizException.of(ModelRuntimeCode.DEPLOYMENT_NAME_REQUIRED, 400);
         }
         if (config.baseUrl().isEmpty()) {
-            throw BizException.badRequest("Azure resource endpoint (base URL) is required");
+            throw BizException.of(ModelRuntimeCode.AZURE_ENDPOINT_REQUIRED, 400);
         }
     }
 }

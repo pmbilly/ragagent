@@ -183,6 +183,27 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **分类备注**：`SteerController` 的 `steerEventsOr503/500` 助手以参数收业务码（`BizException.of(code, …)`），清单生成器按首参形态记为 `expression` 2 行——两点均已带业务码。
 
+## model-runtime（18 码；模块 020，1+001+020+序号）
+
+**覆盖**：25 个厂商的配置校验（71 个创建点按场景归一为 8 码，厂商展示名作为 `{0}` 参数）+ Remote API 出站/响应读取 10 码。
+
+| 旧码 | 旧业务场景 | 新 DomainCode | 新十位码 | HTTP | 仓内消费者 | 金片 | 兼容验证 |
+|---|---|---|---|---|---|---|---|
+| 1000 | 厂商 API 密钥缺失（25 处） | API_KEY_REQUIRED | 1001020001 | 400 | 模型保存/连接测试 | `md-chat-bad-source`（source 面） | 模板 `API key is required for {0}` 逐字保留 |
+| 1000 | 厂商模型名缺失（20 处） | MODEL_NAME_REQUIRED | 1001020002 | 400 | 同上 | — | 逐字 |
+| 1000 | 厂商 base URL 缺失（10 处） | BASE_URL_REQUIRED | 1001020003 | 400 | 同上 | — | 逐字 |
+| 1000 | Azure 部署名/终结点缺失 | DEPLOYMENT_NAME_REQUIRED / AZURE_ENDPOINT_REQUIRED | 1001020004/05 | 400 | 同上 | — | 逐字 |
+| 1000 | 空模型/空配置/未知 source | MODEL_NIL / CHAT_CONFIG_REQUIRED / CHAT_SOURCE_UNSUPPORTED | 1001020006/07/08 | 400 | 模型调试 | `md-chat-bad-source` | `unsupported chat model source: {0}` 逐字 |
+| 1000 | baseURL SSRF 校验（构造期） | BASE_URL_SSRF_FAILED | 1001020009 | 400 | 模型保存/连接测试 | — | 逐字 |
+| 1007 | endpoint SSRF / 序列化 / 建请求 / 发送 / 中断 / 读响应 / 解析响应 / 空响应 | ENDPOINT_SSRF_FAILED / REQUEST_* / RESPONSE_* | 1001020010-17 | 500 | 调试/问答链路 | — | 上游 body 与状态码只进日志 |
+| 1007 | provider 返回非 200（含多模态降级后仍失败） | PROVIDER_REQUEST_FAILED | 1001020018 | 500 | 调试/问答链路 | — | 响应体不再进用户文案 |
+
+**源头化与去文本化**：`statusError` 仍用于日志与多模态重试判定，不再作为用户 message；`RemoteApiChatTest` 改钉业务码。`ModelRuntimeAssembler` 对**已带业务码**的异常改为原样上抛（不再用 `appError().message()` 摊平成派生 key），未带码的旧诊断保持原行为。
+
+**Agent 内部诊断**：新增 `agent.tool.ErrorTexts`，经 `ToolRegistry` / `AgentEngine` / `ActPhase` / `ToolBatchExecutor` 注入 `ErrorMessageRenderer`，按 `Locale.ENGLISH` 渲染；未注入时保留静态 `wireText` 口径。`AgentEngineFactoryImpl` 经 `ObjectProvider<ErrorMessageRenderer>` 接线，工具结果不再出现 `code_<业务码>`。
+
+**调试面**：`ModelDebugController` 对业务码异常按英文渲染（诊断面不随请求语言），其余异常原文透出；`md-chat-bad-source` 金片零漂移。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

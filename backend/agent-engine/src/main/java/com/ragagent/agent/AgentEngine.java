@@ -9,6 +9,7 @@ import com.ragagent.agent.prompt.AgentPromptTemplates;
 import com.ragagent.agent.prompt.PinnedMCPServiceInfo;
 import com.ragagent.agent.prompt.PinnedSkillInfo;
 import com.ragagent.agent.skills.Manager;
+import com.ragagent.agent.tool.ErrorTexts;
 import com.ragagent.agent.tool.ToolRegistry;
 import com.ragagent.agentengine.api.AgentBudgets;
 import com.ragagent.agentengine.api.AgentRunSpec;
@@ -19,7 +20,7 @@ import com.ragagent.agentengine.api.ImageDescriberFunc;
 import com.ragagent.agentengine.api.KnowledgeBaseInfo;
 import com.ragagent.agentengine.api.SelectedDocumentInfo;
 import com.ragagent.agentengine.api.SteerSink;
-import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
@@ -109,6 +110,9 @@ public class AgentEngine {
 
     /** 本轮工具注册表（模型函数定义 + MCP 动态刷新/清理）。 */
     final ToolRegistry toolRegistry;
+
+    /** 内部诊断渲染器（装配期注入；缺省时退回静态 wireText）。 */
+    private ErrorMessageRenderer errorRenderer;
 
     /** 本轮对话模型客户端（provider 配置与观测装饰已在外层封装）。 */
     final LlmChatClient chatModel;
@@ -249,6 +253,19 @@ public class AgentEngine {
     }
 
     /** 设置提示词模板解析配置。 */
+    public void setErrorRenderer(ErrorMessageRenderer errorRenderer) {
+        this.errorRenderer = errorRenderer;
+    }
+
+    /** 内部诊断统一按英文渲染业务码；无 renderer 时沿用旧静态口径。 */
+    String wireText(Throwable err) {
+        return ErrorTexts.wireText(err, errorRenderer);
+    }
+
+    ErrorMessageRenderer errorRenderer() {
+        return errorRenderer;
+    }
+
     public void setAppConfig(AgentPromptTemplates.TemplatesConfig cfg) {
         this.appConfig = cfg;
     }
@@ -509,7 +526,7 @@ public class AgentEngine {
             // 调用方据此判定"已上报"、不再补发第二份 error。
             throw e instanceof AgentEngineException aee
                     ? aee
-                    : new AgentEngineException(BizException.wireText(e), state, e);
+                    : new AgentEngineException(wireText(e), state, e);
         }
 
         log.info("[Agent] Completed: {} rounds, {} steps, complete={}",

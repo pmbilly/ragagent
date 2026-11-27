@@ -21,6 +21,7 @@ import com.ragagent.knowledge.mapper.ChunkMapper;
 import com.ragagent.knowledge.mapper.KnowledgeBaseMapper;
 import com.ragagent.knowledge.mapper.KnowledgeMapper;
 import com.ragagent.llm.api.ModelParameters;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.mapper.ModelMapper;
 import java.time.OffsetDateTime;
@@ -335,15 +336,15 @@ class ChunkQuestionServiceTest {
                             .isEqualTo(KnowledgeCode.SUMMARY_MODEL_REQUIRED_FOR_QUESTIONS.code());
                 });
 
-        // summary model 行存在 → 真实出站（baseUrl=127.0.0.1:1
-        // 不可达）→ 上游诊断进日志、对外稳定业务码
+        // summary model 行存在 → 真实出站（baseUrl=127.0.0.1:1 不可达）
+        // → 引擎侧稳定业务码（上游诊断只进日志）
         model("chat-1");
         jdbc.update("UPDATE knowledge_bases SET summary_model_id = 'chat-1' WHERE id = ?", KB);
         assertThatThrownBy(() -> service.regenerateChunkQuestions(text.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(500);
                     assertThat(e.appError().businessCode())
-                            .isEqualTo(KnowledgeCode.QUESTIONS_GENERATE_FAILED.code());
+                            .isEqualTo(ModelRuntimeCode.REQUEST_SEND_FAILED.code());
                 });
     }
 

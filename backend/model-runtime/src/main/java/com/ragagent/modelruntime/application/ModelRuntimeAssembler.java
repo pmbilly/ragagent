@@ -89,6 +89,9 @@ public class ModelRuntimeAssembler implements ModelRuntime {
             // langfuse generation 装饰（未启用时原样返回，零成本）
             return LangfuseChatClient.wrap(chatClientFor(model));
         } catch (BizException e) {
+            if (e.hasBusinessCode()) {
+                throw e;
+            }
             throw new RuntimeException(e.appError().message());
         }
     }
@@ -103,6 +106,9 @@ public class ModelRuntimeAssembler implements ModelRuntime {
             // langfuse generation 装饰
             return LangfuseEmbedder.wrap(embedderFor(model));
         } catch (BizException e) {
+            if (e.hasBusinessCode()) {
+                throw e;
+            }
             throw new RuntimeException(e.appError().message());
         }
     }
@@ -116,6 +122,9 @@ public class ModelRuntimeAssembler implements ModelRuntime {
             // langfuse generation 装饰
             return LangfuseReranker.wrap(rerankerFor(model));
         } catch (BizException e) {
+            if (e.hasBusinessCode()) {
+                throw e;
+            }
             throw new RuntimeException(e.appError().message());
         }
     }
@@ -278,6 +287,9 @@ public class ModelRuntimeAssembler implements ModelRuntime {
             return modelCatalog.findModelOrEmpty(modelId)
                     .orElseThrow(() -> new RuntimeException("model not found"));
         } catch (BizException e) {
+            if (e.hasBusinessCode()) {
+                throw e;
+            }
             throw new RuntimeException(e.appError().message());
         }
     }

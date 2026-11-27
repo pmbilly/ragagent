@@ -1,6 +1,7 @@
 package com.ragagent.llm.provider;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +31,7 @@ public class SiliconFlowProvider implements Provider {
     public void validateConfig(Config config) {
         // 只校验 API key
         if (config.apiKey().isEmpty()) {
-            throw BizException.badRequest("API key is required for SiliconFlow provider");
+            throw BizException.of(ModelRuntimeCode.API_KEY_REQUIRED, 400, "SiliconFlow provider");
         }
     }
 }

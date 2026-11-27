@@ -1,6 +1,7 @@
 package com.ragagent.llm.provider;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import java.util.List;
 import java.util.Map;
 
@@ -25,10 +26,10 @@ public class GenericProvider implements Provider {
     @Override
     public void validateConfig(Config config) {
         if (config.baseUrl().isEmpty()) {
-            throw BizException.badRequest("base URL is required for generic provider");
+            throw BizException.of(ModelRuntimeCode.BASE_URL_REQUIRED, 400, "generic provider");
         }
         if (config.modelName().isEmpty()) {
-            throw BizException.badRequest("model name is required");
+            throw BizException.of(ModelRuntimeCode.MODEL_NAME_REQUIRED, 400);
         }
     }
 }

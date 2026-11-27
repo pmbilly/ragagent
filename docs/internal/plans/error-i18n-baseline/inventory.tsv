@@ -831,32 +831,32 @@ app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentia
 app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	75	literal	AppError.badRequest("Workspace ID cannot be empty")
 app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	78	concat	AppError.badRequest("unknown credential field: " + field)
 app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	83	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	96	literal	AppError.badRequest("Model ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	103	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	111	literal	AppError.badRequest("input is too long")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	119	literal	AppError.badRequest("documents cannot exceed 100 items")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	133	concat	AppError.badRequest("file cannot exceed " + maxMb + " MB")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	138	literal	AppError.badRequest("failed to read uploaded file")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	141	concat	AppError.badRequest("file cannot exceed " + maxMb + " MB")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	156	literal	AppError.badRequest("unsupported model type")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	166	literal	AppError.badRequest("query cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	271	literal	AppError.badRequest("input cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	296	literal	AppError.badRequest("query and documents cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	321	literal	AppError.badRequest("image file is required")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	355	literal	AppError.badRequest("audio file is required")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	491	literal	AppError.badRequest("invalid options: malformed JSON")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	498	literal	AppError.badRequest("invalid options: expected a JSON object")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	508	literal	AppError.badRequest( "invalid options: systemPrompt must be a string")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	515	literal	AppError.badRequest( "invalid options: temperature must be a number")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	522	literal	AppError.badRequest("invalid options: topP must be a number")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	528	literal	AppError.badRequest( "invalid options: maxTokens must be an integer")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	535	literal	AppError.badRequest( "invalid options: thinking must be a boolean")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	541	literal	AppError.badRequest("maxTokens must be between 1 and 8192")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	544	literal	AppError.badRequest("temperature must be between 0 and 2")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	547	literal	AppError.badRequest("topP must be greater than 0 and at most 1")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	558	literal	AppError.badRequest("documents must be a JSON string array")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	561	literal	AppError.badRequest("documents must be a JSON string array")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	566	literal	AppError.badRequest("documents must be a JSON string array")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	108	literal	AppError.badRequest("Model ID cannot be empty")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	115	literal	AppError.notFound("Model not found")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	123	literal	AppError.badRequest("input is too long")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	131	literal	AppError.badRequest("documents cannot exceed 100 items")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	145	concat	AppError.badRequest("file cannot exceed " + maxMb + " MB")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	150	literal	AppError.badRequest("failed to read uploaded file")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	153	concat	AppError.badRequest("file cannot exceed " + maxMb + " MB")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	168	literal	AppError.badRequest("unsupported model type")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	178	literal	AppError.badRequest("query cannot be empty")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	283	literal	AppError.badRequest("input cannot be empty")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	308	literal	AppError.badRequest("query and documents cannot be empty")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	333	literal	AppError.badRequest("image file is required")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	367	literal	AppError.badRequest("audio file is required")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	503	literal	AppError.badRequest("invalid options: malformed JSON")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	510	literal	AppError.badRequest("invalid options: expected a JSON object")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	520	literal	AppError.badRequest( "invalid options: systemPrompt must be a string")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	527	literal	AppError.badRequest( "invalid options: temperature must be a number")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	534	literal	AppError.badRequest("invalid options: topP must be a number")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	540	literal	AppError.badRequest( "invalid options: maxTokens must be an integer")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	547	literal	AppError.badRequest( "invalid options: thinking must be a boolean")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	553	literal	AppError.badRequest("maxTokens must be between 1 and 8192")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	556	literal	AppError.badRequest("temperature must be between 0 and 2")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	559	literal	AppError.badRequest("topP must be greater than 0 and at most 1")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	570	literal	AppError.badRequest("documents must be a JSON string array")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	573	literal	AppError.badRequest("documents must be a JSON string array")
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	578	literal	AppError.badRequest("documents must be a JSON string array")
 app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	137	expression	new AppError(1000, "model ID cannot be empty", null, 500)
 app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	147	expression	new AppError(1007, "model is currently downloading", null, 500)
 app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	149	expression	new AppError(1007, "model download failed", null, 500)
@@ -1119,77 +1119,77 @@ framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/J
 framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/JsonBodies.java	45	of	AppError.of(FrameworkCode.JSON_EXPECTED_OBJECT, 400)
 framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/NonNullRequestBodyAdvice.java	39	of	AppError.of(FrameworkCode.VALIDATION, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY))
 framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/NonNullRequestBodyAdvice.java	49	of	AppError.of(FrameworkCode.VALIDATION, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY))
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AliyunProvider.java	33	literal	"API key is required for Aliyun DashScope"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AliyunProvider.java	36	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AnthropicProvider.java	26	literal	"API key is required for Anthropic provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AnthropicProvider.java	29	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AzureOpenAIProvider.java	43	literal	"API key is required for Azure OpenAI provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AzureOpenAIProvider.java	46	literal	"deployment name (model name) is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AzureOpenAIProvider.java	49	literal	"Azure resource endpoint (base URL) is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/DeepSeekProvider.java	26	literal	"API key is required for DeepSeek provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/DeepSeekProvider.java	29	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GPUStackProvider.java	34	literal	"base URL is required for GPUStack provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GPUStackProvider.java	37	literal	"API key is required for GPUStack provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GPUStackProvider.java	40	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GeminiProvider.java	29	literal	"API key is required for Google Gemini provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GeminiProvider.java	32	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GenericProvider.java	28	literal	"base URL is required for generic provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GenericProvider.java	31	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/HunyuanProvider.java	28	literal	"API key is required for Hunyuan provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/HunyuanProvider.java	31	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/JinaProvider.java	29	literal	"API key is required for Jina AI provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LKEAPProvider.java	30	literal	"API key is required for LKEAP provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LKEAPProvider.java	33	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LiteLLMProvider.java	34	literal	"API key is required for LiteLLM provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LongCatProvider.java	27	literal	"base URL is required for LongCat provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LongCatProvider.java	30	literal	"API key is required for LongCat provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LongCatProvider.java	33	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MimoProvider.java	26	literal	"API key is required for Mimo provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MimoProvider.java	29	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MiniMaxProvider.java	27	literal	"API key is required for MiniMax provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MiniMaxProvider.java	30	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ModelScopeProvider.java	30	literal	"base URL is required for ModelScope provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ModelScopeProvider.java	33	literal	"API key is required for ModelScope provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ModelScopeProvider.java	36	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MoonshotProvider.java	30	literal	"base URL is required for Moonshot provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MoonshotProvider.java	33	literal	"API key is required for Moonshot provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MoonshotProvider.java	36	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NovitaProvider.java	29	literal	"API key is required for Novita provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NovitaProvider.java	32	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NvidiaProvider.java	30	literal	"API key is required for NVIDIA"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NvidiaProvider.java	33	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/OpenAIProvider.java	33	literal	"API key is required for OpenAI provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/OpenAIProvider.java	36	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/OpenRouterProvider.java	30	literal	"API key is required for OpenRouter provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QianfanProvider.java	31	literal	"base URL is required for Qianfan provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QianfanProvider.java	34	literal	"API key is required for Qianfan provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QianfanProvider.java	37	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QiniuProvider.java	27	literal	"base URL is required for Qiniu provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QiniuProvider.java	30	literal	"API key is required for Qiniu provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QiniuProvider.java	33	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/RequestyProvider.java	30	literal	"API key is required for Requesty provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/SiliconFlowProvider.java	33	literal	"API key is required for SiliconFlow provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/VolcengineProvider.java	31	literal	"API key is required for Volcengine Ark provider"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/VolcengineProvider.java	34	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ZhipuProvider.java	30	literal	"API key is required for Zhipu AI"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ZhipuProvider.java	33	literal	"model name is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	129	literal	"chat config is required"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	136	concat	"baseURL SSRF check failed: " + e.getMessage()
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	261	concat	"marshal request: " + e.getMessage()
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	319	expression	statusError(resp, raw)
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	322	expression	message
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	330	concat	"decode response: " + e.getMessage()
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	368	expression	statusError(resp, readAll(resp.body()))
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	371	expression	message
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiResponseOps.java	30	literal	"no response from API"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	77	concat	"endpoint SSRF check failed: " + e.getMessage()
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	89	concat	"create request: " + e.getMessage()
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	98	concat	"send request: " + ioDetail(e)
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	101	literal	"send request interrupted"
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	114	concat	"read response: " + e.getMessage()
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/LlmChatClients.java	50	literal	AppError.badRequest("chat config is required")
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/LlmChatClients.java	56	concat	AppError.badRequest( "unsupported chat model source: " + config.getSource())
-model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/ModelRuntimeConfigs.java	45	literal	"model is nil"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AliyunProvider.java	34	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Aliyun DashScope"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AliyunProvider.java	37	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AnthropicProvider.java	27	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Anthropic provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AnthropicProvider.java	30	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AzureOpenAIProvider.java	44	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Azure OpenAI provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AzureOpenAIProvider.java	47	of	ModelRuntimeCode.DEPLOYMENT_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AzureOpenAIProvider.java	50	of	ModelRuntimeCode.AZURE_ENDPOINT_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/DeepSeekProvider.java	27	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "DeepSeek provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/DeepSeekProvider.java	30	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GPUStackProvider.java	35	of	ModelRuntimeCode.BASE_URL_REQUIRED, 400, "GPUStack provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GPUStackProvider.java	38	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "GPUStack provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GPUStackProvider.java	41	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GeminiProvider.java	30	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Google Gemini provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GeminiProvider.java	33	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GenericProvider.java	29	of	ModelRuntimeCode.BASE_URL_REQUIRED, 400, "generic provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/GenericProvider.java	32	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/HunyuanProvider.java	29	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Hunyuan provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/HunyuanProvider.java	32	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/JinaProvider.java	30	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Jina AI provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LKEAPProvider.java	31	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "LKEAP provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LKEAPProvider.java	34	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LiteLLMProvider.java	35	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "LiteLLM provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LongCatProvider.java	28	of	ModelRuntimeCode.BASE_URL_REQUIRED, 400, "LongCat provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LongCatProvider.java	31	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "LongCat provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/LongCatProvider.java	34	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MimoProvider.java	27	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Mimo provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MimoProvider.java	30	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MiniMaxProvider.java	28	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "MiniMax provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MiniMaxProvider.java	31	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ModelScopeProvider.java	31	of	ModelRuntimeCode.BASE_URL_REQUIRED, 400, "ModelScope provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ModelScopeProvider.java	34	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "ModelScope provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ModelScopeProvider.java	37	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MoonshotProvider.java	31	of	ModelRuntimeCode.BASE_URL_REQUIRED, 400, "Moonshot provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MoonshotProvider.java	34	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Moonshot provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/MoonshotProvider.java	37	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NovitaProvider.java	30	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Novita provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NovitaProvider.java	33	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NvidiaProvider.java	31	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "NVIDIA"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/NvidiaProvider.java	34	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/OpenAIProvider.java	34	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "OpenAI provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/OpenAIProvider.java	37	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/OpenRouterProvider.java	31	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "OpenRouter provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QianfanProvider.java	32	of	ModelRuntimeCode.BASE_URL_REQUIRED, 400, "Qianfan provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QianfanProvider.java	35	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Qianfan provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QianfanProvider.java	38	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QiniuProvider.java	28	of	ModelRuntimeCode.BASE_URL_REQUIRED, 400, "Qiniu provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QiniuProvider.java	31	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Qiniu provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/QiniuProvider.java	34	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/RequestyProvider.java	31	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Requesty provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/SiliconFlowProvider.java	34	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "SiliconFlow provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/VolcengineProvider.java	32	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Volcengine Ark provider"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/VolcengineProvider.java	35	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ZhipuProvider.java	31	of	ModelRuntimeCode.API_KEY_REQUIRED, 400, "Zhipu AI"
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/ZhipuProvider.java	34	of	ModelRuntimeCode.MODEL_NAME_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	130	of	ModelRuntimeCode.CHAT_CONFIG_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	138	of	ModelRuntimeCode.BASE_URL_SSRF_FAILED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	264	of	ModelRuntimeCode.REQUEST_MARSHAL_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	323	of	ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	327	of	ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	336	of	ModelRuntimeCode.RESPONSE_DECODE_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	375	of	ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiChat.java	379	of	ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiResponseOps.java	31	of	ModelRuntimeCode.RESPONSE_EMPTY, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	79	of	ModelRuntimeCode.ENDPOINT_SSRF_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	92	of	ModelRuntimeCode.REQUEST_CREATE_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	102	of	ModelRuntimeCode.REQUEST_SEND_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	105	of	ModelRuntimeCode.REQUEST_INTERRUPTED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteHttpOps.java	119	of	ModelRuntimeCode.RESPONSE_READ_FAILED, 500
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/LlmChatClients.java	50	of	ModelRuntimeCode.CHAT_CONFIG_REQUIRED, 400
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/LlmChatClients.java	56	of	ModelRuntimeCode.CHAT_SOURCE_UNSUPPORTED, 400, config.getSource()
+model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/ModelRuntimeConfigs.java	46	of	ModelRuntimeCode.MODEL_NIL, 400
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridSearchService.java	397	concat	AppError.badRequest( "selected knowledge bases use different embedding models; " + "multi-KB search requires every knowledge base to share a single " + "embedding model")
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	115	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store bound to the knowledge base is not available", null, 400)
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	122	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "tenant information missing in context", null, 400)

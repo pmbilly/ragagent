@@ -16,6 +16,7 @@ import com.ragagent.agentengine.api.AgentEngineRequest;
 import com.ragagent.agentengine.api.McpToolRegistrationPort;
 import com.ragagent.agentengine.api.McpToolingGateway;
 import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.event.EventBusFactory;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.llm.api.LlmChatClient;
@@ -24,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
@@ -45,12 +47,15 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
     private final SkillCatalogPort skillCatalog;
     private final McpToolRegistrationPort mcpTools;
     private final EventBusFactory eventBusFactory;
+    private final ErrorMessageRenderer errorRenderer;
 
     public AgentEngineFactoryImpl(SkillCatalogPort skillCatalog, McpToolRegistrationPort mcpTools,
-            EventBusFactory eventBusFactory) {
+            EventBusFactory eventBusFactory,
+            ObjectProvider<ErrorMessageRenderer> errorRendererProvider) {
         this.skillCatalog = skillCatalog;
         this.mcpTools = mcpTools;
         this.eventBusFactory = eventBusFactory;
+        this.errorRenderer = errorRendererProvider.getIfAvailable();
     }
 
     @Override
@@ -62,6 +67,7 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
         }
         // 1) 工具注册表 + 输出上限 + 域侧外部工具
         ToolRegistry toolRegistry = new ToolRegistry();
+        toolRegistry.setErrorRenderer(errorRenderer);
         if (request.spec().getMaxToolOutputChars() > 0) {
             toolRegistry.setMaxToolOutputSize(request.spec().getMaxToolOutputChars());
         }
@@ -119,6 +125,7 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
         AgentEngine engine = new AgentEngine(request.spec(), chatModel, toolRegistry, eventBus,
                 request.knowledgeBases(), request.selectedDocuments(), request.sessionId(),
                 request.systemPromptTemplate());
+        engine.setErrorRenderer(errorRenderer);
         engine.setAppConfig(new AgentPromptTemplates.TemplatesConfig(
                 AgentPromptTemplates.loadAgentSystemPromptTemplates()));
 

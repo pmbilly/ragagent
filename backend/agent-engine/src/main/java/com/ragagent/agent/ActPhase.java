@@ -12,7 +12,6 @@ import com.ragagent.agentengine.api.AgentToolCallData;
 import com.ragagent.agentengine.api.AgentToolResultData;
 import com.ragagent.agentengine.api.ToolCallTarget;
 import com.ragagent.agentengine.api.ToolExecContext;
-import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -211,7 +210,7 @@ final class ActPhase {
         // 结果按调用序返回（乱序完成也稳定回填）；屏障调用借快照在引擎线程执行。
         List<AgentToolCall> results = ToolBatchExecutor.execute(calls, round,
                 tenant, (idx, call, inWorker) -> runToolCall(call, idx, iteration, round, sessionId,
-                        assistantMessageId, inWorker ? null : tenant));
+                        assistantMessageId, inWorker ? null : tenant), engine.errorRenderer());
 
         for (AgentToolCall toolCall : results) {
             step.getToolCalls().add(toolCall);
@@ -456,7 +455,7 @@ final class ActPhase {
         if (execError != null) {
             // 错误文本要**带着 `error code: N, error message: ` 前缀**（BizException.wireText）。
             // 取 getMessage() 会把前缀丢掉，SSE 终止错误帧的 content 就与既有线格式不一致。
-            String execText = BizException.wireText(execError);
+            String execText = engine.wireText(execError);
             log.error("{} Failed in {}ms: {}", toolTag, duration, execText);
             ToolResult r = new ToolResult();
             r.setSuccess(false);

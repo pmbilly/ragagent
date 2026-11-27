@@ -1,11 +1,12 @@
 package com.ragagent.llm.provider;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.llm.api.ModelConfigDraft;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -19,13 +20,11 @@ class ProviderModelConfigValidatorTest {
     void openAiRequiresApiKeyAndModelName() {
         BizException missingKey = assertThrows(BizException.class,
                 () -> validator.validate(new ModelConfigDraft("openai", "", "", "gpt-4")));
-        assertTrue(missingKey.appError().message().contains("API key"),
-                missingKey.appError().message());
+        assertEquals(ModelRuntimeCode.API_KEY_REQUIRED.code(), missingKey.appError().businessCode());
 
         BizException missingModel = assertThrows(BizException.class,
                 () -> validator.validate(new ModelConfigDraft("openai", "", "sk-test", "")));
-        assertTrue(missingModel.appError().message().contains("model name"),
-                missingModel.appError().message());
+        assertEquals(ModelRuntimeCode.MODEL_NAME_REQUIRED.code(), missingModel.appError().businessCode());
 
         assertDoesNotThrow(() -> validator.validate(
                 new ModelConfigDraft("openai", "", "sk-test", "gpt-4")));
@@ -35,8 +34,7 @@ class ProviderModelConfigValidatorTest {
     void genericRequiresBaseUrl() {
         BizException missingBaseUrl = assertThrows(BizException.class,
                 () -> validator.validate(new ModelConfigDraft("generic", "", "", "m")));
-        assertTrue(missingBaseUrl.appError().message().contains("base URL"),
-                missingBaseUrl.appError().message());
+        assertEquals(ModelRuntimeCode.BASE_URL_REQUIRED.code(), missingBaseUrl.appError().businessCode());
     }
 
     @Test

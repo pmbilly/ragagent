@@ -1,9 +1,9 @@
 package com.ragagent.modelruntime.application;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.llm.api.ChatConfig;
 import com.ragagent.llm.api.LlmChatClient;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.llm.limiter.ConcurrencyGovernor;
 import com.ragagent.llm.ollama.OllamaService;
 import com.ragagent.llm.provider.ProviderName;
@@ -47,14 +47,14 @@ public final class LlmChatClients {
     public static LlmChatClient create(ChatConfig config, OllamaService ollamaService,
                                        ConcurrencyGovernor governor) {
         if (config == null) {
-            throw new BizException(AppError.badRequest("chat config is required"));
+            throw BizException.of(ModelRuntimeCode.CHAT_CONFIG_REQUIRED, 400);
         }
         String source = config.getSource() == null ? "" : config.getSource().toLowerCase();
         LlmChatClient client = switch (source) {
             case "local" -> new OllamaChat(config, ollamaService);
             case "remote" -> newRemoteChat(config);
-            default -> throw new BizException(AppError.badRequest(
-                    "unsupported chat model source: " + config.getSource()));
+            default -> throw BizException.of(ModelRuntimeCode.CHAT_SOURCE_UNSUPPORTED, 400,
+                    config.getSource());
         };
         return new ConcurrencyChatClient(client, config.getMaxConcurrency(), governor);
     }

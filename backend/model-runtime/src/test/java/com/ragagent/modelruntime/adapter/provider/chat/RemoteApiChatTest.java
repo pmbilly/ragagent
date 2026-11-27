@@ -19,6 +19,7 @@ import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.ChatOptions;
 import com.ragagent.llm.api.ChatResponse;
 import com.ragagent.llm.api.ChatTool;
+import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.llm.api.ResponseType;
 import com.ragagent.llm.api.StreamResponse;
 import com.ragagent.llm.api.TokenUsage;
@@ -847,7 +848,7 @@ class RemoteApiChatTest {
         RemoteApiChat chat = chatFor(baseUrl);
         BizException err = assertThrows(BizException.class,
                 () -> chat.chat(userMessage("hi"), new ChatOptions()));
-        assertTrue(err.getMessage().contains("API request failed with status 400"), err.getMessage());
+        assertEquals(ModelRuntimeCode.PROVIDER_REQUEST_FAILED.code(), err.appError().businessCode());
     }
 
     /** Azure 的 endpoint 需要自己拼（deployment 路径公式）。 */
