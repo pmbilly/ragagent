@@ -3,12 +3,12 @@ package com.ragagent.auth.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.domain.Tenant;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.repository.TenantLookup;
 import com.ragagent.auth.repository.TenantMemberRepository;
 import com.ragagent.auth.repository.TenantRepository;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
@@ -228,9 +228,7 @@ public class TenantService implements TenantConfigLookup, TenantLookup {
             if (!e.getValue().equals(oldB)) {
                 java.util.Set<String> used = usedByOthers.get(e.getKey());
                 if (used != null && used.contains(e.getValue())) {
-                    throw new BizException(
-                            AppError.badRequest(
-                                    "存储桶名称「" + e.getValue() + "」已被其他空间使用，为保证数据隔离，请使用其他名称"));
+                    throw BizException.of(TenantCode.BUCKET_NAME_CONFLICT, 400, e.getValue());
                 }
             }
         }

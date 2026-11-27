@@ -642,6 +642,16 @@ npm run scan-i18n-gaps
 - 教训：模块段拼装（1+001+**003**+序号）与 customer（030）同形键冲突由 CodeCache 启动重复注册兜住（fail-fast 按设计触发）；多语种批量写资源时字段索引错位（en 串进 zh 文件）被 AppMessagesStructureTest parity + AuthContractTest 实测拦截——七语种写入后必须跑结构测试+单语断言。
 - 闸门：auth 面测试 64/64 绿（OIDC 4/Auth 10/Register 8/W5a 1/APIKey 22/System 19）；全量 verify/守卫见提交说明。
 
+#### B4b（2026-11-27，commit 3c3f6b6cf）
+
+- TenantCode（模块 002）74 码：RBAC Kind 码 10（as* 按 Kind 映射，未登记 Kind 旧文案直通）+ 成员/邀请/配置/建区/区管理端点族；SystemCode（模块 004）21 码（含管理员重置密码策略 2 码、settings/任务队列/DocReader 探测面）；AuthCode 追加 19 码（049-067：API-Key 管理 11 + API-Principal 8）。合计 114 新码 × 7 语种。
+- 源头化：TenantRbacException.as* 按 Kind 映射；TenantRequestValidator.invalidParams/bindBody、TenantConfigurationService.updateFailed、TenantManagementService.loadTenantOr500 收 DomainCode。
+- 迁移创建点 ~130（TenantMember 21/TenantConfiguration 21/TenantInvitation 14/TenantAPIPrincipal 14/TenantCreation 7/TenantManagement 5/apikey 12/TenantRbac as* 4/读服务 6/validators 等）。
+- 金片：sys-reconnect 系 3 文件按新契约刷新（保持存量 error 信封形）；w5a-tenant 系经 mapper 补注册后零漂移；SystemContractTest 内联钉 4 处更新（addr/SSRF/parserCheck EN）。
+- 教训：ErrorCodeWiring 注册枚举必须同时注册 ErrorResponseCodeMapper——漏注册时所有码回落 HTTP 语义码（TenantCode 全族 1007/1000 误码被金片当场拦下）；刷新金片前必须先看原文件信封形（error 外壳 vs code 外壳），shape 错改会被契约同步守卫拦下。
+- pending：SystemAdminController settings 三处动态文案（unknown setting key 等）待 SystemSettingService 哨兵化。
+- 清单：1174 行 / of:178；闸门：verify 4750/0/0/0 · guards 55/55 · 前端 837/0 + type-check。B4 全域收官（auth 170 点全清：AuthCode 67 + TenantCode 74 + SystemCode 21）。
+
 每批完成后在本文更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
 
 - 批次、提交 hash、域和实际创建点数。

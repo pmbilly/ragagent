@@ -2,6 +2,7 @@ package com.ragagent.auth.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.TenantMemberRespVo;
 import com.ragagent.auth.service.TenantMemberReadService;
@@ -82,13 +83,13 @@ public class TenantMemberController {
         requireFields(body, "email", "role");
         String email = body.path("email").asText();
         if (!isValidEmailFormat(email)) {
-            throw new BizException(AppError.validation("invalid request body")
+            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
                     .withDetails(RequestFields.message("Email", "email")));
         }
         TenantRole role = TenantRole.fromString(body.path("role").asText());
         if (!role.isValid()) {
             // defence-in-depth：binding required 过了但角色值非法
-            throw new BizException(AppError.validation("role must be one of owner/admin/contributor/viewer"));
+            throw BizException.of(TenantCode.ROLE_VALUE_INVALID, 400);
         }
 
         String invitedBy = invitedByForCaller(TenantContext.currentUserId());
@@ -106,26 +107,26 @@ public class TenantMemberController {
         long tenantId = parseTenantId(id);
         String targetUserId = trimToEmpty(userId);
         if (targetUserId.isEmpty()) {
-            throw new BizException(AppError.validation("user_id is required"));
+            throw BizException.of(TenantCode.USER_ID_REQUIRED, 400);
         }
         JsonNode body = bindJson(rawBody(request));
         requireFields(body, "role");
         TenantRole role = TenantRole.fromString(body.path("role").asText());
         if (!role.isValid()) {
-            throw new BizException(AppError.validation("role must be one of owner/admin/contributor/viewer"));
+            throw BizException.of(TenantCode.ROLE_VALUE_INVALID, 400);
         }
 
         try {
             memberService.updateRole(targetUserId, tenantId, role);
         } catch (TenantRbacException e) {
             switch (e.kind()) {
-                case MEMBERSHIP_NOT_FOUND -> throw new BizException(AppError.notFound("membership not found"));
+                case MEMBERSHIP_NOT_FOUND -> throw BizException.of(TenantCode.MEMBERSHIP_NOT_FOUND, 404);
                 case LAST_OWNER -> throw e.asConflict();
                 case INVALID_TENANT_ROLE -> throw e.asValidationError();
                 case API_KEY_CANNOT_ASSIGN_OWNER -> throw e.asForbidden();
                 default -> {
                     log(e);
-                    throw new BizException(AppError.internal("failed to update member role")
+                    throw new BizException(AppError.of(TenantCode.MEMBER_UPDATE_FAILED, 500)
                             .withDetails(e.getMessage()));
                 }
             }
@@ -140,17 +141,17 @@ public class TenantMemberController {
         long tenantId = parseTenantId(id);
         String targetUserId = trimToEmpty(userId);
         if (targetUserId.isEmpty()) {
-            throw new BizException(AppError.validation("user_id is required"));
+            throw BizException.of(TenantCode.USER_ID_REQUIRED, 400);
         }
         try {
             memberService.removeMember(targetUserId, tenantId);
         } catch (TenantRbacException e) {
             switch (e.kind()) {
-                case MEMBERSHIP_NOT_FOUND -> throw new BizException(AppError.notFound("membership not found"));
+                case MEMBERSHIP_NOT_FOUND -> throw BizException.of(TenantCode.MEMBERSHIP_NOT_FOUND, 404);
                 case LAST_OWNER -> throw e.asConflict();
                 default -> {
                     log(e);
-                    throw new BizException(AppError.internal("failed to remove member")
+                    throw new BizException(AppError.of(TenantCode.MEMBER_REMOVE_FAILED, 500)
                             .withDetails(e.getMessage()));
                 }
             }
@@ -168,11 +169,11 @@ public class TenantMemberController {
         } catch (TenantRbacException e) {
             switch (e.kind()) {
                 case MEMBERSHIP_NOT_FOUND ->
-                        throw new BizException(AppError.notFound("you are not a member of this workspace"));
+                        throw BizException.of(TenantCode.NOT_MEMBER, 404);
                 case LAST_OWNER -> throw e.asConflict();
                 default -> {
                     log(e);
-                    throw new BizException(AppError.internal("failed to leave workspace")
+                    throw new BizException(AppError.of(TenantCode.LEAVE_FAILED, 500)
                             .withDetails(e.getMessage()));
                 }
             }
@@ -186,7 +187,7 @@ public class TenantMemberController {
     static long parseTenantId(String raw) {
         String s = trimToEmpty(raw);
         if (s.isEmpty()) {
-            throw new BizException(AppError.validation("workspace id is required"));
+            throw BizException.of(TenantCode.WORKSPACE_ID_REQUIRED, 400);
         }
         try {
             long v = Long.parseLong(s);
@@ -195,7 +196,7 @@ public class TenantMemberController {
             }
             return v;
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.validation("workspace id must be a positive integer"));
+            throw BizException.of(TenantCode.WORKSPACE_ID_POSITIVE, 400);
         }
     }
 
@@ -203,7 +204,7 @@ public class TenantMemberController {
     static long parseInvitationId(String raw) {
         String s = trimToEmpty(raw);
         if (s.isEmpty()) {
-            throw new BizException(AppError.validation("invitation id is required"));
+            throw BizException.of(TenantCode.INVITATION_ID_REQUIRED, 400);
         }
         try {
             long v = Long.parseLong(s);
@@ -212,7 +213,7 @@ public class TenantMemberController {
             }
             return v;
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.validation("invitation id must be a positive integer"));
+            throw BizException.of(TenantCode.INVITATION_ID_POSITIVE, 400);
         }
     }
 
@@ -233,7 +234,7 @@ public class TenantMemberController {
                 }
                 page = p;
             } catch (NumberFormatException e) {
-                throw new BizException(AppError.validation("page must be a positive integer"));
+                throw BizException.of(TenantCode.PAGE_POSITIVE, 400);
             }
         }
         s = trimToEmpty(request.getParameter("page_size"));
@@ -245,7 +246,7 @@ public class TenantMemberController {
                 }
                 pageSize = ps;
             } catch (NumberFormatException e) {
-                throw new BizException(AppError.validation("page_size must be between 1 and 100"));
+                throw BizException.of(TenantCode.PAGE_SIZE_RANGE, 400);
             }
         }
         return new int[] {page, pageSize};
@@ -277,13 +278,13 @@ public class TenantMemberController {
      */
     static JsonNode bindJson(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.validation("invalid request body")
+            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
                     .withDetails(JsonBodyErrors.EMPTY_BODY));
         }
         try {
             return MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw new BizException(AppError.validation("invalid request body")
+            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
                     .withDetails(e.getMessage()));
         }
     }
@@ -303,7 +304,7 @@ public class TenantMemberController {
             }
         }
         if (!lines.isEmpty()) {
-            throw new BizException(AppError.validation("invalid request body")
+            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
                     .withDetails(String.join("\n", lines)));
         }
     }
@@ -321,7 +322,7 @@ public class TenantMemberController {
     static String requireCaller() {
         String caller = TenantContext.currentUserId();
         if (caller == null || caller.isEmpty()) {
-            throw new BizException(AppError.unauthorized("caller user id missing from context"));
+            throw BizException.of(TenantCode.CALLER_MISSING, 401);
         }
         return caller;
     }

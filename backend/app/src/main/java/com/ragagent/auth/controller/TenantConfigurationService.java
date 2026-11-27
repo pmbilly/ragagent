@@ -7,12 +7,14 @@ import com.ragagent.auth.api.KnowledgeBaseProvisioner;
 import com.ragagent.auth.api.MemoryConfig;
 import com.ragagent.auth.api.ParserEngineConfig;
 import com.ragagent.auth.api.RetrievalConfig;
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.api.WebSearchConfig;
 import com.ragagent.auth.domain.TenantConfigRedaction;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.APIKeyCapability;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestBody;
  * 持门面回引取 tenantService/ssrfGuard/storageAllowList/knowledgeProvisioner。
  */
 final class TenantConfigurationService {
+
 
     private final TenantService tenantService;
     private final KnowledgeBaseProvisioner knowledgeProvisioner;
@@ -68,7 +71,7 @@ final class TenantConfigurationService {
             case "chat-history-config" -> getChatHistory();
             case "retrieval-config" -> getRetrieval();
             case "memory-config" -> getMemory();
-            default -> throw new BizException(AppError.badRequest("unsupported key"));
+            default -> throw BizException.of(TenantCode.CONFIG_KEY_UNSUPPORTED, 400);
         };
     }
 
@@ -78,12 +81,11 @@ final class TenantConfigurationService {
         return switch (key) {
             case "web-search-config" -> putWebSearch(rawBody);
             case "parser-engine-config" -> putParserEngine(rawBody);
-            case "storage-engine-config" -> throw new BizException(AppError.ofHttpStatus(405,
-                    "storage config is managed by /api/v1/storage-backends"));
+            case "storage-engine-config" -> throw BizException.of(TenantCode.CONFIG_STORAGE_METHOD, 405);
             case "chat-history-config" -> putChatHistory(rawBody);
             case "retrieval-config" -> putRetrieval(rawBody);
             case "memory-config" -> putMemory(rawBody);
-            default -> throw new BizException(AppError.badRequest("unsupported key"));
+            default -> throw BizException.of(TenantCode.CONFIG_KEY_UNSUPPORTED, 400);
         };
     }
 
@@ -100,7 +102,7 @@ final class TenantConfigurationService {
         if (canViewIntegrationSecrets()) {
             return;
         }
-        throw new BizException(AppError.forbidden("integration configuration requires admin access"));
+        throw BizException.of(TenantCode.CONFIG_ADMIN_REQUIRED, 403);
     }
 
     private boolean canViewIntegrationSecrets() {
@@ -120,7 +122,7 @@ final class TenantConfigurationService {
         Long tenantId = TenantContext.currentTenantId();
         TenantRowView tenant = tenantId == null || tenantId == 0 ? null : tenantService.getTenantById(tenantId);
         if (tenant == null) {
-            throw new BizException(AppError.badRequest("Workspace is empty"));
+            throw BizException.of(TenantCode.CONTEXT_EMPTY, 400);
         }
         return tenant;
     }
@@ -145,11 +147,11 @@ final class TenantConfigurationService {
     }
 
     /** PUT 失败分支统一形态：BizException(AppError) 透传，其余 → 500 + details */
-    private RuntimeException updateFailed(String message, RuntimeException e) {
+    private RuntimeException updateFailed(DomainCode code, RuntimeException e) {
         if (e instanceof BizException be) {
             return be;
         }
-        return new BizException(AppError.internal(message).withDetails(e.getMessage()));
+        return new BizException(AppError.of(code, 500).withDetails(e.getMessage()));
     }
 
     // ── web-search-config ──────────────────────────────────────────────────
@@ -161,7 +163,7 @@ final class TenantConfigurationService {
     }
 
     private Object putWebSearch(String rawBody) {
-        WebSearchConfig cfg = TenantRequestValidator.bindBody(rawBody, WebSearchConfig.class, "Invalid request data");
+        WebSearchConfig cfg = TenantRequestValidator.bindBody(rawBody, WebSearchConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new WebSearchConfig();
         }
@@ -169,13 +171,13 @@ final class TenantConfigurationService {
         WebSearchConfig merged = TenantConfigRedaction.mergeWebSearch(
                 cfg, parseConfig(JsonMappers.toJsonNode(tenant.getWebSearchConfig()), WebSearchConfig.class));
         if (merged.getMaxResults() < 1 || merged.getMaxResults() > 50) {
-            throw new BizException(AppError.badRequest("max_results must be between 1 and 50"));
+            throw BizException.of(TenantCode.CONFIG_MAX_RESULTS, 400);
         }
         tenant.setWebSearchConfig(TenantRequestValidator.MAPPER.valueToTree(merged));
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
-            throw updateFailed("Failed to update workspace web search config", e);
+            throw updateFailed(TenantCode.CONFIG_WEBSEARCH_UPDATE_FAILED, e);
         }
         return TenantConfigRedaction.webSearchForResponse(merged);
     }
@@ -190,7 +192,7 @@ final class TenantConfigurationService {
     }
 
     private Object putParserEngine(String rawBody) {
-        ParserEngineConfig cfg = TenantRequestValidator.bindBody(rawBody, ParserEngineConfig.class, "Invalid request data");
+        ParserEngineConfig cfg = TenantRequestValidator.bindBody(rawBody, ParserEngineConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new ParserEngineConfig();
         }
@@ -202,7 +204,7 @@ final class TenantConfigurationService {
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
-            throw updateFailed("Failed to update workspace parser engine config", e);
+            throw updateFailed(TenantCode.CONFIG_PARSER_UPDATE_FAILED, e);
         }
         return TenantConfigRedaction.parserEngineForResponse(merged);
     }
@@ -230,8 +232,7 @@ final class TenantConfigurationService {
         try {
             ssrfGuard.validateURLForSSRF(url);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.validation(
-                    field + " failed SSRF validation: " + e.getMessage()));
+            throw BizException.of(TenantCode.CONFIG_SSRF, 400, field, e.getMessage());
         }
     }
 
@@ -254,7 +255,7 @@ final class TenantConfigurationService {
     }
 
     private Object putChatHistory(String rawBody) {
-        ChatHistoryConfig req = TenantRequestValidator.bindBody(rawBody, ChatHistoryConfig.class, "Invalid request data");
+        ChatHistoryConfig req = TenantRequestValidator.bindBody(rawBody, ChatHistoryConfig.class, TenantCode.MANAGE_PARAMS);
         if (req == null) {
             req = new ChatHistoryConfig();
         }
@@ -279,7 +280,7 @@ final class TenantConfigurationService {
             try {
                 kbId = knowledgeProvisioner.provisionChatHistoryKnowledgeBase(cfg.getEmbeddingModelId());
             } catch (RuntimeException e) {
-                throw new BizException(AppError.internal("Failed to create chat history knowledge base")
+                throw new BizException(AppError.of(TenantCode.CONFIG_CHAT_KB_FAILED, 500)
                         .withDetails(e.getMessage()));
             }
             cfg.setKnowledgeBaseId(kbId);
@@ -289,7 +290,7 @@ final class TenantConfigurationService {
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
-            throw updateFailed("Failed to update chat history config", e);
+            throw updateFailed(TenantCode.CONFIG_CHAT_UPDATE_FAILED, e);
         }
         return cfg;
     }
@@ -303,32 +304,32 @@ final class TenantConfigurationService {
     }
 
     private Object putRetrieval(String rawBody) {
-        RetrievalConfig cfg = TenantRequestValidator.bindBody(rawBody, RetrievalConfig.class, "Invalid request data");
+        RetrievalConfig cfg = TenantRequestValidator.bindBody(rawBody, RetrievalConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new RetrievalConfig();
         }
         // 五段范围校验（在租户检查之前）
         if (cfg.getVectorThreshold() < 0 || cfg.getVectorThreshold() > 1) {
-            throw new BizException(AppError.badRequest("vectorThreshold must be between 0 and 1"));
+            throw BizException.of(TenantCode.CONFIG_VECTOR_THRESHOLD, 400);
         }
         if (cfg.getKeywordThreshold() < 0 || cfg.getKeywordThreshold() > 1) {
-            throw new BizException(AppError.badRequest("keywordThreshold must be between 0 and 1"));
+            throw BizException.of(TenantCode.CONFIG_KEYWORD_THRESHOLD, 400);
         }
         if (cfg.getRerankThreshold() < -10 || cfg.getRerankThreshold() > 10) {
-            throw new BizException(AppError.badRequest("rerankThreshold must be between -10 and 10"));
+            throw BizException.of(TenantCode.CONFIG_RERANK_THRESHOLD, 400);
         }
         if (cfg.getEmbeddingTopK() < 0 || cfg.getEmbeddingTopK() > 200) {
-            throw new BizException(AppError.badRequest("embeddingTopK must be between 0 and 200"));
+            throw BizException.of(TenantCode.CONFIG_EMBEDDING_TOPK, 400);
         }
         if (cfg.getRerankTopK() < 0 || cfg.getRerankTopK() > 200) {
-            throw new BizException(AppError.badRequest("rerankTopK must be between 0 and 200"));
+            throw BizException.of(TenantCode.CONFIG_RERANK_TOPK, 400);
         }
         TenantRowView tenant = requireContextTenant();
         tenant.setRetrievalConfig(TenantRequestValidator.MAPPER.valueToTree(cfg));
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
-            throw updateFailed("Failed to update retrieval config", e);
+            throw updateFailed(TenantCode.CONFIG_RETRIEVAL_UPDATE_FAILED, e);
         }
         return cfg;
     }
@@ -346,7 +347,7 @@ final class TenantConfigurationService {
     }
 
     private Object putMemory(String rawBody) {
-        MemoryConfig cfg = TenantRequestValidator.bindBody(rawBody, MemoryConfig.class, "Invalid request data");
+        MemoryConfig cfg = TenantRequestValidator.bindBody(rawBody, MemoryConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new MemoryConfig();
         }
@@ -355,36 +356,34 @@ final class TenantConfigurationService {
         if (!writeMode.isEmpty()
                 && !MemoryConfig.WRITE_MODE_EXPLICIT_ONLY.equals(writeMode)
                 && !MemoryConfig.WRITE_MODE_AUTO.equals(writeMode)) {
-            throw new BizException(AppError.badRequest("writeMode must be explicit_only or auto"));
+            throw BizException.of(TenantCode.CONFIG_WRITE_MODE, 400);
         }
         if (cfg.getMaxItems() < 0 || cfg.getMaxItems() > MemoryConfig.MAX_ITEMS_CAP) {
-            throw new BizException(AppError.badRequest("maxItems must be between 0 and 2000"));
+            throw BizException.of(TenantCode.CONFIG_MAX_ITEMS, 400);
         }
         if (cfg.getExtractDelaySeconds() < 0
                 || cfg.getExtractDelaySeconds() > MemoryConfig.MAX_EXTRACT_DELAY_SECONDS) {
-            throw new BizException(AppError.badRequest(
-                    "extractDelaySeconds must be between 0 and " + MemoryConfig.MAX_EXTRACT_DELAY_SECONDS));
+            throw BizException.of(TenantCode.CONFIG_EXTRACT_DELAY, 400,
+                    String.valueOf(MemoryConfig.MAX_EXTRACT_DELAY_SECONDS));
         }
         if (cfg.getExtractMinIntervalSeconds() < 0
                 || cfg.getExtractMinIntervalSeconds() > MemoryConfig.MAX_EXTRACT_MIN_INTERVAL_SECONDS) {
-            throw new BizException(AppError.badRequest(
-                    "extractMinIntervalSeconds must be between 0 and "
-                            + MemoryConfig.MAX_EXTRACT_MIN_INTERVAL_SECONDS));
+            throw BizException.of(TenantCode.CONFIG_EXTRACT_INTERVAL, 400,
+                    String.valueOf(MemoryConfig.MAX_EXTRACT_MIN_INTERVAL_SECONDS));
         }
         if (cfg.getEmbeddingModelId().length() > 64) {
-            throw new BizException(AppError.badRequest("embeddingModelId is too long"));
+            throw BizException.of(TenantCode.CONFIG_EMBEDDING_MODEL_LONG, 400);
         }
         if (cfg.getInterestThreshold() < 0
                 || cfg.getInterestThreshold() > MemoryConfig.MAX_MEMORY_INTEREST_THRESHOLD) {
             // 下界文案写死 1（尽管校验允许 0）——刻意保持既有文案
-            throw new BizException(AppError.badRequest(
-                    "interestThreshold must be between 1 and " + MemoryConfig.MAX_MEMORY_INTEREST_THRESHOLD));
+            throw BizException.of(TenantCode.CONFIG_INTEREST_THRESHOLD, 400,
+                    String.valueOf(MemoryConfig.MAX_MEMORY_INTEREST_THRESHOLD));
         }
         if (cfg.getExtractInstructions().codePointCount(0, cfg.getExtractInstructions().length())
                 > MemoryConfig.MAX_EXTRACT_INSTRUCTIONS_RUNES) {
-            throw new BizException(AppError.badRequest(
-                    "extractInstructions must be at most " + MemoryConfig.MAX_EXTRACT_INSTRUCTIONS_RUNES
-                            + " characters"));
+            throw BizException.of(TenantCode.CONFIG_EXTRACT_INSTRUCTIONS, 400,
+                    String.valueOf(MemoryConfig.MAX_EXTRACT_INSTRUCTIONS_RUNES));
         }
         cfg.normalize();
         TenantRowView tenant = requireContextTenant();
@@ -392,7 +391,7 @@ final class TenantConfigurationService {
         try {
             tenantService.updateTenant(tenant);
         } catch (RuntimeException e) {
-            throw updateFailed("Failed to update memory config", e);
+            throw updateFailed(TenantCode.CONFIG_MEMORY_UPDATE_FAILED, e);
         }
         return cfg;
     }

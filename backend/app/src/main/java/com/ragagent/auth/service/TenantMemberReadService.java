@@ -1,5 +1,6 @@
 package com.ragagent.auth.service;
 
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.TenantMemberResponse;
@@ -49,8 +50,7 @@ public class TenantMemberReadService {
             String invitedBy) {
         User user = userService.getUserByEmail(email);
         if (user == null) {
-            throw new BizException(AppError.notFound(
-                    "user with this email is not registered; ask them to sign up first"));
+            throw BizException.of(TenantCode.USER_NOT_REGISTERED, 404);
         }
         return addMemberAndRespond(user.getId(), user.getEmail(), user.getUsername(),
                 user.getAvatar(), tenantId, role, invitedBy);
@@ -75,8 +75,7 @@ public class TenantMemberReadService {
                 case INVALID_TENANT_ROLE -> throw e.asValidationError();
                 case API_KEY_CANNOT_ASSIGN_OWNER -> throw e.asForbidden();
                 case MEMBERSHIP_ALREADY_EXISTS -> throw e.asConflict();
-                default -> throw new BizException(AppError.internal("failed to add member")
-                        .withDetails(e.getMessage()));
+                default -> throw new BizException(AppError.of(TenantCode.MEMBER_ADD_FAILED, 500).withDetails(e.getMessage()));
             }
         }
     }

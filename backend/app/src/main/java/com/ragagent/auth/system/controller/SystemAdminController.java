@@ -6,6 +6,7 @@ import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.auth.api.AdminUserView;
 import com.ragagent.auth.api.CreateUserResult;
+import com.ragagent.auth.api.SystemCode;
 import com.ragagent.auth.api.TenantAPIKeyCreateResponse;
 import com.ragagent.auth.api.TenantAPIKeyResponse;
 import com.ragagent.auth.api.TenantStorageQuotaPort;
@@ -96,11 +97,11 @@ public class SystemAdminController {
         String uid = req.userId() == null ? "" : req.userId().trim();
         String mail = req.email() == null ? "" : req.email().trim();
         if (uid.isEmpty() && mail.isEmpty()) {
-            throw new BizException(AppError.badRequest("Either userId or email is required"));
+            throw BizException.of(SystemCode.USER_LOOKUP_PARAMS, 400);
         }
         AdminUserView user = uid.isEmpty() ? users.getUserByEmail(mail) : users.getUserById(uid);
         if (user == null) {
-            throw new BizException(AppError.notFound("User not found"));
+            throw BizException.of(SystemCode.USER_NOT_FOUND, 404);
         }
         if (user.isIsSystemAdmin()) {
             users.emitAdminAudit(AuditAction.SYSTEM_ADMIN_PROMOTED, user, Map.of(
@@ -191,19 +192,19 @@ public class SystemAdminController {
                     ResetPasswordRequest req) {
         String email = req.email().trim();
         if (!SystemAdminUserService.isValidEmail(email)) {
-            throw new BizException(AppError.badRequest("Invalid password reset request"));
+            throw BizException.of(SystemCode.PW_RESET_PARAMS, 400);
         }
         String policyError = users.validatePasswordPolicy(req.newPassword(), users.complexPasswordEnabled());
         if (policyError != null) {
-            throw new BizException(AppError.badRequest(policyError));
+            throw passwordPolicyError(policyError);
         }
         AdminUserView user = users.getUserByEmail(email);
         if (user == null) {
-            throw new BizException(AppError.notFound("User not found"));
+            throw BizException.of(SystemCode.USER_NOT_FOUND, 404);
         }
         String callerId = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
         if (callerId.equals(user.getId())) {
-            throw new BizException(AppError.badRequest("Cannot reset your own password here"));
+            throw BizException.of(SystemCode.PW_RESET_SELF, 400);
         }
         users.adminResetPassword(user, req.newPassword());
         users.emitAdminAudit(AuditAction.SYSTEM_USER_PASSWORD_RESET, user, Map.of(
@@ -225,7 +226,7 @@ public class SystemAdminController {
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false) CreateUserRequest req) {
         if (!SystemAdminUserService.isValidEmail(req.email())
                 || req.username().length() < 2 || req.username().length() > 50) {
-            throw new BizException(AppError.badRequest("Invalid user creation request"));
+            throw BizException.of(SystemCode.USER_CREATE_PARAMS, 400);
         }
         boolean passwordPresent = req.password() != null;
         CreateUserResult result = users.adminCreateUser(
@@ -275,14 +276,14 @@ public class SystemAdminController {
         List<String> capabilities = req.capabilities() == null ? List.of() : req.capabilities();
         List<String> normalized = APIKeyCapability.normalizeAll(capabilities);
         if (normalized.isEmpty() || normalized.size() != capabilities.size()) {
-            throw validation("valid capabilities are required");
+            throw BizException.of(SystemCode.KEY_CAPABILITIES_REQUIRED, 400);
         }
         java.time.OffsetDateTime expiresAt = null;
         if (req.expiresAtUnix() != null) {
             expiresAt = java.time.Instant.ofEpochSecond(req.expiresAtUnix())
                     .atOffset(java.time.ZoneOffset.UTC);
             if (!expiresAt.toInstant().isAfter(java.time.Instant.now())) {
-                throw validation("expiresAtUnix must be in the future");
+                throw BizException.of(SystemCode.KEY_EXPIRY_FUTURE, 400);
             }
         }
         TenantAPIKeyCreateResponse created = apiKeyAdmin.createPlatformMasked(req.name().trim(), normalized, expiresAt);
@@ -299,12 +300,12 @@ public class SystemAdminController {
             id = 0;
         }
         if (id == 0) {
-            throw new BizException(AppError.badRequest("Invalid API key ID"));
+            throw BizException.of(SystemCode.KEY_INVALID_ID, 400);
         }
         try {
             apiKeyAdmin.revokePlatform(id);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.notFound("Platform API key not found"));
+            throw BizException.of(SystemCode.KEY_NOT_FOUND, 404);
         }
         emitAPIKeyAudit(AuditAction.SYSTEM_API_KEY_REVOKED, id, List.of());
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
@@ -330,12 +331,13 @@ public class SystemAdminController {
                 MAPPER.valueToTree(details).toString()));
     }
 
-    /** validation 工厂：code 1010 信封；message 取传入原文、details 为 null。 */
-    private static BizException validation(String message) {
-        return new BizException(AppError.validation(message));
-    }
-
     // ──：系统设置 ──────────────────────────────────────────────────────
+
+    /** 管理员重置密码面的密码策略错误（旧对外码 1000）。 */
+    private static BizException passwordPolicyError(String policyError) {
+        return BizException.of("password must be 8-32 characters and must contain uppercase and lowercase letters, numbers, and special characters".equals(policyError)
+                ? SystemCode.PASSWORD_POLICY_COMPLEX : SystemCode.PASSWORD_POLICY_BASE, 400);
+    }
 
     @GetMapping("/settings")
     public ResponseEntity<List<SystemSettingResponse>> listSettings() {
@@ -427,11 +429,11 @@ public class SystemAdminController {
             @RequestParam(name = "state", required = false) String state,
             @RequestParam(name = "pageSize", required = false) String pageSize) {
         if (!KNOWN_QUEUES.contains(queue)) {
-            throw new BizException(AppError.badRequest("Unknown task queue"));
+            throw BizException.of(SystemCode.TASK_QUEUE_UNKNOWN, 400);
         }
         if (state == null || !List.of("pending", "active", "scheduled", "retry", "archived", "completed")
                 .contains(state)) {
-            throw new BizException(AppError.badRequest("Unknown task state"));
+            throw BizException.of(SystemCode.TASK_STATE_UNKNOWN, 400);
         }
         // 分页大小：默认 20；<1 → 20；>100 → 100；非法 → 20
         int size;
@@ -455,18 +457,18 @@ public class SystemAdminController {
                                                @PathVariable("taskId") String taskId,
                                                @PathVariable("action") String action) {
         if (!KNOWN_QUEUES.contains(queue) || taskId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Invalid queue or task ID"));
+            throw BizException.of(SystemCode.TASK_ID_INVALID, 400);
         }
         // Lite：进程内队列不支持任务变更 → 503
-        throw new BizException(AppError.serviceUnavailable("Task queue is unavailable"));
+        throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
     }
 
     @DeleteMapping("/runtime/queues/{queue}/archived")
     public ResponseEntity<Void> purgeArchived(@PathVariable("queue") String queue) {
         if (!KNOWN_QUEUES.contains(queue)) {
-            throw new BizException(AppError.badRequest("Invalid queue"));
+            throw BizException.of(SystemCode.TASK_QUEUE_INVALID, 400);
         }
-        throw new BizException(AppError.serviceUnavailable("Task queue is unavailable"));
+        throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
     }
 
     // ── 配额批量应用 ──────────────────────────────────────────────────────

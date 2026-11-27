@@ -1,6 +1,7 @@
 package com.ragagent.auth.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.TenantInvitationRespVo;
 import com.ragagent.auth.dto.TenantInvitationResponse;
@@ -12,7 +13,6 @@ import com.ragagent.auth.service.TenantService;
 import com.ragagent.auth.service.UserService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
@@ -107,19 +107,18 @@ public class TenantInvitationController {
         TenantMemberController.requireFields(body, "email", "role");
         String email = body.path("email").asText();
         if (!TenantMemberController.isValidEmailFormat(email)) {
-            throw new BizException(AppError.validation("invalid request body")
+            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
                     .withDetails(RequestFields.message("Email", "email")));
         }
         TenantRole role = TenantRole.fromString(body.path("role").asText());
         if (!role.isValid()) {
-            throw new BizException(AppError.validation("role must be one of owner/admin/contributor/viewer"));
+            throw BizException.of(TenantCode.ROLE_VALUE_INVALID, 400);
         }
         String message = body.path("message").isTextual() ? body.path("message").asText() : "";
 
         var user = userService.getUserByEmail(TenantMemberController.trimToEmpty(email));
         if (user == null) {
-            throw new BizException(AppError.notFound(
-                    "user with this email is not registered; ask them to sign up first"));
+            throw BizException.of(TenantCode.USER_NOT_REGISTERED, 404);
         }
         String invitedBy = TenantMemberController.invitedByForCaller(TenantContext.currentUserId());
 
@@ -140,7 +139,7 @@ public class TenantInvitationController {
                 case API_KEY_CANNOT_ASSIGN_OWNER -> throw e.asForbidden();
                 case PENDING_INVITATION_EXISTS -> throw e.asConflict();
                 case ALREADY_MEMBER -> throw e.asConflict();
-                default -> throw new BizException(AppError.internal("failed to create invitation")
+                default -> throw new BizException(AppError.of(TenantCode.INVITE_CREATE_FAILED, 500)
                         .withDetails(e.getMessage()));
             }
         }
@@ -156,10 +155,10 @@ public class TenantInvitationController {
         // 跨租户校验邀请行的 tenant_id——不匹配渲染成同款 404（不泄漏存在性）
         var inv = invitationService.getById(invIdNum);
         if (inv == null) {
-            throw new BizException(AppError.notFound("invitation not found"));
+            throw BizException.of(TenantCode.INVITATION_NOT_FOUND, 404);
         }
         if (inv.getTenantId() != tenantId) {
-            throw new BizException(AppError.notFound("invitation not found"));
+            throw BizException.of(TenantCode.INVITATION_NOT_FOUND, 404);
         }
         try {
             invitationService.revoke(invIdNum);
@@ -167,7 +166,7 @@ public class TenantInvitationController {
             switch (e.kind()) {
                 case INVITATION_NOT_FOUND -> throw e.asNotFound();
                 case INVITATION_NOT_PENDING -> throw e.asConflict();
-                default -> throw new BizException(AppError.internal("failed to revoke invitation")
+                default -> throw new BizException(AppError.of(TenantCode.INVITE_REVOKE_FAILED, 500)
                         .withDetails(e.getMessage()));
             }
         }
@@ -183,7 +182,7 @@ public class TenantInvitationController {
         TenantMemberController.requireFields(body, "role");
         TenantRole role = TenantRole.fromString(body.path("role").asText());
         if (!role.isValid()) {
-            throw new BizException(AppError.validation("role must be one of owner/admin/contributor/viewer"));
+            throw BizException.of(TenantCode.ROLE_VALUE_INVALID, 400);
         }
         String message = body.path("message").isTextual() ? body.path("message").asText() : "";
         String invitedBy = TenantMemberController.invitedByForCaller(TenantContext.currentUserId());
@@ -261,7 +260,7 @@ public class TenantInvitationController {
         String token = TenantMemberController.trimToEmpty(body.path("token").asText());
         if (token.isEmpty()) {
             // 纯空白过了 binding（required 对 string 是非零值），由 trim 后的空检查拦下
-            throw new BizException(AppError.validation("token is required"));
+            throw BizException.of(TenantCode.TOKEN_REQUIRED, 400);
         }
 
         try {
@@ -275,11 +274,9 @@ public class TenantInvitationController {
             return TenantInvitationReadService.membershipResponse(member, tenantName);
         } catch (TenantRbacException e) {
             if (e.kind() == TenantRbacException.Kind.INVITATION_TOKEN_INVALID) {
-                throw new BizException(new AppError(
-                        ErrorCode.NOT_FOUND.value(),
-                        "invitation link is invalid or has been revoked", null, 410));
+                throw BizException.of(TenantCode.INVITE_LINK_GONE, 410);
             }
-            throw new BizException(AppError.internal("failed to accept invitation")
+            throw new BizException(AppError.of(TenantCode.INVITE_ACCEPT_FAILED, 500)
                     .withDetails(e.getMessage()));
         }
     }
@@ -290,14 +287,14 @@ public class TenantInvitationController {
     private static BizException acceptDeclineError(TenantRbacException e, String internalMessage) {
         switch (e.kind()) {
             case INVITATION_NOT_FOUND:
-                return new BizException(AppError.notFound("invitation not found"));
+                return BizException.of(TenantCode.INVITATION_NOT_FOUND, 404);
             case INVITATION_FORBIDDEN:
                 return e.asForbidden();
             case INVITATION_NOT_PENDING:
             case INVITATION_EXPIRED:
                 return e.asConflict();
             default:
-                return new BizException(AppError.internal(internalMessage).withDetails(e.getMessage()));
+                return new BizException(AppError.of(TenantCode.INVITE_ACCEPT_FAILED, 500).withDetails(e.getMessage()));
         }
     }
 
@@ -311,7 +308,7 @@ public class TenantInvitationController {
         JsonNode n = body.get("token");
         boolean missing = n == null || n.isNull() || (n.isTextual() && n.asText().isEmpty());
         if (missing) {
-            throw new BizException(AppError.validation("token is required")
+            throw new BizException(AppError.of(TenantCode.TOKEN_REQUIRED, 400)
                     .withDetails(RequestFields.message("Token", "required")));
         }
     }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.SystemSettingGateway;
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.apikey.service.ApiKeyAdminAdapter;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
@@ -68,7 +69,7 @@ final class TenantCreationService {
             @RequestBody(required = false) String rawBody) {
         User caller = userService.getCurrentUser();
         if (caller == null) {
-            throw new BizException(AppError.unauthorized("authentication required"));
+            throw BizException.of(TenantCode.CREATE_AUTH_REQUIRED, 401);
         }
         TenantAPIKeyScope scope = APIKeyScopeContext.current();
         boolean platformCaller = scope != null && scope.isPlatform();
@@ -88,17 +89,17 @@ final class TenantCreationService {
         TenantRowView tenantData;
         if (catalogManager) {
             // 超管/平台 Key：全字段兼容路径（整实体绑定）
-            tenantData = TenantRequestValidator.bindBody(rawBody, TenantRowView.class, "Invalid request parameters");
+            tenantData = TenantRequestValidator.bindBody(rawBody, TenantRowView.class, TenantCode.CREATE_PARAMS);
             if (tenantData == null) {
                 tenantData = new TenantRowView(); // body "null" → 零值对象
             }
             tenantData.setId(null); // 主键恒由 DB 生成
         } else {
             CreateTenantRequest req = TenantRequestValidator.bindBody(rawBody, CreateTenantRequest.class,
-                    "Invalid request parameters");
+                    TenantCode.CREATE_PARAMS);
             List<String> bindingErrors = validateCreateBinding(req);
             if (!bindingErrors.isEmpty()) {
-                throw TenantRequestValidator.invalidParams("Invalid request parameters", String.join("\n", bindingErrors));
+                throw TenantRequestValidator.invalidParams(TenantCode.CREATE_PARAMS, String.join("\n", bindingErrors));
             }
             // 配额预检：cap>0 且 owner 计数 ≥ cap → 429
             int cap = resolveMaxOwnedTenantsPerUser();
@@ -135,13 +136,11 @@ final class TenantCreationService {
             created = tenantService.createTenant(tenantData);
         } catch (IllegalArgumentException e) {
             // service 的非 AppError 错误（如空名）→ 500
-            throw new BizException(AppError.internal("Failed to create workspace")
-                    .withDetails(e.getMessage()));
+            throw new BizException(AppError.of(TenantCode.CREATE_FAILED, 500).withDetails(e.getMessage()));
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal("Failed to create workspace")
-                    .withDetails(e.getMessage()));
+            throw new BizException(AppError.of(TenantCode.CREATE_FAILED, 500).withDetails(e.getMessage()));
         }
 
         // Owner 引导：失败回滚租户。平台 Key 不建成员。
@@ -150,8 +149,7 @@ final class TenantCreationService {
                 memberService.ensureOwner(caller.getId(), created.getId());
             } catch (RuntimeException e) {
                 tenantService.deleteTenant(created.getId());
-                throw new BizException(AppError.internal("Failed to finalise workspace ownership")
-                        .withDetails(e.getMessage()));
+                throw new BizException(AppError.of(TenantCode.CREATE_OWNERSHIP_FAILED, 500).withDetails(e.getMessage()));
             }
             // TOCTOU 复检：提交后再数一遍，超帽回滚（cap<=0 表示不限帽，不触发）
             if (!caller.isCanAccessAllTenants()) {
@@ -179,8 +177,7 @@ final class TenantCreationService {
                     }
                 }
                 tenantService.deleteTenant(created.getId());
-                throw new BizException(AppError.internal("Failed to finalise default workspace")
-                        .withDetails(e.getMessage()));
+                throw new BizException(AppError.of(TenantCode.DEFAULT_WS_FAILED, 500).withDetails(e.getMessage()));
             }
         }
 
@@ -252,8 +249,7 @@ final class TenantCreationService {
     }
 
     private static BizException quotaExceeded() {
-        return new BizException(AppError.tooManyRequests(
-                "reached self-service workspace quota; contact an administrator to raise the limit"));
+        return BizException.of(TenantCode.QUOTA_EXCEEDED, 429);
     }
 
     /** 创建请求 binding：name required,min=1,max=128；description max=512（按码点计） */

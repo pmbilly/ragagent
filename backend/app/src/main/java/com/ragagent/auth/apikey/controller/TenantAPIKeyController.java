@@ -3,6 +3,7 @@ package com.ragagent.auth.apikey.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.audit.api.KnowledgeBaseFacts;
 import com.ragagent.audit.api.KnowledgeBaseGateway;
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.api.TenantAPIKeyCreateResponse;
 import com.ragagent.auth.api.TenantAPIKeyResponse;
 import com.ragagent.auth.apikey.TenantAPIKeyNotFoundException;
@@ -112,7 +113,7 @@ public class TenantAPIKeyController {
         if (req.expiresAtUnix() != null) {
             OffsetDateTime candidate = Instant.ofEpochSecond(req.expiresAtUnix()).atOffset(ZoneOffset.UTC);
             if (!candidate.toInstant().isAfter(Instant.now())) {
-                throw new BizException(AppError.validation("expiresAtUnix must be in the future"));
+                throw BizException.of(AuthCode.AUTH_KEY_EXPIRY_FUTURE, 400);
             }
             expiresAt = candidate;
         }
@@ -124,7 +125,7 @@ public class TenantAPIKeyController {
                     req.knowledgeBaseIds(), req.capabilities(), expiresAt));
         } catch (RuntimeException e) {
             log.warn("[apikey] create failed for tenant={}", tenantId, e);
-            throw new BizException(AppError.internal("Failed to create API key").withDetails(e.getMessage()));
+            throw new BizException(AppError.of(AuthCode.AUTH_KEY_CREATE_FAILED, 500).withDetails(e.getMessage()));
         }
 
         return ResponseEntity.status(201).body(TenantAPIKeyCreateResponse.of(
@@ -167,7 +168,7 @@ public class TenantAPIKeyController {
             return ResponseEntity.ok(TenantAPIKeyProjections.from(updated));
         } catch (RuntimeException e) {
             // 任何服务层错误都落到 404（含 TenantAPIKeyNotFoundException）
-            throw new BizException(AppError.notFound("API key not found"));
+            throw BizException.of(AuthCode.AUTH_KEY_NOT_FOUND, 404);
         }
     }
 
@@ -182,7 +183,7 @@ public class TenantAPIKeyController {
         try {
             apiKeyService.revoke(tenantId, keyId);
         } catch (TenantAPIKeyNotFoundException e) {
-            throw new BizException(AppError.notFound("API key not found"));
+            throw BizException.of(AuthCode.AUTH_KEY_NOT_FOUND, 404);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -195,7 +196,7 @@ public class TenantAPIKeyController {
     private static long parseWorkspaceIdOrBadRequest(String raw) {
         Long parsed = parseUint(raw);
         if (parsed == null) {
-            throw new BizException(AppError.badRequest("Invalid workspace ID"));
+            throw BizException.of(AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400);
         }
         return parsed;
     }
@@ -204,7 +205,7 @@ public class TenantAPIKeyController {
     private static long parseKeyIdOrBadRequest(String raw) {
         Long parsed = parseUint(raw);
         if (parsed == null || parsed == 0L) {
-            throw new BizException(AppError.badRequest("Invalid API key ID"));
+            throw BizException.of(AuthCode.AUTH_KEY_INVALID_ID, 400);
         }
         return parsed;
     }
@@ -242,7 +243,7 @@ public class TenantAPIKeyController {
     }
 
     private static BizException invalidRequestData(String details) {
-        return new BizException(AppError.validation("Invalid request data").withDetails(details));
+        return new BizException(AppError.of(AuthCode.AUTH_KEY_PARAMS_INVALID, 400).withDetails(details));
     }
 
     /**

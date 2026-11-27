@@ -1,5 +1,6 @@
 package com.ragagent.auth.service;
 
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.domain.TenantInvitation;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
@@ -8,7 +9,6 @@ import com.ragagent.auth.dto.TenantInvitationResponse;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.tenant.TenantRole;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -51,9 +51,7 @@ public class TenantInvitationReadService {
             try {
                 userService.updateUser(user);
             } catch (RuntimeException e) {
-                throw new BizException(AppError.internal(
-                        "member added but default workspace update failed")
-                        .withDetails(e.getMessage()));
+                throw new BizException(AppError.of(TenantCode.INVITE_DEFAULT_WS_MEMBER, 500).withDetails(e.getMessage()));
             }
         }
         return r;
@@ -66,9 +64,7 @@ public class TenantInvitationReadService {
             try {
                 userService.updateUser(user);
             } catch (RuntimeException e) {
-                throw new BizException(AppError.internal(
-                        "invitation accepted but default workspace update failed")
-                        .withDetails(e.getMessage()));
+                throw new BizException(AppError.of(TenantCode.INVITE_DEFAULT_WS_ACCEPT, 500).withDetails(e.getMessage()));
             }
         }
     }
@@ -97,8 +93,7 @@ public class TenantInvitationReadService {
             return new InvitationLookupView(
                     inv.getTenantId(), inv.getRole(), inv.getExpiresAt());
         } catch (TenantRbacException e) {
-            throw new BizException(new AppError(ErrorCode.NOT_FOUND.value(),
-                    "invitation link is invalid or has been revoked", null, 410));
+            throw new BizException(AppError.of(TenantCode.INVITE_LINK_GONE, 410));
         }
     }
 
@@ -126,8 +121,7 @@ public class TenantInvitationReadService {
             if (e.kind() == TenantRbacException.Kind.API_KEY_CANNOT_ASSIGN_OWNER) {
                 throw e.asForbidden();
             }
-            throw new BizException(AppError.internal("failed to create share link")
-                    .withDetails(e.getMessage()));
+            throw new BizException(AppError.of(TenantCode.SHARE_LINK_FAILED, 500).withDetails(e.getMessage()));
         }
         return projectInvitationWithLink(inv, hydrateUsers(List.of(inv)), null);
     }

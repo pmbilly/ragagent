@@ -1,5 +1,5 @@
 {
   "code": 1003,
-  "message": "invitation link is invalid or has been revoked",
-  "data": null
+  "data": null,
+  "message": "invitation link is invalid or has been revoked"
 }

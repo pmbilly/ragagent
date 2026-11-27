@@ -37,7 +37,8 @@ class TenantAPIKeyValidatorTest {
         assertThatThrownBy(() -> TenantAPIKeyValidator.validate(
                 req("integration", false, null), 1L, LOOKUP))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("capabilities are required for scoped API keys");
+                .extracting(e -> ((com.ragagent.framework.error.BizException) e).appError().businessCode())
+                .isEqualTo(com.ragagent.auth.api.AuthCode.AUTH_KEY_CAPABILITIES_REQUIRED.code());
     }
 
     @Test
@@ -58,7 +59,8 @@ class TenantAPIKeyValidatorTest {
         assertThatThrownBy(() -> TenantAPIKeyValidator.validate(
                 req("   ", true, null), 1L, LOOKUP))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("name is required");
+                .extracting(e -> ((com.ragagent.framework.error.BizException) e).appError().businessCode())
+                .isEqualTo(com.ragagent.auth.api.AuthCode.AUTH_KEY_NAME_REQUIRED.code());
     }
 
     @Test
@@ -68,8 +70,9 @@ class TenantAPIKeyValidatorTest {
                 () -> TenantAPIKeyValidator.validate(
                         req("x", false, List.of("chat", "bogus")), 1L, LOOKUP));
         assertThat(e).isNotNull();
-        assertThat(e.appError().message()).isEqualTo("capabilities contains an unknown capability");
-        assertThat(e.appError().code()).isEqualTo(1010); // ErrValidation
+        assertThat(e.appError().businessCode())
+                .isEqualTo(com.ragagent.auth.api.AuthCode.AUTH_KEY_CAPABILITY_UNKNOWN.code());
+        assertThat(e.appError().code()).isEqualTo(1010); // 迁移期对外码
         assertThat(e.appError().httpCode()).isEqualTo(400);
     }
 
@@ -79,8 +82,8 @@ class TenantAPIKeyValidatorTest {
         BizException e = (BizException) org.assertj.core.api.Assertions.catchThrowable(
                 () -> TenantAPIKeyValidator.validate(req("x", false, List.of("bogus")), 1L, LOOKUP));
         assertThat(e).isNotNull();
-        assertThat(e.appError().message())
-                .isEqualTo("capabilities are required for scoped API keys");
+        assertThat(e.appError().businessCode())
+                .isEqualTo(com.ragagent.auth.api.AuthCode.AUTH_KEY_CAPABILITIES_REQUIRED.code());
     }
 
     /**
@@ -99,14 +102,14 @@ class TenantAPIKeyValidatorTest {
         BizException crossTenant = (BizException) org.assertj.core.api.Assertions.catchThrowable(
                 () -> TenantAPIKeyValidator.validateKnowledgeBaseIds(42L, List.of("kb-other"), lookup));
         assertThat(crossTenant.appError().httpCode()).isEqualTo(403);
-        assertThat(crossTenant.appError().message())
-                .isEqualTo("knowledgeBaseIds contains a knowledge base outside this workspace");
+        assertThat(crossTenant.appError().businessCode())
+                .isEqualTo(com.ragagent.auth.api.AuthCode.AUTH_KEY_KB_OUTSIDE.code());
 
         BizException missing = (BizException) org.assertj.core.api.Assertions.catchThrowable(
                 () -> TenantAPIKeyValidator.validateKnowledgeBaseIds(42L, List.of("kb-missing"), lookup));
         assertThat(missing.appError().httpCode()).isEqualTo(400);
-        assertThat(missing.appError().message())
-                .isEqualTo("knowledgeBaseIds contains an unknown knowledge base");
+        assertThat(missing.appError().businessCode())
+                .isEqualTo(com.ragagent.auth.api.AuthCode.AUTH_KEY_KB_UNKNOWN.code());
     }
 
     @Test

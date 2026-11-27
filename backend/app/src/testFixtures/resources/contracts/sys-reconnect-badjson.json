@@ -1,1 +1,1 @@
-{"error":{"code":1000,"message":"请提供 addr 参数","details":null}}
+{"error":{"code":1000,"message":"Invalid request parameters","details":"Malformed request body"}}

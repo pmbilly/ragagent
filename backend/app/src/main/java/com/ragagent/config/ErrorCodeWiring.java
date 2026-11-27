@@ -1,6 +1,8 @@
 package com.ragagent.config;
 
 import com.ragagent.auth.api.AuthCode;
+import com.ragagent.auth.api.SystemCode;
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorResponseCodeMapper;
@@ -21,6 +23,10 @@ public class ErrorCodeWiring {
 
     public ErrorCodeWiring() {
         CodeCache.register(AuthCode.class, AuthCode.values());
+        CodeCache.register(TenantCode.class, TenantCode.values());
+        ErrorResponseCodeMapper.registerAll(TenantCode.values(), c -> ((TenantCode) c).legacyResponseCode());
+        CodeCache.register(SystemCode.class, SystemCode.values());
+        ErrorResponseCodeMapper.registerAll(SystemCode.values(), c -> ((SystemCode) c).legacyResponseCode());
         ErrorResponseCodeMapper.registerAll(AuthCode.values(), c -> ((AuthCode) c).legacyResponseCode());
         CodeCache.register(CustomerCode.class, CustomerCode.values());
         ErrorResponseCodeMapper.registerAll(CustomerCode.values(),

@@ -270,7 +270,7 @@ class SystemContractTest {
         MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/system/parser-engines/check"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals("{\"code\":1000,\"data\":\"请求体格式不正确\",\"message\":\"请求参数不合法\"}", raw(r));
+        assertEquals("{\"code\":1000,\"data\":\"Malformed request body\",\"message\":\"Invalid request parameters\"}", raw(r));
     }
 
     /** viewer 打 check → 403（Admin 门）。 */
@@ -287,17 +287,17 @@ class SystemContractTest {
         MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin, "{}"))
                 .andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"请提供 addr 参数\"}", raw(r));
+        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"addr parameter is required\"}", raw(r));
 
         MvcResult b = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin,
                 "{\"addr\":\"   \"}")).andReturn();
         assertEquals(400, b.getResponse().getStatus(), raw(b));
-        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"addr 不能为空\"}", raw(b));
+        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"addr must not be blank\"}", raw(b));
 
         MvcResult j = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, j.getResponse().getStatus(), raw(j));
-        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"请提供 addr 参数\"}", raw(j));
+        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"addr parameter is required\"}", raw(j));
 
         MvcResult s = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin,
                 "{\"addr\":\"http://169.254.169.254:50051\"}")).andReturn();

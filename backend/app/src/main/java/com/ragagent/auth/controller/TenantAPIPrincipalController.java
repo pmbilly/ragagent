@@ -2,6 +2,7 @@ package com.ragagent.auth.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.APIPrincipalConfigRespVo;
 import com.ragagent.auth.controller.vo.APIPrincipalTestTokenRespVo;
@@ -93,7 +94,7 @@ public class TenantAPIPrincipalController {
             case APIPrincipalConfig.MODE_SIGNED_TOKEN:
                 break;
             default:
-                throw new BizException(AppError.validation("mode must be tenant, direct_header, or signed_token"));
+                throw BizException.of(AuthCode.AUTH_PRINCIPAL_MODE_INVALID, 400);
         }
 
         TenantRowView tenant = loadTenant(tenantId);
@@ -115,7 +116,7 @@ public class TenantAPIPrincipalController {
         cfg.hmacSecret = hmacSecret;
         if (APIPrincipalConfig.MODE_SIGNED_TOKEN.equals(cfg.mode)
                 && (cfg.hmacSecret == null || cfg.hmacSecret.trim().isEmpty())) {
-            throw new BizException(AppError.validation("hmac_secret is required for signed_token mode"));
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400);
         }
         tenant.setApiPrincipalConfigValue(cfg);
 
@@ -136,11 +137,11 @@ public class TenantAPIPrincipalController {
         TenantRowView tenant = loadTenant(tenantId);
         APIPrincipalConfig cfg = tenant.apiPrincipalConfigValue();
         if (cfg == null || !APIPrincipalConfig.MODE_SIGNED_TOKEN.equals(cfg.mode)) {
-            throw new BizException(AppError.validation("signed_token mode is required"));
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_MODE_REQUIRED, 400);
         }
         String secret = cfg.hmacSecret == null ? "" : cfg.hmacSecret.trim();
         if (secret.isEmpty()) {
-            throw new BizException(AppError.validation("hmac_secret is required for signed_token mode"));
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400);
         }
 
         Duration ttl = DEFAULT_TEST_TOKEN_TTL;
@@ -148,7 +149,7 @@ public class TenantAPIPrincipalController {
             ttl = Duration.ofSeconds(req.expiresInSeconds());
         }
         if (ttl.isZero() || ttl.isNegative() || ttl.compareTo(MAX_TEST_TOKEN_TTL) > 0) {
-            throw new BizException(AppError.validation("expires_in_seconds must be between 1 and 3600"));
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_EXPIRY_RANGE, 400);
         }
 
         Instant now = Instant.now();
@@ -168,7 +169,7 @@ public class TenantAPIPrincipalController {
                     .compact();
         } catch (RuntimeException e) {
             // jjwt 对 <256bit 密钥抛 WeakKeyException——实现边界，见类注释
-            throw new BizException(AppError.internal("Failed to create API principal test token")
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_TEST_FAILED, 500)
                     .withDetails(e.getMessage()));
         }
 
@@ -215,8 +216,8 @@ public class TenantAPIPrincipalController {
         if (problem != null) {
             // details 塞完整异常消息，保留 "error code: 1010,
             // error message: …" 双前缀原文（wire 契约形态）
-            String doublePrefixed = new BizException(AppError.validation(problem)).getMessage();
-            throw new BizException(AppError.validation("external_user_id is invalid").withDetails(doublePrefixed));
+            String doublePrefixed = "error code: 1010, error message: " + problem;
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_EXT_USER_INVALID, 400).withDetails(doublePrefixed));
         }
     }
 
@@ -224,7 +225,7 @@ public class TenantAPIPrincipalController {
         TenantRowView tenant = tenantService.getTenantById(tenantId);
         if (tenant == null) {
             // 租户不存在（底层 record not found）非业务错误 → 500 + 原文 details
-            throw new BizException(AppError.internal("Failed to load workspace").withDetails("record not found"));
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_WS_LOAD_FAILED, 500).withDetails("record not found"));
         }
         return tenant;
     }
@@ -239,33 +240,33 @@ public class TenantAPIPrincipalController {
             // fall through
         }
         // 不可达兜底：PathTenantMatch 在 handler 之前以同码 1010 拒绝
-        throw new BizException(AppError.badRequest("Invalid workspace ID"));
+        throw BizException.of(AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400);
     }
 
     private static APIPrincipalConfigRequest bindRequest(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.validation("Invalid request data")
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
                     .withDetails(JsonBodyErrors.EMPTY_BODY));
         }
         try {
             JsonNode node = MAPPER.readTree(rawBody);
             return MAPPER.treeToValue(node, APIPrincipalConfigRequest.class);
         } catch (Exception e) {
-            throw new BizException(AppError.validation("Invalid request data")
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
                     .withDetails(e.getMessage()));
         }
     }
 
     private static APIPrincipalTestTokenRequest bindTestTokenRequest(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.validation("Invalid request data")
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
                     .withDetails(JsonBodyErrors.EMPTY_BODY));
         }
         try {
             JsonNode node = MAPPER.readTree(rawBody);
             return MAPPER.treeToValue(node, APIPrincipalTestTokenRequest.class);
         } catch (Exception e) {
-            throw new BizException(AppError.validation("Invalid request data")
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
                     .withDetails(e.getMessage()));
         }
     }

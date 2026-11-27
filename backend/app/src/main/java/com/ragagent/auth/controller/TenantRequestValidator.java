@@ -3,6 +3,7 @@ package com.ragagent.auth.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.framework.web.JsonBodyErrors;
@@ -33,14 +34,14 @@ final class TenantRequestValidator {
      * legacy 文案（标准 Jackson 消息）。body 是 JSON null 字面量时
      * 不报错——Jackson readValue 返回 null，调用方按零值处理。
      */
-    static <T> T bindBody(String rawBody, Class<T> type, String message) {
+    static <T> T bindBody(String rawBody, Class<T> type, DomainCode code) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw invalidParams(message, JsonBodyErrors.EMPTY_BODY);
+            throw invalidParams(code, JsonBodyErrors.EMPTY_BODY);
         }
         try {
             return MAPPER.readValue(rawBody, type);
         } catch (Exception e) {
-            throw invalidParams(message, e.getMessage());
+            throw invalidParams(code, e.getMessage());
         }
     }
 
@@ -49,8 +50,8 @@ final class TenantRequestValidator {
     }
 
     /** 校验失败：400 + details 原文。 */
-    static BizException invalidParams(String message, String details) {
-        return new BizException(AppError.validation(message).withDetails(details));
+    static BizException invalidParams(DomainCode code, String details) {
+        return new BizException(AppError.of(code, 400).withDetails(details));
     }
 
     /** 去除首尾 Unicode 空白（null → 空串）。 */

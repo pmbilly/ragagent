@@ -4,11 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.DocReaderAdminPort;
 import com.ragagent.auth.api.ParserEngineCatalogPort;
 import com.ragagent.auth.api.ParserEngineConfig;
+import com.ragagent.auth.api.SystemCode;
 import com.ragagent.auth.system.dto.SystemDtos;
 import com.ragagent.auth.system.service.DeploymentCapabilitiesHolder;
 import com.ragagent.auth.system.service.SystemInfoService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantConfigLookup;
@@ -19,6 +22,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +50,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/system")
 @Tag(name = "System")
 public class SystemController {
+
+    private static final Logger log = LoggerFactory.getLogger(SystemController.class);
 
     private final SystemInfoService infoService;
     private final ParserEngineCatalogPort parserEngines;
@@ -126,7 +133,8 @@ public class SystemController {
             @RequestBody(required = false) String rawBody) {
         JsonNode body = parseBody(rawBody);
         if (body == null) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("请求体格式不正确"));
+            throw new BizException(AppError.of(SystemCode.BIND_INVALID, 400)
+                    .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED)));
         }
         Map<String, String> overrides = overridesFromBody(body);
         return ResponseEntity.ok(engineListBody(overrides));
@@ -140,24 +148,26 @@ public class SystemController {
         JsonNode body = parseBody(rawBody);
         String addr = body == null || !body.has("addr") ? null : body.path("addr").asText(null);
         if (addr == null) {
-            throw new BizException(AppError.badRequest("请提供 addr 参数"));
+            throw BizException.of(SystemCode.ADDR_REQUIRED, 400);
         }
         addr = addr.trim();
         if (addr.isEmpty()) {
-            throw new BizException(AppError.badRequest("addr 不能为空"));
+            throw BizException.of(SystemCode.ADDR_BLANK, 400);
         }
         // SSRF 校验（DocReader 地址）
         try {
             ssrfGuard.validateURLForSSRF(addr);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.badRequest(
-                    ssrfGuard.formatSSRFError("DocReader 地址", addr, e)));
+            log.warn("DocReader SSRF validation failed for {}", addr, e);
+            throw BizException.of(SystemCode.DOCREADER_SSRF, 400);
         }
         try {
             docReader.reconnect(addr);
         } catch (RuntimeException e) {
             // 下游 docreader 不可达：503（错误语义化）
-            throw new BizException(AppError.serviceUnavailable("连接失败: " + e.getMessage()));
+            // 下游 docreader 不可达：503（错误语义化）；上游原文进日志
+            log.warn("DocReader reconnect failed", e);
+            throw BizException.of(SystemCode.DOCREADER_UNREACHABLE, 503);
         }
         List<DocReaderAdminPort.RemoteEngineView> engines = parserEngines.listAll(
                 true, engineOverrides(),

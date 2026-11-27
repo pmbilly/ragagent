@@ -108,7 +108,45 @@ public enum AuthCode implements DomainCode {
     /** 409 邮箱与用户名指向冲突的已有身份。 */
     ADMIN_IDENTITY_CONFLICT(1001003047, 409, ErrorCode.CONFLICT.value()),
     /** 400 切换工作区请求不合法。 */
-    WORKSPACE_SWITCH_PARAMS_INVALID(1001003048, 400, ErrorCode.VALIDATION.value());
+    WORKSPACE_SWITCH_PARAMS_INVALID(1001003048, 400, ErrorCode.VALIDATION.value()),
+    /** 400 expiresAtUnix must be in the future */
+    AUTH_KEY_EXPIRY_FUTURE(1001003049, 400, 1010),
+    /** 500 Failed to create API key */
+    AUTH_KEY_CREATE_FAILED(1001003050, 500, 1007),
+    /** 404 API key not found */
+    AUTH_KEY_NOT_FOUND(1001003051, 404, 1003),
+    /** 400 Invalid workspace ID */
+    AUTH_KEY_INVALID_WORKSPACE(1001003052, 400, 1000),
+    /** 400 Invalid API key ID */
+    AUTH_KEY_INVALID_ID(1001003053, 400, 1000),
+    /** 400 Invalid request data */
+    AUTH_KEY_PARAMS_INVALID(1001003054, 400, 1010),
+    /** 400 name is required */
+    AUTH_KEY_NAME_REQUIRED(1001003055, 400, 1010),
+    /** 400 capabilities are required for scoped API keys */
+    AUTH_KEY_CAPABILITIES_REQUIRED(1001003056, 400, 1010),
+    /** 400 capabilities contains an unknown capability */
+    AUTH_KEY_CAPABILITY_UNKNOWN(1001003057, 400, 1010),
+    /** 400 knowledgeBaseIds contains an unknown knowledge base */
+    AUTH_KEY_KB_UNKNOWN(1001003058, 400, 1010),
+    /** 403 knowledgeBaseIds contains a knowledge base outside this workspace */
+    AUTH_KEY_KB_OUTSIDE(1001003059, 403, 1002),
+    /** 400 mode must be tenant, direct_header, or signed_token */
+    AUTH_PRINCIPAL_MODE_INVALID(1001003060, 400, 1010),
+    /** 400 hmac_secret is required for signed_token mode */
+    AUTH_PRINCIPAL_HMAC_REQUIRED(1001003061, 400, 1010),
+    /** 400 signed_token mode is required */
+    AUTH_PRINCIPAL_MODE_REQUIRED(1001003062, 400, 1010),
+    /** 400 expires_in_seconds must be between 1 and 3600 */
+    AUTH_PRINCIPAL_EXPIRY_RANGE(1001003063, 400, 1010),
+    /** 500 Failed to create API principal test token */
+    AUTH_PRINCIPAL_TEST_FAILED(1001003064, 500, 1007),
+    /** 400 external_user_id is invalid */
+    AUTH_PRINCIPAL_EXT_USER_INVALID(1001003065, 400, 1010),
+    /** 500 Failed to load workspace */
+    AUTH_PRINCIPAL_WS_LOAD_FAILED(1001003066, 500, 1007),
+    /** 400 Invalid request data */
+    AUTH_PRINCIPAL_PARAMS_INVALID(1001003067, 400, 1010);
 
     private final int code;
     private final int httpStatus;

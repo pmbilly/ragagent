@@ -1,8 +1,8 @@
 package com.ragagent.auth.apikey.service;
 
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.apikey.dto.TenantAPIKeyRequest;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.APIKeyCapability;
 import java.util.List;
@@ -52,15 +52,14 @@ public final class TenantAPIKeyValidator {
     public static void validate(TenantAPIKeyRequest req, long tenantId, KnowledgeBaseLookup lookup) {
         String name = req.name();
         if (name == null || name.trim().isEmpty()) {
-            throw new BizException(AppError.validation("name is required"));
+            throw BizException.of(AuthCode.AUTH_KEY_NAME_REQUIRED, 400);
         }
         if (req.fullAccess()) {
             return;
         }
         List<String> caps = APIKeyCapability.normalizeAll(req.capabilities());
         if (caps.isEmpty()) {
-            throw new BizException(
-                    AppError.validation("capabilities are required for scoped API keys"));
+            throw BizException.of(AuthCode.AUTH_KEY_CAPABILITIES_REQUIRED, 400);
         }
         if (req.capabilities() != null) {
             for (String cap : req.capabilities()) {
@@ -68,8 +67,7 @@ public final class TenantAPIKeyValidator {
                     continue;
                 }
                 if (APIKeyCapability.normalize(cap) == null) {
-                    throw new BizException(
-                            AppError.validation("capabilities contains an unknown capability"));
+                    throw BizException.of(AuthCode.AUTH_KEY_CAPABILITY_UNKNOWN, 400);
                 }
             }
         }
@@ -92,12 +90,10 @@ public final class TenantAPIKeyValidator {
             }
             Long ownerTenantId = lookup.tenantIdOf(trimmed);
             if (ownerTenantId == null) {
-                throw new BizException(AppError.validation(
-                        "knowledgeBaseIds contains an unknown knowledge base"));
+                throw BizException.of(AuthCode.AUTH_KEY_KB_UNKNOWN, 400);
             }
             if (ownerTenantId != tenantId) {
-                throw new BizException(AppError.forbidden(
-                        "knowledgeBaseIds contains a knowledge base outside this workspace"));
+                throw BizException.of(AuthCode.AUTH_KEY_KB_OUTSIDE, 403);
             }
         }
     }

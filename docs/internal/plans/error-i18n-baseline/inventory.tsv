@@ -44,18 +44,18 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.ja
 app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	157	of	AuthCode.ADMIN_LAST_ADMIN_REVOKE_DENIED, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	226	of	PasswordPolicy.ERR_PASSWORD_POLICY.equals(policyError) ? AuthCode.ADMIN_PASSWORD_POLICY_BASE : AuthCode.ADMIN_PASSWORD_POLICY_COMPLEX, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	240	of	AuthCode.ADMIN_IDENTITY_CONFLICT, 409
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	115	literal	AppError.validation("expiresAtUnix must be in the future")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	127	literal	AppError.internal("Failed to create API key").withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	170	literal	AppError.notFound("API key not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	185	literal	AppError.notFound("API key not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	198	literal	AppError.badRequest("Invalid workspace ID")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	207	literal	AppError.badRequest("Invalid API key ID")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	245	literal	AppError.validation("Invalid request data").withDetails(details)
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	55	literal	AppError.validation("name is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	62	literal	AppError.validation("capabilities are required for scoped API keys")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	71	literal	AppError.validation("capabilities contains an unknown capability")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	95	literal	AppError.validation( "knowledgeBaseIds contains an unknown knowledge base")
-app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	99	literal	AppError.forbidden( "knowledgeBaseIds contains a knowledge base outside this workspace")
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	116	of	AuthCode.AUTH_KEY_EXPIRY_FUTURE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	128	of	AppError.of(AuthCode.AUTH_KEY_CREATE_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	171	of	AuthCode.AUTH_KEY_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	186	of	AuthCode.AUTH_KEY_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	199	of	AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	208	of	AuthCode.AUTH_KEY_INVALID_ID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	246	of	AppError.of(AuthCode.AUTH_KEY_PARAMS_INVALID, 400).withDetails(details)
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	55	of	AuthCode.AUTH_KEY_NAME_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	62	of	AuthCode.AUTH_KEY_CAPABILITIES_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	70	of	AuthCode.AUTH_KEY_CAPABILITY_UNKNOWN, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	93	of	AuthCode.AUTH_KEY_KB_UNKNOWN, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	96	of	AuthCode.AUTH_KEY_KB_OUTSIDE, 403
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	165	expression	AppError.of(reasonCode(result.reason()), AuthCode.LOGIN_INVALID_CREDENTIALS.httpStatus())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	178	of	AuthCode.REGISTER_INVITE_ONLY, AuthCode.REGISTER_INVITE_ONLY.httpStatus()
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	224	of	AuthCode.AUTO_SETUP_NOT_LITE, AuthCode.AUTO_SETUP_NOT_LITE.httpStatus()
@@ -86,126 +86,131 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionContr
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	107	of	AppError.of(AuthCode.TOKEN_REFRESH_FAILED, 401).withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	176	of	AuthCode.NOT_AUTHENTICATED, 401
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	178	of	AppError.of(AuthCode.WORKSPACE_SWITCH_FAILED, 403).withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	96	literal	AppError.validation("mode must be tenant, direct_header, or signed_token")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	118	literal	AppError.validation("hmac_secret is required for signed_token mode")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	139	literal	AppError.validation("signed_token mode is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	143	literal	AppError.validation("hmac_secret is required for signed_token mode")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	151	literal	AppError.validation("expires_in_seconds must be between 1 and 3600")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	171	literal	AppError.internal("Failed to create API principal test token") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	218	expression	AppError.validation(problem)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	219	literal	AppError.validation("external_user_id is invalid").withDetails(doublePrefixed)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	227	literal	AppError.internal("Failed to load workspace").withDetails("record not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	242	literal	AppError.badRequest("Invalid workspace ID")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	247	literal	AppError.validation("Invalid request data") .withDetails(JsonBodyErrors.EMPTY_BODY)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	254	literal	AppError.validation("Invalid request data") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	261	literal	AppError.validation("Invalid request data") .withDetails(JsonBodyErrors.EMPTY_BODY)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	268	literal	AppError.validation("Invalid request data") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	71	literal	AppError.badRequest("unsupported key")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	81	expression	AppError.ofHttpStatus(405, "storage config is managed by /api/v1/storage-backends")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	86	literal	AppError.badRequest("unsupported key")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	103	literal	AppError.forbidden("integration configuration requires admin access")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	123	literal	AppError.badRequest("Workspace is empty")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	152	expression	AppError.internal(message).withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	172	literal	AppError.badRequest("max_results must be between 1 and 50")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	233	concat	AppError.validation( field + " failed SSRF validation: " + e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	282	literal	AppError.internal("Failed to create chat history knowledge base") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	312	literal	AppError.badRequest("vectorThreshold must be between 0 and 1")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	315	literal	AppError.badRequest("keywordThreshold must be between 0 and 1")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	318	literal	AppError.badRequest("rerankThreshold must be between -10 and 10")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	321	literal	AppError.badRequest("embeddingTopK must be between 0 and 200")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	324	literal	AppError.badRequest("rerankTopK must be between 0 and 200")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	358	literal	AppError.badRequest("writeMode must be explicit_only or auto")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	361	literal	AppError.badRequest("maxItems must be between 0 and 2000")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	365	concat	AppError.badRequest( "extractDelaySeconds must be between 0 and " + MemoryConfig.MAX_EXTRACT_DELAY_SECONDS)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	370	concat	AppError.badRequest( "extractMinIntervalSeconds must be between 0 and " + MemoryConfig.MAX_EXTRACT_MIN_INTERVAL_SECONDS)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	375	literal	AppError.badRequest("embeddingModelId is too long")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	380	concat	AppError.badRequest( "interestThreshold must be between 1 and " + MemoryConfig.MAX_MEMORY_INTEREST_THRESHOLD)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	385	concat	AppError.badRequest( "extractInstructions must be at most " + MemoryConfig.MAX_EXTRACT_INSTRUCTIONS_RUNES + " characters")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	71	literal	AppError.unauthorized("authentication required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	82	of	new AppError( ErrorCode.TENANT_CREATION_DISABLED.value(), "self-service workspace creation is disabled; join a workspace by invitation", null, 403)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	138	literal	AppError.internal("Failed to create workspace") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	143	literal	AppError.internal("Failed to create workspace") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	153	literal	AppError.internal("Failed to finalise workspace ownership") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	182	literal	AppError.internal("Failed to finalise default workspace") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	255	literal	AppError.tooManyRequests( "reached self-service workspace quota; contact an administrator to raise the limit")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	110	literal	AppError.validation("invalid request body") .withDetails(RequestFields.message("Email", "email"))
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	115	literal	AppError.validation("role must be one of owner/admin/contributor/viewer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	121	literal	AppError.notFound( "user with this email is not registered; ask them to sign up first")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	143	literal	AppError.internal("failed to create invitation") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	159	literal	AppError.notFound("invitation not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	162	literal	AppError.notFound("invitation not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	170	literal	AppError.internal("failed to revoke invitation") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	186	literal	AppError.validation("role must be one of owner/admin/contributor/viewer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	264	literal	AppError.validation("token is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	278	of	new AppError( ErrorCode.NOT_FOUND.value(), "invitation link is invalid or has been revoked", null, 410)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	282	literal	AppError.internal("failed to accept invitation") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	293	literal	AppError.notFound("invitation not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	300	expression	AppError.internal(internalMessage).withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	314	literal	AppError.validation("token is required") .withDetails(RequestFields.message("Token", "required"))
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	43	literal	AppError.unauthorized("Authentication required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	75	literal	AppError.validation("name cannot be blank")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	88	literal	AppError.internal("Failed to update workspace") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	165	literal	AppError.internal("Failed to delete workspace") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	175	expression	AppError.internal(message).withDetails("record not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	85	literal	AppError.validation("invalid request body") .withDetails(RequestFields.message("Email", "email"))
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	91	literal	AppError.validation("role must be one of owner/admin/contributor/viewer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	109	literal	AppError.validation("user_id is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	115	literal	AppError.validation("role must be one of owner/admin/contributor/viewer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	122	literal	AppError.notFound("membership not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	128	literal	AppError.internal("failed to update member role") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	143	literal	AppError.validation("user_id is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	149	literal	AppError.notFound("membership not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	153	literal	AppError.internal("failed to remove member") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	171	literal	AppError.notFound("you are not a member of this workspace")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	175	literal	AppError.internal("failed to leave workspace") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	189	literal	AppError.validation("workspace id is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	198	literal	AppError.validation("workspace id must be a positive integer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	206	literal	AppError.validation("invitation id is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	215	literal	AppError.validation("invitation id must be a positive integer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	236	literal	AppError.validation("page must be a positive integer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	248	literal	AppError.validation("page_size must be between 1 and 100")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	280	literal	AppError.validation("invalid request body") .withDetails(JsonBodyErrors.EMPTY_BODY)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	286	literal	AppError.validation("invalid request body") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	306	literal	AppError.validation("invalid request body") .withDetails(String.join("\n", lines))
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	324	literal	AppError.unauthorized("caller user id missing from context")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantRequestValidator.java	53	expression	AppError.validation(message).withDetails(details)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	97	of	AuthCode.AUTH_PRINCIPAL_MODE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	119	of	AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	140	of	AuthCode.AUTH_PRINCIPAL_MODE_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	144	of	AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	152	of	AuthCode.AUTH_PRINCIPAL_EXPIRY_RANGE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	172	of	AppError.of(AuthCode.AUTH_PRINCIPAL_TEST_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	219	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	220	of	AppError.of(AuthCode.AUTH_PRINCIPAL_EXT_USER_INVALID, 400).withDetails(doublePrefixed)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	228	of	AppError.of(AuthCode.AUTH_PRINCIPAL_WS_LOAD_FAILED, 500).withDetails("record not found")
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	243	of	AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	248	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(JsonBodyErrors.EMPTY_BODY)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	255	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	262	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(JsonBodyErrors.EMPTY_BODY)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	269	of	AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	77	of	TenantCode.CONFIG_KEY_UNSUPPORTED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	87	of	TenantCode.CONFIG_STORAGE_METHOD, 405
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	91	of	TenantCode.CONFIG_KEY_UNSUPPORTED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	108	of	TenantCode.CONFIG_ADMIN_REQUIRED, 403
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	128	of	TenantCode.CONTEXT_EMPTY, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	157	expression	AppError.of(code, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	177	of	TenantCode.CONFIG_MAX_RESULTS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	239	of	TenantCode.CONFIG_SSRF, 400, field
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	287	of	AppError.of(TenantCode.CONFIG_CHAT_KB_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	317	of	TenantCode.CONFIG_VECTOR_THRESHOLD, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	320	of	TenantCode.CONFIG_KEYWORD_THRESHOLD, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	323	of	TenantCode.CONFIG_RERANK_THRESHOLD, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	326	of	TenantCode.CONFIG_EMBEDDING_TOPK, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	329	of	TenantCode.CONFIG_RERANK_TOPK, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	363	of	TenantCode.CONFIG_WRITE_MODE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	366	of	TenantCode.CONFIG_MAX_ITEMS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	370	of	TenantCode.CONFIG_EXTRACT_DELAY, 400, MemoryConfig.MAX_EXTRACT_DELAY_SECONDS
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	374	of	TenantCode.CONFIG_EXTRACT_INTERVAL, 400, MemoryConfig.MAX_EXTRACT_MIN_INTERVAL_SECONDS
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	378	of	TenantCode.CONFIG_EMBEDDING_MODEL_LONG, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	383	of	TenantCode.CONFIG_INTEREST_THRESHOLD, 400, MemoryConfig.MAX_MEMORY_INTEREST_THRESHOLD
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	387	of	TenantCode.CONFIG_EXTRACT_INSTRUCTIONS, 400, MemoryConfig.MAX_EXTRACT_INSTRUCTIONS_RUNES
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	72	of	TenantCode.CREATE_AUTH_REQUIRED, 401
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	83	of	new AppError( ErrorCode.TENANT_CREATION_DISABLED.value(), "self-service workspace creation is disabled; join a workspace by invitation", null, 403)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	139	of	AppError.of(TenantCode.CREATE_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	143	of	AppError.of(TenantCode.CREATE_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	152	of	AppError.of(TenantCode.CREATE_OWNERSHIP_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	180	of	AppError.of(TenantCode.DEFAULT_WS_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	252	of	TenantCode.QUOTA_EXCEEDED, 429
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	110	of	AppError.of(TenantCode.MEMBER_BIND_INVALID, 400) .withDetails(RequestFields.message("Email", "email"))
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	115	of	TenantCode.ROLE_VALUE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	121	of	TenantCode.USER_NOT_REGISTERED, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	142	of	AppError.of(TenantCode.INVITE_CREATE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	158	of	TenantCode.INVITATION_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	161	of	TenantCode.INVITATION_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	169	of	AppError.of(TenantCode.INVITE_REVOKE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	185	of	TenantCode.ROLE_VALUE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	263	of	TenantCode.TOKEN_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	277	of	TenantCode.INVITE_LINK_GONE, 410
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	279	of	AppError.of(TenantCode.INVITE_ACCEPT_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	290	of	TenantCode.INVITATION_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	297	of	AppError.of(TenantCode.INVITE_ACCEPT_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	311	of	AppError.of(TenantCode.TOKEN_REQUIRED, 400) .withDetails(RequestFields.message("Token", "required"))
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	45	of	TenantCode.MANAGE_AUTH_REQUIRED, 401
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	77	of	TenantCode.NAME_BLANK, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	90	of	AppError.of(TenantCode.UPDATE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	167	of	AppError.of(TenantCode.DELETE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantManagementService.java	182	expression	AppError.of(code, 500).withDetails("record not found")
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	86	of	AppError.of(TenantCode.MEMBER_BIND_INVALID, 400) .withDetails(RequestFields.message("Email", "email"))
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	92	of	TenantCode.ROLE_VALUE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	110	of	TenantCode.USER_ID_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	116	of	TenantCode.ROLE_VALUE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	123	of	TenantCode.MEMBERSHIP_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	129	of	AppError.of(TenantCode.MEMBER_UPDATE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	144	of	TenantCode.USER_ID_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	150	of	TenantCode.MEMBERSHIP_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	154	of	AppError.of(TenantCode.MEMBER_REMOVE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	172	of	TenantCode.NOT_MEMBER, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	176	of	AppError.of(TenantCode.LEAVE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	190	of	TenantCode.WORKSPACE_ID_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	199	of	TenantCode.WORKSPACE_ID_POSITIVE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	207	of	TenantCode.INVITATION_ID_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	216	of	TenantCode.INVITATION_ID_POSITIVE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	237	of	TenantCode.PAGE_POSITIVE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	249	of	TenantCode.PAGE_SIZE_RANGE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	281	of	AppError.of(TenantCode.MEMBER_BIND_INVALID, 400) .withDetails(JsonBodyErrors.EMPTY_BODY)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	287	of	AppError.of(TenantCode.MEMBER_BIND_INVALID, 400) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	307	of	AppError.of(TenantCode.MEMBER_BIND_INVALID, 400) .withDetails(String.join("\n", lines))
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	325	of	TenantCode.CALLER_MISSING, 401
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantRequestValidator.java	54	expression	AppError.of(code, 400).withDetails(details)
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/AuthAccountService.java	39	of	AppError.of(AuthCode.INVITE_FINALISE_FAILED, 500) .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/AuthAccountService.java	57	of	AppError.of(AuthCode.INVITATION_GONE, 410)
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	54	literal	AppError.internal( "member added but default workspace update failed") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	69	literal	AppError.internal( "invitation accepted but default workspace update failed") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	100	of	new AppError(ErrorCode.NOT_FOUND.value(), "invitation link is invalid or has been revoked", null, 410)
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	129	literal	AppError.internal("failed to create share link") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantMemberReadService.java	52	literal	AppError.notFound( "user with this email is not registered; ask them to sign up first")
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantMemberReadService.java	78	literal	AppError.internal("failed to add member") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	116	expression	AppError.conflict(getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	120	expression	AppError.validation(getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	124	expression	AppError.forbidden(getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	128	expression	AppError.notFound(getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantService.java	231	concat	AppError.badRequest( "存储桶名称「" + e.getValue() + "」已被其他空间使用，为保证数据隔离，请使用其他名称")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	99	literal	AppError.badRequest("Either userId or email is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	103	literal	AppError.notFound("User not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	194	literal	AppError.badRequest("Invalid password reset request")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	198	expression	AppError.badRequest(policyError)
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	202	literal	AppError.notFound("User not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	206	literal	AppError.badRequest("Cannot reset your own password here")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	228	literal	AppError.badRequest("Invalid user creation request")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	302	literal	AppError.badRequest("Invalid API key ID")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	307	literal	AppError.notFound("Platform API key not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	335	expression	AppError.validation(message)
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	352	expression	AppError.badRequest(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	369	expression	AppError.badRequest(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	378	expression	AppError.badRequest(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	430	literal	AppError.badRequest("Unknown task queue")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	434	literal	AppError.badRequest("Unknown task state")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	458	literal	AppError.badRequest("Invalid queue or task ID")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	461	literal	AppError.serviceUnavailable("Task queue is unavailable")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	467	literal	AppError.badRequest("Invalid queue")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	469	literal	AppError.serviceUnavailable("Task queue is unavailable")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	129	literal	AppError.badRequest("请求参数不合法").withDetails("请求体格式不正确")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	143	literal	AppError.badRequest("请提供 addr 参数")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	147	literal	AppError.badRequest("addr 不能为空")
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	153	expression	AppError.badRequest( ssrfGuard.formatSSRFError("DocReader 地址", addr, e))
-app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	160	concat	AppError.serviceUnavailable("连接失败: " + e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	54	of	AppError.of(TenantCode.INVITE_DEFAULT_WS_MEMBER, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	67	of	AppError.of(TenantCode.INVITE_DEFAULT_WS_ACCEPT, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	96	of	AppError.of(TenantCode.INVITE_LINK_GONE, 410)
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	124	of	AppError.of(TenantCode.SHARE_LINK_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantMemberReadService.java	53	of	TenantCode.USER_NOT_REGISTERED, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantMemberReadService.java	78	of	AppError.of(TenantCode.MEMBER_ADD_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	127	expression	AppError.conflict(getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	128	expression	code, 409
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	133	expression	AppError.validation(getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	134	expression	code, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	143	expression	AppError.forbidden(getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	144	expression	code, 403
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	149	expression	AppError.notFound(getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantRbacException.java	150	expression	code, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantService.java	231	of	TenantCode.BUCKET_NAME_CONFLICT, 400, e.getValue()
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	100	of	SystemCode.USER_LOOKUP_PARAMS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	104	of	SystemCode.USER_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	195	of	SystemCode.PW_RESET_PARAMS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	203	of	SystemCode.USER_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	207	of	SystemCode.PW_RESET_SELF, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	229	of	SystemCode.USER_CREATE_PARAMS, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	279	of	SystemCode.KEY_CAPABILITIES_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	286	of	SystemCode.KEY_EXPIRY_FUTURE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	303	of	SystemCode.KEY_INVALID_ID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	308	of	SystemCode.KEY_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	338	expression	"password must be 8-32 characters and must contain uppercase and lowercase letters, numbers, and special characters".equals(policyError) ? SystemCode.PASSWORD_POLICY_COMPLEX : SystemCode.PASSWORD_POLICY_BASE, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	354	expression	AppError.badRequest(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	371	expression	AppError.badRequest(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	380	expression	AppError.badRequest(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	432	of	SystemCode.TASK_QUEUE_UNKNOWN, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	436	of	SystemCode.TASK_STATE_UNKNOWN, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	460	of	SystemCode.TASK_ID_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	463	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	469	of	SystemCode.TASK_QUEUE_INVALID, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemAdminController.java	471	of	SystemCode.TASK_QUEUE_UNAVAILABLE, 503
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	136	of	AppError.of(SystemCode.BIND_INVALID, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED))
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	151	of	SystemCode.ADDR_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	155	of	SystemCode.ADDR_BLANK, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	162	of	SystemCode.DOCREADER_SSRF, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	170	of	SystemCode.DOCREADER_UNREACHABLE, 503
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelRows.java	142	literal	"unauthorized"
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	49	constant	JsonBodyErrors.EMPTY_BODY
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	54	expression	(e.getMessage() == null ? "" : e.getMessage())

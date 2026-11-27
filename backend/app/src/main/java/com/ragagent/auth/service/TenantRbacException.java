@@ -1,7 +1,9 @@
 package com.ragagent.auth.service;
 
+import com.ragagent.auth.api.TenantCode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.DomainCode;
 
 /**
  * 成员/邀请域的 service 哨兵异常。
@@ -111,20 +113,40 @@ public class TenantRbacException extends RuntimeException {
                 "invitation token is invalid or has been revoked");
     }
 
-    /** 哨兵 → 默认 AppError 映射（供需要"码 + 原文"的端点复用） */
+    /** 哨兵 → 业务码映射（同 Kind 哨兵原文跨端点一致；未登记 Kind 走旧文案直通） */
     public BizException asConflict() {
-        return new BizException(AppError.conflict(getMessage()));
+        DomainCode code = switch (kind) {
+            case MEMBERSHIP_ALREADY_EXISTS -> TenantCode.MEMBERSHIP_ALREADY_EXISTS;
+            case LAST_OWNER -> TenantCode.LAST_OWNER;
+            case PENDING_INVITATION_EXISTS -> TenantCode.PENDING_INVITATION_EXISTS;
+            case ALREADY_MEMBER -> TenantCode.ALREADY_MEMBER;
+            case INVITATION_NOT_PENDING -> TenantCode.INVITATION_NOT_PENDING;
+            case INVITATION_EXPIRED -> TenantCode.INVITATION_EXPIRED;
+            default -> null;
+        };
+        return code == null ? new BizException(AppError.conflict(getMessage()))
+                : BizException.of(code, 409);
     }
 
     public BizException asValidationError() {
-        return new BizException(AppError.validation(getMessage()));
+        DomainCode code = kind == Kind.INVALID_TENANT_ROLE ? TenantCode.INVALID_TENANT_ROLE : null;
+        return code == null ? new BizException(AppError.validation(getMessage()))
+                : BizException.of(code, 400);
     }
 
     public BizException asForbidden() {
-        return new BizException(AppError.forbidden(getMessage()));
+        DomainCode code = switch (kind) {
+            case API_KEY_CANNOT_ASSIGN_OWNER -> TenantCode.API_KEY_CANNOT_ASSIGN_OWNER;
+            case INVITATION_FORBIDDEN -> TenantCode.INVITATION_FORBIDDEN;
+            default -> null;
+        };
+        return code == null ? new BizException(AppError.forbidden(getMessage()))
+                : BizException.of(code, 403);
     }
 
     public BizException asNotFound() {
-        return new BizException(AppError.notFound(getMessage()));
+        DomainCode code = kind == Kind.INVITATION_NOT_FOUND ? TenantCode.INVITATION_NOT_FOUND : null;
+        return code == null ? new BizException(AppError.notFound(getMessage()))
+                : BizException.of(code, 404);
     }
 }

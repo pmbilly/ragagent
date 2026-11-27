@@ -1,5 +1,5 @@
 {
   "code": 1010,
-  "message": "name cannot be blank",
-  "data": null
+  "data": null,
+  "message": "name cannot be blank"
 }
