@@ -7,9 +7,9 @@
 > **纪律**：只留活信息；历史走归档 + `git log --grep`。
 > **分支**：`v0.11.x`（2026-11-08 自 `v0.10.x` 的 `b419993ac` 切出）。
 
-## 🚩 2026-11-27 交接更新（错误码 i18n：B0~B12 + B13 收官，B14 起待续）
+## 🚩 2026-11-27 交接更新（错误码 i18n：B0~B13 收官；B14 已尝试并回退，下一会话从 B14-0 开始）
 
-**当前状态**：分支 `v0.11.6`（自 v0.11.5 起 **17 个提交未推送**：`cfd073324` B0 / `cdfc26c5e` B1 / `b6e023696` B2 / `ba87afecb` B3 / `2ecba30d8` B4a / `f580322b4` B4b / `de3ee4ca0` TenantCode 修正 / `97326777e` B5 / `3c120b05b` B6 / `b8502bc9d` B7 / `6857ec03b` B9 / `e9da10732` B8 / `d950edffa` B10 / `60887ea70` B11 / `b9ad75dd9` B12）；**B13 全部已提交**（`8dff0927f` B13a · `e4a047fb9` B13b-d · `1dc4a3f37` 清单重生成）。终态 verify **5457/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4439）· 守卫 **55/55** · 前端未动（上一轮 837/0 + type-check）。
+**当前状态**：分支 `v0.11.6`，HEAD `5b8ef8087`，工作区干净；`v0.11.5..HEAD` 共 **21 个提交未推送**（错误码 i18n B0~B13 全部在其中）。终态 verify **5457/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4439）· 守卫 **55/55** · 前端未动（上一轮 837/0 + type-check）。**B14（对外十位码切换）尚未完成**：本轮尝试 3 次均因全量金片/内联断言长尾未收口而回退，仓库保持绿色；细节与下一步见下方「B14 交接」节。
 
 **本日已完成（错误码 i18n 分批实施，方案 [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md) v2，台账在其 §11.0）**：
 - **B0** 基线冻结：1,172 创建点零漂移核销（`scripts/error-i18n-inventory.py` + inventory.tsv + `--check` 守卫）、旧码消费清单（前端运行时分支仅 2005/2200/2201/2300/2400-2401 五组）、非 BizException 出口清单（Filter 26/SSE 14/后台落库 12/Validation 自定义 56）、七语种术语表、en-US 默认回落偏离已同步蓝图 5.6-3 与 roadmap 3.6-4；
@@ -32,7 +32,45 @@
 - **B13b** 认证/路由/文件服务过滤器：新增 `AuthCode` 18 码（1001003068-085：路径/认证头/API Key/工作区/外部用户）与 `ConfigCode` 3 码（角色不足/系统管理员/无路由策略），`APIKeyGateResponses`、`WsAuthService`、`AuthFilter`、`APIKeyAuthChannel`、`RoutePolicyInterceptor`、`FileServeHttp`/`FileProxyService`/`FileProxyController`（`StorageCode` 9 码）全部改为业务码 + 请求 Locale 渲染，JSON 形态（单键 error / TENANT_REQUIRED 双键）逐字节不变；`ApiKeyAuthResult.Rejected` 改携带码与参数。
 - **B13c** SSE 错误帧：`AgentEngine` 失败帧/终态帧统一走「带码才 wireText 渲染，无码保留最外层文案」；`SessionAgentQaService` 的裸 `e.getMessage()` 改用 `StaticErrorRenderer.wireTextEnglish`（该回退路径无请求 Locale）；`QaTurnExecutor` 维持 B3 的请求 Locale 渲染。IM 兜底文案与 provider 原始 ERROR 文本按第三方/协议面排除。
 - **B13d** Validation 与残留扫描：56 处 Bean Validation 自定义中文文案统一转英文（`不能为空`→`must not be blank` 等固定句式），34 份金片 details 同步替换；`KnowledgeParseService` 落库中文「用户已取消解析」转英文（2 份金片重录）；全仓错误上下文中文残留扫描为 **0**，剩余中文集中在日志/连接器内容模板/IM 兜底/200 测试面板载荷（分桶登记在台账）。
-**下一步（唯一来源）**：方案 §6 的 **B14**（对外十位业务码统一切换：前端 2200/2201/2400-2403 分支、OpenAPI 示例、金片、SSE 码前缀同批切换，先 `contract.refresh=false` 收集差异再定向重录）→ B15（删旧设施 + 人工校对；当前工程完成 ≠ 发布完成）。**每批固定流程与坑位清单**见账本 `docs/internal/plans/error-i18n-baseline/code-mapping.md`；工作量按 `inventory.tsv` 按 domain 过滤（当前 1,212 行 / `of` 1,172）。
+**下一步（唯一来源）**：**B14 对外十位码切换**，必须先做 **B14-0 刷新基建**（见「B14 交接」节），再按 B14-1~B14-3 执行；完成后进入 B15（删旧设施 + 人工校对）。
+
+### B14 交接（2026-11-27 三次尝试后回退）
+
+**结论**：不要再用「旧码+文案反推」批量改金片。同一句英文文案在不同端点对应不同新码（实证冲突表见下），反推必产生跨域误改；逐测试迭代每轮只暴露每个方法的第一个失败，长尾无法在单轮收口。
+
+**B14-0（前置，必须做）**：把所有契约测试的金片比对统一接到单一刷新开关。
+- 现状：`GoldenContract.assertEquals` 支持 `-Dcontract.refresh=true`（7 个类走它）；另有约 26 个测试文件各自维护 `REFRESH_FIXTURES`/`resolveForWrite`；大量类用内联 `assertEquals(golden(...), raw)`。
+- 目标：全部走同一个开关（或新增 `-Dcontract.refresh=all` 由共享 helper 读取），一次运行由**真实响应**重写全部金片；随后对重写结果做机械 diff，断言除 `code` 外（message/details/HTTP 状态/事件结构）零变化。这是唯一能消除歧义的路径。
+
+**已确认的落点（回退前已验证可编译/可运行）**：
+1. `ErrorResponseCodeMapper.legacyCodeOf(DomainCode, status)` → 返回 `code.code()`；`legacyCodeOf(int, status)` 对已登记业务码返回十位码，未登记纯文案仍回落 HTTP 通用段。
+2. 前端 5 处：`api/tenant/index.ts` 2005→`1001002061`；`KnowledgeBaseEditorModal.vue` 2200/2201→`1001010018/1001010019`；`KnowledgeBase.vue` 与 `hooks/useKnowledgeBase.ts` 2400/2401→`1001010204/1001010205`；`api/model/modelUsage.ts` 2300→`1001006013`。
+3. `RoutePolicyInterceptor.forbiddenEnvelope` 当前写死 `ErrorCode.FORBIDDEN`（1002），B14 需改为携带具体 `ConfigCode`（角色不足/系统管理员/无路由策略），否则路由 403 仍是旧码。
+4. `FaqContractTest` / `KnowledgeSearchMoveContractTest` 的 `epoch` 掩码会把 10 位码误掩成 `<epoch>`：正则需排除 `code` 键（`"((?!code")[A-Za-z_]+)":1\\d{9}` / `"...":(1\\d{9})` 两处）。
+
+**已实证的跨端点冲突（按端点定码，不能用文案反推）**：
+
+| 文案 | 端点/测试 | 正确新码 |
+|---|---|---|
+| `Invalid request parameters` | 框架校验 / 初始化 / 智能体 | 1001001011 / 1001004015 / 1001013004 |
+| `password must be 8-32 characters…` | 注册与邀请 / 系统管理员重置 | 1001003014 / 1001003016 |
+| `User not found` | 系统管理员接口（实际） | 1001003045（不是 1001004002） |
+| `Invalid API key ID` | 系统管理员 API Key | 1001004006 |
+| `workspace id must be a positive integer` | 租户成员 / 路由拦截 | 1001002019 / 1001004062 |
+| `session not found` | channel / session | 1001017015 / 1001018003 |
+| `knowledge base not found` | init / knowledge / datasource / audit | 1001004023 / 1001010002 / 1001012005 / 1001009001 |
+| `invalid request body` | customer / storage / channel / session / model / mcp | 1001030001 / 1001005023 / 1001017003（或 002）/ 1001018033 / 1001007001 / 1001014015 族 |
+| `Wiki page not found` / `wiki page not found` | 大写面 / 小写面 | 1001011004 / 1001011013 |
+| 分块冲突 / 分块不存在 | chunk | 1001010144 / 1001010141 |
+| 客户不存在 / FAQ 条目不存在 / 会话不存在 | customer / knowledge / session | 1001030002 / 1001010103 / 1001018003 |
+
+**已知需同步的后端测试内联断言（回退前定位）**：
+- 框架：`FrameworkCodeRenderTest`（wire 前缀与 `appError().code()`）、`GlobalExceptionHandlerLanguageTest`（分页 1001001022 / 405 1001001005）、`GlobalExceptionHandlerMethodNotAllowedTest`（`FrameworkCode.METHOD_NOT_ALLOWED.code()`）、`JsonBodiesTest`（1001001027）、`ValidationContractTest`（`FrameworkCode.VALIDATION.code()`）。
+- 知识/wiki：`WikiHttpContractTest`（1001011004/1001011022/1001011023/1001010002/1001010005）、`WikiContractTest`、`WikiErrorMapperTest`（1001011012/1001011028）、`KnowledgeContractTest`（重复文档 1001010204）、`ChunkEditServiceTest`（1001010191）、`ChunkQuestionServiceTest`（1001010143）、`KnowledgeChunk/Knowledge ErrorI18nContractTest`（分块冲突 1001010144、FAQ 1001010103 的七语种内联）。
+- 会话/其他：`SessionErrorI18nContractTest`（wire 前缀 1001018003）、`SessionStreamControllerTest`（1001018093）、`KnowledgeQaContractTest`（kse-unknown-kb 1001018060；qa46d 空 query 金片保持 1000 为插件记录体）、`McpContractTest`（1001014020）、`ModelRuntimeErrorI18nContractTest`（1001020001）、`HybridSearchServiceStoreGroupTest`（1001021002/1004/1005）、`StorageBackendContractTest`（1001005003/1001005007 等）。
+- 多语种内联：`Session/Knowledge/KnowledgeChunk/CustomerAdmin ErrorI18nContractTest` 的 zh-HK/es/pt/ru/th `code` 断言需按消息逐条改（`分块已被…`→1001010144、`会话不存在`→1001018003、`FAQ 条目不存在`→1001010103、`客户不存在`→1001030002、请求体不合法→1001030001）。
+
+**回退记录**：三次尝试均在本地修改后 `git checkout -- .` 还原，未产生提交；HEAD 仍为 `5b8ef8087`。金片与测试源码均未处于半切换状态。
 
 **B4 实战坑位（新批必读，均已入账）**：
 - ErrorCodeWiring 注册域枚举必须 **CodeCache + ErrorResponseCodeMapper 双行**——漏 Mapper 时全族回落 HTTP 语义码（B4b 被金片当场拦下）；
@@ -205,7 +243,7 @@
 
 | 批 | 内容 | 方案文档 | 状态 |
 |---|---|---|---|
-| **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（206 点）→ B6 分块/wiki/索引/存储（剩余 ~147 点）→ B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch 124 → B12 其余清零 95 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B12 已收官**（基线核销 + 基建 + auth 162 码 + knowledge 140 码 + 分块/wiki 92 码 + session 101 码 + model-runtime 18 码 + model/vector/retrieval 63 码 + mcp 77 码 + datasource/channel/storage/websearch 135 码 + 其余六域 96 码） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B12 ✅ 2026-11-27**（十四提交未推送）· **B13a/b/c/d ✅**（已提交）；B14 待开工 |
+| **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（206 点）→ B6 分块/wiki/索引/存储（剩余 ~147 点）→ B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch 124 → B12 其余清零 95 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B13 已收官**（基线核销 + 基建 + auth 162 码 + knowledge 140 码 + 分块/wiki 92 码 + session 101 码 + model-runtime 18 码 + model/vector/retrieval 63 码 + mcp 77 码 + datasource/channel/storage/websearch 135 码 + 其余六域 96 码） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B13 ✅ 2026-11-27**（已提交）· **B14 ⏸ 尝试 3 次后回退**（见「B14 交接」；先做 B14-0 刷新基建） |
 | **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | ✅ 2026-11-23 |
 | **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | S1 ✅ · S2 ✅ · S3 ✅ · S4 ✅；**S5 跳过**（无共享 store）；**S6a/S6b/S6c ✅ · S7 ✅** 2026-11-23（前端拆分 S0~S7 全部完成，剩发版冒烟） |
 | **FS-S6** | 建 apps/console + apps/widget | 同上 §3 | 待开工 |
@@ -456,6 +494,7 @@ app             1489 件（17 个业务域 + config 装配根）
 
 | 批 | 日期 | 内容 | 读数 / 验证 |
 |---|---|---|---|
+| **EI-B14 尝试** | 2026-11-27 | **对外十位码切换（未完成，已回退）**：三次尝试分别验证了映射器身份切换、前端 5 处分支、`RoutePolicyInterceptor` 信封带码、`Faq/KnowledgeSearchMove` 的 epoch 掩码排除；全量金片经「枚举 legacy + 七语种模板反推」批量更新约 500 份后，剩余约 20 个测试类因**同文案跨端点不同码**与内联断言长尾无法收口。已 `git checkout -- .` 全部还原，HEAD 仍为 `5b8ef8087`，工作区干净。下一会话必须先做 B14-0（统一刷新开关），再一次性由真实响应重录 + 审计 | 回退后工作区 0 改动 · 守卫 **55/55** · 最近绿色 verify **5457/0/0/2**（app 4439） |
 | **EI-B13b-d** | 2026-11-27 | **非 BizException 出口收官**（未提交）：B13b 认证/路由/文件服务（`AuthCode` +18、`ConfigCode` +3、`StorageCode` +9；`WsAuthService`/`AuthFilter`/`APIKeyAuthChannel`/`APIKeyGateResponses`/`RoutePolicyInterceptor`/`FileServeHttp`/`FileProxyService`/`FileProxyController` 全部业务码化，`Rejected` 携带码）；B13c SSE（`AgentEngine` 带码才 wireText、`SessionAgentQaService` en-US 渲染）；B13d Validation 56 处中文转英文 + 34 份金片 details 同步 + 取消解析落库文案转英文（2 份金片）+ 错误上下文中文残留 0 | verify **5457/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4439）· guards **55/55** · 认证/路由 **122/122** · 文件/流/wiki/websearch **177/177** · Validation/契约 **95/95** · `EngineRecordingTest` 20/20 · 金片 36 份 details/message-only 更新（码/状态不变） |
 | **EI-B13a** | 2026-11-27 | **非 BizException 出口（过滤器切片）**（未提交）：`StaticErrorRenderer`（framework，Spring 装配 renderer + `ErrorLocaleResolver`，静态出口按请求头渲染）；`EmbedAuthFilter` 14 处直写迁移到 `ChannelCode`（新增 FILTER_CHANNEL_ID_REQUIRED / FILTER_PUBLISH_TOKEN_REQUIRED / ORIGIN_NOT_ALLOWED / RATE_LIMIT_EXCEEDED / DAILY_LIMIT_EXCEEDED / WORKSPACE_UNAVAILABLE，复用 INVALID_VISITOR_ID / TOKEN_INVALID / EMBED_CHANNEL_DISABLED / TICKET_CUSTOMER_TOKEN_REQUIRED）；写出器改用 Jackson 单键体，形态不变 | verify **5457/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4439）· guards **55/55** · `EmbedContractTest` 2/2（含新增中文头/默认英文真实 REST 断言）· channel 定向 12/12 · 金片零漂移 · 三件套索引重生成 · inventory 1,212 行不变 |
 | **EI-B12** | 2026-11-27 | **错误码 i18n：agentmanagement / initialization / memory / favorite / audit / config**（未提交）：`AgentManagementCode` 29（013）· `InitializationCode` 30（004，1001004022 起）· `MemoryCode` 22（015）· `FavoriteCode` 5（016）· `AuditCode` 6（009）· `ConfigCode` 4（004）。资源 790→886 键 × 7 语种。95 个基线创建点全部迁移：智能体 CRUD/建议问题 9 态（`AgentConfigJson.validateSuggestions` 返回 `SuggestionError(code,args)`）/技能目录异常按类型映射；初始化配置与模型连通性（中文存量文案转英文默认、SSRF 指引三段模板、`requireModel(id,code)`）；记忆 16 端点兜底与冲突/敏感/禁用（`fail(err, MemoryCode fallback)`）；收藏；审计流（原始诊断进 details）；路由 workspace 校验四态。金片 15 份 message/details-only 重录（码/状态不变）。memory 设置项 details 与 ASR 200 载荷中文留 B13/非信封出口 | verify **5456/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4438）· guards **55/55** · 定向 **218/218** · 新增 `AgentManagementErrorI18nContractTest` 4 + `MemoryErrorI18nContractTest` 3 · 三件套索引重生成 · 前端未动 · inventory 1,212 行 / `of` 1,172 |

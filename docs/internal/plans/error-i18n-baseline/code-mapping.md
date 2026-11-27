@@ -371,6 +371,12 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **B13d Validation 与残留扫描**：56 处自定义 `message=` 中文统一为英文固定句式（`不能为空`→`must not be blank`、`必须为正整数`→`must be a positive integer`、枚举型 `必须为 X 或 Y`→`must be X or Y`），`PageParams` 的上下限文案同步；受影响 34 份金片仅替换 details 文本。`KnowledgeParseService` 三处「用户已取消解析」→ `parse cancelled by user`（2 份金片重录）。扫描结果：错误创建上下文（BizException/AppError/错误写出）中文 **0**；剩余中文分桶为内部日志/启动提示、连接器内容模板、IM 兜底、200 测试面板结果载荷（ModelConnectivity/StorageConnectivity/Ollama），均非错误信封出口。
 
+## B14 预研（未完成，已回退）
+
+**改动落点**：`ErrorResponseCodeMapper` 身份切换（已登记码直接输出十位）；前端 2005/2200/2201/2300/2400/2401 五处分支；`RoutePolicyInterceptor` 的 `forbiddenEnvelope` 需从写死 1002 改为按 `ConfigCode` 输出；`FaqContractTest`/`KnowledgeSearchMoveContractTest` 的 epoch 掩码需排除 `code` 键。
+
+**关键教训**：不能用「旧码 + 文案」反推新码——同一文案在不同端点对应不同码（`Invalid request parameters` 1001001011/1001004015/1001013004；`password must be 8-32…` 1001003014/1001003016；`session not found` 1001017015/1001018003；`knowledge base not found` 1001004023/1001010002/1001012005/1001009001）。正确路径是 B14-0：把全部契约测试接到单一 `contract.refresh` 开关，一次由真实响应重写金片，再做「仅 code 变化」的机械审计。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。
