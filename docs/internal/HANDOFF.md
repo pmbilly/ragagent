@@ -9,16 +9,18 @@
 
 ## 🚩 2026-11-27 交接更新（错误码 i18n：B0~B4 收官，B5 起待续）
 
-**当前状态**：分支 `v0.11.6`（自 v0.11.5 起 **6 个提交未推送**：`cfd073324` B0 / `cdfc26c5e` B1 / `b6e023696` B2 / `ba87afecb` B3 / `2ecba30d8` B4a / `f580322b4` B4b）。终态 verify **4750/0/0/0** · 守卫 **55/55** · 前端 **837/0 + type-check**。
+**当前状态**：分支 `v0.11.6`（自 v0.11.5 起 **6 个提交未推送**：`cfd073324` B0 / `cdfc26c5e` B1 / `b6e023696` B2 / `ba87afecb` B3 / `2ecba30d8` B4a / `f580322b4` B4b；另有本日 TenantCode 修正与 B5 两个**待确认提交**）。终态 verify **5415/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4400）· 守卫 **55/55** · 前端 **837/0 + type-check**。
 
 **本日已完成（错误码 i18n 分批实施，方案 [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md) v2，台账在其 §11.0）**：
 - **B0** 基线冻结：1,172 创建点零漂移核销（`scripts/error-i18n-inventory.py` + inventory.tsv + `--check` 守卫）、旧码消费清单（前端运行时分支仅 2005/2200/2201/2300/2400-2401 五组）、非 BizException 出口清单（Filter 26/SSE 14/后台落库 12/Validation 自定义 56）、七语种术语表、en-US 默认回落偏离已同步蓝图 5.6-3 与 roadmap 3.6-4；
 - **B1** 基建：`DomainCode`/`CodeCache`（重复码/非法模块段启动 fail-fast）/`FrameworkCode`/`ErrorResponseCodeMapper`/AppError 6 参双轨/`ErrorMessageRenderer`/`ErrorLocaleResolver`（默认 en-US，关系统回落）；
 - **B2** 边界接线 + customer 试点（2 码，信封逐字节不变验证）；
 - **B3** 框架 13 点全迁 + GlobalExceptionHandler 全分支 + Validation 双语 + SSE Locale（虚拟线程闭包传参，无 ThreadLocal）+ 前端默认 en-US 对齐 + 81 金片审查式重录；
-- **B4** auth 域全域清零：**AuthCode 67 + TenantCode 74（002）+ SystemCode 21（004）= 162 码**，资源 164 键 × 7 语种，~170 创建点迁移，auth 面金片零漂移（en 逐字保留原文）。
+- **B4** auth 域全域清零：**AuthCode 67 + TenantCode 74（002）+ SystemCode 21（004）= 162 码**，资源 164 键 × 7 语种，~170 创建点迁移，auth 面金片零漂移（en 逐字保留原文）；
+- **B4b 修正**：TenantCode 74 码的模块段误写为 020（与 model-runtime 预留段冲突），按蓝图改回 002（`1001002xxx`），资源键同步重命名；
+- **B5** knowledge 管理/访问/FAQ：**KnowledgeCode 140 码（010）**，资源 304 键 × 7 语种，206 个创建点迁移（知识库/文档任务/文件夹/标签/批量守卫/FAQ 条目与导入/文件代理）；2200/2201、`AppError.validation` 的 1010 全部显式登记，金片 message-only 定向重录并逐文件语义 diff。
 
-**下一步（唯一来源）**：方案 §6 的 **B5**（knowledge 管理/访问/FAQ）→ B6（分块/wiki/存储）→ B7（session 154）→ B8~B12（逐域）→ B13（非 Biz 出口）→ B14（对外十位码切换，前后端同批）→ B15（删旧设施+人工校对）。**每批固定流程与坑位清单**见记忆文件 `error-i18n-progress-2026-11-27` 与账本 `docs/internal/plans/error-i18n-baseline/code-mapping.md`；工作量按 `inventory.tsv` 按 domain 过滤。
+**下一步（唯一来源）**：方案 §6 的 **B6**（knowledge 分块/wiki/索引/存储，剩余 ~147 点）→ B7（session 154）→ B8~B12（逐域）→ B13（非 Biz 出口）→ B14（对外十位码切换，前后端同批）→ B15（删旧设施+人工校对）。**每批固定流程与坑位清单**见记忆文件 `error-i18n-progress-2026-11-27` 与账本 `docs/internal/plans/error-i18n-baseline/code-mapping.md`；工作量按 `inventory.tsv` 按 domain 过滤。
 
 **B4 实战坑位（新批必读，均已入账）**：
 - ErrorCodeWiring 注册域枚举必须 **CodeCache + ErrorResponseCodeMapper 双行**——漏 Mapper 时全族回落 HTTP 语义码（B4b 被金片当场拦下）；
@@ -29,6 +31,12 @@
 - 独立码在同端点旧对外码不同时必须拆码（密码策略：注册面 1010 / 管理面 1000 → 四个码）；
 - `BizException.of(` 已纳入 inventory 扫描为迁移标记（form=of），每批收官重跑生成器对账；
 - pending 留档：SystemAdminController settings 三处动态文案待 SystemSettingService 哨兵化。
+
+**B5 实战坑位（新批必读）**：
+- `DomainCode` 的模块段是 10 位码的**第 5-7 位**（`CodeCache.validate` 的 `substring(4,7)`）；写码时按「1+001+模块3位+序号3位」逐段拼，别照着相邻域的字符串前缀抄（TenantCode 曾整族错到 020）；
+- `MessageFormat` 数字参数千分位第二次命中（标签 id 960999→"960,999"）——任何 Long/Integer 参数一律 `String.valueOf`；
+- 同一句英文在不同端点大小写不同时按端点拆码（`Knowledge not found` 守卫面 vs `knowledge not found` 批量写面），否则金片会红；
+- 金片重录用 `-Dcontract.refresh=true` 只覆盖走 `GoldenContract` 的类；内联 `assertEquals(golden(...), raw)` 的类（`KnowledgeOperationsContractTest`/`W5aSundryRoutesContractTest`）要手工改，且失败是**链式**的——改一个才会暴露下一个。
 
 ---
 
@@ -142,7 +150,7 @@
 
 | 批 | 内容 | 方案文档 | 状态 |
 |---|---|---|---|
-| **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（348 点中管理面部分）→ B6 分块/wiki/索引/存储 → B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch → B12 其余清零 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B4 已收官**（基线 1172 核销 + 基建 + auth 域 162 码全清） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B4 ✅ 2026-11-27**（六提交未推送）；B5 起待开工 |
+| **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（206 点）→ B6 分块/wiki/索引/存储（剩余 ~147 点）→ B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch → B12 其余清零 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B5 已收官**（基线核销 + 基建 + auth 162 码 + knowledge 140 码） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B5 ✅ 2026-11-27**（六提交未推送 + 两个待确认提交）；B6 起待开工 |
 | **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | ✅ 2026-11-23 |
 | **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | S1 ✅ · S2 ✅ · S3 ✅ · S4 ✅；**S5 跳过**（无共享 store）；**S6a/S6b/S6c ✅ · S7 ✅** 2026-11-23（前端拆分 S0~S7 全部完成，剩发版冒烟） |
 | **FS-S6** | 建 apps/console + apps/widget | 同上 §3 | 待开工 |
@@ -393,6 +401,8 @@ app             1489 件（17 个业务域 + config 装配根）
 
 | 批 | 日期 | 内容 | 读数 / 验证 |
 |---|---|---|---|
+| **EI-B5** | 2026-11-27 | **错误码 i18n：knowledge 管理/访问/FAQ（待提交）**：`KnowledgeCode`（模块 010）140 码——知识库（含 vector store 2200/2201 显式登记）/文档任务/文件夹/标签/批量与路由守卫/FAQ 条目与重复校验/FAQ 导入/文件代理/字段级详情 4 码；140 码 × 7 语种（资源 304 键）。迁移 206 个创建点（KBService 19/TagService 17/FaqGuard 16/FolderService 13/RouteGuards 12/FaqEntryCommand 12/FileService 10/CloneService 9/FaqDuplicateChecker 9/KnowledgeController 8/FaqImport 8/FaqController 7/其余 40+）；源头化：resource_urls 两异常按类型映射、克隆/搬移兼容性四码直接抛 BizException、分页详情经 `LocalizedText` 渲染 | verify **5415/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4400）· guards **55/55** · 金片签名 1366 未动 · OpenAPI 无变化 · 金片 message-only 定向重录（8 契约 + 9 内联文件，逐文件语义 diff）· 新增 `KnowledgeErrorI18nContractTest` 4/4（七语种/信封/2200/1003 前缀）。修正 B4 误记读数：4750→5415（= B0 5375 + B1~B5 新增 40） |
+| **EI-B4b 修正** | 2026-11-27 | **TenantCode 模块段归位（待提交）**：74 码 `100102xxxx`（模块段 020，与 model-runtime 预留段冲突）改为 `1001002xxx`（模块 002），七语种资源键同步；码语义与对外映射不变 | 定向 auth/tenant 测试全绿 · guards 55/55 · 全量 verify 见 EI-B5 行 |
 | **EI-B4a+B4b** | 2026-11-27 | **错误码 i18n：auth 域全域清零（提交 2ecba30d8 + f580322b4）**：`AuthCode`（模块 003）67 码（登录 3/参数 3/注册族 7/密码策略 4〔按端点拆码：注册面旧 1010、管理面 1000〕/auto-setup 3/邀请族 5〔410〕/认证头与令牌 8/改密 4/OIDC 3/管理员 4/API-Key 11/API-Principal 8）+ `TenantCode`（002）74 码（RBAC Kind 10 经 as* 助手映射 + 成员/邀请/配置〔阈值 5+上限 4 带 {0}〕/建区〔CREATION_DISABLED 保持 legacy 2005 前端分支〕/区管理〔BUCKET_NAME_CONFLICT {0}〕）+ `SystemCode`（004）21 码（管理员面/密码重置/平台 Key/任务队列/DocReader）。源头化：LoginResult.Reason、RegistrationException.Kind(+args)、TenantRbacException.as* 按 Kind 映射、四个 validator/助手收 DomainCode。坑位入账：ErrorCodeWiring 漏 Mapper 注册全族回落 HTTP 码（金片拦下）、MessageFormat 数字千分位（String.valueOf 解）、en 哨兵逐字（tenant 原词保留）、doublePrefix wire 文本直拼 | verify **4750/0/0/0** · 守卫 **55/55** · auth 面 64/64 + TenantCatalog 10 + TenantMember 23 + System 19 全绿 · 金片漂移仅 sys-reconnect 系 3 文件（新契约刷新，存量 error 信封形保持）· inventory 1174 行 / of:178 · 前端 837/0 + type-check |
 | **EI-B0~B3** | 2026-11-27 | **错误码 i18n：基线冻结 + 基建 + 边界接线 + 框架面（提交 cfd073324 / cdfc26c5e / b6e023696 / ba87afecb）**：`B0` 1,172 创建点零漂移核销（inventory.tsv + `--check` 守卫）+ 旧码消费/非 Biz 出口双清单 + 七语种术语表 + en-US 偏离同步蓝图/roadmap；`B1` DomainCode/CodeCache/FrameworkCode(30)/ErrorResponseCodeMapper/AppError 双轨/ErrorMessageRenderer/ErrorLocaleResolver（默认 en-US）；`B2` GlobalExceptionHandler 按请求语言渲染接线 + CustomerCode 试点 2 码（信封逐字节不变）；`B3` 框架 13 点全迁 + Validation 双语 + SSE Locale（虚拟线程闭包传参）+ 前端默认 en-US + 81 金片审查重录 | B0 闸门基线 verify 5375/0（注：含 per-class 双计，模块真实 4714）· B2 verify 4744/0 · B4b 终态 **4750/0/0/0** · 契约同步守卫签字 · 资产在 [error-i18n-baseline/](internal/plans/error-i18n-baseline/) |
 | 批 | 日期 | 内容 | 读数 / 验证 |

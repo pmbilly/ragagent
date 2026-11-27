@@ -2,6 +2,8 @@ package com.ragagent.knowledge.controller;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
@@ -9,6 +11,7 @@ import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseResponse;
 import com.ragagent.knowledge.assembler.KnowledgeAssembler;
 import com.ragagent.knowledge.controller.vo.CopyKnowledgeBaseRespVo;
@@ -129,7 +132,8 @@ public class KnowledgeBaseController {
         var existing = kbService.getKnowledgeBase(id);
         kbService.checkOwnership(existing.getId());
         if (req.name() != null && req.name().isEmpty()) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("name: 不能为空"));
+            throw new BizException(AppError.of(FrameworkCode.VALIDATION, 400)
+                    .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "name")));
         }
         existing = kbService.updateKnowledgeBase(existing, req.name(), req.description(), req.config());
         return ResponseEntity.ok(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(existing), kbService.retrieveDriver()));
@@ -142,7 +146,7 @@ public class KnowledgeBaseController {
         var existing = kbService.getKnowledgeBase(id);
         kbService.checkOwnership(existing.getId());
         if (!TenantRole.fromString(TenantContext.currentRole()).hasPermission(TenantRole.ADMIN)) {
-            throw new BizException(AppError.forbidden("Only knowledge base owner can delete"));
+            throw BizException.of(KnowledgeCode.KB_DELETE_FORBIDDEN, 403);
         }
         kbService.deleteKnowledgeBase(id);
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
@@ -191,17 +195,18 @@ public class KnowledgeBaseController {
                 && Boolean.TRUE.equals(req.disableKeywordsMatch())
                 && !Boolean.TRUE.equals(req.disableVectorMatch());
         if ((req.queryText() == null || req.queryText().trim().isEmpty()) && !precomputedVectorOnly) {
-            throw new BizException(AppError.badRequest("queryText is required"));
+            throw BizException.of(KnowledgeCode.SEARCH_QUERY_REQUIRED, 400);
         }
         // resource_urls：public 拒绝 → 403；其他坏值 → 400
         try {
             ResourceUrlMode.resolve(resourceUrls);
         } catch (PublicModeForbiddenException e) {
             log.warn("Rejected resource URL mode", e);
-            throw new BizException(AppError.forbidden(e.getMessage()));
+            throw BizException.of(KnowledgeCode.RESOURCE_URL_MODE_FORBIDDEN, 403);
         } catch (ResourceModeException e) {
             log.warn("Rejected resource URL mode", e);
-            throw new BizException(AppError.badRequest(e.getMessage()));
+            throw BizException.of(KnowledgeCode.RESOURCE_URL_MODE_INVALID, 400,
+                    resourceUrls == null ? "" : resourceUrls);
         }
         // 多库 scope：knowledge_base_ids 优先，缺省单库；API-Key 白名单 + 租户归属校验
         List<String> searchKbIds = req.knowledgeBaseIds() != null && !req.knowledgeBaseIds().isEmpty()
@@ -241,11 +246,11 @@ public class KnowledgeBaseController {
         String explicitTaskId = req.taskId() == null ? "" : req.taskId();
         long caller = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
         if (caller == 0) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
         var source = kbService.resolveAccess(sourceId);
         if (source.tenantId() == null || source.tenantId() != caller) {
-            throw new BizException(AppError.forbidden("No permission to copy this knowledge base"));
+            throw BizException.of(KnowledgeCode.KB_COPY_SOURCE_FORBIDDEN, 403);
         }
         String taskId = explicitTaskId;
         if (taskId.isEmpty()) {
@@ -266,20 +271,15 @@ public class KnowledgeBaseController {
         } else {
             var existing = kbService.resolveAccess(targetId);
             if (existing.tenantId() == null || existing.tenantId() != caller) {
-                throw new BizException(AppError.forbidden("No permission to copy to this knowledge base"));
+                throw BizException.of(KnowledgeCode.KB_COPY_TARGET_FORBIDDEN, 403);
             }
             String role = TenantContext.currentRole();
             boolean admin = TenantRole.fromString(role).hasPermission(TenantRole.ADMIN);
             if (!admin && (existing.creatorId() == null || existing.creatorId().isEmpty()
                     || !existing.creatorId().equals(TenantContext.currentUserId()))) {
-                throw new BizException(AppError.forbidden(
-                        "No permission to replace this knowledge base's contents"));
+                throw BizException.of(KnowledgeCode.KB_REPLACE_FORBIDDEN, 403);
             }
-            try {
-                kbService.validateCloneCompatibilityByIds(sourceId, targetId);
-            } catch (IllegalArgumentException e) {
-                throw new BizException(AppError.badRequest(e.getMessage()));
-            }
+            kbService.validateCloneCompatibilityByIds(sourceId, targetId);
             reservedTargetId = targetId;
         }
         knowledgeService.startKBClone(caller, taskId, sourceId, reservedTargetId, create, creatorId);
@@ -291,12 +291,12 @@ public class KnowledgeBaseController {
     @GetMapping("/copy/progress/{taskId}")
     public ResponseEntity<KbCloneProgressRespVo> getKBCloneProgress(@PathVariable("taskId") String taskId) {
         if (taskId == null || taskId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Task ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.TASK_ID_REQUIRED, 400);
         }
         requireTaskProgressTenant(taskId);
         KBCloneProgress progress = knowledgeService.getKBCloneProgress(taskId);
         if (progress == null) {
-            throw new BizException(AppError.notFound("KB clone task not found"));
+            throw BizException.of(KnowledgeCode.CLONE_TASK_NOT_FOUND, 404);
         }
         return ResponseEntity.ok(KnowledgeAssembler.toVo(progress));
     }
@@ -305,14 +305,14 @@ public class KnowledgeBaseController {
     private void requireTaskProgressTenant(String taskId) {
         Long taskTenant = KnowledgeTaskIdCodec.taskTenantId(taskId);
         if (taskTenant == null) {
-            throw new BizException(AppError.badRequest("invalid task ID"));
+            throw BizException.of(KnowledgeCode.TASK_ID_INVALID, 400);
         }
         Long caller = TenantContext.currentTenantId();
         if (caller == null || caller == 0) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
         if (!taskTenant.equals(caller)) {
-            throw new BizException(AppError.notFound("task not found"));
+            throw BizException.of(KnowledgeCode.TASK_NOT_FOUND, 404);
         }
     }
 
@@ -322,17 +322,17 @@ public class KnowledgeBaseController {
         log.info("Start rebuilding knowledge base index, ID: {}", id);
         String kbId = id == null ? "" : id;
         if (kbId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Knowledge base ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
         guard.requireKbAccess(kbId);
         long callerTenant = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
         var sourceKb = kbService.getAllTenantById(kbId);
         if (sourceKb == null) {
-            throw new BizException(AppError.notFound("Knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         if (sourceKb.getTenantId() == null || sourceKb.getTenantId() != callerTenant) {
             log.warn("Knowledge base rebuild rejected: belongs to another tenant");
-            throw new BizException(AppError.forbidden("No permission to rebuild this knowledge base"));
+            throw BizException.of(KnowledgeCode.KB_REBUILD_FORBIDDEN, 403);
         }
         int count = knowledgeService.rebuildKnowledgeBaseIndex(kbId);
         return ResponseEntity.ok(new RebuildIndexRespVo(count));
@@ -344,18 +344,18 @@ public class KnowledgeBaseController {
         log.info("Start duplicating knowledge base, ID: {}", id);
         String sourceId = id == null ? "" : id;
         if (sourceId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Knowledge base ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
         guard.requireKbAccess(sourceId);
         long callerTenant = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
         var sourceKb = kbService.getAllTenantById(sourceId);
         if (sourceKb == null) {
             // 路由守卫已兜住缺失；此分支保留 handler 的 NotFound 文案
-            throw new BizException(AppError.notFound("Source knowledge base not found"));
+            throw BizException.of(KnowledgeCode.SOURCE_KB_NOT_FOUND, 404);
         }
         if (sourceKb.getTenantId() == null || sourceKb.getTenantId() != callerTenant) {
             log.warn("Knowledge base duplicate rejected: source belongs to another tenant");
-            throw new BizException(AppError.forbidden("No permission to duplicate this knowledge base"));
+            throw BizException.of(KnowledgeCode.KB_DUPLICATE_FORBIDDEN, 403);
         }
         var targetKb = knowledgeService.duplicateKnowledgeBase(sourceId);
         return ResponseEntity.status(HttpStatus.CREATED).body(new DuplicateKnowledgeBaseRespVo(

@@ -5,6 +5,7 @@ import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -332,7 +333,7 @@ public class KnowledgeCloneService {
     public KnowledgeBase duplicateKnowledgeBase(String sourceId) {
         KnowledgeBase source = kbRepository.findById(sourceId);
         if (source == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         KnowledgeBaseService.ensureDefaults(source);
         KnowledgeBase target;
@@ -342,7 +343,7 @@ public class KnowledgeCloneService {
             // 必须用带 JavaTimeModule 的独立 mapper（与 AbstractJsonListTypeHandler 的教训同族）。
             target = CLONE_MAPPER.convertValue(source, KnowledgeBase.class);
         } catch (IllegalArgumentException e) {
-            throw new BizException(AppError.internal("failed to clone knowledge base configuration")
+            throw new BizException(AppError.of(KnowledgeCode.CLONE_CONFIG_FAILED, 500)
                     .withDetails(String.valueOf(e.getMessage())));
         }
         target.setId(UUID.randomUUID().toString());
@@ -400,35 +401,33 @@ public class KnowledgeCloneService {
     public static void validateKBTransferCompatibility(KnowledgeBase source, KnowledgeBase target,
                                                        String mode) {
         if (!source.getType().equals(target.getType())) {
-            throw new IllegalArgumentException("source and target knowledge bases must have the same type");
+            throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_TYPE, 400);
         }
         String se = source.getEmbeddingModelId() == null ? "" : source.getEmbeddingModelId();
         String te = target.getEmbeddingModelId() == null ? "" : target.getEmbeddingModelId();
         if (!se.equals(te)) {
-            throw new IllegalArgumentException("source and target knowledge bases use different embedding models");
+            throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_EMBEDDING, 400);
         }
         if (!"reuse_vectors".equals(mode) && !"reparse".equals(mode)) {
-            throw new IllegalArgumentException("unknown move mode: " + mode);
+            throw BizException.of(KnowledgeCode.MOVE_MODE_INVALID, 400, mode);
         }
         if ("reuse_vectors".equals(mode) && !sharesStoreWith(source, target)) {
-            throw new IllegalArgumentException(
-                    "source and target knowledge bases use different vector stores; use reparse mode for moves");
+            throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_STORE, 400);
         }
     }
 
     /** clone（无 mode）的兼容性判定：mode 传 null 跳过 move 专属检查。 */
     public static void validateCloneCompatibility(KnowledgeBase source, KnowledgeBase target) {
         if (!source.getType().equals(target.getType())) {
-            throw new IllegalArgumentException("source and target knowledge bases must have the same type");
+            throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_TYPE, 400);
         }
         String se = source.getEmbeddingModelId() == null ? "" : source.getEmbeddingModelId();
         String te = target.getEmbeddingModelId() == null ? "" : target.getEmbeddingModelId();
         if (!se.equals(te)) {
-            throw new IllegalArgumentException("source and target knowledge bases use different embedding models");
+            throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_EMBEDDING, 400);
         }
         if (!sharesStoreWith(source, target)) {
-            throw new IllegalArgumentException(
-                    "source and target knowledge bases use different vector stores; use reparse mode for moves");
+            throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_STORE, 400);
         }
     }
 

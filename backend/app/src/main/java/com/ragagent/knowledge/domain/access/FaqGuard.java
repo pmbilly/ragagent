@@ -1,8 +1,8 @@
 package com.ragagent.knowledge.domain.access;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -53,15 +53,15 @@ public class FaqGuard {
      */
     public KnowledgeBase validateFAQKnowledgeBase(String kbId) {
         if (kbId == null || kbId.isEmpty()) {
-            throw new BizException(AppError.badRequest("知识库 ID 不能为空"));
+            throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
         KnowledgeBase kb = knowledgeService.findKb(kbId);
         if (kb == null || !kb.getId().equals(kbId)) {
-            throw new BizException(AppError.notFound("知识库不存在"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         ensureDefaults(kb);
         if (!"faq".equals(kb.getType())) {
-            throw new BizException(AppError.badRequest("仅 FAQ 知识库支持该操作"));
+            throw BizException.of(KnowledgeCode.FAQ_KB_TYPE_REQUIRED, 400);
         }
         return kb;
     }
@@ -74,7 +74,7 @@ public class FaqGuard {
         if (kb != null && current != null && current.equals(kb.getTenantId())) {
             return kb.getTenantId();
         }
-        throw new BizException(AppError.forbidden("无权访问该知识库"));
+        throw BizException.of(KnowledgeCode.KB_ACCESS_DENIED, 403);
     }
 
     /**
@@ -104,7 +104,7 @@ public class FaqGuard {
                     || FaqChunkMetadata.ANSWER_STRATEGY_RANDOM.equals(payload.answerStrategy())) {
                 answerStrategy = payload.answerStrategy();
             } else {
-                throw new BizException(AppError.badRequest("answer_strategy 必须是 'all' 或 'random'"));
+                throw BizException.of(KnowledgeCode.FAQ_ANSWER_STRATEGY_INVALID, 400);
             }
         }
         FaqChunkMetadata meta = new FaqChunkMetadata();
@@ -117,10 +117,10 @@ public class FaqGuard {
         meta.source = "faq";
         meta.normalize();
         if (meta.standardQuestion == null || meta.standardQuestion.isEmpty()) {
-            throw new BizException(AppError.badRequest("标准问不能为空"));
+            throw BizException.of(KnowledgeCode.FAQ_STANDARD_QUESTION_REQUIRED, 400);
         }
         if (meta.answers == null || meta.answers.isEmpty()) {
-            throw new BizException(AppError.badRequest("至少提供一个答案"));
+            throw BizException.of(KnowledgeCode.FAQ_ANSWER_REQUIRED, 400);
         }
         return meta;
     }
@@ -153,11 +153,11 @@ public class FaqGuard {
     public KnowledgeTag findOrCreateTagByName(String kbId, String name) {
         name = FaqChunkMetadata.trimSpace(name);
         if (kbId == null || kbId.isEmpty() || name.isEmpty()) {
-            throw new BizException(AppError.badRequest("知识库ID和标签名称不能为空"));
+            throw BizException.of(KnowledgeCode.TAG_KB_AND_NAME_REQUIRED, 400);
         }
         KnowledgeBase kb = knowledgeService.findKb(kbId);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         long tid = kb.getTenantId();
         KnowledgeTag existing = tagRepository.getByName(tid, kbId, name);
@@ -173,11 +173,11 @@ public class FaqGuard {
      */
     public void validateFAQTagScope(KnowledgeTag tag, long tenantId, String kbId) {
         if (tag == null) {
-            throw new BizException(AppError.notFound("标签不存在"));
+            throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
         }
         if (tag.getTenantId() == null || tag.getTenantId().longValue() != tenantId
                 || !kbId.equals(tag.getKnowledgeBaseId())) {
-            throw new BizException(AppError.forbidden("标签不属于当前知识库"));
+            throw BizException.of(KnowledgeCode.TAG_NOT_IN_KB, 403);
         }
     }
 
@@ -187,7 +187,7 @@ public class FaqGuard {
         Set<Long> wanted = new LinkedHashSet<>();
         for (Long id : ids) {
             if (id == null || id <= 0) {
-                throw new BizException(AppError.badRequest("FAQ 条目 ID 必须为正整数"));
+                throw BizException.of(KnowledgeCode.FAQ_ENTRY_ID_POSITIVE, 400);
             }
             wanted.add(id);
         }
@@ -204,12 +204,12 @@ public class FaqGuard {
                     || chunk.getTenantId().longValue() != kb.getTenantId().longValue()
                     || !kb.getId().equals(chunk.getKnowledgeBaseId())
                     || !"faq".equals(chunk.getChunkType())) {
-                throw new BizException(AppError.forbidden("FAQ 条目不属于当前知识库"));
+                throw BizException.of(KnowledgeCode.FAQ_ENTRY_OUTSIDE_KB, 403);
             }
             result.put(chunk.getSeqId(), chunk);
         }
         if (result.size() != wanted.size()) {
-            throw new BizException(AppError.notFound("FAQ 条目不存在"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
         return result;
     }
@@ -249,7 +249,7 @@ public class FaqGuard {
         if (req.byTag() != null) {
             for (Long id : req.byTag().keySet()) {
                 if (id == null || id <= 0) {
-                    throw new BizException(AppError.badRequest("标签 ID 必须为正整数"));
+                    throw BizException.of(KnowledgeCode.FAQ_TAG_ID_POSITIVE, 400);
                 }
                 tagIds.add(id);
             }
@@ -279,7 +279,7 @@ public class FaqGuard {
             }
             for (Long id : sortedIds(tagIds)) {
                 if (!plan.tags.containsKey(id)) {
-                    throw new BizException(AppError.notFound("标签 " + id + " 不存在"));
+                    throw BizException.of(KnowledgeCode.TAG_NOT_FOUND_BY_ID, 404, String.valueOf(id));
                 }
             }
         }

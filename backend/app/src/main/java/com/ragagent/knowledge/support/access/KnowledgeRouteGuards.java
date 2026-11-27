@@ -2,10 +2,11 @@ package com.ragagent.knowledge.support.access;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.access.KnowledgeReadPort;
@@ -42,7 +43,7 @@ public class KnowledgeRouteGuards {
     public Knowledge resolveKnowledgeByGuard(String knowledgeId, boolean ownership, boolean write) {
         Knowledge global = knowledgeService.getKnowledgeByIdOnly(knowledgeId);
         if (global == null) {
-            throw new BizException(AppError.notFound("Knowledge not found"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
         if (ownership) {
             guard.requireOwnedKnowledgeKb(knowledgeId);
@@ -63,13 +64,13 @@ public class KnowledgeRouteGuards {
     public Knowledge resolveKnowledgeHandlerLevel(String knowledgeId, boolean write) {
         Knowledge global = knowledgeService.getKnowledgeByIdOnly(knowledgeId);
         if (global == null) {
-            throw new BizException(AppError.notFound("Knowledge not found"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
         TenantAPIKeyScope.authorizeKnowledgeBases(
                 List.of(global.getKnowledgeBaseId()));
         Long caller = TenantContext.currentTenantId();
         if (global.getTenantId() == null || !global.getTenantId().equals(caller)) {
-            throw new BizException(AppError.forbidden("Permission denied to access this knowledge"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ACCESS_DENIED, 403);
         }
         return knowledgeService.getKnowledge(knowledgeId);
     }
@@ -98,8 +99,7 @@ public class KnowledgeRouteGuards {
             JsonNode state = metadata.get("_knowledge_transfer");
             if ("move".equals(state.path("operation").asText(""))
                     && "moving".equals(state.path("phase").asText(""))) {
-                throw new BizException(AppError.conflict(
-                        "knowledge has an unfinished move; retry the move first"));
+                throw BizException.of(KnowledgeCode.MOVE_IN_PROGRESS, 409);
             }
         }
     }
@@ -108,12 +108,11 @@ public class KnowledgeRouteGuards {
     public void requireKnowledgeInKb(String kbId, List<String> ids) {
         List<Knowledge> rows = knowledgeService.getKnowledgeBatch(tenantId(), ids);
         if (rows.size() != ids.size()) {
-            throw new BizException(AppError.badRequest("One or more knowledge entries not found"));
+            throw BizException.of(KnowledgeCode.ENTRIES_NOT_FOUND, 400);
         }
         for (Knowledge k : rows) {
             if (!k.getKnowledgeBaseId().equals(kbId)) {
-                throw new BizException(AppError.badRequest("Knowledge " + k.getId()
-                        + " does not belong to knowledge base " + kbId));
+                throw BizException.of(KnowledgeCode.ENTRY_OUTSIDE_KB, 400, k.getId(), kbId);
             }
         }
     }
@@ -122,10 +121,10 @@ public class KnowledgeRouteGuards {
     public List<String> requireBatchIds(List<String> rawIds, String field) {
         List<String> ids = dedupeIds(rawIds);
         if (ids.isEmpty()) {
-            throw new BizException(AppError.badRequest(field + " cannot be empty"));
+            throw BizException.of(KnowledgeCode.BATCH_FIELD_REQUIRED, 400, field);
         }
         if (ids.size() > 200) {
-            throw new BizException(AppError.badRequest("too many ids (max 200 per batch)"));
+            throw BizException.of(KnowledgeCode.BATCH_TOO_MANY_IDS, 400);
         }
         return ids;
     }
@@ -149,14 +148,14 @@ public class KnowledgeRouteGuards {
     public void requireTaskProgressTenant(String taskId) {
         Long taskTenant = KnowledgeTaskIdCodec.taskTenantId(taskId);
         if (taskTenant == null) {
-            throw new BizException(AppError.badRequest("invalid task ID"));
+            throw BizException.of(KnowledgeCode.TASK_ID_INVALID, 400);
         }
         long caller = tenantId();
         if (caller == 0) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
         if (taskTenant != caller) {
-            throw new BizException(AppError.notFound("task not found"));
+            throw BizException.of(KnowledgeCode.TASK_NOT_FOUND, 404);
         }
     }
 
@@ -195,7 +194,7 @@ public class KnowledgeRouteGuards {
         try {
             return mapper.readTree(raw);
         } catch (Exception ex) {
-            throw new BizException(AppError.badRequest(label + " must be a valid JSON"));
+            throw BizException.of(KnowledgeCode.JSON_PARAM_INVALID, 400, label);
         }
     }
 

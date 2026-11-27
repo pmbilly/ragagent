@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "状态仅支持 draft 或 publish",
-  "data": null
-}
+{"code":1010,"data":null,"message":"status must be draft or publish"}

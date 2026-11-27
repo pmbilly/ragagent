@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
@@ -14,6 +16,7 @@ import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.assembler.KnowledgeAssembler;
 import com.ragagent.knowledge.controller.vo.ClearContentsRespVo;
 import com.ragagent.knowledge.controller.vo.KnowledgeListRespVo;
@@ -123,7 +126,8 @@ public class KnowledgeController {
         try {
             ssrfGuard.validateURLForSSRF(req.url());
         } catch (SsrfGuard.SsrfException e) {
-            throw new BizException(AppError.badRequest(ssrfGuard.formatSSRFError("URL", req.url(), e)));
+            throw BizException.of(KnowledgeCode.URL_SSRF_BLOCKED, 400,
+                    "URL " + req.url());
         }
         var k = knowledgeService.createFromUrl(kbId, req.url(),
                 req.fileName(), req.fileType(), req.title(), req.channel());
@@ -155,10 +159,10 @@ public class KnowledgeController {
             @RequestParam(value = "folderPath", required = false) String folderPath) {
         log.info("Start listing knowledge, KB: {}", kbId);
         if (page < 1) {
-            throw new BizException(AppError.badRequest("page must be at least 1"));
+            throw BizException.of(KnowledgeCode.PAGE_POSITIVE, 400);
         }
         if (pageSize < 1 || pageSize > 1000) {
-            throw new BizException(AppError.badRequest("pageSize must be between 1 and 1000"));
+            throw BizException.of(KnowledgeCode.PAGE_SIZE_RANGE, 400);
         }
         boolean folderPresent = folderPath != null;
         var result = knowledgeService.listKnowledge(
@@ -198,10 +202,11 @@ public class KnowledgeController {
             @RequestParam(value = "kbId", required = false) String kbId) {
         long callerTenant = KnowledgeRouteGuards.tenantId();
         if (callerTenant == 0) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
         if (ids == null) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("ids: 不能为空"));
+            throw new BizException(AppError.of(FrameworkCode.VALIDATION, 400)
+                    .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "ids")));
         }
         var knowledges = LogSanitizer.sanitize(kbId == null ? "" : kbId).isEmpty()
                 ? knowledgeService.getKnowledgeBatchWithSharedAccess(callerTenant, ids).stream()
@@ -327,7 +332,7 @@ public class KnowledgeController {
         String safeId = requireKnowledgeId(id);
         String safeChunkId = LogSanitizer.sanitize(chunkId);
         if (safeChunkId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Chunk ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.CHUNK_ID_REQUIRED, 400);
         }
         guards.resolveKnowledgeByGuard(safeId, true);
         String imageInfo = req.imageInfo() == null ? "" : req.imageInfo();
@@ -377,7 +382,7 @@ public class KnowledgeController {
         boolean admin = TenantRole.fromString(role)
                 .hasPermission(TenantRole.ADMIN);
         if (kb.getTenantId() == null || !kb.getTenantId().equals(callerTenant) || !admin) {
-            throw new BizException(AppError.forbidden("Only knowledge base owner can clear contents"));
+            throw BizException.of(KnowledgeCode.KB_CLEAR_FORBIDDEN, 403);
         }
         int count = knowledgeService.clearKnowledgeBaseContents(kbId);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(new ClearContentsRespVo(count));
@@ -402,7 +407,7 @@ public class KnowledgeController {
     private String requireKnowledgeId(String id) {
         String safeId = LogSanitizer.sanitize(id);
         if (safeId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Knowledge ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400);
         }
         return safeId;
     }

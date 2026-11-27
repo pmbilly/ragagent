@@ -652,6 +652,19 @@ npm run scan-i18n-gaps
 - pending：SystemAdminController settings 三处动态文案（unknown setting key 等）待 SystemSettingService 哨兵化。
 - 清单：1174 行 / of:178；闸门：verify 4750/0/0/0 · guards 55/55 · 前端 837/0 + type-check。B4 全域收官（auth 170 点全清：AuthCode 67 + TenantCode 74 + SystemCode 21）。
 
+#### B5（2026-11-27）
+
+- KnowledgeCode（模块 010）140 码落盘：知识库/文档任务/文件夹/标签/批量守卫/FAQ 条目与重复校验/FAQ 导入/文件代理/字段级详情。app-messages 七语种各 +140 键（164→304 键，`code_1001010xxx`）。
+- 迁移 206 个创建点：KnowledgeBaseService 19、KnowledgeTagService 17、FaqGuard 16、KnowledgeFolderService 13、KnowledgeRouteGuards 12、FaqEntryCommandService 12、KnowledgeFileService 10、KnowledgeCloneService 9（含 7 个原 `IllegalArgumentException` 兼容性校验改为 BizException）、FaqDuplicateChecker 9、KnowledgeController 8、FaqImportService 8、FaqController 7、FaqEntryQueryService 5、KnowledgeTagBatchService 4、KnowledgeService/KnowledgeParseService/KnowledgeBaseFileProxyController 各 3、KnowledgeAccessService/Faq* 各 2、KnowledgeTagController/KnowledgeAccessGuard 各 1、KnowledgeOperationsController 24、KnowledgeBaseController 20。
+- 对外码保持：2200/2201 显式登记；`AppError.validation` 来源逐码登记 1010；「标签 {0} 不存在」批量面 400 与 FaqGuard 面 404 拆两码；`knowledge not found`（批量写面）与 `Knowledge not found`（守卫面）拆两码保字节。
+- 源头化：`ResourceModeException`/`PublicModeForbiddenException` 按异常类型映射（不再读 message）；克隆/搬移兼容性四码直接抛 BizException，controller try/catch 删除；分页详情经 `LocalizedText` + 4 个详情码渲染。
+- 坑位：`MessageFormat` 数字千分位再次命中（标签 id 960999→960,999，改 `String.valueOf`）；金片按族重录并逐文件语义 diff（message-only，信封/码/详情形状不变）。
+- 闸门：verify **5415/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4400）· guards **55/55** · 金片签名 1366 未动 · OpenAPI 无变化。B4 记录的 4750 系误记（B0 的 5375 + B1~B5 新增 40 = 5415，已在 HANDOFF 修正）。
+
+#### 顺带修正：TenantCode 模块段（2026-11-27）
+
+- B4b 的 TenantCode 74 码误用 `100102xxxx`（模块段 020，与 model-runtime 预留段冲突）；按蓝图 002 改为 `1001002xxx`（001-074），资源键同步重命名，码语义与对外映射不变。
+
 每批完成后在本文更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
 
 - 批次、提交 hash、域和实际创建点数。

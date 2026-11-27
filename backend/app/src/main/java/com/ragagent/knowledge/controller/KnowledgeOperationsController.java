@@ -2,12 +2,15 @@ package com.ragagent.knowledge.controller;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.chunk.KnowledgeParseStatus;
 import com.ragagent.knowledge.assembler.KnowledgeAssembler;
 import com.ragagent.knowledge.controller.vo.BatchTaskRespVo;
@@ -90,8 +93,7 @@ public class KnowledgeOperationsController {
             keyword = queryParam == null ? "" : queryParam;
         }
         if (keyword.trim().isEmpty() && !recent) {
-            throw new BizException(AppError.badRequest(
-                    "missing search keyword: pass ?keyword=... or ?query=..."));
+            throw BizException.of(KnowledgeCode.SEARCH_KEYWORD_REQUIRED, 400);
         }
         keyword = keyword.trim();
         int offset = 0;
@@ -99,14 +101,14 @@ public class KnowledgeOperationsController {
         if (offsetParam != null && !offsetParam.trim().isEmpty()) {
             Integer v = parseIntStrict(offsetParam.trim());
             if (v == null || v < 0) {
-                throw new BizException(AppError.validation("offset must be a non-negative integer"));
+                throw BizException.of(KnowledgeCode.OFFSET_INVALID, 400);
             }
             offset = v;
         }
         if (limitParam != null && !limitParam.trim().isEmpty()) {
             Integer v = parseIntStrict(limitParam.trim());
             if (v == null || v < 1 || v > 100) {
-                throw new BizException(AppError.validation("limit must be between 1 and 100"));
+                throw BizException.of(KnowledgeCode.LIMIT_RANGE, 400);
             }
             limit = v;
         }
@@ -154,7 +156,7 @@ public class KnowledgeOperationsController {
     public ApiResponse<Void> updateKnowledgeTagBatch(
             @Valid @NonNullBody @RequestBody KnowledgeTagBatchRequest req) {
         if (KnowledgeRouteGuards.tenantId() == 0) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
         String kbId = LogSanitizer.sanitize(req.kbId() == null ? "" : req.kbId());
         String authorizedKbId;
@@ -179,19 +181,19 @@ public class KnowledgeOperationsController {
             @Valid @NonNullBody @RequestBody BatchDeleteRequest req) {
         String kbId = LogSanitizer.sanitize(req.kbId());
         if (req.ids() == null) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("ids: 不能为空"));
+            throw new BizException(AppError.of(FrameworkCode.VALIDATION, 400)
+                    .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "ids")));
         }
         List<String> ids = guards.requireBatchIds(req.ids(), "ids");
         guards.batchAccessChecks(kbId);
         var rows = knowledgeService.getKnowledgeBatch(KnowledgeRouteGuards.tenantId(), ids);
         if (rows.size() != ids.size()) {
-            throw new BizException(AppError.badRequest("One or more knowledge entries not found"));
+            throw BizException.of(KnowledgeCode.ENTRIES_NOT_FOUND, 400);
         }
         for (var k : rows) {
             guards.rejectMoving(k);
             if (!k.getKnowledgeBaseId().equals(kbId)) {
-                throw new BizException(AppError.badRequest("Knowledge " + k.getId()
-                        + " does not belong to knowledge base " + kbId));
+                throw BizException.of(KnowledgeCode.ENTRY_OUTSIDE_KB, 400, k.getId(), kbId);
             }
         }
         String taskId = knowledgeService.batchDeleteKnowledge(kbId, ids);
@@ -212,13 +214,12 @@ public class KnowledgeOperationsController {
         guards.batchAccessChecks(kbId);
         var rows = knowledgeService.getKnowledgeBatch(KnowledgeRouteGuards.tenantId(), ids);
         if (rows.size() != ids.size()) {
-            throw new BizException(AppError.badRequest("some knowledge entries were not found"));
+            throw BizException.of(KnowledgeCode.REPARSE_ENTRIES_NOT_FOUND, 400);
         }
         for (var k : rows) {
             guards.rejectMoving(k);
             if (!k.getKnowledgeBaseId().equals(kbId)) {
-                throw new BizException(AppError.badRequest("Knowledge " + k.getId()
-                        + " does not belong to knowledge base " + kbId));
+                throw BizException.of(KnowledgeCode.ENTRY_OUTSIDE_KB, 400, k.getId(), kbId);
             }
         }
         String taskId = knowledgeService.batchReparseKnowledge(kbId, ids);
@@ -234,14 +235,14 @@ public class KnowledgeOperationsController {
             BatchReparseRequest request) {
         if (request == null || request.kbId() == null || request.kbId().isBlank()
                 || request.ids() == null) {
-            throw new BizException(AppError.badRequest("invalid batch reparse knowledge request parameters"));
+            throw BizException.of(KnowledgeCode.REPARSE_PARAMS_INVALID, 400);
         }
         List<String> ids = KnowledgeRouteGuards.dedupeIds(request.ids());
         if (ids.isEmpty()) {
-            throw new BizException(AppError.badRequest("no knowledge IDs provided for batch reparse"));
+            throw BizException.of(KnowledgeCode.REPARSE_IDS_EMPTY, 400);
         }
         if (ids.size() > 200) {
-            throw new BizException(AppError.badRequest("too many ids (max 200 per batch)"));
+            throw BizException.of(KnowledgeCode.BATCH_TOO_MANY_IDS, 400);
         }
         return new BatchReparseRequest(request.kbId(), ids);
     }
@@ -287,41 +288,37 @@ public class KnowledgeOperationsController {
         String targetKbId = LogSanitizer.sanitize(req.targetKbId());
         String mode = req.mode();
         if (sourceKbId.equals(targetKbId)) {
-            throw new BizException(AppError.badRequest("Source and target knowledge base cannot be the same"));
+            throw BizException.of(KnowledgeCode.MOVE_SAME_KB, 400);
         }
         long callerTenant = KnowledgeRouteGuards.tenantId();
         if (callerTenant == 0) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
         TenantAPIKeyScope.authorizeKnowledgeBases(
                 List.of(sourceKbId, targetKbId));
         // 源库：存在性（404 大写 S）→ 租户（403）→ ownership（信封）；目标库同链
         var sourceKb = knowledgeService.findKb(sourceKbId);
         if (sourceKb == null) {
-            throw new BizException(AppError.notFound("Source knowledge base not found"));
+            throw BizException.of(KnowledgeCode.SOURCE_KB_NOT_FOUND, 404);
         }
         if (sourceKb.getTenantId() == null || sourceKb.getTenantId() != callerTenant) {
-            throw new BizException(AppError.forbidden("No permission to access source knowledge base"));
+            throw BizException.of(KnowledgeCode.SOURCE_KB_ACCESS_DENIED, 403);
         }
         guards.batchAccessChecks(sourceKb.getId());
         var targetKb = knowledgeService.findKb(targetKbId);
         if (targetKb == null) {
-            throw new BizException(AppError.notFound("Target knowledge base not found"));
+            throw BizException.of(KnowledgeCode.TARGET_KB_NOT_FOUND, 404);
         }
         if (targetKb.getTenantId() == null || targetKb.getTenantId() != callerTenant) {
-            throw new BizException(AppError.forbidden("No permission to access target knowledge base"));
+            throw BizException.of(KnowledgeCode.TARGET_KB_ACCESS_DENIED, 403);
         }
         guards.batchAccessChecks(targetKb.getId());
-        try {
-            KnowledgeService.validateKBTransferCompatibility(sourceKb, targetKb, mode);
-        } catch (IllegalArgumentException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
-        }
+        KnowledgeService.validateKBTransferCompatibility(sourceKb, targetKb, mode);
         // dedupe + 空白拒绝 + 归属/状态校验（两句话前后依赖，不能合并）
         Set<String> seen = new LinkedHashSet<>();
         for (String id : req.knowledgeIds()) {
             if (id.trim().isEmpty()) {
-                throw new BizException(AppError.badRequest("Knowledge ID cannot be empty"));
+                throw BizException.of(KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400);
             }
             seen.add(id);
         }
@@ -329,15 +326,14 @@ public class KnowledgeOperationsController {
         for (String kId : uniqueIds) {
             var k = knowledgeService.getKnowledgeInTenant(callerTenant, kId);
             if (k == null) {
-                throw new BizException(AppError.badRequest("Knowledge item " + kId + " not found"));
+                throw BizException.of(KnowledgeCode.MOVE_ITEM_NOT_FOUND, 400, kId);
             }
             if (!sourceKbId.equals(k.getKnowledgeBaseId())) {
-                throw new BizException(AppError.badRequest(
-                        "Knowledge item " + kId + " does not belong to the source knowledge base"));
+                throw BizException.of(KnowledgeCode.MOVE_ITEM_OUTSIDE_SOURCE, 400, kId);
             }
             if (!KnowledgeParseStatus.PARSE_COMPLETED.equals(k.getParseStatus())) {
-                throw new BizException(AppError.badRequest("Knowledge item " + kId
-                        + " is not in completed status (current: " + k.getParseStatus() + ")"));
+                throw BizException.of(KnowledgeCode.MOVE_ITEM_NOT_COMPLETED, 400,
+                        kId, k.getParseStatus());
             }
         }
         String taskId = KnowledgeTaskIdCodec.generateTaskId("kg_move", callerTenant, sourceKbId);
@@ -350,12 +346,12 @@ public class KnowledgeOperationsController {
     public ResponseEntity<KnowledgeMoveProgressRespVo> getKnowledgeMoveProgress(
             @PathVariable("taskId") String taskId) {
         if (taskId == null || taskId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Task ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.TASK_ID_REQUIRED, 400);
         }
         guards.requireTaskProgressTenant(taskId);
         var progress = knowledgeService.getKnowledgeMoveProgress(taskId);
         if (progress == null) {
-            throw new BizException(AppError.notFound("Knowledge move task not found"));
+            throw BizException.of(KnowledgeCode.MOVE_TASK_NOT_FOUND, 404);
         }
         return ResponseEntity.ok(KnowledgeAssembler.toVo(progress));
     }

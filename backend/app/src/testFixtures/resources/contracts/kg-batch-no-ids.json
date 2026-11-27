@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "data": "ids: 不能为空",
-  "message": "请求参数不合法"
+  "data": "ids: must not be empty",
+  "message": "Invalid request parameters"
 }

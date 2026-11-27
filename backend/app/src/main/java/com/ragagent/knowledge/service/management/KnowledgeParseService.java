@@ -2,6 +2,7 @@ package com.ragagent.knowledge.service.management;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -93,16 +94,16 @@ public class KnowledgeParseService {
     public Knowledge cancelKnowledgeParse(String id) {
         Knowledge existing = documentParser.findById(id);
         if (existing == null) {
-            throw BizException.notFound("knowledge not found");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
         switch (existing.getParseStatus() == null ? "" : existing.getParseStatus()) {
             case Knowledge.PARSE_CANCELLED -> {
                 return existing; // 幂等
             }
             case Knowledge.PARSE_COMPLETED, Knowledge.PARSE_FAILED ->
-                throw BizException.badRequest("解析已结束，无法取消");
+                throw BizException.of(KnowledgeCode.CANCEL_PARSE_FINISHED, 400);
             case Knowledge.PARSE_DELETING ->
-                throw BizException.badRequest("知识正在删除中，无法取消解析");
+                throw BizException.of(KnowledgeCode.CANCEL_PARSE_DELETING, 400);
             default -> {
             }
         }

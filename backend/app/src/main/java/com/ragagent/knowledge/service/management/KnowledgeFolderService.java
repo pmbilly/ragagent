@@ -4,10 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.InputSanitizer;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTenants;
@@ -179,14 +179,14 @@ public class KnowledgeFolderService {
     @Transactional
     public long moveKnowledgeToFolder(String kbId, List<String> ids, String folderPath) {
         if (ids == null || ids.isEmpty()) {
-            throw BizException.badRequest("knowledge_ids cannot be empty");
+            throw BizException.of(KnowledgeCode.FOLDER_IDS_EMPTY, 400);
         }
         String normalized = normalizeTargetFolderPath(folderPath);
         List<Knowledge> rows = loadKnowledgeWriteBatch(ids, kbId);
         List<String> checkedIds = new ArrayList<>(rows.size());
         for (Knowledge row : rows) {
             if (!row.getKnowledgeBaseId().equals(kbId)) {
-                throw BizException.forbidden("knowledge outside target KB");
+                throw BizException.of(KnowledgeCode.FOLDER_TARGET_OUTSIDE_KB, 403);
             }
             checkedIds.add(row.getId());
         }
@@ -203,21 +203,21 @@ public class KnowledgeFolderService {
     public long renameKnowledgeFolder(String kbId, String from, String to) {
         String source = KnowledgePaths.normalizeKnowledgeFolderPath(from);
         if (source.isEmpty()) {
-            throw BizException.badRequest("源文件夹路径不能为空");
+            throw BizException.of(KnowledgeCode.FOLDER_SOURCE_REQUIRED, 400);
         }
         String target = normalizeTargetFolderPath(to);
         if (target.isEmpty()) {
-            throw BizException.badRequest("目标文件夹路径不能为空");
+            throw BizException.of(KnowledgeCode.FOLDER_TARGET_REQUIRED, 400);
         }
         if (target.equals(source)) {
             return 0;
         }
         if (target.startsWith(source + "/")) {
-            throw BizException.badRequest("不能将文件夹移动到它自己的子目录下");
+            throw BizException.of(KnowledgeCode.FOLDER_MOVE_INTO_SELF, 400);
         }
         KnowledgeBase kb = kbRepository.findByIdOnly(kbId);
         if (kb == null || !kb.getId().equals(kbId)) {
-            throw BizException.notFound("knowledge base not found");
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         // 行级重写（folder_path = source 或 source+"/%"），
         List<Knowledge> rows = knowledgeRepository.listByFolderPathPrefix(
@@ -249,7 +249,7 @@ public class KnowledgeFolderService {
         }
         String safe = InputSanitizer.validateInput(trimmed);
         if (safe == null) {
-            throw new BizException(AppError.validation("文件夹路径包含非法字符"));
+            throw BizException.of(KnowledgeCode.FOLDER_PATH_INVALID, 400);
         }
         return KnowledgePaths.normalizeKnowledgeFolderPath(safe);
     }
@@ -266,7 +266,7 @@ public class KnowledgeFolderService {
         Set<String> seen = new HashSet<>();
         for (String id : ids) {
             if (id == null || id.trim().isEmpty()) {
-                throw BizException.badRequest("resource ID cannot be empty");
+                throw BizException.of(KnowledgeCode.RESOURCE_ID_REQUIRED, 400);
             }
             if (seen.add(id)) {
                 cleaned.add(id);
@@ -282,18 +282,18 @@ public class KnowledgeFolderService {
         for (String id : cleaned) {
             Knowledge row = byId.get(id);
             if (row == null) {
-                throw BizException.notFound("knowledge not found");
+                throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
             }
             ChunkAccessGuard.rejectMovingKnowledge(row);
             if (checkedKbs.add(row.getKnowledgeBaseId())) {
                 // knowledgeWriteKB：KB 行与 (id, tenant) 绑定一致，否则 403
                 KnowledgeBase kb = access.findKb(row.getKnowledgeBaseId());
                 if (kb == null || !kb.getTenantId().equals(row.getTenantId())) {
-                    throw BizException.forbidden("knowledge does not belong to its knowledge base");
+                    throw BizException.of(KnowledgeCode.KNOWLEDGE_KB_MISMATCH, 403);
                 }
                 // requireKBWrite：grant 只覆盖授权 KB（org-share 分支未实现）
                 if (grantedKbId == null || !grantedKbId.equals(row.getKnowledgeBaseId())) {
-                    throw BizException.forbidden("无权修改该知识库");
+                    throw BizException.of(KnowledgeCode.KB_WRITE_FORBIDDEN, 403);
                 }
             }
             result.add(row);
@@ -304,13 +304,13 @@ public class KnowledgeFolderService {
     public Knowledge loadKnowledgeWrite(String id) {
         Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
-            throw BizException.notFound("knowledge not found");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
         ChunkAccessGuard.rejectMovingKnowledge(k);
         KnowledgeBase kb = kbRepository.findById(k.getKnowledgeBaseId());
         if (kb == null || !kb.getId().equals(k.getKnowledgeBaseId())
                 || !kb.getTenantId().equals(k.getTenantId())) {
-            throw BizException.forbidden("knowledge does not belong to its knowledge base");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_KB_MISMATCH, 403);
         }
         return k;
     }

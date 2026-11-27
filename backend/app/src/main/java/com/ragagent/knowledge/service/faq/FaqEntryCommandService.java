@@ -3,10 +3,10 @@ package com.ragagent.knowledge.service.faq;
 import com.ragagent.audit.api.ActivityAuditRecorder;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.Hashes;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -109,7 +109,7 @@ public class FaqEntryCommandService {
 
         String guardKey = "faq:create:" + tid + ":" + kb.getId() + ":" + sha256Hex(meta.standardQuestion);
         if (!taskStore.acquireCreateGuard(guardKey)) {
-            throw new BizException(AppError.conflict("相同标准问的 FAQ 条目正在创建中，请勿重复提交"));
+            throw BizException.of(KnowledgeCode.FAQ_CREATE_BUSY, 409);
         }
         try {
             duplicateChecker.check(tid, kb.getId(), "", meta);
@@ -184,13 +184,13 @@ public class FaqEntryCommandService {
 
         Chunk chunk = faqChunkRepository.getChunkBySeqId(entrySeqId);
         if (chunk == null) {
-            throw new BizException(AppError.notFound("FAQ条目不存在"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
         if (!kb.getId().equals(chunk.getKnowledgeBaseId())) {
-            throw new BizException(AppError.forbidden("无权操作该 FAQ 条目"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_FORBIDDEN, 403);
         }
         if (!"faq".equals(chunk.getChunkType())) {
-            throw new BizException(AppError.badRequest("仅支持更新 FAQ 条目"));
+            throw BizException.of(KnowledgeCode.FAQ_ONLY_UPDATABLE, 400);
         }
         FaqChunkMetadata meta = faqGuard.sanitizeFAQEntryPayload(payload);
 
@@ -208,7 +208,7 @@ public class FaqEntryCommandService {
         if (payload.tagId() > 0) {
             KnowledgeTag tag = tagRepository.getBySeqId(tid, payload.tagId());
             if (tag == null) {
-                throw new BizException(AppError.notFound("标签不存在"));
+                throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
             }
             chunk.setTagId(tag.getId());
         } else {
@@ -250,7 +250,7 @@ public class FaqEntryCommandService {
     /** ；同款先落库后 500。 */
     public FaqEntry addSimilarQuestions(String kbId, long entrySeqId, List<String> questions) {
         if (questions == null || questions.isEmpty()) {
-            throw new BizException(AppError.badRequest("相似问列表不能为空"));
+            throw BizException.of(KnowledgeCode.FAQ_SIMILAR_EMPTY, 400);
         }
         KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
         faqGuard.ensureDefaults(kb);
@@ -258,17 +258,17 @@ public class FaqEntryCommandService {
 
         Chunk chunk = faqChunkRepository.getChunkBySeqId(entrySeqId);
         if (chunk == null) {
-            throw new BizException(AppError.notFound("FAQ条目不存在"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
         if (!kb.getId().equals(chunk.getKnowledgeBaseId())) {
-            throw new BizException(AppError.forbidden("无权操作该 FAQ 条目"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_FORBIDDEN, 403);
         }
         if (!"faq".equals(chunk.getChunkType())) {
-            throw new BizException(AppError.badRequest("仅支持更新 FAQ 条目"));
+            throw BizException.of(KnowledgeCode.FAQ_ONLY_UPDATABLE, 400);
         }
         FaqChunkMetadata meta = faqChunkCodec.currentFaqMetadata(chunk);
         if (meta == null) {
-            throw new BizException(AppError.badRequest("获取 FAQ 元数据失败"));
+            throw BizException.of(KnowledgeCode.FAQ_METADATA_MISSING, 400);
         }
 
         Set<String> existingSet = new LinkedHashSet<>();
@@ -355,7 +355,7 @@ public class FaqEntryCommandService {
      */
     public void deleteEntries(String kbId, List<Long> entrySeqIds) {
         if (entrySeqIds == null || entrySeqIds.isEmpty()) {
-            throw new BizException(AppError.badRequest("请选择需要删除的 FAQ 条目"));
+            throw BizException.of(KnowledgeCode.FAQ_DELETE_EMPTY, 400);
         }
         KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
         long tid = tenantId();
@@ -372,7 +372,7 @@ public class FaqEntryCommandService {
                         || knowledge.getTenantId() != tid
                         || !kb.getId().equals(knowledge.getKnowledgeBaseId())
                         || !"faq".equals(knowledge.getType())) {
-                    throw new BizException(AppError.forbidden("FAQ 文档不属于当前知识库"));
+                    throw BizException.of(KnowledgeCode.FAQ_DOC_OUTSIDE_KB, 403);
                 }
                 knowledges.put(chunk.getKnowledgeId(), knowledge);
             }

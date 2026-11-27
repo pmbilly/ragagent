@@ -2,9 +2,9 @@ package com.ragagent.knowledge.service.faq;
 
 import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -103,12 +103,12 @@ public class FaqImportService {
      */
     public String upsertEntries(String kbId, FaqBatchUpsertPayload payload) {
         if (payload == null || payload.entries() == null || payload.entries().isEmpty()) {
-            throw new BizException(AppError.badRequest("FAQ 条目不能为空"));
+            throw BizException.of(KnowledgeCode.FAQ_IMPORT_EMPTY, 400);
         }
         final String mode = payload.mode() == null || payload.mode().isEmpty()
                 ? "append" : payload.mode();
         if (!"append".equals(mode) && !"replace".equals(mode)) {
-            throw new BizException(AppError.badRequest("模式仅支持 append 或 replace"));
+            throw BizException.of(KnowledgeCode.FAQ_IMPORT_MODE_INVALID, 400);
         }
 
         KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
@@ -120,15 +120,14 @@ public class FaqImportService {
         if (taskId.isEmpty()) {
             effectiveTaskId = KnowledgeTaskIdCodec.generateTaskId("faq_import", tid, kbId);
         } else if (!validateTaskId(taskId)) {
-            throw new BizException(AppError.badRequest("task_id 格式不合法"));
+            throw BizException.of(KnowledgeCode.FAQ_IMPORT_TASK_ID_INVALID, 400);
         } else {
             effectiveTaskId = taskId;
         }
 
         String runningTaskId = taskStore.getRunningTaskId(kbId);
         if (runningTaskId != null && !runningTaskId.isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    "该知识库已有导入任务正在进行中（任务ID: " + runningTaskId + "），请等待完成后再试"));
+            throw BizException.of(KnowledgeCode.FAQ_IMPORT_RUNNING, 400, runningTaskId);
         }
 
         Knowledge faqKnowledge = faqIndexWriter.ensureFAQKnowledge(tid, kb);
@@ -448,7 +447,7 @@ public class FaqImportService {
     public FaqImportProgress getImportProgress(String taskId) {
         FaqImportProgress progress = taskStore.getProgress(taskId);
         if (progress == null) {
-            throw new BizException(AppError.notFound("FAQ import task not found"));
+            throw BizException.of(KnowledgeCode.FAQ_IMPORT_TASK_NOT_FOUND, 404);
         }
         if ("completed".equals(progress.status()) && progress.knowledgeId() != null
                 && !progress.knowledgeId().isEmpty()) {
@@ -479,7 +478,7 @@ public class FaqImportService {
     }
     public void updateLastImportResultDisplayStatus(String kbId, String displayStatus) {
         if (!"open".equals(displayStatus) && !"close".equals(displayStatus)) {
-            throw new BizException(AppError.badRequest("invalid display status, must be 'open' or 'close'"));
+            throw BizException.of(KnowledgeCode.FAQ_DISPLAY_STATUS_INVALID, 400);
         }
         KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
         long tid = kb.getTenantId() == null ? tenantId() : kb.getTenantId();
@@ -493,11 +492,11 @@ public class FaqImportService {
             }
         }
         if (faqKnowledge == null) {
-            throw new BizException(AppError.notFound("FAQ knowledge not found in this knowledge base"));
+            throw BizException.of(KnowledgeCode.FAQ_KNOWLEDGE_MISSING, 404);
         }
         FaqImportResult result = parseImportResult(faqKnowledge.getLastFaqImportResult());
         if (result == null) {
-            throw new BizException(AppError.notFound("no FAQ import result found"));
+            throw BizException.of(KnowledgeCode.FAQ_IMPORT_RESULT_MISSING, 404);
         }
         FaqImportResult updated = new FaqImportResult(result.totalEntries(), result.successCount(),
                 result.failedCount(), result.partialFailedCount(), result.skippedCount(),

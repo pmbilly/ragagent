@@ -1,11 +1,11 @@
 package com.ragagent.knowledge.service.faq;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.knowledge.domain.Chunk;
@@ -93,7 +93,7 @@ public class FaqEntryQueryService {
             if (tags.isEmpty() && legacyTagSeqId > 0) {
                 KnowledgeTag tag = tagRepository.getBySeqId(effectiveTenant, legacyTagSeqId);
                 if (tag == null) {
-                    throw new BizException(AppError.notFound("标签不存在"));
+                    throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
                 }
                 tags = List.of(tag.getId());
             }
@@ -133,7 +133,7 @@ public class FaqEntryQueryService {
     // ── 详情 ──
     public FaqEntry getEntry(String kbId, long entrySeqId) {
         if (entrySeqId <= 0) {
-            throw new BizException(AppError.badRequest("条目ID不能为空"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_ID_REQUIRED, 400);
         }
         KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(kbId);
         faqGuard.ensureDefaults(kb);
@@ -141,14 +141,14 @@ public class FaqEntryQueryService {
 
         Chunk chunk = faqChunkRepository.getChunkBySeqId(entrySeqId);
         if (chunk == null) {
-            throw new BizException(AppError.notFound("FAQ条目不存在"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
         if (!kb.getId().equals(chunk.getKnowledgeBaseId()) || chunk.getTenantId() == null
                 || chunk.getTenantId() != tid) {
-            throw new BizException(AppError.notFound("FAQ条目不存在"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
         if (!"faq".equals(chunk.getChunkType())) {
-            throw new BizException(AppError.notFound("FAQ条目不存在"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
         Map<String, Long> tagSeqIdMap = new LinkedHashMap<>();
         if (!chunk.getTagId().isEmpty()) {

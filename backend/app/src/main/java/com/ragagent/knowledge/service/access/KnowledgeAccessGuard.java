@@ -3,6 +3,7 @@ package com.ragagent.knowledge.service.access;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.access.KnowledgeReadPort;
@@ -70,7 +71,7 @@ public class KnowledgeAccessGuard {
                 .hasPermission(TenantRole.ADMIN);
         if (!admin && (kb == null || kb.getCreatorId() == null || kb.getCreatorId().isEmpty()
                 || !kb.getCreatorId().equals(uid))) {
-            throw BizException.forbidden("No permission to operate on this knowledge base");
+            throw BizException.of(KnowledgeCode.KB_OPERATE_DENIED, 403);
         }
     }
 }

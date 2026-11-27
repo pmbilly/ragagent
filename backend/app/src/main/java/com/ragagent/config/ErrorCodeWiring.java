@@ -6,6 +6,7 @@ import com.ragagent.auth.api.TenantCode;
 import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorResponseCodeMapper;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -31,5 +32,8 @@ public class ErrorCodeWiring {
         CodeCache.register(CustomerCode.class, CustomerCode.values());
         ErrorResponseCodeMapper.registerAll(CustomerCode.values(),
                 c -> ((CustomerCode) c).legacyResponseCode());
+        CodeCache.register(KnowledgeCode.class, KnowledgeCode.values());
+        ErrorResponseCodeMapper.registerAll(KnowledgeCode.values(),
+                c -> ((KnowledgeCode) c).legacyResponseCode());
     }
 }

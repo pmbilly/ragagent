@@ -2,12 +2,15 @@ package com.ragagent.knowledge.controller;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.assembler.FaqEntryAssembler;
 import com.ragagent.knowledge.assembler.FaqExportAssembler;
 import com.ragagent.knowledge.assembler.FaqImportAssembler;
@@ -103,7 +106,7 @@ public class FaqController {
             try {
                 legacyTagSeqId = Long.parseLong(tagId);
             } catch (NumberFormatException e) {
-                throw new BizException(AppError.badRequest("tagId 必须是整数"));
+                throw BizException.of(KnowledgeCode.FAQ_TAG_ID_INVALID, 400);
             }
         }
         Boolean isEnabledFilter = parseOptionalFAQEnabled(isEnabled);
@@ -269,14 +272,14 @@ public class FaqController {
     private void requireTaskProgressTenant(String taskId) {
         Long taskTenantId = KnowledgeTaskIdCodec.taskTenantId(taskId);
         if (taskTenantId == null) {
-            throw new BizException(AppError.badRequest("invalid task ID"));
+            throw BizException.of(KnowledgeCode.TASK_ID_INVALID, 400);
         }
         Long callerTenantId = TenantContext.currentTenantId();
         if (callerTenantId == null || callerTenantId == 0) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
         if (taskTenantId.longValue() != callerTenantId.longValue()) {
-            throw new BizException(AppError.notFound("task not found"));
+            throw BizException.of(KnowledgeCode.TASK_NOT_FOUND, 404);
         }
     }
 
@@ -308,14 +311,14 @@ public class FaqController {
         if ("false".equals(value)) {
             return false;
         }
-        throw new BizException(AppError.badRequest("is_enabled must be true or false"));
+        throw BizException.of(KnowledgeCode.FAQ_ENABLED_INVALID, 400);
     }
 
     private static long parseEntryId(String entryId) {
         try {
             return Long.parseLong(entryId);
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.badRequest("entry_id 必须是整数"));
+            throw BizException.of(KnowledgeCode.FAQ_ENTRY_ID_INVALID, 400);
         }
     }
 
@@ -332,22 +335,23 @@ public class FaqController {
         try {
             value = Long.parseLong(raw);
         } catch (NumberFormatException e) {
-            throw invalidPagination(field + ": 类型不正确");
+            throw invalidPagination(KnowledgeCode.DETAIL_FIELD_TYPE, field);
         }
         if (value == 0) {
             return 0;
         }
         if (value < 1) {
-            throw invalidPagination(field + ": 必须为正整数");
+            throw invalidPagination(KnowledgeCode.DETAIL_FIELD_POSITIVE, field);
         }
         if (withMax && value > 1000) {
-            throw invalidPagination(field + ": 必须不大于 1000");
+            throw invalidPagination(KnowledgeCode.DETAIL_FIELD_MAX, field, "1000");
         }
         return (int) value;
     }
 
-    private static BizException invalidPagination(String errText) {
-        return new BizException(AppError.badRequest("分页参数不合法").withDetails(errText));
+    private static BizException invalidPagination(KnowledgeCode detail, Object... args) {
+        return new BizException(AppError.of(FrameworkCode.PAGINATION_INVALID, 400)
+                .withDetails(LocalizedText.of(detail, args)));
     }
 
 }

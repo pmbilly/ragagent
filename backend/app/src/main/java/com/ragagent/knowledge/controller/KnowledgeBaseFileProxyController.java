@@ -1,8 +1,8 @@
 package com.ragagent.knowledge.controller;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.service.access.ChunkAccessGuard;
 import com.ragagent.storage.fileserve.FileProxyPort;
 import com.ragagent.storage.fileserve.FileServeHttp;
@@ -48,11 +48,11 @@ public class KnowledgeBaseFileProxyController {
     /** filePath → 可直接给播放器的 http(s) URL（未配置 APP_EXTERNAL_URL 时 400）。 */
     private Map<String, Object> mintSignedUrl(String filePath) {
         if (filePath == null || filePath.isEmpty()) {
-            throw new BizException(AppError.badRequest("signed url unavailable"));
+            throw BizException.of(KnowledgeCode.SIGNED_URL_UNAVAILABLE, 400);
         }
         String url = fileUrlPort.getFileURL(filePath);
         if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) {
-            throw new BizException(AppError.badRequest("signed url unavailable"));
+            throw BizException.of(KnowledgeCode.SIGNED_URL_UNAVAILABLE, 400);
         }
         return Map.of("url", url, "expiresInSeconds", 7200);
     }
@@ -71,7 +71,7 @@ public class KnowledgeBaseFileProxyController {
         long tenantId = kb == null ? 0L : kb.getTenantId();
         String prefix = "local://" + tenantId + "/exports/";
         if (tenantId <= 0 || !filePath.startsWith(prefix)) {
-            throw new BizException(AppError.forbidden("file does not belong to this knowledge base"));
+            throw BizException.of(KnowledgeCode.FILE_OUTSIDE_KB, 403);
         }
         return mintSignedUrl(filePath);
     }

@@ -1,5 +1,5 @@
 {
   "code": 1000,
   "data": null,
-  "message": "标签名称不能为空"
+  "message": "Tag name cannot be empty"
 }

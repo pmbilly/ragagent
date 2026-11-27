@@ -1556,7 +1556,7 @@ export default {
     }
   },
   chatHistorySettings: {
-    title: 'Message Management',
+    title: 'Messages',
     description: 'Configure chat history knowledge base to automatically index conversation messages for semantic search',
     enableLabel: 'Enable Message Indexing',
     enableDescription: 'When enabled, new conversation messages will be automatically indexed into the knowledge base for vector search',
@@ -6117,7 +6117,7 @@ export default {
     createFailed: 'Failed to create platform API key'
   },
   customerAdmin: {
-    title: 'Customer management',
+    title: 'Customers',
     description: 'Customers are created automatically by your host system when a user first signs in to the widget, so no manual creation or editing is needed.',
     searchPlaceholder: 'Search username',
     statusAll: 'All statuses',

@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "message": "解析已结束，无法取消",
+  "message": "parse already finished and cannot be cancelled",
   "data": null
 }

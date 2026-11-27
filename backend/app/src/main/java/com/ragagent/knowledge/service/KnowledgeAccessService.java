@@ -1,8 +1,8 @@
 package com.ragagent.knowledge.service;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
@@ -47,7 +47,7 @@ public class KnowledgeAccessService {
                 kbId == null ? List.of() : List.of(kbId));
         KnowledgeBase kb = kbRepository.findById(kbId);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         return kb;
     }
@@ -55,7 +55,7 @@ public class KnowledgeAccessService {
     public Knowledge getKnowledge(String id) {
         Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
-            throw new BizException(AppError.notFound("Knowledge not found"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
         // 按 knowledgeId 操作的端点，
         // 用其所属 KB 做 scope 校验（KB 受限的 Key 不得越界）。

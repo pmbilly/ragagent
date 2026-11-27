@@ -1,7 +1,7 @@
 package com.ragagent.knowledge.service.faq;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
@@ -32,13 +32,13 @@ final class FaqDuplicateChecker {
 
         for (String q : similar) {
             if (q.equals(meta.standardQuestion)) {
-                throw new BizException(AppError.badRequest("相似问「" + q + "」不能与标准问相同"));
+                throw BizException.of(KnowledgeCode.FAQ_SIMILAR_EQUALS_STANDARD, 400, q);
             }
         }
         Set<String> seen = new LinkedHashSet<>();
         for (String q : similar) {
             if (!seen.add(q)) {
-                throw new BizException(AppError.badRequest("相似问「" + q + "」重复"));
+                throw BizException.of(KnowledgeCode.FAQ_SIMILAR_DUPLICATE, 400, q);
             }
         }
         Set<String> positiveQuestions = new LinkedHashSet<>();
@@ -50,13 +50,13 @@ final class FaqDuplicateChecker {
                 continue;
             }
             if (q.equals(meta.standardQuestion)) {
-                throw new BizException(AppError.badRequest("反例问题「" + q + "」不能与标准问相同"));
+                throw BizException.of(KnowledgeCode.FAQ_NEGATIVE_EQUALS_STANDARD, 400, q);
             }
             if (positiveQuestions.contains(q)) {
-                throw new BizException(AppError.badRequest("反例问题「" + q + "」不能与相似问相同"));
+                throw BizException.of(KnowledgeCode.FAQ_NEGATIVE_EQUALS_SIMILAR, 400, q);
             }
             if (!negativeSeen.add(q)) {
-                throw new BizException(AppError.badRequest("反例问题「" + q + "」重复"));
+                throw BizException.of(KnowledgeCode.FAQ_NEGATIVE_DUPLICATE, 400, q);
             }
         }
 
@@ -71,7 +71,7 @@ final class FaqDuplicateChecker {
         }
         FaqChunkMetadata existingMeta = faqChunkCodec.sanitizedFaqMetadata(dupChunk);
         if (existingMeta == null) {
-            throw new BizException(AppError.badRequest("标准问或相似问与已有条目重复"));
+            throw BizException.of(KnowledgeCode.FAQ_QUESTION_DUPLICATE, 400);
         }
         Set<String> existingSimilarSet = new LinkedHashSet<>();
         if (existingMeta.similarQuestions != null) {
@@ -84,7 +84,7 @@ final class FaqDuplicateChecker {
         if (!meta.standardQuestion.isEmpty()) {
             if (meta.standardQuestion.equals(existingMeta.standardQuestion)
                     || existingSimilarSet.contains(meta.standardQuestion)) {
-                throw new BizException(AppError.badRequest("标准问「" + meta.standardQuestion + "」已存在"));
+                throw BizException.of(KnowledgeCode.FAQ_STANDARD_EXISTS, 400, meta.standardQuestion);
             }
         }
         for (String q : similar) {
@@ -92,9 +92,9 @@ final class FaqDuplicateChecker {
                 continue;
             }
             if (q.equals(existingMeta.standardQuestion) || existingSimilarSet.contains(q)) {
-                throw new BizException(AppError.badRequest("相似问「" + q + "」已存在"));
+                throw BizException.of(KnowledgeCode.FAQ_SIMILAR_EXISTS, 400, q);
             }
         }
-        throw new BizException(AppError.badRequest("标准问或相似问与已有条目重复"));
+        throw BizException.of(KnowledgeCode.FAQ_QUESTION_DUPLICATE, 400);
     }
 }

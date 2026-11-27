@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.management;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
@@ -54,12 +55,11 @@ public class KnowledgeTagBatchService {
 
         if (authorizedKBId != null && !authorizedKBId.isEmpty()) {
             if (knowledgeList.size() != updates.size()) {
-                throw BizException.forbidden("some knowledge IDs are not accessible in the authorized scope");
+                throw BizException.of(KnowledgeCode.TAG_BATCH_SCOPE_DENIED, 403);
             }
             for (Knowledge k : knowledgeList) {
                 if (!k.getKnowledgeBaseId().equals(authorizedKBId)) {
-                    throw BizException.forbidden("knowledge " + k.getId()
-                            + " does not belong to authorized knowledge base");
+                    throw BizException.of(KnowledgeCode.TAG_BATCH_KB_DENIED, 403, k.getId());
                 }
             }
         }
@@ -90,11 +90,12 @@ public class KnowledgeTagBatchService {
                 }
                 KnowledgeTag tag = tagMap.get(tagId);
                 if (tag == null) {
-                    throw BizException.badRequest("标签 " + tagId + " 不存在");
+                    throw BizException.of(KnowledgeCode.TAG_NOT_FOUND_BATCH, 400, tagId);
                 }
                 if (tag.getTenantId() == null || tag.getTenantId() != tenantId
                         || !tag.getKnowledgeBaseId().equals(k.getKnowledgeBaseId())) {
-                    throw BizException.badRequest("标签 " + tagId + " 不属于知识库 " + k.getKnowledgeBaseId());
+                    throw BizException.of(KnowledgeCode.TAG_OUTSIDE_KB_BY_ID, 400,
+                            tagId, k.getKnowledgeBaseId());
                 }
             }
         }

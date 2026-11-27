@@ -2,11 +2,14 @@ package com.ragagent.knowledge.controller;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.assembler.KnowledgeAssembler;
 import com.ragagent.knowledge.controller.vo.KnowledgeTagRespVo;
 import com.ragagent.knowledge.controller.vo.KnowledgeTagWithStatsRespVo;
@@ -77,7 +80,7 @@ public class KnowledgeTagController {
             return Long.parseLong(raw.trim()) > Integer.MAX_VALUE
                     ? Integer.MAX_VALUE : (int) Long.parseLong(raw.trim());
         } catch (NumberFormatException e) {
-            throw paramError("分页参数不合法", "page: 类型不正确");
+            throw paramError();
         }
     }
 
@@ -137,9 +140,10 @@ public class KnowledgeTagController {
 
 
 
-    /** 400 信封（message 类别 + details 说明）。 */
-    private static BizException paramError(String message, String details) {
-        return new BizException(AppError.badRequest(message).withDetails(details));
+    /** 400 信封（分页 headline + 字段级说明）。 */
+    private static BizException paramError() {
+        return new BizException(AppError.of(FrameworkCode.PAGINATION_INVALID, 400)
+                .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_TYPE, "page")));
     }
 
 }

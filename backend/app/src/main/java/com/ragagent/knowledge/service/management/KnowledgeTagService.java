@@ -3,10 +3,10 @@ package com.ragagent.knowledge.service.management;
 import com.ragagent.audit.api.ActivityAuditRecorder;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
@@ -116,7 +116,7 @@ public class KnowledgeTagService {
      */
     public PageResult<KnowledgeTagWithStats> listTags(String kbId, Integer page, Integer pageSize, String keyword) {
         if (kbId == null || kbId.isEmpty()) {
-            throw BizException.badRequest("知识库ID不能为空");
+            throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
         String trimmedKeyword = keyword == null ? "" : keyword.strip();
         KnowledgeBase kb = requireKb(kbId);
@@ -150,7 +150,7 @@ public class KnowledgeTagService {
     public KnowledgeTag createTag(String kbId, String name, String color, int sortOrder) {
         String trimmedName = name == null ? "" : name.strip();
         if (kbId == null || kbId.isEmpty() || trimmedName.isEmpty()) {
-            throw BizException.badRequest("知识库ID和标签名称不能为空");
+            throw BizException.of(KnowledgeCode.TAG_KB_AND_NAME_REQUIRED, 400);
         }
         KnowledgeBase kb = requireKb(kbId);
         requireKbWrite(kb);
@@ -158,7 +158,7 @@ public class KnowledgeTagService {
 
         KnowledgeTag existing = tagRepo.getByName(tenantId, kb.getId(), trimmedName);
         if (existing != null) {
-            throw new BizException(AppError.conflict("标签名称已存在"));
+            throw BizException.of(KnowledgeCode.TAG_NAME_EXISTS, 409);
         }
 
         // "未分类" 标签排最前
@@ -176,7 +176,7 @@ public class KnowledgeTagService {
 
     public KnowledgeTag updateTag(String id, String name, String color, Integer sortOrder) {
         if (id == null || id.isEmpty()) {
-            throw BizException.badRequest("标签ID不能为空");
+            throw BizException.of(KnowledgeCode.TAG_ID_REQUIRED, 400);
         }
         long tenantId = currentTenantIdOrForbidden();
         KnowledgeTag tag = loadTagOrInternal(tenantId, id);
@@ -185,7 +185,7 @@ public class KnowledgeTagService {
         if (name != null) {
             String newName = name.strip();
             if (newName.isEmpty()) {
-                throw BizException.badRequest("标签名称不能为空");
+                throw BizException.of(KnowledgeCode.TAG_NAME_REQUIRED, 400);
             }
             tag.setName(newName);
         }
@@ -208,7 +208,7 @@ public class KnowledgeTagService {
      */
     public void deleteTag(String id, boolean force, boolean contentOnly, List<String> excludeUUIDs) {
         if (id == null || id.isEmpty()) {
-            throw BizException.badRequest("标签ID不能为空");
+            throw BizException.of(KnowledgeCode.TAG_ID_REQUIRED, 400);
         }
         long tenantId = currentTenantIdOrForbidden();
         KnowledgeTag tag = loadTagOrInternal(tenantId, id);
@@ -235,7 +235,7 @@ public class KnowledgeTagService {
         }
 
         if (!force && (kCount > 0 || cCount > 0)) {
-            throw BizException.badRequest("标签仍有知识或FAQ条目引用，无法删除");
+            throw BizException.of(KnowledgeCode.TAG_IN_USE, 400);
         }
         if (force) {
             if (isDocument(kb) && kCount > 0) {
@@ -275,7 +275,7 @@ public class KnowledgeTagService {
     private static long currentTenantIdOrForbidden() {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            throw BizException.forbidden("无权修改标签");
+            throw BizException.of(KnowledgeCode.TAG_WRITE_FORBIDDEN, 403);
         }
         return tenantId;
     }
@@ -285,7 +285,7 @@ public class KnowledgeTagService {
         KnowledgeBase kb = kbService.getById(
                 TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId(), kbId);
         if (kb == null) {
-            throw BizException.notFound("knowledge base not found");
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         return kb;
     }
@@ -295,7 +295,7 @@ public class KnowledgeTagService {
     private static void requireKbWrite(KnowledgeBase kb) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || kb.getTenantId() == null || !tenantId.equals(kb.getTenantId())) {
-            throw BizException.forbidden("无权修改该知识库");
+            throw BizException.of(KnowledgeCode.KB_WRITE_FORBIDDEN, 403);
         }
     }
 
@@ -306,12 +306,12 @@ public class KnowledgeTagService {
      */
     private KnowledgeBase requireTagWrite(KnowledgeTag tag) {
         if (tag == null) {
-            throw BizException.notFound("标签不存在");
+            throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
         }
         KnowledgeBase kb = requireKb(tag.getKnowledgeBaseId());
         if (kb.getId() == null || !kb.getId().equals(tag.getKnowledgeBaseId())
                 || !kb.getTenantId().equals(tag.getTenantId())) {
-            throw BizException.forbidden("标签不属于当前知识库");
+            throw BizException.of(KnowledgeCode.TAG_NOT_IN_KB, 403);
         }
         requireKbWrite(kb);
         return kb;
@@ -325,7 +325,7 @@ public class KnowledgeTagService {
             deleted = chunkRepo.deleteChunksByTagId(kb.getId(), tag.getId(), excludeUUIDs);
         } catch (RuntimeException e) {
             // 仓储删除失败 → 500「删除标签下的数据失败」
-            throw BizException.internal("删除标签下的数据失败");
+            throw BizException.of(KnowledgeCode.TAG_DELETE_FAILED, 500);
         }
         if (!deleted.isEmpty()) {
             // 索引删除异步执行（可重试语义由虚拟线程 + 异常日志承担）
@@ -421,7 +421,7 @@ public class KnowledgeTagService {
             long tenantId = TenantContext.currentTenantId();
             KnowledgeTag tag = tagRepo.getBySeqId(tenantId, seqId);
             if (tag == null) {
-                throw new BizException(AppError.notFound("标签不存在"));
+                throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
             }
             return tag.getId();
         } catch (NumberFormatException e) {
@@ -442,7 +442,7 @@ public class KnowledgeTagService {
         Map<Long, Boolean> wanted = new HashMap<>();
         for (Long seqId : excludeIds) {
             if (seqId == null || seqId <= 0) {
-                throw new BizException(AppError.badRequest("排除条目 ID 必须为正整数"));
+                throw BizException.of(KnowledgeCode.EXCLUDE_ID_INVALID, 400);
             }
             wanted.put(seqId, Boolean.TRUE);
         }
@@ -454,13 +454,13 @@ public class KnowledgeTagService {
             if (chunk.getTenantId() == null || chunk.getTenantId() != tenantId
                     || !kbId.equals(chunk.getKnowledgeBaseId())
                     || !"faq".equals(chunk.getChunkType())) {
-                throw new BizException(AppError.forbidden("排除条目不属于当前知识库"));
+                throw BizException.of(KnowledgeCode.EXCLUDE_ENTRY_OUTSIDE_KB, 403);
             }
             excludeUUIDs.add(chunk.getId());
             wanted.remove(chunk.getSeqId());
         }
         if (!wanted.isEmpty()) {
-            throw new BizException(AppError.notFound("排除条目不存在"));
+            throw BizException.of(KnowledgeCode.EXCLUDE_ENTRY_NOT_FOUND, 404);
         }
         return excludeUUIDs;
     }

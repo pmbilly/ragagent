@@ -106,6 +106,23 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **pending（留档）**：SystemAdminController settings 三处 badRequest(e.getMessage())（unknown setting key/invalid value 动态文案）待 SystemSettingService 哨兵化后迁移；TenantConfigurationService:233 SSRF 上游原文（e.getMessage()）改日志+稳定文案已迁移（en 文案变化经契约同步守卫签字）。
 
+## knowledge（B5，140 码；模块 010，1+001+010+序号）
+
+**KnowledgeCode（140 码）**：知识库（ID 必填/不存在〔含 source/target 变体〕/访问与所有权 403 族/vector store 绑定 2200、不可用 2201、校验失败/索引策略/克隆与搬移任务/兼容性校验）+ 文档与任务（ID/任务 ID/任务不存在/检索 queryText/resource_urls 403-400/SSRF/分页/状态/文件上限/手工编辑族/图片信息/分块/段落/取消解析）+ 文件夹 + 标签（含「标签 {0} 不存在」按端点旧对外码拆 404/400 两码）+ 批量与路由守卫 + FAQ 条目与重复校验 + FAQ 导入 + 文件代理 + 字段级详情 4 码（`{0}: 类型不正确/必须为正整数/必须不大于 {1}/不能为空`，经 `LocalizedText` 在边界渲染）。
+
+**对外码保持不变的关键行**：
+
+| 旧码 | 场景 | 新 DomainCode | 新十位码 | HTTP | 兼容验证 |
+|---|---|---|---|---|---|
+| 2200 | KB 绑定 vector store 不存在/非本租户 | VECTOR_STORE_BINDING_INVALID | 1001010018 | 400 | 显式登记；前端分支值不变 |
+| 2201 | KB 绑定 vector store 暂不可用 | VECTOR_STORE_UNAVAILABLE | 1001010019 | 400 | 同上 |
+| 1010 | `AppError.validation` 存量抛点（手工内容/标题/状态/段落/分页上限/字段类型） | 各 `KnowledgeCode`（legacy 1010） | — | 400 | 逐码显式 1010 |
+| 1000 | 「标签 {0} 不存在」在批量标签面 | TAG_NOT_FOUND_BATCH | 1001010133 | 400 | 与 FaqGuard 的 404 同文案按端点拆码 |
+| 1000 | 「{0} cannot be empty」等批量字段 | BATCH_FIELD_REQUIRED | 1001010076 | 400 | 单参渲染 |
+| 1000 | 「knowledge not found」（批量写面小写） | KNOWLEDGE_ROW_NOT_FOUND | 1001010140 | 404 | 与守卫面 `Knowledge not found` 分码保字节 |
+
+源码头化：`ResourceModeException` / `PublicModeForbiddenException` 不再按 `getMessage()` 反推，controller 按异常类型映射两码（`RESOURCE_URL_MODE_*`）；`validateCloneCompatibility*` / `validateKBTransferCompatibility` 由 `IllegalArgumentException` 改为直接抛 `BizException`（兼容性四码），controller 的 try/catch 删除。金片：B5 定向重录 8 个内联/契约文件 + `W5aSundryRoutesContractTest` 4 个标签金片（仅 message 变化）。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

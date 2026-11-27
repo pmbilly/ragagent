@@ -7,9 +7,7 @@ import com.ragagent.audit.api.KnowledgeBaseFacts;
 import com.ragagent.audit.api.KnowledgeBaseGateway;
 import com.ragagent.auth.api.KnowledgeBaseProvisioner;
 import com.ragagent.framework.config.RetrievalDriverProperties;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.UserNameLookup;
@@ -17,6 +15,7 @@ import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.config.AsrConfigView;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -144,9 +143,7 @@ public class KnowledgeBaseService
         } catch (IllegalArgumentException e) {
             log.warn("[kb.create] vector store id is not a valid UUID: tenant_id={} store_id={}",
                     tenantId, sanitized);
-            throw new BizException(new AppError(
-                    ErrorCode.VECTOR_STORE_BINDING_INVALID.value(),
-                    "vector store not found", null, 400));
+            throw BizException.of(KnowledgeCode.VECTOR_STORE_BINDING_INVALID, 400);
         }
         try {
             indexEngineResolver.verifyBinding(tenantId, storeId);
@@ -156,17 +153,12 @@ public class KnowledgeBaseService
                     case VECTOR_STORE_FORBIDDEN:
                         log.warn("[kb.create] vector store not owned by tenant: tenant_id={} "
                                 + "store_id={}", tenantId, sanitized);
-                        throw new BizException(new AppError(
-                                ErrorCode.VECTOR_STORE_BINDING_INVALID.value(),
-                                "vector store not found", null, 400));
+                        throw BizException.of(KnowledgeCode.VECTOR_STORE_BINDING_INVALID, 400);
                     case VECTOR_STORE_NOT_FOUND:
                     case VECTOR_STORE_UNAVAILABLE:
                         log.info("[kb.create] vector store currently unavailable: tenant_id={} "
                                 + "store_id={}", tenantId, sanitized);
-                        throw new BizException(new AppError(
-                                ErrorCode.VECTOR_STORE_UNAVAILABLE.value(),
-                                "vector store is currently unavailable; check its connection "
-                                        + "configuration", null, 400));
+                        throw BizException.of(KnowledgeCode.VECTOR_STORE_UNAVAILABLE, 400);
                     default:
                         break;
                 }
@@ -175,7 +167,7 @@ public class KnowledgeBaseService
                 throw err;
             }
             log.error("[kb.create] binding verification failed: tenant_id={} store_id={}", tenantId, sanitized, err);
-            throw new BizException(AppError.internal("failed to verify vector store binding"));
+            throw BizException.of(KnowledgeCode.VECTOR_STORE_VERIFY_FAILED, 500);
         }
     }
     public static void ensureDefaults(KnowledgeBase kb) {
@@ -253,7 +245,7 @@ public class KnowledgeBaseService
     private void applyAndValidateStorageBackend(KnowledgeBase kb) {
         var storageView = tenantConfigLookup.storageView(tenantId());
         if (storageView == null) {
-            throw new BizException(AppError.badRequest("workspace context missing"));
+            throw BizException.of(KnowledgeCode.WORKSPACE_CONTEXT_MISSING, 400);
         }
         String id = kb.getStorageBackendId() == null ? "" : kb.getStorageBackendId().trim();
         if (id.isEmpty() && storageView.defaultStorageBackendId() != null
@@ -264,7 +256,7 @@ public class KnowledgeBaseService
         if (!id.isEmpty()) {
             backend = storageBackendPort.findById(tenantId(), id);
             if (backend == null) {
-                throw new BizException(AppError.badRequest("storage backend is unavailable"));
+                throw BizException.of(KnowledgeCode.STORAGE_BACKEND_UNAVAILABLE, 400);
             }
         } else {
             String provider = kb.getStorageProvider();
@@ -356,34 +348,33 @@ public class KnowledgeBaseService
             }
         }
         if (rows.isEmpty()) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         Long caller = TenantContext.currentTenantId();
         for (KnowledgeBase row : rows) {
             if (row.getTenantId() == null || !row.getTenantId().equals(caller)) {
-                throw new BizException(AppError.notFound("knowledge base not found"));
+                throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
             }
         }
         boolean primaryFound = rows.stream().anyMatch(row -> row.getId().equals(primaryId));
         if (!primaryFound) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         return ids;
     }
 
     public KnowledgeBaseAccess resolveAccess(String kbId) {
         if (kbId == null || kbId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Knowledge base ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
         TenantAPIKeyScope.authorizeKnowledgeBases(List.of(kbId));
         KnowledgeBase kb = getAllTenantById(kbId);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         Long caller = TenantContext.currentTenantId();
         if (kb.getTenantId() == null || caller == null || !kb.getTenantId().equals(caller)) {
-            throw new BizException(AppError.forbidden(
-                    "Permission denied to access this knowledge base"));
+            throw BizException.of(KnowledgeCode.KB_ACCESS_DENIED, 403);
         }
         return new KnowledgeBaseAccess(kb.getId(), kb.getTenantId(), kb.getCreatorId());
     }
@@ -395,7 +386,7 @@ public class KnowledgeBaseService
         boolean admin = TenantRole.fromString(role).hasPermission(TenantRole.ADMIN);
         if (!admin && (kb.getCreatorId() == null || kb.getCreatorId().isEmpty()
                 || !kb.getCreatorId().equals(uid))) {
-            throw BizException.forbidden("must own the resource or have the required role");
+            throw BizException.of(KnowledgeCode.KB_OWNERSHIP_REQUIRED, 403);
         }
     }
 
@@ -411,7 +402,7 @@ public class KnowledgeBaseService
         KnowledgeBase source = getAllTenantById(sourceId);
         KnowledgeBase target = getAllTenantById(targetId);
         if (source == null || target == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         KnowledgeService.validateCloneCompatibility(source, target);
     }
@@ -428,7 +419,7 @@ public class KnowledgeBaseService
     public KnowledgeBase getKnowledgeBase(String id) {
         KnowledgeBase kb = getById(tenantId(), id);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         fillCounts(kb);
         fillPin(kb, TenantContext.currentUserId());
@@ -580,7 +571,7 @@ public class KnowledgeBaseService
                 && config.get("indexingStrategy").isObject()) {
             KnowledgeBaseIndexingStrategy strategy = KnowledgeBaseConfigCodec.indexingStrategyFrom(config.get("indexingStrategy"));
             if (!strategy.hasAnyIndexing()) {
-                throw new BizException(AppError.badRequest("at least one indexing strategy must be enabled"));
+                throw BizException.of(KnowledgeCode.INDEXING_STRATEGY_REQUIRED, 400);
             }
             kb.setIndexingStrategy(strategy);
             // wiki/graph 联动
@@ -599,7 +590,7 @@ public class KnowledgeBaseService
     public void deleteKnowledgeBase(String id) {
         KnowledgeBase kb = getById(tenantId(), id);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         // 文档侧交给统一回收用例（软删 + 文件/图片/索引），再做 KB 行本身的软删。
@@ -615,7 +606,7 @@ public class KnowledgeBaseService
     public KnowledgeBase togglePin(String id) {
         KnowledgeBase kb = getById(tenantId(), id);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         String uid = TenantContext.currentUserId();
         long tid = tenantId();
@@ -639,7 +630,7 @@ public class KnowledgeBaseService
     public List<KnowledgeBase> listMoveTargets(String id) {
         KnowledgeBase source = getById(tenantId(), id);
         if (source == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         return kbRepository.listMoveTargets(source.getType(),
                 source.getEmbeddingModelId() == null ? "" : source.getEmbeddingModelId(), id);

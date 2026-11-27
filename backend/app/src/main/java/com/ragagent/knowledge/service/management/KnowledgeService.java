@@ -4,13 +4,13 @@ package com.ragagent.knowledge.service.management;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.http.UrlBytesFetcher;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.security.InputSanitizer;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.api.error.DuplicateKnowledgeException;
 import com.ragagent.knowledge.api.projection.KnowledgeProjectionAdapter;
@@ -169,8 +169,8 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
         KnowledgeBase kb = requireKb(kbId);
         long maxBytes = LocalStorageService.maxFileSizeBytes();
         if (fileContent.length > maxBytes) {
-            throw new BizException(AppError.badRequest(
-                    String.format("文件大小不能超过%dMB", LocalStorageService.maxFileSizeMb())));
+            throw BizException.of(KnowledgeCode.FILE_TOO_LARGE, 400,
+                    String.valueOf(LocalStorageService.maxFileSizeMb()));
         }
         String hash = LocalStorageService.md5Hex(fileContent);
         // 重复文件检查
@@ -239,7 +239,7 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
                                   String channel) {
         KnowledgeBase kb = requireKb(kbId);
         if (!"draft".equals(status) && !"publish".equals(status)) {
-            throw new BizException(AppError.validation("状态仅支持 draft 或 publish"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_STATUS_INVALID, 400);
         }
         Knowledge k = newKnowledge(kb, "manual", title, channel);
         k.setSource("manual");
@@ -285,7 +285,7 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
             String p = passages.get(i) == null ? "" : passages.get(i);
             String safe = InputSanitizer.validateInput(p);
             if (safe == null) {
-                throw new BizException(AppError.validation("段落 " + (i + 1) + " 包含非法内容"));
+                throw BizException.of(KnowledgeCode.PASSAGE_INVALID, 400, String.valueOf(i + 1));
             }
             safePassages.add(safe);
         }

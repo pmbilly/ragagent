@@ -1,5 +1,5 @@
 {
   "code": 1010,
-  "message": "内容不能为空",
+  "message": "content must not be empty",
   "data": null
 }

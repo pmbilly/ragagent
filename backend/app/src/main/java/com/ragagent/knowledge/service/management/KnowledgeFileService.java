@@ -3,11 +3,11 @@ package com.ragagent.knowledge.service.management;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.InputSanitizer;
 import com.ragagent.framework.text.CleanInvalidUtf8;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -75,30 +75,30 @@ public class KnowledgeFileService {
     public Knowledge updateManualKnowledge(String id, String title, String content,
                                            String status, String channel) {
         if (content == null && title == null && status == null && channel == null) {
-            throw BizException.badRequest("请求内容不能为空");
+            throw BizException.of(KnowledgeCode.MANUAL_REQUEST_EMPTY, 400);
         }
         String cleanContent = InputSanitizer.cleanMarkdown(content == null ? "" : content);
         if (cleanContent.trim().isEmpty()) {
-            throw new BizException(AppError.validation("内容不能为空"));
+            throw BizException.of(KnowledgeCode.MANUAL_CONTENT_EMPTY, 400);
         }
         if (cleanContent.length() > 200000) {
-            throw new BizException(AppError.validation("内容长度超出限制（最多200000个字符）"));
+            throw BizException.of(KnowledgeCode.MANUAL_CONTENT_TOO_LONG, 400);
         }
         String safeTitle = InputSanitizer.validateInput(title == null ? "" : title);
         if (safeTitle == null) {
-            throw new BizException(AppError.validation("标题包含非法字符或超出长度限制"));
+            throw BizException.of(KnowledgeCode.MANUAL_TITLE_INVALID, 400);
         }
         String normalizedStatus = status == null ? "" : status.trim().toLowerCase();
         if (normalizedStatus.isEmpty()) {
             normalizedStatus = "draft";
         }
         if (!"draft".equals(normalizedStatus) && !"publish".equals(normalizedStatus)) {
-            throw new BizException(AppError.validation("状态仅支持 draft 或 publish"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_STATUS_INVALID, 400);
         }
 
         Knowledge existing = folderService.loadKnowledgeWrite(id);
         if (!"manual".equals(existing.getType())) {
-            throw BizException.badRequest("仅支持手工知识的在线编辑");
+            throw BizException.of(KnowledgeCode.MANUAL_ONLY_EDITABLE, 400);
         }
         KnowledgeBase kb = access.requireKb(existing.getKnowledgeBaseId());
 
@@ -190,7 +190,7 @@ public class KnowledgeFileService {
     public KnowledgeFileStream openKnowledgeFile(String id) {
         Knowledge knowledge = knowledgeRepository.findById(id);
         if (knowledge == null) {
-            throw BizException.notFound("record not found");
+            throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
         }
         if ("manual".equals(knowledge.getType())) {
             String content = knowledge.getMetadata() != null
@@ -223,7 +223,7 @@ public class KnowledgeFileService {
         } catch (Exception e) {
             // 只保留解析器首行信息（Jackson 的完整 message 附带源码片段与位置，噪声大）
             String detail = e.getMessage() == null ? "parse failed" : e.getMessage().split("\n", 2)[0];
-            throw new BizException(AppError.internal("invalid image info payload: " + detail));
+            throw BizException.of(KnowledgeCode.IMAGE_INFO_INVALID, 500, detail);
         }
         if (!images.isArray() || images.size() != 1) {
             log.warn("Expected exactly one image info, got {}",
@@ -235,15 +235,14 @@ public class KnowledgeFileService {
         Chunk chunk = chunkRepository.findByIdOrNull(chunkId);
         if (chunk == null) {
             // 父块缺失 "chunk not found"（handler 包 500）
-            throw new BizException(AppError.internal("chunk not found"));
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND, 500);
         }
         if (!chunk.getId().equals(chunkId) || !chunk.getKnowledgeId().equals(knowledge.getId())
                 || !chunk.getTenantId().equals(knowledge.getTenantId())
                 || !chunk.getKnowledgeBaseId().equals(knowledge.getKnowledgeBaseId())) {
-            throw BizException.forbidden("chunk does not belong to its knowledge document");
+            throw BizException.of(KnowledgeCode.CHUNK_DOC_MISMATCH, 403);
         }
         chunk.setImageInfo(imageInfo);
-        long tenantId = KnowledgeTenants.tenantId();
         List<Chunk> chunkChildren = chunkRepository.listChunkByParentId(chunkId);
 
         List<Chunk> updateChunks = new ArrayList<>();
