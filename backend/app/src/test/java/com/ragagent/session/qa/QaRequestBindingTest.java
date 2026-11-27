@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import com.ragagent.session.dto.QaRequests.SearchKnowledgeRequest;
 import org.junit.jupiter.api.Test;
@@ -116,36 +118,36 @@ class QaRequestBindingTest {
     @Test
     void requiredErrorUsesFieldWording() {
         assertThatThrownBy(() -> QaRequestBinder.bindQaRequest("{\"query\":\"\"}"))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("field 'query' is required");
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(SessionCode.QA_FIELD_REQUIRED.code());
+                    assertThat(e.appError().messageArgs()).containsExactly("query");
+                });
         assertThatThrownBy(() -> QaRequestBinder.bindSearchRequest("{}"))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("field 'query' is required");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.QA_FIELD_REQUIRED.code()));
     }
 
-    /** 字段级类型错误用 Jackson 原生消息，json 名仍是 camelCase（GoJsonBindError 已退役）。 */
+    /** 字段级类型错误回稳定文案（Jackson 诊断只进日志）。 */
     @Test
-    void fieldTypeErrorUsesCamelCaseJsonName() {
+    void fieldTypeErrorUsesStableMessage() {
         assertThatThrownBy(() -> QaRequestBinder.bindQaRequest(
                 "{\"query\":\"q\",\"agentSourceTenantId\":\"not-a-number\"}"))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("Cannot deserialize value of type `long` from String \"not-a-number\"")
-                .hasMessageContaining("agentSourceTenantId");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(FrameworkCode.REQUEST_BODY_MALFORMED.code()));
     }
 
-    /**
-     * 畸形 body 的措辞（GoJsonBindError 已退役——空体与字面量错误都用 Jackson 原生消息）。
-     */
+    /** 空体与畸形体分别落框架稳定码（Jackson 诊断只进日志）。 */
     @Test
-    void malformedBodyUsesJacksonWording() {
+    void malformedBodyUsesStableMessages() {
         assertThatThrownBy(() -> QaRequestBinder.bindQaRequest(""))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("No content to map due to end-of-input");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(FrameworkCode.JSON_EMPTY_BODY.code()));
         assertThatThrownBy(() -> QaRequestBinder.bindQaRequest("not-json"))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("Unrecognized token 'not'");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(FrameworkCode.REQUEST_BODY_MALFORMED.code()));
         assertThatThrownBy(() -> QaRequestBinder.bindQaRequest("{\"query\":"))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("Unexpected end-of-input");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(FrameworkCode.REQUEST_BODY_MALFORMED.code()));
     }
 }

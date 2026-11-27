@@ -5,12 +5,12 @@ import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageSuggestionView;
 import com.ragagent.channel.api.MessageView;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.web.SseSink;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageHistoryService;
 import com.ragagent.session.conversation.SessionStopService;
 import com.ragagent.session.domain.message.Message;
@@ -115,7 +115,7 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
             try {
                 request = MAPPER.readValue(rawBody, StopSessionRequest.class);
             } catch (Exception e) {
-                throw new BizException(AppError.badRequest("invalid request body"));
+                throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
             }
         }
         sessionStop.stopSession(sessionId, request);

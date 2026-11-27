@@ -3,12 +3,16 @@ package com.ragagent.session.controller;
 import com.ragagent.channel.api.SessionView;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.DomainCode;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.retrieval.api.MessageArtifact;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.assembler.SessionAssembler;
 import com.ragagent.session.controller.vo.ArtifactRespVo;
 import com.ragagent.session.controller.vo.GenerateTitleRespVo;
@@ -71,8 +75,8 @@ import org.springframework.web.bind.annotation.RestController;
  * <li>服务层 ErrSessionNotFound → 404 {@code "session not found"}（code 1003）；</li>
  * <li>其余服务层错误 → 500 + 错误 message。</li>
  * </ol>
- * <p>⚠️ {@code stop} 端点的错误仍是**纯字符串信封** {@code {"error":"…"}}，
- * 与组内其他端点的 AppError 信封不同。</p>
+ * <p>{@code stop} 端点的错误同样经业务码渲染（400/401/403/404/500），
+ * 与组内其他端点共用统一错误外壳。</p>
  *
  * <h2>SanitizeForLog 为什么参与查找</h2>
  * <p>路径参数先过 {@link LogSanitizer} 再查库——
@@ -110,7 +114,7 @@ public class SessionController {
             return biz;
         }
         log.warn("unhandled exception mapped to internal error", e);
-        return BizException.internal("internal error");
+        return BizException.of(SessionCode.INTERNAL_ERROR, 500);
     }
 
     // ── 创建 ──
@@ -121,7 +125,7 @@ public class SessionController {
         // 请求体绑定校验（@Valid）先于租户校验
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(SessionCode.UNAUTHORIZED, 401);
         }
         // API-Key 调用方按外部身份隔离；否则落到普通 user id / 空（历史行语义）
         String ownerId = SessionOwnerIds.currentSessionOwnerId();
@@ -136,13 +140,13 @@ public class SessionController {
     public ResponseEntity<SessionView> getSession(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         try {
             return ResponseEntity.ok(sessionReadService.get(sessionId));
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sessionId);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -188,23 +192,23 @@ public class SessionController {
         try {
             value = Long.parseLong(raw.trim());
         } catch (NumberFormatException e) {
-            throw paginationError(field + ": 必须是整数");
+            throw paginationError(SessionCode.DETAIL_FIELD_TYPE, field);
         }
         if (value == 0) {
             return 0;
         }
         if (value < 1) {
-            throw paginationError(field + ": 必须为正整数");
+            throw paginationError(SessionCode.DETAIL_FIELD_POSITIVE, field);
         }
         if (withMax && value > 1000) {
-            throw paginationError(field + ": 超出上限");
+            throw paginationError(SessionCode.DETAIL_FIELD_MAX, field, "1000");
         }
         return (int) value;
     }
 
-    private static BizException paginationError(String details) {
-        return new BizException(
-                AppError.badRequest("分页参数不合法").withDetails(details));
+    private static BizException paginationError(DomainCode detailCode, Object... args) {
+        return new BizException(AppError.of(FrameworkCode.PAGINATION_INVALID, 400)
+                .withDetails(LocalizedText.of(detailCode, args)));
     }
 
     // ── 更新 ──
@@ -219,18 +223,18 @@ public class SessionController {
             @RequestBody @Valid UpdateSessionRequest request) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null) {
-            throw new BizException(AppError.unauthorized("Unauthorized"));
+            throw BizException.of(SessionCode.UNAUTHORIZED, 401);
         }
         try {
             return ResponseEntity.ok(sessionReadService.update(
                     sessionId, tenantId, request.title(), request.description()));
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sessionId);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -245,13 +249,13 @@ public class SessionController {
     public ApiResponse<Void> deleteSession(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         try {
             sessionService.deleteSession(sessionId);
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sessionId);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -271,7 +275,7 @@ public class SessionController {
         }
 
         if (req.ids() == null || req.ids().isEmpty()) {
-            throw new BizException(AppError.badRequest("ids are required when deleteAll is false"));
+            throw BizException.of(SessionCode.DELETE_IDS_REQUIRED, 400);
         }
         List<String> sanitizedIds = new ArrayList<>();
         for (String raw : req.ids()) {
@@ -281,7 +285,7 @@ public class SessionController {
             }
         }
         if (sanitizedIds.isEmpty()) {
-            throw new BizException(AppError.badRequest("no valid session IDs provided"));
+            throw BizException.of(SessionCode.NO_VALID_SESSION_IDS, 400);
         }
 
         try {
@@ -292,7 +296,7 @@ public class SessionController {
                     SessionOwnerIds.currentSessionOwnerId(),
                     req.ids().size(),
                     req.ids().stream().limit(3).map(LogSanitizer::sanitize).toList());
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -309,13 +313,13 @@ public class SessionController {
     public ApiResponse<Void> clearSessionMessages(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         try {
             messageService.clearSessionMessages(sessionId);
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sessionId);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -342,12 +346,12 @@ public class SessionController {
     private SessionPinRespVo setSessionPinned(String rawId, boolean pinned) {
         String id = LogSanitizer.sanitize(rawId);
         if (id.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         long rows;
         rows = sessionService.setSessionPinned(id, pinned);
         if (rows == 0) {
-            throw BizException.notFound("session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         }
         return SessionAssembler.toPinVo(pinned);
     }
@@ -362,13 +366,13 @@ public class SessionController {
     public List<ArtifactRespVo> listSessionArtifacts(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         // 归属校验走 GetSession（读可见性）
         try {
             sessionService.getSession(sessionId);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -385,12 +389,12 @@ public class SessionController {
         String sessionId = LogSanitizer.sanitize(id);
         String mid = LogSanitizer.sanitize(messageId);
         if (sessionId.isEmpty() || mid.isEmpty()) {
-            throw new BizException(AppError.badRequest("session_id and message_id are required"));
+            throw BizException.of(SessionCode.SESSION_AND_MESSAGE_REQUIRED, 400);
         }
         try {
             sessionService.getSession(sessionId);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -399,9 +403,9 @@ public class SessionController {
             artifacts = messageService.getArtifacts(sessionId, mid);
         } catch (MessageNotFoundException e) {
             // 不存在 → 404 "message not found"（固定文案）
-            throw BizException.notFound("message not found");
+            throw BizException.of(SessionCode.MESSAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
-            throw BizException.notFound("message not found");
+            throw BizException.of(SessionCode.MESSAGE_NOT_FOUND, 404);
         }
         return artifactListItems(artifacts == null ? List.of() : artifacts);
     }
@@ -418,22 +422,21 @@ public class SessionController {
         String sessionId = LogSanitizer.sanitize(id);
         String mid = LogSanitizer.sanitize(messageId);
         if (sessionId.isEmpty() || mid.isEmpty() || indexParam == null || indexParam.isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    "session_id, message_id and index are required"));
+            throw BizException.of(SessionCode.SESSION_MESSAGE_INDEX_REQUIRED, 400);
         }
         final int index;
         try {
             index = Integer.parseInt(indexParam);
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.badRequest("invalid artifact index"));
+            throw BizException.of(SessionCode.ARTIFACT_INDEX_INVALID, 400);
         }
         if (index < 0) {
-            throw new BizException(AppError.badRequest("invalid artifact index"));
+            throw BizException.of(SessionCode.ARTIFACT_INDEX_INVALID, 400);
         }
         try {
             sessionService.getSession(sessionId);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -441,20 +444,20 @@ public class SessionController {
         try {
             artifacts = messageService.getArtifacts(sessionId, mid);
         } catch (RuntimeException e) {
-            throw BizException.notFound("message not found");
+            throw BizException.of(SessionCode.MESSAGE_NOT_FOUND, 404);
         }
         if (artifacts == null) {
             artifacts = List.of();
         }
         if (index >= artifacts.size()) {
-            throw BizException.notFound("artifact index out of range");
+            throw BizException.of(SessionCode.ARTIFACT_INDEX_OUT_OF_RANGE, 404);
         }
         MessageArtifact artifact = artifacts.get(index);
         if (artifact.getUrl() == null || artifact.getUrl().isEmpty()) {
-            throw BizException.notFound("artifact storage path missing");
+            throw BizException.of(SessionCode.ARTIFACT_PATH_MISSING, 404);
         }
         // 资源目录/共享授权解析未实现：恒落 404 "artifact not accessible"。
-        throw BizException.notFound("artifact not accessible");
+        throw BizException.of(SessionCode.ARTIFACT_NOT_ACCESSIBLE, 404);
     }
 
     /** {@code index} 是列表下标，其余字段取自产物本体。 */
@@ -480,7 +483,7 @@ public class SessionController {
             @PathVariable("sessionId") String sessionId,
             @RequestBody @Valid GenerateTitleRequest request) {
         if (sessionId == null || sessionId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         try {
             String title = sessionReadService.generateTitleForOwnedSession(
@@ -488,7 +491,7 @@ public class SessionController {
             return SessionAssembler.toGenerateTitleVo(title);
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sessionId);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -497,8 +500,7 @@ public class SessionController {
     // ── 停止生成 ──
 
     /**
-     * <p>⚠️ 错误形态与组内其他端点不同：错误体是 {@code {"error": "…"}} 纯字符串信封
-     * （**不是** AppError 信封），状态码有 400/401/403/404 四种。
+     * <p>错误统一走业务码（400/401/403/404/500），由边界渲染。
      * 停止事件经 StreamManager 落存储（跨语言键空间），事件 type 是
      * {@code types.ResponseType(event.EventStop)} 的字符串强转 "stop"。</p>
      */

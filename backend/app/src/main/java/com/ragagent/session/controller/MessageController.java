@@ -5,6 +5,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.assembler.SessionAssembler;
 import com.ragagent.session.controller.vo.ChatHistoryKbStatsRespVo;
 import com.ragagent.session.controller.vo.MessageSearchRespVo;
@@ -59,7 +60,6 @@ public class MessageController {
     private static final Logger log = LoggerFactory.getLogger(MessageController.class);
 
     /** 消息不存在时 404 的文案。 */
-    private static final String RECORD_NOT_FOUND = "record not found";
 
     private final MessageService messageService;
     private final MessageHistoryService messageHistory;
@@ -105,10 +105,10 @@ public class MessageController {
             messageService.deleteMessage(sid, mid);
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sid);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (MessageNotFoundException e) {
             log.debug("Message not found, session ID: {}, message ID: {}", sid, mid);
-            throw BizException.notFound(RECORD_NOT_FOUND);
+            throw BizException.of(SessionCode.RECORD_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -159,6 +159,6 @@ public class MessageController {
             return biz;
         }
         log.warn("unhandled exception mapped to internal error", e);
-        return BizException.internal("internal error");
+        return BizException.of(SessionCode.INTERNAL_ERROR, 500);
     }
 }

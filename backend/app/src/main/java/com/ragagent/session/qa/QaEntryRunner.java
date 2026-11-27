@@ -5,6 +5,7 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.SseSink;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import com.ragagent.session.service.AgentResolver;
 import com.ragagent.session.service.QaRequestAssembler.QaMode;
@@ -67,7 +68,7 @@ public final class QaEntryRunner {
             agentModeEnabled = SessionKnowledgeQaService.isAgentMode(reqCtx.agentConfig);
         }
         if (agentModeEnabled && reqCtx.agentConfig == null) {
-            throw BizException.badRequest("agent_id is required when agent mode is enabled");
+            throw BizException.of(SessionCode.QA_AGENT_ID_REQUIRED, 400);
         }
         if (agentModeEnabled) {
             return new PreparedQa(reqCtx, QaMode.AGENT, true);

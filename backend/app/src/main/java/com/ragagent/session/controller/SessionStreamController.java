@@ -13,6 +13,7 @@ import com.ragagent.llm.api.ResponseType;
 import com.ragagent.modelruntime.stream.StreamBatch;
 import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.service.TurnLifecycle;
@@ -79,9 +80,6 @@ public class SessionStreamController {
 
     private static final Logger log = LoggerFactory.getLogger(SessionStreamController.class);
 
-    /** 消息不存在时 404 的文案。 */
-    private static final String RECORD_NOT_FOUND = "record not found";
-
     /** 轮询间隔（毫秒）。 */
     private static final long POLL_INTERVAL_MILLIS = 100L;
 
@@ -130,6 +128,11 @@ public class SessionStreamController {
                 fileResolverFactory.create(currentTenant(), fileService, storageBackendResolver));
     }
 
+    private static BizException resourceModeInvalid(String resourceUrls) {
+        return BizException.of(SessionCode.RESOURCE_MODE_INVALID, 400,
+                resourceUrls == null ? "" : resourceUrls);
+    }
+
     /**
      * 在 {@link #resolveResourceRewriter} 之上再加一层 SSE 用的扣留缓冲。
      *
@@ -169,11 +172,11 @@ public class SessionStreamController {
         // 日志消毒：去掉换行/制表/控制字符，防日志注入。
         String sessionId = LogSanitizer.sanitize(rawSessionId);
         if (sessionId.isEmpty()) {
-            throw BizException.badRequest("invalid session id");
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         String messageId = LogSanitizer.sanitize(rawMessageId);
         if (messageId.isEmpty()) {
-            throw BizException.badRequest("Missing message ID");
+            throw BizException.of(SessionCode.STREAM_MESSAGE_ID_REQUIRED, 400);
         }
 
         log.info("Continuing stream, session ID: {}, message ID: {}", sessionId, messageId);
@@ -184,10 +187,10 @@ public class SessionStreamController {
             resourceRewriter = resolveStreamRewriter(resourceUrls);
         } catch (PublicModeForbiddenException e) {
             log.warn("Rejected resource URL mode", e);
-            throw BizException.forbidden(e.getMessage());
+            throw BizException.of(SessionCode.RESOURCE_MODE_FORBIDDEN, 403);
         } catch (ResourceModeException e) {
             log.warn("Rejected resource URL mode", e);
-            throw BizException.badRequest(e.getMessage());
+            throw resourceModeInvalid(resourceUrls);
         }
 
         // 会话必须存在且属于本租户
@@ -195,10 +198,10 @@ public class SessionStreamController {
             sessionService.getSession(sessionId);
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sessionId);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             log.warn("Failed to serve session stream", e);
-            throw BizException.internal("internal error");
+            throw BizException.of(SessionCode.INTERNAL_ERROR, 500);
         }
 
         // 取这条未完成的消息。三种失败各自映射：
@@ -214,13 +217,13 @@ public class SessionStreamController {
             }
         } catch (SessionNotFoundException e) {
             log.debug("Session not found, ID: {}", sessionId);
-            throw BizException.notFound(e.getMessage());
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         } catch (MessageNotFoundException e) {
             log.debug("Message not found, session ID: {}, message ID: {}", sessionId, messageId);
-            throw BizException.notFound(RECORD_NOT_FOUND);
+            throw BizException.of(SessionCode.RECORD_NOT_FOUND, 404);
         } catch (RuntimeException e) {
             log.warn("Failed to serve message stream", e);
-            throw BizException.internal("internal error");
+            throw BizException.of(SessionCode.INTERNAL_ERROR, 500);
         }
 
         String requestId = messageService.getMessage(sessionId, messageId).getRequestId();
@@ -230,7 +233,8 @@ public class SessionStreamController {
         try {
             batch = streamManager.getEvents(sessionId, messageId, 0);
         } catch (RuntimeException e) {
-            throw BizException.internal("Failed to get stream data: " + e.getMessage());
+            log.warn("Failed to load stream events", e);
+            throw BizException.of(SessionCode.STREAM_LOAD_FAILED, 500);
         }
         List<StreamEvent> events = batch.events();
 

@@ -5,6 +5,7 @@ import com.ragagent.agentengine.api.AgentSuggestionPort;
 import com.ragagent.agentengine.api.TagScope;
 import com.ragagent.channel.api.MessageExecutionContext;
 import com.ragagent.channel.api.SuggestionItem;
+import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
@@ -17,6 +18,7 @@ import com.ragagent.llm.api.ChatOptions;
 import com.ragagent.llm.api.ChatResponse;
 import com.ragagent.llm.api.LlmChatClient;
 import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.domain.message.MessageSuggestionEvent;
@@ -99,9 +101,7 @@ public class MessageSuggestionService {
             boolean regenerate) {
         Message message = messageService.getMessage(sessionId, assistantMessageId);
         if (!"assistant".equals(message.getRole()) || !message.isCompleted()) {
-            // handler 的 writeError 按 "completed assistant" 子串落 400
-            throw new IllegalArgumentException(
-                    "follow-up suggestions require a completed assistant message");
+            throw BizException.of(SessionCode.SUGGESTION_COMPLETED_ASSISTANT_REQUIRED, 400);
         }
 
         var spanEc = message.getExecutionContext();
@@ -154,8 +154,7 @@ public class MessageSuggestionService {
                 && Boolean.TRUE.equals(followUps.get("allowRegenerate"));
 
         if (regenerate && (config == null || !enabled || !allowRegenerate)) {
-            // writeError 按 "not allowed" 子串落 400
-            throw new IllegalArgumentException("suggestion regeneration is not allowed");
+            throw BizException.of(SessionCode.SUGGESTION_REGENERATE_NOT_ALLOWED, 400);
         }
 
         MessageSuggestionSet candidate = new MessageSuggestionSet();
@@ -262,16 +261,16 @@ public class MessageSuggestionService {
     public void recordEvent(String sessionId, String setId, String questionId, String eventType) {
         if (!EVENT_IMPRESSION.equals(eventType) && !EVENT_CLICK.equals(eventType)
                 && !EVENT_DISMISS.equals(eventType)) {
-            throw new IllegalArgumentException("invalid suggestion event type");
+            throw BizException.of(SessionCode.SUGGESTION_EVENT_TYPE_INVALID, 400);
         }
         long tenantId = requireTenantId();
         MessageSuggestionSet set = suggestionRepository.getById(tenantId, sessionId, setId);
         if (questionId != null && !questionId.isEmpty()
                 && !MessageSuggestionPipeline.containsSuggestionId(set.getQuestions(), questionId)) {
-            throw new IllegalArgumentException("question does not belong to suggestion set");
+            throw BizException.of(SessionCode.SUGGESTION_QUESTION_MISMATCH, 400);
         }
         if (EVENT_CLICK.equals(eventType) && (questionId == null || questionId.isEmpty())) {
-            throw new IllegalArgumentException("click event requires question_id");
+            throw BizException.of(SessionCode.SUGGESTION_QUESTION_REQUIRED, 400);
         }
         createEvent(set, questionId == null ? "" : questionId, eventType);
     }

@@ -66,17 +66,14 @@ class KnowledgeQaContractTest {
     void searchKnowledgeBindingErrors() throws Exception {
         assertEnvelope("kse-empty-query", 1000,
                 "field 'query' is required");
-        // GoJsonBindError 已退役——用 Jackson 原生消息（与 golden 逐字一致）
-        assertEnvelope("kse-bad-json", 1000,
-                "Unrecognized token 'not': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n"
-                        + " at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 4]");
+        // 解析诊断只进日志，对外用稳定文案
+        assertEnvelope("kse-bad-json", 1000, "Malformed request body");
     }
 
     @Test
     void searchKnowledgeUnknownKb() throws Exception {
-        // 检索插件取不到 KB 元数据 → 1003 包进 500 信封（错误文案逐字）
-        assertEnvelope("kse-unknown-kb", 1007,
-                "error code: 1003, error message: knowledge base not found");
+        // 检索插件失败 → 500 信封，底层诊断只进日志
+        assertEnvelope("kse-unknown-kb", 1007, "knowledge search pipeline failed");
     }
 
     @Test

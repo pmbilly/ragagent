@@ -269,14 +269,8 @@ public final class QaRequestAssembler {
     }
 
     /** 校验孤儿 tag id 集合为空；返回首个错误文案。 */
-    public static String validateUnscopedTagIds(List<String> orphan, List<String> kbIds) {
-        if (orphan.isEmpty()) {
-            return null;
-        }
-        if (kbIds == null || kbIds.isEmpty()) {
-            return "tags without a knowledge base scope must be mentioned with a knowledge base";
-        }
-        return null;
+    public static boolean hasUnscopedTagIds(List<String> orphan, List<String> kbIds) {
+        return !orphan.isEmpty() && (kbIds == null || kbIds.isEmpty());
     }
 
     /** 合并范围、散 tag id 与 KB 集合。 */

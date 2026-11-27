@@ -3,7 +3,6 @@ package com.ragagent.session.conversation;
 import com.ragagent.agentengine.api.AgentPromptPlaceholders;
 import com.ragagent.channel.api.SessionLastRequestState;
 import com.ragagent.framework.config.ConversationProperties;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
@@ -22,6 +21,7 @@ import com.ragagent.llm.api.LlmChatClient;
 import com.ragagent.llm.api.ModelCatalogPort;
 import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.dto.SessionListItem;
@@ -250,7 +250,7 @@ public class SessionService {
     public Session createSession(Session session) {
         Long tenantId = session.getTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw new BizException(AppError.internal("tenant ID is required"));
+            throw BizException.of(SessionCode.TENANT_ID_REQUIRED, 500);
         }
         return sessionRepository.create(session);
     }
@@ -269,8 +269,7 @@ public class SessionService {
             if (!TenantRole.fromString(TenantContext.currentRole()).hasPermission(TenantRole.ADMIN)) {
                 // ⚠️ 不是 403：这里落 500 Internal，文案固定为
                 // "error code: 1002, error message: …"。
-                throw new BizException(AppError.internal(
-                        "error code: 1002, error message: listing channel sessions requires tenant admin or owner role"));
+                throw BizException.of(SessionCode.CHANNEL_LIST_ADMIN_REQUIRED, 500);
             }
             userId = "";
         } else {
@@ -286,7 +285,7 @@ public class SessionService {
      */
     public long setSessionPinned(String sessionId, boolean pinned) {
         if (sessionId == null || sessionId.isEmpty()) {
-            throw new BizException(AppError.internal("session id is required"));
+            throw BizException.of(SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500);
         }
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
@@ -306,7 +305,7 @@ public class SessionService {
      */
     public void updateSession(Session session) {
         if (session.getId() == null || session.getId().isEmpty()) {
-            throw new BizException(AppError.internal("session id is required"));
+            throw BizException.of(SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500);
         }
         String userId = SessionOwnerIds.currentSessionOwnerId();
         Session existing = sessionRepository.get(userId, session.getId());
@@ -334,7 +333,7 @@ public class SessionService {
      */
     public void deleteSession(String id) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.internal("session id is required"));
+            throw BizException.of(SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500);
         }
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
@@ -356,7 +355,7 @@ public class SessionService {
      */
     public void batchDeleteSessions(List<String> ids) {
         if (ids == null || ids.isEmpty()) {
-            throw new BizException(AppError.internal("session ids are required"));
+            throw BizException.of(SessionCode.SESSION_IDS_REQUIRED_INTERNAL, 500);
         }
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
@@ -476,7 +475,7 @@ public class SessionService {
      */
     public String generateTitle(Session session, List<Message> messages, String modelId) {
         if (session == null) {
-            throw new BizException(AppError.internal("session cannot be empty"));
+            throw BizException.of(SessionCode.SESSION_EMPTY, 500);
         }
         // 已有标题直接返回（不重生成、不落库）
         if (session.getTitle() != null && !session.getTitle().isEmpty()) {
@@ -488,7 +487,7 @@ public class SessionService {
             message = messageRepository.getFirstMessageOfUser(session.getId());
             if (message == null) {
                 // 文案固定为 "record not found"
-                throw new BizException(AppError.internal("record not found"));
+                throw BizException.of(SessionCode.RECORD_NOT_FOUND_INTERNAL, 500);
             }
         } else {
             for (Message m : messages) {
@@ -499,7 +498,7 @@ public class SessionService {
             }
         }
         if (message == null) {
-            throw new BizException(AppError.internal("no user message found"));
+            throw BizException.of(SessionCode.TITLE_USER_MESSAGE_MISSING, 500);
         }
 
         if (modelId == null || modelId.isEmpty()) {
@@ -514,8 +513,7 @@ public class SessionService {
                 }
             }
             if (modelId == null || modelId.isEmpty()) {
-                throw new BizException(
-                        AppError.internal("no KnowledgeQA model available for title generation"));
+throw BizException.of(SessionCode.TITLE_MODEL_MISSING, 500);
             }
         }
 
@@ -523,11 +521,12 @@ public class SessionService {
         try {
             // 模型工厂失败 → 500，文案取异常原文
             chatModel = modelRuntimeAssembler.getChatModel(modelId);
-        } catch (BizException e) {
-            throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal(
-                    e.getMessage() == null ? e.toString() : e.getMessage()));
+            if (e instanceof BizException biz && biz.hasBusinessCode()) {
+                throw biz;
+            }
+            log.warn("Failed to get title model", e);
+            throw BizException.of(SessionCode.TITLE_MODEL_CALL_FAILED, 500);
         }
 
         String titlePrompt = AgentPromptPlaceholders.renderPromptPlaceholders(
@@ -543,11 +542,12 @@ public class SessionService {
                             ChatMessage.user(message.getContent() == null
                                     ? "" : message.getContent())),
                     options);
-        } catch (BizException e) {
-            throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal(
-                    e.getMessage() == null ? e.toString() : e.getMessage()));
+            if (e instanceof BizException biz && biz.hasBusinessCode()) {
+                throw biz;
+            }
+            log.warn("Failed to generate title", e);
+            throw BizException.of(SessionCode.TITLE_GENERATION_FAILED, 500);
         }
 
         GeneratedTitle generated = sanitizeGeneratedTitle(

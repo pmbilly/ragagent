@@ -14,6 +14,7 @@ import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.document.TemporaryDocument;
@@ -79,14 +80,14 @@ public final class QaRequestParser {
 
         String sessionId = LogSanitizer.sanitize(rawSessionId);
         if (sessionId.isEmpty()) {
-            throw BizException.badRequest("invalid session id");
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         rc.sessionId = sessionId;
         rc.query = QaRequestAssembler.orEmpty(request.query);
         rc.requestId = TenantContext.currentRequestId() == null ? "" : TenantContext.currentRequestId();
 
         if (request.query == null || request.query.isEmpty()) {
-            throw BizException.badRequest("Query content cannot be empty");
+            throw BizException.of(SessionCode.QA_QUERY_REQUIRED, 400);
         }
 
         // 先解析存储引用形态：SSE 起流后非法值不能再落 400
@@ -97,10 +98,11 @@ public final class QaRequestParser {
             rc.resourceRewriter = new StreamRewriter(rw);
         } catch (PublicModeForbiddenException e) {
             log.warn("Rejected resource URL mode", e);
-            throw BizException.forbidden(e.getMessage());
+            throw BizException.of(SessionCode.RESOURCE_MODE_FORBIDDEN, 403);
         } catch (ResourceModeException e) {
             log.warn("Rejected resource URL mode", e);
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(SessionCode.RESOURCE_MODE_INVALID, 400,
+                    resourceUrls == null ? "" : resourceUrls);
         }
 
         // 建议归因校验
@@ -109,7 +111,7 @@ public final class QaRequestParser {
                 rc.suggestionAttribution = JsonMappers.lenient()
                         .treeToValue(request.suggestionAttribution, SuggestionAttribution.class);
             } catch (Exception e) {
-                throw BizException.badRequest("invalid suggestion attribution");
+                throw BizException.of(SessionCode.QA_SUGGESTION_ATTRIBUTION_INVALID, 400);
             }
         }
 
@@ -123,7 +125,7 @@ public final class QaRequestParser {
         try {
             rc.session = sessionService.getOwnedSession(sessionId);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         }
 
         // 解析 agent：共享优先，source==0 才回落自有
@@ -131,7 +133,7 @@ public final class QaRequestParser {
                 request.agentSourceTenantId);
         AgentLookup.AgentView customAgent = resolvedAgent.agent();
         if (request.agentSourceTenantId != 0 && customAgent == null) {
-            throw BizException.notFound("Shared agent not found");
+            throw BizException.of(SessionCode.QA_SHARED_AGENT_NOT_FOUND, 404);
         }
         rc.agentRow = customAgent;
         rc.effectiveTenantId = resolvedAgent.effectiveTenantId();
@@ -181,7 +183,7 @@ public final class QaRequestParser {
         if (rc.agentConfig == null || !rc.agentConfig.path("imageUploadEnabled").asBoolean(false)) {
             log.warn("[{}] Image upload is not enabled for this agent, rejecting {} images",
                     logPrefix, request.images().size());
-            throw BizException.badRequest("Image upload is not enabled for this agent");
+            throw BizException.of(SessionCode.QA_IMAGE_UPLOAD_DISABLED, 400);
         }
         long tenantId = rc.session.getTenantId();
         for (var img : request.images()) {
@@ -191,19 +193,21 @@ public final class QaRequestParser {
                 try {
                     bytes = DataUrlDecoder.decode(img.data);
                 } catch (RuntimeException e) {
-                    throw BizException.badRequest("image decode failed: " + e.getMessage());
+                    log.warn("Failed to decode inline image", e);
+                    throw BizException.of(SessionCode.QA_IMAGE_DECODE_FAILED, 400);
                 }
                 if (bytes.length == 0) {
-                    throw BizException.badRequest("image decode failed: empty payload");
+                    throw BizException.of(SessionCode.QA_IMAGE_EMPTY, 400);
                 }
                 if (bytes.length > QaAttachmentPolicy.maxFileBytes()) {
-                    throw BizException.badRequest(
-                            "image exceeds size limit of " + QaAttachmentPolicy.maxFileBytes() + " bytes");
+throw BizException.of(SessionCode.QA_IMAGE_TOO_LARGE, 400,
+                            String.valueOf(QaAttachmentPolicy.maxFileBytes()));
                 }
                 try {
                     view.url = temporaryDocuments.saveInlineImageBytes(tenantId, bytes);
                 } catch (RuntimeException e) {
-                    throw BizException.internal("failed to save image: " + e.getMessage());
+                    log.warn("Failed to save inline image", e);
+                    throw BizException.of(SessionCode.QA_IMAGE_SAVE_FAILED, 500);
                 }
             }
             rc.images.add(view);
@@ -228,15 +232,20 @@ public final class QaRequestParser {
             try {
                 data = DataUrlDecoder.decode(up.data);
             } catch (RuntimeException e) {
-                throw BizException.badRequest("attachment " + i + " decode failed: " + e.getMessage());
+                log.warn("Failed to decode inline attachment {}", i, e);
+                throw BizException.of(SessionCode.QA_ATTACHMENT_DECODE_FAILED, 400, String.valueOf(i));
             }
             try {
                 TemporaryDocument doc = temporaryDocuments.create(tenantId, sessionId,
                         up.fileName == null || up.fileName.isEmpty() ? "attachment-" + i : up.fileName,
                         "", up.fileSize, data);
                 rc.attachmentIDs.add(doc.getId());
+            } catch (BizException e) {
+                log.warn("Invalid inline attachment {}", i, e);
+                throw BizException.of(SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i));
             } catch (IllegalArgumentException e) {
-                throw BizException.badRequest("attachment " + i + ": " + e.getMessage());
+                log.warn("Invalid inline attachment {}", i, e);
+                throw BizException.of(SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i));
             }
             i++;
         }
@@ -260,9 +269,8 @@ public final class QaRequestParser {
                 doc = null;
             }
             if (doc == null) {
-                throw BizException.badRequest(
-                        "attachment " + LogSanitizer.sanitize(id)
-                                + " was not found in this session");
+throw BizException.of(SessionCode.QA_ATTACHMENT_NOT_FOUND, 400,
+                        LogSanitizer.sanitize(id));
             }
             if (rc.agentConfig != null) {
                 List<String> supported = QaRequestAssembler.stringListOf(rc.agentConfig.get("supportedFileTypes"));
@@ -271,8 +279,7 @@ public final class QaRequestParser {
                                 ? doc.getFileType().substring(1).toLowerCase()
                                 : doc.getFileType().toLowerCase());
                 if (!supported.isEmpty() && !supported.contains(ext)) {
-                    throw BizException.badRequest(
-                            "file type " + ext + " is not supported by this agent");
+throw BizException.of(SessionCode.QA_FILE_TYPE_UNSUPPORTED, 400, ext);
                 }
             }
             MessageAttachment meta = new MessageAttachment();
@@ -294,10 +301,9 @@ public final class QaRequestParser {
     // tag scopes / ids / mcp / skills
     List<QaRequestAssembler.TagScope> mentionScopes = QaRequestAssembler.tagScopesFromMentionedItems(request.mentionedItems());
     List<String> requestTagIds = QaRequestAssembler.dedupRequestStrings(request.tagIds());
-    String tagError = QaRequestAssembler.validateUnscopedTagIds(
-            QaRequestAssembler.orphanTagIdsForScope(requestTagIds, mentionScopes), merged.kbIds());
-    if (tagError != null) {
-        throw BizException.badRequest(tagError);
+    if (QaRequestAssembler.hasUnscopedTagIds(
+            QaRequestAssembler.orphanTagIdsForScope(requestTagIds, mentionScopes), merged.kbIds())) {
+        throw BizException.of(SessionCode.QA_TAG_SCOPE_REQUIRED, 400);
     }
     rc.tagScopes = QaRequestAssembler.mergeTagScopesFromRequestIds(mentionScopes, requestTagIds, merged.kbIds());
     List<String> tagIds = QaRequestAssembler.dedupRequestStrings(QaRequestBinder.appendAll(request.tagIds(),

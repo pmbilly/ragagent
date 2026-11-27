@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.document.TemporaryDocument;
@@ -95,8 +96,8 @@ class TemporaryDocumentUploadContractTest {
 
         assertThatThrownBy(() -> controller.upload("s-1", file("notes.txt"), "a-1", "",
                 multipartRequest()))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("file type is not supported by this agent");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.TEMP_FILE_TYPE_UNSUPPORTED.code()));
     }
 
     @Test
@@ -120,8 +121,8 @@ class TemporaryDocumentUploadContractTest {
 
         assertThatThrownBy(() -> controller.upload("s-1", file("voice.mp3"), "a-1", "",
                 multipartRequest()))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("audio upload is not enabled or no ASR model is configured");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.TEMP_AUDIO_DISABLED.code()));
     }
 
     @Test

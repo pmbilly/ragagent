@@ -19,6 +19,7 @@ import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.llm.api.ModelFactoryPort;
 import com.ragagent.llm.api.SearchResult;
 import com.ragagent.session.MessageAttachmentsPrompt;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.rag.ChatManage;
@@ -484,9 +485,8 @@ public class SessionKnowledgeQaService {
             if (err != null) {
                 log.error("Event triggering failed, event: {}, error type: {}, description: {}, error: {}",
                         event, err.errorType, err.description, err.cause());
-                // 管线错误 → 500 内部错误，文案取底层错误消息
-                String msg = err.cause() != null ? err.cause().getMessage() : err.description;
-                throw BizException.internal(msg);
+                // 管线错误 → 500 内部错误，底层诊断只进日志
+                throw BizException.of(SessionCode.QA_PIPELINE_FAILED, 500);
             }
             log.info("Event {} triggered successfully", event);
         }

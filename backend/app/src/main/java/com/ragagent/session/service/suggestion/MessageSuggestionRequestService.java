@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.domain.message.MessageSuggestionSet;
 import com.ragagent.session.domain.message.MessageSuggestionSetNotFoundException;
 import com.ragagent.session.support.MessageNotFoundException;
@@ -52,7 +53,7 @@ public class MessageSuggestionRequestService {
                 EnsureBody request = MAPPER.readValue(rawBody, EnsureBody.class);
                 regenerate = request != null && Boolean.TRUE.equals(request.regenerate());
             } catch (Exception e) {
-                throw BizException.badRequest("invalid request body");
+                throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
             }
         }
         try {
@@ -83,12 +84,12 @@ public class MessageSuggestionRequestService {
             try {
                 request = MAPPER.readValue(rawBody, EventBody.class);
             } catch (Exception e) {
-                throw BizException.badRequest("invalid request body");
+                throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
             }
         }
         if (request == null || isBlank(request.suggestionSetId())
                 || isBlank(request.eventType())) {
-            throw BizException.badRequest("invalid request body");
+            throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
         }
         try {
             suggestionService.recordEvent(LogSanitizer.sanitize(sessionId),
@@ -119,28 +120,21 @@ public class MessageSuggestionRequestService {
     }
 
     /**
-     * 错误到 HTTP 状态的子串分派。顺序有语义：
-     * not-found 类异常在前（消息不存在也落 "suggestions not found"），
-     * 会话 404 独立分支，业务 400 靠子串匹配，其余 500 固定文案。
+     * 错误到 HTTP 状态的类型分派：业务码异常原样上抛，
+     * 空/消息不存在落 404，会话不可见走独立分支，其余 500 固定文案。
      */
     private static BizException writeError(RuntimeException e) {
+        if (e instanceof BizException biz) {
+            return biz;
+        }
         if (e instanceof MessageSuggestionSetNotFoundException
                 || e instanceof MessageNotFoundException) {
-            return BizException.notFound("suggestions not found");
+            return BizException.of(SessionCode.SUGGESTIONS_NOT_FOUND, 404);
         }
         if (e instanceof SessionNotFoundException) {
-            // 独立分支：SessionNotFoundException 需自己的 404 文案
-            return BizException.notFound("session not found");
-        }
-        String message = e.getMessage() == null ? "" : e.getMessage();
-        if (message.contains("completed assistant")
-                || message.contains("invalid suggestion event")
-                || message.contains("requires question_id")
-                || message.contains("does not belong")
-                || message.contains("not allowed")) {
-            return BizException.badRequest(message);
+            return BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
         }
         log.error("message suggestion operation failed", e);
-        return BizException.internal("message suggestion operation failed");
+        return BizException.of(SessionCode.SUGGESTION_OPERATION_FAILED, 500);
     }
 }

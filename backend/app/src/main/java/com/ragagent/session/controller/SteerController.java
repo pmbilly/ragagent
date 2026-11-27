@@ -2,17 +2,16 @@ package com.ragagent.session.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.MentionedItem;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
 import com.ragagent.llm.api.ResponseType;
 import com.ragagent.modelruntime.stream.LiveRun;
 import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.support.SessionNotFoundException;
@@ -76,27 +75,27 @@ public class SteerController {
             @RequestBody(required = false) String rawBody) {
         String sid = LogSanitizer.sanitize(sessionId);
         if (sid.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         SteerMessageRequest req = bindBody(rawBody);
         // ⚠️ 顺序有语义：required 校验先于 trim——空串/缺失落绑定校验原文，
         // 只有纯空白才走到 handler 里的 "query must not be empty"
         if (req.query() == null || req.query().isEmpty()) {
-            throw new BizException(AppError.badRequest(RequestFields.message("Query", "required")));
+            throw BizException.of(SessionCode.QA_FIELD_REQUIRED, 400, "query");
         }
         String query = req.query().trim();
         if (query.isEmpty()) {
-            throw new BizException(AppError.badRequest("query must not be empty"));
+            throw BizException.of(SessionCode.STEER_QUERY_REQUIRED, 400);
         }
         if (query.codePointCount(0, query.length()) > MAX_STEER_QUERY_LENGTH) {
-            throw new BizException(AppError.badRequest("query too long"));
+            throw BizException.of(SessionCode.STEER_QUERY_TOO_LONG, 400);
         }
         String delivery = parseSteerDelivery(req.delivery());
 
         try {
             sessionService.getOwnedSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -107,11 +106,11 @@ public class SteerController {
         String steerIdIn = req.steerId() == null ? "" : req.steerId();
         if (!steerIdIn.isEmpty() && !expected.isEmpty()) {
             List<StreamEvent> previous =
-                    steerEventsOr503(sid, expected, "Failed to look up previous delivery");
+                    steerEventsOr503(sid, expected, SessionCode.STEER_PREVIOUS_LOOKUP_FAILED);
             for (StreamEvent delivered : previous) {
                 if (delivered.getId().equals(steerIdIn) && isConsumed(delivered)) {
                     if (!delivered.getContent().equals(query)) {
-                        throw conflict("steerId already belongs to another message");
+                        throw BizException.of(SessionCode.STEER_ID_CONFLICT, 409);
                     }
                     return ok(ordered("status", "already_injected", "steerId", steerIdIn));
                 }
@@ -119,24 +118,24 @@ public class SteerController {
         }
         if (!expected.isEmpty() && assistantId != null && !assistantId.isEmpty()
                 && !expected.equals(assistantId)) {
-            throw conflict("The active turn changed; retry the message");
+            throw BizException.of(SessionCode.STEER_TURN_CHANGED, 409);
         }
         if (assistantId == null || assistantId.isEmpty()) {
             return ok(ordered("status", "new_run"));
         }
 
-        List<StreamEvent> existing = steerEventsOr500(sid, assistantId, "Failed to check steer queue");
+        List<StreamEvent> existing = steerEventsOr500(sid, assistantId, SessionCode.STEER_QUEUE_CHECK_FAILED);
 
         String steerId = steerIdIn;
         if (steerId.isEmpty()) {
             steerId = UUID.randomUUID().toString();
         } else if (!isValidUuid(steerId)) {
-            throw new BizException(AppError.badRequest("invalid steerId"));
+            throw BizException.of(SessionCode.STEER_ID_INVALID, 400);
         }
         for (StreamEvent existingEvent : existing) {
             if (existingEvent.getId().equals(steerId)) {
                 if (!existingEvent.getContent().equals(query)) {
-                    throw conflict("steerId already belongs to another message");
+                    throw BizException.of(SessionCode.STEER_ID_CONFLICT, 409);
                 }
                 Map<String, Object> body = new LinkedHashMap<>();
                 body.put("assistantMessageId", assistantId);
@@ -148,8 +147,7 @@ public class SteerController {
         }
         int pending = selectBacklog(existing, null).size();
         if (pending >= MAX_STEER_QUEUE_DEPTH) {
-            throw new BizException(AppError.badRequest(
-                    "too many queued messages for the running turn"));
+throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
         }
 
         StreamEvent evt = steerEvent(steerId, query, req.mentionedItems(), req.channel());
@@ -158,7 +156,7 @@ public class SteerController {
             streamManager.appendSteerEvents(sid, assistantId, List.of(evt));
         } catch (RuntimeException e) {
             log.error("steer append failed: session={}", sid, e);
-            throw BizException.internal("Failed to queue message");
+            throw BizException.of(SessionCode.STEER_QUEUE_FAILED, 500);
         }
 
         RebindResult rebind = rebindIfLiveRunMoved(sid, assistantId, evt);
@@ -179,12 +177,12 @@ public class SteerController {
             @PathVariable("steerId") String steerId) {
         String sid = LogSanitizer.sanitize(sessionId);
         if (sid.isEmpty() || steerId == null || steerId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         try {
             sessionService.getOwnedSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -192,7 +190,7 @@ public class SteerController {
         if (assistantId == null || assistantId.isEmpty()) {
             return ok(ordered("status", "new_run"));
         }
-        List<StreamEvent> events = steerEventsOr500(sid, assistantId, "Failed to update queued message");
+        List<StreamEvent> events = steerEventsOr500(sid, assistantId, SessionCode.STEER_UPDATE_FAILED);
         for (StreamEvent evt : events) {
             if (evt.getId().equals(steerId) && isConsumed(evt)) {
                 return ok(ordered("status", "already_injected", "steerId", steerId));
@@ -204,10 +202,10 @@ public class SteerController {
                     Map.of("delivery", DELIVERY_INJECT));
         } catch (RuntimeException e) {
             log.error("steer update failed: session={} steer={}", sid, steerId, e);
-            throw BizException.internal("Failed to update queued message");
+            throw BizException.of(SessionCode.STEER_UPDATE_FAILED, 500);
         }
         if (!updated) {
-            throw BizException.notFound("Queued message not found");
+            throw BizException.of(SessionCode.STEER_QUEUED_NOT_FOUND, 404);
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("assistantMessageId", assistantId);
@@ -223,12 +221,12 @@ public class SteerController {
             @PathVariable(value = "sessionId", required = false) String sessionIdFallback) {
         String sid = LogSanitizer.sanitize(id != null && !id.isEmpty() ? id : sessionIdFallback);
         if (sid.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         try {
             sessionService.getOwnedSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -238,7 +236,7 @@ public class SteerController {
             body.put("items", List.of());
             return ResponseEntity.ok(body);
         }
-        List<StreamEvent> events = steerEventsOr500(sid, assistantId, "Failed to load queued messages");
+        List<StreamEvent> events = steerEventsOr500(sid, assistantId, SessionCode.STEER_QUEUE_LOAD_FAILED);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("assistantMessageId", assistantId);
         body.put("items", pendingQueueItems(events, null));
@@ -253,12 +251,12 @@ public class SteerController {
             @PathVariable("steerId") String steerId) {
         String sid = LogSanitizer.sanitize(id != null && !id.isEmpty() ? id : sessionIdFallback);
         if (sid.isEmpty() || steerId == null || steerId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid session id"));
+            throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
         try {
             sessionService.getOwnedSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -266,7 +264,7 @@ public class SteerController {
         if (assistantId == null || assistantId.isEmpty()) {
             return ok(ordered("status", "gone"));
         }
-        List<StreamEvent> events = steerEventsOr500(sid, assistantId, "Failed to delete queued message");
+        List<StreamEvent> events = steerEventsOr500(sid, assistantId, SessionCode.STEER_DELETE_FAILED);
         for (StreamEvent evt : events) {
             if (evt.getId().equals(steerId) && isConsumed(evt)) {
                 Map<String, Object> body = new LinkedHashMap<>();
@@ -281,7 +279,7 @@ public class SteerController {
             removed = streamManager.deleteSteerEvent(sid, assistantId, steerId);
         } catch (RuntimeException e) {
             log.error("steer delete failed: session={} steer={}", sid, steerId, e);
-            throw BizException.internal("Failed to delete queued message");
+            throw BizException.of(SessionCode.STEER_DELETE_FAILED, 500);
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("removed", removed);
@@ -317,25 +315,25 @@ public class SteerController {
             return liveAgentRun(sessionId);
         } catch (RuntimeException e) {
             log.error("live run lookup failed: session={}", sessionId, e);
-            throw BizException.serviceUnavailable("Failed to look up running turn");
+            throw BizException.of(SessionCode.STEER_LIVE_RUN_LOOKUP_FAILED, 503);
         }
     }
 
-    private List<StreamEvent> steerEventsOr503(String sessionId, String messageId, String message) {
+    private List<StreamEvent> steerEventsOr503(String sessionId, String messageId, SessionCode code) {
         try {
             return streamManager.getSteerEvents(sessionId, messageId, 0).events();
         } catch (RuntimeException e) {
             log.error("steer read failed: session={}", sessionId, e);
-            throw BizException.serviceUnavailable(message);
+            throw BizException.of(code, 503);
         }
     }
 
-    private List<StreamEvent> steerEventsOr500(String sessionId, String messageId, String message) {
+    private List<StreamEvent> steerEventsOr500(String sessionId, String messageId, SessionCode code) {
         try {
             return streamManager.getSteerEvents(sessionId, messageId, 0).events();
         } catch (RuntimeException e) {
             log.error("steer read failed: session={}", sessionId, e);
-            throw BizException.internal(message);
+            throw BizException.of(code, 500);
         }
     }
 
@@ -345,7 +343,7 @@ public class SteerController {
         try {
             current = liveAgentRun(sessionId);
         } catch (RuntimeException e) {
-            throw BizException.internal("Failed to queue message");
+            throw BizException.of(SessionCode.STEER_QUEUE_FAILED, 500);
         }
         if (current.equals(appendedOn)) {
             return new RebindResult(appendedOn, "queued");
@@ -405,8 +403,7 @@ public class SteerController {
         if (s.equals(DELIVERY_INJECT)) {
             return DELIVERY_INJECT;
         }
-        throw new BizException(AppError.badRequest(
-                "invalid delivery \"" + (raw == null ? "" : raw) + "\" (want inject or after)"));
+throw BizException.of(SessionCode.STEER_DELIVERY_INVALID, 400, raw == null ? "" : raw);
     }
 
     /** 读事件的 delivery：非 inject 一律按 after。 */
@@ -466,13 +463,13 @@ public class SteerController {
 
     private SteerMessageRequest bindBody(String rawBody) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw new BizException(AppError.badRequest(JsonBodyErrors.EMPTY_BODY));
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readValue(rawBody, SteerMessageRequest.class);
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest(
-                    e.getMessage()));
+            log.warn("Failed to parse steer request body", e);
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 
@@ -486,16 +483,12 @@ public class SteerController {
             String delivery) {
     }
 
-    private static BizException conflict(String message) {
-        return new BizException(AppError.conflict(message));
-    }
-
     private static BizException toInternal(RuntimeException e) {
         if (e instanceof BizException biz) {
             return biz;
         }
         log.warn("unhandled exception mapped to internal error", e);
-        return BizException.internal("internal error");
+        return BizException.of(SessionCode.INTERNAL_ERROR, 500);
     }
 
     /** 直接返回已拼好的载荷（原信封的 success 标记已按契约去除）。 */

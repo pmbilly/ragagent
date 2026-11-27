@@ -1,14 +1,16 @@
 package com.ragagent.session.qa;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.dto.QaRequests.AttachmentUpload;
 import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import com.ragagent.session.dto.QaRequests.SearchKnowledgeRequest;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * {@code KnowledgeQaController} 的**静态解析助手簇**：请求体绑定
@@ -20,6 +22,8 @@ import java.util.List;
  */
 public final class QaRequestBinder {
 
+    private static final Logger log = LoggerFactory.getLogger(QaRequestBinder.class);
+
     private QaRequestBinder() {}
 
     static final com.fasterxml.jackson.databind.ObjectMapper BIND_JSON =
@@ -27,14 +31,14 @@ public final class QaRequestBinder {
     public static CreateKnowledgeQARequest bindQaRequest(String rawBody) {
         CreateKnowledgeQARequest r = parseOrBindError(rawBody, CreateKnowledgeQARequest.class);
         if (r.query == null || r.query.isEmpty()) {
-            throw BizException.badRequest(bindingError("Query", "required"));
+            throw BizException.of(SessionCode.QA_FIELD_REQUIRED, 400, "query");
         }
         return r;
     }
     public static SearchKnowledgeRequest bindSearchRequest(String rawBody) {
         SearchKnowledgeRequest r = parseOrBindError(rawBody, SearchKnowledgeRequest.class);
         if (r.query == null || r.query.isEmpty()) {
-            throw BizException.badRequest(bindingError("Query", "required"));
+            throw BizException.of(SessionCode.QA_FIELD_REQUIRED, 400, "query");
         }
         return r;
     }
@@ -42,17 +46,14 @@ public final class QaRequestBinder {
         // 空 body 用 Jackson 标准消息；其余错误留给下面的解析
         // try/catch（Jackson 原生消息）。
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return BIND_JSON.readValue(rawBody, type);
         } catch (Exception e) {
-            // 字段级类型错误直接用 Jackson 原生消息。
-            throw BizException.badRequest(e.getMessage());
+            log.warn("Failed to parse QA request body", e);
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
-    }
-    public static String bindingError(String field, String tag) {
-        return RequestFields.message(field, tag);
     }
     public static List<String> appendAll(List<String> base, List<String> extra) {
         List<String> out = new ArrayList<>(base == null ? List.of() : base);
@@ -63,8 +64,8 @@ public final class QaRequestBinder {
     public static void decodeAndValidateAttachmentUploads(List<AttachmentUpload> uploads,
             int maxCount, long maxFileBytes, long maxTotalBytes) {
         if (uploads.size() > maxCount) {
-            throw new IllegalArgumentException(
-                    "at most " + maxCount + " attachments are allowed per request");
+            throw BizException.of(SessionCode.QA_ATTACHMENT_COUNT_EXCEEDED, 400,
+                    String.valueOf(maxCount));
         }
         long total = 0;
         int i = 1;
@@ -73,16 +74,18 @@ public final class QaRequestBinder {
             try {
                 data = DataUrlDecoder.decode(upload.data);
             } catch (RuntimeException e) {
-                throw new IllegalArgumentException("attachment " + i + " decode failed: " + e.getMessage(), e);
+                log.warn("Failed to decode attachment {}", i, e);
+                throw BizException.of(SessionCode.QA_ATTACHMENT_DECODE_FAILED, 400,
+                        String.valueOf(i));
             }
             if (data.length > maxFileBytes) {
-                throw new IllegalArgumentException(
-                        "attachment " + i + " exceeds size limit of " + maxFileBytes + " bytes");
+                throw BizException.of(SessionCode.QA_ATTACHMENT_TOO_LARGE, 400,
+                        String.valueOf(i), String.valueOf(maxFileBytes));
             }
             total += data.length;
             if (total > maxTotalBytes) {
-                throw new IllegalArgumentException(
-                        "attachments exceed total request limit of " + maxTotalBytes + " bytes");
+                throw BizException.of(SessionCode.QA_ATTACHMENT_TOTAL_TOO_LARGE, 400,
+                        String.valueOf(maxTotalBytes));
             }
             i++;
         }

@@ -17,6 +17,7 @@ import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.web.SseSink;
 import com.ragagent.modelruntime.stream.StreamManager;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.domain.message.Message;
@@ -146,7 +147,7 @@ public final class QaTurnExecutor {
             persistTurnMessages(reqCtx);
         } catch (RuntimeException e) {
             log.warn("Failed to persist turn", e);
-            throw BizException.internal("failed to persist turn");
+            throw BizException.of(SessionCode.TURN_PERSIST_FAILED, 500);
         }
     }
 
@@ -174,9 +175,9 @@ public final class QaTurnExecutor {
         if (streamCtx.liveRunFailed) {
             rollbackTurnMessages(reqCtx, createdUser, createdAssistant);
             if (streamCtx.liveRunExists) {
-                throw BizException.conflict("another turn is already running in this session");
+                throw BizException.of(SessionCode.TURN_ALREADY_RUNNING, 409);
             }
-            throw BizException.serviceUnavailable("Failed to publish running turn");
+            throw BizException.of(SessionCode.TURN_PUBLISH_FAILED, 503);
         }
         return streamCtx;
     }
@@ -534,6 +535,6 @@ public final class QaTurnExecutor {
         if (liveId.equals(self)) {
             return;
         }
-        throw BizException.conflict("another turn is already running in this session");
+        throw BizException.of(SessionCode.TURN_ALREADY_RUNNING, 409);
     }
 }

@@ -874,160 +874,175 @@ app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageServi
 app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	185	concat	AppError.internal("Ollama服务不可用: " + e.getMessage())
 app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	252	expression	AppError.badRequest( RequestFields.message("Models", "required"))
 app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	262	expression	AppError.badRequest( RequestFields.message("ModelName", "required"))
-app	session	backend/app/src/main/java/com/ragagent/session/adapter/EmbedSessionAdapter.java	118	literal	AppError.badRequest("invalid request body")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java	146	literal	"Query content cannot be empty"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java	160	expression	tagError
-app	session	backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java	166	literal	"At least one knowledge_base_id, knowledge_base_ids, knowledge_ids, or scoped tag must be provided"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/MessageController.java	108	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/MessageController.java	111	constant	RECORD_NOT_FOUND
-app	session	backend/app/src/main/java/com/ragagent/session/controller/MessageController.java	162	literal	"internal error"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	113	literal	"internal error"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	124	literal	AppError.unauthorized("Unauthorized")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	139	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	145	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	206	literal	AppError.badRequest("分页参数不合法").withDetails(details)
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	222	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	226	literal	AppError.unauthorized("Unauthorized")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	233	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	248	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	254	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	274	literal	AppError.badRequest("ids are required when deleteAll is false")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	284	literal	AppError.badRequest("no valid session IDs provided")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	295	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	312	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	318	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	345	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	350	literal	"session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	365	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	371	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	388	literal	AppError.badRequest("session_id and message_id are required")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	393	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	402	literal	"message not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	404	literal	"message not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	421	literal	AppError.badRequest( "session_id, message_id and index are required")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	428	literal	AppError.badRequest("invalid artifact index")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	431	literal	AppError.badRequest("invalid artifact index")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	436	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	444	literal	"message not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	450	literal	"artifact index out of range"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	454	literal	"artifact storage path missing"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	457	literal	"artifact not accessible"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	483	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	491	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	172	literal	"invalid session id"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	176	literal	"Missing message ID"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	187	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	190	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	198	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	201	literal	"internal error"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	217	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	220	constant	RECORD_NOT_FOUND
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	223	literal	"internal error"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	233	concat	"Failed to get stream data: " + e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	79	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	85	expression	AppError.badRequest(RequestFields.message("Query", "required"))
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	89	literal	AppError.badRequest("query must not be empty")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	92	literal	AppError.badRequest("query too long")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	99	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	134	literal	AppError.badRequest("invalid steerId")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	151	literal	AppError.badRequest( "too many queued messages for the running turn")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	161	literal	"Failed to queue message"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	182	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	187	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	207	literal	"Failed to update queued message"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	210	literal	"Queued message not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	226	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	231	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	256	literal	AppError.badRequest("invalid session id")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	261	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	284	literal	"Failed to delete queued message"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	320	literal	"Failed to look up running turn"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	329	expression	message
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	338	expression	message
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	348	literal	"Failed to queue message"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	408	concat	AppError.badRequest( "invalid delivery \"" + (raw == null ? "" : raw) + "\" (want inject or after)")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	469	constant	AppError.badRequest(JsonBodyErrors.EMPTY_BODY)
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	474	expression	AppError.badRequest( e.getMessage())
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	490	expression	AppError.conflict(message)
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	498	literal	"internal error"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	78	literal	AppError.badRequest( "invalid attachment upload: request Content-Type isn't multipart/form-data")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	84	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	89	literal	AppError.badRequest( "invalid attachment upload: http: no such file")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	104	literal	AppError.badRequest("file type is not supported by this agent")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	109	literal	AppError.badRequest( "audio upload is not enabled or no ASR model is configured")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	132	literal	AppError.badRequest("failed to open attachment")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	141	expression	AppError.badRequest(e.getMessage())
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	150	literal	AppError.badRequest( "invalid attachment upload: http: request body too large")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	162	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	181	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	187	literal	"Attachment not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	207	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	213	literal	AppError.badRequest("Attachment ID cannot be empty")
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	219	literal	"Attachment not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	223	literal	"Attachment not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	226	literal	"Failed to retrieve attachment"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	254	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	331	literal	"internal error"
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	88	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	98	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	115	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	118	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	155	literal	AppError.badRequest("beforeTime: 必须是 RFC3339 时间")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	168	literal	"internal error"
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	253	literal	AppError.internal("tenant ID is required")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	272	literal	AppError.internal( "error code: 1002, error message: listing channel sessions requires tenant admin or owner role")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	289	literal	AppError.internal("session id is required")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	309	literal	AppError.internal("session id is required")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	337	literal	AppError.internal("session id is required")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	359	literal	AppError.internal("session ids are required")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	479	literal	AppError.internal("session cannot be empty")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	491	literal	AppError.internal("record not found")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	502	literal	AppError.internal("no user message found")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	517	literal	AppError.internal("no KnowledgeQA model available for title generation")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	529	expression	AppError.internal( e.getMessage() == null ? e.toString() : e.getMessage())
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	549	expression	AppError.internal( e.getMessage() == null ? e.toString() : e.getMessage())
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	48	expression	AppError.ofHttpStatus(400, "Session ID is required")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	51	expression	AppError.ofHttpStatus(400, "message_id is required")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	57	expression	AppError.ofHttpStatus(401, "Unauthorized")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	65	expression	AppError.ofHttpStatus(404, "Message not found")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	68	expression	AppError.ofHttpStatus(403, "Message does not belong to this session")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	74	expression	AppError.ofHttpStatus(404, "Session not found")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	79	expression	AppError.ofHttpStatus(403, "Access denied")
-app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	98	expression	AppError.ofHttpStatus(500, "Failed to write stop event")
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaEntryRunner.java	70	literal	"agent_id is required when agent mode is enabled"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	30	expression	bindingError("Query", "required")
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	37	expression	bindingError("Query", "required")
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	45	constant	JsonBodyErrors.EMPTY_BODY
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	51	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	82	literal	"invalid session id"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	89	literal	"Query content cannot be empty"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	100	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	103	expression	e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	112	literal	"invalid suggestion attribution"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	126	literal	"Session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	134	literal	"Shared agent not found"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	184	literal	"Image upload is not enabled for this agent"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	194	concat	"image decode failed: " + e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	197	literal	"image decode failed: empty payload"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	200	concat	"image exceeds size limit of " + QaAttachmentPolicy.maxFileBytes() + " bytes"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	206	concat	"failed to save image: " + e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	231	concat	"attachment " + i + " decode failed: " + e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	239	concat	"attachment " + i + ": " + e.getMessage()
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	263	concat	"attachment " + LogSanitizer.sanitize(id) + " was not found in this session"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	274	concat	"file type " + ext + " is not supported by this agent"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	300	expression	tagError
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	149	literal	"failed to persist turn"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	177	literal	"another turn is already running in this session"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	179	literal	"Failed to publish running turn"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	537	literal	"another turn is already running in this session"
-app	session	backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java	489	expression	msg
-app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	55	literal	"invalid request body"
-app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	86	literal	"invalid request body"
-app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	91	literal	"invalid request body"
-app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	129	literal	"suggestions not found"
-app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	133	literal	"session not found"
-app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	141	expression	message
-app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	144	literal	"message suggestion operation failed"
+app	session	backend/app/src/main/java/com/ragagent/session/adapter/EmbedSessionAdapter.java	118	of	SessionCode.REQUEST_BODY_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	229	of	SessionCode.TEMP_SCOPE_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	233	of	SessionCode.TEMP_FILE_NAME_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	238	of	SessionCode.TEMP_FILE_TYPE_UNKNOWN, 400, ext
+app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	243	of	SessionCode.TEMP_FILE_SIZE_INVALID, 400, String.valueOf(maxMb)
+app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	246	of	SessionCode.TEMP_FILE_TOO_LARGE, 400, String.valueOf(maxMb)
+app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	278	of	SessionCode.TEMP_RECORD_CREATE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java	147	of	SessionCode.QA_QUERY_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java	160	of	SessionCode.QA_TAG_SCOPE_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java	166	of	SessionCode.QA_KNOWLEDGE_TARGET_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/MessageController.java	108	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/MessageController.java	111	of	SessionCode.RECORD_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/MessageController.java	162	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	117	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	128	of	SessionCode.UNAUTHORIZED, 401
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	143	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	149	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	210	of	AppError.of(FrameworkCode.PAGINATION_INVALID, 400) .withDetails(LocalizedText.of(detailCode, args))
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	226	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	230	of	SessionCode.UNAUTHORIZED, 401
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	237	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	252	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	258	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	278	of	SessionCode.DELETE_IDS_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	288	of	SessionCode.NO_VALID_SESSION_IDS, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	299	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	316	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	322	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	349	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	354	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	369	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	375	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	392	of	SessionCode.SESSION_AND_MESSAGE_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	397	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	406	of	SessionCode.MESSAGE_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	408	of	SessionCode.MESSAGE_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	425	of	SessionCode.SESSION_MESSAGE_INDEX_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	431	of	SessionCode.ARTIFACT_INDEX_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	434	of	SessionCode.ARTIFACT_INDEX_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	439	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	447	of	SessionCode.MESSAGE_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	453	of	SessionCode.ARTIFACT_INDEX_OUT_OF_RANGE, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	457	of	SessionCode.ARTIFACT_PATH_MISSING, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	460	of	SessionCode.ARTIFACT_NOT_ACCESSIBLE, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	486	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	494	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	132	of	SessionCode.RESOURCE_MODE_INVALID, 400, resourceUrls == null ? "" : resourceUrls
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	175	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	179	of	SessionCode.STREAM_MESSAGE_ID_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	190	of	SessionCode.RESOURCE_MODE_FORBIDDEN, 403
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	201	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	204	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	220	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	223	of	SessionCode.RECORD_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	226	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	237	of	SessionCode.STREAM_LOAD_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	78	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	84	of	SessionCode.QA_FIELD_REQUIRED, 400, "query"
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	88	of	SessionCode.STEER_QUERY_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	91	of	SessionCode.STEER_QUERY_TOO_LONG, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	98	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	113	of	SessionCode.STEER_ID_CONFLICT, 409
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	121	of	SessionCode.STEER_TURN_CHANGED, 409
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	133	of	SessionCode.STEER_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	138	of	SessionCode.STEER_ID_CONFLICT, 409
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	150	of	SessionCode.STEER_QUEUE_FULL, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	159	of	SessionCode.STEER_QUEUE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	180	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	185	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	205	of	SessionCode.STEER_UPDATE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	208	of	SessionCode.STEER_QUEUED_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	224	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	229	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	254	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	259	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	282	of	SessionCode.STEER_DELETE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	318	of	SessionCode.STEER_LIVE_RUN_LOOKUP_FAILED, 503
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	327	expression	code, 503
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	336	expression	code, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	346	of	SessionCode.STEER_QUEUE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	406	of	SessionCode.STEER_DELIVERY_INVALID, 400, raw == null ? "" : raw
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	466	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	472	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	491	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	78	of	SessionCode.TEMP_MULTIPART_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	83	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	88	of	SessionCode.TEMP_FILE_FIELD_MISSING, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	102	of	SessionCode.TEMP_FILE_TYPE_UNSUPPORTED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	107	of	SessionCode.TEMP_AUDIO_DISABLED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	129	of	SessionCode.TEMP_ATTACHMENT_OPEN_FAILED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	147	of	SessionCode.TEMP_BODY_TOO_LARGE, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	158	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	177	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	183	of	SessionCode.TEMP_ATTACHMENT_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	203	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	209	of	SessionCode.TEMP_ATTACHMENT_ID_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	215	of	SessionCode.TEMP_ATTACHMENT_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	220	of	SessionCode.TEMP_ATTACHMENT_RETRIEVE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	248	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java	325	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	88	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	98	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	115	of	SessionCode.RESOURCE_MODE_FORBIDDEN, 403
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	118	of	SessionCode.RESOURCE_MODE_INVALID, 400, resourceUrls == null ? "" : resourceUrls
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	156	of	SessionCode.BEFORE_TIME_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/MessageHistoryService.java	168	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	253	of	SessionCode.TENANT_ID_REQUIRED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	272	of	SessionCode.CHANNEL_LIST_ADMIN_REQUIRED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	288	of	SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	308	of	SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	336	of	SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	358	of	SessionCode.SESSION_IDS_REQUIRED_INTERNAL, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	478	of	SessionCode.SESSION_EMPTY, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	490	of	SessionCode.RECORD_NOT_FOUND_INTERNAL, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	501	of	SessionCode.TITLE_USER_MESSAGE_MISSING, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	516	of	SessionCode.TITLE_MODEL_MISSING, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	529	of	SessionCode.TITLE_MODEL_CALL_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java	550	of	SessionCode.TITLE_GENERATION_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	48	of	SessionCode.SESSION_ID_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	51	of	SessionCode.MESSAGE_ID_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	57	of	SessionCode.UNAUTHORIZED, 401
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	65	of	SessionCode.MESSAGE_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	68	of	SessionCode.MESSAGE_NOT_IN_SESSION, 403
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	74	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	79	of	SessionCode.ACCESS_DENIED, 403
+app	session	backend/app/src/main/java/com/ragagent/session/conversation/SessionStopService.java	98	of	SessionCode.STOP_EVENT_WRITE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaEntryRunner.java	71	of	SessionCode.QA_AGENT_ID_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	34	of	SessionCode.QA_FIELD_REQUIRED, 400, "query"
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	41	of	SessionCode.QA_FIELD_REQUIRED, 400, "query"
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	49	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	55	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	67	of	SessionCode.QA_ATTACHMENT_COUNT_EXCEEDED, 400, String.valueOf(maxCount)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	78	of	SessionCode.QA_ATTACHMENT_DECODE_FAILED, 400, String.valueOf(i)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	82	of	SessionCode.QA_ATTACHMENT_TOO_LARGE, 400, String.valueOf(i), String.valueOf(maxFileBytes)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestBinder.java	87	of	SessionCode.QA_ATTACHMENT_TOTAL_TOO_LARGE, 400, String.valueOf(maxTotalBytes)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	83	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	90	of	SessionCode.QA_QUERY_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	101	of	SessionCode.RESOURCE_MODE_FORBIDDEN, 403
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	104	of	SessionCode.RESOURCE_MODE_INVALID, 400, resourceUrls == null ? "" : resourceUrls
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	114	of	SessionCode.QA_SUGGESTION_ATTRIBUTION_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	128	of	SessionCode.SESSION_NOT_FOUND_UPPER, 404
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	136	of	SessionCode.QA_SHARED_AGENT_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	186	of	SessionCode.QA_IMAGE_UPLOAD_DISABLED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	197	of	SessionCode.QA_IMAGE_DECODE_FAILED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	200	of	SessionCode.QA_IMAGE_EMPTY, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	203	of	SessionCode.QA_IMAGE_TOO_LARGE, 400, String.valueOf(QaAttachmentPolicy.maxFileBytes())
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	210	of	SessionCode.QA_IMAGE_SAVE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	236	of	SessionCode.QA_ATTACHMENT_DECODE_FAILED, 400, String.valueOf(i)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	245	of	SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	248	of	SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	272	of	SessionCode.QA_ATTACHMENT_NOT_FOUND, 400, LogSanitizer.sanitize(id)
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	282	of	SessionCode.QA_FILE_TYPE_UNSUPPORTED, 400, ext
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.java	306	of	SessionCode.QA_TAG_SCOPE_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	150	of	SessionCode.TURN_PERSIST_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	178	of	SessionCode.TURN_ALREADY_RUNNING, 409
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	180	of	SessionCode.TURN_PUBLISH_FAILED, 503
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	538	of	SessionCode.TURN_ALREADY_RUNNING, 409
+app	session	backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java	489	of	SessionCode.QA_PIPELINE_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	56	of	SessionCode.REQUEST_BODY_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	87	of	SessionCode.REQUEST_BODY_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	92	of	SessionCode.REQUEST_BODY_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	132	of	SessionCode.SUGGESTIONS_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	135	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	138	of	SessionCode.SUGGESTION_OPERATION_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	104	of	SessionCode.SUGGESTION_COMPLETED_ASSISTANT_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	157	of	SessionCode.SUGGESTION_REGENERATE_NOT_ALLOWED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	264	of	SessionCode.SUGGESTION_EVENT_TYPE_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	270	of	SessionCode.SUGGESTION_QUESTION_MISMATCH, 400
+app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	273	of	SessionCode.SUGGESTION_QUESTION_REQUIRED, 400
 app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	108	literal	"storage backend not found"
 app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	122	literal	"storage backend not found"
 app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	144	literal	"storage backend not found"

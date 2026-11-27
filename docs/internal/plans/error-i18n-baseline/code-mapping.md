@@ -156,6 +156,33 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **文案变更**：KB 未启用 wiki 的 400 由嵌套前缀 `error code: 400, error message: …` 改为纯业务文案（`WikiHttpContractTest` 同步）；其余英文文案逐字保留。
 
+## session（101 码；模块 018，1+001+018+序号）
+
+**覆盖**：会话与消息、产物下载、续传流、停止、steer 队列、临时附件上传/预览、QA 请求解析、标题生成、消息建议、资源 URL 模式、分页详情。
+
+**关键行**：
+
+| 旧码 | 旧业务场景 | 新 DomainCode | 新十位码 | HTTP | 仓内消费者 | 金片 | 兼容验证 |
+|---|---|---|---|---|---|---|---|
+| 1000 | 分页参数（会话列表） | PAGINATION_INVALID + DETAIL_FIELD_* | 1001018096-98 | 400 | 无 | `session-list-page-abc/neg/size-over/size-abc` | 码 1000；details 改由 `LocalizedText` 渲染 |
+| 1003 | 会话不可见（大小写两种面） | SESSION_NOT_FOUND / SESSION_NOT_FOUND_UPPER | 1001018003/04 | 404 | 无 | `session-*`、`g6-*` | 与既有文字逐字一致 |
+| 1007 | 渠道会话列表需管理员（旧文案带嵌套前缀） | CHANNEL_LIST_ADMIN_REQUIRED | 1001018025 | 500 | 无 | `session-list-viewer-api` | 去嵌套前缀，500/1007 不变 |
+| 1000 | 停止参数/归属校验 8 点（原 `AppError.ofHttpStatus`） | SESSION_ID_REQUIRED / MESSAGE_ID_REQUIRED / UNAUTHORIZED / MESSAGE_NOT_FOUND_UPPER / MESSAGE_NOT_IN_SESSION / SESSION_NOT_FOUND_UPPER / ACCESS_DENIED / STOP_EVENT_WRITE_FAILED | 1001018008-13 | 400/401/403/404/500 | 无 | `g6-stop-*` | 文案逐字保留，`ofHttpStatus` 退役 |
+| 1000 | steer 队列与冲突 | STEER_* 15 码 | 1001018061-75 | 400/404/409/500/503 | 无 | `st-*` | 状态码与文案保持 |
+| 1000 | 临时附件校验/读取 | TEMP_* 14 码 | 1001018076-90 | 400/404/500 | 无 | `att-*` | `file size must be between 1 byte and 50MB` / `unsupported file type: .exe` 逐字保持 |
+| 1000 | QA 附件批量校验 | QA_ATTACHMENT_COUNT_EXCEEDED / TOO_LARGE / TOTAL_TOO_LARGE | 1001018099-101 | 400 | 无 | 无 | 原 `IllegalArgumentException` 源头化 |
+| 1000 | 资源 URL 模式（会话面） | RESOURCE_MODE_FORBIDDEN / RESOURCE_MODE_INVALID | 1001018092/93 | 403/400 | 无 | `msg-load-urls-bogus` | 参数 `{0}` 回显原值，逐字保持 |
+
+**源头化与去文本化**：
+
+- `MessageSuggestionRequestService.writeError` 删除英文子串分派，改类型/业务码分派；建议服务 5 处 `IllegalArgumentException` 改为直接抛业务码。
+- `TemporaryDocumentService` 的 5 处输入校验由 `IllegalArgumentException` 改为业务码；建行失败改 500 稳定码（原 DB 诊断回显 400 已消除）。
+- `SessionKnowledgeQaService` 管线错误 → `QA_PIPELINE_FAILED`（原嵌套 `error code: 1003…` 文案只进日志）。
+- `MessageHistoryService`/`QaRequestParser`/`QaRequestBinder` 的 Jackson、data URL、模型运行时诊断只进日志。
+- 两处 `MessageFormat` 单引号（`field ''{0}'' is required`）已转义。
+
+**分类备注**：`SteerController` 的 `steerEventsOr503/500` 助手以参数收业务码（`BizException.of(code, …)`），清单生成器按首参形态记为 `expression` 2 行——两点均已带业务码。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

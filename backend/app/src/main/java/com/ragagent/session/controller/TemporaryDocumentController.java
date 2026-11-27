@@ -1,6 +1,5 @@
 package com.ragagent.session.controller;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
@@ -9,6 +8,7 @@ import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.ParserEngineRules;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.assembler.SessionAssembler;
 import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.controller.vo.TemporaryDocumentRespVo;
@@ -75,19 +75,17 @@ public class TemporaryDocumentController {
         // 请求不是 multipart 时固定原文拒收
         String contentType = request.getContentType() == null ? "" : request.getContentType();
         if (!contentType.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/form-data")) {
-            throw new BizException(AppError.badRequest(
-                    "invalid attachment upload: request Content-Type isn't multipart/form-data"));
+throw BizException.of(SessionCode.TEMP_MULTIPART_REQUIRED, 400);
         }
         try {
             sessionService.getOwnedSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
         if (file == null) {
-            throw new BizException(AppError.badRequest(
-                    "invalid attachment upload: http: no such file"));
+throw BizException.of(SessionCode.TEMP_FILE_FIELD_MISSING, 400);
         }
         // 空 size 不在此拒——0 字节文件由 service 的
         // "file size must be between 1 byte and 50MB" 兜底
@@ -101,13 +99,12 @@ public class TemporaryDocumentController {
             var cfg = AgentResolver.parseAgentConfig(agent);
             List<String> supported = stringListOf(cfg.get("supportedFileTypes"));
             if (!supported.isEmpty() && !containsFileType(supported, ext)) {
-                throw new BizException(AppError.badRequest("file type is not supported by this agent"));
+                throw BizException.of(SessionCode.TEMP_FILE_TYPE_UNSUPPORTED, 400);
             }
             if (isAudioExtension(ext)) {
                 if (!cfg.path("audioUploadEnabled").asBoolean(false)
                         || cfg.path("asrModelId").asText("").isEmpty()) {
-                    throw new BizException(AppError.badRequest(
-                            "audio upload is not enabled or no ASR model is configured"));
+throw BizException.of(SessionCode.TEMP_AUDIO_DISABLED, 400);
                 }
                 options = options.withAsrModelId(cfg.path("asrModelId").asText(""));
             }
@@ -129,7 +126,7 @@ public class TemporaryDocumentController {
         try {
             data = file.getBytes();
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest("failed to open attachment"));
+            throw BizException.of(SessionCode.TEMP_ATTACHMENT_OPEN_FAILED, 400);
         }
         try {
             var document = temporaryDocuments.create(currentTenantId(), sid,
@@ -137,8 +134,8 @@ public class TemporaryDocumentController {
                     options);
             return ResponseEntity.status(HttpStatus.ACCEPTED)
                     .body(SessionAssembler.toTemporaryDocumentVo(TemporaryDocumentResponse.from(document)));
-        } catch (IllegalArgumentException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
+        } catch (BizException e) {
+            throw e;
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -147,8 +144,7 @@ public class TemporaryDocumentController {
     /** 超过 multipart 上限：错误文案固定为 "http: request body too large"。 */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Object> bodyTooLarge() {
-        throw new BizException(AppError.badRequest(
-                "invalid attachment upload: http: request body too large"));
+throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
     }
 
     @GetMapping({"/api/v1/sessions/{id}/attachments", "/api/v1/sessions/{sessionId}/attachments"})
@@ -159,7 +155,7 @@ public class TemporaryDocumentController {
         try {
             sessionService.getSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -178,13 +174,13 @@ public class TemporaryDocumentController {
         try {
             sessionService.getSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
         var document = temporaryDocuments.get(currentTenantId(), sid, attachmentId);
         if (document == null) {
-            throw BizException.notFound("Attachment not found");
+            throw BizException.of(SessionCode.TEMP_ATTACHMENT_NOT_FOUND, 404);
         }
         return ResponseEntity.ok(SessionAssembler.toTemporaryDocumentVo(
                 TemporaryDocumentResponse.from(document)));
@@ -204,26 +200,24 @@ public class TemporaryDocumentController {
         try {
             sessionService.getSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
         String attachment = LogSanitizer.sanitize(attachmentId);
         if (attachment.isEmpty()) {
-            throw new BizException(AppError.badRequest("Attachment ID cannot be empty"));
+            throw BizException.of(SessionCode.TEMP_ATTACHMENT_ID_REQUIRED, 400);
         }
         TemporaryDocumentService.OpenedFile opened;
         try {
             opened = temporaryDocuments.openFile(currentTenantId(), sid, attachment);
         } catch (TemporaryDocumentService.AttachmentNotFoundException e) {
-            throw BizException.notFound("Attachment not found");
+            throw BizException.of(SessionCode.TEMP_ATTACHMENT_NOT_FOUND, 404);
+        } catch (BizException e) {
+            throw e;
         } catch (RuntimeException e) {
-            String message = String.valueOf(e.getMessage()).toLowerCase();
-            if (message.contains("not found")) {
-                throw BizException.notFound("Attachment not found");
-            }
             log.error("Failed to retrieve attachment", e);
-            throw BizException.internal("Failed to retrieve attachment");
+            throw BizException.of(SessionCode.TEMP_ATTACHMENT_RETRIEVE_FAILED, 500);
         }
         // filetransport.Serve 语义：头用 servlet setHeader 原样写——
         // Spring/Tomcat 的 Content-Type 处理会规范化 "charset=" 前的空格（golden 实测差异）
@@ -251,7 +245,7 @@ public class TemporaryDocumentController {
         try {
             sessionService.getOwnedSession(sid);
         } catch (SessionNotFoundException e) {
-            throw BizException.notFound("Session not found");
+            throw BizException.of(SessionCode.SESSION_NOT_FOUND_UPPER, 404);
         } catch (RuntimeException e) {
             throw toInternal(e);
         }
@@ -328,7 +322,7 @@ public class TemporaryDocumentController {
             return biz;
         }
         log.warn("unhandled exception mapped to internal error", e);
-        return BizException.internal("internal error");
+        return BizException.of(SessionCode.INTERNAL_ERROR, 500);
     }
 
     /** Content-Disposition：ASCII 安全字符集外的名字加引号。 */

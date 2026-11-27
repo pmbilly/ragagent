@@ -671,6 +671,17 @@ npm run scan-i18n-gaps
 - 闸门：verify **5422/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4407）· guards **55/55** · inventory **TOTAL 1184 / of 529** · 前端未动。
 - pending（留档）：`KnowledgeSummaryService` 的 "model not found" 仍按模型运行时诊断串分支，待 B9 提供 Reason 后改类型映射；`SystemAdminController` settings 三处动态文案仍待 `SystemSettingService` 哨兵化。
 
+#### B7（2026-11-27）
+
+- **SessionCode 101 码（模块 018）**：会话与消息、产物下载、续传流、停止、steer 队列、临时附件、QA 解析、标题生成、消息建议、资源 URL 模式、分页详情。资源 396→497 键 × 7 语种。
+- 迁移 154 个基线创建点（源头化后 session 域清单 169 行 / `of` 167，余 2 行见分类备注）：`SessionController` 33、`SteerController` 26、`TemporaryDocumentController` 18、`QaRequestParser` 17、`SessionService` 12、`SessionStreamController` 10、`SessionStopService` 8、`MessageSuggestionRequestService` 7、`MessageHistoryService` 6、`QaTurnExecutor` 4、`QaRequestBinder` 4、`MessageController` 3、`KnowledgeQaController` 3、`SessionKnowledgeQaService`/`QaEntryRunner`/`EmbedSessionAdapter` 各 1。
+- 源头化与去文本化：`SessionStopService` 的 8 处 `AppError.ofHttpStatus` 全部改业务码；`MessageSuggestionRequestService` 删除英文子串分派（建议服务 5 处 `IllegalArgumentException` 改业务码）；`TemporaryDocumentService` 5 处校验与建行失败改码/稳定文案；管线错误与 Jackson/data URL/模型运行时诊断只进日志；`MessageFormat` 单引号按 `''{0}''` 转义。
+- 对外码保持：会话/消息 1003、产物 1003、steer 409/503、停止 400/401/403/404/500、附件 404/500 均不变；`session-list-viewer-api` 从嵌套前缀改为纯业务文案（500/1007 不变）。
+- 金片 message-only 重录 9 个：`session-list-page-abc/neg/size-over/size-abc`、`session-list-viewer-api`、`msg-load-before-bad`、`st-post-bad-json`、`qa46d-kse-bad-json`、`qa46d-kse-unknown-kb`；信封/码/HTTP 不变。
+- 新增 `SessionErrorI18nContractTest` 4（七语种会话 404/停止参数/分页详情/wire 前缀），并更新 5 个测试类的断言口径（服务/绑定测试改钉业务码）。
+- 闸门：verify **5426/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4411）· guards **55/55**。
+- 分类备注：`SteerController` 的读事件助手以参数收业务码，清单按首参形态记 `expression` 2 行（均已带码）。`SessionStreamController` 的两处防御性 404 仍手写 `{"error":…}`（形状固定、正常流程不可达），留档不改形状。
+
 #### 顺带修正：TenantCode 模块段（2026-11-27）
 
 - B4b 的 TenantCode 74 码误用 `100102xxxx`（模块段 020，与 model-runtime 预留段冲突）；按蓝图 002 改为 `1001002xxx`（001-074），资源键同步重命名，码语义与对外映射不变。

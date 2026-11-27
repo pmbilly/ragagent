@@ -3,6 +3,7 @@ package com.ragagent.session.attachment;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.framework.config.AppEnvLookup;
+import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.storage.config.UploadLimits;
 import com.ragagent.framework.tenant.TenantConfigLookup;
@@ -13,6 +14,7 @@ import com.ragagent.knowledge.api.DocReaderParsePort;
 import com.ragagent.knowledge.api.DocumentChunkingPort;
 import com.ragagent.llm.api.AsrTranscriber;
 import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.repository.TemporaryDocumentRepository;
 import java.time.OffsetDateTime;
@@ -224,25 +226,24 @@ public class TemporaryDocumentService {
     public TemporaryDocument create(long tenantId, String sessionId, String fileName,
             String mimeType, long fileSize, byte[] data, CreateOptions options) {
         if (tenantId == 0 || sessionId == null || sessionId.isBlank()) {
-            throw new IllegalArgumentException("invalid attachment scope");
+            throw BizException.of(SessionCode.TEMP_SCOPE_INVALID, 400);
         }
         ValidatedName name = validateInput(fileName);
         if (!name.valid()) {
-            throw new IllegalArgumentException("invalid characters in file name");
+            throw BizException.of(SessionCode.TEMP_FILE_NAME_INVALID, 400);
         }
         String baseName = AttachmentFileStore.safeFileName(name.value());
         String ext = extOf(baseName); // 带点，如 ".txt"
         if (!supportsExtension(ext)) {
-            throw new IllegalArgumentException("unsupported file type: " + ext);
+            throw BizException.of(SessionCode.TEMP_FILE_TYPE_UNKNOWN, 400, ext);
         }
         long maxSize = UploadLimits.maxFileSizeBytes();
         long maxMb = UploadLimits.maxFileSizeMb();
         if (fileSize <= 0 || fileSize > maxSize) {
-            throw new IllegalArgumentException(
-                    "file size must be between 1 byte and " + maxMb + "MB");
+throw BizException.of(SessionCode.TEMP_FILE_SIZE_INVALID, 400, String.valueOf(maxMb));
         }
         if (data.length > maxSize) {
-            throw new IllegalArgumentException("file exceeds size limit of " + maxMb + "MB");
+            throw BizException.of(SessionCode.TEMP_FILE_TOO_LARGE, 400, String.valueOf(maxMb));
         }
         String storageName = AttachmentFileStore.storageName(ext);
         String resourceRef = fileStore.saveBytes(data, tenantId, storageName);
@@ -273,7 +274,8 @@ public class TemporaryDocumentService {
             repo.create(document);
         } catch (RuntimeException e) {
             fileStore.deleteFile(resourceRef);
-            throw new IllegalArgumentException("create attachment record: " + e.getMessage(), e);
+            log.warn("Failed to create attachment record", e);
+            throw BizException.of(SessionCode.TEMP_RECORD_CREATE_FAILED, 500);
         }
         processor.enqueueProcess(tenantId, document.getId());
         return document;

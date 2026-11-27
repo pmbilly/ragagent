@@ -1,11 +1,11 @@
 package com.ragagent.session.conversation;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.support.MessageReferenceRewriter;
 import com.ragagent.session.support.SessionNotFoundException;
@@ -85,7 +85,7 @@ public class MessageHistoryService {
                 messages = messageService.getRecentMessages(sid, limitInt);
             } catch (SessionNotFoundException e) {
                 log.debug("Session not found, ID: {}", sid);
-                throw BizException.notFound(e.getMessage());
+                throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
             } catch (RuntimeException e) {
                 throw toInternal(e);
             }
@@ -95,7 +95,7 @@ public class MessageHistoryService {
                 messages = messageService.getMessagesBeforeTime(sid, before, limitInt);
             } catch (SessionNotFoundException e) {
                 log.debug("Session not found, ID: {}", sid);
-                throw BizException.notFound(e.getMessage());
+                throw BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
             } catch (RuntimeException e) {
                 throw toInternal(e);
             }
@@ -112,10 +112,11 @@ public class MessageHistoryService {
             mode = ResourceUrlMode.resolve(resourceUrls);
         } catch (PublicModeForbiddenException e) {
             log.warn("Rejected resource URL mode", e);
-            throw BizException.forbidden(e.getMessage());
+            throw BizException.of(SessionCode.RESOURCE_MODE_FORBIDDEN, 403);
         } catch (ResourceModeException e) {
             log.warn("Rejected resource URL mode", e);
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(SessionCode.RESOURCE_MODE_INVALID, 400,
+                    resourceUrls == null ? "" : resourceUrls);
         }
         return Rewriter.forRequest(mode,
                 fileResolverFactory.create(currentTenant(), fileService, storageBackendResolver));
@@ -152,8 +153,7 @@ public class MessageHistoryService {
 
     /** 游标时间格式错的固定文案（RFC3339 / RFC3339Nano 都收）。 */
     private static BizException beforeTimeError() {
-        return new BizException(
-                AppError.badRequest("beforeTime: 必须是 RFC3339 时间"));
+        return BizException.of(SessionCode.BEFORE_TIME_INVALID, 400);
     }
 
     /**
@@ -165,6 +165,6 @@ public class MessageHistoryService {
             return biz;
         }
         log.warn("unhandled exception mapped to internal error", e);
-        return BizException.internal("internal error");
+        return BizException.of(SessionCode.INTERNAL_ERROR, 500);
     }
 }

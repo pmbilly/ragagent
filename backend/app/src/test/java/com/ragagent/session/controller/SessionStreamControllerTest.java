@@ -24,6 +24,7 @@ import com.ragagent.llm.api.ResponseType;
 import com.ragagent.modelruntime.stream.StreamBatch;
 import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.Session;
@@ -182,16 +183,19 @@ class SessionStreamControllerTest {
     @Test
     void missingMessageIdIs400() {
         assertThatThrownBy(() -> invokeDirect(null, null))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("Missing message ID");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.STREAM_MESSAGE_ID_REQUIRED.code()));
     }
 
     /** 非法的 {@code resource_urls} 必须是普通 400——这正是"必须在 SSE 头之前解析"的理由。 */
     @Test
     void invalidResourceUrlsIs400() {
         assertThatThrownBy(() -> invokeDirect(MESSAGE_ID, "yes-please"))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("invalid resource_urls value");
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(SessionCode.RESOURCE_MODE_INVALID.code());
+                    assertThat(e.appError().code()).isEqualTo(1000);
+                });
     }
 
     /** 受知识库限制的 Key 求 public → **403**（不是 400）：请求合法，是授权范围不允许。 */
@@ -200,8 +204,8 @@ class SessionStreamControllerTest {
         APIKeyScopeContext.set(new TenantAPIKeyScope(1L, "tenant", false, List.of("kb-1"), null));
 
         assertThatThrownBy(() -> invokeDirect(MESSAGE_ID, "public"))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("not available for a knowledge-base-restricted API key");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.RESOURCE_MODE_FORBIDDEN.code()));
     }
 
     // ── 两种 404 文案不同，别统一 ───────────────────────────────────────────
@@ -211,8 +215,8 @@ class SessionStreamControllerTest {
         when(sessionService.getSession(anyString())).thenThrow(new SessionNotFoundException());
 
         assertThatThrownBy(() -> invokeDirect(MESSAGE_ID, null))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("session not found");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.SESSION_NOT_FOUND.code()));
     }
 
     /**
@@ -226,8 +230,8 @@ class SessionStreamControllerTest {
                 .thenThrow(new MessageNotFoundException());
 
         assertThatThrownBy(() -> invokeDirect(MESSAGE_ID, null))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("record not found");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.RECORD_NOT_FOUND.code()));
     }
 
     /** {@code getMessage} 里那层会话可见性判定失败 → 404 用的是**会话**的文案。 */
@@ -238,8 +242,8 @@ class SessionStreamControllerTest {
                 .thenThrow(new SessionNotFoundException());
 
         assertThatThrownBy(() -> invokeDirect(MESSAGE_ID, null))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("session not found");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(SessionCode.SESSION_NOT_FOUND.code()));
     }
 
     // ── 事件为空 → 手写信封（对象键**按字母序**） ───────────────────

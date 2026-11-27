@@ -8,6 +8,7 @@ import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.EmitterSseSink;
 import com.ragagent.framework.web.SseEndpoints;
 import com.ragagent.llm.api.SearchResult;
+import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.dto.QaRequests.SearchKnowledgeRequest;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;
@@ -143,7 +144,7 @@ public class KnowledgeQaController {
         SearchKnowledgeRequest request = QaRequestBinder.bindSearchRequest(rawBody);
         if (request.query.isEmpty()) {
             // 空 query 已被绑定校验拦截，此分支仅兜底
-            throw BizException.badRequest("Query content cannot be empty");
+            throw BizException.of(SessionCode.QA_QUERY_REQUIRED, 400);
         }
 
         // 合并单个 knowledge_base_id 进 knowledge_base_ids
@@ -154,17 +155,15 @@ public class KnowledgeQaController {
 
         List<QaRequestAssembler.TagScope> mentionScopes = QaRequestAssembler.tagScopesFromMentionedItems(request.mentionedItems());
         List<String> requestTagIds = QaRequestAssembler.dedupRequestStrings(request.tagIds());
-        String tagError = QaRequestAssembler.validateUnscopedTagIds(
-                QaRequestAssembler.orphanTagIdsForScope(requestTagIds, mentionScopes), knowledgeBaseIds);
-        if (tagError != null) {
-            throw BizException.badRequest(tagError);
+        if (QaRequestAssembler.hasUnscopedTagIds(
+                QaRequestAssembler.orphanTagIdsForScope(requestTagIds, mentionScopes), knowledgeBaseIds)) {
+            throw BizException.of(SessionCode.QA_TAG_SCOPE_REQUIRED, 400);
         }
         List<QaRequestAssembler.TagScope> tagScopes = QaRequestAssembler.mergeTagScopesFromRequestIds(
                 mentionScopes, requestTagIds, knowledgeBaseIds);
 
         if (knowledgeBaseIds.isEmpty() && request.knowledgeIds().isEmpty() && tagScopes.isEmpty()) {
-            throw BizException.badRequest(
-                    "At least one knowledge_base_id, knowledge_base_ids, knowledge_ids, or scoped tag must be provided");
+            throw BizException.of(SessionCode.QA_KNOWLEDGE_TARGET_REQUIRED, 400);
         }
         TenantAPIKeyScope.authorizeKnowledgeTargets(
                 knowledgeBaseIds, request.knowledgeIds());

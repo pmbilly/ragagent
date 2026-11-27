@@ -179,7 +179,7 @@ class SteerContractTest {
     }
 
     @Test
-    void steerBadJsonUsesJacksonMessage() throws Exception {
+    void steerBadJsonUsesStableMessage() throws Exception {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
