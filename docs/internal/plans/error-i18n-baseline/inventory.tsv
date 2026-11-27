@@ -238,10 +238,10 @@ app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelC
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	395	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	401	of	FrameworkCode.JSON_EMPTY_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	406	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	301	of	ConfigCode.WORKSPACE_ID_REQUIRED, 400
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	310	of	ConfigCode.WORKSPACE_ID_INVALID, 400
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	316	of	ConfigCode.WORKSPACE_CONTEXT_MISSING, 401
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	328	of	ConfigCode.WORKSPACE_MISMATCH, 403
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	303	of	ConfigCode.WORKSPACE_ID_REQUIRED, 400
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	312	of	ConfigCode.WORKSPACE_ID_INVALID, 400
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	318	of	ConfigCode.WORKSPACE_CONTEXT_MISSING, 401
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	330	of	ConfigCode.WORKSPACE_MISMATCH, 403
 app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	102	of	CustomerCode.REQUEST_BODY_INVALID, 400
 app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	107	of	CustomerCode.CUSTOMER_NOT_FOUND, 404
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	113	of	DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401
@@ -668,28 +668,28 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/W
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	135	of	WikiCode.ISSUE_ID_REQUIRED, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	141	of	WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	146	of	WikiCode.ISSUE_STATUS_INVALID, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	195	of	WikiCode.PAGE_TYPE_INVALID, 400, page.getPageType()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	198	of	WikiCode.STATUS_INVALID, 400, page.getStatus()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	225	of	WikiCode.SLUG_REQUIRED, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	232	of	WikiCode.PAGE_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	256	of	WikiCode.SLUG_REQUIRED, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	272	of	WikiCode.PAGE_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	300	of	WikiCode.PAGE_TYPE_INVALID, 400, existing.getPageType()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	306	of	WikiCode.STATUS_INVALID, 400, existing.getStatus()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	317	of	WikiCode.PAGE_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	319	of	WikiCode.PAGE_CONFLICT, 409
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	343	of	WikiCode.SLUG_REQUIRED, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	356	of	WikiCode.PAGE_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	381	of	WikiCode.SLUG_REQUIRED, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	388	of	WikiCode.VERSION_INVALID, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	394	of	WikiCode.REVISION_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	417	of	WikiCode.PAGE_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	440	of	WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	446	of	WikiCode.SLUG_REQUIRED, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	449	of	WikiCode.VERSION_INVALID, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	457	of	WikiCode.PAGE_OR_REVISION_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	459	of	WikiCode.PAGE_CONFLICT, 409
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	461	of	WikiCode.REVERT_CURRENT_VERSION, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	196	of	WikiCode.PAGE_TYPE_INVALID, 400, page.getPageType()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	199	of	WikiCode.STATUS_INVALID, 400, page.getStatus()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	226	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	233	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	258	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	275	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	303	of	WikiCode.PAGE_TYPE_INVALID, 400, existing.getPageType()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	309	of	WikiCode.STATUS_INVALID, 400, existing.getStatus()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	320	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	322	of	WikiCode.PAGE_CONFLICT, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	346	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	359	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	384	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	391	of	WikiCode.VERSION_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	397	of	WikiCode.REVISION_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	420	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	443	of	WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	449	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	452	of	WikiCode.VERSION_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	460	of	WikiCode.PAGE_OR_REVISION_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	462	of	WikiCode.PAGE_CONFLICT, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	464	of	WikiCode.REVERT_CURRENT_VERSION, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	140	of	WikiCode.REQUEST_BODY_INVALID, 400, "EOF"
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	150	of	WikiCode.REQUEST_BODY_INVALID, 400, ToolJson.expectedObjectMessage(node)
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	158	of	WikiCode.REQUEST_BODY_MALFORMED, 400
@@ -920,16 +920,16 @@ app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionCon
 app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	460	of	SessionCode.ARTIFACT_NOT_ACCESSIBLE, 404
 app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	486	of	SessionCode.SESSION_ID_INVALID, 400
 app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionController.java	494	of	SessionCode.SESSION_NOT_FOUND, 404
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	132	of	SessionCode.RESOURCE_MODE_INVALID, 400, resourceUrls == null ? "" : resourceUrls
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	175	of	SessionCode.SESSION_ID_INVALID, 400
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	179	of	SessionCode.STREAM_MESSAGE_ID_REQUIRED, 400
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	190	of	SessionCode.RESOURCE_MODE_FORBIDDEN, 403
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	201	of	SessionCode.SESSION_NOT_FOUND, 404
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	204	of	SessionCode.INTERNAL_ERROR, 500
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	220	of	SessionCode.SESSION_NOT_FOUND, 404
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	223	of	SessionCode.RECORD_NOT_FOUND, 404
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	226	of	SessionCode.INTERNAL_ERROR, 500
-app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	237	of	SessionCode.STREAM_LOAD_FAILED, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	134	of	SessionCode.RESOURCE_MODE_INVALID, 400, resourceUrls == null ? "" : resourceUrls
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	177	of	SessionCode.SESSION_ID_INVALID, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	181	of	SessionCode.STREAM_MESSAGE_ID_REQUIRED, 400
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	192	of	SessionCode.RESOURCE_MODE_FORBIDDEN, 403
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	203	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	206	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	222	of	SessionCode.SESSION_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	225	of	SessionCode.RECORD_NOT_FOUND, 404
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	228	of	SessionCode.INTERNAL_ERROR, 500
+app	session	backend/app/src/main/java/com/ragagent/session/controller/SessionStreamController.java	239	of	SessionCode.STREAM_LOAD_FAILED, 500
 app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	78	of	SessionCode.SESSION_ID_INVALID, 400
 app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	84	of	SessionCode.QA_FIELD_REQUIRED, 400, "query"
 app	session	backend/app/src/main/java/com/ragagent/session/controller/SteerController.java	88	of	SessionCode.STEER_QUERY_REQUIRED, 400
@@ -1098,20 +1098,20 @@ app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/Vecto
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	260	of	VectorStoreCode.NOT_FOUND, 404
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	268	of	VectorStoreCode.TEST_UNSUPPORTED, 400, engineType
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	386	expression	AppError.validation(message)
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	129	expression	e.code(), 500, e.args()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	134	of	WebSearchCode.CREATE_FAILED, 500
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	182	expression	e.code(), 500, e.args()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	187	of	WebSearchCode.UPDATE_FAILED, 500
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	202	of	WebSearchCode.DELETE_FAILED, 500
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	309	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	345	of	FrameworkCode.JSON_EMPTY_BODY, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	350	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	363	of	WebSearchCode.NAME_AND_PROVIDER_REQUIRED, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	366	of	WebSearchCode.NAME_FIELD_REQUIRED, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	369	of	WebSearchCode.PROVIDER_FIELD_REQUIRED, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	371	of	FrameworkCode.VALIDATION, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	377	of	FrameworkCode.JSON_EMPTY_BODY, 400
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	382	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	131	expression	e.code(), 500, e.args()
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	136	of	WebSearchCode.CREATE_FAILED, 500
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	184	expression	e.code(), 500, e.args()
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	189	of	WebSearchCode.UPDATE_FAILED, 500
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	204	of	WebSearchCode.DELETE_FAILED, 500
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	318	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	354	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	359	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	372	of	WebSearchCode.NAME_AND_PROVIDER_REQUIRED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	375	of	WebSearchCode.NAME_FIELD_REQUIRED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	378	of	WebSearchCode.PROVIDER_FIELD_REQUIRED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	380	of	FrameworkCode.VALIDATION, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	386	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	391	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	56	of	WebSearchCode.NOT_FOUND, 404
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	64	of	WebSearchCode.CREDENTIALS_UPDATE_FAILED, 500, String.valueOf(e.getMessage())
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	75	of	WebSearchCode.UNKNOWN_CREDENTIAL_FIELD, 400, field
