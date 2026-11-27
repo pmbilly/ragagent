@@ -2,7 +2,6 @@ package com.ragagent.model.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -24,6 +23,7 @@ import com.ragagent.llm.api.Reranker;
 import com.ragagent.llm.api.ResponseType;
 import com.ragagent.llm.api.StreamResponse;
 import com.ragagent.llm.api.VlmPredictor;
+import com.ragagent.model.api.ModelCode;
 import com.ragagent.model.assembler.ModelAssembler;
 import com.ragagent.model.controller.vo.ModelDebugRespVo;
 import com.ragagent.model.dto.ModelDebugAsrResponse;
@@ -105,14 +105,14 @@ public class ModelDebugController {
         long startedNanos = System.nanoTime();
         id = LogSanitizer.sanitize(id);
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.badRequest("Model ID cannot be empty"));
+            throw BizException.of(ModelCode.MODEL_ID_REQUIRED, 400);
         }
 
         ModelDebugTarget model;
         try {
             model = modelService.getDebugTarget(id);
         } catch (ModelNotFoundException e) {
-            throw new BizException(AppError.notFound("Model not found"));
+            throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
 
         // ── 表单字段校验 ──
@@ -120,7 +120,7 @@ public class ModelDebugController {
             input = "";
         }
         if (input.getBytes(StandardCharsets.UTF_8).length > MAX_INPUT_BYTES) {
-            throw new BizException(AppError.badRequest("input is too long"));
+            throw BizException.of(ModelCode.DEBUG_INPUT_TOO_LONG, 400);
         }
         DebugOptions opts = parseOptions(optionsRaw);
 
@@ -128,7 +128,7 @@ public class ModelDebugController {
         if (documentsRaw != null && !documentsRaw.trim().isEmpty()) {
             documents = parseDocuments(documentsRaw);
             if (documents.size() > MAX_DOCUMENTS) {
-                throw new BizException(AppError.badRequest("documents cannot exceed 100 items"));
+                throw BizException.of(ModelCode.DEBUG_DOCUMENTS_TOO_MANY, 400);
             }
         }
 
@@ -142,15 +142,15 @@ public class ModelDebugController {
             long maxBytes = UploadLimits.maxFileSizeBytes();
             long maxMb = UploadLimits.maxFileSizeMb();
             if (fileSize > maxBytes) {
-                throw new BizException(AppError.badRequest("file cannot exceed " + maxMb + " MB"));
+                throw BizException.of(ModelCode.DEBUG_FILE_TOO_LARGE, 400, String.valueOf(maxMb));
             }
             try {
                 fileBytes = file.getBytes();
             } catch (Exception e) {
-                throw new BizException(AppError.badRequest("failed to read uploaded file"));
+                throw BizException.of(ModelCode.DEBUG_FILE_READ_FAILED, 400);
             }
             if (fileBytes.length > maxBytes) {
-                throw new BizException(AppError.badRequest("file cannot exceed " + maxMb + " MB"));
+                throw BizException.of(ModelCode.DEBUG_FILE_TOO_LARGE, 400, String.valueOf(maxMb));
             }
             fileSize = fileBytes.length;
         }
@@ -165,7 +165,7 @@ public class ModelDebugController {
             case "Rerank" -> debugRerank(model, input, documents, startedNanos, requestPreview, observations);
             case "VLLM" -> debugVlm(model, input, fileBytes, startedNanos, requestPreview, observations);
             case "ASR" -> debugAsr(model, fileBytes, fileName, startedNanos, requestPreview, observations);
-            default -> throw new BizException(AppError.badRequest("unsupported model type"));
+            default -> throw BizException.of(ModelCode.DEBUG_MODEL_TYPE_UNSUPPORTED, 400);
         };
     }
 
@@ -175,7 +175,7 @@ public class ModelDebugController {
                                         long startedNanos, Map<String, Object> requestPreview,
                                         Map<String, Object> observations) {
         if (input.trim().isEmpty()) {
-            throw new BizException(AppError.badRequest("query cannot be empty"));
+            throw BizException.of(ModelCode.DEBUG_QUERY_REQUIRED, 400);
         }
         LlmChatClient instance;
         try {
@@ -280,7 +280,7 @@ public class ModelDebugController {
     private ResponseEntity<ModelDebugRespVo> debugEmbedding(ModelDebugTarget model, String input, long startedNanos,
                                              Map<String, Object> requestPreview, Map<String, Object> observations) {
         if (input.trim().isEmpty()) {
-            throw new BizException(AppError.badRequest("input cannot be empty"));
+            throw BizException.of(ModelCode.DEBUG_INPUT_REQUIRED, 400);
         }
         Embedder instance;
         try {
@@ -305,7 +305,7 @@ public class ModelDebugController {
                                           long startedNanos, Map<String, Object> requestPreview,
                                           Map<String, Object> observations) {
         if (input.trim().isEmpty() || documents == null || documents.isEmpty()) {
-            throw new BizException(AppError.badRequest("query and documents cannot be empty"));
+            throw BizException.of(ModelCode.DEBUG_QUERY_DOCUMENTS_REQUIRED, 400);
         }
         Reranker instance;
         try {
@@ -330,7 +330,7 @@ public class ModelDebugController {
                                        long startedNanos, Map<String, Object> requestPreview,
                                        Map<String, Object> observations) {
         if (fileBytes == null || fileBytes.length == 0) {
-            throw new BizException(AppError.badRequest("image file is required"));
+            throw BizException.of(ModelCode.DEBUG_IMAGE_REQUIRED, 400);
         }
         ModelRowView vlmModel;
         try {
@@ -364,7 +364,7 @@ public class ModelDebugController {
                                        long startedNanos, Map<String, Object> requestPreview,
                                        Map<String, Object> observations) {
         if (fileBytes == null || fileBytes.length == 0) {
-            throw new BizException(AppError.badRequest("audio file is required"));
+            throw BizException.of(ModelCode.DEBUG_AUDIO_REQUIRED, 400);
         }
         try {
             runtimeFactory.getAsrModel(model.id());
@@ -500,14 +500,14 @@ public class ModelDebugController {
         try {
             node = MAPPER.readTree(raw);
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest("invalid options: malformed JSON"));
+            throw BizException.of(ModelCode.DEBUG_OPTIONS_MALFORMED, 400);
         }
         if (node == null || node.isNull()) {
             // "null" 解析为零值无错误
             return DebugOptions.EMPTY;
         }
         if (!node.isObject()) {
-            throw new BizException(AppError.badRequest("invalid options: expected a JSON object"));
+            throw BizException.of(ModelCode.DEBUG_OPTIONS_OBJECT_REQUIRED, 400);
         }
         String systemPrompt = "";
         Double temperature = null;
@@ -517,46 +517,42 @@ public class ModelDebugController {
         JsonNode v;
         if ((v = node.get("systemPrompt")) != null && !v.isNull()) {
             if (!v.isTextual()) {
-                throw new BizException(AppError.badRequest(
-                        "invalid options: systemPrompt must be a string"));
+throw BizException.of(ModelCode.DEBUG_OPTION_SYSTEM_PROMPT_TYPE, 400);
             }
             systemPrompt = v.asText();
         }
         if ((v = node.get("temperature")) != null && !v.isNull()) {
             if (!v.isNumber()) {
-                throw new BizException(AppError.badRequest(
-                        "invalid options: temperature must be a number"));
+throw BizException.of(ModelCode.DEBUG_OPTION_TEMPERATURE_TYPE, 400);
             }
             temperature = v.asDouble();
         }
         if ((v = node.get("topP")) != null && !v.isNull()) {
             if (!v.isNumber()) {
-                throw new BizException(AppError.badRequest("invalid options: topP must be a number"));
+                throw BizException.of(ModelCode.DEBUG_OPTION_TOP_P_TYPE, 400);
             }
             topP = v.asDouble();
         }
         if ((v = node.get("maxTokens")) != null && !v.isNull()) {
             if (!v.isIntegralNumber()) {
-                throw new BizException(AppError.badRequest(
-                        "invalid options: maxTokens must be an integer"));
+throw BizException.of(ModelCode.DEBUG_OPTION_MAX_TOKENS_TYPE, 400);
             }
             maxTokens = v.asInt();
         }
         if ((v = node.get("thinking")) != null && !v.isNull()) {
             if (!v.isBoolean()) {
-                throw new BizException(AppError.badRequest(
-                        "invalid options: thinking must be a boolean"));
+throw BizException.of(ModelCode.DEBUG_OPTION_THINKING_TYPE, 400);
             }
             thinking = v.asBoolean();
         }
         if (maxTokens != null && (maxTokens < 1 || maxTokens > 8192)) {
-            throw new BizException(AppError.badRequest("maxTokens must be between 1 and 8192"));
+            throw BizException.of(ModelCode.DEBUG_MAX_TOKENS_RANGE, 400);
         }
         if (temperature != null && (temperature < 0 || temperature > 2)) {
-            throw new BizException(AppError.badRequest("temperature must be between 0 and 2"));
+            throw BizException.of(ModelCode.DEBUG_TEMPERATURE_RANGE, 400);
         }
         if (topP != null && (topP <= 0 || topP > 1)) {
-            throw new BizException(AppError.badRequest("topP must be greater than 0 and at most 1"));
+            throw BizException.of(ModelCode.DEBUG_TOP_P_RANGE, 400);
         }
         return new DebugOptions(systemPrompt, temperature, topP, maxTokens, thinking);
     }
@@ -567,15 +563,15 @@ public class ModelDebugController {
         try {
             node = MAPPER.readTree(raw);
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest("documents must be a JSON string array"));
+            throw BizException.of(ModelCode.DEBUG_DOCUMENTS_FORMAT, 400);
         }
         if (node == null || !node.isArray()) {
-            throw new BizException(AppError.badRequest("documents must be a JSON string array"));
+            throw BizException.of(ModelCode.DEBUG_DOCUMENTS_FORMAT, 400);
         }
         List<String> documents = new ArrayList<>(node.size());
         for (JsonNode item : node) {
             if (!item.isTextual()) {
-                throw new BizException(AppError.badRequest("documents must be a JSON string array"));
+                throw BizException.of(ModelCode.DEBUG_DOCUMENTS_FORMAT, 400);
             }
             documents.add(item.asText());
         }

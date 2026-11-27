@@ -1,6 +1,5 @@
 package com.ragagent.model.controller;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
@@ -9,6 +8,7 @@ import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.framework.web.RejectEmptyBody;
+import com.ragagent.model.api.ModelCode;
 import com.ragagent.model.assembler.ModelAssembler;
 import com.ragagent.model.controller.vo.ModelDetailRespVo;
 import com.ragagent.model.controller.vo.ModelProviderRespVo;
@@ -69,7 +69,7 @@ public class ModelController {
         log.info("Start creating model");
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            throw new BizException(AppError.badRequest("Workspace ID cannot be empty"));
+            throw BizException.of(ModelCode.WORKSPACE_ID_REQUIRED, 400);
         }
         var parameters = req.parameters().toDomain();
         // SSRF 校验
@@ -78,8 +78,7 @@ public class ModelController {
                 ssrfGuard.validateURLForSSRF(parameters.getBaseUrl());
             } catch (SsrfGuard.SsrfException e) {
                 log.warn("SSRF validation failed for model BaseURL", e);
-                throw new BizException(AppError.badRequest(
-                        ssrfGuard.formatSSRFError("Base URL", parameters.getBaseUrl(), e)));
+throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
             }
         }
         ModelDetailResponse created = modelService.createModelResponse(
@@ -93,14 +92,14 @@ public class ModelController {
     public ResponseEntity<ModelDetailRespVo> getModel(@PathVariable("id") String id) {
         log.info("Start retrieving model");
         if (isBlank(id)) {
-            throw new BizException(AppError.badRequest("Model ID cannot be empty"));
+            throw BizException.of(ModelCode.MODEL_ID_REQUIRED, 400);
         }
         try {
             return ResponseEntity.ok(ModelAssembler.toDetailVo(
                     modelService.getModelResponse(id, canViewIntegrationSecrets())));
         } catch (ModelNotFoundException e) {
             log.debug("Model not found, ID: {}", id);
-            throw new BizException(AppError.notFound("Model not found"));
+            throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
     }
 
@@ -110,7 +109,7 @@ public class ModelController {
         log.info("Start retrieving model list");
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            throw new BizException(AppError.badRequest("Workspace ID cannot be empty"));
+            throw BizException.of(ModelCode.WORKSPACE_ID_REQUIRED, 400);
         }
         return ResponseEntity.ok(ModelAssembler.toDetailVoList(
                 modelService.listModelResponses(canViewIntegrationSecrets())));
@@ -125,7 +124,7 @@ public class ModelController {
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false) UpdateModelRequest req) {
         log.info("Start updating model");
         if (isBlank(id)) {
-            throw new BizException(AppError.badRequest("Model ID cannot be empty"));
+            throw BizException.of(ModelCode.MODEL_ID_REQUIRED, 400);
         }
         if (req.parameters() != null && req.parameters().baseUrl() != null
                 && !req.parameters().baseUrl().isEmpty()) {
@@ -133,8 +132,7 @@ public class ModelController {
                 ssrfGuard.validateURLForSSRF(req.parameters().baseUrl());
             } catch (SsrfGuard.SsrfException e) {
                 log.warn("SSRF validation failed for model BaseURL", e);
-                throw new BizException(AppError.badRequest(
-                        ssrfGuard.formatSSRFError("Base URL", req.parameters().baseUrl(), e)));
+throw BizException.of(ModelCode.SSRF_BLOCKED, 400, "Base URL");
             }
         }
         try {
@@ -144,7 +142,7 @@ public class ModelController {
             return ResponseEntity.ok(ModelAssembler.toDetailVo(updated));
         } catch (ModelNotFoundException e) {
             log.debug("Model not found, ID: {}", id);
-            throw new BizException(AppError.notFound("Model not found"));
+            throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
     }
 
@@ -153,13 +151,13 @@ public class ModelController {
     public ApiResponse<Void> deleteModel(@PathVariable("id") String id) {
         log.info("Start deleting model");
         if (isBlank(id)) {
-            throw new BizException(AppError.badRequest("Model ID cannot be empty"));
+            throw BizException.of(ModelCode.MODEL_ID_REQUIRED, 400);
         }
         try {
             modelService.deleteModel(id);
         } catch (ModelNotFoundException e) {
             log.debug("Model not found, ID: {}", id);
-            throw new BizException(AppError.notFound("Model not found"));
+            throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
         log.info("Model deleted successfully, ID: {}", id);
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）

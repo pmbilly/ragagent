@@ -10,6 +10,8 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.CodeCache;
+import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.llm.api.EmbeddingPort;
 import com.ragagent.llm.api.ModelFacts;
@@ -18,6 +20,7 @@ import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
 import com.ragagent.retrieval.api.ModelFactsPort;
+import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.RetrieveEngineException;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
@@ -34,6 +37,7 @@ import com.ragagent.retrieval.engine.RetrieverEngineParams;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,6 +50,13 @@ import org.junit.jupiter.api.Test;
  * 测试改走不触发预计算的门。</p>
  */
 class HybridSearchServiceStoreGroupTest {
+
+    @BeforeAll
+    static void registerCodes() {
+        CodeCache.register(RetrievalCode.class, RetrievalCode.values());
+        ErrorResponseCodeMapper.registerAll(RetrievalCode.values(),
+                c -> ((RetrievalCode) c).legacyResponseCode());
+    }
 
     private static final long TENANT = 10002L;
 
@@ -112,8 +123,8 @@ class HybridSearchServiceStoreGroupTest {
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     // HTTP 400，AppError code 1000
                     assertThat(e.appError().httpCode()).isEqualTo(400);
-                    assertThat(e.appError().message()).contains(
-                            "selected knowledge bases use different embedding models");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(RetrievalCode.EMBEDDING_MODEL_MISMATCH.code());
                 });
     }
 
@@ -142,8 +153,8 @@ class HybridSearchServiceStoreGroupTest {
         assertThatThrownBy(() -> service.hybridSearch("kb-1", params("kb-1")))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().code()).isEqualTo(2200);
-                    assertThat(e.appError().message())
-                            .isEqualTo("vector store bound to the knowledge base is not available");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(RetrievalCode.STORE_BINDING_UNAVAILABLE.code());
                 });
     }
 
@@ -157,8 +168,8 @@ class HybridSearchServiceStoreGroupTest {
         assertThatThrownBy(() -> service.hybridSearch("kb-1", params("kb-1")))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().code()).isEqualTo(2201);
-                    assertThat(e.appError().message())
-                            .isEqualTo("vector store is currently unavailable");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(RetrievalCode.STORE_UNAVAILABLE.code());
                 });
     }
 
@@ -255,8 +266,8 @@ class HybridSearchServiceStoreGroupTest {
         assertThatThrownBy(() -> router.retrieveFromStores(List.of(g1, g2)))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().code()).isEqualTo(2201);
-                    assertThat(e.appError().message())
-                            .isEqualTo("vector retrieval failed for one or more bound stores");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(RetrievalCode.STORE_RETRIEVAL_FAILED.code());
                 });
     }
 

@@ -9,7 +9,10 @@ import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.llm.api.ModelRuntimeCode;
+import com.ragagent.model.api.ModelCode;
+import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.session.api.SessionCode;
+import com.ragagent.vectorstore.api.VectorStoreCode;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -47,5 +50,14 @@ public class ErrorCodeWiring {
         CodeCache.register(ModelRuntimeCode.class, ModelRuntimeCode.values());
         ErrorResponseCodeMapper.registerAll(ModelRuntimeCode.values(),
                 c -> ((ModelRuntimeCode) c).legacyResponseCode());
+        CodeCache.register(ModelCode.class, ModelCode.values());
+        ErrorResponseCodeMapper.registerAll(ModelCode.values(),
+                c -> ((ModelCode) c).legacyResponseCode());
+        CodeCache.register(VectorStoreCode.class, VectorStoreCode.values());
+        ErrorResponseCodeMapper.registerAll(VectorStoreCode.values(),
+                c -> ((VectorStoreCode) c).legacyResponseCode());
+        CodeCache.register(RetrievalCode.class, RetrievalCode.values());
+        ErrorResponseCodeMapper.registerAll(RetrievalCode.values(),
+                c -> ((RetrievalCode) c).legacyResponseCode());
     }
 }

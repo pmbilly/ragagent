@@ -5,13 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.config.AppEnvLookup;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.web.JsonBodies;
-import com.ragagent.framework.web.RequestFields;
 import com.ragagent.llm.api.OllamaAdminPort;
 import com.ragagent.llm.api.OllamaModelInfo;
+import com.ragagent.model.api.ModelCode;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -29,6 +30,7 @@ import org.springframework.stereotype.Service;
 @Service
 public final class OllamaManageService {
 
+    private static final Logger log = LoggerFactory.getLogger(OllamaManageService.class);
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final OllamaAdminPort ollamaService;
@@ -76,7 +78,8 @@ public final class OllamaManageService {
         try {
             models = ollamaService.listModelsDetailed();
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal("获取模型列表失败: " + e.getMessage()));
+            log.warn("Failed to list Ollama models", e);
+            throw BizException.of(ModelCode.OLLAMA_LIST_FAILED, 500);
         }
         ObjectNode data = MAPPER.createObjectNode();
         ArrayNode arr = data.putArray("models");
@@ -122,7 +125,8 @@ public final class OllamaManageService {
         try {
             available = ollamaService.isModelAvailable(modelName);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal("检查模型状态失败: " + e.getMessage()));
+            log.warn("Failed to check Ollama model status", e);
+            throw BizException.of(ModelCode.OLLAMA_STATUS_FAILED, 500);
         }
         if (available) {
             ObjectNode data = MAPPER.createObjectNode();
@@ -157,11 +161,11 @@ public final class OllamaManageService {
     /** GET /models/ollama/download/progress/:taskId——DownloadTask 按 struct 序输出。 */
     public Object downloadProgress(String taskId) {
         if (taskId == null || taskId.isEmpty()) {
-            throw new BizException(AppError.badRequest("任务ID不能为空"));
+            throw BizException.of(ModelCode.OLLAMA_TASK_ID_REQUIRED, 400);
         }
         var task = downloadTasks.get(taskId);
         if (task == null) {
-            throw new BizException(AppError.notFound("下载任务不存在"));
+            throw BizException.of(ModelCode.OLLAMA_TASK_NOT_FOUND, 404);
         }
         return taskNode(task);
     }
@@ -182,7 +186,8 @@ public final class OllamaManageService {
         try {
             ollamaService.startService();
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal("Ollama服务不可用: " + e.getMessage()));
+            log.warn("Ollama service is unavailable", e);
+            throw BizException.of(ModelCode.OLLAMA_UNAVAILABLE, 500);
         }
     }
 
@@ -249,8 +254,7 @@ public final class OllamaManageService {
             models.forEach(m -> out.add(m.asText("")));
         }
         if (models == null || !models.isArray() || out.isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    RequestFields.message("Models", "required")));
+throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "models");
         }
         return out;
     }
@@ -259,8 +263,7 @@ public final class OllamaManageService {
         JsonNode n = JsonBodies.bindObject(rawBody);
         String modelName = JsonBodies.text(n, "modelName");
         if (modelName.isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    RequestFields.message("ModelName", "required")));
+throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "modelName");
         }
         return modelName;
     }

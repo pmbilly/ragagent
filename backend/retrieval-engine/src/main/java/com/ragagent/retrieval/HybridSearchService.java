@@ -2,7 +2,6 @@ package com.ragagent.retrieval;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.config.RetrievalDriverProperties;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
@@ -21,6 +20,7 @@ import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
 import com.ragagent.retrieval.api.ModelFactsPort;
+import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
 import com.ragagent.retrieval.engine.CompositeRetrieveEngine;
@@ -394,10 +394,7 @@ public class HybridSearchService implements HybridSearchPort {
             if (!k.equals(seen)) {
                 log.warn("multi-KB search rejected: embedding models differ, kb_id={}",
                         LogSanitizer.sanitize(kb.id()));
-                throw new BizException(AppError.badRequest(
-                        "selected knowledge bases use different embedding models; "
-                                + "multi-KB search requires every knowledge base to share a single "
-                                + "embedding model"));
+                throw BizException.of(RetrievalCode.EMBEDDING_MODEL_MISMATCH, 400);
             }
         }
     }

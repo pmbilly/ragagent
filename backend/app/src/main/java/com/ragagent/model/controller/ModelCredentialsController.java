@@ -1,10 +1,10 @@
 package com.ragagent.model.controller;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.model.api.ModelCode;
 import com.ragagent.model.assembler.ModelAssembler;
 import com.ragagent.model.controller.vo.ModelCredentialsRespVo;
 import com.ragagent.model.dto.ModelCredentialsPutRequest;
@@ -45,7 +45,7 @@ public class ModelCredentialsController {
             @RequestBody(required = false) ModelCredentialsPutRequest req) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            throw new BizException(AppError.badRequest("Workspace ID cannot be empty"));
+            throw BizException.of(ModelCode.WORKSPACE_ID_REQUIRED, 400);
         }
         if (req == null) {
             req = new ModelCredentialsPutRequest(null, null);
@@ -55,14 +55,14 @@ public class ModelCredentialsController {
                 return ResponseEntity.ok(ModelAssembler.toCredentialsVo(
                         modelService.credentialsResponse(id)));
             } catch (ModelNotFoundException e) {
-                throw new BizException(AppError.notFound("Model not found"));
+                throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
             }
         }
         try {
             return ResponseEntity.ok(ModelAssembler.toCredentialsVo(
                     modelService.updateCredentialsResponse(id, req.apiKey(), req.appSecret())));
         } catch (ModelNotFoundException e) {
-            throw new BizException(AppError.notFound("Model not found"));
+            throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
     }
 
@@ -72,15 +72,15 @@ public class ModelCredentialsController {
                                             @PathVariable("field") String field) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            throw new BizException(AppError.badRequest("Workspace ID cannot be empty"));
+            throw BizException.of(ModelCode.WORKSPACE_ID_REQUIRED, 400);
         }
         if (!"apiKey".equals(field) && !"appSecret".equals(field)) {
-            throw new BizException(AppError.badRequest("unknown credential field: " + field));
+            throw BizException.of(ModelCode.CREDENTIAL_FIELD_UNKNOWN, 400, field);
         }
         try {
             modelService.clearModelCredential(id, field);
         } catch (ModelNotFoundException e) {
-            throw new BizException(AppError.notFound("Model not found"));
+            throw BizException.of(ModelCode.MODEL_NOT_FOUND, 404);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }

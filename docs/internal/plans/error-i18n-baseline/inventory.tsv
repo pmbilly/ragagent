@@ -815,65 +815,65 @@ app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryContro
 app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	511	expression	AppError.badRequest(err.getMessage())
 app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	514	literal	AppError.badRequest("memory is disabled")
 app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	518	expression	AppError.internal(message).withDetails(err.getMessage())
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	72	literal	AppError.badRequest("Workspace ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	81	expression	AppError.badRequest( ssrfGuard.formatSSRFError("Base URL", parameters.getBaseUrl(), e))
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	96	literal	AppError.badRequest("Model ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	103	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	113	literal	AppError.badRequest("Workspace ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	128	literal	AppError.badRequest("Model ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	136	expression	AppError.badRequest( ssrfGuard.formatSSRFError("Base URL", req.parameters().baseUrl(), e))
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	147	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	156	literal	AppError.badRequest("Model ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	162	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	48	literal	AppError.badRequest("Workspace ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	58	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	65	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	75	literal	AppError.badRequest("Workspace ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	78	concat	AppError.badRequest("unknown credential field: " + field)
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	83	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	108	literal	AppError.badRequest("Model ID cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	115	literal	AppError.notFound("Model not found")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	123	literal	AppError.badRequest("input is too long")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	131	literal	AppError.badRequest("documents cannot exceed 100 items")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	145	concat	AppError.badRequest("file cannot exceed " + maxMb + " MB")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	150	literal	AppError.badRequest("failed to read uploaded file")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	153	concat	AppError.badRequest("file cannot exceed " + maxMb + " MB")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	168	literal	AppError.badRequest("unsupported model type")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	178	literal	AppError.badRequest("query cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	283	literal	AppError.badRequest("input cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	308	literal	AppError.badRequest("query and documents cannot be empty")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	333	literal	AppError.badRequest("image file is required")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	367	literal	AppError.badRequest("audio file is required")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	503	literal	AppError.badRequest("invalid options: malformed JSON")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	510	literal	AppError.badRequest("invalid options: expected a JSON object")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	520	literal	AppError.badRequest( "invalid options: systemPrompt must be a string")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	527	literal	AppError.badRequest( "invalid options: temperature must be a number")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	534	literal	AppError.badRequest("invalid options: topP must be a number")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	540	literal	AppError.badRequest( "invalid options: maxTokens must be an integer")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	547	literal	AppError.badRequest( "invalid options: thinking must be a boolean")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	553	literal	AppError.badRequest("maxTokens must be between 1 and 8192")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	556	literal	AppError.badRequest("temperature must be between 0 and 2")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	559	literal	AppError.badRequest("topP must be greater than 0 and at most 1")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	570	literal	AppError.badRequest("documents must be a JSON string array")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	573	literal	AppError.badRequest("documents must be a JSON string array")
-app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	578	literal	AppError.badRequest("documents must be a JSON string array")
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	137	expression	new AppError(1000, "model ID cannot be empty", null, 500)
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	147	expression	new AppError(1007, "model is currently downloading", null, 500)
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	149	expression	new AppError(1007, "model download failed", null, 500)
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	150	expression	new AppError(1007, "abnormal model status", null, 500)
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	174	literal	AppError.forbidden("only system administrators can update builtin models")
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	197	literal	AppError.forbidden( "only system administrators can modify builtin model credentials")
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	230	literal	AppError.forbidden( "only system administrators can modify builtin model credentials")
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	248	concat	new AppError(1000, "unknown credential field: " + field, null, 500)
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	272	literal	AppError.badRequest("builtin models cannot be deleted")
-app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	280	expression	new AppError(2300, formatInUseMessage(kbCount, agentCount, memory), usage, 400)
-app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	79	concat	AppError.internal("获取模型列表失败: " + e.getMessage())
-app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	125	concat	AppError.internal("检查模型状态失败: " + e.getMessage())
-app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	160	literal	AppError.badRequest("任务ID不能为空")
-app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	164	literal	AppError.notFound("下载任务不存在")
-app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	185	concat	AppError.internal("Ollama服务不可用: " + e.getMessage())
-app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	252	expression	AppError.badRequest( RequestFields.message("Models", "required"))
-app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	262	expression	AppError.badRequest( RequestFields.message("ModelName", "required"))
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	72	of	ModelCode.WORKSPACE_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	81	of	ModelCode.SSRF_BLOCKED, 400, "Base URL"
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	95	of	ModelCode.MODEL_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	102	of	ModelCode.MODEL_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	112	of	ModelCode.WORKSPACE_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	127	of	ModelCode.MODEL_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	135	of	ModelCode.SSRF_BLOCKED, 400, "Base URL"
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	145	of	ModelCode.MODEL_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	154	of	ModelCode.MODEL_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	160	of	ModelCode.MODEL_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	48	of	ModelCode.WORKSPACE_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	58	of	ModelCode.MODEL_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	65	of	ModelCode.MODEL_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	75	of	ModelCode.WORKSPACE_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	78	of	ModelCode.CREDENTIAL_FIELD_UNKNOWN, 400, field
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelCredentialsController.java	83	of	ModelCode.MODEL_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	108	of	ModelCode.MODEL_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	115	of	ModelCode.MODEL_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	123	of	ModelCode.DEBUG_INPUT_TOO_LONG, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	131	of	ModelCode.DEBUG_DOCUMENTS_TOO_MANY, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	145	of	ModelCode.DEBUG_FILE_TOO_LARGE, 400, String.valueOf(maxMb)
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	150	of	ModelCode.DEBUG_FILE_READ_FAILED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	153	of	ModelCode.DEBUG_FILE_TOO_LARGE, 400, String.valueOf(maxMb)
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	168	of	ModelCode.DEBUG_MODEL_TYPE_UNSUPPORTED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	178	of	ModelCode.DEBUG_QUERY_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	283	of	ModelCode.DEBUG_INPUT_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	308	of	ModelCode.DEBUG_QUERY_DOCUMENTS_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	333	of	ModelCode.DEBUG_IMAGE_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	367	of	ModelCode.DEBUG_AUDIO_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	503	of	ModelCode.DEBUG_OPTIONS_MALFORMED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	510	of	ModelCode.DEBUG_OPTIONS_OBJECT_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	520	of	ModelCode.DEBUG_OPTION_SYSTEM_PROMPT_TYPE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	526	of	ModelCode.DEBUG_OPTION_TEMPERATURE_TYPE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	532	of	ModelCode.DEBUG_OPTION_TOP_P_TYPE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	538	of	ModelCode.DEBUG_OPTION_MAX_TOKENS_TYPE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	544	of	ModelCode.DEBUG_OPTION_THINKING_TYPE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	549	of	ModelCode.DEBUG_MAX_TOKENS_RANGE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	552	of	ModelCode.DEBUG_TEMPERATURE_RANGE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	555	of	ModelCode.DEBUG_TOP_P_RANGE, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	566	of	ModelCode.DEBUG_DOCUMENTS_FORMAT, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	569	of	ModelCode.DEBUG_DOCUMENTS_FORMAT, 400
+app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java	574	of	ModelCode.DEBUG_DOCUMENTS_FORMAT, 400
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	138	of	ModelCode.MODEL_ID_REQUIRED_INTERNAL, 500
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	148	of	ModelCode.MODEL_DOWNLOADING, 500
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	150	of	ModelCode.MODEL_DOWNLOAD_FAILED, 500
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	151	of	ModelCode.MODEL_STATUS_ABNORMAL, 500
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	175	of	ModelCode.BUILTIN_UPDATE_FORBIDDEN, 403
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	198	of	ModelCode.BUILTIN_CREDENTIALS_FORBIDDEN, 403
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	230	of	ModelCode.BUILTIN_CREDENTIALS_FORBIDDEN, 403
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	247	of	ModelCode.CREDENTIAL_FIELD_UNKNOWN_INTERNAL, 500, field
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	270	of	ModelCode.BUILTIN_DELETE_FORBIDDEN, 400
+app	model	backend/app/src/main/java/com/ragagent/model/service/ModelService.java	278	of	AppError.of(ModelCode.MODEL_IN_USE, 400, formatInUseMessage(kbCount, agentCount, memory)).withDetails(usage)
+app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	82	of	ModelCode.OLLAMA_LIST_FAILED, 500
+app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	129	of	ModelCode.OLLAMA_STATUS_FAILED, 500
+app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	164	of	ModelCode.OLLAMA_TASK_ID_REQUIRED, 400
+app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	168	of	ModelCode.OLLAMA_TASK_NOT_FOUND, 404
+app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	190	of	ModelCode.OLLAMA_UNAVAILABLE, 500
+app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	257	of	ModelCode.FIELD_REQUIRED, 400, "models"
+app	model	backend/app/src/main/java/com/ragagent/model/service/OllamaManageService.java	266	of	ModelCode.FIELD_REQUIRED, 400, "modelName"
 app	session	backend/app/src/main/java/com/ragagent/session/adapter/EmbedSessionAdapter.java	118	of	SessionCode.REQUEST_BODY_INVALID, 400
 app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	229	of	SessionCode.TEMP_SCOPE_INVALID, 400
 app	session	backend/app/src/main/java/com/ragagent/session/attachment/TemporaryDocumentService.java	233	of	SessionCode.TEMP_FILE_NAME_INVALID, 400
@@ -1072,24 +1072,30 @@ app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBacken
 app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	277	literal	"storage backend not found"
 app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	280	literal	"only an active storage backend can be the default"
 app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	460	expression	AppError.validation(message)
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	194	expression	e.getMessage()
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	206	expression	e.getMessage()
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	217	constant	JsonBodyErrors.EMPTY_BODY
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	222	expression	e.getMessage()
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	229	literal	"unauthorized: workspace context missing"
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	236	literal	"environment-configured vector stores cannot be modified via API"
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	247	expression	sb.toString()
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	252	constant	JsonBodyErrors.EMPTY_BODY
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	257	expression	e.getMessage()
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	263	literal	AppError.notFound("vector store not found")
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/domain/VectorStore.java	67	expression	AppError.validation(message)
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	197	literal	"a vector store with the same endpoint and index already exists"
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	205	literal	"a vector store with the same endpoint and index is already configured via environment variables"
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	214	concat	"connection test failed: " + e.getMessage() + ". Ensure the server is reachable before saving."
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	242	literal	"vector store not found"
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	249	concat	"vector store still has " + bound + " knowledge base(s) bound to it; unbind or delete them before removing the store"
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	257	literal	"vector store not found"
-app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	383	expression	AppError.validation(message)
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	198	of	VectorStoreCode.CONFIG_INVALID, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	211	of	VectorStoreCode.CONFIG_INVALID, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	222	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	228	of	VectorStoreCode.CONFIG_INVALID, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	235	of	VectorStoreCode.UNAUTHORIZED, 401
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	242	of	VectorStoreCode.ENV_READONLY, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	253	expression	sb.toString()
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	258	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	264	of	VectorStoreCode.CONFIG_INVALID, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	270	of	VectorStoreCode.NOT_FOUND, 404
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/domain/VectorStore.java	57	of	VectorStoreCode.NAME_REQUIRED, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/domain/VectorStore.java	60	of	VectorStoreCode.ENGINE_TYPE_UNSUPPORTED, 400, engineType
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/domain/VectorStore.java	63	of	VectorStoreCode.TENANT_REQUIRED, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/domain/VectorStore.java	68	expression	AppError.validation(message)
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	202	of	VectorStoreCode.DUPLICATE, 409
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	210	of	VectorStoreCode.ENV_DUPLICATE, 409
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	219	of	VectorStoreCode.CONNECTION_TEST_FAILED, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	231	of	VectorStoreCode.TENANT_REQUIRED, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	234	of	VectorStoreCode.NAME_REQUIRED, 400
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	246	of	VectorStoreCode.NOT_FOUND, 404
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	253	of	VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound)
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	260	of	VectorStoreCode.NOT_FOUND, 404
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	268	of	VectorStoreCode.TEST_UNSUPPORTED, 400, engineType
+app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	386	expression	AppError.validation(message)
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	130	expression	e.getMessage()
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	179	literal	"failed to update web search provider"
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	194	literal	"failed to delete web search provider"
@@ -1190,11 +1196,11 @@ model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/mod
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/LlmChatClients.java	50	of	ModelRuntimeCode.CHAT_CONFIG_REQUIRED, 400
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/LlmChatClients.java	56	of	ModelRuntimeCode.CHAT_SOURCE_UNSUPPORTED, 400, config.getSource()
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/ModelRuntimeConfigs.java	46	of	ModelRuntimeCode.MODEL_NIL, 400
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridSearchService.java	397	concat	AppError.badRequest( "selected knowledge bases use different embedding models; " + "multi-KB search requires every knowledge base to share a single " + "embedding model")
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	115	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store bound to the knowledge base is not available", null, 400)
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	122	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "tenant information missing in context", null, 400)
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	137	expression	AppError.internal( err.getMessage() == null ? err.toString() : err.getMessage())
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	143	of	new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector store is currently unavailable", null, 400)
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	287	of	new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector retrieval failed for one or more bound stores", null, 400)
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java	91	concat	"connection test not supported for engine type: " + engineType
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java	95	expression	e.getMessage()
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridSearchService.java	397	of	RetrievalCode.EMBEDDING_MODEL_MISMATCH, 400
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	114	of	RetrievalCode.STORE_BINDING_UNAVAILABLE, 400
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	119	of	RetrievalCode.TENANT_CONTEXT_MISSING, 400
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	137	of	RetrievalCode.STORE_UNAVAILABLE, 400
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	142	of	RetrievalCode.INTERNAL, 500
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	285	of	RetrievalCode.STORE_RETRIEVAL_FAILED, 400
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java	92	of	RetrievalCode.CONNECTION_TEST_UNSUPPORTED, 400, engineType
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java	96	expression	e.getMessage()

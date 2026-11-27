@@ -693,6 +693,16 @@ npm run scan-i18n-gaps
 - 闸门：verify **5432/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4414）· guards **55/55**。
 - pending：`ModelRuntimeAssembler` 的 `model not found` / `model ID cannot be empty` / `base URL SSRF check failed` 仍是普通 RuntimeException（不在创建点清单，B13 统一出口时处置）。
 
+#### B8（2026-11-27）
+
+- **三个域码枚举共 63 码**：`ModelCode`（006，41）· `VectorStoreCode`（007，14）· `RetrievalCode`（021，8）。资源 515→578 键 × 7 语种。
+- 迁移 85 个基线创建点：model 59（CRUD/凭据/调试 21 态/Ollama 5）、vectorstore 18、retrieval-engine 8；model 与 retrieval 域清单全 `of`，vectorstore 余 3 个纯文案漏斗（配置字段校验与动态必填列表，登记待 B13/B15）。
+- 对外码保持：`MODEL_IN_USE` 2300（details 原样）、向量库域校验 1010、2200/2201 专用码不动；连接测试只改创建期文案，`ConnectorFailure` 的固定诊断保留。
+- SSRF：模型 Base URL 改七语种模板（保留 SSRF_WHITELIST_EXTRA 指引），上游原因进日志；`model-create-ssrf` 金片 message-only 重录。
+- 金片 message-only 重录 5 个：`model-create-ssrf`、`w5b-ollama-models-down`、`w5b-ollama-check-down`、`w5b-ollama-download-down`、`w5b-progress-missing`。
+- 测试：`HybridSearchServiceStoreGroupTest` 5 处改钉业务码并显式注册映射；新增 `ModelErrorI18nContractTest` 4（七语种/2300/1010/2200/SSRF 指引）。
+- 闸门：verify **5436/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4418）· guards **55/55**。
+
 #### 顺带修正：TenantCode 模块段（2026-11-27）
 
 - B4b 的 TenantCode 74 码误用 `100102xxxx`（模块段 020，与 model-runtime 预留段冲突）；按蓝图 002 改为 `1001002xxx`（001-074），资源键同步重命名，码语义与对外映射不变。

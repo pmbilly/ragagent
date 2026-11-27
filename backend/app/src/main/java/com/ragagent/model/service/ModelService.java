@@ -13,6 +13,7 @@ import com.ragagent.llm.api.ModelConfigDraft;
 import com.ragagent.llm.api.ModelConfigValidator;
 import com.ragagent.llm.api.ModelFacts;
 import com.ragagent.llm.api.ModelParameters;
+import com.ragagent.model.api.ModelCode;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.dto.CreateModelRequest;
 import com.ragagent.model.dto.ModelCredentialsResponse;
@@ -134,7 +135,7 @@ public class ModelService implements ModelFactsPort  {
      */
     public Model getModelById(String id) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(new AppError(1000, "model ID cannot be empty", null, 500));
+            throw BizException.of(ModelCode.MODEL_ID_REQUIRED_INTERNAL, 500);
         }
         Model model = getByIdVisible(tenantId(), id);
         if (model == null) {
@@ -144,10 +145,10 @@ public class ModelService implements ModelFactsPort  {
         return switch (model.getStatus()) {
             case STATUS_ACTIVE -> model;
             case STATUS_DOWNLOADING ->
-                    throw new BizException(new AppError(1007, "model is currently downloading", null, 500));
+                    throw BizException.of(ModelCode.MODEL_DOWNLOADING, 500);
             case STATUS_DOWNLOAD_FAILED ->
-                    throw new BizException(new AppError(1007, "model download failed", null, 500));
-            default -> throw new BizException(new AppError(1007, "abnormal model status", null, 500));
+                    throw BizException.of(ModelCode.MODEL_DOWNLOAD_FAILED, 500);
+            default -> throw BizException.of(ModelCode.MODEL_STATUS_ABNORMAL, 500);
         };
     }
 
@@ -171,7 +172,7 @@ public class ModelService implements ModelFactsPort  {
         if (existing != null && existing.isIsBuiltin()) {
             if (!TenantContext.isSystemAdmin()) {
                 log.warn("Non-system-admin attempted to update builtin model: {}", model.getId());
-                throw new BizException(AppError.forbidden("only system administrators can update builtin models"));
+                throw BizException.of(ModelCode.BUILTIN_UPDATE_FORBIDDEN, 403);
             }
             // UI 编辑 = 显式运行时覆盖：清 YAML 托管标记，防止启动对账静默覆盖
             model.setTenantId(existing.getTenantId());
@@ -194,8 +195,7 @@ public class ModelService implements ModelFactsPort  {
             throw new ModelNotFoundException();
         }
         if (existing.isIsBuiltin() && !TenantContext.isSystemAdmin()) {
-            throw new BizException(AppError.forbidden(
-                    "only system administrators can modify builtin model credentials"));
+            throw BizException.of(ModelCode.BUILTIN_CREDENTIALS_FORBIDDEN, 403);
         }
         boolean changed = false;
         if (apiKey != null && !apiKey.isEmpty() && !apiKey.equals(existing.getParameters().getApiKey())) {
@@ -227,8 +227,7 @@ public class ModelService implements ModelFactsPort  {
             throw new ModelNotFoundException();
         }
         if (existing.isIsBuiltin() && !TenantContext.isSystemAdmin()) {
-            throw new BizException(AppError.forbidden(
-                    "only system administrators can modify builtin model credentials"));
+            throw BizException.of(ModelCode.BUILTIN_CREDENTIALS_FORBIDDEN, 403);
         }
         boolean changed = switch (field) {
             case "apiKey" -> {
@@ -245,8 +244,7 @@ public class ModelService implements ModelFactsPort  {
                 }
                 yield false;
             }
-            default -> throw new BizException(
-                    new AppError(1000, "unknown credential field: " + field, null, 500));
+default -> throw BizException.of(ModelCode.CREDENTIAL_FIELD_UNKNOWN_INTERNAL, 500, field);
         };
         if (!changed) {
             return;
@@ -269,7 +267,7 @@ public class ModelService implements ModelFactsPort  {
         }
         if (existing.isIsBuiltin()) {
             log.warn("Attempted to delete builtin model: {}", id);
-            throw new BizException(AppError.badRequest("builtin models cannot be deleted"));
+            throw BizException.of(ModelCode.BUILTIN_DELETE_FORBIDDEN, 400);
         }
         JsonNode usage = getModelUsageDetails(tid, id);
         if (inUse(usage)) {
@@ -277,7 +275,8 @@ public class ModelService implements ModelFactsPort  {
             long agentCount = usage.get("agentTotal").asLong();
             boolean memory = usage.get("longTermMemory").get("bindings").size() > 0;
             log.warn("Model {} is in use: kb={} agent={} memory={}", id, kbCount, agentCount, memory);
-            throw new BizException(new AppError(2300, formatInUseMessage(kbCount, agentCount, memory), usage, 400));
+            throw new BizException(AppError.of(ModelCode.MODEL_IN_USE, 400,
+                    formatInUseMessage(kbCount, agentCount, memory)).withDetails(usage));
         }
         // 软删除：UPDATE deleted_at = now
         modelRepo.softDelete(id, tid, OffsetDateTime.now(ZoneOffset.UTC));

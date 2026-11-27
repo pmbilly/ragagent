@@ -8,6 +8,7 @@ import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
+import com.ragagent.vectorstore.api.VectorStoreCode;
 import java.time.OffsetDateTime;
 
 /**
@@ -53,13 +54,13 @@ public class VectorStore {
     /** 校验（name/engine/tenant 必填 + 引擎白名单） */
     public void validate() {
         if (name == null || name.isEmpty()) {
-            throw validation("name is required");
+            throw BizException.of(VectorStoreCode.NAME_REQUIRED, 400);
         }
         if (!VectorStoreEngines.isValidEngineType(engineType)) {
-            throw validation("unsupported engine type: " + engineType);
+            throw BizException.of(VectorStoreCode.ENGINE_TYPE_UNSUPPORTED, 400, engineType);
         }
         if (tenantId == null || tenantId == 0) {
-            throw validation("tenant_id is required");
+            throw BizException.of(VectorStoreCode.TENANT_REQUIRED, 400);
         }
     }
 

@@ -6,6 +6,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.retrieval.api.ConnectionConfig;
+import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.VectorStoreAddressField;
 import com.ragagent.retrieval.api.VectorStoreEngineCatalogPort;
 import com.ragagent.retrieval.api.VectorStoreEngineRules;
@@ -88,10 +89,10 @@ public class VectorStoreEngineCatalog implements VectorStoreEngineCatalogPort {
                 case "doris" -> testDoris(config);
                 case "opensearch" -> testOpenSearch(config);
                 case "sqlite" -> "";
-                default -> throw BizException.badRequest(
-                        "connection test not supported for engine type: " + engineType);
+                default -> throw BizException.of(RetrievalCode.CONNECTION_TEST_UNSUPPORTED, 400, engineType);
             };
         } catch (ConnectorFailure e) {
+            // 连接器给出的是面向管理员的固定诊断（非 Java 原始异常文本），原样保留
             throw BizException.badRequest(e.getMessage());
         }
     }

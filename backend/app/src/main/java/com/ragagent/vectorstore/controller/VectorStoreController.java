@@ -2,16 +2,16 @@ package com.ragagent.vectorstore.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
 import com.ragagent.framework.web.RequestFields;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
+import com.ragagent.vectorstore.api.VectorStoreCode;
 import com.ragagent.vectorstore.assembler.VectorStoreAssembler;
 import com.ragagent.vectorstore.config.EnvVectorStores;
 import com.ragagent.vectorstore.controller.vo.VectorStoreRespVo;
@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -55,6 +57,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Vector Store")
 public class VectorStoreController {
 
+    private static final Logger log = LoggerFactory.getLogger(VectorStoreController.class);
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final VectorStoreConfigService service;
@@ -191,7 +194,8 @@ public class VectorStoreController {
         try {
             return MAPPER.treeToValue(n, ConnectionConfig.class);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            log.warn("Failed to parse vector store config", e);
+            throw BizException.of(VectorStoreCode.CONFIG_INVALID, 400);
         }
     }
 
@@ -203,7 +207,8 @@ public class VectorStoreController {
         try {
             return MAPPER.treeToValue(n, IndexConfig.class);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            log.warn("Failed to parse vector store config", e);
+            throw BizException.of(VectorStoreCode.CONFIG_INVALID, 400);
         }
     }
 
@@ -214,26 +219,27 @@ public class VectorStoreController {
 
     private static JsonNode parseOrValidator(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            log.warn("Failed to parse vector store config", e);
+            throw BizException.of(VectorStoreCode.CONFIG_INVALID, 400);
         }
     }
 
     private static long requireTenant() {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            throw BizException.unauthorized("unauthorized: workspace context missing");
+            throw BizException.of(VectorStoreCode.UNAUTHORIZED, 401);
         }
         return tenantId;
     }
 
     /** env store 只读 → 400（原为私有 ReadonlyEnvStore + 纯字符串体）。 */
     private static BizException readonlyEnv() {
-        return BizException.badRequest("environment-configured vector stores cannot be modified via API");
+        return BizException.of(VectorStoreCode.ENV_READONLY, 400);
     }
 
     private static BizException validator(String... fields) {
@@ -249,18 +255,19 @@ public class VectorStoreController {
 
     private static <T> T bind(String rawBody, Class<T> type) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readValue(rawBody, type);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            log.warn("Failed to parse vector store config", e);
+            throw BizException.of(VectorStoreCode.CONFIG_INVALID, 400);
         }
     }
 
     /** 404 → BizException(AppError.notFound)（原为私有 PureNotFound + 纯字符串体）。 */
     private static BizException notFoundPure() {
-        return new BizException(AppError.notFound("vector store not found"));
+        return BizException.of(VectorStoreCode.NOT_FOUND, 404);
     }
 
     /** 连通性测试成功体：{version}（探测不到为空串照写）。 */

@@ -1,11 +1,10 @@
 package com.ragagent.retrieval;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.retrieval.HybridSearchService.StoreGroup;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
+import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.RetrieveEngineException;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
@@ -103,7 +102,7 @@ final class HybridStoreGroupRouter {
     }
 
     /**
-     * 工厂哨兵 → 2200/2201 的 AppError，不向用户泄漏 store UUID
+     * 工厂哨兵 → 2200/2201 业务码，不向用户泄漏 store UUID
      * （UUID 只进结构化日志，经 sanitizer）。
      */
     static BizException classifyFactoryError(RuntimeException err, long tenantId,
@@ -112,16 +111,12 @@ final class HybridStoreGroupRouter {
         if (err instanceof RetrieveEngineException e) {
             switch (e.kind()) {
                 case VECTOR_STORE_FORBIDDEN:
-                    return new BizException(new AppError(
-                            ErrorCode.VECTOR_STORE_BINDING_INVALID.value(),
-                            "vector store bound to the knowledge base is not available", null, 400));
+                    return BizException.of(RetrievalCode.STORE_BINDING_UNAVAILABLE, 400);
                 case VECTOR_STORE_NOT_FOUND:
                 case VECTOR_STORE_UNAVAILABLE:
                     return vectorStoreUnavailable();
                 case TENANT_INFO_MISSING:
-                    return new BizException(new AppError(
-                            ErrorCode.VECTOR_STORE_BINDING_INVALID.value(),
-                            "tenant information missing in context", null, 400));
+                    return BizException.of(RetrievalCode.TENANT_CONTEXT_MISSING, 400);
                 default:
                     break;
             }
@@ -134,14 +129,17 @@ final class HybridStoreGroupRouter {
         if (err instanceof BizException biz) {
             return biz;
         }
-        return new BizException(AppError.internal(
-                err.getMessage() == null ? err.toString() : err.getMessage()));
+        return vectorRetrievalFailed(err);
     }
 
 
     static BizException vectorStoreUnavailable() {
-        return new BizException(new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(),
-                "vector store is currently unavailable", null, 400));
+        return BizException.of(RetrievalCode.STORE_UNAVAILABLE, 400);
+    }
+
+    private static BizException vectorRetrievalFailed(RuntimeException err) {
+        log.warn("vector retrieval failed", err);
+        return BizException.of(RetrievalCode.INTERNAL, 500);
     }
 
     // ── 组检索扇出（自 HybridSearchService 迁入：实现只依赖 StoreGroup 与静态工具） ──
@@ -284,8 +282,7 @@ final class HybridStoreGroupRouter {
         return storeId == null || storeId.isEmpty() ? "env" : "bound";
     }
     private static BizException vectorStoreUnavailableStoreFailure() {
-        return new BizException(new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(),
-                "vector retrieval failed for one or more bound stores", null, 400));
+        return BizException.of(RetrievalCode.STORE_RETRIEVAL_FAILED, 400);
     }
 
 

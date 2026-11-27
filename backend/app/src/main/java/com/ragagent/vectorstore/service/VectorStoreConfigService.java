@@ -10,6 +10,7 @@ import com.ragagent.retrieval.api.VectorStoreAddressField;
 import com.ragagent.retrieval.api.VectorStoreEngineCatalogPort;
 import com.ragagent.retrieval.api.VectorStoreEngineRules;
 import com.ragagent.retrieval.api.VectorStoreRequiredField;
+import com.ragagent.vectorstore.api.VectorStoreCode;
 import com.ragagent.vectorstore.config.EnvVectorStores;
 import com.ragagent.vectorstore.domain.VectorStore;
 import com.ragagent.vectorstore.domain.VectorStoreEngines;
@@ -19,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -37,6 +40,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Service
 public class VectorStoreConfigService {
+
+    private static final Logger log = LoggerFactory.getLogger(VectorStoreConfigService.class);
 
     private static final int MAX_SHARDS = 64;
     private static final int MAX_REPLICAS = 10;
@@ -194,7 +199,7 @@ public class VectorStoreConfigService {
             if (s.getEngineType().equals(store.getEngineType())
                     && s.getConnectionConfig().getEndpoint().equals(endpoint)
                     && s.getIndexConfig().getIndexNameOrDefault(store.getEngineType()).equals(indexName)) {
-                throw BizException.conflict("a vector store with the same endpoint and index already exists");
+                throw BizException.of(VectorStoreCode.DUPLICATE, 409);
             }
         }
         // 4. env 去重
@@ -202,8 +207,7 @@ public class VectorStoreConfigService {
             if (envStore.getEngineType().equals(store.getEngineType())
                     && envStore.getConnectionConfig().getEndpoint().equals(endpoint)
                     && envStore.getIndexConfig().getIndexNameOrDefault(store.getEngineType()).equals(indexName)) {
-                throw BizException.conflict(
-                        "a vector store with the same endpoint and index is already configured via environment variables");
+throw BizException.of(VectorStoreCode.ENV_DUPLICATE, 409);
             }
         }
         // 5. 连接测试（版本探测）：err → NewBadRequestError("connection test failed: %s. Ensure ...")
@@ -211,8 +215,8 @@ public class VectorStoreConfigService {
         try {
             version = testConnection(store.getEngineType(), store.getConnectionConfig());
         } catch (BizException e) {
-            throw BizException.badRequest("connection test failed: " + e.getMessage()
-                    + ". Ensure the server is reachable before saving.");
+            log.warn("Vector store connection test failed", e);
+            throw BizException.of(VectorStoreCode.CONNECTION_TEST_FAILED, 400);
         }
         if (!version.isEmpty()) {
             store.getConnectionConfig().version = version;
@@ -224,10 +228,10 @@ public class VectorStoreConfigService {
 
     public void updateName(VectorStore store) {
         if (store.getTenantId() == null || store.getTenantId() == 0) {
-            throw validation("tenant_id is required");
+            throw BizException.of(VectorStoreCode.TENANT_REQUIRED, 400);
         }
         if (store.getName() == null || store.getName().isEmpty()) {
-            throw validation("name is required");
+            throw BizException.of(VectorStoreCode.NAME_REQUIRED, 400);
         }
         repo.updateName(store, java.time.OffsetDateTime.now());
     }
@@ -239,22 +243,21 @@ public class VectorStoreConfigService {
                     "SELECT COUNT(*) FROM vector_stores WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL",
                     Integer.class, id, tenantId);
             if (count == null || count == 0) {
-                throw BizException.notFound("vector store not found");
+                throw BizException.of(VectorStoreCode.NOT_FOUND, 404);
             }
             Integer bound = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM knowledge_bases WHERE tenant_id = ? AND vector_store_id = ? "
                             + "AND deleted_at IS NULL",
                     Integer.class, tenantId, id);
             if (bound != null && bound > 0) {
-                throw BizException.badRequest("vector store still has " + bound
-                        + " knowledge base(s) bound to it; unbind or delete them before removing the store");
+throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
             }
             jdbc.update("UPDATE vector_stores SET deleted_at = NOW() "
                     + "WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL", id, tenantId);
             return 1;
         });
         if (deleted == null || deleted == 0) {
-            throw BizException.notFound("vector store not found");
+            throw BizException.of(VectorStoreCode.NOT_FOUND, 404);
         }
         // 进程内注册表未实现，当前 no-op
     }
@@ -262,7 +265,7 @@ public class VectorStoreConfigService {
     /** 白名单 → 必填 → SSRF → TestConnection。失败抛 AppError */
     public String testRawConnection(String engineType, ConnectionConfig config) {
         if (!VectorStoreEngines.isValidEngineType(engineType)) {
-            throw validation("connection test is not supported for engine type: " + engineType);
+            throw BizException.of(VectorStoreCode.TEST_UNSUPPORTED, 400, engineType);
         }
         validateConnectionConfig(engineType, config);
         validateConnectionAddrSSRF(engineType, config);

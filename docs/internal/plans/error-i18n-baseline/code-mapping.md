@@ -204,6 +204,31 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **调试面**：`ModelDebugController` 对业务码异常按英文渲染（诊断面不随请求语言），其余异常原文透出；`md-chat-bad-source` 金片零漂移。
 
+## model / vectorstore / retrieval-engine（B8，63 码）
+
+**ModelCode（模块 006，41 码）**：模型 CRUD（工作区/模型 ID 必填、not found、状态闸门三码、内置模型四道权限/删除守卫、凭据字段两码、`MODEL_IN_USE` legacy 2300、SSRF 指引）+ 调试端点 21 态（输入/文档/文件/模型类型/图片/音频/options 类型与范围/documents 格式/`field ''{0}'' is required`）+ Ollama 管理 5 码。
+
+**VectorStoreCode（模块 007，14 码）**：请求体/未认证/env 只读/not found/重复两码（409/1005）/连接测试/仍被绑定/配置解析/字段必填/名称与 tenant/引擎类型/测试不支持。域名下的 `validation(name/tenant/engine/test)` 四码 legacy **1010**（沿用 `AppError.validation`），其余 1000。
+
+**RetrievalCode（模块 021，8 码）**：多知识库嵌入模型不一致、2200 两态（绑定不可用/上下文缺工作区）、2201 两态（库不可用/组检索失败）、内部失败、连接测试两码。**2200/2201 旧值保持不变**。
+
+**关键行**：
+
+| 旧码 | 旧业务场景 | 新 DomainCode | 新十位码 | HTTP | 金片/消费者 |
+|---|---|---|---|---|---|
+| 2300 | 模型被 KB/Agent/长期记忆引用 | ModelCode.MODEL_IN_USE | 1001006013 | 400 | `details` 原样保留 |
+| 1010 | 向量库域校验（名称/tenant/引擎/测试不支持） | VectorStoreCode 四码 | 1001007011-14 | 400 | `vs-create-sqlite` 等 |
+| 2200 | 知识库绑定的向量库不可用 / 上下文缺工作区 | RetrievalCode.STORE_BINDING_UNAVAILABLE / TENANT_CONTEXT_MISSING | 1001021002/03 | 400 | `HybridSearchServiceStoreGroupTest` |
+| 2201 | 向量库不可用 / 组检索失败 | RetrievalCode.STORE_UNAVAILABLE / STORE_RETRIEVAL_FAILED | 1001021004/05 | 400 | 同上 |
+| 1000 | 模型 Base URL SSRF | ModelCode.SSRF_BLOCKED | 1001006014 | 400 | `model-create-ssrf`（文案改七语种模板，白名单指引保留） |
+| 1007 | Ollama 列表/状态/不可用 | ModelCode.OLLAMA_* | 1001006037/38/41 | 500 | `w5b-ollama-*-down`（上游诊断只进日志） |
+
+**保留与排除**：
+- 向量库连接器（`ConnectorFailure`）给的是面向管理员的固定诊断（如 `failed to connect to elasticsearch: …`），**原样保留**，不按原始 Java 异常处理。
+- 向量库创建期的连接测试失败改为稳定文案（`connection test failed. Ensure the server is reachable before saving.`），上游原因进日志。
+- 两个 `validation(message)` 漏斗（`VectorStore.validate` 的配置字段校验、`VectorStoreConfigService` 的索引/HNSW 校验）仍是纯文案出口，登记待 B13/B15 统一。
+- `VectorStoreController.validator(String...)` 的必填字段列表仍是纯文案漏斗（字段集合动态），同上。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。
