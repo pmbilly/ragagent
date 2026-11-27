@@ -9,7 +9,7 @@
 
 ## 🚩 2026-11-27 交接更新（错误码 i18n：B0~B13 收官；B14 已尝试并回退，下一会话从 B14-0 开始）
 
-**当前状态**：分支 `v0.11.6`，HEAD `5b8ef8087`，工作区干净；`v0.11.5..HEAD` 共 **21 个提交未推送**（错误码 i18n B0~B13 全部在其中）。终态 verify **5457/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4439）· 守卫 **55/55** · 前端未动（上一轮 837/0 + type-check）。**B14（对外十位码切换）尚未完成**：本轮尝试 3 次均因全量金片/内联断言长尾未收口而回退，仓库保持绿色；细节与下一步见下方「B14 交接」节。
+**当前状态**：分支 `v0.11.6`，工作区干净；HEAD 为本文档提交（父提交 `5b8ef8087` = B13 收官）。`v0.11.5..HEAD` 共 **21 个提交未推送**（错误码 i18n B0~B13 全部在其中）。终态 verify **5457/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4439）· 守卫 **55/55** · 前端未动（上一轮 837/0 + type-check）。**B14（对外十位码切换）尚未完成**：本轮尝试 3 次均因全量金片/内联断言长尾未收口而回退，仓库保持绿色；细节与下一步见下方「B14 交接」节。
 
 **本日已完成（错误码 i18n 分批实施，方案 [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md) v2，台账在其 §11.0）**：
 - **B0** 基线冻结：1,172 创建点零漂移核销（`scripts/error-i18n-inventory.py` + inventory.tsv + `--check` 守卫）、旧码消费清单（前端运行时分支仅 2005/2200/2201/2300/2400-2401 五组）、非 BizException 出口清单（Filter 26/SSE 14/后台落库 12/Validation 自定义 56）、七语种术语表、en-US 默认回落偏离已同步蓝图 5.6-3 与 roadmap 3.6-4；
