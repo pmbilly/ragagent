@@ -3,6 +3,7 @@ package com.ragagent.agentmanagement.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.agentmanagement.api.AgentManagementCode;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.api.AuditWritePort;
@@ -149,7 +150,7 @@ public class SkillController {
     @PostMapping("/api/v1/skills/catalog")
     public ResponseEntity<SkillSummary> createCatalog(@RequestBody(required = false) CreateSkillRequest req) {
         if (req == null) {
-            throw new BizException(AppError.badRequest("request body is required"));
+            throw BizException.of(AgentManagementCode.REQUEST_BODY_REQUIRED, 400);
         }
         Long tenant = requireTenant();
         SkillCatalogPort.SkillRow row;
@@ -157,10 +158,14 @@ public class SkillController {
             row = catalog.create(req.slug(), req.name(), req.description(), req.content(),
                     TenantContext.currentUserId(), tenant);
         } catch (SkillCatalogPort.SkillValidationException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
-        } catch (SkillCatalogPort.DuplicateSlugException
-                | SkillCatalogPort.SkillNameConflictException e) {
-            throw new BizException(AppError.conflict(e.getMessage()));
+            throw new BizException(AppError.of(AgentManagementCode.SKILL_INVALID, 400)
+                    .withDetails(e.getMessage()));
+        } catch (SkillCatalogPort.DuplicateSlugException e) {
+            throw new BizException(AppError.of(AgentManagementCode.SKILL_SLUG_CONFLICT, 409)
+                    .withDetails(e.getMessage()));
+        } catch (SkillCatalogPort.SkillNameConflictException e) {
+            throw new BizException(AppError.of(AgentManagementCode.SKILL_NAME_CONFLICT, 409)
+                    .withDetails(e.getMessage()));
         }
         audit(AuditAction.SKILL_CREATED, row, List.of());
         return ResponseEntity.status(201).body(summary(row, List.of()));
@@ -184,7 +189,7 @@ public class SkillController {
             @PathVariable("id") String id,
             @RequestBody(required = false) UpdateSkillRequest req) {
         if (req == null) {
-            throw new BizException(AppError.badRequest("request body is required"));
+            throw BizException.of(AgentManagementCode.REQUEST_BODY_REQUIRED, 400);
         }
         Long tenant = TenantContext.currentTenantId();
         SkillCatalogPort.SkillRow current = requireRow(id, tenant);
@@ -192,15 +197,16 @@ public class SkillController {
         try {
             updated = catalog.update(current, req.name(), req.description(), req.content(), tenant);
         } catch (SkillCatalogPort.SkillValidationException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
+            throw new BizException(AppError.of(AgentManagementCode.SKILL_INVALID, 400)
+                    .withDetails(e.getMessage()));
         } catch (SkillCatalogPort.PlatformSkillReadOnlyException e) {
-            throw new BizException(AppError.forbidden(e.getMessage()));
+            throw BizException.of(AgentManagementCode.SKILL_PLATFORM_READ_ONLY, 403);
         } catch (SkillCatalogPort.SkillNameConflictException e) {
-            throw new BizException(AppError.conflict(e.getMessage()));
+            throw new BizException(AppError.of(AgentManagementCode.SKILL_NAME_CONFLICT, 409)
+                    .withDetails(e.getMessage()));
         } catch (SkillCatalogPort.RenameWhileReferencedException e) {
-            throw new BizException(AppError.conflict(
-                    "skill is referenced by " + e.references().size()
-                            + " agent(s); rename would make them lose the skill")
+            throw new BizException(AppError.of(AgentManagementCode.SKILL_RENAME_REFERENCED, 409,
+                            String.valueOf(e.references().size()))
                     .withDetails(referenceDetails(e.references())));
         }
         List<SkillCatalogPort.SkillReference> refs =
@@ -216,14 +222,13 @@ public class SkillController {
         Long tenant = TenantContext.currentTenantId();
         SkillCatalogPort.SkillRow row = requireRow(id, tenant);
         if (row.platform()) {
-            throw new BizException(AppError.forbidden(
-                    "platform builtin skills are read-only for workspace admins"));
+            throw BizException.of(AgentManagementCode.SKILL_PLATFORM_READ_ONLY, 403);
         }
         List<SkillCatalogPort.SkillReference> refs =
                 catalog.listReferences(row.slug(), row.name(), tenant);
         if (!refs.isEmpty() && !Boolean.TRUE.equals(force)) {
-            throw new BizException(AppError.conflict(
-                    "skill is referenced by " + refs.size() + " agent(s); pass force=true to delete anyway")
+            throw new BizException(AppError.of(AgentManagementCode.SKILL_DELETE_REFERENCED, 409,
+                            String.valueOf(refs.size()))
                     .withDetails(referenceDetails(refs)));
         }
         catalog.softDelete(row, tenant);
@@ -256,7 +261,7 @@ public class SkillController {
         if (path != null && !path.isBlank()
                 && !path.equals(SkillCatalogPort.SKILL_FILE_NAME)
                 && !path.endsWith("/" + SkillCatalogPort.SKILL_FILE_NAME)) {
-            throw new BizException(AppError.notFound("file not found in skill: " + path));
+            throw BizException.of(AgentManagementCode.SKILL_FILE_NOT_FOUND, 404, path);
         }
         return ResponseEntity.ok(new SkillFileContentResponse(
                 SkillCatalogPort.SKILL_FILE_NAME,
@@ -268,7 +273,7 @@ public class SkillController {
     private static Long requireTenant() {
         Long tenant = TenantContext.currentTenantId();
         if (tenant == null) {
-            throw new BizException(AppError.unauthorized("tenant context is required to create a skill"));
+            throw BizException.of(AgentManagementCode.SKILL_TENANT_REQUIRED, 401);
         }
         return tenant;
     }
@@ -277,7 +282,7 @@ public class SkillController {
     private SkillCatalogPort.SkillRow requireRow(String id, Long tenant) {
         Optional<SkillCatalogPort.SkillRow> row = catalog.findVisibleById(id, tenant);
         if (row.isEmpty()) {
-            throw new BizException(AppError.notFound("skill not found"));
+            throw BizException.of(AgentManagementCode.SKILL_NOT_FOUND, 404);
         }
         return row.get();
     }

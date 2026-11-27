@@ -5,10 +5,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.web.JsonBodies;
+import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.knowledge.api.ExtractPrompts;
 import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.ChatOptions;
@@ -19,6 +19,8 @@ import com.ragagent.llm.api.LlmChatClient;
 import com.ragagent.llm.api.PipelineConfig.PromptTemplateStructured;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,6 +30,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public final class TextExtractionTestService {
+
+    private static final Logger log = LoggerFactory.getLogger(TextExtractionTestService.class);
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
@@ -52,7 +56,7 @@ public final class TextExtractionTestService {
             n = JsonBodies.bindObject(rawBody);
         } catch (BizException e) {
             // bind 失败统一是这句固定文案
-            throw new BizException(AppError.badRequest("文本关系提取请求参数错误"));
+            throw BizException.of(InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400);
         }
         String t = JsonBodies.text(n, "text");
         List<String> tags = InitializationRequests.toStringList(n.get("tags"));
@@ -60,16 +64,16 @@ public final class TextExtractionTestService {
         boolean tagsInvalid = n.get("tags") == null || !n.get("tags").isArray() || tags.isEmpty();
         if (t.isEmpty() || tagsInvalid || modelId.isEmpty()) {
             // text/tags 等必填字段缺失时先落 bind 错误文案
-            throw new BizException(AppError.badRequest("文本关系提取请求参数错误"));
+            throw BizException.of(InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400);
         }
         if (t.getBytes(java.nio.charset.StandardCharsets.UTF_8).length == 0) {
-            throw new BizException(AppError.badRequest("文本内容不能为空"));
+            throw BizException.of(InitializationCode.TEXT_CONTENT_REQUIRED, 400);
         }
         if (t.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 5000) {
-            throw new BizException(AppError.badRequest("文本内容长度不能超过5000字符"));
+            throw BizException.of(InitializationCode.TEXT_TOO_LONG, 400, "5000");
         }
         if (tags.isEmpty()) {
-            throw new BizException(AppError.badRequest("至少需要选择一个关系标签"));
+            throw BizException.of(InitializationCode.RELATION_LABELS_REQUIRED, 400);
         }
         LlmChatClient chatModel = modelTest.getChatModelOr400(modelId);
         PromptTemplateStructured cfg = extractPrompts.extractGraph();
@@ -81,7 +85,8 @@ public final class TextExtractionTestService {
         try {
             graph = entityExtraction.extract(chatModel, template, t);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal("文本关系提取失败: " + e.getMessage()));
+            log.warn("[initialization] text relation extraction failed", e);
+            throw BizException.of(InitializationCode.TEXT_EXTRACT_FAILED, 500);
         }
         List<GraphRelation> relationList = new ArrayList<>(graph.relations());
         removeUnknownRelation(relationList, tags);
@@ -138,12 +143,12 @@ public final class TextExtractionTestService {
         try {
             n = JsonBodies.bindObject(rawBody);
         } catch (BizException e) {
-            throw new BizException(AppError.badRequest("invalid fabri text request parameters"));
+            throw BizException.of(InitializationCode.FABRI_PARAMS_INVALID, 400);
         }
         List<String> tags = InitializationRequests.toStringList(n.get("tags"));
         String modelId = JsonBodies.text(n, "modelId");
         if (modelId.isEmpty()) {
-            throw new BizException(AppError.badRequest("invalid fabri text request parameters"));
+            throw BizException.of(InitializationCode.FABRI_PARAMS_INVALID, 400);
         }
         LlmChatClient chatModel = modelTest.getChatModelOr400(modelId);
         String content = extractPrompts.fabriText().withNoTag();
@@ -164,7 +169,8 @@ public final class TextExtractionTestService {
         try {
             result = chatModel.chat(List.of(new ChatMessage("user", content)), opts).getContent();
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal("failed to generate fabri text: " + e.getMessage()));
+            log.warn("[initialization] fabri text generation failed", e);
+            throw BizException.of(InitializationCode.FABRI_FAILED, 500);
         }
         ObjectNode data = MAPPER.createObjectNode();
         data.put("text", result);

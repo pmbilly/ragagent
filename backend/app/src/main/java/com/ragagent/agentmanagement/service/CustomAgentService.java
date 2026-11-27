@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentChannelCleaner;
 import com.ragagent.agentengine.api.AgentSuggestionPort;
 import com.ragagent.agentengine.api.TagScope;
+import com.ragagent.agentmanagement.api.AgentManagementCode;
 import com.ragagent.agentmanagement.domain.CustomAgentEntity;
 import com.ragagent.agentmanagement.dto.CustomAgentResult;
 import com.ragagent.agentmanagement.repository.AgentQuestionRepository;
@@ -14,7 +15,6 @@ import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.agentmanagement.service.config.AgentConfigJson;
 import com.ragagent.auth.api.AuthUserView;
 import com.ragagent.auth.api.UserLookupPort;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -93,7 +93,7 @@ public class CustomAgentService implements AgentSuggestionPort {
             String creator = row.getCreatedBy() == null ? "" : row.getCreatedBy();
             String uid = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
             if (creator.isEmpty() || !creator.equals(uid)) {
-                throw BizException.forbidden("must own the resource or have the required role");
+                throw BizException.of(AgentManagementCode.OWNERSHIP_REQUIRED, 403);
             }
         }
     }
@@ -103,7 +103,7 @@ public class CustomAgentService implements AgentSuggestionPort {
     /** 查询单个 agent（内建优先 DB，回落注册表）。config 树已补默认。 */
     public CustomAgentResult getAgentById(String id, String locale) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.badRequest("agent ID cannot be empty"));
+            throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400);
         }
         long tenant = tenantId();
         CustomAgentEntity row = agentRepo.getByIdAndTenant(id, tenant);
@@ -120,7 +120,7 @@ public class CustomAgentService implements AgentSuggestionPort {
                 return virtualAgent(built, id, tenant, true);
             }
         }
-        throw new BizException(AppError.notFound("Agent not found"));
+        throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
     }
 
     /** 响应层组合：row + 已 defaults 的 config 树。 */
@@ -260,7 +260,7 @@ public class CustomAgentService implements AgentSuggestionPort {
     /** 创建 agent（service 校验 + 落库；config 已补默认）。 */
     public CustomAgentResult createAgent(String name, String description, String avatar, ObjectNode config) {
         if (name == null || name.trim().isEmpty()) {
-            throw new BizException(AppError.badRequest("agent name is required"));
+            throw BizException.of(AgentManagementCode.AGENT_NAME_REQUIRED, 400);
         }
         CustomAgentEntity agent = new CustomAgentEntity();
         agent.setId(UUID.randomUUID().toString());
@@ -282,9 +282,9 @@ public class CustomAgentService implements AgentSuggestionPort {
             config.put("agentMode", "quick-answer");
         }
         AgentConfigJson.ensureDefaults(config);
-        String err = AgentConfigJson.validateSuggestions(config);
+        AgentConfigJson.SuggestionError err = AgentConfigJson.validateSuggestions(config);
         if (err != null) {
-            throw new BizException(AppError.badRequest(err));
+            throw BizException.of(err.code(), 400, err.args());
         }
         agent.setConfig(config.toString());
         agentRepo.insertAgent(agent);
@@ -295,7 +295,7 @@ public class CustomAgentService implements AgentSuggestionPort {
     public CustomAgentResult updateAgent(String id, String name, String description, String avatar,
             ObjectNode config, String locale) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.badRequest("agent ID cannot be empty"));
+            throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400);
         }
         long tenant = tenantId();
         if (BuiltinAgentRegistry.isBuiltinAgentId(id)) {
@@ -303,13 +303,13 @@ public class CustomAgentService implements AgentSuggestionPort {
         }
         CustomAgentEntity existing = agentRepo.getByIdAndTenant(id, tenant);
         if (existing == null) {
-            throw new BizException(AppError.notFound("Agent not found"));
+            throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
         }
         if (existing.isBuiltin()) {
-            throw new BizException(AppError.forbidden("Cannot modify built-in agent"));
+            throw BizException.of(AgentManagementCode.BUILTIN_MODIFY_DENIED, 403);
         }
         if (name == null || name.trim().isEmpty()) {
-            throw new BizException(AppError.badRequest("agent name is required"));
+            throw BizException.of(AgentManagementCode.AGENT_NAME_REQUIRED, 400);
         }
         existing.setName(name);
         existing.setDescription(description == null ? "" : description);
@@ -322,7 +322,7 @@ public class CustomAgentService implements AgentSuggestionPort {
     private CustomAgentResult updateBuiltinAgent(String id, ObjectNode config, long tenant) {
         BuiltinAgentRegistry.Entry entry = registry.entry(id);
         if (entry == null) {
-            throw new BizException(AppError.notFound("Agent not found"));
+            throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
         }
         CustomAgentEntity existing = agentRepo.getByIdAndTenant(id, tenant);
         if (existing != null) {
@@ -351,9 +351,9 @@ public class CustomAgentService implements AgentSuggestionPort {
     /** 补默认 + 校验 + 落库（三处重复段的合并位）。 */
     private CustomAgentResult persistWithDefaults(CustomAgentEntity entity, ObjectNode config, boolean insert) {
         AgentConfigJson.ensureDefaults(config);
-        String err = AgentConfigJson.validateSuggestions(config);
+        AgentConfigJson.SuggestionError err = AgentConfigJson.validateSuggestions(config);
         if (err != null) {
-            throw new BizException(AppError.badRequest(err));
+            throw BizException.of(err.code(), 400, err.args());
         }
         entity.setConfig(config.toString());
         if (insert) {
@@ -367,18 +367,18 @@ public class CustomAgentService implements AgentSuggestionPort {
     /** 删除 agent（软删；im 渠道清理随后执行，容器缺端口实现时跳过）。 */
     public void deleteAgent(String id) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.badRequest("agent ID cannot be empty"));
+            throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400);
         }
         if (BuiltinAgentRegistry.isBuiltinAgentId(id)) {
-            throw new BizException(AppError.forbidden("Cannot delete built-in agent"));
+            throw BizException.of(AgentManagementCode.BUILTIN_DELETE_DENIED, 403);
         }
         long tenant = tenantId();
         CustomAgentEntity existing = agentRepo.getByIdAndTenant(id, tenant);
         if (existing == null) {
-            throw new BizException(AppError.notFound("Agent not found"));
+            throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
         }
         if (existing.isBuiltin()) {
-            throw new BizException(AppError.forbidden("Cannot delete built-in agent"));
+            throw BizException.of(AgentManagementCode.BUILTIN_DELETE_DENIED, 403);
         }
         agentRepo.softDelete(id, tenant);
 
@@ -393,7 +393,7 @@ public class CustomAgentService implements AgentSuggestionPort {
     /** 复制 agent：config 深拷贝、名字 + " (副本)"、归属当前调用者。 */
     public CustomAgentResult copyAgent(String id, String locale) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.badRequest("agent ID cannot be empty"));
+            throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400);
         }
         CustomAgentResult source = getAgentById(id, locale);
         CustomAgentEntity created = new CustomAgentEntity();

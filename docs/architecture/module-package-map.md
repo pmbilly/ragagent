@@ -13,25 +13,25 @@
 | `:model-runtime` | `embedding`、`llm`、`modelcontext`、`modelruntime`、`rerank` | 25 | 236 | 0 |
 | `:retrieval-engine` | `retrieval` | 17 | 143 | 0 |
 | `:agent-engine` | `agent`、`agentengine` | 11 | 127 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 304 | 2056 | 60 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 308 | 2066 | 60 |
 
 ## 18 个业务域（domains）
 
 | 域 | 主码包 | 文件 | 控制器 |
 |---|---|---:|---:|
-| `agentmanagement` | `com.ragagent.agentmanagement` | 32 | 2 |
+| `agentmanagement` | `com.ragagent.agentmanagement` | 34 | 2 |
 | `agenttools` | `com.ragagent.agenttools` | 68 | 0 |
-| `audit` | `com.ragagent.audit` | 33 | 1 |
+| `audit` | `com.ragagent.audit` | 34 | 1 |
 | `auth` | `com.ragagent.auth` | 182 | 10 |
 | `channel` | `com.ragagent.channel` | 157 | 5 |
-| `config` | `com.ragagent.config` | 39 | 0 |
+| `config` | `com.ragagent.config` | 41 | 0 |
 | `customer` | `com.ragagent.customer` | 24 | 1 |
 | `datasource` | `com.ragagent.datasource` | 154 | 2 |
-| `favorite` | `com.ragagent.favorite` | 17 | 1 |
-| `initialization` | `com.ragagent.initialization` | 11 | 1 |
+| `favorite` | `com.ragagent.favorite` | 19 | 1 |
+| `initialization` | `com.ragagent.initialization` | 13 | 1 |
 | `knowledge` | `com.ragagent.knowledge` | 561 | 12 |
 | `mcp` | `com.ragagent.mcp` | 179 | 5 |
-| `memory` | `com.ragagent.memory` | 114 | 1 |
+| `memory` | `com.ragagent.memory` | 115 | 1 |
 | `model` | `com.ragagent.model` | 49 | 4 |
 | `session` | `com.ragagent.session` | 233 | 8 |
 | `storage` | `com.ragagent.storage` | 104 | 3 |
@@ -62,5 +62,5 @@
 
 ## 相关
 
-- [`packages.md`](packages.md)：379 份 `package-info` 的包级职责索引。
+- [`packages.md`](packages.md)：383 份 `package-info` 的包级职责索引。
 - [`overview.md`](overview.md)：模块依赖图、设计原则、代码在哪。

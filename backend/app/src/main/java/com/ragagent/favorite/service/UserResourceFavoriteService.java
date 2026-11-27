@@ -1,5 +1,6 @@
 package com.ragagent.favorite.service;
 
+import com.ragagent.favorite.api.FavoriteCode;
 import com.ragagent.favorite.domain.UserResourceFavorite;
 import com.ragagent.favorite.repository.UserResourceFavoriteRepository;
 import com.ragagent.framework.error.BizException;
@@ -62,13 +63,13 @@ public class UserResourceFavoriteService {
 
     private static void requireValidType(String resourceType) {
         if (!UserResourceFavorite.isValidResourceType(resourceType)) {
-            throw BizException.badRequest("invalid favorite resource type");
+            throw BizException.of(FavoriteCode.INVALID_RESOURCE_TYPE, 400);
         }
     }
 
     private static void requireNonEmptyId(String resourceId) {
         if (resourceId == null || resourceId.strip().isEmpty()) {
-            throw BizException.badRequest("favorite resource id is required");
+            throw BizException.of(FavoriteCode.RESOURCE_ID_REQUIRED, 400);
         }
     }
 }

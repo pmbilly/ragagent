@@ -3,13 +3,13 @@ package com.ragagent.initialization.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.JsonBodies;
+import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.config.AsrConfigView;
 import com.ragagent.knowledge.api.config.ChunkingConfigView;
@@ -54,7 +54,7 @@ public final class InitializationConfigService {
         knowledgeCatalog.requireKbAccess(kbId);
         KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
         if (kb == null) {
-            throw new BizException(AppError.notFound("知识库不存在"));
+            throw BizException.of(InitializationCode.KB_NOT_FOUND, 404);
         }
         List<ModelView> models = new ArrayList<>();
         for (String id : List.of(JsonBodies.orEmpty(kb.getEmbeddingModelId()), JsonBodies.orEmpty(kb.getSummaryModelId()),
@@ -83,7 +83,7 @@ public final class InitializationConfigService {
         requireOwned(kbId);
         KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
         if (kb == null) {
-            throw new BizException(AppError.notFound("知识库不存在"));
+            throw BizException.of(InitializationCode.KB_NOT_FOUND, 404);
         }
         if (req.name() != null && !req.name().isBlank()) {
             kb.setName(req.name().trim());
@@ -96,11 +96,11 @@ public final class InitializationConfigService {
         if (!kb.getEmbeddingModelId().isEmpty() && !req.embeddingModelId().isEmpty()
                 && !kb.getEmbeddingModelId().equals(req.embeddingModelId())
                 && hasFiles(kbId)) {
-            throw new BizException(AppError.badRequest("知识库中已有文件，无法修改Embedding模型"));
+            throw BizException.of(InitializationCode.KB_HAS_FILES, 400);
         }
-        requireModel(req.llmModelId(), "LLM模型不存在");
+        requireModel(req.llmModelId(), InitializationCode.LLM_MODEL_NOT_FOUND);
         if (!req.embeddingModelId().isEmpty()) {
-            requireModel(req.embeddingModelId(), "Embedding模型不存在");
+            requireModel(req.embeddingModelId(), InitializationCode.EMBEDDING_MODEL_NOT_FOUND);
         }
 
         kb.setSummaryModelId(req.llmModelId());
@@ -244,7 +244,7 @@ public final class InitializationConfigService {
     private void requireOwned(String kbId) {
         KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(InitializationCode.KB_NOT_FOUND, 404);
         }
         String role = TenantContext.currentRole();
         boolean admin = TenantRole.fromString(role == null ? "" : role)
@@ -252,7 +252,7 @@ public final class InitializationConfigService {
         String uid = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
         String creator = kb.getCreatorId() == null ? "" : kb.getCreatorId();
         if (!admin && (creator.isEmpty() || !creator.equals(uid))) {
-            throw BizException.forbidden("must own the resource or have the required role");
+            throw BizException.of(InitializationCode.OWNERSHIP_REQUIRED, 403);
         }
     }
 
@@ -268,7 +268,7 @@ public final class InitializationConfigService {
         if (!backendId.isEmpty()) {
             StorageBackendView backend = storageBackendPort.findById(tenantId, backendId);
             if (backend == null || !"active".equals(backend.getStatus())) {
-                throw new BizException(AppError.badRequest("storage backend is unavailable"));
+                throw BizException.of(InitializationCode.STORAGE_BACKEND_UNAVAILABLE, 400);
             }
             kb.setStorageBackendId(backend.getId());
             kb.setStorageProvider(backend.getProvider());
@@ -277,8 +277,7 @@ public final class InitializationConfigService {
             // 兼容旧客户端的白名单校验（STORAGE_ALLOW_LIST 语义）
             List<String> supported = List.of("local", "minio", "cos", "tos", "s3", "oss", "ks3", "obs");
             if (!supported.contains(provider)) {
-                throw new BizException(AppError.badRequest(
-                        "Storage provider is not allowed by STORAGE_ALLOW_LIST"));
+                throw BizException.of(InitializationCode.STORAGE_PROVIDER_NOT_ALLOWED, 400);
             }
             StorageBackendView backend = storageBackendPort.findActiveLegacyAliasByProvider(tenantId, provider);
             if (backend != null) {
@@ -480,9 +479,9 @@ public final class InitializationConfigService {
         return knowledgeCatalog.hasFiles(kbId);
     }
 
-    private void requireModel(String id, String message) {
+    private void requireModel(String id, InitializationCode code) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.badRequest(message));
+            throw BizException.of(code, 400);
         }
         try {
             ModelView m = modelCatalog.getModelRow(id);
@@ -492,7 +491,7 @@ public final class InitializationConfigService {
         } catch (Exception ignored) {
             // 落到下方 400
         }
-        throw new BizException(AppError.badRequest(message));
+        throw BizException.of(code, 400);
     }
 
     private boolean canViewIntegrationSecrets() {

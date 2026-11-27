@@ -206,17 +206,23 @@ public class SsrfGuard {
     }
 
     /** 中文运维提示文案逐字符一致 */
-    public String formatSSRFError(String label, String rawURL, Exception err) {
-        String host = rawURL;
+    /** 从原始 URL 或主机串提取主机名（用于白名单示例）；解析失败原样返回。 */
+    public static String hostOf(String rawURL) {
+        String host = rawURL == null ? "" : rawURL;
         try {
-            String norm = rawURL.contains("://") ? rawURL : "https://" + rawURL;
+            String norm = host.contains("://") ? host : "https://" + host;
             URI u = URI.create(norm);
             if (u.getHost() != null) {
                 host = u.getHost();
             }
         } catch (IllegalArgumentException ignored) {
-            // 保留 rawURL
+            // 保留原串
         }
+        return host;
+    }
+
+    public String formatSSRFError(String label, String rawURL, Exception err) {
+        String host = hostOf(rawURL);
         return label + " 未通过安全校验：" + err.getMessage()
                 + "。如该地址确实可信，请联系运维在服务端环境变量 "
                 + "SSRF_WHITELIST_EXTRA 中加入该主机（支持精确域名 / *.example.com 通配 / IP / CIDR），"

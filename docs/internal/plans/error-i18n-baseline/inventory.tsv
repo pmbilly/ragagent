@@ -1,44 +1,45 @@
 # module	domain	file	line	form	snippet
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	189	literal	AppError.badRequest("tagScopes must be valid JSON")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	213	literal	AppError.badRequest("Agent ID cannot be empty")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	247	literal	AppError.badRequest("Invalid request parameters").withDetails(details)
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	266	literal	AppError.forbidden( "API key scope does not allow agents that use all knowledge bases")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	152	literal	AppError.badRequest("request body is required")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	160	expression	AppError.badRequest(e.getMessage())
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	163	expression	AppError.conflict(e.getMessage())
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	187	literal	AppError.badRequest("request body is required")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	195	expression	AppError.badRequest(e.getMessage())
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	197	expression	AppError.forbidden(e.getMessage())
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	199	expression	AppError.conflict(e.getMessage())
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	201	concat	AppError.conflict( "skill is referenced by " + e.references().size() + " agent(s); rename would make them lose the skill") .withDetails(referenceDetails(e.references()))
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	219	literal	AppError.forbidden( "platform builtin skills are read-only for workspace admins")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	225	concat	AppError.conflict( "skill is referenced by " + refs.size() + " agent(s); pass force=true to delete anyway") .withDetails(referenceDetails(refs))
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	259	concat	AppError.notFound("file not found in skill: " + path)
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	271	literal	AppError.unauthorized("tenant context is required to create a skill")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	280	literal	AppError.notFound("skill not found")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	96	literal	"must own the resource or have the required role"
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	106	literal	AppError.badRequest("agent ID cannot be empty")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	123	literal	AppError.notFound("Agent not found")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	263	literal	AppError.badRequest("agent name is required")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	287	expression	AppError.badRequest(err)
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	298	literal	AppError.badRequest("agent ID cannot be empty")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	306	literal	AppError.notFound("Agent not found")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	309	literal	AppError.forbidden("Cannot modify built-in agent")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	312	literal	AppError.badRequest("agent name is required")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	325	literal	AppError.notFound("Agent not found")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	356	expression	AppError.badRequest(err)
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	370	literal	AppError.badRequest("agent ID cannot be empty")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	373	literal	AppError.forbidden("Cannot delete built-in agent")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	378	literal	AppError.notFound("Agent not found")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	381	literal	AppError.forbidden("Cannot delete built-in agent")
-app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	396	literal	AppError.badRequest("agent ID cannot be empty")
-app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	125	literal	AppError.notFound("knowledge base not found")
-app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	132	literal	AppError.forbidden( "knowledge base activity is only available in the owner workspace")
-app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	141	literal	"must own the resource or have the required role"
-app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	196	expression	AppError.internal(e.getMessage())
-app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	207	literal	AppError.validation("workspace id is required")
-app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	213	literal	AppError.validation("workspace id must be a positive integer")
-app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	216	literal	AppError.validation("workspace id must be a positive integer")
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	190	of	AgentManagementCode.TAG_SCOPES_INVALID, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	214	of	AgentManagementCode.AGENT_ID_REQUIRED, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	248	of	AppError.of(AgentManagementCode.INVALID_REQUEST_PARAMETERS, 400) .withDetails(details)
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java	268	of	AgentManagementCode.API_KEY_SCOPE_ALL_KB, 403
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	153	of	AgentManagementCode.REQUEST_BODY_REQUIRED, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	161	of	AppError.of(AgentManagementCode.SKILL_INVALID, 400) .withDetails(e.getMessage())
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	164	of	AppError.of(AgentManagementCode.SKILL_SLUG_CONFLICT, 409) .withDetails(e.getMessage())
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	167	of	AppError.of(AgentManagementCode.SKILL_NAME_CONFLICT, 409) .withDetails(e.getMessage())
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	192	of	AgentManagementCode.REQUEST_BODY_REQUIRED, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	200	of	AppError.of(AgentManagementCode.SKILL_INVALID, 400) .withDetails(e.getMessage())
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	203	of	AgentManagementCode.SKILL_PLATFORM_READ_ONLY, 403
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	205	of	AppError.of(AgentManagementCode.SKILL_NAME_CONFLICT, 409) .withDetails(e.getMessage())
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	208	of	AppError.of(AgentManagementCode.SKILL_RENAME_REFERENCED, 409, String.valueOf(e.references().size())) .withDetails(referenceDetails(e.references()))
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	225	of	AgentManagementCode.SKILL_PLATFORM_READ_ONLY, 403
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	230	of	AppError.of(AgentManagementCode.SKILL_DELETE_REFERENCED, 409, String.valueOf(refs.size())) .withDetails(referenceDetails(refs))
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	264	of	AgentManagementCode.SKILL_FILE_NOT_FOUND, 404, path
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	276	of	AgentManagementCode.SKILL_TENANT_REQUIRED, 401
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/controller/SkillController.java	285	of	AgentManagementCode.SKILL_NOT_FOUND, 404
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	96	of	AgentManagementCode.OWNERSHIP_REQUIRED, 403
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	106	of	AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	123	of	AgentManagementCode.AGENT_NOT_FOUND, 404
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	263	of	AgentManagementCode.AGENT_NAME_REQUIRED, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	287	expression	err.code(), 400, err.args()
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	298	of	AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	306	of	AgentManagementCode.AGENT_NOT_FOUND, 404
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	309	of	AgentManagementCode.BUILTIN_MODIFY_DENIED, 403
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	312	of	AgentManagementCode.AGENT_NAME_REQUIRED, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	325	of	AgentManagementCode.AGENT_NOT_FOUND, 404
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	356	expression	err.code(), 400, err.args()
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	370	of	AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	373	of	AgentManagementCode.BUILTIN_DELETE_DENIED, 403
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	378	of	AgentManagementCode.AGENT_NOT_FOUND, 404
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	381	of	AgentManagementCode.BUILTIN_DELETE_DENIED, 403
+app	agentmanagement	backend/app/src/main/java/com/ragagent/agentmanagement/service/CustomAgentService.java	396	of	AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400
+app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	126	of	AuditCode.KB_NOT_FOUND, 404
+app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	133	of	AuditCode.KB_ACTIVITY_FORBIDDEN, 403
+app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	141	of	AuditCode.OWNERSHIP_REQUIRED, 403
+app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	196	of	AppError.of(AuditCode.LIST_FAILED, 500).withDetails(e.getMessage())
+app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	207	of	AuditCode.WORKSPACE_ID_REQUIRED, 400
+app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	213	of	AuditCode.WORKSPACE_ID_INVALID, 400
+app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	216	of	AuditCode.WORKSPACE_ID_INVALID, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	146	of	AuthCode.ADMIN_SELF_REVOKE_DENIED, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	150	of	AuthCode.ADMIN_USER_NOT_FOUND, 404
 app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	157	of	AuthCode.ADMIN_LAST_ADMIN_REVOKE_DENIED, 400
@@ -237,10 +238,10 @@ app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelC
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	395	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	401	of	FrameworkCode.JSON_EMPTY_BODY, 400
 app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	406	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	301	literal	AppError.validation("workspace id is required")
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	310	literal	AppError.validation("workspace id must be a positive integer")
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	316	literal	AppError.unauthorized("workspace context missing")
-app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	328	literal	AppError.forbidden( "Access denied: URL workspace does not match the active workspace")
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	301	of	ConfigCode.WORKSPACE_ID_REQUIRED, 400
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	310	of	ConfigCode.WORKSPACE_ID_INVALID, 400
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	316	of	ConfigCode.WORKSPACE_CONTEXT_MISSING, 401
+app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	328	of	ConfigCode.WORKSPACE_MISMATCH, 403
 app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	102	of	CustomerCode.REQUEST_BODY_INVALID, 400
 app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	107	of	CustomerCode.CUSTOMER_NOT_FOUND, 404
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	113	of	DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401
@@ -295,50 +296,50 @@ app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/Knowled
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/KnowledgeTagAutoTagProvider.java	36	of	DataSourceCode.KB_NOT_FOUND, 404
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/MapperKnowledgeBridge.java	151	of	DataSourceCode.KB_NOT_FOUND, 404
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/MapperKnowledgeBridge.java	173	of	DataSourceCode.KB_NOT_FOUND, 404
-app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	102	literal	AppError.badRequest("invalid request body").withDetails(details)
-app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	109	literal	"user ID not found"
-app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	118	literal	"workspace ID not found"
-app	favorite	backend/app/src/main/java/com/ragagent/favorite/service/UserResourceFavoriteService.java	65	literal	"invalid favorite resource type"
-app	favorite	backend/app/src/main/java/com/ragagent/favorite/service/UserResourceFavoriteService.java	71	literal	"favorite resource id is required"
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java	129	literal	AppError.badRequest("表单参数解析失败")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	57	literal	AppError.notFound("知识库不存在")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	86	literal	AppError.notFound("知识库不存在")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	99	literal	AppError.badRequest("知识库中已有文件，无法修改Embedding模型")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	247	literal	AppError.notFound("knowledge base not found")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	255	literal	"must own the resource or have the required role"
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	271	literal	AppError.badRequest("storage backend is unavailable")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	280	literal	AppError.badRequest( "Storage provider is not allowed by STORAGE_ALLOW_LIST")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	485	expression	AppError.badRequest(message)
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	495	expression	AppError.badRequest(message)
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	35	constant	AppError.badRequest(JsonBodyErrors.EMPTY_BODY)
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	41	expression	AppError.badRequest( e.getMessage())
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	45	constant	AppError.badRequest(JsonBodyErrors.EMPTY_BODY)
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	49	expression	AppError.badRequest( RequestFields.message("LLMModelID", "required"))
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	65	literal	AppError.badRequest("模型名称和Base URL不能为空")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	138	literal	AppError.badRequest("模型名称和Base URL不能为空")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	168	literal	AppError.badRequest("模型名称和Base URL不能为空")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	235	literal	AppError.badRequest("VLM模型名称和Base URL不能为空")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	243	literal	AppError.badRequest("COS配置信息不能为空")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	248	literal	AppError.badRequest("MinIO配置信息不能为空")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	251	literal	AppError.badRequest("无效的存储类型")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	256	literal	AppError.badRequest("获取上传图片失败")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	260	literal	AppError.badRequest("只允许上传图片文件")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	263	concat	AppError.badRequest("图片文件大小不能超过" + maxSizeMB + "MB")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	269	literal	AppError.badRequest("Failed to parse chunk size")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	278	literal	AppError.badRequest("Failed to parse chunk overlap")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	302	literal	AppError.badRequest("读取图片文件失败")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	363	expression	AppError.badRequest( RequestFields.message("ModelName", "required"))
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	461	concat	AppError.badRequest("获取模型失败: " + e.getMessage())
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	483	expression	AppError.badRequest(ssrfGuard.formatSSRFError(label, url, e))
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	55	literal	AppError.badRequest("文本关系提取请求参数错误")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	63	literal	AppError.badRequest("文本关系提取请求参数错误")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	66	literal	AppError.badRequest("文本内容不能为空")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	69	literal	AppError.badRequest("文本内容长度不能超过5000字符")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	72	literal	AppError.badRequest("至少需要选择一个关系标签")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	84	concat	AppError.internal("文本关系提取失败: " + e.getMessage())
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	141	literal	AppError.badRequest("invalid fabri text request parameters")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	146	literal	AppError.badRequest("invalid fabri text request parameters")
-app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	167	concat	AppError.internal("failed to generate fabri text: " + e.getMessage())
+app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	103	of	AppError.of(FavoriteCode.INVALID_REQUEST_BODY, 400).withDetails(details)
+app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	110	of	FavoriteCode.USER_ID_REQUIRED, 401
+app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	119	of	FavoriteCode.WORKSPACE_ID_REQUIRED, 401
+app	favorite	backend/app/src/main/java/com/ragagent/favorite/service/UserResourceFavoriteService.java	66	of	FavoriteCode.INVALID_RESOURCE_TYPE, 400
+app	favorite	backend/app/src/main/java/com/ragagent/favorite/service/UserResourceFavoriteService.java	72	of	FavoriteCode.RESOURCE_ID_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java	129	of	InitializationCode.FORM_PARSE_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	57	of	InitializationCode.KB_NOT_FOUND, 404
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	86	of	InitializationCode.KB_NOT_FOUND, 404
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	99	of	InitializationCode.KB_HAS_FILES, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	247	of	InitializationCode.KB_NOT_FOUND, 404
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	255	of	InitializationCode.OWNERSHIP_REQUIRED, 403
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	271	of	InitializationCode.STORAGE_BACKEND_UNAVAILABLE, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	280	of	InitializationCode.STORAGE_PROVIDER_NOT_ALLOWED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	484	expression	code, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationConfigService.java	494	expression	code, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	34	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	40	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	43	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/InitializationRequests.java	47	of	InitializationCode.LLM_MODEL_ID_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	68	of	InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	141	of	InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	171	of	InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	238	of	InitializationCode.VLM_MODEL_NAME_BASE_URL_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	246	of	InitializationCode.COS_CONFIG_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	251	of	InitializationCode.MINIO_CONFIG_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	254	of	InitializationCode.INVALID_STORAGE_TYPE, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	259	of	InitializationCode.IMAGE_UPLOAD_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	263	of	InitializationCode.IMAGE_ONLY, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	266	of	InitializationCode.IMAGE_TOO_LARGE, 400, String.valueOf(maxSizeMB)
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	273	of	InitializationCode.CHUNK_SIZE_PARSE_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	282	of	InitializationCode.CHUNK_OVERLAP_PARSE_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	306	of	InitializationCode.IMAGE_READ_FAILED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	367	of	InitializationCode.MODEL_NAME_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	464	of	InitializationCode.MODEL_FETCH_FAILED, 400, String.valueOf(e.getMessage())
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/ModelConnectivityTestService.java	489	of	InitializationCode.SSRF_BLOCKED, 400, label, String.valueOf(e.getMessage()), SsrfGuard.hostOf(url)
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	59	of	InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	67	of	InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	70	of	InitializationCode.TEXT_CONTENT_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	73	of	InitializationCode.TEXT_TOO_LONG, 400, "5000"
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	76	of	InitializationCode.RELATION_LABELS_REQUIRED, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	89	of	InitializationCode.TEXT_EXTRACT_FAILED, 500
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	146	of	InitializationCode.FABRI_PARAMS_INVALID, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	151	of	InitializationCode.FABRI_PARAMS_INVALID, 400
+app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	173	of	InitializationCode.FABRI_FAILED, 500
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	92	of	KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	126	of	KnowledgeCode.CHUNK_ID_REQUIRED, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	133	of	KnowledgeCode.CHUNK_NOT_FOUND_READ, 404
@@ -807,13 +808,13 @@ app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.
 app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	45	of	McpCode.TOOL_NAME_REQUIRED, 400
 app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	48	of	McpCode.TOOL_POLICY_FIELD_REQUIRED, 400
 app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	78	of	McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404
-app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	177	literal	AppError.badRequest("unsupported status")
-app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	502	literal	AppError.unauthorized("no principal in request")
-app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	505	literal	AppError.notFound("memory not found")
-app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	508	expression	AppError.conflict(err.getMessage())
-app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	511	expression	AppError.badRequest(err.getMessage())
-app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	514	literal	AppError.badRequest("memory is disabled")
-app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	518	expression	AppError.internal(message).withDetails(err.getMessage())
+app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	178	of	MemoryCode.UNSUPPORTED_STATUS, 400
+app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	503	of	MemoryCode.NO_PRINCIPAL, 401
+app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	506	of	MemoryCode.NOT_FOUND, 404
+app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	509	of	MemoryCode.CONFLICT, 409
+app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	512	of	MemoryCode.SENSITIVE_CONTENT, 400
+app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	515	of	MemoryCode.DISABLED, 400
+app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	519	expression	AppError.of(fallback, 500).withDetails(err.getMessage())
 app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	72	of	ModelCode.WORKSPACE_ID_REQUIRED, 400
 app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	81	of	ModelCode.SSRF_BLOCKED, 400, "Base URL"
 app	model	backend/app/src/main/java/com/ragagent/model/controller/ModelController.java	95	of	ModelCode.MODEL_ID_REQUIRED, 400

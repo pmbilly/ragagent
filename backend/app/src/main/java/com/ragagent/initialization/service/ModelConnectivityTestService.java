@@ -4,14 +4,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.config.AppEnvLookup;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.storage.config.UploadLimits;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.JsonBodies;
-import com.ragagent.framework.web.RequestFields;
+import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.initialization.dto.ModelViews;
 import com.ragagent.knowledge.api.DocReaderParsePort;
 import com.ragagent.llm.api.AsrTranscriber;
@@ -30,6 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -39,6 +40,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public final class ModelConnectivityTestService {
+
+    private static final Logger log = LoggerFactory.getLogger(ModelConnectivityTestService.class);
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
@@ -62,7 +65,7 @@ public final class ModelConnectivityTestService {
     public Object remoteCheck(String rawBody) {
         ModelTestRequest req = fillSecretsFromStoredModel(bindModelTestRequest(rawBody));
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
-            throw new BizException(AppError.badRequest("模型名称和Base URL不能为空"));
+            throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
         }
         requireSsrf("Base URL", req.baseUrl());
         ModelView model = buildTestModel(req, "KnowledgeQA", "remote");
@@ -135,7 +138,7 @@ public final class ModelConnectivityTestService {
     public Object rerankCheck(String rawBody) {
         ModelTestRequest req = fillSecretsFromStoredModel(bindModelTestRequest(rawBody));
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
-            throw new BizException(AppError.badRequest("模型名称和Base URL不能为空"));
+            throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
         }
         requireSsrf("Base URL", req.baseUrl());
         ModelView model = buildTestModel(req, "Rerank", "remote");
@@ -165,7 +168,7 @@ public final class ModelConnectivityTestService {
     public Object asrCheck(String rawBody) {
         ModelTestRequest req = fillSecretsFromStoredModel(bindModelTestRequest(rawBody));
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
-            throw new BizException(AppError.badRequest("模型名称和Base URL不能为空"));
+            throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
         }
         requireSsrf("Base URL", req.baseUrl());
         ModelView model = buildTestModel(req, "ASR", "remote");
@@ -232,7 +235,7 @@ public final class ModelConnectivityTestService {
         }
         storageType = storageType == null ? "" : storageType.toLowerCase(Locale.ROOT);
         if (orEmpty(vlmModel).isEmpty() || orEmpty(vlmBaseUrl).isEmpty()) {
-            throw new BizException(AppError.badRequest("VLM模型名称和Base URL不能为空"));
+            throw BizException.of(InitializationCode.VLM_MODEL_NAME_BASE_URL_REQUIRED, 400);
         }
         requireSsrf("VLM Base URL", vlmBaseUrl);
         switch (storageType) {
@@ -240,33 +243,34 @@ public final class ModelConnectivityTestService {
                 if (orEmpty(cosSecretId).isEmpty() || orEmpty(cosSecretKey).isEmpty()
                         || orEmpty(cosRegion).isEmpty() || orEmpty(cosBucketName).isEmpty()
                         || orEmpty(cosAppId).isEmpty()) {
-                    throw new BizException(AppError.badRequest("COS配置信息不能为空"));
+                    throw BizException.of(InitializationCode.COS_CONFIG_REQUIRED, 400);
                 }
             }
             case "minio" -> {
                 if (orEmpty(minioBucketName).isEmpty()) {
-                    throw new BizException(AppError.badRequest("MinIO配置信息不能为空"));
+                    throw BizException.of(InitializationCode.MINIO_CONFIG_REQUIRED, 400);
                 }
             }
-            default -> throw new BizException(AppError.badRequest("无效的存储类型"));
+            default -> throw BizException.of(InitializationCode.INVALID_STORAGE_TYPE, 400);
         }
         long maxSizeMB = UploadLimits.maxFileSizeMb();
         long maxSize = maxSizeMB * 1024 * 1024;
         if (image == null) {
-            throw new BizException(AppError.badRequest("获取上传图片失败"));
+            throw BizException.of(InitializationCode.IMAGE_UPLOAD_FAILED, 400);
         }
         String contentType = image.getContentType() == null ? "" : image.getContentType();
         if (!contentType.startsWith("image/")) {
-            throw new BizException(AppError.badRequest("只允许上传图片文件"));
+            throw BizException.of(InitializationCode.IMAGE_ONLY, 400);
         }
         if (image.getSize() > maxSize) {
-            throw new BizException(AppError.badRequest("图片文件大小不能超过" + maxSizeMB + "MB"));
+            throw BizException.of(InitializationCode.IMAGE_TOO_LARGE, 400,
+                    String.valueOf(maxSizeMB));
         }
         int chunkSize;
         try {
             chunkSize = Integer.parseInt(orEmpty(chunkSizeRaw));
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.badRequest("Failed to parse chunk size"));
+            throw BizException.of(InitializationCode.CHUNK_SIZE_PARSE_FAILED, 400);
         }
         if (chunkSize < 100 || chunkSize > 10000) {
             chunkSize = 1000;
@@ -275,7 +279,7 @@ public final class ModelConnectivityTestService {
         try {
             chunkOverlap = Integer.parseInt(orEmpty(chunkOverlapRaw));
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.badRequest("Failed to parse chunk overlap"));
+            throw BizException.of(InitializationCode.CHUNK_OVERLAP_PARSE_FAILED, 400);
         }
         if (chunkOverlap < 0 || chunkOverlap >= chunkSize) {
             chunkOverlap = 200;
@@ -299,7 +303,7 @@ public final class ModelConnectivityTestService {
         try {
             imageContent = image.getBytes();
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest("读取图片文件失败"));
+            throw BizException.of(InitializationCode.IMAGE_READ_FAILED, 400);
         }
         long start = System.currentTimeMillis();
         String error;
@@ -360,8 +364,7 @@ public final class ModelConnectivityTestService {
         JsonNode n = JsonBodies.bindObject(rawBody);
         String modelName = text(n, "modelName");
         if (modelName.isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    RequestFields.message("ModelName", "required")));
+            throw BizException.of(InitializationCode.MODEL_NAME_REQUIRED, 400);
         }
         return new ModelTestRequest(
                 text(n, "source"),
@@ -458,7 +461,8 @@ public final class ModelConnectivityTestService {
         try {
             return getChatModel(modelId);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.badRequest("获取模型失败: " + e.getMessage()));
+            throw BizException.of(InitializationCode.MODEL_FETCH_FAILED, 400,
+                    String.valueOf(e.getMessage()));
         }
     }
 
@@ -480,7 +484,10 @@ public final class ModelConnectivityTestService {
         try {
             ssrfGuard.validateURLForSSRF(url);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.badRequest(ssrfGuard.formatSSRFError(label, url, e)));
+            log.warn("[initialization] outbound URL rejected: {}",
+                    ssrfGuard.formatSSRFError(label, url, e));
+            throw BizException.of(InitializationCode.SSRF_BLOCKED, 400, label,
+                    String.valueOf(e.getMessage()), SsrfGuard.hostOf(url));
         }
     }
 

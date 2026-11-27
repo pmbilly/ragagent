@@ -340,6 +340,23 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **保留与排除**：`PureNotFound` / `TenantMissing` / `TestFailure` 是本控制器私有的非 BizException 出口（纯字符串 404/401 与 200 测试失败体），留 B13；连通性测试的 200 载荷保持英文直出。
 
+## agentmanagement / initialization / memory / favorite / audit / config（B12，95 点）
+
+**覆盖**：智能体 CRUD 与建议问题配置校验、技能目录；初始化配置读写、模型连通性测试、文本关系提取；记忆条目/主题/文档/设置；收藏增删查；审计流与知识库活动；路由策略的工作区上下文校验。95 个基线创建点全部收敛。
+
+| 域 | 模块 | 码数 | 关键点 |
+|---|---|---:|---|
+| agentmanagement | 013 | 29 | `AgentManagementCode`：建议问题 9 条校验改为 `SuggestionError(code,args)`（`AgentConfigJson.validateSuggestions` 返回码而非字符串）；技能异常按类型映射（校验/重名/平台只读/引用中），slug/name 冲突细节进 details |
+| initialization | 004 | 30 | `InitializationCode`（1001004022-051，接 SystemCode 021 之后）：中文存量文案转英文默认，9 份金片 message-only 重录；`requireModel(id, code)`；SSRF 指引改为七语种模板（label/reason/host 三段参数） |
+| memory | 015 | 22 | `fail(err, MemoryCode fallback)` 漏斗：16 个端点兜底码 + 冲突/敏感内容/禁用/无主体；原始异常进 details 与日志 |
+| favorite | 016 | 5 | 请求体 details 保留解析器原文；两个 401 防御位拆码 |
+| audit | 009 | 6 | `workspace id` 校验保持 legacy 1010；服务异常 message 稳定化、原始诊断进 details |
+| config | 004 | 4 | `ConfigCode`（1001004061-064）：路由拦截器的 workspace 校验四态 |
+
+**金片**：`init-put-config-{embedding-change,llm-missing}`、`w5b-{mm-missing-vlm,mm-minio-incomplete,mm-cos-incomplete,mm-badstorage,mm-badtype,extract-badbody,extract-toolong,extract-model-missing,fabritext-model-missing,rerank-missing,asr-missing,embedding-ssrf,remote-check-ssrf}` 共 15 份 message/details-only 重录（码与 HTTP 状态不变，逐文件核对）。
+
+**保留与排除**：`memory-settings-required` 的 details（`enabled: 不能为空`）来自设置项绑定器，属字段级校验文案，随 B13 Validation 批次统一；`w5b-asr-modelmissing` 的中文位于 200 业务载荷（上游 ASR 诊断），按非信封出口保留。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

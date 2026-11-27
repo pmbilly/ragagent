@@ -3,8 +3,8 @@ package com.ragagent.config.route;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.apikey.controller.filter.APIKeyGateResponses;
+import com.ragagent.config.api.ConfigCode;
 import com.ragagent.framework.config.TenantProperties;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -298,7 +298,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         String raw = (slash < 0 ? rest : rest.substring(0, slash)).trim();
 
         if (raw.isEmpty()) {
-            throw new BizException(AppError.validation("workspace id is required"));
+            throw BizException.of(ConfigCode.WORKSPACE_ID_REQUIRED, 400);
         }
         long pathTenantId;
         try {
@@ -307,13 +307,13 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.validation("workspace id must be a positive integer"));
+            throw BizException.of(ConfigCode.WORKSPACE_ID_INVALID, 400);
         }
 
         Long ctxTenantId = TenantContext.currentTenantId();
         if (ctxTenantId == null || ctxTenantId == 0) {
             log.warn("[rbac] path-tenant-match: no tenant in ctx, path={}", uri);
-            throw new BizException(AppError.unauthorized("workspace context missing"));
+            throw BizException.of(ConfigCode.WORKSPACE_CONTEXT_MISSING, 401);
         }
         if (pathTenantId == ctxTenantId) {
             return true;
@@ -325,8 +325,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         }
         log.warn("[rbac] path-tenant-match rejected: user={} ctx_tenant={} path_tenant={} path={}",
                 TenantContext.currentUserId(), ctxTenantId, pathTenantId, uri);
-        throw new BizException(AppError.forbidden(
-                "Access denied: URL workspace does not match the active workspace"));
+        throw BizException.of(ConfigCode.WORKSPACE_MISMATCH, 403);
     }
 
     private static String routeTemplate(HttpServletRequest request, RbacRules.Rule rule) {

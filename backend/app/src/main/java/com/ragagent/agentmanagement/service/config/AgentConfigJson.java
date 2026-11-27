@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.agentmanagement.api.AgentManagementCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 
 /**
@@ -139,7 +140,11 @@ public final class AgentConfigJson {
     }
 
     /** QuestionSuggestionConfig 校验：null 或首个错误的文案。 */
-    public static String validateSuggestions(JsonNode cfg) {
+    /** 建议问题配置校验错误：业务码 + 文案参数（构造期不预翻译）。 */
+    public record SuggestionError(AgentManagementCode code, Object[] args) {
+    }
+
+    public static SuggestionError validateSuggestions(JsonNode cfg) {
         JsonNode qs = cfg.get("questionSuggestions");
         if (qs == null || qs.isNull() || !qs.isObject()) {
             return null;
@@ -147,34 +152,38 @@ public final class AgentConfigJson {
         JsonNode starters = qs.get("starters");
         int sCount = starters == null ? 0 : starters.path("count").asInt(0);
         if (sCount < 1 || sCount > 8) {
-            return "starter suggestion count must be between 1 and 8";
+            return new SuggestionError(AgentManagementCode.SUGGESTION_STARTERS_COUNT, new Object[0]);
         }
         JsonNode fu = qs.get("followUps");
         int fCount = fu == null ? 0 : fu.path("count").asInt(0);
         if (fCount < 1 || fCount > 5) {
-            return "follow-up suggestion count must be between 1 and 5";
+            return new SuggestionError(AgentManagementCode.SUGGESTION_FOLLOWUPS_COUNT, new Object[0]);
         }
         int mct = fu == null ? 0 : fu.path("maxContextTurns").asInt(0);
         if (mct < 1 || mct > 5) {
-            return "follow-up max_context_turns must be between 1 and 5";
+            return new SuggestionError(AgentManagementCode.SUGGESTION_MAX_CONTEXT_TURNS, new Object[0]);
         }
         String sMode = starters == null ? "" : starters.path("mode").asText("");
         if (!oneOf(sMode, SUGGESTION_CURATED, SUGGESTION_KNOWLEDGE, SUGGESTION_HYBRID)) {
-            return "invalid starter suggestion mode " + quote(sMode);
+            return new SuggestionError(AgentManagementCode.SUGGESTION_STARTERS_MODE,
+                    new Object[] {quote(sMode)});
         }
         String fMode = fu == null ? "" : fu.path("mode").asText("");
         if (!oneOf(fMode, SUGGESTION_GENERATED, SUGGESTION_KNOWLEDGE, SUGGESTION_HYBRID)) {
-            return "invalid follow-up suggestion mode " + quote(fMode);
+            return new SuggestionError(AgentManagementCode.SUGGESTION_FOLLOWUPS_MODE,
+                    new Object[] {quote(fMode)});
         }
         if (starters != null && starters.path("items").isArray()) {
             int i = 0;
             for (JsonNode item : starters.get("items")) {
                 String trimmed = item.asText("").trim();
                 if (trimmed.isEmpty()) {
-                    return "starter suggestion " + (i + 1) + " cannot be empty";
+                    return new SuggestionError(AgentManagementCode.SUGGESTION_STARTER_EMPTY,
+                            new Object[] {String.valueOf(i + 1)});
                 }
                 if (trimmed.codePointCount(0, trimmed.length()) > 200) {
-                    return "starter suggestion " + (i + 1) + " exceeds 200 characters";
+                    return new SuggestionError(AgentManagementCode.SUGGESTION_STARTER_TOO_LONG,
+                            new Object[] {String.valueOf(i + 1)});
                 }
                 i++;
             }
@@ -182,13 +191,15 @@ public final class AgentConfigJson {
         if (fu != null) {
             String instr = fu.path("additionalInstruction").asText("").trim();
             if (instr.codePointCount(0, instr.length()) > 2000) {
-                return "follow-up additional_instruction exceeds 2000 characters";
+                return new SuggestionError(AgentManagementCode.SUGGESTION_INSTRUCTION_TOO_LONG,
+                        new Object[0]);
             }
             JsonNode cats = fu.get("categories");
             if (cats != null && cats.isArray()) {
                 for (JsonNode c : cats) {
                     if (!oneOf(c.asText(""), "clarify", "deepen", "action")) {
-                        return "invalid follow-up suggestion category " + quote(c.asText(""));
+                        return new SuggestionError(AgentManagementCode.SUGGESTION_CATEGORY_INVALID,
+                                new Object[] {quote(c.asText(""))});
                     }
                 }
             }

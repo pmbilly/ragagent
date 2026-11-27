@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.TagScope;
+import com.ragagent.agentmanagement.api.AgentManagementCode;
 import com.ragagent.agentmanagement.assembler.AgentAssembler;
 import com.ragagent.agentmanagement.controller.vo.AgentListRespVo;
 import com.ragagent.agentmanagement.controller.vo.AgentViewRespVo;
@@ -186,7 +187,7 @@ public class AgentController {
                     throw new IllegalArgumentException("not an array");
                 }
             } catch (Exception ex) {
-                throw new BizException(AppError.badRequest("tagScopes must be valid JSON"));
+                throw BizException.of(AgentManagementCode.TAG_SCOPES_INVALID, 400);
             }
         }
         int limit = 0;
@@ -210,7 +211,7 @@ public class AgentController {
 
     private static void requireNonEmpty(String id) {
         if (id == null || id.isEmpty()) {
-            throw new BizException(AppError.badRequest("Agent ID cannot be empty"));
+            throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED, 400);
         }
     }
 
@@ -244,7 +245,8 @@ public class AgentController {
     }
 
     private static BizException invalidParams(String details) {
-        return new BizException(AppError.badRequest("Invalid request parameters").withDetails(details));
+        return new BizException(AppError.of(AgentManagementCode.INVALID_REQUEST_PARAMETERS, 400)
+                .withDetails(details));
     }
 
     private static ObjectNode configNode(AgentRequest parsed) {
@@ -263,8 +265,7 @@ public class AgentController {
         switch (mode) {
             case "none" -> {
             }
-            case "all" -> throw new BizException(AppError.forbidden(
-                    "API key scope does not allow agents that use all knowledge bases"));
+            case "all" -> throw BizException.of(AgentManagementCode.API_KEY_SCOPE_ALL_KB, 403);
             case "selected" -> TenantAPIKeyScope.authorizeKnowledgeBases(strings(cfg, "knowledgeBases"));
             default -> {
                 List<String> kbs = strings(cfg, "knowledgeBases");

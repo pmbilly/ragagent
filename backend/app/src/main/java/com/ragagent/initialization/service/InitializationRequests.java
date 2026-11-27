@@ -2,11 +2,10 @@ package com.ragagent.initialization.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
+import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.knowledge.api.config.ChunkingConfigView;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,22 +31,20 @@ public final class InitializationRequests {
             int questionGenerationCount, String questionGenerationInstructions) {}
     static KBModelConfigRequest bindKBModelConfigRequest(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.badRequest(JsonBodyErrors.EMPTY_BODY));
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         JsonNode n;
         try {
             n = MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw new BizException(AppError.badRequest(
-                    e.getMessage()));
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
         if (n == null || !n.isObject()) {
-            throw new BizException(AppError.badRequest(JsonBodyErrors.EMPTY_BODY));
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         String llmModelId = ModelConnectivityTestService.text(n, "llmModelId");
         if (llmModelId.isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    RequestFields.message("LLMModelID", "required")));
+            throw BizException.of(InitializationCode.LLM_MODEL_ID_REQUIRED, 400);
         }
         JsonNode ds = n.get("documentSplitting");
         JsonNode ne = n.get("nodeExtract");

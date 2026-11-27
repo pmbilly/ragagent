@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-379 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+383 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -19,6 +19,7 @@
 | `:backend` | `com.ragagent.agentengine.json` | Agent 面契约载荷的 Jackson 装配（mixin 与注册表）。 |
 | `:backend` | `com.ragagent.agentmanagement` | 智能体管理面：内建智能体注册表与类型预设、自定义智能体 CRUD（custom_agents）、 技能目录、推荐问题流与 agent config jsonb。 |
 | `:backend` | `com.ragagent.agentmanagement.adapter` | Agent 管理 · 端口实现：AgentLookupAdapter。 |
+| `:backend` | `com.ragagent.agentmanagement.api` | agentmanagement 域的对外契约：错误业务码。 |
 | `:backend` | `com.ragagent.agentmanagement.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:backend` | `com.ragagent.agentmanagement.controller` | 智能体管理面的 HTTP 薄层：智能体 CRUD（com.ragagent.agentmanagement.controller.AgentController） 与技能目录（com.ragagent |
 | `:backend` | `com.ragagent.agentmanagement.controller.vo` | 智能体管理模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
@@ -99,6 +100,7 @@
 | `:backend` | `com.ragagent.channel.service` | IM · 服务：ImChannelService / ImAttachmentPreparer / ImKnowledgeBridge…。 |
 | `:backend` | `com.ragagent.channel.support` | Embed · 支撑类型：错误、令牌与限流。 |
 | `:backend` | `com.ragagent.config` | Spring 装配层：Web/MyBatis/检索引擎/会话/IM 等的 Bean 定义与 @ConfigurationProperties 属性绑定， 不含业务逻辑。 |
+| `:backend` | `com.ragagent.config.api` | config 装配面的对外契约：错误业务码（模块 004，与 system 共用）。 |
 | `:backend` | `com.ragagent.config.json` | 业务域面载荷的 Jackson 装配（mixin 与注册表）。 |
 | `:backend` | `com.ragagent.config.route` | 统一路由策略面：角色下限矩阵（RbacRoutePolicies）与 API-Key 策略表 （APIKeyRoutePolicies）集中到本包，经 RoutePolicyWiring 灌进 Rou |
 | `:backend` | `com.ragagent.customer` | C 端客户域：全局身份（passport）与租户内客户档案（customer）。 |
@@ -132,6 +134,7 @@
 | `:backend` | `com.ragagent.embedding` | 嵌入向量 provider 客户端（库式域，无 HTTP 面）：com.ragagent.embedding.EmbedderFactory 选择器、 EmbeddingHttp/ProviderJson 传输与编码、池化与失败降级。 |
 | `:backend` | `com.ragagent.embedding.provider` | 嵌入 provider 的**具体实现**（各家 HTTP 调用与响应解析）：OpenAI / AzureOpenAI / Gemini / Jina / Nvidia / Ollama / Aliy |
 | `:backend` | `com.ragagent.favorite` | 收藏域：用户对资源的收藏闭环（controller/service/mapper/domain 各一，最小完整域）。 |
+| `:backend` | `com.ragagent.favorite.api` | favorite 域的对外契约：错误业务码。 |
 | `:backend` | `com.ragagent.favorite.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:backend` | `com.ragagent.favorite.controller` | 收藏 · HTTP 层：UserFavoriteController。 |
 | `:backend` | `com.ragagent.favorite.controller.vo` | 收藏模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
@@ -163,6 +166,7 @@
 | `:backend` | `com.ragagent.framework.web.error` | 平台错误面：`BizException` 家族（含 `GuardForbiddenException`、`PlainErrorException`）、统一响应外壳的错误分派与全局异常处理器。 |
 | `:backend` | `com.ragagent.framework.web.health` | 平台健康检查面。 |
 | `:backend` | `com.ragagent.initialization` | 初始化与能力自检域：/api/v1/initialization/* 的初始化配置、未保存模型的 连通性预检、文本抽取试验与语音识别（ASR）。 |
+| `:backend` | `com.ragagent.initialization.api` | initialization 域的对外契约：错误业务码（模块 004，与 system 共用）。 |
 | `:backend` | `com.ragagent.initialization.controller` | initialization 的 @RestController 薄层：端点注解与委托，逻辑在 service 协作者 （com.ragagent.initialization.controller. |
 | `:backend` | `com.ragagent.initialization.dto` | initialization 的模型视图投影（com.ragagent.initialization.dto.ModelViews）。 |
 | `:backend` | `com.ragagent.initialization.service` | initialization 用例实现：初始化配置（com.ragagent.initialization.service.InitializationConfigService）、 模型连通性测试、 |

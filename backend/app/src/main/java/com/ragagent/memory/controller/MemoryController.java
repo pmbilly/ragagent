@@ -6,6 +6,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.memory.api.MemoryCode;
 import com.ragagent.memory.assembler.MemoryAssembler;
 import com.ragagent.memory.config.MemorySettings;
 import com.ragagent.memory.controller.vo.MemoryConsolidationRespVo;
@@ -136,7 +137,7 @@ public class MemoryController {
         try {
             return memoryService.getSettings();
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to load memory settings");
+            throw fail(e, MemoryCode.SETTINGS_LOAD_FAILED);
         }
     }
 
@@ -152,7 +153,7 @@ public class MemoryController {
         try {
             memoryService.setEnabled(req.enabled());
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to update memory settings");
+            throw fail(e, MemoryCode.SETTINGS_UPDATE_FAILED);
         }
         return getSettings();
     }
@@ -174,7 +175,7 @@ public class MemoryController {
             @RequestParam(value = "limit", required = false) String limit,
             @RequestParam(value = "offset", required = false) String offset) {
         if (!isSupportedStatus(status)) {
-            throw new BizException(AppError.badRequest("unsupported status"));
+            throw BizException.of(MemoryCode.UNSUPPORTED_STATUS, 400);
         }
         int[] paging = listPaging(limit, offset);
 
@@ -182,7 +183,7 @@ public class MemoryController {
         try {
             page = memoryService.listItemViews(status == null ? "" : status, paging[0], paging[1]);
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to list memories");
+            throw fail(e, MemoryCode.LIST_FAILED);
         }
         return MemoryAssembler.toListVo(page, MemoryAssembler::toItemVo, paging[0], paging[1]);
     }
@@ -209,7 +210,7 @@ public class MemoryController {
             item = MemoryAssembler.toItemVo(memoryService.createItemView(
                     orEmpty(req.kind()), orEmpty(req.content()), orZero(req.importance())));
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to create memory");
+            throw fail(e, MemoryCode.CREATE_FAILED);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(item);
     }
@@ -223,7 +224,7 @@ public class MemoryController {
             return MemoryAssembler.toItemVo(
                     memoryService.updateItemView(id, orEmpty(req.content()), orZero(req.importance())));
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to update memory");
+            throw fail(e, MemoryCode.UPDATE_FAILED);
         }
     }
 
@@ -233,7 +234,7 @@ public class MemoryController {
         try {
             memoryService.deleteItem(id);
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to delete memory");
+            throw fail(e, MemoryCode.DELETE_FAILED);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -244,7 +245,7 @@ public class MemoryController {
         try {
             return MemoryAssembler.toItemVo(memoryService.confirmItemView(id));
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to confirm memory");
+            throw fail(e, MemoryCode.CONFIRM_FAILED);
         }
     }
 
@@ -258,7 +259,7 @@ public class MemoryController {
         try {
             memoryService.rejectItem(id);
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to reject memory");
+            throw fail(e, MemoryCode.REJECT_FAILED);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -277,7 +278,7 @@ public class MemoryController {
         try {
             memoryService.clear();
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to clear memories");
+            throw fail(e, MemoryCode.CLEAR_FAILED);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -294,7 +295,7 @@ public class MemoryController {
         try {
             page = memoryService.listTopics(paging[0], paging[1]);
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to list topics");
+            throw fail(e, MemoryCode.TOPIC_LIST_FAILED);
         }
         return MemoryAssembler.toListVo(page, MemoryAssembler::toTopicVo, paging[0], paging[1]);
     }
@@ -310,7 +311,7 @@ public class MemoryController {
         try {
             return MemoryAssembler.toItemVo(memoryService.promoteTopicView(id));
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to promote topic");
+            throw fail(e, MemoryCode.TOPIC_PROMOTE_FAILED);
         }
     }
 
@@ -320,7 +321,7 @@ public class MemoryController {
         try {
             memoryService.deleteTopic(id);
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to delete topic");
+            throw fail(e, MemoryCode.TOPIC_DELETE_FAILED);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -337,7 +338,7 @@ public class MemoryController {
         try {
             page = memoryService.listDocuments(paging[0], paging[1]);
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to list documents");
+            throw fail(e, MemoryCode.DOCUMENT_LIST_FAILED);
         }
         return MemoryAssembler.toListVo(page, MemoryAssembler::toDocVo, paging[0], paging[1]);
     }
@@ -348,7 +349,7 @@ public class MemoryController {
         try {
             memoryService.deleteDocument(id);
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to delete document affinity");
+            throw fail(e, MemoryCode.DOCUMENT_AFFINITY_DELETE_FAILED);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -390,7 +391,7 @@ public class MemoryController {
             try {
                 page = memoryService.listItemViews("", EXPORT_PAGE_SIZE, itemCount(items));
             } catch (RuntimeException e) {
-                throw fail(e, "Failed to export memories");
+                throw fail(e, MemoryCode.EXPORT_FAILED);
             }
             total = page.total();
             List<MemoryItemResponse> pageItems = page.items();
@@ -433,7 +434,7 @@ public class MemoryController {
         try {
             return MemoryAssembler.toConsolidationVo(consolidationService.consolidateNow());
         } catch (RuntimeException e) {
-            throw fail(e, "Failed to consolidate memories");
+            throw fail(e, MemoryCode.CONSOLIDATE_FAILED);
         }
     }
 
@@ -497,24 +498,24 @@ public class MemoryController {
      * {@code NoScope}（401）——因为 service 侧走的是 {@code enabledScope()} 的
      * <b>布尔</b>判定，NoScope 在那里被吞成了"不许用记忆"。</p>
      */
-    private BizException fail(RuntimeException err, String message) {
+    private BizException fail(RuntimeException err, MemoryCode fallback) {
         if (err instanceof MemoryScopeExceptions.NoScope) {
-            return new BizException(AppError.unauthorized("no principal in request"));
+            return BizException.of(MemoryCode.NO_PRINCIPAL, 401);
         }
         if (err instanceof MemoryScopeExceptions.ItemNotFound) {
-            return new BizException(AppError.notFound("memory not found"));
+            return BizException.of(MemoryCode.NOT_FOUND, 404);
         }
         if (err instanceof MemoryConflictException) {
-            return new BizException(AppError.conflict(err.getMessage()));
+            return BizException.of(MemoryCode.CONFLICT, 409);
         }
         if (err instanceof MemoryScopeExceptions.SensitiveContent) {
-            return new BizException(AppError.badRequest(err.getMessage()));
+            return BizException.of(MemoryCode.SENSITIVE_CONTENT, 400);
         }
         if (err instanceof MemoryScopeExceptions.Disabled) {
-            return new BizException(AppError.badRequest("memory is disabled"));
+            return BizException.of(MemoryCode.DISABLED, 400);
         }
         // 默认分支：记日志，然后 500 + handler 传进来的 message + details=err.getMessage()
-        log.error("memory handler failure: {}", message, err);
-        return new BizException(AppError.internal(message).withDetails(err.getMessage()));
+        log.error("memory handler failure: {}", fallback.name(), err);
+        return new BizException(AppError.of(fallback, 500).withDetails(err.getMessage()));
     }
 }

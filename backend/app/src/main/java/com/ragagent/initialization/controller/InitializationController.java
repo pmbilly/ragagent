@@ -1,8 +1,8 @@
 package com.ragagent.initialization.controller;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.initialization.service.InitializationConfigService;
 import com.ragagent.initialization.service.ModelConnectivityTestService;
 import com.ragagent.initialization.service.TextExtractionTestService;
@@ -126,7 +126,7 @@ public class InitializationController {
     @org.springframework.web.bind.annotation.ExceptionHandler(
             org.springframework.web.multipart.MultipartException.class)
     public ResponseEntity<Object> multipartParseFailure() {
-        throw new BizException(AppError.badRequest("表单参数解析失败"));
+        throw BizException.of(InitializationCode.FORM_PARSE_FAILED, 400);
     }
 
 }

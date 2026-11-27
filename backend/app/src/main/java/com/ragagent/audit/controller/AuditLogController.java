@@ -1,5 +1,6 @@
 package com.ragagent.audit.controller;
 
+import com.ragagent.audit.api.AuditCode;
 import com.ragagent.audit.api.KnowledgeBaseFacts;
 import com.ragagent.audit.api.KnowledgeBaseGateway;
 import com.ragagent.audit.assembler.AuditLogAssembler;
@@ -122,15 +123,14 @@ public class AuditLogController {
         // （共享场景语义上是 403，暂缺）。
         KnowledgeBaseFacts kb = knowledgeBaseGateway.findFacts(kbId);
         if (kb == null) {
-            throw new BizException(AppError.notFound("knowledge base not found"));
+            throw BizException.of(AuditCode.KB_NOT_FOUND, 404);
         }
 
         Long callerTenantId = TenantContext.currentTenantId();
         long caller = callerTenantId == null ? 0L : callerTenantId;
         long kbTenant = kb.tenantId() == null ? 0L : kb.tenantId();
         if (caller == 0 || kbTenant != caller) {
-            throw new BizException(AppError.forbidden(
-                    "knowledge base activity is only available in the owner workspace"));
+            throw BizException.of(AuditCode.KB_ACTIVITY_FORBIDDEN, 403);
         }
 
         String actorId = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
@@ -138,7 +138,7 @@ public class AuditLogController {
         String creatorId = kb.creatorId() == null ? "" : kb.creatorId();
         if (!creatorId.equals(actorId) && !role.hasPermission(TenantRole.ADMIN)) {
             // 守卫形态拒绝：不是 AppError 信封（见方法注释第 3 条）。
-            throw BizException.forbidden("must own the resource or have the required role");
+            throw BizException.of(AuditCode.OWNERSHIP_REQUIRED, 403);
         }
 
         long[] cursor = parseAuditCursor(afterId, limit);
@@ -193,7 +193,7 @@ public class AuditLogController {
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal(e.getMessage()));
+            throw new BizException(AppError.of(AuditCode.LIST_FAILED, 500).withDetails(e.getMessage()));
         }
     }
 
@@ -204,16 +204,16 @@ public class AuditLogController {
     private static long parseTenantIdFromPath(String raw) {
         String trimmed = raw == null ? "" : raw.trim();
         if (trimmed.isEmpty()) {
-            throw new BizException(AppError.validation("workspace id is required"));
+            throw BizException.of(AuditCode.WORKSPACE_ID_REQUIRED, 400);
         }
         long v;
         try {
             v = Long.parseLong(trimmed);
         } catch (NumberFormatException e) {
-            throw new BizException(AppError.validation("workspace id must be a positive integer"));
+            throw BizException.of(AuditCode.WORKSPACE_ID_INVALID, 400);
         }
         if (v <= 0) {
-            throw new BizException(AppError.validation("workspace id must be a positive integer"));
+            throw BizException.of(AuditCode.WORKSPACE_ID_INVALID, 400);
         }
         return v;
     }

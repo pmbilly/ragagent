@@ -1,6 +1,7 @@
 package com.ragagent.favorite.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.favorite.api.FavoriteCode;
 import com.ragagent.favorite.assembler.FavoriteAssembler;
 import com.ragagent.favorite.controller.vo.FavoriteRespVo;
 import com.ragagent.favorite.service.UserResourceFavoriteService;
@@ -99,14 +100,14 @@ public class UserFavoriteController {
 
     /** 400 "invalid request body"，解码错误措辞进 details。 */
     private static BizException invalidBody(String details) {
-        return new BizException(AppError.badRequest("invalid request body").withDetails(details));
+        return new BizException(AppError.of(FavoriteCode.INVALID_REQUEST_BODY, 400).withDetails(details));
     }
 
     /** userId 缺失 → 401 "user ID not found"（防御位，中间件完备时不可达）。 */
     private static String favoriteUserId() {
         String userId = TenantContext.currentUserId();
         if (userId == null || userId.isEmpty()) {
-            throw BizException.unauthorized("user ID not found");
+            throw BizException.of(FavoriteCode.USER_ID_REQUIRED, 401);
         }
         return userId;
     }
@@ -115,7 +116,7 @@ public class UserFavoriteController {
     private static Long favoriteTenantId() {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized("workspace ID not found");
+            throw BizException.of(FavoriteCode.WORKSPACE_ID_REQUIRED, 401);
         }
         return tenantId;
     }

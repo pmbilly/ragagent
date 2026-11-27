@@ -1,17 +1,23 @@
 package com.ragagent.config;
 
+import com.ragagent.agentmanagement.api.AgentManagementCode;
+import com.ragagent.audit.api.AuditCode;
 import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.api.SystemCode;
 import com.ragagent.auth.api.TenantCode;
 import com.ragagent.channel.api.ChannelCode;
+import com.ragagent.config.api.ConfigCode;
 import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.datasource.api.DataSourceCode;
+import com.ragagent.favorite.api.FavoriteCode;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorResponseCodeMapper;
+import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.mcp.api.McpCode;
+import com.ragagent.memory.api.MemoryCode;
 import com.ragagent.model.api.ModelCode;
 import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.session.api.SessionCode;
@@ -40,6 +46,24 @@ public class ErrorCodeWiring {
         CodeCache.register(SystemCode.class, SystemCode.values());
         ErrorResponseCodeMapper.registerAll(SystemCode.values(), c -> ((SystemCode) c).legacyResponseCode());
         ErrorResponseCodeMapper.registerAll(AuthCode.values(), c -> ((AuthCode) c).legacyResponseCode());
+        CodeCache.register(AgentManagementCode.class, AgentManagementCode.values());
+        ErrorResponseCodeMapper.registerAll(AgentManagementCode.values(),
+                c -> ((AgentManagementCode) c).legacyResponseCode());
+        CodeCache.register(InitializationCode.class, InitializationCode.values());
+        ErrorResponseCodeMapper.registerAll(InitializationCode.values(),
+                c -> ((InitializationCode) c).legacyResponseCode());
+        CodeCache.register(ConfigCode.class, ConfigCode.values());
+        ErrorResponseCodeMapper.registerAll(ConfigCode.values(),
+                c -> ((ConfigCode) c).legacyResponseCode());
+        CodeCache.register(AuditCode.class, AuditCode.values());
+        ErrorResponseCodeMapper.registerAll(AuditCode.values(),
+                c -> ((AuditCode) c).legacyResponseCode());
+        CodeCache.register(MemoryCode.class, MemoryCode.values());
+        ErrorResponseCodeMapper.registerAll(MemoryCode.values(),
+                c -> ((MemoryCode) c).legacyResponseCode());
+        CodeCache.register(FavoriteCode.class, FavoriteCode.values());
+        ErrorResponseCodeMapper.registerAll(FavoriteCode.values(),
+                c -> ((FavoriteCode) c).legacyResponseCode());
         CodeCache.register(ChannelCode.class, ChannelCode.values());
         ErrorResponseCodeMapper.registerAll(ChannelCode.values(),
                 c -> ((ChannelCode) c).legacyResponseCode());
