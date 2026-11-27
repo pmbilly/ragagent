@@ -3,8 +3,8 @@ package com.ragagent.knowledge.dto.doc;
 import jakarta.validation.constraints.NotBlank;
 
 public record RenameFolderRequest(
-        @NotBlank(message = "from: 不能为空")
+        @NotBlank(message = "from: must not be blank")
         String from,
-        @NotBlank(message = "to: 不能为空")
+        @NotBlank(message = "to: must not be blank")
         String to) {
 }

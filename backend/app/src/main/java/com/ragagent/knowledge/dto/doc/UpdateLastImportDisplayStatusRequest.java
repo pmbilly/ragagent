@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Pattern;
 
 /** 更新「上次导入结果」显示状态的请求。 */
 public record UpdateLastImportDisplayStatusRequest(
-        @NotBlank(message = "displayStatus: 不能为空")
-        @Pattern(regexp = "open|close", message = "displayStatus: 必须为 open 或 close")
+        @NotBlank(message = "displayStatus: must not be blank")
+        @Pattern(regexp = "open|close", message = "displayStatus: must be open or close")
         String displayStatus) {
 }

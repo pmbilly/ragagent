@@ -10,5 +10,5 @@ import jakarta.validation.constraints.NotNull;
  * 才是用户关掉自己的记忆。</p>
  */
 public record UpdateMemorySettingsRequest(
-        @NotNull(message = "enabled: 不能为空") Boolean enabled) {
+        @NotNull(message = "enabled: must not be blank") Boolean enabled) {
 }

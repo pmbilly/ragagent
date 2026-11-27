@@ -238,7 +238,11 @@ public enum SessionCode implements DomainCode {
     /** 400 attachment {0} exceeds size limit of {1} bytes */
     QA_ATTACHMENT_TOO_LARGE(1001018100, 400, 1000),
     /** 400 attachments exceed total request limit of {0} bytes */
-    QA_ATTACHMENT_TOTAL_TOO_LARGE(1001018101, 400, 1000);
+    QA_ATTACHMENT_TOTAL_TOO_LARGE(1001018101, 400, 1000),
+    /** 404 Incomplete message not found */
+    INCOMPLETE_MESSAGE_NOT_FOUND(1001018102, 404, 1003),
+    /** 404 No stream events found */
+    NO_STREAM_EVENTS(1001018103, 404, 1003);
 
     private final int code;
     private final int httpStatus;

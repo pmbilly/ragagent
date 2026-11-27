@@ -514,12 +514,13 @@ public class AgentEngine {
             log.error("[Agent] Execution failed", e);
             // 顺序契约：终态帧（agentComplete）是 SSE 的退出条件——必须先发错误事件，
             // 否则错误帧落在流关闭之后（客户端只看到"成功收尾"）。
+            String errorText = ErrorTexts.hasBusinessCode(e) ? wireText(e) : e.getMessage();
             eventBus.emit(new Event(EventIds.generateEventId("error"), EventType.EVENT_ERROR,
-                    sessionId, new ErrorData(e.getMessage(), "", "agent_execution", sessionId,
+                    sessionId, new ErrorData(errorText, "", "agent_execution", sessionId,
                             "", null), null, ""));
-            finishAgentSpan(agentSpan, state, e.getMessage());
+            finishAgentSpan(agentSpan, state, errorText);
             if (completionEmitted.compareAndSet(false, true)) {
-                finalize.emitCompletionEvent(state, sessionId, messageId, startTime, e.getMessage());
+                finalize.emitCompletionEvent(state, sessionId, messageId, startTime, errorText);
             }
             //：失败上报的**唯一所有者**在引擎侧——非契约异常统一收编为
             // AgentEngineException（消息沿用既有 wireText 口径、保留 state 与 cause），

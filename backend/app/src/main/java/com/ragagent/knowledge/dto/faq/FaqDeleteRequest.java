@@ -4,6 +4,6 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 public record FaqDeleteRequest(
-        @NotEmpty(message = "ids: 不能为空")
+        @NotEmpty(message = "ids: must not be blank")
         List<Long> ids) {
 }

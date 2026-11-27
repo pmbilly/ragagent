@@ -9,6 +9,7 @@ import com.ragagent.agentmanagement.service.config.AgentConfigJson;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.LlmChatClient;
@@ -295,7 +296,7 @@ public class SessionAgentQaService {
             evt.setType(EventType.EVENT_ERROR);
             evt.setSessionId(sessionId);
             ErrorData errData = new ErrorData();
-            errData.setError(e.getMessage());
+            errData.setError(StaticErrorRenderer.wireTextEnglish(e));
             errData.setStage("agent_execution");
             errData.setSessionId(sessionId);
             evt.setData(errData);

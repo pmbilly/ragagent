@@ -119,7 +119,7 @@ public class SystemAdminController {
     }
 
     /** revoke 请求。 */
-    public record RevokeRequest(@NotBlank(message = "userId: 不能为空") String userId) {
+    public record RevokeRequest(@NotBlank(message = "userId: must not be blank") String userId) {
     }
 
     @PostMapping("/revoke")
@@ -182,8 +182,8 @@ public class SystemAdminController {
 
     /** 密码重置请求。 */
     public record ResetPasswordRequest(
-            @NotBlank(message = "email: 不能为空") String email,
-            @NotBlank(message = "newPassword: 不能为空") String newPassword) {
+            @NotBlank(message = "email: must not be blank") String email,
+            @NotBlank(message = "newPassword: must not be blank") String newPassword) {
     }
 
     @PostMapping("/users/reset-password")
@@ -216,8 +216,8 @@ public class SystemAdminController {
 
     /** 创建用户请求（username 2-50 字符；password 缺省/为 null 时服务端生成）。 */
     public record CreateUserRequest(
-            @NotBlank(message = "username: 不能为空") String username,
-            @NotBlank(message = "email: 不能为空") String email,
+            @NotBlank(message = "username: must not be blank") String username,
+            @NotBlank(message = "email: must not be blank") String email,
             String password) {
     }
 
@@ -259,7 +259,7 @@ public class SystemAdminController {
 
     /** 平台 API Key 创建请求（expiresAtUnix 是 epoch 秒）。 */
     public record PlatformAPIKeyCreateRequest(
-            @NotBlank(message = "name: 不能为空") String name,
+            @NotBlank(message = "name: must not be blank") String name,
             List<String> capabilities,
             Long expiresAtUnix) {
     }
@@ -356,7 +356,7 @@ public class SystemAdminController {
     }
 
     /** 设置更新请求（value 必填）。 */
-    public record UpdateSettingRequest(@NotNull(message = "value: 不能为空") Object value) {
+    public record UpdateSettingRequest(@NotNull(message = "value: must not be blank") Object value) {
     }
 
     @PutMapping("/settings/{key}")

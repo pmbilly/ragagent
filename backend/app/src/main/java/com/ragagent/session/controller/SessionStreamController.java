@@ -9,6 +9,7 @@ import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.EmitterSseSink;
 import com.ragagent.framework.web.SseContract;
 import com.ragagent.framework.web.SseEndpoints;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.llm.api.ResponseType;
 import com.ragagent.modelruntime.stream.StreamBatch;
 import com.ragagent.modelruntime.stream.StreamEvent;
@@ -31,6 +32,7 @@ import com.ragagent.storage.support.Rewriter;
 import com.ragagent.storage.support.StorageBackendResolver;
 import com.ragagent.storage.support.StreamRewriter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -167,7 +169,7 @@ public class SessionStreamController {
             @PathVariable("sessionId") String rawSessionId,
             @RequestParam(value = "messageId", required = false) String rawMessageId,
             @RequestParam(value = Mode.QUERY_PARAM, required = false) String resourceUrls,
-            HttpServletResponse response) throws IOException {
+            HttpServletRequest request, HttpServletResponse response) throws IOException {
 
         // 日志消毒：去掉换行/制表/控制字符，防日志注入。
         String sessionId = LogSanitizer.sanitize(rawSessionId);
@@ -212,7 +214,7 @@ public class SessionStreamController {
             if (messageService.getMessage(sessionId, messageId) == null) {
                 // 防御分支：仓储查不到时抛异常，正常不可达；保留作兜底落点。
                 log.debug("Incomplete message not found, session ID: {}, message ID: {}", sessionId, messageId);
-                writeJsonError(response, 404, "Incomplete message not found");
+                writeJsonError(request, response, 404, SessionCode.INCOMPLETE_MESSAGE_NOT_FOUND);
                 return null;
             }
         } catch (SessionNotFoundException e) {
@@ -240,7 +242,7 @@ public class SessionStreamController {
 
         if (events.isEmpty()) {
             log.warn("No events found in stream, session ID: {}, message ID: {}", sessionId, messageId);
-            writeJsonError(response, 404, "No stream events found");
+            writeJsonError(request, response, 404, SessionCode.NO_STREAM_EVENTS);
             return null;
         }
 
@@ -368,10 +370,12 @@ public class SessionStreamController {
          *
          * <p>只能在 SSE 头写出**之前**调用：一旦开始流就不可能退回 JSON 了。</p>
          */
-        static void writeJsonError(HttpServletResponse response, int status, String message) throws IOException {
+        static void writeJsonError(HttpServletRequest request, HttpServletResponse response,
+                                   int status, SessionCode code) throws IOException {
             response.setStatus(status);
             response.setContentType("application/json; charset=utf-8");
-            String body = "{\"error\":\"" + escapeJsonString(message) + "\"}";
+            String body = "{\"error\":\""
+                    + escapeJsonString(StaticErrorRenderer.render(code, request)) + "\"}";
             response.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
             response.getOutputStream().flush();
         }

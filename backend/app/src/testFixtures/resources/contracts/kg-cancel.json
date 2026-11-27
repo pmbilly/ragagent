@@ -27,7 +27,7 @@
     "createdAt": "2026-09-19T04:23:37.218866+08:00",
     "updatedAt": "2026-09-19T04:23:38.154967+08:00",
     "processedAt": null,
-    "errorMessage": "用户已取消解析",
+    "errorMessage": "parse cancelled by user",
     "knowledgeBaseName": null
   }
 }

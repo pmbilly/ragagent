@@ -1,5 +1,6 @@
 package com.ragagent.auth.controller.filter;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.apikey.controller.filter.APIKeyAuthChannel;
 import com.ragagent.auth.apikey.controller.filter.ApiKeyAuthRequest;
 import com.ragagent.auth.apikey.controller.filter.ApiKeyAuthResult;
@@ -97,10 +98,8 @@ public class AuthFilter extends OncePerRequestFilter {
                 java.nio.charset.StandardCharsets.UTF_8);
         for (String seg : decodedUri.split("/")) {
             if ("..".equals(seg)) {
-                response.setStatus(400);
-                response.setContentType("application/json");
-                response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                response.getWriter().write("{\"error\":\"invalid request path\"}");
+                WsAuthService.writePlainError(request, response, 400,
+                        AuthCode.INVALID_REQUEST_PATH);
                 return;
             }
         }
@@ -189,15 +188,15 @@ public class AuthFilter extends OncePerRequestFilter {
             switch (result) {
                 case ApiKeyAuthResult.Passed passed -> chain.doFilter(request, response);
                 case ApiKeyAuthResult.Rejected rejected ->
-                        writeJson(response, rejected.status(), rejected.jsonBody());
+                        writeRejected(request, response, rejected);
             }
             return;
         }
 
         // 全部未命中
-        WsAuthService.writeUnauthorized(response, bearerPresented
-                ? "Unauthorized: invalid or expired token"
-                : "Unauthorized: missing authentication");
+        WsAuthService.writeUnauthorized(request, response, bearerPresented
+                ? AuthCode.INVALID_OR_EXPIRED_TOKEN
+                : AuthCode.MISSING_AUTHENTICATION);
     }
 
     /** 白名单判定：全路径精确匹配 + 方法包含 */
@@ -261,12 +260,25 @@ public class AuthFilter extends OncePerRequestFilter {
     // ── 响应写入（契约逐字符锁定，golden 测试比对） ──────────────────────────
 
     /** 401 响应体：{"error":"Unauthorized: ..."} */
-    static void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
-        WsAuthService.writeUnauthorized(response, message);
+    static void writeUnauthorized(HttpServletRequest request, HttpServletResponse response,
+                                  AuthCode code) throws IOException {
+        WsAuthService.writeUnauthorized(request, response, code);
     }
 
-    static void writePlainError(HttpServletResponse response, int status, String message) throws IOException {
-        WsAuthService.writePlainError(response, status, message);
+    static void writePlainError(HttpServletRequest request, HttpServletResponse response,
+                                int status, AuthCode code) throws IOException {
+        WsAuthService.writePlainError(request, response, status, code);
+    }
+
+    private static void writeRejected(HttpServletRequest request, HttpServletResponse response,
+                                      ApiKeyAuthResult.Rejected rejected) throws IOException {
+        if (rejected.taggedCode()) {
+            WsAuthService.writeTaggedError(request, response, rejected.status(),
+                    "TENANT_REQUIRED", rejected.code());
+            return;
+        }
+        WsAuthService.writePlainError(request, response, rejected.status(), rejected.code(),
+                rejected.args());
     }
 
     static void writeJson(HttpServletResponse response, String body) throws IOException {

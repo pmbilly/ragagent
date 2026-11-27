@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 
 public record FaqSearchRequest(
-        @NotBlank(message = "queryText: 不能为空")
+        @NotBlank(message = "queryText: must not be blank")
         String queryText,
         double vectorThreshold,
         int matchCount,

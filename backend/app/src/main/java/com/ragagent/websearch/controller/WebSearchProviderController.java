@@ -11,6 +11,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.retrieval.api.WebSearchResult;
 import com.ragagent.websearch.api.WebSearchCode;
 import com.ragagent.websearch.assembler.WebSearchAssembler;
@@ -26,6 +27,7 @@ import com.ragagent.websearch.provider.WebSearchProvider;
 import com.ragagent.websearch.provider.WebSearchProviderRegistry;
 import com.ragagent.websearch.service.WebSearchProviderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,7 +151,7 @@ public class WebSearchProviderController {
         WebSearchProviderResponse provider = service.getResponse(
                 tenantId, id, canViewIntegrationSecrets());
         if (provider == null) {
-            throw notFoundPure("web search provider not found");
+            throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
         return ResponseEntity.ok(WebSearchAssembler.toProviderVo(provider));
     }
@@ -167,7 +169,7 @@ public class WebSearchProviderController {
         long tenantId = requireTenant();
         // ownership 检查先于 body 反序列化（未知 id + 坏 body 都是 404）
         if (service.getResponse(tenantId, id, false) == null) {
-            throw notFoundPure("web search provider not found");
+            throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
         UpdateProviderRequest req = bind(rawBody, UpdateProviderRequest.class);
         String name = req.name() == null ? null : sanitize(req.name());
@@ -193,7 +195,7 @@ public class WebSearchProviderController {
     public ApiResponse<Void> deleteProvider(@PathVariable("id") String id) {
         long tenantId = requireTenant();
         if (service.getResponse(tenantId, id, false) == null) {
-            throw notFoundPure("web search provider not found");
+            throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
         try {
             service.delete(tenantId, id);
@@ -211,7 +213,7 @@ public class WebSearchProviderController {
         long tenantId = requireTenant();
         WebSearchProviderTestTarget target = service.getTestTarget(tenantId, id);
         if (target == null) {
-            throw notFoundPure("web search provider not found");
+            throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
         doTestSearch(target.providerType(), target.parameters());
         return ResponseEntity.ok(connectedBody());
@@ -260,15 +262,22 @@ public class WebSearchProviderController {
         }
     }
 
-    /** getOwned 的 404 是纯字符串形态（不走全局错误信封） */
+    /** getOwned 的 404 是纯字符串形态（不走全局错误信封），文案按业务码渲染。 */
     public static class PureNotFound extends RuntimeException {
-        public PureNotFound(String message) {
-            super(message);
+        private final WebSearchCode code;
+
+        public PureNotFound(WebSearchCode code) {
+            super(code.messageKey());
+            this.code = code;
+        }
+
+        WebSearchCode code() {
+            return code;
         }
     }
 
-    private static PureNotFound notFoundPure(String message) {
-        return new PureNotFound(message);
+    private static PureNotFound notFoundPure(WebSearchCode code) {
+        return new PureNotFound(code);
     }
 
     private static long requireTenant() {
@@ -402,14 +411,16 @@ public class WebSearchProviderController {
     // ── 本控制器私有的错误形态（不进全局信封） ──
 
     @ExceptionHandler(PureNotFound.class)
-    public ResponseEntity<?> handlePureNotFound(PureNotFound e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorEnvelope(e.getMessage()));
+    public ResponseEntity<?> handlePureNotFound(PureNotFound e, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(errorEnvelope(StaticErrorRenderer.render(e.code(), request)));
     }
 
     @ExceptionHandler(TenantMissing.class)
-    public ResponseEntity<?> handleTenantMissing() {
+    public ResponseEntity<?> handleTenantMissing(HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(errorEnvelope("unauthorized: workspace context missing"));
+                .body(errorEnvelope(StaticErrorRenderer.render(
+                        WebSearchCode.TENANT_MISSING, request)));
     }
 
     @ExceptionHandler(TestFailure.class)

@@ -77,7 +77,9 @@ public enum WikiCode implements DomainCode {
     /** 400 Wiki feature is not enabled for this knowledge base */
     NOT_ENABLED(1001011027, 400, 1000),
     /** 500 wiki service error */
-    INTERNAL_ERROR(1001011028, 500, 1007);
+    INTERNAL_ERROR(1001011028, 500, 1007),
+    /** 409 Wiki page was modified by someone else */
+    EDIT_CONFLICT(1001011029, 409, 1005);
 
     private final int code;
     private final int httpStatus;

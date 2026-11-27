@@ -10,6 +10,6 @@ import jakarta.validation.constraints.NotBlank;
  * （见 AuthController.validateLoginRequest），不使用 @Valid 默认消息。
  */
 public record LoginRequest(
-        @NotBlank(message = "email: 不能为空") String email,
-        @NotBlank(message = "password: 不能为空") String password) {
+        @NotBlank(message = "email: must not be blank") String email,
+        @NotBlank(message = "password: must not be blank") String password) {
 }

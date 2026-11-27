@@ -18,6 +18,7 @@ import com.ragagent.audit.api.WikiActivityAudit;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.api.WikiCode;
@@ -248,7 +249,8 @@ public class WikiPageController {
     @PutMapping("/pages/{*slug}")
     public ResponseEntity<?> updatePage(@PathVariable("kbId") String kbId,
                                         @PathVariable(value = "slug", required = false) String slugParam,
-                                        @RequestBody(required = false) String rawBody) {
+                                        @RequestBody(required = false) String rawBody,
+                                        HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, true);
 
         String slug = getSlugParam(slugParam);
@@ -260,11 +262,12 @@ public class WikiPageController {
 
         // 以"用户编辑"来源标记覆盖整段读写
         return WikiEditContext.callWith(WikiConstants.EDIT_SOURCE_USER,
-                () -> applyPageUpdate(kbId, slug, req));
+                () -> applyPageUpdate(kbId, slug, req, request));
     }
 
 
-    private ResponseEntity<?> applyPageUpdate(String kbId, String slug, WikiPageUpdateRequest req) {
+    private ResponseEntity<?> applyPageUpdate(String kbId, String slug, WikiPageUpdateRequest req,
+                                              HttpServletRequest request) {
         WikiPage existing;
         try {
             existing = wikiService.getPageBySlug(kbId, slug);
@@ -279,7 +282,7 @@ public class WikiPageController {
             // 键字母序：current_version < error
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("currentVersion", previousVersion);
-            body.put("error", "Wiki page was modified by someone else");
+            body.put("error", StaticErrorRenderer.render(WikiCode.EDIT_CONFLICT, request));
             return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
         }
 

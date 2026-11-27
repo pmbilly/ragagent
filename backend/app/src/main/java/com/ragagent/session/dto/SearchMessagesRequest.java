@@ -11,7 +11,7 @@ import java.util.List;
  * {@code sessionIds} 非空即"只在这些会话里搜"。</p>
  */
 public record SearchMessagesRequest(
-        @NotBlank(message = "query: 不能为空") String query,
+        @NotBlank(message = "query: must not be blank") String query,
         String mode,
         Integer limit,
         List<String> sessionIds) {

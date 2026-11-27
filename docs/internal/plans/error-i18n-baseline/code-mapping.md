@@ -363,6 +363,14 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **未迁移（B13b/c/d）**：`AuthFilter`/`WsAuthService`/`APIKeyAuthChannel`/`APIKeyGateResponses`（认证链）、`RoutePolicyInterceptor` 直写、`FileServeHttp`/`FileProxyService`（文件服务）、SSE 14 条、后台落库 12 条、Validation 自定义 56 处。
 
+## B13b/c/d：非 BizException 出口收官
+
+**B13b 认证/路由/文件服务**：`AuthCode` 追加 18 码（1001003068-085：路径穿越/认证头/API Key 五态/工作区必填与切换/外部用户三态），`ConfigCode` 追加 3 码（角色不足/系统管理员/无路由策略），`StorageCode` 追加 9 码（1001005025-033：文件参数/路径/租户/签名/上下文/资源与文件越权）。`WsAuthService` 与 `AuthFilter` 统一为「请求 Locale + 业务码」写出（单键 `{"error":…}`、`{"code":"TENANT_REQUIRED","error":…}` 双键形态不变）；`ApiKeyAuthResult.Rejected` 改携带码与参数；`APIKeyGateResponses`、`RoutePolicyInterceptor`、`FileServeHttp`/`FileProxyService`/`FileProxyController` 同步。`FileTransport` 412/416 与 `404 page not found` 属 HTTP 协议面，保持原文。
+
+**B13c SSE**：`AgentEngine` 的 EVENT_ERROR 与终态 extra.error 改为「链上有带码异常才 wireText（前缀+渲染），否则保留最外层 message」；`SessionAgentQaService` 的起流前失败用 `StaticErrorRenderer.wireTextEnglish`（该回退无请求 Locale，主链 QaTurnExecutor 仍按请求 Locale）。IM 兜底文案（`ImFormat`）、平台 ACK、OAuth fragment 重定向、provider 原始 ERROR 文本按第三方/协议面排除。
+
+**B13d Validation 与残留扫描**：56 处自定义 `message=` 中文统一为英文固定句式（`不能为空`→`must not be blank`、`必须为正整数`→`must be a positive integer`、枚举型 `必须为 X 或 Y`→`must be X or Y`），`PageParams` 的上下限文案同步；受影响 34 份金片仅替换 details 文本。`KnowledgeParseService` 三处「用户已取消解析」→ `parse cancelled by user`（2 份金片重录）。扫描结果：错误创建上下文（BizException/AppError/错误写出）中文 **0**；剩余中文分桶为内部日志/启动提示、连接器内容模板、IM 兜底、200 测试面板结果载荷（ModelConnectivity/StorageConnectivity/Ollama），均非错误信封出口。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

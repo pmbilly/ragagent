@@ -1,5 +1,6 @@
 package com.ragagent.auth.apikey.controller.filter;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,6 +34,7 @@ public class DenyAPIKeyPrincipalInterceptor implements HandlerInterceptor {
         if (!APIKeyScopeContext.present()) {
             return true;
         }
-        return APIKeyGateResponses.writeForbidden(response, 403, APIKeyGateResponses.API_KEY_DENIED);
+        return APIKeyGateResponses.writeForbidden(request, response, 403,
+                AuthCode.API_KEY_ENDPOINT_DENIED);
     }
 }

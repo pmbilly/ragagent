@@ -1,5 +1,7 @@
 package com.ragagent.framework.web.error;
 
+import com.ragagent.framework.error.AppError;
+import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +23,11 @@ public class StaticErrorRenderer {
     private static volatile ErrorLocaleResolver localeResolver;
 
     public StaticErrorRenderer(ErrorMessageRenderer renderer, ErrorLocaleResolver localeResolver) {
+        install(renderer, localeResolver);
+    }
+
+    /** 测试/非 Spring 入口显式装配。 */
+    public static void install(ErrorMessageRenderer renderer, ErrorLocaleResolver localeResolver) {
         StaticErrorRenderer.renderer = renderer;
         StaticErrorRenderer.localeResolver = localeResolver;
     }
@@ -34,6 +41,39 @@ public class StaticErrorRenderer {
         ErrorLocaleResolver resolver = localeResolver;
         Locale locale = resolver == null ? Locale.US : resolver.resolve(request);
         return r.render(code.code(), locale, args);
+    }
+
+    /** 渲染已带业务码的 AppError（无码异常返回原文）。 */
+    public static String render(AppError error, HttpServletRequest request) {
+        if (error == null) {
+            return "";
+        }
+        if (!error.hasBusinessCode()) {
+            return error.message();
+        }
+        ErrorMessageRenderer r = renderer;
+        if (r == null) {
+            return error.message();
+        }
+        ErrorLocaleResolver resolver = localeResolver;
+        return r.render(error, resolver == null ? Locale.US : resolver.resolve(request));
+    }
+
+    /** SSE/后台出口：带业务码的异常按 en-US 渲染并保留 wire 前缀；无码沿用旧 wireText。 */
+    public static String wireTextEnglish(Throwable err) {
+        for (Throwable t = err; t != null; t = t.getCause()) {
+            if (t instanceof BizException biz && biz.hasBusinessCode()) {
+                ErrorMessageRenderer r = renderer;
+                String message = r == null ? biz.appError().message()
+                        : r.render(biz.appError(), Locale.US);
+                return "error code: " + biz.appError().code() + ", error message: " + message;
+            }
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        return err != null && err.getMessage() != null && !err.getMessage().isEmpty()
+                ? err.getMessage() : BizException.wireText(err);
     }
 
     /** 显式 en-US 渲染（测试/后台诊断用）。 */

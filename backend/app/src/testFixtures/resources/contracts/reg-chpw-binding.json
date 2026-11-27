@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "data": "newPassword: 不能为空\noldPassword: 不能为空",
+  "data": "newPassword: must not be blank\noldPassword: must not be blank",
   "message": "Invalid request parameters"
 }

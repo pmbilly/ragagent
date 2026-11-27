@@ -1,5 +1,7 @@
 package com.ragagent.auth.controller.filter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.TenantRowView;
@@ -7,13 +9,17 @@ import com.ragagent.auth.service.TenantMemberService;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.auth.service.ValidatedToken;
 import com.ragagent.framework.config.TenantProperties;
+import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -32,6 +38,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class WsAuthService {
+
+    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private static final Logger log = LoggerFactory.getLogger(WsAuthService.class);
 
@@ -56,7 +64,7 @@ public class WsAuthService {
     public boolean attachAuthenticatedUser(HttpServletRequest request, HttpServletResponse response,
                                            User user, long jwtTenantId) throws IOException {
         if (user == null) {
-            writeUnauthorized(response, "Unauthorized: invalid or expired token");
+            writeUnauthorized(request, response, AuthCode.INVALID_OR_EXPIRED_TOKEN);
             return false;
         }
         if (jwtTenantId != 0
@@ -107,7 +115,7 @@ public class WsAuthService {
             }
             response.setStatus(409);
             // JSON 键按字母序：code < error
-            writeJson(response, "{\"code\":\"TENANT_REQUIRED\",\"error\":\"Workspace required\"}");
+            writeTaggedError(request, response, 409, "TENANT_REQUIRED", AuthCode.WORKSPACE_REQUIRED);
             return false;
         }
 
@@ -116,7 +124,7 @@ public class WsAuthService {
             tenant = tenantService.getTenantById(target.tenantId());
             if (tenant == null) {
                 log.warn("[auth] tenant lookup failed: tenant={} user={}", target.tenantId(), user.getId());
-                writeUnauthorized(response, "Unauthorized: invalid workspace");
+                writeUnauthorized(request, response, AuthCode.INVALID_WORKSPACE);
                 return false;
             }
         }
@@ -125,7 +133,7 @@ public class WsAuthService {
         if (role == null) {
             // 强制 RBAC 且无任何成员关系 → 403（fail-open 已在 resolveTenantRole 内部处理）
             log.warn("User {} has no active membership in tenant {}", user.getId(), target.tenantId());
-            writePlainError(response, 403, "Forbidden: not a member of the target workspace");
+            writePlainError(request, response, 403, AuthCode.NOT_A_MEMBER);
             return false;
         }
 
@@ -160,19 +168,19 @@ public class WsAuthService {
             // 负数/0/溢出均视为畸形
             if (parsedTenantId <= 0) {
                 log.warn("Invalid X-Tenant-ID header from user={}: \"{}\"", vt.user().getId(), tenantHeader);
-                writePlainError(response, 400, "Invalid X-Tenant-ID header");
+                writePlainError(request, response, 400, AuthCode.INVALID_TENANT_HEADER);
                 return null;
             }
             if (!isTenantAccessible(vt.user(), parsedTenantId)) {
                 log.warn("User {} attempted to access tenant {} without permission",
                         vt.user().getId(), parsedTenantId);
-                writePlainError(response, 403, "Forbidden: insufficient permissions to access target workspace");
+                writePlainError(request, response, 403, AuthCode.TARGET_WORKSPACE_FORBIDDEN);
                 return null;
             }
             TenantRowView targetTenant = tenantService.getTenantById(parsedTenantId);
             if (targetTenant == null) {
                 log.warn("Error getting target tenant by ID: tenantID={}", parsedTenantId);
-                writePlainError(response, 400, "Invalid target workspace ID");
+                writePlainError(request, response, 400, AuthCode.INVALID_TARGET_WORKSPACE);
                 return null;
             }
             log.info("User {} switching to tenant {}", vt.user().getId(), parsedTenantId);
@@ -263,14 +271,28 @@ public class WsAuthService {
 
     // ── 响应写入（契约逐字符锁定，golden 测试比对） ──────────────────────────
 
-    /** 401 响应体：{"error":"Unauthorized: ..."} */
-    static void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
-        writePlainError(response, 401, message);
+    /** 401 响应体：{"error":"Unauthorized: ..."}（按请求 Locale 渲染业务码）。 */
+    static void writeUnauthorized(HttpServletRequest request, HttpServletResponse response,
+                                  AuthCode code, Object... args) throws IOException {
+        writePlainError(request, response, 401, code, args);
     }
 
-    static void writePlainError(HttpServletResponse response, int status, String message) throws IOException {
+    static void writePlainError(HttpServletRequest request, HttpServletResponse response, int status,
+                                AuthCode code, Object... args) throws IOException {
         response.setStatus(status);
-        writeJson(response, "{\"error\":\"" + message + "\"}");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", StaticErrorRenderer.render(code, request, args));
+        writeJson(response, MAPPER.writeValueAsString(body));
+    }
+
+    /** 工作区必填：{"code":"TENANT_REQUIRED","error":"..."}（键按字母序）。 */
+    static void writeTaggedError(HttpServletRequest request, HttpServletResponse response, int status,
+                                 String tag, AuthCode code) throws IOException {
+        response.setStatus(status);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", tag);
+        body.put("error", StaticErrorRenderer.render(code, request));
+        writeJson(response, MAPPER.writeValueAsString(body));
     }
 
     static void writeJson(HttpServletResponse response, String body) throws IOException {

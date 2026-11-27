@@ -2,6 +2,7 @@ package com.ragagent.config.route;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.apikey.controller.filter.APIKeyGateResponses;
 import com.ragagent.config.api.ConfigCode;
 import com.ragagent.framework.config.TenantProperties;
@@ -15,6 +16,7 @@ import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResultMarkers;
 import com.ragagent.framework.web.DeniedAuditorRegistry;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -138,7 +140,8 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         if (authorizer.authorize(APIKeyScopeContext.current(), request.getMethod(), fullPath)) {
             return true;
         }
-        return APIKeyGateResponses.writeForbidden(response, 403, APIKeyGateResponses.SCOPE_FORBIDDEN);
+        return APIKeyGateResponses.writeForbidden(request, response, 403,
+                AuthCode.API_KEY_SCOPE_OPERATION);
     }
 
     /** web（JWT）主体的角色下限判定（原 RbacInterceptor.preHandle 的 web 部分）。 */
@@ -183,9 +186,8 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         response.setStatus(403);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        String message = rule.sysAdminOnly()
-                ? "Forbidden: system administrator required"
-                : "Forbidden: insufficient workspace role";
+        String message = StaticErrorRenderer.render(rule.sysAdminOnly()
+                ? ConfigCode.SYSTEM_ADMIN_REQUIRED : ConfigCode.ROLE_INSUFFICIENT, request);
         if (ApiResultMarkers.isActive(request)) {
             response.getWriter().write(forbiddenEnvelope(message));
             return false;
@@ -225,7 +227,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         response.setStatus(403);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        String message = "Forbidden: no route policy";
+        String message = StaticErrorRenderer.render(ConfigCode.NO_ROUTE_POLICY, request);
         if (ApiResultMarkers.isActive(request)) {
             response.getWriter().write(forbiddenEnvelope(message));
             return false;

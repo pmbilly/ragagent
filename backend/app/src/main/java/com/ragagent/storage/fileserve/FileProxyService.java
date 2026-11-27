@@ -5,7 +5,9 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.ContentTypeByFilename;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.storage.api.FileContentService;
+import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.domain.StoredResource;
 import com.ragagent.storage.service.ResourceCatalogService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -97,14 +99,14 @@ public class FileProxyService implements FileProxyPort {
         }
         Long ctxTenantId = TenantContext.currentTenantId();
         if (ctxTenantId == null || ctxTenantId == 0) {
-            writeErrorJson(response, HttpServletResponse.SC_UNAUTHORIZED,
-                    "unauthorized: workspace context missing");
+            writeErrorJson(request, response, HttpServletResponse.SC_UNAUTHORIZED,
+                    StorageCode.WORKSPACE_CONTEXT_MISSING);
             return;
         }
         TenantStorageView tenant = tenantConfigLookup.storageView(ctxTenantId);
         if (tenant == null) {
-            writeErrorJson(response, HttpServletResponse.SC_UNAUTHORIZED,
-                    "unauthorized: workspace context missing");
+            writeErrorJson(request, response, HttpServletResponse.SC_UNAUTHORIZED,
+                    StorageCode.WORKSPACE_CONTEXT_MISSING);
             return;
         }
 
@@ -120,8 +122,8 @@ public class FileProxyService implements FileProxyPort {
         if (catalogHit.resource() != null) {
             StoredResource resource = catalogHit.resource();
             if (resource.getTenantId() != ctxTenantId) {
-                writeErrorJson(response, HttpServletResponse.SC_FORBIDDEN,
-                        "forbidden: resource not accessible");
+                writeErrorJson(request, response, HttpServletResponse.SC_FORBIDDEN,
+                        StorageCode.RESOURCE_FORBIDDEN);
                 return;
             }
             resolved = catalogHit.physicalPath();
@@ -132,8 +134,8 @@ public class FileProxyService implements FileProxyPort {
             if (tenantError != null) {
                 log.warn("[Router] /files denied cross-tenant or invalid path: tenant_id={} file_path=\"{}\" err={}",
                         ctxTenantId, resolved, tenantError);
-                writeErrorJson(response, HttpServletResponse.SC_FORBIDDEN,
-                        "forbidden: file path not accessible");
+                writeErrorJson(request, response, HttpServletResponse.SC_FORBIDDEN,
+                        StorageCode.FILE_PATH_FORBIDDEN);
                 return;
             }
         }
@@ -169,11 +171,13 @@ public class FileProxyService implements FileProxyPort {
         String sig = trimToEmpty(request.getParameter("sig"));
 
         if (filePath.isEmpty() || tenantIdStr.isEmpty() || expiresStr.isEmpty() || sig.isEmpty()) {
-            writeErrorJson(response, HttpServletResponse.SC_BAD_REQUEST, "missing required parameters");
+            writeErrorJson(request, response, HttpServletResponse.SC_BAD_REQUEST,
+                    StorageCode.FILE_PARAMS_REQUIRED);
             return;
         }
         if (filePath.contains("..")) {
-            writeErrorJson(response, HttpServletResponse.SC_BAD_REQUEST, "invalid file path");
+            writeErrorJson(request, response, HttpServletResponse.SC_BAD_REQUEST,
+                    StorageCode.FILE_PATH_INVALID);
             return;
         }
         long tenantId;
@@ -183,11 +187,13 @@ public class FileProxyService implements FileProxyPort {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException e) {
-            writeErrorJson(response, HttpServletResponse.SC_BAD_REQUEST, "invalid tenant_id");
+            writeErrorJson(request, response, HttpServletResponse.SC_BAD_REQUEST,
+                    StorageCode.INVALID_TENANT_ID);
             return;
         }
         if (!StoragePaths.verifyFileUrlSig(filePath, tenantId, expiresStr, sig)) {
-            writeErrorJson(response, HttpServletResponse.SC_FORBIDDEN, "invalid or expired signature");
+            writeErrorJson(request, response, HttpServletResponse.SC_FORBIDDEN,
+                    StorageCode.INVALID_SIGNATURE);
             return;
         }
         TenantStorageView tenant;
@@ -342,11 +348,12 @@ public class FileProxyService implements FileProxyPort {
         try {
             file = accessResolver.resolveKbFile(kbOwnerTenantId, kbId, reference);
         } catch (FileAccessException e) {
-            fileAccessError(response, e);
+            fileAccessError(request, response, e);
             return;
         } catch (BizException e) {
             // IsAppError 支路：{"error": message}（非全局信封）
-            writeErrorJson(response, e.appError().httpCode(), e.appError().message());
+            FileServeHttp.writeRenderedError(response, e.appError().httpCode(),
+                    StaticErrorRenderer.render(e.appError(), request));
             return;
         }
         serveAuthorizedFile(response, request, file, "KB files");
@@ -367,7 +374,7 @@ public class FileProxyService implements FileProxyPort {
         try {
             file = accessResolver.resolveMessageFile(sessionId, messageId, reference, messages);
         } catch (FileAccessException e) {
-            fileAccessError(response, e);
+            fileAccessError(request, response, e);
             return;
         }
         serveAuthorizedFile(response, request, file, "message files");
@@ -408,14 +415,14 @@ public class FileProxyService implements FileProxyPort {
     }
 
     /** 授权三态的响应映射；true=已写响应。 */
-    public static boolean fileAccessError(HttpServletResponse response, FileAccessException e)
-            throws IOException {
+    public static boolean fileAccessError(HttpServletRequest request, HttpServletResponse response,
+                                          FileAccessException e) throws IOException {
         switch (e.kind()) {
             case NOT_FOUND -> plainStatus(response, HttpServletResponse.SC_NOT_FOUND);
-            case UNAUTHORIZED -> writeErrorJson(response, HttpServletResponse.SC_UNAUTHORIZED,
-                    "unauthorized: workspace context missing");
-            case FORBIDDEN -> writeErrorJson(response, HttpServletResponse.SC_FORBIDDEN,
-                    "forbidden: file not accessible from this resource");
+            case UNAUTHORIZED -> writeErrorJson(request, response, HttpServletResponse.SC_UNAUTHORIZED,
+                    StorageCode.WORKSPACE_CONTEXT_MISSING);
+            case FORBIDDEN -> writeErrorJson(request, response, HttpServletResponse.SC_FORBIDDEN,
+                    StorageCode.FILE_FORBIDDEN);
         }
         return true;
     }
@@ -441,9 +448,10 @@ public class FileProxyService implements FileProxyPort {
     }
 
     /** 错误信封：{@code {"error": msg}}。 */
-    public static void writeErrorJson(HttpServletResponse response, int status, String message)
+    public static void writeErrorJson(HttpServletRequest request, HttpServletResponse response,
+                                      int status, StorageCode code, Object... args)
             throws IOException {
-        FileServeHttp.writeErrorJson(response, status, message);
+        FileServeHttp.writeErrorJson(request, response, status, code, args);
     }
 
     /**

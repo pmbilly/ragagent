@@ -6,7 +6,7 @@ import java.util.List;
 /** FAQ 条目载荷（落库与跨任务传递共用）。 */
 public record FaqEntryPayload(
         Long id,
-        @NotBlank(message = "standardQuestion: 不能为空")
+        @NotBlank(message = "standardQuestion: must not be blank")
         String standardQuestion,
         List<String> similarQuestions,
         List<String> negativeQuestions,

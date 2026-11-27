@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "data": "revision: 不能为空",
+  "data": "revision: must not be blank",
   "message": "Invalid request parameters"
 }

@@ -146,7 +146,45 @@ public enum AuthCode implements DomainCode {
     /** 500 Failed to load workspace */
     AUTH_PRINCIPAL_WS_LOAD_FAILED(1001003066, 500, 1007),
     /** 400 Invalid request data */
-    AUTH_PRINCIPAL_PARAMS_INVALID(1001003067, 400, 1010);
+    AUTH_PRINCIPAL_PARAMS_INVALID(1001003067, 400, 1010),
+    // ── 过滤器/认证链直写面（B13b） ──
+
+    /** 400 invalid request path */
+    INVALID_REQUEST_PATH(1001003068, 400, 1000),
+    /** 401 Unauthorized: missing authentication */
+    MISSING_AUTHENTICATION(1001003069, 401, 1001),
+    /** 401 Unauthorized: invalid or expired token */
+    INVALID_OR_EXPIRED_TOKEN(1001003070, 401, 1001),
+    /** 401 Unauthorized: invalid API key */
+    INVALID_API_KEY(1001003071, 401, 1001),
+    /** 401 Unauthorized: invalid API key scope */
+    INVALID_API_KEY_SCOPE(1001003072, 401, 1001),
+    /** 409 Workspace required: platform API keys must send X-Tenant-ID */
+    API_KEY_WORKSPACE_REQUIRED(1001003073, 409, 1005),
+    /** 400 Invalid X-Tenant-ID header */
+    INVALID_TENANT_HEADER(1001003074, 400, 1000),
+    /** 403 Forbidden: workspace API key cannot switch workspaces */
+    API_KEY_WORKSPACE_SWITCH(1001003075, 403, 1002),
+    /** 401 Unauthorized: invalid workspace */
+    INVALID_WORKSPACE(1001003076, 401, 1001),
+    /** 403 Forbidden: not a member of the target workspace */
+    NOT_A_MEMBER(1001003077, 403, 1002),
+    /** 403 Forbidden: insufficient permissions to access target workspace */
+    TARGET_WORKSPACE_FORBIDDEN(1001003078, 403, 1002),
+    /** 400 Invalid target workspace ID */
+    INVALID_TARGET_WORKSPACE(1001003079, 400, 1000),
+    /** 409 Workspace required */
+    WORKSPACE_REQUIRED(1001003080, 409, 1005),
+    /** 403 Forbidden: API key scope does not allow this operation */
+    API_KEY_SCOPE_OPERATION(1001003081, 403, 1002),
+    /** 403 Forbidden: API keys cannot access this endpoint */
+    API_KEY_ENDPOINT_DENIED(1001003082, 403, 1002),
+    /** 401 Unauthorized: missing external user id header */
+    MISSING_EXTERNAL_USER_ID(1001003083, 401, 1001),
+    /** 401 Unauthorized: invalid external user id */
+    INVALID_EXTERNAL_USER_ID(1001003084, 401, 1001),
+    /** 401 Unauthorized: invalid external user token */
+    INVALID_EXTERNAL_USER_TOKEN(1001003085, 401, 1001);
 
     private final int code;
     private final int httpStatus;

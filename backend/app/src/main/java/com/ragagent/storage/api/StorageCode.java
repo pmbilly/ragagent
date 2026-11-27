@@ -72,7 +72,28 @@ public enum StorageCode implements DomainCode {
     /** 400 invalid request body */
     ENGINE_CHECK_BODY_INVALID(1001005023, 400, 1000),
     /** 403 storage engine is disabled */
-    ENGINE_DISABLED(1001005024, 403, 1002);
+    ENGINE_DISABLED(1001005024, 403, 1002),
+
+    // ── 文件服务直写面（B13b） ──
+
+    /** 400 missing required parameter: file_path */
+    FILE_PARAM_REQUIRED(1001005025, 400, 1000),
+    /** 400 invalid file path */
+    FILE_PATH_INVALID(1001005026, 400, 1000),
+    /** 400 missing required parameters */
+    FILE_PARAMS_REQUIRED(1001005027, 400, 1000),
+    /** 400 invalid tenant_id */
+    INVALID_TENANT_ID(1001005028, 400, 1000),
+    /** 403 invalid or expired signature */
+    INVALID_SIGNATURE(1001005029, 403, 1002),
+    /** 401 unauthorized: workspace context missing */
+    WORKSPACE_CONTEXT_MISSING(1001005030, 401, 1001),
+    /** 403 forbidden: resource not accessible */
+    RESOURCE_FORBIDDEN(1001005031, 403, 1002),
+    /** 403 forbidden: file path not accessible */
+    FILE_PATH_FORBIDDEN(1001005032, 403, 1002),
+    /** 403 forbidden: file not accessible from this resource */
+    FILE_FORBIDDEN(1001005033, 403, 1002);
 
     private final int code;
     private final int httpStatus;

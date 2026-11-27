@@ -8,11 +8,11 @@ import jakarta.validation.constraints.Min;
  * 越界值由校验异常处理统一转 400「分页参数不合法」。
  */
 public record PageParams(
-        @Min(value = 1, message = "必须为正整数")
-        @Max(value = 100000, message = "超出上限")
+        @Min(value = 1, message = "must be a positive integer")
+        @Max(value = 100000, message = "exceeds the maximum")
         Integer page,
-        @Min(value = 1, message = "必须为正整数")
-        @Max(value = 100, message = "必须为 1-100 的整数")
+        @Min(value = 1, message = "must be a positive integer")
+        @Max(value = 100, message = "must be an integer between 1 and 100")
         Integer page_size) {
 
     public int pageOrDefault() {

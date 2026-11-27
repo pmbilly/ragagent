@@ -1,5 +1,5 @@
 {
   "code": 1000,
   "message": "Invalid request parameters",
-  "data": "mode: 必须为 reuse_vectors 或 reparse"
+  "data": "mode: must be reuse_vectors or reparse"
 }

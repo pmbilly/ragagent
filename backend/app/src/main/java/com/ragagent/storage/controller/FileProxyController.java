@@ -4,6 +4,7 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.fileserve.FileProxyService;
 import com.ragagent.storage.fileserve.FileServeHttp;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -84,12 +85,14 @@ public class FileProxyController {
         // tenant 从请求上下文取（Auth 已装入），缺失 → 401
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            FileProxyService.writeErrorJson(response, 401, "unauthorized: workspace context missing");
+            FileProxyService.writeErrorJson(request, response, 401,
+                    StorageCode.WORKSPACE_CONTEXT_MISSING);
             return;
         }
         TenantStorageView tenant = tenantConfigLookup.storageView(tenantId);
         if (tenant == null) {
-            FileProxyService.writeErrorJson(response, 401, "unauthorized: workspace context missing");
+            FileProxyService.writeErrorJson(request, response, 401,
+                    StorageCode.WORKSPACE_CONTEXT_MISSING);
             return;
         }
         proxy.presignedPreview(request, response, tenant);

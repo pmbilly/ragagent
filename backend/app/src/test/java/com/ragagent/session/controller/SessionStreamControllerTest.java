@@ -52,6 +52,22 @@ import org.springframework.mock.web.MockHttpServletResponse;
  */
 class SessionStreamControllerTest {
 
+    @org.junit.jupiter.api.BeforeAll
+    static void installRenderer() {
+        com.ragagent.framework.error.CodeCache.register(
+                com.ragagent.session.api.SessionCode.class,
+                com.ragagent.session.api.SessionCode.values());
+        com.ragagent.framework.error.ErrorResponseCodeMapper.registerAll(
+                com.ragagent.session.api.SessionCode.values(),
+                c -> ((com.ragagent.session.api.SessionCode) c).legacyResponseCode());
+        com.ragagent.framework.error.CodeCache.register(
+                com.ragagent.framework.error.FrameworkCode.class,
+                com.ragagent.framework.error.FrameworkCode.values());
+        com.ragagent.framework.web.error.StaticErrorRenderer.install(
+                com.ragagent.fixtures.ErrorHandlerTestFixtures.renderer(),
+                new com.ragagent.framework.web.error.ErrorLocaleResolver());
+    }
+
     private static final String SESSION_ID = "sess-1";
     private static final String MESSAGE_ID = "msg-1";
     private static final String REQUEST_ID = "req-1";
@@ -168,7 +184,9 @@ class SessionStreamControllerTest {
     /** 直调控制器（不走异步管线）：入参/前置校验仍在请求线程同步抛 BizException。 */
     private void invokeDirect(String messageId, String resourceUrls) {
         try {
-            controller.continueStream(SESSION_ID, messageId, resourceUrls, new MockHttpServletResponse());
+            controller.continueStream(SESSION_ID, messageId, resourceUrls,
+                    new org.springframework.mock.web.MockHttpServletRequest(),
+                    new MockHttpServletResponse());
         } catch (java.io.IOException e) {
             throw new IllegalStateException(e);
         }
@@ -355,7 +373,8 @@ class SessionStreamControllerTest {
     void handWrittenEnvelopeIsKeySorted() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        SessionStreamController.writeJsonError(response, 404, "Incomplete message not found");
+        SessionStreamController.writeJsonError(new org.springframework.mock.web.MockHttpServletRequest(),
+                response, 404, com.ragagent.session.api.SessionCode.INCOMPLETE_MESSAGE_NOT_FOUND);
 
         assertThat(response.getStatus()).isEqualTo(404);
         assertThat(response.getContentType()).isEqualTo("application/json; charset=utf-8");

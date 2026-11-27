@@ -70,7 +70,9 @@ public enum WebSearchCode implements DomainCode {
     /** 400 field 'provider' is required */
     PROVIDER_FIELD_REQUIRED(1001008023, 400, 1000),
     /** 400 field 'name' is required\nfield 'provider' is required */
-    NAME_AND_PROVIDER_REQUIRED(1001008024, 400, 1000);
+    NAME_AND_PROVIDER_REQUIRED(1001008024, 400, 1000),
+    /** 401 unauthorized: workspace context missing */
+    TENANT_MISSING(1001008026, 401, 1001);
 
     private final int code;
     private final int httpStatus;

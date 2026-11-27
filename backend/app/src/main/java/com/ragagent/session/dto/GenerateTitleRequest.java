@@ -14,5 +14,5 @@ import java.util.List;
  * 为一个"把消息喂给标题模型"的动作再定义一套镜像 DTO 只会带来漂移风险。</p>
  */
 public record GenerateTitleRequest(
-        @NotNull(message = "messages: 不能为空") List<Message> messages) {
+        @NotNull(message = "messages: must not be blank") List<Message> messages) {
 }

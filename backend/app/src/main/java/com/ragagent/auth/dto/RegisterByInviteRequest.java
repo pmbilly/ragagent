@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotBlank;
  * 校验：token required；email required,email；username required；password required,min=6。
  */
 public record RegisterByInviteRequest(
-        @NotBlank(message = "token: 不能为空") String token,
-        @NotBlank(message = "email: 不能为空") String email,
-        @NotBlank(message = "username: 不能为空") String username,
-        @NotBlank(message = "password: 不能为空") String password) {
+        @NotBlank(message = "token: must not be blank") String token,
+        @NotBlank(message = "email: must not be blank") String email,
+        @NotBlank(message = "username: must not be blank") String username,
+        @NotBlank(message = "password: must not be blank") String password) {
 }

@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "data": "email: 不能为空\npassword: 不能为空\ntoken: 不能为空\nusername: 不能为空",
+  "data": "email: must not be blank\npassword: must not be blank\ntoken: must not be blank\nusername: must not be blank",
   "message": "Invalid request parameters"
 }

@@ -1,5 +1,6 @@
 package com.ragagent.auth.apikey.controller.filter;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.apikey.TenantAPIKeyNotFoundException;
 import com.ragagent.auth.apikey.controller.filter.ApiKeyAuthResult.Passed;
 import com.ragagent.auth.apikey.controller.filter.ApiKeyAuthResult.Rejected;
@@ -72,7 +73,7 @@ public class APIKeyAuthChannel {
             key = apiKeyService.authenticate(request.apiKeyHeader());
         } catch (TenantAPIKeyNotFoundException e) {
             // 不存在 / 已撤销 / 已过期 → 同一个响应（刻意的信息隐藏）
-            return new Rejected(401, "{\"error\":\"Unauthorized: invalid API key\"}");
+            return Rejected.of(401, AuthCode.INVALID_API_KEY);
         }
 
         if (key.isPlatform()) {
@@ -80,14 +81,13 @@ public class APIKeyAuthChannel {
             if (tenantHeader.isEmpty()) {
                 if (!isPlatformTenantOptionalApi(request.requestUri(), request.method())) {
                     // JSON 键按字母序：code < error
-                    return new Rejected(409, "{\"code\":\"TENANT_REQUIRED\","
-                            + "\"error\":\"Workspace required: platform API keys must send X-Tenant-ID\"}");
+                    return Rejected.tagged(409, AuthCode.API_KEY_WORKSPACE_REQUIRED);
                 }
                 attachPlatformKey(key);
             } else {
                 long targetTenantId = parseTenantHeader(tenantHeader);
                 if (targetTenantId <= 0) {
-                    return new Rejected(400, "{\"error\":\"Invalid X-Tenant-ID header\"}");
+                    return Rejected.of(400, AuthCode.INVALID_TENANT_HEADER);
                 }
                 ApiKeyAuthResult attachResult = attachTenantKey(request, targetTenantId, key);
                 if (attachResult instanceof Rejected) {
@@ -97,17 +97,16 @@ public class APIKeyAuthChannel {
         } else {
             long tenantId = key.tenantIdValue();
             if (tenantId == 0L) {
-                return new Rejected(401, "{\"error\":\"Unauthorized: invalid API key scope\"}");
+                return Rejected.of(401, AuthCode.INVALID_API_KEY_SCOPE);
             }
             String tenantHeader = trimToEmpty(request.tenantIdHeader());
             if (!tenantHeader.isEmpty()) {
                 long requestedTenantId = parseTenantHeader(tenantHeader);
                 if (requestedTenantId <= 0) {
-                    return new Rejected(400, "{\"error\":\"Invalid X-Tenant-ID header\"}");
+                    return Rejected.of(400, AuthCode.INVALID_TENANT_HEADER);
                 }
                 if (requestedTenantId != tenantId) {
-                    return new Rejected(403,
-                            "{\"error\":\"Forbidden: workspace API key cannot switch workspaces\"}");
+                    return Rejected.of(403, AuthCode.API_KEY_WORKSPACE_SWITCH);
                 }
             }
             ApiKeyAuthResult attachResult = attachTenantKey(request, tenantId, key);
@@ -143,7 +142,7 @@ public class APIKeyAuthChannel {
                                        long tenantId, TenantAPIKey key) {
         if (!tenantService.exists(tenantId)) {
             // 统一 401 invalid API key（不泄露"租户不存在"）
-            return new Rejected(401, "{\"error\":\"Unauthorized: invalid API key\"}");
+            return Rejected.of(401, AuthCode.INVALID_API_KEY);
         }
 
         // 租户首位用户（created_at 最早）；无行时回退合成用户 system-<tenantId>，DB 异常不吞、直接上抛。
@@ -160,9 +159,8 @@ public class APIKeyAuthChannel {
             // 按租户 API principal 模式解析主体；配置缺失/tenant 模式回落 api_tenant/<tenantId>。
             ApiPrincipalResolutionOut resolution = resolveApiPrincipal(tenantId,
                     tenantService.apiPrincipalConfig(tenantId), request);
-            if (resolution.error() != null) {
-                return new Rejected(401,
-                        "{\"error\":\"" + resolution.error() + "\"}");
+            if (resolution.code() != null) {
+                return Rejected.of(401, resolution.code());
             }
             principalType = resolution.principalType();
             principalId = resolution.principalId();
@@ -183,7 +181,7 @@ public class APIKeyAuthChannel {
 
     /** {@link #resolveApiPrincipal} 的返回（principal 或 401 文案）。 */
     private record ApiPrincipalResolutionOut(String principalType, String principalId,
-            String error) {}
+            AuthCode code) {}
 
     private ApiPrincipalResolutionOut resolveApiPrincipal(long tenantId,
             APIPrincipalConfig cfg, ApiKeyAuthRequest request) {
@@ -200,13 +198,13 @@ public class APIKeyAuthChannel {
                 if (externalUserId.isEmpty()) {
                     if (cfg.requireDirectHeader) {
                         return new ApiPrincipalResolutionOut(null, null,
-                                "Unauthorized: missing external user id header");
+                                AuthCode.MISSING_EXTERNAL_USER_ID);
                     }
                     return fallbackTenant(tenantId);
                 }
                 if (!isValidExternalUserId(externalUserId)) {
                     return new ApiPrincipalResolutionOut(null, null,
-                            "Unauthorized: invalid external user id");
+                            AuthCode.INVALID_EXTERNAL_USER_ID);
                 }
                 return new ApiPrincipalResolutionOut(TenantContext.PrincipalTypes.API_EXTERNAL_USER,
                         tenantId + ":" + externalUserId, null);
@@ -217,7 +215,7 @@ public class APIKeyAuthChannel {
                         cfg.hmacSecret == null ? "" : cfg.hmacSecret);
                 if (sub == null) {
                     return new ApiPrincipalResolutionOut(null, null,
-                            "Unauthorized: invalid external user token");
+                            AuthCode.INVALID_EXTERNAL_USER_TOKEN);
                 }
                 return new ApiPrincipalResolutionOut(TenantContext.PrincipalTypes.API_EXTERNAL_USER,
                         tenantId + ":" + sub, null);

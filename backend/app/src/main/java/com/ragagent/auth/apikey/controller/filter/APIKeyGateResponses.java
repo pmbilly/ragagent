@@ -1,7 +1,10 @@
 package com.ragagent.auth.apikey.controller.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -20,19 +23,14 @@ public final class APIKeyGateResponses {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    /** gate / file-serve 的 403 文案。 */
-    public static final String SCOPE_FORBIDDEN = "Forbidden: API key scope does not allow this operation";
-
-    /** DenyAPIKeyPrincipal 的 403 文案。 */
-    static final String API_KEY_DENIED = "Forbidden: API keys cannot access this endpoint";
-
     private APIKeyGateResponses() {
     }
 
     /** 写 403 + 纯字符串 error 信封，返回 false 便于 {@code return writeForbidden(...);}。 */
-    public static boolean writeForbidden(HttpServletResponse response, int status, String message) throws IOException {
+    public static boolean writeForbidden(HttpServletRequest request, HttpServletResponse response,
+                                         int status, AuthCode code) throws IOException {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("error", message);
+        body.put("error", StaticErrorRenderer.render(code, request));
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

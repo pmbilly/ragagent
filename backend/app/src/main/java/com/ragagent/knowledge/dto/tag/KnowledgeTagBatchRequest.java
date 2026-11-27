@@ -6,7 +6,7 @@ import java.util.Map;
 
 /** 标签批量更新请求：{@code updates} = 标签名 → 文档 ID 列表。 */
 public record KnowledgeTagBatchRequest(
-        @NotEmpty(message = "updates: 不能为空")
+        @NotEmpty(message = "updates: must not be blank")
         Map<String, List<String>> updates,
         String kbId) {
 }

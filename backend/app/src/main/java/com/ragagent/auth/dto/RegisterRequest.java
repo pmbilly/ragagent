@@ -10,7 +10,7 @@ import jakarta.validation.constraints.NotBlank;
  * username required,min=2,max=50；email required,email；password required,min=6。
  */
 public record RegisterRequest(
-        @NotBlank(message = "username: 不能为空") String username,
-        @NotBlank(message = "email: 不能为空") String email,
-        @NotBlank(message = "password: 不能为空") String password) {
+        @NotBlank(message = "username: must not be blank") String username,
+        @NotBlank(message = "email: must not be blank") String email,
+        @NotBlank(message = "password: must not be blank") String password) {
 }

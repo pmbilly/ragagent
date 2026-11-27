@@ -5,10 +5,15 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.apikey.domain.TenantAPIKey;
 import com.ragagent.auth.apikey.service.TenantAPIKeyService;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.auth.service.UserService;
+import com.ragagent.fixtures.ErrorHandlerTestFixtures;
+import com.ragagent.framework.error.CodeCache;
+import com.ragagent.framework.error.ErrorResponseCodeMapper;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.APIPrincipalConfig;
 import com.ragagent.framework.tenant.TenantContext;
@@ -30,6 +35,16 @@ import org.springframework.mock.web.MockHttpServletResponse;
  * 401 文案、首位用户身份、JWT 校验链（aud/exp/TTL/nbf/tenant_id/sub）。
  */
 class APIKeyAuthChannelPrincipalTest {
+
+    @org.junit.jupiter.api.BeforeAll
+    static void registerCodes() {
+        CodeCache.register(AuthCode.class, AuthCode.values());
+        ErrorResponseCodeMapper.registerAll(AuthCode.values(),
+                c -> ((AuthCode) c).legacyResponseCode());
+        CodeCache.register(FrameworkCode.class, FrameworkCode.values());
+        ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
+                c -> ((FrameworkCode) c).legacyResponseCode());
+    }
 
     private static final long TENANT = 10002L;
     private static final String SECRET = "unit-test-hmac-secret";
@@ -250,8 +265,16 @@ class APIKeyAuthChannelPrincipalTest {
             response.setStatus(rejected.status());
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
+            String message = ErrorHandlerTestFixtures.renderer()
+                    .render(rejected.code().code(), java.util.Locale.US, rejected.args());
+            java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+            if (rejected.taggedCode()) {
+                body.put("code", "TENANT_REQUIRED");
+            }
+            body.put("error", message);
             try {
-                response.getWriter().write(rejected.jsonBody());
+                response.getWriter().write(new com.fasterxml.jackson.databind.ObjectMapper()
+                        .writeValueAsString(body));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

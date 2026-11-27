@@ -2,6 +2,8 @@ package com.ragagent.storage.fileserve;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
+import com.ragagent.storage.api.StorageCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -69,11 +71,20 @@ public final class FileServeHttp {
         }
     }
 
-    /** 错误信封：{@code {"error": msg}}。 */
-    public static void writeErrorJson(HttpServletResponse response, int status, String message)
+    /** 错误信封：{@code {"error": msg}}（按请求 Locale 渲染业务码）。 */
+    public static void writeErrorJson(HttpServletRequest request, HttpServletResponse response,
+                                      int status, StorageCode code, Object... args)
             throws IOException {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("error", message);
+        body.put("error", StaticErrorRenderer.render(code, request, args));
+        writeJson(response, status, body);
+    }
+
+    /** 已渲染文案的错误信封（内部诊断/上游原文直出出口）。 */
+    public static void writeRenderedError(HttpServletResponse response, int status, String message)
+            throws IOException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", message == null ? "" : message);
         writeJson(response, status, body);
     }
 
@@ -98,12 +109,12 @@ public final class FileServeHttp {
             throws IOException {
         String filePath = trimToEmpty(request.getParameter("file_path"));
         if (filePath.isEmpty()) {
-            writeErrorJson(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "missing required parameter: file_path");
+            writeErrorJson(request, response, HttpServletResponse.SC_BAD_REQUEST,
+                    StorageCode.FILE_PARAM_REQUIRED);
             return null;
         }
         if (filePath.contains("..")) {
-            writeErrorJson(response, HttpServletResponse.SC_BAD_REQUEST, "invalid file path");
+            writeErrorJson(request, response, HttpServletResponse.SC_BAD_REQUEST, StorageCode.FILE_PATH_INVALID);
             return null;
         }
         return filePath;

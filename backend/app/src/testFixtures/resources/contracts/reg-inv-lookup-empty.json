@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "data": "token: 不能为空",
+  "data": "token: must not be blank",
   "message": "Invalid request parameters"
 }

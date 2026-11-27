@@ -13,6 +13,19 @@ public final class ErrorTexts {
     private ErrorTexts() {
     }
 
+    /** 链上是否有带业务码的异常（决定是否走渲染后的 wire 文案）。 */
+    public static boolean hasBusinessCode(Throwable err) {
+        for (Throwable t = err; t != null; t = t.getCause()) {
+            if (t instanceof BizException biz && biz.hasBusinessCode()) {
+                return true;
+            }
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        return false;
+    }
+
     public static String wireText(Throwable err, ErrorMessageRenderer renderer) {
         if (renderer == null) {
             return BizException.wireText(err);

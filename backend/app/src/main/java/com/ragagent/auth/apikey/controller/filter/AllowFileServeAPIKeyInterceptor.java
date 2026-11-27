@@ -1,5 +1,6 @@
 package com.ragagent.auth.apikey.controller.filter;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.framework.tenant.APIKeyCapability;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
@@ -38,6 +39,7 @@ public class AllowFileServeAPIKeyInterceptor implements HandlerInterceptor {
                     && scope.hasCapability(APIKeyCapability.RETRIEVE))) {
             return true;
         }
-        return APIKeyGateResponses.writeForbidden(response, 403, APIKeyGateResponses.SCOPE_FORBIDDEN);
+        return APIKeyGateResponses.writeForbidden(request, response, 403,
+                AuthCode.API_KEY_SCOPE_OPERATION);
     }
 }

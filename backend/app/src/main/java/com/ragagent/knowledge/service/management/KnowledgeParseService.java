@@ -108,9 +108,9 @@ public class KnowledgeParseService {
             }
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        documentParser.markCancelled(existing.getId(), now, "用户已取消解析");
+        documentParser.markCancelled(existing.getId(), now, "parse cancelled by user");
         existing.setParseStatus(Knowledge.PARSE_CANCELLED);
-        existing.setErrorMessage("用户已取消解析");
+        existing.setErrorMessage("parse cancelled by user");
         existing.setPendingSubtasksCount(0);
         existing.setUpdatedAt(now);
         // 取消时收口进度 span：LatestAttempt → AbortAttempt（平扫非终态子 span +
@@ -118,7 +118,7 @@ public class KnowledgeParseService {
         int spanAttempt = spanTracker.latestAttempt(existing.getId());
         if (spanAttempt > 0) {
             spanTracker.abortAttempt(existing.getId(), spanAttempt,
-                    "USER_CANCELLED", "用户已取消解析", "用户已取消解析");
+                    "USER_CANCELLED", "parse cancelled by user", "parse cancelled by user");
         }
         return existing;
     }
