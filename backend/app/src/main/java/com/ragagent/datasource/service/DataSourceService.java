@@ -3,6 +3,7 @@ package com.ragagent.datasource.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditOutcome;
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.DataSourceConstants;
@@ -166,10 +167,10 @@ public class DataSourceService implements DataSourceSyncHandler {
     KnowledgeBaseRowView requireOwnedKnowledgeBase(String kbId, Long tenantId) {
         KnowledgeBaseRowView kb = knowledge.findKnowledgeBase(kbId);
         if (kb == null) {
-            throw new DataSourceException(ERR_KNOWLEDGE_BASE_NOT_FOUND);
+            throw new DataSourceException(ERR_KNOWLEDGE_BASE_NOT_FOUND, DataSourceCode.KB_NOT_FOUND);
         }
         if (!Objects.equals(kb.getTenantId(), tenantId)) {
-            throw new DataSourceException(ERR_KNOWLEDGE_BASE_NOT_FOUND);
+            throw new DataSourceException(ERR_KNOWLEDGE_BASE_NOT_FOUND, DataSourceCode.KB_NOT_FOUND);
         }
         return kb;
     }
@@ -188,7 +189,7 @@ public class DataSourceService implements DataSourceSyncHandler {
      */
     public DataSource createDataSource(DataSource ds) {
         if (ds == null) {
-            throw new DataSourceException(ERR_DATA_SOURCE_INVALID);
+            throw new DataSourceException(ERR_DATA_SOURCE_INVALID, DataSourceCode.CONFIGURATION_INVALID);
         }
         requireOwnedKnowledgeBase(ds.getKnowledgeBaseId(), ds.getTenantId());
         connectorRegistry.get(ds.getType());
@@ -274,7 +275,7 @@ public class DataSourceService implements DataSourceSyncHandler {
      */
     public DataSource updateDataSource(DataSource ds) {
         if (ds == null || ds.getId() == null || ds.getId().isEmpty()) {
-            throw new DataSourceException(ERR_DATA_SOURCE_INVALID);
+            throw new DataSourceException(ERR_DATA_SOURCE_INVALID, DataSourceCode.CONFIGURATION_INVALID);
         }
         DataSource existing = dsRepo.findById(ds.getId());
 
@@ -282,14 +283,14 @@ public class DataSourceService implements DataSourceSyncHandler {
             ds.setKnowledgeBaseId(existing.getKnowledgeBaseId());
         }
         if (!Objects.equals(ds.getKnowledgeBaseId(), existing.getKnowledgeBaseId())) {
-            throw new DataSourceException(ERR_KB_CHANGE_FORBIDDEN);
+            throw new DataSourceException(ERR_KB_CHANGE_FORBIDDEN, DataSourceCode.KB_CHANGE_FORBIDDEN);
         }
 
         if (ds.getTenantId() == null || ds.getTenantId() == 0L) {
             ds.setTenantId(existing.getTenantId());
         }
         if (!Objects.equals(ds.getTenantId(), existing.getTenantId())) {
-            throw new DataSourceException(ERR_DATA_SOURCE_INVALID);
+            throw new DataSourceException(ERR_DATA_SOURCE_INVALID, DataSourceCode.CONFIGURATION_INVALID);
         }
 
         DataSourceConfig mergedCfg = null;
@@ -356,7 +357,7 @@ public class DataSourceService implements DataSourceSyncHandler {
      */
     public DataSource updateDataSourceCredentials(String id, Map<String, Object> credentials) {
         if (id == null || id.isEmpty()) {
-            throw new DataSourceException(ERR_DATA_SOURCE_INVALID);
+            throw new DataSourceException(ERR_DATA_SOURCE_INVALID, DataSourceCode.CONFIGURATION_INVALID);
         }
         DataSource existing = dsRepo.findById(id);
         DataSourceConfig parsed = existing.parseConfig();
@@ -388,7 +389,7 @@ public class DataSourceService implements DataSourceSyncHandler {
      */
     public void clearDataSourceCredentials(String id) {
         if (id == null || id.isEmpty()) {
-            throw new DataSourceException(ERR_DATA_SOURCE_INVALID);
+            throw new DataSourceException(ERR_DATA_SOURCE_INVALID, DataSourceCode.CONFIGURATION_INVALID);
         }
         DataSource existing = dsRepo.findById(id);
         DataSourceConfig parsed = existing.parseConfig();
@@ -546,7 +547,7 @@ public class DataSourceService implements DataSourceSyncHandler {
         if (!DataSourceConstants.DATA_SOURCE_STATUS_ACTIVE.equals(status)
                 && !DataSourceConstants.DATA_SOURCE_STATUS_ERROR.equals(status)
                 && !DataSourceConstants.DATA_SOURCE_STATUS_PAUSED.equals(status)) {
-            throw new DataSourceException(ERR_DATA_SOURCE_NOT_ACTIVE);
+            throw new DataSourceException(ERR_DATA_SOURCE_NOT_ACTIVE, DataSourceCode.NOT_ACTIVE);
         }
 
         SyncLog syncLog = new SyncLog();

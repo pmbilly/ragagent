@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService.LoginResult;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService.QRCodeResult;
@@ -70,13 +71,13 @@ class ImChannelWechatQrcodeTest {
         stub.failQr = true;
         BizException e = assertThrows(BizException.class, controller::wechatQrcode);
         assertEquals(500, e.appError().httpCode());
-        assertEquals("failed to generate QR code: boom", e.appError().message());
+        assertEquals(ChannelCode.QRCODE_GENERATE_FAILED.code(), e.appError().businessCode());
 
         // bean 缺位 → 保留接缝文案
         ImChannelController bare = new ImChannelController(null);
         BizException seam = assertThrows(BizException.class, bare::wechatQrcode);
         assertEquals(500, seam.appError().httpCode());
-        assertTrue(seam.appError().message().startsWith("failed to generate QR code: "));
+        assertEquals(ChannelCode.QRCODE_GENERATE_UNWIRED.code(), seam.appError().businessCode());
     }
 
     @Test
@@ -106,7 +107,7 @@ class ImChannelWechatQrcodeTest {
         BizException bad = assertThrows(BizException.class,
                 () -> controller.wechatQrcodeStatus("{}"));
         assertEquals(400, bad.appError().httpCode());
-        assertEquals("qrcode is required", bad.appError().message());
+        assertEquals(ChannelCode.QRCODE_REQUIRED.code(), bad.appError().businessCode());
         assertEquals(400, assertThrows(BizException.class,
                 () -> controller.wechatQrcodeStatus(null)).appError().httpCode());
 
@@ -115,7 +116,7 @@ class ImChannelWechatQrcodeTest {
         BizException failed = assertThrows(BizException.class,
                 () -> controller.wechatQrcodeStatus("{\"qrcode\":\"q-1\"}"));
         assertEquals(500, failed.appError().httpCode());
-        assertEquals("failed to check QR code status", failed.appError().message());
+        assertEquals(ChannelCode.QRCODE_STATUS_FAILED.code(), failed.appError().businessCode());
 
         // bean 缺位 → 接缝文案（同一文案）
         ImChannelController bare = new ImChannelController(null);

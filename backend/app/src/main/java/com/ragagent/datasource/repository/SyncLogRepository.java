@@ -1,6 +1,7 @@
 package com.ragagent.datasource.repository;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.domain.DataSourceConstants;
 import com.ragagent.datasource.domain.DataSourceException;
 import com.ragagent.datasource.domain.SyncLog;
@@ -217,7 +218,8 @@ public class SyncLogRepository {
         }
         SyncLog log = mapper.selectByIdOrNull(id);
         if (log == null) {
-            throw new DataSourceException.NotFoundException("sync log not found");
+            throw new DataSourceException.NotFoundException("sync log not found",
+                    DataSourceCode.SYNC_LOG_NOT_FOUND);
         }
         return log;
     }

@@ -2,6 +2,7 @@ package com.ragagent.storage.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.storage.domain.StorageBackend;
 import com.ragagent.storage.dto.StorageBackendResponse;
@@ -10,6 +11,7 @@ import com.ragagent.storage.provider.StorageProviders;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
@@ -20,9 +22,11 @@ public class StorageBackendReadService {
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final StorageBackendService service;
+    private final ErrorMessageRenderer renderer;
 
-    public StorageBackendReadService(StorageBackendService service) {
+    public StorageBackendReadService(StorageBackendService service, ErrorMessageRenderer renderer) {
         this.service = service;
+        this.renderer = renderer;
     }
 
     public StorageBackendResponse getResponse(long tenantId, String id) {
@@ -108,7 +112,10 @@ public class StorageBackendReadService {
 
     private Map<String, Object> failureBody(RuntimeException e) {
         String message;
-        if (e instanceof BizException biz) {
+        if (e instanceof BizException biz && biz.hasBusinessCode()) {
+            // 200 业务结果载荷：显式 en-US 渲染（错误信封出口另由全局处理器渲染）
+            message = renderer.render(biz.appError(), Locale.US);
+        } else if (e instanceof BizException biz) {
             message = biz.appError().message();
         } else if (e instanceof StorageProviders.ConnectorFailure cf) {
             message = StorageBackendService.sanitizeConnectivity(cf.getMessage());

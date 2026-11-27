@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.repository.EmbedChannelRepository;
@@ -115,14 +116,14 @@ public class EmbedChannelService {
             }
         }
         if (cleaned.isEmpty()) {
-            throw EmbedError.badRequest("at least one allowed origin is required");
+            throw EmbedError.validation(ChannelCode.ALLOWED_ORIGIN_REQUIRED);
         }
         // 生产/开发判定取 RAGAGENT_DEPLOYMENT_MODE
         boolean production = deploymentProperties.isProduction();
         for (String o : cleaned) {
             if ("*".equals(o)) {
                 if (production) {
-                    throw EmbedError.badRequest("wildcard origin '*' is not allowed in production");
+                    throw EmbedError.validation(ChannelCode.WILDCARD_ORIGIN_FORBIDDEN);
                 }
                 continue;
             }
@@ -131,7 +132,7 @@ public class EmbedChannelService {
                 host = "https://" + o.substring(2);
             }
             if (!isHttpOrigin(host)) {
-                throw EmbedError.badRequest("invalid allowed origin: \"" + o + "\"");
+                throw EmbedError.validation(ChannelCode.ALLOWED_ORIGIN_INVALID, o);
             }
         }
     }

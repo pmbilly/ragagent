@@ -5,6 +5,7 @@ import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
+import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.config.StorageAllowList;
 import com.ragagent.storage.domain.StorageBackend;
 import com.ragagent.storage.dto.StorageConfig;
@@ -79,24 +80,24 @@ public class StorageBackendService {
 
     public void validate(StorageBackend b) {
         if (b.getTenantId() == null || b.getTenantId() == 0) {
-            throw validation("tenant_id is required");
+            throw validation(StorageCode.TENANT_ID_REQUIRED);
         }
         b.setName(b.getName() == null ? "" : b.getName().trim());
         if (b.getName().isEmpty()) {
-            throw validation("name is required");
+            throw validation(StorageCode.NAME_REQUIRED);
         }
         b.setProvider(b.getProvider() == null ? "" : b.getProvider().trim().toLowerCase());
         if (!allowList.isAllowed(b.getProvider())) {
-            throw validation("storage provider \"" + b.getProvider() + "\" is not allowed");
+            throw validation(StorageCode.PROVIDER_NOT_ALLOWED, b.getProvider());
         }
         if (!allowList.isSupported(b.getProvider())) {
-            throw validation("unsupported storage provider: " + b.getProvider());
+            throw validation(StorageCode.PROVIDER_UNSUPPORTED, b.getProvider());
         }
         if (b.getStatus() == null || b.getStatus().isEmpty()) {
             b.setStatus(STATUS_ACTIVE);
         }
         if (!STATUS_ACTIVE.equals(b.getStatus()) && !STATUS_DISABLED.equals(b.getStatus())) {
-            throw validation("status must be active or disabled");
+            throw validation(StorageCode.STATUS_INVALID);
         }
         validateForProvider(configOf(b), b.getProvider());
     }
@@ -106,7 +107,7 @@ public class StorageBackendService {
         String prefix = c.pathPrefix == null ? "" : c.pathPrefix.replace("\\", "/").trim();
         String cleanPrefix = clean(prefix);
         if (prefix.startsWith("/") || cleanPrefix.equals("..") || cleanPrefix.startsWith("../")) {
-            throw validation("path_prefix must be a relative path without parent traversal");
+            throw validation(StorageCode.PATH_PREFIX_INVALID);
         }
         StorageProviders.forValidation(provider).validate().accept(c);
     }
@@ -126,7 +127,7 @@ public class StorageBackendService {
         try {
             ssrfGuard.validateURLForSSRF(endpoint);
         } catch (SsrfGuard.SsrfException e) {
-            throw new BizException(AppError.badRequest("storage endpoint failed SSRF validation")
+            throw new BizException(AppError.of(StorageCode.ENDPOINT_SSRF_BLOCKED, 400)
                     .withDetails(e.getMessage()));
         }
     }
@@ -155,10 +156,13 @@ public class StorageBackendService {
         try {
             test(b);
         } catch (BizException e) {
-            throw new BizException(AppError.badRequest("storage connection test failed")
+            if (e.hasBusinessCode()) {
+                throw e;
+            }
+            throw new BizException(AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400)
                     .withDetails(sanitizeConnectivity(e.appError().message())));
         } catch (ConnectorFailure e) {
-            throw new BizException(AppError.badRequest("storage connection test failed")
+            throw new BizException(AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400)
                     .withDetails(sanitizeConnectivity(e.getMessage())));
         }
         b.setCreatedAt(OffsetDateTime.now());
@@ -166,13 +170,13 @@ public class StorageBackendService {
         // 唯一性：PG 靠部分唯一索引（deleted_at IS NULL）抛错 → 409；H2 无该索引 →
         // 先查再插（单实例语义等价；PG 侧保留插入后 catch 兜底竞态窗口）
         if (repo.nameExists(b.getTenantId(), b.getName())) {
-            throw BizException.conflict("a storage backend with this name already exists");
+            throw BizException.of(StorageCode.NAME_CONFLICT, 409);
         }
         try {
             repo.create(b, serializeConfig(b));
         } catch (RuntimeException e) {
             if (repo.nameExists(b.getTenantId(), b.getName())) {
-                throw BizException.conflict("a storage backend with this name already exists");
+                throw BizException.of(StorageCode.NAME_CONFLICT, 409);
             }
             throw e;
         }
@@ -182,10 +186,10 @@ public class StorageBackendService {
     public void update(StorageBackend incoming) {
         StorageBackend existing = repo.getById(tenant(incoming), incoming.getId()).orElse(null);
         if (existing == null) {
-            throw BizException.notFound("storage backend not found");
+            throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
         if (SOURCE_ENV.equals(existing.getSource())) {
-            throw BizException.badRequest("environment storage backend is read-only");
+            throw BizException.of(StorageCode.ENV_READONLY, 400);
         }
         incoming.setProvider(existing.getProvider());
         StorageConfig incomingConfig = configOf(incoming);
@@ -203,8 +207,7 @@ public class StorageBackendService {
         // LocationKey：provider 固定为 existing.provider（两边比较用同一 provider）
         if (!locationKey(incomingConfig, existing.getProvider())
                 .equals(locationKey(existingConfig, existing.getProvider()))) {
-            throw BizException.badRequest(
-                    "endpoint, region, bucket and path prefix are immutable; use storage migration instead");
+            throw BizException.of(StorageCode.LOCATION_IMMUTABLE, 400);
         }
         if (incoming.getStatus() == null || incoming.getStatus().isEmpty()) {
             incoming.setStatus(existing.getStatus());
@@ -219,7 +222,7 @@ public class StorageBackendService {
                 references = repo.countActiveResources(tenantId, incoming.getId());
             }
             if (references > 0) {
-                throw BizException.badRequest("a default or bound storage backend cannot be disabled");
+                throw BizException.of(StorageCode.CANNOT_DISABLE, 400);
             }
         }
         validate(incoming);
@@ -227,10 +230,13 @@ public class StorageBackendService {
         try {
             test(incoming);
         } catch (BizException e) {
-            throw new BizException(AppError.badRequest("storage connection test failed")
+            if (e.hasBusinessCode()) {
+                throw e;
+            }
+            throw new BizException(AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400)
                     .withDetails(sanitizeConnectivity(e.appError().message())));
         } catch (ConnectorFailure e) {
-            throw new BizException(AppError.badRequest("storage connection test failed")
+            throw new BizException(AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400)
                     .withDetails(sanitizeConnectivity(e.getMessage())));
         }
         incoming.setUpdatedAt(OffsetDateTime.now());
@@ -243,27 +249,26 @@ public class StorageBackendService {
         tx.executeWithoutResult(status -> {
             StorageBackend backend = repo.getById(tenantId, id).orElse(null);
             if (backend == null) {
-                throw BizException.notFound("storage backend not found");
+                throw BizException.of(StorageCode.NOT_FOUND, 404);
             }
             if (SOURCE_ENV.equals(backend.getSource())) {
-                throw BizException.badRequest("environment storage backend is read-only");
+                throw BizException.of(StorageCode.ENV_READONLY, 400);
             }
             if (repo.countDefaultReference(tenantId, id) > 0) {
-                throw BizException.badRequest("default storage backend cannot be deleted");
+                throw BizException.of(StorageCode.CANNOT_DELETE_DEFAULT, 400);
             }
             int kbCount = repo.countBoundKnowledgeBases(tenantId, id);
             if (kbCount > 0) {
-                throw BizException.badRequest("storage backend still has " + kbCount
-                        + " knowledge base(s) bound to it");
+                throw BizException.of(StorageCode.HAS_KB_BINDINGS, 400,
+                        String.valueOf(kbCount));
             }
             int resourceCount = repo.countActiveResources(tenantId, id);
             if (resourceCount > 0) {
-                throw BizException.badRequest("storage backend still has " + resourceCount
-                        + " active resource(s)");
+                throw BizException.of(StorageCode.HAS_ACTIVE_RESOURCES, 400,
+                        String.valueOf(resourceCount));
             }
             if (backend.isLegacyAlias()) {
-                throw BizException.badRequest(
-                        "legacy storage backend cannot be deleted while old file paths may reference it");
+                throw BizException.of(StorageCode.LEGACY_CANNOT_DELETE, 400);
             }
             repo.delete(tenantId, id);
         });
@@ -274,10 +279,10 @@ public class StorageBackendService {
         tx.executeWithoutResult(status -> {
             StorageBackend backend = repo.getById(tenantId, id).orElse(null);
             if (backend == null) {
-                throw BizException.notFound("storage backend not found");
+                throw BizException.of(StorageCode.NOT_FOUND, 404);
             }
             if (!STATUS_ACTIVE.equals(backend.getStatus())) {
-                throw BizException.badRequest("only an active storage backend can be the default");
+                throw BizException.of(StorageCode.ONLY_ACTIVE_DEFAULT, 400);
             }
             repo.setTenantDefaultBackendId(tenantId, id);
         });
@@ -456,8 +461,8 @@ public class StorageBackendService {
         return MAPPER.valueToTree(c);
     }
 
-    private static BizException validation(String message) {
-        return new BizException(AppError.validation(message));
+    private static BizException validation(StorageCode code, Object... args) {
+        return BizException.of(code, 400, args);
     }
 
 }

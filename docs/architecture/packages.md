@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-378 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+379 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -110,6 +110,7 @@
 | `:backend` | `com.ragagent.customer.repository` | customer 域的仓储门面：service 层经这里的薄转发访问 mapper，不直连持久层。 |
 | `:backend` | `com.ragagent.customer.service` | C 端客户域 · 服务：宿主身份到 customer 档案的归一与落库。 |
 | `:backend` | `com.ragagent.datasource` | 数据源连接器域：外部知识源（Notion/Feishu/Yuque/RSS/IMA/GitLab 等）的抓取、游标推进、 同步编排与数据源配置面。 |
+| `:backend` | `com.ragagent.datasource.api` | datasource 域的对外契约：错误业务码。 |
 | `:backend` | `com.ragagent.datasource.catalog` | 数据源 · 连接器目录：类型元数据与可用连接器清单（不参与持久化）。 |
 | `:backend` | `com.ragagent.datasource.config` | 数据源装配：连接器注册表、调度器与生命周期 Bean。 |
 | `:backend` | `com.ragagent.datasource.connector.feishu.core` | feishu · core：FeishuCursorCodec / FeishuWikiTreeClient / FeishuTransport…。 |

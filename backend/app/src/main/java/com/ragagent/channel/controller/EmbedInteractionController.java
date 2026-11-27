@@ -2,6 +2,7 @@ package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.McpApprovalPort;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.api.EmbedSessionPort;
@@ -9,7 +10,6 @@ import com.ragagent.channel.api.MessageSuggestionView;
 import com.ragagent.channel.api.MessageView;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedTokens;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
@@ -209,11 +209,11 @@ public class EmbedInteractionController {
             }
         }
         if (req == null) {
-            throw new BizException(AppError.ofHttpStatus(400, "invalid request body"));   // 返回位不可用 ⇒ 就地展开
+            throw BizException.of(ChannelCode.INVALID_REQUEST_BODY, 400);   // 返回位不可用 ⇒ 就地展开
         }
         String eventType = EmbedChannelSupport.trim(req.type());
         if (!"message_sent".equals(eventType) && !"message_received".equals(eventType)) {
-            throw new BizException(AppError.ofHttpStatus(400, "unsupported event type"));   // 返回位不可用 ⇒ 就地展开
+            throw BizException.of(ChannelCode.UNSUPPORTED_EVENT_TYPE, 400);   // 返回位不可用 ⇒ 就地展开
         }
         // webhook_url 为空直接返回；golden 渠道未配 webhook → no-op。
         // 无响应体的受理回执 → 204（不回 {"success":true}）
@@ -284,28 +284,28 @@ public class EmbedInteractionController {
         var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
         long tenantId = ch.getTenantId() == null ? 0 : ch.getTenantId();
         if (sessionId == null || sessionId.isEmpty()) {
-            throw BizException.badRequest("session_id is required");
+            throw BizException.of(ChannelCode.SESSION_ID_REQUIRED, 400);
         }
         EmbedSessionGatePort.OwnershipView sess = sessionGate.ownership(tenantId, sessionId);
         if (sess == null) {
-            throw BizException.notFound("session not found");
+            throw BizException.of(ChannelCode.SESSION_NOT_FOUND, 404);
         }
         String marker = EmbedChannelService.embedSessionDescription(ch.getId());
         if (sess.tenantId() == null || sess.tenantId().longValue() != tenantId
                 || !marker.equals(sess.description())) {
-            throw BizException.forbidden("session not allowed for this embed channel");
+            throw BizException.of(ChannelCode.SESSION_NOT_ALLOWED, 403);
         }
         if (sess.userId() == null || sess.userId().trim().isEmpty()) {
             sessionGate.attachOwner(tenantId, ch.getId(), sessionId);
         }
         String sig = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("X-Embed-Session"));
         if (!EmbedTokens.verifyHandle(ch, sessionId, sig)) {
-            throw BizException.forbidden("session signature invalid");
+            throw BizException.of(ChannelCode.SESSION_SIGNATURE_INVALID, 403);
         }
         // X-Embed-Visitor：合法时挂到上下文（filter 已设过一次，这里幂等）
         String visitor = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("X-Embed-Visitor"));
         if (!visitor.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
-            throw BizException.badRequest("invalid embed visitor id");
+            throw BizException.of(ChannelCode.INVALID_VISITOR_ID, 400);
         }
         // 归属校验：会话归属必须不超过调用方身份（句柄签名用公开的渠道密钥即可算出，
         // 不能作为归属凭据）。不匹配按 404 表达，不泄露会话存在性。
@@ -341,7 +341,7 @@ public class EmbedInteractionController {
             owned = sessionVisitor.isEmpty() || sessionVisitor.equals(visitor);
         }
         if (!owned) {
-            throw BizException.notFound("session not found");
+            throw BizException.of(ChannelCode.SESSION_NOT_FOUND, 404);
         }
     }
 

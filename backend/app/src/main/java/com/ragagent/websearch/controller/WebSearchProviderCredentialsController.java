@@ -3,11 +3,12 @@ package com.ragagent.websearch.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
+import com.ragagent.websearch.api.WebSearchCode;
 import com.ragagent.websearch.service.WebSearchProviderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.LinkedHashMap;
@@ -52,7 +53,7 @@ public class WebSearchProviderCredentialsController {
         if (apiKey == null) {
             Boolean configured = service.credentialConfigured(tenantId, id);
             if (configured == null) {
-                throw BizException.notFound("web search provider not found");
+                throw BizException.of(WebSearchCode.NOT_FOUND, 404);
             }
             return ResponseEntity.ok(fieldsBody(configured));
         }
@@ -60,7 +61,8 @@ public class WebSearchProviderCredentialsController {
         try {
             configured = service.updateCredentials(tenantId, id, apiKey);
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to update credentials: " + e.getMessage());
+            throw BizException.of(WebSearchCode.CREDENTIALS_UPDATE_FAILED, 500,
+                    String.valueOf(e.getMessage()));
         }
         return ResponseEntity.ok(fieldsBody(configured));
     }
@@ -70,12 +72,13 @@ public class WebSearchProviderCredentialsController {
             @PathVariable("field") String field) {
         long tenantId = tenantId();
         if (!"apiKey".equals(field)) {
-            throw BizException.badRequest("unknown credential field: " + field);
+            throw BizException.of(WebSearchCode.UNKNOWN_CREDENTIAL_FIELD, 400, field);
         }
         try {
             service.clearCredential(tenantId, id, field);
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to clear credential: " + e.getMessage());
+            throw BizException.of(WebSearchCode.CREDENTIALS_CLEAR_FAILED, 500,
+                    String.valueOf(e.getMessage()));
         }
         return ApiResponse.ok();   // 204 退役（HttpStatus.NO_CONTENT 形态）
     }
@@ -86,7 +89,7 @@ public class WebSearchProviderCredentialsController {
     private static long tenantId() {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0) {
-            throw BizException.badRequest("Workspace ID cannot be empty");
+            throw BizException.of(WebSearchCode.WORKSPACE_ID_REQUIRED, 400);
         }
         return tenantId;
     }
@@ -94,13 +97,13 @@ public class WebSearchProviderCredentialsController {
     /** 解析 api_key：键缺失/null → null（查询语义）；空 body → 400 EOF；坏 JSON → 400 解析器原文 */
     private static String parseApiKey(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         JsonNode body;
         try {
             body = MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
         JsonNode key = body.get("apiKey");
         return key == null || key.isNull() ? null : key.asText();

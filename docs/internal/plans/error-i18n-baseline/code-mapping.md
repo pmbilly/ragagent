@@ -269,6 +269,77 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **新增**：`McpErrorI18nContractTest` 5 条（七语种渲染 / mcp-tools 三层拼接链字节 / legacy 家族对账 / SSRF 指引 / OAuth detail 协议字段）。
 
+## datasource（B11，33 码；模块 012）
+
+**覆盖**：数据源 CRUD、连接/裸凭据试连、资源与祖先、同步控制与日志、知识库归属守卫、凭据子资源、自动标签入口。52 个基线创建点全部收敛（含 11 处 `e.getMessage()`）。
+
+**关键行**：
+
+| 旧码 | 旧业务场景 | 新 DataSourceCode | 新十位码 | HTTP | 金片/消费者 | 兼容验证 |
+|---|---|---|---|---|---|---|
+| 1001 | 工作区上下文缺失 / unauthorized | WORKSPACE_CONTEXT_MISSING / UNAUTHORIZED | 1001012002/01 | 401 | `ds-*` 认证面 | 两段文案分码 |
+| 1000 | 请求体与参数校验 | INVALID_REQUEST / VALIDATE_CREDENTIALS_REQUIRED / LIST_LIMIT_RANGE / KB_ID_REQUIRED | 1001012007/08/09/10 | 400 | `ds-create-no-body`、`ds-logs-bad-limit` | `{0}` 数字走 String.valueOf |
+| 1003 | 数据源/知识库/同步日志不存在 | DATA_SOURCE_NOT_FOUND / KB_NOT_FOUND / SYNC_LOG_NOT_FOUND | 1001012004/05/06 | 404 | `ds-unknown-id`、`ds-create-bad-kb`、`ds-log-unknown` | en 逐字 |
+| 1002 | 归属不符 / API-Key 白名单拒绝 | ACCESS_DENIED（白名单拒绝改为原样上抛已带码异常） | 1001012003 | 403 | `ds-create-forbidden` | 白名单面不再包装派生 key |
+| 1007 | 列表/删除/查询失败 | LIST_FAILED / DELETE_FAILED / LOOKUP_FAILED | 1001012016/17/18 | 500 | — | 兜底文案稳定，原始异常进日志 |
+| 1000 | 连接器类型未注册 / 配置非法 / 凭据无效 / 资源不存在 | CONNECTOR_* 6 码 | 1001012026-31 | 400 | `ds-create-bad-connector`、`ds-create-bad-creds` | 按 `ConnectorException` 子类归一；细节字段作 `{0}` |
+| 1000 | 未知上游异常 | OPERATION_FAILED | 1001012024 | 400 | — | 原文只进日志（连接/凭据敏感审查） |
+
+**源头化**：`DataSourceException` 增加可选 `DataSourceCode`（服务哨兵与仓储 NotFound 携带码），控制器经 `DataSourceErrors.failure` 统一映射；连接器 `InvalidConfig`/`InvalidCredentials`/`ResourceNotFound` 增加 `detail()`/`path()` 访问器。
+
+**保留与排除**：连接器固定诊断（如 `data source is nil`）仍是内部哨兵文本，只随日志出现；`ConnectorException` 的未知子类收敛为 `data source connection failed`。
+
+## channel（B11，54 码；模块 017）
+
+**覆盖**：embed 渠道管理面/公开面、访客会话门、换票拒绝、IM 渠道 CRUD 与微信扫码。27 个基线创建点全部收敛，并把三个纯文案漏斗（`plainError`/`plain`/`EmbedError`）改为携带业务码。
+
+**关键行**：
+
+| 旧码 | 旧业务场景 | 新 ChannelCode | 新十位码 | HTTP | 金片/消费者 | 兼容验证 |
+|---|---|---|---|---|---|---|
+| 1003 | embed 渠道不存在 / 访客会话不存在 / 分块不存在 | EMBED_CHANNEL_NOT_FOUND / SESSION_NOT_FOUND / CHUNK_NOT_FOUND | 1001017005/15/25 | 404 | `emb-mgmt-*-404`、`emb-pub-load-404`、`emb-pub-chunk-404` | en 逐字 |
+| 1002 | 渠道禁用 / 会话越界 / 签名无效 / 分块越权 / 客户停用 | EMBED_CHANNEL_DISABLED 等 6 码 | 1001017006/16/17/26/27 | 403 | `emb-mgmt-preview-disabled`、`emb-pub-load-badsig`、`emb-pub-chunk-forbidden` | 按端点拆码 |
+| 1000 | 请求体/事件/访客 id/渠道配置校验 | INVALID_JSON / INVALID_REQUEST_BODY / UNSUPPORTED_EVENT_TYPE / INVALID_VISITOR_ID / ALLOWED_ORIGIN_* / WEBHOOK_URL_INVALID / LAUNCHER_ICON_INVALID | 1001017002/03/19/18/08-13 | 400 | `emb-mgmt-create-bad-icon`、`emb-mgmt-create-bad-origin`、`emb-mgmt-update-bad-webhook` | 校验细节作 `{0}`；渠道校验文案从 service 迁到码 |
+| 1002 | 换票 required 无断言 | TICKET_CUSTOMER_TOKEN_REQUIRED | 1001017033 | 403 | `emb-pub-exchange-req-nobody` | 与访客会话门的 401 拆码 |
+| 1001 | 换票断言无效 | TICKET_CUSTOMER_TOKEN_INVALID | 1001017034 | 401 | — | — |
+| 1007 | 公开面/管理面兜底 | OPERATION_FAILED / SESSION_*_FAILED / SUGGESTED_QUESTIONS_FAILED | 1001017007/22/23/28-32 | 500 | — | 兜底文案稳定 |
+| 1005 | 重复 bot | DUPLICATE_BOT `{0}` `{1}` | 1001017038 | 409 | `ImContractTest` | 渠道名（已带引号）与 id 作参数 |
+| 1007 | 微信扫码接缝/出站失败 | QRCODE_GENERATE_UNWIRED / QRCODE_GENERATE_FAILED `{0}` | 1001017049/50 | 500 | `ImChannelWechatQrcodeTest`（改钉码） | 上游诊断作参数 |
+
+**保留与排除**：`EmbedAuthFilter` 的纯字符串 `{"error":…}` 写出（publish token/origin/customer token）属于非 BizException 出口，留 B13；第三方 IM ACK 原文不动。
+
+## storage（B11，24 码；模块 005）
+
+**覆盖**：存储后端 CRUD/连接测试/SSRF/引用守卫、字段校验、存储引擎能力面。29 个基线创建点全部收敛。
+
+| 旧码 | 旧业务场景 | 新 StorageCode | 新十位码 | HTTP | 金片 | 兼容验证 |
+|---|---|---|---|---|---|---|
+| 1010 | tenant/name/provider/status/path_prefix/字段必填 | 7 码 | 1001005001-07 | 400 | `sb-create-badprovider`、`sb-create-badstatus`、`sb-create-minio-missing`、`sb-create-path-traversal` | legacy 1010 显式登记 |
+| 1000 | endpoint SSRF / 连接测试失败 | ENDPOINT_SSRF_BLOCKED / CONNECTION_TEST_FAILED | 1001005008/09 | 400 | `sb-create-oss-ssrf`、`sb-test-raw-ssrf` | details 保留清洗后诊断（对外契约） |
+| 1005 | 同名冲突 | NAME_CONFLICT | 1001005010 | 409 | `sb-create-dupname` | — |
+| 1003 | 存储后端不存在 | NOT_FOUND | 1001005011 | 404 | `sb-get-404`、`sb-test-byid-404` | — |
+| 1000 | env 只读/不可变/禁用与删除守卫 | ENV_READONLY / LOCATION_IMMUTABLE / CANNOT_DISABLE / CANNOT_DELETE_DEFAULT / HAS_KB_BINDINGS / HAS_ACTIVE_RESOURCES / LEGACY_CANNOT_DELETE / ONLY_ACTIVE_DEFAULT | 1001005012-19 | 400 | `sb-update-readonly-env`、`sb-update-immutable`、`sb-delete-default`、`sb-setdefault-disabled` | 计数参数 `{0}` 走 String.valueOf |
+| 1000 | 请求体缺 name/provider | NAME/PROVIDER/BOTH 三码 | 1001005020-22 | 400 | `sb-create-empty` | 多字段换行模板 |
+| 1000/1002 | 引擎检查坏请求体/禁用引擎 | ENGINE_CHECK_BODY_INVALID / ENGINE_DISABLED | 1001005023/24 | 400/403 | `sys-storage-check-badjson`（message+details 重录）、`sys-storage-check-bogus`（message 重录） | 原中文文案转英文默认 |
+
+**机制**：`StorageBackendReadService` 注入 `ErrorMessageRenderer`，连通性 200 结果载荷显式 en-US 渲染（带码异常不再输出派生 key）。
+
+## websearch（B11，25 码；模块 008）
+
+**覆盖**：provider 配置校验、凭据管理、连通性测试入口。16 个基线创建点全部收敛。
+
+| 旧码 | 旧业务场景 | 新 WebSearchCode | 新十位码 | HTTP | 金片/消费者 | 兼容验证 |
+|---|---|---|---|---|---|---|
+| 1007 | provider 类型/参数校验 | INVALID_PROVIDER_TYPE / API_KEY_REQUIRED `{0}` / ENGINE_ID_REQUIRED / ZHIPU_* / METASO_SCOPE_INVALID / BOCHA_FRESHNESS_INVALID / SEARXNG_* | 1001008002-11 | 500 | `wsp-create-bad-type`、`wsp-create-brave-nokey`、`wsp-create-zhipu-badengine`、`wsp-create-searxng-nourl/ssrf` | `ProviderConfigException` 携带码+参数，`getMessage()` 保留英文供 200 测试载荷 |
+| 1007 | 代理 SSRF | PROXY_URL_BLOCKED `{0}` | 1001008025 | 500 | `wsp-create-badproxy` | 原因取自 cause |
+| 1007 | 服务层 provider 不存在/凭据字段 | SERVICE_PROVIDER_NOT_FOUND / SERVICE_UNKNOWN_CREDENTIAL_FIELD | 1001008012/13 | 500 | — | 与请求面拆码 |
+| 1007 | 创建/更新/删除兜底 | CREATE_FAILED / UPDATE_FAILED / DELETE_FAILED | 1001008014-16 | 500 | `wsp-create-empty` | — |
+| 1000 | 凭据面 Workspace/未知字段/请求体 | WORKSPACE_ID_REQUIRED / UNKNOWN_CREDENTIAL_FIELD / NAME+PROVIDER 三码 | 1001008017-24 | 400 | `wsp-cred-delete-badfield`、`wsp-cred-put-badjson` | — |
+| 1003 | 凭据面 provider 不存在 | NOT_FOUND | 1001008018 | 404 | `wsp-cred-put-404` | — |
+| 1007 | 凭据更新/清空失败 | CREDENTIALS_UPDATE_FAILED `{0}` / CREDENTIALS_CLEAR_FAILED `{0}` | 1001008020/21 | 500 | — | 上游原文作参数（管理面诊断） |
+
+**保留与排除**：`PureNotFound` / `TenantMissing` / `TestFailure` 是本控制器私有的非 BizException 出口（纯字符串 404/401 与 200 测试失败体），留 B13；连通性测试的 200 载荷保持英文直出。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

@@ -3,6 +3,7 @@ package com.ragagent.datasource.repository;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConstants;
 import com.ragagent.datasource.domain.DataSourceException;
@@ -236,7 +237,8 @@ public class DataSourceRepository {
         }
         DataSource ds = mapper.selectByIdOrNull(id);
         if (ds == null) {
-            throw new DataSourceException.NotFoundException("data source not found");
+            throw new DataSourceException.NotFoundException("data source not found",
+                    DataSourceCode.DATA_SOURCE_NOT_FOUND);
         }
         return ds;
     }

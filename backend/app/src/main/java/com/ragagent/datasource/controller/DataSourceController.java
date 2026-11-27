@@ -2,15 +2,16 @@ package com.ragagent.datasource.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.catalog.ConnectorCatalog;
 import com.ragagent.datasource.catalog.ConnectorMetadata;
 import com.ragagent.datasource.dto.DataSourceResponse;
 import com.ragagent.datasource.dto.ResourceResponse;
 import com.ragagent.datasource.dto.SyncLogResponse;
+import com.ragagent.datasource.service.DataSourceErrors;
 import com.ragagent.datasource.service.DataSourceReadService;
 import com.ragagent.datasource.service.DataSourceService;
 import com.ragagent.datasource.service.KnowledgeBridge;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
@@ -36,11 +37,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 数据源管理端点。
  *
- * <h2>错误形态：纯字符串 {@code {"error":"..."}}，不是 AppError 信封</h2>
- * <p>本类的 handler <b>全部</b>直写 {@code {"error": msg}} 单键体，
- * 所以线上永远是 {@code {"error":"..."}} 单键。
- * 凭据子资源控制器（{@code DataSourceCredentialsController}）走的是 AppError 信封，
- * <b>两者形态不同，别统一</b>。</p>
+ * <h2>错误形态：统一信封 {@code {code,message,data}}</h2>
+ * <p>本类与凭据子资源控制器（{@code DataSourceCredentialsController}）都抛
+ * {@link BizException}，由全局处理器按 {@code @ApiResult} 输出统一外壳；
+ * 业务失败统一映射为 {@link DataSourceCode} 业务码。</p>
  *
  * <h2>鉴权分三层，缺一不可</h2>
  * <ol>
@@ -110,11 +110,11 @@ public class DataSourceController {
     public ResponseEntity<?> createDataSource(@RequestBody(required = false) String rawBody) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized: workspace context missing");
+            throw BizException.of(DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401);
         }
         JsonNode req = parseBody(rawBody);
         if (req == null) {
-            throw BizException.badRequest( "invalid request");
+            throw BizException.of(DataSourceCode.INVALID_REQUEST, 400);
         }
         ResponseEntity<?> kbError = kbGuard.check(
                 tenantId, req.path("knowledgeBaseId").asText(""));
@@ -125,7 +125,7 @@ public class DataSourceController {
             return ResponseEntity.status(201)
                     .body(readService.create(req, tenantId));
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
     }
 
@@ -134,7 +134,7 @@ public class DataSourceController {
     public ResponseEntity<DataSourceResponse> getDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         DataSourceResponse owned = ownDataSource(tenantId, id);
         return ResponseEntity.ok(owned);
@@ -151,7 +151,7 @@ public class DataSourceController {
             @RequestParam(value = "kbId", required = false) String kbId) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized: workspace context missing");
+            throw BizException.of(DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401);
         }
         String kb = kbId == null ? "" : kbId;
         ResponseEntity<?> kbError = kbGuard.check(tenantId, kb);
@@ -161,7 +161,7 @@ public class DataSourceController {
         try {
             return ResponseEntity.ok(readService.list(kb));
         } catch (RuntimeException e) {
-            throw BizException.internal( "failed to list data sources");
+            throw BizException.of(DataSourceCode.LIST_FAILED, 500);
         }
     }
 
@@ -179,18 +179,18 @@ public class DataSourceController {
                                               @RequestBody(required = false) String rawBody) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         JsonNode req = parseBody(rawBody);
         if (req == null) {
-            throw BizException.badRequest( "invalid request");
+            throw BizException.of(DataSourceCode.INVALID_REQUEST, 400);
         }
         DataSourceResponse owned = ownDataSource(tenantId, id);
         try {
             return ResponseEntity.ok(readService.update(
                     id, req, tenantId, owned.getKnowledgeBaseId()));
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
     }
 
@@ -199,13 +199,13 @@ public class DataSourceController {
     public ApiResponse<Void> deleteDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw new BizException(AppError.ofHttpStatus(401, "unauthorized"));
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
         try {
             service.deleteDataSource(id);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.ofHttpStatus(500, "failed to delete data source"));
+            throw BizException.of(DataSourceCode.DELETE_FAILED, 500);
         }
         return ApiResponse.ok();   // 204 退役：空体与「外壳恒存在」冲突
     }
@@ -217,13 +217,13 @@ public class DataSourceController {
     public ResponseEntity<Map<String, Object>> validateConnection(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
         try {
             service.validateConnection(id);
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
         return ResponseEntity.ok(statusBody("connected"));
     }
@@ -238,7 +238,7 @@ public class DataSourceController {
     public ResponseEntity<Map<String, Object>> validateCredentials(@RequestBody(required = false) String rawBody) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ValidateCredentialsRequest req = null;
         try {
@@ -250,12 +250,12 @@ public class DataSourceController {
         }
         // 字段校验：字符串判空、map 判 null（空 map 是合法的）
         if (req == null || req.type() == null || req.type().isEmpty() || req.credentials() == null) {
-            throw BizException.badRequest( "invalid request: type and credentials are required");
+            throw BizException.of(DataSourceCode.VALIDATE_CREDENTIALS_REQUIRED, 400);
         }
         try {
             service.validateCredentials(req.type(), req.credentials());
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
         return ResponseEntity.ok(statusBody("connected"));
     }
@@ -276,14 +276,14 @@ public class DataSourceController {
             @RequestParam(value = "parentId", required = false) String parentId) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
         try {
             return ResponseEntity.ok(readService.resources(
                     id, parentId == null ? "" : parentId));
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
     }
 
@@ -299,7 +299,7 @@ public class DataSourceController {
                                                       @RequestBody(required = false) String rawBody) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
         ResolveAncestorsRequest req;
@@ -308,13 +308,13 @@ public class DataSourceController {
                     ? new ResolveAncestorsRequest(null)
                     : MAPPER.readValue(rawBody, ResolveAncestorsRequest.class);
         } catch (Exception e) {
-            throw BizException.badRequest( e.getMessage());
+            throw BizException.of(DataSourceCode.INVALID_REQUEST, 400);
         }
         List<String> ancestors;
         try {
             ancestors = service.resolveResourceAncestors(id, req.resourceIds());
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("ancestors", ancestors == null ? new ArrayList<String>() : ancestors);
@@ -337,13 +337,13 @@ public class DataSourceController {
     public ResponseEntity<SyncLogResponse> manualSync(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
         try {
             return ResponseEntity.ok(readService.manualSync(id));
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
     }
 
@@ -352,13 +352,13 @@ public class DataSourceController {
     public ResponseEntity<Map<String, Object>> pauseDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
         try {
             service.pauseDataSource(id);
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
         return ResponseEntity.ok(statusBody("paused"));
     }
@@ -368,13 +368,13 @@ public class DataSourceController {
     public ResponseEntity<Map<String, Object>> resumeDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
         try {
             service.resumeDataSource(id);
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw DataSourceErrors.failure(e);
         }
         return ResponseEntity.ok(statusBody("active"));
     }
@@ -394,7 +394,7 @@ public class DataSourceController {
                                          @RequestParam(value = "offset", required = false) String offset) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
 
@@ -402,7 +402,7 @@ public class DataSourceController {
         if (limit != null && !limit.isEmpty()) {
             Integer v = parseInt(limit);
             if (v == null || v <= 0 || v > MAX_LIST_PAGE_SIZE) {
-                throw BizException.badRequest( "limit must be between 1 and " + MAX_LIST_PAGE_SIZE);
+                throw BizException.of(DataSourceCode.LIST_LIMIT_RANGE, 400, String.valueOf(MAX_LIST_PAGE_SIZE));
             }
             limitValue = v;
         }
@@ -417,7 +417,7 @@ public class DataSourceController {
         try {
             return ResponseEntity.ok(readService.syncLogs(id, limitValue, offsetValue));
         } catch (RuntimeException e) {
-            throw BizException.badRequest( e.getMessage());
+            throw BizException.of(DataSourceCode.SYNC_LOG_READ_FAILED, 400);
         }
     }
 
@@ -433,13 +433,13 @@ public class DataSourceController {
     public ResponseEntity<SyncLogResponse> getSyncLog(@PathVariable("logId") String logId) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw BizException.unauthorized( "unauthorized");
+            throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         SyncLogResponse syncLog;
         try {
             syncLog = readService.syncLog(logId);
         } catch (RuntimeException e) {
-            throw BizException.notFound( "sync log not found");
+            throw BizException.of(DataSourceCode.SYNC_LOG_NOT_FOUND, 404);
         }
         ownDataSource(tenantId, syncLog.dataSourceId());
         return ResponseEntity.ok(syncLog);
@@ -461,7 +461,7 @@ public class DataSourceController {
         try {
             ds = readService.get(id);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.ofHttpStatus(404, "data source not found"));
+            throw BizException.of(DataSourceCode.DATA_SOURCE_NOT_FOUND, 404);
         }
         kbGuard.check(tenantId, ds.getKnowledgeBaseId());
         return ds;
@@ -523,7 +523,7 @@ public class DataSourceController {
          */
         ResponseEntity<?> check(long tenantId, String kbId) {
             if (kbId == null || kbId.isEmpty()) {
-                throw BizException.badRequest( "kb_id is required");
+                throw BizException.of(DataSourceCode.KB_ID_REQUIRED, 400);
             }
             // ⚠️ 这里**不能**用 kbService.getKnowledgeBase(id)：那个方法带租户过滤，
             // 会把"库不存在"与"库属于别人"压成同一个 404；本守卫要保持
@@ -531,15 +531,17 @@ public class DataSourceController {
             // 故走不带租户条件的 KnowledgeBridge.findKnowledgeBase。
             KnowledgeBaseRowView kb = knowledge.findKnowledgeBase(kbId);
             if (kb == null) {
-                throw BizException.notFound( "knowledge base not found");
+                throw BizException.of(DataSourceCode.KB_NOT_FOUND, 404);
             }
             if (kb.getTenantId() == null || kb.getTenantId() != tenantId) {
-                throw BizException.forbidden( "access denied");
+                throw BizException.of(DataSourceCode.ACCESS_DENIED, 403);
             }
             try {
                 TenantAPIKeyScope.authorizeKnowledgeBases(List.of(kbId));
+            } catch (BizException e) {
+                throw e;
             } catch (RuntimeException e) {
-                throw BizException.forbidden( e.getMessage());
+                throw BizException.of(DataSourceCode.ACCESS_DENIED, 403);
             }
             return null;
         }

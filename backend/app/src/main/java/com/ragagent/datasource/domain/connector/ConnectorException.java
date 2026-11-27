@@ -125,12 +125,21 @@ public class ConnectorException extends RuntimeException {
     public static class InvalidConfig extends ConnectorException {
         private static final long serialVersionUID = 1L;
 
+        private final String detail;
+
         public InvalidConfig() {
             super("invalid configuration");
+            this.detail = "";
         }
 
         public InvalidConfig(String detail) {
             super("invalid configuration: " + detail);
+            this.detail = detail == null ? "" : detail;
+        }
+
+        /** 细节原文（无细节为空串）；HTTP 出口用模板参数渲染。 */
+        public String detail() {
+            return detail;
         }
     }
 
@@ -138,12 +147,21 @@ public class ConnectorException extends RuntimeException {
     public static class InvalidCredentials extends ConnectorException {
         private static final long serialVersionUID = 1L;
 
+        private final String detail;
+
         public InvalidCredentials() {
             super("invalid credentials");
+            this.detail = "";
         }
 
         public InvalidCredentials(String detail) {
             super("invalid credentials: " + detail);
+            this.detail = detail == null ? "" : detail;
+        }
+
+        /** 细节原文（无细节为空串）；HTTP 出口用模板参数渲染。 */
+        public String detail() {
+            return detail;
         }
     }
 
@@ -173,8 +191,16 @@ public class ConnectorException extends RuntimeException {
     public static class ResourceNotFound extends ConnectorException {
         private static final long serialVersionUID = 1L;
 
+        private final String path;
+
         public ResourceNotFound(String path) {
             super("resource not found in source system: " + path);
+            this.path = path == null ? "" : path;
+        }
+
+        /** 资源路径（外部系统定位符，不含凭据）。 */
+        public String path() {
+            return path;
         }
     }
 

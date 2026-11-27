@@ -27,11 +27,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class ImChannelService {
 
-    /** 错误文案按平台名排序后拼接。 */
-    public static final String INVALID_PLATFORM_ERROR =
-            "platform must be one of: 'dingtalk', 'feishu', 'lark', 'mattermost', 'qqbot', "
-                    + "'slack', 'telegram', 'wechat', 'wecom', 'yunzhijia'";
-
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final ImChannelRepository repo;
@@ -89,10 +84,25 @@ public class ImChannelService {
         }
     }
 
-    /** bot 身份重复；handler 按消息前缀映射为 409，返回原文。 */
+    /** bot 身份重复；handler 映射为 409，渠道名与 id 作为文案参数。 */
     public static final class DuplicateBotException extends RuntimeException {
-        public DuplicateBotException(String message) {
-            super(message);
+
+        private final String channelName;
+        private final String channelId;
+
+        public DuplicateBotException(String channelName, String channelId) {
+            super("duplicate bot identity: " + channelName + " (" + channelId + ")");
+            this.channelName = channelName;
+            this.channelId = channelId;
+        }
+
+        /** 已带引号的渠道名（沿用既有转义口径）。 */
+        public String channelName() {
+            return channelName;
+        }
+
+        public String channelId() {
+            return channelId;
         }
     }
 
@@ -329,9 +339,7 @@ public class ImChannelService {
         if (existing == null) {
             return;
         }
-        throw new DuplicateBotException("this bot is already bound to channel "
-                + quote(existing.getName()) + " (" + existing.getId() + "); "
-                + "each bot can only be connected to one channel");
+        throw new DuplicateBotException(quote(existing.getName()), existing.getId());
     }
 
     /** 引号内转义：控制字符与引号/反斜杠转义；种子全是可打印 ASCII，直包引号即可。 */

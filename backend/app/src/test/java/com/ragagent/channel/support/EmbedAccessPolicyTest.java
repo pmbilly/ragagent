@@ -2,6 +2,7 @@ package com.ragagent.channel.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.support.CustomerIdentityToken.Payload;
 import com.ragagent.channel.support.CustomerIdentityToken.Rejection;
 import org.junit.jupiter.api.Test;
@@ -81,7 +82,7 @@ class EmbedAccessPolicyTest {
         var d = decide(ChannelAuthModes.REQUIRED, true, null, null);
         assertThat(d.rejection()).isPresent();
         assertThat(d.rejection().get().status()).isEqualTo(403);
-        assertThat(d.rejection().get().message()).isEqualTo("customer token required");
+        assertThat(d.rejection().get().code()).isEqualTo(ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED);
         assertThat(d.issueCustomer()).isEmpty();
     }
 
@@ -97,7 +98,7 @@ class EmbedAccessPolicyTest {
         var d = decide(ChannelAuthModes.REQUIRED, true, null, Rejection.wrong_channel);
         assertThat(d.rejection()).isPresent();
         assertThat(d.rejection().get().status()).isEqualTo(401);
-        assertThat(d.rejection().get().message()).isEqualTo("invalid customer token");
+        assertThat(d.rejection().get().code()).isEqualTo(ChannelCode.TICKET_CUSTOMER_TOKEN_INVALID);
     }
 
     // ── 空值归一：未知模式按 anonymous（存量行读取口径，写入侧另有严格校验） ──

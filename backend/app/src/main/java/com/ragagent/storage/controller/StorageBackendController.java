@@ -2,12 +2,12 @@ package com.ragagent.storage.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
+import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.assembler.StorageBackendAssembler;
 import com.ragagent.storage.config.StorageAllowList;
 import com.ragagent.storage.controller.vo.StorageBackendListRespVo;
@@ -16,8 +16,6 @@ import com.ragagent.storage.dto.StorageConfig;
 import com.ragagent.storage.service.StorageBackendReadService;
 import com.ragagent.storage.service.StorageBackendService;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -105,7 +103,7 @@ public class StorageBackendController {
         long tenantId = tenantId();
         var backend = readService.getResponse(tenantId, id);
         if (backend == null) {
-            throw BizException.notFound("storage backend not found");
+            throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
         return ResponseEntity.ok(StorageBackendAssembler.toVo(backend));
     }
@@ -119,7 +117,7 @@ public class StorageBackendController {
         var updated = readService.updateResponse(
                 tenantId, id, req.name(), req.provider(), req.config(), req.status());
         if (updated == null) {
-            throw BizException.notFound("storage backend not found");
+            throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
         return ResponseEntity.ok(StorageBackendAssembler.toVo(updated));
     }
@@ -141,7 +139,7 @@ public class StorageBackendController {
         long tenantId = tenantId();
         Map<String, Object> result = readService.testByIdResponse(tenantId, id);
         if (result == null) {
-            throw BizException.notFound("storage backend not found");
+            throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
         return ResponseEntity.ok(result);
     }
@@ -155,30 +153,24 @@ public class StorageBackendController {
 
     private static StorageBackendRequest bind(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         StorageBackendRequest req;
         try {
             req = MAPPER.readValue(rawBody, StorageBackendRequest.class);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
-        List<String> missing = new ArrayList<>();
-        if (req.name() == null || req.name().isEmpty()) {
-            missing.add("Name");
+        boolean nameMissing = req.name() == null || req.name().isEmpty();
+        boolean providerMissing = req.provider() == null || req.provider().isEmpty();
+        if (nameMissing && providerMissing) {
+            throw BizException.of(StorageCode.NAME_AND_PROVIDER_REQUIRED, 400);
         }
-        if (req.provider() == null || req.provider().isEmpty()) {
-            missing.add("Provider");
+        if (nameMissing) {
+            throw BizException.of(StorageCode.NAME_FIELD_REQUIRED, 400);
         }
-        if (!missing.isEmpty()) {
-            StringBuilder sb = new StringBuilder();
-            for (String field : missing) {
-                if (sb.length() > 0) {
-                    sb.append('\n');
-                }
-                sb.append(RequestFields.message(field, "required"));
-            }
-            throw BizException.badRequest(sb.toString());
+        if (providerMissing) {
+            throw BizException.of(StorageCode.PROVIDER_FIELD_REQUIRED, 400);
         }
         return req;
     }

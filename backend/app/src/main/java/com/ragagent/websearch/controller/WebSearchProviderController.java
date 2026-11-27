@@ -3,6 +3,7 @@ package com.ragagent.websearch.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
@@ -10,9 +11,8 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
 import com.ragagent.retrieval.api.WebSearchResult;
+import com.ragagent.websearch.api.WebSearchCode;
 import com.ragagent.websearch.assembler.WebSearchAssembler;
 import com.ragagent.websearch.config.WebSearchProviderParams;
 import com.ragagent.websearch.controller.vo.WebSearchProviderRespVo;
@@ -21,6 +21,7 @@ import com.ragagent.websearch.dto.WebSearchProviderResponse;
 import com.ragagent.websearch.dto.WebSearchProviderTestTarget;
 import com.ragagent.websearch.dto.WebSearchProviderTypes;
 import com.ragagent.websearch.provider.EmptyTestResults;
+import com.ragagent.websearch.provider.ProviderConfigException;
 import com.ragagent.websearch.provider.WebSearchProvider;
 import com.ragagent.websearch.provider.WebSearchProviderRegistry;
 import com.ragagent.websearch.service.WebSearchProviderService;
@@ -123,11 +124,14 @@ public class WebSearchProviderController {
             created = service.createResponse(tenantId, sanitize(name), provider,
                     sanitize(textOrEmpty(body, "description")), paramsOf(body),
                     boolOrFalse(body, "isDefault"), canViewIntegrationSecrets());
+        } catch (ProviderConfigException e) {
+            // provider 参数校验：信封按业务码渲染，原始英文诊断只进测试端点与日志
+            throw BizException.of(e.code(), 500, e.args());
+        } catch (BizException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.warn("Failed to create web search provider", e);
-            // 这里兜的主要是 provider type / 参数校验（文案对调用方有用，如 "invalid provider type: bogus"），
-            // 与「内部故障不可外泄」不同批处理：先把入参校验从 internal 里分出来，才能换固定文案。
-            throw BizException.internal(e.getMessage());
+            throw BizException.of(WebSearchCode.CREATE_FAILED, 500);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(WebSearchAssembler.toProviderVo(created));
     }
@@ -174,9 +178,13 @@ public class WebSearchProviderController {
             if (updated != null) {
                 return ResponseEntity.ok(WebSearchAssembler.toProviderVo(updated));
             }
+        } catch (ProviderConfigException e) {
+            throw BizException.of(e.code(), 500, e.args());
+        } catch (BizException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.warn("Failed to update web search provider {}", id, e);
-            throw BizException.internal("failed to update web search provider");
+            throw BizException.of(WebSearchCode.UPDATE_FAILED, 500);
         }
         return ResponseEntity.ok(connectedBody());
     }
@@ -191,7 +199,7 @@ public class WebSearchProviderController {
             service.delete(tenantId, id);
         } catch (RuntimeException e) {
             log.warn("Failed to delete web search provider {}", id, e);
-            throw BizException.internal("failed to delete web search provider");
+            throw BizException.of(WebSearchCode.DELETE_FAILED, 500);
         }
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
@@ -298,7 +306,7 @@ public class WebSearchProviderController {
         try {
             return MAPPER.treeToValue(node, WebSearchProviderParams.class);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 
@@ -334,36 +342,44 @@ public class WebSearchProviderController {
 
     static JsonNode parseBody(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 
-    /** 校验错误形态：多失败字段按字段声明序用 \n 连接（message 内） */
+    /** 校验错误形态：name/provider 的缺失组合各用一条固定模板（多字段按声明序换行）。 */
     static BizException validatorError(String... fields) {
-        StringBuilder sb = new StringBuilder();
+        boolean name = false;
+        boolean provider = false;
         for (String field : fields) {
-            if (sb.length() > 0) {
-                sb.append('\n');
-            }
-            sb.append(RequestFields.message(field, "required"));
+            name |= "Name".equalsIgnoreCase(field);
+            provider |= "Provider".equalsIgnoreCase(field);
         }
-        return BizException.badRequest(sb.toString());
+        if (name && provider) {
+            return BizException.of(WebSearchCode.NAME_AND_PROVIDER_REQUIRED, 400);
+        }
+        if (name) {
+            return BizException.of(WebSearchCode.NAME_FIELD_REQUIRED, 400);
+        }
+        if (provider) {
+            return BizException.of(WebSearchCode.PROVIDER_FIELD_REQUIRED, 400);
+        }
+        return BizException.of(FrameworkCode.VALIDATION, 400);
     }
 
     /** 绑定 JSON：EOF / 解析器原文 → 400 code 1000 */
     static <T> T bind(String rawBody, Class<T> type) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readValue(rawBody, type);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 

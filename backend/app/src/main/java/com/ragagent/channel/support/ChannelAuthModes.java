@@ -1,5 +1,7 @@
 package com.ragagent.channel.support;
 
+import com.ragagent.channel.api.ChannelCode;
+
 import java.util.Set;
 
 /**
@@ -37,7 +39,7 @@ public final class ChannelAuthModes {
      */
     public static void requireValid(String mode) {
         if (mode != null && !SUPPORTED.contains(mode.trim())) {
-            throw EmbedError.badRequest("invalid auth mode");
+            throw EmbedError.validation(ChannelCode.AUTH_MODE_INVALID);
         }
     }
 

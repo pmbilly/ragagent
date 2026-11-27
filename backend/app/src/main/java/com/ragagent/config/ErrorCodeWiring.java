@@ -3,7 +3,9 @@ package com.ragagent.config;
 import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.api.SystemCode;
 import com.ragagent.auth.api.TenantCode;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.customer.api.CustomerCode;
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -13,7 +15,9 @@ import com.ragagent.mcp.api.McpCode;
 import com.ragagent.model.api.ModelCode;
 import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.session.api.SessionCode;
+import com.ragagent.storage.api.StorageCode;
 import com.ragagent.vectorstore.api.VectorStoreCode;
+import com.ragagent.websearch.api.WebSearchCode;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -36,6 +40,12 @@ public class ErrorCodeWiring {
         CodeCache.register(SystemCode.class, SystemCode.values());
         ErrorResponseCodeMapper.registerAll(SystemCode.values(), c -> ((SystemCode) c).legacyResponseCode());
         ErrorResponseCodeMapper.registerAll(AuthCode.values(), c -> ((AuthCode) c).legacyResponseCode());
+        CodeCache.register(ChannelCode.class, ChannelCode.values());
+        ErrorResponseCodeMapper.registerAll(ChannelCode.values(),
+                c -> ((ChannelCode) c).legacyResponseCode());
+        CodeCache.register(DataSourceCode.class, DataSourceCode.values());
+        ErrorResponseCodeMapper.registerAll(DataSourceCode.values(),
+                c -> ((DataSourceCode) c).legacyResponseCode());
         CodeCache.register(CustomerCode.class, CustomerCode.values());
         ErrorResponseCodeMapper.registerAll(CustomerCode.values(),
                 c -> ((CustomerCode) c).legacyResponseCode());
@@ -60,6 +70,12 @@ public class ErrorCodeWiring {
         CodeCache.register(RetrievalCode.class, RetrievalCode.values());
         ErrorResponseCodeMapper.registerAll(RetrievalCode.values(),
                 c -> ((RetrievalCode) c).legacyResponseCode());
+        CodeCache.register(WebSearchCode.class, WebSearchCode.values());
+        ErrorResponseCodeMapper.registerAll(WebSearchCode.values(),
+                c -> ((WebSearchCode) c).legacyResponseCode());
+        CodeCache.register(StorageCode.class, StorageCode.values());
+        ErrorResponseCodeMapper.registerAll(StorageCode.values(),
+                c -> ((StorageCode) c).legacyResponseCode());
         CodeCache.register(McpCode.class, McpCode.values());
         ErrorResponseCodeMapper.registerAll(McpCode.values(),
                 c -> ((McpCode) c).legacyResponseCode());

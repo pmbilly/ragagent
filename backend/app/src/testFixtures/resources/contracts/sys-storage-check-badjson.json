@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "data": "请求体格式不正确",
-  "message": "请求参数不合法"
+  "data": "Malformed request body",
+  "message": "invalid request body"
 }

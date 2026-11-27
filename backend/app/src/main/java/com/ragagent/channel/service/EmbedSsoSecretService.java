@@ -2,6 +2,7 @@ package com.ragagent.channel.service;
 
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.repository.EmbedChannelRepository;
 import com.ragagent.channel.support.ChannelAuthModes;
@@ -56,7 +57,7 @@ public class EmbedSsoSecretService {
      */
     public RotationResult rotate(long tenantId, String channelId, long graceSeconds) {
         if (graceSeconds < 0 || graceSeconds > MAX_GRACE_SECONDS) {
-            throw EmbedError.badRequest("grace seconds must be between 0 and " + MAX_GRACE_SECONDS);
+            throw EmbedError.validation(ChannelCode.GRACE_SECONDS_RANGE, String.valueOf(MAX_GRACE_SECONDS));
         }
         EmbedChannelEntity channel = channels.getOwnedChannel(tenantId, channelId);
         String secret = EmbedTokens.generateSsoSecret();
@@ -130,7 +131,7 @@ public class EmbedSsoSecretService {
     public static void requireEnabledSecret(EmbedChannelEntity channel) {
         if (channel.isEnabled() && !ChannelAuthModes.ANONYMOUS.equals(
                 ChannelAuthModes.normalize(channel.getAuthMode())) && !hasText(channel.getSsoSecret())) {
-            throw EmbedError.badRequest("sso secret is required for this login mode");
+            throw EmbedError.validation(ChannelCode.SSO_SECRET_REQUIRED);
         }
     }
 

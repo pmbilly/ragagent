@@ -1,6 +1,7 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
@@ -226,13 +227,13 @@ public class EmbedChannelManagementController {
             }
             JsonNode value = node.get("graceSeconds");
             if (!value.canConvertToLong()) {
-                throw EmbedError.badRequest("grace seconds must be an integer");
+                throw EmbedError.validation(ChannelCode.GRACE_SECONDS_INTEGER);
             }
             return value.asLong();
         } catch (EmbedError e) {
             throw e;
         } catch (Exception e) {
-            throw EmbedError.badRequest("invalid request body");
+            throw EmbedError.validation(ChannelCode.INVALID_REQUEST_BODY);
         }
     }
 
@@ -282,7 +283,7 @@ public class EmbedChannelManagementController {
             result = service.issuePreviewSession(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.CHANNEL_DISABLED) {
-                return EmbedChannelSupport.plainError(403, "embed channel is disabled");
+                return EmbedChannelSupport.plainError(ChannelCode.EMBED_CHANNEL_DISABLED, 403);
             }
             throw EmbedChannelSupport.writeMgmtError(e);
         }

@@ -1,5 +1,7 @@
 package com.ragagent.datasource.domain;
 
+import com.ragagent.datasource.api.DataSourceCode;
+
 /**
  * 数据源仓储的错误。
  *
@@ -16,12 +18,26 @@ package com.ragagent.datasource.domain;
  */
 public class DataSourceException extends RuntimeException {
 
+    private final DataSourceCode code;
+
     public DataSourceException(String message) {
+        this(message, (DataSourceCode) null);
+    }
+
+    /** 业务哨兵：携带对外业务码，HTTP 出口据此本地化（message 仍供日志检索）。 */
+    public DataSourceException(String message, DataSourceCode code) {
         super(message);
+        this.code = code;
     }
 
     public DataSourceException(String message, Throwable cause) {
         super(message, cause);
+        this.code = null;
+    }
+
+    /** 业务码；非业务哨兵为 {@code null}。 */
+    public DataSourceCode code() {
+        return code;
     }
 
     /**
@@ -36,6 +52,10 @@ public class DataSourceException extends RuntimeException {
     public static class NotFoundException extends DataSourceException {
         public NotFoundException(String message) {
             super(message);
+        }
+
+        public NotFoundException(String message, DataSourceCode code) {
+            super(message, code);
         }
     }
 }

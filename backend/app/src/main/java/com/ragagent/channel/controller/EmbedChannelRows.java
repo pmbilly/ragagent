@@ -2,6 +2,7 @@ package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.controller.filter.EmbedAuthFilter;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.EmbedChannelService;
@@ -139,7 +140,7 @@ public final class EmbedChannelRows {
     public static EmbedChannelEntity channel(jakarta.servlet.http.HttpServletRequest request) {
         Object ch = request.getAttribute(EmbedAuthFilter.CHANNEL_ATTRIBUTE);
         if (!(ch instanceof EmbedChannelEntity entity)) {
-            throw BizException.unauthorized("unauthorized");
+            throw BizException.of(ChannelCode.UNAUTHORIZED, 401);
         }
         return entity;
     }

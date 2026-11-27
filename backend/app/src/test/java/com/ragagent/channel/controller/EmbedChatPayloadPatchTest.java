@@ -1,12 +1,11 @@
 package com.ragagent.channel.controller;
 
-
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import org.junit.jupiter.api.Test;
@@ -96,9 +95,12 @@ class EmbedChatPayloadPatchTest {
         assertThat(patch("", true, true, false).query).isEmpty();
         // 字面量 null → 视同空体
         assertThat(patch("null", true, true, false).query).isEmpty();
-        // 非对象 → 400 invalid json（PlainErrorException 带 400）
+        // 非对象 → 400 invalid json（业务码 INVALID_JSON）
         assertThatThrownBy(() -> EmbedChannelSupport.patchEmbedChatPayload(
                 "123", channel(true, true), false))
-                .hasMessageContaining("invalid json");
+                .isInstanceOf(com.ragagent.framework.error.BizException.class)
+                .extracting(e -> ((com.ragagent.framework.error.BizException) e)
+                        .appError().businessCode())
+                .isEqualTo(ChannelCode.INVALID_JSON.code());
     }
 }

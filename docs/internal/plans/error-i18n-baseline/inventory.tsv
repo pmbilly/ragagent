@@ -210,91 +210,91 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemCon
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	155	of	SystemCode.ADDR_BLANK, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	162	of	SystemCode.DOCREADER_SSRF, 400
 app	auth	backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java	170	of	SystemCode.DOCREADER_UNREACHABLE, 503
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelRows.java	142	literal	"unauthorized"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	49	constant	JsonBodyErrors.EMPTY_BODY
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	54	expression	(e.getMessage() == null ? "" : e.getMessage())
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	151	literal	"invalid json"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	157	literal	"invalid json"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	178	literal	"failed to prepare request"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	211	expression	AppError.ofHttpStatus(status, message)
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	217	literal	"embed channel not found"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	218	expression	e.getMessage()
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	219	literal	"embed channel is disabled"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	220	literal	"operation failed"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	212	expression	AppError.ofHttpStatus(400, "invalid request body")
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	216	expression	AppError.ofHttpStatus(400, "unsupported event type")
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	287	literal	"session_id is required"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	291	literal	"session not found"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	296	literal	"session not allowed for this embed channel"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	303	literal	"session signature invalid"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	308	literal	"invalid embed visitor id"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	344	literal	"session not found"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	242	expression	AppError.ofHttpStatus(400, "channel id is required")
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	247	expression	AppError.ofHttpStatus(500, "failed to delete channel")
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	287	literal	"failed to generate QR code: wechat iLink integration is not wired"
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	293	concat	"failed to generate QR code: " + errText(e)
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	379	expression	AppError.ofHttpStatus(status, message)
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	396	expression	(e.getMessage() == null ? "" : e.getMessage())
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	402	constant	JsonBodyErrors.EMPTY_BODY
-app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	407	expression	(e.getMessage() == null ? "" : e.getMessage())
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelRows.java	143	of	ChannelCode.UNAUTHORIZED, 401
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	49	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	54	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	151	of	ChannelCode.INVALID_JSON, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	157	of	ChannelCode.INVALID_JSON, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	178	of	ChannelCode.PREPARE_REQUEST_FAILED, 500
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	211	expression	code, status, args
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	217	of	ChannelCode.EMBED_CHANNEL_NOT_FOUND, 404
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	218	expression	e.code(), 400, e.args()
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	219	of	ChannelCode.EMBED_CHANNEL_DISABLED, 403
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelSupport.java	220	of	ChannelCode.OPERATION_FAILED, 500
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	212	of	ChannelCode.INVALID_REQUEST_BODY, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	216	of	ChannelCode.UNSUPPORTED_EVENT_TYPE, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	287	of	ChannelCode.SESSION_ID_REQUIRED, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	291	of	ChannelCode.SESSION_NOT_FOUND, 404
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	296	of	ChannelCode.SESSION_NOT_ALLOWED, 403
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	303	of	ChannelCode.SESSION_SIGNATURE_INVALID, 403
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	308	of	ChannelCode.INVALID_VISITOR_ID, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java	344	of	ChannelCode.SESSION_NOT_FOUND, 404
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	241	of	ChannelCode.CHANNEL_ID_REQUIRED, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	246	of	ChannelCode.DELETE_CHANNEL_FAILED, 500
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	286	of	ChannelCode.QRCODE_GENERATE_UNWIRED, 500
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	292	of	ChannelCode.QRCODE_GENERATE_FAILED, 500, errText(e)
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	378	expression	code, status, args
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	395	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	401	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	channel	backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java	406	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	301	literal	AppError.validation("workspace id is required")
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	310	literal	AppError.validation("workspace id must be a positive integer")
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	316	literal	AppError.unauthorized("workspace context missing")
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	328	literal	AppError.forbidden( "Access denied: URL workspace does not match the active workspace")
 app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	102	of	CustomerCode.REQUEST_BODY_INVALID, 400
 app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	107	of	CustomerCode.CUSTOMER_NOT_FOUND, 404
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	113	literal	"unauthorized: workspace context missing"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	117	literal	"invalid request"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	128	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	137	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	154	literal	"unauthorized: workspace context missing"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	164	literal	"failed to list data sources"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	182	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	186	literal	"invalid request"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	193	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	202	expression	AppError.ofHttpStatus(401, "unauthorized")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	208	expression	AppError.ofHttpStatus(500, "failed to delete data source")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	220	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	226	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	241	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	253	literal	"invalid request: type and credentials are required"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	258	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	279	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	286	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	302	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	311	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	317	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	340	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	346	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	355	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	361	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	371	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	377	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	397	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	405	concat	"limit must be between 1 and " + MAX_LIST_PAGE_SIZE
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	420	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	436	literal	"unauthorized"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	442	literal	"sync log not found"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	464	expression	AppError.ofHttpStatus(404, "data source not found")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	526	literal	"kb_id is required"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	534	literal	"knowledge base not found"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	537	literal	"access denied"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	542	expression	e.getMessage()
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	84	expression	AppError.badRequest(requiredFieldMessage())
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	87	concat	AppError.badRequest( "credentials map must be non-empty; to remove credentials use " + "DELETE /credentials/credentials")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	96	concat	AppError.badRequest( "failed to update credentials: " + e.getMessage())
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	113	concat	AppError.badRequest("unknown credential field: " + field)
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	119	concat	AppError.internal( "failed to clear credentials: " + e.getMessage())
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	134	literal	AppError.badRequest("Workspace ID cannot be empty")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	143	literal	AppError.internal("data source lookup failed")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	146	literal	AppError.notFound("data source not found")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	156	literal	AppError.notFound("data source not found")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	171	constant	AppError.badRequest(JsonBodyErrors.EMPTY_BODY)
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	176	expression	AppError.badRequest(e.getMessage())
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/KnowledgeTagAutoTagProvider.java	31	literal	AppError.badRequest( "知识库ID和标签名称不能为空")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/KnowledgeTagAutoTagProvider.java	37	literal	"knowledge base not found"
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/MapperKnowledgeBridge.java	151	literal	AppError.notFound("knowledge base not found")
-app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/MapperKnowledgeBridge.java	174	literal	AppError.notFound("knowledge base not found")
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	113	of	DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	117	of	DataSourceCode.INVALID_REQUEST, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	137	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	154	of	DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	164	of	DataSourceCode.LIST_FAILED, 500
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	182	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	186	of	DataSourceCode.INVALID_REQUEST, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	202	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	208	of	DataSourceCode.DELETE_FAILED, 500
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	220	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	241	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	253	of	DataSourceCode.VALIDATE_CREDENTIALS_REQUIRED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	279	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	302	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	311	of	DataSourceCode.INVALID_REQUEST, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	340	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	355	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	371	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	397	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	405	of	DataSourceCode.LIST_LIMIT_RANGE, 400, String.valueOf(MAX_LIST_PAGE_SIZE)
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	420	of	DataSourceCode.SYNC_LOG_READ_FAILED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	436	of	DataSourceCode.UNAUTHORIZED, 401
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	442	of	DataSourceCode.SYNC_LOG_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	464	of	DataSourceCode.DATA_SOURCE_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	526	of	DataSourceCode.KB_ID_REQUIRED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	534	of	DataSourceCode.KB_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	537	of	DataSourceCode.ACCESS_DENIED, 403
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	544	of	DataSourceCode.ACCESS_DENIED, 403
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	83	of	DataSourceCode.CREDENTIALS_FIELD_REQUIRED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	86	of	DataSourceCode.CREDENTIALS_MAP_EMPTY, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	93	of	DataSourceCode.CREDENTIALS_UPDATE_FAILED, 400, String.valueOf(e.getMessage())
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	110	of	DataSourceCode.UNKNOWN_CREDENTIAL_FIELD, 400, field
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	116	of	DataSourceCode.CREDENTIALS_CLEAR_FAILED, 500, String.valueOf(e.getMessage())
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	131	of	DataSourceCode.WORKSPACE_ID_REQUIRED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	140	of	DataSourceCode.LOOKUP_FAILED, 500
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	143	of	DataSourceCode.DATA_SOURCE_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	153	of	DataSourceCode.DATA_SOURCE_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	168	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceCredentialsController.java	173	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	29	expression	ds.code(), ds.code().httpStatus()
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	34	of	DataSourceCode.CONNECTOR_TYPE_NOT_FOUND, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	41	of	DataSourceCode.CONNECTOR_CONFIG_INVALID_BARE, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	42	of	DataSourceCode.CONNECTOR_CONFIG_INVALID, 400, config.detail()
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	49	of	DataSourceCode.CONNECTOR_CREDENTIALS_INVALID_BARE, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	50	of	DataSourceCode.CONNECTOR_CREDENTIALS_INVALID, 400, credentials.detail()
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	57	of	DataSourceCode.CONNECTOR_RESOURCE_NOT_FOUND, 400, resource.path()
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	60	of	DataSourceCode.DATA_SOURCE_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/DataSourceErrors.java	63	of	DataSourceCode.OPERATION_FAILED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/KnowledgeTagAutoTagProvider.java	31	of	DataSourceCode.TAG_TARGET_REQUIRED, 400
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/KnowledgeTagAutoTagProvider.java	36	of	DataSourceCode.KB_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/MapperKnowledgeBridge.java	151	of	DataSourceCode.KB_NOT_FOUND, 404
+app	datasource	backend/app/src/main/java/com/ragagent/datasource/service/MapperKnowledgeBridge.java	173	of	DataSourceCode.KB_NOT_FOUND, 404
 app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	102	literal	AppError.badRequest("invalid request body").withDetails(details)
 app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	109	literal	"user ID not found"
 app	favorite	backend/app/src/main/java/com/ragagent/favorite/controller/UserFavoriteController.java	118	literal	"workspace ID not found"
@@ -1042,35 +1042,37 @@ app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/Me
 app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	264	of	SessionCode.SUGGESTION_EVENT_TYPE_INVALID, 400
 app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	270	of	SessionCode.SUGGESTION_QUESTION_MISMATCH, 400
 app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java	273	of	SessionCode.SUGGESTION_QUESTION_REQUIRED, 400
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	108	literal	"storage backend not found"
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	122	literal	"storage backend not found"
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	144	literal	"storage backend not found"
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	158	constant	JsonBodyErrors.EMPTY_BODY
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	164	expression	e.getMessage()
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	181	expression	sb.toString()
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageEngineController.java	51	literal	AppError.badRequest("请求参数不合法").withDetails("请求体格式不正确")
-app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageEngineController.java	55	literal	AppError.forbidden("该存储引擎已被禁用")
-app	storage	backend/app/src/main/java/com/ragagent/storage/provider/StorageProviders.java	244	concat	AppError.validation(name + " is required")
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	129	literal	AppError.badRequest("storage endpoint failed SSRF validation") .withDetails(e.getMessage())
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	158	literal	AppError.badRequest("storage connection test failed") .withDetails(sanitizeConnectivity(e.appError().message()))
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	161	literal	AppError.badRequest("storage connection test failed") .withDetails(sanitizeConnectivity(e.getMessage()))
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	169	literal	"a storage backend with this name already exists"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	175	literal	"a storage backend with this name already exists"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	185	literal	"storage backend not found"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	188	literal	"environment storage backend is read-only"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	206	literal	"endpoint, region, bucket and path prefix are immutable; use storage migration instead"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	222	literal	"a default or bound storage backend cannot be disabled"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	230	literal	AppError.badRequest("storage connection test failed") .withDetails(sanitizeConnectivity(e.appError().message()))
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	233	literal	AppError.badRequest("storage connection test failed") .withDetails(sanitizeConnectivity(e.getMessage()))
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	246	literal	"storage backend not found"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	249	literal	"environment storage backend is read-only"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	252	literal	"default storage backend cannot be deleted"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	256	concat	"storage backend still has " + kbCount + " knowledge base(s) bound to it"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	261	concat	"storage backend still has " + resourceCount + " active resource(s)"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	265	literal	"legacy storage backend cannot be deleted while old file paths may reference it"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	277	literal	"storage backend not found"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	280	literal	"only an active storage backend can be the default"
-app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	460	expression	AppError.validation(message)
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	106	of	StorageCode.NOT_FOUND, 404
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	120	of	StorageCode.NOT_FOUND, 404
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	142	of	StorageCode.NOT_FOUND, 404
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	156	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	162	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	167	of	StorageCode.NAME_AND_PROVIDER_REQUIRED, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	170	of	StorageCode.NAME_FIELD_REQUIRED, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageBackendController.java	173	of	StorageCode.PROVIDER_FIELD_REQUIRED, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageEngineController.java	54	of	AppError.of(StorageCode.ENGINE_CHECK_BODY_INVALID, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED))
+app	storage	backend/app/src/main/java/com/ragagent/storage/controller/StorageEngineController.java	59	of	StorageCode.ENGINE_DISABLED, 403
+app	storage	backend/app/src/main/java/com/ragagent/storage/provider/StorageProviders.java	244	of	StorageCode.FIELD_REQUIRED, 400, name
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	130	of	AppError.of(StorageCode.ENDPOINT_SSRF_BLOCKED, 400) .withDetails(e.getMessage())
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	162	of	AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400) .withDetails(sanitizeConnectivity(e.appError().message()))
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	165	of	AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400) .withDetails(sanitizeConnectivity(e.getMessage()))
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	173	of	StorageCode.NAME_CONFLICT, 409
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	179	of	StorageCode.NAME_CONFLICT, 409
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	189	of	StorageCode.NOT_FOUND, 404
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	192	of	StorageCode.ENV_READONLY, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	210	of	StorageCode.LOCATION_IMMUTABLE, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	225	of	StorageCode.CANNOT_DISABLE, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	236	of	AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400) .withDetails(sanitizeConnectivity(e.appError().message()))
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	239	of	AppError.of(StorageCode.CONNECTION_TEST_FAILED, 400) .withDetails(sanitizeConnectivity(e.getMessage()))
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	252	of	StorageCode.NOT_FOUND, 404
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	255	of	StorageCode.ENV_READONLY, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	258	of	StorageCode.CANNOT_DELETE_DEFAULT, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	262	of	StorageCode.HAS_KB_BINDINGS, 400, String.valueOf(kbCount)
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	267	of	StorageCode.HAS_ACTIVE_RESOURCES, 400, String.valueOf(resourceCount)
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	271	of	StorageCode.LEGACY_CANNOT_DELETE, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	282	of	StorageCode.NOT_FOUND, 404
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	285	of	StorageCode.ONLY_ACTIVE_DEFAULT, 400
+app	storage	backend/app/src/main/java/com/ragagent/storage/service/StorageBackendService.java	465	expression	code, 400, args
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	198	of	VectorStoreCode.CONFIG_INVALID, 400
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	211	of	VectorStoreCode.CONFIG_INVALID, 400
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/controller/VectorStoreController.java	222	of	FrameworkCode.JSON_EMPTY_BODY, 400
@@ -1095,22 +1097,27 @@ app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/Vecto
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	260	of	VectorStoreCode.NOT_FOUND, 404
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	268	of	VectorStoreCode.TEST_UNSUPPORTED, 400, engineType
 app	vectorstore	backend/app/src/main/java/com/ragagent/vectorstore/service/VectorStoreConfigService.java	386	expression	AppError.validation(message)
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	130	expression	e.getMessage()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	179	literal	"failed to update web search provider"
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	194	literal	"failed to delete web search provider"
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	301	expression	e.getMessage()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	337	constant	JsonBodyErrors.EMPTY_BODY
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	342	expression	e.getMessage()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	355	expression	sb.toString()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	361	constant	JsonBodyErrors.EMPTY_BODY
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	366	expression	e.getMessage()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	55	literal	"web search provider not found"
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	63	concat	"failed to update credentials: " + e.getMessage()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	73	concat	"unknown credential field: " + field
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	78	concat	"failed to clear credential: " + e.getMessage()
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	89	literal	"Workspace ID cannot be empty"
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	97	constant	JsonBodyErrors.EMPTY_BODY
-app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	103	expression	e.getMessage()
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	129	expression	e.code(), 500, e.args()
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	134	of	WebSearchCode.CREATE_FAILED, 500
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	182	expression	e.code(), 500, e.args()
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	187	of	WebSearchCode.UPDATE_FAILED, 500
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	202	of	WebSearchCode.DELETE_FAILED, 500
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	309	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	345	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	350	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	363	of	WebSearchCode.NAME_AND_PROVIDER_REQUIRED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	366	of	WebSearchCode.NAME_FIELD_REQUIRED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	369	of	WebSearchCode.PROVIDER_FIELD_REQUIRED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	371	of	FrameworkCode.VALIDATION, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	377	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderController.java	382	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	56	of	WebSearchCode.NOT_FOUND, 404
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	64	of	WebSearchCode.CREDENTIALS_UPDATE_FAILED, 500, String.valueOf(e.getMessage())
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	75	of	WebSearchCode.UNKNOWN_CREDENTIAL_FIELD, 400, field
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	80	of	WebSearchCode.CREDENTIALS_CLEAR_FAILED, 500, String.valueOf(e.getMessage())
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	92	of	WebSearchCode.WORKSPACE_ID_REQUIRED, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	100	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	106	of	FrameworkCode.REQUEST_BODY_MALFORMED, 400
 framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	74	of	AppError.of(FrameworkCode.URL_FETCH_FAILED, 400, resp.statusCode())
 framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	83	of	AppError.of(FrameworkCode.URL_FETCH_UNREACHABLE, 400)
 framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	86	of	AppError.of(FrameworkCode.FILE_SIZE_LIMIT_EXCEEDED, 400, UploadLimits.maxFileSizeMb())

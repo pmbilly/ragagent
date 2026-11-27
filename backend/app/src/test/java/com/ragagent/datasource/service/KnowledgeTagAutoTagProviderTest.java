@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeTagView;
@@ -33,7 +34,8 @@ class KnowledgeTagAutoTagProviderTest {
     void blankArgsThrowBadRequestWithGoText() {
         assertThatThrownBy(() -> provider.findOrCreateTagId("kb-1", "  "))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("知识库ID和标签名称不能为空");
+                .extracting(e -> ((BizException) e).appError().businessCode())
+                .isEqualTo(DataSourceCode.TAG_TARGET_REQUIRED.code());
         assertThatThrownBy(() -> provider.findOrCreateTagId("", "tag"))
                 .isInstanceOf(BizException.class);
     }
@@ -43,7 +45,8 @@ class KnowledgeTagAutoTagProviderTest {
         when(catalog.getAllTenantById("kb-1")).thenReturn(null);
         assertThatThrownBy(() -> provider.findOrCreateTagId("kb-1", "tag"))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("knowledge base not found");
+                .extracting(e -> ((BizException) e).appError().businessCode())
+                .isEqualTo(DataSourceCode.KB_NOT_FOUND.code());
     }
 
     @Test

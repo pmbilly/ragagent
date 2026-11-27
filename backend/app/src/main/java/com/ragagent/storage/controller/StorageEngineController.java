@@ -3,9 +3,12 @@ package com.ragagent.storage.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.api.StorageConnectivityPort;
 import com.ragagent.storage.assembler.StorageEngineAssembler;
 import com.ragagent.storage.controller.vo.StorageCheckRespVo;
@@ -48,11 +51,12 @@ public class StorageEngineController {
             @RequestBody(required = false) String rawBody) {
         JsonNode body = parseBody(rawBody);
         if (body == null) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("请求体格式不正确"));
+            throw new BizException(AppError.of(StorageCode.ENGINE_CHECK_BODY_INVALID, 400)
+                    .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED)));
         }
         String provider = body.path("provider").asText("");
         if (!storageProbe.isAllowed(provider)) {
-            throw new BizException(AppError.forbidden("该存储引擎已被禁用"));
+            throw BizException.of(StorageCode.ENGINE_DISABLED, 403);
         }
         JsonNode cfg = body.get(provider);
         var outcome = storageProbe.check(provider, configMap(cfg), currentTenantId());

@@ -3,7 +3,7 @@ package com.ragagent.datasource.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.framework.error.AppError;
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.UrlBytesFetcher;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -148,8 +148,7 @@ public class MapperKnowledgeBridge implements KnowledgeBridge {
                                     Map<String, String> metadata, List<String> tagIds, String channel) {
         KnowledgeBaseRowView kb = findKnowledgeBase(kbId);
         if (kb == null) {
-            throw new BizException(
-                    AppError.notFound("knowledge base not found"));
+            throw BizException.of(DataSourceCode.KB_NOT_FOUND, 404);
         }
         String safeName = fileName == null || fileName.isEmpty() ? "untitled" : fileName;
         return insertFileRow(tenantId, kb, content, safeName, safeName, null, metadata, channel);
@@ -171,8 +170,7 @@ public class MapperKnowledgeBridge implements KnowledgeBridge {
                                    String title, List<String> tagIds, String channel) {
         KnowledgeBaseRowView kb = findKnowledgeBase(kbId);
         if (kb == null) {
-            throw new BizException(
-                    AppError.notFound("knowledge base not found"));
+            throw BizException.of(DataSourceCode.KB_NOT_FOUND, 404);
         }
         byte[] content = UrlBytesFetcher.fetch(url, ssrfGuard::validateURLForSSRF);
         String name = fileName != null && !fileName.isEmpty()

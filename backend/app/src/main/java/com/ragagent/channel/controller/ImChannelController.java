@@ -2,20 +2,19 @@ package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.assembler.ImChannelAssembler;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService;
 import com.ragagent.channel.controller.vo.ImChannelRowRespVo;
 import com.ragagent.channel.controller.vo.ImChannelSummaryRespVo;
 import com.ragagent.channel.dto.ImChannelRows;
 import com.ragagent.channel.service.ImChannelService;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -86,14 +85,14 @@ public class ImChannelController {
     public ResponseEntity<ImChannelRowRespVo> create(@PathVariable("id") String agentId,
                                                       @RequestBody(required = false) String rawBody) {
         if (agentId == null || agentId.isEmpty()) {
-            return plain(400, "agent_id is required");
+            return plain(ChannelCode.AGENT_ID_REQUIRED, 400);
         }
         CreateRequest req = bindCreate(rawBody);
         if (req.platform() == null || req.platform().isEmpty()) {
-            return plain(400, RequestFields.message("Platform", "required"));
+            return plain(ChannelCode.PLATFORM_REQUIRED, 400);
         }
         if (!isValidPlatform(req.platform())) {
-            return plain(400, ImChannelService.INVALID_PLATFORM_ERROR);
+            return plain(ChannelCode.INVALID_PLATFORM, 400);
         }
         var channel = service.newChannel();
         channel.setTenantId(currentTenant());
@@ -125,9 +124,9 @@ public class ImChannelController {
         try {
             service.createChannel(channel);
         } catch (ImChannelService.DuplicateBotException e) {
-            return plain(409, e.getMessage());
+            return plain(ChannelCode.DUPLICATE_BOT, 409, e.channelName(), e.channelId());
         } catch (RuntimeException e) {
-            return plain(500, "failed to create channel");
+            return plain(ChannelCode.CREATE_CHANNEL_FAILED, 500);
         }
         return ResponseEntity.status(201).body(ImChannelAssembler.toChannelVo(ImChannelRows.channelRow(channel)));
     }
@@ -136,7 +135,7 @@ public class ImChannelController {
     @GetMapping("/api/v1/agents/{id}/im-channels")
     public ResponseEntity<List<ImChannelSummaryRespVo>> listByAgent(@PathVariable("id") String agentId) {
         if (agentId == null || agentId.isEmpty()) {
-            return plain(400, "agent_id is required");
+            return plain(ChannelCode.AGENT_ID_REQUIRED, 400);
         }
         try {
             var channels = service.listChannelsByAgent(agentId, currentTenant());
@@ -146,7 +145,7 @@ public class ImChannelController {
             }
             return ResponseEntity.ok(ImChannelAssembler.toSummaryVoList(data));
         } catch (RuntimeException e) {
-            return plain(500, "failed to list channels");
+            return plain(ChannelCode.LIST_CHANNELS_FAILED, 500);
         }
     }
 
@@ -159,7 +158,7 @@ public class ImChannelController {
         } catch (RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger(ImChannelController.class)
                     .error("[IM] list all channels failed", e);
-            return plain(500, "failed to list channels");
+            return plain(ChannelCode.LIST_CHANNELS_FAILED, 500);
         }
         List<Map<String, Object>> data = new ArrayList<>();
         for (Map<String, Object> row : rows) {
@@ -187,11 +186,11 @@ public class ImChannelController {
     public ResponseEntity<ImChannelRowRespVo> update(@PathVariable("id") String channelId,
                                                       @RequestBody(required = false) String rawBody) {
         if (channelId == null || channelId.isEmpty()) {
-            return plain(400, "channel id is required");
+            return plain(ChannelCode.CHANNEL_ID_REQUIRED, 400);
         }
         var channel = service.getChannelByIdAndTenant(channelId, currentTenant());
         if (channel == null) {
-            return plain(404, "channel not found");
+            return plain(ChannelCode.CHANNEL_NOT_FOUND, 404);
         }
         UpdateRequest req = bindUpdate(rawBody);
         if (req.name() != null) {
@@ -221,16 +220,16 @@ public class ImChannelController {
                 try {
                     service.setChannelAgentId(channel, newAgentId);
                 } catch (RuntimeException e) {
-                    return plain(400, "agent not found");
+                    return plain(ChannelCode.AGENT_NOT_FOUND, 400);
                 }
             }
         }
         try {
             service.updateChannel(channel);
         } catch (ImChannelService.DuplicateBotException e) {
-            return plain(409, e.getMessage());
+            return plain(ChannelCode.DUPLICATE_BOT, 409, e.channelName(), e.channelId());
         } catch (RuntimeException e) {
-            return plain(500, "failed to update channel");
+            return plain(ChannelCode.UPDATE_CHANNEL_FAILED, 500);
         }
         return ResponseEntity.ok(ImChannelAssembler.toChannelVo(ImChannelRows.channelRow(channel)));
     }
@@ -239,12 +238,12 @@ public class ImChannelController {
     @DeleteMapping("/api/v1/im-channels/{id}")
     public ApiResponse<Void> delete(@PathVariable("id") String channelId) {
         if (channelId == null || channelId.isEmpty()) {
-            throw new BizException(AppError.ofHttpStatus(400, "channel id is required"));   // 泛型助手在 ApiResponse 返回位不可用 ⇒ 就地展开
+            throw BizException.of(ChannelCode.CHANNEL_ID_REQUIRED, 400);   // 泛型助手在 ApiResponse 返回位不可用 ⇒ 就地展开
         }
         try {
             service.deleteChannel(channelId, currentTenant());
         } catch (RuntimeException e) {
-            throw new BizException(AppError.ofHttpStatus(500, "failed to delete channel"));   // 泛型助手在 ApiResponse 返回位不可用 ⇒ 就地展开
+            throw BizException.of(ChannelCode.DELETE_CHANNEL_FAILED, 500);   // 泛型助手在 ApiResponse 返回位不可用 ⇒ 就地展开
         }
         return ApiResponse.ok();   // 204 退役
     }
@@ -253,13 +252,13 @@ public class ImChannelController {
     @PostMapping("/api/v1/im-channels/{id}/toggle")
     public ResponseEntity<ImChannelRowRespVo> toggle(@PathVariable("id") String channelId) {
         if (channelId == null || channelId.isEmpty()) {
-            return plain(400, "channel id is required");
+            return plain(ChannelCode.CHANNEL_ID_REQUIRED, 400);
         }
         try {
             var channel = service.toggleChannel(channelId, currentTenant());
             return ResponseEntity.ok(ImChannelAssembler.toChannelVo(ImChannelRows.channelRow(channel)));
         } catch (RuntimeException e) {
-            return plain(500, "failed to toggle channel");
+            return plain(ChannelCode.TOGGLE_CHANNEL_FAILED, 500);
         }
     }
 
@@ -284,13 +283,13 @@ public class ImChannelController {
     @PostMapping("/api/v1/wechat/qrcode")
     public ResponseEntity<WechatQrcodeResponse> wechatQrcode() {
         if (wechatQRCodeService == null) {
-            throw BizException.internal("failed to generate QR code: wechat iLink integration is not wired");
+            throw BizException.of(ChannelCode.QRCODE_GENERATE_UNWIRED, 500);
         }
         WechatQRCodeService.QRCodeResult result;
         try {
             result = wechatQRCodeService.getLoginQRCode();
         } catch (Exception e) {
-            throw BizException.internal("failed to generate QR code: " + errText(e));
+            throw BizException.of(ChannelCode.QRCODE_GENERATE_FAILED, 500, errText(e));
         }
         return ResponseEntity.ok(new WechatQrcodeResponse(result.qrcode(), result.qrcodeUrl()));
     }
@@ -311,16 +310,16 @@ public class ImChannelController {
             }
         }
         if (req == null || req.qrcode() == null || req.qrcode().isEmpty()) {
-            return plain(400, "qrcode is required");
+            return plain(ChannelCode.QRCODE_REQUIRED, 400);
         }
         if (wechatQRCodeService == null) {
-            return plain(500, "failed to check QR code status");
+            return plain(ChannelCode.QRCODE_STATUS_FAILED, 500);
         }
         WechatQRCodeService.LoginResult result;
         try {
             result = wechatQRCodeService.pollQRCodeStatus(req.qrcode());
         } catch (Exception e) {
-            return plain(500, "failed to check QR code status");
+            return plain(ChannelCode.QRCODE_STATUS_FAILED, 500);
         }
         boolean confirmed = "confirmed".equals(result.status());
         Map<String, Object> credentials = new LinkedHashMap<>();
@@ -375,8 +374,8 @@ public class ImChannelController {
      * <p>历史实现在这里手写 {@code {"error": msg}} 裸体，与同组接口的成功壳不一致；
      * 统一后调用点仍写 {@code return plain(400, ...)}，形状由 GlobalExceptionHandler 施加。</p>
      */
-    private static <T> ResponseEntity<T> plain(int status, String message) {
-        throw new BizException(AppError.ofHttpStatus(status, message));
+    private static <T> ResponseEntity<T> plain(ChannelCode code, int status, Object... args) {
+        throw BizException.of(code, status, args);
     }
 
     private static String orEmpty(String s) {
@@ -393,18 +392,18 @@ public class ImChannelController {
         try {
             return MAPPER.readValue(rawBody, CreateRequest.class);
         } catch (Exception e) {
-            throw BizException.badRequest((e.getMessage() == null ? "" : e.getMessage()));
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 
     private static UpdateRequest bindUpdate(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readValue(rawBody, UpdateRequest.class);
         } catch (Exception e) {
-            throw BizException.badRequest((e.getMessage() == null ? "" : e.getMessage()));
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 }

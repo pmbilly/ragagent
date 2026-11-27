@@ -7,9 +7,9 @@
 > **纪律**：只留活信息；历史走归档 + `git log --grep`。
 > **分支**：`v0.11.x`（2026-11-08 自 `v0.10.x` 的 `b419993ac` 切出）。
 
-## 🚩 2026-11-27 交接更新（错误码 i18n：B0~B10 收官，B11 起待续）
+## 🚩 2026-11-27 交接更新（错误码 i18n：B0~B11 收官，B12 起待续）
 
-**当前状态**：分支 `v0.11.6`（自 v0.11.5 起 **12 个提交未推送**：`cfd073324` B0 / `cdfc26c5e` B1 / `b6e023696` B2 / `ba87afecb` B3 / `2ecba30d8` B4a / `f580322b4` B4b / `de3ee4ca0` TenantCode 修正 / `97326777e` B5 / `3c120b05b` B6 / `b8502bc9d` B7 / `6857ec03b` B9 / `e9da10732` B8）；**B10 已完成待提交**。终态 verify **5441/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4423）· 守卫 **55/55** · 前端未动（上一轮 837/0 + type-check）。
+**当前状态**：分支 `v0.11.6`（自 v0.11.5 起 **13 个提交未推送**：`cfd073324` B0 / `cdfc26c5e` B1 / `b6e023696` B2 / `ba87afecb` B3 / `2ecba30d8` B4a / `f580322b4` B4b / `de3ee4ca0` TenantCode 修正 / `97326777e` B5 / `3c120b05b` B6 / `b8502bc9d` B7 / `6857ec03b` B9 / `e9da10732` B8 / `d950edffa` B10）；**B11 已完成待提交**。终态 verify **5449/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4431）· 守卫 **55/55** · 前端未动（上一轮 837/0 + type-check）。
 
 **本日已完成（错误码 i18n 分批实施，方案 [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md) v2，台账在其 §11.0）**：
 - **B0** 基线冻结：1,172 创建点零漂移核销（`scripts/error-i18n-inventory.py` + inventory.tsv + `--check` 守卫）、旧码消费清单（前端运行时分支仅 2005/2200/2201/2300/2400-2401 五组）、非 BizException 出口清单（Filter 26/SSE 14/后台落库 12/Validation 自定义 56）、七语种术语表、en-US 默认回落偏离已同步蓝图 5.6-3 与 roadmap 3.6-4；
@@ -24,8 +24,9 @@
 - **B9** model-runtime 与 Agent 内部诊断：**ModelRuntimeCode 18 码（模块 020）**，71 个创建点全部迁移（25 厂商校验按场景归一、厂商名作参数；Remote API 出站/响应读取 10 码；provider body 只进日志）；Agent 内部注入 `ErrorMessageRenderer`（英文确定性渲染），工具结果不再出现 `code_<码>`；新增 `AgentErrorRenderingTest` 3 + `ModelRuntimeErrorI18nContractTest` 3。
 - **B8** model / vectorstore / retrieval-engine：**ModelCode 41 + VectorStoreCode 14 + RetrievalCode 8**，资源 515→578 键 × 7 语种，85 个创建点迁移（模型 CRUD/凭据/调试 21 态/Ollama；向量库 CRUD/连接测试；多库检索与 2200/2201）；`MODEL_IN_USE` 2300、向量库校验 1010、2200/2201 全部保持；SSRF 指引改七语种模板；金片 message-only 5 个 + 新增 `ModelErrorI18nContractTest` 4。
 - **B10** mcp：**McpCode 77 码（模块 014）**，资源 578→655 键 × 7 语种，110 个创建点迁移（服务 CRUD/连接测试/工具与资源；目录快照与 refresh OAuth 信号；OAuth 流程；审批决议两入口；逐工具策略；embed 解析）。`McpMetadataException` 工厂直接收码（kind 保留）；`mcpMetadataAppError` 八分支换码；控制器兜底 `rawMessage(e, renderer)` 升级为 en-US 渲染（带码异常 {0} 参数不透出派生 key）；OAuth required 专用文案与 RFC 9728 detail 保留；`McpTestResult` 载荷与 `McpServiceUrls` 协议文案按非信封出口排除；SSRF 金片 message-only 重录 1 个；新增 `McpErrorI18nContractTest` 5。
+- **B11** datasource/channel/storage/websearch：**DataSourceCode 32 + ChannelCode 54 + StorageCode 24 + WebSearchCode 25 = 135 码**（模块 012/017/005/008），资源 655→790 键 × 7 语种，124 个基线创建点全部迁移（数据源 CRUD/连接/凭据/标签桥；embed 管理面与公开面/会话门/换票拒绝/IM CRUD/微信扫码；存储后端 CRUD/连接测试/SSRF/引用守卫/引擎面；websearch provider 配置/凭据/测试入口）。三个纯文案漏斗改携带业务码（`EmbedChannelSupport.plainError`、`ImChannelController.plain`、`EmbedError`）；`DataSourceException` 与 `ConnectorException` 子类补码/细节访问器；`ProviderConfigException` 携带码+参数且保留英文 `getMessage()` 供 200 测试载荷；`StorageBackendReadService` 注入 renderer 对 200 连通性结果显式 en-US 渲染；storage 引擎两处中文文案转英文默认（金片 message/details-only 重录 2 个）；新增 `DataSourceErrorI18nContractTest` 4 + `ChannelErrorI18nContractTest` 4。
 
-**下一步（唯一来源）**：方案 §6 的 **B11**（datasource/channel/storage/websearch 124）→ B12（其余域清零 95）→ B13（非 Biz 出口）→ B14（对外十位码切换，前后端同批）→ B15（删旧设施+人工校对）。**每批固定流程与坑位清单**见记忆文件 `error-i18n-progress-2026-11-27` 与账本 `docs/internal/plans/error-i18n-baseline/code-mapping.md`；工作量按 `inventory.tsv` 按 domain 过滤。
+**下一步（唯一来源）**：方案 §6 的 **B12**（其余域清零 95：agentmanagement 33 · initialization 39 · audit 7 · memory 7 · favorite 5 · config 4）→ B13（非 Biz 出口）→ B14（对外十位码切换，前后端同批）→ B15（删旧设施+人工校对）。**每批固定流程与坑位清单**见账本 `docs/internal/plans/error-i18n-baseline/code-mapping.md`；工作量按 `inventory.tsv` 按 domain 过滤（当前 1,211 行 / `of` 1,082）。
 
 **B4 实战坑位（新批必读，均已入账）**：
 - ErrorCodeWiring 注册域枚举必须 **CodeCache + ErrorResponseCodeMapper 双行**——漏 Mapper 时全族回落 HTTP 语义码（B4b 被金片当场拦下）；
@@ -67,6 +68,16 @@
 - 金片钉住的多层拼接链（`mcp-tools.json` 的 controller 前缀 ← service 前缀 ← 协议诊断）：三层各建 `{0}` 模板，最底层 `McpException` 保持无码原文作参数，en 渲染链逐字节一致；契约测试直接断言嵌套渲染结果。
 - 200 业务结果载荷（`McpTestResult.message`）与协议契约文案（`McpServiceUrls`）不是错误信封出口，保持英文直出并登记排除；inventory 的 `--check` 只认 `BizException.*` 调用形态，排除项自然消失。
 - `McpMetadataException` 这类"kind 供 handler 重映射"的异常：工厂直接收码，handler 的映射分支同步换码；kind 判别测试改钉 `businessCode()`。
+
+**B11 实战坑位（新批必读）**：
+- **纯文案漏斗改码要连带全部调用点**：`EmbedChannelSupport.plainError` / `ImChannelController.plain` / `EmbedError` 的签名改为「业务码 + status + 参数」，公共控制器与 service 的每一处调用都要换码；只改漏斗本身会让金片当场红。
+- **200 业务结果载荷里的异常文案要显式渲染**：`StorageBackendReadService` 的连通性结果 `{connected:false,error}` 取 `appError().message()`，带码后是派生 key；注入 `ErrorMessageRenderer` 按 `Locale.US` 渲染。同类先例：B10 的 `McpTestResult`。
+- **provider 校验要兼顾 200 纯字符串测试载荷**：`ProviderConfigException` 同时携带码（信封用）与英文 `getMessage()`（test 端点 200 用），不要改成 `BizException` 直接把 key 透给测试端点。
+- **中文存量文案转英文默认属于契约变更**：storage 引擎检查两处中文（message 与 details）已重录金片并逐文件确认只有文案变化，HTTP 状态与旧码不变。
+- **新 `api` 包必须补 `package-info.java`**，并重跑 `gen-arch-index.py` / `gen-module-map.py` / `gen-domain-index.py`；控制器不得 import `..domain..`（C10）——映射助手放 `service`（如 `DataSourceErrors`）。
+- `DataSourceException` 的 1 参构造要写成 `this(message, (DataSourceCode) null)`，否则与 `(String, Throwable)` 构造歧义。
+- 文件行数红线：控制器加映射助手会越过 600 行，先抽类再跑闸门。
+
 
 ---
 
@@ -180,7 +191,7 @@
 
 | 批 | 内容 | 方案文档 | 状态 |
 |---|---|---|---|
-| **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（206 点）→ B6 分块/wiki/索引/存储（剩余 ~147 点）→ B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch → B12 其余清零 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B10 已收官**（基线核销 + 基建 + auth 162 码 + knowledge 140 码 + 分块/wiki 92 码 + session 101 码 + model-runtime 18 码 + model/vector/retrieval 63 码 + mcp 77 码） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B10 ✅ 2026-11-27**（十二提交未推送 + B10 待提交）；B11 起待开工 |
+| **EI-B5~B15** | **错误码 i18n 逐域迁移**：B5 knowledge 管理/访问/FAQ（206 点）→ B6 分块/wiki/索引/存储（剩余 ~147 点）→ B7 session 154 → B8 model/vectorstore/retrieval → B9 model-runtime/Agent 内部 → B10 mcp 110 → B11 datasource/channel/storage/websearch 124 → B12 其余清零 → B13 非 BizException 出口（Filter 26/SSE 14/后台 12/Validation 56，清单见 baseline/error-outlets.md）→ B14 对外十位码统一切换（前后端同批+金片 676 文件）→ B15 删旧设施+人工校对。**B0~B11 已收官**（基线核销 + 基建 + auth 162 码 + knowledge 140 码 + 分块/wiki 92 码 + session 101 码 + model-runtime 18 码 + model/vector/retrieval 63 码 + mcp 77 码 + datasource/channel/storage/websearch 135 码） | [error-message-i18n-implementation-2026-11-27.md](plans/error-message-i18n-implementation-2026-11-27.md)（方案+台账 §11.0）· [error-i18n-baseline/](plans/error-i18n-baseline/)（清单/账本/术语表） | **B0~B11 ✅ 2026-11-27**（十三提交未推送 + B11 待提交）；B12 待开工 |
 | **FS-S0** | 前端 workspace 化（根 package.json `workspaces:["apps/*","packages/*"]` + 锁文件重算，独立提交可回滚） | [frontend-split-prework-2026-11-23.md](plans/frontend-split-prework-2026-11-23.md) §3 | ✅ 2026-11-23 |
 | **FS-S1~S5** | 抽 packages（request → shared-utils → shared-i18n → shared-ui → shared-stores），每步两应用 type-check+构建+测试双锚 | 同上 §3 | S1 ✅ · S2 ✅ · S3 ✅ · S4 ✅；**S5 跳过**（无共享 store）；**S6a/S6b/S6c ✅ · S7 ✅** 2026-11-23（前端拆分 S0~S7 全部完成，剩发版冒烟） |
 | **FS-S6** | 建 apps/console + apps/widget | 同上 §3 | 待开工 |
@@ -431,6 +442,7 @@ app             1489 件（17 个业务域 + config 装配根）
 
 | 批 | 日期 | 内容 | 读数 / 验证 |
 |---|---|---|---|
+| **EI-B11** | 2026-11-27 | **错误码 i18n：datasource / channel / storage / websearch**（未提交）：`DataSourceCode` 32（012）· `ChannelCode` 54（017）· `StorageCode` 24（005）· `WebSearchCode` 25（008），资源 655→790 键 × 7 语种。124 个基线创建点全部迁移：数据源 CRUD/连接/凭据/标签桥（`DataSourceErrors` 按 `ConnectorException` 子类归一，`DataSourceException` 携带码）；embed 三面 + IM CRUD/微信扫码（`plainError`/`plain`/`EmbedError` 三漏斗改携带码，换票拒绝与访客门拆码）；存储后端 CRUD/连接测试/SSRF/引用守卫（连通性 200 载荷经 renderer en-US 渲染，引擎两处中文转英文默认）；websearch provider 配置校验（`ProviderConfigException` 携带码+参数、保留英文 `getMessage()` 供 200 测试载荷）。`EmbedAuthFilter` 纯字符串与 `PureNotFound`/`TenantMissing`/`TestFailure` 留 B13 | verify **5449/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4431）· guards **55/55** · 定向 **233/233** · 金片：datasource 39 全零漂移、channel 108 全零漂移、storage `sys-storage-check-{bogus,badjson}` message/details-only 重录（码/状态不变，逐文件核对）、websearch 全零漂移 · 新增 `DataSourceErrorI18nContractTest` 4 + `ChannelErrorI18nContractTest` 4 · 三件套索引重生成（379 包）· 前端未动 · inventory 1,211 行 / `of` 1,082 |
 | **EI-B10** | 2026-11-27 | **错误码 i18n：mcp 全域**（未提交）：`McpCode`（模块 014）77 码——服务 CRUD 与 builtin 守卫/stdio 拒绝/凭据/连接与工具资源 concat 链/控制器兜底 10 面/SSRF（B8 同款白名单指引模板）/请求体/使用说明生成 8 码/目录快照 11 码（含 OAuth required 信号与 refresh 内部追踪两码）/OAuth 流程 17 码（approval 与 authorization 同结构文案按入口拆码，workspace mismatch 共码）/审批策略 5 码/embed 解析。资源 578→655 键 × 7 语种。迁移 110 个创建点（108 of + 1 参数化 of）；`McpMetadataException` 工厂直接收码（kind 保留供 handler 重映射）；`rawMessage(e, renderer)` 升级为 en-US 渲染（4 个控制器注入 ErrorMessageRenderer）；`McpTestResult` 载荷与 `McpServiceUrls` 协议契约文案登记排除；EMPTY_BODY 七处引用改指 `FrameworkCode.JSON_EMPTY_BODY` | verify **5441/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 161 · app 4423）· guards **55/55** · mcp 域定向 **365/365** + 契约测试 5/5 · 金片 16 个 mcp 面 15 个零漂移 + `mcp-create-ssrf-rejected.json` message-only 重录（码/信封不变，中文拼接 → 英文模板，diff 逐字核对）· inventory 1204 行（mcp 109：108 of + 1 参数化）· 三件套索引重生成（packages.md 378 包）· OpenAPI 无变化 · 前端未动 |
 | **EI-B5** | 2026-11-27 | **错误码 i18n：knowledge 管理/访问/FAQ**（`97326777e`）：`KnowledgeCode`（模块 010）140 码——知识库（含 vector store 2200/2201 显式登记）/文档任务/文件夹/标签/批量与路由守卫/FAQ 条目与重复校验/FAQ 导入/文件代理/字段级详情 4 码；140 码 × 7 语种（资源 304 键）。迁移 206 个创建点（KBService 19/TagService 17/FaqGuard 16/FolderService 13/RouteGuards 12/FaqEntryCommand 12/FileService 10/CloneService 9/FaqDuplicateChecker 9/KnowledgeController 8/FaqImport 8/FaqController 7/其余 40+）；源头化：resource_urls 两异常按类型映射、克隆/搬移兼容性四码直接抛 BizException、分页详情经 `LocalizedText` 渲染 | verify **5415/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4400）· guards **55/55** · 金片签名 1366 未动 · OpenAPI 无变化 · 金片 message-only 定向重录（8 契约 + 9 内联文件，逐文件语义 diff）· 新增 `KnowledgeErrorI18nContractTest` 4/4（七语种/信封/2200/1003 前缀）。修正 B4 误记读数：4750→5415（= B0 5375 + B1~B5 新增 40） |
 | **EI-B6** | 2026-11-27 | **错误码 i18n：knowledge 分块/Wiki/索引/存储**（未提交）：`KnowledgeCode` 追加 65 码（0141-0205）+ 新建 `WikiCode` 27 码（模块 011）——分块读写与访问守卫/编辑与回滚/生成问题/向量索引/摘要/本地与 provider 存储/配置解析/预览；wiki 页面与修订/文件夹/请求体/维护/图谱统计/KB 访问。资源 304→396 键 × 7 语种。迁移 143 个创建点，knowledge 域 353 行基线 **0 个非 `of`**（净 +6 为源头化新增）；2400/2401/2402/2403 四码映射，`DuplicateKnowledgeException` 改收 `DomainCode`（`existingKnowledgeId` 保留）；`WikiErrorMapper` 按异常类型映射、未知异常诊断进日志 | verify **5422/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4407）· guards **55/55** · inventory 1184 行 / `of` 529 · 金片 message-only 5（`chunk-list-badpage/badsize`、`chunk-q-delete{,-created,-none}`）· 新增 `KnowledgeChunkErrorI18nContractTest` 4/4 + `WikiErrorMapperTest` 3/3 · OpenAPI 无变化 · 前端未动 |

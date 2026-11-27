@@ -1,5 +1,6 @@
 package com.ragagent.channel.support;
 
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.support.CustomerIdentityToken.Payload;
 import com.ragagent.channel.support.CustomerIdentityToken.Rejection;
 import java.util.Optional;
@@ -50,8 +51,8 @@ public final class EmbedAccessPolicy {
         }
     }
 
-    /** 换票被拒（required 渠道）：status/message 由调用方直接渲染成纯字符串错误。 */
-    public record TicketRejection(int status, String message) {
+    /** 换票被拒（required 渠道）：status 与业务码由调用方渲染成错误响应。 */
+    public record TicketRejection(int status, ChannelCode code) {
     }
 
     /** 判定结果：发什么票（customer 主体 id）+ 是否附 identityRejected + 是否整体拒绝。 */
@@ -93,9 +94,9 @@ public final class EmbedAccessPolicy {
         }
         if (assertion instanceof Assertion.Absent) {
             return new Decision(Optional.empty(), Optional.empty(),
-                    Optional.of(new TicketRejection(403, "customer token required")));
+                    Optional.of(new TicketRejection(403, ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED)));
         }
         return new Decision(Optional.empty(), Optional.empty(),
-                Optional.of(new TicketRejection(401, "invalid customer token")));
+                Optional.of(new TicketRejection(401, ChannelCode.TICKET_CUSTOMER_TOKEN_INVALID)));
     }
 }

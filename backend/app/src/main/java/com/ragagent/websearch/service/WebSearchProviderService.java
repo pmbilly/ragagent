@@ -1,10 +1,12 @@
 package com.ragagent.websearch.service;
 
 import com.ragagent.framework.security.SsrfGuard;
+import com.ragagent.websearch.api.WebSearchCode;
 import com.ragagent.websearch.config.WebSearchProviderParams;
 import com.ragagent.websearch.domain.WebSearchProviderEntity;
 import com.ragagent.websearch.dto.WebSearchProviderResponse;
 import com.ragagent.websearch.dto.WebSearchProviderTestTarget;
+import com.ragagent.websearch.provider.ProviderConfigException;
 import com.ragagent.websearch.repository.WebSearchProviderRepository;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -113,10 +115,11 @@ public class WebSearchProviderService {
     /** 创建 provider：校验（失败=普通 error）→ 清默认（失败仅告警）→ 落库 */
     public void create(WebSearchProviderEntity provider) {
         if (provider.getTenantId() == null || provider.getTenantId() == 0) {
-            throw failed("tenant ID is required");
+            throw configError(WebSearchCode.TENANT_ID_REQUIRED, "tenant ID is required");
         }
         if (!isValidProviderType(provider.getProvider())) {
-            throw failed("invalid provider type: " + provider.getProvider());
+            throw configError(WebSearchCode.INVALID_PROVIDER_TYPE,
+                    "invalid provider type: " + provider.getProvider(), provider.getProvider());
         }
         validateProviderParameters(provider.getProvider(), provider.getParameters());
         if (provider.isDefault()) {
@@ -137,11 +140,12 @@ public class WebSearchProviderService {
     /** 更新：注意 is_default 无条件覆盖（false 也会清除其它默认语义见 clearDefault 排除自身） */
     public void update(WebSearchProviderEntity provider) {
         if (provider.getTenantId() == null || provider.getTenantId() == 0) {
-            throw failed("tenant ID is required");
+            throw configError(WebSearchCode.TENANT_ID_REQUIRED, "tenant ID is required");
         }
         if (provider.getProvider() != null && !provider.getProvider().isEmpty()
                 && !isValidProviderType(provider.getProvider())) {
-            throw failed("invalid provider type: " + provider.getProvider());
+            throw configError(WebSearchCode.INVALID_PROVIDER_TYPE,
+                    "invalid provider type: " + provider.getProvider(), provider.getProvider());
         }
         if (provider.isDefault()) {
             try {
@@ -160,7 +164,7 @@ public class WebSearchProviderService {
     public boolean updateCredentials(long tenantId, String id, String apiKey) {
         WebSearchProviderEntity existing = repo.getById(tenantId, id);
         if (existing == null) {
-            throw failed("web search provider not found");
+            throw configError(WebSearchCode.SERVICE_PROVIDER_NOT_FOUND, "web search provider not found");
         }
         var params = existing.getParameters() == null ? new WebSearchProviderParams() : existing.getParameters();
         if (apiKey != null && !apiKey.isEmpty() && !apiKey.equals(params.getApiKey())) {
@@ -187,11 +191,12 @@ public class WebSearchProviderService {
     /** 清除凭据：幂等（本就为空 → no-op） */
     public void clearCredential(long tenantId, String id, String field) {
         if (!"apiKey".equals(field)) {
-            throw failed("unknown credential field: " + field);
+            throw configError(WebSearchCode.SERVICE_UNKNOWN_CREDENTIAL_FIELD,
+                    "unknown credential field: " + field, field);
         }
         WebSearchProviderEntity existing = repo.getById(tenantId, id);
         if (existing == null) {
-            throw failed("web search provider not found");
+            throw configError(WebSearchCode.SERVICE_PROVIDER_NOT_FOUND, "web search provider not found");
         }
         var params = existing.getParameters() == null ? new WebSearchProviderParams() : existing.getParameters();
         if (params.getApiKey().isEmpty()) {
@@ -216,14 +221,15 @@ public class WebSearchProviderService {
         switch (provider == null ? "" : provider) {
             case "brave" -> {
                 if (p.getApiKey().trim().isEmpty()) {
-                    throw failed("API key is required for Brave provider");
+                    throw configError(WebSearchCode.API_KEY_REQUIRED,
+                            "API key is required for Brave provider", "Brave");
                 }
             }
             case "bing" -> requireKey(p, "Bing");
             case "google" -> {
                 requireKey(p, "Google");
                 if (p.getEngineId().isEmpty()) {
-                    throw failed("engine ID is required for Google provider");
+                    throw configError(WebSearchCode.ENGINE_ID_REQUIRED, "engine ID is required for Google provider");
                 }
             }
             case "tavily" -> requireKey(p, "Tavily");
@@ -247,41 +253,48 @@ public class WebSearchProviderService {
 
     private static void requireKey(WebSearchProviderParams p, String provider) {
         if (p.getApiKey().isEmpty()) {
-            throw failed("API key is required for " + provider + " provider");
+            throw configError(WebSearchCode.API_KEY_REQUIRED,
+                    "API key is required for " + provider + " provider", provider);
         }
     }
 
     /** extra_config 键：search_engine / content_size */
     private void validateZhipu(WebSearchProviderParams p) {
         if (p.getApiKey().trim().isEmpty()) {
-            throw failed("API key is required for Zhipu provider");
+            throw configError(WebSearchCode.API_KEY_REQUIRED,
+                    "API key is required for Zhipu provider", "Zhipu");
         }
         Map<String, String> cfg = p.getExtraConfig();
         String engine = option(cfg, "search_engine", "search_std");
         String size = option(cfg, "content_size", "medium");
         if (!ZHIPU_ENGINES.contains(engine)) {
-            throw failed("invalid Zhipu search engine: " + engine);
+            throw configError(WebSearchCode.ZHIPU_ENGINE_INVALID,
+                    "invalid Zhipu search engine: " + engine, engine);
         }
         if (!ZHIPU_SIZES.contains(size)) {
-            throw failed("invalid Zhipu content size: " + size);
+            throw configError(WebSearchCode.ZHIPU_SIZE_INVALID,
+                    "invalid Zhipu content size: " + size, size);
         }
     }
 
     /** scope 白名单校验（缺省 webpage） */
     private void validateMetaso(WebSearchProviderParams p) {
         if (p.getApiKey().trim().isEmpty()) {
-            throw failed("API key is required for Metaso provider");
+            throw configError(WebSearchCode.API_KEY_REQUIRED,
+                    "API key is required for Metaso provider", "Metaso");
         }
         String scope = option(p.getExtraConfig(), "scope", "webpage");
         if (!METASO_SCOPES.contains(scope)) {
-            throw failed("invalid Metaso search scope: " + scope);
+            throw configError(WebSearchCode.METASO_SCOPE_INVALID,
+                    "invalid Metaso search scope: " + scope, scope);
         }
     }
 
     /** Bocha 参数校验 */
     private void validateBocha(WebSearchProviderParams p) {
         if (p.getApiKey().trim().isEmpty()) {
-            throw failed("API key is required for Bocha provider");
+            throw configError(WebSearchCode.API_KEY_REQUIRED,
+                    "API key is required for Bocha provider", "Bocha");
         }
         String freshness = option(p.getExtraConfig(), "freshness", "noLimit");
         if (!BOCHA_FRESHNESS.contains(freshness)) {
@@ -289,7 +302,8 @@ public class WebSearchProviderService {
             String raw = p.getExtraConfig() == null
                     ? ""
                     : p.getExtraConfig().getOrDefault("freshness", "");
-            throw failed("invalid Bocha freshness: " + raw);
+            throw configError(WebSearchCode.BOCHA_FRESHNESS_INVALID,
+                    "invalid Bocha freshness: " + raw, raw);
         }
     }
 
@@ -297,7 +311,8 @@ public class WebSearchProviderService {
     public void validateSearxngBaseUrl(String rawUrl) {
         String base = rawUrl == null ? "" : rawUrl.trim();
         if (base.isEmpty()) {
-            throw failed("base_url is required for SearXNG provider");
+            throw configError(WebSearchCode.SEARXNG_BASE_URL_REQUIRED,
+                    "base_url is required for SearXNG provider");
         }
         java.net.URI parsed;
         try {
@@ -307,20 +322,26 @@ public class WebSearchProviderService {
         }
         if (parsed == null || parsed.getScheme() == null || parsed.getScheme().isEmpty()
                 || parsed.getHost() == null || parsed.getHost().isEmpty()) {
-            throw failed("invalid SearXNG base_url: must be an absolute http(s) URL");
+            throw configError(WebSearchCode.SEARXNG_URL_INVALID,
+                    "invalid SearXNG base_url: must be an absolute http(s) URL",
+                    "must be an absolute http(s) URL");
         }
         String scheme = parsed.getScheme();
         if (!scheme.equals("http") && !scheme.equals("https")) {
-            throw failed("invalid SearXNG base_url scheme: " + scheme);
+            throw configError(WebSearchCode.SEARXNG_SCHEME_INVALID,
+                    "invalid SearXNG base_url scheme: " + scheme, scheme);
         }
         if ((parsed.getRawQuery() != null && !parsed.getRawQuery().isEmpty())
                 || (parsed.getRawFragment() != null && !parsed.getRawFragment().isEmpty())) {
-            throw failed("invalid SearXNG base_url: must not contain query or fragment");
+            throw configError(WebSearchCode.SEARXNG_URL_INVALID,
+                    "invalid SearXNG base_url: must not contain query or fragment",
+                    "must not contain query or fragment");
         }
         try {
             ssrfGuard.validateURLForSSRF(base);
         } catch (SsrfGuard.SsrfException e) {
-            throw failed("invalid SearXNG base_url: " + e.getMessage());
+            throw configError(WebSearchCode.SEARXNG_URL_INVALID,
+                    "invalid SearXNG base_url: " + e.getMessage(), String.valueOf(e.getMessage()));
         }
     }
 
@@ -333,7 +354,9 @@ public class WebSearchProviderService {
         try {
             ssrfGuard.validateURLForSSRF(trimmed);
         } catch (SsrfGuard.SsrfException e) {
-            throw failed(e.getMessage());
+            String reason = e.getCause() == null ? e.getMessage() : e.getCause().getMessage();
+            throw configError(WebSearchCode.PROXY_URL_BLOCKED,
+                    "SSRF validation failed: " + reason, String.valueOf(reason));
         }
     }
 
@@ -359,7 +382,7 @@ public class WebSearchProviderService {
             case "google" -> {
                 requireKey(p, "Google");
                 if (p.getEngineId().isEmpty()) {
-                    throw failed("engine ID is required for Google provider");
+                    throw configError(WebSearchCode.ENGINE_ID_REQUIRED, "engine ID is required for Google provider");
                 }
                 validateProxyUrl(p.getProxyUrl());
             }
@@ -413,5 +436,11 @@ public class WebSearchProviderService {
     /** 普通 error（非业务码）——控制器把它包成 500 信封 / 200 纯字符串 */
     public static IllegalArgumentException failed(String message) {
         return new IllegalArgumentException(message);
+    }
+
+    /** 带业务码的配置校验错误：信封按码渲染，测试端点与日志仍用英文原文。 */
+    private static ProviderConfigException configError(WebSearchCode code, String message,
+                                                       Object... args) {
+        return new ProviderConfigException(code, message, args);
     }
 }

@@ -3,17 +3,17 @@ package com.ragagent.channel.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.customer.api.CustomerAccountPort;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.framework.web.JsonBodyErrors;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -46,12 +46,12 @@ final class EmbedChannelSupport {
      */
     static EmbedChannelRequest bind(String rawBody) {
         if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readValue(rawBody, EmbedChannelRequest.class);
         } catch (Exception e) {
-            throw BizException.badRequest((e.getMessage() == null ? "" : e.getMessage()));
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 
@@ -125,7 +125,7 @@ final class EmbedChannelSupport {
                     payload.displayName(), payload.avatar());
         } catch (CustomerAccountPort.CustomerDisabledException e) {
             // plainError 恒抛（纯字符串错误信封）；下一行不可达
-            plainError(403, "customer disabled");
+            plainError(ChannelCode.CUSTOMER_DISABLED, 403);
             return "";
         }
     }
@@ -148,13 +148,13 @@ final class EmbedChannelSupport {
             try {
                 node = MAPPER.readTree(rawBody);
             } catch (Exception e) {
-                throw BizException.badRequest("invalid json");
+                throw BizException.of(ChannelCode.INVALID_JSON, 400);
             }
             // JSON null 视同空体；数组/标量 → "invalid json"
             if (node == null || node.isNull()) {
                 payload = MAPPER.createObjectNode();
             } else if (!node.isObject()) {
-                throw BizException.badRequest("invalid json");
+                throw BizException.of(ChannelCode.INVALID_JSON, 400);
             } else {
                 payload = (ObjectNode) node;
             }
@@ -175,7 +175,7 @@ final class EmbedChannelSupport {
         try {
             return MAPPER.writeValueAsString(payload);
         } catch (Exception e) {
-            throw BizException.internal("failed to prepare request");
+            throw BizException.of(ChannelCode.PREPARE_REQUEST_FAILED, 500);
         }
     }
 
@@ -207,17 +207,17 @@ final class EmbedChannelSupport {
         return ResponseEntity.ok().header("Content-Security-Policy", policy.get()).build();
     }
 
-    static <T> ResponseEntity<T> plainError(int status, String message) {
-        throw new BizException(AppError.ofHttpStatus(status, message));   // 恒抛（调用点一行不动 ✓）
+    static <T> ResponseEntity<T> plainError(ChannelCode code, int status, Object... args) {
+        throw BizException.of(code, status, args);   // 恒抛
     }
 
-    /** 管理面错误的分派（纯字符串错误信封）。 */
+    /** 管理面错误的分派：每种 kind 映射固定业务码，BAD_REQUEST_TEXT 用错误自带的码与参数。 */
     static BizException writeMgmtError(EmbedError e) {
         return switch (e.kind) {
-            case CHANNEL_NOT_FOUND -> BizException.notFound("embed channel not found");
-            case BAD_REQUEST_TEXT -> BizException.badRequest(e.getMessage());
-            case CHANNEL_DISABLED -> BizException.forbidden("embed channel is disabled");
-            default -> BizException.internal("operation failed");
+            case CHANNEL_NOT_FOUND -> BizException.of(ChannelCode.EMBED_CHANNEL_NOT_FOUND, 404);
+            case BAD_REQUEST_TEXT -> BizException.of(e.code(), 400, e.args());
+            case CHANNEL_DISABLED -> BizException.of(ChannelCode.EMBED_CHANNEL_DISABLED, 403);
+            default -> BizException.of(ChannelCode.OPERATION_FAILED, 500);
         };
     }
 }

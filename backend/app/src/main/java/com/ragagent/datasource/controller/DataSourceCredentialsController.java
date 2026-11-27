@@ -3,19 +3,18 @@ package com.ragagent.datasource.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.dto.DataSourceOwnership;
 import com.ragagent.datasource.dto.DatasourceCredentialsResponse;
 import com.ragagent.datasource.service.DataSourceReadService;
 import com.ragagent.datasource.service.DataSourceService;
 import com.ragagent.datasource.service.KnowledgeBridge;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Map;
@@ -81,20 +80,18 @@ public class DataSourceCredentialsController {
         PutRequest req = parsePutBody(rawBody);
         // 字段校验（map 判 null）+ 紧随其后的非空校验
         if (req == null || req.credentials() == null) {
-            throw new BizException(AppError.badRequest(requiredFieldMessage()));
+            throw BizException.of(DataSourceCode.CREDENTIALS_FIELD_REQUIRED, 400);
         }
         if (req.credentials().isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    "credentials map must be non-empty; to remove credentials use "
-                            + "DELETE /credentials/credentials"));
+            throw BizException.of(DataSourceCode.CREDENTIALS_MAP_EMPTY, 400);
         }
         boolean configured;
         try {
             configured = readService.updateCredentials(ds.id(), req.credentials());
         } catch (RuntimeException e) {
             log.error("[datasource] failed to update credentials for data_source_id={}", ds.id(), e);
-            throw new BizException(AppError.badRequest(
-                    "failed to update credentials: " + e.getMessage()));
+            throw BizException.of(DataSourceCode.CREDENTIALS_UPDATE_FAILED, 400,
+                    String.valueOf(e.getMessage()));
         }
         return ResponseEntity.ok(DatasourceCredentialsResponse.credentials(configured));
     }
@@ -110,14 +107,14 @@ public class DataSourceCredentialsController {
                                          @PathVariable("field") String field) {
         DataSourceOwnership ds = ownDataSource(id);
         if (!"credentials".equals(field)) {
-            throw new BizException(AppError.badRequest("unknown credential field: " + field));
+            throw BizException.of(DataSourceCode.UNKNOWN_CREDENTIAL_FIELD, 400, field);
         }
         try {
             service.clearDataSourceCredentials(ds.id());
         } catch (RuntimeException e) {
             log.error("[datasource] failed to clear credentials for data_source_id={}", ds.id(), e);
-            throw new BizException(AppError.internal(
-                    "failed to clear credentials: " + e.getMessage()));
+            throw BizException.of(DataSourceCode.CREDENTIALS_CLEAR_FAILED, 500,
+                    String.valueOf(e.getMessage()));
         }
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
     }
@@ -131,7 +128,7 @@ public class DataSourceCredentialsController {
     private DataSourceOwnership ownDataSource(String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
-            throw new BizException(AppError.badRequest("Workspace ID cannot be empty"));
+            throw BizException.of(DataSourceCode.WORKSPACE_ID_REQUIRED, 400);
         }
         DataSourceOwnership ds;
         try {
@@ -140,10 +137,10 @@ public class DataSourceCredentialsController {
             throw e;
         } catch (RuntimeException e) {
             // 基础设施异常不能伪装成 404：否则前端把"数据库/连接故障"当资源不存在
-            throw new BizException(AppError.internal("data source lookup failed"));
+            throw BizException.of(DataSourceCode.LOOKUP_FAILED, 500);
         }
         if (ds == null) {
-            throw new BizException(AppError.notFound("data source not found"));
+            throw BizException.of(DataSourceCode.DATA_SOURCE_NOT_FOUND, 404);
         }
         KnowledgeBaseRowView kb = null;
         try {
@@ -153,7 +150,7 @@ public class DataSourceCredentialsController {
         }
         // 必须用 Objects.equals：Long 装箱值超出缓存区间时 `!=` 比引用。
         if (kb == null || !java.util.Objects.equals(kb.getTenantId(), tenantId)) {
-            throw new BizException(AppError.notFound("data source not found"));
+            throw BizException.of(DataSourceCode.DATA_SOURCE_NOT_FOUND, 404);
         }
         return ds;
     }
@@ -168,22 +165,13 @@ public class DataSourceCredentialsController {
      */
     private static PutRequest parsePutBody(String rawBody) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw new BizException(AppError.badRequest(JsonBodyErrors.EMPTY_BODY));
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         try {
             return MAPPER.readValue(rawBody, PutRequest.class);
         } catch (JsonProcessingException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
+            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
         }
-    }
-
-    /**
-     * 请求体缺 {@code credentials} 字段时的校验失败文案（保持线上原文）。
-     *
-     * <p>它<b>会出现在线上</b>——契约测试逐字节比对时不能整条掩码掉。</p>
-     */
-    static String requiredFieldMessage() {
-        return RequestFields.message("Credentials", "required");
     }
 
     /** PUT 请求体。 */

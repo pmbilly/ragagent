@@ -1,9 +1,9 @@
 package com.ragagent.storage.provider;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.StorageEngineConfig;
+import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.api.StorageEnvLookup;
 import com.ragagent.storage.dto.StorageConfig;
 import com.ragagent.storage.fileserve.StoragePaths;
@@ -241,7 +241,7 @@ public final class StorageProviders {
 
     private static void required(String name, String value) {
         if (value == null || value.trim().isEmpty()) {
-            throw new BizException(AppError.validation(name + " is required"));
+            throw BizException.of(StorageCode.FIELD_REQUIRED, 400, name);
         }
     }
 
