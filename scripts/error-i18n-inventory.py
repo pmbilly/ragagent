@@ -22,7 +22,7 @@ OUT = ROOT / "docs/internal/plans/error-i18n-baseline/inventory.tsv"
 
 CALL_RE = re.compile(
     r"new\s+BizException\s*\(|BizException\s*\.\s*"
-    r"(badRequest|unauthorized|forbidden|notFound|conflict|internal|serviceUnavailable|tooManyRequests)\s*\("
+    r"(badRequest|unauthorized|forbidden|notFound|conflict|internal|serviceUnavailable|tooManyRequests|of)\s*\("
 )
 
 # 模块 → 计划 §4.1 域名（对账口径）
@@ -67,7 +67,9 @@ def line_of(text: str, off: int) -> int:
 def classify(arg: str) -> str:
     """按第一个实参表达式形态分类。arg 为调用括号内实参串。"""
     a = arg.strip()
-    # wrapper：new BizException(AppError.xxx(...)) —— 递归取内层消息实参形态
+    # of：新 API（业务码已迁移的标记形态；首实参是域码枚举引用，如 AuthCode.LOGIN_...）
+    if "Code." in a.split(",")[0] and re.search(r"[A-Z]{2,}", a.split(",")[0]):
+        return "of"
     m = re.match(r"(?:new\s+)?AppError\s*\.\s*\w+\s*\(|new\s+AppError\s*\(", a)
     if m:
         open_idx = m.end() - 1

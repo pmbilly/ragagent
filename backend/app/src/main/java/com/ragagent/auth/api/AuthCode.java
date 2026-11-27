@@ -1,0 +1,137 @@
+package com.ragagent.auth.api;
+
+import com.ragagent.framework.error.DomainCode;
+import com.ragagent.framework.error.ErrorCode;
+
+/**
+ * auth 域业务码（模块号 003）：登录 / 注册 / 邀请注册 / 令牌与认证头 / OIDC / 系统管理员用户管理。
+ *
+ * <p>同场景多抛出点复用一码（如登录口令错误在两处抛同一码）；
+ * 密码策略同一文案在注册面（旧码 1010）与管理面（旧码 1000）的历史对外码不同，
+ * 按端点分配不同业务码（014/015 注册与邀请面、016/017 管理面）——响应码选择
+ * 经 {@code ErrorResponseCodeMapper} 集中映射，对外行为保持不变。</p>
+ */
+public enum AuthCode implements DomainCode {
+
+    /** 401 登录凭据错误（用户不存在或密码不符，同一文案防枚举）。 */
+    LOGIN_INVALID_CREDENTIALS(1001003001, 401, ErrorCode.UNAUTHORIZED.value()),
+    /** 401 账号已被禁用。 */
+    LOGIN_ACCOUNT_DISABLED(1001003002, 401, ErrorCode.UNAUTHORIZED.value()),
+    /** 401 登录令牌签发失败。 */
+    LOGIN_TOKEN_GENERATION_FAILED(1001003003, 401, ErrorCode.UNAUTHORIZED.value()),
+    /** 400 登录参数不合法（binding 收集）。 */
+    LOGIN_PARAMS_INVALID(1001003004, 400, ErrorCode.VALIDATION.value()),
+    /** 400 注册参数不合法（binding 收集）。 */
+    REGISTER_PARAMS_INVALID(1001003005, 400, ErrorCode.VALIDATION.value()),
+    /** 403 注册仅限邀请。 */
+    REGISTER_INVITE_ONLY(1001003006, 403, ErrorCode.FORBIDDEN.value()),
+    /** 400 注册缺必填字段。 */
+    REGISTER_MISSING_FIELDS(1001003007, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 邮箱已被注册。 */
+    REGISTER_EMAIL_EXISTS(1001003008, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 用户名已被注册。 */
+    REGISTER_USERNAME_EXISTS(1001003009, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 租户供应模式不合法（参数 {0}=模式值）。 */
+    REGISTER_PROVISIONING_INVALID(1001003010, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 工作区创建失败。 */
+    REGISTER_WORKSPACE_CREATE_FAILED(1001003011, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 用户创建失败。 */
+    REGISTER_USER_CREATE_FAILED(1001003012, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 工作区归属收尾失败。 */
+    REGISTER_FINALISE_OWNERSHIP_FAILED(1001003013, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 基础密码策略不满足（注册 / 邀请注册面，旧码 1010）。 */
+    PASSWORD_POLICY_BASE(1001003014, 400, ErrorCode.VALIDATION.value()),
+    /** 400 复杂密码策略不满足（注册 / 邀请注册面，旧码 1010）。 */
+    PASSWORD_POLICY_COMPLEX(1001003015, 400, ErrorCode.VALIDATION.value()),
+    /** 400 基础密码策略不满足（管理员建号面，旧码 1000）。 */
+    ADMIN_PASSWORD_POLICY_BASE(1001003016, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 复杂密码策略不满足（管理员建号面，旧码 1000）。 */
+    ADMIN_PASSWORD_POLICY_COMPLEX(1001003017, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 403 自动初始化仅限 lite 版。 */
+    AUTO_SETUP_NOT_LITE(1001003018, 403, ErrorCode.FORBIDDEN.value()),
+    /** 500 自动初始化失败（注册段）。 */
+    AUTO_SETUP_FAILED(1001003019, 500, ErrorCode.INTERNAL_SERVER.value()),
+    /** 500 自动初始化失败：注册后未找到用户。 */
+    AUTO_SETUP_USER_MISSING(1001003020, 500, ErrorCode.INTERNAL_SERVER.value()),
+    /** 500 令牌生成失败（邀请注册收尾段）。 */
+    TOKEN_GENERATION_FAILED(1001003021, 500, ErrorCode.INTERNAL_SERVER.value()),
+    /** 400 邀请查询缺 token。 */
+    INVITE_LOOKUP_TOKEN_REQUIRED(1001003022, 400, ErrorCode.VALIDATION.value()),
+    /** 400 邀请注册缺必填字段。 */
+    INVITE_REGISTER_FIELDS_REQUIRED(1001003023, 400, ErrorCode.VALIDATION.value()),
+    /** 409 邀请注册：邮箱已有账号。 */
+    INVITE_EMAIL_ALREADY_EXISTS(1001003024, 409, ErrorCode.CONFLICT.value()),
+    /** 500 邀请账号收尾失败。 */
+    INVITE_FINALISE_FAILED(1001003025, 500, ErrorCode.INTERNAL_SERVER.value()),
+    /** 410 邀请链接已失效。 */
+    INVITATION_GONE(1001003026, 410, ErrorCode.NOT_FOUND.value()),
+    /** 400 缺 Authorization 请求头。 */
+    AUTH_HEADER_REQUIRED(1001003027, 400, ErrorCode.VALIDATION.value()),
+    /** 400 Authorization 请求头格式不正确。 */
+    AUTH_HEADER_FORMAT_INVALID(1001003028, 400, ErrorCode.VALIDATION.value()),
+    /** 401 令牌校验失败。 */
+    TOKEN_VALIDATION_FAILED(1001003029, 401, ErrorCode.UNAUTHORIZED.value()),
+    /** 401 上下文中无用户。 */
+    USER_CONTEXT_MISSING(1001003030, 401, ErrorCode.UNAUTHORIZED.value()),
+    /** 400 偏好设置更新失败。 */
+    PREFERENCES_UPDATE_FAILED(1001003031, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 改密：违反密码策略。 */
+    PASSWORD_CHANGE_POLICY_VIOLATION(1001003032, 400, ErrorCode.VALIDATION.value()),
+    /** 400 改密：当前密码不正确。 */
+    PASSWORD_INVALID_OLD(1001003033, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 改密：新密码与当前密码相同。 */
+    PASSWORD_SAME_AS_OLD(1001003034, 400, ErrorCode.VALIDATION.value()),
+    /** 400 改密失败（未归类）。 */
+    PASSWORD_CHANGE_FAILED(1001003035, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 400 刷新令牌请求不合法。 */
+    REFRESH_PARAMS_INVALID(1001003036, 400, ErrorCode.VALIDATION.value()),
+    /** 401 刷新令牌失败。 */
+    TOKEN_REFRESH_FAILED(1001003037, 401, ErrorCode.UNAUTHORIZED.value()),
+    /** 500 登出失败。 */
+    LOGOUT_FAILED(1001003038, 500, ErrorCode.INTERNAL_SERVER.value()),
+    /** 401 未认证。 */
+    NOT_AUTHENTICATED(1001003039, 401, ErrorCode.UNAUTHORIZED.value()),
+    /** 403 工作区切换失败。 */
+    WORKSPACE_SWITCH_FAILED(1001003040, 403, ErrorCode.FORBIDDEN.value()),
+    /** 400 OIDC 缺 redirect_uri。 */
+    OIDC_REDIRECT_URI_REQUIRED(1001003041, 400, ErrorCode.VALIDATION.value()),
+    /** 500 OIDC 回调成功路径不可用。 */
+    OIDC_CALLBACK_STATE_INVALID(1001003042, 500, ErrorCode.INTERNAL_SERVER.value()),
+    /** 403 OIDC 授权不可用。 */
+    OIDC_AUTHORIZATION_UNAVAILABLE(1001003043, 403, ErrorCode.FORBIDDEN.value()),
+    /** 400 不能撤销自己的系统管理员权限。 */
+    ADMIN_SELF_REVOKE_DENIED(1001003044, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 404 用户不存在（管理员面）。 */
+    ADMIN_USER_NOT_FOUND(1001003045, 404, ErrorCode.NOT_FOUND.value()),
+    /** 400 不能撤销最后一名系统管理员。 */
+    ADMIN_LAST_ADMIN_REVOKE_DENIED(1001003046, 400, ErrorCode.BAD_REQUEST.value()),
+    /** 409 邮箱与用户名指向冲突的已有身份。 */
+    ADMIN_IDENTITY_CONFLICT(1001003047, 409, ErrorCode.CONFLICT.value()),
+    /** 400 切换工作区请求不合法。 */
+    WORKSPACE_SWITCH_PARAMS_INVALID(1001003048, 400, ErrorCode.VALIDATION.value());
+
+    private final int code;
+    private final int httpStatus;
+    private final int legacyResponseCode;
+
+    AuthCode(int code, int httpStatus, int legacyResponseCode) {
+        this.code = code;
+        this.httpStatus = httpStatus;
+        this.legacyResponseCode = legacyResponseCode;
+    }
+
+    @Override
+    public int code() {
+        return code;
+    }
+
+    /** 该场景的 HTTP 语义（BizException.of 调用方的标准状态）。 */
+    public int httpStatus() {
+        return httpStatus;
+    }
+
+    /** 映射后的对外响应码。 */
+    public int legacyResponseCode() {
+        return legacyResponseCode;
+    }
+}

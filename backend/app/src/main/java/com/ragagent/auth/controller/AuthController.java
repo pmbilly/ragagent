@@ -1,5 +1,6 @@
 package com.ragagent.auth.controller;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.assembler.AuthAssembler;
@@ -37,6 +38,7 @@ import com.ragagent.auth.system.dto.SystemSettingRegistry;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -153,14 +155,14 @@ public class AuthController {
             bindingErrors.add(bindingError("Password", "min"));
         }
         if (!bindingErrors.isEmpty()) {
-            throw AuthRequestValidator.invalidParams("Invalid login parameters",
+            throw AuthRequestValidator.invalidParams(AuthCode.LOGIN_PARAMS_INVALID,
                     String.join("\n", bindingErrors));
         }
 
         LoginResult result = userService.login(req);
         if (!result.success()) {
             log.warn("Login failed: {}", result.message());
-            throw new BizException(AppError.unauthorized(result.message()));
+            throw new BizException(AppError.of(reasonCode(result.reason()), AuthCode.LOGIN_INVALID_CREDENTIALS.httpStatus()));
         }
         log.info("User logged in successfully, email: {}", result.user().getEmail());
         return ResponseEntity.ok(toResponse(result));
@@ -173,7 +175,7 @@ public class AuthController {
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false) RegisterRequest req) {
         // 1) invite_only 门（DB system_settings > cfg > self_serve）
         if ("invite_only".equals(resolveRegistrationMode())) {
-            throw new BizException(AppError.forbidden("Registration is invite-only"));
+            throw BizException.of(AuthCode.REGISTER_INVITE_ONLY, AuthCode.REGISTER_INVITE_ONLY.httpStatus());
         }
         // 2) 格式与长度沿用 gin binding 语义（正则 + 按码点计数，逐条收集）
         List<String> bindingErrors = new ArrayList<>();
@@ -190,7 +192,7 @@ public class AuthController {
             bindingErrors.add(bindingError("Password", "min"));
         }
         if (!bindingErrors.isEmpty()) {
-            throw AuthRequestValidator.invalidParams("Invalid registration parameters",
+            throw AuthRequestValidator.invalidParams(AuthCode.REGISTER_PARAMS_INVALID,
                     String.join("\n", bindingErrors));
         }
         // 3) 消毒（密码刻意不消毒：SanitizeForLog 会改写控制字符，导致注册成功却登录不上）
@@ -199,7 +201,7 @@ public class AuthController {
         // 4) 密码策略（运行时可调：DB system_settings 优先）
         String policyError = PasswordPolicy.validate(req.password(), userService.complexPasswordEnabled());
         if (policyError != null) {
-            throw new BizException(AppError.validation(policyError));
+            throw passwordPolicyError(policyError);
         }
         // 5) 注册（租户供应模式服务端决定，不从请求读）
         try {
@@ -210,7 +212,7 @@ public class AuthController {
             return ResponseEntity.status(201)
                     .body(UserInfo.from(user, user.isCanAccessAllTenants()));
         } catch (UserService.RegistrationException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
+            throw registrationError(e);
         }
     }
 
@@ -219,7 +221,7 @@ public class AuthController {
     @PostMapping("/auto-setup")
     public ResponseEntity<AuthLoginRespVo> autoSetup() {
         if (!"lite".equals(edition)) {
-            throw new BizException(AppError.forbidden("auto-setup is only available in lite edition"));
+            throw BizException.of(AuthCode.AUTO_SETUP_NOT_LITE, AuthCode.AUTO_SETUP_NOT_LITE.httpStatus());
         }
         final String defaultEmail = "admin@ragagent.local";
         var user = userService.getUserByEmail(defaultEmail);
@@ -232,15 +234,14 @@ public class AuthController {
             try {
                 userService.register(randomUsername, defaultEmail, randomPassword, "");
             } catch (UserService.RegistrationException e) {
-                throw new BizException(AppError.internal("auto-setup failed").withDetails(e.getMessage()));
+                throw autoSetupError(e);
             }
             user = userService.getUserByEmail(defaultEmail);
             if (user == null) {
-                throw new BizException(
-                        AppError.internal("auto-setup failed: user not found after registration"));
+                throw BizException.of(AuthCode.AUTO_SETUP_USER_MISSING, AuthCode.AUTO_SETUP_USER_MISSING.httpStatus());
             }
         }
-        String[] tokens = generateTokensOr500(user, "auto-setup failed");
+        String[] tokens = generateTokensOr500(user, AuthCode.AUTO_SETUP_FAILED);
         TenantRowView tenant = user.getTenantId() != null && user.getTenantId() > 0
                 ? tenantService.getTenantById(user.getTenantId()) : null;
         List<Membership> memberships = List.of(new Membership(
@@ -259,7 +260,7 @@ public class AuthController {
                     InvitationLookupRequest req) {
         String token = UnicodeText.trim(req.token());
         if (token.isEmpty()) {
-            throw new BizException(AppError.validation("token is required"));
+            throw BizException.of(AuthCode.INVITE_LOOKUP_TOKEN_REQUIRED, AuthCode.INVITE_LOOKUP_TOKEN_REQUIRED.httpStatus());
         }
         var inv = lookupInvitationOr410(token);
 
@@ -291,33 +292,33 @@ public class AuthController {
             bindingErrors.add(bindingError("Password", "min"));
         }
         if (!bindingErrors.isEmpty()) {
-            throw AuthRequestValidator.invalidParams("Invalid registration parameters",
+            throw AuthRequestValidator.invalidParams(AuthCode.REGISTER_PARAMS_INVALID,
                     String.join("\n", bindingErrors));
         }
         String token = UnicodeText.trim(req.token());
         String email = UnicodeText.trim(req.email()).toLowerCase(Locale.ROOT);
         String username = UnicodeText.trim(req.username());
         if (token.isEmpty() || email.isEmpty() || username.isEmpty() || isBlank(req.password())) {
-            throw new BizException(
-                    AppError.validation("token, email, username and password are required"));
+            throw BizException.of(AuthCode.INVITE_REGISTER_FIELDS_REQUIRED,
+                    AuthCode.INVITE_REGISTER_FIELDS_REQUIRED.httpStatus());
         }
 
         var inv = lookupInvitationOr410(token);
 
         // 已有账号 → 409（分享链接流程是「新建账号并加入」，不是「老号加入」）
         if (userService.getUserByEmail(email) != null) {
-            throw new BizException(AppError.conflict(
-                    "this email already has an account; please log in to join the workspace"));
+            throw BizException.of(AuthCode.INVITE_EMAIL_ALREADY_EXISTS,
+                    AuthCode.INVITE_EMAIL_ALREADY_EXISTS.httpStatus());
         }
         String policyError = PasswordPolicy.validate(req.password(), userService.complexPasswordEnabled());
         if (policyError != null) {
-            throw new BizException(AppError.validation(policyError));
+            throw passwordPolicyError(policyError);
         }
 
         var completedUser = accountService.completeInviteRegistration(
                 registerUser(username, email, req.password()), inv.tenantId(), token);
 
-        String[] tokens = generateTokensOr500(completedUser, "token generation failed");
+        String[] tokens = generateTokensOr500(completedUser, AuthCode.TOKEN_GENERATION_FAILED);
         TenantRowView tenant = null;
         try {
             tenant = tenantService.getTenantById(inv.tenantId());
@@ -346,17 +347,18 @@ public class AuthController {
     public ResponseEntity<UserInfoVo> validateToken(
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         if (authHeader == null || authHeader.isEmpty()) {
-            throw new BizException(AppError.validation("Authorization header is required"));
+            throw BizException.of(AuthCode.AUTH_HEADER_REQUIRED, AuthCode.AUTH_HEADER_REQUIRED.httpStatus());
         }
         String[] tokenParts = authHeader.split(" ", -1); // 全部空格都切
         if (tokenParts.length != 2 || !"Bearer".equals(tokenParts[0])) {
-            throw new BizException(AppError.validation("Invalid Authorization header format"));
+            throw BizException.of(AuthCode.AUTH_HEADER_FORMAT_INVALID,
+                    AuthCode.AUTH_HEADER_FORMAT_INVALID.httpStatus());
         }
         ValidatedToken vt;
         try {
             vt = userService.validateToken(tokenParts[1]);
         } catch (TokenValidationException e) {
-            throw new BizException(AppError.unauthorized("Token validation failed")
+            throw new BizException(AppError.of(AuthCode.TOKEN_VALIDATION_FAILED, 401)
                     .withDetails(e.getMessage()));
         }
         return ResponseEntity.ok(AuthAssembler.toUserInfoVo(UserInfo.from(vt.user(), vt.user().isCanAccessAllTenants())));
@@ -368,8 +370,7 @@ public class AuthController {
     public ResponseEntity<CurrentUserRespVo> getCurrentUser() {
         var user = userService.getCurrentUser();
         if (user == null) {
-            throw new BizException(AppError.unauthorized("Failed to get user information")
-                    .withDetails("user not found in context"));
+            throw userContextMissing();
         }
         // 取**活动**空间（AuthFilter 按 X-Tenant-ID/JWT claim 解析的），不是用户的主空间
         Long ctxTenant = TenantContext.currentTenantId();
@@ -417,7 +418,7 @@ public class AuthController {
         try {
             prefs = userService.updateUserPreferences(userId, patch);
         } catch (UserSessionService.PreferencesException e) {
-            throw new BizException(AppError.badRequest("Failed to update preferences")
+            throw new BizException(AppError.of(AuthCode.PREFERENCES_UPDATE_FAILED, 400)
                     .withDetails(e.getMessage()));
         }
         return ResponseEntity.ok(prefs);
@@ -434,15 +435,13 @@ public class AuthController {
             userService.changePassword(userId, req.oldPassword(), req.newPassword());
         } catch (UserService.ChangePasswordException e) {
             switch (e.kind()) {
-                case POLICY -> throw new BizException(AppError.validation("Password policy violation")
+                case POLICY -> throw new BizException(AppError.of(AuthCode.PASSWORD_CHANGE_POLICY_VIOLATION, 400)
                         .withDetails(PasswordPolicy.DETAIL_PASSWORD_POLICY));
-                case INVALID_OLD -> throw new BizException(
-                        AppError.badRequest("Current password is incorrect")
-                                .withDetails(PasswordPolicy.DETAIL_INVALID_OLD_PASSWORD));
-                case SAME_AS_OLD -> throw new BizException(
-                        AppError.validation("New password must differ from current password")
-                                .withDetails(PasswordPolicy.DETAIL_SAME_PASSWORD));
-                default -> throw new BizException(AppError.badRequest("Password change failed")
+                case INVALID_OLD -> throw new BizException(AppError.of(AuthCode.PASSWORD_INVALID_OLD, 400)
+                        .withDetails(PasswordPolicy.DETAIL_INVALID_OLD_PASSWORD));
+                case SAME_AS_OLD -> throw new BizException(AppError.of(AuthCode.PASSWORD_SAME_AS_OLD, 400)
+                        .withDetails(PasswordPolicy.DETAIL_SAME_PASSWORD));
+                default -> throw new BizException(AppError.of(AuthCode.PASSWORD_CHANGE_FAILED, 400)
                         .withDetails(e.getMessage()));
             }
         }
@@ -474,15 +473,14 @@ public class AuthController {
             return userService.register(username, email, password,
                     UserService.PROVISIONING_TENANTLESS);
         } catch (UserService.RegistrationException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
+            throw registrationError(e);
         }
     }
 
     String currentUserIdOr401() {
         var user = userService.getCurrentUser();
         if (user == null) {
-            throw new BizException(AppError.unauthorized("Failed to get user information")
-                    .withDetails("user not found in context"));
+            throw userContextMissing();
         }
         return user.getId();
     }
@@ -491,11 +489,11 @@ public class AuthController {
         return invitationReadService.lookupView(token);
     }
 
-    String[] generateTokensOr500(Object user, String message) {
+    String[] generateTokensOr500(Object user, DomainCode code) {
         try {
             return userService.generateTokensFor(user);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal(message).withDetails(e.getMessage()));
+            throw new BizException(AppError.of(code, 500).withDetails(e.getMessage()));
         }
     }
 
@@ -516,6 +514,45 @@ public class AuthController {
                 r.user(), r.activeTenant(), r.memberships(), r.token(), r.refreshToken()));
     }
 
+    /** 登录失败原因 → 业务码。 */
+    private static DomainCode reasonCode(LoginResult.Reason reason) {
+        return switch (reason) {
+            case INVALID_CREDENTIALS -> AuthCode.LOGIN_INVALID_CREDENTIALS;
+            case ACCOUNT_DISABLED -> AuthCode.LOGIN_ACCOUNT_DISABLED;
+            case TOKEN_GENERATION_FAILED -> AuthCode.LOGIN_TOKEN_GENERATION_FAILED;
+        };
+    }
+
+    /** 注册失败 Kind → 业务码（文案由边界渲染；原文留日志）。 */
+    private static BizException registrationError(UserService.RegistrationException e) {
+        DomainCode code = switch (e.kind()) {
+            case MISSING_FIELDS -> AuthCode.REGISTER_MISSING_FIELDS;
+            case EMAIL_EXISTS -> AuthCode.REGISTER_EMAIL_EXISTS;
+            case USERNAME_EXISTS -> AuthCode.REGISTER_USERNAME_EXISTS;
+            case PROVISIONING_INVALID -> AuthCode.REGISTER_PROVISIONING_INVALID;
+            case WORKSPACE_CREATE_FAILED -> AuthCode.REGISTER_WORKSPACE_CREATE_FAILED;
+            case USER_CREATE_FAILED -> AuthCode.REGISTER_USER_CREATE_FAILED;
+            case FINALISE_OWNERSHIP_FAILED -> AuthCode.REGISTER_FINALISE_OWNERSHIP_FAILED;
+        };
+        return BizException.of(code, 400, e.args());
+    }
+
+    /** 注册 / 邀请注册面的密码策略错误（旧对外码 1010）。 */
+    private static BizException passwordPolicyError(String policyError) {
+        DomainCode code = PasswordPolicy.ERR_PASSWORD_POLICY.equals(policyError)
+                ? AuthCode.PASSWORD_POLICY_BASE : AuthCode.PASSWORD_POLICY_COMPLEX;
+        return BizException.of(code, AuthCode.PASSWORD_POLICY_BASE.httpStatus());
+    }
+
+    private static BizException autoSetupError(UserService.RegistrationException e) {
+        throw new BizException(AppError.of(AuthCode.AUTO_SETUP_FAILED, 500).withDetails(e.getMessage()));
+    }
+
+    private static BizException userContextMissing() {
+        return new BizException(AppError.of(AuthCode.USER_CONTEXT_MISSING, 401)
+                .withDetails("user not found in context"));
+    }
+
     static boolean isBlank(String s) {
         return s == null || s.isEmpty();
     }
@@ -529,8 +566,8 @@ public class AuthController {
         return AuthRequestValidator.bindingError(field, tag);
     }
 
-    BizException invalidParams(String message, String details) {
-        return AuthRequestValidator.invalidParams(message, details);
+    BizException invalidParams(DomainCode code, String details) {
+        return AuthRequestValidator.invalidParams(code, details);
     }
 
 

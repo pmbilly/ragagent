@@ -29,6 +29,64 @@
 注：B1-B2 的 framework 行是「码已注册 + 映射在册」；GlobalExceptionHandler 的通用分支（校验/400/405/500）
 改为消费 FrameworkCode 在 B3 完成。B14 前所有对外响应码保持旧值。
 
+## auth（B4a，48 行；模块 003，1+001+003+序号）
+
+| 旧码 | 旧业务场景 | 新 AuthCode | 新十位码 | HTTP | 仓内消费者 | 金片 | 兼容验证 | 状态 |
+|---|---|---|---|---|---|---|---|---|
+| 1001 | 登录凭据错误（防枚举文案） | LOGIN_INVALID_CREDENTIALS | 1001003001 | 401 | 无前端分支 | AuthContractTest 内联 | en 逐字保留；Reason 源头化 | mapped |
+| 1001 | 账号禁用 | LOGIN_ACCOUNT_DISABLED | 1001003002 | 401 | 无 | 同上 | 同上 | mapped |
+| 1001 | 登录令牌签发失败 | LOGIN_TOKEN_GENERATION_FAILED | 1001003003 | 401 | 无 | 无 | Reason TOKEN_GENERATION_FAILED | mapped |
+| 1010 | 登录参数不合法 | LOGIN_PARAMS_INVALID | 1001003004 | 400 | 无 | login binding 内联 | invalidParams 收码 | mapped |
+| 1010 | 注册参数不合法 | REGISTER_PARAMS_INVALID | 1001003005 | 400 | 无 | reg binding | 同上 | mapped |
+| 1002 | 注册仅限邀请 | REGISTER_INVITE_ONLY | 1001003006 | 403 | 无 | reg-invite-only | en 逐字 | mapped |
+| 1000 | 注册缺字段 | REGISTER_MISSING_FIELDS | 1001003007 | 400 | 无 | 无 | RegistrationException.Kind 源头化 | mapped |
+| 1000 | 邮箱已注册 | REGISTER_EMAIL_EXISTS | 1001003008 | 400 | 无 | reg-email-exists | Kind EMAIL_EXISTS | mapped |
+| 1000 | 用户名已注册 | REGISTER_USERNAME_EXISTS | 1001003009 | 400 | 无 | 无 | Kind USERNAME_EXISTS | mapped |
+| 1000 | 供应模式不合法（{0}=mode） | REGISTER_PROVISIONING_INVALID | 1001003010 | 400 | 无 | 无 | Kind+args(mode) | mapped |
+| 1000 | 工作区创建失败 | REGISTER_WORKSPACE_CREATE_FAILED | 1001003011 | 400 | 无 | 无 | Kind | mapped |
+| 1000 | 用户创建失败 | REGISTER_USER_CREATE_FAILED | 1001003012 | 400 | 无 | 无 | Kind | mapped |
+| 1000 | 归属收尾失败 | REGISTER_FINALISE_OWNERSHIP_FAILED | 1001003013 | 400 | 无 | 无 | Kind | mapped |
+| 1010 | 基础密码策略（注册/邀请面） | PASSWORD_POLICY_BASE | 1001003014 | 400 | 无 | 密码策略金片 | 按端点拆码：注册 1010 | mapped |
+| 1010 | 复杂密码策略（注册/邀请面） | PASSWORD_POLICY_COMPLEX | 1001003015 | 400 | 无 | 同上 | 同上 | mapped |
+| 1000 | 基础密码策略（管理员建号面） | ADMIN_PASSWORD_POLICY_BASE | 1001003016 | 400 | 无 | 无 | 同文案旧码 1000 → 独立码 | mapped |
+| 1000 | 复杂密码策略（管理员建号面） | ADMIN_PASSWORD_POLICY_COMPLEX | 1001003017 | 400 | 无 | 无 | 同上 | mapped |
+| 1002 | auto-setup 仅限 lite | AUTO_SETUP_NOT_LITE | 1001003018 | 403 | 无 | 无 | en 逐字 | mapped |
+| 1007 | auto-setup 注册段失败 | AUTO_SETUP_FAILED | 1001003019 | 500 | 无 | 无 | details 保上游原文 | mapped |
+| 1007 | auto-setup 用户缺失 | AUTO_SETUP_USER_MISSING | 1001003020 | 500 | 无 | 无 | en 逐字 | mapped |
+| 1007 | 邀请注册令牌签发失败 | TOKEN_GENERATION_FAILED | 1001003021 | 500 | 无 | 无 | en 逐字 | mapped |
+| 1010 | 邀请查询缺 token | INVITE_LOOKUP_TOKEN_REQUIRED | 1001003022 | 400 | 无 | reg-inv-lookup-empty | en 逐字 | mapped |
+| 1010 | 邀请注册缺字段 | INVITE_REGISTER_FIELDS_REQUIRED | 1001003023 | 400 | 无 | 无 | en 逐字 | mapped |
+| 1005 | 邀请注册邮箱已存在 | INVITE_EMAIL_ALREADY_EXISTS | 1001003024 | 409 | 无 | reg-byinvite-conflict? | en 逐字 | mapped |
+| 1007 | 邀请账号收尾失败 | INVITE_FINALISE_FAILED | 1001003025 | 500 | 无 | 无 | details 保原文 | mapped |
+| 1003(410) | 邀请链接失效 | INVITATION_GONE | 1001003026 | 410 | 无 | reg-inv-lookup-bad | HTTP 410 保持 | mapped |
+| 1010 | 缺 Authorization 头（validate/logout 两处） | AUTH_HEADER_REQUIRED | 1001003027 | 400 | 无 | 无 | 复用码×2 点 | mapped |
+| 1010 | Authorization 格式错（两处） | AUTH_HEADER_FORMAT_INVALID | 1001003028 | 400 | 无 | 无 | 复用码×2 点 | mapped |
+| 1001 | 令牌校验失败 | TOKEN_VALIDATION_FAILED | 1001003029 | 401 | 无 | 无 | details 保原文 | mapped |
+| 1001 | 上下文无用户（/me 与 currentUserIdOr401） | USER_CONTEXT_MISSING | 1001003030 | 401 | 无 | 无 | 复用码×2 点 | mapped |
+| 1000 | 偏好更新失败 | PREFERENCES_UPDATE_FAILED | 1001003031 | 400 | 无 | 无 | details 保原文 | mapped |
+| 1010 | 改密违反策略 | PASSWORD_CHANGE_POLICY_VIOLATION | 1001003032 | 400 | 无 | chpw 族 | details 令牌不变 | mapped |
+| 1000 | 改密旧密码错 | PASSWORD_INVALID_OLD | 1001003033 | 400 | 无 | 同上 | 同上 | mapped |
+| 1010 | 改密新旧相同 | PASSWORD_SAME_AS_OLD | 1001003034 | 400 | 无 | 同上 | 同上 | mapped |
+| 1000 | 改密未归类失败 | PASSWORD_CHANGE_FAILED | 1001003035 | 400 | 无 | 无 | ChangePasswordException default | mapped |
+| 1010 | 刷新令牌请求不合法（bind 族 5 点） | REFRESH_PARAMS_INVALID | 1001003036 | 400 | 无 | w5a-auth-refresh 族 | invalidParams 收码 | mapped |
+| 1001 | 刷新令牌失败 | TOKEN_REFRESH_FAILED | 1001003037 | 401 | 无 | w5a-auth-refresh-bad | details 保原文 | mapped |
+| 1007 | 登出失败 | LOGOUT_FAILED | 1001003038 | 500 | 无 | 无 | details 保原文 | mapped |
+| 1001 | 未认证（switch 族） | NOT_AUTHENTICATED | 1001003039 | 401 | 无 | w5a-auth-switch 族 | en 逐字 | mapped |
+| 1002 | 工作区切换失败 | WORKSPACE_SWITCH_FAILED | 1001003040 | 403 | 无 | 同上 | details 保原文 | mapped |
+| 1010 | 切换请求不合法（bind 族 8 点） | WORKSPACE_SWITCH_PARAMS_INVALID | 1001003048 | 400 | 无 | w5a-auth-switch-missing-body 等 | 清单外扇出点（validator 单点遮蔽） | mapped |
+| 1010 | OIDC 缺 redirect_uri | OIDC_REDIRECT_URI_REQUIRED | 1001003041 | 400 | 无 | oidc 族 | en 逐字 | mapped |
+| 1007 | OIDC 回调路径不可用 | OIDC_CALLBACK_STATE_INVALID | 1001003042 | 500 | 无 | oidc 族 | en 逐字 | mapped |
+| 1002 | OIDC 授权不可用 | OIDC_AUTHORIZATION_UNAVAILABLE | 1001003043 | 403 | 无 | oidc 族 | details 保原文 | mapped |
+| 1000 | 撤销自己管理员权限 | ADMIN_SELF_REVOKE_DENIED | 1001003044 | 400 | 无 | adm 族 | en 逐字 | mapped |
+| 1003 | 管理员面用户不存在 | ADMIN_USER_NOT_FOUND | 1001003045 | 404 | 无 | adm 族 | en 逐字 | mapped |
+| 1000 | 撤销最后一名管理员 | ADMIN_LAST_ADMIN_REVOKE_DENIED | 1001003046 | 400 | 无 | adm 族 | en 逐字 | mapped |
+| 1005 | 身份冲突（幂等回查后） | ADMIN_IDENTITY_CONFLICT | 1001003047 | 409 | 无 | adm 族 | AuthUserErrors 哨兵比对保留 | mapped |
+
+源码头化：LoginResult.Reason（3 值）与 UserService.RegistrationException.Kind（7 值）为失败原因唯一定位点；
+message 字段仅用于日志。auth 域创建点 40/40 迁移（inventory.tsv domain=auth 中 AuthController/AuthSessionController/
+AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）；TenantRbac/tenant 族与 system/controller
+留 B4b。auth 面金片零漂移（en 模板逐字保留原文）。
+
 ## customer（B2 试点，2 行）
 
 | 旧码 | 旧业务场景 | 新 DomainCode | 新十位码 | HTTP | 仓内消费者 | 金片 | 兼容验证 | 状态 |

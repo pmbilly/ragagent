@@ -39,11 +39,11 @@ app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogContro
 app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	207	literal	AppError.validation("workspace id is required")
 app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	213	literal	AppError.validation("workspace id must be a positive integer")
 app	audit	backend/app/src/main/java/com/ragagent/audit/controller/AuditLogController.java	216	literal	AppError.validation("workspace id must be a positive integer")
-app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	146	literal	AppError.badRequest( "Cannot revoke your own system admin privileges")
-app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	151	literal	AppError.notFound("User not found")
-app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	158	literal	AppError.badRequest( "Cannot revoke the last remaining system administrator")
-app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	227	expression	AppError.badRequest(policyError)
-app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	240	constant	AppError.conflict(AuthUserErrors.IDENTITY_CONFLICT)
+app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	146	of	AuthCode.ADMIN_SELF_REVOKE_DENIED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	150	of	AuthCode.ADMIN_USER_NOT_FOUND, 404
+app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	157	of	AuthCode.ADMIN_LAST_ADMIN_REVOKE_DENIED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	226	of	PasswordPolicy.ERR_PASSWORD_POLICY.equals(policyError) ? AuthCode.ADMIN_PASSWORD_POLICY_BASE : AuthCode.ADMIN_PASSWORD_POLICY_COMPLEX, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/adapter/AdminUserAdapter.java	240	of	AuthCode.ADMIN_IDENTITY_CONFLICT, 409
 app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	115	literal	AppError.validation("expiresAtUnix must be in the future")
 app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	127	literal	AppError.internal("Failed to create API key").withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java	170	literal	AppError.notFound("API key not found")
@@ -56,39 +56,36 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKey
 app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	71	literal	AppError.validation("capabilities contains an unknown capability")
 app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	95	literal	AppError.validation( "knowledgeBaseIds contains an unknown knowledge base")
 app	auth	backend/app/src/main/java/com/ragagent/auth/apikey/service/TenantAPIKeyValidator.java	99	literal	AppError.forbidden( "knowledgeBaseIds contains a knowledge base outside this workspace")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	163	expression	AppError.unauthorized(result.message())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	176	literal	AppError.forbidden("Registration is invite-only")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	202	expression	AppError.validation(policyError)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	213	expression	AppError.badRequest(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	222	literal	AppError.forbidden("auto-setup is only available in lite edition")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	235	literal	AppError.internal("auto-setup failed").withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	239	literal	AppError.internal("auto-setup failed: user not found after registration")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	262	literal	AppError.validation("token is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	301	literal	AppError.validation("token, email, username and password are required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	309	literal	AppError.conflict( "this email already has an account; please log in to join the workspace")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	314	expression	AppError.validation(policyError)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	349	literal	AppError.validation("Authorization header is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	353	literal	AppError.validation("Invalid Authorization header format")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	359	literal	AppError.unauthorized("Token validation failed") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	371	literal	AppError.unauthorized("Failed to get user information") .withDetails("user not found in context")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	420	literal	AppError.badRequest("Failed to update preferences") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	437	literal	AppError.validation("Password policy violation") .withDetails(PasswordPolicy.DETAIL_PASSWORD_POLICY)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	439	literal	AppError.badRequest("Current password is incorrect") .withDetails(PasswordPolicy.DETAIL_INVALID_OLD_PASSWORD)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	442	literal	AppError.validation("New password must differ from current password") .withDetails(PasswordPolicy.DETAIL_SAME_PASSWORD)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	445	literal	AppError.badRequest("Password change failed") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	477	expression	AppError.badRequest(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	484	literal	AppError.unauthorized("Failed to get user information") .withDetails("user not found in context")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	498	expression	AppError.internal(message).withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthOidcController.java	79	literal	AppError.validation("redirect_uri is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthOidcController.java	140	literal	AppError.internal("OIDC callback success path is not available")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthOidcController.java	155	literal	AppError.forbidden("OIDC authorization unavailable") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthRequestValidator.java	37	expression	AppError.validation(message).withDetails(details)
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	71	literal	AppError.validation("Authorization header is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	75	literal	AppError.validation("Invalid Authorization header format")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	80	literal	AppError.internal("Logout failed").withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	105	literal	AppError.unauthorized("Token refresh failed").withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	174	literal	AppError.unauthorized("not authenticated")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	176	literal	AppError.forbidden("workspace switch failed").withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	165	expression	AppError.of(reasonCode(result.reason()), AuthCode.LOGIN_INVALID_CREDENTIALS.httpStatus())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	178	of	AuthCode.REGISTER_INVITE_ONLY, AuthCode.REGISTER_INVITE_ONLY.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	224	of	AuthCode.AUTO_SETUP_NOT_LITE, AuthCode.AUTO_SETUP_NOT_LITE.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	241	of	AuthCode.AUTO_SETUP_USER_MISSING, AuthCode.AUTO_SETUP_USER_MISSING.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	263	of	AuthCode.INVITE_LOOKUP_TOKEN_REQUIRED, AuthCode.INVITE_LOOKUP_TOKEN_REQUIRED.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	302	of	AuthCode.INVITE_REGISTER_FIELDS_REQUIRED, AuthCode.INVITE_REGISTER_FIELDS_REQUIRED.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	310	of	AuthCode.INVITE_EMAIL_ALREADY_EXISTS, AuthCode.INVITE_EMAIL_ALREADY_EXISTS.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	350	of	AuthCode.AUTH_HEADER_REQUIRED, AuthCode.AUTH_HEADER_REQUIRED.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	354	of	AuthCode.AUTH_HEADER_FORMAT_INVALID, AuthCode.AUTH_HEADER_FORMAT_INVALID.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	361	of	AppError.of(AuthCode.TOKEN_VALIDATION_FAILED, 401) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	421	of	AppError.of(AuthCode.PREFERENCES_UPDATE_FAILED, 400) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	438	of	AppError.of(AuthCode.PASSWORD_CHANGE_POLICY_VIOLATION, 400) .withDetails(PasswordPolicy.DETAIL_PASSWORD_POLICY)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	440	of	AppError.of(AuthCode.PASSWORD_INVALID_OLD, 400) .withDetails(PasswordPolicy.DETAIL_INVALID_OLD_PASSWORD)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	442	of	AppError.of(AuthCode.PASSWORD_SAME_AS_OLD, 400) .withDetails(PasswordPolicy.DETAIL_SAME_PASSWORD)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	444	of	AppError.of(AuthCode.PASSWORD_CHANGE_FAILED, 400) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	496	expression	AppError.of(code, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	537	expression	code, 400, e.args()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	544	expression	code, AuthCode.PASSWORD_POLICY_BASE.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	548	of	AppError.of(AuthCode.AUTO_SETUP_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java	552	of	AppError.of(AuthCode.USER_CONTEXT_MISSING, 401) .withDetails("user not found in context")
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthOidcController.java	80	of	AuthCode.OIDC_REDIRECT_URI_REQUIRED, 400
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthOidcController.java	141	of	AuthCode.OIDC_CALLBACK_STATE_INVALID, 500
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthOidcController.java	156	of	AppError.of(AuthCode.OIDC_AUTHORIZATION_UNAVAILABLE, 403) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthRequestValidator.java	39	expression	AppError.of(code, 400).withDetails(details)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	72	of	AuthCode.AUTH_HEADER_REQUIRED, AuthCode.AUTH_HEADER_REQUIRED.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	76	of	AuthCode.AUTH_HEADER_FORMAT_INVALID, AuthCode.AUTH_HEADER_FORMAT_INVALID.httpStatus()
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	82	of	AppError.of(AuthCode.LOGOUT_FAILED, 500).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	107	of	AppError.of(AuthCode.TOKEN_REFRESH_FAILED, 401).withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	176	of	AuthCode.NOT_AUTHENTICATED, 401
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java	178	of	AppError.of(AuthCode.WORKSPACE_SWITCH_FAILED, 403).withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	96	literal	AppError.validation("mode must be tenant, direct_header, or signed_token")
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	118	literal	AppError.validation("hmac_secret is required for signed_token mode")
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java	139	literal	AppError.validation("signed_token mode is required")
@@ -125,7 +122,7 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurat
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	380	concat	AppError.badRequest( "interestThreshold must be between 1 and " + MemoryConfig.MAX_MEMORY_INTEREST_THRESHOLD)
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantConfigurationService.java	385	concat	AppError.badRequest( "extractInstructions must be at most " + MemoryConfig.MAX_EXTRACT_INSTRUCTIONS_RUNES + " characters")
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	71	literal	AppError.unauthorized("authentication required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	82	expression	new AppError( ErrorCode.TENANT_CREATION_DISABLED.value(), "self-service workspace creation is disabled; join a workspace by invitation", null, 403)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	82	of	new AppError( ErrorCode.TENANT_CREATION_DISABLED.value(), "self-service workspace creation is disabled; join a workspace by invitation", null, 403)
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	138	literal	AppError.internal("Failed to create workspace") .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	143	literal	AppError.internal("Failed to create workspace") .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java	153	literal	AppError.internal("Failed to finalise workspace ownership") .withDetails(e.getMessage())
@@ -140,7 +137,7 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitation
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	170	literal	AppError.internal("failed to revoke invitation") .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	186	literal	AppError.validation("role must be one of owner/admin/contributor/viewer")
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	264	literal	AppError.validation("token is required")
-app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	278	expression	new AppError( ErrorCode.NOT_FOUND.value(), "invitation link is invalid or has been revoked", null, 410)
+app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	278	of	new AppError( ErrorCode.NOT_FOUND.value(), "invitation link is invalid or has been revoked", null, 410)
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	282	literal	AppError.internal("failed to accept invitation") .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	293	literal	AppError.notFound("invitation not found")
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java	300	expression	AppError.internal(internalMessage).withDetails(e.getMessage())
@@ -172,11 +169,11 @@ app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberCont
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	306	literal	AppError.validation("invalid request body") .withDetails(String.join("\n", lines))
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java	324	literal	AppError.unauthorized("caller user id missing from context")
 app	auth	backend/app/src/main/java/com/ragagent/auth/controller/TenantRequestValidator.java	53	expression	AppError.validation(message).withDetails(details)
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/AuthAccountService.java	38	literal	AppError.internal("failed to finalise invited account") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/AuthAccountService.java	56	expression	new AppError(1003, "invitation link is no longer valid; please log in to your new account", null, 410)
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/AuthAccountService.java	39	of	AppError.of(AuthCode.INVITE_FINALISE_FAILED, 500) .withDetails(e.getMessage())
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/AuthAccountService.java	57	of	AppError.of(AuthCode.INVITATION_GONE, 410)
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	54	literal	AppError.internal( "member added but default workspace update failed") .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	69	literal	AppError.internal( "invitation accepted but default workspace update failed") .withDetails(e.getMessage())
-app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	100	expression	new AppError(ErrorCode.NOT_FOUND.value(), "invitation link is invalid or has been revoked", null, 410)
+app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	100	of	new AppError(ErrorCode.NOT_FOUND.value(), "invitation link is invalid or has been revoked", null, 410)
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantInvitationReadService.java	129	literal	AppError.internal("failed to create share link") .withDetails(e.getMessage())
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantMemberReadService.java	52	literal	AppError.notFound( "user with this email is not registered; ask them to sign up first")
 app	auth	backend/app/src/main/java/com/ragagent/auth/service/TenantMemberReadService.java	78	literal	AppError.internal("failed to add member") .withDetails(e.getMessage())
@@ -240,8 +237,8 @@ app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterc
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	310	literal	AppError.validation("workspace id must be a positive integer")
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	316	literal	AppError.unauthorized("workspace context missing")
 app	config	backend/app/src/main/java/com/ragagent/config/route/RoutePolicyInterceptor.java	328	literal	AppError.forbidden( "Access denied: URL workspace does not match the active workspace")
-app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	102	literal	AppError.badRequest("invalid request body")
-app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	107	literal	AppError.notFound("customer not found")
+app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	102	of	CustomerCode.REQUEST_BODY_INVALID, 400
+app	customer	backend/app/src/main/java/com/ragagent/customer/controller/CustomerAdminController.java	107	of	CustomerCode.CUSTOMER_NOT_FOUND, 404
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	113	literal	"unauthorized: workspace context missing"
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	117	literal	"invalid request"
 app	datasource	backend/app/src/main/java/com/ragagent/datasource/controller/DataSourceController.java	128	expression	e.getMessage()
@@ -360,10 +357,10 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkC
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	313	literal	AppError.forbidden("No permission to access this chunk")
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	365	literal	AppError.badRequest("分页参数不合法").withDetails(detail)
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	147	literal	AppError.badRequest( "text is empty — paste a sample to preview chunking")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	152	concat	new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TOO_LARGE.value(), "text exceeds preview limit", "limit: " + PREVIEW_MAX_CHARS, 413)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	182	expression	new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TIMEOUT.value(), "chunker preview timed out", null, 504)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	186	expression	new AppError(ErrorCode.INTERNAL_SERVER.value(), "chunker preview interrupted", null, 500)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	189	expression	new AppError(ErrorCode.INTERNAL_SERVER.value(), "chunker preview failed", null, 500)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	152	of	new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TOO_LARGE.value(), "text exceeds preview limit", "limit: " + PREVIEW_MAX_CHARS, 413)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	182	of	new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TIMEOUT.value(), "chunker preview timed out", null, 504)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	186	of	new AppError(ErrorCode.INTERNAL_SERVER.value(), "chunker preview interrupted", null, 500)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	189	of	new AppError(ErrorCode.INTERNAL_SERVER.value(), "chunker preview failed", null, 500)
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java	106	literal	AppError.badRequest("tagId 必须是整数")
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java	272	literal	AppError.badRequest("invalid task ID")
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java	276	literal	AppError.unauthorized("Unauthorized")
@@ -550,9 +547,9 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqIm
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportService.java	482	literal	AppError.badRequest("invalid display status, must be 'open' or 'close'")
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportService.java	496	literal	AppError.notFound("FAQ knowledge not found in this knowledge base")
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportService.java	500	literal	AppError.notFound("no FAQ import result found")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	147	expression	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store not found", null, 400)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	159	expression	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store not found", null, 400)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	166	concat	new AppError( ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector store is currently unavailable; check its connection " + "configuration", null, 400)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	147	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store not found", null, 400)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	159	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store not found", null, 400)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	166	of	new AppError( ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector store is currently unavailable; check its connection " + "configuration", null, 400)
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	178	literal	AppError.internal("failed to verify vector store binding")
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	256	literal	AppError.badRequest("workspace context missing")
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java	267	literal	AppError.badRequest("storage backend is unavailable")
@@ -1007,7 +1004,7 @@ app	session	backend/app/src/main/java/com/ragagent/session/qa/QaRequestParser.ja
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	149	literal	"failed to persist turn"
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	177	literal	"another turn is already running in this session"
 app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	179	literal	"Failed to publish running turn"
-app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	535	literal	"another turn is already running in this session"
+app	session	backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java	537	literal	"another turn is already running in this session"
 app	session	backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java	489	expression	msg
 app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	55	literal	"invalid request body"
 app	session	backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionRequestService.java	86	literal	"invalid request body"
@@ -1079,19 +1076,19 @@ app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSea
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	89	literal	"Workspace ID cannot be empty"
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	97	constant	JsonBodyErrors.EMPTY_BODY
 app	websearch	backend/app/src/main/java/com/ragagent/websearch/controller/WebSearchProviderCredentialsController.java	103	expression	e.getMessage()
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	69	concat	AppError.badRequest("failed to fetch URL: HTTP " + resp.statusCode())
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	76	concat	AppError.badRequest("failed to fetch URL: " + e.getMessage())
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	79	expression	AppError.badRequest( String.format("文件大小不能超过%dMB", UploadLimits.maxFileSizeMb()))
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	166	literal	"API key scope does not allow one or more knowledge bases"
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	182	literal	"API key scope does not allow knowledge_ids without a verified knowledge base"
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	186	literal	"API key scope does not allow one or more knowledge bases"
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	199	literal	"API key scope does not allow tag_ids without a verified knowledge base"
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	218	literal	"API key scope does not allow one or more knowledge bases"
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/JsonBodies.java	32	constant	AppError.badRequest(JsonBodyErrors.EMPTY_BODY)
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/JsonBodies.java	38	expression	AppError.badRequest(e.getMessage())
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/JsonBodies.java	44	expression	AppError.badRequest(ToolJson.expectedObjectMessage(node))
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/NonNullRequestBodyAdvice.java	37	literal	AppError.badRequest("请求参数不合法").withDetails("请求体不能为空")
-framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/NonNullRequestBodyAdvice.java	46	literal	AppError.badRequest("请求参数不合法").withDetails("请求体不能为空")
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	74	of	AppError.of(FrameworkCode.URL_FETCH_FAILED, 400, resp.statusCode())
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	83	of	AppError.of(FrameworkCode.URL_FETCH_UNREACHABLE, 400)
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/http/UrlBytesFetcher.java	86	of	AppError.of(FrameworkCode.FILE_SIZE_LIMIT_EXCEEDED, 400, UploadLimits.maxFileSizeMb())
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	167	of	FrameworkCode.API_KEY_SCOPE_KB_DENIED, 403
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	183	of	FrameworkCode.API_KEY_SCOPE_KB_REQUIRED, 403
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	186	of	FrameworkCode.API_KEY_SCOPE_KB_DENIED, 403
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	199	of	FrameworkCode.API_KEY_SCOPE_TAG_REQUIRED, 403
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/tenant/TenantAPIKeyScope.java	217	of	FrameworkCode.API_KEY_SCOPE_KB_DENIED, 403
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/JsonBodies.java	32	of	AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400)
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/JsonBodies.java	39	of	AppError.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400)
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/JsonBodies.java	45	of	AppError.of(FrameworkCode.JSON_EXPECTED_OBJECT, 400)
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/NonNullRequestBodyAdvice.java	39	of	AppError.of(FrameworkCode.VALIDATION, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY))
+framework	framework	backend/framework/src/main/java/com/ragagent/framework/web/NonNullRequestBodyAdvice.java	49	of	AppError.of(FrameworkCode.VALIDATION, 400) .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY))
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AliyunProvider.java	33	literal	"API key is required for Aliyun DashScope"
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AliyunProvider.java	36	literal	"model name is required"
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/llm/provider/AnthropicProvider.java	26	literal	"API key is required for Anthropic provider"
@@ -1164,10 +1161,10 @@ model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/mod
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/LlmChatClients.java	56	concat	AppError.badRequest( "unsupported chat model source: " + config.getSource())
 model-runtime	model-runtime	backend/model-runtime/src/main/java/com/ragagent/modelruntime/application/ModelRuntimeConfigs.java	45	literal	"model is nil"
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridSearchService.java	397	concat	AppError.badRequest( "selected knowledge bases use different embedding models; " + "multi-KB search requires every knowledge base to share a single " + "embedding model")
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	115	expression	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store bound to the knowledge base is not available", null, 400)
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	122	expression	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "tenant information missing in context", null, 400)
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	115	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "vector store bound to the knowledge base is not available", null, 400)
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	122	of	new AppError( ErrorCode.VECTOR_STORE_BINDING_INVALID.value(), "tenant information missing in context", null, 400)
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	137	expression	AppError.internal( err.getMessage() == null ? err.toString() : err.getMessage())
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	143	expression	new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector store is currently unavailable", null, 400)
-retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	287	expression	new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector retrieval failed for one or more bound stores", null, 400)
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	143	of	new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector store is currently unavailable", null, 400)
+retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridStoreGroupRouter.java	287	of	new AppError(ErrorCode.VECTOR_STORE_UNAVAILABLE.value(), "vector retrieval failed for one or more bound stores", null, 400)
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java	91	concat	"connection test not supported for engine type: " + engineType
 retrieval-engine	retrieval-engine	backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/VectorStoreEngineCatalog.java	95	expression	e.getMessage()

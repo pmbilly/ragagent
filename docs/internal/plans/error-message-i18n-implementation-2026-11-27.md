@@ -633,6 +633,15 @@ npm run scan-i18n-gaps
 - 新增测试：GlobalExceptionHandlerLanguageTest 6（校验 headline/details 双语、LocalizedText 展开、405 金片钉住原文、连续请求语言隔离、存量错误绕过渲染）；ValidationContractTest 改为 en-US 默认 + 显式 zh-CN 对照；TenantAPIKeyDomainTest 4 处文本钉→业务码钉。
 - 闸门：framework 190/0（+Language 6）；app 全量回归中金片收敛后全绿；前端 test 837/0 + type-check 绿。
 
+#### B4a（进行中）
+
+- AuthCode（模块 003）48 码落盘：登录 3 / 参数族 3 / 注册族 7 + 密码策略 4（按端点拆码：注册面旧码 1010、管理面 1000）/ auto-setup 3 / 邀请族 5（含 410）/ 认证头与令牌族 8 / 改密 4 / OIDC 3 / 管理员用户管理 4；app-messages 50 键 × 7 语种（en 逐字保留原英文 → **auth 面金片零漂移**）。
+- 源头化：LoginResult.Reason（3 值）、UserService.RegistrationException.Kind（7 值 + args 支持）；controller 按 Kind/Reason 映射业务码，message 仅日志。AuthRequestValidator.invalidParams/parseBody 收 DomainCode（validator 单点在 inventory 遮蔽的 15 个端点级文案同步收编）。
+- 创建点迁移 40 点（AuthController 23 / AuthSessionController 15 族 / AuthOidcController 3 / AuthAccountService 2 / AdminUserAdapter 5 / validator 1）。
+- 清单口径升级：`BizException.of(` 纳入扫描（form=of，迁移标记）；对账 1172→1169：净 -3 = 密码策略/注册异常/用户上下文三组同场景双抛点收敛为共享助手（各 2→1），61 点已呈 of 形态。
+- 教训：模块段拼装（1+001+**003**+序号）与 customer（030）同形键冲突由 CodeCache 启动重复注册兜住（fail-fast 按设计触发）；多语种批量写资源时字段索引错位（en 串进 zh 文件）被 AppMessagesStructureTest parity + AuthContractTest 实测拦截——七语种写入后必须跑结构测试+单语断言。
+- 闸门：auth 面测试 64/64 绿（OIDC 4/Auth 10/Register 8/W5a 1/APIKey 22/System 19）；全量 verify/守卫见提交说明。
+
 每批完成后在本文更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
 
 - 批次、提交 hash、域和实际创建点数。

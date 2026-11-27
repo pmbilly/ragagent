@@ -71,15 +71,15 @@ public class UserService implements UserNameLookup {
         User user = getUserByEmail(req.email());
         if (user == null) {
             log.warn("Login failed: no account for email");
-            return LoginResult.failure("Invalid email or password");
+            return LoginResult.failure(LoginResult.Reason.INVALID_CREDENTIALS, "Invalid email or password");
         }
         if (!user.isIsActive()) {
             log.warn("User account is disabled");
-            return LoginResult.failure("Account is disabled");
+            return LoginResult.failure(LoginResult.Reason.ACCOUNT_DISABLED, "Account is disabled");
         }
         if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
             log.warn("Password verification failed");
-            return LoginResult.failure("Invalid email or password");
+            return LoginResult.failure(LoginResult.Reason.INVALID_CREDENTIALS, "Invalid email or password");
         }
 
         long resolvedTenantId = sessionService.resolveLoginTenantId(user);
@@ -91,7 +91,7 @@ public class UserService implements UserNameLookup {
             refreshToken = tokens[1];
         } catch (RuntimeException e) {
             log.error("Failed to generate tokens", e);
-            return LoginResult.failure("Login failed");
+            return LoginResult.failure(LoginResult.Reason.TOKEN_GENERATION_FAILED, "Login failed");
         }
 
         // resolvedTenantID == 0 是合法的 tenantless 身份，不算失败
@@ -221,10 +221,47 @@ public class UserService implements UserNameLookup {
     public static final String PROVISIONING_CREATE_PERSONAL = "create_personal";
     public static final String PROVISIONING_TENANTLESS = "tenantless";
 
-    /** 注册失败：message = 服务端错误原文（controller 包成 400 BadRequest）。 */
+    /** 注册失败：Kind 定位业务码（controller 据此映射），message 仅用于日志。 */
     public static final class RegistrationException extends RuntimeException {
-        public RegistrationException(String message) {
+
+        /** 注册失败原因（业务码映射的唯一定位点）。 */
+        public enum Kind {
+            /** 缺必填字段。 */
+            MISSING_FIELDS,
+            /** 邮箱已被注册。 */
+            EMAIL_EXISTS,
+            /** 用户名已被注册。 */
+            USERNAME_EXISTS,
+            /** 租户供应模式不合法。 */
+            PROVISIONING_INVALID,
+            /** 工作区创建失败。 */
+            WORKSPACE_CREATE_FAILED,
+            /** 用户创建失败。 */
+            USER_CREATE_FAILED,
+            /** 工作区归属收尾失败。 */
+            FINALISE_OWNERSHIP_FAILED,
+        }
+
+        private final Kind kind;
+        private final Object[] args;
+
+        public RegistrationException(Kind kind, String message) {
+            this(kind, message, new Object[0]);
+        }
+
+        public RegistrationException(Kind kind, String message, Object... args) {
             super(message);
+            this.kind = kind;
+            this.args = args;
+        }
+
+        public Kind kind() {
+            return kind;
+        }
+
+        /** 文案参数（如供应模式值），供业务码模板 {0} 渲染。 */
+        public Object[] args() {
+            return args;
         }
     }
 

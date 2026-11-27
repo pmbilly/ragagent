@@ -3,6 +3,7 @@ package com.ragagent.auth.controller;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.AuthLoginRespVo;
 import com.ragagent.auth.controller.vo.TokenPairRespVo;
@@ -68,16 +69,17 @@ public class AuthSessionController {
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         log.info("Start user logout");
         if (authHeader == null || authHeader.isEmpty()) {
-            throw new BizException(AppError.validation("Authorization header is required"));
+            throw BizException.of(AuthCode.AUTH_HEADER_REQUIRED, AuthCode.AUTH_HEADER_REQUIRED.httpStatus());
         }
         String[] tokenParts = authHeader.split(" ", -1);
         if (tokenParts.length != 2 || !"Bearer".equals(tokenParts[0])) {
-            throw new BizException(AppError.validation("Invalid Authorization header format"));
+            throw BizException.of(AuthCode.AUTH_HEADER_FORMAT_INVALID,
+                    AuthCode.AUTH_HEADER_FORMAT_INVALID.httpStatus());
         }
         try {
             sessionService.logout(tokenParts[1]);
         } catch (UserSessionService.LogoutException e) {
-            throw new BizException(AppError.internal("Logout failed").withDetails(e.getMessage()));
+            throw new BizException(AppError.of(AuthCode.LOGOUT_FAILED, 500).withDetails(e.getMessage()));
         }
         return ResponseEntity.noContent().build();
     }
@@ -95,14 +97,14 @@ public class AuthSessionController {
         log.info("Start token refresh");
         RefreshTokenRequest req = bindRefreshBody(rawBody);
         if (req == null || req.refreshToken() == null || req.refreshToken().isEmpty()) {
-            throw AuthRequestValidator.invalidParams("Invalid refresh token request",
+            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
                     AuthRequestValidator.bindingError("RefreshToken", "required"));
         }
         String[] tokens;
         try {
             tokens = sessionService.refreshToken(req.refreshToken());
         } catch (UserSessionService.RefreshTokenException e) {
-            throw new BizException(AppError.unauthorized("Token refresh failed").withDetails(e.getMessage()));
+            throw new BizException(AppError.of(AuthCode.TOKEN_REFRESH_FAILED, 401).withDetails(e.getMessage()));
         }
         return ResponseEntity.ok(
                 AuthAssembler.toTokenPairVo(new TokenPairResponse(tokens[0], tokens[1])));
@@ -110,13 +112,13 @@ public class AuthSessionController {
 
     RefreshTokenRequest bindRefreshBody(String rawBody) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw AuthRequestValidator.invalidParams("Invalid refresh token request", JsonBodyErrors.EMPTY_BODY);
+            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID, JsonBodyErrors.EMPTY_BODY);
         }
         JsonNode root;
         try {
             root = MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw AuthRequestValidator.invalidParams("Invalid refresh token request",
+            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
                     e.getMessage());
         }
         RefreshTokenRequest req = new RefreshTokenRequest();
@@ -124,7 +126,7 @@ public class AuthSessionController {
             return req;
         }
         if (!root.isObject()) {
-            throw AuthRequestValidator.invalidParams("Invalid refresh token request",
+            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
                     ToolJson.expectedObjectMessage(root));
         }
         JsonNode node = root.get("refreshToken");
@@ -132,7 +134,7 @@ public class AuthSessionController {
             req.refreshToken = node == null || node.isNull() ? null : node.asText();
             return req;
         }
-        throw AuthRequestValidator.invalidParams("Invalid refresh token request",
+        throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
                 RequestFields.wrongType("RefreshToken", "string", ToolJson.nodeTypeLabel(node)));
     }
 
@@ -171,9 +173,9 @@ public class AuthSessionController {
         try {
             result = sessionService.switchTenantForCurrentUser(tenantId, currentRefreshToken);
         } catch (UserSessionService.NotAuthenticatedException e) {
-            throw new BizException(AppError.unauthorized("not authenticated"));
+            throw BizException.of(AuthCode.NOT_AUTHENTICATED, 401);
         } catch (UserSessionService.SwitchTenantException e) {
-            throw new BizException(AppError.forbidden("workspace switch failed").withDetails(e.getMessage()));
+            throw new BizException(AppError.of(AuthCode.WORKSPACE_SWITCH_FAILED, 403).withDetails(e.getMessage()));
         }
         return ResponseEntity.ok(AuthAssembler.toLoginVo(new AuthLoginResponse(result.user(),
                 activeTenantResponse(result), result.memberships(), result.token(), result.refreshToken())));
@@ -191,47 +193,47 @@ public class AuthSessionController {
 
     long bindSwitchTenantRequest(String rawBody) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request", JsonBodyErrors.EMPTY_BODY);
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID, JsonBodyErrors.EMPTY_BODY);
         }
         JsonNode root;
         try {
             root = MAPPER.readTree(rawBody);
         } catch (Exception e) {
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                     e.getMessage());
         }
         if (root == null || !root.isObject()) {
             if (root == null || root.isNull()) {
                 // body=null → 绑定为缺省对象 → TenantID 为 0 触发 required
-                throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+                throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                         AuthRequestValidator.bindingError("TenantID", "required"));
             }
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                     ToolJson.expectedObjectMessage(root));
         }
         JsonNode idNode = root.get("tenantId");
         if (idNode == null || idNode.isNull()) {
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                     AuthRequestValidator.bindingError("TenantID", "required"));
         }
         if (!idNode.isNumber()) {
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                     RequestFields.wrongType("TenantID", "integer", ToolJson.nodeTypeLabel(idNode)));
         }
         // uint64：非负整数，0 也合法解析（validator required 才拒）
         BigDecimal value = idNode.decimalValue();
         if (value.scale() > 0 && value.stripTrailingZeros().scale() > 0) {
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                     RequestFields.mustBeInteger("TenantID"));
         }
         if (value.signum() < 0 || value.compareTo(new BigDecimal("18446744073709551615")) > 0) {
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                     RequestFields.outOfRange("TenantID"));
         }
         long parsed = value.longValue();
         if (parsed == 0) {
             // uint64 零值 → validator required
-            throw AuthRequestValidator.invalidParams("Invalid workspace switch request",
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
                     AuthRequestValidator.bindingError("TenantID", "required"));
         }
         return parsed;

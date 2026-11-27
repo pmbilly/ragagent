@@ -221,7 +221,7 @@ public class UserSessionService {
         }
 
         List<Membership> memberships = buildLoginMemberships(user, tenant);
-        return new LoginResult(true, "Workspace switched", user, tenant, memberships,
+        return new LoginResult(true, null, "Workspace switched", user, tenant, memberships,
                 tokens[0], tokens[1]);
     }
 

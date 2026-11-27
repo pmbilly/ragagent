@@ -4,6 +4,7 @@ import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.repository.UserRepository;
+import com.ragagent.auth.service.UserService.RegistrationException.Kind;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantRole;
 import java.time.OffsetDateTime;
@@ -39,16 +40,20 @@ public class UserRegistrationService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    private static void reject(UserService.RegistrationException.Kind kind, String message) {
+        throw new UserService.RegistrationException(kind, message);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public User register(String username, String email, String password, String provisioning) {
         if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
-            throw new UserService.RegistrationException(
-                    "username, email and password are required");
+            reject(Kind.MISSING_FIELDS, "username, email and password are required");
         }
         if (userRepo.findByEmail(email) != null) {
-            throw new UserService.RegistrationException("user with this email already exists");
+            reject(Kind.EMAIL_EXISTS, "user with this email already exists");
         }
         if (userRepo.findByUsername(username) != null) {
-            throw new UserService.RegistrationException("user with this username already exists");
+            reject(Kind.USERNAME_EXISTS, "user with this username already exists");
         }
         String hashedPassword = passwordEncoder.encode(password);
 
@@ -58,8 +63,8 @@ public class UserRegistrationService {
         }
         if (!UserService.PROVISIONING_CREATE_PERSONAL.equals(mode)
                 && !UserService.PROVISIONING_TENANTLESS.equals(mode)) {
-            throw new UserService.RegistrationException(
-                    "invalid tenant provisioning mode \"" + mode + "\"");
+            throw new UserService.RegistrationException(Kind.PROVISIONING_INVALID,
+                    "invalid tenant provisioning mode", mode);
         }
 
         TenantRowView createdTenant = null;
@@ -73,7 +78,7 @@ public class UserRegistrationService {
                 createdTenant = tenantService.createTenant(tenant);
             } catch (RuntimeException e) {
                 log.error("Failed to create workspace", e);
-                throw new UserService.RegistrationException("failed to create workspace");
+                reject(Kind.WORKSPACE_CREATE_FAILED, "failed to create workspace");
             }
         }
 
@@ -101,7 +106,7 @@ public class UserRegistrationService {
             }
         } catch (RuntimeException e) {
             log.error("Failed to create user", e);
-            throw new UserService.RegistrationException("failed to create user");
+            reject(Kind.USER_CREATE_FAILED, "failed to create user");
         }
 
         // Owner 成员行引导：失败由事务整体回滚
@@ -111,7 +116,7 @@ public class UserRegistrationService {
             } catch (RuntimeException e) {
                 log.error("Failed to create owner membership for user {} tenant {}",
                         user.getId(), createdTenant.getId(), e);
-                throw new UserService.RegistrationException("failed to finalise workspace ownership");
+                reject(Kind.FINALISE_OWNERSHIP_FAILED, "failed to finalise workspace ownership");
             }
         }
         return user;

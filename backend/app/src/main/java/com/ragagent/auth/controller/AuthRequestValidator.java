@@ -3,6 +3,7 @@ package com.ragagent.auth.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.web.JsonBodyErrors;
 import com.ragagent.framework.web.RequestFields;
@@ -15,15 +16,15 @@ final class AuthRequestValidator {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    <T> T parseBody(String rawBody, Class<T> type, String message) {
+    <T> T parseBody(String rawBody, Class<T> type, DomainCode code) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw invalidParams(message, JsonBodyErrors.EMPTY_BODY);
+            throw invalidParams(code, JsonBodyErrors.EMPTY_BODY);
         }
         try {
             // Jackson 默认忽略未知字段（与既定绑定语义一致）
             return MAPPER.readValue(rawBody, type);
         } catch (Exception e) {
-            throw invalidParams(message, e.getMessage());
+            throw invalidParams(code, e.getMessage());
         }
     }
 
@@ -33,8 +34,9 @@ final class AuthRequestValidator {
     }
 
 
-    static BizException invalidParams(String message, String details) {
-        return new BizException(AppError.validation(message).withDetails(details));
+    /** 参数校验失败（headline 由业务码渲染，details 为字段级明细）。 */
+    static BizException invalidParams(DomainCode code, String details) {
+        return new BizException(AppError.of(code, 400).withDetails(details));
     }
 
 

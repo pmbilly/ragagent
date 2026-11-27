@@ -1,5 +1,6 @@
 package com.ragagent.config;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorResponseCodeMapper;
@@ -19,6 +20,8 @@ import org.springframework.context.annotation.Configuration;
 public class ErrorCodeWiring {
 
     public ErrorCodeWiring() {
+        CodeCache.register(AuthCode.class, AuthCode.values());
+        ErrorResponseCodeMapper.registerAll(AuthCode.values(), c -> ((AuthCode) c).legacyResponseCode());
         CodeCache.register(CustomerCode.class, CustomerCode.values());
         ErrorResponseCodeMapper.registerAll(CustomerCode.values(),
                 c -> ((CustomerCode) c).legacyResponseCode());

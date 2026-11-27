@@ -1,5 +1,6 @@
 package com.ragagent.auth.service;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.domain.User;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
@@ -35,7 +36,7 @@ public class AuthAccountService {
             } catch (RuntimeException ignored) {
                 // 尽力清理半建账号
             }
-            throw new BizException(AppError.internal("failed to finalise invited account")
+            throw new BizException(AppError.of(AuthCode.INVITE_FINALISE_FAILED, 500)
                     .withDetails(e.getMessage()));
         }
         try {
@@ -53,9 +54,7 @@ public class AuthAccountService {
                     // 尽力
                 }
             }
-            throw new BizException(new AppError(1003,
-                    "invitation link is no longer valid; please log in to your new account",
-                    null, 410));
+            throw new BizException(AppError.of(AuthCode.INVITATION_GONE, 410));
         }
         return user;
     }

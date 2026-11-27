@@ -1,5 +1,6 @@
 package com.ragagent.auth.controller;
 
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.OidcAuthUrlRespVo;
@@ -76,7 +77,7 @@ public class AuthOidcController {
             HttpServletRequest request, HttpServletResponse response) {
         String trimmed = UnicodeText.trim(redirectUri == null ? "" : redirectUri);
         if (trimmed.isEmpty()) {
-            throw new BizException(AppError.validation("redirect_uri is required"));
+            throw BizException.of(AuthCode.OIDC_REDIRECT_URI_REQUIRED, 400);
         }
         OidcService.AuthorizationUrl result = authorizationUrlOr403(trimmed);
         // 绑定 state nonce 到浏览器，防授权码被重放到受害者回调
@@ -137,7 +138,7 @@ public class AuthOidcController {
         }
         // 成功分支不可达：loginWithOidc 的网络步整体推迟，必抛 OidcException。
         // encodeOIDCCallbackPayload / !resp.Success 分支随之推迟。
-        throw new BizException(AppError.internal("OIDC callback success path is not available"));
+        throw BizException.of(AuthCode.OIDC_CALLBACK_STATE_INVALID, 500);
     }
 
     // ── OIDC 共享辅助 ───────────────────────────────────────────────────────
@@ -152,7 +153,7 @@ public class AuthOidcController {
             return oidcService.getAuthorizationUrl(redirectUri);
         } catch (OidcService.OidcException e) {
             log.error("Failed to generate OIDC authorization URL", e);
-            throw new BizException(AppError.forbidden("OIDC authorization unavailable")
+            throw new BizException(AppError.of(AuthCode.OIDC_AUTHORIZATION_UNAVAILABLE, 403)
                     .withDetails(e.getMessage()));
         }
     }

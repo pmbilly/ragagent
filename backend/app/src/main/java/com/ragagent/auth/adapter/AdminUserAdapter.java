@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ragagent.auth.api.AdminUserCommandPort;
 import com.ragagent.auth.api.AdminUserPort;
 import com.ragagent.auth.api.AdminUserView;
+import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.api.AuthUserErrors;
 import com.ragagent.auth.api.CreateUserResult;
 import com.ragagent.auth.domain.AuthToken;
@@ -15,7 +16,6 @@ import com.ragagent.auth.mapper.UserMapper;
 import com.ragagent.auth.service.PasswordPolicy;
 import com.ragagent.auth.service.TenantMemberService;
 import com.ragagent.auth.service.TenantService;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.PageRequests;
@@ -143,20 +143,18 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
      */
     public AdminUserView revoke(String userId, String callerId) {
         if (userId.equals(callerId)) {
-            throw new BizException(AppError.badRequest(
-                    "Cannot revoke your own system admin privileges"));
+            throw BizException.of(AuthCode.ADMIN_SELF_REVOKE_DENIED, 400);
         }
         User user = byIdEntity(userId);
         if (user == null) {
-            throw new BizException(AppError.notFound("User not found"));
+            throw BizException.of(AuthCode.ADMIN_USER_NOT_FOUND, 404);
         }
         if (!user.isIsSystemAdmin()) {
             return toView(user); // idempotent 分支（handler 落 changed=false 审计）
         }
         Long total = countSystemAdmins();
         if (total == null || total <= 1) {
-            throw new BizException(AppError.badRequest(
-                    "Cannot revoke the last remaining system administrator"));
+            throw BizException.of(AuthCode.ADMIN_LAST_ADMIN_REVOKE_DENIED, 400);
         }
         user.setIsSystemAdmin(false);
         userMapper.updateById(user);
@@ -224,7 +222,9 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
         }
         String policyError = validatePasswordPolicy(effectivePassword, complexEnabled);
         if (policyError != null) {
-            throw new BizException(AppError.badRequest(policyError));
+            // 管理员建号面的密码策略（旧对外码 1000，与注册面 1010 不同码）
+            throw BizException.of(PasswordPolicy.ERR_PASSWORD_POLICY.equals(policyError)
+                    ? AuthCode.ADMIN_PASSWORD_POLICY_BASE : AuthCode.ADMIN_PASSWORD_POLICY_COMPLEX, 400);
         }
 
         User existing;
@@ -237,7 +237,7 @@ public class AdminUserAdapter implements AdminUserPort, AdminUserCommandPort {
             if (row != null && username.equals(row.getUsername()) && email.equals(row.getEmail())) {
                 return new CreateUserResult.Idempotent(toView(row));
             }
-            throw new BizException(AppError.conflict(AuthUserErrors.IDENTITY_CONFLICT));
+            throw BizException.of(AuthCode.ADMIN_IDENTITY_CONFLICT, 409);
         }
         return generated ? new CreateUserResult.Created(toView(existing), effectivePassword)
                 : new CreateUserResult.Created(toView(existing), "");
