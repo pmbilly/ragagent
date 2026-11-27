@@ -9,6 +9,7 @@ import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.llm.api.ModelRuntimeCode;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.model.api.ModelCode;
 import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.session.api.SessionCode;
@@ -59,5 +60,8 @@ public class ErrorCodeWiring {
         CodeCache.register(RetrievalCode.class, RetrievalCode.values());
         ErrorResponseCodeMapper.registerAll(RetrievalCode.values(),
                 c -> ((RetrievalCode) c).legacyResponseCode());
+        CodeCache.register(McpCode.class, McpCode.values());
+        ErrorResponseCodeMapper.registerAll(McpCode.values(),
+                c -> ((McpCode) c).legacyResponseCode());
     }
 }

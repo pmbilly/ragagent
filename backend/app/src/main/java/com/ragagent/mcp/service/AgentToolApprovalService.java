@@ -3,9 +3,10 @@ package com.ragagent.mcp.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.framework.web.JsonBodyErrors;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.approval.Decision;
 import com.ragagent.mcp.approval.ToolApprovalException;
 import com.ragagent.mcp.approval.ToolApprovalGate;
@@ -50,13 +51,13 @@ public class AgentToolApprovalService {
         Long tenantId = TenantContext.currentTenantId();
         long tenant = tenantId == null ? 0L : tenantId;
         if (tenant == 0) {
-            throw BizException.badRequest("Workspace ID cannot be empty");
+            throw BizException.of(McpCode.WORKSPACE_ID_REQUIRED, 400);
         }
         if (toolApprovalGate == null) {
-            throw BizException.internal("Tool approval gate is not configured");
+            throw BizException.of(McpCode.APPROVAL_GATE_NOT_CONFIGURED, 500);
         }
         if (body == null) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
 
         Decision decision = decisionFrom(body);
@@ -66,24 +67,21 @@ public class AgentToolApprovalService {
         // 前置拒绝没有已认证主体的调用。gate 的按主体鉴权本身是 fail-close 的，
         // 但在这里给出 401 能更清楚地指出"鉴权中间件没有填充上下文"。
         if (gateUserId == null || gateUserId.trim().isEmpty()) {
-            throw BizException.unauthorized("authenticated user required to resolve tool approval");
+            throw BizException.of(McpCode.APPROVAL_AUTH_REQUIRED, 401);
         }
 
         try {
             toolApprovalGate.resolve(tenant, gateUserId, pendingId, decision);
         } catch (ToolApprovalException e) {
-            // 四个哨兵 → 404/400 + 各自的固定文案
+            // 四个哨兵 → 404/400 + 各自的业务码
             switch (e.kind()) {
-                case PENDING_NOT_FOUND -> throw BizException.notFound(
-                        "pending approval not found or already completed");
-                case ALREADY_RESOLVED -> throw BizException.badRequest(
-                        "pending approval already resolved (timeout / cancel raced your action)");
-                case TENANT_MISMATCH -> throw BizException.badRequest("workspace mismatch");
-                case USER_MISMATCH -> throw BizException.badRequest(
-                        "user mismatch: only the session owner may resolve this approval");
+                case PENDING_NOT_FOUND -> throw BizException.of(McpCode.APPROVAL_PENDING_NOT_FOUND, 404);
+                case ALREADY_RESOLVED -> throw BizException.of(McpCode.APPROVAL_ALREADY_RESOLVED, 400);
+                case TENANT_MISMATCH -> throw BizException.of(McpCode.WORKSPACE_MISMATCH, 400);
+                case USER_MISMATCH -> throw BizException.of(McpCode.APPROVAL_USER_MISMATCH, 400);
                 default -> {
                     log.error("Failed to resolve tool approval, pending_id={}", pendingId, e);
-                    throw BizException.internal("failed to resolve tool approval");
+                    throw BizException.of(McpCode.APPROVAL_RESOLVE_FAILED, 500);
                 }
             }
         }
@@ -108,7 +106,7 @@ public class AgentToolApprovalService {
             // 非 JSON 对象 → 400。
             // 注意空对象 {} 是合法的"改用空参数表"。
             if (!modified.isObject()) {
-                throw BizException.badRequest("modified_args must be a non-null JSON object");
+                throw BizException.of(McpCode.APPROVAL_MODIFIED_ARGS_INVALID, 400);
             }
             // 重新序列化成 raw JSON 交给 gate
             return new Decision(true, writeJson(modified), reason, false, false);
@@ -116,14 +114,14 @@ public class AgentToolApprovalService {
         if ("reject".equals(rawDecision)) {
             return new Decision(false, null, reason, false, false);
         }
-        throw BizException.badRequest("decision must be approve or reject");
+        throw BizException.of(McpCode.APPROVAL_DECISION_INVALID, 400);
     }
 
     private static String writeJson(JsonNode node) {
         try {
             return JSON.writeValueAsString(node);
         } catch (Exception e) {
-            throw BizException.badRequest("modified_args must be a non-null JSON object");
+            throw BizException.of(McpCode.APPROVAL_MODIFIED_ARGS_INVALID, 400);
         }
     }
 }

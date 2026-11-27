@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.approval.Decision;
 import com.ragagent.mcp.approval.ToolApprovalException;
 import com.ragagent.mcp.approval.ToolApprovalGate;
@@ -63,7 +64,7 @@ class AgentToolApprovalControllerTest {
                 () -> controller.resolveToolApproval("p1", approve(null)));
 
         assertEquals(404, e.appError().httpCode());
-        assertEquals("pending approval not found or already completed", e.appError().message());
+        assertEquals(McpCode.APPROVAL_PENDING_NOT_FOUND.code(), e.appError().businessCode());
     }
 
     @Test
@@ -74,8 +75,7 @@ class AgentToolApprovalControllerTest {
                 () -> controller.resolveToolApproval("p1", approve(null)));
 
         assertEquals(400, e.appError().httpCode());
-        assertEquals("pending approval already resolved (timeout / cancel raced your action)",
-                e.appError().message());
+        assertEquals(McpCode.APPROVAL_ALREADY_RESOLVED.code(), e.appError().businessCode());
     }
 
     @Test
@@ -86,7 +86,7 @@ class AgentToolApprovalControllerTest {
                 () -> controller.resolveToolApproval("p1", approve(null)));
 
         assertEquals(400, e.appError().httpCode());
-        assertEquals("workspace mismatch", e.appError().message());
+        assertEquals(McpCode.WORKSPACE_MISMATCH.code(), e.appError().businessCode());
     }
 
     @Test
@@ -97,8 +97,7 @@ class AgentToolApprovalControllerTest {
                 () -> controller.resolveToolApproval("p1", approve(null)));
 
         assertEquals(400, e.appError().httpCode());
-        assertEquals("user mismatch: only the session owner may resolve this approval",
-                e.appError().message());
+        assertEquals(McpCode.APPROVAL_USER_MISMATCH.code(), e.appError().businessCode());
     }
 
     @Test
@@ -118,7 +117,7 @@ class AgentToolApprovalControllerTest {
         BizException e = assertThrows(BizException.class, () -> controller.resolveToolApproval("p1",
                 new ResolveToolApprovalRequest("maybe", null, "")));
 
-        assertEquals("decision must be approve or reject", e.appError().message());
+        assertEquals(McpCode.APPROVAL_DECISION_INVALID.code(), e.appError().businessCode());
         verify(gate, never()).resolve(any(Long.class), any(), any(), any());
     }
 
@@ -142,7 +141,7 @@ class AgentToolApprovalControllerTest {
         BizException e = assertThrows(BizException.class,
                 () -> controller.resolveToolApproval("p1", approve("[1,2]")));
 
-        assertEquals("modified_args must be a non-null JSON object", e.appError().message());
+        assertEquals(McpCode.APPROVAL_MODIFIED_ARGS_INVALID.code(), e.appError().businessCode());
     }
 
     @Test
@@ -153,7 +152,7 @@ class AgentToolApprovalControllerTest {
                 () -> controller.resolveToolApproval("p1", approve(null)));
 
         assertEquals(401, e.appError().httpCode());
-        assertEquals("authenticated user required to resolve tool approval", e.appError().message());
+        assertEquals(McpCode.APPROVAL_AUTH_REQUIRED.code(), e.appError().businessCode());
         verify(gate, never()).resolve(any(Long.class), any(), any(), any());
     }
 
@@ -164,7 +163,7 @@ class AgentToolApprovalControllerTest {
         BizException e = assertThrows(BizException.class,
                 () -> controller.resolveToolApproval("p1", approve(null)));
 
-        assertEquals("Workspace ID cannot be empty", e.appError().message());
+        assertEquals(McpCode.WORKSPACE_ID_REQUIRED.code(), e.appError().businessCode());
     }
 
     @Test
@@ -174,7 +173,7 @@ class AgentToolApprovalControllerTest {
         BizException e = assertThrows(BizException.class, () -> unconfigured.resolveToolApproval("p1",
                 new ResolveToolApprovalRequest("approve", null, "")));
 
-        assertEquals("Tool approval gate is not configured", e.appError().message());
+        assertEquals(McpCode.APPROVAL_GATE_NOT_CONFIGURED.code(), e.appError().businessCode());
     }
 
     // ── 决策构造 ─────────────────────────────────────────────────────────

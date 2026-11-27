@@ -2,6 +2,7 @@ package com.ragagent.mcp.service;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.mcp.api.McpCode;
 
 /**
  * 目录快照语义错误。
@@ -10,8 +11,8 @@ import com.ragagent.framework.error.BizException;
  * handler 层据此把错误映射成 HTTP 响应——<b>注意 refresh 与否会改变默认分支的文案，
  * 这个上下文只有 handler 知道</b>，所以这里把 Kind 暴露出去而不是把文案写死。</p>
  *
- * <p>默认（refresh=false 分支）的文案已按既有契约填好，
- * 直接抛出即可得到一致的响应；需要 refresh 专属文案时按 Kind 重映射。</p>
+ * <p>工厂直接携带 {@link McpCode} 业务码；不经 handler 映射的路径（聊天链路等）
+ * 由渲染边界按请求语言渲染。</p>
  */
 public class McpMetadataException extends BizException {
 
@@ -42,8 +43,16 @@ public class McpMetadataException extends BizException {
         this.kind = kind;
     }
 
+    private McpMetadataException(Kind kind, McpCode code, Object... args) {
+        this(kind, AppError.of(code, code.httpStatus(), args));
+    }
+
     public Kind kind() {
         return kind;
+    }
+
+    private McpMetadataException withDetails(Object details) {
+        return new McpMetadataException(kind, appError().withDetails(details));
     }
 
     // ── 哨兵文案（诊断/日志用，与 HTTP 文案不同） ──────────────
@@ -57,56 +66,50 @@ public class McpMetadataException extends BizException {
     public static final String MSG_INVALID_TOOLS =
             "MCP directory contains empty or duplicate tool names";
 
-    // ── 工厂：固定文案（与 HTTP 响应契约一致） ─────────────────────────
+    // ── 工厂：业务码 + HTTP 语义（与 HTTP 响应契约一致） ─────────────────
 
     /** 404 语义：「MCP service not found」。 */
     public static McpMetadataException serviceNotFound() {
-        return new McpMetadataException(Kind.SERVICE_NOT_FOUND,
-                AppError.notFound("MCP service not found"));
+        return new McpMetadataException(Kind.SERVICE_NOT_FOUND, McpCode.SERVICE_NOT_FOUND);
     }
 
     /** 401 语义：「OAuth metadata requires an authenticated user」。 */
     public static McpMetadataException principalRequired() {
-        return new McpMetadataException(Kind.PRINCIPAL_REQUIRED,
-                AppError.unauthorized("OAuth metadata requires an authenticated user"));
+        return new McpMetadataException(Kind.PRINCIPAL_REQUIRED, McpCode.METADATA_PRINCIPAL_REQUIRED);
     }
 
     /** 503 语义：「MCP metadata storage is unavailable」。 */
     public static McpMetadataException storageUnavailable() {
-        return new McpMetadataException(Kind.STORAGE_UNAVAILABLE,
-                AppError.serviceUnavailable("MCP metadata storage is unavailable"));
+        return new McpMetadataException(Kind.STORAGE_UNAVAILABLE, McpCode.METADATA_STORAGE_UNAVAILABLE);
     }
 
     /** 409 语义：「MCP connection changed during refresh; ...」。 */
     public static McpMetadataException connectionChanged() {
-        return new McpMetadataException(Kind.CONNECTION_CHANGED,
-                AppError.conflict("MCP connection changed during refresh; "
-                        + "save the configuration and sync again"));
+        return new McpMetadataException(Kind.CONNECTION_CHANGED, McpCode.METADATA_CONNECTION_CHANGED);
     }
 
     /** 400 语义：「MCP directory is invalid or too large」。 */
     public static McpMetadataException invalidOrTooLarge(Kind kind) {
-        return new McpMetadataException(kind,
-                AppError.badRequest("MCP directory is invalid or too large"));
+        return new McpMetadataException(kind, McpCode.METADATA_INVALID_OR_TOO_LARGE);
     }
 
     /** refresh=false 时的兜底（读取失败）。 */
     public static McpMetadataException readFailed() {
-        return new McpMetadataException(Kind.OTHER, AppError.internal("Failed to read MCP metadata"));
+        return new McpMetadataException(Kind.OTHER, McpCode.METADATA_READ_FAILED);
     }
 
     /**
- * 上游要求 OAuth 授权：文案必须**可操作**，区别于刷新的通用失败文案。
- *
- * <p>实案（点检）：服务未授权时元数据刷新只回
- * "Failed to refresh MCP tools. Check the connection and try again."，用户看不出
- * 要先去授权；根因是刷新路径把 {@code McpOAuthRequiredException} 包成了
- * {@code BizException.internal}，handler 落到 OTHER 默认分支。本工厂即该信号的
- * 出口（{@code McpMetadataService.refreshFailure} 负责识别）。</p>
- */
+     * 上游要求 OAuth 授权：文案必须**可操作**，区别于刷新的通用失败文案。
+     *
+     * <p>实案（点检）：服务未授权时元数据刷新只回
+     * "Failed to refresh MCP tools. Check the connection and try again."，用户看不出
+     * 要先去授权；根因是刷新路径把 {@code McpOAuthRequiredException} 包成了
+     * {@code BizException.internal}，handler 落到 OTHER 默认分支。本工厂即该信号的
+     * 出口（{@code McpMetadataService.refreshFailure} 负责识别）。
+     * detail 是上游 RFC 9728 广告（协议字段，不翻译）。</p>
+     */
     public static McpMetadataException oauthRequired(String detail) {
-        return new McpMetadataException(Kind.OAUTH_REQUIRED,
-                AppError.badRequest("MCP server requires OAuth authorization; "
-                        + "open the service settings and authorize it first").withDetails(detail));
+        return new McpMetadataException(Kind.OAUTH_REQUIRED, McpCode.METADATA_OAUTH_REQUIRED)
+                .withDetails(detail);
     }
 }

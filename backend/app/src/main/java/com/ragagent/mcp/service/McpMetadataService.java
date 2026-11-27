@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpConfigFingerprint;
 import com.ragagent.mcp.domain.McpMetadataSummary;
 import com.ragagent.mcp.domain.McpPrincipal;
@@ -238,7 +239,7 @@ public class McpMetadataService {
             // 工具用与本模块相同的序列化视角（含 require_approval 别名），避免形状偏差
             return JSON.writeValueAsBytes(shape).length;
         } catch (Exception e) {
-            throw BizException.internal("failed to serialize MCP metadata: " + e.getMessage());
+            throw BizException.of(McpCode.METADATA_SERIALIZE_FAILED, 500, String.valueOf(e.getMessage()));
         }
     }
 
@@ -273,7 +274,7 @@ public class McpMetadataService {
         try {
             client = McpClientFactory.createClient(config);
         } catch (RuntimeException e) {
-            throw refreshFailure("could not refresh MCP directory: ", e);
+            throw refreshFailure(McpCode.METADATA_REFRESH_CONNECT_FAILED, e);
         }
 
         McpContext refreshCtx = McpContext.deadline(Instant.now().plus(REFRESH_TIMEOUT));
@@ -282,19 +283,19 @@ public class McpMetadataService {
             try {
                 client.connect(refreshCtx);
             } catch (RuntimeException e) {
-                throw refreshFailure("could not refresh MCP directory: ", e);
+                throw refreshFailure(McpCode.METADATA_REFRESH_CONNECT_FAILED, e);
             }
             InitializeResult init;
             try {
                 init = client.initialize(refreshCtx);
             } catch (RuntimeException e) {
-                throw refreshFailure("could not refresh MCP directory: ", e);
+                throw refreshFailure(McpCode.METADATA_REFRESH_CONNECT_FAILED, e);
             }
             List<McpTool> listed;
             try {
                 listed = client.listTools(refreshCtx);
             } catch (RuntimeException e) {
-                throw refreshFailure("could not refresh complete MCP directory: ", e);
+                throw refreshFailure(McpCode.METADATA_REFRESH_LIST_FAILED, e);
             }
 
             int logged = 0;
@@ -331,17 +332,16 @@ public class McpMetadataService {
     }
 
     /**
- * 刷新期异常归一：**保留"上游要求 OAuth 授权"的信号**。
- *
- * <p>实案（点检）：服务未授权时刷新只回通用文案
- * "Failed to refresh MCP tools. Check the connection and try again."，
- * 用户看不出需要先去授权。这里把 {@code McpOAuthRequiredException}
- * （401 + RFC 9728 元数据广告，由 {@code DefaultMcpClient} 抛出）识别出来，
- * 交给 handler 映射成可操作文案；其余异常维持原样（internal + 前缀）。</p>
- *
- * @param prefix 该步骤的日志/文案前缀（如 "could not refresh MCP directory: "）
- */
-    static BizException refreshFailure(String prefix, RuntimeException e) {
+     * 刷新期异常归一：**保留"上游要求 OAuth 授权"的信号**。
+     *
+     * <p>实案（点检）：服务未授权时刷新只回通用文案
+     * "Failed to refresh MCP tools. Check the connection and try again."，
+     * 用户看不出需要先去授权。这里把 {@code McpOAuthRequiredException}
+     * （401 + RFC 9728 元数据广告，由 {@code DefaultMcpClient} 抛出）识别出来，
+     * 交给 handler 映射成可操作文案；其余异常按步骤业务码包装（用户面由
+     * handler 的刷新兜底分支覆盖，业务码用于链路追踪）。</p>
+     */
+    static BizException refreshFailure(McpCode code, RuntimeException e) {
         Throwable cur = e;
         while (cur != null) {
             if (cur instanceof McpOAuthRequiredException) {
@@ -349,7 +349,7 @@ public class McpMetadataService {
             }
             cur = cur.getCause() == cur ? null : cur.getCause();
         }
-        return BizException.internal(prefix + e.getMessage());
+        return BizException.of(code, 500, String.valueOf(e.getMessage()));
     }
 
     /** 按 UTF-8 字节数计 */

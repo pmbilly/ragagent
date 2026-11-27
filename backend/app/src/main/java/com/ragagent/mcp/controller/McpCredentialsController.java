@@ -1,10 +1,12 @@
 package com.ragagent.mcp.controller;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.dto.McpCredentialsResponse;
 import com.ragagent.mcp.dto.McpCredentialsState;
 import com.ragagent.mcp.service.McpServiceManagement;
@@ -47,9 +49,11 @@ public class McpCredentialsController {
     private static final Logger log = LoggerFactory.getLogger(McpCredentialsController.class);
 
     private final McpServiceManagement svc;
+    private final ErrorMessageRenderer errorRenderer;
 
-    public McpCredentialsController(McpServiceManagement svc) {
+    public McpCredentialsController(McpServiceManagement svc, ErrorMessageRenderer errorRenderer) {
         this.svc = svc;
+        this.errorRenderer = errorRenderer;
     }
 
     /**
@@ -84,7 +88,7 @@ public class McpCredentialsController {
             try {
                 state = svc.credentialsState(tenantId, serviceId);
             } catch (RuntimeException e) {
-                throw BizException.notFound("MCP service not found");
+                throw BizException.of(McpCode.SERVICE_NOT_FOUND, 404);
             }
             return ok(McpCredentialsResponse.of(
                     state.apiKeyConfigured(), state.tokenConfigured()));
@@ -95,7 +99,7 @@ public class McpCredentialsController {
             state = svc.updateCredentialsState(tenantId, serviceId, req.apiKey(), req.token());
         } catch (RuntimeException e) {
             log.error("failed to update credentials, service_id={}", serviceId, e);
-            throw BizException.internal("failed to update credentials: " + rawMessage(e));
+            throw BizException.of(McpCode.CREDENTIALS_UPDATE_FAILED, 500, rawMessage(e, errorRenderer));
         }
         return ok(McpCredentialsResponse.of(
                 state.apiKeyConfigured(), state.tokenConfigured()));
@@ -113,14 +117,13 @@ public class McpCredentialsController {
         String serviceId = LogSanitizer.sanitize(id);
         if (!"apiKey".equals(field) && !"token".equals(field)) {
             // 字段名白名单：只认这两个，其它值一律拒绝
-            throw BizException.badRequest(
-                    "unknown credential field: " + LogSanitizer.sanitize(field));
+throw BizException.of(McpCode.UNKNOWN_CREDENTIAL_FIELD, 400, LogSanitizer.sanitize(field));
         }
         try {
             svc.clearMCPCredential(tenantId, serviceId, field);
         } catch (RuntimeException e) {
             log.error("failed to clear credential, service_id={}, field={}", serviceId, field, e);
-            throw BizException.internal("failed to clear credential: " + rawMessage(e));
+            throw BizException.of(McpCode.CREDENTIALS_CLEAR_FAILED, 500, rawMessage(e, errorRenderer));
         }
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
     }
@@ -129,16 +132,14 @@ public class McpCredentialsController {
         Long tenantId = TenantContext.currentTenantId();
         long value = tenantId == null ? 0L : tenantId;
         if (value == 0) {
-            throw BizException.badRequest("Workspace ID cannot be empty");
+            throw BizException.of(McpCode.WORKSPACE_ID_REQUIRED, 400);
         }
         return value;
     }
 
-    private static String rawMessage(RuntimeException e) {
-        if (e instanceof BizException be) {
-            return be.appError().message();
-        }
-        return e.getMessage() == null ? "" : e.getMessage();
+    /** 与 {@link McpControllerSupport#rawMessage} 同口径：带码异常按 en-US 渲染。 */
+    private static String rawMessage(RuntimeException e, ErrorMessageRenderer renderer) {
+        return McpControllerSupport.rawMessage(e, renderer);
     }
 
     /** 成功响应：裸对象（不带 {data,success} 信封）。 */

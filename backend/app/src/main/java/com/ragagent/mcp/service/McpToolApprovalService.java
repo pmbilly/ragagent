@@ -1,6 +1,7 @@
 package com.ragagent.mcp.service;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpToolApproval;
 import com.ragagent.mcp.domain.McpToolPolicyPatch;
@@ -41,10 +42,10 @@ public class McpToolApprovalService {
     public void setPolicy(long tenantId, String serviceId, String toolName,
                           Boolean requireApproval, Boolean enabled) {
         if (toolName == null || toolName.isEmpty()) {
-            throw BizException.badRequest("tool_name is required");
+            throw BizException.of(McpCode.TOOL_NAME_REQUIRED, 400);
         }
         if (requireApproval == null && enabled == null) {
-            throw BizException.badRequest("require_approval or enabled is required");
+            throw BizException.of(McpCode.TOOL_POLICY_FIELD_REQUIRED, 400);
         }
         requireService(tenantId, serviceId);
         repo.upsertPolicy(tenantId, serviceId, toolName,
@@ -74,7 +75,7 @@ public class McpToolApprovalService {
     private void requireService(long tenantId, String serviceId) {
         McpService svc = mcpServiceRepo.getByIdForTenant(tenantId, serviceId);
         if (svc == null) {
-            throw BizException.notFound("mcp service not found");
+            throw BizException.of(McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404);
         }
     }
 }

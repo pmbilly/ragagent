@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpTool;
 import com.ragagent.mcp.domain.McpToolApproval;
@@ -97,7 +98,7 @@ class McpUsageInputTest {
     void rejectsWhenNoEnabledTools() {
         BizException e = assertThrows(BizException.class, () -> McpUsageInstructionsGenerator.buildMCPUsageInput(
                 service("svc"), snapshot(List.of()), List.of()));
-        assertEquals("no enabled MCP tools are available to summarize", e.appError().message());
+        assertEquals(McpCode.USAGE_NO_ENABLED_TOOLS.code(), e.appError().businessCode());
     }
 
     @Test

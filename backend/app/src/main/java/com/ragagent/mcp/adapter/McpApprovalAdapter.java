@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.dto.ResolveToolApprovalRequest;
 import com.ragagent.mcp.service.AgentToolApprovalService;
 import com.ragagent.mcp.service.McpOAuthFlowService;
@@ -66,7 +67,7 @@ public class McpApprovalAdapter implements McpApprovalPort {
         try {
             return MAPPER.readValue(rawBodyJson, type);
         } catch (Exception e) {
-            throw BizException.badRequest(e.getMessage() == null ? "" : e.getMessage());
+            throw BizException.of(McpCode.EMBED_BODY_PARSE_FAILED, 400);
         }
     }
 }

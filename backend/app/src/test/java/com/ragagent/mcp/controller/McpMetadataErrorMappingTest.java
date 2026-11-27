@@ -1,9 +1,10 @@
 package com.ragagent.mcp.controller;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.service.McpMetadataException;
 import org.junit.jupiter.api.Test;
 
@@ -21,9 +22,9 @@ class McpMetadataErrorMappingTest {
         BizException mapped = McpServiceController.mcpMetadataAppError(
                 McpMetadataException.oauthRequired("authorization required"), true);
 
-        String message = String.valueOf(mapped.appError().message());
-        assertTrue(message.contains("OAuth"), "文案要指出 OAuth 授权: " + message);
-        assertFalse(message.contains("Failed to refresh MCP tools"),
-                "不得回落通用文案: " + message);
+        assertEquals(McpCode.METADATA_OAUTH_REQUIRED.code(), mapped.appError().businessCode(),
+                "OAuth 授权必须走专用可操作文案的码");
+        assertNotEquals(McpCode.METADATA_REFRESH_FAILED.code(), mapped.appError().businessCode(),
+                "不得回落通用刷新文案的码");
     }
 }

@@ -1,9 +1,13 @@
 package com.ragagent.mcp.controller;
 
+import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.dto.RoleVisibility;
+import java.util.Locale;
 import org.springframework.http.ResponseEntity;
 
 /**
@@ -20,7 +24,7 @@ final class McpControllerSupport {
         Long tenantId = TenantContext.currentTenantId();
         long value = tenantId == null ? 0L : tenantId;
         if (value == 0) {
-            throw BizException.badRequest("Workspace ID cannot be empty");
+            throw BizException.of(McpCode.WORKSPACE_ID_REQUIRED, 400);
         }
         return value;
     }
@@ -29,10 +33,19 @@ final class McpControllerSupport {
         return RoleVisibility.canViewIntegrationSecrets();
     }
 
-    /** 取业务文案而非包装串 */
-    static String rawMessage(RuntimeException e) {
+    /**
+     * 取业务文案而非包装串：带业务码的异常按 en-US 渲染（兜底文案的 {0} 参数
+     * 必须是稳定英文，不能透出派生 key），无码异常保持原文。
+     */
+    static String rawMessage(RuntimeException e, ErrorMessageRenderer renderer) {
         if (e instanceof BizException be) {
-            return be.appError().message();
+            AppError err = be.appError();
+            if (err.hasBusinessCode() && renderer != null) {
+                Object[] args = err.messageArgs() == null
+                        ? new Object[0] : err.messageArgs().toArray();
+                return renderer.render(err.businessCode(), Locale.ENGLISH, args);
+            }
+            return err.message();
         }
         return e.getMessage() == null ? "" : e.getMessage();
     }

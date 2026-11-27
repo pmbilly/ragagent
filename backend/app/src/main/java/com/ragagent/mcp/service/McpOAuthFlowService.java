@@ -1,11 +1,11 @@
 package com.ragagent.mcp.service;
 
 import com.ragagent.agentengine.api.McpApprovalPort;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.framework.web.JsonBodyErrors;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.approval.Decision;
 import com.ragagent.mcp.approval.ToolApprovalException;
 import com.ragagent.mcp.approval.ToolApprovalGate;
@@ -61,15 +61,15 @@ public class McpOAuthFlowService {
         long tenantId = tenantIdOrZero();
         TenantContext.Principal principal = McpPrincipal.oauthPrincipalFromContext();
         if (tenantId == 0 || !McpPrincipal.valid(principal)) {
-            throw BizException.unauthorized("authentication required");
+            throw BizException.of(McpCode.OAUTH_AUTH_REQUIRED, 401);
         }
         if (req == null) {
-            // 空 body → 400，文案固定为 "No content to map due to end-of-input"（有契约测试钉死；直连路由同 handler 同文案）
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            // 空 body → 400（有契约测试钉死文案；直连路由同 handler 同文案）
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         String redirectUri = trim(req.redirectUri());
         if (redirectUri.isEmpty()) {
-            throw new BizException(AppError.validation("redirect_uri is required"));
+            throw BizException.of(McpCode.OAUTH_REDIRECT_URI_REQUIRED, 400);
         }
         String frontendRedirect = trim(req.frontendRedirect());
         if (frontendRedirect.isEmpty()) {
@@ -83,10 +83,10 @@ public class McpOAuthFlowService {
             service = null;
         }
         if (service == null) {
-            throw BizException.notFound("MCP service not found");
+            throw BizException.of(McpCode.SERVICE_NOT_FOUND, 404);
         }
         if (service.getAuthConfig() == null || !service.getAuthConfig().isOAuth()) {
-            throw new BizException(AppError.validation("MCP service is not configured to use OAuth"));
+            throw BizException.of(McpCode.OAUTH_NOT_CONFIGURED, 400);
         }
 
         OAuthManager.StartResult result;
@@ -95,7 +95,7 @@ public class McpOAuthFlowService {
         } catch (RuntimeException e) {
             log.error("failed to start MCP OAuth authorization, service_id={}",
                     LogSanitizer.sanitize(serviceId), e);
-            throw BizException.internal("failed to start authorization: " + e.getMessage());
+            throw BizException.of(McpCode.OAUTH_START_FAILED, 500);
         }
 
         return new McpApprovalPort.AuthorizationUrl(result.authorizationUrl(), result.attemptId());
@@ -109,7 +109,7 @@ public class McpOAuthFlowService {
         long tenantId = tenantIdOrZero();
         TenantContext.Principal principal = McpPrincipal.oauthPrincipalFromContext();
         if (tenantId == 0 || !McpPrincipal.valid(principal)) {
-            throw BizException.unauthorized("authentication required");
+            throw BizException.of(McpCode.OAUTH_AUTH_REQUIRED, 401);
         }
 
         String attemptId = trim(attemptIdRaw);
@@ -118,7 +118,7 @@ public class McpOAuthFlowService {
             try {
                 authorized = oauth.isAuthorizationAttemptComplete(tenantId, principal, serviceId, attemptId);
             } catch (RuntimeException e) {
-                throw BizException.internal("failed to query authorization status: " + e.getMessage());
+                throw BizException.of(McpCode.OAUTH_STATUS_QUERY_FAILED, 500);
             }
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("authorized", authorized);
@@ -130,7 +130,7 @@ public class McpOAuthFlowService {
         try {
             status = oauth.authorizationStatus(tenantId, principal, serviceId);
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to query authorization status: " + e.getMessage());
+            throw BizException.of(McpCode.OAUTH_STATUS_QUERY_FAILED, 500);
         }
         return status;
     }
@@ -144,19 +144,19 @@ public class McpOAuthFlowService {
         TenantContext.Principal principal = McpPrincipal.oauthPrincipalFromContext();
         String gateUserId = gateUserId();
         if (tenantId == 0 || !McpPrincipal.valid(principal) || gateUserId.isEmpty()) {
-            throw BizException.unauthorized("authentication required");
+            throw BizException.of(McpCode.OAUTH_AUTH_REQUIRED, 401);
         }
         ToolApprovalGate approvalToolApprovalGate = gate.getIfAvailable();
         if (approvalToolApprovalGate == null) {
-            throw BizException.internal("OAuth gate is not configured");
+            throw BizException.of(McpCode.OAUTH_GATE_NOT_CONFIGURED, 500);
         }
         if (body == null) {
-            // 空 body → 400 "No content to map due to end-of-input"（同 authorize-url）
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            // 空 body → 400（同 authorize-url）
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         String serviceId = trim(body.serviceId());
         if (serviceId.isEmpty()) {
-            throw new BizException(AppError.validation("service_id is required"));
+            throw BizException.of(McpCode.OAUTH_SERVICE_ID_REQUIRED, 400);
         }
 
         String decision = trim(body.decision()).toLowerCase(Locale.ROOT);
@@ -172,7 +172,7 @@ public class McpOAuthFlowService {
             case "authorize" -> {
                 // 继续往下走
             }
-            default -> throw BizException.badRequest("decision must be authorize or cancel");
+            default -> throw BizException.of(McpCode.OAUTH_DECISION_INVALID, 400);
         }
 
         // 只有用户真的持有 token 才恢复：否则重试只会再撞一次 authorization-required
@@ -180,10 +180,10 @@ public class McpOAuthFlowService {
         try {
             authorized = oauth.isAuthorized(tenantId, principal, serviceId);
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to verify authorization: " + e.getMessage());
+            throw BizException.of(McpCode.OAUTH_VERIFY_FAILED, 500);
         }
         if (!authorized) {
-            throw BizException.conflict("authorization not completed yet for this MCP service");
+            throw BizException.of(McpCode.OAUTH_NOT_COMPLETED, 409);
         }
 
         resolveToolApprovalGate(approvalToolApprovalGate, tenantId, gateUserId, pendingId, Decision.allow());
@@ -194,11 +194,11 @@ public class McpOAuthFlowService {
         long tenantId = tenantIdOrZero();
         String gateUserId = gateUserId();
         if (tenantId == 0 || gateUserId.isEmpty()) {
-            throw BizException.unauthorized("authentication required");
+            throw BizException.of(McpCode.OAUTH_AUTH_REQUIRED, 401);
         }
         ToolApprovalGate approvalToolApprovalGate = gate.getIfAvailable();
         if (approvalToolApprovalGate == null) {
-            throw BizException.internal("OAuth gate is not configured");
+            throw BizException.of(McpCode.OAUTH_GATE_NOT_CONFIGURED, 500);
         }
         resolveToolApprovalGate(approvalToolApprovalGate, tenantId, gateUserId, pendingId, Decision.deny("user canceled"));
     }
@@ -208,12 +208,12 @@ public class McpOAuthFlowService {
         long tenantId = tenantIdOrZero();
         TenantContext.Principal principal = McpPrincipal.oauthPrincipalFromContext();
         if (tenantId == 0 || !McpPrincipal.valid(principal)) {
-            throw BizException.unauthorized("authentication required");
+            throw BizException.of(McpCode.OAUTH_AUTH_REQUIRED, 401);
         }
         try {
             oauth.revoke(tenantId, principal, serviceId);
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to revoke authorization: " + e.getMessage());
+            throw BizException.of(McpCode.OAUTH_REVOKE_FAILED, 500);
         }
     }
 
@@ -248,16 +248,14 @@ public class McpOAuthFlowService {
         } catch (ToolApprovalException e) {
             switch (e.kind()) {
                 case PENDING_NOT_FOUND ->
-                        throw BizException.notFound("pending authorization not found or already completed");
-                case ALREADY_RESOLVED -> throw BizException.badRequest(
-                        "pending authorization already resolved (timeout / cancel raced your action)");
-                case TENANT_MISMATCH -> throw BizException.badRequest("workspace mismatch");
-                case USER_MISMATCH -> throw BizException.badRequest(
-                        "user mismatch: only the session owner may resolve this prompt");
+                        throw BizException.of(McpCode.OAUTH_PENDING_NOT_FOUND, 404);
+                case ALREADY_RESOLVED -> throw BizException.of(McpCode.OAUTH_ALREADY_RESOLVED, 400);
+                case TENANT_MISMATCH -> throw BizException.of(McpCode.WORKSPACE_MISMATCH, 400);
+                case USER_MISMATCH -> throw BizException.of(McpCode.OAUTH_USER_MISMATCH, 400);
                 default -> {
                     log.error("failed to resolve MCP OAuth pending, pending_id={}",
                             LogSanitizer.sanitize(pendingId), e);
-                    throw BizException.internal(String.valueOf(e.getMessage()));
+                    throw BizException.of(McpCode.OAUTH_RESOLVE_FAILED, 500);
                 }
             }
         }

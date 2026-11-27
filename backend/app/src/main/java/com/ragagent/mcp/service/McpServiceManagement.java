@@ -4,6 +4,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
 import com.ragagent.mcp.domain.McpAuthType;
@@ -65,10 +66,6 @@ public class McpServiceManagement {
     /** 测试连接的 30 秒超时 */
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(30);
 
-    private static final String STDIO_DISABLED_MESSAGE =
-            "stdio transport is disabled for security reasons; "
-                    + "please use SSE or HTTP Streamable transport instead";
-
     private final McpServiceRepository mcpServiceRepo;
     private final McpMetadataService metadataService;
     /** 协议模块未接线时为 null（接线期降级，见 closeClientQuietly / clients）。 */
@@ -106,7 +103,7 @@ public class McpServiceManagement {
     public void createMCPService(McpService service) {
         // stdio 传输因安全原因被禁用（命令注入）
         if (McpTransportType.STDIO.value().equals(service.getTransportType())) {
-            throw BizException.internal(STDIO_DISABLED_MESSAGE);
+            throw BizException.of(McpCode.STDIO_DISABLED, 500);
         }
         validateOutboundUrls(service);
 
@@ -128,7 +125,7 @@ public class McpServiceManagement {
     public McpService getMCPServiceById(long tenantId, String id) {
         McpService service = mcpServiceRepo.getByIdForTenant(tenantId, id);
         if (service == null) {
-            throw BizException.notFound("MCP service not found");
+            throw BizException.of(McpCode.SERVICE_NOT_FOUND, 404);
         }
         return service;
     }
@@ -178,10 +175,10 @@ public class McpServiceManagement {
 
         McpService existing = mcpServiceRepo.getByIdForTenant(service.getTenantId(), service.getId());
         if (existing == null) {
-            throw BizException.internal("MCP service not found");
+            throw BizException.of(McpCode.SERVICE_LOOKUP_FAILED, 500);
         }
         if (existing.isIsBuiltin()) {
-            throw BizException.internal("builtin MCP services cannot be updated");
+            throw BizException.of(McpCode.BUILTIN_UPDATE_DENIED, 500);
         }
 
         // 合并后的最终传输类型
@@ -190,7 +187,7 @@ public class McpServiceManagement {
             finalTransportType = service.getTransportType();
         }
         if (McpTransportType.STDIO.value().equals(finalTransportType)) {
-            throw BizException.internal(STDIO_DISABLED_MESSAGE);
+            throw BizException.of(McpCode.STDIO_DISABLED, 500);
         }
 
         if (Boolean.TRUE.equals(fields.get("usageInstructions"))) {
@@ -345,10 +342,10 @@ public class McpServiceManagement {
     public void deleteMCPService(long tenantId, String id) {
         McpService existing = mcpServiceRepo.getByIdForTenant(tenantId, id);
         if (existing == null) {
-            throw BizException.internal("MCP service not found");
+            throw BizException.of(McpCode.SERVICE_LOOKUP_FAILED, 500);
         }
         if (existing.isIsBuiltin()) {
-            throw BizException.internal("builtin MCP services cannot be deleted");
+            throw BizException.of(McpCode.BUILTIN_DELETE_DENIED, 500);
         }
         closeClientQuietly(id);
         mcpServiceRepo.softDelete(tenantId, id, now());
@@ -442,12 +439,12 @@ public class McpServiceManagement {
         try {
             client = clients().getOrCreateClient(McpContext.none(), service);
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to get MCP client: " + e.getMessage());
+            throw BizException.of(McpCode.CLIENT_CREATE_FAILED, 500, String.valueOf(e.getMessage()));
         }
         try {
             return client.listTools(McpContext.none());
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to list tools: " + e.getMessage());
+            throw BizException.of(McpCode.TOOL_LIST_FAILED, 500, String.valueOf(e.getMessage()));
         }
     }
 
@@ -457,12 +454,12 @@ public class McpServiceManagement {
         try {
             client = clients().getOrCreateClient(McpContext.none(), service);
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to get MCP client: " + e.getMessage());
+            throw BizException.of(McpCode.CLIENT_CREATE_FAILED, 500, String.valueOf(e.getMessage()));
         }
         try {
             return client.listResources(McpContext.none());
         } catch (RuntimeException e) {
-            throw BizException.internal("failed to list resources: " + e.getMessage());
+            throw BizException.of(McpCode.RESOURCE_LIST_FAILED, 500, String.valueOf(e.getMessage()));
         }
     }
 
@@ -501,7 +498,7 @@ public class McpServiceManagement {
     public McpService updateMCPCredentials(long tenantId, String id, String apiKey, String token) {
         McpService existing = getMCPServiceById(tenantId, id);
         if (existing.isIsBuiltin()) {
-            throw BizException.internal("builtin MCP services cannot have credentials modified");
+            throw BizException.of(McpCode.BUILTIN_CREDENTIALS_DENIED, 500);
         }
         if (existing.getAuthConfig() == null) {
             existing.setAuthConfig(new McpAuthConfig());
@@ -539,7 +536,7 @@ public class McpServiceManagement {
     public void clearMCPCredential(long tenantId, String id, String field) {
         McpService existing = getMCPServiceById(tenantId, id);
         if (existing.isIsBuiltin()) {
-            throw BizException.internal("builtin MCP services cannot have credentials modified");
+            throw BizException.of(McpCode.BUILTIN_CREDENTIALS_DENIED, 500);
         }
         if (existing.getAuthConfig() == null) {
             return; // 无可清空
@@ -559,7 +556,7 @@ public class McpServiceManagement {
                     changed = true;
                 }
             }
-            default -> throw BizException.badRequest("unknown credential field: " + field);
+            default -> throw BizException.of(McpCode.UNKNOWN_CREDENTIAL_FIELD, 400, String.valueOf(field));
         }
         if (!changed) {
             return;
@@ -581,7 +578,7 @@ public class McpServiceManagement {
             McpServiceUrls.validateServiceOutboundUrls(service);
         } catch (RuntimeException e) {
             log.warn("Failed to validate service outbound URLs", e);
-            throw BizException.internal("failed to validate service outbound URLs");
+            throw BizException.of(McpCode.OUTBOUND_URL_VALIDATION_FAILED, 500);
         }
     }
 
@@ -598,7 +595,7 @@ public class McpServiceManagement {
     /** 取管理器；缺失说明协议模块尚未装配，属服务端配置错误 */
     private McpClientManager clients() {
         if (clientManager == null) {
-            throw BizException.internal("MCP client manager is not available");
+            throw BizException.of(McpCode.CLIENT_MANAGER_UNAVAILABLE, 500);
         }
         return clientManager;
     }

@@ -1,11 +1,13 @@
 package com.ragagent.mcp.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.TestSchema;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.mapper.McpServiceMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,7 +88,8 @@ class McpToolApprovalServiceTest {
     void unknownService() {
         BizException e = assertThrows(BizException.class,
                 () -> svc.setEnabled(1, "missing", "tool", false));
-        assertTrue(e.getMessage().contains("not found"), "未知服务必须报 not found");
+        assertEquals(McpCode.TOOL_POLICY_SERVICE_NOT_FOUND.code(), e.appError().businessCode().intValue(),
+                "未知服务必须报 404 业务码");
 
         assertThrows(BizException.class, () -> svc.listByService(1, "missing"));
     }

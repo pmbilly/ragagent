@@ -229,6 +229,46 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 - 两个 `validation(message)` 漏斗（`VectorStore.validate` 的配置字段校验、`VectorStoreConfigService` 的索引/HNSW 校验）仍是纯文案出口，登记待 B13/B15 统一。
 - `VectorStoreController.validator(String...)` 的必填字段列表仍是纯文案漏斗（字段集合动态），同上。
 
+## mcp（B10，77 码；模块 014，1+001+014+序号）
+
+**覆盖**：MCP 服务 CRUD/连接测试/工具与资源读取、目录快照（含 refresh 与 OAuth 信号）、OAuth 授权流程（发起/状态/决议/撤销）、工具审批决议（HTTP 与 embed 委托两入口）、逐工具审批策略、出站 URL SSRF、embed 请求体解析。110 个创建点全部收敛：108 行 `of` 字面形态 + 1 行参数化 `of`（`McpMetadataService.refreshFailure(McpCode, …)` 按步骤传码，同 B7 steer 助手先例）。
+
+**关键行**：
+
+| 旧码 | 旧业务场景 | 新 McpCode | 新十位码 | HTTP | 金片/消费者 | 兼容验证 |
+|---|---|---|---|---|---|---|
+| 1003 | 服务不存在（读/refresh/usage/credentials 四面） | SERVICE_NOT_FOUND | 1001014002 | 404 | `mcp-not-found.json`、`McpHttpContractTest`×2、`McpOAuthControllerTest` | en 逐字保留 |
+| 1007 | 服务不存在（update/delete 内部面） | SERVICE_LOOKUP_FAILED | 1001014003 | 500 | 无 | 与 404 面同文案拆码 |
+| 1007 | 工具读取三层拼接链 | TOOLS_FETCH_FAILED {0} + CLIENT_CREATE_FAILED {0} | 1001014020/12 | 500 | `mcp-tools.json` | 底层 `McpException`（协议诊断，动态服务名）无码原文作参数，en 渲染链逐字节一致 |
+| 1000 | 连接测试失败信息 | （McpTestResult 载荷，非错误信封） | — | 200 | `mcp-test.json` | `Test failed: {0}` 保持英文直出；`McpClientManager` 的 `McpException` 原样；rawMessage 升级为 en 渲染保字节 |
+| 1000 | 凭据字段白名单 | UNKNOWN_CREDENTIAL_FIELD {0} | 1001014011 | 400 | `mcp-credentials-bad-field.json` | controller 面参数经 LogSanitizer，service 面原始值 |
+| 1000 | 出站 URL SSRF 用户面 | SSRF_BLOCKED {0}（B8 同款白名单指引模板） | 1001014022 | 400 | `mcp-create-ssrf-rejected.json`（message-only 重录） | 中文拼接文案退役，拒绝细节进日志；`McpHttpContractTest` 两处断言同步改英文 |
+| 1007 | catch-all 兜底（create/list/update/fetch/delete/tools/resources/credentials×2/policy-list 10 点） | *_FAILED {0} 10 码 | 1001014015-25 | 500 | — | {0} 参数 = 上游异常按 en-US 渲染（`McpControllerSupport.rawMessage(e, renderer)`） |
+| 1001/1002/1005/1008 | OAuth 元数据/共享刷新门禁/连接变更/存储不可用 | METADATA_* 4 码 | 1001014036-38/37 | 401/403/409/503 | `McpHttpContractTest`（403/404 面） | en 逐字；`McpMetadataException` 工厂直接收码，kind 保留供 handler 重映射 |
+| 400 | 目录无效或超限 | METADATA_INVALID_OR_TOO_LARGE | 1001014039 | 400 | 无 | Kind.TOO_LARGE/INVALID_TOOLS 共码 |
+| 400 | OAuth required 专用可操作文案 | METADATA_OAUTH_REQUIRED | 1001014040 | 400 | `McpMetadataOAuthSignalTest`/`ErrorMappingTest`（改钉码） | detail = RFC 9728 广告，协议字段不翻译 |
+| 400 | 刷新通用兜底 | METADATA_REFRESH_FAILED | 1001014041 | 400 | 无 | handler OTHER 分支；refreshFailure 的连接/列目录两码（1001014045/46）是内部链路追踪，用户面被本行覆盖 |
+| 1001 | authentication required（OAuth 流 5 点） | OAUTH_AUTH_REQUIRED | 1001014047 | 401 | `McpOAuthControllerTest` | en 逐字 |
+| 1010 | redirect_uri/service_id 必填、非 OAuth 服务（AppError.validation 三处） | OAUTH_REDIRECT_URI_REQUIRED / OAUTH_SERVICE_ID_REQUIRED / OAUTH_NOT_CONFIGURED | 1001014048/52/49 | 400 | `McpOAuthControllerTest` | legacy 1010 显式登记 |
+| 400 | 授权未完成 / decision 取值 / workspace mismatch | OAUTH_NOT_COMPLETED(409/1005) / OAUTH_DECISION_INVALID / WORKSPACE_MISMATCH（OAuth 与审批决议共码） | 1001014055/53/60 | 409/400/400 | 无 | en 逐字 |
+| 1003/400 | pending 授权/审批的 not found 与 already resolved | OAUTH_PENDING_NOT_FOUND / OAUTH_ALREADY_RESOLVED / APPROVAL_PENDING_NOT_FOUND / APPROVAL_ALREADY_RESOLVED | 1001014058/59/65/66 | 404/400 | `AgentToolApprovalControllerTest`（改钉码） | authorization（OAuth 面）与 approval（审批面）同结构文案拆四码；user mismatch 的 prompt/approval 尾词拆两码 |
+| 1007 | OAuth gate / 审批 gate 未配置 | OAUTH_GATE_NOT_CONFIGURED / APPROVAL_GATE_NOT_CONFIGURED | 1001014057/63 | 500 | `McpOAuthControllerTest` | 文案不同拆码 |
+| 1000 | require_approval or enabled（service/repo/controller 三点） | TOOL_POLICY_FIELD_REQUIRED | 1001014072 | 400 | `McpHttpContractTest` | en 逐字 |
+| 1003 | mcp service not found（审批策略面小写 m） | TOOL_POLICY_SERVICE_NOT_FOUND | 1001014073 | 404 | `McpHttpContractTest`（contains "not found"） | 与大写面拆码；catch 透传已带码异常 |
+| 1010 | authType 取值不认识 | AUTH_TYPE_INVALID | 1001014077 | 400 | 无 | 原文含动态值收敛为无参稳定文案（raw 进日志）；legacy 1010 对齐域校验族 |
+| — | 空 body（JSON 解析） | FrameworkCode.JSON_EMPTY_BODY（复用，不另造码） | 1001001026 | 400 | — | 与 vectorstore 同构；`JsonBodyErrors.EMPTY_BODY` 常量引用退役 |
+
+**rawMessage 升级（本批机制改动）**：`McpControllerSupport.rawMessage(e, renderer)` 对带业务码异常按 en-US 渲染（兜底文案的 {0} 参数不得透出派生 key），无码异常保持原文；`McpServiceAdminController`/`McpServiceController`/`McpCredentialsController`/`McpUsageInstructionsGenerator` 构造注入 `ErrorMessageRenderer`（B9 ModelDebugController 先例）。
+
+**保留与排除**：
+- `McpTestResult.message`（连接测试业务结果载荷，200 响应 data 内）不走错误信封渲染面：`Test failed: {0}`、`Connection failed`、`Initialization failed`、OAuth required 提示保持英文直出（金片 `mcp-test.json` 钉动态 DNS 诊断）。
+- `McpServiceUrls` 的固定文案（`MCP service is required` / `MCP service URL failed SSRF validation: …`）是协议层契约，原样保留；admin controller 两个 `badRequest(e.getMessage())` 收敛为 `OUTBOUND_URL_INVALID` 稳定文案，上游诊断进日志。
+- `McpClientManager` 的 `MCP service {name} is not enabled`（协议诊断，动态服务名）保持原文，作为模板参数透出。
+- `JsonBodyErrors.EMPTY_BODY` 常量在 mcp 域的 7 处引用全部改指 `FrameworkCode.JSON_EMPTY_BODY`（framework en 文案与之逐字一致）。
+- `MSG_*` 哨兵常量（McpMetadataException）保留（注释定位为诊断/日志用，无运行时消费者）。
+
+**新增**：`McpErrorI18nContractTest` 5 条（七语种渲染 / mcp-tools 三层拼接链字节 / legacy 家族对账 / SSRF 指引 / OAuth detail 协议字段）。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

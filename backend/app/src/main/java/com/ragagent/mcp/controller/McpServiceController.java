@@ -1,16 +1,17 @@
 package com.ragagent.mcp.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
 import com.ragagent.llm.api.ModelCatalogPort;
 import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.dto.McpMetadata;
 import com.ragagent.mcp.dto.McpToolApprovalPolicyRequest;
 import com.ragagent.mcp.dto.McpToolApprovalResponse;
@@ -74,6 +75,7 @@ public class McpServiceController {
     final SsrfGuard ssrfGuard;
     final ModelCatalogPort modelCatalog;
     final ModelRuntime modelRuntime;
+    final ErrorMessageRenderer errorRenderer;
 
     /** 使用说明生成协作者。 */
     final McpUsageInstructionsGenerator usageGenerator;
@@ -83,15 +85,17 @@ public class McpServiceController {
                                 McpToolApprovalService mcpToolApprovalService,
                                 SsrfGuard ssrfGuard,
                                 ModelCatalogPort modelCatalog,
-                                ModelRuntime modelRuntime) {
+                                ModelRuntime modelRuntime,
+                                ErrorMessageRenderer errorRenderer) {
         this.mcpServiceService = mcpServiceService;
         this.mcpMetadataService = mcpMetadataService;
         this.mcpToolApprovalService = mcpToolApprovalService;
         this.ssrfGuard = ssrfGuard;
         this.modelCatalog = modelCatalog;
         this.modelRuntime = modelRuntime;
+        this.errorRenderer = errorRenderer;
         this.usageGenerator = new McpUsageInstructionsGenerator(mcpServiceService, mcpMetadataService,
-                mcpToolApprovalService, modelCatalog, modelRuntime);
+                mcpToolApprovalService, modelCatalog, modelRuntime, errorRenderer);
     }
 
 
@@ -127,8 +131,7 @@ public class McpServiceController {
             var service = mcpServiceService.getMCPServiceById(tenant, serviceId);
             if ((service.getAuthConfig() == null || !service.getAuthConfig().isOAuth())
                     && !mayWriteSharedMCPMetadata()) {
-                throw BizException.forbidden(
-                        "Refreshing a shared MCP directory requires an administrator");
+throw BizException.of(McpCode.SHARED_REFRESH_ADMIN_REQUIRED, 403);
             }
         }
 
@@ -160,31 +163,26 @@ public class McpServiceController {
         return RoleVisibility.roleFromContext().hasPermission(TenantRole.ADMIN);
     }
 
-    /** 目录快照异常 → AppError 的映射 */
+    /** 目录快照异常 → 业务码异常的映射 */
     static BizException mcpMetadataAppError(RuntimeException err, boolean refresh) {
         if (err instanceof McpMetadataException me) {
             return switch (me.kind()) {
-                case SERVICE_NOT_FOUND -> BizException.notFound("MCP service not found");
-                case PRINCIPAL_REQUIRED -> BizException.unauthorized(
-                        "OAuth metadata requires an authenticated user");
-                case STORAGE_UNAVAILABLE -> new BizException(
-                        AppError.serviceUnavailable("MCP metadata storage is unavailable"));
+                case SERVICE_NOT_FOUND -> BizException.of(McpCode.SERVICE_NOT_FOUND, 404);
+                case PRINCIPAL_REQUIRED -> BizException.of(McpCode.METADATA_PRINCIPAL_REQUIRED, 401);
+                case STORAGE_UNAVAILABLE -> BizException.of(McpCode.METADATA_STORAGE_UNAVAILABLE, 503);
                 // 上游要求 OAuth 授权：文案在工厂里定（可操作），refresh/read 两条路径一致。
                 // 别让它落到 OTHER 的通用文案——那正是 点检的问题。
                 case OAUTH_REQUIRED -> me;
-                case CONNECTION_CHANGED -> BizException.conflict(
-                        "MCP connection changed during refresh; save the configuration and sync again");
-                case TOO_LARGE, INVALID_TOOLS -> BizException.badRequest(
-                        "MCP directory is invalid or too large");
+                case CONNECTION_CHANGED -> BizException.of(McpCode.METADATA_CONNECTION_CHANGED, 409);
+                case TOO_LARGE, INVALID_TOOLS -> BizException.of(McpCode.METADATA_INVALID_OR_TOO_LARGE, 400);
                 case OTHER -> refresh
-                        ? BizException.badRequest(
-                        "Failed to refresh MCP tools. Check the connection and try again.")
-                        : BizException.internal("Failed to read MCP metadata");
+                        ? BizException.of(McpCode.METADATA_REFRESH_FAILED, 400)
+                        : BizException.of(McpCode.METADATA_READ_FAILED, 500);
             };
         }
         return refresh
-                ? BizException.badRequest("Failed to refresh MCP tools. Check the connection and try again.")
-                : BizException.internal("Failed to read MCP metadata");
+                ? BizException.of(McpCode.METADATA_REFRESH_FAILED, 400)
+                : BizException.of(McpCode.METADATA_READ_FAILED, 500);
     }
 
 
@@ -213,10 +211,13 @@ public class McpServiceController {
         } catch (RuntimeException e) {
             // 区分"服务不存在"与内部错误，让客户端拿到准确状态码而不是一概 404
             if (isNotFound(e)) {
-                throw BizException.notFound(McpControllerSupport.rawMessage(e));
+                if (e instanceof BizException be) {
+                    throw be;
+                }
+                throw BizException.of(McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404);
             }
             log.error("Failed to list MCP tool approvals, service_id={}", serviceId, e);
-            throw BizException.internal(McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.TOOL_POLICY_LIST_FAILED, 500);
         }
         // 列表返回裸数组（不再是 {data:[...],success:true}）
         return ResponseEntity.ok(out);
@@ -235,21 +236,24 @@ public class McpServiceController {
         long tenantId = McpControllerSupport.requireTenant();
         String serviceId = McpControllerSupport.sanitize(id);
         if (body == null) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         // 路径参数已由框架做过 URL 解码；这里不要再解一次，
         // 否则名字里带字面 "%" 的工具名会被破坏。
         if (body.requireApproval() == null && body.enabled() == null) {
-            throw BizException.badRequest("require_approval or enabled is required");
+            throw BizException.of(McpCode.TOOL_POLICY_FIELD_REQUIRED, 400);
         }
         try {
             mcpToolApprovalService.setPolicy(tenantId, serviceId, toolName,
                     body.requireApproval(), body.enabled());
         } catch (RuntimeException e) {
             if (isNotFound(e)) {
-                throw BizException.notFound(McpControllerSupport.rawMessage(e));
+                if (e instanceof BizException be) {
+                    throw be;
+                }
+                throw BizException.of(McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404);
             }
-            throw BizException.internal(McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.TOOL_POLICY_LIST_FAILED, 500);
         }
         // 策略写入是无业务数据的受理回执
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
@@ -258,7 +262,7 @@ public class McpServiceController {
     // ── 工具方法 ─────────────────────────────────────────────────────────
 
 
-    /** 判别"服务不存在"类错误 */
+    /** 判别"服务不存在"类错误：带码异常按 HTTP 语义，无码异常按诊断文本兜底 */
     private static boolean isNotFound(RuntimeException e) {
         if (e instanceof BizException be) {
             return be.appError().httpCode() == 404;

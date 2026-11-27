@@ -1,6 +1,7 @@
 package com.ragagent.mcp.repository;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpToolApproval;
 import com.ragagent.mcp.domain.McpToolPolicyPatch;
 import com.ragagent.mcp.mapper.McpToolApprovalMapper;
@@ -57,10 +58,10 @@ public class McpToolApprovalRepository {
 
     public void upsertPolicy(long tenantId, String serviceId, String toolName, McpToolPolicyPatch patch) {
         if (serviceId == null || serviceId.isEmpty() || toolName == null || toolName.isEmpty()) {
-            throw BizException.badRequest("service_id and tool_name are required");
+            throw BizException.of(McpCode.POLICY_IDS_REQUIRED, 400);
         }
         if (patch == null || patch.isEmpty()) {
-            throw BizException.badRequest("require_approval or enabled is required");
+            throw BizException.of(McpCode.TOOL_POLICY_FIELD_REQUIRED, 400);
         }
 
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
@@ -85,6 +86,6 @@ public class McpToolApprovalRepository {
                 }
             }
         }
-        throw BizException.internal("upsert mcp tool policy failed: concurrent patch did not settle");
+        throw BizException.of(McpCode.POLICY_UPSERT_SETTLE_FAILED, 500);
     }
 }

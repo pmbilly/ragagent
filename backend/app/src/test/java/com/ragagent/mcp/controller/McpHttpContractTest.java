@@ -305,8 +305,8 @@ class McpHttpContractTest {
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
         String msg = body(r);
-        assertTrue(msg.contains("MCP service URL 未通过安全校验"), msg);
-        assertTrue(msg.contains("127.0.0.1 is restricted"), msg);
+        assertTrue(msg.contains("MCP service URL failed the security check"), msg);
+        assertTrue(msg.contains("SSRF_WHITELIST_EXTRA"), msg);
     }
 
     @Test
@@ -319,7 +319,7 @@ class McpHttpContractTest {
                         + "\"url\":\"http://127.0.0.1:8080/mcp\"}"));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-        assertTrue(body(r).contains("127.0.0.1 is restricted"), body(r));
+        assertTrue(body(r).contains("MCP service URL failed the security check"), body(r));
     }
 
     @Test

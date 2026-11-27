@@ -14,6 +14,7 @@ import com.ragagent.TestObjectProviders;
 import com.ragagent.TestSchema;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.SsrfGuard;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpAuthConfig;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.mapper.McpServiceMapper;
@@ -319,7 +320,7 @@ class McpServiceServiceTest {
 
         BizException e = assertThrows(BizException.class,
                 () -> svc.updateMCPCredentials(1L, id, "anything", null));
-        assertTrue(e.getMessage().toLowerCase().contains("builtin"));
+        assertEquals(McpCode.BUILTIN_CREDENTIALS_DENIED.code(), e.appError().businessCode());
         verify(clientManager, never()).closeClient(id);
     }
 
@@ -372,7 +373,7 @@ class McpServiceServiceTest {
 
         BizException e = assertThrows(BizException.class,
                 () -> svc.clearMCPCredential(1L, id, "bogus"));
-        assertTrue(e.getMessage().contains("unknown"));
+        assertEquals(McpCode.UNKNOWN_CREDENTIAL_FIELD.code(), e.appError().businessCode());
     }
 
     @Test
@@ -382,7 +383,7 @@ class McpServiceServiceTest {
 
         BizException e = assertThrows(BizException.class,
                 () -> svc.clearMCPCredential(1L, id, "apiKey"));
-        assertTrue(e.getMessage().toLowerCase().contains("builtin"));
+        assertEquals(McpCode.BUILTIN_CREDENTIALS_DENIED.code(), e.appError().businessCode());
     }
 
     private void markBuiltin(String id) {

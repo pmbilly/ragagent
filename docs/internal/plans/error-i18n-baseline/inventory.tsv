@@ -698,116 +698,115 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/W
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	128	of	WikiCode.GRAPH_DEPTH_INVALID, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	141	of	WikiCode.GRAPH_LIMIT_INVALID, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	194	of	WikiCode.SEARCH_QUERY_REQUIRED, 400
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/adapter/McpApprovalAdapter.java	69	expression	e.getMessage() == null ? "" : e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpControllerSupport.java	23	literal	"Workspace ID cannot be empty"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	87	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	98	concat	"failed to update credentials: " + rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	116	concat	"unknown credential field: " + LogSanitizer.sanitize(field)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	123	concat	"failed to clear credential: " + rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	132	literal	"Workspace ID cannot be empty"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	70	constant	JsonBodyErrors.EMPTY_BODY
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	87	expression	e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	95	concat	"Failed to create MCP service: " + McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	115	concat	"Failed to list MCP services: " + McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	129	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	147	constant	JsonBodyErrors.EMPTY_BODY
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	150	expression	ToolJson.expectedObjectMessage(updateData)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	168	literal	"Usage instructions must contain between 1 and 16000 characters"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	250	expression	e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	293	expression	e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	300	concat	"Failed to update MCP service: " + McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	310	concat	"Failed to fetch updated MCP service: " + McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	326	concat	"Failed to delete MCP service: " + McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	368	concat	"Failed to get MCP service tools: " + McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	383	concat	"Failed to get MCP service resources: " + McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	411	expression	ssrfGuard.formatSSRFError("MCP service URL", url, e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	130	literal	"Refreshing a shared MCP directory requires an administrator"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	167	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	168	literal	"OAuth metadata requires an authenticated user"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	170	literal	AppError.serviceUnavailable("MCP metadata storage is unavailable")
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	175	literal	"MCP connection changed during refresh; save the configuration and sync again"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	177	literal	"MCP directory is invalid or too large"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	180	literal	"Failed to refresh MCP tools. Check the connection and try again."
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	182	literal	"Failed to read MCP metadata"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	186	literal	"Failed to refresh MCP tools. Check the connection and try again."
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	187	literal	"Failed to read MCP metadata"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	216	expression	McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	219	expression	McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	238	constant	JsonBodyErrors.EMPTY_BODY
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	243	literal	"require_approval or enabled is required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	250	expression	McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	252	expression	McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	113	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	123	literal	"Sync the MCP tools before generating usage instructions"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	131	literal	"Failed to read MCP tool policies"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	138	expression	McpControllerSupport.rawMessage(e)
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	143	literal	"Configure an active chat model before generating usage instructions"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	151	literal	AppError.serviceUnavailable("Chat model is unavailable")
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	164	literal	AppError.serviceUnavailable( "Failed to generate usage instructions; try again")
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	170	literal	AppError.serviceUnavailable( "Generated instructions were empty or too long; try again")
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	244	literal	"no enabled MCP tools are available to summarize"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	252	concat	"failed to serialize MCP usage input: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/repository/McpToolApprovalRepository.java	60	literal	"service_id and tool_name are required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/repository/McpToolApprovalRepository.java	63	literal	"require_approval or enabled is required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/repository/McpToolApprovalRepository.java	88	literal	"upsert mcp tool policy failed: concurrent patch did not settle"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	53	literal	"Workspace ID cannot be empty"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	56	literal	"Tool approval gate is not configured"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	59	constant	JsonBodyErrors.EMPTY_BODY
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	69	literal	"authenticated user required to resolve tool approval"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	77	literal	"pending approval not found or already completed"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	79	literal	"pending approval already resolved (timeout / cancel raced your action)"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	81	literal	"workspace mismatch"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	82	literal	"user mismatch: only the session owner may resolve this approval"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	86	literal	"failed to resolve tool approval"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	111	literal	"modified_args must be a non-null JSON object"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	119	literal	"decision must be approve or reject"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	126	literal	"modified_args must be a non-null JSON object"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpMetadataService.java	241	concat	"failed to serialize MCP metadata: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpMetadataService.java	352	concat	prefix + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	64	literal	"authentication required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	68	constant	JsonBodyErrors.EMPTY_BODY
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	72	literal	AppError.validation("redirect_uri is required")
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	86	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	89	literal	AppError.validation("MCP service is not configured to use OAuth")
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	98	concat	"failed to start authorization: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	112	literal	"authentication required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	121	concat	"failed to query authorization status: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	133	concat	"failed to query authorization status: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	147	literal	"authentication required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	151	literal	"OAuth gate is not configured"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	155	constant	JsonBodyErrors.EMPTY_BODY
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	159	literal	AppError.validation("service_id is required")
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	175	literal	"decision must be authorize or cancel"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	183	concat	"failed to verify authorization: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	186	literal	"authorization not completed yet for this MCP service"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	197	literal	"authentication required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	201	literal	"OAuth gate is not configured"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	211	literal	"authentication required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	216	concat	"failed to revoke authorization: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	251	literal	"pending authorization not found or already completed"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	252	literal	"pending authorization already resolved (timeout / cancel raced your action)"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	254	literal	"workspace mismatch"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	255	literal	"user mismatch: only the session owner may resolve this prompt"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	260	expression	String.valueOf(e.getMessage())
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	109	constant	STDIO_DISABLED_MESSAGE
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	131	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	181	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	184	literal	"builtin MCP services cannot be updated"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	193	constant	STDIO_DISABLED_MESSAGE
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	348	literal	"MCP service not found"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	351	literal	"builtin MCP services cannot be deleted"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	445	concat	"failed to get MCP client: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	450	concat	"failed to list tools: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	460	concat	"failed to get MCP client: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	465	concat	"failed to list resources: " + e.getMessage()
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	504	literal	"builtin MCP services cannot have credentials modified"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	542	literal	"builtin MCP services cannot have credentials modified"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	562	concat	"unknown credential field: " + field
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	584	literal	"failed to validate service outbound URLs"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	601	literal	"MCP client manager is not available"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	44	literal	"tool_name is required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	47	literal	"require_approval or enabled is required"
-app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	77	literal	"mcp service not found"
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/adapter/McpApprovalAdapter.java	70	of	McpCode.EMBED_BODY_PARSE_FAILED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpControllerSupport.java	27	of	McpCode.WORKSPACE_ID_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	91	of	McpCode.SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	102	of	McpCode.CREDENTIALS_UPDATE_FAILED, 500, rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	120	of	McpCode.UNKNOWN_CREDENTIAL_FIELD, 400, LogSanitizer.sanitize(field)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	126	of	McpCode.CREDENTIALS_CLEAR_FAILED, 500, rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	135	of	McpCode.WORKSPACE_ID_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	75	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	92	of	McpCode.OUTBOUND_URL_INVALID, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	100	of	McpCode.CREATE_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	120	of	McpCode.LIST_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	134	of	McpCode.SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	152	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	155	of	McpCode.REQUEST_BODY_NOT_OBJECT, 400, ToolJson.expectedObjectMessage(updateData)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	173	of	McpCode.USAGE_INSTRUCTIONS_LIMIT, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	255	of	McpCode.AUTH_TYPE_INVALID, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	298	of	McpCode.OUTBOUND_URL_INVALID, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	305	of	McpCode.UPDATE_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	315	of	McpCode.FETCH_UPDATED_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	331	of	McpCode.DELETE_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	373	of	McpCode.TOOLS_FETCH_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	388	of	McpCode.RESOURCES_FETCH_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java	416	of	McpCode.SSRF_BLOCKED, 400, "MCP service URL"
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	134	of	McpCode.SHARED_REFRESH_ADMIN_REQUIRED, 403
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	170	of	McpCode.SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	171	of	McpCode.METADATA_PRINCIPAL_REQUIRED, 401
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	172	of	McpCode.METADATA_STORAGE_UNAVAILABLE, 503
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	176	of	McpCode.METADATA_CONNECTION_CHANGED, 409
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	177	of	McpCode.METADATA_INVALID_OR_TOO_LARGE, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	179	of	McpCode.METADATA_REFRESH_FAILED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	180	of	McpCode.METADATA_READ_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	184	of	McpCode.METADATA_REFRESH_FAILED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	185	of	McpCode.METADATA_READ_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	217	of	McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	220	of	McpCode.TOOL_POLICY_LIST_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	239	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	244	of	McpCode.TOOL_POLICY_FIELD_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	254	of	McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java	256	of	McpCode.TOOL_POLICY_LIST_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	117	of	McpCode.SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	127	of	McpCode.USAGE_NOT_SYNCED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	134	of	McpCode.USAGE_POLICY_READ_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	146	of	McpCode.USAGE_MODEL_NOT_CONFIGURED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	153	of	McpCode.USAGE_MODEL_UNAVAILABLE, 503
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	166	of	McpCode.USAGE_GENERATION_FAILED, 503
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	171	of	McpCode.USAGE_GENERATION_INVALID, 503
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	244	of	McpCode.USAGE_NO_ENABLED_TOOLS, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpUsageInstructionsGenerator.java	252	of	McpCode.USAGE_INPUT_SERIALIZE_FAILED, 500, String.valueOf(e.getMessage())
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/repository/McpToolApprovalRepository.java	61	of	McpCode.POLICY_IDS_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/repository/McpToolApprovalRepository.java	64	of	McpCode.TOOL_POLICY_FIELD_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/repository/McpToolApprovalRepository.java	89	of	McpCode.POLICY_UPSERT_SETTLE_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	54	of	McpCode.WORKSPACE_ID_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	57	of	McpCode.APPROVAL_GATE_NOT_CONFIGURED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	60	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	70	of	McpCode.APPROVAL_AUTH_REQUIRED, 401
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	78	of	McpCode.APPROVAL_PENDING_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	79	of	McpCode.APPROVAL_ALREADY_RESOLVED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	80	of	McpCode.WORKSPACE_MISMATCH, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	81	of	McpCode.APPROVAL_USER_MISMATCH, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	84	of	McpCode.APPROVAL_RESOLVE_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	109	of	McpCode.APPROVAL_MODIFIED_ARGS_INVALID, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	117	of	McpCode.APPROVAL_DECISION_INVALID, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/AgentToolApprovalService.java	124	of	McpCode.APPROVAL_MODIFIED_ARGS_INVALID, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpMetadataService.java	242	of	McpCode.METADATA_SERIALIZE_FAILED, 500, String.valueOf(e.getMessage())
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpMetadataService.java	352	expression	code, 500, String.valueOf(e.getMessage())
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	64	of	McpCode.OAUTH_AUTH_REQUIRED, 401
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	68	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	72	of	McpCode.OAUTH_REDIRECT_URI_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	86	of	McpCode.SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	89	of	McpCode.OAUTH_NOT_CONFIGURED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	98	of	McpCode.OAUTH_START_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	112	of	McpCode.OAUTH_AUTH_REQUIRED, 401
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	121	of	McpCode.OAUTH_STATUS_QUERY_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	133	of	McpCode.OAUTH_STATUS_QUERY_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	147	of	McpCode.OAUTH_AUTH_REQUIRED, 401
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	151	of	McpCode.OAUTH_GATE_NOT_CONFIGURED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	155	of	FrameworkCode.JSON_EMPTY_BODY, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	159	of	McpCode.OAUTH_SERVICE_ID_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	175	of	McpCode.OAUTH_DECISION_INVALID, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	183	of	McpCode.OAUTH_VERIFY_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	186	of	McpCode.OAUTH_NOT_COMPLETED, 409
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	197	of	McpCode.OAUTH_AUTH_REQUIRED, 401
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	201	of	McpCode.OAUTH_GATE_NOT_CONFIGURED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	211	of	McpCode.OAUTH_AUTH_REQUIRED, 401
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	216	of	McpCode.OAUTH_REVOKE_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	251	of	McpCode.OAUTH_PENDING_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	252	of	McpCode.OAUTH_ALREADY_RESOLVED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	253	of	McpCode.WORKSPACE_MISMATCH, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	254	of	McpCode.OAUTH_USER_MISMATCH, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpOAuthFlowService.java	258	of	McpCode.OAUTH_RESOLVE_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	106	of	McpCode.STDIO_DISABLED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	128	of	McpCode.SERVICE_NOT_FOUND, 404
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	178	of	McpCode.SERVICE_LOOKUP_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	181	of	McpCode.BUILTIN_UPDATE_DENIED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	190	of	McpCode.STDIO_DISABLED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	345	of	McpCode.SERVICE_LOOKUP_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	348	of	McpCode.BUILTIN_DELETE_DENIED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	442	of	McpCode.CLIENT_CREATE_FAILED, 500, String.valueOf(e.getMessage())
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	447	of	McpCode.TOOL_LIST_FAILED, 500, String.valueOf(e.getMessage())
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	457	of	McpCode.CLIENT_CREATE_FAILED, 500, String.valueOf(e.getMessage())
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	462	of	McpCode.RESOURCE_LIST_FAILED, 500, String.valueOf(e.getMessage())
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	501	of	McpCode.BUILTIN_CREDENTIALS_DENIED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	539	of	McpCode.BUILTIN_CREDENTIALS_DENIED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	559	of	McpCode.UNKNOWN_CREDENTIAL_FIELD, 400, String.valueOf(field)
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	581	of	McpCode.OUTBOUND_URL_VALIDATION_FAILED, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java	598	of	McpCode.CLIENT_MANAGER_UNAVAILABLE, 500
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	45	of	McpCode.TOOL_NAME_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	48	of	McpCode.TOOL_POLICY_FIELD_REQUIRED, 400
+app	mcp	backend/app/src/main/java/com/ragagent/mcp/service/McpToolApprovalService.java	78	of	McpCode.TOOL_POLICY_SERVICE_NOT_FOUND, 404
 app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	177	literal	AppError.badRequest("unsupported status")
 app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	502	literal	AppError.unauthorized("no principal in request")
 app	memory	backend/app/src/main/java/com/ragagent/memory/controller/MemoryController.java	505	literal	AppError.notFound("memory not found")

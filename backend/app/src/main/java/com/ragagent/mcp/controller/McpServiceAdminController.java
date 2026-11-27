@@ -2,12 +2,14 @@ package com.ragagent.mcp.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
 import com.ragagent.mcp.domain.McpAuthType;
@@ -53,10 +55,13 @@ public class McpServiceAdminController {
 
     private final McpServiceManagement mcpServiceService;
     private final SsrfGuard ssrfGuard;
+    private final ErrorMessageRenderer errorRenderer;
 
-    public McpServiceAdminController(McpServiceManagement mcpServiceService, SsrfGuard ssrfGuard) {
+    public McpServiceAdminController(McpServiceManagement mcpServiceService, SsrfGuard ssrfGuard,
+                                     ErrorMessageRenderer errorRenderer) {
         this.mcpServiceService = mcpServiceService;
         this.ssrfGuard = ssrfGuard;
+        this.errorRenderer = errorRenderer;
     }
 
     // ── 创建 ─────────────────────────────────────────────────────────────
@@ -67,7 +72,7 @@ public class McpServiceAdminController {
             @RequestBody(required = false) McpServiceCreateRequest req) {
         if (req == null) {
             // 空 body → "No content to map due to end-of-input"
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         long tenantId = McpControllerSupport.requireTenant();
         McpService service = req.toService();
@@ -84,7 +89,7 @@ public class McpServiceAdminController {
             McpServiceUrls.validateServiceOutboundUrls(service);
         } catch (RuntimeException e) {
             log.warn("SSRF validation failed for MCP service configuration", e);
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(McpCode.OUTBOUND_URL_INVALID, 400);
         }
 
         try {
@@ -92,7 +97,7 @@ public class McpServiceAdminController {
         } catch (BizException e) {
             log.error("Failed to create MCP service, service_name={}",
                     LogSanitizer.sanitize(service.getName()), e);
-            throw BizException.internal("Failed to create MCP service: " + McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.CREATE_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer));
         }
 
         // 响应用 McpServiceResponse：密钥字段在构造期就不存在，无需运行时脱敏。
@@ -112,7 +117,7 @@ public class McpServiceAdminController {
             services = mcpServiceService.listMCPServices(tenantId);
         } catch (BizException e) {
             log.error("Failed to list MCP services, tenant_id={}", tenantId, e);
-            throw BizException.internal("Failed to list MCP services: " + McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.LIST_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer));
         }
         return McpControllerSupport.ok(mcpServiceResponses(tenantId, services));
     }
@@ -126,7 +131,7 @@ public class McpServiceAdminController {
             service = mcpServiceService.getMCPServiceById(tenantId, McpControllerSupport.sanitize(id));
         } catch (RuntimeException e) {
             log.debug("MCP service not found, service_id={}", McpControllerSupport.sanitize(id));
-            throw BizException.notFound("MCP service not found");
+            throw BizException.of(McpCode.SERVICE_NOT_FOUND, 404);
         }
         return McpControllerSupport.ok(mcpServiceResponses(tenantId, List.of(service)).get(0));
     }
@@ -144,10 +149,10 @@ public class McpServiceAdminController {
     public ResponseEntity<?> updateMCPService(@PathVariable("id") String id,
                                               @RequestBody(required = false) JsonNode updateData) {
         if (updateData == null) {
-            throw BizException.badRequest(JsonBodyErrors.EMPTY_BODY);
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
         if (!updateData.isObject() && !updateData.isNull()) {
-            throw BizException.badRequest(
+            throw BizException.of(McpCode.REQUEST_BODY_NOT_OBJECT, 400,
                     ToolJson.expectedObjectMessage(updateData));
         }
         long tenantId = McpControllerSupport.requireTenant();
@@ -165,8 +170,7 @@ public class McpServiceAdminController {
             String instructions = raw.isTextual() ? raw.asText().trim() : "";
             if (!raw.isTextual() || instructions.isEmpty()
                     || instructions.codePointCount(0, instructions.length()) > 16000) {
-                throw BizException.badRequest(
-                        "Usage instructions must contain between 1 and 16000 characters");
+    throw BizException.of(McpCode.USAGE_INSTRUCTIONS_LIMIT, 400);
             }
             service.setUsageInstructions(instructions);
             updateFields.put("usageInstructions", true);
@@ -247,7 +251,8 @@ public class McpServiceAdminController {
                 try {
                     auth.setAuthType(McpAuthType.parseStrict(authConfig.get("authType").asText()));
                 } catch (IllegalArgumentException e) {
-                    throw BizException.badRequest(e.getMessage());
+                    log.warn("Rejected unknown authType in MCP service update, service_id={}", serviceId);
+                    throw BizException.of(McpCode.AUTH_TYPE_INVALID, 400);
                 }
                 updateFields.put("authType", true);
             }
@@ -290,14 +295,14 @@ public class McpServiceAdminController {
             McpServiceUrls.validateServiceOutboundUrls(service);
         } catch (RuntimeException e) {
             log.warn("SSRF validation failed for MCP service update", e);
-            throw BizException.badRequest(e.getMessage());
+            throw BizException.of(McpCode.OUTBOUND_URL_INVALID, 400);
         }
 
         try {
             mcpServiceService.updateMCPService(service, updateFields);
         } catch (BizException e) {
             log.error("Failed to update MCP service, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to update MCP service: " + McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.UPDATE_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer));
         }
 
         log.info("MCP service updated successfully: {}", serviceId);
@@ -307,7 +312,7 @@ public class McpServiceAdminController {
         try {
             stored = mcpServiceService.getMCPServiceById(tenantId, serviceId);
         } catch (RuntimeException e) {
-            throw BizException.internal("Failed to fetch updated MCP service: " + McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.FETCH_UPDATED_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer));
         }
         return McpControllerSupport.ok(mcpServiceResponses(tenantId, List.of(stored)).get(0));
     }
@@ -323,7 +328,7 @@ public class McpServiceAdminController {
             mcpServiceService.deleteMCPService(tenantId, serviceId);
         } catch (BizException e) {
             log.error("Failed to delete MCP service, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to delete MCP service: " + McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.DELETE_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer));
         }
         log.info("MCP service deleted successfully: {}", serviceId);
         // 同步完成的删除，无业务数据
@@ -349,7 +354,7 @@ public class McpServiceAdminController {
             result = mcpServiceService.testMCPService(tenantId, serviceId);
         } catch (RuntimeException e) {
             log.error("MCP service test failed, service_id={}", serviceId, e);
-            return McpControllerSupport.ok(McpTestResult.fail("Test failed: " + McpControllerSupport.rawMessage(e)));
+            return McpControllerSupport.ok(McpTestResult.fail("Test failed: " + McpControllerSupport.rawMessage(e, errorRenderer)));
         }
         log.info("MCP service test completed: {}, success: {}", serviceId, result.isSuccess());
         return McpControllerSupport.ok(result);
@@ -365,7 +370,7 @@ public class McpServiceAdminController {
             tools = mcpServiceService.getMCPServiceTools(tenantId, serviceId);
         } catch (BizException e) {
             log.error("Failed to get MCP service tools, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to get MCP service tools: " + McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.TOOLS_FETCH_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer));
         }
         return McpControllerSupport.ok(tools);
     }
@@ -380,7 +385,7 @@ public class McpServiceAdminController {
             resources = mcpServiceService.getMCPServiceResources(tenantId, serviceId);
         } catch (BizException e) {
             log.error("Failed to get MCP service resources, service_id={}", serviceId, e);
-            throw BizException.internal("Failed to get MCP service resources: " + McpControllerSupport.rawMessage(e));
+            throw BizException.of(McpCode.RESOURCES_FETCH_FAILED, 500, McpControllerSupport.rawMessage(e, errorRenderer));
         }
         return McpControllerSupport.ok(resources);
     }
@@ -408,7 +413,7 @@ public class McpServiceAdminController {
             ssrfGuard.validateURLForSSRF(url);
         } catch (SsrfGuard.SsrfException e) {
             log.warn("SSRF validation failed for MCP service URL", e);
-            throw BizException.badRequest(ssrfGuard.formatSSRFError("MCP service URL", url, e));
+            throw BizException.of(McpCode.SSRF_BLOCKED, 400, "MCP service URL");
         }
     }
     /** 只取字符串值：非字符串值丢弃 */

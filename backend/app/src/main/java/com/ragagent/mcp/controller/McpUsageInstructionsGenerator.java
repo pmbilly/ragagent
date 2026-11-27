@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.ChatOptions;
@@ -14,6 +14,7 @@ import com.ragagent.llm.api.LlmChatClient;
 import com.ragagent.llm.api.ModelCatalogPort;
 import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpTool;
 import com.ragagent.mcp.domain.McpToolApproval;
@@ -49,17 +50,20 @@ final class McpUsageInstructionsGenerator {
     private final McpToolApprovalService mcpToolApprovalService;
     private final ModelCatalogPort modelCatalog;
     private final ModelRuntime modelRuntime;
+    private final ErrorMessageRenderer errorRenderer;
 
     McpUsageInstructionsGenerator(McpServiceManagement mcpServiceService,
                             McpMetadataService mcpMetadataService,
                             McpToolApprovalService mcpToolApprovalService,
                             ModelCatalogPort modelCatalog,
-                            ModelRuntime modelRuntime) {
+                            ModelRuntime modelRuntime,
+                            ErrorMessageRenderer errorRenderer) {
         this.mcpServiceService = mcpServiceService;
         this.mcpMetadataService = mcpMetadataService;
         this.mcpToolApprovalService = mcpToolApprovalService;
         this.modelCatalog = modelCatalog;
         this.modelRuntime = modelRuntime;
+        this.errorRenderer = errorRenderer;
     }
 
     private static final ObjectMapper JSON = JsonMappers.lenient();
@@ -110,7 +114,7 @@ final class McpUsageInstructionsGenerator {
         try {
             service = mcpServiceService.getMCPServiceById(tenant, serviceId);
         } catch (RuntimeException e) {
-            throw BizException.notFound("MCP service not found");
+            throw BizException.of(McpCode.SERVICE_NOT_FOUND, 404);
         }
 
         McpMetadata snapshot;
@@ -120,35 +124,33 @@ final class McpUsageInstructionsGenerator {
             throw McpServiceController.mcpMetadataAppError(e, false);
         }
         if (snapshot == null || snapshot.isStale()) {
-            throw BizException.badRequest(
-                    "Sync the MCP tools before generating usage instructions");
+            throw BizException.of(McpCode.USAGE_NOT_SYNCED, 400);
         }
 
         List<McpToolApproval> policies;
         try {
             policies = mcpToolApprovalService.listByService(tenant, serviceId);
         } catch (RuntimeException e) {
-            throw BizException.internal("Failed to read MCP tool policies");
+            throw BizException.of(McpCode.USAGE_POLICY_READ_FAILED, 500);
         }
 
         String input;
         try {
             input = buildMCPUsageInput(service, snapshot, policies);
         } catch (BizException e) {
-            throw BizException.badRequest(McpControllerSupport.rawMessage(e));
+            throw e;
         }
 
         ModelRowView selected = selectChatModel();
         if (selected == null) {
-            throw BizException.badRequest(
-                    "Configure an active chat model before generating usage instructions");
+            throw BizException.of(McpCode.USAGE_MODEL_NOT_CONFIGURED, 400);
         }
 
         LlmChatClient client;
         try {
             client = chatClientFor(selected);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.serviceUnavailable("Chat model is unavailable"));
+            throw BizException.of(McpCode.USAGE_MODEL_UNAVAILABLE, 503);
         }
 
         // 采样参数固定：temperature=0.2、maxTokens=512、thinking 关闭
@@ -161,14 +163,12 @@ final class McpUsageInstructionsGenerator {
                 new ChatMessage("system", MCP_USAGE_PROMPT + "\nOutput language: " + language + "."),
                 new ChatMessage("user", input)), options);
         if (result == null) {
-            throw new BizException(AppError.serviceUnavailable(
-                    "Failed to generate usage instructions; try again"));
+throw BizException.of(McpCode.USAGE_GENERATION_FAILED, 503);
         }
         String text = result.getContent() == null ? "" : result.getContent().trim();
         if (text.isEmpty() || text.codePointCount(0, text.length()) > 500
                 || "length".equals(result.getFinishReason())) {
-            throw new BizException(AppError.serviceUnavailable(
-                    "Generated instructions were empty or too long; try again"));
+throw BizException.of(McpCode.USAGE_GENERATION_INVALID, 503);
         }
         // 裸对象（无 {data,success} 信封），键名＝DTO 字段名
         return McpControllerSupport.ok(Map.of("usageInstructions", text));
@@ -241,7 +241,7 @@ final class McpUsageInstructionsGenerator {
         }
         if (tools.isEmpty()) {
             // 无可用工具 → 400
-            throw BizException.badRequest("no enabled MCP tools are available to summarize");
+            throw BizException.of(McpCode.USAGE_NO_ENABLED_TOOLS, 400);
         }
         if (omitted > 0) {
             input.put("omitted_tools", omitted);
@@ -249,7 +249,7 @@ final class McpUsageInstructionsGenerator {
         try {
             return JSON.writeValueAsString(input);
         } catch (Exception e) {
-            throw BizException.internal("failed to serialize MCP usage input: " + e.getMessage());
+            throw BizException.of(McpCode.USAGE_INPUT_SERIALIZE_FAILED, 500, String.valueOf(e.getMessage()));
         }
     }
 

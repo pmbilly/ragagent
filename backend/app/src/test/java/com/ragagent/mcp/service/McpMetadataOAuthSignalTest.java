@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.protocol.McpOAuthRequiredException;
 import org.junit.jupiter.api.Test;
 
@@ -25,24 +26,24 @@ class McpMetadataOAuthSignalTest {
                         new RuntimeException("authorization required")));
 
         BizException normalized = McpMetadataService.refreshFailure(
-                "could not refresh MCP directory: ", upstream);
+                McpCode.METADATA_REFRESH_CONNECT_FAILED, upstream);
 
         assertTrue(normalized instanceof McpMetadataException,
                 "应归一成 McpMetadataException（handler 才能按 Kind 映射）");
         assertEquals(McpMetadataException.Kind.OAUTH_REQUIRED,
                 ((McpMetadataException) normalized).kind());
-        assertTrue(String.valueOf(normalized.appError().message()).contains("OAuth"),
-                "文案要可操作: " + normalized.appError().message());
+        assertEquals(McpCode.METADATA_OAUTH_REQUIRED.code(),
+                normalized.appError().businessCode(), "OAuth required 走专用可操作文案的码");
     }
 
     @Test
     void genericFailureKeepsInternalSemantics() {
         BizException normalized = McpMetadataService.refreshFailure(
-                "could not refresh MCP directory: ", new RuntimeException("boom"));
+                McpCode.METADATA_REFRESH_CONNECT_FAILED, new RuntimeException("boom"));
 
         assertFalse(normalized instanceof McpMetadataException,
-                "普通失败不改变语义（仍 internal）");
-        assertTrue(String.valueOf(normalized.appError().message())
-                .startsWith("could not refresh MCP directory: "));
+                "普通失败不改变语义（仍为普通 BizException，用户面由刷新兜底分支覆盖）");
+        assertEquals(McpCode.METADATA_REFRESH_CONNECT_FAILED.code(),
+                normalized.appError().businessCode());
     }
 }
