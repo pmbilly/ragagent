@@ -5,6 +5,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -64,7 +65,7 @@ public class ChunkAccessGuard {
     public String kbIdFromKnowledgeParam(String knowledgeId) {
         Knowledge k = knowledgeRepository.findByIdOnly(knowledgeId);
         if (k == null) {
-            throw BizException.notFound("Knowledge not found");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
         return k.getKnowledgeBaseId();
     }
@@ -77,10 +78,10 @@ public class ChunkAccessGuard {
     public String kbIdFromChunkParam(String chunkId) {
         Chunk c = chunkRepository.findByIdAny(chunkId);
         if (c == null || c.getDeletedAt() != null) {
-            throw BizException.notFound("Chunk not found");
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
         }
         if (c.getKnowledgeBaseId() == null || c.getKnowledgeBaseId().isEmpty()) {
-            throw BizException.notFound("Chunk not found");
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
         }
         return c.getKnowledgeBaseId();
     }
@@ -97,11 +98,11 @@ public class ChunkAccessGuard {
                 kbId == null ? List.of() : List.of(kbId));
         KnowledgeBase kb = kbRepository.findByIdOnly(kbId);
         if (kb == null) {
-            throw BizException.notFound("knowledge base not found");
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || !tenantId.equals(kb.getTenantId())) {
-            throw BizException.forbidden("Permission denied to access this knowledge base");
+            throw BizException.of(KnowledgeCode.KB_ACCESS_DENIED, 403);
         }
         return kb;
     }
@@ -150,7 +151,7 @@ public class ChunkAccessGuard {
         String uid = TenantContext.currentUserId();
         boolean admin = TenantRole.fromString(role).hasPermission(TenantRole.ADMIN);
         if (!admin && (kb.getCreatorId().isEmpty() || !kb.getCreatorId().equals(uid))) {
-            throw BizException.forbidden("must own the resource or have the required role");
+            throw BizException.of(KnowledgeCode.KB_OWNERSHIP_REQUIRED, 403);
         }
     }
 
@@ -195,14 +196,14 @@ public class ChunkAccessGuard {
         try {
             chunk = chunkRepository.getChunkById(id);
         } catch (ChunkNotFoundException e) {
-            throw BizException.notFound("chunk not found");
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_WRITE, 404);
         }
         if (chunk == null || !id.equals(chunk.getId()) || !Objects.equals(chunk.getTenantId(), tenantId)) {
-            throw BizException.notFound("chunk not found");
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_WRITE, 404);
         }
         KnowledgeWrite write = loadKnowledgeWrite(chunk.getKnowledgeId());
         if (!chunk.getKnowledgeBaseId().equals(write.knowledge().getKnowledgeBaseId())) {
-            throw BizException.forbidden("chunk does not belong to its knowledge base");
+            throw BizException.of(KnowledgeCode.CHUNK_KB_MISMATCH, 403);
         }
         return copyChunk(chunk);
     }
@@ -216,7 +217,7 @@ public class ChunkAccessGuard {
         Knowledge knowledge = findKnowledgeRow(tenantId, id);
         if (knowledge == null || !id.equals(knowledge.getId())
                 || !Objects.equals(knowledge.getTenantId(), tenantId)) {
-            throw BizException.notFound("knowledge not found");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
         rejectMovingKnowledge(knowledge);
         KnowledgeBase kb = knowledgeWriteKB(knowledge);
@@ -231,7 +232,7 @@ public class ChunkAccessGuard {
         if (knowledge.getId() == null || knowledge.getId().isEmpty()
                 || knowledge.getKnowledgeBaseId() == null || knowledge.getKnowledgeBaseId().isEmpty()
                 || knowledge.getTenantId() == null || knowledge.getTenantId() == 0L) {
-            throw BizException.notFound("knowledge not found");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
         KnowledgeBase kb = findKbRow(knowledge.getKnowledgeBaseId());
         if (kb == null) {
@@ -239,7 +240,7 @@ public class ChunkAccessGuard {
         }
         if (!kb.getId().equals(knowledge.getKnowledgeBaseId())
                 || !Objects.equals(kb.getTenantId(), knowledge.getTenantId())) {
-            throw BizException.forbidden("knowledge does not belong to its knowledge base");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_KB_MISMATCH, 403);
         }
         return kb;
     }
@@ -251,7 +252,7 @@ public class ChunkAccessGuard {
      */
     public static void rejectMovingKnowledge(Knowledge knowledge) {
         if (knowledge == null) {
-            throw BizException.notFound("knowledge not found");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
         JsonNode fields = knowledge.getMetadata();
         if (fields == null || fields.isNull() || !fields.isObject()) {
@@ -275,7 +276,7 @@ public class ChunkAccessGuard {
         String operation = opNode == null || opNode.isNull() ? "" : opNode.asText();
         String phase = phaseNode == null || phaseNode.isNull() ? "" : phaseNode.asText();
         if ("move".equals(operation) && "moving".equals(phase)) {
-            throw BizException.conflict("knowledge has an unfinished move; retry the move first");
+            throw BizException.of(KnowledgeCode.MOVE_IN_PROGRESS, 409);
         }
     }
 
@@ -291,14 +292,14 @@ public class ChunkAccessGuard {
             Chunk parent = chunkRepository.getChunkById(chunk.getParentChunkId());
             if (parent == null || !chunk.getParentChunkId().equals(parent.getId())
                     || !sameChunkDocument(chunk, parent)) {
-                throw BizException.forbidden("parent chunk does not belong to its document");
+                throw BizException.of(KnowledgeCode.CHUNK_PARENT_DOC_MISMATCH, 403);
             }
             parents.add(parent);
         }
         for (Chunk parent : parents) {
             for (Chunk child : chunkRepository.listChunkByParentId(parent.getId())) {
                 if (!sameChunkDocument(chunk, child) || !parent.getId().equals(child.getParentChunkId())) {
-                    throw BizException.forbidden("child chunk does not belong to its document");
+                    throw BizException.of(KnowledgeCode.CHUNK_CHILD_DOC_MISMATCH, 403);
                 }
             }
         }
@@ -316,7 +317,7 @@ public class ChunkAccessGuard {
     private static long writeExecutionTenant() {
         Long tid = TenantContext.currentTenantId();
         if (tid == null || tid == 0L) {
-            throw BizException.unauthorized("workspace context unavailable");
+            throw BizException.of(KnowledgeCode.WORKSPACE_CONTEXT_UNAVAILABLE, 401);
         }
         return tid;
     }

@@ -1,6 +1,5 @@
 package com.ragagent.knowledge.wiki.controller;
 
-import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.errText;
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.atoi;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.atoiOrNull;
@@ -11,6 +10,7 @@ import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.trimSpace
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
+import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.api.WikiIndex;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.graph.WikiGraph;
@@ -90,7 +90,7 @@ public class WikiStatsController {
         try {
             resp = wikiService.getIndexView(kbId, pageTypes, limit, q(request, "cursor"));
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(resp);
     }
@@ -112,12 +112,12 @@ public class WikiStatsController {
             mode = WikiGraph.MODE_OVERVIEW;
         }
         if (!WikiGraph.MODE_OVERVIEW.equals(mode) && !WikiGraph.MODE_EGO.equals(mode)) {
-            throw BizException.badRequest("mode must be 'overview' or 'ego'");
+            throw BizException.of(WikiCode.GRAPH_MODE_INVALID, 400);
         }
 
         String center = trimSpace(request.getParameter("center"));
         if (WikiGraph.MODE_EGO.equals(mode) && center.isEmpty()) {
-            throw BizException.badRequest("center is required when mode=ego");
+            throw BizException.of(WikiCode.GRAPH_CENTER_REQUIRED, 400);
         }
 
         int depth = GRAPH_DEFAULT_DEPTH;
@@ -125,8 +125,7 @@ public class WikiStatsController {
         if (rawDepth != null && !rawDepth.isEmpty()) {
             Integer parsed = atoiOrNull(rawDepth);
             if (parsed == null || parsed < 1) {
-                throw BizException.badRequest(
-                        "depth must be a positive integer");
+                throw BizException.of(WikiCode.GRAPH_DEPTH_INVALID, 400);
             }
             if (parsed > GRAPH_MAX_DEPTH) {
                 parsed = GRAPH_MAX_DEPTH;
@@ -139,8 +138,7 @@ public class WikiStatsController {
         if (rawLimit != null && !rawLimit.isEmpty()) {
             Integer parsed = atoiOrNull(rawLimit);
             if (parsed == null || parsed < 1) {
-                throw BizException.badRequest(
-                        "limit must be a positive integer");
+                throw BizException.of(WikiCode.GRAPH_LIMIT_INVALID, 400);
             }
             if (parsed > GRAPH_MAX_LIMIT) {
                 parsed = GRAPH_MAX_LIMIT;
@@ -164,7 +162,7 @@ public class WikiStatsController {
             graph = wikiService.getGraph(new WikiGraph.Request(kbId, mode, center, depth,
                     typesFilter, limit, null));
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(graph);
     }
@@ -177,7 +175,7 @@ public class WikiStatsController {
         try {
             stats = wikiService.getStats(kbId);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(stats);
     }
@@ -193,7 +191,7 @@ public class WikiStatsController {
 
         String searchQuery = q(request, "q");
         if (searchQuery.isEmpty()) {
-            throw BizException.badRequest("Search query 'q' is required");
+            throw BizException.of(WikiCode.SEARCH_QUERY_REQUIRED, 400);
         }
         int limit = atoi(query(request, "limit", "10"));
 
@@ -201,7 +199,7 @@ public class WikiStatsController {
         try {
             pages = wikiService.searchPages(kbId, searchQuery, limit);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("pages", pages);

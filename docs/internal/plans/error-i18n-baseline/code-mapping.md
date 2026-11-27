@@ -123,8 +123,41 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 源码头化：`ResourceModeException` / `PublicModeForbiddenException` 不再按 `getMessage()` 反推，controller 按异常类型映射两码（`RESOURCE_URL_MODE_*`）；`validateCloneCompatibility*` / `validateKBTransferCompatibility` 由 `IllegalArgumentException` 改为直接抛 `BizException`（兼容性四码），controller 的 try/catch 删除。金片：B5 定向重录 8 个内联/契约文件 + `W5aSundryRoutesContractTest` 4 个标签金片（仅 message 变化）。
 
+## knowledge B6（65 码；模块 010 序号 0141-0205）
+
+**覆盖**：分块读写/访问守卫/编辑与回滚/生成问题/向量索引/摘要/本地与 provider 存储/分块配置解析/分块预览，并把 `DuplicateKnowledgeException` 收进业务码。
+
+**对外码保持不变的关键行**：
+
+| 旧码 | 旧业务场景 | 新 DomainCode | 新十位码 | HTTP | 仓内消费者 | 金片 | 兼容验证 |
+|---|---|---|---|---|---|---|---|
+| 2400 | 上传内容重复（同库同哈希） | KNOWLEDGE_DUPLICATE_FILE | 1001010204 | 409 | console `KnowledgeBase.vue` / `useKnowledgeBase.ts` | `KnowledgeContractTest` 内联 | `details.existingKnowledgeId` 保留；码 2400 直通 |
+| 2401 | URL 重复 | KNOWLEDGE_DUPLICATE_URL | 1001010205 | 409 | 同上 | 无 | 同上 |
+| 2402 | 分块预览文本超上限 | CHUNKER_PREVIEW_TOO_LARGE | 1001010198 | 413 | 无前端分支 | `cprev-oversize.json` | 413/2402/`details.limit` 全部保持 |
+| 2403 | 分块预览超时 | CHUNKER_PREVIEW_TIMEOUT | 1001010199 | 504 | 无前端分支 | 无 | 504/2403 保持 |
+| 1000 | 分块列分页参数不合法（文案+details） | PAGINATION_INVALID + DETAIL_FIELD_* | 1001010202 | 400 | 无 | `chunk-list-badpage/badsize` | 码 1000；details 改由 `LocalizedText` 渲染 |
+| 1007 | 分块编辑业务失败（内容空/非文本/超长/新增图片） | CHUNK_CONTENT_EMPTY / CHUNK_NOT_EDITABLE / CHUNK_CONTENT_TOO_LONG / CHUNK_IMAGE_ADD_FORBIDDEN | 1001010191-94 | 500 | 无 | `chunk-update-empty/image-chunk/add-image` | 源头由 `IllegalStateException` 改 `BizException`，500 面与文案保持 |
+
+**按端点拆码（同文案不同形态，禁止强行复用）**：
+
+- `chunk not found`：读面 404 `CHUNK_NOT_FOUND_READ`、写守卫 404 `CHUNK_NOT_FOUND_WRITE`、生成问题重生 400 `CHUNK_NOT_FOUND_REGENERATE`；B5 的 `CHUNK_NOT_FOUND`(0049, 500) 继续服务文件代理 500 面。
+- `record not found`：404 `RECORD_NOT_FOUND`（B5）与回滚修订 400 `RECORD_NOT_FOUND_BAD_REQUEST`。
+- `Chunk not found` 与 `chunk not found` 的大小写差异按端点保留。
+
+**上游诊断去文本化**：Jackson/provider/模型运行时的 `e.getMessage()` 不再拼进用户文案（`QUESTION_*` / `SUMMARY_*` / `EMBEDDING_GENERATION_FAILED`），原始异常进日志；知识库配置损坏仍以 `invalid chunkingConfig` 指认字段。生成问题/摘要链路里上游 `BizException` 若已带业务码则透传，否则收敛为稳定码。
+
+**知识库访问守卫复用**：wiki 与 chunk 守卫沿用 B5 的 `KB_NOT_FOUND` / `KB_ACCESS_DENIED` / `KB_OWNERSHIP_REQUIRED`（同一场景，不另造码）。
+
+## wiki（27 码；模块 011，1+001+011+序号）
+
+**WikiCode（1001011001-1001011028）**：页面与修订 9（page_type/status/slug/not found/conflict/version/revision/revert-current）、文件夹 5（ID 必填/not found/页面 not found 小写面/名称冲突/非空）、请求体 2（带详情/上游解析失败）、维护 2、图谱与检索 5、KB 访问与内部错误 4。
+
+**映射规则**：`WikiErrorMapper` 按异常类型给码（`WikiFolderNotFoundException`→FOLDER_NOT_FOUND 404/1003、`WikiPageNotFoundException`→PAGE_NOT_FOUND_LOWER 404/1003、`WikiFolderConflictException`→FOLDER_CONFLICT 409/1005、`WikiFolderNotEmptyException`→FOLDER_NOT_EMPTY 409/1005），其余 RuntimeException → `INTERNAL_ERROR` 500/1007 且原始诊断只进日志；已带业务码的异常原样上抛。
+
+**文案变更**：KB 未启用 wiki 的 400 由嵌套前缀 `error code: 400, error message: …` 改为纯业务文案（`WikiHttpContractTest` 同步）；其余英文文案逐字保留。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。
-- 2403（分块预览超时）：B6 处置；前端无分支；金片 `cprev-oversize.json` 只含 2402。
+- 2403（分块预览超时）：已处置（B6）；前端无分支；金片 `cprev-oversize.json` 只含 2402。
 - 2000-2004（tenant 族）：B4b 处置；唯一金片 2005（ct-create-disabled.json）+ 前端 2005 分支（tenant/index.ts:291）。

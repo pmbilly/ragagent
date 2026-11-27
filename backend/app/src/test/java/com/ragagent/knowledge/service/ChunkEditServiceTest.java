@@ -9,6 +9,7 @@ import com.ragagent.TestSchema;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.ChunkRevision;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -254,21 +255,29 @@ class ChunkEditServiceTest {
         Chunk c = chunk(DOC, "body");
         Chunk image = chunk(DOC, "ocr text", "image_ocr");
 
-        // 纯空白 → "chunk content cannot be empty"（service 层抛错走 500 面）
+        // 纯空白 → chunk content cannot be empty（500 面，业务码带原对外码 1007）
         assertThatThrownBy(() -> service.updateDocumentChunk(c.getId(), "   \n\t ", null, null))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("chunk content cannot be empty");
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().httpCode()).isEqualTo(500);
+                    assertThat(e.appError().code()).isEqualTo(1007);
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_CONTENT_EMPTY.code());
+                });
         // 超过 200000 字节（UTF-8 字节计）
         assertThatThrownBy(() -> service.updateDocumentChunk(c.getId(), "x".repeat(200001), null, null))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("chunk content exceeds 200000 bytes");
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_CONTENT_TOO_LONG.code());
+                });
         // 恰好 200000 字节可以通过（边界）
         Chunk ok = service.updateDocumentChunk(c.getId(), "y".repeat(200000), null, null);
         assertThat(ok.getContent()).hasSize(200000);
         // 非 text 块
         assertThatThrownBy(() -> service.updateDocumentChunk(image.getId(), "new", null, null))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("only text chunks can be edited");
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_NOT_EDITABLE.code());
+                });
     }
 
     // ── 图片校验与图片子块联动 ─────────────────────────────────────────────
@@ -281,13 +290,21 @@ class ChunkEditServiceTest {
         // 新增 Markdown 图 → 拒绝
         assertThatThrownBy(() -> service.updateDocumentChunk(plain.getId(),
                 "body\n![x](local://1/new.png)", null, null))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("adding images to an existing chunk is not supported: local://1/new.png");
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_IMAGE_ADD_FORBIDDEN.code());
+                    assertThat(e.appError().messageArgs())
+                            .containsExactly("local://1/new.png");
+                });
         // 新增 HTML 图 → 同样拒绝
         assertThatThrownBy(() -> service.updateDocumentChunk(plain.getId(),
                 "body <img src=\"local://2/new.png\">", null, null))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("adding images to an existing chunk is not supported: local://2/new.png");
+                .isInstanceOfSatisfying(BizException.class, e -> {
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_IMAGE_ADD_FORBIDDEN.code());
+                    assertThat(e.appError().messageArgs())
+                            .containsExactly("local://2/new.png");
+                });
 
         // 已有图（Markdown + HTML 混排）保留后编辑 → 通过
         Chunk withImages = chunk(DOC, "![cap](local://1/a.png)\n<img class=\"k\" src=\" local://1/b.png \">tail");
@@ -346,7 +363,8 @@ class ChunkEditServiceTest {
         assertThatThrownBy(() -> service.deleteChunk(c.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(401);
-                    assertThat(e.appError().message()).isEqualTo("workspace context unavailable");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.WORKSPACE_CONTEXT_UNAVAILABLE.code());
                 });
         TenantContext.set(TENANT, TenantContext.webUserPrincipal("user-1"), "owner", false, "user-1", false);
 
@@ -354,7 +372,8 @@ class ChunkEditServiceTest {
         assertThatThrownBy(() -> service.deleteChunk("missing"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
-                    assertThat(e.appError().message()).isEqualTo("chunk not found");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_NOT_FOUND_WRITE.code());
                 });
 
         // 3. knowledge 缺 → 404 knowledge not found
@@ -362,7 +381,8 @@ class ChunkEditServiceTest {
         assertThatThrownBy(() -> service.deleteChunk(orphan.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
-                    assertThat(e.appError().message()).isEqualTo("knowledge not found");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND.code());
                 });
 
         // 4. chunk 不在 knowledge 的 KB 上 → 403
@@ -371,7 +391,8 @@ class ChunkEditServiceTest {
         assertThatThrownBy(() -> service.deleteChunk(mismatched.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(403);
-                    assertThat(e.appError().message()).isEqualTo("chunk does not belong to its knowledge base");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_KB_MISMATCH.code());
                 });
 
         // 5. moving 中的文档 → 409（RejectMovingKnowledge）
@@ -382,8 +403,8 @@ class ChunkEditServiceTest {
         assertThatThrownBy(() -> service.deleteChunk(movingChunk.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(409);
-                    assertThat(e.appError().message())
-                            .isEqualTo("knowledge has an unfinished move; retry the move first");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.MOVE_IN_PROGRESS.code());
                 });
         // phase 非 moving → 放行
         jdbc.update("UPDATE knowledges SET metadata = ? WHERE id = ?",
@@ -436,11 +457,13 @@ class ChunkEditServiceTest {
         knowledge(DOC, KB);
         Chunk c = chunk(DOC, "body");
 
-        // 未知 revision → 400，message 为 "record not found" 原文
+        // 未知 revision → 400（业务码 legacy 1000，文案 record not found）
         assertThatThrownBy(() -> service.revertDocumentChunk(c.getId(), 9, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(400);
-                    assertThat(e.appError().message()).isEqualTo("record not found");
+                    assertThat(e.appError().code()).isEqualTo(1000);
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.RECORD_NOT_FOUND_BAD_REQUEST.code());
                 });
     }
 
@@ -460,8 +483,8 @@ class ChunkEditServiceTest {
                 .isNotNull();
         // 软删后不可再写
         assertThatThrownBy(() -> service.deleteChunk(c.getId()))
-                .isInstanceOf(BizException.class)
-                .hasMessageContaining("chunk not found");
+                .isInstanceOfSatisfying(BizException.class, e -> assertThat(e.appError().businessCode())
+                        .isEqualTo(KnowledgeCode.CHUNK_NOT_FOUND_WRITE.code()));
     }
 
     @Test
@@ -474,13 +497,15 @@ class ChunkEditServiceTest {
         // blank → 400 resource ID cannot be empty
         assertThatThrownBy(() -> service.deleteChunksByKnowledgeId("   "))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message()).isEqualTo("resource ID cannot be empty");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.RESOURCE_ID_REQUIRED.code());
                 });
         // knowledge 缺失 → 404
         assertThatThrownBy(() -> service.deleteChunksByKnowledgeId("no-doc"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
-                    assertThat(e.appError().message()).isEqualTo("knowledge not found");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND.code());
                 });
         // 成功：软删该 knowledge 下全部块
         service.deleteChunksByKnowledgeId(DOC);

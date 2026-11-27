@@ -14,6 +14,7 @@ import com.ragagent.framework.text.DegenerateText;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.DocumentChunkMetadata;
 import com.ragagent.knowledge.api.GeneratedQuestion;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.PromptInstructions;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.ChunkQuestionPort;
@@ -97,7 +98,6 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         return tid;
     }
 
-
     // ── 生成问题 ───────────────────────────────────────────────────────────
 
     /**
@@ -108,7 +108,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
     public GeneratedQuestion upsertGeneratedQuestion(String chunkId, String questionId, String question) {
         String trimmed = ChunkSearchUtil.trimSpace(question);
         if (trimmed.isEmpty()) {
-            throw BizException.badRequest("question cannot be empty");
+            throw BizException.of(KnowledgeCode.QUESTION_REQUIRED, 400);
         }
         Chunk chunk;
         try {
@@ -121,7 +121,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
             meta = parseDocumentMetadata(chunk.getMetadata());
         } catch (JsonProcessingException e) {
             log.warn("Failed to parse stored chunk metadata", e);
-            throw BizException.internal("failed to read chunk metadata");
+            throw BizException.of(KnowledgeCode.CHUNK_METADATA_READ_FAILED, 500);
         }
         if (meta == null) {
             meta = new DocumentChunkMetadata();
@@ -149,33 +149,33 @@ public class ChunkQuestionService implements ChunkQuestionPort {
                 }
             }
             if (!found) {
-                throw BizException.badRequest("question not found");
+                throw BizException.of(KnowledgeCode.QUESTION_NOT_FOUND, 400);
             }
         }
         try {
             chunk.setMetadata(writeDocumentMetadata(meta));
         } catch (JsonProcessingException e) {
             log.warn("Failed to serialize chunk metadata", e);
-            throw BizException.internal("failed to write chunk metadata");
+            throw BizException.of(KnowledgeCode.CHUNK_METADATA_WRITE_FAILED, 500);
         }
         try {
             chunkRepository.updateChunk(chunk);
         } catch (RuntimeException e) {
             log.warn("Failed to update chunk", e);
-            throw BizException.internal("failed to persist chunk");
+            throw BizException.of(KnowledgeCode.CHUNK_PERSIST_FAILED, 500);
         }
         try {
             chunkVectorIndexer.syncChunkIndex(chunk);
         } catch (RuntimeException e) {
             log.warn("Failed to sync chunk index", e);
-            throw BizException.internal("failed to sync chunk index");
+            throw BizException.of(KnowledgeCode.CHUNK_INDEX_SYNC_FAILED, 500);
         }
         for (GeneratedQuestion gq : meta.getGeneratedQuestions()) {
             if (questionId.equals(gq.getId())) {
                 return gq;
             }
         }
-        throw BizException.badRequest("question not found");
+        throw BizException.of(KnowledgeCode.QUESTION_NOT_FOUND, 400);
     }
 
     /**
@@ -191,7 +191,8 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         try {
             chunk = guard.writableChunk(chunkId);
         } catch (RuntimeException e) {
-            throw BizException.badRequest("failed to get chunk: " + e.getMessage());
+            log.warn("Failed to load writable chunk {}", chunkId, e);
+            throw BizException.of(KnowledgeCode.QUESTION_CHUNK_LOAD_FAILED, 400);
         }
 
         // 2. metadata
@@ -199,10 +200,11 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         try {
             meta = parseDocumentMetadata(chunk.getMetadata());
         } catch (JsonProcessingException e) {
-            throw BizException.badRequest("failed to parse chunk metadata: " + e.getMessage());
+            log.warn("Failed to parse chunk metadata", e);
+            throw BizException.of(KnowledgeCode.QUESTION_METADATA_PARSE_FAILED, 400);
         }
         if (meta == null || meta.getGeneratedQuestions() == null || meta.getGeneratedQuestions().isEmpty()) {
-            throw BizException.badRequest("no generated questions found for chunk " + chunkId);
+            throw BizException.of(KnowledgeCode.QUESTION_LIST_EMPTY, 400, chunkId);
         }
 
         // 3. 找问题
@@ -215,13 +217,13 @@ public class ChunkQuestionService implements ChunkQuestionPort {
             }
         }
         if (questionIndex == -1) {
-            throw BizException.badRequest("question with ID " + questionId + " not found in chunk " + chunkId);
+            throw BizException.of(KnowledgeCode.QUESTION_NOT_IN_CHUNK, 400, questionId, chunkId);
         }
 
         // KB 缺失同样按 400 抛出（文案固定为 "knowledge base not found" 原文）
         KnowledgeBase kb = findKbRow(chunk.getKnowledgeBaseId());
         if (kb == null) {
-            throw BizException.badRequest("failed to get knowledge base: knowledge base not found");
+            throw BizException.of(KnowledgeCode.QUESTION_KB_LOAD_FAILED, 400);
         }
 
         // 5. 删除该问题的向量索引。source_id 形如 {chunkId}-q{hash24}（短 ID 直拼）。
@@ -233,7 +235,8 @@ public class ChunkQuestionService implements ChunkQuestionPort {
             engine = indexEngineResolver.resolveFor(tenantId, kb.getVectorStoreId(),
                     tenantRetrievalDefault(tenantId));
         } catch (RuntimeException e) {
-            throw BizException.badRequest("failed to create retrieve engine: " + e.getMessage());
+            log.warn("Failed to create retrieve engine", e);
+            throw BizException.of(KnowledgeCode.QUESTION_ENGINE_CREATE_FAILED, 400);
         }
         //     嵌入模型解析失败（"model ID cannot be empty" / "model not found"）
         //     以原文冒出，handler 包 400。
@@ -242,7 +245,8 @@ public class ChunkQuestionService implements ChunkQuestionPort {
             embeddingModel = modelRuntimeAssembler.getEmbeddingModel(
                     kb.getEmbeddingModelId() == null ? "" : kb.getEmbeddingModelId());
         } catch (RuntimeException e) {
-            throw BizException.badRequest("failed to get embedding model: " + e.getMessage());
+            log.warn("Failed to get embedding model", e);
+            throw BizException.of(KnowledgeCode.QUESTION_EMBEDDING_FAILED, 400);
         }
         //     向量索引删除失败（问题未被索引过）只警告继续，不阻断元数据更新。
         try {
@@ -265,12 +269,14 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         try {
             chunk.setMetadata(writeDocumentMetadata(meta));
         } catch (JsonProcessingException e) {
-            throw BizException.badRequest("failed to set chunk metadata: " + e.getMessage());
+            log.warn("Failed to write chunk metadata", e);
+            throw BizException.of(KnowledgeCode.QUESTION_METADATA_UPDATE_FAILED, 400);
         }
         try {
             chunkRepository.updateChunk(chunk);
         } catch (RuntimeException e) {
-            throw BizException.badRequest("failed to update chunk: " + e.getMessage());
+            log.warn("Failed to update chunk", e);
+            throw BizException.of(KnowledgeCode.QUESTION_UPDATE_FAILED, 400);
         }
         log.info("Successfully deleted generated question {} from chunk {}", questionId, chunkId);
     }
@@ -284,10 +290,10 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         try {
             chunk = chunkRepository.getChunkById(chunkId);
         } catch (ChunkNotFoundException e) {
-            throw BizException.badRequest("chunk not found");
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE, 400);
         }
         if (!CHUNK_TYPE_TEXT.equals(chunk.getChunkType())) {
-            throw BizException.badRequest("questions can only be generated for text chunks");
+            throw BizException.of(KnowledgeCode.QUESTIONS_TEXT_CHUNK_ONLY, 400);
         }
         int generationRevision = chunk.getContentRevision();
         ChunkAccessGuard.KnowledgeWrite write;
@@ -300,18 +306,18 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         KnowledgeBase kb = write.kb();
         if (!knowledge.getKnowledgeBaseId().equals(chunk.getKnowledgeBaseId())
                 || !Objects.equals(chunk.getTenantId(), knowledge.getTenantId())) {
-            throw BizException.badRequest(
-                    BizException.forbidden("chunk does not belong to its knowledge document").getMessage());
+            throw BizException.of(KnowledgeCode.CHUNK_DOC_MISMATCH_BAD_REQUEST, 400);
         }
         if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
-            throw BizException.badRequest("summary model is required for question generation");
+            throw BizException.of(KnowledgeCode.SUMMARY_MODEL_REQUIRED_FOR_QUESTIONS, 400);
         }
         // chat 模型解析失败统一包 400（"model not found" 等原文进文案）
         LlmChatClient chatModel;
         try {
             chatModel = modelRuntimeAssembler.getChatModel(kb.getSummaryModelId());
         } catch (RuntimeException e) {
-            throw BizException.badRequest(e.getMessage() == null ? "model not found" : e.getMessage());
+            log.warn("Failed to get chat model", e);
+            throw BizException.of(KnowledgeCode.QUESTION_MODEL_UNAVAILABLE, 400);
         }
         String prevContent = resolveNeighborContent(tenantId, chunk, chunk.getPreChunkId());
         String nextContent = resolveNeighborContent(tenantId, chunk, chunk.getNextChunkId());
@@ -333,7 +339,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         try {
             latest = chunkRepository.getChunkById(chunkId);
         } catch (ChunkNotFoundException e) {
-            throw BizException.badRequest("chunk not found");
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE, 400);
         }
         if (latest.getContentRevision() != generationRevision) {
             throw new ChunkRevisionConflictException();
@@ -344,7 +350,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
             persistGeneratedQuestions(kb, chunk, generated);
         } catch (RuntimeException e) {
             log.warn("Failed to persist generated questions", e);
-            throw BizException.internal("failed to persist generated questions");
+            throw BizException.of(KnowledgeCode.QUESTIONS_PERSIST_FAILED, 500);
         }
         log.info("Successfully regenerated {} questions for chunk {}", generated.size(), chunkId);
         return generated;
@@ -477,7 +483,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         }
         String prompt = ChunkRepository.trimSpace(conversationProps.getGenerateQuestionsPrompt());
         if (prompt.isEmpty()) {
-            throw BizException.badRequest("generate questions prompt not configured");
+            throw BizException.of(KnowledgeCode.QUESTIONS_PROMPT_MISSING, 400);
         }
         StringBuilder contextSection = new StringBuilder();
         if ((prevContent != null && !prevContent.isEmpty())
@@ -508,11 +514,12 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         ChatResponse response;
         try {
             response = chatModel.chat(List.of(ChatMessage.user(prompt)), options);
-        } catch (BizException e) {
-            throw e;
         } catch (RuntimeException e) {
+            if (e instanceof BizException biz && biz.hasBusinessCode()) {
+                throw biz;
+            }
             log.warn("Failed to generate questions", e);
-            throw BizException.internal("failed to generate questions");
+            throw BizException.of(KnowledgeCode.QUESTIONS_GENERATE_FAILED, 500);
         }
         String text = response == null || response.getContent() == null ? "" : response.getContent();
         return parseGeneratedQuestions(text, questionCount);
@@ -555,7 +562,6 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         return s.substring(i);
     }
 
-
     private TenantRetrievalDefault tenantRetrievalDefault(long tenantId) {
         Object engines;
         try {
@@ -574,7 +580,6 @@ public class ChunkQuestionService implements ChunkQuestionPort {
     private KnowledgeBase findKbRow(String kbId) {
         return kbRepository.findByIdOnly(kbId);
     }
-
 
     private static DocumentChunkMetadata parseDocumentMetadata(JsonNode metadata) throws JsonProcessingException {
         if (metadata == null || metadata.isNull() || metadata.isMissingNode()) {

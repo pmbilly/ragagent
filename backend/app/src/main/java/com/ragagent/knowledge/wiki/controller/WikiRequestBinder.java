@@ -7,9 +7,12 @@ import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.RequestFields;
+import com.ragagent.knowledge.wiki.api.WikiCode;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Wiki HTTP 层的请求解析与绑定：查询参数清洗、宽松整数解析、
@@ -18,6 +21,8 @@ import java.util.List;
  * ——必须沿用 Spring 注入的 mapper（其 lenient 语义是行为的一部分）。
  */
 final class WikiRequestBinder {
+
+    private static final Logger log = LoggerFactory.getLogger(WikiRequestBinder.class);
 
     private WikiRequestBinder() {}
 
@@ -132,7 +137,7 @@ final class WikiRequestBinder {
      */
     static JsonNode readJsonBody(ObjectMapper json, String rawBody) {
         if (rawBody == null || rawBody.isBlank()) {
-            throw BizException.badRequest("Invalid request body: EOF");
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
         }
         try {
             JsonNode node = json.readTree(rawBody);
@@ -142,15 +147,15 @@ final class WikiRequestBinder {
                 return json.createObjectNode();
             }
             if (!node.isObject()) {
-                throw BizException.badRequest(
-                        "Invalid request body: " + ToolJson.expectedObjectMessage(node));
+                throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400,
+                        ToolJson.expectedObjectMessage(node));
             }
             return node;
         } catch (BizException e) {
             throw e;
         } catch (Exception e) {
-            throw BizException.badRequest(
-                    "Invalid request body: " + e.getMessage());
+            log.warn("Failed to parse wiki request body", e);
+            throw BizException.of(WikiCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 
@@ -159,8 +164,8 @@ final class WikiRequestBinder {
         try {
             return json.treeToValue(node, type);
         } catch (Exception e) {
-            throw BizException.badRequest(
-                    "Invalid request body: " + e.getMessage());
+            log.warn("Failed to bind wiki request body", e);
+            throw BizException.of(WikiCode.REQUEST_BODY_MALFORMED, 400);
         }
     }
 

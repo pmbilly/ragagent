@@ -1,6 +1,5 @@
 package com.ragagent.knowledge.wiki.controller;
 
-import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.errText;
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.currentTenantId;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.requiredFieldErrors;
@@ -13,6 +12,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
+import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.folder.WikiFolder;
 import com.ragagent.knowledge.wiki.domain.folder.WikiFolderCreateRequest;
@@ -83,7 +83,7 @@ public class WikiFolderController {
         try {
             folders = wikiService.listChildFolders(kbId, parentId, pageTypes);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         if (folders == null) {
             folders = new ArrayList<>();
@@ -121,7 +121,7 @@ public class WikiFolderController {
 
         String folderId = sanitize(folderIdParam);
         if (folderId.isEmpty()) {
-            throw BizException.badRequest("Folder ID is required");
+            throw BizException.of(WikiCode.FOLDER_ID_REQUIRED, 400);
         }
         WikiFolderUpdateRequest req = WikiRequestBinder.bind(json, rawBody, WikiFolderUpdateRequest.class);
 
@@ -144,7 +144,7 @@ public class WikiFolderController {
 
         String folderId = sanitize(folderIdParam);
         if (folderId.isEmpty()) {
-            throw BizException.badRequest("Folder ID is required");
+            throw BizException.of(WikiCode.FOLDER_ID_REQUIRED, 400);
         }
         try {
             wikiService.deleteFolder(kbId, folderId);
@@ -166,15 +166,14 @@ public class WikiFolderController {
         JsonNode node = WikiRequestBinder.readJsonBody(json, rawBody);
         String bindingErrors = requiredFieldErrors(node, "Slug");
         if (bindingErrors != null) {
-            throw BizException.badRequest(
-                    "Invalid request body: " + bindingErrors);
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors);
         }
         WikiPageMoveRequest req = WikiRequestBinder.toType(json, node, WikiPageMoveRequest.class);
 
         String slug = trimSpace(req.slug());
         if (slug.isEmpty()) {
             // 必填校验已挡住空 slug，此分支实际不可达（防御性保留）
-            throw BizException.badRequest("Page slug is required");
+            throw BizException.of(WikiCode.SLUG_REQUIRED, 400);
         }
 
         WikiPage page;

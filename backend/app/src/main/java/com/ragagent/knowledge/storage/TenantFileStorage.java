@@ -2,6 +2,7 @@ package com.ragagent.knowledge.storage;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.storage.api.ProviderFileStorePort;
 import com.ragagent.storage.fileserve.OpenedFile;
 import com.ragagent.storage.fileserve.StoragePaths;
@@ -154,7 +155,7 @@ public class TenantFileStorage {
             return readFromProvider(tenantId, provider, filePath);
         } catch (RuntimeException e) {
             String detail = e.getMessage() == null ? e.toString() : e.getMessage();
-            throw new BizException(AppError.internal("Failed to retrieve file")
+            throw new BizException(AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500)
                     .withDetails(detail));
         }
     }
@@ -181,7 +182,8 @@ public class TenantFileStorage {
             throw e;
         } catch (IOException | RuntimeException e) {
             String detail = e.getMessage() == null ? e.toString() : e.getMessage();
-            throw new BizException(AppError.internal("Failed to retrieve file").withDetails(detail));
+            throw new BizException(AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500)
+                    .withDetails(detail));
         }
     }
 

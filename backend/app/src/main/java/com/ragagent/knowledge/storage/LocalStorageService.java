@@ -3,6 +3,7 @@ package com.ragagent.knowledge.storage;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.storage.config.UploadLimits;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.support.KnowledgeHashes;
 import com.ragagent.storage.api.StoragePathGuard;
 import com.ragagent.storage.fileserve.OpenedFile;
@@ -109,7 +110,7 @@ public class LocalStorageService {
         try {
             return Files.readAllBytes(resolved);
         } catch (IOException e) {
-            throw new BizException(AppError.internal("Failed to retrieve file")
+            throw new BizException(AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500)
                     .withDetails("failed to open file: " + e.getMessage()));
         }
     }
@@ -129,7 +130,7 @@ public class LocalStorageService {
         try {
             return OpenedFile.ofSeekable(resolved, Files.size(resolved));
         } catch (IOException e) {
-            throw new BizException(AppError.internal("Failed to retrieve file")
+            throw new BizException(AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500)
                     .withDetails("failed to open file: " + e.getMessage()));
         }
     }
@@ -140,7 +141,7 @@ public class LocalStorageService {
         try {
             return Path.of(StoragePathGuard.safePathUnderBase(baseDir.toString(), joined.toString()));
         } catch (IOException e) {
-            throw new BizException(AppError.internal("Failed to retrieve file")
+            throw new BizException(AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500)
                     .withDetails(e.getMessage()));
         }
     }

@@ -286,7 +286,7 @@ class WikiHttpContractTest {
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1000,\"message\":\"error code: 400, error message: Wiki feature is not enabled for this knowledge base\",\"data\":null}", body(r));   // 统一外壳
+        assertEquals("{\"code\":1000,\"message\":\"Wiki feature is not enabled for this knowledge base\",\"data\":null}", body(r));   // 统一外壳
     }
 
     // ══════════════════════════════ 页面 CRUD ══════════════════════════════

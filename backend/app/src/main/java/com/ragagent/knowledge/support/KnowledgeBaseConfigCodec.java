@@ -3,9 +3,12 @@ package com.ragagent.knowledge.support;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.KnowledgeBaseChunkingConfig;
 import com.ragagent.knowledge.domain.KnowledgeBaseImageProcessingConfig;
 import com.ragagent.knowledge.domain.KnowledgeBaseIndexingStrategy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * KB 配置 jsonb → 契约配置类型的**解析边界**（承载原先挂在 4 个配置类型上的静态
@@ -16,6 +19,8 @@ import com.ragagent.knowledge.domain.KnowledgeBaseIndexingStrategy;
  * {@code KnowledgeBaseChunkingConfig} 的"形状损坏 → {@link BizException} 明确报错"边界）。</p>
  */
 public final class KnowledgeBaseConfigCodec {
+
+    private static final Logger log = LoggerFactory.getLogger(KnowledgeBaseConfigCodec.class);
 
     private KnowledgeBaseConfigCodec() {
     }
@@ -29,7 +34,8 @@ public final class KnowledgeBaseConfigCodec {
         try {
             parsed = JsonMappers.lenient().convertValue(node, KnowledgeBaseChunkingConfig.class);
         } catch (IllegalArgumentException e) {
-            throw BizException.badRequest("chunkingConfig 解析失败：" + e.getMessage());
+            log.warn("Failed to parse chunkingConfig", e);
+            throw BizException.of(KnowledgeCode.CHUNKER_CONFIG_INVALID, 400);
         }
         return parsed == null ? new KnowledgeBaseChunkingConfig() : parsed;
     }

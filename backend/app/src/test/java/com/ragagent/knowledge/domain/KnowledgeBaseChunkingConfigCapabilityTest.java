@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.domain;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.support.KnowledgeBaseConfigCodec;
 import com.ragagent.knowledge.support.KnowledgeBaseConfigMaps;
 import java.util.ArrayList;
@@ -39,8 +41,9 @@ class KnowledgeBaseChunkingConfigCapabilityTest {
                 () -> KnowledgeBaseConfigCodec.chunkingFrom(bad),
                 "损坏的 chunkingConfig 静默回落成默认 512/80，会让摄取用错参数跑完而无人知情");
 
-        assertTrue(e.getMessage() != null && e.getMessage().contains("chunkingConfig"),
-                "错误信息要指认字段，便于定位: " + e.getMessage());
+        // 文案模板 "invalid chunkingConfig" 指认字段；异常本身只携带派生 key + 不可变参数
+        assertThat(e.appError().businessCode())
+                .isEqualTo(KnowledgeCode.CHUNKER_CONFIG_INVALID.code());
     }
 
     @Test

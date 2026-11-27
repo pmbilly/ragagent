@@ -1,6 +1,5 @@
 package com.ragagent.knowledge.wiki.controller;
 
-import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.errText;
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.message;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.q;
@@ -12,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
+import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.domain.WikiPageIssue;
 import com.ragagent.knowledge.wiki.domain.issue.WikiLintReport;
 import com.ragagent.knowledge.wiki.service.page.WikiLintService;
@@ -61,7 +61,7 @@ public class WikiMaintenanceController {
         try {
             wikiService.rebuildLinks(kbId);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(message("Links rebuilt successfully"));
     }
@@ -79,7 +79,7 @@ public class WikiMaintenanceController {
         try {
             report = lintService.runLint(kbId);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(report);
     }
@@ -95,7 +95,7 @@ public class WikiMaintenanceController {
         try {
             fixed = lintService.autoFix(kbId);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("fixed", fixed);
@@ -112,7 +112,7 @@ public class WikiMaintenanceController {
         try {
             issues = wikiService.listIssues(kbId, q(request, "slug"), q(request, "status"));
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(issues);
     }
@@ -132,26 +132,24 @@ public class WikiMaintenanceController {
 
         String issueId = sanitize(issueIdParam);
         if (issueId.isEmpty()) {
-            throw BizException.badRequest("Issue ID is required");
+            throw BizException.of(WikiCode.ISSUE_ID_REQUIRED, 400);
         }
 
         JsonNode node = WikiRequestBinder.readJsonBody(json, rawBody);
         String bindingErrors = requiredFieldErrors(node, "Status");
         if (bindingErrors != null) {
-            throw BizException.badRequest(
-                    "Invalid request body: " + bindingErrors);
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors);
         }
         String status = node.path("status").asText();
 
         if (!"pending".equals(status) && !"ignored".equals(status) && !"resolved".equals(status)) {
-            throw BizException.badRequest(
-                    "Invalid status. Must be pending, ignored, or resolved");
+            throw BizException.of(WikiCode.ISSUE_STATUS_INVALID, 400);
         }
 
         try {
             wikiService.updateIssueStatus(issueId, status);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(message("Issue status updated successfully"));
     }

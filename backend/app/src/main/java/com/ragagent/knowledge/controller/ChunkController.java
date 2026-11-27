@@ -2,6 +2,9 @@ package com.ragagent.knowledge.controller;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.DomainCode;
+import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
@@ -9,6 +12,7 @@ import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.RejectEmptyBody;
 import com.ragagent.knowledge.api.GeneratedQuestion;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.assembler.ChunkAssembler;
 import com.ragagent.knowledge.controller.vo.ChunkRespVo;
 import com.ragagent.knowledge.controller.vo.ChunkRevisionRespVo;
@@ -48,9 +52,9 @@ import org.springframework.web.bind.annotation.RestController;
  * <p><b>守卫链</b>：写路径 = ownership → KB 访问 → handler；读路径 = KB 访问 → handler
  * （判定顺序为既有契约，不能重排，详见 {@link ChunkAccessGuard}）。</p>
  *
- * <p><b>错误形态分层</b>（契约样例锁定）：update/delete 的业务失败 → 500 且
- * message=原文；revert 的同类错误 → 400——同一 service 异常在两个端点的 HTTP
- * 形态刻意不同，异常映射按端点分开写。</p>
+ * <p><b>错误形态分层</b>（契约样例锁定）：update/delete 的业务失败 → 500；
+ * revert 的同类错误 → 400——同一 service 异常在两个端点的 HTTP 形态刻意不同，
+ * 异常映射按端点分开写，文案按业务码从资源渲染。</p>
  */
 @RestController
 @ApiResult
@@ -85,7 +89,7 @@ public class ChunkController {
             @RequestParam(value = "chunkType", required = false) List<String> chunkType) {
         String kgId = LogSanitizer.sanitize(knowledgeId);
         if (kgId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Knowledge ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400);
         }
         int pageValue = bindPagination(page, "page", false);
         if (pageValue < 1) {
@@ -119,14 +123,14 @@ public class ChunkController {
     public ResponseEntity<ChunkRespVo> getChunkByIdOnly(@PathVariable("id") String id) {
         String chunkId = LogSanitizer.sanitize(id);
         if (chunkId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Chunk ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.CHUNK_ID_REQUIRED, 400);
         }
         guard.requireKbAccess(guard.kbIdFromChunkParam(chunkId));
         try {
             return ResponseEntity.ok(
                     ChunkAssembler.toVo(chunkRead.getChunkResponseByIdOnly(chunkId)));
         } catch (ChunkNotFoundException e) {
-            throw new BizException(AppError.notFound("Chunk not found"));
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
         }
     }
 
@@ -158,16 +162,16 @@ public class ChunkController {
                     chunkId, body.content(), body.enabled(), body.expectedRevision());
             return updatedResponse(ChunkResponse.from(updated), knowledgeId);
         } catch (ChunkRevisionConflictException e) {
-            throw new BizException(AppError.conflict(
-                    "Chunk was modified by another user; refresh and retry"));
+            throw BizException.of(KnowledgeCode.CHUNK_REVISION_CONFLICT, 409);
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal(errText(e)));
+            log.warn("Chunk update failed", e);
+            throw BizException.of(KnowledgeCode.CHUNK_UPDATE_FAILED, 500);
         }
     }
 
-    /** 非 AppError 在这里是 <b>400</b> 不是 500（revert 端点特有）。 */
+    /** 未归类的运行时异常在这里是 <b>400</b> 不是 500（revert 端点特有）。 */
     @PostMapping("/api/v1/chunks/{knowledgeId}/{id}/revert")
     public ResponseEntity<ChunkUpdateRespVo> revertChunk(
             @PathVariable("knowledgeId") String knowledgeId,
@@ -176,19 +180,19 @@ public class ChunkController {
         String chunkId = fetchChunkAndVerifyOwnership(knowledgeId, id);
         RevertChunkRequest body = req == null ? new RevertChunkRequest(null, null) : req;
         if (body.revision() != null && body.revision() < 0) {
-            throw new BizException(AppError.badRequest("revision must be a non-negative integer"));
+            throw BizException.of(KnowledgeCode.CHUNK_REVISION_INVALID, 400);
         }
         try {
             var updated = chunkEdit.revertDocumentChunk(chunkId, body.revision(),
                     body.expectedRevision());
             return updatedResponse(ChunkResponse.from(updated), knowledgeId);
         } catch (ChunkRevisionConflictException e) {
-            throw new BizException(AppError.conflict(
-                    "Chunk was modified by another user; refresh and retry"));
+            throw BizException.of(KnowledgeCode.CHUNK_REVISION_CONFLICT, 409);
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.badRequest(errText(e)));
+            log.warn("Chunk revert failed", e);
+            throw BizException.of(KnowledgeCode.CHUNK_REVERT_FAILED, 400);
         }
     }
 
@@ -200,10 +204,11 @@ public class ChunkController {
             @Valid @RequestBody UpsertGeneratedQuestionRequest req) {
         String chunkId = LogSanitizer.sanitize(id);
         if (chunkId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Chunk ID is required"));
+            throw BizException.of(KnowledgeCode.CHUNK_ID_MISSING, 400);
         }
         if (req.question() == null) {
-            throw new BizException(AppError.badRequest("请求参数不合法").withDetails("question: 不能为空"));
+            throw new BizException(AppError.of(FrameworkCode.VALIDATION, 400)
+                    .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "question")));
         }
         guard.requireOwnedChunkKbByChunk(chunkId);
         String questionId = req.questionId() == null ? "" : req.questionId();
@@ -219,7 +224,7 @@ public class ChunkController {
             @PathVariable("id") String id) {
         String chunkId = LogSanitizer.sanitize(id);
         if (chunkId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Chunk ID is required"));
+            throw BizException.of(KnowledgeCode.CHUNK_ID_MISSING, 400);
         }
         guard.requireOwnedChunkKbByChunk(chunkId);
         guard.requireKbAccess(guard.kbIdFromChunkParam(chunkId));
@@ -241,11 +246,11 @@ public class ChunkController {
             @RequestBody(required = false) DeleteGeneratedQuestionRequest req) {
         String chunkId = LogSanitizer.sanitize(id);
         if (chunkId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Chunk ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.CHUNK_ID_REQUIRED, 400);
         }
         String questionId = req == null || req.questionId() == null ? "" : req.questionId();
         if (questionId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Question ID is required"));
+            throw BizException.of(KnowledgeCode.QUESTION_ID_REQUIRED, 400);
         }
         guard.requireOwnedChunkKbByChunk(chunkId);
         guard.requireKbAccess(guard.kbIdFromChunkParam(chunkId));
@@ -265,7 +270,8 @@ public class ChunkController {
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal(errText(e)));
+            log.warn("Chunk delete failed", e);
+            throw BizException.of(KnowledgeCode.CHUNK_DELETE_FAILED, 500);
         }
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
     }
@@ -275,7 +281,7 @@ public class ChunkController {
             @PathVariable("knowledgeId") String knowledgeId) {
         String kgId = LogSanitizer.sanitize(knowledgeId);
         if (kgId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Knowledge ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400);
         }
         guard.requireOwnedChunkKbByKnowledge(kgId);
         guard.requireKbAccess(guard.kbIdFromKnowledgeParam(kgId));
@@ -284,7 +290,8 @@ public class ChunkController {
         } catch (BizException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new BizException(AppError.internal(errText(e)));
+            log.warn("Chunk delete-all failed", e);
+            throw BizException.of(KnowledgeCode.CHUNK_DELETE_FAILED, 500);
         }
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
     }
@@ -295,11 +302,11 @@ public class ChunkController {
     private String fetchChunkAndVerifyOwnership(String knowledgeId, String id) {
         String kgId = LogSanitizer.sanitize(knowledgeId);
         if (kgId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Knowledge ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400);
         }
         String chunkId = LogSanitizer.sanitize(id);
         if (chunkId.isEmpty()) {
-            throw new BizException(AppError.badRequest("Chunk ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.CHUNK_ID_REQUIRED, 400);
         }
         guard.requireOwnedChunkKbByKnowledge(kgId);
         guard.requireKbAccess(guard.kbIdFromKnowledgeParam(kgId));
@@ -307,10 +314,10 @@ public class ChunkController {
         try {
             ownedChunkId = chunkRead.chunkIdIfOwned(tenantId(), kgId, chunkId);
         } catch (ChunkNotFoundException e) {
-            throw new BizException(AppError.notFound("Chunk not found"));
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
         }
         if (ownedChunkId == null) {
-            throw new BizException(AppError.forbidden("No permission to access this chunk"));
+            throw BizException.of(KnowledgeCode.CHUNK_ACCESS_DENIED, 403);
         }
         return ownedChunkId;
     }
@@ -347,22 +354,23 @@ public class ChunkController {
         try {
             value = Long.parseLong(raw);
         } catch (NumberFormatException e) {
-            throw paginationError(field + ": 类型不正确");
+            throw paginationError(KnowledgeCode.DETAIL_FIELD_TYPE, field);
         }
         if (value == 0) {
             return 0;
         }
         if (value < 1) {
-            throw paginationError(field + ": 必须为正整数");
+            throw paginationError(KnowledgeCode.DETAIL_FIELD_POSITIVE, field);
         }
         if (withMax && value > 1000) {
-            throw paginationError(field + ": 必须不大于 1000");
+            throw paginationError(KnowledgeCode.DETAIL_FIELD_MAX, field, "1000");
         }
         return (int) value;
     }
 
-    private static BizException paginationError(String detail) {
-        return new BizException(AppError.badRequest("分页参数不合法").withDetails(detail));
+    private static BizException paginationError(DomainCode detailCode, Object... args) {
+        return new BizException(AppError.of(KnowledgeCode.PAGINATION_INVALID, 400)
+                .withDetails(LocalizedText.of(detailCode, args)));
     }
 
     /** BizException 的 message 已是双前缀形态，直接用（500/400 面的 message=原文）。 */

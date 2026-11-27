@@ -12,6 +12,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.GeneratedQuestion;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -223,13 +224,15 @@ class ChunkQuestionServiceTest {
         assertThatThrownBy(() -> service.upsertGeneratedQuestion(c.getId(), "", "   "))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(400);
-                    assertThat(e.appError().message()).isEqualTo("question cannot be empty");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTION_REQUIRED.code());
                 });
         // questionId 不存在
         assertThatThrownBy(() -> service.upsertGeneratedQuestion(c.getId(), "nope", "q"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(400);
-                    assertThat(e.appError().message()).isEqualTo("question not found");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTION_NOT_FOUND.code());
                 });
         // chunk 缺失：writableChunk 的 AppError 原样上抛（不再被 400 包装，
         // 消息里也不再嵌 "error code: 1003, ..." 这种内部格式串）
@@ -237,7 +240,8 @@ class ChunkQuestionServiceTest {
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
                     assertThat(e.appError().code()).isEqualTo(1003);
-                    assertThat(e.appError().message()).isEqualTo("chunk not found");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_NOT_FOUND_WRITE.code());
                 });
     }
 
@@ -264,8 +268,9 @@ class ChunkQuestionServiceTest {
         // 再删不存在的 → 报错文案原样保留
         assertThatThrownBy(() -> service.deleteGeneratedQuestion(c.getId(), "q1"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message())
-                            .isEqualTo("question with ID q1 not found in chunk " + c.getId());
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTION_NOT_IN_CHUNK.code());
+                    assertThat(e.appError().messageArgs()).containsExactly("q1", c.getId());
                 });
     }
 
@@ -278,26 +283,26 @@ class ChunkQuestionServiceTest {
         // 无 metadata
         assertThatThrownBy(() -> service.deleteGeneratedQuestion(c.getId(), "q1"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message())
-                            .isEqualTo("no generated questions found for chunk " + c.getId());
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTION_LIST_EMPTY.code());
+                    assertThat(e.appError().messageArgs()).containsExactly(c.getId());
                 });
 
-        // 嵌入模型未配置（KB 无 embedding_model_id）→
-        // "failed to get embedding model: model ID cannot be empty"
+        // 嵌入模型未配置（KB 无 embedding_model_id）→ failed to get embedding model
         jdbc.update("UPDATE chunks SET metadata = ? WHERE id = ?",
                 json("{\"generatedQuestions\":[{\"id\":\"q1\",\"question\":\"A\"}]}").toString(), c.getId());
         assertThatThrownBy(() -> service.deleteGeneratedQuestion(c.getId(), "q1"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message())
-                            .isEqualTo("failed to get embedding model: model ID cannot be empty");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTION_EMBEDDING_FAILED.code());
                 });
 
-        // 模型 ID 配了但行不存在 → "failed to get embedding model: model not found"
+        // 模型 ID 配了但行不存在 → 同一业务码（上游诊断只进日志）
         jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 'ghost' WHERE id = ?", KB);
         assertThatThrownBy(() -> service.deleteGeneratedQuestion(c.getId(), "q1"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message())
-                            .isEqualTo("failed to get embedding model: model not found");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTION_EMBEDDING_FAILED.code());
                 });
     }
 
@@ -310,32 +315,35 @@ class ChunkQuestionServiceTest {
         Chunk image = chunk(DOC, "ocr", "image_ocr");
         Chunk text = chunk(DOC, "body");
 
-        // chunk 缺失 → 400，报错文案原样
+        // chunk 缺失 → 400（legacy 1000）
         assertThatThrownBy(() -> service.regenerateChunkQuestions("missing"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message()).isEqualTo("chunk not found");
+                    assertThat(e.appError().code()).isEqualTo(1000);
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE.code());
                 });
         // 非 text 块
         assertThatThrownBy(() -> service.regenerateChunkQuestions(image.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message())
-                            .isEqualTo("questions can only be generated for text chunks");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTIONS_TEXT_CHUNK_ONLY.code());
                 });
         // 无 summary model
         assertThatThrownBy(() -> service.regenerateChunkQuestions(text.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message())
-                            .isEqualTo("summary model is required for question generation");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.SUMMARY_MODEL_REQUIRED_FOR_QUESTIONS.code());
                 });
 
         // summary model 行存在 → 真实出站（baseUrl=127.0.0.1:1
-        // 不可达）→ 失败按上游错误原文包 400（不再是占位文案）
+        // 不可达）→ 上游诊断进日志、对外稳定业务码
         model("chat-1");
         jdbc.update("UPDATE knowledge_bases SET summary_model_id = 'chat-1' WHERE id = ?", KB);
         assertThatThrownBy(() -> service.regenerateChunkQuestions(text.getId()))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().message())
-                            .isNotEqualTo("summary model is not available in this deployment");
+                    assertThat(e.appError().httpCode()).isEqualTo(500);
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.QUESTIONS_GENERATE_FAILED.code());
                 });
     }
 

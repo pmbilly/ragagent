@@ -1,5 +1,5 @@
 {
   "code": 1000,
-  "data": "pageSize: 必须为正整数",
-  "message": "分页参数不合法"
+  "data": "pageSize: must be a positive integer",
+  "message": "Invalid pagination parameters"
 }

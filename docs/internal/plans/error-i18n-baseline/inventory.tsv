@@ -339,32 +339,32 @@ app	initialization	backend/app/src/main/java/com/ragagent/initialization/service
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	141	literal	AppError.badRequest("invalid fabri text request parameters")
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	146	literal	AppError.badRequest("invalid fabri text request parameters")
 app	initialization	backend/app/src/main/java/com/ragagent/initialization/service/TextExtractionTestService.java	167	concat	AppError.internal("failed to generate fabri text: " + e.getMessage())
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	88	literal	AppError.badRequest("Knowledge ID cannot be empty")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	122	literal	AppError.badRequest("Chunk ID cannot be empty")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	129	literal	AppError.notFound("Chunk not found")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	161	literal	AppError.conflict( "Chunk was modified by another user; refresh and retry")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	166	expression	AppError.internal(errText(e))
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	179	literal	AppError.badRequest("revision must be a non-negative integer")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	186	literal	AppError.conflict( "Chunk was modified by another user; refresh and retry")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	191	expression	AppError.badRequest(errText(e))
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	203	literal	AppError.badRequest("Chunk ID is required")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	206	literal	AppError.badRequest("请求参数不合法").withDetails("question: 不能为空")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	222	literal	AppError.badRequest("Chunk ID is required")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	244	literal	AppError.badRequest("Chunk ID cannot be empty")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	248	literal	AppError.badRequest("Question ID is required")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	268	expression	AppError.internal(errText(e))
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	278	literal	AppError.badRequest("Knowledge ID cannot be empty")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	287	expression	AppError.internal(errText(e))
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	298	literal	AppError.badRequest("Knowledge ID cannot be empty")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	302	literal	AppError.badRequest("Chunk ID cannot be empty")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	310	literal	AppError.notFound("Chunk not found")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	313	literal	AppError.forbidden("No permission to access this chunk")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	365	literal	AppError.badRequest("分页参数不合法").withDetails(detail)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	147	literal	AppError.badRequest( "text is empty — paste a sample to preview chunking")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	152	of	new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TOO_LARGE.value(), "text exceeds preview limit", "limit: " + PREVIEW_MAX_CHARS, 413)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	182	of	new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TIMEOUT.value(), "chunker preview timed out", null, 504)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	186	of	new AppError(ErrorCode.INTERNAL_SERVER.value(), "chunker preview interrupted", null, 500)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	189	of	new AppError(ErrorCode.INTERNAL_SERVER.value(), "chunker preview failed", null, 500)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	92	of	KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	126	of	KnowledgeCode.CHUNK_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	133	of	KnowledgeCode.CHUNK_NOT_FOUND_READ, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	165	of	KnowledgeCode.CHUNK_REVISION_CONFLICT, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	170	of	KnowledgeCode.CHUNK_UPDATE_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	183	of	KnowledgeCode.CHUNK_REVISION_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	190	of	KnowledgeCode.CHUNK_REVISION_CONFLICT, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	195	of	KnowledgeCode.CHUNK_REVERT_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	207	of	KnowledgeCode.CHUNK_ID_MISSING, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	210	of	AppError.of(FrameworkCode.VALIDATION, 400) .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "question"))
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	227	of	KnowledgeCode.CHUNK_ID_MISSING, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	249	of	KnowledgeCode.CHUNK_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	253	of	KnowledgeCode.QUESTION_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	274	of	KnowledgeCode.CHUNK_DELETE_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	284	of	KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	294	of	KnowledgeCode.CHUNK_DELETE_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	305	of	KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	309	of	KnowledgeCode.CHUNK_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	317	of	KnowledgeCode.CHUNK_NOT_FOUND_READ, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	320	of	KnowledgeCode.CHUNK_ACCESS_DENIED, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkController.java	372	of	AppError.of(KnowledgeCode.PAGINATION_INVALID, 400) .withDetails(LocalizedText.of(detailCode, args))
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	147	of	KnowledgeCode.CHUNKER_PREVIEW_TEXT_EMPTY, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	151	of	AppError.of(KnowledgeCode.CHUNKER_PREVIEW_TOO_LARGE, 413) .withDetails("limit: " + PREVIEW_MAX_CHARS)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	181	of	KnowledgeCode.CHUNKER_PREVIEW_TIMEOUT, 504
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	184	of	KnowledgeCode.CHUNKER_PREVIEW_INTERRUPTED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java	186	of	KnowledgeCode.CHUNKER_PREVIEW_FAILED, 500
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java	109	of	KnowledgeCode.FAQ_TAG_ID_INVALID, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java	275	of	KnowledgeCode.TASK_ID_INVALID, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java	279	of	FrameworkCode.UNAUTHORIZED, 401
@@ -444,77 +444,81 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/domain/access/Faq
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/domain/access/FaqGuard.java	212	of	KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/domain/access/FaqGuard.java	252	of	KnowledgeCode.FAQ_TAG_ID_POSITIVE, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/domain/access/FaqGuard.java	282	of	KnowledgeCode.TAG_NOT_FOUND_BY_ID, 404, String.valueOf(id)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	86	literal	"knowledge base not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	102	literal	"knowledge base not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	115	literal	AppError.internal("model ID cannot be empty")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	118	literal	AppError.notFound("Model not found")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	187	literal	"record not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	222	expression	AppError.badRequest( e.getMessage() == null ? e.toString() : e.getMessage())
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	257	literal	"record not found"
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	86	of	KnowledgeCode.KB_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	102	of	KnowledgeCode.KB_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	115	of	KnowledgeCode.EMBEDDING_MODEL_ID_REQUIRED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	118	of	KnowledgeCode.MODEL_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	187	of	KnowledgeCode.RECORD_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	223	of	KnowledgeCode.EMBEDDING_GENERATION_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer.java	257	of	KnowledgeCode.RECORD_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/KnowledgeAccessService.java	50	of	KnowledgeCode.KB_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/KnowledgeAccessService.java	58	of	KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	67	literal	"Knowledge not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	80	literal	"Chunk not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	83	literal	"Chunk not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	100	literal	"knowledge base not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	104	literal	"Permission denied to access this knowledge base"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	153	literal	"must own the resource or have the required role"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	198	literal	"chunk not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	201	literal	"chunk not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	205	literal	"chunk does not belong to its knowledge base"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	219	literal	"knowledge not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	234	literal	"knowledge not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	242	literal	"knowledge does not belong to its knowledge base"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	254	literal	"knowledge not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	278	literal	"knowledge has an unfinished move; retry the move first"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	294	literal	"parent chunk does not belong to its document"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	301	literal	"child chunk does not belong to its document"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	319	literal	"workspace context unavailable"
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	68	of	KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	81	of	KnowledgeCode.CHUNK_NOT_FOUND_READ, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	84	of	KnowledgeCode.CHUNK_NOT_FOUND_READ, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	101	of	KnowledgeCode.KB_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	105	of	KnowledgeCode.KB_ACCESS_DENIED, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	154	of	KnowledgeCode.KB_OWNERSHIP_REQUIRED, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	199	of	KnowledgeCode.CHUNK_NOT_FOUND_WRITE, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	202	of	KnowledgeCode.CHUNK_NOT_FOUND_WRITE, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	206	of	KnowledgeCode.CHUNK_KB_MISMATCH, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	220	of	KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	235	of	KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	243	of	KnowledgeCode.KNOWLEDGE_KB_MISMATCH, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	255	of	KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	279	of	KnowledgeCode.MOVE_IN_PROGRESS, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	295	of	KnowledgeCode.CHUNK_PARENT_DOC_MISMATCH, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	302	of	KnowledgeCode.CHUNK_CHILD_DOC_MISMATCH, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/ChunkAccessGuard.java	320	of	KnowledgeCode.WORKSPACE_CONTEXT_UNAVAILABLE, 401
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/access/KnowledgeAccessGuard.java	74	of	KnowledgeCode.KB_OPERATE_DENIED, 403
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	222	literal	"record not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	254	literal	"resource ID cannot be empty"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	259	literal	"knowledge not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	421	literal	"workspace context unavailable"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	111	literal	"question cannot be empty"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	124	literal	"failed to read chunk metadata"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	152	literal	"question not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	159	literal	"failed to write chunk metadata"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	165	literal	"failed to persist chunk"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	171	literal	"failed to sync chunk index"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	178	literal	"question not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	194	concat	"failed to get chunk: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	202	concat	"failed to parse chunk metadata: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	205	concat	"no generated questions found for chunk " + chunkId
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	218	concat	"question with ID " + questionId + " not found in chunk " + chunkId
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	224	literal	"failed to get knowledge base: knowledge base not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	236	concat	"failed to create retrieve engine: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	245	concat	"failed to get embedding model: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	268	concat	"failed to set chunk metadata: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	273	concat	"failed to update chunk: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	287	literal	"chunk not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	290	literal	"questions can only be generated for text chunks"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	303	expression	BizException.forbidden("chunk does not belong to its knowledge document").getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	304	literal	"chunk does not belong to its knowledge document"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	307	literal	"summary model is required for question generation"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	314	expression	e.getMessage() == null ? "model not found" : e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	336	literal	"chunk not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	347	literal	"failed to persist generated questions"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	480	literal	"generate questions prompt not configured"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	515	literal	"failed to generate questions"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	98	literal	AppError.badRequest("insufficient text content for summary generation")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	100	literal	AppError.badRequest("summary model returned empty output")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	102	literal	AppError.badRequest("summary refresh superseded")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	121	literal	"record not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	125	literal	AppError.badRequest("summary model is not configured")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	155	literal	AppError.notFound("Model not found")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	158	concat	AppError.badRequest("get chat model: " + msg)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	170	concat	AppError.badRequest( "verify summary freshness: " + (e.getMessage() == null ? e.toString() : e.getMessage()))
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	259	concat	AppError.badRequest("verify summary fallback freshness: " + (staleErr.getMessage() == null ? staleErr.toString() : staleErr.getMessage()))
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	309	literal	"record not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	363	literal	AppError.badRequest("no chunks provided for summary generation")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	446	expression	AppError.badRequest( e.getMessage() == null ? e.toString() : e.getMessage())
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	577	literal	"record not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	586	literal	AppError.badRequest("summary model is not configured")
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	88	of	KnowledgeCode.CHUNK_NOT_EDITABLE, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	99	of	KnowledgeCode.CHUNK_CONTENT_EMPTY, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	102	of	KnowledgeCode.CHUNK_CONTENT_TOO_LONG, 500, String.valueOf(MAX_EDITABLE_CHUNK_LENGTH)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	224	of	KnowledgeCode.RECORD_NOT_FOUND_BAD_REQUEST, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	256	of	KnowledgeCode.RESOURCE_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	261	of	KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	281	of	KnowledgeCode.CHUNK_IMAGE_ADD_FORBIDDEN, 500, url
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkEditService.java	422	of	KnowledgeCode.WORKSPACE_CONTEXT_UNAVAILABLE, 401
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	111	of	KnowledgeCode.QUESTION_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	124	of	KnowledgeCode.CHUNK_METADATA_READ_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	152	of	KnowledgeCode.QUESTION_NOT_FOUND, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	159	of	KnowledgeCode.CHUNK_METADATA_WRITE_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	165	of	KnowledgeCode.CHUNK_PERSIST_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	171	of	KnowledgeCode.CHUNK_INDEX_SYNC_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	178	of	KnowledgeCode.QUESTION_NOT_FOUND, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	195	of	KnowledgeCode.QUESTION_CHUNK_LOAD_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	204	of	KnowledgeCode.QUESTION_METADATA_PARSE_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	207	of	KnowledgeCode.QUESTION_LIST_EMPTY, 400, chunkId
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	220	of	KnowledgeCode.QUESTION_NOT_IN_CHUNK, 400, questionId, chunkId
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	226	of	KnowledgeCode.QUESTION_KB_LOAD_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	239	of	KnowledgeCode.QUESTION_ENGINE_CREATE_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	249	of	KnowledgeCode.QUESTION_EMBEDDING_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	273	of	KnowledgeCode.QUESTION_METADATA_UPDATE_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	279	of	KnowledgeCode.QUESTION_UPDATE_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	293	of	KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	296	of	KnowledgeCode.QUESTIONS_TEXT_CHUNK_ONLY, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	309	of	KnowledgeCode.CHUNK_DOC_MISMATCH_BAD_REQUEST, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	312	of	KnowledgeCode.SUMMARY_MODEL_REQUIRED_FOR_QUESTIONS, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	320	of	KnowledgeCode.QUESTION_MODEL_UNAVAILABLE, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	342	of	KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	353	of	KnowledgeCode.QUESTIONS_PERSIST_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	486	of	KnowledgeCode.QUESTIONS_PROMPT_MISSING, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/chunk/ChunkQuestionService.java	522	of	KnowledgeCode.QUESTIONS_GENERATE_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	96	of	KnowledgeCode.SUMMARY_INSUFFICIENT_CONTENT, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	98	of	KnowledgeCode.SUMMARY_EMPTY_OUTPUT, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	100	of	KnowledgeCode.SUMMARY_REFRESH_STALE, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	119	of	KnowledgeCode.RECORD_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	123	of	KnowledgeCode.SUMMARY_MODEL_NOT_CONFIGURED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	152	of	KnowledgeCode.MODEL_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	156	of	KnowledgeCode.SUMMARY_CHAT_MODEL_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	169	of	KnowledgeCode.SUMMARY_FRESHNESS_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	258	of	KnowledgeCode.SUMMARY_FALLBACK_FRESHNESS_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	307	of	KnowledgeCode.RECORD_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	361	of	KnowledgeCode.SUMMARY_CHUNKS_EMPTY, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	446	of	KnowledgeCode.SUMMARY_MODEL_CALL_FAILED, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	449	of	KnowledgeCode.SUMMARY_GENERATION_FAILED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	579	of	KnowledgeCode.RECORD_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java	588	of	KnowledgeCode.SUMMARY_MODEL_NOT_CONFIGURED, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqDuplicateChecker.java	35	of	KnowledgeCode.FAQ_SIMILAR_EQUALS_STANDARD, 400, q
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqDuplicateChecker.java	41	of	KnowledgeCode.FAQ_SIMILAR_DUPLICATE, 400, q
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqDuplicateChecker.java	53	of	KnowledgeCode.FAQ_NEGATIVE_EQUALS_STANDARD, 400, q
@@ -603,9 +607,9 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/managemen
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeParseService.java	97	of	KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeParseService.java	104	of	KnowledgeCode.CANCEL_PARSE_FINISHED, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeParseService.java	106	of	KnowledgeCode.CANCEL_PARSE_DELETING, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeService.java	172	of	KnowledgeCode.FILE_TOO_LARGE, 400, String.valueOf(LocalStorageService.maxFileSizeMb())
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeService.java	242	of	KnowledgeCode.KNOWLEDGE_STATUS_INVALID, 400
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeService.java	288	of	KnowledgeCode.PASSAGE_INVALID, 400, String.valueOf(i + 1)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeService.java	171	of	KnowledgeCode.FILE_TOO_LARGE, 400, String.valueOf(LocalStorageService.maxFileSizeMb())
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeService.java	241	of	KnowledgeCode.KNOWLEDGE_STATUS_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeService.java	287	of	KnowledgeCode.PASSAGE_INVALID, 400, String.valueOf(i + 1)
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagBatchService.java	58	of	KnowledgeCode.TAG_BATCH_SCOPE_DENIED, 403
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagBatchService.java	62	of	KnowledgeCode.TAG_BATCH_KB_DENIED, 403, k.getId()
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagBatchService.java	93	of	KnowledgeCode.TAG_NOT_FOUND_BATCH, 400, tagId
@@ -627,12 +631,12 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/managemen
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java	445	of	KnowledgeCode.EXCLUDE_ID_INVALID, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java	457	of	KnowledgeCode.EXCLUDE_ENTRY_OUTSIDE_KB, 403
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java	463	of	KnowledgeCode.EXCLUDE_ENTRY_NOT_FOUND, 404
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/LocalStorageService.java	112	literal	AppError.internal("Failed to retrieve file") .withDetails("failed to open file: " + e.getMessage())
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/LocalStorageService.java	132	literal	AppError.internal("Failed to retrieve file") .withDetails("failed to open file: " + e.getMessage())
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/LocalStorageService.java	143	literal	AppError.internal("Failed to retrieve file") .withDetails(e.getMessage())
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/TenantFileStorage.java	157	literal	AppError.internal("Failed to retrieve file") .withDetails(detail)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/TenantFileStorage.java	184	literal	AppError.internal("Failed to retrieve file").withDetails(detail)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/KnowledgeBaseConfigCodec.java	32	concat	"chunkingConfig 解析失败：" + e.getMessage()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/LocalStorageService.java	113	of	AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500) .withDetails("failed to open file: " + e.getMessage())
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/LocalStorageService.java	133	of	AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500) .withDetails("failed to open file: " + e.getMessage())
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/LocalStorageService.java	144	of	AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500) .withDetails(e.getMessage())
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/TenantFileStorage.java	158	of	AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500) .withDetails(detail)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/storage/TenantFileStorage.java	185	of	AppError.of(KnowledgeCode.FILE_RETRIEVE_FAILED, 500) .withDetails(detail)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/KnowledgeBaseConfigCodec.java	38	of	KnowledgeCode.CHUNKER_CONFIG_INVALID, 400
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/access/KnowledgeRouteGuards.java	46	of	KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/access/KnowledgeRouteGuards.java	67	of	KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/access/KnowledgeRouteGuards.java	73	of	KnowledgeCode.KNOWLEDGE_ACCESS_DENIED, 403
@@ -645,53 +649,55 @@ app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/access/Kn
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/access/KnowledgeRouteGuards.java	155	of	FrameworkCode.UNAUTHORIZED, 401
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/access/KnowledgeRouteGuards.java	158	of	KnowledgeCode.TASK_NOT_FOUND, 404
 app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/support/access/KnowledgeRouteGuards.java	197	of	KnowledgeCode.JSON_PARAM_INVALID, 400, label
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	42	expression	message
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	58	expression	errText(e)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	61	expression	errText(e)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	124	literal	"Folder ID is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	147	literal	"Folder ID is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	169	concat	"Invalid request body: " + bindingErrors
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	177	literal	"Page slug is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	49	expression	WikiErrorMapper.appErrorText(400, "Knowledge base ID is required")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	60	literal	"Unauthorized"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	67	literal	"knowledge base not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	72	literal	"Permission denied to access this knowledge base"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	80	expression	WikiErrorMapper.appErrorText(400, "Wiki feature is not enabled for this knowledge base")
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	92	literal	"must own the resource or have the required role"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	135	literal	"Issue ID is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	141	concat	"Invalid request body: " + bindingErrors
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	147	literal	"Invalid status. Must be pending, ignored, or resolved"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	201	concat	"Invalid page_type: " + page.getPageType()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	205	concat	"Invalid status: " + page.getStatus()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	233	literal	"Page slug is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	240	literal	"Wiki page not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	264	literal	"Page slug is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	280	literal	"Wiki page not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	308	concat	"Invalid page_type: " + existing.getPageType()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	315	concat	"Invalid status: " + existing.getStatus()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	327	literal	"Wiki page not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	329	literal	"Wiki page was modified by someone else"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	354	literal	"Page slug is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	367	literal	"Wiki page not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	392	literal	"Page slug is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	399	literal	"Invalid version"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	405	literal	"Wiki page revision not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	428	literal	"Wiki page not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	451	concat	"Invalid request body: " + bindingErrors
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	458	literal	"Page slug is required"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	461	literal	"Invalid version"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	469	literal	"Wiki page or revision not found"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	471	literal	"Wiki page was modified by someone else"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	474	expression	errText(e)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	135	literal	"Invalid request body: EOF"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	145	concat	"Invalid request body: " + ToolJson.expectedObjectMessage(node)
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	152	concat	"Invalid request body: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	162	concat	"Invalid request body: " + e.getMessage()
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	115	literal	"mode must be 'overview' or 'ego'"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	120	literal	"center is required when mode=ego"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	128	literal	"depth must be a positive integer"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	142	literal	"limit must be a positive integer"
-app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	196	literal	"Search query 'q' is required"
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	40	of	WikiCode.INTERNAL_ERROR, 500
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	59	of	WikiCode.FOLDER_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	62	of	WikiCode.PAGE_NOT_FOUND_LOWER, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	65	of	WikiCode.FOLDER_CONFLICT, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiErrorMapper.java	68	of	WikiCode.FOLDER_NOT_EMPTY, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	124	of	WikiCode.FOLDER_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	147	of	WikiCode.FOLDER_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	169	of	WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java	176	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	50	of	WikiCode.KB_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	60	of	WikiCode.UNAUTHORIZED, 401
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	67	of	KnowledgeCode.KB_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	72	of	KnowledgeCode.KB_ACCESS_DENIED, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	80	of	WikiCode.NOT_ENABLED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiKbAccessGuard.java	91	of	KnowledgeCode.KB_OWNERSHIP_REQUIRED, 403
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	135	of	WikiCode.ISSUE_ID_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	141	of	WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java	146	of	WikiCode.ISSUE_STATUS_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	195	of	WikiCode.PAGE_TYPE_INVALID, 400, page.getPageType()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	198	of	WikiCode.STATUS_INVALID, 400, page.getStatus()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	225	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	232	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	256	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	272	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	300	of	WikiCode.PAGE_TYPE_INVALID, 400, existing.getPageType()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	306	of	WikiCode.STATUS_INVALID, 400, existing.getStatus()
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	317	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	319	of	WikiCode.PAGE_CONFLICT, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	343	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	356	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	381	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	388	of	WikiCode.VERSION_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	394	of	WikiCode.REVISION_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	417	of	WikiCode.PAGE_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	440	of	WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	446	of	WikiCode.SLUG_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	449	of	WikiCode.VERSION_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	457	of	WikiCode.PAGE_OR_REVISION_NOT_FOUND, 404
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	459	of	WikiCode.PAGE_CONFLICT, 409
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java	461	of	WikiCode.REVERT_CURRENT_VERSION, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	140	of	WikiCode.REQUEST_BODY_INVALID, 400, "EOF"
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	150	of	WikiCode.REQUEST_BODY_INVALID, 400, ToolJson.expectedObjectMessage(node)
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	158	of	WikiCode.REQUEST_BODY_MALFORMED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiRequestBinder.java	168	of	WikiCode.REQUEST_BODY_MALFORMED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	115	of	WikiCode.GRAPH_MODE_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	120	of	WikiCode.GRAPH_CENTER_REQUIRED, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	128	of	WikiCode.GRAPH_DEPTH_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	141	of	WikiCode.GRAPH_LIMIT_INVALID, 400
+app	knowledge	backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java	194	of	WikiCode.SEARCH_QUERY_REQUIRED, 400
 app	mcp	backend/app/src/main/java/com/ragagent/mcp/adapter/McpApprovalAdapter.java	69	expression	e.getMessage() == null ? "" : e.getMessage()
 app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpControllerSupport.java	23	literal	"Workspace ID cannot be empty"
 app	mcp	backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java	87	literal	"MCP service not found"

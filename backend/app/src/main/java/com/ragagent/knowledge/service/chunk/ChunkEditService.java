@@ -2,6 +2,7 @@ package com.ragagent.knowledge.service.chunk;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.ChunkRevision;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -84,7 +85,7 @@ public class ChunkEditService {
                                      Integer expectedRevision) {
         Chunk chunk = guard.writableChunk(chunkId);
         if (!CHUNK_TYPE_TEXT.equals(chunk.getChunkType())) {
-            throw new IllegalStateException("only text chunks can be edited");
+            throw BizException.of(KnowledgeCode.CHUNK_NOT_EDITABLE, 500);
         }
         guard.validateDocumentChunkRelations(chunk.getTenantId(), chunk);
         if (expectedRevision != null && expectedRevision != chunk.getContentRevision()) {
@@ -95,10 +96,11 @@ public class ChunkEditService {
         if (content != null) {
             newContent = ChunkSearchUtil.trimSpace(content);
             if (newContent.isEmpty()) {
-                throw new IllegalStateException("chunk content cannot be empty");
+                throw BizException.of(KnowledgeCode.CHUNK_CONTENT_EMPTY, 500);
             }
             if (newContent.getBytes(StandardCharsets.UTF_8).length > MAX_EDITABLE_CHUNK_LENGTH) {
-                throw new IllegalStateException("chunk content exceeds " + MAX_EDITABLE_CHUNK_LENGTH + " bytes");
+                throw BizException.of(KnowledgeCode.CHUNK_CONTENT_TOO_LONG, 500,
+                        String.valueOf(MAX_EDITABLE_CHUNK_LENGTH));
             }
         }
         boolean newEnabled = isEnabled != null ? isEnabled : chunk.isIsEnabled();
@@ -219,7 +221,7 @@ public class ChunkEditService {
         long tenantId = mustTenantId();
         ChunkRevision item = chunkRepository.getChunkRevision(chunkId, revision);
         if (item == null) {
-            throw BizException.badRequest("record not found");
+            throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND_BAD_REQUEST, 400);
         }
         return updateDocumentChunk(chunkId, item.getContent(), item.isEnabled(), expectedRevision);
     }
@@ -251,12 +253,12 @@ public class ChunkEditService {
      */
     public void deleteChunksByKnowledgeId(String knowledgeId) {
         if (knowledgeId == null || ChunkSearchUtil.trimSpace(knowledgeId).isEmpty()) {
-            throw BizException.badRequest("resource ID cannot be empty");
+            throw BizException.of(KnowledgeCode.RESOURCE_ID_REQUIRED, 400);
         }
         long tenantId = writeExecutionTenant();
         Knowledge row = findKnowledgeRow(tenantId, knowledgeId);
         if (row == null) {
-            throw BizException.notFound("knowledge not found");
+            throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
         ChunkAccessGuard.rejectMovingKnowledge(row);
         guard.knowledgeWriteKB(row);
@@ -276,8 +278,7 @@ public class ChunkEditService {
         Set<String> allowed = ChunkSearchUtil.imageURLsInContent(sourceContent);
         for (String url : ChunkSearchUtil.imageURLsInContent(editedContent)) {
             if (!allowed.contains(url)) {
-                throw new IllegalStateException(
-                        "adding images to an existing chunk is not supported: " + url);
+                throw BizException.of(KnowledgeCode.CHUNK_IMAGE_ADD_FORBIDDEN, 500, url);
             }
         }
     }
@@ -418,7 +419,7 @@ public class ChunkEditService {
     private static long writeExecutionTenant() {
         Long tid = TenantContext.currentTenantId();
         if (tid == null || tid == 0L) {
-            throw BizException.unauthorized("workspace context unavailable");
+            throw BizException.of(KnowledgeCode.WORKSPACE_CONTEXT_UNAVAILABLE, 401);
         }
         return tid;
     }

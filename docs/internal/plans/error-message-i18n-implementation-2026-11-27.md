@@ -661,6 +661,16 @@ npm run scan-i18n-gaps
 - 坑位：`MessageFormat` 数字千分位再次命中（标签 id 960999→960,999，改 `String.valueOf`）；金片按族重录并逐文件语义 diff（message-only，信封/码/详情形状不变）。
 - 闸门：verify **5415/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4400）· guards **55/55** · 金片签名 1366 未动 · OpenAPI 无变化。B4 记录的 4750 系误记（B0 的 5375 + B1~B5 新增 40 = 5415，已在 HANDOFF 修正）。
 
+#### B6（2026-11-27）
+
+- **KnowledgeCode 追加 65 码（0141-0205）+ 新建 WikiCode 27 码（模块 011）**：分块读写/访问守卫/编辑与回滚/生成问题/向量索引/摘要/存储/配置解析/分块预览；wiki 页面与修订/文件夹/请求体/维护/图谱统计/KB 访问。合计 92 码 × 7 语种（app 资源 304→396 键）。
+- 迁移 143 个基线创建点：`ChunkController` 21、`ChunkQuestionService` 26、`WikiPageController` 22、`ChunkController` 之外的分块访问 17、`KnowledgeSummaryService` 14、`ChunkVectorIndexer` 7、`ChunkEditService` 4、`WikiKbAccessGuard` 6、`WikiStatsController` 5、`WikiRequestBinder` 4、`WikiFolderController` 4、`WikiMaintenanceController` 3、`WikiErrorMapper` 3、`LocalStorageService` 3、`TenantFileStorage` 2、`KnowledgeBaseConfigCodec` 1、`ChunkerPreviewController` 5。knowledge 域 353 行基线 → 359 行且 **0 个非 `of`**（净 +6：编辑面 4 个 `IllegalStateException` 源头化、`WikiErrorMapper` 助手 +2、摘要上游异常收敛 +1、生成问题嵌套双抛点合一 -1）。
+- 旧码映射：2400/2401 → `KNOWLEDGE_DUPLICATE_FILE/URL`（`DuplicateKnowledgeException` 改收 `DomainCode`，`details.existingKnowledgeId` 保留）；2402/2403 → `CHUNKER_PREVIEW_TOO_LARGE/TIMEOUT`（413/504 与 details 保持）；分页 1000 → `PAGINATION_INVALID` + `DETAIL_FIELD_*` 延迟渲染；编辑面 500/1007 四码。
+- 源头化：`WikiErrorMapper.mapFolderError` 按异常类型映射、未知异常 500 稳定文案（诊断进日志）；`WikiRequestBinder` 解析失败不再回显 Jackson 正文；生成问题/摘要链路的上游 `BizException` 已带码则透传、未带码收敛为稳定码。
+- 测试与金片：新增 `KnowledgeChunkErrorI18nContractTest` 4（七语种/2402 专用码/wire 前缀）与 `WikiErrorMapperTest` 3（类型映射/透传）；金片 message-only 重录 5 个（`chunk-list-badpage/badsize`、`chunk-q-delete{,-created,-none}`），信封/码/HTTP 逐字节不变；内联断言更新 8 个测试类（服务测试改业务码钉）。
+- 闸门：verify **5422/0/0/2**（framework 196 · model-runtime 333〔跳 1〕· retrieval-engine 328〔跳 1〕· agent-engine 158 · app 4407）· guards **55/55** · inventory **TOTAL 1184 / of 529** · 前端未动。
+- pending（留档）：`KnowledgeSummaryService` 的 "model not found" 仍按模型运行时诊断串分支，待 B9 提供 Reason 后改类型映射；`SystemAdminController` settings 三处动态文案仍待 `SystemSettingService` 哨兵化。
+
 #### 顺带修正：TenantCode 模块段（2026-11-27）
 
 - B4b 的 TenantCode 74 码误用 `100102xxxx`（模块段 020，与 model-runtime 预留段冲突）；按蓝图 002 改为 `1001002xxx`（001-074），资源键同步重命名，码语义与对外映射不变。

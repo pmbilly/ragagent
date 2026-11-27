@@ -2,9 +2,9 @@ package com.ragagent.knowledge.controller;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.Tokens;
 import com.ragagent.knowledge.chunker.Chunker;
 import com.ragagent.knowledge.chunker.DocumentProfiler;
@@ -144,13 +144,12 @@ public class ChunkerPreviewController {
         String text = req.text() == null ? "" : req.text();
 
         if (text.strip().isEmpty()) {
-            throw new BizException(AppError.badRequest(
-                    "text is empty — paste a sample to preview chunking"));
+            throw BizException.of(KnowledgeCode.CHUNKER_PREVIEW_TEXT_EMPTY, 400);
         }
         // 码点计数（非 char 计）
         if (text.codePointCount(0, text.length()) > PREVIEW_MAX_CHARS) {
-            throw new BizException(new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TOO_LARGE.value(),
-                    "text exceeds preview limit", "limit: " + PREVIEW_MAX_CHARS, 413));
+            throw new BizException(AppError.of(KnowledgeCode.CHUNKER_PREVIEW_TOO_LARGE, 413)
+                    .withDetails("limit: " + PREVIEW_MAX_CHARS));
         }
         String normalized = TextNormalizer.normalizeLineEndings(text);
 
@@ -179,15 +178,12 @@ public class ChunkerPreviewController {
         try {
             outcome = future.get(PREVIEW_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
-            throw new BizException(new AppError(ErrorCode.KNOWLEDGE_PREVIEW_TIMEOUT.value(),
-                    "chunker preview timed out", null, 504));
+            throw BizException.of(KnowledgeCode.CHUNKER_PREVIEW_TIMEOUT, 504);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new BizException(new AppError(ErrorCode.INTERNAL_SERVER.value(),
-                    "chunker preview interrupted", null, 500));
+            throw BizException.of(KnowledgeCode.CHUNKER_PREVIEW_INTERRUPTED, 500);
         } catch (ExecutionException e) {
-            throw new BizException(new AppError(ErrorCode.INTERNAL_SERVER.value(),
-                    "chunker preview failed", null, 500));
+            throw BizException.of(KnowledgeCode.CHUNKER_PREVIEW_FAILED, 500);
         }
 
         List<ParsedChunk> chunks = outcome.chunks();

@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,8 @@ class ChunkAccessGuardMoveGuardTest {
         assertThatThrownBy(() -> ChunkAccessGuard.rejectMovingKnowledge(null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
-                    assertThat(e.appError().message()).isEqualTo("knowledge not found");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND.code());
                 });
     }
 
@@ -93,8 +95,8 @@ class ChunkAccessGuardMoveGuardTest {
                 knowledgeWith("{\"_knowledge_transfer\":{\"operation\":\"move\",\"phase\":\"moving\"}}")))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(409);
-                    assertThat(e.appError().message())
-                            .isEqualTo("knowledge has an unfinished move; retry the move first");
+                    assertThat(e.appError().businessCode())
+                            .isEqualTo(KnowledgeCode.MOVE_IN_PROGRESS.code());
                 });
     }
 

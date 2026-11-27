@@ -1,6 +1,5 @@
 package com.ragagent.knowledge.wiki.controller;
 
-import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.errText;
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.atoi;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.atoiOrNull;
@@ -21,6 +20,7 @@ import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.WikiConstants;
+import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageConflictException;
@@ -64,20 +64,14 @@ import org.springframework.web.bind.annotation.RestController;
  *       {@code {"current_version":N,"error":...}}（UpdatePage 的乐观锁冲突）。
  *       raw JSON map 按<b>键字母序</b>输出，用 LinkedHashMap 按字母序插入保证。</li>
  *   <li><b>裸数组</b>：ListIssues 的响应就是问题数组本身。</li>
- *   <li><b>handler 直接写的错误</b>：单键 map，形态是 {@code {"error":"..."}}，与全局错误信封
- *       {@code {"success":false,"error":{code,details,message}}} <b>不同</b>。
- *       21 个端点里除"KB 访问被拒"外全部走这一形态（见下）。</li>
- *   <li><b>守卫写的错误</b>：KB 访问拒绝走全局错误处理，形态是
- *       {@code {"success":false,"error":{...}}}。
- *       Java 侧对应 {@link com.ragagent.framework.error.BizException}，由 GlobalExceptionHandler 统一渲染。</li>
+ *   <li><b>错误形态</b>：业务失败统一抛 {@link com.ragagent.framework.error.BizException}
+ *       （业务码 + HTTP 语义），由 GlobalExceptionHandler 按请求语言渲染成统一错误外壳。
+ *       唯一保留 raw map 的错误是 UpdatePage 乐观锁冲突的
+ *       {@code {"currentVersion":N,"error":...}}（HTTP 409，键字母序）。</li>
  * </ol>
  *
- * <p><b>⚠️ 错误文案的前缀</b>：KB 校验失败写出去的错误文案带
- * {@code "error code: %d, error message: %s"} 前缀，<b>不是</b>裸消息。
- * 例：KB 未启用 wiki 时客户端收到的是
- * {@code {"error":"error code: 400, error message: Wiki feature is not enabled for this knowledge base"}}
- * 且 HTTP 状态是 <b>400</b>。Java 的 {@code BizException.getMessage()} 恰好是同一格式
- * （见 {@link com.ragagent.framework.error.BizException#BizException}），因此这里复用同一文案函数。</p>
+ * <p>错误文案按业务码 {@code code_<十位码>} 从资源取，不在控制器里拼接；
+ * 未归类的服务异常由 {@link WikiErrorMapper#internal} 收敛为稳定文案，原始诊断只进日志。</p>
  *
  * <p><b>守卫矩阵</b>（角色下限在 WebConfig 里注册）：</p>
  * <pre>
@@ -99,7 +93,7 @@ import org.springframework.web.bind.annotation.RestController;
  *       缺失时才退化为 debug 日志。</li>
  *   <li>空结果统一走 DTO/服务层既有的"空列表"归一
  *       （ListIssues / SearchPages / ListPages 的空结果）。</li>
- *   <li>请求体 JSON 语法错误用 Jackson 的消息。</li>
+ *   <li>请求体 JSON 语法错误回稳定文案，Jackson 诊断只进日志。</li>
  *   <li><b>写路径规则</b>：跨租户 creator 查不到 → 透传，org-share 的
  *       Editor 角色可写；共享 agent 分支对 Editor 不可达。同租户写仍走创建者/Admin+。</li>
  * </ul>
@@ -175,7 +169,7 @@ public class WikiPageController {
         try {
             resp = wikiService.listPages(req);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(resp);
     }
@@ -198,12 +192,10 @@ public class WikiPageController {
         page.setPageType(trimSpace(page.getPageType()));
         page.setStatus(trimSpace(page.getStatus()));
         if (!page.getPageType().isEmpty() && !WikiConstants.isValidPageType(page.getPageType())) {
-            throw BizException.badRequest(
-                    "Invalid page_type: " + page.getPageType());
+            throw BizException.of(WikiCode.PAGE_TYPE_INVALID, 400, page.getPageType());
         }
         if (!page.getStatus().isEmpty() && !WikiConstants.isValidPageStatus(page.getStatus())) {
-            throw BizException.badRequest(
-                    "Invalid status: " + page.getStatus());
+            throw BizException.of(WikiCode.STATUS_INVALID, 400, page.getStatus());
         }
 
         WikiPage created;
@@ -212,7 +204,7 @@ public class WikiPageController {
             created = WikiEditContext.callWith(WikiConstants.EDIT_SOURCE_USER,
                     () -> wikiService.createPage(page));
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
 
         activity.recordManualWikiActivity(created, "manual_create");
@@ -230,16 +222,16 @@ public class WikiPageController {
 
         String slug = getSlugParam(slugParam);
         if (slug.isEmpty()) {
-            throw BizException.badRequest("Page slug is required");
+            throw BizException.of(WikiCode.SLUG_REQUIRED, 400);
         }
 
         WikiPage page;
         try {
             page = wikiService.getPageBySlug(kbId, slug);
         } catch (WikiPageNotFoundException e) {
-            throw BizException.notFound("Wiki page not found");
+            throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(page);
     }
@@ -261,7 +253,7 @@ public class WikiPageController {
 
         String slug = getSlugParam(slugParam);
         if (slug.isEmpty()) {
-            throw BizException.badRequest("Page slug is required");
+            throw BizException.of(WikiCode.SLUG_REQUIRED, 400);
         }
 
         WikiPageUpdateRequest req = WikiRequestBinder.bind(json, rawBody, WikiPageUpdateRequest.class);
@@ -277,9 +269,9 @@ public class WikiPageController {
         try {
             existing = wikiService.getPageBySlug(kbId, slug);
         } catch (WikiPageNotFoundException e) {
-            throw BizException.notFound("Wiki page not found");
+            throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
 
         int previousVersion = existing.getVersion();
@@ -305,15 +297,13 @@ public class WikiPageController {
         if (req.pageType() != null) {
             existing.setPageType(trimSpace(req.pageType()));
             if (!WikiConstants.isValidPageType(existing.getPageType())) {
-                throw BizException.badRequest(
-                        "Invalid page_type: " + existing.getPageType());
+                throw BizException.of(WikiCode.PAGE_TYPE_INVALID, 400, existing.getPageType());
             }
         }
         if (req.status() != null) {
             existing.setStatus(trimSpace(req.status()));
             if (!WikiConstants.isValidPageStatus(existing.getStatus())) {
-                throw BizException.badRequest(
-                        "Invalid status: " + existing.getStatus());
+                throw BizException.of(WikiCode.STATUS_INVALID, 400, existing.getStatus());
             }
         }
         if (req.aliases() != null) {
@@ -324,12 +314,11 @@ public class WikiPageController {
         try {
             updated = wikiService.updatePage(existing);
         } catch (WikiPageNotFoundException e) {
-            throw BizException.notFound("Wiki page not found");
+            throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (WikiPageConflictException e) {
-            throw BizException.conflict(
-                    "Wiki page was modified by someone else");
+            throw BizException.of(WikiCode.PAGE_CONFLICT, 409);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
 
         if (updated.getVersion() != previousVersion) {
@@ -351,7 +340,7 @@ public class WikiPageController {
 
         String slug = getSlugParam(slugParam);
         if (slug.isEmpty()) {
-            throw BizException.badRequest("Page slug is required");
+            throw BizException.of(WikiCode.SLUG_REQUIRED, 400);
         }
 
         WikiPage page = null;
@@ -364,9 +353,9 @@ public class WikiPageController {
         try {
             wikiService.deletePage(kbId, slug);
         } catch (WikiPageNotFoundException e) {
-            throw BizException.notFound("Wiki page not found");
+            throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
 
         activity.recordManualWikiActivity(page, "manual_delete");
@@ -389,22 +378,22 @@ public class WikiPageController {
 
         String slug = getSlugParam(slugParam);
         if (slug.isEmpty()) {
-            throw BizException.badRequest("Page slug is required");
+            throw BizException.of(WikiCode.SLUG_REQUIRED, 400);
         }
 
         String rawVersion = request.getParameter("version");
         if (rawVersion != null && !rawVersion.isEmpty()) {
             Integer version = atoiOrNull(rawVersion);
             if (version == null || version < 1) {
-                throw BizException.badRequest("Invalid version");
+                throw BizException.of(WikiCode.VERSION_INVALID, 400);
             }
             WikiPageRevision rev;
             try {
                 rev = wikiService.getRevision(kbId, slug, version);
             } catch (WikiPageNotFoundException e) {
-                throw BizException.notFound("Wiki page revision not found");
+                throw BizException.of(WikiCode.REVISION_NOT_FOUND, 404);
             } catch (RuntimeException e) {
-                throw internal(errText(e));
+                throw internal(e);
             }
             return ResponseEntity.ok(rev);
         }
@@ -425,9 +414,9 @@ public class WikiPageController {
         try {
             resp = wikiService.listRevisions(kbId, slug, limit, offset);
         } catch (WikiPageNotFoundException e) {
-            throw BizException.notFound("Wiki page not found");
+            throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
         return ResponseEntity.ok(resp);
     }
@@ -448,17 +437,16 @@ public class WikiPageController {
         JsonNode node = WikiRequestBinder.readJsonBody(json, rawBody);
         String bindingErrors = requiredFieldErrors(node, "Slug", "Version");
         if (bindingErrors != null) {
-            throw BizException.badRequest(
-                    "Invalid request body: " + bindingErrors);
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors);
         }
         WikiPageRevertRequest req = WikiRequestBinder.toType(json, node, WikiPageRevertRequest.class);
 
         String slug = trimSpace(req.slug());
         if (slug.isEmpty()) {
-            throw BizException.badRequest("Page slug is required");
+            throw BizException.of(WikiCode.SLUG_REQUIRED, 400);
         }
         if (req.version() < 1) {
-            throw BizException.badRequest("Invalid version");
+            throw BizException.of(WikiCode.VERSION_INVALID, 400);
         }
 
         WikiPage updated;
@@ -466,14 +454,13 @@ public class WikiPageController {
             // 回滚编辑以"revert"来源归属这次编辑
             updated = wikiService.revertPageToVersion(kbId, slug, req.version());
         } catch (WikiPageNotFoundException e) {
-            throw BizException.notFound("Wiki page or revision not found");
+            throw BizException.of(WikiCode.PAGE_OR_REVISION_NOT_FOUND, 404);
         } catch (WikiPageConflictException e) {
-            throw BizException.conflict(
-                    "Wiki page was modified by someone else");
+            throw BizException.of(WikiCode.PAGE_CONFLICT, 409);
         } catch (WikiRevertToCurrentVersionException e) {
-            throw BizException.badRequest(errText(e));
+            throw BizException.of(WikiCode.REVERT_CURRENT_VERSION, 400);
         } catch (RuntimeException e) {
-            throw internal(errText(e));
+            throw internal(e);
         }
 
         activity.recordManualWikiActivity(updated, "revert");

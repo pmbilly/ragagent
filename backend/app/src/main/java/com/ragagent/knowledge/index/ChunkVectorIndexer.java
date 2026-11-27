@@ -2,12 +2,12 @@ package com.ragagent.knowledge.index;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.DocumentChunkMetadata;
 import com.ragagent.knowledge.api.GeneratedQuestion;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.config.BatchEmbedProperties;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -83,7 +83,7 @@ public class ChunkVectorIndexer {
     public void updateChunkVector(String kbId, List<Chunk> chunks) {
         KnowledgeBase kb = findKbRow(kbId);
         if (kb == null) {
-            throw BizException.notFound("knowledge base not found");
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         if (!needsEmbeddingServiceLayer(kb)) {
             return;
@@ -99,7 +99,7 @@ public class ChunkVectorIndexer {
     public void assertIndexable(String kbId) {
         KnowledgeBase kb = findKbRow(kbId);
         if (kb == null) {
-            throw BizException.notFound("knowledge base not found");
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         if (!needsEmbeddingServiceLayer(kb)) {
             return;
@@ -112,10 +112,10 @@ public class ChunkVectorIndexer {
         // handler 包 1007 internal 原文；契约样例 kg-image-update/again/mismatch 钉住）
         String modelId = kb.getEmbeddingModelId() == null ? "" : kb.getEmbeddingModelId();
         if (modelId.isEmpty()) {
-            throw new BizException(AppError.internal("model ID cannot be empty"));
+            throw BizException.of(KnowledgeCode.EMBEDDING_MODEL_ID_REQUIRED, 500);
         }
         return modelCatalog.findModelOrEmpty(modelId)
-                .orElseThrow(() -> new BizException(AppError.notFound("Model not found")));
+                .orElseThrow(() -> BizException.of(KnowledgeCode.MODEL_NOT_FOUND, 404));
     }
 
     /**
@@ -184,7 +184,7 @@ public class ChunkVectorIndexer {
             if (knowledge == null) {
                 knowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
                 if (knowledge == null) {
-                    throw BizException.notFound("record not found");
+                    throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
                 }
                 knowledgeCache.put(chunk.getKnowledgeId(), knowledge);
             }
@@ -219,8 +219,8 @@ public class ChunkVectorIndexer {
             try {
                 vectors = runtimeEmbedder.batchEmbed(texts);
             } catch (Exception e) {
-                throw new BizException(AppError.badRequest(
-                        e.getMessage() == null ? e.toString() : e.getMessage()));
+                log.warn("Failed to generate embeddings", e);
+                throw BizException.of(KnowledgeCode.EMBEDDING_GENERATION_FAILED, 400);
             }
             vectorStore.saveIndexRows(batchRows, vectors);
         }
@@ -254,7 +254,7 @@ public class ChunkVectorIndexer {
             if (knowledge == null) {
                 knowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
                 if (knowledge == null) {
-                    throw BizException.notFound("record not found");
+                    throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
                 }
                 knowledgeCache.put(chunk.getKnowledgeId(), knowledge);
             }

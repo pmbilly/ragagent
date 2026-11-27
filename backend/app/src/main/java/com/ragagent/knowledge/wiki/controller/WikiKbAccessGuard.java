@@ -4,8 +4,10 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
+import com.ragagent.knowledge.wiki.api.WikiCode;
 import java.util.List;
 
 /**
@@ -38,16 +40,14 @@ final class WikiKbAccessGuard {
      *       不放大权限。</li>
      *   <li>写路径：创建者本人或 Admin+，否则 <b>403</b> "must own the resource or have the required role"
      *       （文案与 {@code KnowledgeBaseController} 的所有权检查一致）。</li>
-     *   <li>KB 未启用 wiki → <b>400</b> 且是 handler 直写的
-     *       {@code {"error":"error code: 400, error message: Wiki feature is not enabled for this knowledge base"}}。</li>
+     *   <li>KB 未启用 wiki → <b>400</b>，文案按请求语言渲染（{@code WikiCode.NOT_ENABLED}）。</li>
      * </ol>
      *
      * @param write 该端点是否属于写一侧
      */
     KnowledgeBaseView requireWikiKB(String kbId, boolean write) {
         if (kbId == null || kbId.isEmpty()) {
-            throw BizException.badRequest(
-                    WikiErrorMapper.appErrorText(400, "Knowledge base ID is required"));
+            throw BizException.of(WikiCode.KB_ID_REQUIRED, 400);
         }
 
         // API-Key 数据面 KB 白名单（在 KB 查找之前）：
@@ -57,19 +57,19 @@ final class WikiKbAccessGuard {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             // caller 租户为 0 → 401（同样在 KB 查找之前）。
-            throw BizException.unauthorized("Unauthorized");
+            throw BizException.of(WikiCode.UNAUTHORIZED, 401);
         }
 
         // 必须先按 id 找到（查询不带空间过滤），
         // 才能把"库里没有"（404）与"不是你的"（403）区分开。
         KnowledgeBaseView kb = kbLookup.knowledgeBaseById(kbId);
         if (kb == null) {
-            throw BizException.notFound("knowledge base not found");
+            throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
 
         if (!tenantId.equals(kb.getTenantId())) {
             // 跨租户访问一律拒绝（本仓不实现 org-share / shared-agent 授予链）
-            throw BizException.forbidden("Permission denied to access this knowledge base");
+            throw BizException.of(KnowledgeCode.KB_ACCESS_DENIED, 403);
         }
 
         if (write) {
@@ -77,8 +77,7 @@ final class WikiKbAccessGuard {
         }
 
         if (!kb.isWikiEnabled()) {
-            throw BizException.badRequest(
-                    WikiErrorMapper.appErrorText(400, "Wiki feature is not enabled for this knowledge base"));
+            throw BizException.of(WikiCode.NOT_ENABLED, 400);
         }
         return kb;
     }
@@ -89,7 +88,7 @@ final class WikiKbAccessGuard {
         String uid = TenantContext.currentUserId();
         boolean admin = TenantRole.fromString(role).hasPermission(TenantRole.ADMIN);
         if (!admin && (kb.getCreatorId().isEmpty() || !kb.getCreatorId().equals(uid))) {
-            throw BizException.forbidden("must own the resource or have the required role");
+            throw BizException.of(KnowledgeCode.KB_OWNERSHIP_REQUIRED, 403);
         }
     }
 }

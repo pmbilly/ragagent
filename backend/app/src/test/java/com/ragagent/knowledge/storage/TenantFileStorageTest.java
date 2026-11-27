@@ -13,6 +13,7 @@ import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.storage.adapter.ProviderFileStoreAdapter;
 import com.ragagent.storage.api.ProviderFileStorePort;
 import com.ragagent.storage.fileserve.StorageFileResolver;
@@ -152,8 +153,8 @@ class TenantFileStorageTest {
         BizException err =
                 assertThrows(BizException.class,
                         () -> storage.readChecked(11L, "cos://bk/ap-guangzhou/a/b.png"));
-        assertTrue(String.valueOf(err.getMessage()).contains("Failed to retrieve file"),
-                String.valueOf(err.getMessage()));
+        assertEquals(KnowledgeCode.FILE_RETRIEVE_FAILED.code(), err.appError().businessCode());
+        assertNotNull(err.appError().details());
         // 删除是 best-effort：不抛
         storage.delete(11L, "k-4", "cos://bk/ap-guangzhou/a/b.png");
     }

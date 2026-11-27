@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.http.UrlBytesFetcher;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
@@ -176,8 +175,8 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
         // 重复文件检查
         Knowledge dup = knowledgeRepository.findDuplicateByHash(kbId, hash);
         if (dup != null) {
-            throw new DuplicateKnowledgeException(KnowledgeRowViews.rowView(dup), ErrorCode.KNOWLEDGE_DUPLICATE_FILE,
-                    "文件已存在（相同内容）");
+            throw new DuplicateKnowledgeException(KnowledgeRowViews.rowView(dup),
+                    KnowledgeCode.KNOWLEDGE_DUPLICATE_FILE);
         }
         // 前端把「目标目录」编码进 fileName（如 "2026/合同/a.pdf"，拖拽上传目录同理）；
         // 不拆会退化成「标题带目录前缀、目录本身不存在」——文件夹树按 folder_path 聚合。
@@ -211,8 +210,8 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
         String hash = LocalStorageService.md5Hex(content);
         Knowledge dup = knowledgeRepository.findDuplicateBySource(kbId, url);
         if (dup != null) {
-            throw new DuplicateKnowledgeException(KnowledgeRowViews.rowView(dup), ErrorCode.KNOWLEDGE_DUPLICATE_URL,
-                    "URL 已存在");
+            throw new DuplicateKnowledgeException(KnowledgeRowViews.rowView(dup),
+                    KnowledgeCode.KNOWLEDGE_DUPLICATE_URL);
         }
         String fname = fileName != null && !fileName.isEmpty() ? fileName : KnowledgePaths.extractFileNameFromUrl(url);
         String resolvedType = UrlFileTypes.resolve(fileType, fname, fetched.contentType());

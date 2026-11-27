@@ -2,7 +2,7 @@ package com.ragagent.knowledge.api.error;
 
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
+import com.ragagent.framework.error.DomainCode;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 
 /**
@@ -23,10 +23,9 @@ import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 public class DuplicateKnowledgeException extends BizException {
     private final KnowledgeRowView existing;
 
-    public DuplicateKnowledgeException(KnowledgeRowView existing, ErrorCode code, String message) {
-        super(new AppError(code.value(), message, null, 409)
-                .withDetails(existing == null ? null
-                        : new DuplicateKnowledgeDetails(existing.getId())));
+    public DuplicateKnowledgeException(KnowledgeRowView existing, DomainCode code) {
+        super(AppError.of(code, 409).withDetails(existing == null ? null
+                : new DuplicateKnowledgeDetails(existing.getId())));
         this.existing = existing;
     }
 

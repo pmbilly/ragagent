@@ -309,7 +309,151 @@ public enum KnowledgeCode implements DomainCode {
     /** 400 {0}: must not be greater than {1} */
     DETAIL_FIELD_MAX(1001010130, 400, 1010),
     /** 400 {0}: must not be empty */
-    DETAIL_FIELD_REQUIRED(1001010131, 400, 1000);
+    DETAIL_FIELD_REQUIRED(1001010131, 400, 1000),
+
+    // ── 分块读写与访问 ──
+    /** 404 Chunk not found（读面与 URL 归属校验） */
+    CHUNK_NOT_FOUND_READ(1001010141, 404, 1003),
+    /** 404 chunk not found（写路径守卫） */
+    CHUNK_NOT_FOUND_WRITE(1001010142, 404, 1003),
+    /** 400 chunk not found（生成问题重生面按 400 抛出） */
+    CHUNK_NOT_FOUND_REGENERATE(1001010143, 400, 1000),
+    /** 409 Chunk was modified by another user; refresh and retry */
+    CHUNK_REVISION_CONFLICT(1001010144, 409, 1005),
+    /** 500 failed to update chunk */
+    CHUNK_UPDATE_FAILED(1001010145, 500, 1007),
+    /** 400 revision must be a non-negative integer */
+    CHUNK_REVISION_INVALID(1001010146, 400, 1000),
+    /** 400 failed to revert chunk */
+    CHUNK_REVERT_FAILED(1001010147, 400, 1000),
+    /** 400 Chunk ID is required */
+    CHUNK_ID_MISSING(1001010148, 400, 1000),
+    /** 400 Question ID is required */
+    QUESTION_ID_REQUIRED(1001010149, 400, 1000),
+    /** 500 failed to delete chunk */
+    CHUNK_DELETE_FAILED(1001010150, 500, 1007),
+    /** 403 No permission to access this chunk */
+    CHUNK_ACCESS_DENIED(1001010151, 403, 1002),
+    /** 403 chunk does not belong to its knowledge base */
+    CHUNK_KB_MISMATCH(1001010152, 403, 1002),
+    /** 403 parent chunk does not belong to its document */
+    CHUNK_PARENT_DOC_MISMATCH(1001010153, 403, 1002),
+    /** 403 child chunk does not belong to its document */
+    CHUNK_CHILD_DOC_MISMATCH(1001010154, 403, 1002),
+    /** 401 workspace context unavailable */
+    WORKSPACE_CONTEXT_UNAVAILABLE(1001010155, 401, 1001),
+    /** 400 record not found（回滚修订按 400 抛出） */
+    RECORD_NOT_FOUND_BAD_REQUEST(1001010156, 400, 1000),
+
+    // ── 生成问题 ──
+    /** 400 question cannot be empty */
+    QUESTION_REQUIRED(1001010157, 400, 1000),
+    /** 500 failed to read chunk metadata */
+    CHUNK_METADATA_READ_FAILED(1001010158, 500, 1007),
+    /** 400 question not found */
+    QUESTION_NOT_FOUND(1001010159, 400, 1000),
+    /** 500 failed to write chunk metadata */
+    CHUNK_METADATA_WRITE_FAILED(1001010160, 500, 1007),
+    /** 500 failed to persist chunk */
+    CHUNK_PERSIST_FAILED(1001010161, 500, 1007),
+    /** 500 failed to sync chunk index */
+    CHUNK_INDEX_SYNC_FAILED(1001010162, 500, 1007),
+    /** 400 failed to get chunk */
+    QUESTION_CHUNK_LOAD_FAILED(1001010163, 400, 1000),
+    /** 400 failed to parse chunk metadata */
+    QUESTION_METADATA_PARSE_FAILED(1001010164, 400, 1000),
+    /** 400 no generated questions found for chunk {0} */
+    QUESTION_LIST_EMPTY(1001010165, 400, 1000),
+    /** 400 question with ID {0} not found in chunk {1} */
+    QUESTION_NOT_IN_CHUNK(1001010166, 400, 1000),
+    /** 400 failed to get knowledge base */
+    QUESTION_KB_LOAD_FAILED(1001010167, 400, 1000),
+    /** 400 failed to create retrieve engine */
+    QUESTION_ENGINE_CREATE_FAILED(1001010168, 400, 1000),
+    /** 400 failed to get embedding model */
+    QUESTION_EMBEDDING_FAILED(1001010169, 400, 1000),
+    /** 400 failed to set chunk metadata */
+    QUESTION_METADATA_UPDATE_FAILED(1001010170, 400, 1000),
+    /** 400 failed to update chunk（删除生成问题面） */
+    QUESTION_UPDATE_FAILED(1001010171, 400, 1000),
+    /** 400 questions can only be generated for text chunks */
+    QUESTIONS_TEXT_CHUNK_ONLY(1001010172, 400, 1000),
+    /** 400 chunk does not belong to its knowledge document（生成问题重生面） */
+    CHUNK_DOC_MISMATCH_BAD_REQUEST(1001010173, 400, 1000),
+    /** 400 summary model is required for question generation */
+    SUMMARY_MODEL_REQUIRED_FOR_QUESTIONS(1001010174, 400, 1000),
+    /** 400 model not found（生成问题模型解析失败） */
+    QUESTION_MODEL_UNAVAILABLE(1001010175, 400, 1000),
+    /** 500 failed to persist generated questions */
+    QUESTIONS_PERSIST_FAILED(1001010176, 500, 1007),
+    /** 400 generate questions prompt not configured */
+    QUESTIONS_PROMPT_MISSING(1001010177, 400, 1000),
+    /** 500 failed to generate questions */
+    QUESTIONS_GENERATE_FAILED(1001010178, 500, 1007),
+
+    // ── 索引 ──
+    /** 500 model ID cannot be empty */
+    EMBEDDING_MODEL_ID_REQUIRED(1001010179, 500, 1007),
+    /** 404 Model not found */
+    MODEL_NOT_FOUND(1001010180, 404, 1003),
+    /** 400 failed to generate embeddings */
+    EMBEDDING_GENERATION_FAILED(1001010181, 400, 1000),
+
+    // ── 摘要 ──
+    /** 400 insufficient text content for summary generation */
+    SUMMARY_INSUFFICIENT_CONTENT(1001010182, 400, 1000),
+    /** 400 summary model returned empty output */
+    SUMMARY_EMPTY_OUTPUT(1001010183, 400, 1000),
+    /** 400 summary refresh superseded */
+    SUMMARY_REFRESH_STALE(1001010184, 400, 1000),
+    /** 400 summary model is not configured */
+    SUMMARY_MODEL_NOT_CONFIGURED(1001010185, 400, 1000),
+    /** 400 failed to get chat model */
+    SUMMARY_CHAT_MODEL_FAILED(1001010186, 400, 1000),
+    /** 400 failed to verify summary freshness */
+    SUMMARY_FRESHNESS_FAILED(1001010187, 400, 1000),
+    /** 400 failed to verify summary fallback freshness */
+    SUMMARY_FALLBACK_FRESHNESS_FAILED(1001010188, 400, 1000),
+    /** 400 no chunks provided for summary generation */
+    SUMMARY_CHUNKS_EMPTY(1001010189, 400, 1000),
+    /** 400 failed to generate summary */
+    SUMMARY_GENERATION_FAILED(1001010190, 400, 1000),
+
+    // ── 分块编辑（500 面） ──
+    /** 500 chunk content cannot be empty */
+    CHUNK_CONTENT_EMPTY(1001010191, 500, 1007),
+    /** 500 only text chunks can be edited */
+    CHUNK_NOT_EDITABLE(1001010192, 500, 1007),
+    /** 500 chunk content exceeds {0} bytes */
+    CHUNK_CONTENT_TOO_LONG(1001010193, 500, 1007),
+    /** 500 adding images to an existing chunk is not supported: {0} */
+    CHUNK_IMAGE_ADD_FORBIDDEN(1001010194, 500, 1007),
+
+    // ── 存储与配置解析 ──
+    /** 500 Failed to retrieve file */
+    FILE_RETRIEVE_FAILED(1001010195, 500, 1007),
+    /** 400 invalid chunkingConfig */
+    CHUNKER_CONFIG_INVALID(1001010196, 400, 1000),
+
+    // ── 分块预览 ──
+    /** 400 text is empty — paste a sample to preview chunking */
+    CHUNKER_PREVIEW_TEXT_EMPTY(1001010197, 400, 1000),
+    /** 413 text exceeds preview limit */
+    CHUNKER_PREVIEW_TOO_LARGE(1001010198, 413, 2402),
+    /** 504 chunker preview timed out */
+    CHUNKER_PREVIEW_TIMEOUT(1001010199, 504, 2403),
+    /** 500 chunker preview interrupted */
+    CHUNKER_PREVIEW_INTERRUPTED(1001010200, 500, 1007),
+    /** 500 chunker preview failed */
+    CHUNKER_PREVIEW_FAILED(1001010201, 500, 1007),
+    /** 400 invalid pagination parameters */
+    PAGINATION_INVALID(1001010202, 400, 1000),
+    /** 500 summary model call failed */
+    SUMMARY_MODEL_CALL_FAILED(1001010203, 500, 1007),
+    /** 409 file already exists (same content)；details 带 existingKnowledgeId */
+    KNOWLEDGE_DUPLICATE_FILE(1001010204, 409, 2400),
+    /** 409 URL already exists；details 带 existingKnowledgeId */
+    KNOWLEDGE_DUPLICATE_URL(1001010205, 409, 2401);
 
     private final int code;
     private final int httpStatus;

@@ -3,10 +3,10 @@ package com.ragagent.knowledge.service.enrichment;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.AgentPromptPlaceholders;
 import com.ragagent.framework.config.ConversationProperties;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.RequestLanguages;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.WikiImageMarkup;
 import com.ragagent.knowledge.api.projection.ChunkProjectionAdapter;
 import com.ragagent.knowledge.domain.Chunk;
@@ -89,17 +89,15 @@ public class KnowledgeSummaryService {
     private static final String SUMMARY_FAILED = "failed";
 
     /**
-     * 三个哨兵错误（内容不足 / 空输出 /
-     * ErrSummaryRefreshStale）：非 AppError → handler 包 {@code NewBadRequestError(err.Error())}
-     * → 400 信封 + 原文案（既有 契约样例锁定 "summary model is not configured" 同款形态）。
-     * 用实例身份（==）判别，避免文案比较。
+     * 三个哨兵错误（内容不足 / 空输出 / 刷新已被取代）：按实例身份（==）判别，
+     * 不做文案比较；HTTP 400 与对外响应码由业务码映射给出。
      */
     private static final BizException ERR_INSUFFICIENT_SUMMARY_CONTENT =
-            new BizException(AppError.badRequest("insufficient text content for summary generation"));
+            BizException.of(KnowledgeCode.SUMMARY_INSUFFICIENT_CONTENT, 400);
     private static final BizException ERR_EMPTY_SUMMARY_OUTPUT =
-            new BizException(AppError.badRequest("summary model returned empty output"));
+            BizException.of(KnowledgeCode.SUMMARY_EMPTY_OUTPUT, 400);
     private static final BizException ERR_SUMMARY_REFRESH_STALE =
-            new BizException(AppError.badRequest("summary refresh superseded"));
+            BizException.of(KnowledgeCode.SUMMARY_REFRESH_STALE, 400);
 
     private static final int SUMMARY_FALLBACK_MAX_RUNES = 500;
     private static final int IMAGE_DOMINATED_TEXT_THRESHOLD = 200;
@@ -118,11 +116,11 @@ public class KnowledgeSummaryService {
     private Knowledge doRegenerateKnowledgeSummary(String id, boolean willRetry) {
         Knowledge knowledge = knowledgeRepository.findById(id);
         if (knowledge == null) {
-            throw BizException.notFound("record not found");
+            throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
         }
         KnowledgeBase kb = access.requireKb(knowledge.getKnowledgeBaseId());
         if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
-            throw new BizException(AppError.badRequest("summary model is not configured"));
+            throw BizException.of(KnowledgeCode.SUMMARY_MODEL_NOT_CONFIGURED, 400);
         }
         List<Chunk> allChunks = chunkRepo.listChunksByKnowledgeId(id);
         List<Chunk> textChunks = new ArrayList<>();
@@ -148,14 +146,14 @@ public class KnowledgeSummaryService {
             chatModel = modelRuntimeAssembler.getChatModel(kb.getSummaryModelId());
         } catch (RuntimeException e) {
             String msg = e.getMessage() == null ? e.toString() : e.getMessage();
-            // 模型解析失败文案保持原文（下游按异常类型分支）
-            // 解出内层 AppError（404 "Model not found"）透传、其余包 "get chat model: " 前缀
+            // 模型运行时当前以固定诊断串表达"模型行不存在"；待其提供稳定 Reason 后改按类型分支
             if ("model not found".equals(msg)) {
                 throw failGeneration(knowledge, textChunks, metadataVersion, willRetry,
-                        new BizException(AppError.notFound("Model not found")));
+                        BizException.of(KnowledgeCode.MODEL_NOT_FOUND, 404));
             }
+            log.warn("Failed to get summary chat model", e);
             throw failGeneration(knowledge, textChunks, metadataVersion, willRetry,
-                    new BizException(AppError.badRequest("get chat model: " + msg)));
+                    BizException.of(KnowledgeCode.SUMMARY_CHAT_MODEL_FAILED, 400));
         }
         String summary;
         try {
@@ -167,8 +165,8 @@ public class KnowledgeSummaryService {
         try {
             stale = summarySourceChanged(knowledge.getTenantId(), id, metadataVersion, textChunks);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.badRequest(
-                    "verify summary freshness: " + (e.getMessage() == null ? e.toString() : e.getMessage())));
+            log.warn("Failed to verify summary freshness", e);
+            throw BizException.of(KnowledgeCode.SUMMARY_FRESHNESS_FAILED, 400);
         }
         if (stale) {
             log.info("Discarding stale summary refresh for knowledge {}", id);
@@ -256,8 +254,8 @@ public class KnowledgeSummaryService {
             } catch (RuntimeException ignored) {
                 // 尽力写：失败仅告警
             }
-            return new BizException(AppError.badRequest("verify summary fallback freshness: "
-                    + (staleErr.getMessage() == null ? staleErr.toString() : staleErr.getMessage())));
+            log.warn("Failed to verify summary fallback freshness", staleErr);
+            return BizException.of(KnowledgeCode.SUMMARY_FALLBACK_FRESHNESS_FAILED, 400);
         }
         if (stale) {
             return ERR_SUMMARY_REFRESH_STALE;
@@ -306,7 +304,7 @@ public class KnowledgeSummaryService {
                                          String metadataVersion, List<Chunk> sourceChunks) {
         Knowledge latest = knowledgeRepository.findById(knowledgeId);
         if (latest == null) {
-            throw BizException.notFound("record not found");
+            throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
         }
         if (!customMetadataVersion(latest).equals(metadataVersion)) {
             return true;
@@ -360,7 +358,7 @@ public class KnowledgeSummaryService {
      */
     private String getSummary(LlmChatClient summaryModel, Knowledge knowledge, List<Chunk> chunks) {
         if (chunks.isEmpty()) {
-            throw new BizException(AppError.badRequest("no chunks provided for summary generation"));
+            throw BizException.of(KnowledgeCode.SUMMARY_CHUNKS_EMPTY, 400);
         }
         int maxInputChars = conversationProps.getSummaryMaxInputChars();
         if (maxInputChars <= 0) {
@@ -441,10 +439,14 @@ public class KnowledgeSummaryService {
                     List.of(ChatMessage.system(summaryPrompt), ChatMessage.user(contentWithMetadata)),
                     options);
         } catch (BizException e) {
-            throw e;
+            if (e.hasBusinessCode()) {
+                throw e;
+            }
+            log.warn("Summary model call failed", e);
+            throw BizException.of(KnowledgeCode.SUMMARY_MODEL_CALL_FAILED, 500);
         } catch (RuntimeException e) {
-            throw new BizException(AppError.badRequest(
-                    e.getMessage() == null ? e.toString() : e.getMessage()));
+            log.warn("Failed to generate summary", e);
+            throw BizException.of(KnowledgeCode.SUMMARY_GENERATION_FAILED, 400);
         }
         return validateSummaryOutput(response);
     }
@@ -574,7 +576,7 @@ public class KnowledgeSummaryService {
     public void requestKnowledgeSummaryRefresh(String id) {
         Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
-            throw BizException.notFound("record not found");
+            throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
         }
         String status = k.getSummaryStatus() == null ? "" : k.getSummaryStatus();
         if (status.isEmpty() || SUMMARY_NONE.equals(status)) {
@@ -583,7 +585,7 @@ public class KnowledgeSummaryService {
         KnowledgeBase kb = access.requireKb(k.getKnowledgeBaseId());
         if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
             markSummaryFailed(k.getId());
-            throw new BizException(AppError.badRequest("summary model is not configured"));
+            throw BizException.of(KnowledgeCode.SUMMARY_MODEL_NOT_CONFIGURED, 400);
         }
         // pending 必须先落库
         knowledgeRepository.setSummaryStatus(k.getId(), SUMMARY_PENDING);

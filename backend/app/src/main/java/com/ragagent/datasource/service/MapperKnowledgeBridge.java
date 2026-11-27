@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.http.UrlBytesFetcher;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.DatabaseDialects;
 import com.ragagent.framework.security.SsrfGuard;
+import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeParseStatus;
@@ -196,9 +196,7 @@ public class MapperKnowledgeBridge implements KnowledgeBridge {
         // 重复检测：同库同哈希同类型即重复
         KnowledgeRowView dup = knowledgeCatalog.findKnowledgeByHash(kb.getId(), hash, fileType);
         if (dup != null) {
-            throw new DuplicateKnowledgeException(
-                    dup, ErrorCode.KNOWLEDGE_DUPLICATE_FILE,
-                    "文件已存在（相同内容）");
+            throw new DuplicateKnowledgeException(dup, KnowledgeCode.KNOWLEDGE_DUPLICATE_FILE);
         }
 
         KnowledgeRowView k = newKnowledge(tenantId, kb, rowTitle, fileType, channel);
