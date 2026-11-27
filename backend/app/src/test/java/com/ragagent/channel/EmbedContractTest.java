@@ -445,6 +445,27 @@ class EmbedContractTest {
     }
 
     /** 回显指定渠道的 SSO 密钥明文（owner 上下文）。 */
+    /** 过滤器直写错误按请求语言渲染（中文头 / 无头默认英文），形态仍是单键 error。 */
+    @Test
+    void filterErrorsRenderRequestLocale() throws Exception {
+        MvcResult zh = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/v1/embed/unknown-channel/config")
+                .header("Accept-Language", "zh-CN")).andReturn();
+        assertEquals(401, zh.getResponse().getStatus(), raw(zh));
+        assertEquals("需要 embed 发布令牌", errorField(zh), raw(zh));
+
+        MvcResult en = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/v1/embed/unknown-channel/config")).andReturn();
+        assertEquals(401, en.getResponse().getStatus(), raw(en));
+        assertEquals("embed publish token is required", errorField(en), raw(en));
+    }
+
+    private static String errorField(MvcResult r) throws Exception {
+        return new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+                .path("error").asText();
+    }
+
     private String ssoSecret(String channelId) throws Exception {
         MvcResult r = mockMvc.perform(post("/api/v1/embed-channels/" + channelId
                 + "/reveal-sso-secret", owner, null)).andReturn();

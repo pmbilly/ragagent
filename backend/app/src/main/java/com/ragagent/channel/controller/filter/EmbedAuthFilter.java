@@ -1,5 +1,7 @@
 package com.ragagent.channel.controller.filter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
 import com.ragagent.channel.service.EmbedChannelService;
@@ -7,10 +9,12 @@ import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedRateLimiter;
 import com.ragagent.channel.support.EmbedTokens;
+import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.EmbedIdentity;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
+import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.storage.support.StorageUrlContext;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,7 +22,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -44,6 +50,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * 并把渠道实体挂到 request attribute {@link #CHANNEL_ATTRIBUTE} 供控制器取用。</p>
  */
 public class EmbedAuthFilter extends OncePerRequestFilter {
+
+    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     /** 渠道实体在请求上的键。 */
     public static final String CHANNEL_ATTRIBUTE = "embed.channel";
@@ -82,18 +90,18 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
         String channelId = channelIdFromPath(request.getRequestURI());
         if (channelId.isEmpty()) {
-            writePlain(response, 400, "channel_id is required");
+            writePlain(response, request, 400, ChannelCode.FILTER_CHANNEL_ID_REQUIRED);
             return;
         }
         String token = extractEmbedToken(request);
         if (token.isEmpty()) {
-            writePlain(response, 401, "embed publish token is required");
+            writePlain(response, request, 401, ChannelCode.FILTER_PUBLISH_TOKEN_REQUIRED);
             return;
         }
         // 访客 id：合法时随身份入上下文（会话归属校验与历史会话列表都用它）
         String visitor = trim(request.getHeader("X-Embed-Visitor"));
         if (!visitor.isEmpty() && !EmbedTokens.validVisitorId(visitor)) {
-            writePlain(response, 400, "invalid embed visitor id");
+            writePlain(response, request, 400, ChannelCode.INVALID_VISITOR_ID);
             return;
         }
         Resolved resolved = resolveTicket(request, response, channelId, token);
@@ -106,13 +114,13 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         }
         String origin = requestOrigin(request);
         if (!originAllowed(origin, EmbedChannelService.allowedOriginsList(ch))) {
-            writePlain(response, 403, "origin not allowed");
+            writePlain(response, request, 403, ChannelCode.ORIGIN_NOT_ALLOWED);
             return;
         }
         if (!rateLimitAllowed(request, response, channelId, ch)) {
             return;
         }
-        if (!tenantPresent(response, ch)) {
+        if (!tenantPresent(request, response, ch)) {
             return;
         }
         bindIdentityAndChain(request, response, chain, channelId, ch, resolved.customerId(), visitor);
@@ -125,7 +133,7 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
             if (EmbedTokens.isSessionToken(token)) {
                 EmbedTokenStore.SessionBinding binding = embedService.resolveSessionBinding(token);
                 if (binding == null || !binding.channelId().equals(channelId)) {
-                    writePlain(response, 401, "invalid embed channel or token");
+                    writePlain(response, request, 401, ChannelCode.TOKEN_INVALID);
                     return null;
                 }
                 return new Resolved(embedService.lookupEnabledChannel(channelId), binding.customerId(), binding.isPreview());
@@ -133,9 +141,9 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
             return new Resolved(embedService.lookupForEmbed(channelId, token), "", false);
         } catch (EmbedError e) {
             if (e.kind == EmbedError.Kind.CHANNEL_DISABLED) {
-                writePlain(response, 403, "embed channel is disabled");
+                writePlain(response, request, 403, ChannelCode.EMBED_CHANNEL_DISABLED);
             } else {
-                writePlain(response, 401, "invalid embed channel or token");
+                writePlain(response, request, 401, ChannelCode.TOKEN_INVALID);
             }
             return null;
         }
@@ -157,13 +165,13 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         boolean sessionTicket = EmbedTokens.isSessionToken(
                 trim(request.getHeader("Authorization")).replaceFirst("^Embed ", ""));
         if (sessionTicket) {
-            writePlain(response, 403, "customer token required");
+            writePlain(response, request, 403, ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED);
             return false;
         }
         String path = request.getRequestURI();
         boolean mintOrConfig = path.endsWith("/exchange") || path.endsWith("/config");
         if (!mintOrConfig) {
-            writePlain(response, 403, "customer token required");
+            writePlain(response, request, 403, ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED);
             return false;
         }
         return true;
@@ -182,32 +190,33 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         if (!tokenMint) {
             String perMinuteKey = channelId + ":" + clientIp(request);
             if (!limiter.allow(perMinuteKey, EmbedRateLimiter.MINUTE_MILLIS, ch.getRateLimitPerMinute())) {
-                writePlain(response, 429, "rate limit exceeded, please try again later");
+                writePlain(response, request, 429, ChannelCode.RATE_LIMIT_EXCEEDED);
                 return false;
             }
         }
         if (!limiter.allow(channelId + ":__global", EmbedRateLimiter.MINUTE_MILLIS,
                 EmbedRateLimiter.globalPerMinute(ch.getRateLimitPerMinute()))) {
-            writePlain(response, 429, "rate limit exceeded, please try again later");
+            writePlain(response, request, 429, ChannelCode.RATE_LIMIT_EXCEEDED);
             return false;
         }
         if (!limiter.allow(channelId, EmbedRateLimiter.DAY_MILLIS, ch.getRateLimitPerDay())) {
-            writePlain(response, 429, "daily request limit exceeded, please try again later");
+            writePlain(response, request, 429, ChannelCode.DAILY_LIMIT_EXCEEDED);
             return false;
         }
         return true;
     }
 
     /** 租户存在性（下线渠道的租户 → 500 workspace unavailable）。 */
-    private boolean tenantPresent(HttpServletResponse response, EmbedChannelEntity ch)
+    private boolean tenantPresent(HttpServletRequest request, HttpServletResponse response,
+                                 EmbedChannelEntity ch)
             throws IOException {
         try {
             if (!tenantService.exists(ch.getTenantId() == null ? 0 : ch.getTenantId())) {
-                writePlain(response, 500, "workspace unavailable");
+                writePlain(response, request, 500, ChannelCode.WORKSPACE_UNAVAILABLE);
                 return false;
             }
         } catch (RuntimeException e) {
-            writePlain(response, 500, "workspace unavailable");
+            writePlain(response, request, 500, ChannelCode.WORKSPACE_UNAVAILABLE);
             return false;
         }
         return true;
@@ -332,11 +341,13 @@ public class EmbedAuthFilter extends OncePerRequestFilter {
         return s == null ? "" : s.trim();
     }
 
-    private static void writePlain(HttpServletResponse response, int status, String message)
-            throws IOException {
+    private static void writePlain(HttpServletResponse response, HttpServletRequest request,
+            int status, ChannelCode code, Object... args) throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.getWriter().write("{\"error\":\"" + message + "\"}");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", StaticErrorRenderer.render(code, request, args));
+        response.getWriter().write(MAPPER.writeValueAsString(body));
     }
 }

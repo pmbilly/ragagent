@@ -357,6 +357,12 @@ AuthOidcController/AuthAccountService/AuthRequestValidator/AdminUserAdapter）�
 
 **保留与排除**：`memory-settings-required` 的 details（`enabled: 不能为空`）来自设置项绑定器，属字段级校验文案，随 B13 Validation 批次统一；`w5b-asr-modelmissing` 的中文位于 200 业务载荷（上游 ASR 诊断），按非信封出口保留。
 
+## B13a：过滤器直写面（EmbedAuthFilter，6 码；模块 017）
+
+**覆盖**：`EmbedAuthFilter` 的 14 处 `{"error":...}` 直写（channel_id/发布令牌/visitor/origin/token/渠道禁用/换票/限流/日限额/工作区不可用）。新增 `framework/web/error/StaticErrorRenderer` 供无 Handler 出口复用 renderer 与请求 Locale；复用 `ChannelCode` 既有 4 码。金片 `emb-pub-*` 逐字节未变；新增 `EmbedContractTest.filterErrorsRenderRequestLocale` 钉住中文头渲染与默认英文回落。
+
+**未迁移（B13b/c/d）**：`AuthFilter`/`WsAuthService`/`APIKeyAuthChannel`/`APIKeyGateResponses`（认证链）、`RoutePolicyInterceptor` 直写、`FileServeHttp`/`FileProxyService`（文件服务）、SSE 14 条、后台落库 12 条、Validation 自定义 56 处。
+
 ## 尚无消费者证据的旧码段
 
 - 2100-2103（Agent 校验族）：B4 处置；B0 清单证实前端无分支、金片无引用。

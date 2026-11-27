@@ -141,7 +141,22 @@ public enum ChannelCode implements DomainCode {
     /** 400 grace seconds must be between 0 and {0} */
     GRACE_SECONDS_RANGE(1001017053, 400, 1000),
     /** 400 SSO secret is required for this login mode */
-    SSO_SECRET_REQUIRED(1001017054, 400, 1000);
+    SSO_SECRET_REQUIRED(1001017054, 400, 1000),
+
+    // ── 过滤器直写面（EmbedAuthFilter） ──
+
+    /** 400 channel_id is required */
+    FILTER_CHANNEL_ID_REQUIRED(1001017055, 400, 1000),
+    /** 401 embed publish token is required */
+    FILTER_PUBLISH_TOKEN_REQUIRED(1001017056, 401, 1001),
+    /** 403 origin not allowed */
+    ORIGIN_NOT_ALLOWED(1001017057, 403, 1002),
+    /** 429 rate limit exceeded, please try again later */
+    RATE_LIMIT_EXCEEDED(1001017058, 429, 1004),
+    /** 429 daily request limit exceeded, please try again later */
+    DAILY_LIMIT_EXCEEDED(1001017059, 429, 1004),
+    /** 500 workspace unavailable */
+    WORKSPACE_UNAVAILABLE(1001017060, 500, 1007);
 
     private final int code;
     private final int httpStatus;
