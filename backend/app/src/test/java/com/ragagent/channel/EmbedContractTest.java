@@ -7,7 +7,6 @@ import com.ragagent.TestSchema;
 import com.ragagent.agent.fixtures.ContractJson;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
-import com.ragagent.channel.domain.EmbedTokenStore.SessionBinding;
 import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.fixtures.GoldenContract;
@@ -114,15 +113,15 @@ class EmbedContractTest {
         @Primary
         EmbedTokenStore memoryTokenStore() {
             return new EmbedTokenStore() {
-                private final Map<String, SessionBinding> store = new ConcurrentHashMap<>();
+                private final Map<String, EmbedTokenStore.SessionBinding> store = new ConcurrentHashMap<>();
 
                 @Override
-                public void put(String token, SessionBinding binding, Duration ttl) {
+                public void put(String token, EmbedTokenStore.SessionBinding binding, Duration ttl) {
                     store.put(token, binding);
                 }
 
                 @Override
-                public SessionBinding get(String token) {
+                public EmbedTokenStore.SessionBinding get(String token) {
                     return store.get(token);
                 }
             };
