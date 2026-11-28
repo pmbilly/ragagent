@@ -1,7 +1,7 @@
 # Controller 请求绑定与响应类型改造方案
 
 > 日期：2026-11-28  
-> 状态：实施中（WP1–WP7 请求绑定完成；WP8 剩 2 通配 / 3 Object / 3 裸 Object（均为动态载荷）；WP9 全局错误信封已 typed）  
+> 状态：实施中（WP1–WP7 请求绑定完成；WP1–WP9 完成（WP8 剩 8 项动态例外）；WP10 零值时间审计完成，待前端确认后再迁移）  
 > 实施对象：接手本任务的 Agent  
 > 范围：`backend/app` 自有 HTTP API；必要时同步 `framework` 的 Web 基础设施、契约测试、OpenAPI 快照与前端消费方  
 > 核心决策：**解除“Go 错误文案、字段大小写和零值时间默认不可变化”的约束，但不删除契约测试，不默许线上协议被无意破坏。**
@@ -580,6 +580,18 @@ public ResponseEntity<?> update(...) {
 - 持久化 JSONB 已有格式，且变更需要数据迁移的场景。
 
 内部保留不代表 HTTP 继续暴露。应在 VO / 装配边界把内部哨兵转换为 `null`。
+
+#### 审计结论（2026-11-28，只读）
+
+- HTTP 侧零值时间集中在两域：`datasource`（DataSourceResponse / SyncLog / Resource / FetchedItem）
+  与 `memory`（MemoryDocView / MemoryTopicView / MemoryDocAffinity）。
+- 前端源码中未检索到 `0001-01-01` 字面量，也没有“零值时间”判定；但这些字段仍被用于展示格式化。
+- 连接器游标 / RSS / 飞书内部时间属于允许保留的内部哨兵，不应改。
+- 结论：把 HTTP 零值改成 `null` 是 C 类契约变更，收益主要是语义整洁，但会改动 datasource
+  更新回显、memory 列表等金片，且需要前端确认展示逻辑。**本轮不改**，待确认后按域迁移：
+  优先 `DataSourceResponse.createdAt/updatedAt` 与 `MemoryDocView.lastUsedAt`。
+- 迁移时的边界：内部继续用 `ZeroTimeSerializer.ZERO_DATE_TIME`，只在 VO 装配处转 `null`，
+  并同步契约测试与前端展示兜底。
 
 #### 删除条件
 

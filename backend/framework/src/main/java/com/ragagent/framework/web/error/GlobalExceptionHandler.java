@@ -152,13 +152,29 @@ public class GlobalExceptionHandler {
             details = renderer.render(FrameworkCode.REQUEST_BODY_EMPTY.code(), locale);
         } else if (cause instanceof com.fasterxml.jackson.databind.exc.MismatchedInputException mie
                 && !mie.getPath().isEmpty()) {
-            String field = mie.getPath().get(mie.getPath().size() - 1).getFieldName();
-            if (field != null) {
+            String field = fieldPath(mie);
+            if (!field.isEmpty()) {
                 details = field + ": " + renderer.render(FrameworkCode.FIELD_TYPE_MISMATCH.code(), locale);
             }
         }
         AppError e = AppError.of(FrameworkCode.VALIDATION, 400).withDetails(details);
         return respond(e, req);
+    }
+
+    /** Jackson 路径 → {@code items[0].name} 形态（数组下标跟随前一段字段）。 */
+    private static String fieldPath(com.fasterxml.jackson.databind.exc.MismatchedInputException ex) {
+        StringBuilder path = new StringBuilder();
+        for (com.fasterxml.jackson.databind.JsonMappingException.Reference ref : ex.getPath()) {
+            if (ref.getFieldName() != null) {
+                if (path.length() > 0) {
+                    path.append('.');
+                }
+                path.append(ref.getFieldName());
+            } else if (ref.getIndex() >= 0) {
+                path.append('[').append(ref.getIndex()).append(']');
+            }
+        }
+        return path.toString();
     }
 
     /**
