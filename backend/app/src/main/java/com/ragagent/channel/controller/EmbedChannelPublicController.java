@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedSessionLifecyclePort;
+import com.ragagent.channel.dto.EmbedExchangeRequest;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
@@ -66,7 +67,7 @@ public class EmbedChannelPublicController {
     @PostMapping("/api/v1/embed/{channelId}/exchange")
     public ResponseEntity<ExchangeResponse> exchange(
             @PathVariable("channelId") String channelId,
-            @RequestBody(required = false) String rawBody) {
+            @RequestBody(required = false) EmbedExchangeRequest request) {
         var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
         String auth = EmbedChannelSupport.trim(EmbedChannelSupport.request0().getHeader("Authorization"));
         boolean publishToken = auth.startsWith("Embed ")
@@ -74,7 +75,8 @@ public class EmbedChannelPublicController {
         if (!publishToken) {
             return EmbedChannelSupport.plainError(ChannelCode.PUBLISH_TOKEN_REQUIRED, 403);
         }
-        var assertion = EmbedChannelSupport.readAssertion(service, ch, rawBody);
+        var assertion = EmbedChannelSupport.readAssertion(service, ch,
+                request == null ? "" : request.customerToken());
         var decision = EmbedAccessPolicy.decide(ch.getAuthMode(), EmbedChannelSupport.hasSecret(service, ch), assertion);
         if (decision.rejection().isPresent()) {
             var rejection = decision.rejection().get();

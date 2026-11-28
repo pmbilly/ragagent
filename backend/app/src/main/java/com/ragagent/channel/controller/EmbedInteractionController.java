@@ -1,6 +1,6 @@
 package com.ragagent.channel.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedReply;
@@ -8,6 +8,7 @@ import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageSuggestionView;
 import com.ragagent.channel.api.MessageView;
+import com.ragagent.channel.dto.EmbedEventRequest;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.error.BizException;
@@ -50,8 +51,6 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Tag(name = "Embed Channel")
 public class EmbedInteractionController {
 
-    private static final ObjectMapper MAPPER = EmbedChannelSupport.MAPPER;
-
     /** MCP OAuth 授权与工具审批解析（L1 端口；实现由 mcp 提供）。 */
     private final McpApprovalPort mcpApprovalPort;
     /** 会话对外操作面（L1 端口；实现由 session 提供）。 */
@@ -74,7 +73,7 @@ public class EmbedInteractionController {
     @PostMapping("/api/v1/embed/{channelId}/knowledge-chat/{sessionId}")
     public SseEmitter knowledgeChat(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) String rawBody,
+            @RequestBody(required = false) JsonNode rawBody,
             @RequestParam(name = "resource_urls", required = false) String resourceUrls,
             HttpServletResponse response) throws IOException {
         SseEmitter emitter =
@@ -95,7 +94,7 @@ public class EmbedInteractionController {
     @PostMapping("/api/v1/embed/{channelId}/agent-chat/{sessionId}")
     public SseEmitter agentChat(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) String rawBody,
+            @RequestBody(required = false) JsonNode rawBody,
             @RequestParam(name = "resource_urls", required = false) String resourceUrls,
             HttpServletResponse response) throws IOException {
         SseEmitter emitter = SseEndpoints.newStream();
@@ -196,18 +195,10 @@ public class EmbedInteractionController {
      */
     @PostMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/events")
     public ApiResponse<Void> events(@PathVariable("sessionId") String sessionId,
-                                    @RequestBody(required = false) String rawBody) {
+                                    @RequestBody(required = false) EmbedEventRequest req) {
         // 调用即鉴权（取不到渠道会抛 unauthorized）；返回值本方法不用
         EmbedChannelRows.channel(EmbedChannelSupport.request0());
         ensureSession(LogSanitizer.sanitize(sessionId));
-        EventRequest req = null;
-        if (rawBody != null && !rawBody.isEmpty()) {
-            try {
-                req = MAPPER.readValue(rawBody, EventRequest.class);
-            } catch (Exception e) {
-                req = null;
-            }
-        }
         if (req == null) {
             throw BizException.of(ChannelCode.INVALID_REQUEST_BODY, 400);   // 返回位不可用 ⇒ 就地展开
         }
@@ -218,10 +209,6 @@ public class EmbedInteractionController {
         // webhook_url 为空直接返回；golden 渠道未配 webhook → no-op。
         // 无响应体的受理回执 → 204（不回 {"success":true}）
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
-    }
-
-    /** 访客事件上报体（键名＝组件名；S4 后请求面统一 camelCase）。 */
-    record EventRequest(String type, String sessionId, String query, String content) {
     }
 
     /** MCP OAuth 授权 URL（委托 McpOAuthController）。 */

@@ -14,7 +14,6 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -72,29 +71,17 @@ final class EmbedChannelSupport {
         return !service.ssoSecretView(ch).current().isEmpty();
     }
 
-    /** 身份断言三态：body 无 customerToken = absent；有则验签得 valid/invalid(带原因)。 */
+    /** 身份断言三态：customerToken 为空 = absent；有则验签得 valid/invalid(带原因)。 */
     static EmbedAccessPolicy.Assertion readAssertion(EmbedChannelService service,
-                                                     EmbedChannelEntity ch, String rawBody) {
-        String customerToken = readCustomerToken(rawBody);
-        if (customerToken.isEmpty()) {
+                                                     EmbedChannelEntity ch, String customerToken) {
+        String token = customerToken == null ? "" : customerToken.trim();
+        if (token.isEmpty()) {
             return EmbedAccessPolicy.Assertion.absent();
         }
-        var verification = CustomerIdentityToken.verify(service.ssoSecretView(ch), customerToken);
+        var verification = CustomerIdentityToken.verify(service.ssoSecretView(ch), token);
         return verification.payload() != null
                 ? EmbedAccessPolicy.Assertion.valid(verification.payload())
                 : EmbedAccessPolicy.Assertion.invalid(verification.rejection());
-    }
-
-    private static String readCustomerToken(String rawBody) {
-        String body = rawBody == null ? "" : rawBody.trim();
-        if (body.isEmpty()) {
-            return "";
-        }
-        try {
-            return JsonMappers.lenient().readTree(body).path("customerToken").asText("").trim();
-        } catch (IOException | RuntimeException e) {
-            return "";
-        }
     }
 
     /** 建客户档案；客户已停用 → 403（宿主必须先解禁）。 */
@@ -113,7 +100,6 @@ final class EmbedChannelSupport {
 
     /**
      * 把渠道约束合并进访客 QA 请求体。
-     * body 已由 Spring 读成 String（无读取失败分支）；坏 JSON / 非对象 → 400 "invalid json"。
      *
      * <p>写回的键名必须与 {@code QaRequests.CreateKnowledgeQARequest} 的字段名一致
      * （均为 camelCase）——写错不会报错，只会静默丢失渠道约束
@@ -121,24 +107,28 @@ final class EmbedChannelSupport {
      */
     static String patchEmbedChatPayload(String rawBody, EmbedChannelEntity ch,
             boolean agentMode) {
-        ObjectNode payload;
         if (rawBody == null || rawBody.isEmpty()) {
+            return patchEmbedChatPayload((JsonNode) null, ch, agentMode);
+        }
+        try {
+            return patchEmbedChatPayload(MAPPER.readTree(rawBody), ch, agentMode);
+        } catch (BizException e) {
+            throw e;
+        } catch (Exception e) {
+            throw BizException.of(ChannelCode.INVALID_JSON, 400);
+        }
+    }
+
+    /** 已解析的请求树版本：null / JSON null 视同空体；数组/标量 → "invalid json"。 */
+    static String patchEmbedChatPayload(JsonNode node, EmbedChannelEntity ch,
+            boolean agentMode) {
+        ObjectNode payload;
+        if (node == null || node.isNull()) {
             payload = MAPPER.createObjectNode();
+        } else if (!node.isObject()) {
+            throw BizException.of(ChannelCode.INVALID_JSON, 400);
         } else {
-            JsonNode node;
-            try {
-                node = MAPPER.readTree(rawBody);
-            } catch (Exception e) {
-                throw BizException.of(ChannelCode.INVALID_JSON, 400);
-            }
-            // JSON null 视同空体；数组/标量 → "invalid json"
-            if (node == null || node.isNull()) {
-                payload = MAPPER.createObjectNode();
-            } else if (!node.isObject()) {
-                throw BizException.of(ChannelCode.INVALID_JSON, 400);
-            } else {
-                payload = (ObjectNode) node;
-            }
+            payload = ((ObjectNode) node).deepCopy();
         }
         payload.put("agentId", ch.getAgentId());
         payload.putArray("knowledgeBaseIds");

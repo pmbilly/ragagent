@@ -194,47 +194,6 @@
       "maps": 0,
       "wp": "WP6"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPublicController.java::exchange/2": {
-      "route": "POST /api/v1/embed/{channelId}/exchange",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<ExchangeResponse>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::agentChat/4": {
-      "route": "POST /api/v1/embed/{channelId}/agent-chat/{sessionId}",
-      "requestBody": "String",
-      "returnType": "SseEmitter",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::events/2": {
-      "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/events",
-      "requestBody": "String",
-      "returnType": "ApiResponse<Void>",
-      "kinds": [
-        "manualJsonParse",
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::knowledgeChat/4": {
-      "route": "POST /api/v1/embed/{channelId}/knowledge-chat/{sessionId}",
-      "requestBody": "String",
-      "returnType": "SseEmitter",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::mcpAuthorize/3": {
       "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/mcp-services/{svcId}/oauth/authorize-url",
       "requestBody": "String",
