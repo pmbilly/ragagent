@@ -2,15 +2,13 @@ package com.ragagent.knowledge.wiki.controller;
 
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.currentTenantId;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.requiredFieldErrors;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.sanitize;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.trimSpace;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.RequestFields;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
@@ -48,14 +46,11 @@ public class WikiFolderController {
 
     private final WikiPageService wikiService;
     private final WikiKbAccessGuard kbGuard;
-    private final ObjectMapper json;
 
     public WikiFolderController(WikiPageService wikiService,
-                                KnowledgeBaseLookup kbLookup,
-                                ObjectMapper json) {
+                                KnowledgeBaseLookup kbLookup) {
         this.wikiService = wikiService;
         this.kbGuard = new WikiKbAccessGuard(kbLookup);
-        this.json = json;
     }
 
     /**
@@ -98,10 +93,11 @@ public class WikiFolderController {
     /** 新建目录——写端点（创建者/Admin+ + KB 写权限）；201。 */
     @PostMapping("/folders")
     public ResponseEntity<?> createFolder(@PathVariable("kbId") String kbId,
-                                          @RequestBody(required = false) String rawBody) {
+                                          @RequestBody(required = false) WikiFolderCreateRequest req) {
         kbGuard.requireWikiKB(kbId, true);
-
-        WikiFolderCreateRequest req = WikiRequestBinder.bind(json, rawBody, WikiFolderCreateRequest.class);
+        if (req == null) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
+        }
         WikiFolder folder;
         try {
             // 只 trim parentID，name 原样交给服务层（服务层自己 trim 并校验）
@@ -116,14 +112,16 @@ public class WikiFolderController {
     @PutMapping("/folders/{folderId}")
     public ResponseEntity<?> updateFolder(@PathVariable("kbId") String kbId,
                                           @PathVariable("folderId") String folderIdParam,
-                                          @RequestBody(required = false) String rawBody) {
+                                          @RequestBody(required = false) WikiFolderUpdateRequest req) {
         kbGuard.requireWikiKB(kbId, true);
 
         String folderId = sanitize(folderIdParam);
         if (folderId.isEmpty()) {
             throw BizException.of(WikiCode.FOLDER_ID_REQUIRED, 400);
         }
-        WikiFolderUpdateRequest req = WikiRequestBinder.bind(json, rawBody, WikiFolderUpdateRequest.class);
+        if (req == null) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
+        }
 
         WikiFolder folder;
         try {
@@ -160,15 +158,15 @@ public class WikiFolderController {
      */
     @PutMapping("/move-page")
     public ResponseEntity<?> movePage(@PathVariable("kbId") String kbId,
-                                      @RequestBody(required = false) String rawBody) {
+                                      @RequestBody(required = false) WikiPageMoveRequest req) {
         kbGuard.requireWikiKB(kbId, true);
-
-        JsonNode node = WikiRequestBinder.readJsonBody(json, rawBody);
-        String bindingErrors = requiredFieldErrors(node, "Slug");
-        if (bindingErrors != null) {
-            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors);
+        if (req == null) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
         }
-        WikiPageMoveRequest req = WikiRequestBinder.toType(json, node, WikiPageMoveRequest.class);
+        if (req.slug() == null || req.slug().isEmpty()) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400,
+                    RequestFields.message("Slug", "required"));
+        }
 
         String slug = trimSpace(req.slug());
         if (slug.isEmpty()) {

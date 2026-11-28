@@ -3,15 +3,14 @@ package com.ragagent.knowledge.wiki.controller;
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.message;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.q;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.requiredFieldErrors;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.sanitize;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.RequestFields;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.api.WikiCode;
+import com.ragagent.knowledge.wiki.controller.dto.WikiIssueStatusRequest;
 import com.ragagent.knowledge.wiki.domain.WikiPageIssue;
 import com.ragagent.knowledge.wiki.domain.issue.WikiLintReport;
 import com.ragagent.knowledge.wiki.service.page.WikiLintService;
@@ -42,16 +41,13 @@ public class WikiMaintenanceController {
     private final WikiPageService wikiService;
     private final WikiLintService lintService;
     private final WikiKbAccessGuard kbGuard;
-    private final ObjectMapper json;
 
     public WikiMaintenanceController(WikiPageService wikiService,
                                      WikiLintService lintService,
-                                     KnowledgeBaseLookup kbLookup,
-                                     ObjectMapper json) {
+                                     KnowledgeBaseLookup kbLookup) {
         this.wikiService = wikiService;
         this.lintService = lintService;
         this.kbGuard = new WikiKbAccessGuard(kbLookup);
-        this.json = json;
     }
 
     /** 重建链接——写端点（创建者/Admin+ + KB 写权限）。 */
@@ -127,20 +123,21 @@ public class WikiMaintenanceController {
     @PutMapping("/issues/{issueId}/status")
     public ResponseEntity<?> updateIssueStatus(@PathVariable("kbId") String kbId,
                                                @PathVariable("issueId") String issueIdParam,
-                                               @RequestBody(required = false) String rawBody) {
+                                               @RequestBody(required = false) WikiIssueStatusRequest request) {
         kbGuard.requireWikiKB(kbId, true);
 
         String issueId = sanitize(issueIdParam);
         if (issueId.isEmpty()) {
             throw BizException.of(WikiCode.ISSUE_ID_REQUIRED, 400);
         }
-
-        JsonNode node = WikiRequestBinder.readJsonBody(json, rawBody);
-        String bindingErrors = requiredFieldErrors(node, "Status");
-        if (bindingErrors != null) {
-            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors);
+        if (request == null) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
         }
-        String status = node.path("status").asText();
+        if (request.status() == null || request.status().isEmpty()) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400,
+                    RequestFields.message("Status", "required"));
+        }
+        String status = request.status();
 
         if (!"pending".equals(status) && !"ignored".equals(status) && !"resolved".equals(status)) {
             throw BizException.of(WikiCode.ISSUE_STATUS_INVALID, 400);

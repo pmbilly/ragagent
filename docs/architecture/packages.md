@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-383 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+384 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -219,6 +219,7 @@
 | `:backend` | `com.ragagent.knowledge.wiki.adapter` | Wiki · 端口实现：WikiPageAdapter。 |
 | `:backend` | `com.ragagent.knowledge.wiki.api` | Wiki 域对外契约。 |
 | `:backend` | `com.ragagent.knowledge.wiki.controller` | wiki 的 @RestController:页面 CRUD/修订/文件夹/索引/图谱/统计/问题端点(raw-JSON 对齐形态,契约换锚时整体重写为 DTO)。 |
+| `:backend` | `com.ragagent.knowledge.wiki.controller.dto` | Wiki HTTP 层请求 DTO（不依赖 domain 实体）。 |
 | `:backend` | `com.ragagent.knowledge.wiki.domain` | wiki 域留存面（拆簇后）：WikiConfig / WikiConstants / WikiException / WikiExtractionGranularity / WikiSourceRe |
 | `:backend` | `com.ragagent.knowledge.wiki.domain.folder` | wiki 文件夹面（拆自 wiki.domain，对齐方案）：WikiFolder 与其创建/更新/列表请求-响应、冲突与"非空""不存在"异常。 |
 | `:backend` | `com.ragagent.knowledge.wiki.domain.graph` | wiki 链接图面（拆自 wiki.domain）：WikiGraph（页面入链/出链视图）。 |

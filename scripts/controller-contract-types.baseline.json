@@ -560,10 +560,9 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::createFolder/2": {
       "route": "POST /api/v1/knowledgebase/{kbId}/wiki/folders",
-      "requestBody": "String",
+      "requestBody": "WikiFolderCreateRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,
@@ -591,10 +590,9 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::movePage/2": {
       "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/move-page",
-      "requestBody": "String",
+      "requestBody": "WikiPageMoveRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,
@@ -602,10 +600,9 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::updateFolder/3": {
       "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
-      "requestBody": "String",
+      "requestBody": "WikiFolderUpdateRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,
@@ -653,10 +650,9 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java::updateIssueStatus/3": {
       "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status",
-      "requestBody": "String",
+      "requestBody": "WikiIssueStatusRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,
@@ -674,10 +670,9 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::createPage/2": {
       "route": "POST /api/v1/knowledgebase/{kbId}/wiki/pages",
-      "requestBody": "String",
+      "requestBody": "WikiPageCreateRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,
@@ -725,10 +720,9 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::revertPage/2": {
       "route": "POST /api/v1/knowledgebase/{kbId}/wiki/revert",
-      "requestBody": "String",
+      "requestBody": "WikiPageRevertRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,
@@ -736,10 +730,9 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::updatePage/4": {
       "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/pages/{*slug}",
-      "requestBody": "String",
+      "requestBody": "WikiPageUpdateRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,

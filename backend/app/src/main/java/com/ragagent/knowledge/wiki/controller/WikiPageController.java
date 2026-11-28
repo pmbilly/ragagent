@@ -9,20 +9,19 @@ import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.hasParam;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.parseWikiCategoryPath;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.q;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.query;
-import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.requiredFieldErrors;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.trimSpace;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.audit.api.WikiActivityAudit;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.RequestFields;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
+import com.ragagent.knowledge.wiki.controller.dto.WikiPageCreateRequest;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageConflictException;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageListRequest;
@@ -109,16 +108,13 @@ public class WikiPageController {
     private final WikiKbAccessGuard kbGuard;
     private final WikiPageService wikiService;
     private final WikiActivityRecorder activity;
-    private final ObjectMapper json;
 
     public WikiPageController(WikiPageService wikiService,
                               KnowledgeBaseLookup kbLookup,
-                              ObjectMapper json,
                               ObjectProvider<WikiActivityAudit> activityAudit) {
         this.kbGuard = new WikiKbAccessGuard(kbLookup);
         this.wikiService = wikiService;
         this.activity = new WikiActivityRecorder(activityAudit);
-        this.json = json;
     }
 
     // ── 页面 CRUD ──
@@ -183,11 +179,14 @@ public class WikiPageController {
      */
     @PostMapping("/pages")
     public ResponseEntity<?> createPage(@PathVariable("kbId") String kbId,
-                                        @RequestBody(required = false) String rawBody) {
+                                        @RequestBody(required = false) WikiPageCreateRequest request) {
         kbGuard.requireWikiKB(kbId, true);
         long tenantId = currentTenantId();
+        if (request == null) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
+        }
 
-        WikiPage page = WikiRequestBinder.bind(json, rawBody, WikiPage.class);
+        WikiPage page = toPage(request);
         page.setKnowledgeBaseId(kbId);
         page.setTenantId(tenantId);
         page.setPageType(trimSpace(page.getPageType()));
@@ -249,20 +248,22 @@ public class WikiPageController {
     @PutMapping("/pages/{*slug}")
     public ResponseEntity<?> updatePage(@PathVariable("kbId") String kbId,
                                         @PathVariable(value = "slug", required = false) String slugParam,
-                                        @RequestBody(required = false) String rawBody,
-                                        HttpServletRequest request) {
+                                        @RequestBody(required = false) WikiPageUpdateRequest request,
+                                        HttpServletRequest httpRequest) {
         kbGuard.requireWikiKB(kbId, true);
 
         String slug = getSlugParam(slugParam);
         if (slug.isEmpty()) {
             throw BizException.of(WikiCode.SLUG_REQUIRED, 400);
         }
+        if (request == null) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
+        }
 
-        WikiPageUpdateRequest req = WikiRequestBinder.bind(json, rawBody, WikiPageUpdateRequest.class);
 
         // 以"用户编辑"来源标记覆盖整段读写
         return WikiEditContext.callWith(WikiConstants.EDIT_SOURCE_USER,
-                () -> applyPageUpdate(kbId, slug, req, request));
+                () -> applyPageUpdate(kbId, slug, request, httpRequest));
     }
 
 
@@ -434,15 +435,21 @@ public class WikiPageController {
      */
     @PostMapping("/revert")
     public ResponseEntity<?> revertPage(@PathVariable("kbId") String kbId,
-                                        @RequestBody(required = false) String rawBody) {
+                                        @RequestBody(required = false) WikiPageRevertRequest req) {
         kbGuard.requireWikiKB(kbId, true);
-
-        JsonNode node = WikiRequestBinder.readJsonBody(json, rawBody);
-        String bindingErrors = requiredFieldErrors(node, "Slug", "Version");
-        if (bindingErrors != null) {
-            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, bindingErrors);
+        if (req == null) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, "EOF");
         }
-        WikiPageRevertRequest req = WikiRequestBinder.toType(json, node, WikiPageRevertRequest.class);
+        List<String> missing = new ArrayList<>();
+        if (req.slug() == null || req.slug().isEmpty()) {
+            missing.add(RequestFields.message("Slug", "required"));
+        }
+        if (req.version() == 0) {
+            missing.add(RequestFields.message("Version", "required"));
+        }
+        if (!missing.isEmpty()) {
+            throw BizException.of(WikiCode.REQUEST_BODY_INVALID, 400, String.join("\n", missing));
+        }
 
         String slug = trimSpace(req.slug());
         if (slug.isEmpty()) {
@@ -471,4 +478,21 @@ public class WikiPageController {
     }
 
     // ── 守卫 / 校验 ──
+
+    private static WikiPage toPage(WikiPageCreateRequest request) {
+        WikiPage page = new WikiPage();
+        page.setSlug(request.slug());
+        page.setTitle(request.title());
+        page.setPageType(request.pageType());
+        page.setStatus(request.status());
+        page.setContent(request.content());
+        page.setSummary(request.summary());
+        page.setAliases(request.aliases());
+        page.setParentSlug(request.parentSlug());
+        page.setFolderId(request.folderId());
+        page.setCategoryPath(request.categoryPath());
+        page.setSortOrder(request.sortOrder());
+        page.setPageMetadata(request.pageMetadata());
+        return page;
+    }
 }
