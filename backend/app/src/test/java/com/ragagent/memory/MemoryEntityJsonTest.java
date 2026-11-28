@@ -188,13 +188,11 @@ class MemoryEntityJsonTest {
     }
 
     @Test
-    void memoryDocAffinityZeroMatchesGo() throws Exception {
+    void memoryDocAffinityZeroEmitsNull() throws Exception {
         assertThat(write(new MemoryDocAffinity())).isEqualTo(
                 "{\"id\":\"\",\"tenantId\":0,\"subjectId\":\"\",\"knowledgeId\":\"\","
                         + "\"knowledgeBaseId\":\"\",\"title\":\"\",\"hits\":0,"
-                        + "\"lastUsedAt\":\"0001-01-01T00:00:00Z\","
-                        + "\"createdAt\":\"0001-01-01T00:00:00Z\","
-                        + "\"updatedAt\":\"0001-01-01T00:00:00Z\"}");
+                        + "\"lastUsedAt\":null,\"createdAt\":null,\"updatedAt\":null}");
     }
 
     @Test
