@@ -76,15 +76,15 @@ final class TenantConfigurationService {
     }
 
     public Object updateTenantKV(@PathVariable String key,
-                                              @RequestBody(required = false) String rawBody) {
+                                              @RequestBody(required = false) JsonNode body) {
         requireIntegrationSecretsIfSensitive(key);
         return switch (key) {
-            case "web-search-config" -> putWebSearch(rawBody);
-            case "parser-engine-config" -> putParserEngine(rawBody);
+            case "web-search-config" -> putWebSearch(body);
+            case "parser-engine-config" -> putParserEngine(body);
             case "storage-engine-config" -> throw BizException.of(TenantCode.CONFIG_STORAGE_METHOD, 405);
-            case "chat-history-config" -> putChatHistory(rawBody);
-            case "retrieval-config" -> putRetrieval(rawBody);
-            case "memory-config" -> putMemory(rawBody);
+            case "chat-history-config" -> putChatHistory(body);
+            case "retrieval-config" -> putRetrieval(body);
+            case "memory-config" -> putMemory(body);
             default -> throw BizException.of(TenantCode.CONFIG_KEY_UNSUPPORTED, 400);
         };
     }
@@ -162,8 +162,8 @@ final class TenantConfigurationService {
                 parseConfig(JsonMappers.toJsonNode(tenant.getWebSearchConfig()), WebSearchConfig.class));
     }
 
-    private Object putWebSearch(String rawBody) {
-        WebSearchConfig cfg = TenantRequestValidator.bindBody(rawBody, WebSearchConfig.class, TenantCode.MANAGE_PARAMS);
+    private Object putWebSearch(JsonNode body) {
+        WebSearchConfig cfg = TenantRequestValidator.bindNode(body, WebSearchConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new WebSearchConfig();
         }
@@ -191,8 +191,8 @@ final class TenantConfigurationService {
         return data == null ? new ParserEngineConfig() : data;
     }
 
-    private Object putParserEngine(String rawBody) {
-        ParserEngineConfig cfg = TenantRequestValidator.bindBody(rawBody, ParserEngineConfig.class, TenantCode.MANAGE_PARAMS);
+    private Object putParserEngine(JsonNode body) {
+        ParserEngineConfig cfg = TenantRequestValidator.bindNode(body, ParserEngineConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new ParserEngineConfig();
         }
@@ -254,8 +254,8 @@ final class TenantConfigurationService {
         return data == null ? new ChatHistoryConfig() : data;
     }
 
-    private Object putChatHistory(String rawBody) {
-        ChatHistoryConfig req = TenantRequestValidator.bindBody(rawBody, ChatHistoryConfig.class, TenantCode.MANAGE_PARAMS);
+    private Object putChatHistory(JsonNode body) {
+        ChatHistoryConfig req = TenantRequestValidator.bindNode(body, ChatHistoryConfig.class, TenantCode.MANAGE_PARAMS);
         if (req == null) {
             req = new ChatHistoryConfig();
         }
@@ -303,8 +303,8 @@ final class TenantConfigurationService {
         return data == null ? new RetrievalConfig() : data;
     }
 
-    private Object putRetrieval(String rawBody) {
-        RetrievalConfig cfg = TenantRequestValidator.bindBody(rawBody, RetrievalConfig.class, TenantCode.MANAGE_PARAMS);
+    private Object putRetrieval(JsonNode body) {
+        RetrievalConfig cfg = TenantRequestValidator.bindNode(body, RetrievalConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new RetrievalConfig();
         }
@@ -346,8 +346,8 @@ final class TenantConfigurationService {
         return data;
     }
 
-    private Object putMemory(String rawBody) {
-        MemoryConfig cfg = TenantRequestValidator.bindBody(rawBody, MemoryConfig.class, TenantCode.MANAGE_PARAMS);
+    private Object putMemory(JsonNode body) {
+        MemoryConfig cfg = TenantRequestValidator.bindNode(body, MemoryConfig.class, TenantCode.MANAGE_PARAMS);
         if (cfg == null) {
             cfg = new MemoryConfig();
         }

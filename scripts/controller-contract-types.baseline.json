@@ -100,11 +100,10 @@
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::updateTenantKV/2": {
       "route": "PUT /api/v1/tenants/kv/{key}",
-      "requestBody": "String",
+      "requestBody": "JsonNode",
       "returnType": "Object",
       "kinds": [
-        "bareObjectReturn",
-        "rawBody"
+        "bareObjectReturn"
       ],
       "maps": 0,
       "wp": "WP3"

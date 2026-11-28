@@ -1,5 +1,6 @@
 package com.ragagent.auth.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
@@ -20,8 +21,8 @@ final class TenantRequestValidator {
      *  JavaTimeModule 供含 created_at 等时间字段的全路径往返 */
     static final ObjectMapper MAPPER = JsonMappers.lenient();
     /** string 字段类型检查；违规返回字段级类型文案，否则 null。 */
-    static String stringFieldTypeError(com.fasterxml.jackson.databind.JsonNode root, String field) {
-        com.fasterxml.jackson.databind.JsonNode node = root.get(field);
+    static String stringFieldTypeError(JsonNode root, String field) {
+        JsonNode node = root.get(field);
         if (node == null || node.isNull() || node.isTextual()) {
             return null;
         }
@@ -40,6 +41,21 @@ final class TenantRequestValidator {
         }
         try {
             return MAPPER.readValue(rawBody, type);
+        } catch (Exception e) {
+            throw invalidParams(code, e.getMessage());
+        }
+    }
+
+    /** 已由 MVC 解析的 JSON 树 → 强类型（空节点语义与 {@link #bindBody} 一致）。 */
+    static <T> T bindNode(JsonNode node, Class<T> type, DomainCode code) {
+        if (node == null || node.isMissingNode()) {
+            throw invalidParams(code, JsonBodyErrors.EMPTY_BODY);
+        }
+        if (node.isNull()) {
+            return null;
+        }
+        try {
+            return MAPPER.treeToValue(node, type);
         } catch (Exception e) {
             throw invalidParams(code, e.getMessage());
         }

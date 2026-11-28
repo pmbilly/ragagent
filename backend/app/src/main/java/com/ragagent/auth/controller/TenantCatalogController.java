@@ -1,5 +1,6 @@
 package com.ragagent.auth.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.KnowledgeBaseProvisioner;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.apikey.service.ApiKeyAdminAdapter;
@@ -16,6 +17,7 @@ import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.storage.config.StorageAllowList;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -156,8 +158,10 @@ public class TenantCatalogController {
 
     @PutMapping("/api/v1/tenants/kv/{key}")
     public Object updateTenantKV(@PathVariable String key,
-                                 @RequestBody(required = false) String rawBody) {
-        return configurationService.updateTenantKV(key, rawBody);
+                                 @Schema(description = "Tenant KV config (snake_case keys; shape depends on key)",
+                                         type = "object")
+                                 @RequestBody(required = false) JsonNode body) {
+        return configurationService.updateTenantKV(key, body);
     }
 
 }
