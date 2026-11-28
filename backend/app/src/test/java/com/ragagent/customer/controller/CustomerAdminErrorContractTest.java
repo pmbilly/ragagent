@@ -12,7 +12,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.customer.service.CustomerAdminService;
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
+import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorMessageRenderer;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResultAdvice;
 import com.ragagent.framework.web.ApiResultInterceptor;
 import com.ragagent.framework.web.error.GlobalExceptionHandler;
@@ -21,8 +23,10 @@ import java.util.Locale;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 /**
@@ -42,7 +46,9 @@ class CustomerAdminErrorContractTest {
     @BeforeAll
     static void registerCodes() {
         // standalone MockMvc 不经 Spring 上下文：业务码注册显式执行（与组合根 ErrorCodeWiring 同一行）
-        com.ragagent.framework.error.CodeCache.register(CustomerCode.class, CustomerCode.values());
+        CodeCache.register(CustomerCode.class, CustomerCode.values());
+        // typed body 的语法错误走框架校验码，渲染前也必须注册
+        CodeCache.register(FrameworkCode.class, FrameworkCode.values());
     }
 
     @BeforeEach
@@ -97,10 +103,16 @@ class CustomerAdminErrorContractTest {
                 bodyOf(400, "fr-FR", updateWithBody(raw)));
     }
 
-    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder updateWithBody(String raw) {
+    private static MockHttpServletRequestBuilder updateWithBody(String raw) {
         return put("/api/v1/customers/c1")
-                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
                 .content(raw);
+    }
+
+    @Test
+    void typedBodyWithoutJsonContentTypeIs415() throws Exception {
+        MvcResult result = mockMvc.perform(put("/api/v1/customers/c1").content("{not-json}")).andReturn();
+        assertEquals(415, result.getResponse().getStatus());
     }
 
     @Test

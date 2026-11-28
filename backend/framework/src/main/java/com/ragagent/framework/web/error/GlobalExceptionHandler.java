@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -159,6 +160,21 @@ public class GlobalExceptionHandler {
             }
         }
         AppError e = AppError.of(FrameworkCode.VALIDATION, 400).withDetails(details);
+        return respond(e, req);
+    }
+
+    /**
+     * 请求体 Content-Type 不受支持（typed {@code @RequestBody} 需要 JSON）。
+     *
+     * <p>此前落到 catch-all 返回 500；这是客户端错误，语义为 415。</p>
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<Object> handleMediaTypeNotSupported(
+            HttpMediaTypeNotSupportedException ex,
+            HttpServletRequest req) {
+        Locale locale = localeResolver.resolve(req);
+        AppError e = AppError.of(FrameworkCode.REQUEST_BODY_MALFORMED, 415)
+                .withDetails(renderer.render(FrameworkCode.REQUEST_BODY_MALFORMED.code(), locale));
         return respond(e, req);
     }
 
