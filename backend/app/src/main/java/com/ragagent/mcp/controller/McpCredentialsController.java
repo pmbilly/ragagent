@@ -73,7 +73,7 @@ public class McpCredentialsController {
      * 使下一次上游调用立即用上新凭据 — Admin+。
      */
     @PutMapping("/{id}/credentials")
-    public ResponseEntity<?> put(@PathVariable("id") String id,
+    public ResponseEntity<McpCredentialsResponse> put(@PathVariable("id") String id,
                                  @RequestBody(required = false) McpCredentialsPutRequest req) {
         long tenantId = requireTenant();
         String serviceId = LogSanitizer.sanitize(id);
@@ -143,7 +143,7 @@ throw BizException.of(McpCode.UNKNOWN_CREDENTIAL_FIELD, 400, LogSanitizer.saniti
     }
 
     /** 成功响应：裸对象（不带 {data,success} 信封）。 */
-    private static ResponseEntity<?> ok(Object body) {
+    private static ResponseEntity<McpCredentialsResponse> ok(McpCredentialsResponse body) {
         return ResponseEntity.ok(body);
     }
 }

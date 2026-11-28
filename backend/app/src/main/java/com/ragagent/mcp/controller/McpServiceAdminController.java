@@ -68,7 +68,7 @@ public class McpServiceAdminController {
 
     /** 权限 Admin+。 */
     @PostMapping
-    public ResponseEntity<?> createMCPService(
+    public ResponseEntity<McpServiceResponse> createMCPService(
             @RequestBody(required = false) McpServiceCreateRequest req) {
         if (req == null) {
             // 空 body → "No content to map due to end-of-input"
@@ -110,7 +110,7 @@ public class McpServiceAdminController {
 
     /** 权限 Viewer+。 */
     @GetMapping
-    public ResponseEntity<?> listMCPServices() {
+    public ResponseEntity<List<McpServiceResponse>> listMCPServices() {
         long tenantId = McpControllerSupport.requireTenant();
         List<McpService> services;
         try {
@@ -124,7 +124,7 @@ public class McpServiceAdminController {
 
     /** 权限 Viewer+。 */
     @GetMapping("/{id}")
-    public ResponseEntity<?> getMCPService(@PathVariable("id") String id) {
+    public ResponseEntity<McpServiceResponse> getMCPService(@PathVariable("id") String id) {
         long tenantId = McpControllerSupport.requireTenant();
         McpService service;
         try {
@@ -146,7 +146,7 @@ public class McpServiceAdminController {
      * 秘密字段（auth_config.api_key / token）<b>永不</b>从主 PUT 读取，只记一条 deprecation 日志。</p>
      */
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateMCPService(@PathVariable("id") String id,
+    public ResponseEntity<McpServiceResponse> updateMCPService(@PathVariable("id") String id,
                                               @RequestBody(required = false) JsonNode updateData) {
         if (updateData == null) {
             throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
@@ -344,7 +344,7 @@ public class McpServiceAdminController {
      * {@code data.success=false} 的业务结果里，前端据此渲染测试面板。</p>
      */
     @PostMapping("/{id}/test")
-    public ResponseEntity<?> testMCPService(@PathVariable("id") String id) {
+    public ResponseEntity<McpTestResult> testMCPService(@PathVariable("id") String id) {
         long tenantId = McpControllerSupport.requireTenant();
         String serviceId = McpControllerSupport.sanitize(id);
         log.info("Testing MCP service: {}", serviceId);
@@ -362,7 +362,7 @@ public class McpServiceAdminController {
 
     /** 权限 Viewer+（不落库）。 */
     @GetMapping("/{id}/tools")
-    public ResponseEntity<?> getMCPServiceTools(@PathVariable("id") String id) {
+    public ResponseEntity<List<McpTool>> getMCPServiceTools(@PathVariable("id") String id) {
         long tenantId = McpControllerSupport.requireTenant();
         String serviceId = McpControllerSupport.sanitize(id);
         List<McpTool> tools;
@@ -377,7 +377,7 @@ public class McpServiceAdminController {
 
     /** 权限 Viewer+。 */
     @GetMapping("/{id}/resources")
-    public ResponseEntity<?> getMCPServiceResources(@PathVariable("id") String id) {
+    public ResponseEntity<List<McpResource>> getMCPServiceResources(@PathVariable("id") String id) {
         long tenantId = McpControllerSupport.requireTenant();
         String serviceId = McpControllerSupport.sanitize(id);
         List<McpResource> resources;

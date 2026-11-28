@@ -346,99 +346,9 @@
       "maps": 0,
       "wp": "WP4"
     },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java::ok/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java::put/2": {
-      "route": "PUT /api/v1/mcp-services/{id}/credentials",
-      "requestBody": "McpCredentialsPutRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpOAuthController.java::status/2": {
       "route": "GET /api/v1/mcp-services/{id}/oauth/status",
       "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::createMCPService/1": {
-      "route": "POST /api/v1/mcp-services",
-      "requestBody": "McpServiceCreateRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::getMCPService/1": {
-      "route": "GET /api/v1/mcp-services/{id}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::getMCPServiceResources/1": {
-      "route": "GET /api/v1/mcp-services/{id}/resources",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::getMCPServiceTools/1": {
-      "route": "GET /api/v1/mcp-services/{id}/tools",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::listMCPServices/0": {
-      "route": "GET /api/v1/mcp-services",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::testMCPService/1": {
-      "route": "POST /api/v1/mcp-services/{id}/test",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::updateMCPService/2": {
-      "route": "PUT /api/v1/mcp-services/{id}",
-      "requestBody": "JsonNode",
       "returnType": "ResponseEntity<?>",
       "kinds": [
         "wildcardReturn"
