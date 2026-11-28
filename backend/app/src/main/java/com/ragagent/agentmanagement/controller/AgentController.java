@@ -2,6 +2,7 @@ package com.ragagent.agentmanagement.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.TagScope;
 import com.ragagent.agentmanagement.api.AgentManagementCode;
@@ -87,13 +88,13 @@ public class AgentController {
 
     // ── GET /agents/placeholders ──
     @GetMapping("/api/v1/agents/placeholders")
-    public ResponseEntity<Object> placeholders() {
+    public ResponseEntity<ObjectNode> placeholders() {
         return ResponseEntity.ok(placeholders.data());
     }
 
     // ── GET /agents/type-presets ──
     @GetMapping("/api/v1/agents/type-presets")
-    public ResponseEntity<Object> typePresets(HttpServletRequest req) {
+    public ResponseEntity<ArrayNode> typePresets(HttpServletRequest req) {
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         return ResponseEntity.ok(typePresets.list(locale));
     }
@@ -159,7 +160,7 @@ public class AgentController {
 
     // ── GET /agents/:id/suggested-questions ──
     @GetMapping("/api/v1/agents/{id}/suggested-questions")
-    public ResponseEntity<Object> suggestedQuestions(@PathVariable("id") String id,
+    public ResponseEntity<ArrayNode> suggestedQuestions(@PathVariable("id") String id,
             @RequestParam(value = "knowledgeBaseIds", required = false) String kbIdsStr,
             @RequestParam(value = "knowledgeIds", required = false) String knowledgeIdsStr,
             @RequestParam(value = "tagScopes", required = false) String tagScopesStr,

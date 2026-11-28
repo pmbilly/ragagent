@@ -171,7 +171,7 @@ public class AuthController {
     // ── POST /register ─────────────────────────────────────────────────────
 
     @PostMapping("/register")
-    public ResponseEntity<Object> register(
+    public ResponseEntity<UserInfo> register(
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false) RegisterRequest req) {
         // 1) invite_only 门（DB system_settings > cfg > self_serve）
         if ("invite_only".equals(resolveRegistrationMode())) {

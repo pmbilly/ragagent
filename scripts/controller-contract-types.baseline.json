@@ -1,46 +1,15 @@
 {
   "note": "端点级台账：键 <文件>::<方法>/<参数个数>；--write 只允许收紧（迁移完成即删条目）。",
   "entries": {
-    "backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java::placeholders/0": {
-      "route": "GET /api/v1/agents/placeholders",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
     "backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java::suggestedQuestions/6": {
       "route": "GET /api/v1/agents/{id}/suggested-questions",
       "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
+      "returnType": "ResponseEntity<ArrayNode>",
       "kinds": [
-        "manualJsonParse",
-        "objectReturn"
+        "manualJsonParse"
       ],
       "maps": 0,
       "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java::typePresets/1": {
-      "route": "GET /api/v1/agents/type-presets",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP2"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java::register/1": {
-      "route": "POST /api/v1/auth/register",
-      "requestBody": "RegisterRequest",
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java::registerUser/3": {
       "route": null,
