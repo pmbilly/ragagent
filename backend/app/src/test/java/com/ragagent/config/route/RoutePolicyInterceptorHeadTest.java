@@ -20,9 +20,6 @@ class RoutePolicyInterceptorHeadTest {
         com.ragagent.framework.error.CodeCache.register(
                 com.ragagent.framework.error.FrameworkCode.class,
                 com.ragagent.framework.error.FrameworkCode.values());
-        com.ragagent.framework.error.ErrorResponseCodeMapper.registerAll(
-                com.ragagent.config.api.ConfigCode.values(),
-                c -> ((com.ragagent.config.api.ConfigCode) c).legacyResponseCode());
         com.ragagent.framework.web.error.StaticErrorRenderer.install(
                 com.ragagent.fixtures.ErrorHandlerTestFixtures.renderer(),
                 new com.ragagent.framework.web.error.ErrorLocaleResolver());

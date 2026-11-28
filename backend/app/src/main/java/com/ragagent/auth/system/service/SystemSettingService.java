@@ -8,10 +8,12 @@ import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.auth.api.AdminUserPort;
 import com.ragagent.auth.api.AdminUserView;
+import com.ragagent.auth.api.SystemCode;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.system.domain.SystemSetting;
 import com.ragagent.auth.system.dto.SystemSettingRegistry;
 import com.ragagent.auth.system.repository.SystemSettingRepository;
+import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
@@ -241,7 +243,7 @@ public class SystemSettingService implements SystemSettingGateway {
     public SystemSetting get(String key) {
         SystemSettingRegistry.Spec spec = SystemSettingRegistry.get(key);
         if (spec == null) {
-            throw new IllegalArgumentException("unknown setting key \"" + key + "\"");
+            throw BizException.of(SystemCode.SETTING_UNKNOWN_KEY, 400, key);
         }
         SystemSetting row = selectByKey(key);
         if (row != null) {
@@ -261,21 +263,21 @@ public class SystemSettingService implements SystemSettingGateway {
     public SystemSetting update(String key, JsonNode rawValue) {
         SystemSettingRegistry.Spec spec = SystemSettingRegistry.get(key);
         if (spec == null) {
-            throw new IllegalArgumentException("unknown setting key \"" + key + "\"");
+            throw BizException.of(SystemCode.SETTING_UNKNOWN_KEY, 400, key);
         }
         JsonNode encoded;
         try {
             encoded = SystemSettingRegistry.encodeForType(spec.type(), rawValue);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(
-                    "invalid value for \"" + key + "\" (expected " + spec.type() + "): "
-                            + e.getMessage());
+            throw BizException.of(SystemCode.SETTING_VALUE_INVALID, 400, key,
+                    "expected " + spec.type() + ": " + e.getMessage());
         }
         if (!spec.enumOptions().isEmpty() && "string".equals(spec.type())) {
             String str = rawValue.isTextual() ? rawValue.asText() : null;
             if (str == null || !spec.enumOptions().contains(str)) {
-                throw new IllegalArgumentException("invalid value for \"" + key + "\": \""
-                        + (str == null ? "" : str) + "\" not in " + formatBracketedList(spec.enumOptions()));
+                throw BizException.of(SystemCode.SETTING_VALUE_INVALID, 400, key,
+                        "\"" + (str == null ? "" : str) + "\" not in "
+                                + formatBracketedList(spec.enumOptions()));
             }
         }
         validateRegistryEntry(key, rawValue);
@@ -330,7 +332,7 @@ public class SystemSettingService implements SystemSettingGateway {
     public void reset(String key) {
         SystemSettingRegistry.Spec spec = SystemSettingRegistry.get(key);
         if (spec == null) {
-            throw new IllegalArgumentException("unknown setting key \"" + key + "\"");
+            throw BizException.of(SystemCode.SETTING_UNKNOWN_KEY, 400, key);
         }
         SystemSetting prev = selectByKey(key);
         int deleted = repo.deleteByKey(key);
@@ -542,21 +544,21 @@ public class SystemSettingService implements SystemSettingGateway {
                 if (rawValue.isNumber()) {
                     double d = rawValue.asDouble();
                     if (d != Math.rint(d)) {
-                        throw new IllegalArgumentException("expected integer value");
+                        throw BizException.of(SystemCode.SETTING_VALUE_INVALID, 400, key, "expected integer value");
                     }
                     n = (long) d;
                 } else if (rawValue.isTextual()) {
                     n = Long.parseLong(rawValue.asText());
                 } else {
-                    throw new IllegalArgumentException(
+                    throw BizException.of(SystemCode.SETTING_VALUE_INVALID, 400, key,
                             "expected integer, got " + SystemSettingRegistry.jsonTypeLabel(rawValue));
                 }
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException(
+                throw BizException.of(SystemCode.SETTING_VALUE_INVALID, 400, key,
                         "expected integer, got \"" + rawValue.asText() + "\"");
             }
             if (n < 1) {
-                throw new IllegalArgumentException("concurrency must be at least 1");
+                throw BizException.of(SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1");
             }
         }
         // ssrf.whitelist 的条目结构校验（拒绝空串/非法 CIDR）尚未完整落地：

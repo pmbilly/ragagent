@@ -32,7 +32,7 @@ final class WikiKbAccessGuard {
      *       web 用户 / full-access Key 恒放行。在 KB 查找<b>之前</b>做。</li>
      *   <li>调用方租户为空/0 → <b>401</b> "Unauthorized"（同样在 KB 查找之前）。</li>
      *   <li>KB 不存在 → <b>404</b> {@code {"success":false,"error":{"code":1003,...,"message":"knowledge base not found"}}}
-     *       ——走全局错误处理（BizException.notFound）。</li>
+     *       ——走全局错误处理（BizException.of(FrameworkCode.NOT_FOUND, 404)）。</li>
      *   <li>KB 属于别的空间 → 直接 <b>403</b>
      *       {@code {"success":false,"error":{"code":1002,...,"message":"Permission denied to
      *       access this knowledge base"}}}——跨租户授予链（org-share / shared-agent）已裁撤。</li>

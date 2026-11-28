@@ -13,7 +13,6 @@ import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.customer.service.CustomerAdminService;
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.web.ApiResultAdvice;
 import com.ragagent.framework.web.ApiResultInterceptor;
 import com.ragagent.framework.web.error.GlobalExceptionHandler;
@@ -43,7 +42,6 @@ class CustomerAdminErrorContractTest {
     static void registerCodes() {
         // standalone MockMvc 不经 Spring 上下文：业务码注册显式执行（与组合根 ErrorCodeWiring 同一行）
         com.ragagent.framework.error.CodeCache.register(CustomerCode.class, CustomerCode.values());
-        ErrorResponseCodeMapper.registerAll(CustomerCode.values(), c -> ((CustomerCode) c).legacyResponseCode());
     }
 
     @BeforeEach

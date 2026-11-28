@@ -13,52 +13,50 @@ public enum ModelRuntimeCode implements DomainCode {
 
     // ── 厂商配置校验 ──
     /** 400 API key is required for {0} */
-    API_KEY_REQUIRED(1001020001, 400, 1000),
+    API_KEY_REQUIRED(1001020001, 400),
     /** 400 model name is required */
-    MODEL_NAME_REQUIRED(1001020002, 400, 1000),
+    MODEL_NAME_REQUIRED(1001020002, 400),
     /** 400 base URL is required for {0} */
-    BASE_URL_REQUIRED(1001020003, 400, 1000),
+    BASE_URL_REQUIRED(1001020003, 400),
     /** 400 deployment name (model name) is required */
-    DEPLOYMENT_NAME_REQUIRED(1001020004, 400, 1000),
+    DEPLOYMENT_NAME_REQUIRED(1001020004, 400),
     /** 400 Azure resource endpoint (base URL) is required */
-    AZURE_ENDPOINT_REQUIRED(1001020005, 400, 1000),
+    AZURE_ENDPOINT_REQUIRED(1001020005, 400),
     /** 400 model is nil */
-    MODEL_NIL(1001020006, 400, 1000),
+    MODEL_NIL(1001020006, 400),
     /** 400 chat config is required */
-    CHAT_CONFIG_REQUIRED(1001020007, 400, 1000),
+    CHAT_CONFIG_REQUIRED(1001020007, 400),
     /** 400 unsupported chat model source: {0} */
-    CHAT_SOURCE_UNSUPPORTED(1001020008, 400, 1000),
+    CHAT_SOURCE_UNSUPPORTED(1001020008, 400),
 
     // ── 出站校验与传输 ──
     /** 400 baseURL SSRF check failed */
-    BASE_URL_SSRF_FAILED(1001020009, 400, 1000),
+    BASE_URL_SSRF_FAILED(1001020009, 400),
     /** 500 endpoint SSRF check failed */
-    ENDPOINT_SSRF_FAILED(1001020010, 500, 1007),
+    ENDPOINT_SSRF_FAILED(1001020010, 500),
     /** 500 failed to serialize model request */
-    REQUEST_MARSHAL_FAILED(1001020011, 500, 1007),
+    REQUEST_MARSHAL_FAILED(1001020011, 500),
     /** 500 failed to create model request */
-    REQUEST_CREATE_FAILED(1001020012, 500, 1007),
+    REQUEST_CREATE_FAILED(1001020012, 500),
     /** 500 failed to send model request */
-    REQUEST_SEND_FAILED(1001020013, 500, 1007),
+    REQUEST_SEND_FAILED(1001020013, 500),
     /** 500 model request interrupted */
-    REQUEST_INTERRUPTED(1001020014, 500, 1007),
+    REQUEST_INTERRUPTED(1001020014, 500),
     /** 500 failed to read model response */
-    RESPONSE_READ_FAILED(1001020015, 500, 1007),
+    RESPONSE_READ_FAILED(1001020015, 500),
     /** 500 failed to decode model response */
-    RESPONSE_DECODE_FAILED(1001020016, 500, 1007),
+    RESPONSE_DECODE_FAILED(1001020016, 500),
     /** 500 model provider returned an empty response */
-    RESPONSE_EMPTY(1001020017, 500, 1007),
+    RESPONSE_EMPTY(1001020017, 500),
     /** 500 model provider request failed */
-    PROVIDER_REQUEST_FAILED(1001020018, 500, 1007);
+    PROVIDER_REQUEST_FAILED(1001020018, 500);
 
     private final int code;
     private final int httpStatus;
-    private final int legacyResponseCode;
 
-    ModelRuntimeCode(int code, int httpStatus, int legacyResponseCode) {
+    ModelRuntimeCode(int code, int httpStatus) {
         this.code = code;
         this.httpStatus = httpStatus;
-        this.legacyResponseCode = legacyResponseCode;
     }
 
     @Override
@@ -71,8 +69,4 @@ public enum ModelRuntimeCode implements DomainCode {
         return httpStatus;
     }
 
-    /** 映射后的对外响应码。 */
-    public int legacyResponseCode() {
-        return legacyResponseCode;
-    }
 }

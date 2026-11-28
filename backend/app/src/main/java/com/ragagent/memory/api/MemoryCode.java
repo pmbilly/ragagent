@@ -13,61 +13,59 @@ public enum MemoryCode implements DomainCode {
     // ── 校验与状态 ──
 
     /** 400 unsupported status */
-    UNSUPPORTED_STATUS(1001015001, 400, 1000),
+    UNSUPPORTED_STATUS(1001015001, 400),
     /** 401 no principal in request */
-    NO_PRINCIPAL(1001015002, 401, 1001),
+    NO_PRINCIPAL(1001015002, 401),
     /** 404 memory not found */
-    NOT_FOUND(1001015003, 404, 1003),
+    NOT_FOUND(1001015003, 404),
     /** 409 memory changed; reload before applying this proposal */
-    CONFLICT(1001015004, 409, 1005),
+    CONFLICT(1001015004, 409),
     /** 400 memory: statement was sensitive material */
-    SENSITIVE_CONTENT(1001015005, 400, 1000),
+    SENSITIVE_CONTENT(1001015005, 400),
     /** 400 memory is disabled */
-    DISABLED(1001015006, 400, 1000),
+    DISABLED(1001015006, 400),
 
     // ── 端点兜底 ──
 
     /** 500 Failed to load memory settings */
-    SETTINGS_LOAD_FAILED(1001015007, 500, 1007),
+    SETTINGS_LOAD_FAILED(1001015007, 500),
     /** 500 Failed to update memory settings */
-    SETTINGS_UPDATE_FAILED(1001015008, 500, 1007),
+    SETTINGS_UPDATE_FAILED(1001015008, 500),
     /** 500 Failed to list memories */
-    LIST_FAILED(1001015009, 500, 1007),
+    LIST_FAILED(1001015009, 500),
     /** 500 Failed to create memory */
-    CREATE_FAILED(1001015010, 500, 1007),
+    CREATE_FAILED(1001015010, 500),
     /** 500 Failed to update memory */
-    UPDATE_FAILED(1001015011, 500, 1007),
+    UPDATE_FAILED(1001015011, 500),
     /** 500 Failed to delete memory */
-    DELETE_FAILED(1001015012, 500, 1007),
+    DELETE_FAILED(1001015012, 500),
     /** 500 Failed to confirm memory */
-    CONFIRM_FAILED(1001015013, 500, 1007),
+    CONFIRM_FAILED(1001015013, 500),
     /** 500 Failed to reject memory */
-    REJECT_FAILED(1001015014, 500, 1007),
+    REJECT_FAILED(1001015014, 500),
     /** 500 Failed to clear memories */
-    CLEAR_FAILED(1001015015, 500, 1007),
+    CLEAR_FAILED(1001015015, 500),
     /** 500 Failed to list topics */
-    TOPIC_LIST_FAILED(1001015016, 500, 1007),
+    TOPIC_LIST_FAILED(1001015016, 500),
     /** 500 Failed to promote topic */
-    TOPIC_PROMOTE_FAILED(1001015017, 500, 1007),
+    TOPIC_PROMOTE_FAILED(1001015017, 500),
     /** 500 Failed to delete topic */
-    TOPIC_DELETE_FAILED(1001015018, 500, 1007),
+    TOPIC_DELETE_FAILED(1001015018, 500),
     /** 500 Failed to list documents */
-    DOCUMENT_LIST_FAILED(1001015019, 500, 1007),
+    DOCUMENT_LIST_FAILED(1001015019, 500),
     /** 500 Failed to delete document affinity */
-    DOCUMENT_AFFINITY_DELETE_FAILED(1001015020, 500, 1007),
+    DOCUMENT_AFFINITY_DELETE_FAILED(1001015020, 500),
     /** 500 Failed to export memories */
-    EXPORT_FAILED(1001015021, 500, 1007),
+    EXPORT_FAILED(1001015021, 500),
     /** 500 Failed to consolidate memories */
-    CONSOLIDATE_FAILED(1001015022, 500, 1007);
+    CONSOLIDATE_FAILED(1001015022, 500);
 
     private final int code;
     private final int httpStatus;
-    private final int legacyResponseCode;
 
-    MemoryCode(int code, int httpStatus, int legacyResponseCode) {
+    MemoryCode(int code, int httpStatus) {
         this.code = code;
         this.httpStatus = httpStatus;
-        this.legacyResponseCode = legacyResponseCode;
     }
 
     @Override
@@ -79,7 +77,4 @@ public enum MemoryCode implements DomainCode {
         return httpStatus;
     }
 
-    public int legacyResponseCode() {
-        return legacyResponseCode;
-    }
 }

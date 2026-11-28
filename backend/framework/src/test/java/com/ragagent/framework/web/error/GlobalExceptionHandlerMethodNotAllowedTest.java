@@ -21,8 +21,6 @@ class GlobalExceptionHandlerMethodNotAllowedTest {
     static void registerCodes() {
         // standalone 构造不经 Spring 装配：framework 码注册显式执行（与 ErrorI18nConfig 同一行）
         com.ragagent.framework.error.CodeCache.register(FrameworkCode.class, FrameworkCode.values());
-        com.ragagent.framework.error.ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
     }
 
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler(

@@ -1,7 +1,5 @@
 package com.ragagent.framework.error;
 
-
-
 /**
  * 承载 AppError 的业务异常。
  * service 层抛出，由 GlobalExceptionHandler 统一写出。
@@ -17,44 +15,16 @@ public class BizException extends RuntimeException {
 
     /**
      * 新工厂：业务码 + HTTP 语义 + 文案参数（构造期不预翻译）。
-     * 异常 message 的码前缀是对外响应码（wire 前缀契约不变），
+     * 异常 message 的码前缀是业务码（wire 前缀契约不变），
      * 文案占位为派生 key，由渲染边界按请求 Locale 渲染——见 ErrorMessageRenderer。
      */
     public static BizException of(DomainCode domainCode, int httpStatus, Object... args) {
         return new BizException(AppError.of(domainCode, httpStatus, args));
     }
 
-    /** 该异常是否携带十位业务码（决定出口走本地化渲染还是旧文案直通）。 */
+    /** 该异常是否携带十位业务码。 */
     public boolean hasBusinessCode() {
         return appError.hasBusinessCode();
-    }
-
-    public static BizException badRequest(String message) {
-        return new BizException(AppError.badRequest(message));
-    }
-
-    public static BizException unauthorized(String message) {
-        return new BizException(AppError.unauthorized(message));
-    }
-
-    public static BizException forbidden(String message) {
-        return new BizException(AppError.forbidden(message));
-    }
-
-    public static BizException notFound(String message) {
-        return new BizException(AppError.notFound(message));
-    }
-
-    public static BizException conflict(String message) {
-        return new BizException(AppError.conflict(message));
-    }
-
-    public static BizException internal(String message) {
-        return new BizException(AppError.internal(message));
-    }
-
-    public static BizException serviceUnavailable(String message) {
-        return new BizException(AppError.serviceUnavailable(message));
     }
 
     public AppError appError() {

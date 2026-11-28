@@ -2,7 +2,6 @@ package com.ragagent.framework.web.error;
 
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.error.FrameworkCode;
 import java.nio.charset.StandardCharsets;
 import org.springframework.context.MessageSource;
@@ -44,8 +43,6 @@ public class ErrorI18nConfig {
     @Bean
     public ErrorMessageRenderer errorMessageRenderer(MessageSource errorMessageSource) {
         CodeCache.register(FrameworkCode.class, FrameworkCode.values());
-        ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
         return new MessageSourceErrorRenderer(errorMessageSource);
     }
 }

@@ -9,7 +9,6 @@ import com.ragagent.agent.fixtures.RecordingSupport;
 import com.ragagent.agent.fixtures.ToolContractGoldenA;
 import com.ragagent.agentengine.api.AgentTool;
 import com.ragagent.agentengine.api.ToolRequest;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.llm.api.ToolDefinitions;
 import com.ragagent.llm.api.ToolResult;
@@ -214,14 +213,14 @@ class ToolRegistryRecordingTest {
     @DisplayName("工具抛异常 → 文案照 Go 的 err.Error()：AppError 带前缀、裸异常用 message（W5γ5.11）")
     void thrownToolErrorTextFollowsGoErrError() {
         ToolRegistry reg = new ToolRegistry();
-        reg.registerTool(new ThrowingTool("kb-broken", new BizException(new AppError(
-                2200, "vector store bound to the knowledge base is not available", null, 400))));
+        reg.registerTool(new ThrowingTool("kb-broken", BizException.of(com.ragagent.framework.error.FrameworkCode.NOT_FOUND, 404)));
         reg.registerTool(new ThrowingTool("plain-boom", new IllegalStateException("transport failed")));
 
         ToolResult broken = reg.executeTool("kb-broken", RecordingSupport.readTree("{}"));
         assertThat(broken.isSuccess()).isFalse();
-        assertThat(broken.getError()).isEqualTo("error code: 2200, error message: "
-                + "vector store bound to the knowledge base is not available");
+        assertThat(broken.getError()).isEqualTo("error code: "
+                + com.ragagent.framework.error.FrameworkCode.NOT_FOUND.code() + ", error message: "
+                + "code_" + com.ragagent.framework.error.FrameworkCode.NOT_FOUND.code());
 
         ToolResult plain = reg.executeTool("plain-boom", RecordingSupport.readTree("{}"));
         assertThat(plain.isSuccess()).isFalse();
@@ -229,8 +228,10 @@ class ToolRegistryRecordingTest {
 
         // wireText 还要能穿过包装层（错误被包装后 wireText 仍带内层原文）
         assertThat(BizException.wireText(new RuntimeException(
-                new BizException(new AppError(2201, "vector store is not registered", null, 400)))))
-                .isEqualTo("error code: 2201, error message: vector store is not registered");
+                BizException.of(com.ragagent.framework.error.FrameworkCode.NOT_FOUND, 404))))
+                .isEqualTo("error code: "
+                        + com.ragagent.framework.error.FrameworkCode.NOT_FOUND.code()
+                        + ", error message: code_" + com.ragagent.framework.error.FrameworkCode.NOT_FOUND.code());
         assertThat(BizException.wireText(new RuntimeException("boom"))).isEqualTo("boom");
         assertThat(BizException.wireText(new RuntimeException())).isNotBlank();
     }

@@ -30,7 +30,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  *
  * <p>带业务码的错误在写出边界按请求语言渲染（{@code code_<业务码>} → MessageSource）；
  * 纯文案错误（存量 BizException 与本处理器旧构造）原样透出。响应 {@code code} 字段
- * 存集中映射后的对外响应码，客户端按数值分支的行为不受迁移影响。</p>
+ * 存业务码，响应只有原 code 字段。</p>
  *
  * <p>分派依据是 {@link ApiResultMarkers#isActive} 读的请求属性（由 {@code ApiResultInterceptor}
  * 在门禁之前打标）。有一种形态**无论哪种控制器都保持原样**：未映射路径的 404

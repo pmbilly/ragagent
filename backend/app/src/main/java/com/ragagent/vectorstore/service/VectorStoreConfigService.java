@@ -1,7 +1,6 @@
 package com.ragagent.vectorstore.service;
 
 import com.ragagent.framework.config.RetrievalDriverProperties;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.retrieval.api.ConnectionConfig;
@@ -262,7 +261,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
         // 进程内注册表未实现，当前 no-op
     }
 
-    /** 白名单 → 必填 → SSRF → TestConnection。失败抛 AppError */
+    /** 白名单 → 必填 → SSRF → TestConnection。失败抛 BizException（业务码） */
     public String testRawConnection(String engineType, ConnectionConfig config) {
         if (!VectorStoreEngines.isValidEngineType(engineType)) {
             throw BizException.of(VectorStoreCode.TEST_UNSUPPORTED, 400, engineType);
@@ -273,7 +272,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
     }
 
     /**
-     * 连通性测试：成功返回探测版本（可空），失败抛 AppError（各分支 code 1000，
+     * 连通性测试：成功返回探测版本（可空），失败抛 BizException（各分支走业务码，
      * handler 以**双前缀**形态输出——golden vs-test-byid-connrefused 钉住）。
      *
      * <p>探测体（9 个分支 + 各厂商驱动探针）在 {@code retrieval-engine}，
@@ -283,7 +282,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
         return engineCatalog.probe(engineType, config);
     }
 
-    // ── 校验（文案逐字对照） ────────────────────────────────────────────
+    // ── 校验 ────────────────────────────────────────────
 
     /** 连接配置必填校验（规则由引擎目录提供；未登记引擎放行，白名单在 validate() 已拦）。 */
     public void validateConnectionConfig(String engineType, ConnectionConfig config) {
@@ -294,7 +293,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
         }
         for (VectorStoreRequiredField field : rules.requiredFields()) {
             if (!field.satisfied().test(c)) {
-                throw validation(field.message());
+                throw BizException.of(VectorStoreCode.FIELD_REQUIRED_FOR_ENGINE, 400, field.field(), field.engine());
             }
         }
     }
@@ -304,7 +303,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
         ConnectionConfig c = config == null ? new ConnectionConfig() : config;
         VectorStoreEngineRules rules = engineCatalog.rulesFor(engineType);
         if (rules == null) {
-            throw validation("SSRF validation is not configured for engine type: " + engineType);
+            throw BizException.of(VectorStoreCode.SSRF_NOT_CONFIGURED, 400, engineType);
         }
         for (VectorStoreAddressField field : rules.addressFields()) {
             checkAddr(field.value().apply(c));
@@ -318,7 +317,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
         try {
             ssrfGuard.validateURLForSSRF(addr);
         } catch (SsrfGuard.SsrfException e) {
-            throw validation(ssrfGuard.formatSSRFError("vector store address", addr, e));
+            throw BizException.of(VectorStoreCode.SSRF_BLOCKED, 400, e.getMessage(), SsrfGuard.hostOf(addr));
         }
     }
 
@@ -326,16 +325,13 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
     public void validateIndexConfig(IndexConfig ic) {
         IndexConfig c = ic == null ? new IndexConfig() : ic;
         if (notEmpty(c.indexName) && !INDEX_NAME_PATTERN.matcher(c.indexName).matches()) {
-            throw validation("index_name must start with a letter and contain only alphanumeric, "
-                    + "underscore, or hyphen characters (max 128)");
+            throw BizException.of(VectorStoreCode.INDEX_NAME_INVALID, 400, "index_name");
         }
         if (notEmpty(c.collectionPrefix) && !INDEX_NAME_PATTERN.matcher(c.collectionPrefix).matches()) {
-            throw validation("collection_prefix must start with a letter and contain only alphanumeric, "
-                    + "underscore, or hyphen characters (max 128)");
+            throw BizException.of(VectorStoreCode.INDEX_NAME_INVALID, 400, "collection_prefix");
         }
         if (notEmpty(c.collectionName) && !INDEX_NAME_PATTERN.matcher(c.collectionName).matches()) {
-            throw validation("collection_name must start with a letter and contain only alphanumeric, "
-                    + "underscore, or hyphen characters (max 128)");
+            throw BizException.of(VectorStoreCode.INDEX_NAME_INVALID, 400, "collection_name");
         }
         checkRange("number_of_shards", c.numberOfShards, MAX_SHARDS);
         checkRange("number_of_replicas", c.numberOfReplicas, MAX_REPLICAS);
@@ -350,7 +346,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
 
     private static void checkRange(String name, int value, int max) {
         if (value < 0 || value > max) {
-            throw validation(name + " must be between 0 and " + max);
+            throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, name, 0, max);
         }
     }
 
@@ -358,17 +354,16 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
     public void validateOpenSearchIndexConfig(IndexConfig ic) {
         IndexConfig c = ic == null ? new IndexConfig() : ic;
         if (c.hnswM != 0 && (c.hnswM < 2 || c.hnswM > 100)) {
-            throw validation("hnsw_m must be between 2 and 100");
+            throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, "hnsw_m", 2, 100);
         }
         if (c.hnswEfConstruction != 0 && (c.hnswEfConstruction < 2 || c.hnswEfConstruction > 4096)) {
-            throw validation("hnsw_ef_construction must be between 2 and 4096");
+            throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, "hnsw_ef_construction", 2, 4096);
         }
         if (c.hnswEfSearch != 0 && (c.hnswEfSearch < 1 || c.hnswEfSearch > 10000)) {
-            throw validation("hnsw_ef_search must be between 1 and 10000");
+            throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, "hnsw_ef_search", 1, 10000);
         }
         if (notEmpty(c.knnEngine) && !c.knnEngine.equals("lucene") && !c.knnEngine.equals("faiss")) {
-            // 文案含真实引号（错误契约的一部分）
-            throw validation("knn_engine must be \"lucene\" or \"faiss\"");
+            throw BizException.of(VectorStoreCode.KNN_ENGINE_INVALID, 400);
         }
     }
 
@@ -382,7 +377,4 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
         return s != null && !s.isEmpty();
     }
 
-    private static BizException validation(String message) {
-        return new BizException(AppError.validation(message));
-    }
 }

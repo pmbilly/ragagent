@@ -179,7 +179,7 @@ public class ChunkRepository implements ChunkSearchGateway {
  * 与 {@link #getChunkById} 同查询，但**找不到返回 {@code null}**（不抛）。
  *
  * <p> 图片信息更新路径的原契约是"null → 调用方抛
- * {@code AppError.internal(\"chunk not found\")}（500）"——复用会抛
+ * {@code FrameworkCode.INTERNAL_SERVER}（500）"——复用会抛
  * {@link ChunkNotFoundException} 的版本会改变对外错误形状（契约测试
  * {@code KnowledgeOperationsContractTest} 当场抓住）。</p>
  */

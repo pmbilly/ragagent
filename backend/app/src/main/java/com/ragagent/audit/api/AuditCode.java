@@ -8,26 +8,24 @@ import com.ragagent.framework.error.DomainCode;
 public enum AuditCode implements DomainCode {
 
     /** 404 knowledge base not found */
-    KB_NOT_FOUND(1001009001, 404, 1003),
+    KB_NOT_FOUND(1001009001, 404),
     /** 403 knowledge base activity is only available in the owner workspace */
-    KB_ACTIVITY_FORBIDDEN(1001009002, 403, 1002),
+    KB_ACTIVITY_FORBIDDEN(1001009002, 403),
     /** 403 must own the resource or have the required role */
-    OWNERSHIP_REQUIRED(1001009003, 403, 1002),
+    OWNERSHIP_REQUIRED(1001009003, 403),
     /** 500 failed to load audit logs */
-    LIST_FAILED(1001009004, 500, 1007),
+    LIST_FAILED(1001009004, 500),
     /** 400 workspace id is required */
-    WORKSPACE_ID_REQUIRED(1001009005, 400, 1010),
+    WORKSPACE_ID_REQUIRED(1001009005, 400),
     /** 400 workspace id must be a positive integer */
-    WORKSPACE_ID_INVALID(1001009006, 400, 1010);
+    WORKSPACE_ID_INVALID(1001009006, 400);
 
     private final int code;
     private final int httpStatus;
-    private final int legacyResponseCode;
 
-    AuditCode(int code, int httpStatus, int legacyResponseCode) {
+    AuditCode(int code, int httpStatus) {
         this.code = code;
         this.httpStatus = httpStatus;
-        this.legacyResponseCode = legacyResponseCode;
     }
 
     @Override
@@ -39,7 +37,4 @@ public enum AuditCode implements DomainCode {
         return httpStatus;
     }
 
-    public int legacyResponseCode() {
-        return legacyResponseCode;
-    }
 }

@@ -1,7 +1,6 @@
 package com.ragagent.framework.web.error;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
@@ -25,8 +24,6 @@ class GlobalExceptionHandlerLanguageTest {
     static void registerCodes() {
         // standalone 构造不经 Spring 装配：framework 码注册显式执行（与 ErrorI18nConfig 同一行）
         com.ragagent.framework.error.CodeCache.register(FrameworkCode.class, FrameworkCode.values());
-        com.ragagent.framework.error.ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
     }
 
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler(
@@ -132,14 +129,5 @@ class GlobalExceptionHandlerLanguageTest {
                 new org.springframework.web.bind.MissingServletRequestParameterException("filePath", "String"),
                 requestWithLanguage(null));
         assertEquals("Missing required parameter: filePath", errorOf(third).get("details"));
-    }
-
-    @Test
-    @DisplayName("无业务码的存量错误不经渲染（wire 前缀保持旧口径）")
-    void legacyErrorsBypassRendering() {
-        BizException legacy = BizException.notFound("Knowledge base not found");
-        var resp = handler.handleBiz(legacy, requestWithLanguage("zh-CN"));
-        assertEquals("Knowledge base not found", errorOf(resp).get("message"));
-        assertTrue(legacy.getMessage().startsWith("error code: 1003, error message: Knowledge base not found"));
     }
 }

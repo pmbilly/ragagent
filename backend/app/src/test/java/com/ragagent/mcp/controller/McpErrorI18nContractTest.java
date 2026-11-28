@@ -7,7 +7,6 @@ import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.mcp.api.McpCode;
 import java.util.Locale;
@@ -25,15 +24,12 @@ class McpErrorI18nContractTest {
 
     @BeforeAll
     static void registerCodes() {
-        register(McpCode.class, McpCode.values(), c -> ((McpCode) c).legacyResponseCode());
-        register(FrameworkCode.class, FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
+        register(McpCode.class, McpCode.values());
+        register(FrameworkCode.class, FrameworkCode.values());
     }
 
-    private static void register(Class<?> owner, DomainCode[] codes,
-                                 java.util.function.ToIntFunction<DomainCode> legacy) {
+    private static void register(Class<?> owner, DomainCode[] codes) {
         CodeCache.register(owner, codes);
-        ErrorResponseCodeMapper.registerAll(codes, legacy);
     }
 
     private static String render(DomainCode code, String language, Object... args) {
@@ -50,7 +46,6 @@ class McpErrorI18nContractTest {
         assertEquals("Serviço MCP não encontrado", render(McpCode.SERVICE_NOT_FOUND, "pt-BR"));
         assertEquals("Сервис MCP не найден", render(McpCode.SERVICE_NOT_FOUND, "ru-RU"));
         assertEquals("ไม่พบบริการ MCP", render(McpCode.SERVICE_NOT_FOUND, "th-TH"));
-        assertEquals(1003, McpCode.SERVICE_NOT_FOUND.legacyResponseCode());
     }
 
     @Test
@@ -62,19 +57,8 @@ class McpErrorI18nContractTest {
         String outer = render(McpCode.TOOLS_FETCH_FAILED, "en-US", inner);
         assertEquals("Failed to get MCP service tools: failed to get MCP client: "
                 + "MCP service golden-mcp-renamed is not enabled", outer);
-        assertEquals(1007, McpCode.TOOLS_FETCH_FAILED.legacyResponseCode());
     }
 
-    @Test
-    void legacyResponseCodesMapToOldFamilies() {
-        assertEquals(1001, McpCode.OAUTH_AUTH_REQUIRED.legacyResponseCode());
-        assertEquals(1002, McpCode.SHARED_REFRESH_ADMIN_REQUIRED.legacyResponseCode());
-        assertEquals(1005, McpCode.METADATA_CONNECTION_CHANGED.legacyResponseCode());
-        assertEquals(1008, McpCode.METADATA_STORAGE_UNAVAILABLE.legacyResponseCode());
-        assertEquals(1010, McpCode.OAUTH_REDIRECT_URI_REQUIRED.legacyResponseCode());
-        assertEquals(1010, McpCode.OAUTH_NOT_CONFIGURED.legacyResponseCode());
-        assertEquals(1000, McpCode.UNKNOWN_CREDENTIAL_FIELD.legacyResponseCode());
-    }
 
     @Test
     void ssrfGuidanceIsPreserved() {

@@ -86,7 +86,7 @@ public final class EngineFactory {
     }
 
     /** 控制面必填规则：{@code satisfied} 为 false 时抛 {@code message}。 */
-    record RequiredField(String message, Predicate<ConnectionConfig> satisfied) {
+    record RequiredField(String field, String engine, Predicate<ConnectionConfig> satisfied) {
     }
 
     /**
@@ -112,12 +112,12 @@ public final class EngineFactory {
             Map.entry(EngineTypes.ENGINE_ELASTICSEARCH, new EngineSpec(
                     EngineFactory::elasticsearch,
                     List.of(addrField()), List.of(addrField()),
-                    List.of(required("addr is required for elasticsearch", c -> filled(c.addr))),
+                    List.of(required("addr", "elasticsearch", c -> filled(c.addr))),
                     false)),
             Map.entry(EngineTypes.ENGINE_POSTGRES, new EngineSpec(
                     EngineFactory::postgresUnsupported,
                     List.of(), List.of(),
-                    List.of(required("addr or use_default_connection is required for postgres",
+                    List.of(required("addr or use_default_connection", "postgres",
                             c -> c.useDefaultConnection || filled(c.addr))),
                     true)),
             Map.entry(EngineTypes.ENGINE_SQLITE, new EngineSpec(
@@ -125,21 +125,21 @@ public final class EngineFactory {
             Map.entry(EngineTypes.ENGINE_OPENSEARCH, new EngineSpec(
                     EngineFactory::opensearch,
                     List.of(addrField()), List.of(addrField()),
-                    List.of(required("addr is required for opensearch", c -> filled(c.addr))),
+                    List.of(required("addr", "opensearch", c -> filled(c.addr))),
                     false)),
             Map.entry(EngineTypes.ENGINE_DORIS, new EngineSpec(
                     EngineFactory::doris,
                     List.of(addrField()), List.of(addrField()),
-                    List.of(required("addr is required for doris (FE MySQL host:port)",
+                    List.of(required("addr", "doris (FE MySQL host:port)",
                                     c -> filled(c.addr)),
-                            required("database is required for doris", c -> filled(c.database))),
+                            required("database", "doris", c -> filled(c.database))),
                     false)),
             Map.entry(EngineTypes.ENGINE_QDRANT, new EngineSpec(
                     EngineFactory::qdrant,
                     List.of(new AddressField("qdrant address", EngineFactory::qdrantEndpoint)),
                     List.of(new AddressField("vector store address",
                             EngineFactory::qdrantControlEndpoint)),
-                    List.of(required("host is required for qdrant", c -> filled(c.host))),
+                    List.of(required("host", "qdrant", c -> filled(c.host))),
                     false)),
             Map.entry(EngineTypes.ENGINE_WEAVIATE, new EngineSpec(
                     EngineFactory::weaviate,
@@ -147,20 +147,20 @@ public final class EngineFactory {
                             new AddressField("weaviate gRPC address", cc -> cc.grpcAddress)),
                     List.of(new AddressField("weaviate HTTP address", cc -> cc.host),
                             new AddressField("weaviate gRPC address", cc -> cc.grpcAddress)),
-                    List.of(required("host is required for weaviate", c -> filled(c.host))),
+                    List.of(required("host", "weaviate", c -> filled(c.host))),
                     false)),
             Map.entry(EngineTypes.ENGINE_MILVUS, new EngineSpec(
                     EngineFactory::milvus,
                     List.of(addrField()), List.of(addrField()),
-                    List.of(required("addr is required for milvus", c -> filled(c.addr))),
+                    List.of(required("addr", "milvus", c -> filled(c.addr))),
                     false)),
             Map.entry(EngineTypes.ENGINE_TENCENT_VECTORDB, new EngineSpec(
                     EngineFactory::tencentVectorDb,
                     List.of(addrField()), List.of(addrField()),
-                    List.of(required("addr is required for tencent_vectordb", c -> filled(c.addr)),
-                            required("username is required for tencent_vectordb",
+                    List.of(required("addr", "tencent_vectordb", c -> filled(c.addr)),
+                            required("username", "tencent_vectordb",
                                     c -> filled(c.username)),
-                            required("api_key is required for tencent_vectordb",
+                            required("api_key", "tencent_vectordb",
                                     c -> filled(c.apiKey))),
                     false)));
 
@@ -223,8 +223,9 @@ public final class EngineFactory {
         return new AddressField("vector store address", cc -> cc.addr);
     }
 
-    private static RequiredField required(String message, Predicate<ConnectionConfig> satisfied) {
-        return new RequiredField(message, satisfied);
+    private static RequiredField required(String field, String engine,
+                                          Predicate<ConnectionConfig> satisfied) {
+        return new RequiredField(field, engine, satisfied);
     }
 
     private static boolean filled(String value) {

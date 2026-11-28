@@ -15,7 +15,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.CodeCache;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResultAdvice;
 import com.ragagent.framework.web.ApiResultInterceptor;
@@ -45,11 +44,7 @@ class KnowledgeChunkErrorI18nContractTest {
     @BeforeAll
     static void registerCodes() {
         CodeCache.register(KnowledgeCode.class, KnowledgeCode.values());
-        ErrorResponseCodeMapper.registerAll(KnowledgeCode.values(),
-                c -> ((KnowledgeCode) c).legacyResponseCode());
         CodeCache.register(FrameworkCode.class, FrameworkCode.values());
-        ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
     }
 
     private static MockMvc mvc(Object... controllers) {

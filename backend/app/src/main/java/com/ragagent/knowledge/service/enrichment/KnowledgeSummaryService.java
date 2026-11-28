@@ -90,7 +90,7 @@ public class KnowledgeSummaryService {
 
     /**
      * 三个哨兵错误（内容不足 / 空输出 / 刷新已被取代）：按实例身份（==）判别，
-     * 不做文案比较；HTTP 400 与对外响应码由业务码映射给出。
+     * 不做文案比较；HTTP 400 与响应码由业务码给出。
      */
     private static final BizException ERR_INSUFFICIENT_SUMMARY_CONTENT =
             BizException.of(KnowledgeCode.SUMMARY_INSUFFICIENT_CONTENT, 400);

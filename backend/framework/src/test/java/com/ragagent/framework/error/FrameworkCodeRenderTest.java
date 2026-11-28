@@ -30,16 +30,11 @@ class FrameworkCodeRenderTest {
         source.setBasename("i18n/messages");
         source.setDefaultEncoding("UTF-8");
         source.setFallbackToSystemLocale(false);
-        CodeCache.register(FrameworkCode.class, FrameworkCode.values());
-        ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
         renderer = new MessageSourceErrorRenderer(source);
     }
 
     @AfterAll
     static void cleanup() {
-        CodeCache.resetForTests();
-        ErrorResponseCodeMapper.resetForTests();
     }
 
     private static final List<Locale> SEVEN = List.of(
@@ -134,13 +129,5 @@ class FrameworkCodeRenderTest {
     void unregisteredCodeFailsFast() {
         assertThrows(IllegalStateException.class,
                 () -> renderer.render(1999999999, Locale.ENGLISH));
-    }
-
-    @Test
-    void legacyErrorsBypassRenderer() {
-        // 旧纯文案错误不经渲染（迁移期双轨）
-        AppError legacy = AppError.notFound("Knowledge base not found");
-        assertFalse(legacy.hasBusinessCode());
-        assertEquals("Knowledge base not found", renderer.render(legacy, Locale.forLanguageTag("zh-CN")));
     }
 }

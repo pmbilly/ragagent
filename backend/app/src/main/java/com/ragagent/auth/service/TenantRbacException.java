@@ -1,9 +1,9 @@
 package com.ragagent.auth.service;
 
 import com.ragagent.auth.api.TenantCode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.DomainCode;
+import com.ragagent.framework.error.FrameworkCode;
 
 /**
  * 成员/邀请域的 service 哨兵异常。
@@ -124,13 +124,13 @@ public class TenantRbacException extends RuntimeException {
             case INVITATION_EXPIRED -> TenantCode.INVITATION_EXPIRED;
             default -> null;
         };
-        return code == null ? new BizException(AppError.conflict(getMessage()))
+        return code == null ? BizException.of(FrameworkCode.CONFLICT, 409)
                 : BizException.of(code, 409);
     }
 
     public BizException asValidationError() {
         DomainCode code = kind == Kind.INVALID_TENANT_ROLE ? TenantCode.INVALID_TENANT_ROLE : null;
-        return code == null ? new BizException(AppError.validation(getMessage()))
+        return code == null ? BizException.of(FrameworkCode.VALIDATION, 400)
                 : BizException.of(code, 400);
     }
 
@@ -140,13 +140,13 @@ public class TenantRbacException extends RuntimeException {
             case INVITATION_FORBIDDEN -> TenantCode.INVITATION_FORBIDDEN;
             default -> null;
         };
-        return code == null ? new BizException(AppError.forbidden(getMessage()))
+        return code == null ? BizException.of(FrameworkCode.FORBIDDEN, 403)
                 : BizException.of(code, 403);
     }
 
     public BizException asNotFound() {
         DomainCode code = kind == Kind.INVITATION_NOT_FOUND ? TenantCode.INVITATION_NOT_FOUND : null;
-        return code == null ? new BizException(AppError.notFound(getMessage()))
+        return code == null ? BizException.of(FrameworkCode.NOT_FOUND, 404)
                 : BizException.of(code, 404);
     }
 }

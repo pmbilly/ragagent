@@ -8,28 +8,26 @@ import com.ragagent.framework.error.DomainCode;
 public enum ConfigCode implements DomainCode {
 
     /** 400 workspace id is required */
-    WORKSPACE_ID_REQUIRED(1001004061, 400, 1010),
+    WORKSPACE_ID_REQUIRED(1001004061, 400),
     /** 400 workspace id must be a positive integer */
-    WORKSPACE_ID_INVALID(1001004062, 400, 1010),
+    WORKSPACE_ID_INVALID(1001004062, 400),
     /** 401 workspace context missing */
-    WORKSPACE_CONTEXT_MISSING(1001004063, 401, 1001),
+    WORKSPACE_CONTEXT_MISSING(1001004063, 401),
     /** 403 Access denied: URL workspace does not match the active workspace */
-    WORKSPACE_MISMATCH(1001004064, 403, 1002),
+    WORKSPACE_MISMATCH(1001004064, 403),
     /** 403 Forbidden: insufficient workspace role */
-    ROLE_INSUFFICIENT(1001004065, 403, 1002),
+    ROLE_INSUFFICIENT(1001004065, 403),
     /** 403 Forbidden: system administrator required */
-    SYSTEM_ADMIN_REQUIRED(1001004066, 403, 1002),
+    SYSTEM_ADMIN_REQUIRED(1001004066, 403),
     /** 403 Forbidden: no route policy */
-    NO_ROUTE_POLICY(1001004067, 403, 1002);
+    NO_ROUTE_POLICY(1001004067, 403);
 
     private final int code;
     private final int httpStatus;
-    private final int legacyResponseCode;
 
-    ConfigCode(int code, int httpStatus, int legacyResponseCode) {
+    ConfigCode(int code, int httpStatus) {
         this.code = code;
         this.httpStatus = httpStatus;
-        this.legacyResponseCode = legacyResponseCode;
     }
 
     @Override
@@ -41,7 +39,4 @@ public enum ConfigCode implements DomainCode {
         return httpStatus;
     }
 
-    public int legacyResponseCode() {
-        return legacyResponseCode;
-    }
 }

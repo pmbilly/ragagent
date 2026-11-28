@@ -8,24 +8,22 @@ import com.ragagent.framework.error.DomainCode;
 public enum FavoriteCode implements DomainCode {
 
     /** 400 invalid request body */
-    INVALID_REQUEST_BODY(1001016001, 400, 1000),
+    INVALID_REQUEST_BODY(1001016001, 400),
     /** 401 user ID not found */
-    USER_ID_REQUIRED(1001016002, 401, 1001),
+    USER_ID_REQUIRED(1001016002, 401),
     /** 401 workspace ID not found */
-    WORKSPACE_ID_REQUIRED(1001016003, 401, 1001),
+    WORKSPACE_ID_REQUIRED(1001016003, 401),
     /** 400 invalid favorite resource type */
-    INVALID_RESOURCE_TYPE(1001016004, 400, 1000),
+    INVALID_RESOURCE_TYPE(1001016004, 400),
     /** 400 favorite resource id is required */
-    RESOURCE_ID_REQUIRED(1001016005, 400, 1000);
+    RESOURCE_ID_REQUIRED(1001016005, 400);
 
     private final int code;
     private final int httpStatus;
-    private final int legacyResponseCode;
 
-    FavoriteCode(int code, int httpStatus, int legacyResponseCode) {
+    FavoriteCode(int code, int httpStatus) {
         this.code = code;
         this.httpStatus = httpStatus;
-        this.legacyResponseCode = legacyResponseCode;
     }
 
     @Override
@@ -37,7 +35,4 @@ public enum FavoriteCode implements DomainCode {
         return httpStatus;
     }
 
-    public int legacyResponseCode() {
-        return legacyResponseCode;
-    }
 }

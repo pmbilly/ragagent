@@ -92,7 +92,7 @@ class McpOAuthControllerTest {
         // 用 doXxx().when(...) 而不是 when(...)：when(...) 会真的调用 mock 方法，
         // 若该方法已被"抛异常"的桩命中，桩注册本身就会抛。
         // 另：宽匹配的桩先注册，具体桩后注册才能覆盖它（Mockito 后注册者优先）。
-        doThrow(BizException.notFound("MCP service not found"))
+        doThrow(BizException.of(com.ragagent.mcp.api.McpCode.SERVICE_NOT_FOUND, 404))
                 .when(svc).getMCPServiceById(anyLong(), anyString());
         doReturn(service).when(svc).getMCPServiceById(TENANT_ID, SERVICE_ID);
 

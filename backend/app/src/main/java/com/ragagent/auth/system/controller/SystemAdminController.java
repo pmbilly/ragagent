@@ -15,7 +15,6 @@ import com.ragagent.auth.system.dto.SystemDtos;
 import com.ragagent.auth.system.dto.SystemSettingResponse;
 import com.ragagent.auth.system.service.SystemAdminUserService;
 import com.ragagent.auth.system.service.SystemSettingService;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
@@ -348,11 +347,7 @@ public class SystemAdminController {
     @GetMapping("/settings/{key}")
     public ResponseEntity<SystemSettingResponse> getSetting(
             @PathVariable("key") String key) {
-        try {
-            return ResponseEntity.ok(SystemSettingResponse.from(settings.get(key)));
-        } catch (IllegalArgumentException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
-        }
+        return ResponseEntity.ok(SystemSettingResponse.from(settings.get(key)));
     }
 
     /** 设置更新请求（value 必填）。 */
@@ -364,21 +359,13 @@ public class SystemAdminController {
             @PathVariable("key") String key,
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false)
                     UpdateSettingRequest req) {
-        try {
-            return ResponseEntity.ok(SystemSettingResponse.from(
-                    settings.update(key, MAPPER.valueToTree(req.value()))));
-        } catch (IllegalArgumentException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
-        }
+        return ResponseEntity.ok(SystemSettingResponse.from(
+                settings.update(key, MAPPER.valueToTree(req.value()))));
     }
 
     @DeleteMapping("/settings/{key}")
     public ApiResponse<Void> resetSetting(@PathVariable("key") String key) {
-        try {
-            settings.reset(key);
-        } catch (IllegalArgumentException e) {
-            throw new BizException(AppError.badRequest(e.getMessage()));
-        }
+        settings.reset(key);
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 

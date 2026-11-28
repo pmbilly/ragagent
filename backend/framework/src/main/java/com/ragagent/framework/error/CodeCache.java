@@ -14,8 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>模块号按蓝图统一分配（001～022、030～033），见蓝图 roadmap 3.3；
  * 序号只增不复用，废弃码保留枚举并标 deprecated，防止新场景复用旧语义。</p>
  *
- * <p>本类只做**结构校验与唯一性**，不管文案（资源完整性由资源测试保证）；
- * 业务码 → 对外响应码的集中映射在 {@link ErrorResponseCodeMapper}，不在此处。</p>
+ * <p>本类只做**结构校验与唯一性**，不管文案（资源完整性由资源测试保证）。</p>
  */
 public final class CodeCache {
 

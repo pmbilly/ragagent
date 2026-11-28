@@ -7,10 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.knowledge.api.SearchTarget;
+import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.session.rag.plugin.PluginError;
 import com.ragagent.session.rag.plugin.PluginSearch;
 import com.ragagent.session.rag.plugin.PluginSearchEntity;
@@ -23,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * 回归：KB 检索的 <b>"硬错 vs 降级" 分级</b>。
  *
  * <p><b>场景来源</b>：dev PG 里租户 10002 的 `ks-golden-store` 仍绑定着**已被删除的 store**
- * （`vector_stores` 表 0 行）⇒ 任何把该 KB 纳入范围的检索都在引擎解析处失败（2200
+ * （`vector_stores` 表 0 行）⇒ 任何把该 KB 纳入范围的检索都在引擎解析处失败（store 绑定不可用
  * "vector store bound to the knowledge base is not available"）⇒ 双端实测**都是硬错中止**
  * （`error`×2 帧、不做 fallback 作答），而**无错但 0 命中**时双端都降级作答
  * （`stage_fallback` + 固定/模型 fallback）。</p>
@@ -40,9 +39,7 @@ class SearchGradingTest {
 
     /** 失效 store 绑定的症状：hybridSearch 在某处抛 2200（`HybridSearchService.classifyFactoryError` 的形状）。 */
     private static BizException staleStoreBindingError() {
-        return new BizException(new AppError(
-                ErrorCode.VECTOR_STORE_BINDING_INVALID.value(),
-                "vector store bound to the knowledge base is not available", null, 400));
+        return BizException.of(RetrievalCode.STORE_BINDING_UNAVAILABLE, 400);
     }
 
     private static ChatManage chatManageWithKb(String sessionId, String kbId) {
@@ -69,7 +66,7 @@ class SearchGradingTest {
         kbSvc.kbs.put("kb-1", Rec46cSupport.kb("kb-1", "document", true, true, false));
         kbSvc.hybridErr.put("kb-1", staleStoreBindingError());
 
-        // ① 单插件：SEARCH.withError，且文案带 2200 前缀（供 SSE 终止帧使用）
+        // ① 单插件：SEARCH.withError，且文案带业务码前缀（供 SSE 终止帧使用）
         PluginSearch p = new PluginSearch(kbSvc, null, null);
         boolean[] next = {false};
         PluginError err = p.onEvent(PipelineEventType.CHUNK_SEARCH,
@@ -80,7 +77,7 @@ class SearchGradingTest {
         assertNotSame(PluginError.SEARCH_NOTHING, err, "硬错不得被降级成 search_nothing");
         assertEquals("search_failed", err.errorType);
         assertNotNull(err.cause(), "原始错误须带出（SSE 文案来源）");
-        assertTrue(err.cause().getMessage().contains("error code: 2200"),
+        assertTrue(err.cause().getMessage().contains("error code: 1001021002"),
                 "文案应保留 AppError 前缀，实际：" + err.cause().getMessage());
         assertFalse(next[0], "检索硬错时不得推进后续管线");
 

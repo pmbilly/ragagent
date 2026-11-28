@@ -11,30 +11,28 @@ import com.ragagent.framework.error.DomainCode;
 public enum RetrievalCode implements DomainCode {
 
     /** 400 selected knowledge bases use different embedding models; multi-KB search requires every knowledge base to share a single embedding model */
-    EMBEDDING_MODEL_MISMATCH(1001021001, 400, 1000),
+    EMBEDDING_MODEL_MISMATCH(1001021001, 400),
     /** 400 vector store bound to the knowledge base is not available */
-    STORE_BINDING_UNAVAILABLE(1001021002, 400, 2200),
+    STORE_BINDING_UNAVAILABLE(1001021002, 400),
     /** 400 tenant information missing in context */
-    TENANT_CONTEXT_MISSING(1001021003, 400, 2200),
+    TENANT_CONTEXT_MISSING(1001021003, 400),
     /** 400 vector store is currently unavailable */
-    STORE_UNAVAILABLE(1001021004, 400, 2201),
+    STORE_UNAVAILABLE(1001021004, 400),
     /** 400 vector retrieval failed for one or more bound stores */
-    STORE_RETRIEVAL_FAILED(1001021005, 400, 2201),
+    STORE_RETRIEVAL_FAILED(1001021005, 400),
     /** 500 vector retrieval failed */
-    INTERNAL(1001021006, 500, 1007),
+    INTERNAL(1001021006, 500),
     /** 400 connection test not supported for engine type: {0} */
-    CONNECTION_TEST_UNSUPPORTED(1001021007, 400, 1000),
-    /** 400 connection test failed */
-    CONNECTION_TEST_FAILED(1001021008, 400, 1000);
+    CONNECTION_TEST_UNSUPPORTED(1001021007, 400),
+    /** 400 connection test failed: {0} */
+    CONNECTION_TEST_FAILED(1001021008, 400);
 
     private final int code;
     private final int httpStatus;
-    private final int legacyResponseCode;
 
-    RetrievalCode(int code, int httpStatus, int legacyResponseCode) {
+    RetrievalCode(int code, int httpStatus) {
         this.code = code;
         this.httpStatus = httpStatus;
-        this.legacyResponseCode = legacyResponseCode;
     }
 
     @Override
@@ -47,8 +45,4 @@ public enum RetrievalCode implements DomainCode {
         return httpStatus;
     }
 
-    /** 映射后的对外响应码。 */
-    public int legacyResponseCode() {
-        return legacyResponseCode;
-    }
 }

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.llm.api.ModelRuntimeCode;
 import java.util.Locale;
@@ -20,11 +19,7 @@ class ModelRuntimeErrorI18nContractTest {
     @BeforeAll
     static void registerCodes() {
         CodeCache.register(ModelRuntimeCode.class, ModelRuntimeCode.values());
-        ErrorResponseCodeMapper.registerAll(ModelRuntimeCode.values(),
-                c -> ((ModelRuntimeCode) c).legacyResponseCode());
         CodeCache.register(FrameworkCode.class, FrameworkCode.values());
-        ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
     }
 
     private static String render(ModelRuntimeCode code, String language, Object... args) {
@@ -53,15 +48,6 @@ class ModelRuntimeErrorI18nContractTest {
                 render(ModelRuntimeCode.API_KEY_REQUIRED, "fr-FR", "OpenAI provider"));
     }
 
-    @Test
-    void legacyResponseCodesStayUnchanged() {
-        assertEquals(1000, ModelRuntimeCode.API_KEY_REQUIRED.legacyResponseCode());
-        assertEquals(1000, ModelRuntimeCode.CHAT_SOURCE_UNSUPPORTED.legacyResponseCode());
-        assertEquals(1007, ModelRuntimeCode.REQUEST_SEND_FAILED.legacyResponseCode());
-        assertEquals(1007, ModelRuntimeCode.PROVIDER_REQUEST_FAILED.legacyResponseCode());
-        assertEquals(ModelRuntimeCode.API_KEY_REQUIRED.code(),
-                ErrorResponseCodeMapper.legacyCodeOf(ModelRuntimeCode.API_KEY_REQUIRED, 400));
-    }
 
     @Test
     void providerRequestFailureDoesNotExposeUpstreamBody() {

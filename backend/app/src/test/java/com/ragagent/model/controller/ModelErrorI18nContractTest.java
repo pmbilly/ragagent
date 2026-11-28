@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
+import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.model.api.ModelCode;
 import com.ragagent.retrieval.api.RetrievalCode;
@@ -22,19 +22,14 @@ class ModelErrorI18nContractTest {
 
     @BeforeAll
     static void registerCodes() {
-        register(ModelCode.class, ModelCode.values(), c -> ((ModelCode) c).legacyResponseCode());
-        register(VectorStoreCode.class, VectorStoreCode.values(),
-                c -> ((VectorStoreCode) c).legacyResponseCode());
-        register(RetrievalCode.class, RetrievalCode.values(),
-                c -> ((RetrievalCode) c).legacyResponseCode());
-        register(FrameworkCode.class, FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
+        register(ModelCode.class, ModelCode.values());
+        register(VectorStoreCode.class, VectorStoreCode.values());
+        register(RetrievalCode.class, RetrievalCode.values());
+        register(FrameworkCode.class, FrameworkCode.values());
     }
 
-    private static void register(Class<?> owner, com.ragagent.framework.error.DomainCode[] codes,
-                                 java.util.function.ToIntFunction<com.ragagent.framework.error.DomainCode> legacy) {
+    private static void register(Class<?> owner, DomainCode[] codes) {
         CodeCache.register(owner, codes);
-        ErrorResponseCodeMapper.registerAll(codes, legacy);
     }
 
     private static String render(com.ragagent.framework.error.DomainCode code, String language,
@@ -49,7 +44,6 @@ class ModelErrorI18nContractTest {
         assertEquals("model is used by 2 knowledge base(s); reconfigure or remove those references before deleting", en);
         String zh = render(ModelCode.MODEL_IN_USE, "zh-CN", "2 knowledge base(s)");
         assertTrue(zh.contains("2 knowledge base(s)"), zh);
-        assertEquals(2300, ModelCode.MODEL_IN_USE.legacyResponseCode());
     }
 
     @Test
@@ -64,20 +58,15 @@ class ModelErrorI18nContractTest {
     void vectorStoreValidationKeepsValidationLegacyCode() {
         assertEquals("不支持的引擎类型：sqlite",
                 render(VectorStoreCode.ENGINE_TYPE_UNSUPPORTED, "zh-CN", "sqlite"));
-        assertEquals(1010, VectorStoreCode.ENGINE_TYPE_UNSUPPORTED.legacyResponseCode());
         assertEquals("仍有 3 个知识库绑定该向量库；请先解绑或删除后再移除",
                 render(VectorStoreCode.STILL_BOUND, "zh-CN", "3"));
     }
 
     @Test
-    void retrievalKeepsDedicatedLegacyCodes() {
-        assertEquals(2200, RetrievalCode.STORE_BINDING_UNAVAILABLE.legacyResponseCode());
-        assertEquals(2201, RetrievalCode.STORE_UNAVAILABLE.legacyResponseCode());
+    void retrievalCodesRender() {
         assertEquals("vector store bound to the knowledge base is not available",
                 render(RetrievalCode.STORE_BINDING_UNAVAILABLE, "en-US"));
         assertEquals("知识库绑定的向量库不可用",
                 render(RetrievalCode.STORE_BINDING_UNAVAILABLE, "zh-CN"));
-        assertEquals(RetrievalCode.STORE_BINDING_UNAVAILABLE.code(),
-                ErrorResponseCodeMapper.legacyCodeOf(RetrievalCode.STORE_BINDING_UNAVAILABLE, 400));
     }
 }

@@ -104,7 +104,7 @@ public class McpMetadataException extends BizException {
      * <p>实案（点检）：服务未授权时元数据刷新只回
      * "Failed to refresh MCP tools. Check the connection and try again."，用户看不出
      * 要先去授权；根因是刷新路径把 {@code McpOAuthRequiredException} 包成了
-     * {@code BizException.internal}，handler 落到 OTHER 默认分支。本工厂即该信号的
+     * {@code FrameworkCode.INTERNAL_SERVER}，handler 落到 OTHER 默认分支。本工厂即该信号的
      * 出口（{@code McpMetadataService.refreshFailure} 负责识别）。
      * detail 是上游 RFC 9728 广告（协议字段，不翻译）。</p>
      */

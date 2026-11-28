@@ -47,7 +47,7 @@ class ModelServiceConfigValidationTest {
 
     @Test
     void createPassesDraftAndBlocksInsertWhenInvalid() {
-        doThrow(BizException.badRequest("API key is required for OpenAI provider"))
+        doThrow(BizException.of(com.ragagent.framework.error.FrameworkCode.BAD_REQUEST, 400))
                 .when(validator).validate(any());
 
         assertThrows(BizException.class, () -> service.createModel(model("m1")));
@@ -63,7 +63,7 @@ class ModelServiceConfigValidationTest {
     @Test
     void updateBlocksWriteWhenInvalid() {
         when(modelRepo.findVisible(0L, "m1")).thenReturn(model("m1"));
-        doThrow(BizException.badRequest("bad config")).when(validator).validate(any());
+        doThrow(BizException.of(com.ragagent.framework.error.FrameworkCode.BAD_REQUEST, 400)).when(validator).validate(any());
 
         assertThrows(BizException.class, () -> service.updateModel(model("m1")));
 
@@ -74,7 +74,7 @@ class ModelServiceConfigValidationTest {
     void credentialUpdateBlocksWriteWhenInvalid() {
         Model existing = model("m1");
         when(modelRepo.findVisible(0L, "m1")).thenReturn(existing);
-        doThrow(BizException.badRequest("bad config")).when(validator).validate(any());
+        doThrow(BizException.of(com.ragagent.framework.error.FrameworkCode.BAD_REQUEST, 400)).when(validator).validate(any());
 
         assertThrows(BizException.class,
                 () -> service.updateModelCredentials("m1", "sk-new", null));

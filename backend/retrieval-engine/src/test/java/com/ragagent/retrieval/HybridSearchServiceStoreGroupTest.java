@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.CodeCache;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.llm.api.EmbeddingPort;
 import com.ragagent.llm.api.ModelFacts;
@@ -54,8 +53,6 @@ class HybridSearchServiceStoreGroupTest {
     @BeforeAll
     static void registerCodes() {
         CodeCache.register(RetrievalCode.class, RetrievalCode.values());
-        ErrorResponseCodeMapper.registerAll(RetrievalCode.values(),
-                c -> ((RetrievalCode) c).legacyResponseCode());
     }
 
     private static final long TENANT = 10002L;

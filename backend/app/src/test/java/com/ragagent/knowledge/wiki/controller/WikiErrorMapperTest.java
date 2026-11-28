@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.CodeCache;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
 import com.ragagent.knowledge.wiki.domain.folder.WikiFolderConflictException;
@@ -22,8 +21,6 @@ class WikiErrorMapperTest {
     @BeforeAll
     static void registerCodes() {
         CodeCache.register(WikiCode.class, WikiCode.values());
-        ErrorResponseCodeMapper.registerAll(WikiCode.values(),
-                c -> ((WikiCode) c).legacyResponseCode());
     }
 
     private static void assertMapped(BizException mapped, WikiCode expectedCode) {

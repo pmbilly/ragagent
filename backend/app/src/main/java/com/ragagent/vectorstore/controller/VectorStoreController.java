@@ -250,7 +250,7 @@ public class VectorStoreController {
             }
             sb.append(RequestFields.message(field, "required"));
         }
-        return BizException.badRequest(sb.toString());
+        return BizException.of(VectorStoreCode.CONFIG_FIELDS_REQUIRED, 400, sb.toString());
     }
 
     private static <T> T bind(String rawBody, Class<T> type) {
@@ -265,7 +265,7 @@ public class VectorStoreController {
         }
     }
 
-    /** 404 → BizException(AppError.notFound)（原为私有 PureNotFound + 纯字符串体）。 */
+    /** 404 → BizException(VectorStoreCode.NOT_FOUND)（原为私有 PureNotFound + 纯字符串体）。 */
     private static BizException notFoundPure() {
         return BizException.of(VectorStoreCode.NOT_FOUND, 404);
     }

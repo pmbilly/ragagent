@@ -57,9 +57,6 @@ class SessionStreamControllerTest {
         com.ragagent.framework.error.CodeCache.register(
                 com.ragagent.session.api.SessionCode.class,
                 com.ragagent.session.api.SessionCode.values());
-        com.ragagent.framework.error.ErrorResponseCodeMapper.registerAll(
-                com.ragagent.session.api.SessionCode.values(),
-                c -> ((com.ragagent.session.api.SessionCode) c).legacyResponseCode());
         com.ragagent.framework.error.CodeCache.register(
                 com.ragagent.framework.error.FrameworkCode.class,
                 com.ragagent.framework.error.FrameworkCode.values());

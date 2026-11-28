@@ -7,7 +7,6 @@ import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import java.util.Locale;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -20,8 +19,6 @@ class ChannelErrorI18nContractTest {
     @BeforeAll
     static void registerCodes() {
         CodeCache.register(ChannelCode.class, ChannelCode.values());
-        ErrorResponseCodeMapper.registerAll(ChannelCode.values(),
-                c -> ((ChannelCode) c).legacyResponseCode());
     }
 
     private static String render(DomainCode code, String language, Object... args) {
@@ -41,7 +38,6 @@ class ChannelErrorI18nContractTest {
         assertEquals("embed-канал не найден",
                 render(ChannelCode.EMBED_CHANNEL_NOT_FOUND, "ru-RU"));
         assertEquals("ไม่พบช่องทาง embed", render(ChannelCode.EMBED_CHANNEL_NOT_FOUND, "th-TH"));
-        assertEquals(1003, ChannelCode.EMBED_CHANNEL_NOT_FOUND.legacyResponseCode());
     }
 
     @Test
@@ -50,7 +46,6 @@ class ChannelErrorI18nContractTest {
         assertEquals("this bot is already bound to channel \"ops\" (ch-9); "
                         + "each bot can only be connected to one channel",
                 render(ChannelCode.DUPLICATE_BOT, "en-US", "\"ops\"", "ch-9"));
-        assertEquals(1005, ChannelCode.DUPLICATE_BOT.legacyResponseCode());
     }
 
     @Test
@@ -67,7 +62,5 @@ class ChannelErrorI18nContractTest {
         assertEquals("customer token required",
                 render(ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED, "en-US"));
         assertEquals("customer token required", render(ChannelCode.CUSTOMER_TOKEN_REQUIRED, "en-US"));
-        assertEquals(1002, ChannelCode.TICKET_CUSTOMER_TOKEN_REQUIRED.legacyResponseCode());
-        assertEquals(1001, ChannelCode.CUSTOMER_TOKEN_REQUIRED.legacyResponseCode());
     }
 }

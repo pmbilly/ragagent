@@ -7,7 +7,6 @@ import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.initialization.api.InitializationCode;
 import java.util.Locale;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,11 +20,7 @@ class AgentManagementErrorI18nContractTest {
     @BeforeAll
     static void registerCodes() {
         CodeCache.register(AgentManagementCode.class, AgentManagementCode.values());
-        ErrorResponseCodeMapper.registerAll(AgentManagementCode.values(),
-                c -> ((AgentManagementCode) c).legacyResponseCode());
         CodeCache.register(InitializationCode.class, InitializationCode.values());
-        ErrorResponseCodeMapper.registerAll(InitializationCode.values(),
-                c -> ((InitializationCode) c).legacyResponseCode());
     }
 
     private static String render(DomainCode code, String language, Object... args) {
@@ -42,7 +37,6 @@ class AgentManagementErrorI18nContractTest {
         assertEquals("agente não encontrado", render(AgentManagementCode.AGENT_NOT_FOUND, "pt-BR"));
         assertEquals("агент не найден", render(AgentManagementCode.AGENT_NOT_FOUND, "ru-RU"));
         assertEquals("ไม่พบเอเจนต์", render(AgentManagementCode.AGENT_NOT_FOUND, "th-TH"));
-        assertEquals(1003, AgentManagementCode.AGENT_NOT_FOUND.legacyResponseCode());
     }
 
     @Test
@@ -66,8 +60,6 @@ class AgentManagementErrorI18nContractTest {
 
     @Test
     void initializationCodesKeepLegacyFamilies() {
-        assertEquals(1000, InitializationCode.KB_HAS_FILES.legacyResponseCode());
-        assertEquals(1003, InitializationCode.KB_NOT_FOUND.legacyResponseCode());
         assertEquals("Base URL failed the security check: SSRF validation failed: blocked. "
                         + "If this address is trusted, contact operations to add the host to "
                         + "SSRF_WHITELIST_EXTRA on the server (exact domain / *.example.com wildcard / "

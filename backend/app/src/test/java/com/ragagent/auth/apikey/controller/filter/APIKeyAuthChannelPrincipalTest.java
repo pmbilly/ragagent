@@ -12,7 +12,6 @@ import com.ragagent.auth.service.TenantService;
 import com.ragagent.auth.service.UserService;
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.APIPrincipalConfig;
@@ -39,11 +38,7 @@ class APIKeyAuthChannelPrincipalTest {
     @org.junit.jupiter.api.BeforeAll
     static void registerCodes() {
         CodeCache.register(AuthCode.class, AuthCode.values());
-        ErrorResponseCodeMapper.registerAll(AuthCode.values(),
-                c -> ((AuthCode) c).legacyResponseCode());
         CodeCache.register(FrameworkCode.class, FrameworkCode.values());
-        ErrorResponseCodeMapper.registerAll(FrameworkCode.values(),
-                c -> ((FrameworkCode) c).legacyResponseCode());
     }
 
     private static final long TENANT = 10002L;

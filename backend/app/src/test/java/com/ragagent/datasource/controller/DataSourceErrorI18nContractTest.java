@@ -7,7 +7,6 @@ import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.DomainCode;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.error.ErrorResponseCodeMapper;
 import java.util.Locale;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -20,8 +19,6 @@ class DataSourceErrorI18nContractTest {
     @BeforeAll
     static void registerCodes() {
         CodeCache.register(DataSourceCode.class, DataSourceCode.values());
-        ErrorResponseCodeMapper.registerAll(DataSourceCode.values(),
-                c -> ((DataSourceCode) c).legacyResponseCode());
     }
 
     private static String render(DomainCode code, String language, Object... args) {
@@ -41,7 +38,6 @@ class DataSourceErrorI18nContractTest {
         assertEquals("источник данных не найден",
                 render(DataSourceCode.DATA_SOURCE_NOT_FOUND, "ru-RU"));
         assertEquals("ไม่พบแหล่งข้อมูล", render(DataSourceCode.DATA_SOURCE_NOT_FOUND, "th-TH"));
-        assertEquals(1003, DataSourceCode.DATA_SOURCE_NOT_FOUND.legacyResponseCode());
     }
 
     @Test
@@ -63,11 +59,4 @@ class DataSourceErrorI18nContractTest {
                 render(DataSourceCode.LIST_LIMIT_RANGE, "zh-CN", "100"));
     }
 
-    @Test
-    void legacyResponseCodesMapToOldFamilies() {
-        assertEquals(1001, DataSourceCode.UNAUTHORIZED.legacyResponseCode());
-        assertEquals(1002, DataSourceCode.ACCESS_DENIED.legacyResponseCode());
-        assertEquals(1007, DataSourceCode.LIST_FAILED.legacyResponseCode());
-        assertEquals(1000, DataSourceCode.INVALID_REQUEST.legacyResponseCode());
-    }
 }

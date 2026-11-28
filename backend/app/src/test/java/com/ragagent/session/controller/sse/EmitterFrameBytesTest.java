@@ -40,7 +40,7 @@ class EmitterFrameBytesTest {
         /** 探针端点（保留）：SseEmitter 返回类型的 handler 同步抛 BizException 的解析行为留证点；当前无消费测试。 */
         @GetMapping(path = "/probe-throw", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
         SseEmitter probeThrow() {
-            throw com.ragagent.framework.error.BizException.badRequest("probe-400");
+            throw com.ragagent.framework.error.BizException.of(com.ragagent.framework.error.FrameworkCode.BAD_REQUEST, 400);
         }
     }
 

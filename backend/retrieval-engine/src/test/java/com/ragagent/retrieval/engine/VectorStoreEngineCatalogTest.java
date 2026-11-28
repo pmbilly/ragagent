@@ -43,9 +43,10 @@ class VectorStoreEngineCatalogTest {
     }
 
     @Test
-    void elasticsearchRequiresAddrWithGoldenText() {
+    void elasticsearchRequiresAddr() {
         VectorStoreEngineRules rules = catalog.rulesFor(EngineTypes.ENGINE_ELASTICSEARCH);
-        assertEquals("addr is required for elasticsearch", rules.requiredFields().get(0).message());
+        assertEquals("addr", rules.requiredFields().get(0).field());
+        assertEquals("elasticsearch", rules.requiredFields().get(0).engine());
         assertTrue(rules.requiredFields().get(0).satisfied().test(config("http://es:9200")));
     }
 

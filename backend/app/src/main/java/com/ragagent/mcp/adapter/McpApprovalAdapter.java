@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 /**
  * {@link McpApprovalPort} 的 mcp 侧实现：把 embed 渠道传来的原始 body 解析成既有 DTO，再调用例层。
  *
- * <p><b>零行为变化</b>：请求体解析（含解析失败的 {@code BizException.badRequest} 语义）由 embedchannel
+ * <p><b>零行为变化</b>：请求体解析（解析失败按请求体业务码返回）由 embedchannel
  * 移到本类，其余（租户/主体校验、闸门调用、错误映射）走用例层（原先在 controller，方向倒挂已解）；
  * 返回值与 HTTP 响应体一致（恒 200 + body）。</p>
  */

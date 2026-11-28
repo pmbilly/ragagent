@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
@@ -62,10 +61,5 @@ public class VectorStore {
         if (tenantId == null || tenantId == 0) {
             throw BizException.of(VectorStoreCode.TENANT_REQUIRED, 400);
         }
-    }
-
-    static BizException validation(String message) {
-        return new BizException(
-                AppError.validation(message));
     }
 }

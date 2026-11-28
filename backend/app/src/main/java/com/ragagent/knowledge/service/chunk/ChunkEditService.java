@@ -215,7 +215,7 @@ public class ChunkEditService {
     /**
      * 取修订快照后按其内容/启用态
      * （RevertChunk 对非 AppError 用 NewBadRequestError）——Java 直接抛同文案的
-     * BizException.badRequest，HTTP 面一致。
+     * FrameworkCode.VALIDATION，HTTP 面一致。
      */
     public Chunk revertDocumentChunk(String chunkId, int revision, Integer expectedRevision) {
         long tenantId = mustTenantId();

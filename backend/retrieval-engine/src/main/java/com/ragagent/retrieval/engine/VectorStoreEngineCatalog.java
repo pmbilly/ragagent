@@ -63,7 +63,7 @@ public class VectorStoreEngineCatalog implements VectorStoreEngineCatalogPort {
             return null;
         }
         List<VectorStoreRequiredField> required = spec.requiredFields().stream()
-                .map(f -> new VectorStoreRequiredField(f.message(), f.satisfied()))
+                .map(f -> new VectorStoreRequiredField(f.field(), f.engine(), f.satisfied()))
                 .toList();
         List<VectorStoreAddressField> addresses = spec.controlAddressFields().stream()
                 .map(f -> new VectorStoreAddressField(f.label(), f.value()))
@@ -92,8 +92,8 @@ public class VectorStoreEngineCatalog implements VectorStoreEngineCatalogPort {
                 default -> throw BizException.of(RetrievalCode.CONNECTION_TEST_UNSUPPORTED, 400, engineType);
             };
         } catch (ConnectorFailure e) {
-            // 连接器给出的是面向管理员的固定诊断（非 Java 原始异常文本），原样保留
-            throw BizException.badRequest(e.getMessage());
+            // 连接器给出的是面向管理员的固定诊断（非 Java 原始异常文本），作为参数保留
+            throw BizException.of(RetrievalCode.CONNECTION_TEST_FAILED, 400, e.getMessage());
         }
     }
 
