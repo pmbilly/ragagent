@@ -1,6 +1,5 @@
 package com.ragagent.auth.apikey.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.audit.api.KnowledgeBaseFacts;
 import com.ragagent.audit.api.KnowledgeBaseGateway;
 import com.ragagent.auth.api.AuthCode;
@@ -13,10 +12,9 @@ import com.ragagent.auth.apikey.service.TenantAPIKeyService;
 import com.ragagent.auth.apikey.service.TenantAPIKeyValidator;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
+import com.ragagent.framework.web.NonNullBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -25,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +32,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -70,7 +70,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class TenantAPIKeyController {
 
     private static final Logger log = LoggerFactory.getLogger(TenantAPIKeyController.class);
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final TenantAPIKeyService apiKeyService;
     private final KnowledgeBaseGateway knowledgeBaseGateway;
@@ -102,11 +101,11 @@ public class TenantAPIKeyController {
      * → {@code expiresAtUnix} 必须在未来 → 服务层。</p>
      */
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<TenantAPIKeyCreateResponse> create(
             @PathVariable("id") String rawId,
-            @RequestBody(required = false) String rawBody) {
+            @NonNullBody @RequestBody TenantAPIKeyRequest req) {
         long tenantId = parseWorkspaceIdOrBadRequest(rawId);
-        TenantAPIKeyRequest req = parseBody(rawBody);
         TenantAPIKeyValidator.validate(req, tenantId, this::lookupKbTenantId);
 
         OffsetDateTime expiresAt = null;
@@ -149,10 +148,9 @@ public class TenantAPIKeyController {
     @PutMapping("/{keyId}")
     public ResponseEntity<TenantAPIKeyResponse> update(@PathVariable("id") String rawId,
                                                       @PathVariable("keyId") String rawKeyId,
-                                                      @RequestBody(required = false) String rawBody) {
+                                                      @NonNullBody @RequestBody TenantAPIKeyRequest req) {
         long tenantId = parseWorkspaceIdOrBadRequest(rawId);
         long keyId = parseKeyIdOrBadRequest(rawKeyId);
-        TenantAPIKeyRequest req = parseBody(rawBody);
         TenantAPIKeyValidator.validate(req, tenantId, this::lookupKbTenantId);
 
         OffsetDateTime expiresAt = null;
@@ -224,26 +222,6 @@ public class TenantAPIKeyController {
         } catch (NumberFormatException e) {
             return null; // 溢出
         }
-    }
-
-    /**
-     * 空 body → details {@code "No content to map due to end-of-input"}；非法 JSON → 解析器消息
-     * （与登录端点用的同一套处理，见 {@code AuthController.parseBody}）。
-     */
-    private static TenantAPIKeyRequest parseBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            throw invalidRequestData(JsonBodyErrors.EMPTY_BODY);
-        }
-        try {
-            TenantAPIKeyRequest req = MAPPER.readValue(rawBody, TenantAPIKeyRequest.class);
-            return req == null ? new TenantAPIKeyRequest(null, false, null, null, null) : req;
-        } catch (Exception e) {
-            throw invalidRequestData(e.getMessage());
-        }
-    }
-
-    private static BizException invalidRequestData(String details) {
-        return new BizException(AppError.of(AuthCode.AUTH_KEY_PARAMS_INVALID, 400).withDetails(details));
     }
 
     /**

@@ -5,6 +5,7 @@ import com.ragagent.auth.api.DocReaderAdminPort;
 import com.ragagent.auth.api.ParserEngineCatalogPort;
 import com.ragagent.auth.api.ParserEngineConfig;
 import com.ragagent.auth.api.SystemCode;
+import com.ragagent.auth.system.dto.DocReaderReconnectRequest;
 import com.ragagent.auth.system.dto.SystemDtos;
 import com.ragagent.auth.system.service.DeploymentCapabilitiesHolder;
 import com.ragagent.auth.system.service.SystemInfoService;
@@ -18,6 +19,7 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.storage.api.StorageConnectivityPort;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,8 +40,8 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>响应一律为裸资源对象（无 {@code code/data/msg} 信封）；错误走 AppError 信封，
  * docreader 连接失败 → 503、被禁用的存储引擎 → 403。
- * parser/storage 的请求键名保持 snake（与租户配置 jsonb 同形，待解冻后
- * 再 DTO 化）。</p>
+ * parser 配置请求保持 snake 键（与租户配置 jsonb 同形），以 {@code JsonNode}
+ * 接收任意引擎键；storage 检测请求外层已 typed。</p>
  *
  * <p><b>POST /system/sandbox-check 未实现</b>（依赖 sandbox 能力）——
  * Java 侧不映射 → Spring 404。RBAC 与 API-Key 策略表的同名死登记已删除
@@ -126,13 +128,14 @@ public class SystemController {
     /**
      * 请求体 = ParserEngineConfig（未保存的表单值）。
      *
-     * <p>请求键名保持 snake：与租户配置 jsonb 同形，待边界解冻后再 DTO 化。</p>
+     * <p>请求键名保持 snake：与租户配置 jsonb 同形，动态引擎键以 {@code JsonNode} 承载。</p>
      */
     @PostMapping("/parser-engines/check")
     public ResponseEntity<SystemDtos.ParserEnginesResponse> checkParserEngines(
-            @RequestBody(required = false) String rawBody) {
-        JsonNode body = parseBody(rawBody);
-        if (body == null) {
+            @Schema(description = "Parser engine config (snake_case keys, arbitrary JSON object)",
+                    type = "object")
+            @RequestBody(required = false) JsonNode body) {
+        if (body == null || body.isNull() || !body.isObject()) {
             throw new BizException(AppError.of(SystemCode.BIND_INVALID, 400)
                     .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED)));
         }
@@ -144,9 +147,8 @@ public class SystemController {
 
     @PostMapping("/docreader/reconnect")
     public ResponseEntity<SystemDtos.ParserEnginesResponse> reconnectDocReader(
-            @RequestBody(required = false) String rawBody) {
-        JsonNode body = parseBody(rawBody);
-        String addr = body == null || !body.has("addr") ? null : body.path("addr").asText(null);
+            @RequestBody(required = false) DocReaderReconnectRequest request) {
+        String addr = request == null ? null : request.addr();
         if (addr == null) {
             throw BizException.of(SystemCode.ADDR_REQUIRED, 400);
         }
@@ -177,18 +179,6 @@ public class SystemController {
     }
 
     // ── 租户/引擎上下文 ───────────────────────────────────────────────────
-
-    private static JsonNode parseBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            return null;
-        }
-        try {
-            JsonNode node = JsonMappers.lenient().readTree(rawBody);
-            return node == null || !node.isObject() ? null : node;
-        } catch (Exception e) {
-            return null;
-        }
-    }
 
     private long currentTenantId() {
         Long tid = TenantContext.currentTenantId();

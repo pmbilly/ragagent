@@ -298,7 +298,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003054,\"message\":\"Invalid request data\",\"data\":\"No content to map due to end-of-input\"}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001001011,\"message\":\"Invalid request parameters\",\"data\":\"Request body must not be blank\"}"));
     }
 
     // ── 列表 ──

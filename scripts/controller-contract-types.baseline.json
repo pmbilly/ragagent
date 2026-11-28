@@ -32,36 +32,6 @@
       "maps": 0,
       "wp": "WP2"
     },
-    "backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java::create/2": {
-      "route": "POST /api/v1/tenants/{id}/api-keys",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<TenantAPIKeyCreateResponse>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java::parseBody/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "TenantAPIKeyRequest",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/apikey/controller/TenantAPIKeyController.java::update/3": {
-      "route": "PUT /api/v1/tenants/{id}/api-keys/{keyId}",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<TenantAPIKeyResponse>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java::register/1": {
       "route": "POST /api/v1/auth/register",
       "requestBody": "RegisterRequest",
@@ -288,42 +258,12 @@
       "maps": 1,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::checkParserEngines/1": {
-      "route": "POST /api/v1/system/parser-engines/check",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<SystemDtos.ParserEnginesResponse>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::overridesFromBody/1": {
       "route": null,
       "requestBody": null,
       "returnType": "Map<String,String>",
       "kinds": [],
       "maps": 2,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::parseBody/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "JsonNode",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::reconnectDocReader/1": {
-      "route": "POST /api/v1/system/docreader/reconnect",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<SystemDtos.ParserEnginesResponse>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
       "wp": "WP3"
     },
     "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java::create/2": {

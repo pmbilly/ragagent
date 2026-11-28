@@ -271,7 +271,7 @@ class SystemContractTest {
         MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/system/parser-engines/check"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals("{\"code\":1001004015,\"data\":\"Malformed request body\",\"message\":\"Invalid request parameters\"}", raw(r));
+        assertEquals("{\"code\":1001001011,\"data\":\"Malformed request body\",\"message\":\"Invalid request parameters\"}", raw(r));
     }
 
     /** viewer 打 check → 403（Admin 门）。 */
@@ -295,10 +295,11 @@ class SystemContractTest {
         assertEquals(400, b.getResponse().getStatus(), raw(b));
         assertEquals("{\"code\":1001004017,\"data\":null,\"message\":\"addr must not be blank\"}", raw(b));
 
+        // typed body 起坏 JSON 走统一校验（B 类）：不再落 ADDR_REQUIRED
         MvcResult j = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, j.getResponse().getStatus(), raw(j));
-        assertEquals("{\"code\":1001004016,\"data\":null,\"message\":\"addr parameter is required\"}", raw(j));
+        assertEquals("{\"code\":1001001011,\"data\":\"Malformed request body\",\"message\":\"Invalid request parameters\"}", raw(j));
 
         MvcResult s = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin,
                 "{\"addr\":\"http://169.254.169.254:50051\"}")).andReturn();
