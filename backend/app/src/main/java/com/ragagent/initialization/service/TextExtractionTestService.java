@@ -1,14 +1,14 @@
 package com.ragagent.initialization.service;
 
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.web.JsonBodies;
 import com.ragagent.initialization.api.InitializationCode;
+import com.ragagent.initialization.dto.FabriTextRequest;
+import com.ragagent.initialization.dto.TextRelationRequest;
 import com.ragagent.knowledge.api.ExtractPrompts;
 import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.ChatOptions;
@@ -50,18 +50,11 @@ public final class TextExtractionTestService {
     // ── 抽取段 ──
 
     /** POST /initialization/extract/text-relation——LLM 驱动的实体关系抽取。 */
-    public Object extractTextRelations(String rawBody) {
-        JsonNode n;
-        try {
-            n = JsonBodies.bindObject(rawBody);
-        } catch (BizException e) {
-            // bind 失败统一是这句固定文案
-            throw BizException.of(InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400);
-        }
-        String t = JsonBodies.text(n, "text");
-        List<String> tags = InitializationRequests.toStringList(n.get("tags"));
-        String modelId = JsonBodies.text(n, "modelId");
-        boolean tagsInvalid = n.get("tags") == null || !n.get("tags").isArray() || tags.isEmpty();
+    public Object extractTextRelations(TextRelationRequest request) {
+        String t = request.text() == null ? "" : request.text();
+        List<String> tags = request.tags() == null ? List.of() : request.tags();
+        String modelId = request.modelId() == null ? "" : request.modelId();
+        boolean tagsInvalid = tags.isEmpty();
         if (t.isEmpty() || tagsInvalid || modelId.isEmpty()) {
             // text/tags 等必填字段缺失时先落 bind 错误文案
             throw BizException.of(InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400);
@@ -138,15 +131,9 @@ public final class TextExtractionTestService {
     }
 
     /** POST /initialization/extract/fabri-text——按标签生成示例文本（LLM 驱动）。 */
-    public Object fabriText(String rawBody) {
-        JsonNode n;
-        try {
-            n = JsonBodies.bindObject(rawBody);
-        } catch (BizException e) {
-            throw BizException.of(InitializationCode.FABRI_PARAMS_INVALID, 400);
-        }
-        List<String> tags = InitializationRequests.toStringList(n.get("tags"));
-        String modelId = JsonBodies.text(n, "modelId");
+    public Object fabriText(FabriTextRequest request) {
+        List<String> tags = request.tags() == null ? List.of() : request.tags();
+        String modelId = request.modelId() == null ? "" : request.modelId();
         if (modelId.isEmpty()) {
             throw BizException.of(InitializationCode.FABRI_PARAMS_INVALID, 400);
         }

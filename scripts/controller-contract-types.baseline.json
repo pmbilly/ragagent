@@ -427,33 +427,30 @@
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::asrCheck/1": {
       "route": "POST /api/v1/initialization/asr/check",
-      "requestBody": "String",
+      "requestBody": "ModelTestRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::embeddingTest/1": {
       "route": "POST /api/v1/initialization/embedding/test",
-      "requestBody": "String",
+      "requestBody": "ModelTestRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::extractTextRelations/1": {
       "route": "POST /api/v1/initialization/extract/text-relation",
-      "requestBody": "String",
+      "requestBody": "TextRelationRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"
@@ -470,11 +467,10 @@
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::fabriText/1": {
       "route": "POST /api/v1/initialization/extract/fabri-text",
-      "requestBody": "String",
+      "requestBody": "FabriTextRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"
@@ -511,22 +507,20 @@
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::remoteCheck/1": {
       "route": "POST /api/v1/initialization/remote/check",
-      "requestBody": "String",
+      "requestBody": "ModelTestRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::rerankCheck/1": {
       "route": "POST /api/v1/initialization/rerank/check",
-      "requestBody": "String",
+      "requestBody": "ModelTestRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"

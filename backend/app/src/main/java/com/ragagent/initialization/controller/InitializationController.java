@@ -1,8 +1,13 @@
 package com.ragagent.initialization.controller;
 
+import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.initialization.api.InitializationCode;
+import com.ragagent.initialization.dto.FabriTextRequest;
+import com.ragagent.initialization.dto.ModelTestRequest;
+import com.ragagent.initialization.dto.TextRelationRequest;
 import com.ragagent.initialization.service.InitializationConfigService;
 import com.ragagent.initialization.service.ModelConnectivityTestService;
 import com.ragagent.initialization.service.TextExtractionTestService;
@@ -66,23 +71,27 @@ public class InitializationController {
     }
 
     @PostMapping("/api/v1/initialization/remote/check")
-    public ResponseEntity<Object> remoteCheck(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(modelTest.remoteCheck(rawBody));
+    public ResponseEntity<Object> remoteCheck(@RequestBody(required = false) ModelTestRequest request) {
+        requireTestBody(request);
+        return ResponseEntity.ok(modelTest.remoteCheck(request));
     }
 
     @PostMapping("/api/v1/initialization/embedding/test")
-    public ResponseEntity<Object> embeddingTest(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(modelTest.embeddingTest(rawBody));
+    public ResponseEntity<Object> embeddingTest(@RequestBody(required = false) ModelTestRequest request) {
+        requireTestBody(request);
+        return ResponseEntity.ok(modelTest.embeddingTest(request));
     }
 
     @PostMapping("/api/v1/initialization/rerank/check")
-    public ResponseEntity<Object> rerankCheck(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(modelTest.rerankCheck(rawBody));
+    public ResponseEntity<Object> rerankCheck(@RequestBody(required = false) ModelTestRequest request) {
+        requireTestBody(request);
+        return ResponseEntity.ok(modelTest.rerankCheck(request));
     }
 
     @PostMapping("/api/v1/initialization/asr/check")
-    public ResponseEntity<Object> asrCheck(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(modelTest.asrCheck(rawBody));
+    public ResponseEntity<Object> asrCheck(@RequestBody(required = false) ModelTestRequest request) {
+        requireTestBody(request);
+        return ResponseEntity.ok(modelTest.asrCheck(request));
     }
 
     @PostMapping("/api/v1/initialization/multimodal/test")
@@ -105,8 +114,12 @@ public class InitializationController {
     }
 
     @PostMapping("/api/v1/initialization/extract/text-relation")
-    public ResponseEntity<Object> extractTextRelations(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(textTest.extractTextRelations(rawBody));
+    public ResponseEntity<Object> extractTextRelations(
+            @RequestBody(required = false) TextRelationRequest request) {
+        if (request == null) {
+            throw BizException.of(InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400);
+        }
+        return ResponseEntity.ok(textTest.extractTextRelations(request));
     }
 
     @PostMapping("/api/v1/initialization/extract/fabri-tag")
@@ -115,8 +128,21 @@ public class InitializationController {
     }
 
     @PostMapping("/api/v1/initialization/extract/fabri-text")
-    public ResponseEntity<Object> fabriText(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(textTest.fabriText(rawBody));
+    public ResponseEntity<Object> fabriText(@RequestBody(required = false) FabriTextRequest request) {
+        if (request == null) {
+            throw BizException.of(InitializationCode.FABRI_PARAMS_INVALID, 400);
+        }
+        return ResponseEntity.ok(textTest.fabriText(request));
+    }
+
+    /** 连通性预检的空体/缺 modelName 语义与旧绑定一致。 */
+    private static void requireTestBody(ModelTestRequest request) {
+        if (request == null) {
+            throw new BizException(AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400));
+        }
+        if (request.modelName().isEmpty()) {
+            throw BizException.of(InitializationCode.MODEL_NAME_REQUIRED, 400);
+        }
     }
 
     // ── multipart 解析失败兜底（controller 侧） ──

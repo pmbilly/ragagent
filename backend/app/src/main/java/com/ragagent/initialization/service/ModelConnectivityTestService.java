@@ -9,8 +9,8 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.storage.config.UploadLimits;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.framework.web.JsonBodies;
 import com.ragagent.initialization.api.InitializationCode;
+import com.ragagent.initialization.dto.ModelTestRequest;
 import com.ragagent.initialization.dto.ModelViews;
 import com.ragagent.knowledge.api.DocReaderParsePort;
 import com.ragagent.llm.api.AsrTranscriber;
@@ -62,8 +62,8 @@ public final class ModelConnectivityTestService {
     // ── 模型连通性测试段 ──
 
     /** POST /initialization/remote/check——chat 模块最小化连通性调用。 */
-    public Object remoteCheck(String rawBody) {
-        ModelTestRequest req = fillSecretsFromStoredModel(bindModelTestRequest(rawBody));
+    public Object remoteCheck(ModelTestRequest req) {
+        req = fillSecretsFromStoredModel(req);
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
             throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
         }
@@ -97,8 +97,8 @@ public final class ModelConnectivityTestService {
     }
 
     /** POST /initialization/embedding/test——embed 一次 "hello" 并回报维度。 */
-    public Object embeddingTest(String rawBody) {
-        ModelTestRequest r = fillSecretsFromStoredModel(bindModelTestRequest(rawBody));
+    public Object embeddingTest(ModelTestRequest r) {
+        r = fillSecretsFromStoredModel(r);
         String source = r.source();
         if (source.isEmpty()) {
             source = "remote";
@@ -135,8 +135,8 @@ public final class ModelConnectivityTestService {
     }
 
     /** POST /initialization/rerank/check——rerank 一次 ["ping"]/["pong"]。 */
-    public Object rerankCheck(String rawBody) {
-        ModelTestRequest req = fillSecretsFromStoredModel(bindModelTestRequest(rawBody));
+    public Object rerankCheck(ModelTestRequest req) {
+        req = fillSecretsFromStoredModel(req);
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
             throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
         }
@@ -165,8 +165,8 @@ public final class ModelConnectivityTestService {
     }
 
     /** POST /initialization/asr/check——发一段静默 WAV 验证 transcription 端点。 */
-    public Object asrCheck(String rawBody) {
-        ModelTestRequest req = fillSecretsFromStoredModel(bindModelTestRequest(rawBody));
+    public Object asrCheck(ModelTestRequest req) {
+        req = fillSecretsFromStoredModel(req);
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
             throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
         }
@@ -354,32 +354,6 @@ public final class ModelConnectivityTestService {
     }
 
     // ── ModelTestRequest 绑定与共用件 ──
-
-    private record ModelTestRequest(String source, String modelName, String baseUrl, String apiKey,
-            String provider, String interfaceType, int dimension, boolean supportsDimensionOverride,
-            Map<String, String> customHeaders, Map<String, String> extraConfig, String appSecret,
-            String modelId) {}
-
-    private static ModelTestRequest bindModelTestRequest(String rawBody) {
-        JsonNode n = JsonBodies.bindObject(rawBody);
-        String modelName = text(n, "modelName");
-        if (modelName.isEmpty()) {
-            throw BizException.of(InitializationCode.MODEL_NAME_REQUIRED, 400);
-        }
-        return new ModelTestRequest(
-                text(n, "source"),
-                modelName,
-                text(n, "baseUrl"),
-                text(n, "apiKey"),
-                text(n, "provider"),
-                text(n, "interfaceType"),
-                n.path("dimension").asInt(0),
-                n.path("supportsDimensionOverride").asBoolean(false),
-                InitializationConfigService.toStringMap(n.get("customHeaders")),
-                InitializationConfigService.toStringMap(n.get("extraConfig")),
-                text(n, "appSecret"),
-                text(n, "modelId"));
-    }
 
     /**
      * modelId 命中的存量模型补齐空密钥与 extraConfig
