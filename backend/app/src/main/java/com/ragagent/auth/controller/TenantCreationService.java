@@ -1,13 +1,12 @@
 package com.ragagent.auth.controller;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.apikey.service.ApiKeyAdminAdapter;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
+import com.ragagent.auth.dto.CreateTenantRequest;
+import com.ragagent.auth.dto.TenantCreateRespVo;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.service.TenantMemberService;
 import com.ragagent.auth.service.TenantService;
@@ -18,13 +17,8 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantRole;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * POST /tenants 创建租户协作者（自 {@link TenantCatalogController} 拆出）：自助/超管双路径、配额预检与
@@ -41,22 +35,19 @@ final class TenantCreationService {
     private final SystemSettingGateway systemSettingService;
     private final ApiKeyAdminAdapter apiKeyAdmin;
     private final TenantProperties tenantProperties;
-    private final ObjectMapper springMapper;
 
     TenantCreationService(TenantService tenantService,
                     TenantMemberService memberService,
                     UserService userService,
                     SystemSettingGateway systemSettingService,
                     ApiKeyAdminAdapter apiKeyAdmin,
-                    TenantProperties tenantProperties,
-                    ObjectMapper springMapper) {
+                    TenantProperties tenantProperties) {
         this.tenantService = tenantService;
         this.memberService = memberService;
         this.userService = userService;
         this.systemSettingService = systemSettingService;
         this.apiKeyAdmin = apiKeyAdmin;
         this.tenantProperties = tenantProperties;
-        this.springMapper = springMapper;
     }
 
     /** 每用户可拥有的租户数默认上限。 */
@@ -64,8 +55,7 @@ final class TenantCreationService {
 
     // ── POST /tenants ───────────────────────────────────────────────────────
 
-    public ResponseEntity<?> createTenant(
-            @RequestBody(required = false) String rawBody) {
+    TenantCreateRespVo createTenant(CreateTenantRequest request) {
         User caller = userService.getCurrentUser();
         if (caller == null) {
             throw BizException.of(TenantCode.CREATE_AUTH_REQUIRED, 401);
@@ -82,21 +72,10 @@ final class TenantCreationService {
             throw BizException.of(TenantCode.CREATION_DISABLED, 403);
         }
 
-        TenantRowView tenantData;
+        TenantRowView tenantData = toRowView(request);
         if (catalogManager) {
-            // 超管/平台 Key：全字段兼容路径（整实体绑定）
-            tenantData = TenantRequestValidator.bindBody(rawBody, TenantRowView.class, TenantCode.CREATE_PARAMS);
-            if (tenantData == null) {
-                tenantData = new TenantRowView(); // body "null" → 零值对象
-            }
             tenantData.setId(null); // 主键恒由 DB 生成
         } else {
-            CreateTenantRequest req = TenantRequestValidator.bindBody(rawBody, CreateTenantRequest.class,
-                    TenantCode.CREATE_PARAMS);
-            List<String> bindingErrors = validateCreateBinding(req);
-            if (!bindingErrors.isEmpty()) {
-                throw TenantRequestValidator.invalidParams(TenantCode.CREATE_PARAMS, String.join("\n", bindingErrors));
-            }
             // 配额预检：cap>0 且 owner 计数 ≥ cap → 429
             int cap = resolveMaxOwnedTenantsPerUser();
             if (cap > 0) {
@@ -110,9 +89,8 @@ final class TenantCreationService {
                     throw quotaExceeded();
                 }
             }
-            tenantData = new TenantRowView();
-            tenantData.setName(TenantRequestValidator.trimGo(req.name()));
-            tenantData.setDescription(TenantRequestValidator.trimGo(req.description()));
+            tenantData.setName(request.name().strip());
+            tenantData.setDescription(request.description() == null ? "" : request.description().strip());
         }
 
         // 默认配额：StorageQuota≤0 → settings 的 GB 值（≤0 再回 10）
@@ -178,52 +156,39 @@ final class TenantCreationService {
         }
 
         // auto_create_api_key 兼容路径：失败不拖垮创建
-        Object data = created;
+        String apiKey = null;
         if (!platformCaller && systemSettingService.getBool(
                 "tenant.auto_create_api_key", "RAGAGENT_TENANT_AUTO_CREATE_API_KEY", false)) {
             try {
                 // 走管理口 ✓
-                String token = apiKeyAdmin.createDefaultTenantKey(created.getId());
-                data = tenantWithApiKey(created, token);
+                apiKey = apiKeyAdmin.createDefaultTenantKey(created.getId());
             } catch (RuntimeException e) {
                 log.warn("[tenant] auto-create default API key failed for tenant {}", created.getId(), e);
             }
         }
 
-        return ResponseEntity.status(201).body(data);
+        return TenantCreateRespVo.from(created, apiKey);
     }
 
-    /**
-     * tenant 序列化为 map 再加 api_key；map 序列化**各层键都按字母序**——递归深排序。
-     */
-    private Object tenantWithApiKey(TenantRowView tenant, String token) {
-        JsonNode node = springMapper.valueToTree(tenant);
-        Object sorted = deepSortKeys(node);
-        @SuppressWarnings("unchecked")
-        TreeMap<String, Object> m = (TreeMap<String, Object>) sorted;
-        m.put("apiKey", token);
-        return m;
+    /** 请求 → 视图：只拷调用方可配置字段，服务端字段一律留空由 service 生成。 */
+    private static TenantRowView toRowView(CreateTenantRequest request) {
+        TenantRowView view = new TenantRowView();
+        view.setName(request.name());
+        view.setDescription(request.description());
+        view.setStorageQuota(request.storageQuota());
+        view.setBusiness(request.business());
+        view.setRetrieverEngines(request.retrieverEngines());
+        view.setContextConfig(request.contextConfig());
+        view.setWebSearchConfig(request.webSearchConfig());
+        view.setParserEngineConfig(request.parserEngineConfig());
+        view.setCredentials(request.credentials());
+        view.setStorageEngineConfig(request.storageEngineConfig());
+        view.setChatHistoryConfig(request.chatHistoryConfig());
+        view.setRetrievalConfig(request.retrievalConfig());
+        view.setMemoryConfig(request.memoryConfig());
+        return view;
     }
 
-    /** 递归把 ObjectNode 转 TreeMap（字母序），数组保序，标量留 JsonNode */
-    private static Object deepSortKeys(JsonNode node) {
-        if (node == null || node.isNull()) {
-            return null;
-        }
-        if (node.isObject()) {
-            TreeMap<String, Object> out = new TreeMap<>();
-            node.fields().forEachRemaining(e -> out.put(e.getKey(), deepSortKeys(e.getValue())));
-            return out;
-        }
-        if (node.isArray()) {
-            List<Object> out = new ArrayList<>();
-            node.forEach(n -> out.add(deepSortKeys(n)));
-            return out;
-        }
-        return node;
-    }
-
-    /** 每用户可拥有的租户数上限：cfg 底座 → 三层解析 */
     /** 该用户名下 OWNER 角色的空间数（TOCTOU 复检用）。 */
     private int countOwnedTenants(String userId) {
         int ownedNow = 0;
@@ -246,37 +211,5 @@ final class TenantCreationService {
 
     private static BizException quotaExceeded() {
         return BizException.of(TenantCode.QUOTA_EXCEEDED, 429);
-    }
-
-    /** 创建请求 binding：name required,min=1,max=128；description max=512（按码点计） */
-    private static List<String> validateCreateBinding(CreateTenantRequest req) {
-        List<String> errors = new ArrayList<>();
-        String name = req == null ? null : req.name();
-        if (name == null || name.isEmpty()) {
-            errors.add(TenantRequestValidator.bindingError("Name", "required"));
-        } else {
-            int len = name.codePointCount(0, name.length());
-            if (len < 1) {
-                errors.add(TenantRequestValidator.bindingError("Name", "min"));
-            } else if (len > 128) {
-                errors.add(TenantRequestValidator.bindingError("Name", "max"));
-            }
-        }
-        String description = req == null ? null : req.description();
-        if (description != null && description.codePointCount(0, description.length()) > 512) {
-            errors.add(TenantRequestValidator.bindingError("Description", "max"));
-        }
-        return errors;
-    }
-
-    /** 自助路径的请求载体（name/description）。 */
-    static final class CreateTenantRequest {
-        @JsonProperty("name")
-        String name;
-        @JsonProperty("description")
-        String description;
-
-        String name() { return name; }
-        String description() { return description; }
     }
 }

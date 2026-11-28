@@ -177,7 +177,7 @@ class TenantCatalogContractTest {
                 400, "ct-create-empty-body.json");
         assertGolden(jsonBody(post("/api/v1/tenants"), selfTok,
                 "{\"name\":\"  \",\"description\":\"\"}"),
-                500, "ct-create-wsname-500.json");
+                400, "ct-create-wsname-400.json");
 
         // §2 超管全字段路径（status 被 service 恒写 active；storageQuota 透传 12345）
         assertMasked(jsonBody(post("/api/v1/tenants"), superTok,
@@ -186,7 +186,7 @@ class TenantCatalogContractTest {
                 201, "ct-create-superuser.json");
         assertGolden(jsonBody(post("/api/v1/tenants"), superTok,
                 "{\"name\":\"\",\"description\":\"x\"}"),
-                500, "ct-create-super-noname.json");
+                400, "ct-create-super-noname-400.json");
 
         // §3 配额 429（cap=1，ct-self 已 owns alpha）→ DELETE 还原
         assertMasked(jsonBody(put("/api/v1/system/admin/settings/tenant.max_owned_per_user"),
@@ -214,6 +214,45 @@ class TenantCatalogContractTest {
                         .header("Authorization", sysTok), 200, "ct-unset-autokey.json");
     }
 
+
+    // ════════════════ 2) 创建请求校验矩阵（DTO + @Valid） ════════════════
+
+    @Test
+    void createValidationMatrix() throws Exception {
+        // 码点边界：128 个 emoji（256 个 UTF-16 code unit）合法；129 个超限
+        assertEquals(201, createStatus(selfTok, "{\"name\":\"" + "😀".repeat(128) + "\"}"));
+        assertCreateError(selfTok, "{\"name\":\"" + "😀".repeat(129) + "\"}",
+                "name: size must be between 0 and 128");
+        // description 512 / 513（码点）
+        assertEquals(201, createStatus(selfTok,
+                "{\"name\":\"ct-desc-512\",\"description\":\"" + "d".repeat(512) + "\"}"));
+        assertCreateError(selfTok,
+                "{\"name\":\"ct-desc-513\",\"description\":\"" + "d".repeat(513) + "\"}",
+                "description: size must be between 0 and 512");
+        // JSON null 体与坏 JSON
+        assertCreateError(selfTok, "null", "Request body must not be blank");
+        assertCreateError(selfTok, "{not-json", "Malformed request body");
+        // 字段类型错误（标量会被 Jackson 强转成字符串，对象才触发类型错）
+        assertCreateError(selfTok, "{\"name\":{\"nested\":1}}", "name: type mismatch");
+        // 未知字段忽略（保持既有 lenient 绑定）
+        assertEquals(201, createStatus(selfTok, "{\"name\":\"ct-extra\",\"bogus\":true}"));
+        // 未认证优先于请求体校验（AuthFilter 在 MVC 绑定之前拒绝）
+        assertEquals(401, createStatus(null, "{\"name\":\"ct-no-auth\"}"));
+    }
+
+    private int createStatus(String token, String body) throws Exception {
+        return mockMvc.perform(jsonBody(post("/api/v1/tenants"), token, body))
+                .andReturn().getResponse().getStatus();
+    }
+
+    private void assertCreateError(String token, String body, String expectedDetails) throws Exception {
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/tenants"), token, body)).andReturn();
+        String text = r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertEquals(400, r.getResponse().getStatus(), text);
+        var node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(text);
+        assertEquals(1001001011, node.get("code").asInt(), text);
+        assertEquals(expectedDetails, node.get("data").asText(), text);
+    }
 
     // ════════════════ 3) KV 分发器：unsupported / prompt-templates / 权限门 ═
 

@@ -238,4 +238,20 @@ class VectorStoreContractTest {
         compareAndStatus("vs-delete.json", 200, "DELETE", base + "/" + VS_ES, owner, null);
         compareAndStatus("vs-get-after-delete.json", 404, "GET", base + "/" + VS_ES, owner, null);
     }
+
+    // ── 4) 请求绑定矩阵（DTO + @Valid） ────────────────────────────────
+
+    @Test
+    void section4_requestBindingMatrix() throws Exception {
+        String base = API + "/vector-stores";
+        assertEquals(400, perform("POST", base, owner, "null").getResponse().getStatus());
+        assertEquals(400, perform("POST", base, owner, "{bad-json").getResponse().getStatus());
+        assertEquals(400, perform("POST", base, owner,
+                "{\"name\":\"x\",\"engineType\":\"\"}").getResponse().getStatus());
+        assertEquals(400, perform("POST", base, owner,
+                "{\"name\":\"x\",\"engineType\":{\"nested\":1}}").getResponse().getStatus());
+        // 未知字段忽略（既有 lenient 绑定）
+        assertEquals(200, perform("PUT", base + "/" + VS_ES, owner,
+                "{\"name\":\"vs-extra\",\"bogus\":true}").getResponse().getStatus());
+    }
 }

@@ -7,12 +7,11 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.storage.domain.StorageBackend;
 import com.ragagent.storage.dto.StorageBackendResponse;
 import com.ragagent.storage.dto.StorageConfig;
+import com.ragagent.storage.dto.StorageConnectionTestResponse;
 import com.ragagent.storage.provider.StorageProviders;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /** 存储后端控制面读模型：控制器只拿响应 DTO。 */
@@ -58,7 +57,7 @@ public class StorageBackendReadService {
         return refreshed == null ? null : response(refreshed);
     }
 
-    public Map<String, Object> testRawResponse(long tenantId, String name, String provider,
+    public StorageConnectionTestResponse testRawResponse(long tenantId, String name, String provider,
             StorageConfig config, String status) {
         StorageBackend backend = carrier(tenantId, name, provider, config, status);
         service.validate(backend);
@@ -67,10 +66,10 @@ public class StorageBackendReadService {
         } catch (RuntimeException e) {
             return failureBody(e);
         }
-        return connectedBody();
+        return StorageConnectionTestResponse.ok();
     }
 
-    public Map<String, Object> testByIdResponse(long tenantId, String id) {
+    public StorageConnectionTestResponse testByIdResponse(long tenantId, String id) {
         StorageBackend backend = service.getBackend(tenantId, id);
         if (backend == null) {
             return null;
@@ -80,7 +79,7 @@ public class StorageBackendReadService {
         } catch (RuntimeException e) {
             return failureBody(e);
         }
-        return connectedBody();
+        return StorageConnectionTestResponse.ok();
     }
 
     private StorageBackend carrier(long tenantId, String name, String provider,
@@ -110,7 +109,7 @@ public class StorageBackendReadService {
         return r;
     }
 
-    private Map<String, Object> failureBody(RuntimeException e) {
+    private StorageConnectionTestResponse failureBody(RuntimeException e) {
         String message;
         if (e instanceof BizException biz && biz.hasBusinessCode()) {
             // 200 业务结果载荷：显式 en-US 渲染（错误信封出口另由全局处理器渲染）
@@ -122,16 +121,7 @@ public class StorageBackendReadService {
         } else {
             message = StorageBackendService.sanitizeConnectivity(e.getMessage());
         }
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("connected", false);
-        body.put("error", message);
-        return body;
-    }
-
-    private static Map<String, Object> connectedBody() {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("connected", true);
-        return body;
+        return StorageConnectionTestResponse.failure(message);
     }
 
     // ── 校验 ──────────────────────────────────────────────────────────────

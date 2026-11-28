@@ -9,11 +9,11 @@
 | 模块 | 主码包根 | 包数 | Java 文件 | 控制器 |
 |---|---|---:|---:|---:|
 | `:contract` |  | 0 | 0 | 0 |
-| `:framework` | `framework` | 22 | 184 | 1 |
+| `:framework` | `framework` | 22 | 186 | 1 |
 | `:model-runtime` | `embedding`、`llm`、`modelcontext`、`modelruntime`、`rerank` | 25 | 236 | 0 |
 | `:retrieval-engine` | `retrieval` | 17 | 143 | 0 |
 | `:agent-engine` | `agent`、`agentengine` | 11 | 127 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 308 | 2066 | 60 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 308 | 2074 | 60 |
 
 ## 18 个业务域（domains）
 
@@ -22,7 +22,7 @@
 | `agentmanagement` | `com.ragagent.agentmanagement` | 34 | 2 |
 | `agenttools` | `com.ragagent.agenttools` | 68 | 0 |
 | `audit` | `com.ragagent.audit` | 34 | 1 |
-| `auth` | `com.ragagent.auth` | 182 | 10 |
+| `auth` | `com.ragagent.auth` | 184 | 10 |
 | `channel` | `com.ragagent.channel` | 157 | 5 |
 | `config` | `com.ragagent.config` | 41 | 0 |
 | `customer` | `com.ragagent.customer` | 24 | 1 |
@@ -34,8 +34,8 @@
 | `memory` | `com.ragagent.memory` | 115 | 1 |
 | `model` | `com.ragagent.model` | 49 | 4 |
 | `session` | `com.ragagent.session` | 233 | 8 |
-| `storage` | `com.ragagent.storage` | 104 | 3 |
-| `vectorstore` | `com.ragagent.vectorstore` | 27 | 1 |
+| `storage` | `com.ragagent.storage` | 106 | 3 |
+| `vectorstore` | `com.ragagent.vectorstore` | 31 | 1 |
 | `websearch` | `com.ragagent.websearch` | 70 | 3 |
 
 ## 查找规则

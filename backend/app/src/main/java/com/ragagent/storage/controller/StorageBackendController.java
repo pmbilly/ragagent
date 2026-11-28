@@ -1,22 +1,22 @@
 package com.ragagent.storage.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.assembler.StorageBackendAssembler;
 import com.ragagent.storage.config.StorageAllowList;
 import com.ragagent.storage.controller.vo.StorageBackendListRespVo;
 import com.ragagent.storage.controller.vo.StorageBackendRespVo;
-import com.ragagent.storage.dto.StorageConfig;
+import com.ragagent.storage.dto.StorageBackendRequest;
+import com.ragagent.storage.dto.StorageConnectionTestResponse;
 import com.ragagent.storage.service.StorageBackendReadService;
 import com.ragagent.storage.service.StorageBackendService;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.Map;
+import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -45,8 +46,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Storage")
 public class StorageBackendController {
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
-
     private final StorageBackendService service;
     private final StorageBackendReadService readService;
     private final StorageAllowList allowList;
@@ -59,34 +58,28 @@ public class StorageBackendController {
         this.allowList = allowList;
     }
 
-    /** 请求体：name/provider required */
-    public record StorageBackendRequest(
-            String name,
-            String provider,
-            StorageConfig config,
-            String status) {}
-
     @GetMapping("/types")
-    public ResponseEntity<?> types() {
+    public ResponseEntity<List<String>> types() {
         return ResponseEntity.ok(allowList.allowedList());
     }
 
     @PostMapping("/test")
-    public ResponseEntity<?> testRaw(@RequestBody(required = false) String rawBody) {
+    public ResponseEntity<StorageConnectionTestResponse> testRaw(
+            @NonNullBody @RequestBody @Valid StorageBackendRequest request) {
         long tenantId = tenantId();
-        StorageBackendRequest req = bind(rawBody);
         return ResponseEntity.ok(readService.testRawResponse(
-                tenantId, req.name(), req.provider(), req.config(), req.status()));
+                tenantId, request.name(), request.provider(), request.config(), request.status()));
     }
 
     /** 创建后端：201 + 裸资源。 */
     @PostMapping
-    public ResponseEntity<StorageBackendRespVo> create(@RequestBody(required = false) String rawBody) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<StorageBackendRespVo> create(
+            @NonNullBody @RequestBody @Valid StorageBackendRequest request) {
         long tenantId = tenantId();
-        StorageBackendRequest req = bind(rawBody);
         return ResponseEntity.status(HttpStatus.CREATED).body(StorageBackendAssembler.toVo(
                 readService.createResponse(
-                        tenantId, req.name(), req.provider(), req.config(), req.status())));
+                        tenantId, request.name(), request.provider(), request.config(), request.status())));
     }
 
     /** 列表 = {items, defaultStorageBackendId}（游标外的附加字段形态）。 */
@@ -110,12 +103,11 @@ public class StorageBackendController {
 
     @PutMapping("/{id}")
     public ResponseEntity<StorageBackendRespVo> update(@PathVariable("id") String id,
-            @RequestBody(required = false) String rawBody) {
+            @NonNullBody @RequestBody @Valid StorageBackendRequest request) {
         long tenantId = tenantId();
         // 先绑定请求体再进 service（未知 id + 坏 body → 400，非 404）
-        StorageBackendRequest req = bind(rawBody);
         var updated = readService.updateResponse(
-                tenantId, id, req.name(), req.provider(), req.config(), req.status());
+                tenantId, id, request.name(), request.provider(), request.config(), request.status());
         if (updated == null) {
             throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
@@ -135,9 +127,9 @@ public class StorageBackendController {
     }
 
     @PostMapping("/{id}/test")
-    public ResponseEntity<?> testById(@PathVariable("id") String id) {
+    public ResponseEntity<StorageConnectionTestResponse> testById(@PathVariable("id") String id) {
         long tenantId = tenantId();
-        Map<String, Object> result = readService.testByIdResponse(tenantId, id);
+        StorageConnectionTestResponse result = readService.testByIdResponse(tenantId, id);
         if (result == null) {
             throw BizException.of(StorageCode.NOT_FOUND, 404);
         }
@@ -150,29 +142,4 @@ public class StorageBackendController {
         Long tenantId = TenantContext.currentTenantId();
         return tenantId == null ? 0 : tenantId;
     }
-
-    private static StorageBackendRequest bind(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        StorageBackendRequest req;
-        try {
-            req = MAPPER.readValue(rawBody, StorageBackendRequest.class);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-        boolean nameMissing = req.name() == null || req.name().isEmpty();
-        boolean providerMissing = req.provider() == null || req.provider().isEmpty();
-        if (nameMissing && providerMissing) {
-            throw BizException.of(StorageCode.NAME_AND_PROVIDER_REQUIRED, 400);
-        }
-        if (nameMissing) {
-            throw BizException.of(StorageCode.NAME_FIELD_REQUIRED, 400);
-        }
-        if (providerMissing) {
-            throw BizException.of(StorageCode.PROVIDER_FIELD_REQUIRED, 400);
-        }
-        return req;
-    }
-
 }

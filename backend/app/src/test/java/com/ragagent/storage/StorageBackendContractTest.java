@@ -316,4 +316,22 @@ class StorageBackendContractTest {
         compareAndStatus("sb-delete-404.json", 404, "DELETE", base + "/" + UNKNOWN, owner, null);
         compareAndStatus("sb-delete-seed.json", 200, "DELETE", base + "/" + SB_MINIO, owner, null);
     }
+
+    // ── 5) 请求绑定矩阵（DTO + @Valid） ────────────────────────────────
+
+    @Test
+    void section5_requestBindingMatrix() throws Exception {
+        String base = API + "/storage-backends";
+        assertEquals(400, perform("POST", base, owner, "null").getResponse().getStatus());
+        assertEquals(400, perform("POST", base, owner, "{bad-json").getResponse().getStatus());
+        assertEquals(400, perform("POST", base, owner,
+                "{\"name\":\"\",\"provider\":\"local\"}").getResponse().getStatus());
+        assertEquals(400, perform("POST", base, owner,
+                "{\"name\":\"x\",\"provider\":{\"nested\":1}}").getResponse().getStatus());
+        String id = createBackend("{\"name\":\"sb-golden-matrix\",\"provider\":\"local\",\"config\":{}}");
+        // 未知字段忽略（既有 lenient 绑定）
+        assertEquals(200, perform("PUT", base + "/" + id, owner,
+                "{\"name\":\"sb-golden-matrix\",\"provider\":\"local\",\"config\":{},\"bogus\":true}")
+                .getResponse().getStatus());
+    }
 }

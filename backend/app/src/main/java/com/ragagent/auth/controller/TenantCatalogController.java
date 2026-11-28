@@ -1,9 +1,10 @@
 package com.ragagent.auth.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.KnowledgeBaseProvisioner;
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.apikey.service.ApiKeyAdminAdapter;
+import com.ragagent.auth.dto.CreateTenantRequest;
+import com.ragagent.auth.dto.TenantCreateRespVo;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.service.TenantMemberService;
 import com.ragagent.auth.service.TenantService;
@@ -11,10 +12,13 @@ import com.ragagent.auth.service.UserService;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.storage.config.StorageAllowList;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -54,9 +59,6 @@ public class TenantCatalogController {
     final TenantProperties tenantProperties;
     final SsrfGuard ssrfGuard;
     final StorageAllowList storageAllowList;
-    /** Spring 全局 mapper（带 JacksonConfig 的 OffsetDateTime→本地时区序列化），
-     *  仅供 tenantWithApiKey 把实体转成既定形态的时间串 */
-    final ObjectMapper springMapper;
 
     /** 创建租户协作者。 */
     final TenantCreationService creationService;
@@ -75,8 +77,7 @@ public class TenantCatalogController {
                                    KnowledgeBaseProvisioner knowledgeProvisioner,
                                    TenantProperties tenantProperties,
                                    SsrfGuard ssrfGuard,
-                                   StorageAllowList storageAllowList,
-                                   ObjectMapper springMapper) {
+                                   StorageAllowList storageAllowList) {
         this.tenantService = tenantService;
         this.memberService = memberService;
         this.userService = userService;
@@ -86,18 +87,17 @@ public class TenantCatalogController {
         this.tenantProperties = tenantProperties;
         this.ssrfGuard = ssrfGuard;
         this.storageAllowList = storageAllowList;
-        this.springMapper = springMapper;
         this.creationService = new TenantCreationService(tenantService, memberService, userService,
-                systemSettingService, apiKeyAdmin, tenantProperties, springMapper);
+                systemSettingService, apiKeyAdmin, tenantProperties);
         this.managementService = new TenantManagementService(tenantService);
         this.configurationService = new TenantConfigurationService(tenantService, knowledgeProvisioner, ssrfGuard);
     }
 
-
     @PostMapping("/api/v1/tenants")
-    public ResponseEntity<?> createTenant(
-            @RequestBody(required = false) String rawBody) {
-        return creationService.createTenant(rawBody);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<TenantCreateRespVo> createTenant(
+            @NonNullBody @RequestBody @Valid CreateTenantRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(creationService.createTenant(request));
     }
 
 

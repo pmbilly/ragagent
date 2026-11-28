@@ -53,4 +53,22 @@ class OpenApiExportTest {
                 .as("OpenAPI 契约漂移：与 openapi-snapshot.json 不一致。有意变更请用 -Dcontract.refresh=true 重录并同提交")
                 .isEqualTo(Files.readString(SNAPSHOT));
     }
+
+    /** 创建租户的请求/响应必须是具体 schema，且 201 与实现一致。 */
+    @Test
+    void tenantCreateIsTyped() throws Exception {
+        var docs = new com.fasterxml.jackson.databind.ObjectMapper().readTree(Files.readString(SNAPSHOT));
+        var post = docs.path("paths").path("/api/v1/tenants").path("post");
+        assertThat(post.path("requestBody").path("required").asBoolean()).isTrue();
+        assertThat(post.path("requestBody").path("content").path("application/json")
+                .path("schema").path("$ref").asText())
+                .isEqualTo("#/components/schemas/CreateTenantRequest");
+        assertThat(post.path("responses").has("201")).isTrue();
+        assertThat(post.path("responses").path("201").path("content").path("*/*")
+                .path("schema").path("$ref").asText())
+                .isEqualTo("#/components/schemas/TenantCreateRespVo");
+        var request = docs.path("components").path("schemas").path("CreateTenantRequest");
+        assertThat(request.path("properties").path("name").path("type").asText()).isEqualTo("string");
+        assertThat(request.path("required").toString()).contains("\"name\"");
+    }
 }
