@@ -184,46 +184,6 @@
       "maps": 2,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java::create/2": {
-      "route": "POST /api/v1/agents/{id}/embed-channels",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<EmbedChannelRows.EmbedChannelRow>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java::parseGraceSeconds/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "long",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java::rotateSsoSecret/2": {
-      "route": "POST /api/v1/embed-channels/{channelId}/rotate-sso-secret",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<SsoSecretResponse>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelManagementController.java::update/2": {
-      "route": "PUT /api/v1/embed-channels/{channelId}",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<EmbedChannelRows.EmbedChannelRow>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPublicController.java::chunk/1": {
       "route": "GET /api/v1/embed/{channelId}/chunks/{chunkId}",
       "requestBody": null,
@@ -366,36 +326,6 @@
       "maps": 0,
       "wp": "WP6"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::bindCreate/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "CreateRequest",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::bindUpdate/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "UpdateRequest",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::create/2": {
-      "route": "POST /api/v1/agents/{id}/im-channels",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<ImChannelRowRespVo>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::listAll/0": {
       "route": "GET /api/v1/im-channels",
       "requestBody": null,
@@ -404,24 +334,11 @@
       "maps": 5,
       "wp": "WP6"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::update/2": {
-      "route": "PUT /api/v1/im-channels/{id}",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<ImChannelRowRespVo>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::wechatQrcodeStatus/1": {
       "route": "POST /api/v1/wechat/qrcode/status",
-      "requestBody": "String",
+      "requestBody": "ImChannelQrcodeRequest",
       "returnType": "ResponseEntity<WechatQrcodeStatusResponse>",
-      "kinds": [
-        "manualJsonParse",
-        "rawBody"
-      ],
+      "kinds": [],
       "maps": 1,
       "wp": "WP6"
     },

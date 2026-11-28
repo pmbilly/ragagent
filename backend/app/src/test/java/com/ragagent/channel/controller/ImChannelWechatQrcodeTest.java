@@ -9,6 +9,7 @@ import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService.LoginResult;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService.QRCodeResult;
+import com.ragagent.channel.dto.ImChannelQrcodeRequest;
 import com.ragagent.framework.error.BizException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -88,24 +89,24 @@ class ImChannelWechatQrcodeTest {
         controller.wechatQRCodeService(stub);
 
         stub.pollResult = new LoginResult("wait", "", "", "", "");
-        String wait = json(controller.wechatQrcodeStatus("{\"qrcode\":\"q-1\"}"));
+        String wait = json(controller.wechatQrcodeStatus(new ImChannelQrcodeRequest("q-1")));
         assertEquals("{\"status\":\"wait\",\"credentials\":null,\"baseUrl\":null}", wait);
 
         stub.pollResult = new LoginResult("confirmed", "tk", "bot-9", "u-9",
                 "https://ilink.example");
-        String confirmed = json(controller.wechatQrcodeStatus("{\"qrcode\":\"q-1\"}"));
+        String confirmed = json(controller.wechatQrcodeStatus(new ImChannelQrcodeRequest("q-1")));
         assertEquals("{\"status\":\"confirmed\",\"credentials\":"
                 + "{\"botToken\":\"tk\",\"ilinkBotId\":\"bot-9\",\"ilinkUserId\":\"u-9\"},"
                 + "\"baseUrl\":\"https://ilink.example\"}", confirmed);
 
         // confirmed 但 baseurl 为空 → 空串照写（§1.6：空串不是 null）
         stub.pollResult = new LoginResult("confirmed", "tk", "bot-9", "u-9", "");
-        String noBase = json(controller.wechatQrcodeStatus("{\"qrcode\":\"q-1\"}"));
+        String noBase = json(controller.wechatQrcodeStatus(new ImChannelQrcodeRequest("q-1")));
         assertTrue(noBase.contains("\"baseUrl\":\""));
 
         // 缺 qrcode → 400 固定文案（走统一错误出口，HTTP 形态见 ImContractTest）
         BizException bad = assertThrows(BizException.class,
-                () -> controller.wechatQrcodeStatus("{}"));
+                () -> controller.wechatQrcodeStatus(new ImChannelQrcodeRequest(null)));
         assertEquals(400, bad.appError().httpCode());
         assertEquals(ChannelCode.QRCODE_REQUIRED.code(), bad.appError().businessCode());
         assertEquals(400, assertThrows(BizException.class,
@@ -114,13 +115,13 @@ class ImChannelWechatQrcodeTest {
         // 出站失败 → 500 固定文案（不带原因）
         stub.failPoll = true;
         BizException failed = assertThrows(BizException.class,
-                () -> controller.wechatQrcodeStatus("{\"qrcode\":\"q-1\"}"));
+                () -> controller.wechatQrcodeStatus(new ImChannelQrcodeRequest("q-1")));
         assertEquals(500, failed.appError().httpCode());
         assertEquals(ChannelCode.QRCODE_STATUS_FAILED.code(), failed.appError().businessCode());
 
         // bean 缺位 → 接缝文案（同一文案）
         ImChannelController bare = new ImChannelController(null);
         assertEquals(500, assertThrows(BizException.class,
-                () -> bare.wechatQrcodeStatus("{\"qrcode\":\"q-1\"}")).appError().httpCode());
+                () -> bare.wechatQrcodeStatus(new ImChannelQrcodeRequest("q-1"))).appError().httpCode());
     }
 }

@@ -1,17 +1,18 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.assembler.ImChannelAssembler;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService;
 import com.ragagent.channel.controller.vo.ImChannelRowRespVo;
 import com.ragagent.channel.controller.vo.ImChannelSummaryRespVo;
+import com.ragagent.channel.dto.ImChannelCreateRequest;
+import com.ragagent.channel.dto.ImChannelQrcodeRequest;
 import com.ragagent.channel.dto.ImChannelRows;
+import com.ragagent.channel.dto.ImChannelUpdateRequest;
 import com.ragagent.channel.service.ImChannelService;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
@@ -47,35 +48,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "IM")
 public class ImChannelController {
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
     private final ImChannelService service;
 
     public ImChannelController(ImChannelService service) {
         this.service = service;
-    }
-
-    // ── 请求体 ──
-
-    record CreateRequest(
-            String platform,
-            String name,
-            String mode,
-            String outputMode,
-            String sessionMode,
-            String knowledgeBaseId,
-            JsonNode credentials,
-            Boolean enabled) {
-    }
-
-    record UpdateRequest(
-            String name,
-            String mode,
-            String outputMode,
-            String sessionMode,
-            String knowledgeBaseId,
-            JsonNode credentials,
-            Boolean enabled,
-            String agentId) {
     }
 
     // ── CRUD ──
@@ -83,12 +59,11 @@ public class ImChannelController {
     /** 创建渠道：201 + 裸资源行。 */
     @PostMapping("/api/v1/agents/{id}/im-channels")
     public ResponseEntity<ImChannelRowRespVo> create(@PathVariable("id") String agentId,
-                                                      @RequestBody(required = false) String rawBody) {
+                                                      @RequestBody(required = false) ImChannelCreateRequest req) {
         if (agentId == null || agentId.isEmpty()) {
             return plain(ChannelCode.AGENT_ID_REQUIRED, 400);
         }
-        CreateRequest req = bindCreate(rawBody);
-        if (req.platform() == null || req.platform().isEmpty()) {
+        if (req == null || req.platform() == null || req.platform().isEmpty()) {
             return plain(ChannelCode.PLATFORM_REQUIRED, 400);
         }
         if (!isValidPlatform(req.platform())) {
@@ -184,7 +159,7 @@ public class ImChannelController {
     /** 更新渠道：成功 200 + 资源行。 */
     @PutMapping("/api/v1/im-channels/{id}")
     public ResponseEntity<ImChannelRowRespVo> update(@PathVariable("id") String channelId,
-                                                      @RequestBody(required = false) String rawBody) {
+                                                      @RequestBody(required = false) ImChannelUpdateRequest req) {
         if (channelId == null || channelId.isEmpty()) {
             return plain(ChannelCode.CHANNEL_ID_REQUIRED, 400);
         }
@@ -192,7 +167,9 @@ public class ImChannelController {
         if (channel == null) {
             return plain(ChannelCode.CHANNEL_NOT_FOUND, 404);
         }
-        UpdateRequest req = bindUpdate(rawBody);
+        if (req == null) {
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
+        }
         if (req.name() != null) {
             channel.setName(req.name());
         }
@@ -300,15 +277,7 @@ public class ImChannelController {
      */
     @PostMapping("/api/v1/wechat/qrcode/status")
     public ResponseEntity<WechatQrcodeStatusResponse> wechatQrcodeStatus(
-            @RequestBody(required = false) String rawBody) {
-        QrcodeRequest req = null;
-        if (rawBody != null && !rawBody.isEmpty()) {
-            try {
-                req = MAPPER.readValue(rawBody, QrcodeRequest.class);
-            } catch (Exception ignored) {
-                req = null;
-            }
-        }
+            @RequestBody(required = false) ImChannelQrcodeRequest req) {
         if (req == null || req.qrcode() == null || req.qrcode().isEmpty()) {
             return plain(ChannelCode.QRCODE_REQUIRED, 400);
         }
@@ -340,9 +309,6 @@ public class ImChannelController {
     /** 供测试注入扫码服务（生产走 Spring 字段注入）。 */
     void wechatQRCodeService(WechatQRCodeService service) {
         this.wechatQRCodeService = service;
-    }
-
-    record QrcodeRequest(String qrcode) {
     }
 
     // ── 响应行（三套键序并存） ──
@@ -384,26 +350,4 @@ public class ImChannelController {
 
     /** 绑定语义：空 body → platform 缺失的校验文案由上面补；
      * 坏 JSON → 走绑定错误兼容文案。 */
-    private static CreateRequest bindCreate(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            // 空 body：等价于零值请求，报 Platform required
-            return new CreateRequest(null, null, null, null, null, null, null, null);
-        }
-        try {
-            return MAPPER.readValue(rawBody, CreateRequest.class);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-    }
-
-    private static UpdateRequest bindUpdate(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        try {
-            return MAPPER.readValue(rawBody, UpdateRequest.class);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-    }
 }

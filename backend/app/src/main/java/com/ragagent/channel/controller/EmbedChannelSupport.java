@@ -11,7 +11,6 @@ import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.customer.api.CustomerAccountPort;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,24 +35,6 @@ final class EmbedChannelSupport {
     }
 
     // ── 请求体 ──
-
-    /** 渠道 create/update 的宽松绑定体（未知字段忽略；键字母序无涉，只取值）。 */
-    record EmbedChannelRequest( String name, Boolean enabled, JsonNode allowedOrigins, String welcomeMessage, Integer rateLimitPerMinute, Integer rateLimitPerDay, String primaryColor, String pageTitle, String headerTitleMode, String authMode, Boolean showSuggestedQuestions, Boolean showThinking, String widgetPosition, Boolean allowWebSearch, Boolean allowFileUpload, String defaultLocale, String webhookUrl, String webhookSecret, String agentId, String launcherIcon) {
-    }
-
-    /**
-     * 请求体绑定：空 body → 400 "No content to map due to end-of-input"，坏 JSON → 解析器原文措辞（标准 Jackson 消息）。
-     */
-    static EmbedChannelRequest bind(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        try {
-            return MAPPER.readValue(rawBody, EmbedChannelRequest.class);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-    }
 
     /**
      * allowed_origins 的列值。create 路径：缺键（null 节点）落库为字符串 "null"

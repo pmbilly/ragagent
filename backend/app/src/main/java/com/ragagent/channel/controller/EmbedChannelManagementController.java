@@ -3,12 +3,16 @@ package com.ragagent.channel.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedSessionGatePort;
+import com.ragagent.channel.dto.EmbedChannelRequest;
+import com.ragagent.channel.dto.SsoSecretRotateRequest;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.service.EmbedChannelService.UpdateCommand;
 import com.ragagent.channel.service.EmbedSsoSecretService;
 import com.ragagent.channel.support.EmbedChannelValidations;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedFramePolicy;
+import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
@@ -53,8 +57,8 @@ public class EmbedChannelManagementController {
 
     @PostMapping("/api/v1/agents/{id}/embed-channels")
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> create(@PathVariable("id") String agentId,
-                                                      @RequestBody(required = false) String rawBody) {
-        EmbedChannelSupport.EmbedChannelRequest req = EmbedChannelSupport.bind(rawBody);
+                                                      @RequestBody(required = false) EmbedChannelRequest req) {
+        requireChannelBody(req);
         try {
             service.validateAllowedOrigins(EmbedChannelSupport.stringList(req.allowedOrigins()));
             if (req.launcherIcon() != null) {
@@ -126,8 +130,8 @@ public class EmbedChannelManagementController {
     /** 更新渠道：200 + 行视图（不含 publish token）。 */
     @PutMapping("/api/v1/embed-channels/{channelId}")
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> update(@PathVariable("channelId") String channelId,
-                                                      @RequestBody(required = false) String rawBody) {
-        EmbedChannelSupport.EmbedChannelRequest req = EmbedChannelSupport.bind(rawBody);
+                                                      @RequestBody(required = false) EmbedChannelRequest req) {
+        requireChannelBody(req);
         try {
             if (req.allowedOrigins() != null) {
                 service.validateAllowedOrigins(EmbedChannelSupport.stringList(req.allowedOrigins()));
@@ -204,10 +208,10 @@ public class EmbedChannelManagementController {
      */
     @PostMapping("/api/v1/embed-channels/{channelId}/rotate-sso-secret")
     public ResponseEntity<SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId,
-                                                                                 @RequestBody(required = false) String rawBody) {
+                                                                                 @RequestBody(required = false) SsoSecretRotateRequest request) {
         try {
             var result = ssoSecretService.rotate(EmbedChannelSupport.currentTenant(),
-                    EmbedChannelSupport.trim(channelId), parseGraceSeconds(rawBody));
+                    EmbedChannelSupport.trim(channelId), parseGraceSeconds(request));
             return ResponseEntity.ok(new SsoSecretResponse(result.ssoSecret(), result.droppedPrevious()));
         } catch (EmbedError e) {
             throw EmbedChannelSupport.writeMgmtError(e);
@@ -215,25 +219,21 @@ public class EmbedChannelManagementController {
     }
 
     /** 请求体的 graceSeconds：缺键/空体 = 缺省 24 小时；非整数或越界由 ops 校验落 400。 */
-    private static long parseGraceSeconds(String rawBody) {
-        String body = rawBody == null ? "" : rawBody.trim();
-        if (body.isEmpty()) {
+    private static long parseGraceSeconds(SsoSecretRotateRequest request) {
+        if (request == null || request.graceSeconds() == null || request.graceSeconds().isNull()) {
             return EmbedSsoSecretService.PREV_GRACE_SECONDS;
         }
-        try {
-            JsonNode node = EmbedChannelSupport.MAPPER.readTree(body);
-            if (node == null || !node.has("graceSeconds")) {
-                return EmbedSsoSecretService.PREV_GRACE_SECONDS;
-            }
-            JsonNode value = node.get("graceSeconds");
-            if (!value.canConvertToLong()) {
-                throw EmbedError.validation(ChannelCode.GRACE_SECONDS_INTEGER);
-            }
-            return value.asLong();
-        } catch (EmbedError e) {
-            throw e;
-        } catch (Exception e) {
-            throw EmbedError.validation(ChannelCode.INVALID_REQUEST_BODY);
+        JsonNode value = request.graceSeconds();
+        if (!value.canConvertToLong()) {
+            throw EmbedError.validation(ChannelCode.GRACE_SECONDS_INTEGER);
+        }
+        return value.asLong();
+    }
+
+    /** 渠道 create/update 的空体语义与旧绑定一致（1001001012）。 */
+    private static void requireChannelBody(EmbedChannelRequest request) {
+        if (request == null) {
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
     }
 
