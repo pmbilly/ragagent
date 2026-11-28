@@ -1,12 +1,11 @@
 package com.ragagent.datasource.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.dto.DataSourceOwnership;
+import com.ragagent.datasource.dto.DataSourceRequest;
 import com.ragagent.datasource.dto.DataSourceResponse;
 import com.ragagent.datasource.dto.ResourceResponse;
 import com.ragagent.datasource.dto.SyncLogResponse;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -21,8 +20,8 @@ public class DataSourceReadService {
         this.dataSourceService = dataSourceService;
     }
 
-    public DataSourceResponse create(JsonNode body, long tenantId) {
-        DataSource ds = toEntity(body);
+    public DataSourceResponse create(DataSourceRequest request, long tenantId) {
+        DataSource ds = toEntity(request);
         ds.setTenantId(tenantId);
         return DataSourceResponse.from(dataSourceService.createDataSource(ds));
     }
@@ -36,8 +35,8 @@ public class DataSourceReadService {
                 .map(DataSourceResponse::from).toList();
     }
 
-    public DataSourceResponse update(String id, JsonNode body, long tenantId, String kbId) {
-        DataSource ds = toEntity(body);
+    public DataSourceResponse update(String id, DataSourceRequest request, long tenantId, String kbId) {
+        DataSource ds = toEntity(request);
         ds.setId(id);
         ds.setTenantId(tenantId);
         ds.setKnowledgeBaseId(kbId);
@@ -80,11 +79,20 @@ public class DataSourceReadService {
         return SyncLogResponse.from(dataSourceService.getSyncLog(logId));
     }
 
-    private static DataSource toEntity(JsonNode body) {
-        try {
-            return JsonMappers.lenient().treeToValue(body, DataSource.class);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("invalid request", e);
-        }
+    private static DataSource toEntity(DataSourceRequest request) {
+        DataSource ds = new DataSource();
+        ds.setName(request.name());
+        ds.setType(request.type());
+        ds.setKnowledgeBaseId(request.knowledgeBaseId());
+        ds.setConfig(request.config());
+        ds.setSyncSchedule(request.syncSchedule());
+        ds.setSyncMode(request.syncMode());
+        ds.setStatus(request.status());
+        ds.setConflictStrategy(request.conflictStrategy());
+        ds.setSyncDeletions(request.syncDeletions());
+        ds.setErrorMessage(request.errorMessage());
+        ds.setSyncLogRetentionDays(
+                request.syncLogRetentionDays() == null ? 0 : request.syncLogRetentionDays());
+        return ds;
     }
 }

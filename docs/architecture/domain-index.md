@@ -10,7 +10,7 @@
 | 种类 | 域数 | 文件 | 控制器 | 说明 |
 |---|---:|---:|---:|---|
 | **产品能力** | 6 | 1033 | 24 | 直接产生用户价值、按产品需求演进的业务能力。 |
-| **集成适配** | 5 | 674 | 18 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
+| **集成适配** | 5 | 680 | 18 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
 | **控制面** | 3 | 246 | 12 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
 | **能力配置** | 2 | 80 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
 | **初始化向导** | 1 | 13 | 1 | 首次配置的编排面，只调契约端口，不承载业务规则。 |
@@ -26,8 +26,8 @@
 | `agentmanagement` | 产品能力 | 36 | 2 | — | `views/agent` |
 | `favorite` | 产品能力 | 20 | 1 | — | `views/agent · views/knowledge（列表置顶/收藏）` |
 | `mcp` | 集成适配 | 179 | 5 | — | `views/settings/McpSettings.vue` |
+| `datasource` | 集成适配 | 160 | 2 | — | `views/knowledge/settings/DataSourceSettings.vue` |
 | `channel` | 集成适配 | 157 | 5 | — | `views/embed · views/settings（挂件渠道与 IM 渠道面板，合并批不改前端）` |
-| `datasource` | 集成适配 | 154 | 2 | — | `views/knowledge/settings/DataSourceSettings.vue` |
 | `storage` | 集成适配 | 107 | 3 | — | `views/settings/StorageBackendSettings.vue` |
 | `websearch` | 集成适配 | 77 | 3 | — | `views/settings/WebSearchSettings.vue` |
 | `auth` | 控制面 | 188 | 10 | — | `views/auth · views/settings/TenantMembers.vue · views/settings/panels/PlatformAPIKeys.vue · views/settings/panels` |
@@ -50,8 +50,8 @@
 | `agentmanagement` | `AgentController`、`SkillController` | — |
 | `favorite` | `UserFavoriteController` | — |
 | `mcp` | `AgentToolApprovalController`、`McpCredentialsController`、`McpOAuthController`、`McpServiceAdminController`、`McpServiceController` | — |
-| `channel` | `EmbedChannelManagementController`、`EmbedChannelPublicController`、`EmbedInteractionController`、`ImCallbackController`、`ImChannelController` | — |
 | `datasource` | `DataSourceController`、`DataSourceCredentialsController` | — |
+| `channel` | `EmbedChannelManagementController`、`EmbedChannelPublicController`、`EmbedInteractionController`、`ImCallbackController`、`ImChannelController` | — |
 | `storage` | `FileProxyController`、`StorageBackendController`、`StorageEngineController` | — |
 | `websearch` | `WebSearchController`、`WebSearchProviderController`、`WebSearchProviderCredentialsController` | — |
 | `auth` | `AuthController`、`AuthOidcController`、`AuthSessionController`、`SystemAdminController`、`SystemController`、`TenantAPIKeyController`、`TenantAPIPrincipalController`、`TenantCatalogController`、`TenantInvitationController`、`TenantMemberController` | — |

@@ -1,29 +1,29 @@
 package com.ragagent.datasource.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.catalog.ConnectorCatalog;
 import com.ragagent.datasource.catalog.ConnectorMetadata;
+import com.ragagent.datasource.dto.DataSourceRequest;
 import com.ragagent.datasource.dto.DataSourceResponse;
+import com.ragagent.datasource.dto.DataSourceStatusResponse;
+import com.ragagent.datasource.dto.ResolveAncestorsRequest;
+import com.ragagent.datasource.dto.ResourceAncestorsResponse;
 import com.ragagent.datasource.dto.ResourceResponse;
 import com.ragagent.datasource.dto.SyncLogResponse;
+import com.ragagent.datasource.dto.ValidateCredentialsRequest;
 import com.ragagent.datasource.service.DataSourceErrors;
 import com.ragagent.datasource.service.DataSourceReadService;
 import com.ragagent.datasource.service.DataSourceService;
 import com.ragagent.datasource.service.KnowledgeBridge;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -61,13 +62,6 @@ import org.springframework.web.bind.annotation.RestController;
 @ApiResult
 @Tag(name = "Datasource")
 public class DataSourceController {
-
-    /**
-     * 请求体解析器：{@code FAIL_ON_UNKNOWN_PROPERTIES=false}
-     * （默认忽略未知字段）。Jackson 的裸配置默认会<b>失败</b>
-     * ——前端多带一个字段就整条 400 是这里最不该发生的事。</p>
-     */
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     /** 列表分页的最大页大小。 */
     static final int MAX_LIST_PAGE_SIZE = 100;
@@ -107,23 +101,19 @@ public class DataSourceController {
      * （body 里的 tenantId 不生效）。</p>
      */
     @PostMapping("/api/v1/datasource")
-    public ResponseEntity<?> createDataSource(@RequestBody(required = false) String rawBody) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<DataSourceResponse> createDataSource(
+            @RequestBody(required = false) DataSourceRequest request) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401);
         }
-        JsonNode req = parseBody(rawBody);
-        if (req == null) {
+        if (request == null) {
             throw BizException.of(DataSourceCode.INVALID_REQUEST, 400);
         }
-        ResponseEntity<?> kbError = kbGuard.check(
-                tenantId, req.path("knowledgeBaseId").asText(""));
-        if (kbError != null) {
-            return kbError;
-        }
+        kbGuard.check(tenantId, request.knowledgeBaseId() == null ? "" : request.knowledgeBaseId());
         try {
-            return ResponseEntity.status(201)
-                    .body(readService.create(req, tenantId));
+            return ResponseEntity.status(201).body(readService.create(request, tenantId));
         } catch (RuntimeException e) {
             throw DataSourceErrors.failure(e);
         }
@@ -147,17 +137,14 @@ public class DataSourceController {
      * 空列表，这里再兜一次是为了不依赖下游的实现细节。</p>
      */
     @GetMapping("/api/v1/datasource")
-    public ResponseEntity<?> listDataSources(
+    public ResponseEntity<List<DataSourceResponse>> listDataSources(
             @RequestParam(value = "kbId", required = false) String kbId) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.WORKSPACE_CONTEXT_MISSING, 401);
         }
         String kb = kbId == null ? "" : kbId;
-        ResponseEntity<?> kbError = kbGuard.check(tenantId, kb);
-        if (kbError != null) {
-            return kbError;
-        }
+        kbGuard.check(tenantId, kb);
         try {
             return ResponseEntity.ok(readService.list(kb));
         } catch (RuntimeException e) {
@@ -176,19 +163,18 @@ public class DataSourceController {
      */
     @PutMapping("/api/v1/datasource/{id}")
     public ResponseEntity<DataSourceResponse> updateDataSource(@PathVariable("id") String id,
-                                              @RequestBody(required = false) String rawBody) {
+                                              @RequestBody(required = false) DataSourceRequest request) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
-        JsonNode req = parseBody(rawBody);
-        if (req == null) {
+        if (request == null) {
             throw BizException.of(DataSourceCode.INVALID_REQUEST, 400);
         }
         DataSourceResponse owned = ownDataSource(tenantId, id);
         try {
             return ResponseEntity.ok(readService.update(
-                    id, req, tenantId, owned.getKnowledgeBaseId()));
+                    id, request, tenantId, owned.getKnowledgeBaseId()));
         } catch (RuntimeException e) {
             throw DataSourceErrors.failure(e);
         }
@@ -214,7 +200,7 @@ public class DataSourceController {
 
     /** 校验已存连接：成功回 {@code {"status":"connected"}}。 */
     @PostMapping("/api/v1/datasource/{id}/validate")
-    public ResponseEntity<Map<String, Object>> validateConnection(@PathVariable("id") String id) {
+    public ResponseEntity<DataSourceStatusResponse> validateConnection(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
@@ -225,7 +211,7 @@ public class DataSourceController {
         } catch (RuntimeException e) {
             throw DataSourceErrors.failure(e);
         }
-        return ResponseEntity.ok(statusBody("connected"));
+        return ResponseEntity.ok(new DataSourceStatusResponse("connected"));
     }
 
     /**
@@ -235,33 +221,23 @@ public class DataSourceController {
      * {@code invalid request: type and credentials are required}。</p>
      */
     @PostMapping("/api/v1/datasource/validate-credentials")
-    public ResponseEntity<Map<String, Object>> validateCredentials(@RequestBody(required = false) String rawBody) {
+    public ResponseEntity<DataSourceStatusResponse> validateCredentials(
+            @RequestBody(required = false) ValidateCredentialsRequest request) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
-        ValidateCredentialsRequest req = null;
-        try {
-            if (rawBody != null && !rawBody.isBlank()) {
-                req = MAPPER.readValue(rawBody, ValidateCredentialsRequest.class);
-            }
-        } catch (Exception ignored) {
-            req = null;
-        }
         // 字段校验：字符串判空、map 判 null（空 map 是合法的）
-        if (req == null || req.type() == null || req.type().isEmpty() || req.credentials() == null) {
+        if (request == null || request.type() == null || request.type().isEmpty()
+                || request.credentials() == null) {
             throw BizException.of(DataSourceCode.VALIDATE_CREDENTIALS_REQUIRED, 400);
         }
         try {
-            service.validateCredentials(req.type(), req.credentials());
+            service.validateCredentials(request.type(), request.credentials());
         } catch (RuntimeException e) {
             throw DataSourceErrors.failure(e);
         }
-        return ResponseEntity.ok(statusBody("connected"));
-    }
-
-    /** 试连请求体（{@code type} + {@code credentials}）。 */
-    record ValidateCredentialsRequest(String type, Map<String, Object> credentials) {
+        return ResponseEntity.ok(new DataSourceStatusResponse("connected"));
     }
 
     /**
@@ -295,34 +271,22 @@ public class DataSourceController {
      * 契约测试掩码该字段。</p>
      */
     @PostMapping("/api/v1/datasource/{id}/resource-ancestors")
-    public ResponseEntity<Map<String, Object>> resolveResourceAncestors(@PathVariable("id") String id,
-                                                      @RequestBody(required = false) String rawBody) {
+    public ResponseEntity<ResourceAncestorsResponse> resolveResourceAncestors(
+            @PathVariable("id") String id,
+            @RequestBody(required = false) ResolveAncestorsRequest request) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
         }
         ownDataSource(tenantId, id);
-        ResolveAncestorsRequest req;
-        try {
-            req = rawBody == null || rawBody.isBlank()
-                    ? new ResolveAncestorsRequest(null)
-                    : MAPPER.readValue(rawBody, ResolveAncestorsRequest.class);
-        } catch (Exception e) {
-            throw BizException.of(DataSourceCode.INVALID_REQUEST, 400);
-        }
+        ResolveAncestorsRequest body = request == null ? new ResolveAncestorsRequest(null) : request;
         List<String> ancestors;
         try {
-            ancestors = service.resolveResourceAncestors(id, req.resourceIds());
+            ancestors = service.resolveResourceAncestors(id, body.resourceIds());
         } catch (RuntimeException e) {
             throw DataSourceErrors.failure(e);
         }
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("ancestors", ancestors == null ? new ArrayList<String>() : ancestors);
-        return ResponseEntity.ok(body);
-    }
-
-    /** 资源祖先请求体（{@code resourceIds} 字段可缺）。 */
-    record ResolveAncestorsRequest(List<String> resourceIds) {
+        return ResponseEntity.ok(ResourceAncestorsResponse.of(ancestors));
     }
 
     // ── 同步控制 ──
@@ -349,7 +313,7 @@ public class DataSourceController {
 
     /** 暂停数据源。 */
     @PostMapping("/api/v1/datasource/{id}/pause")
-    public ResponseEntity<Map<String, Object>> pauseDataSource(@PathVariable("id") String id) {
+    public ResponseEntity<DataSourceStatusResponse> pauseDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
@@ -360,12 +324,12 @@ public class DataSourceController {
         } catch (RuntimeException e) {
             throw DataSourceErrors.failure(e);
         }
-        return ResponseEntity.ok(statusBody("paused"));
+        return ResponseEntity.ok(new DataSourceStatusResponse("paused"));
     }
 
     /** 恢复数据源。 */
     @PostMapping("/api/v1/datasource/{id}/resume")
-    public ResponseEntity<Map<String, Object>> resumeDataSource(@PathVariable("id") String id) {
+    public ResponseEntity<DataSourceStatusResponse> resumeDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
             throw BizException.of(DataSourceCode.UNAUTHORIZED, 401);
@@ -376,7 +340,7 @@ public class DataSourceController {
         } catch (RuntimeException e) {
             throw DataSourceErrors.failure(e);
         }
-        return ResponseEntity.ok(statusBody("active"));
+        return ResponseEntity.ok(new DataSourceStatusResponse("active"));
     }
 
     // ── 同步日志 ──
@@ -469,35 +433,12 @@ public class DataSourceController {
 
     // ── 工具 ──
 
-    /**
-     * 解析请求体：空 body 与非法 JSON 都回
-     * {@code invalid request}（本类的 handler 只用这一句，不像凭据那个控制器会带上
-     * 解析器原文）。
-     */
-    private static JsonNode parseBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            return null;
-        }
-        try {
-            return MAPPER.readTree(rawBody);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     private static Integer parseInt(String raw) {
         try {
             return Integer.valueOf(raw.trim());
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    /** 单键 {@code {"status": "..."}}。 */
-    static Map<String, Object> statusBody(String status) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", status);
-        return body;
     }
 
     /**
@@ -517,11 +458,10 @@ public class DataSourceController {
         }
 
         /**
-         * @return {@code null} = 通过；否则是原样返回的错误响应
-         *         （400 {@code kb_id is required} / 404 {@code knowledge base not found} /
-         *         403 {@code access denied} / 403 白名单拒绝）
+         * 通过则静默返回；失败抛业务异常（400 {@code kb_id is required} /
+         * 404 {@code knowledge base not found} / 403 {@code access denied} / 403 白名单拒绝）。
          */
-        ResponseEntity<?> check(long tenantId, String kbId) {
+        void check(long tenantId, String kbId) {
             if (kbId == null || kbId.isEmpty()) {
                 throw BizException.of(DataSourceCode.KB_ID_REQUIRED, 400);
             }
@@ -543,7 +483,6 @@ public class DataSourceController {
             } catch (RuntimeException e) {
                 throw BizException.of(DataSourceCode.ACCESS_DENIED, 403);
             }
-            return null;
         }
     }
 }

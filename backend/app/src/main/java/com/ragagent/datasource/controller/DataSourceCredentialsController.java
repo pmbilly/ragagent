@@ -1,23 +1,19 @@
 package com.ragagent.datasource.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.dto.DataSourceOwnership;
+import com.ragagent.datasource.dto.DatasourceCredentialsRequest;
 import com.ragagent.datasource.dto.DatasourceCredentialsResponse;
 import com.ragagent.datasource.service.DataSourceReadService;
 import com.ragagent.datasource.service.DataSourceService;
 import com.ragagent.datasource.service.KnowledgeBridge;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -50,10 +46,6 @@ public class DataSourceCredentialsController {
 
     private static final Logger log = LoggerFactory.getLogger(DataSourceCredentialsController.class);
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
-
     private final DataSourceService service;
     private final DataSourceReadService readService;
     private final KnowledgeBridge kbBridge;
@@ -75,19 +67,21 @@ public class DataSourceCredentialsController {
      */
     @PutMapping("/api/v1/datasource/{id}/credentials")
     public ResponseEntity<DatasourceCredentialsResponse> put(@PathVariable("id") String id,
-                                 @RequestBody(required = false) String rawBody) {
+                                 @RequestBody(required = false) DatasourceCredentialsRequest request) {
         DataSourceOwnership ds = ownDataSource(id);
-        PutRequest req = parsePutBody(rawBody);
+        if (request == null) {
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
+        }
         // 字段校验（map 判 null）+ 紧随其后的非空校验
-        if (req == null || req.credentials() == null) {
+        if (request.credentials() == null) {
             throw BizException.of(DataSourceCode.CREDENTIALS_FIELD_REQUIRED, 400);
         }
-        if (req.credentials().isEmpty()) {
+        if (request.credentials().isEmpty()) {
             throw BizException.of(DataSourceCode.CREDENTIALS_MAP_EMPTY, 400);
         }
         boolean configured;
         try {
-            configured = readService.updateCredentials(ds.id(), req.credentials());
+            configured = readService.updateCredentials(ds.id(), request.credentials());
         } catch (RuntimeException e) {
             log.error("[datasource] failed to update credentials for data_source_id={}", ds.id(), e);
             throw BizException.of(DataSourceCode.CREDENTIALS_UPDATE_FAILED, 400,
@@ -153,28 +147,5 @@ public class DataSourceCredentialsController {
             throw BizException.of(DataSourceCode.DATA_SOURCE_NOT_FOUND, 404);
         }
         return ds;
-    }
-
-    // ── 请求体 ──
-
-    /**
-     * 解析 PUT 的请求体。
-     *
-     * <p>三态：空 body → {@code "No content to map due to end-of-input"}；JSON 语法错误 → 回解析器原文；
-     * JSON 合法但字段缺失 → {@code null}，由调用方换成校验文案。</p>
-     */
-    private static PutRequest parsePutBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        try {
-            return MAPPER.readValue(rawBody, PutRequest.class);
-        } catch (JsonProcessingException e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-    }
-
-    /** PUT 请求体。 */
-    record PutRequest(Map<String, Object> credentials) {
     }
 }
