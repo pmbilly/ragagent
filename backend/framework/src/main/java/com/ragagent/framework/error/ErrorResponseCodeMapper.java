@@ -5,15 +5,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.ToIntFunction;
 
 /**
- * 对外响应码的集中映射：内部十位业务码 → 对外响应码。
+ * 对外响应码的集中映射：对外响应码即十位业务码。
  *
- * <p>所有用户侧出口经本映射取响应码，客户端按数值分支的行为由映射表保证稳定；
- * 响应码选择只允许集中在错误写出器（GlobalExceptionHandler / 错误写出原语），
- * 不允许 controller 自行决定输出什么码。</p>
+ * <p>所有用户侧出口经本映射取响应码；响应码选择只允许集中在错误写出器
+ * （GlobalExceptionHandler / 错误写出原语），不允许 controller 自行决定输出什么码。</p>
  *
- * <p>映射登记规则：一个对外码可对应多个业务码（正向映射多对一），
- * 所以正向表由各域在注册业务码时显式登记；未登记的业务码按 HTTP 语义回落
- * 通用段（与 {@code AppError.ofHttpStatus} 分派口径一致）。</p>
+ * <p>业务码在注册时登记一条旧响应码，登记表用于判定裸码是否在册；
+ * 未登记的纯文案按 HTTP 语义回落通用段（与 {@code AppError.ofHttpStatus} 分派口径一致）。</p>
  */
 public final class ErrorResponseCodeMapper {
 
@@ -40,21 +38,20 @@ public final class ErrorResponseCodeMapper {
     }
 
     /**
-     * 对外响应码：显式映射优先；未登记的按 HTTP 语义回落通用段
-     * （400→1000 / 401→1001 / 403→1002 / 404→1003 / 405→1004 / 409→1005 / 429→1006 / 503→1008，其余 500→1007）。
+     * 对外响应码：业务码直接对外（十位）。
+     *
+     * @param httpStatus 未使用的兼容参数（保留调用点签名）
      */
     public static int legacyCodeOf(DomainCode code, int httpStatus) {
-        Integer mapped = NEW_TO_LEGACY.get(code.code());
-        if (mapped != null) {
-            return mapped;
-        }
-        return byHttpStatus(httpStatus);
+        return code.code();
     }
 
-    /** 对外响应码（int 重载，渲染出口只有裸业务码时使用）。 */
+    /**
+     * 对外响应码（int 重载，渲染出口只有裸业务码时使用）：
+     * 已登记业务码返回自身；未登记的纯文案仍按 HTTP 语义回落通用段。
+     */
     public static int legacyCodeOf(int businessCode, int httpStatus) {
-        Integer mapped = NEW_TO_LEGACY.get(businessCode);
-        return mapped != null ? mapped : byHttpStatus(httpStatus);
+        return NEW_TO_LEGACY.containsKey(businessCode) ? businessCode : byHttpStatus(httpStatus);
     }
 
     private static int byHttpStatus(int httpStatus) {

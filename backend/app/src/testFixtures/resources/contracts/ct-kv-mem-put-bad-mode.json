@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "writeMode must be explicit_only or auto",
-  "data": null
-}
+{"code":1001002048,"data":null,"message":"writeMode must be explicit_only or auto"}

@@ -1,17 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "id": "11111111-2222-3333-4444-555555555501",
-    "username": "phase1test",
-    "email": "java-phase1@ragagent.test",
-    "avatar": "",
-    "tenantId": 10002,
-    "isActive": true,
-    "canAccessAllTenants": false,
-    "isSystemAdmin": true,
-    "preferences": {},
-    "createdAt": "2026-09-17T15:44:16.950624+08:00",
-    "updatedAt": "2026-09-19T04:03:04.45505Z"
-  }
-}
+{"code":0,"data":{"avatar":"","canAccessAllTenants":false,"createdAt":"<ts>","email":"java-phase1@ragagent.test","id":<keyid>,"isActive":true,"isSystemAdmin":true,"preferences":{},"tenantId":10002,"updatedAt":"<ts>","username":"phase1test"},"message":"ok"}

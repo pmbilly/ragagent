@@ -28,6 +28,6 @@ class JsonBodiesTest {
                 .isInstanceOf(BizException.class)
                 .extracting(Throwable::getMessage)
                 .asString()
-                .startsWith("error code: 1000, error message: ");
+                .startsWith("error code: " + FrameworkCode.JSON_EXPECTED_OBJECT.code() + ", error message: ");
     }
 }

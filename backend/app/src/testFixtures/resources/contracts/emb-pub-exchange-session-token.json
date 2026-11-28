@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "publish token required",
-  "data": null
-}
+{"code":1001017020,"data":null,"message":"publish token required"}

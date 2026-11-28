@@ -1,12 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "merged": 0,
-    "demoted": 0,
-    "expired": 0,
-    "reviewed": 0,
-    "candidates": 0,
-    "skipped": "no_candidates"
-  }
-}
+{"code":0,"data":{"candidates":0,"demoted":0,"expired":0,"merged":0,"reviewed":0,"skipped":"no_candidates"},"message":"ok"}

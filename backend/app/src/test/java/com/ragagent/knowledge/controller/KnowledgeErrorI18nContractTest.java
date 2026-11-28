@@ -86,22 +86,22 @@ class KnowledgeErrorI18nContractTest {
         MockMvc mockMvc = mvc(faqController());
         String path = "/api/v1/knowledge-bases/kb-1/faq/entries/5";
 
-        assertEquals("{\"code\":1003,\"message\":\"FAQ entry not found\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"FAQ entry not found\",\"data\":null}",
                 body(mockMvc, 404, null, get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"FAQ 条目不存在\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"FAQ 条目不存在\",\"data\":null}",
                 body(mockMvc, 404, "zh-CN", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"FAQ 條目不存在\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"FAQ 條目不存在\",\"data\":null}",
                 body(mockMvc, 404, "zh-HK", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"Entrada FAQ no encontrada\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"Entrada FAQ no encontrada\",\"data\":null}",
                 body(mockMvc, 404, "es-ES", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"Entrada FAQ não encontrada\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"Entrada FAQ não encontrada\",\"data\":null}",
                 body(mockMvc, 404, "pt-BR", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"Запись FAQ не найдена\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"Запись FAQ не найдена\",\"data\":null}",
                 body(mockMvc, 404, "ru-RU", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"ไม่พบรายการ FAQ\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"ไม่พบรายการ FAQ\",\"data\":null}",
                 body(mockMvc, 404, "th-TH", get(path)));
         // 不支持的语言回落 en-US
-        assertEquals("{\"code\":1003,\"message\":\"FAQ entry not found\",\"data\":null}",
+        assertEquals("{\"code\":1001010103,\"message\":\"FAQ entry not found\",\"data\":null}",
                 body(mockMvc, 404, "fr-FR", get(path)));
     }
 
@@ -111,10 +111,10 @@ class KnowledgeErrorI18nContractTest {
                 mock(KnowledgeService.class), mock(KnowledgeRouteGuards.class), mock(SsrfGuard.class));
         MockMvc mockMvc = mvc(controller);
 
-        assertEquals("{\"code\":1000,\"message\":\"page must be at least 1\",\"data\":null}",
+        assertEquals("{\"code\":1001010038,\"message\":\"page must be at least 1\",\"data\":null}",
                 body(mockMvc, 400, null,
                         get("/api/v1/knowledge-bases/kb-1/knowledge").param("page", "0")));
-        assertEquals("{\"code\":1000,\"message\":\"page 必须大于等于 1\",\"data\":null}",
+        assertEquals("{\"code\":1001010038,\"message\":\"page 必须大于等于 1\",\"data\":null}",
                 body(mockMvc, 400, "zh-CN",
                         get("/api/v1/knowledge-bases/kb-1/knowledge").param("page", "0")));
     }
@@ -129,17 +129,17 @@ class KnowledgeErrorI18nContractTest {
                 mock(HybridSearchPort.class));
         MockMvc mockMvc = mvc(controller);
 
-        assertEquals("{\"code\":2200,\"message\":\"vector store not found\",\"data\":null}",
+        assertEquals("{\"code\":1001010018,\"message\":\"vector store not found\",\"data\":null}",
                 body(mockMvc, 400, null, post("/api/v1/knowledge-bases")));
-        assertEquals("{\"code\":2200,\"message\":\"向量库不存在\",\"data\":null}",
+        assertEquals("{\"code\":1001010018,\"message\":\"向量库不存在\",\"data\":null}",
                 body(mockMvc, 400, "zh-CN", post("/api/v1/knowledge-bases")));
     }
 
     @Test
     void wireTextPrefixKeepsLegacyResponseCode() {
         BizException ex = BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
-        assertTrue(ex.getMessage().startsWith("error code: 1003, error message: code_"), ex.getMessage());
-        assertEquals("error code: 1003, error message: FAQ 条目不存在",
+        assertTrue(ex.getMessage().startsWith("error code: 1001010103, error message: code_"), ex.getMessage());
+        assertEquals("error code: 1001010103, error message: FAQ 条目不存在",
                 ErrorHandlerTestFixtures.renderer().wireText(ex, Locale.forLanguageTag("zh-CN")));
     }
 }

@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "Invalid queue or task ID",
-  "data": null
-}
+{"code":1001004012,"data":null,"message":"Invalid queue or task ID"}

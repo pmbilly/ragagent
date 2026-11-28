@@ -55,7 +55,7 @@ export const useAuthStore = defineStore('auth', () => {
   // false (fail-closed): we hide the "create workspace" affordance until
   // /auth/me confirms the deployment allows it, so an invitation-only
   // deployment never briefly flashes a create action the backend would
-  // then reject with 403/2005.
+  // then reject with 403/1001002061.
   const canCreateTenant = ref(false)
 
   const autoAcceptInvitation = ref(false)

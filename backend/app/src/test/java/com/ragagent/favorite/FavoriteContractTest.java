@@ -15,6 +15,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.regex.Matcher;
@@ -202,7 +203,7 @@ class FavoriteContractTest {
             throws Exception {
         MvcResult r = mockMvc.perform(req).andReturn();
         assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
-        assertEquals(golden(goldenName), raw(r), goldenName);
+        GoldenContract.check(goldenName, raw(r));
     }
 
     /** 动态 golden：created_at 两侧同掩码后逐字节。 */
@@ -210,7 +211,7 @@ class FavoriteContractTest {
             throws Exception {
         MvcResult r = mockMvc.perform(req).andReturn();
         assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
-        assertEquals(mask(golden(goldenName)), mask(raw(r)), goldenName);
+        GoldenContract.check(goldenName, FavoriteContractTest::mask, raw(r));
     }
 
     private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder req, String body) {
@@ -218,7 +219,7 @@ class FavoriteContractTest {
     }
 
     private static String mask(String s) {
-        return TS_PATTERN.matcher(s).replaceAll("\"<ts>\"");
+        return TS_PATTERN.matcher(s).replaceAll("<ts>");
     }
 
     private static final com.fasterxml.jackson.databind.ObjectMapper RAW_SEMANTIC_MAPPER =
@@ -230,16 +231,5 @@ class FavoriteContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 }

@@ -707,7 +707,17 @@ npm run scan-i18n-gaps
 
 - B4b 的 TenantCode 74 码误用 `100102xxxx`（模块段 020，与 model-runtime 预留段冲突）；按蓝图 002 改为 `1001002xxx`（001-074），资源键同步重命名，码语义与对外映射不变。
 
-每批完成后在本文更新实施台账，并在 `docs/internal/HANDOFF.md` 批次记录中写明：
+#### B14（2026-11-28，未提交）
+
+- 映射切换：`ErrorResponseCodeMapper.legacyCodeOf(DomainCode,status)` 返回 `code.code()`；int 重载对已登记业务码返回自身，未登记纯文案仍按 HTTP 通用段回落。`AppError.of` / `BizException` wire 前缀随之切换，REST/SSE 同步生效。
+- 直写点：`RoutePolicyInterceptor` 的 403 信封携带 `ConfigCode`（ROLE_INSUFFICIENT 1001004065 / SYSTEM_ADMIN_REQUIRED 1001004066 / NO_ROUTE_POLICY 1001004067）；`TenantCreationService` 的 2005 改为 `TenantCode.CREATION_DISABLED`。
+- 前端：`api/tenant/index.ts` 2005→1001002061；`KnowledgeBaseEditorModal.vue` 2200/2201→1001010018/019；`KnowledgeBase.vue` 与 `useKnowledgeBase.ts` 2400/2401→1001010204/205；`api/model/modelUsage.ts` 2300→1001006013。
+- 金片：`-Dcontract.refresh=all` 由真实响应重录 **1130 份**；`scripts/audit-golden-refresh.py` 按语义 diff 审计（仅 code / 掩码动态值）；`sys-info.json` 去 `dbVersion` 经 `check-contract-sync --write` 签字。`qa46d-*` 信封结构断言与 `.bin/.bin.headers` 不参与重录。
+- 内联断言：framework 4 类、retrieval 1 类、agent 1 类、app 15 类改为钉业务码；`epoch` 掩码排除 `code` 键（Faq/SearchMove）。
+- 闸门：verify **5457/0/0/2** · guards **55/55** · 前端 **837/0 + type-check** · 金片审计 1130 通过。
+- 未完成：仓外开放 API 消费者的迁移窗口与通知按 §4.2 单独立项。
+
+
 
 - 批次、提交 hash、域和实际创建点数。
 - 新增／复用 DomainCode 数、对应旧码映射数、累计迁移数与剩余数。

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.TestSchema;
 import com.ragagent.agent.fixtures.ContractJson;
 import com.ragagent.auth.service.OidcStateCodec;
+import com.ragagent.fixtures.GoldenContract;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -127,7 +128,7 @@ class OidcContractTest {
             throws Exception {
         MvcResult r = mockMvc.perform(req).andReturn();
         assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
-        assertEquals(golden(goldenName), raw(r), goldenName);
+        GoldenContract.check(goldenName, raw(r));
     }
 
     /** 302 信封 golden：MockMvc 结果组与录制脚本同构的信封 JSON 后逐字节比对。 */
@@ -156,8 +157,7 @@ class OidcContractTest {
         outer.put("code", 0);
         outer.put("message", "ok");
         outer.put("data", env);
-        assertEquals(com.ragagent.agent.fixtures.ContractJson.semantic(golden(goldenName)),
-                com.ragagent.agent.fixtures.ContractJson.semantic(MAPPER.writeValueAsString(outer)), goldenName);
+        GoldenContract.check(goldenName, MAPPER.writeValueAsString(outer));
     }
 
     private static final com.fasterxml.jackson.databind.ObjectMapper RAW_SEMANTIC_MAPPER =
@@ -169,16 +169,5 @@ class OidcContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 }

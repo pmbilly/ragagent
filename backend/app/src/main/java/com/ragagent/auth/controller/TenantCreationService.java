@@ -15,7 +15,6 @@ import com.ragagent.auth.service.UserService;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantRole;
@@ -80,10 +79,7 @@ final class TenantCreationService {
                 "tenant.self_service_creation_enabled",
                 "RAGAGENT_TENANT_SELF_SERVICE_CREATION_ENABLED",
                 tenantProperties.isSelfServiceCreationEnabled())) {
-            throw new BizException(new AppError(
-                    ErrorCode.TENANT_CREATION_DISABLED.value(),
-                    "self-service workspace creation is disabled; join a workspace by invitation",
-                    null, 403));
+            throw BizException.of(TenantCode.CREATION_DISABLED, 403);
         }
 
         TenantRowView tenantData;

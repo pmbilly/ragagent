@@ -1,5 +1,1 @@
-{
-  "code": 1005,
-  "message": "tenant membership already exists",
-  "data": null
-}
+{"code":1001002001,"data":null,"message":"tenant membership already exists"}

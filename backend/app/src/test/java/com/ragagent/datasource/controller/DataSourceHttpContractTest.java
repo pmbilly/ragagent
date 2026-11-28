@@ -24,6 +24,7 @@ import com.ragagent.config.route.APIKeyRoutePolicy;
 import com.ragagent.config.route.RoutePolicyInterceptor;
 import com.ragagent.datasource.domain.DataSourceSyncTaskQueue;
 import com.ragagent.datasource.domain.connector.ConnectorHttp;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
@@ -287,10 +288,8 @@ class DataSourceHttpContractTest {
      */
     private void assertConnectorTypesMatchGo(String actualJson, String goldenFile) throws Exception {
         com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-        if (REFRESH_FIXTURES) {
-            java.nio.file.Files.writeString(
-                    com.ragagent.fixtures.ContractPaths.resolveForWrite(goldenFile), mask(actualJson));
-            System.out.println("REFRESH " + goldenFile + "（顺序不稳定的目录：按掩码后的实际重录）");
+        if (GoldenContract.REFRESH) {
+            GoldenContract.check(goldenFile, DataSourceHttpContractTest::mask, actualJson);
             return;   // 必返回：ClassPathResource 读的是 build 产物里的旧副本
         }
         com.fasterxml.jackson.databind.JsonNode actual = mapper.readTree(actualJson);
@@ -709,7 +708,7 @@ class DataSourceHttpContractTest {
         MvcResult abc = perform(get("/api/v1/datasource/" + id + "/logs?limit=abc")
                 .header("Authorization", bearer));
         assertEquals(400, abc.getResponse().getStatus(), raw(abc));
-        assertEquals(golden("ds-logs-bad-limit-abc.json"), raw(abc));
+        GoldenContract.check("ds-logs-bad-limit-abc.json", raw(abc));
     }
 
     /** 但 {@code offset} 是容错的：非法/负数一律归 0（200）。 */
@@ -760,12 +759,12 @@ class DataSourceHttpContractTest {
         MvcResult paused = perform(post("/api/v1/datasource/" + id + "/pause")
                 .header("Authorization", bearer));
         assertEquals(200, paused.getResponse().getStatus(), raw(paused));
-        assertEquals(golden("ds-pause.json"), raw(paused));
+        GoldenContract.check("ds-pause.json", raw(paused));
 
         MvcResult resumed = perform(post("/api/v1/datasource/" + id + "/resume")
                 .header("Authorization", bearer));
         assertEquals(200, resumed.getResponse().getStatus(), raw(resumed));
-        assertEquals(golden("ds-resume.json"), raw(resumed));
+        GoldenContract.check("ds-resume.json", raw(resumed));
     }
 
     // ══════════════════════════ 7. 删除 / 权限 ══════════════════════════
@@ -781,7 +780,7 @@ class DataSourceHttpContractTest {
 
         MvcResult after = perform(get("/api/v1/datasource/" + id).header("Authorization", bearer));
         assertEquals(404, after.getResponse().getStatus(), raw(after));
-        assertEquals(golden("ds-deleted-get.json"), raw(after));
+        GoldenContract.check("ds-deleted-get.json", raw(after));
     }
 
     /** Viewer 能读目录（{@code GET /types} 是 Viewer+），但建不了数据源（Admin+）。 */
@@ -797,7 +796,7 @@ class DataSourceHttpContractTest {
                 "{\"name\":\"x\",\"type\":\"rss\",\"knowledgeBaseId\":\"" + KB_MAIN + "\"}")
                 .header("Authorization", viewerToken));
         assertEquals(403, create.getResponse().getStatus(), raw(create));
-        assertEquals(golden("ds-create-forbidden.json"), raw(create));
+        GoldenContract.check("ds-create-forbidden.json", raw(create));
     }
 
     /**
@@ -973,22 +972,9 @@ class DataSourceHttpContractTest {
      * <p>零值时间 {@code 0001-01-01T00:00:00Z} 刻意<b>不</b>掩码——它是"这个字段
      * 从未被赋值"的信号，掩掉就把两种形态混为一谈了。需要它的用例另行显式断言。</p>
      */
-    /**
-     * 夹具重录开关（同 EmbedContractTest/McpContractTest 的纪律）：
-     * {@code -Dcontract.refresh=true} 时把**掩码后的实际响应**写回夹具，用于换锚批
-     * （键名改名/条件键改恒输出会一次影响几十个 golden）。默认关闭——平时是断言。
-     */
-    private static final boolean REFRESH_FIXTURES = Boolean.getBoolean("contract.refresh");
-
     /** golden 比对的统一入口：换锚批一律走这里（键序/转义/掩码在 mask 里处理）。 */
     private void assertGoldenBody(String name, String actual) throws Exception {
-        if (REFRESH_FIXTURES) {
-            java.nio.file.Path path = com.ragagent.fixtures.ContractPaths.resolveForWrite(name);
-            java.nio.file.Files.writeString(path, mask(actual));
-            System.out.println("REFRESH " + name);
-            return;
-        }
-        assertEquals(mask(golden(name)), mask(actual), name);
+        GoldenContract.check(name, DataSourceHttpContractTest::mask, actual);
     }
 
     private static String mask(String s) {

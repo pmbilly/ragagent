@@ -220,8 +220,7 @@ class W5dTerminalEmbedContractTest {
                 "/api/v1/embed/" + CID8 + "/files?file_path=local://10008/exports/no-such.png",
                 embedHeaders());
         assertEquals(404, missing.getResponse().getStatus());
-        assertEquals(readGolden("w5d-emb-files-missing.json"), raw(missing),
-                "files-missing body must be empty");
+        GoldenContract.check("w5d-emb-files-missing.json", raw(missing));
 
         // 200 种子文件：体逐字节 + 关键头
         MvcResult ok = call("GET",

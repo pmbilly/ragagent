@@ -16,6 +16,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.time.OffsetDateTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -160,7 +161,7 @@ class TenantCatalogContractTest {
         MvcResult self = mockMvc.perform(jsonBody(post("/api/v1/tenants"), selfTok,
                 "{\"name\":\"ct-alpha\",\"description\":\"alpha workspace\"}")).andReturn();
         assertEquals(201, self.getResponse().getStatus(), raw(self));
-        assertEquals(mask(golden("ct-create-self.json")), mask(raw(self)));
+        GoldenContract.check("ct-create-self.json", TenantCatalogContractTest::mask, raw(self));
 
         assertGolden(jsonBody(post("/api/v1/tenants"), selfTok, "{}"),
                 400, "ct-create-binding-empty.json");
@@ -394,7 +395,7 @@ class TenantCatalogContractTest {
             throws Exception {
         MvcResult r = mockMvc.perform(req).andReturn();
         assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
-        assertEquals(golden(goldenName), raw(r), goldenName);
+        GoldenContract.check(goldenName, raw(r));
     }
 
     /** 掩码 golden：两侧同掩码后逐字节。 */
@@ -402,7 +403,7 @@ class TenantCatalogContractTest {
             throws Exception {
         MvcResult r = mockMvc.perform(req).andReturn();
         assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
-        assertEquals(mask(golden(goldenName)), mask(raw(r)), goldenName);
+        GoldenContract.check(goldenName, TenantCatalogContractTest::mask, raw(r));
     }
 
     private String login(String email) throws Exception {
@@ -434,18 +435,7 @@ class TenantCatalogContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /**
      * 两侧同掩码：api_key 明文 → UUID → 时间戳 → 数字 id → SSRF 解析 IP。

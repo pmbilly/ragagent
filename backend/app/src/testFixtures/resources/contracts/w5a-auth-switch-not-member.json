@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "workspace switch failed",
-  "data": "tenant membership not found"
-}
+{"code":1001003040,"data":"tenant membership not found","message":"workspace switch failed"}

@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "field 'query' is required",
-  "data": null
-}
+{"code":1001018094,"data":null,"message":"field 'query' is required"}

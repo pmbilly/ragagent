@@ -1,1 +1,1 @@
-{"code":1007,"message":"invalid SearXNG base_url: SSRF validation failed: hostname 127.0.0.1 is restricted","data":null}
+{"code":1001008010,"message":"invalid SearXNG base_url: SSRF validation failed: hostname 127.0.0.1 is restricted","data":null}

@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "topP must be greater than 0 and at most 1",
-  "data": null
-}
+{"code":1001006034,"data":null,"message":"topP must be greater than 0 and at most 1"}

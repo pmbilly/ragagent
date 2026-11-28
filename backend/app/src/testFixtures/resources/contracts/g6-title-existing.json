@@ -1,7 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "title": "已生成的标题"
-  }
-}
+{"code":0,"data":{"title":"已生成的标题"},"message":"ok"}

@@ -14,6 +14,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -159,7 +160,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1 + "/suggestions")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-get-404.json"), raw(r));
+        GoldenContract.check("sug-get-404.json", raw(r));
     }
 
     @Test
@@ -167,7 +168,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A2 + "/suggestions")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("sug-get-ready.json")), mask(raw(r)));
+        GoldenContract.check("sug-get-ready.json", MessageSuggestionContractTest::mask, raw(r));
     }
 
     // ══════════════════════════ Ensure ══════════════════════════
@@ -178,11 +179,11 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("sug-ensure.json")), mask(raw(r)));
+        GoldenContract.check("sug-ensure.json", MessageSuggestionContractTest::mask, raw(r));
 
         MvcResult again = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "").header("Authorization", bearer));
-        assertEquals(mask(golden("sug-ensure-again.json")), mask(raw(again)));
+        GoldenContract.check("sug-ensure-again.json", MessageSuggestionContractTest::mask, raw(again));
     }
 
     /** 空 JSON {} 与空 body 语义相同（只看 ContentLength，不解析）。 */
@@ -191,7 +192,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "{}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("sug-ensure-empty-obj.json")), mask(raw(r)));
+        GoldenContract.check("sug-ensure-empty-obj.json", MessageSuggestionContractTest::mask, raw(r));
     }
 
     @Test
@@ -199,7 +200,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "{\"regenerate\":true}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-ensure-regen.json"), raw(r));
+        GoldenContract.check("sug-ensure-regen.json", raw(r));
     }
 
     @Test
@@ -207,7 +208,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + U1
                 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-ensure-user-msg.json"), raw(r));
+        GoldenContract.check("sug-ensure-user-msg.json", raw(r));
     }
 
     /** 消息不存在：not found 分支 → "suggestions not found"。 */
@@ -216,7 +217,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/"
                 + UNKNOWN_ID + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-ensure-unknown-msg.json"), raw(r));
+        GoldenContract.check("sug-ensure-unknown-msg.json", raw(r));
     }
 
     @Test
@@ -224,7 +225,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + UNKNOWN_ID + "/messages/"
                 + A1 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-ensure-unknown-session.json"), raw(r));
+        GoldenContract.check("sug-ensure-unknown-session.json", raw(r));
     }
 
     /** 畸形 JSON → 400 固定文案（不是解析器原文——与其他端点不同）。 */
@@ -233,7 +234,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "not-json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-ensure-bad-json.json"), raw(r));
+        GoldenContract.check("sug-ensure-bad-json.json", raw(r));
     }
 
     /** ready 集合复用：ensure 直接返回既有结果（acquired=false）。 */
@@ -242,7 +243,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A2
                 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("sug-ensure-a2.json")), mask(raw(r)));
+        GoldenContract.check("sug-ensure-a2.json", MessageSuggestionContractTest::mask, raw(r));
     }
 
     // ══════════════════════════ RecordEvent ══════════════════════════
@@ -278,7 +279,7 @@ class MessageSuggestionContractTest {
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"eventType\":\"click\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-event-click-no-qid.json"), raw(r));
+        GoldenContract.check("sug-event-click-no-qid.json", raw(r));
     }
 
     @Test
@@ -287,7 +288,7 @@ class MessageSuggestionContractTest {
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"questionId\":\"nope\",\"eventType\":\"click\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-event-bad-qid.json"), raw(r));
+        GoldenContract.check("sug-event-bad-qid.json", raw(r));
     }
 
     @Test
@@ -296,7 +297,7 @@ class MessageSuggestionContractTest {
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"eventType\":\"hover\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-event-bad-type.json"), raw(r));
+        GoldenContract.check("sug-event-bad-type.json", raw(r));
     }
 
     @Test
@@ -305,7 +306,7 @@ class MessageSuggestionContractTest {
                 "{\"suggestionSetId\":\"" + UNKNOWN_ID + "\",\"eventType\":\"impression\"}")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-event-unknown-set.json"), raw(r));
+        GoldenContract.check("sug-event-unknown-set.json", raw(r));
     }
 
     @Test
@@ -313,7 +314,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(post("/api/v1/sessions/" + sid + "/suggestion-events")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-event-no-body.json"), raw(r));
+        GoldenContract.check("sug-event-no-body.json", raw(r));
     }
 
     @Test
@@ -321,7 +322,7 @@ class MessageSuggestionContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("sug-event-missing-type.json"), raw(r));
+        GoldenContract.check("sug-event-missing-type.json", raw(r));
     }
 
     // ══════════════════════════ 工具 ══════════════════════════
@@ -353,18 +354,7 @@ class MessageSuggestionContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 两侧同掩码：UUID 值（集合/消息/会话 id）+ 真实时间戳。 */
     private static String mask(String s) {

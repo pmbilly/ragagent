@@ -29,7 +29,7 @@ class WikiErrorMapperTest {
     private static void assertMapped(BizException mapped, WikiCode expectedCode) {
         assertEquals(expectedCode.code(), mapped.appError().businessCode());
         assertEquals(expectedCode.httpStatus(), mapped.appError().httpCode());
-        assertEquals(expectedCode.legacyResponseCode(), mapped.appError().code());
+        assertEquals(expectedCode.code(), mapped.appError().code());
     }
 
     @Test

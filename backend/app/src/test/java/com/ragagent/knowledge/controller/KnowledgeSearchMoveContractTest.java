@@ -14,6 +14,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.time.OffsetDateTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -84,7 +85,7 @@ class KnowledgeSearchMoveContractTest {
     private static final Pattern TASK_ID = Pattern.compile(
             "\"(?:task_id|taskId)\":\"([^\"]*)\"");
     private static final Pattern EPOCH_TS = Pattern.compile(
-            "\"([A-Za-z_]+)\":1\\d{9}");
+            "\"(?!code\")([A-Za-z_]+)\":1\\d{9}");
 
     @Autowired
     private MockMvc mockMvc;
@@ -272,7 +273,7 @@ class KnowledgeSearchMoveContractTest {
                         .header("Content-Type", "application/json")
                         .content("{\"queryText\":\"probe\"}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("ks-hybrid-get.json")), mask(raw(r)));
+        GoldenContract.check("ks-hybrid-get.json", KnowledgeSearchMoveContractTest::mask, raw(r));
         assertGet(owner, "/api/v1/knowledge-bases/" + KB3 + "/hybrid-search", "ks-hybrid-get-nobody.json");
     }
 
@@ -322,8 +323,7 @@ class KnowledgeSearchMoveContractTest {
         String taskId = extractTaskId(raw(mv));
         // 等 worker 完成（Java 进程内虚拟线程），比对终态进度
         String progress = awaitMoveProgress(taskId);
-        assertEquals(mask(golden("ks-move-progress.json")), mask(progress),
-                "move progress 终态不一致");
+        GoldenContract.check("ks-move-progress.json", KnowledgeSearchMoveContractTest::mask, progress);
     }
 
     @Test
@@ -352,8 +352,7 @@ class KnowledgeSearchMoveContractTest {
                 "{\"sourceId\":\"" + KB7 + "\",\"targetId\":\"" + KB2 + "\"}", owner,
                 "ks-copy-to-existing.json");
         String taskId = extractTaskId(raw(cp));
-        assertEquals(mask(golden("ks-copy-progress.json")), mask(awaitCloneProgress(taskId)),
-                "copy progress 终态不一致");
+        GoldenContract.check("ks-copy-progress.json", KnowledgeSearchMoveContractTest::mask, awaitCloneProgress(taskId));
         // 错误族
         assertPostJson("/api/v1/knowledge-bases/copy", "{\"sourceId\":\"" + UNKNOWN + "\"}", owner,
                 "ks-copy-missing-source.json");
@@ -414,7 +413,7 @@ class KnowledgeSearchMoveContractTest {
                         .content(body == null ? "" : body)).andReturn();
         assertEquals(202, r.getResponse().getStatus(), raw(r));
         if (goldenName != null) {
-            assertEquals(mask(golden(goldenName)), mask(raw(r)));
+            GoldenContract.check(goldenName, KnowledgeSearchMoveContractTest::mask, raw(r));
         }
         return r;
     }
@@ -425,14 +424,12 @@ class KnowledgeSearchMoveContractTest {
                         .header("Authorization", auth)
                         .header("Content-Type", "application/json")
                         .content(body == null ? "" : body)).andReturn();
-        assertEquals(mask(golden(goldenName)), mask(raw(r)),
-                goldenName + " status=" + r.getResponse().getStatus());
+        GoldenContract.check(goldenName, KnowledgeSearchMoveContractTest::mask, raw(r));
     }
 
     private void assertGet(String auth, String path, String goldenName) throws Exception {
         MvcResult r = mockMvc.perform(get(path).header("Authorization", auth)).andReturn();
-        assertEquals(mask(golden(goldenName)), mask(raw(r)),
-                goldenName + " status=" + r.getResponse().getStatus());
+        GoldenContract.check(goldenName, KnowledgeSearchMoveContractTest::mask, raw(r));
     }
 
     /** queryParam 形态（空白/中文等需要容器编码的值）。 */
@@ -443,8 +440,7 @@ class KnowledgeSearchMoveContractTest {
             builder = builder.queryParam(p[0], p[1]);
         }
         MvcResult r = mockMvc.perform(builder).andReturn();
-        assertEquals(mask(golden(goldenName)), mask(raw(r)),
-                goldenName + " status=" + r.getResponse().getStatus());
+        GoldenContract.check(goldenName, KnowledgeSearchMoveContractTest::mask, raw(r));
     }
 
     private String awaitMoveProgress(String taskId) throws Exception {
@@ -483,18 +479,7 @@ class KnowledgeSearchMoveContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 两侧同掩码：UUID / 文案内嵌 UUID / ISO 时间戳 / task_id / 10 位 Unix 秒。 */
     private static String mask(String s) {

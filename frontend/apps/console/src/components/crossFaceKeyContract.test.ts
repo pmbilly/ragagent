@@ -517,8 +517,8 @@ test('B72 回归钉：DRIFT 修复面不得回流 snake（chunk 编辑/FAQ 标�
 })
 
 
-test('B149 回归钉：2300 details 的键面（knowledgeBases）不得回流 snake', () => {
-  // ModelService 亲手构造的 2300 details 键面全 camel（唯一漏网的 knowledge_bases 已换锚）；
+test('B149 回归钉：1001006013 details 的键面（knowledgeBases）不得回流 snake', () => {
+  // ModelService 亲手构造的 1001006013 details 键面全 camel（唯一漏网的 knowledge_bases 已换锚）；
   // snake 读写会让「模型被占用」对话框静默空掉。三处 = api 类型 + 视图读侧 + 视图源码扫描断言。
   //
   // 为什么只有这一项：预设 kbFilter 的 allOf/noneOf 不在此钉——scripts/check-fe-contract-keys.py

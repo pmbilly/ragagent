@@ -20,6 +20,7 @@ import com.ragagent.config.route.APIKeyRouteAuthorizer;
 import com.ragagent.config.route.APIKeyRoutePolicies;
 import com.ragagent.config.route.APIKeyRoutePolicy;
 import com.ragagent.config.route.RoutePolicyInterceptor;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
@@ -96,7 +97,7 @@ class MemoryHttpContractTest {
 
     /** 与 golden 比对前的统一掩码：UUID（任意键）+ 时间戳。 */
     private static final Pattern UUID_PATTERN = Pattern.compile(
-            "\"[A-Za-z_]+?\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+            "\"([A-Za-z_]+?)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
 
@@ -158,7 +159,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/settings").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-settings.json"), raw(r));
+        GoldenContract.check("memory-settings.json", raw(r));
     }
 
     @Test
@@ -167,7 +168,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-settings-required.json"), raw(r));
+        GoldenContract.check("memory-settings-required.json", raw(r));
     }
 
     /**
@@ -182,7 +183,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-body-malformed.json"), raw(r));
+        GoldenContract.check("memory-body-malformed.json", raw(r));
     }
 
     /** 空体与字面量 {@code null} 落同一条 400「请求体不能为空」（标准绑定）。 */
@@ -192,12 +193,12 @@ class MemoryHttpContractTest {
                 .contentType("application/json")
                 .header("Authorization", bearer()));
         assertEquals(400, empty.getResponse().getStatus(), raw(empty));
-        assertEquals(golden("memory-body-empty.json"), raw(empty));
+        GoldenContract.check("memory-body-empty.json", raw(empty));
 
         MvcResult nullBody = perform(jsonBody(put("/api/v1/memory/settings"), "null")
                 .header("Authorization", bearer()));
         assertEquals(400, nullBody.getResponse().getStatus(), raw(nullBody));
-        assertEquals(golden("memory-body-empty.json"), raw(nullBody));
+        GoldenContract.check("memory-body-empty.json", raw(nullBody));
     }
 
     /** 未知字段被**忽略**：多带一个字段不该整条 400。 */
@@ -207,7 +208,7 @@ class MemoryHttpContractTest {
                 "{\"enabled\":true,\"whatever\":1}").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-settings.json"), raw(r));
+        GoldenContract.check("memory-settings.json", raw(r));
     }
 
     /** 关掉自己的开关：响应是**合并视图**（实测 workspaceEnabled 仍 true、effective 翻 false）。 */
@@ -217,11 +218,11 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(200, off.getResponse().getStatus(), raw(off));
-        assertEquals(golden("memory-settings-user-off.json"), raw(off));
+        GoldenContract.check("memory-settings-user-off.json", raw(off));
 
         MvcResult on = perform(jsonBody(put("/api/v1/memory/settings"), "{\"enabled\":true}")
                 .header("Authorization", bearer()));
-        assertEquals(golden("memory-settings.json"), raw(on));
+        GoldenContract.check("memory-settings.json", raw(on));
     }
 
     /** {@code {"enabled":null}} 与"根本没给 enabled"落同一条 400（缺失与显式 null 等价）。 */
@@ -231,7 +232,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-settings-required.json"), raw(r));
+        GoldenContract.check("memory-settings-required.json", raw(r));
     }
 
     // ══════════════════════════ 条目 ══════════════════════════
@@ -241,7 +242,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/items").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-items-empty.json"), raw(r));
+        GoldenContract.check("memory-items-empty.json", raw(r));
     }
 
     @Test
@@ -250,7 +251,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-status-unsupported.json"), raw(r));
+        GoldenContract.check("memory-status-unsupported.json", raw(r));
     }
 
     /** 分页参数是**容错**的：{@code limit=abc&offset=-5} 返回 200 的空页（实测）。 */
@@ -260,7 +261,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-items-empty.json"), raw(r));
+        GoldenContract.check("memory-items-empty.json", raw(r));
     }
 
     /** 四个合法 status 都放行（白名单常量）。 */
@@ -270,7 +271,7 @@ class MemoryHttpContractTest {
             MvcResult r = perform(get("/api/v1/memory/items?status=" + status)
                     .header("Authorization", bearer()));
             assertEquals(200, r.getResponse().getStatus(), status + " → " + raw(r));
-            assertEquals(golden("memory-items-empty.json"), raw(r));
+            GoldenContract.check("memory-items-empty.json", raw(r));
         }
     }
 
@@ -280,7 +281,7 @@ class MemoryHttpContractTest {
                 + "\"importance\":4}");
 
         assertEquals(201, r.getResponse().getStatus(), raw(r));
-        assertEquals(goldenMasked("memory-item-create.json"), mask(raw(r)));
+        GoldenContract.check("memory-item-create.json", MemoryHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -293,7 +294,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(goldenMasked("memory-item-update.json"), mask(raw(r)));
+        GoldenContract.check("memory-item-update.json", MemoryHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -308,7 +309,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(goldenMasked("memory-item-confirm.json"), mask(raw(r)));
+        GoldenContract.check("memory-item-confirm.json", MemoryHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -330,7 +331,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-not-found.json"), raw(r));
+        GoldenContract.check("memory-not-found.json", raw(r));
     }
 
     /** 空内容落 default 分支：<b>500</b> + details（不参与白名单映射）。 */
@@ -339,7 +340,7 @@ class MemoryHttpContractTest {
         MvcResult r = createItem("{\"kind\":\"fact\",\"content\":\"   \",\"importance\":1}");
 
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-empty-content.json"), raw(r));
+        GoldenContract.check("memory-empty-content.json", raw(r));
     }
 
     /**
@@ -351,7 +352,7 @@ class MemoryHttpContractTest {
         MvcResult r = createItem("{\"kind\":\"fact\",\"content\":null,\"importance\":null}");
 
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-empty-content.json"), raw(r));
+        GoldenContract.check("memory-empty-content.json", raw(r));
     }
 
     /** 只给 {@code content} 就够：{@code kind}/{@code importance} 缺省即零值。 */
@@ -370,7 +371,7 @@ class MemoryHttpContractTest {
                 + "\"sk-abcdefghijklmnopqrstuvwxyz1234567890ABCDEF\",\"importance\":1}");
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-sensitive.json"), raw(r));
+        GoldenContract.check("memory-sensitive.json", raw(r));
     }
 
     /**
@@ -388,7 +389,7 @@ class MemoryHttpContractTest {
 
         // 真的清掉了：列表回到空
         MvcResult after = perform(get("/api/v1/memory/items").header("Authorization", bearer()));
-        assertEquals(golden("memory-items-empty.json"), raw(after));
+        GoldenContract.check("memory-items-empty.json", raw(after));
     }
 
     // ══════════════════════════ 主题 / 文档 ══════════════════════════
@@ -398,7 +399,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/topics").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-topics-empty.json"), raw(r));
+        GoldenContract.check("memory-topics-empty.json", raw(r));
     }
 
     @Test
@@ -406,7 +407,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/documents").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-documents-empty.json"), raw(r));
+        GoldenContract.check("memory-documents-empty.json", raw(r));
     }
 
     /** 种一行 topic + 一行 doc：视图的字段序、aliases 的投影、threshold 的注入都要钉住。 */
@@ -417,7 +418,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/topics").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(goldenMasked("memory-topics.json"), mask(raw(r)));
+        GoldenContract.check("memory-topics.json", MemoryHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -427,7 +428,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/documents").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(goldenMasked("memory-documents.json"), mask(raw(r)));
+        GoldenContract.check("memory-documents.json", MemoryHttpContractTest::mask, raw(r));
     }
 
     /**
@@ -442,11 +443,11 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(goldenMasked("memory-topic-promote.json"), mask(raw(r)));
+        GoldenContract.check("memory-topic-promote.json", MemoryHttpContractTest::mask, raw(r));
 
         // 提升过的主题不再出现在"正在观察"的列表里
         MvcResult after = perform(get("/api/v1/memory/topics").header("Authorization", bearer()));
-        assertEquals(golden("memory-topics-empty.json"), raw(after));
+        GoldenContract.check("memory-topics-empty.json", raw(after));
     }
 
     @Test
@@ -466,7 +467,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-not-found.json"), raw(r));
+        GoldenContract.check("memory-not-found.json", raw(r));
     }
 
     @Test
@@ -475,7 +476,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-not-found.json"), raw(r));
+        GoldenContract.check("memory-not-found.json", raw(r));
     }
 
     @Test
@@ -484,7 +485,7 @@ class MemoryHttpContractTest {
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-not-found.json"), raw(r));
+        GoldenContract.check("memory-not-found.json", raw(r));
     }
 
     // ══════════════════════════ 导出 / 整理 ══════════════════════════
@@ -515,7 +516,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/export").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-export-empty.json"), raw(r));
+        GoldenContract.check("memory-export-empty.json", raw(r));
         assertEquals("attachment; filename=\"ragagent-memories.json\"",
                 r.getResponse().getHeader("Content-Disposition"));
 
@@ -537,7 +538,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(get("/api/v1/memory/export").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(goldenMasked("memory-export.json"), mask(raw(r)));
+        GoldenContract.check("memory-export.json", MemoryHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -545,7 +546,7 @@ class MemoryHttpContractTest {
         MvcResult r = perform(post("/api/v1/memory/consolidate").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("memory-consolidate.json"), raw(r));
+        GoldenContract.check("memory-consolidate.json", raw(r));
     }
 
     /** 工作区把记忆关掉之后：读路径照常（空仓库），写/整理落 400 {@code memory is disabled}。 */
@@ -558,13 +559,13 @@ class MemoryHttpContractTest {
 
         MvcResult created = createItem("{\"kind\":\"fact\",\"content\":\"x\",\"importance\":1}");
         assertEquals(400, created.getResponse().getStatus(), raw(created));
-        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"memory is disabled\"}",
+        assertEquals("{\"code\":1001015006,\"data\":null,\"message\":\"memory is disabled\"}",
                 raw(created));
 
         MvcResult consolidated =
                 perform(post("/api/v1/memory/consolidate").header("Authorization", bearer()));
         assertEquals(400, consolidated.getResponse().getStatus(), raw(consolidated));
-        assertEquals("{\"code\":1000,\"data\":null,\"message\":\"memory is disabled\"}",
+        assertEquals("{\"code\":1001015006,\"data\":null,\"message\":\"memory is disabled\"}",
                 raw(consolidated));
     }
 
@@ -745,28 +746,11 @@ class MemoryHttpContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
-
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
-
-    private static String goldenMasked(String name) throws Exception {
-        return mask(golden(name));
-    }
-
     /** 两侧同掩码：UUID 值、时间戳。 */
     private static String mask(String s) {
         // PR4 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
-        String out = UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
+        String out = UUID_PATTERN.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
         return TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
     }
     /** 把独立 authorizer 的策略复制进统一拦截器（RoutePolicyInterceptor 内部持有自己的 authorizer 实例）。 */

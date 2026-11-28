@@ -1,1 +1,1 @@
-{"code":1000,"data":null,"message":"Base URL failed the security check. If the address is trusted, add its host to SSRF_WHITELIST_EXTRA on the server."}
+{"code":1001006014,"data":null,"message":"Base URL failed the security check. If the address is trusted, add its host to SSRF_WHITELIST_EXTRA on the server."}

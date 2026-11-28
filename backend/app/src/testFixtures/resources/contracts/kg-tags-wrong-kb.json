@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "tag <uuid> does not belong to knowledge base <uuid>",
-  "data": null
-}
+{"code":1001010073,"data":null,"message":"tag <uuid> does not belong to knowledge base <uuid>"}

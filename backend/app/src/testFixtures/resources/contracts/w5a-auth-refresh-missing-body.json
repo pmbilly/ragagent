@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "Invalid refresh token request",
-  "data": "No content to map due to end-of-input"
-}
+{"code":1001003036,"data":"No content to map due to end-of-input","message":"Invalid refresh token request"}

@@ -1,5 +1,1 @@
-{
-  "code": 1005,
-  "message": "invitation is no longer pending",
-  "data": null
-}
+{"code":1001002008,"data":null,"message":"invitation is no longer pending"}

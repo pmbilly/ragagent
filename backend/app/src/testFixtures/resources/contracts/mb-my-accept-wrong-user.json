@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "only the invitee can accept or decline this invitation",
-  "data": null
-}
+{"code":1001002010,"data":null,"message":"only the invitee can accept or decline this invitation"}

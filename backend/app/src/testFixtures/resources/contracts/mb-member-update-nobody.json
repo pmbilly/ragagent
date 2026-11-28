@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "invalid request body",
-  "data": "field 'role' is required"
-}
+{"code":1001002024,"data":"field 'role' is required","message":"invalid request body"}

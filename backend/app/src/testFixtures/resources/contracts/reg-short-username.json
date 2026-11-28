@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "Invalid registration parameters",
-  "data": "field 'username' is below the minimum"
-}
+{"code":1001003005,"data":"field 'username' is below the minimum","message":"Invalid registration parameters"}

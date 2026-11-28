@@ -1,5 +1,1 @@
-{
-  "code": 1007,
-  "message": "Failed to create workspace",
-  "data": "workspace name cannot be empty"
-}
+{"code":1001002062,"data":"workspace name cannot be empty","message":"Failed to create workspace"}

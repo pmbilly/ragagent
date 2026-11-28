@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "role must be one of owner/admin/contributor/viewer",
-  "data": null
-}
+{"code":1001002011,"data":null,"message":"role must be one of owner/admin/contributor/viewer"}

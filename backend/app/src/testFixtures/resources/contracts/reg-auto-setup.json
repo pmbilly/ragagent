@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "auto-setup is only available in lite edition",
-  "data": null
-}
+{"code":1001003018,"data":null,"message":"auto-setup is only available in lite edition"}

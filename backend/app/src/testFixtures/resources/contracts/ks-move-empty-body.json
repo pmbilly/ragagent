@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "data": "knowledgeIds: must not be blank\nmode: must not be blank\nsource_kbId: must not be blank\ntarget_kbId: must not be blank",
-  "message": "Invalid request parameters"
-}
+{"code":1001001011,"data":"knowledgeIds: must not be blank\nmode: must not be blank\nsource_kbId: must not be blank\ntarget_kbId: must not be blank","message":"Invalid request parameters"}

@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "invalid attachment upload: request Content-Type isn't multipart/form-data",
-  "data": null
-}
+{"code":1001018076,"data":null,"message":"invalid attachment upload: request Content-Type isn't multipart/form-data"}

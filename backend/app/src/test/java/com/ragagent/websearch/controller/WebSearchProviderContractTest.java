@@ -16,11 +16,10 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.retrieval.api.WebSearchResult;
 import com.ragagent.websearch.provider.WebSearchProvider;
 import com.ragagent.websearch.provider.WebSearchProviderRegistry;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -174,18 +173,8 @@ class WebSearchProviderContractTest {
         compare(golden, result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    /** {@code -Dcontract.refresh=true} 时把掩码后的实际响应写回夹具（换锚批重录用）。 */
-    private static final boolean REFRESH_FIXTURES = Boolean.getBoolean("contract.refresh");
-
     private void compare(String golden, String actual) throws Exception {
-        Path file = com.ragagent.fixtures.ContractPaths.resolveForWrite(golden);
-        if (REFRESH_FIXTURES) {
-            Files.writeString(file, mask(actual) + "\n");
-            return;
-        }
-        String expected = mask(Files.readString(file, java.nio.charset.StandardCharsets.UTF_8)).strip();
-        assertEquals(expected, mask(actual).strip(),
-                () -> "golden mismatch: " + golden + "\nexpected: " + expected + "\nactual:   " + mask(actual));
+        GoldenContract.check(golden, WebSearchProviderContractTest::mask, actual);
     }
 
     private static String mask(String s) {

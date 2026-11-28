@@ -1,5 +1,1 @@
-{
-  "code": 1005,
-  "message": "cannot demote or remove the last active owner of the tenant",
-  "data": null
-}
+{"code":1001002004,"data":null,"message":"cannot demote or remove the last active owner of the tenant"}

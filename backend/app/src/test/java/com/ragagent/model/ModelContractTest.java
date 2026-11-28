@@ -1,6 +1,5 @@
 package com.ragagent.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -210,8 +209,7 @@ class ModelContractTest {
                         .content(CREATE_BODY))
                 .andExpect(status().isCreated())
                 .andReturn();
-        assertEquals(mask(golden("model-create.json")), mask(created.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "create 响应应与 golden 一致（掩码后）");
+        GoldenContract.check("model-create.json", ModelContractTest::mask, created.getResponse().getContentAsString(StandardCharsets.UTF_8));
         String modelId = extractModelId(created.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // get → 200
@@ -219,8 +217,7 @@ class ModelContractTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("model-get.json")), mask(got.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "get 响应应与 golden 一致（掩码后）");
+        GoldenContract.check("model-get.json", ModelContractTest::mask, got.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // update → 200（golden 锁定空 type/source 覆盖语义 + 内存旧时间戳行为）
         MvcResult updated = mockMvc.perform(put("/api/v1/models/" + modelId)
@@ -229,8 +226,7 @@ class ModelContractTest {
                         .content(UPDATE_BODY))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("model-update.json")), mask(updated.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "update 响应应与 golden 一致（掩码后）");
+        GoldenContract.check("model-update.json", ModelContractTest::mask, updated.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 密钥不回显：create/get/update 响应任何位置都不得出现请求里的 apiKey 明文
         for (MvcResult r : java.util.List.of(created, got, updated)) {
@@ -301,18 +297,7 @@ class ModelContractTest {
         return m.group(1);
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
 
     private static String extractModelId(String body) {
@@ -336,7 +321,7 @@ class ModelContractTest {
         // PR4 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = MODEL_ID_PATTERN.matcher(s).replaceAll("\"id\":\"<id>\"");
-        out = TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
+        out = TS_PATTERN.matcher(out).replaceAll("<ts>");
         return out;
     }
 }

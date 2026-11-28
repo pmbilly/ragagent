@@ -3,8 +3,8 @@ import { ref, onMounted, onUnmounted, watch, reactive, computed, nextTick } from
 
 /** 后端 `ErrorCode.KNOWLEDGE_DUPLICATE_FILE` / `_URL`（`common/.../error/ErrorCode.java`）。
  *  错误体经响应拦截器**摊平**后，码落在**顶层 `error.code`**，且是**数字** —— 勿与字符串比较。 */
-const KNOWLEDGE_DUPLICATE_FILE_CODE = 2400;
-const KNOWLEDGE_DUPLICATE_URL_CODE = 2401;
+const KNOWLEDGE_DUPLICATE_FILE_CODE = 1001010204;
+const KNOWLEDGE_DUPLICATE_URL_CODE = 1001010205;
 import { MessagePlugin } from "tdesign-vue-next";
 import DocContent from "@/components/doc-content.vue";
 import useKnowledgeBase from '@/hooks/useKnowledgeBase';
@@ -1749,7 +1749,7 @@ const executeUploadBatch = async (
   const reportFailure = (error: any) => {
     if (totalCount !== 1) return;
     // 拦截器把错误摊平到顶层（{status,message,code,data}）⇒ 读 error.message / error.code；
-    // 重复文件的码是**数字 2400**（后端 ErrorCode.KNOWLEDGE_DUPLICATE_FILE）。
+    // 重复文件的码是**数字 1001010204**（后端 KnowledgeCode.KNOWLEDGE_DUPLICATE_FILE）。
     let errorMessage = error?.message || t('knowledgeBase.uploadFailed');
     if (error?.code === KNOWLEDGE_DUPLICATE_FILE_CODE) {
       errorMessage = t('knowledgeBase.fileExists');
@@ -1830,7 +1830,7 @@ const executeUrlImport = async (
     // ⇒ 走下方 catch（那里的 error.code 才带 duplicate_url）。旧多条件兜底只是恰好有效。
     MessagePlugin.success(t('knowledgeBase.urlImportSuccess'));
   } catch (error: any) {
-    // 同上：码是数字 2401（ErrorCode.KNOWLEDGE_DUPLICATE_URL），旧字符串比较恒 false。
+    // 同上：码是数字 1001010205（KnowledgeCode.KNOWLEDGE_DUPLICATE_URL），旧字符串比较恒 false。
     let errorMessage = error?.message || t('knowledgeBase.urlImportFailed');
     if (error?.code === KNOWLEDGE_DUPLICATE_URL_CODE) {
       errorMessage = t('knowledgeBase.urlExists');

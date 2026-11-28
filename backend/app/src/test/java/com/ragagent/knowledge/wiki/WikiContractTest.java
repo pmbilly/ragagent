@@ -2,7 +2,6 @@ package com.ragagent.knowledge.wiki;
 
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -171,9 +170,8 @@ class WikiContractTest {
                 .andExpect(status().isCreated())
                 .andReturn();
         String createdBody = created.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertEquals(goldenChecked("wiki-page-create.json", createdBody), mask(createdBody),
-                "create 应与 golden 一致（掩码后；data 直出裸实体）");
-        assertFalse(createdBody.contains("\"success\""), "wiki 响应无 success 键: " + createdBody);
+        GoldenContract.check("wiki-page-create.json", WikiContractTest::mask, createdBody,
+                "create 应与 golden 一致（掩码后；data 直出裸实体）");        assertFalse(createdBody.contains("\"success\""), "wiki 响应无 success 键: " + createdBody);
 
         // 2. list → 自定义分页结构
         MvcResult list = mockMvc.perform(get(base + "/pages")
@@ -211,7 +209,7 @@ class WikiContractTest {
                 .andExpect(status().isOk())
                 .andReturn();
         String updatedBody = updated.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertEquals(goldenChecked("wiki-page-update.json", updatedBody), mask(updatedBody),
+        GoldenContract.check("wiki-page-update.json", WikiContractTest::mask, updatedBody,
                 "update 应与 golden 一致（掩码后，含 version=2）");
 
         // 6. revisions → {revisions,total,currentVersion}
@@ -309,7 +307,7 @@ class WikiContractTest {
                 .andExpect(status().isNotFound())
                 .andReturn();
         String body = r.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertTrue(body.contains("\"code\":1003") && body.contains("knowledge base not found"),
+        assertTrue(body.contains("\"code\":1001010002") && body.contains("knowledge base not found"),
                 "应为 AppError 信封 404: " + body);
     }
 
@@ -335,31 +333,7 @@ class WikiContractTest {
         return m.group(1);
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    /** {@code -Dcontract.refresh=true} 时把掩码后的实际响应写回夹具。 */
-    private static final boolean REFRESH_FIXTURES = Boolean.getBoolean("contract.refresh");
-
-    private static String goldenChecked(String name, String actualBody) throws Exception {
-        String masked = mask(actualBody);
-        if (REFRESH_FIXTURES) {
-            java.nio.file.Path file = com.ragagent.fixtures.ContractPaths.resolveForWrite(name);
-            java.nio.file.Files.writeString(file, masked + "\n");
-            return masked;
-        }
-        return mask(golden(name)).strip();
-    }
-
-    private static String golden(String name) throws Exception {
-        // 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
 
     /** 掩码：UUID（含任意位置的裸 UUID，如 recent_updates 里的 id）与时间戳 */

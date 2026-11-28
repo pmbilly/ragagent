@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "data": "email: must not be blank\npassword: must not be blank\nusername: must not be blank",
-  "message": "Invalid request parameters"
-}
+{"code":1001001011,"data":"email: must not be blank\npassword: must not be blank\nusername: must not be blank","message":"Invalid request parameters"}

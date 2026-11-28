@@ -1,14 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "userId": "11111111-2222-3333-4444-555555555601",
-    "email": "java-mb-invitee-a@ragagent.test",
-    "username": "mbinviteea",
-    "avatar": null,
-    "role": "owner",
-    "status": "active",
-    "invitedBy": "11111111-2222-3333-4444-555555555501",
-    "joinedAt": "2026-09-19T10:23:51.599768+08:00"
-  }
-}
+{"code":0,"data":{"avatar":null,"email":"java-mb-invitee-a@ragagent.test","invitedBy":"<uuid>","joinedAt":"<ts>","role":"owner","status":"active","userId":"<uuid>","username":"mbinviteea"},"message":"ok"}

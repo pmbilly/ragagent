@@ -86,22 +86,22 @@ class KnowledgeChunkErrorI18nContractTest {
         MockMvc mockMvc = mvc(chunkController());
         String path = "/api/v1/chunks/kg-1/c-1";
 
-        assertEquals("{\"code\":1005,\"message\":\"Chunk was modified by another user; refresh and retry\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"Chunk was modified by another user; refresh and retry\",\"data\":null}",
                 body(mockMvc, 409, null, put(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1005,\"message\":\"分块已被其他用户修改，请刷新后重试\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"分块已被其他用户修改，请刷新后重试\",\"data\":null}",
                 body(mockMvc, 409, "zh-CN", put(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1005,\"message\":\"分塊已被其他使用者修改，請重新整理後重試\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"分塊已被其他使用者修改，請重新整理後重試\",\"data\":null}",
                 body(mockMvc, 409, "zh-HK", put(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1005,\"message\":\"El fragmento fue modificado por otro usuario; actualiza y vuelve a intentarlo\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"El fragmento fue modificado por otro usuario; actualiza y vuelve a intentarlo\",\"data\":null}",
                 body(mockMvc, 409, "es-ES", put(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1005,\"message\":\"O fragmento foi modificado por outro usuário; atualize e tente novamente\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"O fragmento foi modificado por outro usuário; atualize e tente novamente\",\"data\":null}",
                 body(mockMvc, 409, "pt-BR", put(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1005,\"message\":\"Фрагмент изменён другим пользователем; обновите и повторите попытку\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"Фрагмент изменён другим пользователем; обновите и повторите попытку\",\"data\":null}",
                 body(mockMvc, 409, "ru-RU", put(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1005,\"message\":\"ชิ้นส่วนถูกแก้ไขโดยผู้ใช้อื่น โปรดรีเฟรชแล้วลองใหม่\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"ชิ้นส่วนถูกแก้ไขโดยผู้ใช้อื่น โปรดรีเฟรชแล้วลองใหม่\",\"data\":null}",
                 body(mockMvc, 409, "th-TH", put(path).contentType("application/json").content("{}")));
         // 不支持的语言回落 en-US
-        assertEquals("{\"code\":1005,\"message\":\"Chunk was modified by another user; refresh and retry\",\"data\":null}",
+        assertEquals("{\"code\":1001010144,\"message\":\"Chunk was modified by another user; refresh and retry\",\"data\":null}",
                 body(mockMvc, 409, "fr-FR", put(path).contentType("application/json").content("{}")));
     }
 
@@ -110,11 +110,11 @@ class KnowledgeChunkErrorI18nContractTest {
         MockMvc mockMvc = mvc(chunkController());
         String path = "/api/v1/chunks/by-id/c-1";
 
-        assertEquals("{\"code\":1003,\"message\":\"Chunk not found\",\"data\":null}",
+        assertEquals("{\"code\":1001010141,\"message\":\"Chunk not found\",\"data\":null}",
                 body(mockMvc, 404, null, get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"分块不存在\",\"data\":null}",
+        assertEquals("{\"code\":1001010141,\"message\":\"分块不存在\",\"data\":null}",
                 body(mockMvc, 404, "zh-CN", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"ไม่พบชิ้นส่วน\",\"data\":null}",
+        assertEquals("{\"code\":1001010141,\"message\":\"ไม่พบชิ้นส่วน\",\"data\":null}",
                 body(mockMvc, 404, "th-TH", get(path)));
     }
 
@@ -123,10 +123,10 @@ class KnowledgeChunkErrorI18nContractTest {
         MockMvc mockMvc = mvc(new ChunkerPreviewController());
         String payload = "{\"text\":\"" + "x".repeat(ChunkerPreviewController.PREVIEW_MAX_CHARS + 1) + "\"}";
 
-        assertEquals("{\"code\":2402,\"message\":\"text exceeds preview limit\",\"data\":\"limit: 65536\"}",
+        assertEquals("{\"code\":1001010198,\"message\":\"text exceeds preview limit\",\"data\":\"limit: 65536\"}",
                 body(mockMvc, 413, null, post("/api/v1/chunker/preview")
                         .contentType("application/json").content(payload)));
-        assertEquals("{\"code\":2402,\"message\":\"文本超过预览上限\",\"data\":\"limit: 65536\"}",
+        assertEquals("{\"code\":1001010198,\"message\":\"文本超过预览上限\",\"data\":\"limit: 65536\"}",
                 body(mockMvc, 413, "zh-CN", post("/api/v1/chunker/preview")
                         .contentType("application/json").content(payload)));
     }
@@ -134,8 +134,8 @@ class KnowledgeChunkErrorI18nContractTest {
     @Test
     void wireTextPrefixKeepsLegacyResponseCode() {
         BizException ex = BizException.of(KnowledgeCode.CHUNK_REVISION_CONFLICT, 409);
-        assertTrue(ex.getMessage().startsWith("error code: 1005, error message: code_"), ex.getMessage());
-        assertEquals("error code: 1005, error message: 分块已被其他用户修改，请刷新后重试",
+        assertTrue(ex.getMessage().startsWith("error code: 1001010144, error message: code_"), ex.getMessage());
+        assertEquals("error code: 1001010144, error message: 分块已被其他用户修改，请刷新后重试",
                 ErrorHandlerTestFixtures.renderer().wireText(ex, Locale.forLanguageTag("zh-CN")));
     }
 }

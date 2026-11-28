@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "page_size must be between 1 and 100",
-  "data": null
-}
+{"code":1001002023,"data":null,"message":"page_size must be between 1 and 100"}

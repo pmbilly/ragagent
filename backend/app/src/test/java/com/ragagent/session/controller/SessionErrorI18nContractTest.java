@@ -79,21 +79,21 @@ class SessionErrorI18nContractTest {
         MockMvc mockMvc = mvc(controller());
         String path = "/api/v1/sessions/missing";
 
-        assertEquals("{\"code\":1003,\"message\":\"session not found\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"session not found\",\"data\":null}",
                 body(mockMvc, 404, null, get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"会话不存在\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"会话不存在\",\"data\":null}",
                 body(mockMvc, 404, "zh-CN", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"會話不存在\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"會話不存在\",\"data\":null}",
                 body(mockMvc, 404, "zh-HK", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"sesión no encontrada\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"sesión no encontrada\",\"data\":null}",
                 body(mockMvc, 404, "es-ES", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"sessão não encontrada\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"sessão não encontrada\",\"data\":null}",
                 body(mockMvc, 404, "pt-BR", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"сессия не найдена\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"сессия не найдена\",\"data\":null}",
                 body(mockMvc, 404, "ru-RU", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"ไม่พบเซสชัน\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"ไม่พบเซสชัน\",\"data\":null}",
                 body(mockMvc, 404, "th-TH", get(path)));
-        assertEquals("{\"code\":1003,\"message\":\"session not found\",\"data\":null}",
+        assertEquals("{\"code\":1001018003,\"message\":\"session not found\",\"data\":null}",
                 body(mockMvc, 404, "fr-FR", get(path)));
     }
 
@@ -102,12 +102,12 @@ class SessionErrorI18nContractTest {
         MockMvc mockMvc = mvc(controller());
         String path = "/api/v1/sessions/s-1/stop";
 
-        assertEquals("{\"code\":1000,\"message\":\"message_id is required\",\"data\":null}",
+        assertEquals("{\"code\":1001018009,\"message\":\"message_id is required\",\"data\":null}",
                 body(mockMvc, 400, null, post(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1000,\"message\":\"message_id 不能为空\",\"data\":null}",
+        assertEquals("{\"code\":1001018009,\"message\":\"message_id 不能为空\",\"data\":null}",
                 body(mockMvc, 400, "zh-CN",
                         post(path).contentType("application/json").content("{}")));
-        assertEquals("{\"code\":1000,\"message\":\"ต้องระบุ message_id\",\"data\":null}",
+        assertEquals("{\"code\":1001018009,\"message\":\"ต้องระบุ message_id\",\"data\":null}",
                 body(mockMvc, 400, "th-TH",
                         post(path).contentType("application/json").content("{}")));
     }
@@ -116,17 +116,17 @@ class SessionErrorI18nContractTest {
     void paginationDetailsRenderPerLanguage() throws Exception {
         MockMvc mockMvc = mvc(controller());
 
-        assertEquals("{\"code\":1000,\"message\":\"Invalid pagination parameters\","
+        assertEquals("{\"code\":1001001022,\"message\":\"Invalid pagination parameters\","
                         + "\"data\":\"page: must be an integer\"}",
                 body(mockMvc, 400, null, get("/api/v1/sessions").param("page", "abc")));
-        assertEquals("{\"code\":1000,\"message\":\"分页参数不合法\",\"data\":\"page: 必须是整数\"}",
+        assertEquals("{\"code\":1001001022,\"message\":\"分页参数不合法\",\"data\":\"page: 必须是整数\"}",
                 body(mockMvc, 400, "zh-CN", get("/api/v1/sessions").param("page", "abc")));
     }
 
     @Test
     void wireTextPrefixKeepsLegacyResponseCode() {
         BizException ex = BizException.of(SessionCode.SESSION_NOT_FOUND, 404);
-        assertEquals("error code: 1003, error message: 会话不存在",
+        assertEquals("error code: 1001018003, error message: 会话不存在",
                 ErrorHandlerTestFixtures.renderer().wireText(ex, Locale.forLanguageTag("zh-CN")));
     }
 }

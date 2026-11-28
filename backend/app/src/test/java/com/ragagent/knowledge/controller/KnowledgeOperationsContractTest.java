@@ -16,6 +16,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.knowledge.storage.LocalStorageService;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -304,7 +305,7 @@ class KnowledgeOperationsContractTest {
                 .queryParam("ids", id1).queryParam("ids", id2)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)));
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     // ════════════════ 2) spans ════════════════
@@ -409,7 +410,7 @@ class KnowledgeOperationsContractTest {
         MvcResult v = mockMvc.perform(get("/api/v1/knowledge/" + KG1 + "/download")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(403, v.getResponse().getStatus(), raw(v));
-        assertEquals(golden("kg-download-viewer.json"), raw(v));
+        GoldenContract.check("kg-download-viewer.json", raw(v));
 
         assertFileGet("/api/v1/knowledge/" + KG1 + "/preview", "kg-preview.bin",
                 "kg-preview.bin.headers", false);
@@ -491,7 +492,7 @@ class KnowledgeOperationsContractTest {
                 .content("{\"updates\":{\"" + KG2 + "\":[\"" + T1 + "\"]},\"kbId\":\"" + KB1 + "\"}"))
                 .andReturn();
         assertEquals(403, c.getResponse().getStatus(), raw(c));
-        assertEquals(golden("kg-tags-contrib.json"), raw(c));
+        GoldenContract.check("kg-tags-contrib.json", raw(c));
     }
 
     // ════════════════ 10) batch-delete ════════════════
@@ -616,7 +617,7 @@ class KnowledgeOperationsContractTest {
         MvcResult c = mockMvc.perform(delete("/api/v1/knowledge-bases/" + KB1 + "/knowledge")
                 .header("Authorization", contrib)).andReturn();
         assertEquals(403, c.getResponse().getStatus(), raw(c));
-        assertEquals(golden("kg-clear-contrib.json"), raw(c));
+        GoldenContract.check("kg-clear-contrib.json", raw(c));
     }
 
     // ════════════════ 前缀回放 ════════════════
@@ -636,7 +637,7 @@ class KnowledgeOperationsContractTest {
     private void assertGet(String path, String golden) throws Exception {
         MvcResult r = mockMvc.perform(get(path).header("Authorization", owner)).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     private void assertPost(String path, String body, String golden) throws Exception {
@@ -647,48 +648,48 @@ class KnowledgeOperationsContractTest {
         }
         MvcResult r = mockMvc.perform(b).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     private void assertPostNoBody(String path, String golden) throws Exception {
         MvcResult r = mockMvc.perform(post(path).header("Authorization", owner)
                 .contentType("application/json")).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     private void assertPostContrib(String path, String body, String golden) throws Exception {
         MvcResult r = mockMvc.perform(post(path).header("Authorization", contrib)
                 .contentType("application/json").content(body)).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     private void assertPut(String path, String body, String golden) throws Exception {
         MvcResult r = mockMvc.perform(put(path).header("Authorization", owner)
                 .contentType("application/json").content(body)).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     private void assertPutNoBody(String path, String golden) throws Exception {
         MvcResult r = mockMvc.perform(put(path).header("Authorization", owner)
                 .contentType("application/json")).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     private void assertPutContrib(String path, String body, String golden) throws Exception {
         MvcResult r = mockMvc.perform(put(path).header("Authorization", contrib)
                 .contentType("application/json").content(body)).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     private void assertDelete(String path, String golden) throws Exception {
         MvcResult r = mockMvc.perform(delete(path).header("Authorization", owner)).andReturn();
         assertEquals(expectedStatus(golden), r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden(golden)), mask(raw(r)), golden);
+        GoldenContract.check(golden, KnowledgeOperationsContractTest::mask, raw(r));
     }
 
     /** 下载/预览：正文字节 + 契约头（响应头文件为 key: value 行；忽略 Date/X-Request-Id

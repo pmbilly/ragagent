@@ -1,5 +1,1 @@
-{
-  "code": 1005,
-  "message": "this email already has an account; please log in to join the workspace",
-  "data": null
-}
+{"code":1001003024,"data":null,"message":"this email already has an account; please log in to join the workspace"}

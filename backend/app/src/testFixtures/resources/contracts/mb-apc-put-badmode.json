@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "mode must be tenant, direct_header, or signed_token",
-  "data": null
-}
+{"code":1001003060,"data":null,"message":"mode must be tenant, direct_header, or signed_token"}

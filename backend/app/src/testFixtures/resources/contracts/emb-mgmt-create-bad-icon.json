@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "invalid embed launcher icon: must be a base64 data URL of png/jpeg/svg/webp",
-  "data": null
-}
+{"code":1001017013,"data":null,"message":"invalid embed launcher icon: must be a base64 data URL of png/jpeg/svg/webp"}

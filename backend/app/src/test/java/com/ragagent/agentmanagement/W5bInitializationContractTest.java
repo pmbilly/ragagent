@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.TestSchema;
 import com.ragagent.agent.fixtures.ContractJson;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.model.service.OllamaDownloadTaskStore;
 import java.nio.charset.StandardCharsets;
@@ -389,14 +390,9 @@ class W5bInitializationContractTest {
     }
 
     private void compareGolden(String actual, int status, String golden) throws Exception {
-        // PR4 语义比较：双侧归一
-        actual = ContractJson.semantic(actual);
-        String expected = ContractJson.semantic(
-                new String(new ClassPathResource("contracts/" + golden)
-                        .getInputStream().readAllBytes(), StandardCharsets.UTF_8));
         // golden 是 dev server 原始录制（uuid/时间戳/ollama 错误内文为动态值）→ 两侧同掩码
-        org.junit.jupiter.api.Assertions.assertEquals(mask(expected), mask(actual),
-                () -> golden + " body mismatch (status " + status + ")");
+        GoldenContract.check(golden, W5bInitializationContractTest::mask, actual,
+                golden + " body mismatch (status " + status + ")");
     }
 
     private static String mask(String s) {

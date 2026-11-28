@@ -1,8 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "folderPath": "<script>x",
-    "movedCount": 1
-  }
-}
+{"code":0,"data":{"folderPath":"<script>x","movedCount":1},"message":"ok"}

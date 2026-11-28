@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "Forbidden: insufficient workspace role",
-  "data": null
-}
+{"code":1001004065,"data":null,"message":"Forbidden: insufficient workspace role"}

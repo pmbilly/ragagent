@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "Invalid request parameters",
-  "data": "No content to map due to end-of-input"
-}
+{"code":1001002066,"data":"No content to map due to end-of-input","message":"Invalid request parameters"}

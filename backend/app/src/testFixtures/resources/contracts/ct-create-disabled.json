@@ -1,5 +1,1 @@
-{
-  "code": 2005,
-  "message": "self-service workspace creation is disabled; join a workspace by invitation",
-  "data": null
-}
+{"code":1001002061,"data":null,"message":"self-service workspace creation is disabled; join a workspace by invitation"}

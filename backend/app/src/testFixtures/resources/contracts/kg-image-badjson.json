@@ -1,5 +1,1 @@
-{
-  "code": 1007,
-  "message": "invalid image info payload: Unrecognized token 'not': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
-  "data": null
-}
+{"code":1001010048,"data":null,"message":"invalid image info payload: Unrecognized token 'not': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')"}

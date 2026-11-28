@@ -1,5 +1,6 @@
 package com.ragagent.auth;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -15,6 +16,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.regex.Pattern;
@@ -110,83 +112,59 @@ class AuthContractTest {
 
     @Test
     void loginValidationErrors() throws Exception {
-        String golden = golden("login-validation-errors.json");
-        mockMvc.perform(post("/api/v1/auth/login")
+        assertGolden(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"x\",\"password\":\"y\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().json(golden, true));
+                        .content("{\"email\":\"x\",\"password\":\"y\"}"), 400, "login-validation-errors.json");
     }
 
     @Test
     void loginWrongPassword() throws Exception {
-        String golden = golden("login-wrong-password.json");
-        mockMvc.perform(post("/api/v1/auth/login")
+        assertGolden(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"WrongPass1\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().json(golden, true));
+                        .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"WrongPass1\"}"), 401, "login-wrong-password.json");
     }
 
     @Test
     void loginUnknownUser() throws Exception {
-        String golden = golden("login-unknown-user.json");
-        mockMvc.perform(post("/api/v1/auth/login")
+        assertGolden(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"nobody@nowhere.test\",\"password\":\"whatever\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().json(golden, true));
+                        .content("{\"email\":\"nobody@nowhere.test\",\"password\":\"whatever\"}"), 401, "login-unknown-user.json");
     }
 
     @Test
     void loginInactive() throws Exception {
-        String golden = golden("login-inactive.json");
-        mockMvc.perform(post("/api/v1/auth/login")
+        assertGolden(post("/api/v1/auth/login")
                         .contentType("application/json")
-                        .content("{\"email\":\"java-phase1-inactive@ragagent.test\",\"password\":\"Passw0rd!\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().json(golden, true));
+                        .content("{\"email\":\"java-phase1-inactive@ragagent.test\",\"password\":\"Passw0rd!\"}"), 401, "login-inactive.json");
     }
 
     @Test
     void loginEmptyBody() throws Exception {
-        String golden = golden("login-empty-body.json");
-        mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType("application/json"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().json(golden, true));
+        assertGolden(post("/api/v1/auth/login")
+                        .contentType("application/json"), 400, "login-empty-body.json");
     }
 
     @Test
     void tenantRequired() throws Exception {
         String token = login("java-phase1-tenantless@ragagent.test");
-        String golden = golden("tenant-required-409.json");
-        mockMvc.perform(get("/api/v1/knowledgebases")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isConflict())
-                .andExpect(content().json(golden, true));
+        assertGolden(get("/api/v1/knowledgebases")
+                        .header("Authorization", "Bearer " + token), 409, "tenant-required-409.json");
     }
 
     @Test
     void xTenantIdInvalid() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        String golden = golden("x-tenant-id-invalid-400.json");
-        mockMvc.perform(get("/api/v1/knowledgebases")
+        assertGolden(get("/api/v1/knowledgebases")
                         .header("Authorization", "Bearer " + token)
-                        .header("X-Tenant-ID", "abc"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().json(golden, true));
+                        .header("X-Tenant-ID", "abc"), 400, "x-tenant-id-invalid-400.json");
     }
 
     @Test
     void xTenantIdForbidden() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        String golden = golden("x-tenant-id-forbidden-403.json");
-        mockMvc.perform(get("/api/v1/knowledgebases")
+        assertGolden(get("/api/v1/knowledgebases")
                         .header("Authorization", "Bearer " + token)
-                        .header("X-Tenant-ID", "99999999"))
-                .andExpect(status().isForbidden())
-                .andExpect(content().json(golden, true));
+                        .header("X-Tenant-ID", "99999999"), 403, "x-tenant-id-forbidden-403.json");
     }
 
     // ── 动态 golden（掩码后逐字节） ───────────────────────────────────────
@@ -199,11 +177,9 @@ class AuthContractTest {
                 .andExpect(status().isOk())
                 .andReturn();
         String actual = result.getResponse().getContentAsString();
-        String expected = mask(golden("login-success.json"));
         assertTrue(actual.contains(systemOffsetSuffix()),
                 "时间戳应输出 JVM 本地时区偏移（对照 Go time.Time 本地时区行为），实际: " + actual);
-        // PR4：掩码正则依赖原字节布局 → actual 侧保持原文，仅掩码比对
-        org.junit.jupiter.api.Assertions.assertEquals(expected, mask(actual),
+        GoldenContract.check("login-success.json", AuthContractTest::mask, actual,
                 "掩码后应与 golden 一致");
     }
 
@@ -239,18 +215,18 @@ class AuthContractTest {
         return m.group(1);
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
-
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
+    private void assertGolden(org.springframework.test.web.servlet.RequestBuilder req, int status, String goldenName)
+            throws Exception {
+        MvcResult r = mockMvc.perform(req).andReturn();
+        assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
+        GoldenContract.check(goldenName, raw(r));
     }
+
+    private static String raw(MvcResult r) throws Exception {
+        return ContractJson.semantic(r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+
 
     /** 与 golden 比对前对动态字段做同一种掩码 */
     private static String mask(String s) {
@@ -259,7 +235,7 @@ class AuthContractTest {
         String out = s.replaceAll("\"token\":\"[^\"]*\"", "\"token\":\"<masked>\"");
         out = out.replaceAll("\"refreshToken\":\"[^\"]*\"", "\"refreshToken\":\"<masked>\"");
         out = out.replaceAll("\"id\":(\\d+|\"[^\"]*\")", "\"id\":<tid>");
-        out = TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
+        out = TS_PATTERN.matcher(out).replaceAll("<ts>");
         return out;
     }
 

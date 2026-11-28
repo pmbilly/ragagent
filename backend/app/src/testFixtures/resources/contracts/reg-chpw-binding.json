@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "data": "newPassword: must not be blank\noldPassword: must not be blank",
-  "message": "Invalid request parameters"
-}
+{"code":1001001011,"data":"newPassword: must not be blank\noldPassword: must not be blank","message":"Invalid request parameters"}

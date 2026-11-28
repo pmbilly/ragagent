@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "Current password is incorrect",
-  "data": "invalid_old_password"
-}
+{"code":1001003033,"data":"invalid_old_password","message":"Current password is incorrect"}

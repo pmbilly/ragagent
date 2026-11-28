@@ -236,11 +236,11 @@ class ChunkQuestionServiceTest {
                             .isEqualTo(KnowledgeCode.QUESTION_NOT_FOUND.code());
                 });
         // chunk 缺失：writableChunk 的 AppError 原样上抛（不再被 400 包装，
-        // 消息里也不再嵌 "error code: 1003, ..." 这种内部格式串）
+        // 消息里也不再嵌 "error code: 1001010142, ..." 这种内部格式串）
         assertThatThrownBy(() -> service.upsertGeneratedQuestion("missing", "", "q"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(404);
-                    assertThat(e.appError().code()).isEqualTo(1003);
+                    assertThat(e.appError().code()).isEqualTo(1001010142);
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.CHUNK_NOT_FOUND_WRITE.code());
                 });
@@ -316,10 +316,10 @@ class ChunkQuestionServiceTest {
         Chunk image = chunk(DOC, "ocr", "image_ocr");
         Chunk text = chunk(DOC, "body");
 
-        // chunk 缺失 → 400（legacy 1000）
+        // chunk 缺失 → 400（chunk 业务码）
         assertThatThrownBy(() -> service.regenerateChunkQuestions("missing"))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().code()).isEqualTo(1000);
+                    assertThat(e.appError().code()).isEqualTo(1001010143);
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE.code());
                 });

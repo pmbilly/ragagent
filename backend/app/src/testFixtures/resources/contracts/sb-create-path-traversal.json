@@ -1,1 +1,1 @@
-{"code":1010,"message":"path_prefix must be a relative path without parent traversal","data":null}
+{"code":1001005006,"message":"path_prefix must be a relative path without parent traversal","data":null}

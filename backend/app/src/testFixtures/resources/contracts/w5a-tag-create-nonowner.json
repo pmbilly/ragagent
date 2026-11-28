@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "data": null,
-  "message": "must own the resource or have the required role"
-}
+{"code":1001010007,"data":null,"message":"must own the resource or have the required role"}

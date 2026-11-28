@@ -169,7 +169,7 @@ class AuditLogControllerTest {
 
         mvc.perform(get("/api/v1/tenants/not-a-number/audit-log"))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("{\"error\":{\"code\":1010,"
+                .andExpect(content().string("{\"error\":{\"code\":1001009006,"
                         + "\"message\":\"workspace id must be a positive integer\",\"details\":null}}"));
 
         // 0 也不是合法空间 ID（非法与 0 同一分支拒绝）
@@ -260,7 +260,7 @@ class AuditLogControllerTest {
 
         mvc.perform(get("/api/v1/knowledge-bases/kb-1/activity"))
                 .andExpect(status().isForbidden())
-                .andExpect(content().string("{\"error\":{\"code\":1002,"
+                .andExpect(content().string("{\"error\":{\"code\":1001009002,"
                         + "\"message\":\"knowledge base activity is only available in the owner workspace\","
                         + "\"details\":null}}"));
     }
@@ -281,7 +281,7 @@ class AuditLogControllerTest {
         mvc.perform(get("/api/v1/knowledge-bases/kb-1/activity"))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(
-                        "{\"error\":{\"code\":1002,\"message\":\"must own the resource or have the required role\",\"details\":null}}"));
+                        "{\"error\":{\"code\":1001009003,\"message\":\"must own the resource or have the required role\",\"details\":null}}"));
     }
 
     /** Admin（非创建者）可以读——admin 角色满足权限判定。 */
@@ -305,7 +305,7 @@ class AuditLogControllerTest {
 
         mvc.perform(get("/api/v1/knowledge-bases/no-such-kb/activity"))
                 .andExpect(status().isNotFound())
-                .andExpect(content().string("{\"error\":{\"code\":1003,"
+                .andExpect(content().string("{\"error\":{\"code\":1001009001,"
                         + "\"message\":\"knowledge base not found\",\"details\":null}}"));
     }
 

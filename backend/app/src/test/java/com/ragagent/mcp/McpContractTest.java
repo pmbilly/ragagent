@@ -249,8 +249,8 @@ class McpContractTest {
                 .andExpect(status().isInternalServerError())
                 .andReturn();
         String toolsBody = tools.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertTrue(toolsBody.contains("\"code\":1007") && toolsBody.contains("is not enabled"),
-                "停用服务取工具应报 1007: " + toolsBody);
+        assertTrue(toolsBody.contains("\"code\":1001014020") && toolsBody.contains("is not enabled"),
+                "停用服务取工具应报 1001014020: " + toolsBody);
 
         // 15. delete → 200 + 外壳（§1.13 的 204 已退役）
         mockMvc.perform(delete("/api/v1/mcp-services/" + id)
@@ -339,35 +339,12 @@ class McpContractTest {
         return m.group(1);
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-
-    /**
-     * 夹具重录开关（同 EmbedContractTest）：{@code -Dcontract.refresh=true} 时把掩码后的实际响应
-     * 写回夹具，用于换锚/改契约的批次（改键名、去信封、改状态码这类一次影响多个 golden 的变更）。
-     */
-    private static final boolean REFRESH_FIXTURES = Boolean.getBoolean("contract.refresh");
 
     private void assertGoldenBody(String name, String actual, String label) throws Exception {
-        if (REFRESH_FIXTURES) {
-            java.nio.file.Path path = com.ragagent.fixtures.ContractPaths.resolveForWrite(name);
-            java.nio.file.Files.writeString(path, mask(actual));
-            System.out.println("REFRESH " + name);
-            return;
-        }
-        assertEquals(mask(golden(name)), mask(actual), label);
+        GoldenContract.check(name, McpContractTest::mask, actual, label);
     }
 
-    private static String golden(String name) throws Exception {
-        // 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
 
     private static String extractUuid(String body) {
@@ -391,6 +368,6 @@ class McpContractTest {
         // 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = UUID_KEY_PATTERN.matcher(s).replaceAll("\"$1\":\"<id>\"");
-        return TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
+        return TS_PATTERN.matcher(out).replaceAll("<ts>");
     }
 }

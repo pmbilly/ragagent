@@ -1,5 +1,1 @@
-{
-  "code": 1007,
-  "message": "adding images to an existing chunk is not supported: resource://new.png",
-  "data": null
-}
+{"code":1001010194,"data":null,"message":"adding images to an existing chunk is not supported: resource://new.png"}

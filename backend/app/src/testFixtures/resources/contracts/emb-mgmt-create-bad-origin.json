@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "invalid allowed origin: \"not a url\"",
-  "data": null
-}
+{"code":1001017010,"data":null,"message":"invalid allowed origin: \"not a url\""}

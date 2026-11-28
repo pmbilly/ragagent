@@ -1,5 +1,1 @@
-{
-  "code": 1001,
-  "message": "Token refresh failed",
-  "data": "refresh token is revoked"
-}
+{"code":1001003037,"data":"refresh token is revoked","message":"Token refresh failed"}

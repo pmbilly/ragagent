@@ -1,5 +1,1 @@
-{
-  "code": 1007,
-  "message": "listing channel sessions requires tenant admin or owner role",
-  "data": null
-}
+{"code":1001018025,"data":null,"message":"listing channel sessions requires tenant admin or owner role"}

@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "Invalid workspace switch request",
-  "data": "field 'tenantId' must be an integer, got string"
-}
+{"code":1001003048,"data":"field 'tenantId' must be an integer, got string","message":"Invalid workspace switch request"}

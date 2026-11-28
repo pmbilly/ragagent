@@ -16,6 +16,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -189,7 +190,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + KG1)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-list.json")), mask(raw(r)));
+        GoldenContract.check("chunk-list.json", ChunkContractTest::mask, raw(r));
     }
 
     @Test
@@ -198,7 +199,7 @@ class ChunkContractTest {
                 .queryParam("chunkType", "image_ocr")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-list-type-filter.json")), mask(raw(r)));
+        GoldenContract.check("chunk-list-type-filter.json", ChunkContractTest::mask, raw(r));
     }
 
     @Test
@@ -207,7 +208,7 @@ class ChunkContractTest {
                 .queryParam("page", "1").queryParam("pageSize", "2")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-list-paged.json")), mask(raw(r)));
+        GoldenContract.check("chunk-list-paged.json", ChunkContractTest::mask, raw(r));
     }
 
     /** page=0 视为未传（200 且归一化成 1）。 */
@@ -217,7 +218,7 @@ class ChunkContractTest {
                 .queryParam("page", "0").queryParam("pageSize", "2")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-list-page0.json")), mask(raw(r)));
+        GoldenContract.check("chunk-list-page0.json", ChunkContractTest::mask, raw(r));
     }
 
     @Test
@@ -225,7 +226,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + KG1)
                 .queryParam("page", "abc").header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-list-badpage.json"), raw(r));
+        GoldenContract.check("chunk-list-badpage.json", raw(r));
     }
 
     @Test
@@ -233,7 +234,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + KG1)
                 .queryParam("pageSize", "-5").header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-list-badsize.json"), raw(r));
+        GoldenContract.check("chunk-list-badsize.json", raw(r));
     }
 
     /** 空仓库 → "data":[]（空结果也输出数组，不落 null）。 */
@@ -242,7 +243,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + KG3)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-list-empty.json")), mask(raw(r)));
+        GoldenContract.check("chunk-list-empty.json", ChunkContractTest::mask, raw(r));
     }
 
     @Test
@@ -250,7 +251,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + UNKNOWN)
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-list-404.json"), raw(r));
+        GoldenContract.check("chunk-list-404.json", raw(r));
     }
 
     @Test
@@ -258,7 +259,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + CROSS_KG)
                 .header("Authorization", owner)).andReturn();
         assertEquals(403, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-list-cross-tenant.json"), raw(r));
+        GoldenContract.check("chunk-list-cross-tenant.json", raw(r));
     }
 
     @Test
@@ -266,7 +267,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/by-id/" + C1)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-by-id.json")), mask(raw(r)));
+        GoldenContract.check("chunk-by-id.json", ChunkContractTest::mask, raw(r));
     }
 
     @Test
@@ -274,7 +275,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/by-id/" + UNKNOWN)
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-by-id-404.json"), raw(r));
+        GoldenContract.check("chunk-by-id-404.json", raw(r));
     }
 
     // ════════════════ 2) 更新（顺序敏感） ════════════════
@@ -285,13 +286,13 @@ class ChunkContractTest {
                 put("/api/v1/chunks/" + KG1 + "/" + C1), owner,
                 "{\"content\":\"第一段内容（已编辑）\",\"expectedRevision\":0}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-update.json")), mask(raw(r)));
+        GoldenContract.check("chunk-update.json", ChunkContractTest::mask, raw(r));
 
         MvcResult c = mockMvc.perform(jsonBody(
                 put("/api/v1/chunks/" + KG1 + "/" + C1), owner,
                 "{\"content\":\"再改一次\",\"expectedRevision\":0}")).andReturn();
         assertEquals(409, c.getResponse().getStatus(), raw(c));
-        assertEquals(golden("chunk-update-conflict.json"), raw(c));
+        GoldenContract.check("chunk-update-conflict.json", raw(c));
     }
 
     /** 空内容 → 500 信封 code=1007 且 message=原文（不是 400）。 */
@@ -301,7 +302,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/" + KG1 + "/" + C2), owner, "{\"content\":\"   \"}"))
                 .andReturn();
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-update-empty.json"), raw(r));
+        GoldenContract.check("chunk-update-empty.json", raw(r));
     }
 
     @Test
@@ -310,7 +311,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/" + KG1 + "/" + C3), owner, "{\"content\":\"不能改图\"}"))
                 .andReturn();
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-update-image-chunk.json"), raw(r));
+        GoldenContract.check("chunk-update-image-chunk.json", raw(r));
     }
 
     @Test
@@ -320,7 +321,7 @@ class ChunkContractTest {
                 "{\"content\":\"带图 ![img](resource://a.png) 加新图 ![n](resource://new.png)\"}"))
                 .andReturn();
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-update-add-image.json"), raw(r));
+        GoldenContract.check("chunk-update-add-image.json", raw(r));
     }
 
     @Test
@@ -329,7 +330,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/" + KG1 + "/" + UNKNOWN), owner, "{\"content\":\"x\"}"))
                 .andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-update-404.json"), raw(r));
+        GoldenContract.check("chunk-update-404.json", raw(r));
     }
 
     /** chunk 存在但与 URL knowledge_id 不符 → 403 信封 "No permission to access this chunk"。 */
@@ -339,7 +340,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/" + KG2 + "/" + C1), owner, "{\"content\":\"x\"}"))
                 .andReturn();
         assertEquals(403, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-update-mismatch.json"), raw(r));
+        GoldenContract.check("chunk-update-mismatch.json", raw(r));
     }
 
     /** null 字面量体 = 零值绑定（全指针字段全空 = 无变更，200 返回当前 chunk）。 */
@@ -355,12 +356,12 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(jsonBody(
                 put("/api/v1/chunks/" + KG1 + "/" + C2), owner, null)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-update-no-body.json"), raw(r));
+        GoldenContract.check("chunk-update-no-body.json", raw(r));
 
         MvcResult b = mockMvc.perform(jsonBody(
                 put("/api/v1/chunks/" + KG1 + "/" + C2), owner, "not-json")).andReturn();
         assertEquals(400, b.getResponse().getStatus(), raw(b));
-        assertEquals(golden("chunk-update-bad-json.json"), raw(b));
+        GoldenContract.check("chunk-update-bad-json.json", raw(b));
     }
 
     @Test
@@ -369,7 +370,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/" + KG1 + "/" + C2), owner, "{\"enabled\":false}"))
                 .andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-update-disable.json")), mask(raw(r)));
+        GoldenContract.check("chunk-update-disable.json", ChunkContractTest::mask, raw(r));
     }
 
     // ════════════════ 3) 修订历史与回滚 ════════════════
@@ -381,7 +382,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + KG1 + "/" + C1 + "/revisions")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-revisions.json")), mask(raw(r)));
+        GoldenContract.check("chunk-revisions.json", ChunkContractTest::mask, raw(r));
     }
 
     @Test
@@ -389,13 +390,13 @@ class ChunkContractTest {
         MvcResult m = mockMvc.perform(jsonBody(
                 post("/api/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner, "{}")).andReturn();
         assertEquals(400, m.getResponse().getStatus(), raw(m));
-        assertEquals(golden("chunk-revert-missing.json"), raw(m));
+        GoldenContract.check("chunk-revert-missing.json", raw(m));
 
         MvcResult n = mockMvc.perform(jsonBody(
                 post("/api/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner,
                 "{\"revision\":-1}")).andReturn();
         assertEquals(400, n.getResponse().getStatus(), raw(n));
-        assertEquals(golden("chunk-revert-negative.json"), raw(n));
+        GoldenContract.check("chunk-revert-negative.json", raw(n));
     }
 
     /** 未知 revision → 400 且 message 为上游原文 "record not found"（不是 404）。 */
@@ -405,7 +406,7 @@ class ChunkContractTest {
                 post("/api/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner,
                 "{\"revision\":99}")).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-revert-unknown.json"), raw(r));
+        GoldenContract.check("chunk-revert-unknown.json", raw(r));
     }
 
     @Test
@@ -416,7 +417,7 @@ class ChunkContractTest {
                 post("/api/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner,
                 "{\"revision\":0}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-revert.json")), mask(raw(r)));
+        GoldenContract.check("chunk-revert.json", ChunkContractTest::mask, raw(r));
     }
 
     // ════════════════ 4) 生成问题（by-id） ════════════════
@@ -427,7 +428,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"question\":\"新问题?\"}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-q-create.json")), mask(raw(r)));
+        GoldenContract.check("chunk-q-create.json", ChunkContractTest::mask, raw(r));
     }
 
     @Test
@@ -436,13 +437,13 @@ class ChunkContractTest {
                 put("/api/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"questionId\":\"" + Q1 + "\",\"question\":\"已有问题（改）?\"}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-q-update.json")), mask(raw(r)));
+        GoldenContract.check("chunk-q-update.json", ChunkContractTest::mask, raw(r));
 
         MvcResult m = mockMvc.perform(jsonBody(
                 put("/api/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"questionId\":\"nope\",\"question\":\"x\"}")).andReturn();
         assertEquals(400, m.getResponse().getStatus(), raw(m));
-        assertEquals(golden("chunk-q-update-missing.json"), raw(m));
+        GoldenContract.check("chunk-q-update-missing.json", raw(m));
     }
 
     /** 纯空白问题过 binding（required=非零值），由 service 落 "question cannot be empty"。 */
@@ -452,7 +453,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"questionId\":\"" + Q1 + "\",\"question\":\"   \"}")).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-q-empty.json"), raw(r));
+        GoldenContract.check("chunk-q-empty.json", raw(r));
     }
 
     @Test
@@ -461,7 +462,7 @@ class ChunkContractTest {
                 put("/api/v1/chunks/by-id/" + UNKNOWN + "/questions"), owner,
                 "{\"question\":\"x\"}")).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-q-404.json"), raw(r));
+        GoldenContract.check("chunk-q-404.json", raw(r));
     }
 
     /**
@@ -482,17 +483,17 @@ class ChunkContractTest {
         MvcResult a = mockMvc.perform(jsonBody(delete(path), owner,
                 "{\"questionId\":\"" + Q1 + "\"}")).andReturn();
         assertEquals(400, a.getResponse().getStatus(), raw(a));
-        assertEquals(golden("chunk-q-delete.json"), raw(a));
+        GoldenContract.check("chunk-q-delete.json", raw(a));
 
         MvcResult b = mockMvc.perform(jsonBody(delete(path), owner,
                 "{\"questionId\":\"" + cm.group(1) + "\"}")).andReturn();
         assertEquals(400, b.getResponse().getStatus(), raw(b));
-        assertEquals(golden("chunk-q-delete-created.json"), raw(b));
+        GoldenContract.check("chunk-q-delete-created.json", raw(b));
 
         MvcResult c = mockMvc.perform(jsonBody(delete(path), owner,
                 "{\"questionId\":\"" + Q1 + "\"}")).andReturn();
         assertEquals(400, c.getResponse().getStatus(), raw(c));
-        assertEquals(golden("chunk-q-delete-none.json"), raw(c));
+        GoldenContract.check("chunk-q-delete-none.json", raw(c));
     }
 
     @Test
@@ -500,7 +501,7 @@ class ChunkContractTest {
         MvcResult r = mockMvc.perform(jsonBody(
                 delete("/api/v1/chunks/by-id/" + C4 + "/questions"), owner, null)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-q-delete-no-body.json"), raw(r));
+        GoldenContract.check("chunk-q-delete-no-body.json", raw(r));
     }
 
     @Test
@@ -509,7 +510,7 @@ class ChunkContractTest {
                 post("/api/v1/chunks/by-id/" + C1 + "/questions/regenerate")
                         .header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-q-regen-no-model.json"), raw(r));
+        GoldenContract.check("chunk-q-regen-no-model.json", raw(r));
     }
 
     @Test
@@ -518,7 +519,7 @@ class ChunkContractTest {
                 post("/api/v1/chunks/by-id/" + C3 + "/questions/regenerate")
                         .header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-q-regen-image.json"), raw(r));
+        GoldenContract.check("chunk-q-regen-image.json", raw(r));
     }
 
     @Test
@@ -527,7 +528,7 @@ class ChunkContractTest {
                 post("/api/v1/chunks/by-id/" + UNKNOWN + "/questions/regenerate")
                         .header("Authorization", owner)).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("chunk-q-regen-404.json"), raw(r));
+        GoldenContract.check("chunk-q-regen-404.json", raw(r));
     }
 
     // ════════════════ 5) 权限矩阵 ════════════════
@@ -539,12 +540,12 @@ class ChunkContractTest {
                 put("/api/v1/chunks/" + KG1 + "/" + C2), contrib, "{\"content\":\"越权改\"}"))
                 .andReturn();
         assertEquals(403, p.getResponse().getStatus(), raw(p));
-        assertEquals(golden("chunk-own-contrib-put.json"), raw(p));
+        GoldenContract.check("chunk-own-contrib-put.json", raw(p));
 
         MvcResult d = mockMvc.perform(delete("/api/v1/chunks/" + KG1 + "/" + C2)
                 .header("Authorization", contrib)).andReturn();
         assertEquals(403, d.getResponse().getStatus(), raw(d));
-        assertEquals(golden("chunk-own-contrib-delete.json"), raw(d));
+        GoldenContract.check("chunk-own-contrib-delete.json", raw(d));
     }
 
     /**
@@ -567,12 +568,12 @@ class ChunkContractTest {
         MvcResult d = mockMvc.perform(delete("/api/v1/chunks/" + KG1 + "/" + C2)
                 .header("Authorization", viewer)).andReturn();
         assertEquals(403, d.getResponse().getStatus(), raw(d));
-        assertEquals(golden("chunk-own-viewer-delete.json"), raw(d));
+        GoldenContract.check("chunk-own-viewer-delete.json", raw(d));
 
         MvcResult r = mockMvc.perform(get("/api/v1/chunks/" + KG1)
                 .header("Authorization", viewer)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("chunk-viewer-read.json")), mask(raw(r)));
+        GoldenContract.check("chunk-viewer-read.json", ChunkContractTest::mask, raw(r));
     }
 
     // ════════════════ 6) 删除（消费状态） ════════════════
@@ -582,23 +583,23 @@ class ChunkContractTest {
         MvcResult a = mockMvc.perform(delete("/api/v1/chunks/" + KG2 + "/" + C6)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, a.getResponse().getStatus(), raw(a));
-        assertEquals(golden("chunk-delete.json"), raw(a));
+        GoldenContract.check("chunk-delete.json", raw(a));
 
         MvcResult b = mockMvc.perform(delete("/api/v1/chunks/" + KG2 + "/" + C6)
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, b.getResponse().getStatus(), raw(b));
-        assertEquals(golden("chunk-delete-404.json"), raw(b));
+        GoldenContract.check("chunk-delete-404.json", raw(b));
 
         MvcResult c = mockMvc.perform(delete("/api/v1/chunks/" + KG2)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, c.getResponse().getStatus(), raw(c));
-        assertEquals(golden("chunk-delete-all.json"), raw(c));
+        GoldenContract.check("chunk-delete-all.json", raw(c));
 
         // 知识仍在 → 幂等成功（loadKnowledgeWriteBatch 只校验 knowledge）。
         MvcResult d = mockMvc.perform(delete("/api/v1/chunks/" + KG2)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, d.getResponse().getStatus(), raw(d));
-        assertEquals(golden("chunk-delete-all-again.json"), raw(d));
+        GoldenContract.check("chunk-delete-all-again.json", raw(d));
     }
 
     // ════════════════ 辅助 ════════════════
@@ -632,18 +633,7 @@ class ChunkContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 两侧同掩码：UUID 值 + 真实时间戳。 */
     private static String mask(String s) {

@@ -7,7 +7,6 @@ import com.ragagent.auth.apikey.controller.filter.APIKeyGateResponses;
 import com.ragagent.config.api.ConfigCode;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
@@ -186,10 +185,11 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         response.setStatus(403);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        String message = StaticErrorRenderer.render(rule.sysAdminOnly()
-                ? ConfigCode.SYSTEM_ADMIN_REQUIRED : ConfigCode.ROLE_INSUFFICIENT, request);
+        ConfigCode denyCode = rule.sysAdminOnly()
+                ? ConfigCode.SYSTEM_ADMIN_REQUIRED : ConfigCode.ROLE_INSUFFICIENT;
+        String message = StaticErrorRenderer.render(denyCode, request);
         if (ApiResultMarkers.isActive(request)) {
-            response.getWriter().write(forbiddenEnvelope(message));
+            response.getWriter().write(forbiddenEnvelope(denyCode, message));
             return false;
         }
         response.getWriter().write("{\"error\":\"" + message + "\"}");
@@ -229,7 +229,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         String message = StaticErrorRenderer.render(ConfigCode.NO_ROUTE_POLICY, request);
         if (ApiResultMarkers.isActive(request)) {
-            response.getWriter().write(forbiddenEnvelope(message));
+            response.getWriter().write(forbiddenEnvelope(ConfigCode.NO_ROUTE_POLICY, message));
             return false;
         }
         response.getWriter().write("{\"error\":\"" + message + "\"}");
@@ -347,12 +347,12 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
     }
 
     /** 403 的统一外壳体（{@code {code:1002,message,data:null}}）；序列化失败回落到等价字符串。 */
-    private static String forbiddenEnvelope(String message) {
+    private static String forbiddenEnvelope(ConfigCode code, String message) {
         try {
             return ENVELOPE_JSON.writeValueAsString(
-                    ApiResponse.fail(ErrorCode.FORBIDDEN.value(), message));
+                    ApiResponse.fail(code.code(), message));
         } catch (RuntimeException | JsonProcessingException e) {
-            return "{\"code\":1002,\"message\":\"" + message + "\",\"data\":null}";
+            return "{\"code\":" + code.code() + ",\"message\":\"" + message + "\",\"data\":null}";
         }
     }
 }

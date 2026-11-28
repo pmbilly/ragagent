@@ -1,1 +1,1 @@
-{"code":0,"data":{"color":"#ff0000","createdAt":"<ts>","id":"<uuid>","knowledgeBaseId":"<uuid>","name":"w5a-标签A","seqId":<seq>,"sortOrder":3,"updatedAt":"<ts>"},"message":"ok"}
+{"code":0,"data":{"color":"#ff0000","createdAt":"<ts>","id":<id>,"knowledgeBaseId":"<uuid>","name":"w5a-标签A","seqId":<seq>,"sortOrder":3,"updatedAt":"<ts>"},"message":"ok"}

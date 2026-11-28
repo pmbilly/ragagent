@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "Knowledge item a2e00001-0000-0000-0000-000000000006 does not belong to the source knowledge base",
-  "data": null
-}
+{"code":1001010086,"data":null,"message":"Knowledge item <uuid> does not belong to the source knowledge base"}

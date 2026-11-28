@@ -103,10 +103,9 @@ class FrameworkCodeRenderTest {
     }
 
     @Test
-    void appErrorOfCarriesLegacyCodeAndBusinessCode() {
+    void appErrorOfCarriesBusinessCode() {
         AppError error = AppError.of(FrameworkCode.NOT_FOUND, 404);
-        // 迁移期对外 code 字段 = 旧响应码（B14 前响应不变）
-        assertEquals(1003, error.code());
+        assertEquals(FrameworkCode.NOT_FOUND.code(), error.code());
         assertEquals(1001001004, error.businessCode());
         assertEquals("code_1001001004", error.messageKey());
         assertEquals(404, error.httpCode());
@@ -114,10 +113,10 @@ class FrameworkCodeRenderTest {
     }
 
     @Test
-    void bizExceptionOfKeepsLegacyWirePrefix() {
+    void bizExceptionOfKeepsWirePrefix() {
         BizException ex = BizException.of(FrameworkCode.CONFLICT, 409);
-        // wire 前缀契约：error code: <旧响应码>, error message: <文案>——B14 前 N 仍为旧码
-        assertTrue(ex.getMessage().startsWith("error code: 1005, error message: "));
+        // wire 前缀契约：error code: <业务码>, error message: <文案>
+        assertTrue(ex.getMessage().startsWith("error code: " + FrameworkCode.CONFLICT.code() + ", error message: "));
         assertTrue(ex.hasBusinessCode());
         assertEquals(1001001006, ex.appError().businessCode());
     }
@@ -126,9 +125,9 @@ class FrameworkCodeRenderTest {
     void rendererWireTextLocalizesOnlyMessage() {
         BizException biz = BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         String zh = renderer.wireText(biz, Locale.forLanguageTag("zh-CN"));
-        assertEquals("error code: 1001, error message: 请先登录", zh);
+        assertEquals("error code: " + FrameworkCode.UNAUTHORIZED.code() + ", error message: 请先登录", zh);
         String en = renderer.wireText(biz, Locale.forLanguageTag("en-US"));
-        assertEquals("error code: 1001, error message: Please sign in first", en);
+        assertEquals("error code: " + FrameworkCode.UNAUTHORIZED.code() + ", error message: Please sign in first", en);
     }
 
     @Test

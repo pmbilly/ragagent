@@ -1,5 +1,1 @@
-{
-  "code": 1007,
-  "message": "Failed to create memory",
-  "data": "memory: empty content"
-}
+{"code":1001015010,"data":"memory: empty content","message":"Failed to create memory"}

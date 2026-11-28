@@ -59,7 +59,7 @@ class GlobalExceptionHandlerLanguageTest {
         var zh = handler.handleBind(bind, requestWithLanguage("zh-CN"));
         assertEquals(400, zh.getStatusCode().value());
         Map<String, Object> zhError = errorOf(zh);
-        assertEquals(1000, zhError.get("code"));
+        assertEquals(FrameworkCode.PAGINATION_INVALID.code(), zhError.get("code"));
         assertEquals("分页参数不合法", zhError.get("message"));
         assertEquals("page_size: 长度必须在 1-100 之间", zhError.get("details"));
 
@@ -101,12 +101,12 @@ class GlobalExceptionHandlerLanguageTest {
     }
 
     @Test
-    @DisplayName("405 通用段：对外码 1004 + 金片钉住的英文原文")
+    @DisplayName("405 通用段：对外码取 FrameworkCode.METHOD_NOT_ALLOWED + 金片钉住的英文原文")
     void methodNotAllowedKeepsPinnedEnglish() {
         var resp = handler.handleMethodNotSupported(
                 new org.springframework.web.HttpRequestMethodNotSupportedException("GET"),
                 requestWithLanguage(null));
-        assertEquals(1004, errorOf(resp).get("code"));
+        assertEquals(FrameworkCode.METHOD_NOT_ALLOWED.code(), errorOf(resp).get("code"));
         assertEquals("Method Not Allowed", errorOf(resp).get("message"));
 
         var zh = handler.handleMethodNotSupported(

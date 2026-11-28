@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "storage engine is disabled",
-  "data": null
-}
+{"code":1001005024,"data":null,"message":"storage engine is disabled"}

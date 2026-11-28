@@ -1,10 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "members": [],
-    "page": 1,
-    "pageSize": 20,
-    "total": 0
-  }
-}
+{"code":0,"data":{"members":[],"page":1,"pageSize":20,"total":0},"message":"ok"}

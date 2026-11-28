@@ -81,7 +81,7 @@ class AgentErrorRenderingTest {
 
         assertThat(result.isSuccess()).isFalse();
         assertThat(result.getError())
-                .isEqualTo("error code: 1003, error message: resource not found");
+                .isEqualTo("error code: " + FrameworkCode.NOT_FOUND.code() + ", error message: resource not found");
     }
 
     @Test
@@ -92,7 +92,7 @@ class AgentErrorRenderingTest {
         ToolResult result = registry.executeTool("coded-failure", JsonMappers.toJsonNode(Map.of()));
 
         assertThat(result.getError())
-                .isEqualTo("error code: 1003, error message: code_1001001004");
+                .isEqualTo("error code: " + FrameworkCode.NOT_FOUND.code() + ", error message: code_1001001004");
     }
 
     @Test
@@ -100,7 +100,7 @@ class AgentErrorRenderingTest {
         BizException coded = BizException.of(FrameworkCode.NOT_FOUND, 404);
 
         assertThat(ErrorTexts.wireText(coded, renderer("not found")))
-                .isEqualTo("error code: 1003, error message: not found");
+                .isEqualTo("error code: " + FrameworkCode.NOT_FOUND.code() + ", error message: not found");
         assertThat(ErrorTexts.wireText(coded, null)).contains("code_1001001004");
     }
 }

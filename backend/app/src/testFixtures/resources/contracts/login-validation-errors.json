@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "Invalid login parameters",
-  "data": "field 'email' is not a valid email address\nfield 'password' is below the minimum"
-}
+{"code":1001003004,"data":"field 'email' is not a valid email address\nfield 'password' is below the minimum","message":"Invalid login parameters"}

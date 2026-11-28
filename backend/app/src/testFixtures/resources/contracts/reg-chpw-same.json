@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "New password must differ from current password",
-  "data": "same_password"
-}
+{"code":1001003034,"data":"same_password","message":"New password must differ from current password"}

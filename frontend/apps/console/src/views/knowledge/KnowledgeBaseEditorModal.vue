@@ -1400,17 +1400,17 @@ const doSubmit = async () => {
   } catch (error: any) {
     console.error('Knowledge base operation failed:', error)
     // Vector-store-binding error codes from the server. Both indicate
-    // the selected store cannot be used: 2200 is "the binding itself
-    // is invalid" (e.g. unknown id, foreign tenant), 2201 is "the
+    // the selected store cannot be used: 1001010018 is "the binding itself
+    // is invalid" (e.g. unknown id, foreign tenant), 1001010019 is "the
     // store is currently unreachable". For either, swap in a localized
     // message and jump the user back to the Vector Store section so
     // they can pick a different store or fall back to the system
     // default.
     const code = error?.response?.data?.error?.code ?? error?.code
-    if (code === 2200) {
+    if (code === 1001010018) {
       MessagePlugin.error(t('knowledgeEditor.errors.vectorStoreBindingInvalid'))
       currentSection.value = 'vectorStore'
-    } else if (code === 2201) {
+    } else if (code === 1001010019) {
       MessagePlugin.error(t('knowledgeEditor.errors.vectorStoreUnavailable'))
       currentSection.value = 'vectorStore'
     } else {

@@ -288,7 +288,7 @@ export async function createTenant(
     return response as unknown as TenantInfo
   } catch (error: any) {
     const code = error?.error?.code ?? error?.code
-    if (code === 2005) {
+    if (code === 1001002061) {
       throw new Error(t('tenant.create.disabled'))
     }
     throw new Error(error?.message || t('error.tenant.createFailed'))

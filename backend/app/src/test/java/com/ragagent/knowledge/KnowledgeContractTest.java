@@ -1,6 +1,5 @@
 package com.ragagent.knowledge;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -138,9 +137,7 @@ class KnowledgeContractTest {
                         .content("{\"name\":\"golden-kb\",\"description\":\"phase3 golden\"}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        assertEquals(mask(golden("kb-create.json")),
-                mask(created.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "kb-create 应与 golden 一致（掩码后）");
+        GoldenContract.check("kb-create.json", KnowledgeContractTest::mask, created.getResponse().getContentAsString(StandardCharsets.UTF_8));
         String kbId = extractUuid(created.getResponse().getContentAsString(StandardCharsets.UTF_8), "\"id\":\"");
 
         // 3. list → 掩码比对（probe-kb + golden-kb，插入序）
@@ -148,18 +145,14 @@ class KnowledgeContractTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("kb-list.json")),
-                mask(list.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "kb-list 应与 golden 一致（掩码后）");
+        GoldenContract.check("kb-list.json", KnowledgeContractTest::mask, list.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 4. get → 掩码比对
         MvcResult got = mockMvc.perform(get("/api/v1/knowledge-bases/" + kbId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("kb-get.json")),
-                mask(got.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "kb-get 应与 golden 一致（掩码后）");
+        GoldenContract.check("kb-get.json", KnowledgeContractTest::mask, got.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 5. 404 → 静态 golden
         MvcResult gb1 = mockMvc.perform(get("/api/v1/knowledge-bases/00000000-0000-0000-0000-000000000000")
@@ -182,27 +175,21 @@ class KnowledgeContractTest {
                         .content("{\"id\":\"" + kbId + "\",\"name\":\"golden-kb-renamed\",\"description\":\"updated desc\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("kb-update.json")),
-                mask(updated.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "kb-update 应与 golden 一致（掩码后）");
+        GoldenContract.check("kb-update.json", KnowledgeContractTest::mask, updated.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 8. pin → 掩码比对
         MvcResult pinned = mockMvc.perform(put("/api/v1/knowledge-bases/" + kbId + "/pin")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("kb-pin.json")),
-                mask(pinned.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "kb-pin 应与 golden 一致（掩码后）");
+        GoldenContract.check("kb-pin.json", KnowledgeContractTest::mask, pinned.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 9. move-targets → 掩码比对（probe-kb + 空名 KB，原始实体序列化）
         MvcResult targets = mockMvc.perform(get("/api/v1/knowledge-bases/" + kbId + "/move-targets")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("kb-move-targets.json")),
-                mask(targets.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "kb-move-targets 应与 golden 一致（掩码后）");
+        GoldenContract.check("kb-move-targets.json", KnowledgeContractTest::mask, targets.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
 
     @Test
@@ -239,23 +226,21 @@ class KnowledgeContractTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isCreated())
                 .andReturn();
-        assertEquals(mask(golden("doc-upload-file.json")),
-                mask(uploaded.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "doc-upload 应与 golden 一致（掩码后）");
+        GoldenContract.check("doc-upload-file.json", KnowledgeContractTest::mask, uploaded.getResponse().getContentAsString(StandardCharsets.UTF_8));
         String docId = extractUuid(uploaded.getResponse().getContentAsString(StandardCharsets.UTF_8), "\"id\":\"");
 
-        // 1b. 重复上传同一内容 → 409 统一错误体（code=2400，details 带已存在文档 ID）
+        // 1b. 重复上传同一内容 → 409 统一错误体（code=1001010204，details 带已存在文档 ID）
         MvcResult dup = mockMvc.perform(multipart("/api/v1/knowledge-bases/" + kbId + "/knowledge/file")
                         .file(new MockMultipartFile("file", "golden-doc.txt", "text/plain", DOC_BYTES))
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isConflict())
                 .andReturn();
         String dupBody = dup.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertTrue(dupBody.contains("\"code\":2400"), "重复文档错误码应为 2400: " + dupBody);
+        assertTrue(dupBody.contains("\"code\":1001010204"), "重复文档错误码应为 1001010204: " + dupBody);
         assertTrue(dupBody.contains("\"message\":\"file already exists (same content)\""),
                 "重复文档文案（无语言头 → en-US）: " + dupBody);
         assertTrue(dupBody.contains(docId), "details 应带已存在文档 ID: " + dupBody);
-        assertTrue(dupBody.startsWith("{\"code\":2400"), "统一错误体应含 code:2400: " + dupBody);
+        assertTrue(dupBody.startsWith("{\"code\":1001010204"), "统一错误体应含 code:1001010204: " + dupBody);
 
         // 2. list/get：结构断言（处理状态由异步 worker 竞态决定）
         MvcResult list = mockMvc.perform(get("/api/v1/knowledge-bases/" + kbId + "/knowledge")
@@ -295,9 +280,7 @@ class KnowledgeContractTest {
                         .content("{\"title\":\"golden-manual\",\"content\":\"# Golden Manual\\n\\nhello manual knowledge\",\"status\":\"draft\"}"))
                 .andExpect(status().isCreated())
                 .andReturn();
-        assertEquals(mask(golden("doc-manual-create.json")),
-                mask(manual.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "manual-create 应与 golden 一致（掩码后）");
+        GoldenContract.check("doc-manual-create.json", KnowledgeContractTest::mask, manual.getResponse().getContentAsString(StandardCharsets.UTF_8));
         String manualId = extractUuid(manual.getResponse().getContentAsString(StandardCharsets.UTF_8), "\"id\":\"");
 
         // 6. manual 非法 status → 静态 golden（400）
@@ -316,18 +299,14 @@ class KnowledgeContractTest {
                         .content("{\"title\":\"golden-manual-renamed\",\"description\":\"updated\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertEquals(mask(golden("doc-update.json")),
-                mask(updated.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "doc-update 应与 golden 一致（掩码后）");
+        GoldenContract.check("doc-update.json", KnowledgeContractTest::mask, updated.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 8. delete → 202 异步受理 + 掩码比对（taskId 动态）
         MvcResult deleted = mockMvc.perform(delete("/api/v1/knowledge/" + manualId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isAccepted())
                 .andReturn();
-        assertEquals(mask(golden("doc-delete.json")),
-                mask(deleted.getResponse().getContentAsString(StandardCharsets.UTF_8)),
-                "doc-delete 应与 golden 一致（掩码后）");
+        GoldenContract.check("doc-delete.json", KnowledgeContractTest::mask, deleted.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
 
     // ── 隐藏库过滤（2026-10-03 点检发现） ──────────────────────────────────
@@ -384,18 +363,7 @@ class KnowledgeContractTest {
         return m.group(1);
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
 
     private static String extractUuid(String body, String keyPrefix) {
@@ -420,7 +388,7 @@ class KnowledgeContractTest {
         // PR4 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
         String out = UUID_KEY_PATTERN.matcher(s).replaceAll("\"$1\":\"<id>\"");
-        out = TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
+        out = TS_PATTERN.matcher(out).replaceAll("<ts>");
         out = FILE_PATH_PATTERN.matcher(out).replaceAll("\"filePath\":\"<path>\"");
         return out;
     }

@@ -1,5 +1,1 @@
-{
-  "code": 1006,
-  "message": "reached self-service workspace quota; contact an administrator to raise the limit",
-  "data": null
-}
+{"code":1001002065,"data":null,"message":"reached self-service workspace quota; contact an administrator to raise the limit"}

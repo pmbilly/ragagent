@@ -20,6 +20,7 @@ import com.ragagent.config.route.APIKeyRouteAuthorizer;
 import com.ragagent.config.route.APIKeyRoutePolicies;
 import com.ragagent.config.route.APIKeyRoutePolicy;
 import com.ragagent.config.route.RoutePolicyInterceptor;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.framework.config.TenantProperties;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -174,7 +175,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(post("/api/v1/sessions")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-create-no-body.json"), raw(r));
+        GoldenContract.check("session-create-no-body.json", raw(r));
     }
 
     /** 历史 JSON 解析措辞，由 {@link com.ragagent.common.web.GoJsonBindError} 仿真。 */
@@ -183,7 +184,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions"), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-create-bad-json.json"), raw(r));
+        GoldenContract.check("session-create-bad-json.json", raw(r));
     }
 
     @Test
@@ -191,7 +192,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions"), "{}")
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-create-empty-obj.json")), mask(raw(r)));
+        GoldenContract.check("session-create-empty-obj.json", SessionHttpContractTest::mask, raw(r));
     }
 
     /** 未知字段被忽略（JSON 绑定默认语义），title 落 "u"。 */
@@ -200,7 +201,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions"), "{\"title\":\"u\",\"unknown_key\":123}")
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-create-unknown-field.json")), mask(raw(r)));
+        GoldenContract.check("session-create-unknown-field.json", SessionHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -209,7 +210,7 @@ class SessionHttpContractTest {
                 "{\"title\":\"golden-session\",\"description\":\"session golden\"}")
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-create.json")), mask(raw(r)));
+        GoldenContract.check("session-create.json", SessionHttpContractTest::mask, raw(r));
         // 裸资源（无信封）：直接是会话对象
         assertThat(raw(r)).startsWith("{\"").doesNotContain("\"success\"");
     }
@@ -220,7 +221,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions"), "{\"title\":\"viewer-session\"}")
                 .header("Authorization", viewerBearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-create-viewer.json")), mask(raw(r)));
+        GoldenContract.check("session-create-viewer.json", SessionHttpContractTest::mask, raw(r));
     }
 
     // ══════════════════════════ 2. 读取 ══════════════════════════
@@ -230,7 +231,7 @@ class SessionHttpContractTest {
         String id = createSessionId();
         MvcResult r = perform(get("/api/v1/sessions/" + id).header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-get.json")), mask(raw(r)));
+        GoldenContract.check("session-get.json", SessionHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -238,7 +239,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + UNKNOWN_ID)
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-get-unknown.json"), raw(r));
+        GoldenContract.check("session-get-unknown.json", raw(r));
     }
 
     // ══════════════════════════ 3. 列表 ══════════════════════════
@@ -248,7 +249,7 @@ class SessionHttpContractTest {
         seedListState();
         MvcResult r = perform(get("/api/v1/sessions").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-list.json")), mask(raw(r)));
+        GoldenContract.check("session-list.json", SessionHttpContractTest::mask, raw(r));
     }
 
     /** {@code page=0} 视为未提供 → 200 且归一化成 page=1（golden 实测，不是 400）。 */
@@ -257,7 +258,7 @@ class SessionHttpContractTest {
         seedListState();
         MvcResult r = perform(get("/api/v1/sessions?page=0").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-list-page0.json")), mask(raw(r)));
+        GoldenContract.check("session-list-page0.json", SessionHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -266,7 +267,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?page=1&pageSize=1")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-list-page2.json")), mask(raw(r)));
+        GoldenContract.check("session-list-page2.json", SessionHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -275,7 +276,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?keyword=golden")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-list-keyword.json")), mask(raw(r)));
+        GoldenContract.check("session-list-keyword.json", SessionHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -284,7 +285,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?keyword=no-such-title-xyz")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-nohit.json"), raw(r));
+        GoldenContract.check("session-list-nohit.json", raw(r));
     }
 
     @Test
@@ -293,7 +294,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?source=web")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-list-source-web.json")), mask(raw(r)));
+        GoldenContract.check("session-list-source-web.json", SessionHttpContractTest::mask, raw(r));
     }
 
     /** Admin/Owner 的租户级 api 视图：没有 API 会话 → 空列表（不是 403/500）。 */
@@ -303,7 +304,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?source=api")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-source-api.json"), raw(r));
+        GoldenContract.check("session-list-source-api.json", raw(r));
     }
 
     /** 未知 source 值同样走 Admin+ 租户视图 → 空列表。 */
@@ -313,7 +314,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?source=bogus")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-source-unknown.json"), raw(r));
+        GoldenContract.check("session-list-source-unknown.json", raw(r));
     }
 
     /** ⚠️ 非管理员 + 渠道 source：是 **500**（应用错误被 handler 包成 Internal）。 */
@@ -322,14 +323,14 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?source=api")
                 .header("Authorization", viewerBearer));
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-viewer-api.json"), raw(r));
+        GoldenContract.check("session-list-viewer-api.json", raw(r));
     }
 
     @Test
     void viewerListMatchesGo() throws Exception {
         MvcResult r = perform(get("/api/v1/sessions").header("Authorization", viewerBearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-viewer.json"), raw(r));
+        GoldenContract.check("session-list-viewer.json", raw(r));
     }
 
     // ── 分页参数绑定：非整数 → strconv 文案；负数/超界 → validator 文案 ──
@@ -338,14 +339,14 @@ class SessionHttpContractTest {
     void listPageNotANumberMatchesGo() throws Exception {
         MvcResult r = perform(get("/api/v1/sessions?page=abc").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-page-abc.json"), raw(r));
+        GoldenContract.check("session-list-page-abc.json", raw(r));
     }
 
     @Test
     void listPageNegativeMatchesGo() throws Exception {
         MvcResult r = perform(get("/api/v1/sessions?page=-1").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-page-neg.json"), raw(r));
+        GoldenContract.check("session-list-page-neg.json", raw(r));
     }
 
     @Test
@@ -353,7 +354,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?pageSize=1001")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-size-over.json"), raw(r));
+        GoldenContract.check("session-list-size-over.json", raw(r));
     }
 
     @Test
@@ -361,7 +362,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(get("/api/v1/sessions?pageSize=abc")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-list-size-abc.json"), raw(r));
+        GoldenContract.check("session-list-size-abc.json", raw(r));
     }
 
     // ══════════════════════════ 4. 更新 ══════════════════════════
@@ -372,7 +373,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(put("/api/v1/sessions/" + id)
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-update-no-body.json"), raw(r));
+        GoldenContract.check("session-update-no-body.json", raw(r));
     }
 
     @Test
@@ -381,7 +382,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(put("/api/v1/sessions/" + id), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-update-bad-json.json"), raw(r));
+        GoldenContract.check("session-update-bad-json.json", raw(r));
     }
 
     @Test
@@ -391,7 +392,7 @@ class SessionHttpContractTest {
                 "{\"title\":\"golden-session-renamed\",\"description\":\"updated desc\"}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-update.json")), mask(raw(r)));
+        GoldenContract.check("session-update.json", SessionHttpContractTest::mask, raw(r));
     }
 
     /** 空串 title/description 也真的写空（repo.Update 的 map 白名单语义）。 */
@@ -401,7 +402,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(put("/api/v1/sessions/" + id),
                 "{\"title\":\"\",\"description\":\"\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-update-empty-title.json")), mask(raw(r)));
+        GoldenContract.check("session-update-empty-title.json", SessionHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -409,7 +410,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(put("/api/v1/sessions/" + UNKNOWN_ID), "{\"title\":\"x\"}")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-update-unknown-id.json"), raw(r));
+        GoldenContract.check("session-update-unknown-id.json", raw(r));
     }
 
     /**
@@ -423,11 +424,11 @@ class SessionHttpContractTest {
                 "{\"title\":\"t\",\"description\":\"skill_maintenance:planted\"}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-update-marker.json")), mask(raw(r)));
+        GoldenContract.check("session-update-marker.json", SessionHttpContractTest::mask, raw(r));
 
         MvcResult after = perform(get("/api/v1/sessions/" + id)
                 .header("Authorization", bearer));
-        assertEquals(mask(golden("session-get-after-marker.json")), mask(raw(after)));
+        GoldenContract.check("session-get-after-marker.json", SessionHttpContractTest::mask, raw(after));
     }
 
     // ══════════════════════════ 5. 置顶 ══════════════════════════
@@ -438,11 +439,11 @@ class SessionHttpContractTest {
         MvcResult r = perform(post("/api/v1/sessions/" + id + "/pin")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-pin.json"), raw(r));
+        GoldenContract.check("session-pin.json", raw(r));
 
         MvcResult again = perform(post("/api/v1/sessions/" + id + "/pin")
                 .header("Authorization", bearer));
-        assertEquals(golden("session-pin-again.json"), raw(again));
+        GoldenContract.check("session-pin-again.json", raw(again));
     }
 
     /**
@@ -458,7 +459,7 @@ class SessionHttpContractTest {
         perform(post("/api/v1/sessions/" + id + "/pin").header("Authorization", bearer));
         MvcResult r = perform(get("/api/v1/sessions/" + id).header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-get-pinned.json")), mask(raw(r)));
+        GoldenContract.check("session-get-pinned.json", SessionHttpContractTest::mask, raw(r));
     }
 
     /** 置顶会话排在列表最前（is_pinned DESC, pinned_at DESC）。 */
@@ -471,7 +472,7 @@ class SessionHttpContractTest {
                         + "WHERE title = 'golden-session'");
         MvcResult r = perform(get("/api/v1/sessions").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("session-list-pinned.json")), mask(raw(r)));
+        GoldenContract.check("session-list-pinned.json", SessionHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -479,7 +480,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(post("/api/v1/sessions/" + UNKNOWN_ID + "/pin")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-pin-unknown.json"), raw(r));
+        GoldenContract.check("session-pin-unknown.json", raw(r));
     }
 
     @Test
@@ -488,7 +489,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(delete("/api/v1/sessions/" + id + "/pin")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-unpin.json"), raw(r));
+        GoldenContract.check("session-unpin.json", raw(r));
     }
 
     @Test
@@ -496,7 +497,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(delete("/api/v1/sessions/" + UNKNOWN_ID + "/pin")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-unpin-unknown.json"), raw(r));
+        GoldenContract.check("session-unpin-unknown.json", raw(r));
     }
 
     // ══════════════════════════ 6. 批量删除 ══════════════════════════
@@ -506,7 +507,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(delete("/api/v1/sessions/batch")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-batch-no-body.json"), raw(r));
+        GoldenContract.check("session-batch-no-body.json", raw(r));
     }
 
     @Test
@@ -514,7 +515,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(delete("/api/v1/sessions/batch"), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-batch-bad-json.json"), raw(r));
+        GoldenContract.check("session-batch-bad-json.json", raw(r));
     }
 
     @Test
@@ -522,7 +523,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(delete("/api/v1/sessions/batch"), "{\"ids\":[]}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-batch-empty-ids.json"), raw(r));
+        GoldenContract.check("session-batch-empty-ids.json", raw(r));
     }
 
     /**
@@ -534,7 +535,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(delete("/api/v1/sessions/batch"), "{\"ids\":[\"\",\"  \"]}")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-batch-blank-ids.json"), raw(r));
+        GoldenContract.check("session-batch-blank-ids.json", raw(r));
     }
 
     @Test
@@ -542,7 +543,7 @@ class SessionHttpContractTest {
         MvcResult r = perform(jsonBody(delete("/api/v1/sessions/batch"),
                 "{\"ids\":[\"" + UNKNOWN_ID + "\"]}").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-batch-unknown.json"), raw(r));
+        GoldenContract.check("session-batch-unknown.json", raw(r));
     }
 
     /** 未知 id 静默跳过，可见的那条被删（只对可见 id 生效）。 */
@@ -572,7 +573,7 @@ class SessionHttpContractTest {
         MvcResult again = perform(delete("/api/v1/sessions/" + id)
                 .header("Authorization", bearer));
         assertEquals(404, again.getResponse().getStatus(), raw(again));
-        assertEquals(golden("session-delete-again.json"), raw(again));
+        GoldenContract.check("session-delete-again.json", raw(again));
     }
 
     @Test
@@ -581,7 +582,7 @@ class SessionHttpContractTest {
         perform(delete("/api/v1/sessions/" + id).header("Authorization", bearer));
         MvcResult r = perform(get("/api/v1/sessions/" + id).header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("session-get-deleted.json"), raw(r));
+        GoldenContract.check("session-get-deleted.json", raw(r));
         // 软删：行还在，只是 deleted_at 被置位
         assertEquals(1, (int) jdbc.queryForObject(
                 "SELECT COUNT(*) FROM sessions WHERE id = ?", Integer.class, id));
@@ -598,7 +599,7 @@ class SessionHttpContractTest {
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
 
         MvcResult after = perform(get("/api/v1/sessions").header("Authorization", bearer));
-        assertEquals(golden("session-list-after-delete-all.json"), raw(after));
+        GoldenContract.check("session-list-after-delete-all.json", raw(after));
     }
 
     // ══════════════════════════ 9. API-Key 策略登记 ══════════════════════════
@@ -673,18 +674,7 @@ class SessionHttpContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 两侧同掩码：UUID 值 + 真实时间戳（2xxx-…）。 */
     private static String mask(String s) {

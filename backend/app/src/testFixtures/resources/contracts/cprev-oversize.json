@@ -1,5 +1,1 @@
-{
-  "code": 2402,
-  "message": "text exceeds preview limit",
-  "data": "limit: 65536"
-}
+{"code":1001010198,"data":"limit: 65536","message":"text exceeds preview limit"}

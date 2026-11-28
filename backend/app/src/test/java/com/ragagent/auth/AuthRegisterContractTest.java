@@ -16,6 +16,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.regex.Matcher;
@@ -370,12 +371,12 @@ class AuthRegisterContractTest {
             throws Exception {
         MvcResult r = mockMvc.perform(req).andReturn();
         assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
-        assertEquals(golden(goldenName), raw(r), goldenName);
+        GoldenContract.check(goldenName, raw(r));
     }
 
     /** 动态 golden：两侧同掩码后逐字节。 */
     private void assertMasked(String goldenName, String actual) throws Exception {
-        assertEquals(mask(golden(goldenName)), mask(actual), goldenName);
+        GoldenContract.check(goldenName, AuthRegisterContractTest::mask, actual);
     }
 
     private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder req, String body) {
@@ -391,18 +392,7 @@ class AuthRegisterContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 与 golden 比对前对动态字段做同一种掩码（顺序敏感：先 token/uuid 再时间戳）。 */
     private static String mask(String s) {
@@ -412,7 +402,7 @@ class AuthRegisterContractTest {
         out = TENANT_ID_VALUE.matcher(out).replaceAll("\"tenantId\":<tid>");
         out = LAST_ACTIVE_VALUE.matcher(out).replaceAll("\"lastActiveTenantId\":<tid>");
         out = NUMERIC_ID.matcher(out).replaceAll("\"id\":<tid>");
-        out = TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
+        out = TS_PATTERN.matcher(out).replaceAll("<ts>");
         return out;
     }
 }

@@ -72,7 +72,7 @@ class TenantAPIKeyValidatorTest {
         assertThat(e).isNotNull();
         assertThat(e.appError().businessCode())
                 .isEqualTo(com.ragagent.auth.api.AuthCode.AUTH_KEY_CAPABILITY_UNKNOWN.code());
-        assertThat(e.appError().code()).isEqualTo(1010); // 迁移期对外码
+        assertThat(e.appError().code()).isEqualTo(1001003057);
         assertThat(e.appError().httpCode()).isEqualTo(400);
     }
 
@@ -142,6 +142,6 @@ class TenantAPIKeyValidatorTest {
         Map<String, Object> serialized = Map.of(
                 "code", e.appError().code(),
                 "message", e.appError().message());
-        assertThat(serialized).containsEntry("code", 1010);
+        assertThat(serialized).containsEntry("code", 1001003056);
     }
 }

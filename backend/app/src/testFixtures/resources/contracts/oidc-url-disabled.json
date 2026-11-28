@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "OIDC authorization unavailable",
-  "data": "OIDC login is disabled"
-}
+{"code":1001003043,"data":"OIDC login is disabled","message":"OIDC authorization unavailable"}

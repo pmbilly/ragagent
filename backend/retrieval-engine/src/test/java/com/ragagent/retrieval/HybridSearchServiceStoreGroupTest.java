@@ -42,7 +42,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * store-group 面钉子：工厂哨兵 → 2200/2201 的分类映射、多 KB 嵌入模型一致性闸门、
+ * store-group 面钉子：工厂哨兵 → store 绑定不可用/不可达的分类映射、多 KB 嵌入模型一致性闸门、
  * 跨引擎类型判定、TopK 覆写不回写 BaseParams、多组扇出的 all-or-nothing。
  *
  * <p>绑 store 的错误路径用 {@code disableVectorMatch=true} 绕开查询向量预计算——
@@ -143,23 +143,23 @@ class HybridSearchServiceStoreGroupTest {
         assertThat(service.hybridSearch("kb-a", params("kb-a", "kb-b"))).isNull();
     }
 
-    // ── 工厂哨兵 → 2200/2201 ────────────────────────────────────────────────
+    // ── 工厂哨兵 → store 绑定不可用/不可达 ────────────────────────────────────────────────
 
     @Test
-    void crossTenantStoreMapsTo2200() {
+    void crossTenantStoreMapsToStoreBindingUnavailable() {
         when(kbGateway.findSearchFacts("kb-1")).thenReturn(kb("kb-1", "store-1", "emb-a"));
         when(ownership.storeOwnedBy("store-1", TENANT)).thenReturn(false);
 
         assertThatThrownBy(() -> service.hybridSearch("kb-1", params("kb-1")))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().code()).isEqualTo(2200);
+                    assertThat(e.appError().code()).isEqualTo(RetrievalCode.STORE_BINDING_UNAVAILABLE.code());
                     assertThat(e.appError().businessCode())
                             .isEqualTo(RetrievalCode.STORE_BINDING_UNAVAILABLE.code());
                 });
     }
 
     @Test
-    void unregisteredStoreMapsTo2201() {
+    void unregisteredStoreMapsToStoreUnavailable() {
         when(kbGateway.findSearchFacts("kb-1")).thenReturn(kb("kb-1", "ghost-store", "emb-a"));
         when(ownership.storeOwnedBy("ghost-store", TENANT)).thenReturn(true);
         when(registry.getOrLoadByStoreId(TENANT, "ghost-store"))
@@ -167,14 +167,14 @@ class HybridSearchServiceStoreGroupTest {
 
         assertThatThrownBy(() -> service.hybridSearch("kb-1", params("kb-1")))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().code()).isEqualTo(2201);
+                    assertThat(e.appError().code()).isEqualTo(RetrievalCode.STORE_UNAVAILABLE.code());
                     assertThat(e.appError().businessCode())
                             .isEqualTo(RetrievalCode.STORE_UNAVAILABLE.code());
                 });
     }
 
     @Test
-    void unownedStoreWithoutRegistrationWiringMapsTo2200BeforeRegistry() {
+    void unownedStoreWithoutRegistrationWiringMapsToBindingUnavailableBeforeRegistry() {
         // 归属为假时不查注册表（resolveBoundEngine 的短路序）
         when(kbGateway.findSearchFacts("kb-1")).thenReturn(kb("kb-1", "store-x", "emb-a"));
         when(ownership.storeOwnedBy("store-x", TENANT)).thenReturn(false);
@@ -182,7 +182,7 @@ class HybridSearchServiceStoreGroupTest {
         assertThatThrownBy(() -> service.hybridSearch("kb-1", params("kb-1")))
                 .isInstanceOf(BizException.class)
                 .extracting(e -> ((BizException) e).appError().code())
-                .isEqualTo(2200);
+                .isEqualTo(RetrievalCode.STORE_BINDING_UNAVAILABLE.code());
     }
 
     // ── 扇出纯逻辑 ──────────────────────────────────────────────────────────
@@ -249,7 +249,7 @@ class HybridSearchServiceStoreGroupTest {
 
     @Test
     void multiGroupFanoutIsAllOrNothing() {
-        // 两组：一组成功、一组失败 → 整条检索 2201（all-or-nothing，任一失败即整条失败）
+        // 两组：一组成功、一组失败 → 整条检索失败（all-or-nothing，任一失败即整条失败）
         RecordingRepo ok = new RecordingRepo(new AtomicReference<>(-1));
         RecordingRepo bad = new RecordingRepo(new AtomicReference<>(-1));
         bad.failureOnRetrieve = new IllegalStateException("store down");
@@ -265,7 +265,8 @@ class HybridSearchServiceStoreGroupTest {
                 new HybridStoreGroupRouter(null, null, null, null);
         assertThatThrownBy(() -> router.retrieveFromStores(List.of(g1, g2)))
                 .isInstanceOfSatisfying(BizException.class, e -> {
-                    assertThat(e.appError().code()).isEqualTo(2201);
+                    assertThat(e.appError().code())
+                            .isEqualTo(RetrievalCode.STORE_RETRIEVAL_FAILED.code());
                     assertThat(e.appError().businessCode())
                             .isEqualTo(RetrievalCode.STORE_RETRIEVAL_FAILED.code());
                 });

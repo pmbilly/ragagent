@@ -77,7 +77,7 @@ class ModelErrorI18nContractTest {
                 render(RetrievalCode.STORE_BINDING_UNAVAILABLE, "en-US"));
         assertEquals("知识库绑定的向量库不可用",
                 render(RetrievalCode.STORE_BINDING_UNAVAILABLE, "zh-CN"));
-        assertEquals(2200, ErrorResponseCodeMapper.legacyCodeOf(
-                RetrievalCode.STORE_BINDING_UNAVAILABLE, 400));
+        assertEquals(RetrievalCode.STORE_BINDING_UNAVAILABLE.code(),
+                ErrorResponseCodeMapper.legacyCodeOf(RetrievalCode.STORE_BINDING_UNAVAILABLE, 400));
     }
 }

@@ -205,7 +205,7 @@ class TenantAPIKeyControllerTest {
                         .contentType("application/json")
                         .content("{\"name\":\"no-caps\",\"fullAccess\":false}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1010,\"message\":\"capabilities are required for scoped API keys\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003056,\"message\":\"capabilities are required for scoped API keys\",\"data\":null}"));
     }
 
     @Test
@@ -215,7 +215,7 @@ class TenantAPIKeyControllerTest {
                         .contentType("application/json")
                         .content("{\"name\":\"   \",\"fullAccess\":true}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1010,\"message\":\"name is required\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003055,\"message\":\"name is required\",\"data\":null}"));
     }
 
     @Test
@@ -225,7 +225,7 @@ class TenantAPIKeyControllerTest {
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"chat\",\"bogus\"]}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1010,\"message\":\"capabilities contains an unknown capability\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003057,\"message\":\"capabilities contains an unknown capability\",\"data\":null}"));
     }
 
     @Test
@@ -236,7 +236,7 @@ class TenantAPIKeyControllerTest {
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true,\"expiresAtUnix\":" + past + "}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1010,\"message\":\"expiresAtUnix must be in the future\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003049,\"message\":\"expiresAtUnix must be in the future\",\"data\":null}"));
     }
 
     @Test
@@ -265,7 +265,7 @@ class TenantAPIKeyControllerTest {
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"retrieve\"],"
                                 + "\"knowledgeBaseIds\":[\"kb-foreign\"]}"))
                 .andExpect(status().isForbidden())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1002,\"message\":\"knowledgeBaseIds contains a knowledge base outside this workspace\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003059,\"message\":\"knowledgeBaseIds contains a knowledge base outside this workspace\",\"data\":null}"));
     }
 
     @Test
@@ -276,20 +276,20 @@ class TenantAPIKeyControllerTest {
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"retrieve\"],"
                                 + "\"knowledgeBaseIds\":[\"kb-nope\"]}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1010,\"message\":\"knowledgeBaseIds contains an unknown knowledge base\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003058,\"message\":\"knowledgeBaseIds contains an unknown knowledge base\",\"data\":null}"));
     }
 
     @Test
     void createWithInvalidWorkspaceIdIs400() throws Exception {
         // 文案与 code 来自 **PathTenantMatch 中间件**，不是 handler：
         // 租户不匹配在进入 handler 之前就拒掉了非法 id，
-        // 所以 handler 里的 "Invalid workspace ID"（code 1000）是**不可达的死代码**。
+        // 所以 handler 里的 "Invalid workspace ID"（新码 1001003053）是**不可达的死代码**。
         mockMvc.perform(post("/api/v1/tenants/not-a-number/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1010,\"message\":\"workspace id must be a positive integer\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001004062,\"message\":\"workspace id must be a positive integer\",\"data\":null}"));
     }
 
     @Test
@@ -298,7 +298,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1010,\"message\":\"Invalid request data\",\"data\":\"No content to map due to end-of-input\"}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003054,\"message\":\"Invalid request data\",\"data\":\"No content to map due to end-of-input\"}"));
     }
 
     // ── 列表 ──
@@ -395,7 +395,7 @@ class TenantAPIKeyControllerTest {
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true}"))
                 .andExpect(status().isNotFound())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1003,\"message\":\"API key not found\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003051,\"message\":\"API key not found\",\"data\":null}"));
     }
 
     @Test
@@ -405,7 +405,7 @@ class TenantAPIKeyControllerTest {
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1000,\"message\":\"Invalid API key ID\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003053,\"message\":\"Invalid API key ID\",\"data\":null}"));
     }
 
     // ── 删除 ──
@@ -435,7 +435,7 @@ class TenantAPIKeyControllerTest {
         mockMvc.perform(delete("/api/v1/tenants/" + TENANT_ID + "/api-keys/999999")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1003,\"message\":\"API key not found\",\"data\":null}"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003051,\"message\":\"API key not found\",\"data\":null}"));
     }
 
     @Test

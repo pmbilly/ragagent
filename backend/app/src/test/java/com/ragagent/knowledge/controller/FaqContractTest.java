@@ -99,7 +99,7 @@ class FaqContractTest {
             "\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
     private static final Pattern TASK_ID = Pattern.compile("\"taskId\":\"[^\"]*\"");
     /** 进度对象的 epoch 秒（10 位）与 CSV URL（内嵌任务 id + 纳秒）。 */
-    private static final Pattern EPOCH = Pattern.compile("\"([A-Za-z_]+)\":(1\\d{9})");
+    private static final Pattern EPOCH = Pattern.compile("\"(?!code\")([A-Za-z_]+)\":(1\\d{9})");
     private static final Pattern FAILED_URL = Pattern.compile("\"failedEntriesUrl\":\"[^\"]*\"");
 
     @Autowired

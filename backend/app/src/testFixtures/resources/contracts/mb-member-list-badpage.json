@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "page must be a positive integer",
-  "data": null
-}
+{"code":1001002022,"data":null,"message":"page must be a positive integer"}

@@ -59,8 +59,8 @@ class ModelRuntimeErrorI18nContractTest {
         assertEquals(1000, ModelRuntimeCode.CHAT_SOURCE_UNSUPPORTED.legacyResponseCode());
         assertEquals(1007, ModelRuntimeCode.REQUEST_SEND_FAILED.legacyResponseCode());
         assertEquals(1007, ModelRuntimeCode.PROVIDER_REQUEST_FAILED.legacyResponseCode());
-        assertEquals(1000, ErrorResponseCodeMapper.legacyCodeOf(
-                ModelRuntimeCode.API_KEY_REQUIRED, 400));
+        assertEquals(ModelRuntimeCode.API_KEY_REQUIRED.code(),
+                ErrorResponseCodeMapper.legacyCodeOf(ModelRuntimeCode.API_KEY_REQUIRED, 400));
     }
 
     @Test

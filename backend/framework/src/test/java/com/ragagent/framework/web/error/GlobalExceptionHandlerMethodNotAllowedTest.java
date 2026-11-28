@@ -2,7 +2,6 @@ package com.ragagent.framework.web.error;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ragagent.framework.error.ErrorCode;
 import com.ragagent.framework.error.FrameworkCode;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -43,7 +42,7 @@ class GlobalExceptionHandlerMethodNotAllowedTest {
         assertThat(body).isNotNull();
         @SuppressWarnings("unchecked")
         var error = (java.util.Map<String, Object>) body.get("error");
-        assertThat(error.get("code")).isEqualTo(ErrorCode.METHOD_NOT_ALLOWED.value());
+        assertThat(error.get("code")).isEqualTo(FrameworkCode.METHOD_NOT_ALLOWED.code());
         assertThat(error.get("message")).isEqualTo("Method Not Allowed");
     }
 }

@@ -1,1 +1,1 @@
-{"code":1000,"data":null,"message":"platform must be one of: 'dingtalk', 'feishu', 'lark', 'mattermost', 'qqbot', 'slack', 'telegram', 'wechat', 'wecom', 'yunzhijia'"}
+{"code":1001017037,"data":null,"message":"platform must be one of: 'dingtalk', 'feishu', 'lark', 'mattermost', 'qqbot', 'slack', 'telegram', 'wechat', 'wecom', 'yunzhijia'"}

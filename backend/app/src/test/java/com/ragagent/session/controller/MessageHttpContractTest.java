@@ -19,6 +19,7 @@ import com.ragagent.config.route.APIKeyRouteAuthorizer;
 import com.ragagent.config.route.APIKeyRoutePolicies;
 import com.ragagent.config.route.APIKeyRoutePolicy;
 import com.ragagent.config.route.RoutePolicyInterceptor;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.framework.config.TenantProperties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -159,7 +160,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/" + sid + "/load")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-load.json")), mask(raw(r)));
+        GoldenContract.check("msg-load.json", MessageHttpContractTest::mask, raw(r));
         // 统一外壳 —— 集合端点的载荷在 data 里
         assertThat(raw(r)).startsWith("{\"code\":0,").contains("\"data\":[{" ).doesNotContain("\"success\"");
 
@@ -170,7 +171,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/" + sid + "/load?limit=2")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-load-limit2.json")), mask(raw(r)));
+        GoldenContract.check("msg-load-limit2.json", MessageHttpContractTest::mask, raw(r));
     }
 
     /** {@code limit=abc} 容错回落 20（非整数解析失败 → 默认值），返回全部 4 条。 */
@@ -179,7 +180,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/" + sid + "/load?limit=abc")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-load-limit-abc.json")), mask(raw(r)));
+        GoldenContract.check("msg-load-limit-abc.json", MessageHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -188,7 +189,7 @@ class MessageHttpContractTest {
                 .queryParam("beforeTime", "2026-09-18T17:30:30+08:00")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-load-before.json")), mask(raw(r)));
+        GoldenContract.check("msg-load-before.json", MessageHttpContractTest::mask, raw(r));
     }
 
     /** {@code before_time} 是严格小于：恰好等于边界时一条都不返回。 */
@@ -198,7 +199,7 @@ class MessageHttpContractTest {
                 .queryParam("beforeTime", "2026-09-18T17:30:00+08:00")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-load-before-empty.json"), raw(r));
+        GoldenContract.check("msg-load-before-empty.json", raw(r));
     }
 
     @Test
@@ -206,7 +207,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/" + sid + "/load?beforeTime=notatime")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-load-before-bad.json"), raw(r));
+        GoldenContract.check("msg-load-before-bad.json", raw(r));
     }
 
     @Test
@@ -214,7 +215,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/" + sid + "/load?resourceUrls=bogus")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-load-urls-bogus.json"), raw(r));
+        GoldenContract.check("msg-load-urls-bogus.json", raw(r));
     }
 
     /** public 模式：本组数据没有 resource:// 引用，重写是 no-op（200 原样）。 */
@@ -223,7 +224,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/" + sid + "/load?resourceUrls=public")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-load-urls-public.json")), mask(raw(r)));
+        GoldenContract.check("msg-load-urls-public.json", MessageHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -231,7 +232,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/" + UNKNOWN_ID + "/load")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-load-unknown.json"), raw(r));
+        GoldenContract.check("msg-load-unknown.json", raw(r));
     }
 
     // ══════════════════════════ 2. search ══════════════════════════
@@ -245,7 +246,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/messages/search"), "{\"query\":\"泡茶\"}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-search-hybrid.json")), mask(raw(r)));
+        GoldenContract.check("msg-search-hybrid.json", MessageHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -253,7 +254,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/messages/search"), "{\"query\":\"提神\"}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-search-hybrid-two.json")), mask(raw(r)));
+        GoldenContract.check("msg-search-hybrid-two.json", MessageHttpContractTest::mask, raw(r));
     }
 
     /** keyword 模式：线性分值（单结果 = 1，不是 1.0——GoDoubleSerializer）。 */
@@ -262,7 +263,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/messages/search"),
                 "{\"query\":\"泡茶\",\"mode\":\"keyword\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-search-keyword.json")), mask(raw(r)));
+        GoldenContract.check("msg-search-keyword.json", MessageHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -270,7 +271,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/messages/search"),
                 "{\"query\":\"no-such-content-xyz\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-search-nohit.json")), mask(raw(r)));
+        GoldenContract.check("msg-search-nohit.json", MessageHttpContractTest::mask, raw(r));
     }
 
     @Test
@@ -279,7 +280,7 @@ class MessageHttpContractTest {
                 "{\"query\":\"泡茶\",\"session_ids\":[\"" + sid + "\"]}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("msg-search-session-filter.json")), mask(raw(r)));
+        GoldenContract.check("msg-search-session-filter.json", MessageHttpContractTest::mask, raw(r));
     }
 
     /** 空 query 在 binding 层被拒（required tag 的 validator 原文）。 */
@@ -288,7 +289,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/messages/search"), "{\"query\":\"\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-search-empty-query.json"), raw(r));
+        GoldenContract.check("msg-search-empty-query.json", raw(r));
     }
 
     @Test
@@ -296,7 +297,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(post("/api/v1/messages/search")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-search-no-body.json"), raw(r));
+        GoldenContract.check("msg-search-no-body.json", raw(r));
     }
 
     @Test
@@ -304,7 +305,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/messages/search"), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-search-bad-json.json"), raw(r));
+        GoldenContract.check("msg-search-bad-json.json", raw(r));
     }
 
     // ══════════════════════════ 3. stats ══════════════════════════
@@ -315,7 +316,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(get("/api/v1/messages/chat-history-stats")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-stats.json"), raw(r));
+        GoldenContract.check("msg-stats.json", raw(r));
     }
 
     // ══════════════════════════ 4. 删除消息 ══════════════════════════
@@ -330,7 +331,7 @@ class MessageHttpContractTest {
 
         MvcResult load = perform(get("/api/v1/messages/" + sid + "/load")
                 .header("Authorization", bearer));
-        assertEquals(mask(golden("msg-load-after-delete.json")), mask(raw(load)));
+        GoldenContract.check("msg-load-after-delete.json", MessageHttpContractTest::mask, raw(load));
     }
 
     /** 删第二次：消息不存在 → 历史文案 "record not found"（不是 "message not found"）。 */
@@ -340,7 +341,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(delete("/api/v1/messages/" + sid + "/" + M3)
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-delete-again.json"), raw(r));
+        GoldenContract.check("msg-delete-again.json", raw(r));
     }
 
     @Test
@@ -348,7 +349,7 @@ class MessageHttpContractTest {
         MvcResult r = perform(delete("/api/v1/messages/" + UNKNOWN_ID + "/" + M1)
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("msg-delete-unknown-session.json"), raw(r));
+        GoldenContract.check("msg-delete-unknown-session.json", raw(r));
     }
 
     // ══════════════════════════ 5. 清空 ══════════════════════════
@@ -363,7 +364,7 @@ class MessageHttpContractTest {
 
         MvcResult load = perform(get("/api/v1/messages/" + sid + "/load")
                 .header("Authorization", bearer));
-        assertEquals(golden("msg-load-after-clear.json"), raw(load));
+        GoldenContract.check("msg-load-after-clear.json", raw(load));
 
         // 清空空会话同样是 200 + 外壳（幂等）
         MvcResult again = perform(delete("/api/v1/sessions/" + sid + "/messages")
@@ -428,18 +429,7 @@ class MessageHttpContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 两侧同掩码：UUID 值（消息/会话/request_id/user_id）+ 真实时间戳。 */
     private static String mask(String s) {

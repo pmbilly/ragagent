@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "invalid batch reparse knowledge request parameters",
-  "data": null
-}
+{"code":1001010080,"data":null,"message":"invalid batch reparse knowledge request parameters"}

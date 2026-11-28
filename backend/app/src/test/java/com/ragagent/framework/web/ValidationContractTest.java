@@ -15,7 +15,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
-import com.ragagent.framework.error.ErrorCode;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 全局参数校验异常的 400 契约：信封形态 {@code {success:false, error:{code:1000,
+ * 全局参数校验异常的 400 契约：信封形态 {@code {success:false, error:{code:1001001011,
  * message, details}}}，message/details 按请求语言渲染——无 Accept-Language 头 =
  * en-US 默认（D1 偏离后的默认语言），显式 zh-CN 得中文。探针端点仅存在于 test 源码。
  */
@@ -137,7 +137,7 @@ class ValidationContractTest {
                 .content("{\"url\":\"\",\"page_size\":5}")).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
         JsonNode err = errorOf(r);
-        assertThat(err.path("code").asInt()).isEqualTo(ErrorCode.BAD_REQUEST.value());
+        assertThat(err.path("code").asInt()).isEqualTo(FrameworkCode.VALIDATION.code());
         assertThat(err.path("message").asText()).isEqualTo("Invalid request parameters");
         assertThat(err.path("details").asText()).isEqualTo("url: must not be blank");
 
@@ -175,7 +175,7 @@ class ValidationContractTest {
                 .content("{\"url\": 1.5")).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
         JsonNode err = errorOf(r);
-        assertThat(err.path("code").asInt()).isEqualTo(ErrorCode.BAD_REQUEST.value());
+        assertThat(err.path("code").asInt()).isEqualTo(FrameworkCode.VALIDATION.code());
         boolean malformed = "Malformed request body".equals(err.path("details").asText())
                 || err.path("details").asText().startsWith("url:");
         assertThat(malformed).isTrue();

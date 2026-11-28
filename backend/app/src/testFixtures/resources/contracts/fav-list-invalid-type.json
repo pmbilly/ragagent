@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "invalid favorite resource type",
-  "data": null
-}
+{"code":1001016004,"data":null,"message":"invalid favorite resource type"}

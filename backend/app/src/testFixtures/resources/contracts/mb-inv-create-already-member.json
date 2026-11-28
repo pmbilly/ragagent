@@ -1,5 +1,1 @@
-{
-  "code": 1005,
-  "message": "user is already an active member of the tenant",
-  "data": null
-}
+{"code":1001002006,"data":null,"message":"user is already an active member of the tenant"}

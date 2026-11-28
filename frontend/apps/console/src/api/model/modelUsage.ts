@@ -1,4 +1,4 @@
-export const MODEL_IN_USE_ERROR_CODE = 2300
+export const MODEL_IN_USE_ERROR_CODE = 1001006013
 
 export const KNOWN_MODEL_USAGE_BINDINGS = [
   'embedding_model',

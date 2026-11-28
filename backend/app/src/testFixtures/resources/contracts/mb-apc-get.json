@@ -1,11 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "mode": "tenant",
-    "directHeaderName": "X-External-User-ID",
-    "signedTokenHeaderName": "X-External-User-Token",
-    "requireDirectHeader": false,
-    "hasHmacSecret": false
-  }
-}
+{"code":0,"data":{"directHeaderName":"X-External-User-ID","hasHmacSecret":false,"mode":"tenant","requireDirectHeader":false,"signedTokenHeaderName":"X-External-User-Token"},"message":"ok"}

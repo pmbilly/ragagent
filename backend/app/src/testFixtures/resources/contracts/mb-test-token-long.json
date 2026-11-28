@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "external_user_id is invalid",
-  "data": "error code: 1010, error message: external_user_id is too long"
-}
+{"code":1001003065,"data":"error code: 1010, error message: external_user_id is too long","message":"external_user_id is invalid"}

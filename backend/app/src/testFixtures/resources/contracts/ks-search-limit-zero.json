@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "limit must be between 1 and 100",
-  "data": null
-}
+{"code":1001010090,"data":null,"message":"limit must be between 1 and 100"}

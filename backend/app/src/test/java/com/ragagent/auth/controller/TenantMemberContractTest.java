@@ -16,6 +16,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.time.OffsetDateTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -157,7 +158,7 @@ class TenantMemberContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/tenants/10002/members")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("mb-member-list.json")), mask(raw(r)));
+        GoldenContract.check("mb-member-list.json", TenantMemberContractTest::mask, raw(r));
     }
 
     /** Viewer 可读名册。 */
@@ -166,7 +167,7 @@ class TenantMemberContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/tenants/10002/members")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("mb-member-list-viewer.json")), mask(raw(r)));
+        GoldenContract.check("mb-member-list-viewer.json", TenantMemberContractTest::mask, raw(r));
     }
 
     /** q 无命中 → members:[] total:0（q 过 LIKE 转义后拼 %）。 */
@@ -175,30 +176,30 @@ class TenantMemberContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/tenants/10002/members?q=mbviewer")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("mb-member-list-q.json"), raw(r));
+        GoldenContract.check("mb-member-list-q.json", raw(r));
 
         // 大写邮箱子串：LOWER(email) LIKE LOWER(?)——devPG 邮箱里没有 java-mb-contrib → 空
         MvcResult m = mockMvc.perform(get("/api/v1/tenants/10002/members?q=JAVA-MB-CONTRIB")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, m.getResponse().getStatus(), raw(m));
-        assertEquals(golden("mb-member-list-qemail.json"), raw(m));
+        GoldenContract.check("mb-member-list-qemail.json", raw(m));
 
         // 命中 contributor（email 子串）
         MvcResult h = mockMvc.perform(get("/api/v1/tenants/10002/members?q=phase1contrib")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, h.getResponse().getStatus(), raw(h));
-        assertEquals(mask(golden("mb-member-list-qhit.json")), mask(raw(h)));
+        GoldenContract.check("mb-member-list-qhit.json", TenantMemberContractTest::mask, raw(h));
 
         // 大小写不敏感命中 viewer
         MvcResult c = mockMvc.perform(get("/api/v1/tenants/10002/members?q=PHASE1VIEWER")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, c.getResponse().getStatus(), raw(c));
-        assertEquals(mask(golden("mb-member-list-qcase.json")), mask(raw(c)));
+        GoldenContract.check("mb-member-list-qcase.json", TenantMemberContractTest::mask, raw(c));
 
         MvcResult z = mockMvc.perform(get("/api/v1/tenants/10002/members?q=zzz-nomatch")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, z.getResponse().getStatus(), raw(z));
-        assertEquals(golden("mb-member-list-qnone.json"), raw(z));
+        GoldenContract.check("mb-member-list-qnone.json", raw(z));
     }
 
     /** page=2 & size=2 → 第 3 行（贡献者）；排序 joined_at ASC, id ASC。 */
@@ -207,7 +208,7 @@ class TenantMemberContractTest {
         MvcResult r = mockMvc.perform(get("/api/v1/tenants/10002/members?page=2&page_size=2")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("mb-member-list-page2.json")), mask(raw(r)));
+        GoldenContract.check("mb-member-list-page2.json", TenantMemberContractTest::mask, raw(r));
     }
 
     /** 分页参数"给了就必须合法"：非数字 page / 越界 size 都是 400（1010）。 */
@@ -216,12 +217,12 @@ class TenantMemberContractTest {
         MvcResult p = mockMvc.perform(get("/api/v1/tenants/10002/members?page=abc")
                 .header("Authorization", owner)).andReturn();
         assertEquals(400, p.getResponse().getStatus(), raw(p));
-        assertEquals(golden("mb-member-list-badpage.json"), raw(p));
+        GoldenContract.check("mb-member-list-badpage.json", raw(p));
 
         MvcResult s = mockMvc.perform(get("/api/v1/tenants/10002/members?page_size=200")
                 .header("Authorization", owner)).andReturn();
         assertEquals(400, s.getResponse().getStatus(), raw(s));
-        assertEquals(golden("mb-member-list-badsize.json"), raw(s));
+        GoldenContract.check("mb-member-list-badsize.json", raw(s));
     }
 
     /** 跨租户 403（PathTenantMatch 中间件）与非法 id 400——拒绝都发生在 handler 之前。 */
@@ -230,12 +231,12 @@ class TenantMemberContractTest {
         MvcResult c = mockMvc.perform(get("/api/v1/tenants/10000/members")
                 .header("Authorization", owner)).andReturn();
         assertEquals(403, c.getResponse().getStatus(), raw(c));
-        assertEquals(golden("mb-member-list-cross.json"), raw(c));
+        GoldenContract.check("mb-member-list-cross.json", raw(c));
 
         MvcResult b = mockMvc.perform(get("/api/v1/tenants/abc/members")
                 .header("Authorization", owner)).andReturn();
         assertEquals(400, b.getResponse().getStatus(), raw(b));
-        assertEquals(golden("mb-member-list-badid.json"), raw(b));
+        GoldenContract.check("mb-member-list-badid.json", raw(b));
     }
 
     /** Viewer 直加 → RBAC 纯字符串 403（g.Owner() 路由守卫）。 */
@@ -244,7 +245,7 @@ class TenantMemberContractTest {
         MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), viewer,
                 "{\"email\":\"" + NEW_EMAIL + "\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(403, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("mb-member-viewer-add.json"), raw(r));
+        GoldenContract.check("mb-member-viewer-add.json", raw(r));
     }
 
     /** 直加的 handler 级校验：badrole / bademail（validator 原文）/ 缺字段 / 未注册 404。 */
@@ -253,22 +254,22 @@ class TenantMemberContractTest {
         MvcResult br = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
                 "{\"email\":\"" + NEW_EMAIL + "\",\"role\":\"bogus\"}")).andReturn();
         assertEquals(400, br.getResponse().getStatus(), raw(br));
-        assertEquals(golden("mb-member-add-badrole.json"), raw(br));
+        GoldenContract.check("mb-member-add-badrole.json", raw(br));
 
         MvcResult be = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
                 "{\"email\":\"notanemail\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(400, be.getResponse().getStatus(), raw(be));
-        assertEquals(golden("mb-member-add-bademail.json"), raw(be));
+        GoldenContract.check("mb-member-add-bademail.json", raw(be));
 
         MvcResult mi = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner, "{}"))
                 .andReturn();
         assertEquals(400, mi.getResponse().getStatus(), raw(mi));
-        assertEquals(golden("mb-member-add-missing.json"), raw(mi));
+        GoldenContract.check("mb-member-add-missing.json", raw(mi));
 
         MvcResult un = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
                 "{\"email\":\"nobody@ragagent.test\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(404, un.getResponse().getStatus(), raw(un));
-        assertEquals(golden("mb-member-add-unregistered.json"), raw(un));
+        GoldenContract.check("mb-member-add-unregistered.json", raw(un));
     }
 
     /** 最后一位 Owner：直改（PUT 降级）与直删都在第二个 Owner 出现前录 → 409。 */
@@ -278,12 +279,12 @@ class TenantMemberContractTest {
                 put("/api/v1/tenants/10002/members/" + OWNER), owner, "{\"role\":\"viewer\"}"))
                 .andReturn();
         assertEquals(409, d.getResponse().getStatus(), raw(d));
-        assertEquals(golden("mb-owner-demote-last.json"), raw(d));
+        GoldenContract.check("mb-owner-demote-last.json", raw(d));
 
         MvcResult r = mockMvc.perform(delete("/api/v1/tenants/10002/members/" + OWNER)
                 .header("Authorization", owner)).andReturn();
         assertEquals(409, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("mb-owner-remove-last.json"), raw(r));
+        GoldenContract.check("mb-owner-remove-last.json", raw(r));
     }
 
     /** 角色更新线性路径：成功 → 同角色 no-op → badrole → 未知 404 → 缺 role 400。 */
@@ -293,27 +294,27 @@ class TenantMemberContractTest {
 
         MvcResult u = mockMvc.perform(jsonBody(put(path), owner, "{\"role\":\"admin\"}")).andReturn();
         assertEquals(200, u.getResponse().getStatus(), raw(u));
-        assertEquals(golden("mb-member-update.json"), raw(u));
+        GoldenContract.check("mb-member-update.json", raw(u));
 
         // 同角色 no-op：仍是 200 {"success":true}（不审计）
         MvcResult s = mockMvc.perform(jsonBody(put(path), owner, "{\"role\":\"admin\"}")).andReturn();
         assertEquals(200, s.getResponse().getStatus(), raw(s));
-        assertEquals(golden("mb-member-update-same.json"), raw(s));
+        GoldenContract.check("mb-member-update-same.json", raw(s));
 
         MvcResult b = mockMvc.perform(jsonBody(put(path), owner, "{\"role\":\"bogus\"}")).andReturn();
         assertEquals(400, b.getResponse().getStatus(), raw(b));
-        assertEquals(golden("mb-member-update-badrole.json"), raw(b));
+        GoldenContract.check("mb-member-update-badrole.json", raw(b));
 
         MvcResult n = mockMvc.perform(jsonBody(
                 put("/api/v1/tenants/10002/members/" + UNKNOWN), owner, "{\"role\":\"viewer\"}"))
                 .andReturn();
         assertEquals(404, n.getResponse().getStatus(), raw(n));
-        assertEquals(golden("mb-member-update-404.json"), raw(n));
+        GoldenContract.check("mb-member-update-404.json", raw(n));
 
         MvcResult m = mockMvc.perform(jsonBody(
                 put("/api/v1/tenants/10002/members/" + UNKNOWN), owner, "{}")).andReturn();
         assertEquals(400, m.getResponse().getStatus(), raw(m));
-        assertEquals(golden("mb-member-update-nobody.json"), raw(m));
+        GoldenContract.check("mb-member-update-nobody.json", raw(m));
     }
 
     // ════════════════ 2) 直加成功 / 冲突 / 移除（线性） ════════════════
@@ -323,22 +324,22 @@ class TenantMemberContractTest {
         MvcResult a = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
                 "{\"email\":\"" + NEW_EMAIL + "\",\"role\":\"contributor\"}")).andReturn();
         assertEquals(201, a.getResponse().getStatus(), raw(a));
-        assertEquals(mask(golden("mb-member-add.json")), mask(raw(a)));
+        GoldenContract.check("mb-member-add.json", TenantMemberContractTest::mask, raw(a));
 
         MvcResult d = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
                 "{\"email\":\"" + NEW_EMAIL + "\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(409, d.getResponse().getStatus(), raw(d));
-        assertEquals(golden("mb-member-add-dup.json"), raw(d));
+        GoldenContract.check("mb-member-add-dup.json", raw(d));
 
         MvcResult r = mockMvc.perform(delete("/api/v1/tenants/10002/members/" + NEW_MEMBER)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("mb-member-remove.json"), raw(r));
+        GoldenContract.check("mb-member-remove.json", raw(r));
 
         MvcResult r2 = mockMvc.perform(delete("/api/v1/tenants/10002/members/" + NEW_MEMBER)
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, r2.getResponse().getStatus(), raw(r2));
-        assertEquals(golden("mb-member-remove-again.json"), raw(r2));
+        GoldenContract.check("mb-member-remove-again.json", raw(r2));
     }
 
     // ════════════════ 3) 第二个 Owner 与 leave（线性） ════════════════
@@ -352,19 +353,19 @@ class TenantMemberContractTest {
         MvcResult a = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
                 "{\"email\":\"" + A_EMAIL + "\",\"role\":\"owner\"}")).andReturn();
         assertEquals(201, a.getResponse().getStatus(), raw(a));
-        assertEquals(mask(golden("mb-member-add-owner.json")), mask(raw(a)));
+        GoldenContract.check("mb-member-add-owner.json", TenantMemberContractTest::mask, raw(a));
 
         // B 的 token 是 tenantless 的（登录时无成员关系）→ PathTenantMatch 前的 TENANT_REQUIRED
         MvcResult nb = mockMvc.perform(post("/api/v1/tenants/10002/leave")
                 .header("Authorization", userB)).andReturn();
         assertEquals(409, nb.getResponse().getStatus(), raw(nb));
-        assertEquals(golden("mb-leave-nonmember.json"), raw(nb));
+        GoldenContract.check("mb-leave-nonmember.json", raw(nb));
 
         // A（tenantless token + 刚建立的成员关系）→ resolveFirstMembershipTarget 兜底 → 200
         MvcResult l = mockMvc.perform(post("/api/v1/tenants/10002/leave")
                 .header("Authorization", userA)).andReturn();
         assertEquals(200, l.getResponse().getStatus(), raw(l));
-        assertEquals(golden("mb-leave.json"), raw(l));
+        GoldenContract.check("mb-leave.json", raw(l));
 
         // leave 成功后 A 的 token 已被清理吊销：后续请求 401 invalid or expired token
         MvcResult ra = mockMvc.perform(get("/api/v1/tenants/10002/members")
@@ -375,7 +376,7 @@ class TenantMemberContractTest {
         MvcResult lo = mockMvc.perform(post("/api/v1/tenants/10002/leave")
                 .header("Authorization", owner)).andReturn();
         assertEquals(409, lo.getResponse().getStatus(), raw(lo));
-        assertEquals(golden("mb-leave-last-owner.json"), raw(lo));
+        GoldenContract.check("mb-leave-last-owner.json", raw(lo));
     }
 
     /**
@@ -387,7 +388,7 @@ class TenantMemberContractTest {
         MvcResult a = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/members"), owner,
                 "{\"email\":\"" + B_EMAIL + "\",\"role\":\"contributor\"}")).andReturn();
         assertEquals(201, a.getResponse().getStatus(), raw(a));
-        assertEquals(mask(golden("mb-member-add-b.json")), mask(raw(a)));
+        GoldenContract.check("mb-member-add-b.json", TenantMemberContractTest::mask, raw(a));
 
         // B 重登：现在有成员关系 → token 带租户上下文（contributor）
         String bScoped = "Bearer " + login(B_EMAIL);
@@ -398,7 +399,7 @@ class TenantMemberContractTest {
         MvcResult r = mockMvc.perform(post("/api/v1/tenants/10002/leave")
                 .header("Authorization", bScoped)).andReturn();
         assertEquals(403, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("mb-leave-not-member.json"), raw(r));
+        GoldenContract.check("mb-leave-not-member.json", raw(r));
     }
 
     /** API-Key 授 Owner → 403（manage_members 的 service 层边界；与 caller 身份无关）。 */
@@ -410,7 +411,7 @@ class TenantMemberContractTest {
                             "{\"email\":\"" + NEW_EMAIL + "\",\"role\":\"owner\"}")
                     .header("X-API-Key", key)).andReturn();
             assertEquals(403, r.getResponse().getStatus(), raw(r));
-            assertEquals(golden("mb-member-apikey-owner.json"), raw(r));
+            GoldenContract.check("mb-member-apikey-owner.json", raw(r));
         } finally {
             deleteFullAccessKey();
         }
@@ -449,7 +450,7 @@ class TenantMemberContractTest {
         MvcResult e = mockMvc.perform(get("/api/v1/tenants/10002/invitations")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, e.getResponse().getStatus(), raw(e));
-        assertEquals(golden("mb-inv-list-empty.json"), raw(e));
+        GoldenContract.check("mb-inv-list-empty.json", raw(e));
 
         // 与录制态一致：B 先经 API 直加成员 → 登录（JWT 带租户 10002）→ 成员行被 SQL 删掉
         // —— 这种 token 访问 /me/invitations 时 auth 中间件 403（有租户上下文但无成员关系）；
@@ -462,43 +463,43 @@ class TenantMemberContractTest {
         MvcResult me = mockMvc.perform(get("/api/v1/me/invitations")
                 .header("Authorization", memberedB)).andReturn();
         assertEquals(403, me.getResponse().getStatus(), raw(me));
-        assertEquals(golden("mb-my-list-empty.json"), raw(me));
+        GoldenContract.check("mb-my-list-empty.json", raw(me));
 
         MvcResult c = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
                 "{\"email\":\"" + B_EMAIL + "\",\"role\":\"viewer\",\"message\":\"welcome to mb golden\"}"))
                 .andReturn();
         assertEquals(201, c.getResponse().getStatus(), raw(c));
-        assertEquals(mask(golden("mb-inv-create.json")), mask(raw(c)));
+        GoldenContract.check("mb-inv-create.json", TenantMemberContractTest::mask, raw(c));
 
         MvcResult d = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
                 "{\"email\":\"" + B_EMAIL + "\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(409, d.getResponse().getStatus(), raw(d));
-        assertEquals(golden("mb-inv-create-dup.json"), raw(d));
+        GoldenContract.check("mb-inv-create-dup.json", raw(d));
 
         MvcResult am = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
                 "{\"email\":\"java-phase1-contrib@ragagent.test\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(409, am.getResponse().getStatus(), raw(am));
-        assertEquals(golden("mb-inv-create-already-member.json"), raw(am));
+        GoldenContract.check("mb-inv-create-already-member.json", raw(am));
 
         MvcResult un = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
                 "{\"email\":\"nobody@ragagent.test\",\"role\":\"viewer\"}")).andReturn();
         assertEquals(404, un.getResponse().getStatus(), raw(un));
-        assertEquals(golden("mb-inv-create-unregistered.json"), raw(un));
+        GoldenContract.check("mb-inv-create-unregistered.json", raw(un));
 
         MvcResult br = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
                 "{\"email\":\"" + B_EMAIL + "\",\"role\":\"bogus\"}")).andReturn();
         assertEquals(400, br.getResponse().getStatus(), raw(br));
-        assertEquals(golden("mb-inv-create-badrole.json"), raw(br));
+        GoldenContract.check("mb-inv-create-badrole.json", raw(br));
 
         MvcResult l = mockMvc.perform(get("/api/v1/tenants/10002/invitations")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, l.getResponse().getStatus(), raw(l));
-        assertEquals(mask(golden("mb-inv-list.json")), mask(raw(l)));
+        GoldenContract.check("mb-inv-list.json", TenantMemberContractTest::mask, raw(l));
 
         MvcResult lv = mockMvc.perform(get("/api/v1/tenants/10002/invitations")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(200, lv.getResponse().getStatus(), raw(lv));
-        assertEquals(mask(golden("mb-inv-list-viewer.json")), mask(raw(lv)));
+        GoldenContract.check("mb-inv-list-viewer.json", TenantMemberContractTest::mask, raw(lv));
     }
 
     /** 撤销：404 → 200 → 409 no-longer-pending → include_terminal 可见 revoked 行。 */
@@ -513,22 +514,22 @@ class TenantMemberContractTest {
         MvcResult nf = mockMvc.perform(delete("/api/v1/tenants/10002/invitations/999999")
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, nf.getResponse().getStatus(), raw(nf));
-        assertEquals(golden("mb-inv-revoke-404.json"), raw(nf));
+        GoldenContract.check("mb-inv-revoke-404.json", raw(nf));
 
         MvcResult r = mockMvc.perform(delete("/api/v1/tenants/10002/invitations/" + invId)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("mb-inv-revoke.json"), raw(r));
+        GoldenContract.check("mb-inv-revoke.json", raw(r));
 
         MvcResult r2 = mockMvc.perform(delete("/api/v1/tenants/10002/invitations/" + invId)
                 .header("Authorization", owner)).andReturn();
         assertEquals(409, r2.getResponse().getStatus(), raw(r2));
-        assertEquals(golden("mb-inv-revoke-again.json"), raw(r2));
+        GoldenContract.check("mb-inv-revoke-again.json", raw(r2));
 
         MvcResult t = mockMvc.perform(get("/api/v1/tenants/10002/invitations?include_terminal=true")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, t.getResponse().getStatus(), raw(t));
-        assertEquals(mask(golden("mb-inv-list-terminal.json")), mask(raw(t)));
+        GoldenContract.check("mb-inv-list-terminal.json", TenantMemberContractTest::mask, raw(t));
     }
 
     // ════════════════ 5) 收件箱（/me/invitations*） ════════════════
@@ -539,44 +540,44 @@ class TenantMemberContractTest {
         MvcResult c2 = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
                 "{\"email\":\"" + B_EMAIL + "\",\"role\":\"contributor\"}")).andReturn();
         assertEquals(201, c2.getResponse().getStatus(), raw(c2));
-        assertEquals(mask(golden("mb-inv-create2.json")), mask(raw(c2)));
+        GoldenContract.check("mb-inv-create2.json", TenantMemberContractTest::mask, raw(c2));
         String invId = extractInvitationId(raw(c2));
 
         // 非被邀请人（A）接受 B 的邀请 → 403 only-invitee；未知 id → 404
         MvcResult w = mockMvc.perform(post("/api/v1/me/invitations/" + invId + "/accept")
                 .header("Authorization", userA)).andReturn();
         assertEquals(403, w.getResponse().getStatus(), raw(w));
-        assertEquals(golden("mb-my-accept-wrong-user.json"), raw(w));
+        GoldenContract.check("mb-my-accept-wrong-user.json", raw(w));
 
         MvcResult nf = mockMvc.perform(post("/api/v1/me/invitations/999999/accept")
                 .header("Authorization", userA)).andReturn();
         assertEquals(404, nf.getResponse().getStatus(), raw(nf));
-        assertEquals(golden("mb-my-accept-404.json"), raw(nf));
+        GoldenContract.check("mb-my-accept-404.json", raw(nf));
 
         MvcResult pc = mockMvc.perform(get("/api/v1/me/invitations/pending-count")
                 .header("Authorization", userB)).andReturn();
         assertEquals(200, pc.getResponse().getStatus(), raw(pc));
-        assertEquals(golden("mb-my-pending-count.json"), raw(pc));
+        GoldenContract.check("mb-my-pending-count.json", raw(pc));
 
         MvcResult li = mockMvc.perform(get("/api/v1/me/invitations")
                 .header("Authorization", userB)).andReturn();
         assertEquals(200, li.getResponse().getStatus(), raw(li));
-        assertEquals(mask(golden("mb-my-list.json")), mask(raw(li)));
+        GoldenContract.check("mb-my-list.json", TenantMemberContractTest::mask, raw(li));
 
         MvcResult ac = mockMvc.perform(post("/api/v1/me/invitations/" + invId + "/accept")
                 .header("Authorization", userB)).andReturn();
         assertEquals(200, ac.getResponse().getStatus(), raw(ac));
-        assertEquals(mask(golden("mb-my-accept.json")), mask(raw(ac)));
+        GoldenContract.check("mb-my-accept.json", TenantMemberContractTest::mask, raw(ac));
 
         MvcResult aa = mockMvc.perform(post("/api/v1/me/invitations/" + invId + "/accept")
                 .header("Authorization", userB)).andReturn();
         assertEquals(409, aa.getResponse().getStatus(), raw(aa));
-        assertEquals(golden("mb-my-accept-again.json"), raw(aa));
+        GoldenContract.check("mb-my-accept-again.json", raw(aa));
 
         MvcResult la = mockMvc.perform(get("/api/v1/me/invitations")
                 .header("Authorization", userB)).andReturn();
         assertEquals(200, la.getResponse().getStatus(), raw(la));
-        assertEquals(golden("mb-my-list-after.json"), raw(la));
+        GoldenContract.check("mb-my-list-after.json", raw(la));
     }
 
     /** 拒绝主线（A 为收件人）：404 → 200 → 终态后再接受 409。 */
@@ -585,23 +586,23 @@ class TenantMemberContractTest {
         MvcResult c3 = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invitations"), owner,
                 "{\"email\":\"" + A_EMAIL + "\",\"role\":\"admin\"}")).andReturn();
         assertEquals(201, c3.getResponse().getStatus(), raw(c3));
-        assertEquals(mask(golden("mb-inv-create3.json")), mask(raw(c3)));
+        GoldenContract.check("mb-inv-create3.json", TenantMemberContractTest::mask, raw(c3));
         String invId = extractInvitationId(raw(c3));
 
         MvcResult nf = mockMvc.perform(post("/api/v1/me/invitations/999999/decline")
                 .header("Authorization", userA)).andReturn();
         assertEquals(404, nf.getResponse().getStatus(), raw(nf));
-        assertEquals(golden("mb-my-decline-404.json"), raw(nf));
+        GoldenContract.check("mb-my-decline-404.json", raw(nf));
 
         MvcResult d = mockMvc.perform(post("/api/v1/me/invitations/" + invId + "/decline")
                 .header("Authorization", userA)).andReturn();
         assertEquals(200, d.getResponse().getStatus(), raw(d));
-        assertEquals(golden("mb-my-decline.json"), raw(d));
+        GoldenContract.check("mb-my-decline.json", raw(d));
 
         MvcResult a = mockMvc.perform(post("/api/v1/me/invitations/" + invId + "/accept")
                 .header("Authorization", userA)).andReturn();
         assertEquals(409, a.getResponse().getStatus(), raw(a));
-        assertEquals(golden("mb-my-accept-declined.json"), raw(a));
+        GoldenContract.check("mb-my-accept-declined.json", raw(a));
     }
 
     // ════════════════ 6) 共享邀请链接 ════════════════
@@ -612,68 +613,68 @@ class TenantMemberContractTest {
         MvcResult cl = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invite-links"), owner,
                 "{\"role\":\"contributor\",\"message\":\"join us\"}")).andReturn();
         assertEquals(201, cl.getResponse().getStatus(), raw(cl));
-        assertEquals(mask(golden("mb-link-create.json")), mask(raw(cl)));
+        GoldenContract.check("mb-link-create.json", TenantMemberContractTest::mask, raw(cl));
         String linkToken = extractLinkToken(raw(cl));
 
         MvcResult br = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invite-links"), owner,
                 "{\"role\":\"bogus\"}")).andReturn();
         assertEquals(400, br.getResponse().getStatus(), raw(br));
-        assertEquals(golden("mb-link-create-badrole.json"), raw(br));
+        GoldenContract.check("mb-link-create-badrole.json", raw(br));
 
         MvcResult ol = mockMvc.perform(jsonBody(post("/api/v1/tenants/10002/invite-links"), owner,
                 "{\"role\":\"owner\"}")).andReturn();
         assertEquals(201, ol.getResponse().getStatus(), raw(ol));
-        assertEquals(mask(golden("mb-link-create-owner.json")), mask(raw(ol)));
+        GoldenContract.check("mb-link-create-owner.json", TenantMemberContractTest::mask, raw(ol));
 
         MvcResult l = mockMvc.perform(get("/api/v1/tenants/10002/invitations")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, l.getResponse().getStatus(), raw(l));
-        assertEquals(mask(golden("mb-inv-list-withlinks.json")), mask(raw(l)));
+        GoldenContract.check("mb-inv-list-withlinks.json", TenantMemberContractTest::mask, raw(l));
 
         MvcResult lv = mockMvc.perform(get("/api/v1/tenants/10002/invitations")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(200, lv.getResponse().getStatus(), raw(lv));
-        assertEquals(mask(golden("mb-inv-list-viewer-links.json")), mask(raw(lv)));
+        GoldenContract.check("mb-inv-list-viewer-links.json", TenantMemberContractTest::mask, raw(lv));
 
         // token 接受：A（tenantless）通过共享链接成为 contributor；重复点击幂等
         MvcResult at = mockMvc.perform(jsonBody(post("/api/v1/me/invitations/accept-by-token"), userA,
                 "{\"token\":\"" + linkToken + "\"}")).andReturn();
         assertEquals(200, at.getResponse().getStatus(), raw(at));
-        assertEquals(mask(golden("mb-my-accept-by-token.json")), mask(raw(at)));
+        GoldenContract.check("mb-my-accept-by-token.json", TenantMemberContractTest::mask, raw(at));
 
         MvcResult at2 = mockMvc.perform(jsonBody(post("/api/v1/me/invitations/accept-by-token"), userA,
                 "{\"token\":\"" + linkToken + "\"}")).andReturn();
         assertEquals(200, at2.getResponse().getStatus(), raw(at2));
-        assertEquals(mask(golden("mb-my-accept-by-token-again.json")), mask(raw(at2)));
+        GoldenContract.check("mb-my-accept-by-token-again.json", TenantMemberContractTest::mask, raw(at2));
 
         // accepted_count 只在第一次 +1（幂等分支不 bump）
         MvcResult la = mockMvc.perform(get("/api/v1/tenants/10002/invitations")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, la.getResponse().getStatus(), raw(la));
-        assertEquals(mask(golden("mb-inv-list-after-accept.json")), mask(raw(la)));
+        GoldenContract.check("mb-inv-list-after-accept.json", TenantMemberContractTest::mask, raw(la));
 
         // 未知 token → 410 Gone（code 1003）
         MvcResult bt = mockMvc.perform(jsonBody(post("/api/v1/me/invitations/accept-by-token"), userA,
                 "{\"token\":\"no-such-token\"}")).andReturn();
         assertEquals(410, bt.getResponse().getStatus(), raw(bt));
-        assertEquals(golden("mb-my-accept-by-token-bad.json"), raw(bt));
+        GoldenContract.check("mb-my-accept-by-token-bad.json", raw(bt));
 
         // 纯空白过 binding（required=非零值）→ trim 后 400（无 details）
         MvcResult bl = mockMvc.perform(jsonBody(post("/api/v1/me/invitations/accept-by-token"), userA,
                 "{\"token\":\"   \"}")).andReturn();
         assertEquals(400, bl.getResponse().getStatus(), raw(bl));
-        assertEquals(golden("mb-my-accept-by-token-blank.json"), raw(bl));
+        GoldenContract.check("mb-my-accept-by-token-blank.json", raw(bl));
 
         // 显式空串 / 缺字段 → binding required 原文进 details
         MvcResult em = mockMvc.perform(jsonBody(post("/api/v1/me/invitations/accept-by-token"), userA,
                 "{\"token\":\"\"}")).andReturn();
         assertEquals(400, em.getResponse().getStatus(), raw(em));
-        assertEquals(golden("mb-my-accept-by-token-empty.json"), raw(em));
+        GoldenContract.check("mb-my-accept-by-token-empty.json", raw(em));
 
         MvcResult nb = mockMvc.perform(jsonBody(post("/api/v1/me/invitations/accept-by-token"), userA,
                 "{}")).andReturn();
         assertEquals(400, nb.getResponse().getStatus(), raw(nb));
-        assertEquals(golden("mb-my-accept-by-token-nobody.json"), raw(nb));
+        GoldenContract.check("mb-my-accept-by-token-nobody.json", raw(nb));
     }
 
     // ════════════════ 7) api-principal（config + test-token） ════════════════
@@ -683,12 +684,12 @@ class TenantMemberContractTest {
         MvcResult g = mockMvc.perform(get("/api/v1/tenants/10002/api-principal-config")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, g.getResponse().getStatus(), raw(g));
-        assertEquals(golden("mb-apc-get.json"), raw(g));
+        GoldenContract.check("mb-apc-get.json", raw(g));
 
         MvcResult v = mockMvc.perform(get("/api/v1/tenants/10002/api-principal-config")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(403, v.getResponse().getStatus(), raw(v));
-        assertEquals(golden("mb-apc-get-viewer.json"), raw(v));
+        GoldenContract.check("mb-apc-get-viewer.json", raw(v));
     }
 
     /** PUT 校验：非法 mode / signed_token 缺密钥 / 非法 JSON（details 为录制原文）。 */
@@ -697,17 +698,17 @@ class TenantMemberContractTest {
         MvcResult bm = mockMvc.perform(jsonBody(put("/api/v1/tenants/10002/api-principal-config"), owner,
                 "{\"mode\":\"bogus\"}")).andReturn();
         assertEquals(400, bm.getResponse().getStatus(), raw(bm));
-        assertEquals(golden("mb-apc-put-badmode.json"), raw(bm));
+        GoldenContract.check("mb-apc-put-badmode.json", raw(bm));
 
         MvcResult ns = mockMvc.perform(jsonBody(put("/api/v1/tenants/10002/api-principal-config"), owner,
                 "{\"mode\":\"signed_token\"}")).andReturn();
         assertEquals(400, ns.getResponse().getStatus(), raw(ns));
-        assertEquals(golden("mb-apc-put-signed-nosecret.json"), raw(ns));
+        GoldenContract.check("mb-apc-put-signed-nosecret.json", raw(ns));
 
         MvcResult bj = mockMvc.perform(jsonBody(put("/api/v1/tenants/10002/api-principal-config"), owner,
                 "not-json")).andReturn();
         assertEquals(400, bj.getResponse().getStatus(), raw(bj));
-        assertEquals(golden("mb-apc-put-badjson.json"), raw(bj));
+        GoldenContract.check("mb-apc-put-badjson.json", raw(bj));
     }
 
     /** *** 占位符=保留存量密钥；显式 null 同义；显式空白=清空 → signed_token 校验 400。 */
@@ -719,27 +720,27 @@ class TenantMemberContractTest {
                 "{\"mode\":\"signed_token\",\"hmacSecret\":\"mb-golden-hmac-secret-0123456789abcdef\"}"))
                 .andReturn();
         assertEquals(200, s.getResponse().getStatus(), raw(s));
-        assertEquals(golden("mb-apc-put-signed.json"), raw(s));
+        GoldenContract.check("mb-apc-put-signed.json", raw(s));
 
         MvcResult g = mockMvc.perform(get(putUrl).header("Authorization", owner)).andReturn();
         assertEquals(200, g.getResponse().getStatus(), raw(g));
-        assertEquals(golden("mb-apc-get-after.json"), raw(g));
+        GoldenContract.check("mb-apc-get-after.json", raw(g));
 
         MvcResult p = mockMvc.perform(jsonBody(put(putUrl), owner,
                 "{\"mode\":\"signed_token\",\"hmacSecret\":\"***\"}")).andReturn();
         assertEquals(200, p.getResponse().getStatus(), raw(p));
-        assertEquals(golden("mb-apc-put-placeholder.json"), raw(p));
+        GoldenContract.check("mb-apc-put-placeholder.json", raw(p));
 
         // 显式 null：视为未提供 → 保留存量
         MvcResult n = mockMvc.perform(jsonBody(put(putUrl), owner,
                 "{\"mode\":\"signed_token\",\"hmacSecret\":null}")).andReturn();
         assertEquals(200, n.getResponse().getStatus(), raw(n));
-        assertEquals(golden("mb-apc-put-null-secret.json"), raw(n));
+        GoldenContract.check("mb-apc-put-null-secret.json", raw(n));
 
         MvcResult c = mockMvc.perform(jsonBody(put(putUrl), owner,
                 "{\"mode\":\"signed_token\",\"hmacSecret\":\"   \"}")).andReturn();
         assertEquals(400, c.getResponse().getStatus(), raw(c));
-        assertEquals(golden("mb-apc-put-clear-secret.json"), raw(c));
+        GoldenContract.check("mb-apc-put-clear-secret.json", raw(c));
     }
 
     /** test-token：HS256 签发 / TTL 边界 / external_user_id 校验（details=AppError 双前缀）。 */
@@ -756,47 +757,47 @@ class TenantMemberContractTest {
         MvcResult t = mockMvc.perform(jsonBody(post(postUrl), owner,
                 "{\"externalUserId\":\"ext-user-1\"}")).andReturn();
         assertEquals(200, t.getResponse().getStatus(), raw(t));
-        assertEquals(mask(golden("mb-test-token.json")), mask(raw(t)));
+        GoldenContract.check("mb-test-token.json", TenantMemberContractTest::mask, raw(t));
 
         MvcResult mx = mockMvc.perform(jsonBody(post(postUrl), owner,
                 "{\"externalUserId\":\"ext-user-2\",\"expiresInSeconds\":3600}")).andReturn();
         assertEquals(200, mx.getResponse().getStatus(), raw(mx));
-        assertEquals(mask(golden("mb-test-token-ttl-max.json")), mask(raw(mx)));
+        GoldenContract.check("mb-test-token-ttl-max.json", TenantMemberContractTest::mask, raw(mx));
 
         MvcResult df = mockMvc.perform(jsonBody(post(postUrl), owner,
                 "{\"externalUserId\":\"ext-user-3\",\"expiresInSeconds\":0}")).andReturn();
         assertEquals(200, df.getResponse().getStatus(), raw(df));
-        assertEquals(mask(golden("mb-test-token-ttl-default.json")), mask(raw(df)));
+        GoldenContract.check("mb-test-token-ttl-default.json", TenantMemberContractTest::mask, raw(df));
 
         MvcResult ov = mockMvc.perform(jsonBody(post(postUrl), owner,
                 "{\"externalUserId\":\"ext-user-4\",\"expiresInSeconds\":3601}")).andReturn();
         assertEquals(400, ov.getResponse().getStatus(), raw(ov));
-        assertEquals(golden("mb-test-token-ttl-over.json"), raw(ov));
+        GoldenContract.check("mb-test-token-ttl-over.json", raw(ov));
 
         MvcResult em = mockMvc.perform(jsonBody(post(postUrl), owner, "{\"externalUserId\":\"\"}")).andReturn();
         assertEquals(400, em.getResponse().getStatus(), raw(em));
-        assertEquals(golden("mb-test-token-empty.json"), raw(em));
+        GoldenContract.check("mb-test-token-empty.json", raw(em));
 
         String longId = "a".repeat(129);
         MvcResult ln = mockMvc.perform(jsonBody(post(postUrl), owner,
                 "{\"externalUserId\":\"" + longId + "\"}")).andReturn();
         assertEquals(400, ln.getResponse().getStatus(), raw(ln));
-        assertEquals(golden("mb-test-token-long.json"), raw(ln));
+        GoldenContract.check("mb-test-token-long.json", raw(ln));
 
         MvcResult ct = mockMvc.perform(jsonBody(post(postUrl), owner,
                 "{\"externalUserId\":\"bad\\u0007id\"}")).andReturn();
         assertEquals(400, ct.getResponse().getStatus(), raw(ct));
-        assertEquals(golden("mb-test-token-ctrl.json"), raw(ct));
+        GoldenContract.check("mb-test-token-ctrl.json", raw(ct));
 
         // 切回 tenant 模式（密钥保留）→ 非 signed_token 拒签发
         MvcResult tn = mockMvc.perform(jsonBody(put(putUrl), owner, "{\"mode\":\"tenant\"}")).andReturn();
         assertEquals(200, tn.getResponse().getStatus(), raw(tn));
-        assertEquals(golden("mb-apc-put-tenant.json"), raw(tn));
+        GoldenContract.check("mb-apc-put-tenant.json", raw(tn));
 
         MvcResult ns = mockMvc.perform(jsonBody(post(postUrl), owner,
                 "{\"externalUserId\":\"ext-user-5\"}")).andReturn();
         assertEquals(400, ns.getResponse().getStatus(), raw(ns));
-        assertEquals(golden("mb-test-token-not-signed.json"), raw(ns));
+        GoldenContract.check("mb-test-token-not-signed.json", raw(ns));
     }
 
     // ════════════════ 辅助 ════════════════
@@ -852,18 +853,7 @@ class TenantMemberContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /**
      * 两侧同掩码：UUID / 时间戳 / 邀请 id / JWT / invite_url / expires_at_unix。

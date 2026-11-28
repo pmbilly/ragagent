@@ -212,7 +212,7 @@ class SessionStreamControllerTest {
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().businessCode())
                             .isEqualTo(SessionCode.RESOURCE_MODE_INVALID.code());
-                    assertThat(e.appError().code()).isEqualTo(1000);
+                    assertThat(e.appError().code()).isEqualTo(1001018093);
                 });
     }
 

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.ragagent.TestSchema;
 import com.ragagent.agent.fixtures.ContractJson;
 import com.ragagent.agentmanagement.service.CustomAgentService;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.framework.tenant.TenantContext;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -361,9 +362,7 @@ class AgentContractTest {
             throws Exception {
         MvcResult r = mockMvc.perform(req).andReturn();
         assertEquals(status, r.getResponse().getStatus(), goldenName + " 状态码不符: " + raw(r));
-        String actual = raw(r);
-        String golden = golden(goldenName);
-        assertEquals(mask(golden), mask(actual), goldenName);
+        GoldenContract.check(goldenName, AgentContractTest::mask, raw(r));
         return r;
     }
 
@@ -418,16 +417,5 @@ class AgentContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 }

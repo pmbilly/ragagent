@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "file size must be between 1 byte and 50MB",
-  "data": null
-}
+{"code":1001018089,"data":null,"message":"file size must be between 1 byte and 50MB"}

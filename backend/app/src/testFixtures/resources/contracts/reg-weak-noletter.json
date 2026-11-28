@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "password must be 8-32 characters and contain at least one letter and one number",
-  "data": null
-}
+{"code":1001003014,"data":null,"message":"password must be 8-32 characters and contain at least one letter and one number"}

@@ -1,9 +1,1 @@
-{
-  "code": 0,
-  "message": "ok",
-  "data": {
-    "items": [],
-    "hasMore": false,
-    "total": 7
-  }
-}
+{"code":0,"data":{"hasMore":false,"items":[],"total":7},"message":"ok"}

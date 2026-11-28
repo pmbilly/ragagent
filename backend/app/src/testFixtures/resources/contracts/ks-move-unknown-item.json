@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "Knowledge item 11111111-2222-3333-4444-999999999999 not found",
-  "data": null
-}
+{"code":1001010085,"data":null,"message":"Knowledge item <uuid> not found"}

@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "Invalid refresh token request",
-  "data": "field 'refreshToken' is required"
-}
+{"code":1001003036,"data":"field 'refreshToken' is required","message":"Invalid refresh token request"}

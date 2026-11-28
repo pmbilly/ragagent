@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "signed_token mode is required",
-  "data": null
-}
+{"code":1001003062,"data":null,"message":"signed_token mode is required"}

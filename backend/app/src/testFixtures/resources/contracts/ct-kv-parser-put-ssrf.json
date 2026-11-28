@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "mineru_endpoint failed SSRF validation: SSRF validation failed: hostname 127.0.0.1 is restricted",
-  "data": null
-}
+{"code":1001002041,"data":null,"message":"mineru_endpoint failed SSRF validation: SSRF validation failed: hostname 127.0.0.1 is restricted"}

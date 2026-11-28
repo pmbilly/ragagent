@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "workspace id must be a positive integer",
-  "data": null
-}
+{"code":1001004062,"data":null,"message":"workspace id must be a positive integer"}

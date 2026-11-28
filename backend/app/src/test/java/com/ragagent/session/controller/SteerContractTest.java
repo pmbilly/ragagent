@@ -15,6 +15,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.llm.api.ResponseType;
 import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
@@ -132,7 +133,7 @@ class SteerContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/steer")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-list-empty.json"), raw(r));
+        GoldenContract.check("st-list-empty.json", raw(r));
     }
 
     @Test
@@ -140,7 +141,7 @@ class SteerContractTest {
         MvcResult r = perform(delete("/api/v1/sessions/" + sid + "/steer/"
                 + "eee00001-0000-0000-0000-000000000001").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-delete-gone.json"), raw(r));
+        GoldenContract.check("st-delete-gone.json", raw(r));
     }
 
     @Test
@@ -148,7 +149,7 @@ class SteerContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"第一问\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-post-new-run.json"), raw(r));
+        GoldenContract.check("st-post-new-run.json", raw(r));
     }
 
     @Test
@@ -157,7 +158,7 @@ class SteerContractTest {
                 + "eee00001-0000-0000-0000-000000000001/inject")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-promote-new-run.json"), raw(r));
+        GoldenContract.check("st-promote-new-run.json", raw(r));
     }
 
     // ════════ golden：校验错误 ════════
@@ -167,7 +168,7 @@ class SteerContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"), "{}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-post-empty.json"), raw(r));
+        GoldenContract.check("st-post-empty.json", raw(r));
     }
 
     @Test
@@ -175,7 +176,7 @@ class SteerContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"), "{\"query\":\"\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-post-empty-query.json"), raw(r));
+        GoldenContract.check("st-post-empty-query.json", raw(r));
     }
 
     @Test
@@ -183,7 +184,7 @@ class SteerContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-post-bad-json.json"), raw(r));
+        GoldenContract.check("st-post-bad-json.json", raw(r));
     }
 
     @Test
@@ -191,7 +192,7 @@ class SteerContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"x\",\"delivery\":\"bogus\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-post-bad-delivery.json"), raw(r));
+        GoldenContract.check("st-post-bad-delivery.json", raw(r));
     }
 
     @Test
@@ -199,7 +200,7 @@ class SteerContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + UNKNOWN_ID + "/steer"),
                 "{\"query\":\"x\"}").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-post-unknown-session.json"), raw(r));
+        GoldenContract.check("st-post-unknown-session.json", raw(r));
     }
 
     @Test
@@ -211,7 +212,7 @@ class SteerContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"" + query + "\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("st-post-too-long.json"), raw(r));
+        GoldenContract.check("st-post-too-long.json", raw(r));
     }
 
     // ════════ 排队路径（直种 live run；引擎接线后补 e2e） ════════
@@ -341,16 +342,5 @@ class SteerContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 }

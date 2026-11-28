@@ -1,5 +1,1 @@
-{
-  "code": 1002,
-  "message": "Cannot delete built-in agent",
-  "data": null
-}
+{"code":1001013010,"data":null,"message":"Cannot delete built-in agent"}

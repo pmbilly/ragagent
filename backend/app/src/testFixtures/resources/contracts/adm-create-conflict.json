@@ -1,5 +1,1 @@
-{
-  "code": 1005,
-  "message": "email and username refer to conflicting existing identities",
-  "data": null
-}
+{"code":1001003047,"data":null,"message":"email and username refer to conflicting existing identities"}

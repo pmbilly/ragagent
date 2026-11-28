@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "expires_in_seconds must be between 1 and 3600",
-  "data": null
-}
+{"code":1001003063,"data":null,"message":"expires_in_seconds must be between 1 and 3600"}

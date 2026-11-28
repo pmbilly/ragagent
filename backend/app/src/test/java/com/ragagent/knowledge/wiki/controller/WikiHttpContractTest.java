@@ -219,7 +219,7 @@ class WikiHttpContractTest {
         String body = body(perform(get("/api/v1/knowledgebase/" + KB_FOREIGN + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)));
 
-        assertTrue(body.startsWith("{\"code\":1002,\"message\":\""),   // 统一外壳
+        assertTrue(body.startsWith("{\"code\":1001010005,\"message\":\""),   // 统一外壳
                 "跨空间拒绝必须是统一错误体：" + body);
         assertTrue(body.endsWith("\"data\":null}"), body);   // 外壳尾部
         assertTrue(body.contains("Permission denied to access this knowledge base"), body);
@@ -233,7 +233,7 @@ class WikiHttpContractTest {
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(404, r.getResponse().getStatus(), body(r));
-        assertTrue(body(r).contains("\"code\":1003"), body(r));
+        assertTrue(body(r).contains("\"code\":1001010002"), body(r));
         assertTrue(body(r).contains("knowledge base not found"), body(r));
     }
 
@@ -286,7 +286,7 @@ class WikiHttpContractTest {
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1000,\"message\":\"Wiki feature is not enabled for this knowledge base\",\"data\":null}", body(r));   // 统一外壳
+        assertEquals("{\"code\":1001011027,\"message\":\"Wiki feature is not enabled for this knowledge base\",\"data\":null}", body(r));   // 统一外壳
     }
 
     // ══════════════════════════════ 页面 CRUD ══════════════════════════════
@@ -363,7 +363,7 @@ class WikiHttpContractTest {
                 .contentType("application/json")
                 .content("{\"slug\":\"x\",\"pageType\":\"bogus\"}"));
         assertEquals(400, bad.getResponse().getStatus(), body(bad));
-        assertEquals("{\"code\":1000,\"message\":\"Invalid page_type: bogus\",\"data\":null}", body(bad));
+        assertEquals("{\"code\":1001011001,\"message\":\"Invalid page_type: bogus\",\"data\":null}", body(bad));
 
         MvcResult empty = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)
@@ -380,7 +380,7 @@ class WikiHttpContractTest {
                 .contentType("application/json"));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1000,\"message\":\"Invalid request body: EOF\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011016,\"message\":\"Invalid request body: EOF\",\"data\":null}", body(r));
     }
 
     /** GetPage 走 catch-all slug：多段 slug（{@code entity/acme}）必须原样解析。 */
@@ -401,7 +401,7 @@ class WikiHttpContractTest {
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(404, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1003,\"message\":\"Wiki page not found\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011004,\"message\":\"Wiki page not found\",\"data\":null}", body(r));
     }
 
     /**
@@ -452,7 +452,7 @@ class WikiHttpContractTest {
                 .content("{\"status\":\"bogus\"}"));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1000,\"message\":\"Invalid status: bogus\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011002,\"message\":\"Invalid status: bogus\",\"data\":null}", body(r));
     }
 
     @Test
@@ -510,7 +510,7 @@ class WikiHttpContractTest {
                     .param("version", bad)
                     .header("Authorization", "Bearer " + token));
             assertEquals(400, r.getResponse().getStatus(), body(r));
-            assertEquals("{\"code\":1000,\"message\":\"Invalid version\",\"data\":null}", body(r));
+            assertEquals("{\"code\":1001011006,\"message\":\"Invalid version\",\"data\":null}", body(r));
         }
     }
 
@@ -520,7 +520,7 @@ class WikiHttpContractTest {
         MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/nope")
                 .header("Authorization", "Bearer " + token));
         assertEquals(404, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1003,\"message\":\"Wiki page not found\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011004,\"message\":\"Wiki page not found\",\"data\":null}", body(r));
     }
 
     /** Revert 到当前版本 → <b>400</b>（不是 500），文案为固定的哨兵错误。 */
@@ -535,7 +535,7 @@ class WikiHttpContractTest {
                 .content("{\"slug\":\"entity/acme\",\"version\":1}"));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1000,\"message\":\"cannot revert to the current version\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011009,\"message\":\"cannot revert to the current version\",\"data\":null}", body(r));
     }
 
     @Test
@@ -565,7 +565,7 @@ class WikiHttpContractTest {
                 .content("{}"));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-                assertEquals("{\"code\":1000,\"message\":\"Invalid request body: field 'slug' is required\\nfield 'version' is required\",\"data\":null}", body(r));   // 统一外壳
+                assertEquals("{\"code\":1001011016,\"message\":\"Invalid request body: field 'slug' is required\\nfield 'version' is required\",\"data\":null}", body(r));   // 统一外壳
     }
 
     // ══════════════════════════════ 移动 / 文件夹 ══════════════════════════════
@@ -579,7 +579,7 @@ class WikiHttpContractTest {
                 .content("{}"));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1000,\"message\":\"Invalid request body: field 'slug' is required\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011016,\"message\":\"Invalid request body: field 'slug' is required\",\"data\":null}", body(r));
     }
 
     @Test
@@ -590,7 +590,7 @@ class WikiHttpContractTest {
                 .contentType("application/json")
                 .content("{\"slug\":\"nope\"}"));
         assertEquals(404, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1003,\"message\":\"wiki page not found\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011013,\"message\":\"wiki page not found\",\"data\":null}", body(r));
     }
 
     /** 移动页面会重算缓存的 category_path（folder_id 是唯一真相来源）。 */
@@ -623,7 +623,7 @@ class WikiHttpContractTest {
                 .contentType("application/json")
                 .content("{\"parentId\":\"\",\"name\":\"AI\"}"));
         assertEquals(409, dup.getResponse().getStatus(), body(dup));
-        assertEquals("{\"code\":1005,\"message\":\"wiki folder name conflict\",\"data\":null}", body(dup));
+        assertEquals("{\"code\":1001011014,\"message\":\"wiki folder name conflict\",\"data\":null}", body(dup));
 
         // 改名
         MvcResult renamed = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + folderId)
@@ -642,7 +642,7 @@ class WikiHttpContractTest {
         MvcResult missing = perform(delete("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/nope")
                 .header("Authorization", "Bearer " + token));
         assertEquals(404, missing.getResponse().getStatus(), body(missing));
-        assertEquals("{\"code\":1003,\"message\":\"wiki folder not found\",\"data\":null}", body(missing));
+        assertEquals("{\"code\":1001011012,\"message\":\"wiki folder not found\",\"data\":null}", body(missing));
     }
 
     /** 非空（含子文件夹）的文件夹不可删 → 409，文案为固定哨兵值。 */
@@ -655,7 +655,7 @@ class WikiHttpContractTest {
         MvcResult r = perform(delete("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + parent)
                 .header("Authorization", "Bearer " + token));
         assertEquals(409, r.getResponse().getStatus(), body(r));
-        assertEquals("{\"code\":1005,\"message\":\"wiki folder is not empty\",\"data\":null}", body(r));
+        assertEquals("{\"code\":1001011015,\"message\":\"wiki folder is not empty\",\"data\":null}", body(r));
     }
 
     /**
@@ -710,13 +710,13 @@ class WikiHttpContractTest {
     /** GetGraph 的参数校验分支逐一钉桩（400 文案逐字固定）。 */
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', value = {
-            "bad mode       | mode=top  | {\"code\":1000,\"message\":\"mode must be 'overview' or 'ego'\",\"data\":null}",
-            "ego w/o center | mode=ego  | {\"code\":1000,\"message\":\"center is required when mode=ego\",\"data\":null}",
-            "depth zero     | depth=0   | {\"code\":1000,\"message\":\"depth must be a positive integer\",\"data\":null}",
-            "depth negative | depth=-2  | {\"code\":1000,\"message\":\"depth must be a positive integer\",\"data\":null}",
-            "depth not int  | depth=abc | {\"code\":1000,\"message\":\"depth must be a positive integer\",\"data\":null}",
-            "limit zero     | limit=0   | {\"code\":1000,\"message\":\"limit must be a positive integer\",\"data\":null}",
-            "limit not int  | limit=x   | {\"code\":1000,\"message\":\"limit must be a positive integer\",\"data\":null}",
+            "bad mode       | mode=top  | {\"code\":1001011020,\"message\":\"mode must be 'overview' or 'ego'\",\"data\":null}",
+            "ego w/o center | mode=ego  | {\"code\":1001011021,\"message\":\"center is required when mode=ego\",\"data\":null}",
+            "depth zero     | depth=0   | {\"code\":1001011022,\"message\":\"depth must be a positive integer\",\"data\":null}",
+            "depth negative | depth=-2  | {\"code\":1001011022,\"message\":\"depth must be a positive integer\",\"data\":null}",
+            "depth not int  | depth=abc | {\"code\":1001011022,\"message\":\"depth must be a positive integer\",\"data\":null}",
+            "limit zero     | limit=0   | {\"code\":1001011023,\"message\":\"limit must be a positive integer\",\"data\":null}",
+            "limit not int  | limit=x   | {\"code\":1001011023,\"message\":\"limit must be a positive integer\",\"data\":null}",
     })
     void graphRejectsBadParams(String name, String query, String expected) throws Exception {
         String token = loginOwner();
@@ -785,7 +785,7 @@ class WikiHttpContractTest {
         MvcResult missing = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/search")
                 .header("Authorization", "Bearer " + token));
         assertEquals(400, missing.getResponse().getStatus(), body(missing));
-        assertEquals("{\"code\":1000,\"message\":\"Search query 'q' is required\",\"data\":null}", body(missing));
+        assertEquals("{\"code\":1001011024,\"message\":\"Search query 'q' is required\",\"data\":null}", body(missing));
 
         MvcResult hit = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/search?q=Acme")
                 .header("Authorization", "Bearer " + token));
@@ -846,7 +846,7 @@ class WikiHttpContractTest {
                 .contentType("application/json")
                 .content("{\"status\":\"nope\"}"));
         assertEquals(400, bad.getResponse().getStatus(), body(bad));
-        assertEquals("{\"code\":1000,\"message\":\"Invalid status. Must be pending, ignored, or resolved\",\"data\":null}", body(bad));
+        assertEquals("{\"code\":1001011019,\"message\":\"Invalid status. Must be pending, ignored, or resolved\",\"data\":null}", body(bad));
 
         // 缺 required 字段时的 400 文案：字段级校验错误，不带类型名前缀
         MvcResult missing = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
@@ -854,7 +854,7 @@ class WikiHttpContractTest {
                 .contentType("application/json")
                 .content("{}"));
         assertEquals(400, missing.getResponse().getStatus(), body(missing));
-        assertEquals("{\"code\":1000,\"message\":\"Invalid request body: field 'status' is required\",\"data\":null}", body(missing));
+        assertEquals("{\"code\":1001011016,\"message\":\"Invalid request body: field 'status' is required\",\"data\":null}", body(missing));
 
         MvcResult ok = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
                 .header("Authorization", "Bearer " + token)

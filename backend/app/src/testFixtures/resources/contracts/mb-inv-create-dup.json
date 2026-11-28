@@ -1,5 +1,1 @@
-{
-  "code": 1005,
-  "message": "a pending invitation for this user already exists",
-  "data": null
-}
+{"code":1001002005,"data":null,"message":"a pending invitation for this user already exists"}

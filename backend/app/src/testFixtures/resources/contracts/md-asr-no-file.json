@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "audio file is required",
-  "data": null
-}
+{"code":1001006024,"data":null,"message":"audio file is required"}

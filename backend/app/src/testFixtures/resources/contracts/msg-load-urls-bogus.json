@@ -1,5 +1,1 @@
-{
-  "code": 1000,
-  "message": "invalid resource_urls value \"bogus\": expected \"handle\" or \"public\"",
-  "data": null
-}
+{"code":1001018093,"data":null,"message":"invalid resource_urls value \"bogus\": expected \"handle\" or \"public\""}

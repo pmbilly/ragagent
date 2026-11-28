@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "token is required",
-  "data": "field 'token' is required"
-}
+{"code":1001002029,"data":"field 'token' is required","message":"token is required"}

@@ -16,6 +16,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -129,7 +130,7 @@ class AttachmentContractTest {
                 .contains("\"fileName\":\"note.txt\"")
                 .contains("\"fileSize\":48")
                 .doesNotContain("\"success\"");  // 裸资源：无信封
-        assertEquals(mask(golden("att-upload.json")), mask(body));
+        GoldenContract.check("att-upload.json", AttachmentContractTest::mask, body);
     }
 
     @Test
@@ -137,7 +138,7 @@ class AttachmentContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/attachments"), "{}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("att-upload-no-file.json"), raw(r));
+        GoldenContract.check("att-upload-no-file.json", raw(r));
     }
 
     @Test
@@ -146,7 +147,7 @@ class AttachmentContractTest {
                 .file(new MockMultipartFile("file", "note.txt", "text/plain", TXT_CONTENT))
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("att-upload-unknown-session.json"), raw(r));
+        GoldenContract.check("att-upload-unknown-session.json", raw(r));
     }
 
     @Test
@@ -156,7 +157,7 @@ class AttachmentContractTest {
                         new byte[] { 'x' }))
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("att-upload-unsupported.json"), raw(r));
+        GoldenContract.check("att-upload-unsupported.json", raw(r));
     }
 
     @Test
@@ -165,7 +166,7 @@ class AttachmentContractTest {
                 .file(new MockMultipartFile("file", "empty.txt", "text/plain", new byte[0]))
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("att-upload-empty.json"), raw(r));
+        GoldenContract.check("att-upload-empty.json", raw(r));
     }
 
     // ════════ 列表 / 详情 / 终态 ════════
@@ -201,11 +202,11 @@ class AttachmentContractTest {
                 .contains("\"imageRefs\":null")
                 .contains("\"tokenCount\":11")
                 .contains("\"chunkCount\":1");
-        assertEquals(mask(golden("att-get.json")), mask(body));
+        GoldenContract.check("att-get.json", AttachmentContractTest::mask, body);
 
         MvcResult list = perform(get("/api/v1/sessions/" + sid + "/attachments")
                 .header("Authorization", bearer));
-        assertEquals(mask(golden("att-list.json")), mask(raw(list)));
+        GoldenContract.check("att-list.json", AttachmentContractTest::mask, raw(list));
     }
 
     @Test
@@ -213,7 +214,7 @@ class AttachmentContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/attachments/" + UNKNOWN_ID)
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("att-get-404.json"), raw(r));
+        GoldenContract.check("att-get-404.json", raw(r));
     }
 
     @Test
@@ -221,7 +222,7 @@ class AttachmentContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + UNKNOWN_ID + "/attachments")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("att-list-404.json"), raw(r));
+        GoldenContract.check("att-list-404.json", raw(r));
     }
 
     // ════════ 预览 / 删除 ════════
@@ -254,7 +255,7 @@ class AttachmentContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/attachments/" + UNKNOWN_ID
                 + "/preview").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("att-preview-404.json"), raw(r));
+        GoldenContract.check("att-preview-404.json", raw(r));
     }
 
     @Test
@@ -271,7 +272,7 @@ class AttachmentContractTest {
 
         MvcResult list = perform(get("/api/v1/sessions/" + sid + "/attachments")
                 .header("Authorization", bearer));
-        assertEquals(golden("att-list-after-delete.json"), mask(raw(list)));
+        GoldenContract.check("att-list-after-delete.json", AttachmentContractTest::mask, raw(list));
 
         // 再删：幂等 204
         MvcResult again = perform(delete("/api/v1/sessions/" + sid + "/attachments/" + attId)
@@ -315,18 +316,7 @@ class AttachmentContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 掩码真实时间戳（expires/created/updated/started/ready 两侧都动态）。 */
     private static String mask(String s) {

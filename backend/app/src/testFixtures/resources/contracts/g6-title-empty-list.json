@@ -1,5 +1,1 @@
-{
-  "code": 1007,
-  "message": "no KnowledgeQA model available for title generation",
-  "data": null
-}
+{"code":1001018030,"data":null,"message":"no KnowledgeQA model available for title generation"}

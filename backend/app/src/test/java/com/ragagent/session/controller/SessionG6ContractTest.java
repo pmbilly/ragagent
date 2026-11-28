@@ -14,6 +14,7 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
+import com.ragagent.fixtures.GoldenContract;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -144,7 +145,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("g6-artifacts-list.json")), mask(raw(r)));
+        GoldenContract.check("g6-artifacts-list.json", SessionG6ContractTest::mask, raw(r));
     }
 
     @Test
@@ -152,7 +153,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + UNKNOWN_ID + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-artifacts-session-404.json"), raw(r));
+        GoldenContract.check("g6-artifacts-session-404.json", raw(r));
     }
 
     @Test
@@ -160,7 +161,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1 + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(mask(golden("g6-artifacts-msg.json")), mask(raw(r)));
+        GoldenContract.check("g6-artifacts-msg.json", SessionG6ContractTest::mask, raw(r));
     }
 
     /** user 消息无产物 → 空数组（make 的 []，不是 null）。 */
@@ -169,7 +170,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + U1 + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-artifacts-msg-empty.json"), raw(r));
+        GoldenContract.check("g6-artifacts-msg-empty.json", raw(r));
     }
 
     @Test
@@ -177,7 +178,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + UNKNOWN_ID
                 + "/artifacts").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-artifacts-msg-404.json"), raw(r));
+        GoldenContract.check("g6-artifacts-msg-404.json", raw(r));
     }
 
     // ════════════════ 产物下载 ════════════════
@@ -188,7 +189,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/artifacts/0/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-dl-noaccess.json"), raw(r));
+        GoldenContract.check("g6-dl-noaccess.json", raw(r));
     }
 
     @Test
@@ -196,7 +197,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/artifacts/5/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-dl-range.json"), raw(r));
+        GoldenContract.check("g6-dl-range.json", raw(r));
     }
 
     @Test
@@ -204,7 +205,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1
                 + "/artifacts/abc/download").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-dl-bad-index.json"), raw(r));
+        GoldenContract.check("g6-dl-bad-index.json", raw(r));
     }
 
     @Test
@@ -212,7 +213,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + UNKNOWN_ID
                 + "/artifacts/0/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-dl-msg-404.json"), raw(r));
+        GoldenContract.check("g6-dl-msg-404.json", raw(r));
     }
 
     @Test
@@ -220,7 +221,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(get("/api/v1/sessions/" + UNKNOWN_ID + "/messages/" + A1
                 + "/artifacts/0/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-dl-session-404.json"), raw(r));
+        GoldenContract.check("g6-dl-session-404.json", raw(r));
     }
 
     // ════════════════ generate_title ════════════════
@@ -232,7 +233,7 @@ class SessionG6ContractTest {
                 "{\"messages\":[{\"role\":\"user\",\"content\":\"第一问\",\"is_completed\":true}]}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-title-existing.json"), raw(r));
+        GoldenContract.check("g6-title-existing.json", raw(r));
     }
 
     /** messages 非空但无 user 角色 → 500 "no user message found"。 */
@@ -242,7 +243,7 @@ class SessionG6ContractTest {
                 "{\"messages\":[{\"role\":\"assistant\",\"content\":\"答\",\"is_completed\":true}]}")
                 .header("Authorization", bearer));
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-title-no-user.json"), raw(r));
+        GoldenContract.check("g6-title-no-user.json", raw(r));
     }
 
     /**
@@ -254,7 +255,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/generate_title"),
                 "{\"messages\":[]}").header("Authorization", bearer));
         assertEquals(500, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-title-empty-list.json"), raw(r));
+        GoldenContract.check("g6-title-empty-list.json", raw(r));
     }
 
     @Test
@@ -262,7 +263,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(post("/api/v1/sessions/" + sid + "/generate_title")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-title-no-body.json"), raw(r));
+        GoldenContract.check("g6-title-no-body.json", raw(r));
     }
 
     @Test
@@ -270,7 +271,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/generate_title"),
                 "not-json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-title-bad-json.json"), raw(r));
+        GoldenContract.check("g6-title-bad-json.json", raw(r));
     }
 
     @Test
@@ -279,7 +280,7 @@ class SessionG6ContractTest {
                 "{\"messages\":[{\"role\":\"user\",\"content\":\"第一问\"}]}")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-title-404.json"), raw(r));
+        GoldenContract.check("g6-title-404.json", raw(r));
     }
 
     // ════════════════ stop ════════════════
@@ -306,7 +307,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/stop"),
                 "{\"messageId\":\"" + UNKNOWN_ID + "\"}").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-stop-unknown-msg.json"), raw(r));
+        GoldenContract.check("g6-stop-unknown-msg.json", raw(r));
     }
 
     /** 会话不可见：GetMessage 在前 → 404 "Message not found"（纯字符串信封）。 */
@@ -315,7 +316,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + UNKNOWN_ID + "/stop"),
                 "{\"messageId\":\"" + A1 + "\"}").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-stop-unknown-session.json"), raw(r));
+        GoldenContract.check("g6-stop-unknown-session.json", raw(r));
     }
 
     @Test
@@ -323,7 +324,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(post("/api/v1/sessions/" + sid + "/stop")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-stop-no-body.json"), raw(r));
+        GoldenContract.check("g6-stop-no-body.json", raw(r));
     }
 
     @Test
@@ -331,7 +332,7 @@ class SessionG6ContractTest {
         MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/stop"),
                 "{\"messageId\":\"\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
-        assertEquals(golden("g6-stop-empty-msgid.json"), raw(r));
+        GoldenContract.check("g6-stop-empty-msgid.json", raw(r));
     }
 
     // ════════════════ 工具 ════════════════
@@ -363,18 +364,7 @@ class SessionG6ContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper GOLDEN_SEMANTIC_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String golden(String name) throws Exception {
-        // PR4 语义比较：键序/HTML 转义归一后返回（非 JSON 文本原样），断言侧不变
-        var resource = new org.springframework.core.io.ClassPathResource("contracts/" + name);
-        if (!resource.exists()) {
-            resource = new org.springframework.core.io.ClassPathResource("contracts/" + name + ".json");
-        }
-        String text = new String(resource.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        return ContractJson.semantic(GOLDEN_SEMANTIC_MAPPER, text);
-    }
 
     /** 两侧同掩码：UUID 值 + 真实时间戳。 */
     private static String mask(String s) {

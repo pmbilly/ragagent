@@ -255,11 +255,11 @@ class ChunkEditServiceTest {
         Chunk c = chunk(DOC, "body");
         Chunk image = chunk(DOC, "ocr text", "image_ocr");
 
-        // 纯空白 → chunk content cannot be empty（500 面，业务码带原对外码 1007）
+        // 纯空白 → chunk content cannot be empty（500 面，业务码直接对外）
         assertThatThrownBy(() -> service.updateDocumentChunk(c.getId(), "   \n\t ", null, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(500);
-                    assertThat(e.appError().code()).isEqualTo(1007);
+                    assertThat(e.appError().code()).isEqualTo(1001010191);
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.CHUNK_CONTENT_EMPTY.code());
                 });
@@ -457,11 +457,11 @@ class ChunkEditServiceTest {
         knowledge(DOC, KB);
         Chunk c = chunk(DOC, "body");
 
-        // 未知 revision → 400（业务码 legacy 1000，文案 record not found）
+        // 未知 revision → 400（业务码直接对外，文案 record not found）
         assertThatThrownBy(() -> service.revertDocumentChunk(c.getId(), 9, null))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().httpCode()).isEqualTo(400);
-                    assertThat(e.appError().code()).isEqualTo(1000);
+                    assertThat(e.appError().code()).isEqualTo(1001010156);
                     assertThat(e.appError().businessCode())
                             .isEqualTo(KnowledgeCode.RECORD_NOT_FOUND_BAD_REQUEST.code());
                 });

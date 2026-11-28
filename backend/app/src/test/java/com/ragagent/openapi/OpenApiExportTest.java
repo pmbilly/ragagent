@@ -3,6 +3,7 @@ package com.ragagent.openapi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import com.ragagent.fixtures.GoldenContract;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ class OpenApiExportTest {
         Files.createDirectories(TARGET.getParent());
         Files.writeString(TARGET, actual);
 
-        if (Boolean.getBoolean("contract.refresh") || !Files.exists(SNAPSHOT)) {
+        if (GoldenContract.REFRESH || !Files.exists(SNAPSHOT)) {
             Files.createDirectories(SNAPSHOT.getParent());
             Files.writeString(SNAPSHOT, actual);
         }

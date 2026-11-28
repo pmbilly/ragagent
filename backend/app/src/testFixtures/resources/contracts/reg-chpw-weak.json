@@ -1,5 +1,1 @@
-{
-  "code": 1010,
-  "message": "Password policy violation",
-  "data": "password_policy"
-}
+{"code":1001003032,"data":"password_policy","message":"Password policy violation"}
