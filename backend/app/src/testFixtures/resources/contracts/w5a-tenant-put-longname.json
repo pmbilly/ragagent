@@ -1,1 +1,1 @@
-{"code":1001002073,"data":"field 'name' is above the maximum","message":"Invalid request data"}
+{"code":1001001011,"data":"name: size must be between 0 and 128","message":"Invalid request parameters"}

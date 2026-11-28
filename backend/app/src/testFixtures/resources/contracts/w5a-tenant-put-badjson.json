@@ -1,1 +1,1 @@
-{"code":1001002073,"data":"field 'name' must be a string, got number","message":"Invalid request data"}
+{"code":1001001011,"data":"name: type mismatch","message":"Invalid request parameters"}

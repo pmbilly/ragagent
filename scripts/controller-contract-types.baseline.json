@@ -122,26 +122,6 @@
       "maps": 0,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::deleteTenant/1": {
-      "route": "DELETE /api/v1/tenants/{id}",
-      "requestBody": null,
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::getTenant/1": {
-      "route": "GET /api/v1/tenants/{id}",
-      "requestBody": null,
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::getTenantKV/2": {
       "route": "GET /api/v1/tenants/kv/{key}",
       "requestBody": null,
@@ -166,17 +146,6 @@
       "returnType": "Map<String,Object>",
       "kinds": [],
       "maps": 2,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::updateTenant/2": {
-      "route": "PUT /api/v1/tenants/{id}",
-      "requestBody": "String",
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn",
-        "rawBody"
-      ],
-      "maps": 0,
       "wp": "WP3"
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::updateTenantKV/2": {

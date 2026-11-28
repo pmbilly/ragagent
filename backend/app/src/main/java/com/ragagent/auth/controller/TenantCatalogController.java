@@ -5,7 +5,9 @@ import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.apikey.service.ApiKeyAdminAdapter;
 import com.ragagent.auth.dto.CreateTenantRequest;
 import com.ragagent.auth.dto.TenantCreateRespVo;
+import com.ragagent.auth.dto.TenantResponse;
 import com.ragagent.auth.dto.TenantRowView;
+import com.ragagent.auth.dto.UpdateTenantRequest;
 import com.ragagent.auth.service.TenantMemberService;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.auth.service.UserService;
@@ -130,18 +132,19 @@ public class TenantCatalogController {
     }
 
     @GetMapping("/api/v1/tenants/{id}")
-    public Object getTenant(@PathVariable("id") String id) {
+    public TenantResponse getTenant(@PathVariable("id") String id) {
         return managementService.getTenant(id);
     }
 
     @PutMapping("/api/v1/tenants/{id}")
-    public Object updateTenant(@PathVariable("id") String id,
-                                            @RequestBody(required = false) String rawBody) {
-        return managementService.updateTenant(id, rawBody);
+    public ResponseEntity<TenantResponse> updateTenant(@PathVariable("id") String id,
+                                            @RequestBody(required = false) @Valid UpdateTenantRequest request) {
+        return ResponseEntity.ok(managementService.updateTenant(id, request));
     }
 
     @DeleteMapping("/api/v1/tenants/{id}")
-    public Object deleteTenant(@PathVariable("id") String id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public ResponseEntity<Void> deleteTenant(@PathVariable("id") String id) {
         return managementService.deleteTenant(id);
     }
 
