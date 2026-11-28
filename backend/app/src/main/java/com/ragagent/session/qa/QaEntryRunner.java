@@ -51,14 +51,26 @@ public final class QaEntryRunner {
 
     /** knowledge-chat 的同步预备段（校验在调用线程）。 */
     public PreparedQa prepareKnowledgeQA(String rawSessionId, String rawBody, String resourceUrls) {
-        CreateKnowledgeQARequest request = QaRequestBinder.bindQaRequest(rawBody);
+        return prepareKnowledgeQA(rawSessionId, QaRequestBinder.bindQaRequest(rawBody), resourceUrls);
+    }
+
+    /** 已绑定的请求版本（HTTP 控制器走这条，embed 透传仍用 String 版本）。 */
+    public PreparedQa prepareKnowledgeQA(String rawSessionId, CreateKnowledgeQARequest request,
+            String resourceUrls) {
+        QaRequestBinder.requireQuery(request);
         ParsedRequest parsed = qaRequestParser.parseQARequest(rawSessionId, request, resourceUrls, "KnowledgeQA", agentResolver, currentTenant());
         return new PreparedQa(parsed.reqCtx(), QaMode.NORMAL, !request.disableTitle);
     }
 
     /** agent-chat 的同步预备段（含 agent 模式判定）。 */
     public PreparedQa prepareAgentQA(String rawSessionId, String rawBody, String resourceUrls) {
-        CreateKnowledgeQARequest request = QaRequestBinder.bindQaRequest(rawBody);
+        return prepareAgentQA(rawSessionId, QaRequestBinder.bindQaRequest(rawBody), resourceUrls);
+    }
+
+    /** 已绑定的请求版本（HTTP 控制器走这条，embed 透传仍用 String 版本）。 */
+    public PreparedQa prepareAgentQA(String rawSessionId, CreateKnowledgeQARequest request,
+            String resourceUrls) {
+        QaRequestBinder.requireQuery(request);
         ParsedRequest parsed = qaRequestParser.parseQARequest(rawSessionId, request, resourceUrls, "AgentQA", agentResolver, currentTenant());
         QaRequestContext reqCtx = parsed.reqCtx();
 

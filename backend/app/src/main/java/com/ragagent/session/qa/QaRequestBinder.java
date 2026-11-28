@@ -30,17 +30,26 @@ public final class QaRequestBinder {
             JsonMappers.lenient();
     public static CreateKnowledgeQARequest bindQaRequest(String rawBody) {
         CreateKnowledgeQARequest r = parseOrBindError(rawBody, CreateKnowledgeQARequest.class);
-        if (r.query == null || r.query.isEmpty()) {
-            throw BizException.of(SessionCode.QA_FIELD_REQUIRED, 400, "query");
-        }
+        requireQuery(r);
         return r;
     }
     public static SearchKnowledgeRequest bindSearchRequest(String rawBody) {
         SearchKnowledgeRequest r = parseOrBindError(rawBody, SearchKnowledgeRequest.class);
-        if (r.query == null || r.query.isEmpty()) {
+        requireQuery(r);
+        return r;
+    }
+
+    /** 已绑定的请求仍需 query 非空（与 bind 版同一错误码/文案）。 */
+    public static void requireQuery(CreateKnowledgeQARequest r) {
+        if (r == null || r.query == null || r.query.isEmpty()) {
             throw BizException.of(SessionCode.QA_FIELD_REQUIRED, 400, "query");
         }
-        return r;
+    }
+
+    public static void requireQuery(SearchKnowledgeRequest r) {
+        if (r == null || r.query == null || r.query.isEmpty()) {
+            throw BizException.of(SessionCode.QA_FIELD_REQUIRED, 400, "query");
+        }
     }
     static <T> T parseOrBindError(String rawBody, Class<T> type) {
         // 空 body 用 Jackson 标准消息；其余错误留给下面的解析

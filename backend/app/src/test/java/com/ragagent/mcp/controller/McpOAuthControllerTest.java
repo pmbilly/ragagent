@@ -17,8 +17,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.CodeCache;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.approval.Decision;
 import com.ragagent.mcp.approval.ToolApprovalException;
 import com.ragagent.mcp.approval.ToolApprovalGate;
@@ -37,6 +40,7 @@ import com.ragagent.mcp.service.McpServiceManagement;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
@@ -56,6 +60,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
  * 等价于 gate 未装配的分支。</p>
  */
 class McpOAuthControllerTest {
+
+    @BeforeAll
+    static void registerCodes() {
+        // standalone MockMvc 不经 Spring 装配：错误渲染前必须显式注册码表
+        CodeCache.register(McpCode.class, McpCode.values());
+        CodeCache.register(FrameworkCode.class, FrameworkCode.values());
+    }
 
     private static final long TENANT_ID = 7L;
     private static final String SERVICE_ID = "svc-1";
@@ -92,7 +103,7 @@ class McpOAuthControllerTest {
         // 用 doXxx().when(...) 而不是 when(...)：when(...) 会真的调用 mock 方法，
         // 若该方法已被"抛异常"的桩命中，桩注册本身就会抛。
         // 另：宽匹配的桩先注册，具体桩后注册才能覆盖它（Mockito 后注册者优先）。
-        doThrow(BizException.of(com.ragagent.mcp.api.McpCode.SERVICE_NOT_FOUND, 404))
+        doThrow(BizException.of(McpCode.SERVICE_NOT_FOUND, 404))
                 .when(svc).getMCPServiceById(anyLong(), anyString());
         doReturn(service).when(svc).getMCPServiceById(TENANT_ID, SERVICE_ID);
 

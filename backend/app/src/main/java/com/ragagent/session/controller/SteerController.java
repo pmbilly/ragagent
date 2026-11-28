@@ -1,10 +1,8 @@
 package com.ragagent.session.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.MentionedItem;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.llm.api.ResponseType;
@@ -14,6 +12,7 @@ import com.ragagent.modelruntime.stream.StreamManager;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
+import com.ragagent.session.dto.SteerMessageRequest;
 import com.ragagent.session.support.SessionNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.ArrayList;
@@ -51,7 +50,6 @@ public class SteerController {
 
     private static final Logger log = LoggerFactory.getLogger(SteerController.class);
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
     static final String DELIVERY_INJECT = "inject";
     static final String DELIVERY_AFTER = "after";
     static final String DATA_CONSUMED = "consumed";
@@ -72,12 +70,14 @@ public class SteerController {
     @PostMapping("/api/v1/sessions/{sessionId}/steer")
     public ResponseEntity<Map<String, Object>> steerMessage(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) String rawBody) {
+            @RequestBody(required = false) SteerMessageRequest req) {
         String sid = LogSanitizer.sanitize(sessionId);
         if (sid.isEmpty()) {
             throw BizException.of(SessionCode.SESSION_ID_INVALID, 400);
         }
-        SteerMessageRequest req = bindBody(rawBody);
+        if (req == null) {
+            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
+        }
         // ⚠️ 顺序有语义：required 校验先于 trim——空串/缺失落绑定校验原文，
         // 只有纯空白才走到 handler 里的 "query must not be empty"
         if (req.query() == null || req.query().isEmpty()) {
@@ -459,28 +459,6 @@ throw BizException.of(SessionCode.STEER_DELIVERY_INVALID, 400, raw == null ? "" 
         } catch (IllegalArgumentException e) {
             return false;
         }
-    }
-
-    private SteerMessageRequest bindBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        try {
-            return MAPPER.readValue(rawBody, SteerMessageRequest.class);
-        } catch (Exception e) {
-            log.warn("Failed to parse steer request body", e);
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-    }
-
-    /** 请求体键名＝Java 字段名（camelCase）。 */
-    private record SteerMessageRequest(
-            String expectedAssistantMessageId,
-            String steerId,
-            String query,
-            List<MentionedItem> mentionedItems,
-            String channel,
-            String delivery) {
     }
 
     private static BizException toInternal(RuntimeException e) {

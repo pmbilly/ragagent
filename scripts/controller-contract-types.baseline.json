@@ -870,46 +870,6 @@
       "maps": 0,
       "wp": "WP5"
     },
-    "backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java::agentQA/4": {
-      "route": "POST /api/v1/agent-chat/{sessionId}",
-      "requestBody": "String",
-      "returnType": "SseEmitter",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java::knowledgeQA/4": {
-      "route": "POST /api/v1/knowledge-chat/{sessionId}",
-      "requestBody": "String",
-      "returnType": "SseEmitter",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java::searchKnowledge/1": {
-      "route": "POST /api/v1/knowledge-search",
-      "requestBody": "String",
-      "returnType": "List<SearchResult>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::bindBody/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "SteerMessageRequest",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
     "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::deleteSteerMessage/3": {
       "route": "DELETE /api/v1/sessions/{id}/steer/{steerId}",
       "requestBody": null,
@@ -992,11 +952,10 @@
     },
     "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::steerMessage/2": {
       "route": "POST /api/v1/sessions/{sessionId}/steer",
-      "requestBody": "String",
+      "requestBody": "SteerMessageRequest",
       "returnType": "ResponseEntity<Map<String,Object>>",
       "kinds": [
-        "fixedMapReturn",
-        "rawBody"
+        "fixedMapReturn"
       ],
       "maps": 3,
       "wp": "WP7"

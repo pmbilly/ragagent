@@ -1,6 +1,8 @@
 package com.ragagent.session.controller;
 
+import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
@@ -9,6 +11,7 @@ import com.ragagent.framework.web.EmitterSseSink;
 import com.ragagent.framework.web.SseEndpoints;
 import com.ragagent.llm.api.SearchResult;
 import com.ragagent.session.api.SessionCode;
+import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import com.ragagent.session.dto.QaRequests.SearchKnowledgeRequest;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;
@@ -88,12 +91,13 @@ public class KnowledgeQaController {
 
     @PostMapping("/api/v1/knowledge-chat/{sessionId}")
     public SseEmitter knowledgeQA(@PathVariable("sessionId") String rawSessionId,
-            @RequestBody(required = false) String rawBody,
+            @RequestBody(required = false) CreateKnowledgeQARequest request,
             @RequestParam(value = Mode.QUERY_PARAM, required = false) String resourceUrls,
             HttpServletResponse response) {
         SseEmitter emitter = SseEndpoints.newStream();
         EmitterSseSink sink = new EmitterSseSink(emitter, response);
-        QaEntryRunner.PreparedQa prepared = qaEntryRunner.prepareKnowledgeQA(rawSessionId, rawBody, resourceUrls);
+        QaEntryRunner.PreparedQa prepared = qaEntryRunner.prepareKnowledgeQA(
+                rawSessionId, requireQaBody(request), resourceUrls);
         // 身份快照在请求线程捕获（AuthFilter 已 set）——虚线程没有 ThreadLocal；
         // 执行期租户读取（chat-history 索引/工具租户/webSearch 配额）依赖完整身份。
         TenantContextSnapshot identity =
@@ -116,12 +120,13 @@ public class KnowledgeQaController {
 
     @PostMapping("/api/v1/agent-chat/{sessionId}")
     public SseEmitter agentQA(@PathVariable("sessionId") String rawSessionId,
-            @RequestBody(required = false) String rawBody,
+            @RequestBody(required = false) CreateKnowledgeQARequest request,
             @RequestParam(value = Mode.QUERY_PARAM, required = false) String resourceUrls,
             HttpServletResponse response) {
         SseEmitter emitter = SseEndpoints.newStream();
         EmitterSseSink sink = new EmitterSseSink(emitter, response);
-        QaEntryRunner.PreparedQa prepared = qaEntryRunner.prepareAgentQA(rawSessionId, rawBody, resourceUrls);
+        QaEntryRunner.PreparedQa prepared = qaEntryRunner.prepareAgentQA(
+                rawSessionId, requireQaBody(request), resourceUrls);
         TenantContextSnapshot identity =
                 TenantContextSnapshot.capture();
         Thread.ofVirtual().name("qa-agent-sse").start(() ->
@@ -140,12 +145,12 @@ public class KnowledgeQaController {
     }
 
     @PostMapping("/api/v1/knowledge-search")
-    public List<SearchResult> searchKnowledge(@RequestBody(required = false) String rawBody) {
-        SearchKnowledgeRequest request = QaRequestBinder.bindSearchRequest(rawBody);
-        if (request.query.isEmpty()) {
-            // 空 query 已被绑定校验拦截，此分支仅兜底
-            throw BizException.of(SessionCode.QA_QUERY_REQUIRED, 400);
+    public List<SearchResult> searchKnowledge(
+            @RequestBody(required = false) SearchKnowledgeRequest request) {
+        if (request == null) {
+            throw new BizException(AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400));
         }
+        QaRequestBinder.requireQuery(request);
 
         // 合并单个 knowledge_base_id 进 knowledge_base_ids
         List<String> knowledgeBaseIds = new ArrayList<>(request.knowledgeBaseIds());
@@ -178,6 +183,14 @@ public class KnowledgeQaController {
     }
 
     // ── 请求体绑定（绑定错误文案逐字对齐） ───────────────────────────────
+
+    /** 空 body 语义与旧绑定一致（1001001012）。 */
+    private static CreateKnowledgeQARequest requireQaBody(CreateKnowledgeQARequest request) {
+        if (request == null) {
+            throw new BizException(AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400));
+        }
+        return request;
+    }
 
     // 曾有的 errorEventText（剥 BizException 取 appError().message()）已删除：
     // 其前提被线上 A/B 推翻（W5γ5.12），现统一走 BizException.wireText，理由见上面的调用点注释。
