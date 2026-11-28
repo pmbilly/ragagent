@@ -64,8 +64,8 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-redis</artifactId>
     </dependency>
-    <!-- spring-data-redis 把 lettuce 标成 optional：Gradle 会传递、Maven 不会。
-         缺了它就没有 RedisConnectionFactory ⇒ StringRedisTemplate 不装配（实测起服即失败）。 -->
+    <!-- spring-data-redis 把 lettuce 标为 optional：Maven 不传递 optional ⇒ 显式声明，
+         否则没有 RedisConnectionFactory，StringRedisTemplate 不装配。 -->
     <dependency>
       <groupId>io.lettuce</groupId>
       <artifactId>lettuce-core</artifactId>
@@ -188,7 +188,7 @@
       <scope>provided</scope>
     </dependency>
 
-    <!-- 跨模块测试夹具：Gradle 的 testFixtures(project(...)) 在 Maven 侧等价于 test-jar -->
+    <!-- 跨模块测试夹具：test-jar -->
     <dependency>
       <groupId>com.ragagent</groupId>
       <artifactId>framework</artifactId>
@@ -296,7 +296,7 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <!-- 与 Gradle 同口径：单测试 JVM 2g（多个 @SpringBootTest 上下文各自驻留）。
+          <!-- 单测试 JVM 2g（多个 @SpringBootTest 上下文各自驻留）。
                时区钉死 Asia/Shanghai：线格式断言里的时间戳就是 +08:00，CI runner 是 UTC。 -->
           <argLine>@{argLine} -Xmx2g -Duser.timezone=Asia/Shanghai</argLine>
           <!-- 契约夹具按「模块相对 + 仓库根」两候选读文件路径 ⇒ 工作目录钉仓库根 -->

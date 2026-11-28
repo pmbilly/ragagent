@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   根构建：版本单一来源 + Boot BOM + 插件版本统一。
-
-  与 Gradle 时代的对应关系：
-    gradle/libs.versions.toml        → 本文件 <properties>
-    build-logic 的 java-conventions  → compiler 配置（release 21 / -parameters / UTF-8）
-    build-logic 的 test-conventions  → surefire 配置（JUnit Platform / 动态 agent 加载）
-    allprojects { repositories }     → 仓库声明（镜像走 ~/.m2/settings.xml，不写进 pom）
+  仓库与镜像走 ~/.m2/settings.xml，不写进 pom；子模块只继承、不重复定版。
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -55,7 +50,7 @@
     <qcloud-cos.version>5.6.227</qcloud-cos.version>
     <volcengine-tos.version>2.9.19</volcengine-tos.version>
     <springdoc.version>2.8.17</springdoc.version>
-    <!-- springdoc 传递到 2.2.55；BOM 不管这一项，显式对齐 Gradle 实测值 -->
+    <!-- Boot BOM 不管理 springdoc；显式定版，避免最近优先取到传递链上的旧版 -->
     <swagger-annotations.version>2.2.55</swagger-annotations.version>
     <jakarta-servlet.version>6.0.0</jakarta-servlet.version>
 
@@ -114,7 +109,7 @@
         <version>${project.version}</version>
       </dependency>
 
-      <!-- 带显式版本者（原 libs.versions.toml 的 libraries 段） -->
+      <!-- Boot BOM 不管理的第三方库：显式定版 -->
       <dependency>
         <groupId>com.baomidou</groupId>
         <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
@@ -151,7 +146,7 @@
         <artifactId>javax.annotation-api</artifactId>
         <version>${javax-annotation.version}</version>
       </dependency>
-      <!-- neo4j / sqlite 亦归 Boot BOM（Gradle 实测：6.1.0 / 3.53.2.1） -->
+      <!-- 架构测试（ArchUnit） -->
       <dependency>
         <groupId>com.tngtech.archunit</groupId>
         <artifactId>archunit</artifactId>
@@ -207,15 +202,15 @@
         <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
         <version>${springdoc.version}</version>
       </dependency>
-      <!-- BOM 不管 swagger 注解；显式钉 Gradle 实测值，避免 Maven 的「最近优先」退化到旧版 -->
+      <!-- BOM 不管 swagger 注解；显式定版，避免「最近优先」退化到旧版 -->
       <dependency>
         <groupId>io.swagger.core.v3</groupId>
         <artifactId>swagger-annotations-jakarta</artifactId>
         <version>${swagger-annotations.version}</version>
       </dependency>
 
-      <!-- Guava 的 jre / android 是**版本后缀**两种变体：Maven 的「最近优先」会选到 android，
-           而 Gradle 取 jre。android 变体缺部分 JRE 类，运行期会 NoClassDefFoundError -->
+      <!-- Guava 的 jre/android 是版本后缀两种变体：Maven 最近优先会选到 android，
+           android 缺部分 JRE 类，运行期 NoClassDefFoundError -->
       <dependency>
         <groupId>com.google.guava</groupId>
         <artifactId>guava</artifactId>
@@ -265,9 +260,7 @@
             <!-- @{...} 是 surefire 的**晚绑定**语法（${...} 在配置期就被解析，jacoco 的
                  prepare-agent 后置设置就读不到）⇒ -Pcoverage 时 -javaagent 才能挂上 -->
             <argLine>@{argLine}</argLine>
-            <!-- 与 Gradle 的 maxParallelForks 同口径：按测试类分派到 2 个 JVM。
-                 Gradle 侧按核数自适应（根 cores/4、domains/boot cores/2），Maven 无内建核数属性，
-                 取固定的 2：本机接近、CI（4 核 × 2g fork）也不会 OOM。 -->
+            <!-- 按测试类分派到 2 个 JVM：固定 2 兼顾本机与 CI（4 核 × 2g fork 不 OOM）。 -->
             <forkCount>2</forkCount>
             <reuseForks>true</reuseForks>
             <!-- 测试沙箱：DOCREADER_ADDR 一律置空，避免继承 shell 里 source 过的 dev-env.sh -->
@@ -303,8 +296,7 @@
               <additionalOption>-quiet</additionalOption>
               <additionalOption>-Xmaxerrs</additionalOption>
               <additionalOption>10000</additionalOption>
-              <!-- 比 Gradle 侧更严一档：Gradle 的 javadoc 只告警不阻断，而 build.gradle.kts 的注释
-                   本就宣称「构建期就红」。接入时实测全仓 0 条 reference warning，故收紧为阻断。 -->
+              <!-- 引用漂移必须阻断：全仓 0 条 reference warning，故开 -Werror。 -->
               <additionalOption>-Werror</additionalOption>
             </additionalOptions>
           </configuration>
@@ -374,8 +366,8 @@
           <version>${protobuf-maven-plugin.version}</version>
         </plugin>
 
-        <!-- testFixtures 源集：Gradle 有 `java-test-fixtures`，Maven 没有 ⇒ 挂进 test 源集，
-             再用 test-jar 产出 -tests.jar 供跨模块消费（同模块测试直接可见，无循环依赖） -->
+        <!-- Maven 无 test-fixtures 源集 ⇒ 挂进 test 源集，再用 test-jar 产出 -tests.jar
+             供跨模块消费（同模块测试直接可见，无循环依赖） -->
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>build-helper-maven-plugin</artifactId>
@@ -449,7 +441,7 @@
     </pluginManagement>
 
     <plugins>
-      <!-- 格式检查：ratchet 从 seed 起只检查后续触碰的文件（与 Gradle 的 spotless 同口径）。
+      <!-- 格式检查：ratchet 从 seed 起只检查后续触碰的文件。
            根模块无 java 源码 ⇒ 自动跳过；子模块继承本配置。 -->
       <!-- 嵌套深度硬门（蓝图 3.11）：validate 阶段拦截，零抑制——超标先拆，不加例外。
            configLocation 经 multiModuleProjectDirectory 指根 config/，子模块继承生效。 -->
@@ -508,9 +500,7 @@
   </build>
 
   <profiles>
-    <!-- 覆盖率：默认**不插桩**（jacoco agent 让全量闸门慢约 25%），显式 `-Pcoverage` 才采集。
-         Gradle 侧有 doFirst 防呆（忘了加 -Pcoverage 直接报错）；Maven 没有等价拦截，
-         不加 profile 时既不插桩也不出报告 —— 该差异已登记在方案 §3.3。 -->
+    <!-- 覆盖率默认不插桩（jacoco agent 让全量闸门慢约 25%）；-Pcoverage 才采集并出报告。 -->
     <profile>
       <id>coverage</id>
       <build>

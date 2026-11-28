@@ -62,7 +62,7 @@
       <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
     </dependency>
 
-    <!-- EmbeddedRedis 等平台测试基座（Gradle: testFixtures(project(":platform"))） -->
+    <!-- EmbeddedRedis 等平台测试基座（跨模块 test-jar 夹具） -->
     <dependency>
       <groupId>com.ragagent</groupId>
       <artifactId>framework</artifactId>

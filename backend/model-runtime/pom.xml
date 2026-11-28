@@ -52,7 +52,7 @@
       <artifactId>slf4j-api</artifactId>
     </dependency>
 
-    <!-- EmbeddedRedis（Gradle: testFixtures(project(":platform"))） -->
+    <!-- EmbeddedRedis（跨模块 test-jar 夹具） -->
     <dependency>
       <groupId>com.ragagent</groupId>
       <artifactId>framework</artifactId>
