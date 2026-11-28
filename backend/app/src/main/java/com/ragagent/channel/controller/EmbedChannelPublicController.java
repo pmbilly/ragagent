@@ -143,7 +143,7 @@ public class EmbedChannelPublicController {
 
     /** 公开分块读取（白名单校验 + 404/403 分支）。 */
     @GetMapping("/api/v1/embed/{channelId}/chunks/{chunkId}")
-    public ResponseEntity<?> chunk(@PathVariable("chunkId") String chunkId) {
+    public ResponseEntity<ChunkRowView> chunk(@PathVariable("chunkId") String chunkId) {
         var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
         String cid = LogSanitizer.sanitize(chunkId);
         if (cid.isEmpty()) {

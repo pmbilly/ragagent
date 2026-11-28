@@ -1,5 +1,6 @@
 package com.ragagent.channel.api;
 
+import com.ragagent.channel.dto.EmbedSuggestionResult;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -16,7 +17,7 @@ import java.util.List;
  * <p><b>投影归属</b>：实体 → 视图的映射吃实体，故留在**会话域**（{@code session/api/EmbedSessionAdapter}）；
  * 本类只是可写数据持有者（与 {@code contract.knowledge.ChunkView} 同款）。</p>
  */
-public class MessageSuggestionView {
+public class MessageSuggestionView implements EmbedSuggestionResult {
 
     private String id;
     private Long tenantId;

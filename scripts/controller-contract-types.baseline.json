@@ -166,16 +166,6 @@
       "maps": 2,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPublicController.java::chunk/1": {
-      "route": "GET /api/v1/embed/{channelId}/chunks/{chunkId}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::mcpStatus/2": {
       "route": "GET /api/v1/embed/{channelId}/sessions/{sessionId}/mcp-services/{svcId}/oauth/status",
       "requestBody": null,
@@ -184,36 +174,6 @@
         "wildcardReturn"
       ],
       "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::suggestionsEnsure/3": {
-      "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/messages/{messageId}/suggestions",
-      "requestBody": "EmbedEnsureSuggestionsRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::suggestionsGet/2": {
-      "route": "GET /api/v1/embed/{channelId}/sessions/{sessionId}/messages/{messageId}/suggestions",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::suppressedIfChannelOff/0": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 1,
       "wp": "WP6"
     },
     "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::listAll/0": {

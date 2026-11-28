@@ -12,6 +12,8 @@ import com.ragagent.channel.dto.EmbedEnsureSuggestionsRequest;
 import com.ragagent.channel.dto.EmbedEventRequest;
 import com.ragagent.channel.dto.EmbedStopSessionRequest;
 import com.ragagent.channel.dto.EmbedSuggestionEventRequest;
+import com.ragagent.channel.dto.EmbedSuggestionResult;
+import com.ragagent.channel.dto.EmbedSuppressedSuggestionsResponse;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.error.BizException;
@@ -28,10 +30,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -154,13 +153,13 @@ public class EmbedInteractionController {
 
     /** 建议读取：channel 级 suppressed 分支优先于委托。 */
     @GetMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/messages/{messageId}/suggestions")
-    public ResponseEntity<?> suggestionsGet(
+    public ResponseEntity<EmbedSuggestionResult> suggestionsGet(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("messageId") String messageId) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        ResponseEntity<Object> suppressed = suppressedIfChannelOff();
+        EmbedSuppressedSuggestionsResponse suppressed = suppressedIfChannelOff();
         if (suppressed != null) {
-            return suppressed;
+            return ResponseEntity.ok(suppressed);
         }
         EmbedReply<MessageSuggestionView> reply = sessionPort.getSuggestions(
                 LogSanitizer.sanitize(sessionId), LogSanitizer.sanitize(messageId));
@@ -169,14 +168,14 @@ public class EmbedInteractionController {
 
     /** 建议生成（ensure 语义）。 */
     @PostMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/messages/{messageId}/suggestions")
-    public ResponseEntity<?> suggestionsEnsure(
+    public ResponseEntity<EmbedSuggestionResult> suggestionsEnsure(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("messageId") String messageId,
             @RequestBody(required = false) EmbedEnsureSuggestionsRequest request) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        ResponseEntity<Object> suppressed = suppressedIfChannelOff();
+        EmbedSuppressedSuggestionsResponse suppressed = suppressedIfChannelOff();
         if (suppressed != null) {
-            return suppressed;
+            return ResponseEntity.ok(suppressed);
         }
         EmbedReply<MessageSuggestionView> reply = sessionPort.ensureSuggestions(
                 LogSanitizer.sanitize(sessionId), LogSanitizer.sanitize(messageId),
@@ -344,14 +343,11 @@ public class EmbedInteractionController {
      * 与委托路径（{@code MessageSuggestionController} 返回裸 {@code MessageSuggestionSet}）同形，
      * 键名取该实体的字段名（不包 data/success 信封）。
      */
-    ResponseEntity<Object> suppressedIfChannelOff() {
+    EmbedSuppressedSuggestionsResponse suppressedIfChannelOff() {
         var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
         if (ch == null || !ch.isShowSuggestedQuestions()) {
-            Map<String, Object> data = new LinkedHashMap<>();
-            data.put("questions", new ArrayList<>());
-            data.put("status", "suppressed");
-            data.put("suppressionReason", "channel_disabled");
-            return ResponseEntity.ok(data);
+            return new EmbedSuppressedSuggestionsResponse(
+                    List.of(), "suppressed", "channel_disabled");
         }
         return null;
     }
