@@ -6,7 +6,9 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.initialization.api.InitializationCode;
+import com.ragagent.initialization.dto.EmbeddingTestResponse;
 import com.ragagent.initialization.dto.FabriTextRequest;
+import com.ragagent.initialization.dto.ModelAvailabilityResponse;
 import com.ragagent.initialization.dto.ModelTestRequest;
 import com.ragagent.initialization.dto.TextRelationRequest;
 import com.ragagent.initialization.service.InitializationConfigService;
@@ -72,25 +74,25 @@ public class InitializationController {
     }
 
     @PostMapping("/api/v1/initialization/remote/check")
-    public ResponseEntity<Object> remoteCheck(@RequestBody(required = false) ModelTestRequest request) {
+    public ResponseEntity<ModelAvailabilityResponse> remoteCheck(@RequestBody(required = false) ModelTestRequest request) {
         requireTestBody(request);
         return ResponseEntity.ok(modelTest.remoteCheck(request));
     }
 
     @PostMapping("/api/v1/initialization/embedding/test")
-    public ResponseEntity<Object> embeddingTest(@RequestBody(required = false) ModelTestRequest request) {
+    public ResponseEntity<EmbeddingTestResponse> embeddingTest(@RequestBody(required = false) ModelTestRequest request) {
         requireTestBody(request);
         return ResponseEntity.ok(modelTest.embeddingTest(request));
     }
 
     @PostMapping("/api/v1/initialization/rerank/check")
-    public ResponseEntity<Object> rerankCheck(@RequestBody(required = false) ModelTestRequest request) {
+    public ResponseEntity<ModelAvailabilityResponse> rerankCheck(@RequestBody(required = false) ModelTestRequest request) {
         requireTestBody(request);
         return ResponseEntity.ok(modelTest.rerankCheck(request));
     }
 
     @PostMapping("/api/v1/initialization/asr/check")
-    public ResponseEntity<Object> asrCheck(@RequestBody(required = false) ModelTestRequest request) {
+    public ResponseEntity<ModelAvailabilityResponse> asrCheck(@RequestBody(required = false) ModelTestRequest request) {
         requireTestBody(request);
         return ResponseEntity.ok(modelTest.asrCheck(request));
     }

@@ -13,7 +13,7 @@
 | `:model-runtime` | `embedding`、`llm`、`modelcontext`、`modelruntime`、`rerank` | 25 | 236 | 0 |
 | `:retrieval-engine` | `retrieval` | 17 | 143 | 0 |
 | `:agent-engine` | `agent`、`agentengine` | 11 | 127 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 310 | 2120 | 60 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 310 | 2122 | 60 |
 
 ## 18 个业务域（domains）
 
@@ -28,7 +28,7 @@
 | `customer` | `com.ragagent.customer` | 24 | 1 |
 | `datasource` | `com.ragagent.datasource` | 160 | 2 |
 | `favorite` | `com.ragagent.favorite` | 20 | 1 |
-| `initialization` | `com.ragagent.initialization` | 16 | 1 |
+| `initialization` | `com.ragagent.initialization` | 18 | 1 |
 | `knowledge` | `com.ragagent.knowledge` | 567 | 12 |
 | `mcp` | `com.ragagent.mcp` | 179 | 5 |
 | `memory` | `com.ragagent.memory` | 115 | 1 |

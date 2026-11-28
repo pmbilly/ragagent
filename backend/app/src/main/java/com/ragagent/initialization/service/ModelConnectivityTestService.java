@@ -10,6 +10,8 @@ import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.storage.config.UploadLimits;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.initialization.api.InitializationCode;
+import com.ragagent.initialization.dto.EmbeddingTestResponse;
+import com.ragagent.initialization.dto.ModelAvailabilityResponse;
 import com.ragagent.initialization.dto.ModelTestRequest;
 import com.ragagent.initialization.dto.ModelViews;
 import com.ragagent.knowledge.api.DocReaderParsePort;
@@ -62,7 +64,7 @@ public final class ModelConnectivityTestService {
     // ── 模型连通性测试段 ──
 
     /** POST /initialization/remote/check——chat 模块最小化连通性调用。 */
-    public Object remoteCheck(ModelTestRequest req) {
+    public ModelAvailabilityResponse remoteCheck(ModelTestRequest req) {
         req = fillSecretsFromStoredModel(req);
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
             throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
@@ -97,7 +99,7 @@ public final class ModelConnectivityTestService {
     }
 
     /** POST /initialization/embedding/test——embed 一次 "hello" 并回报维度。 */
-    public Object embeddingTest(ModelTestRequest r) {
+    public EmbeddingTestResponse embeddingTest(ModelTestRequest r) {
         r = fillSecretsFromStoredModel(r);
         String source = r.source();
         if (source.isEmpty()) {
@@ -110,11 +112,8 @@ public final class ModelConnectivityTestService {
         if ("aliyun".equalsIgnoreCase(r.provider())) {
             String lower = r.modelName().toLowerCase(Locale.ROOT);
             if (lower.contains("vision") || lower.contains("multimodal")) {
-                ObjectNode data = MAPPER.createObjectNode();
-                data.put("available", false);
-                data.put("dimension", 0);
-                data.put("message", "阿里云多模态 Embedding 模型暂不支持，请使用纯文本 Embedding 模型（如 text-embedding-v4）");
-                return data;
+                return new EmbeddingTestResponse(false, 0,
+                        "阿里云多模态 Embedding 模型暂不支持，请使用纯文本 Embedding 模型（如 text-embedding-v4）");
             }
         }
         ModelView model = buildTestModel(r, "Embedding", "remote");
@@ -135,7 +134,7 @@ public final class ModelConnectivityTestService {
     }
 
     /** POST /initialization/rerank/check——rerank 一次 ["ping"]/["pong"]。 */
-    public Object rerankCheck(ModelTestRequest req) {
+    public ModelAvailabilityResponse rerankCheck(ModelTestRequest req) {
         req = fillSecretsFromStoredModel(req);
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
             throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
@@ -165,7 +164,7 @@ public final class ModelConnectivityTestService {
     }
 
     /** POST /initialization/asr/check——发一段静默 WAV 验证 transcription 端点。 */
-    public Object asrCheck(ModelTestRequest req) {
+    public ModelAvailabilityResponse asrCheck(ModelTestRequest req) {
         req = fillSecretsFromStoredModel(req);
         if (req.modelName().isEmpty() || req.baseUrl().isEmpty()) {
             throw BizException.of(InitializationCode.MODEL_NAME_BASE_URL_REQUIRED, 400);
@@ -185,10 +184,7 @@ public final class ModelConnectivityTestService {
                 message = "ASR连接成功，转写结果: " + result.text();
             }
         } catch (AsrTranscriber.AsrCreateException e) {
-            ObjectNode data = MAPPER.createObjectNode();
-            data.put("available", false);
-            data.put("message", "创建ASR实例失败: " + e.getMessage());
-            return data;
+            return new ModelAvailabilityResponse(false, "创建ASR实例失败: " + e.getMessage());
         } catch (AsrTranscriber.AsrTranscribeException e) {
             // 上游只要返回错误就是**不可用**：曾经把未命中白名单的错误当“端点可达”报成功，
             // 于是 400「Model not exist.」被显示成“连接成功”，实际解析必然失败。
@@ -465,19 +461,12 @@ public final class ModelConnectivityTestService {
         }
     }
 
-    static ObjectNode okAvailability(boolean available, String message) {
-        ObjectNode data = MAPPER.createObjectNode();
-        data.put("available", available);
-        data.put("message", message);
-        return data;
+    static ModelAvailabilityResponse okAvailability(boolean available, String message) {
+        return new ModelAvailabilityResponse(available, message);
     }
 
-    static ObjectNode embeddingResult(boolean available, String message, int dimension) {
-        ObjectNode data = MAPPER.createObjectNode();
-        data.put("available", available);
-        data.put("dimension", dimension);
-        data.put("message", message);
-        return data;
+    static EmbeddingTestResponse embeddingResult(boolean available, String message, int dimension) {
+        return new EmbeddingTestResponse(available, dimension, message);
     }
 
     /** 时间保持原 offset 输出（JSON 反序列化来的时间不改时区）。 */
