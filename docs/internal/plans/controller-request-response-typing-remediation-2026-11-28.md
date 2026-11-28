@@ -535,6 +535,17 @@ public ResponseEntity<?> update(...) {
 4. Controller 局部异常处理器：改 typed error VO 或移入全局处理器；
 5. 真正的动态载荷：登记例外，不用 `?`。
 
+### WP8 已评估例外（保留弱类型，不硬造联合类型）
+
+| 端点 | 形状 | 理由 |
+|---|---|---|
+| `GET /mcp-services/{id}/oauth/status` | attempt 查询 `{authorized,state}` / token 状态对象 | 由可选 query 参数决定；两形状无共同字段 |
+| `GET /embed/.../mcp-services/{svcId}/oauth/status` | 同上（经 `McpApprovalPort.authorizationStatus`） | 端口直接透传 mcp 的状态对象 |
+| `GET/POST /mcp-services/{id}/metadata` | `McpMetadata` 或 JSON `null` | 从未同步时是字面 null，Java 类型无法同时表达 null 与对象 |
+| `GET/PUT /tenants/kv/{key}` | 7 类配置对象 / `null` | 形状由 key 决定，且包含动态 JSONB 段 |
+
+以上 8 项在守卫台账中保留，后续若形成稳定联合契约再迁移。
+
 ---
 
 ### WP9：全局错误出口收口
