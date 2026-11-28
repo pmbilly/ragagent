@@ -4,10 +4,16 @@ import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.model.dto.OllamaDownloadResponse;
 import com.ragagent.model.dto.OllamaModelDownloadRequest;
 import com.ragagent.model.dto.OllamaModelsCheckRequest;
+import com.ragagent.model.dto.OllamaModelsCheckResponse;
+import com.ragagent.model.dto.OllamaModelsResponse;
+import com.ragagent.model.dto.OllamaStatusResponse;
+import com.ragagent.model.dto.OllamaTaskResponse;
 import com.ragagent.model.service.OllamaManageService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,36 +41,36 @@ public class ModelOllamaController {
     }
 
     @GetMapping("/status")
-    public ResponseEntity<Object> ollamaStatus() {
+    public ResponseEntity<OllamaStatusResponse> ollamaStatus() {
         return ResponseEntity.ok(ollamaManage.ollamaStatus());
     }
 
     @GetMapping("/models")
-    public ResponseEntity<Object> ollamaModels() {
+    public ResponseEntity<OllamaModelsResponse> ollamaModels() {
         return ResponseEntity.ok(ollamaManage.ollamaModels());
     }
 
     @PostMapping("/models/check")
-    public ResponseEntity<Object> ollamaModelsCheck(
+    public ResponseEntity<OllamaModelsCheckResponse> ollamaModelsCheck(
             @RequestBody(required = false) OllamaModelsCheckRequest request) {
         requireBody(request);
         return ResponseEntity.ok(ollamaManage.ollamaModelsCheck(request));
     }
 
     @PostMapping("/models/download")
-    public ResponseEntity<Object> ollamaModelDownload(
+    public ResponseEntity<OllamaDownloadResponse> ollamaModelDownload(
             @RequestBody(required = false) OllamaModelDownloadRequest request) {
         requireBody(request);
         return ResponseEntity.ok(ollamaManage.ollamaModelDownload(request));
     }
 
     @GetMapping("/download/progress/{taskId}")
-    public ResponseEntity<Object> downloadProgress(@PathVariable("taskId") String taskId) {
+    public ResponseEntity<OllamaTaskResponse> downloadProgress(@PathVariable("taskId") String taskId) {
         return ResponseEntity.ok(ollamaManage.downloadProgress(taskId));
     }
 
     @GetMapping("/download/tasks")
-    public ResponseEntity<Object> downloadTasksList() {
+    public ResponseEntity<List<OllamaTaskResponse>> downloadTasksList() {
         return ResponseEntity.ok(ollamaManage.downloadTasksList());
     }
 

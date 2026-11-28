@@ -1,18 +1,21 @@
 package com.ragagent.model.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.config.AppEnvLookup;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.web.JsonBodies;
 import com.ragagent.llm.api.OllamaAdminPort;
 import com.ragagent.llm.api.OllamaModelInfo;
 import com.ragagent.model.api.ModelCode;
+import com.ragagent.model.dto.OllamaDownloadResponse;
 import com.ragagent.model.dto.OllamaModelDownloadRequest;
+import com.ragagent.model.dto.OllamaModelResponse;
 import com.ragagent.model.dto.OllamaModelsCheckRequest;
+import com.ragagent.model.dto.OllamaModelsCheckResponse;
+import com.ragagent.model.dto.OllamaModelsResponse;
+import com.ragagent.model.dto.OllamaStatusResponse;
+import com.ragagent.model.dto.OllamaTaskResponse;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,8 +34,6 @@ import org.springframework.stereotype.Service;
 public final class OllamaManageService {
 
     private static final Logger log = LoggerFactory.getLogger(OllamaManageService.class);
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
-
     private final OllamaAdminPort ollamaService;
     private final OllamaDownloadTaskStore downloadTasks;
 
@@ -44,20 +45,16 @@ public final class OllamaManageService {
     // ── ollama 管理段 ──
 
     /** GET /models/ollama/status——StartService 失败仍是 200 + available:false。 */
-    public Object ollamaStatus() {
+    public OllamaStatusResponse ollamaStatus() {
         // 展示用基址的缺省是 host.docker.internal（与 OllamaService 的
         // localhost:11434 连接缺省刻意不同）
         String envUrl = AppEnvLookup.get("OLLAMA_BASE_URL");
         String baseURL = envUrl == null || envUrl.isEmpty()
                 ? "http://host.docker.internal:11434" : envUrl;
-        ObjectNode data = MAPPER.createObjectNode();
         try {
             ollamaService.startService();
         } catch (RuntimeException e) {
-            data.put("available", false);
-            data.put("baseUrl", baseURL);
-            data.put("error", e.getMessage());
-            return data;
+            return new OllamaStatusResponse(false, baseURL, null, e.getMessage());
         }
         String version;
         try {
@@ -65,14 +62,11 @@ public final class OllamaManageService {
         } catch (RuntimeException e) {
             version = "unknown";
         }
-        data.put("available", ollamaService.isAvailable());
-        data.put("baseUrl", baseURL);
-        data.put("version", version);
-        return data;
+        return new OllamaStatusResponse(ollamaService.isAvailable(), baseURL, version, null);
     }
 
     /** GET /models/ollama/models——ListModelsDetailed（name/size/digest/modified_at）。 */
-    public Object ollamaModels() {
+    public OllamaModelsResponse ollamaModels() {
         ensureOllamaStarted();
         List<OllamaModelInfo> models;
         try {
@@ -81,22 +75,17 @@ public final class OllamaManageService {
             log.warn("Failed to list Ollama models", e);
             throw BizException.of(ModelCode.OLLAMA_LIST_FAILED, 500);
         }
-        ObjectNode data = MAPPER.createObjectNode();
-        ArrayNode arr = data.putArray("models");
+        List<OllamaModelResponse> rows = new ArrayList<>();
         for (var m : models) {
-            ObjectNode n = arr.addObject();
-            n.put("name", m.name());
-            n.put("size", m.size());
-            n.put("digest", m.digest());
             // modifiedAt 保持 UTC 输出（Z 后缀），不做服务器本地时区转换
-            // （与 startTime 的本地时区路径刻意不同）
-            n.put("modifiedAt", JsonBodies.timeAsIs(m.modifiedAt()));
+            rows.add(new OllamaModelResponse(m.name(), m.size(), m.digest(),
+                    JsonBodies.timeAsIs(m.modifiedAt())));
         }
-        return data;
+        return new OllamaModelsResponse(rows);
     }
 
     /** POST /models/ollama/models/check——逐模型可用性（map 按名字母序）。 */
-    public Object ollamaModelsCheck(OllamaModelsCheckRequest request) {
+    public OllamaModelsCheckResponse ollamaModelsCheck(OllamaModelsCheckRequest request) {
         List<String> models = request.models();
         if (models == null || models.isEmpty()) {
             throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "models");
@@ -112,16 +101,11 @@ public final class OllamaManageService {
             }
             sorted.put(modelName, available);
         }
-        ObjectNode data = MAPPER.createObjectNode();
-        ObjectNode statusMap = data.putObject("models");
-        for (Map.Entry<String, Boolean> e : sorted.entrySet()) {
-            statusMap.put(e.getKey(), e.getValue().booleanValue());
-        }
-        return data;
+        return new OllamaModelsCheckResponse(sorted);
     }
 
     /** POST /models/ollama/models/download——建任务 + 虚拟线程异步拉取。 */
-    public Object ollamaModelDownload(OllamaModelDownloadRequest request) {
+    public OllamaDownloadResponse ollamaModelDownload(OllamaModelDownloadRequest request) {
         String modelName = request.modelName() == null ? "" : request.modelName();
         if (modelName.isEmpty()) {
             throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "modelName");
@@ -135,37 +119,22 @@ public final class OllamaManageService {
             throw BizException.of(ModelCode.OLLAMA_STATUS_FAILED, 500);
         }
         if (available) {
-            ObjectNode data = MAPPER.createObjectNode();
-            data.put("modelName", modelName);
-            data.putRawValue("progress", new com.fasterxml.jackson.databind.util.RawValue(Double.toString(100.0)));
-            data.put("status", "completed");
-            data.put("message", "模型已存在");
-            return data;
+            return new OllamaDownloadResponse(modelName, 100.0, "completed", null, "模型已存在");
         }
         var existing = downloadTasks.findActiveByModel(modelName);
         if (existing != null) {
             // 幂等：已有进行中的任务 → 裸任务对象原样返回
-            ObjectNode data = MAPPER.createObjectNode();
-            data.put("modelName", existing.modelName);
-            data.putRawValue("progress", new com.fasterxml.jackson.databind.util.RawValue(Double.toString(existing.progress)));
-            data.put("status", existing.status);
-            data.put("taskId", existing.id);
-            return data;
+            return new OllamaDownloadResponse(
+                    existing.modelName, existing.progress, existing.status, existing.id, null);
         }
         String taskId = UUID.randomUUID().toString();
         downloadTasks.create(taskId, modelName, OffsetDateTime.now());
         Thread.ofVirtual().start(() -> downloadModelAsync(taskId, modelName));
-        ObjectNode data = MAPPER.createObjectNode();
-        data.put("modelName", modelName);
-        data.putRawValue("progress", new com.fasterxml.jackson.databind.util.RawValue(Double.toString(0.0)));
-        data.put("status", "pending");
-        data.put("taskId", taskId);
-        data.put("message", "模型下载任务已创建");
-        return data;
+        return new OllamaDownloadResponse(modelName, 0.0, "pending", taskId, "模型下载任务已创建");
     }
 
     /** GET /models/ollama/download/progress/:taskId——DownloadTask 按 struct 序输出。 */
-    public Object downloadProgress(String taskId) {
+    public OllamaTaskResponse downloadProgress(String taskId) {
         if (taskId == null || taskId.isEmpty()) {
             throw BizException.of(ModelCode.OLLAMA_TASK_ID_REQUIRED, 400);
         }
@@ -177,12 +146,12 @@ public final class OllamaManageService {
     }
 
     /** GET /models/ollama/download/tasks——全量任务列表（map 序随机）。 */
-    public Object downloadTasksList() {
-        ArrayNode arr = MAPPER.createArrayNode();
+    public List<OllamaTaskResponse> downloadTasksList() {
+        List<OllamaTaskResponse> tasks = new ArrayList<>();
         for (var task : downloadTasks.list()) {
-            arr.add(taskNode(task));
+            tasks.add(taskNode(task));
         }
-        return arr;
+        return tasks;
     }
 
     private void ensureOllamaStarted() {
@@ -197,18 +166,10 @@ public final class OllamaManageService {
         }
     }
 
-    static ObjectNode taskNode(OllamaDownloadTaskStore.DownloadTask task) {
-        ObjectNode n = MAPPER.createObjectNode();
-        n.put("id", task.id);
-        n.put("modelName", task.modelName);
-        n.put("status", task.status);
-        n.putRawValue("progress", new com.fasterxml.jackson.databind.util.RawValue(Double.toString(task.progress)));
-        n.put("message", task.message);
-        n.put("startTime", JsonBodies.isoTime(task.startTime));
-        if (task.endTime != null) {
-            n.put("endTime", JsonBodies.isoTime(task.endTime));
-        }
-        return n;
+    static OllamaTaskResponse taskNode(OllamaDownloadTaskStore.DownloadTask task) {
+        return new OllamaTaskResponse(task.id, task.modelName, task.status, task.progress,
+                task.message, JsonBodies.isoTime(task.startTime),
+                task.endTime == null ? null : JsonBodies.isoTime(task.endTime));
     }
 
     /** 异步下载与进度回写。 */

@@ -7,7 +7,9 @@ import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.initialization.dto.EmbeddingTestResponse;
+import com.ragagent.initialization.dto.FabriTagsResponse;
 import com.ragagent.initialization.dto.FabriTextRequest;
+import com.ragagent.initialization.dto.FabriTextResponse;
 import com.ragagent.initialization.dto.ModelAvailabilityResponse;
 import com.ragagent.initialization.dto.ModelTestRequest;
 import com.ragagent.initialization.dto.TextRelationRequest;
@@ -126,12 +128,12 @@ public class InitializationController {
     }
 
     @PostMapping("/api/v1/initialization/extract/fabri-tag")
-    public ResponseEntity<Object> fabriTag() {
+    public ResponseEntity<FabriTagsResponse> fabriTag() {
         return ResponseEntity.ok(textTest.fabriTag());
     }
 
     @PostMapping("/api/v1/initialization/extract/fabri-text")
-    public ResponseEntity<Object> fabriText(@RequestBody(required = false) FabriTextRequest request) {
+    public ResponseEntity<FabriTextResponse> fabriText(@RequestBody(required = false) FabriTextRequest request) {
         if (request == null) {
             throw BizException.of(InitializationCode.FABRI_PARAMS_INVALID, 400);
         }

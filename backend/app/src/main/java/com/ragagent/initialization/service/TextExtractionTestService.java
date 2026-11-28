@@ -7,7 +7,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.initialization.api.InitializationCode;
+import com.ragagent.initialization.dto.FabriTagsResponse;
 import com.ragagent.initialization.dto.FabriTextRequest;
+import com.ragagent.initialization.dto.FabriTextResponse;
 import com.ragagent.initialization.dto.TextRelationRequest;
 import com.ragagent.knowledge.api.ExtractPrompts;
 import com.ragagent.llm.api.ChatMessage;
@@ -121,17 +123,14 @@ public final class TextExtractionTestService {
     }
 
     /** POST /initialization/extract/fabri-tag——随机标签组（无 LLM 调用）。 */
-    public Object fabriTag() {
+    public FabriTagsResponse fabriTag() {
         List<String> tagRandom = randomSelect(TAG_OPTIONS,
                 java.util.concurrent.ThreadLocalRandom.current().nextInt(TAG_OPTIONS.size() - 1) + 1);
-        ObjectNode data = MAPPER.createObjectNode();
-        ArrayNode tags = data.putArray("tags");
-        tagRandom.forEach(tags::add);
-        return data;
+        return new FabriTagsResponse(tagRandom);
     }
 
     /** POST /initialization/extract/fabri-text——按标签生成示例文本（LLM 驱动）。 */
-    public Object fabriText(FabriTextRequest request) {
+    public FabriTextResponse fabriText(FabriTextRequest request) {
         List<String> tags = request.tags() == null ? List.of() : request.tags();
         String modelId = request.modelId() == null ? "" : request.modelId();
         if (modelId.isEmpty()) {
@@ -159,9 +158,7 @@ public final class TextExtractionTestService {
             log.warn("[initialization] fabri text generation failed", e);
             throw BizException.of(InitializationCode.FABRI_FAILED, 500);
         }
-        ObjectNode data = MAPPER.createObjectNode();
-        data.put("text", result);
-        return data;
+        return new FabriTextResponse(result);
     }
 
     /** 洗牌后取前 n（n 钳到上限）。 */

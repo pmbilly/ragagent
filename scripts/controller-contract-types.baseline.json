@@ -260,26 +260,6 @@
       "maps": 0,
       "wp": "WP5"
     },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::fabriTag/0": {
-      "route": "POST /api/v1/initialization/extract/fabri-tag",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::fabriText/1": {
-      "route": "POST /api/v1/initialization/extract/fabri-text",
-      "requestBody": "FabriTextRequest",
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::getConfig/1": {
       "route": "GET /api/v1/initialization/config/{kbId}",
       "requestBody": null,
@@ -578,66 +558,6 @@
       "returnType": "ResponseEntity<ModelDebugRespVo>",
       "kinds": [],
       "maps": 2,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::downloadProgress/1": {
-      "route": "GET /api/v1/models/ollama/download/progress/{taskId}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::downloadTasksList/0": {
-      "route": "GET /api/v1/models/ollama/download/tasks",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::ollamaModelDownload/1": {
-      "route": "POST /api/v1/models/ollama/models/download",
-      "requestBody": "OllamaModelDownloadRequest",
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::ollamaModels/0": {
-      "route": "GET /api/v1/models/ollama/models",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::ollamaModelsCheck/1": {
-      "route": "POST /api/v1/models/ollama/models/check",
-      "requestBody": "OllamaModelsCheckRequest",
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::ollamaStatus/0": {
-      "route": "GET /api/v1/models/ollama/status",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
       "wp": "WP5"
     },
     "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::deleteSteerMessage/3": {
