@@ -3,7 +3,7 @@ package com.ragagent.memory.dto;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.json.ZeroTimes;
 import java.time.OffsetDateTime;
 
 /**
@@ -48,11 +48,11 @@ public class MemoryDocAffinity {
 
     private int hits;
 
-    private OffsetDateTime lastUsedAt = ZeroTimeSerializer.ZERO_DATE_TIME;
+    private OffsetDateTime lastUsedAt;
 
-    private OffsetDateTime createdAt = ZeroTimeSerializer.ZERO_DATE_TIME;
+    private OffsetDateTime createdAt;
 
-    private OffsetDateTime updatedAt = ZeroTimeSerializer.ZERO_DATE_TIME;
+    private OffsetDateTime updatedAt;
 
     public String getId() { return id; }
     public void setId(String v) { id = v == null ? "" : v; }
@@ -77,16 +77,16 @@ public class MemoryDocAffinity {
 
     public OffsetDateTime getLastUsedAt() { return lastUsedAt; }
     public void setLastUsedAt(OffsetDateTime v) {
-        lastUsedAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
+        lastUsedAt = ZeroTimes.orNull(v);
     }
 
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(OffsetDateTime v) {
-        createdAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
+        createdAt = ZeroTimes.orNull(v);
     }
 
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(OffsetDateTime v) {
-        updatedAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
+        updatedAt = ZeroTimes.orNull(v);
     }
 }

@@ -1,6 +1,6 @@
 package com.ragagent.memory.dto;
 
-import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.json.ZeroTimes;
 import java.time.OffsetDateTime;
 
 /**
@@ -20,7 +20,7 @@ public class MemoryDocView {
 
     private int hits;
 
-    private OffsetDateTime lastUsedAt = ZeroTimeSerializer.ZERO_DATE_TIME;
+    private OffsetDateTime lastUsedAt;
 
     public String getId() { return id; }
     public void setId(String v) { id = v == null ? "" : v; }
@@ -39,7 +39,7 @@ public class MemoryDocView {
 
     public OffsetDateTime getLastUsedAt() { return lastUsedAt; }
     public void setLastUsedAt(OffsetDateTime v) {
-        lastUsedAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
+        lastUsedAt = ZeroTimes.orNull(v);
     }
 
     /**

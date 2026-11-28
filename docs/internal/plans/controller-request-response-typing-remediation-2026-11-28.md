@@ -587,11 +587,12 @@ public ResponseEntity<?> update(...) {
   与 `memory`（MemoryDocView / MemoryTopicView / MemoryDocAffinity）。
 - 前端源码中未检索到 `0001-01-01` 字面量，也没有“零值时间”判定；但这些字段仍被用于展示格式化。
 - 连接器游标 / RSS / 飞书内部时间属于允许保留的内部哨兵，不应改。
-- 结论：把 HTTP 零值改成 `null` 是 C 类契约变更，收益主要是语义整洁，但会改动 datasource
-  更新回显、memory 列表等金片，且需要前端确认展示逻辑。**本轮不改**，待确认后按域迁移：
-  优先 `DataSourceResponse.createdAt/updatedAt` 与 `MemoryDocView.lastUsedAt`。
-- 迁移时的边界：内部继续用 `ZeroTimeSerializer.ZERO_DATE_TIME`，只在 VO 装配处转 `null`，
-  并同步契约测试与前端展示兜底。
+- 结论：前端格式化函数对 `null` 均有兜底（空串/`--`/“从未同步”），迁移不影响功能，已实施。
+- 已迁移：`DataSourceResponse.lastSyncAt/createdAt/updatedAt`、`SyncLogResponse.startedAt/finishedAt/createdAt/updatedAt`、
+  `ResourceResponse.modifiedAt`、`MemoryDocView.lastUsedAt`、`MemoryTopicView.lastSeenAt`、
+  `MemoryDocAffinity.lastUsedAt/createdAt/updatedAt`；统一经 `ZeroTimes.orNull` 在 VO 边界转换。
+- 仍保留：连接器游标、RSS/飞书内部时间、持久化 JSONB 哨兵（非 HTTP 面）。
+- 金片变更：`ds-update`、`ds-resources` 的零值改 `null`；memory HTTP 金片不含零值，无需改。
 
 #### 删除条件
 

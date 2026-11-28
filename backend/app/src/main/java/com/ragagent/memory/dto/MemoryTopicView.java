@@ -1,6 +1,6 @@
 package com.ragagent.memory.dto;
 
-import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.json.ZeroTimes;
 import com.ragagent.memory.domain.MemoryTopicStat;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -29,7 +29,7 @@ public class MemoryTopicView {
     /** 当前生效的兴趣阈值（来自 {@link MemoryConfig}，不是行上的字段）。 */
     private int threshold;
 
-    private OffsetDateTime lastSeenAt = ZeroTimeSerializer.ZERO_DATE_TIME;
+    private OffsetDateTime lastSeenAt;
 
     public String getId() { return id; }
     public void setId(String v) { id = v == null ? "" : v; }
@@ -48,7 +48,7 @@ public class MemoryTopicView {
 
     public OffsetDateTime getLastSeenAt() { return lastSeenAt; }
     public void setLastSeenAt(OffsetDateTime v) {
-        lastSeenAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
+        lastSeenAt = ZeroTimes.orNull(v);
     }
 
     /**

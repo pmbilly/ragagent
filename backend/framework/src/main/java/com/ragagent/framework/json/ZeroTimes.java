@@ -33,6 +33,11 @@ public final class ZeroTimes {
         return value == null || ZERO_INSTANT.equals(value.toInstant());
     }
 
+    /** HTTP 视图边界：零值转 null；非零原样返回。 */
+    public static OffsetDateTime orNull(OffsetDateTime value) {
+        return isZero(value) ? null : value;
+    }
+
     private ZeroTimes() {
     }
 }

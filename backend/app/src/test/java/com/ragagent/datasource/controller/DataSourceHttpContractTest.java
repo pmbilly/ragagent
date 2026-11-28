@@ -464,7 +464,7 @@ class DataSourceHttpContractTest {
         assertGoldenBody("ds-update.json", body);
 
         // 反直觉但真实的三条（掩码前单独钉住，否则掩码会把它们抹平）
-        assertThat(body).contains("\"createdAt\":\"0001-01-01T00:00:00Z\"");
+        assertThat(body).contains("\"createdAt\":null");
         assertThat(body).contains("\"type\":\"\"");
         assertThat(body).contains("\"status\":\"\"");
         assertThat(body).doesNotContain("should-be-ignored");

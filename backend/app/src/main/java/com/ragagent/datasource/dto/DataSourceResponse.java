@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.SyncLog;
+import com.ragagent.framework.json.ZeroTimes;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -129,14 +130,14 @@ public class DataSourceResponse {
         out.status = ds.getStatus();
         out.conflictStrategy = ds.getConflictStrategy();
         out.syncDeletions = ds.isSyncDeletions();
-        out.lastSyncAt = ds.getLastSyncAt();
+        out.lastSyncAt = ZeroTimes.orNull(ds.getLastSyncAt());
         out.lastSyncCursor = ds.getLastSyncCursor();
         out.lastSyncResult = ds.getLastSyncResult();
         // errorMessage 空串**省略键**（与实体自身的恒输出不同）
         out.errorMessage = ds.getErrorMessage();
         out.syncLogRetentionDays = ds.getSyncLogRetentionDays();
-        out.createdAt = ds.getCreatedAt();
-        out.updatedAt = ds.getUpdatedAt();
+        out.createdAt = ZeroTimes.orNull(ds.getCreatedAt());
+        out.updatedAt = ZeroTimes.orNull(ds.getUpdatedAt());
         out.totalItemsSynced = ds.getTotalItemsSynced() == null ? 0L : ds.getTotalItemsSynced();
         out.latestSyncLog = ds.getLatestSyncLog();
         out.credentials = DatasourceCredentialsResponse.credentials(configured).fields();

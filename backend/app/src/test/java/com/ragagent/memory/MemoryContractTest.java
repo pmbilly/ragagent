@@ -178,10 +178,10 @@ class MemoryContractTest {
                         + "\"lastUsedAt\":\"2026-09-18T10:00:00+08:00\"}");
     }
 
-    /** 零值时间必须输出 year-1 字面量（0001-01-01），而不是 {@code null}。 */
+    /** HTTP 视图的“没有时间”统一输出 null，不再输出 year-1 字面量。 */
     @Test
-    void viewsEmitGoZeroTimeRatherThanNull() throws Exception {
-        assertThat(write(new MemoryTopicView())).contains("\"lastSeenAt\":\"0001-01-01T00:00:00Z\"");
-        assertThat(write(new MemoryDocView())).contains("\"lastUsedAt\":\"0001-01-01T00:00:00Z\"");
+    void viewsEmitNullForMissingTime() throws Exception {
+        assertThat(write(new MemoryTopicView())).contains("\"lastSeenAt\":null");
+        assertThat(write(new MemoryDocView())).contains("\"lastUsedAt\":null");
     }
 }

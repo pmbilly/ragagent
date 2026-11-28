@@ -1,6 +1,7 @@
 package com.ragagent.datasource.dto;
 
 import com.ragagent.datasource.domain.Resource;
+import com.ragagent.framework.json.ZeroTimes;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
@@ -23,7 +24,7 @@ public record ResourceResponse(
                 resource.getType(),
                 resource.getDescription(),
                 resource.getUrl(),
-                resource.getModifiedAt(),
+                ZeroTimes.orNull(resource.getModifiedAt()),
                 resource.getParentId(),
                 resource.isHasChildren(),
                 resource.getMetadata());
