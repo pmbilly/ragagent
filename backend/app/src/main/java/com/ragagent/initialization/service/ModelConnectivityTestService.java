@@ -2,7 +2,6 @@ package com.ragagent.initialization.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.config.AppEnvLookup;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -14,6 +13,7 @@ import com.ragagent.initialization.dto.EmbeddingTestResponse;
 import com.ragagent.initialization.dto.ModelAvailabilityResponse;
 import com.ragagent.initialization.dto.ModelTestRequest;
 import com.ragagent.initialization.dto.ModelViews;
+import com.ragagent.initialization.dto.MultimodalTestResponse;
 import com.ragagent.knowledge.api.DocReaderParsePort;
 import com.ragagent.llm.api.AsrTranscriber;
 import com.ragagent.llm.api.ChatMessage;
@@ -210,7 +210,7 @@ public final class ModelConnectivityTestService {
     }
 
     /** POST /initialization/multimodal/test——multipart 上传图片，走 DocReader 解析。 */
-    public Object multimodalTest(
+    public MultimodalTestResponse multimodalTest(
             String vlmModel,
             String vlmBaseUrl,
             String vlmInterfaceType,
@@ -313,18 +313,10 @@ public final class ModelConnectivityTestService {
         long processingTime = System.currentTimeMillis() - start;
         // 键按字母序：message < processing_time < success / caption < ocr <
         // processing_time < success（ObjectNode 保插入序，必须按字母序插入）
-        ObjectNode data = MAPPER.createObjectNode();
         if (error != null) {
-            data.put("message", error);
-            data.put("processingTime", processingTime);
-            data.put("success", false);
-        } else {
-            data.put("caption", "");
-            data.put("ocr", "");
-            data.put("processingTime", processingTime);
-            data.put("success", true);
+            return new MultimodalTestResponse(null, null, error, processingTime, false);
         }
-        return data;
+        return new MultimodalTestResponse("", "", null, processingTime, true);
     }
 
     /** 多模态测试的 DocReader 调用：ReadRequest(FileContent/FileName/FileType)。 */

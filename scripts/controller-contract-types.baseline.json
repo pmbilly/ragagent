@@ -192,16 +192,6 @@
       "maps": 1,
       "wp": "WP6"
     },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::extractTextRelations/1": {
-      "route": "POST /api/v1/initialization/extract/text-relation",
-      "requestBody": "TextRelationRequest",
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::getConfig/1": {
       "route": "GET /api/v1/initialization/config/{kbId}",
       "requestBody": null,
@@ -210,16 +200,6 @@
         "fixedMapReturn"
       ],
       "maps": 1,
-      "wp": "WP5"
-    },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::multimodalTest/14": {
-      "route": "POST /api/v1/initialization/multimodal/test",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
       "wp": "WP5"
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::multipartParseFailure/0": {

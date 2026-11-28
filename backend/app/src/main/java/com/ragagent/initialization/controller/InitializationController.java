@@ -12,7 +12,9 @@ import com.ragagent.initialization.dto.FabriTextRequest;
 import com.ragagent.initialization.dto.FabriTextResponse;
 import com.ragagent.initialization.dto.ModelAvailabilityResponse;
 import com.ragagent.initialization.dto.ModelTestRequest;
+import com.ragagent.initialization.dto.MultimodalTestResponse;
 import com.ragagent.initialization.dto.TextRelationRequest;
+import com.ragagent.initialization.dto.TextRelationResponse;
 import com.ragagent.initialization.service.InitializationConfigService;
 import com.ragagent.initialization.service.ModelConnectivityTestService;
 import com.ragagent.initialization.service.TextExtractionTestService;
@@ -100,7 +102,7 @@ public class InitializationController {
     }
 
     @PostMapping("/api/v1/initialization/multimodal/test")
-    public ResponseEntity<Object> multimodalTest(
+    public ResponseEntity<MultimodalTestResponse> multimodalTest(
             @RequestParam(value = "vlmModel", required = false) String vlmModel,
             @RequestParam(value = "vlmBaseUrl", required = false) String vlmBaseUrl,
             @RequestParam(value = "vlmInterfaceType", required = false) String vlmInterfaceType,
@@ -119,7 +121,7 @@ public class InitializationController {
     }
 
     @PostMapping("/api/v1/initialization/extract/text-relation")
-    public ResponseEntity<Object> extractTextRelations(
+    public ResponseEntity<TextRelationResponse> extractTextRelations(
             @RequestBody(required = false) TextRelationRequest request) {
         if (request == null) {
             throw BizException.of(InitializationCode.TEXT_EXTRACT_PARAMS_INVALID, 400);

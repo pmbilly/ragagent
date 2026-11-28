@@ -2,8 +2,6 @@ package com.ragagent.initialization.service;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.initialization.api.InitializationCode;
@@ -11,6 +9,7 @@ import com.ragagent.initialization.dto.FabriTagsResponse;
 import com.ragagent.initialization.dto.FabriTextRequest;
 import com.ragagent.initialization.dto.FabriTextResponse;
 import com.ragagent.initialization.dto.TextRelationRequest;
+import com.ragagent.initialization.dto.TextRelationResponse;
 import com.ragagent.knowledge.api.ExtractPrompts;
 import com.ragagent.llm.api.ChatMessage;
 import com.ragagent.llm.api.ChatOptions;
@@ -52,7 +51,7 @@ public final class TextExtractionTestService {
     // ── 抽取段 ──
 
     /** POST /initialization/extract/text-relation——LLM 驱动的实体关系抽取。 */
-    public Object extractTextRelations(TextRelationRequest request) {
+    public TextRelationResponse extractTextRelations(TextRelationRequest request) {
         String t = request.text() == null ? "" : request.text();
         List<String> tags = request.tags() == null ? List.of() : request.tags();
         String modelId = request.modelId() == null ? "" : request.modelId();
@@ -85,41 +84,24 @@ public final class TextExtractionTestService {
         }
         List<GraphRelation> relationList = new ArrayList<>(graph.relations());
         removeUnknownRelation(relationList, tags);
-        ObjectNode data = MAPPER.createObjectNode();
-        if (graph.nodes().isEmpty()) {
-            data.putNull("nodes");
-        } else {
-            ArrayNode nodes = data.putArray("nodes");
-            for (var node : graph.nodes()) {
-                ObjectNode on = nodes.addObject();
-                if (!node.getName().isEmpty()) {
-                    on.put("name", node.getName());
-                }
-                if (node.getChunks() != null && !node.getChunks().isEmpty()) {
-                    var chunks = on.putArray("chunks");
-                    node.getChunks().forEach(chunks::add);
-                }
-                if (node.getAttributes() != null && !node.getAttributes().isEmpty()) {
-                    var attrs = on.putArray("attributes");
-                    node.getAttributes().forEach(attrs::add);
-                }
-            }
+        List<TextRelationResponse.Node> nodeViews = new ArrayList<>();
+        for (var node : graph.nodes()) {
+            String name = node.getName();
+            List<String> chunks = node.getChunks() == null || node.getChunks().isEmpty()
+                    ? null : new ArrayList<>(node.getChunks());
+            List<String> attributes = node.getAttributes() == null || node.getAttributes().isEmpty()
+                    ? null : new ArrayList<>(node.getAttributes());
+            nodeViews.add(new TextRelationResponse.Node(
+                    name.isEmpty() ? null : name, chunks, attributes));
         }
-        // relations 恒非 null（无关系时也给空数组）
-        ArrayNode relations = data.putArray("relations");
+        List<TextRelationResponse.Edge> edges = new ArrayList<>();
         for (var rel : relationList) {
-            ObjectNode on = relations.addObject();
-            if (!rel.node1().isEmpty()) {
-                on.put("node1", rel.node1());
-            }
-            if (!rel.node2().isEmpty()) {
-                on.put("node2", rel.node2());
-            }
-            if (!rel.type().isEmpty()) {
-                on.put("type", rel.type());
-            }
+            edges.add(new TextRelationResponse.Edge(
+                    rel.node1().isEmpty() ? null : rel.node1(),
+                    rel.node2().isEmpty() ? null : rel.node2(),
+                    rel.type().isEmpty() ? null : rel.type()));
         }
-        return data;
+        return new TextRelationResponse(nodeViews.isEmpty() ? null : nodeViews, edges);
     }
 
     /** POST /initialization/extract/fabri-tag——随机标签组（无 LLM 调用）。 */
