@@ -171,16 +171,6 @@
       "maps": 1,
       "wp": "WP5"
     },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::multipartParseFailure/0": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP5"
-    },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::updateConfig/2": {
       "route": "PUT /api/v1/initialization/config/{kbId}",
       "requestBody": "JsonNode",
@@ -419,16 +409,6 @@
         "fixedMapReturn"
       ],
       "maps": 3,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/TemporaryDocumentController.java::bodyTooLarge/0": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "ResponseEntity<Object>",
-      "kinds": [
-        "objectReturn"
-      ],
-      "maps": 0,
       "wp": "WP7"
     }
   }

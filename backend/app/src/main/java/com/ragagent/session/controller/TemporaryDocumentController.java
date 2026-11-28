@@ -143,7 +143,7 @@ throw BizException.of(SessionCode.TEMP_AUDIO_DISABLED, 400);
 
     /** 超过 multipart 上限：错误文案固定为 "http: request body too large"。 */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<Object> bodyTooLarge() {
+    public ResponseEntity<Void> bodyTooLarge() {
 throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
     }
 

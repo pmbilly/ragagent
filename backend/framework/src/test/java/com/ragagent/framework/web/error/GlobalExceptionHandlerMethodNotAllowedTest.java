@@ -35,12 +35,9 @@ class GlobalExceptionHandlerMethodNotAllowedTest {
 
         assertThat(resp.getStatusCode().value()).isEqualTo(405);
         // 历史形态（非 @ApiResult 路由）：{"error":{code,message,details}}
-        @SuppressWarnings("unchecked")
-        var body = (java.util.Map<String, Object>) resp.getBody();
+        var body = (ErrorEnvelope) resp.getBody();
         assertThat(body).isNotNull();
-        @SuppressWarnings("unchecked")
-        var error = (java.util.Map<String, Object>) body.get("error");
-        assertThat(error.get("code")).isEqualTo(FrameworkCode.METHOD_NOT_ALLOWED.code());
-        assertThat(error.get("message")).isEqualTo("Method Not Allowed");
+        assertThat(body.error().code()).isEqualTo(FrameworkCode.METHOD_NOT_ALLOWED.code());
+        assertThat(body.error().message()).isEqualTo("Method Not Allowed");
     }
 }

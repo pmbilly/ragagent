@@ -10,10 +10,8 @@ import com.ragagent.framework.web.ApiResultMarkers;
 import com.ragagent.framework.web.PageParams;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -281,13 +279,7 @@ public class GlobalExceptionHandler {
      * 错误体 = {@code {"error":{"code","message","details"}}}（键序按契约标准声明序；
      * details 可为 null——可空字段显式输出）。
      */
-    private Map<String, Object> errorBody(AppError e) {
-        Map<String, Object> error = new LinkedHashMap<>();
-        error.put("code", e.code());
-        error.put("message", e.message());
-        error.put("details", e.details());
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("error", error);
-        return body;
+    private ErrorEnvelope errorBody(AppError e) {
+        return ErrorEnvelope.of(e.code(), e.message(), e.details());
     }
 }

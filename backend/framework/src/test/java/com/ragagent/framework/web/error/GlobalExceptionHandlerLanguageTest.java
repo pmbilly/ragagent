@@ -6,7 +6,6 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.web.PageParams;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,10 +37,8 @@ class GlobalExceptionHandlerLanguageTest {
         return req;
     }
 
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> errorOf(Object result) {
-        return (Map<String, Object>) ((Map<String, Object>) ((org.springframework.http.ResponseEntity<Object>) result)
-                .getBody()).get("error");
+    private ErrorEnvelope.ErrorBody errorOf(Object result) {
+        return ((ErrorEnvelope) ((org.springframework.http.ResponseEntity<?>) result).getBody()).error();
     }
 
     @Test
@@ -55,18 +52,18 @@ class GlobalExceptionHandlerLanguageTest {
 
         var zh = handler.handleBind(bind, requestWithLanguage("zh-CN"));
         assertEquals(400, zh.getStatusCode().value());
-        Map<String, Object> zhError = errorOf(zh);
-        assertEquals(FrameworkCode.PAGINATION_INVALID.code(), zhError.get("code"));
-        assertEquals("分页参数不合法", zhError.get("message"));
-        assertEquals("page_size: 长度必须在 1-100 之间", zhError.get("details"));
+        ErrorEnvelope.ErrorBody zhError = errorOf(zh);
+        assertEquals(FrameworkCode.PAGINATION_INVALID.code(), zhError.code());
+        assertEquals("分页参数不合法", zhError.message());
+        assertEquals("page_size: 长度必须在 1-100 之间", zhError.details());
 
         var en = handler.handleBind(bind, requestWithLanguage(null));
-        Map<String, Object> enError = errorOf(en);
-        assertEquals("Invalid pagination parameters", enError.get("message"));
-        assertEquals("page_size: size must be between 1 and 100", enError.get("details"));
+        ErrorEnvelope.ErrorBody enError = errorOf(en);
+        assertEquals("Invalid pagination parameters", enError.message());
+        assertEquals("page_size: size must be between 1 and 100", enError.details());
 
         var hk = handler.handleBind(bind, requestWithLanguage("zh-HK"));
-        assertEquals("分頁參數不合法", errorOf(hk).get("message"));
+        assertEquals("分頁參數不合法", errorOf(hk).message());
     }
 
     @Test
@@ -78,7 +75,7 @@ class GlobalExceptionHandlerLanguageTest {
         bind.rejectValue("mode", "Pattern", "mode: 必须为 append 或 replace");
 
         var resp = handler.handleBind(bind, requestWithLanguage(null));
-        assertEquals("mode: 必须为 append 或 replace", errorOf(resp).get("details"));
+        assertEquals("mode: 必须为 append 或 replace", errorOf(resp).details());
     }
 
     @Test
@@ -89,12 +86,12 @@ class GlobalExceptionHandlerLanguageTest {
                         .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_EMPTY)));
 
         var zh = handler.handleBiz(biz, requestWithLanguage("zh-CN"));
-        Map<String, Object> zhError = errorOf(zh);
-        assertEquals("请求参数不合法", zhError.get("message"));
-        assertEquals("请求体不能为空", zhError.get("details"));
+        ErrorEnvelope.ErrorBody zhError = errorOf(zh);
+        assertEquals("请求参数不合法", zhError.message());
+        assertEquals("请求体不能为空", zhError.details());
 
         var en = handler.handleBiz(biz, requestWithLanguage(null));
-        assertEquals("Request body must not be blank", errorOf(en).get("details"));
+        assertEquals("Request body must not be blank", errorOf(en).details());
     }
 
     @Test
@@ -103,13 +100,13 @@ class GlobalExceptionHandlerLanguageTest {
         var resp = handler.handleMethodNotSupported(
                 new org.springframework.web.HttpRequestMethodNotSupportedException("GET"),
                 requestWithLanguage(null));
-        assertEquals(FrameworkCode.METHOD_NOT_ALLOWED.code(), errorOf(resp).get("code"));
-        assertEquals("Method Not Allowed", errorOf(resp).get("message"));
+        assertEquals(FrameworkCode.METHOD_NOT_ALLOWED.code(), errorOf(resp).code());
+        assertEquals("Method Not Allowed", errorOf(resp).message());
 
         var zh = handler.handleMethodNotSupported(
                 new org.springframework.web.HttpRequestMethodNotSupportedException("GET"),
                 requestWithLanguage("zh-CN"));
-        assertEquals("请求方法不支持", errorOf(zh).get("message"));
+        assertEquals("请求方法不支持", errorOf(zh).message());
     }
 
     @Test
@@ -118,16 +115,16 @@ class GlobalExceptionHandlerLanguageTest {
         var first = handler.handleMissingParam(
                 new org.springframework.web.bind.MissingServletRequestParameterException("filePath", "String"),
                 requestWithLanguage("zh-CN"));
-        assertEquals("缺少必填参数: filePath", errorOf(first).get("details"));
+        assertEquals("缺少必填参数: filePath", errorOf(first).details());
 
         var second = handler.handleMissingParam(
                 new org.springframework.web.bind.MissingServletRequestParameterException("filePath", "String"),
                 requestWithLanguage("th-TH"));
-        assertEquals("ขาดพารามิเตอร์ที่จำเป็น: filePath", errorOf(second).get("details"));
+        assertEquals("ขาดพารามิเตอร์ที่จำเป็น: filePath", errorOf(second).details());
 
         var third = handler.handleMissingParam(
                 new org.springframework.web.bind.MissingServletRequestParameterException("filePath", "String"),
                 requestWithLanguage(null));
-        assertEquals("Missing required parameter: filePath", errorOf(third).get("details"));
+        assertEquals("Missing required parameter: filePath", errorOf(third).details());
     }
 }

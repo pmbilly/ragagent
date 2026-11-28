@@ -158,7 +158,7 @@ public class InitializationController {
     /** 非致命 multipart 解析错误。 */
     @org.springframework.web.bind.annotation.ExceptionHandler(
             org.springframework.web.multipart.MultipartException.class)
-    public ResponseEntity<Object> multipartParseFailure() {
+    public ResponseEntity<Void> multipartParseFailure() {
         throw BizException.of(InitializationCode.FORM_PARSE_FAILED, 400);
     }
 

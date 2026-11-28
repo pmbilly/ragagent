@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.framework.error.FrameworkCode;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,13 +31,10 @@ class GlobalExceptionHandlerMediaTypeTest {
                 new MockHttpServletRequest());
 
         assertThat(resp.getStatusCode().value()).isEqualTo(415);
-        @SuppressWarnings("unchecked")
-        var body = (Map<String, Object>) resp.getBody();
+        var body = (ErrorEnvelope) resp.getBody();
         assertThat(body).isNotNull();
-        @SuppressWarnings("unchecked")
-        var error = (Map<String, Object>) body.get("error");
-        assertThat(error.get("code")).isEqualTo(FrameworkCode.REQUEST_BODY_MALFORMED.code());
-        assertThat(error.get("message")).isEqualTo("Malformed request body");
-        assertThat(error.get("details")).isEqualTo("Malformed request body");
+        assertThat(body.error().code()).isEqualTo(FrameworkCode.REQUEST_BODY_MALFORMED.code());
+        assertThat(body.error().message()).isEqualTo("Malformed request body");
+        assertThat(body.error().details()).isEqualTo("Malformed request body");
     }
 }
