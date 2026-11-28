@@ -207,36 +207,6 @@
       "maps": 1,
       "wp": "WP2"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::applyPageUpdate/4": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 1,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::listRevisions/3": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/revisions/{*slug}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::updatePage/4": {
-      "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/pages/{*slug}",
-      "requestBody": "WikiPageUpdateRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpOAuthController.java::status/2": {
       "route": "GET /api/v1/mcp-services/{id}/oauth/status",
       "requestBody": null,

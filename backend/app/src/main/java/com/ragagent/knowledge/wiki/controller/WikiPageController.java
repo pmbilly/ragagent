@@ -21,6 +21,8 @@ import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
+import com.ragagent.knowledge.wiki.api.WikiPageRevisionResult;
+import com.ragagent.knowledge.wiki.api.WikiPageUpdateResult;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageConflictException;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageListRequest;
@@ -30,15 +32,14 @@ import com.ragagent.knowledge.wiki.domain.page.WikiPageRevision;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageRevisionListResponse;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageUpdateRequest;
 import com.ragagent.knowledge.wiki.dto.WikiPageCreateRequest;
+import com.ragagent.knowledge.wiki.dto.WikiPageEditConflictResponse;
 import com.ragagent.knowledge.wiki.service.page.WikiEditContext;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
 import com.ragagent.knowledge.wiki.service.page.WikiRevertToCurrentVersionException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -246,7 +247,7 @@ public class WikiPageController {
      * <p>⚠️ 409 的 body 是 raw JSON map → <b>键字母序</b>：{@code current_version} 在 {@code error} 之前。</p>
      */
     @PutMapping("/pages/{*slug}")
-    public ResponseEntity<?> updatePage(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiPageUpdateResult> updatePage(@PathVariable("kbId") String kbId,
                                         @PathVariable(value = "slug", required = false) String slugParam,
                                         @RequestBody(required = false) WikiPageUpdateRequest request,
                                         HttpServletRequest httpRequest) {
@@ -267,7 +268,7 @@ public class WikiPageController {
     }
 
 
-    private ResponseEntity<?> applyPageUpdate(String kbId, String slug, WikiPageUpdateRequest req,
+    private ResponseEntity<WikiPageUpdateResult> applyPageUpdate(String kbId, String slug, WikiPageUpdateRequest req,
                                               HttpServletRequest request) {
         WikiPage existing;
         try {
@@ -281,10 +282,9 @@ public class WikiPageController {
         int previousVersion = existing.getVersion();
         if (req.version() > 0 && req.version() != previousVersion) {
             // 键字母序：current_version < error
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("currentVersion", previousVersion);
-            body.put("error", StaticErrorRenderer.render(WikiCode.EDIT_CONFLICT, request));
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                    new WikiPageEditConflictResponse(previousVersion,
+                            StaticErrorRenderer.render(WikiCode.EDIT_CONFLICT, request)));
         }
 
         // 把提交的字段合并到库里那份：服务的更新语义是
@@ -375,7 +375,7 @@ public class WikiPageController {
      * 否则返回最新在前的列表（省略 content）+ 当前版本。</p>
      */
     @GetMapping("/revisions/{*slug}")
-    public ResponseEntity<?> listRevisions(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiPageRevisionResult> listRevisions(@PathVariable("kbId") String kbId,
                                            @PathVariable(value = "slug", required = false) String slugParam,
                                            HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);

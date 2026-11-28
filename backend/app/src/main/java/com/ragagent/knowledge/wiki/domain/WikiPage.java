@@ -10,6 +10,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
+import com.ragagent.knowledge.wiki.api.WikiPageUpdateResult;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,8 @@ import java.util.List;
  * int 0→省略用 NON_DEFAULT，列表空→省略用 NON_EMPTY）。</p>
  */
 @TableName(value = "wiki_pages", autoResultMap = true)
-public class WikiPage {
+public class WikiPage implements WikiPageUpdateResult {
+
 
     /** 唯一标识（UUID） */
     @TableId(type = IdType.INPUT)

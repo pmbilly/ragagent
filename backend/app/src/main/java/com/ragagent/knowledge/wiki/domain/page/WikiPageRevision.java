@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.ragagent.knowledge.wiki.api.WikiPageRevisionResult;
 import com.ragagent.knowledge.wiki.domain.WikiStringListTypeHandler;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ import java.util.List;
  * </ol>
  */
 @TableName(value = "wiki_page_revisions", autoResultMap = true)
-public class WikiPageRevision {
+public class WikiPageRevision implements WikiPageRevisionResult {
 
     @TableId(type = IdType.INPUT)
     private String id;

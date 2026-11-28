@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.domain.page;
 
+import com.ragagent.knowledge.wiki.api.WikiPageRevisionResult;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,7 +11,7 @@ import java.util.List;
  * <p>revisions 里是被取代的历史版本（列表模式下省略 content）；当前版本由
  * {@code currentVersion} + wiki_pages 行本身描述，前端已经持有。</p>
  */
-public class WikiPageRevisionListResponse {
+public class WikiPageRevisionListResponse implements WikiPageRevisionResult {
 
     private List<WikiPageRevision> revisions = new ArrayList<>();
 
