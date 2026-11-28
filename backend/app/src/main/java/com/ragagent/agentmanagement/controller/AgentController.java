@@ -10,23 +10,25 @@ import com.ragagent.agentmanagement.controller.vo.AgentListRespVo;
 import com.ragagent.agentmanagement.controller.vo.AgentViewRespVo;
 import com.ragagent.agentmanagement.dto.AgentResponses;
 import com.ragagent.agentmanagement.dto.AgentView;
+import com.ragagent.agentmanagement.dto.CreateAgentRequest;
+import com.ragagent.agentmanagement.dto.UpdateAgentRequest;
 import com.ragagent.agentmanagement.service.CustomAgentService;
 import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.agentmanagement.service.config.AgentPlaceholders;
 import com.ragagent.agentmanagement.service.config.AgentTypePresets;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
-import com.ragagent.framework.web.RequestFields;
+import com.ragagent.framework.web.NonNullBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +37,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -65,9 +68,6 @@ public class AgentController {
         this.placeholders = placeholders;
         this.typePresets = typePresets;
     }
-
-    // ── 请求体（仅 name 必填）──
-    private record AgentRequest(String name, String description, String avatar, JsonNode config) {}
 
     // ── GET /agents ──
     @GetMapping("/api/v1/agents")
@@ -100,13 +100,14 @@ public class AgentController {
 
     // ── POST /agents ──
     @PostMapping("/api/v1/agents")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<AgentViewRespVo> create(
-            @RequestBody(required = false) String rawBody) {
-        AgentRequest parsed = bindAgentRequest(rawBody, true);
-        ObjectNode cfg = configNode(parsed);
+            @NonNullBody @RequestBody @Valid CreateAgentRequest request) {
+        ObjectNode cfg = configNode(request.config());
         authorizeKnowledgeScope(cfg);
-        var result = service.createAgent(parsed.name(), parsed.description(), parsed.avatar(), cfg);
-        return ResponseEntity.status(201).body(AgentAssembler.toVo(AgentResponses.agent(result)));
+        var result = service.createAgent(request.name(), text(request.description()),
+                text(request.avatar()), cfg);
+        return ResponseEntity.status(HttpStatus.CREATED).body(AgentAssembler.toVo(AgentResponses.agent(result)));
     }
 
     // ── GET /agents/:id ──
@@ -122,15 +123,14 @@ public class AgentController {
     // ── PUT /agents/:id ──
     @PutMapping("/api/v1/agents/{id}")
     public ResponseEntity<AgentViewRespVo> update(@PathVariable("id") String id,
-            @RequestBody(required = false) String rawBody, HttpServletRequest req) {
+            @NonNullBody @RequestBody UpdateAgentRequest request, HttpServletRequest req) {
         requireNonEmpty(id);
-        AgentRequest parsed = bindAgentRequest(rawBody, false);
         service.requireOwnedOrAdmin(id);
-        ObjectNode cfg = configNode(parsed);
+        ObjectNode cfg = configNode(request.config());
         authorizeKnowledgeScope(cfg);
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
-        var result = service.updateAgent(id, parsed.name(), parsed.description(), parsed.avatar(),
-                cfg, locale);
+        var result = service.updateAgent(id, text(request.name()), text(request.description()),
+                text(request.avatar()), cfg, locale);
         return ResponseEntity.ok(AgentAssembler.toVo(AgentResponses.agent(result)));
     }
 
@@ -215,44 +215,14 @@ public class AgentController {
         }
     }
 
-    /**
-     * 请求体绑定：name 必填（Create）→ 固定校验文案；
-     * JSON 语法错误 → 标准 Jackson 消息。两个请求体都把它拼进
-     * "Invalid request parameters" 的 details。
-     */
-    private static AgentRequest bindAgentRequest(String rawBody, boolean requireName) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw invalidParams(JsonBodyErrors.EMPTY_BODY);
-        }
-        JsonNode node;
-        try {
-            node = MAPPER.readTree(rawBody);
-        } catch (Exception e) {
-            throw invalidParams(e.getMessage());
-        }
-        String name = node == null || node.get("name") == null || node.get("name").isNull()
-                ? "" : node.get("name").asText("");
-        if (requireName && name.isEmpty()) {
-            throw invalidParams(RequestFields.message("Name", "required"));
-        }
-        String description = node != null && node.get("description") != null
-                && !node.get("description").isNull() ? node.get("description").asText("") : "";
-        String avatar = node != null && node.get("avatar") != null
-                && !node.get("avatar").isNull() ? node.get("avatar").asText("") : "";
-        JsonNode config = node != null && node.get("config") != null && node.get("config").isObject()
-                ? node.get("config") : MAPPER.createObjectNode();
-        return new AgentRequest(name, description, avatar, config);
-    }
-
-    private static BizException invalidParams(String details) {
-        return new BizException(AppError.of(AgentManagementCode.INVALID_REQUEST_PARAMETERS, 400)
-                .withDetails(details));
-    }
-
-    private static ObjectNode configNode(AgentRequest parsed) {
-        JsonNode cfg = parsed.config();
+    private static ObjectNode configNode(JsonNode cfg) {
         return cfg == null || cfg.isNull() || !cfg.isObject()
                 ? MAPPER.createObjectNode() : (ObjectNode) cfg;
+    }
+
+    /** 缺省字符串（与旧绑定的 {@code asText("")} 同义）。 */
+    private static String text(String value) {
+        return value == null ? "" : value;
     }
 
     /** API-Key 受限 scope 的 KB 白名单校验。 */

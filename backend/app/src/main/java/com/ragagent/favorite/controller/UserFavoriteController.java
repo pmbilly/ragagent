@@ -1,19 +1,18 @@
 package com.ragagent.favorite.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.favorite.api.FavoriteCode;
 import com.ragagent.favorite.assembler.FavoriteAssembler;
 import com.ragagent.favorite.controller.vo.FavoriteRespVo;
+import com.ragagent.favorite.dto.AddFavoriteRequest;
 import com.ragagent.favorite.service.UserResourceFavoriteService;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
+import com.ragagent.framework.web.NonNullBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -53,7 +53,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Favorite")
 public class UserFavoriteController {
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
     private final UserResourceFavoriteService service;
 
     public UserFavoriteController(UserResourceFavoriteService service) {
@@ -70,9 +69,10 @@ public class UserFavoriteController {
 
     /** 添加收藏：body 是 {type,id}；创建成功 **201 + 外壳体**（绑定文案见类注释）。 */
     @PostMapping("/api/v1/user/favorites")
-    public ResponseEntity<ApiResponse<Void>> addFavorite(@RequestBody(required = false) String rawBody) {
-        AddFavoriteRequest req = bindBody(rawBody);
-        service.add(favoriteUserId(), favoriteTenantId(), req.type, req.id);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<ApiResponse<Void>> addFavorite(
+            @NonNullBody @RequestBody AddFavoriteRequest request) {
+        service.add(favoriteUserId(), favoriteTenantId(), request.type(), request.id());
         return ResponseEntity.status(201).body(ApiResponse.ok());
     }
 
@@ -84,24 +84,6 @@ public class UserFavoriteController {
     }
 
     /** 请求体键为小写 {@code type}/{@code id}。 */
-    private record AddFavoriteRequest(String type, String id) {
-    }
-
-    private AddFavoriteRequest bindBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            throw invalidBody(JsonBodyErrors.EMPTY_BODY);
-        }
-        try {
-            return MAPPER.readValue(rawBody, AddFavoriteRequest.class);
-        } catch (Exception e) {
-            throw invalidBody(e.getMessage());
-        }
-    }
-
-    /** 400 "invalid request body"，解码错误措辞进 details。 */
-    private static BizException invalidBody(String details) {
-        return new BizException(AppError.of(FavoriteCode.INVALID_REQUEST_BODY, 400).withDetails(details));
-    }
 
     /** userId 缺失 → 401 "user ID not found"（防御位，中间件完备时不可达）。 */
     private static String favoriteUserId() {

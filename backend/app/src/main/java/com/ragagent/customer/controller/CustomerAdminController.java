@@ -1,10 +1,8 @@
 package com.ragagent.customer.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.customer.service.CustomerAdminService;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,8 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 @ApiResult
 @Tag(name = "Customer Admin")
 public class CustomerAdminController {
-
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final CustomerAdminService service;
 
@@ -59,13 +55,14 @@ public class CustomerAdminController {
     /** 更新：body 允许 {@code displayName} / {@code quota} / {@code enabled} 三键，未给的键不改。 */
     @PutMapping("/api/v1/customers/{id}")
     public ResponseEntity<CustomerAdminService.CustomerRow> update(@PathVariable String id,
-                                                                  @RequestBody(required = false) String rawBody) {
-        UpdateBody body = bind(rawBody);
+                                                                  @RequestBody(required = false) UpdateCustomerRequest request) {
+        UpdateCustomerRequest body = request == null ? new UpdateCustomerRequest(null, null, null) : request;
         long tenantId = currentTenant();
         try {
-            CustomerAdminService.CustomerRow row = service.updateProfile(tenantId, id, body.displayName, body.quota);
-            if (body.enabled != null) {
-                row = service.setStatus(tenantId, id, body.enabled);
+            CustomerAdminService.CustomerRow row = service.updateProfile(
+                    tenantId, id, body.displayName(), body.quota());
+            if (body.enabled() != null) {
+                row = service.setStatus(tenantId, id, body.enabled());
             }
             return ResponseEntity.ok(row);
         } catch (CustomerAdminService.CustomerNotFoundException e) {
@@ -88,19 +85,8 @@ public class CustomerAdminController {
         }
     }
 
-    /** 请求体：三键都可选。 */
-    private record UpdateBody(String displayName, String quota, Boolean enabled) {
-    }
-
-    private UpdateBody bind(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            return new UpdateBody(null, null, null);
-        }
-        try {
-            return MAPPER.readValue(rawBody, UpdateBody.class);
-        } catch (Exception e) {
-            throw BizException.of(CustomerCode.REQUEST_BODY_INVALID, 400);
-        }
+    /** 请求体：三键都可选；缺省 / 空体 → 三项皆 null（no-op）。 */
+    public record UpdateCustomerRequest(String displayName, String quota, Boolean enabled) {
     }
 
     private static BizException notFound() {

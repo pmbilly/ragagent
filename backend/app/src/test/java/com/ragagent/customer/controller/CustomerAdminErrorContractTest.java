@@ -29,8 +29,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
  * customer 试点纵向契约（错误 i18n 的首个业务域）：
  *
  * <p>验证四件事——① 业务码错误在边界按请求语言渲染（无头 = en-US、zh-CN = 中文、
- * 其余五语种各取一次）；② 迁移后对外响应码 / HTTP 状态 / 信封形态**逐字节不变**
- * （400+1001030001、404+1001030002，{@code @ApiResult} 外壳 {@code {code,message,data}}）；
+ * 其余五语种各取一次）；② 404 的对外响应码 / HTTP 状态 / 信封形态**逐字节不变**
+ * （404+1001030002，{@code @ApiResult} 外壳 {@code {code,message,data}}）；请求体语法错误
+ * 自 typed {@code @RequestBody} 起统一走框架校验码 1001001011（B 类变更，见方案台账）；
  * ③ wire 前缀仍为对外响应码（{@code error code: 1001030002, ...}）；④ 渲染走真实
  * properties 资源（framework 通用 + app 业务域两组 basename）。</p>
  */
@@ -72,24 +73,34 @@ class CustomerAdminErrorContractTest {
     @Test
     void malformedBodyRendersPerRequestLanguageWithUnchangedEnvelope() throws Exception {
         String raw = "{not-json";
-        // 无头 → en-US；对外码 1001030001 与信封键序 code→message→data 逐字节不变
-        assertEquals("{\"code\":1001030001,\"message\":\"invalid request body\",\"data\":null}",
-                bodyOf(400, null, put("/api/v1/customers/c1").content(raw)));
-        assertEquals("{\"code\":1001030001,\"message\":\"请求体不合法\",\"data\":null}",
-                bodyOf(400, "zh-CN", put("/api/v1/customers/c1").content(raw)));
-        assertEquals("{\"code\":1001030001,\"message\":\"請求體不合法\",\"data\":null}",
-                bodyOf(400, "zh-HK", put("/api/v1/customers/c1").content(raw)));
-        assertEquals("{\"code\":1001030001,\"message\":\"Cuerpo de la solicitud no válido\",\"data\":null}",
-                bodyOf(400, "es-ES", put("/api/v1/customers/c1").content(raw)));
-        assertEquals("{\"code\":1001030001,\"message\":\"Corpo da solicitação inválido\",\"data\":null}",
-                bodyOf(400, "pt-BR", put("/api/v1/customers/c1").content(raw)));
-        assertEquals("{\"code\":1001030001,\"message\":\"Некорректное тело запроса\",\"data\":null}",
-                bodyOf(400, "ru-RU", put("/api/v1/customers/c1").content(raw)));
-        assertEquals("{\"code\":1001030001,\"message\":\"เนื้อหาคำขอไม่ถูกต้อง\",\"data\":null}",
-                bodyOf(400, "th-TH", put("/api/v1/customers/c1").content(raw)));
+        // 无头 → en-US；typed body 起走框架校验码 1001001011，信封键序 code→message→data
+        assertEquals("{\"code\":1001001011,\"message\":\"Invalid request parameters\",\"data\":\"Malformed request body\"}",
+                bodyOf(400, null, updateWithBody(raw)));
+        assertEquals("{\"code\":1001001011,\"message\":\"请求参数不合法\",\"data\":\"请求体格式不正确\"}",
+                bodyOf(400, "zh-CN", updateWithBody(raw)));
+        assertEquals("{\"code\":1001001011,\"message\":\"請求參數不合法\",\"data\":\"請求體格式不正確\"}",
+                bodyOf(400, "zh-HK", updateWithBody(raw)));
+        assertEquals("{\"code\":1001001011,\"message\":\"Parámetros de la solicitud no válidos\","
+                        + "\"data\":\"Cuerpo de la solicitud con formato incorrecto\"}",
+                bodyOf(400, "es-ES", updateWithBody(raw)));
+        assertEquals("{\"code\":1001001011,\"message\":\"Parâmetros da solicitação inválidos\","
+                        + "\"data\":\"Corpo da solicitação malformado\"}",
+                bodyOf(400, "pt-BR", updateWithBody(raw)));
+        assertEquals("{\"code\":1001001011,\"message\":\"Некорректные параметры запроса\","
+                        + "\"data\":\"Некорректный формат тела запроса\"}",
+                bodyOf(400, "ru-RU", updateWithBody(raw)));
+        assertEquals("{\"code\":1001001011,\"message\":\"พารามิเตอร์คำขอไม่ถูกต้อง\","
+                        + "\"data\":\"รูปแบบเนื้อหาคำขอไม่ถูกต้อง\"}",
+                bodyOf(400, "th-TH", updateWithBody(raw)));
         // 不支持语言回落 en-US
-        assertEquals("{\"code\":1001030001,\"message\":\"invalid request body\",\"data\":null}",
-                bodyOf(400, "fr-FR", put("/api/v1/customers/c1").content(raw)));
+        assertEquals("{\"code\":1001001011,\"message\":\"Invalid request parameters\",\"data\":\"Malformed request body\"}",
+                bodyOf(400, "fr-FR", updateWithBody(raw)));
+    }
+
+    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder updateWithBody(String raw) {
+        return put("/api/v1/customers/c1")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(raw);
     }
 
     @Test

@@ -1,20 +1,17 @@
 package com.ragagent.storage.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.framework.error.LocalizedText;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.api.StorageConnectivityPort;
 import com.ragagent.storage.assembler.StorageEngineAssembler;
 import com.ragagent.storage.controller.vo.StorageCheckRespVo;
 import com.ragagent.storage.controller.vo.StorageEngineStatusRespVo;
+import com.ragagent.storage.dto.StorageEngineCheckRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.Map;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,42 +45,13 @@ public class StorageEngineController {
 
     @PostMapping("/engine-check")
     public ResponseEntity<StorageCheckRespVo> storageEngineCheck(
-            @RequestBody(required = false) String rawBody) {
-        JsonNode body = parseBody(rawBody);
-        if (body == null) {
-            throw new BizException(AppError.of(StorageCode.ENGINE_CHECK_BODY_INVALID, 400)
-                    .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED)));
-        }
-        String provider = body.path("provider").asText("");
+            @NonNullBody @RequestBody @Valid StorageEngineCheckRequest request) {
+        String provider = request.getProvider();
         if (!storageProbe.isAllowed(provider)) {
             throw BizException.of(StorageCode.ENGINE_DISABLED, 403);
         }
-        JsonNode cfg = body.get(provider);
-        var outcome = storageProbe.check(provider, configMap(cfg), currentTenantId());
+        var outcome = storageProbe.check(provider, request.configOf(provider), currentTenantId());
         return ResponseEntity.ok(StorageEngineAssembler.toCheckVo(outcome, false));
-    }
-
-    /** ShouldBindJSON 等价：解析失败（含 EOF）→ null，调用方落各自的 400 文案。 */
-    private static JsonNode parseBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            return null;
-        }
-        try {
-            JsonNode node = JsonMappers.lenient().readTree(rawBody);
-            return node == null || !node.isObject() ? null : node;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /** 契约端口只收纯 JDK 值：对象节点转 Map，其余视为缺失。 */
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> configMap(JsonNode node) {
-        if (node == null || node.isNull()) {
-            return null;
-        }
-        Object value = JsonMappers.toJavaValue(node);
-        return value instanceof Map<?, ?> map ? (Map<String, Object>) map : null;
     }
 
     private long currentTenantId() {

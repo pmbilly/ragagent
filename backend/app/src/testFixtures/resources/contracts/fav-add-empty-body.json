@@ -1,1 +1,1 @@
-{"code":1001016001,"data":"No content to map due to end-of-input","message":"invalid request body"}
+{"code":1001001011,"data":"Request body must not be blank","message":"Invalid request parameters"}
