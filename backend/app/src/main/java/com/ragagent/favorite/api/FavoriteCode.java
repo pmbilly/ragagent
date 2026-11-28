@@ -7,7 +7,6 @@ import com.ragagent.framework.error.DomainCode;
  */
 public enum FavoriteCode implements DomainCode {
 
-    /** 400 invalid request body */
     /** 401 user ID not found */
     USER_ID_REQUIRED(1001016002, 401),
     /** 401 workspace ID not found */

@@ -118,7 +118,6 @@ public enum AuthCode implements DomainCode {
     AUTH_KEY_INVALID_WORKSPACE(1001003052, 400),
     /** 400 Invalid API key ID */
     AUTH_KEY_INVALID_ID(1001003053, 400),
-    /** 400 Invalid request data */
     /** 400 name is required */
     AUTH_KEY_NAME_REQUIRED(1001003055, 400),
     /** 400 capabilities are required for scoped API keys */

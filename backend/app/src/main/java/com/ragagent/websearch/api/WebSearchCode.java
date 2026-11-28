@@ -63,11 +63,6 @@ public enum WebSearchCode implements DomainCode {
     /** 500 failed to clear credential: {0} */
     CREDENTIALS_CLEAR_FAILED(1001008021, 500),
 
-    // ── 请求体 ──
-
-    /** 400 field 'name' is required */
-    /** 400 field 'provider' is required */
-    /** 400 field 'name' is required\nfield 'provider' is required */
     /** 401 unauthorized: workspace context missing */
     TENANT_MISSING(1001008026, 401);
 

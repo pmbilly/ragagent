@@ -30,22 +30,6 @@ final class TenantRequestValidator {
     }
     // ── 绑定与错误形态（对照 AuthController 的既有模式） ─────────────────────
 
-    /**
-     * 请求体绑定：空 body → details "No content to map due to end-of-input"；语法/类型错误 →
-     * legacy 文案（标准 Jackson 消息）。body 是 JSON null 字面量时
-     * 不报错——Jackson readValue 返回 null，调用方按零值处理。
-     */
-    static <T> T bindBody(String rawBody, Class<T> type, DomainCode code) {
-        if (rawBody == null || rawBody.isBlank()) {
-            throw invalidParams(code, JsonBodyErrors.EMPTY_BODY);
-        }
-        try {
-            return MAPPER.readValue(rawBody, type);
-        } catch (Exception e) {
-            throw invalidParams(code, e.getMessage());
-        }
-    }
-
     /** 已由 MVC 解析的 JSON 树 → 强类型（空节点语义与 {@link #bindBody} 一致）。 */
     static <T> T bindNode(JsonNode node, Class<T> type, DomainCode code) {
         if (node == null || node.isMissingNode()) {

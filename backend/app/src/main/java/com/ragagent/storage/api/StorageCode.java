@@ -58,14 +58,8 @@ public enum StorageCode implements DomainCode {
     /** 400 only an active storage backend can be the default */
     ONLY_ACTIVE_DEFAULT(1001005019, 400),
 
-    // ── 请求体 ──
-
-    /** 400 field 'name' is required */
-    /** 400 field 'provider' is required */
-    /** 400 field 'name' is required\nfield 'provider' is required */
     // ── 存储引擎能力面 ──
 
-    /** 400 invalid request body */
     /** 403 storage engine is disabled */
     ENGINE_DISABLED(1001005024, 403),
 

@@ -190,10 +190,6 @@ public enum McpCode implements DomainCode {
     /** 400 unknown authType; expected one of: "" (none), api_key, bearer, oauth */
     AUTH_TYPE_INVALID(1001014077, 400);
 
-    // ── embed 委托面 ──
-
-
-
     private final int code;
     private final int httpStatus;
 

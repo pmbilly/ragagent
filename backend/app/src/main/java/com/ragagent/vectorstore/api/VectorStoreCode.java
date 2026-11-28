@@ -7,7 +7,6 @@ import com.ragagent.framework.error.DomainCode;
  */
 public enum VectorStoreCode implements DomainCode {
 
-    /** 400 invalid request body */
     /** 401 unauthorized: workspace context missing */
     UNAUTHORIZED(1001007002, 401),
     /** 400 environment-configured vector stores cannot be modified via API */
@@ -22,8 +21,6 @@ public enum VectorStoreCode implements DomainCode {
     CONNECTION_TEST_FAILED(1001007007, 400),
     /** 400 vector store still has {0} knowledge base(s) bound to it; unbind or delete them before removing the store */
     STILL_BOUND(1001007008, 400),
-    /** 400 config payload cannot be parsed */
-    /** 400 field ''{0}'' is required */
     /** 400 name is required */
     NAME_REQUIRED(1001007011, 400),
     /** 400 tenant_id is required */
