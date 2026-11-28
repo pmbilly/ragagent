@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.websearch.dto.UpdateProviderRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -25,14 +26,14 @@ class WebSearchProviderRequestBindingTest {
     @Test
     @DisplayName("请求体：camel isDefault 生效；snake is_default 不再绑定")
     void bindsCamelOnly() throws Exception {
-        WebSearchProviderController.UpdateProviderRequest camel = MAPPER.readValue(
+        UpdateProviderRequest camel = MAPPER.readValue(
                 "{\"name\":\"n\",\"isDefault\":true}",
-                WebSearchProviderController.UpdateProviderRequest.class);
+                UpdateProviderRequest.class);
         assertThat(camel.isDefault()).as("camel isDefault 必须生效").isTrue();
 
-        WebSearchProviderController.UpdateProviderRequest snake = MAPPER.readValue(
+        UpdateProviderRequest snake = MAPPER.readValue(
                 "{\"name\":\"n\",\"is_default\":true}",
-                WebSearchProviderController.UpdateProviderRequest.class);
+                UpdateProviderRequest.class);
         assertThat(snake.isDefault()).as("snake 旧键不再绑定（无兼容别名）").isNull();
     }
 }

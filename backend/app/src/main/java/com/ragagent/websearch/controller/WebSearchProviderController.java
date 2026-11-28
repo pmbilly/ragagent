@@ -1,23 +1,25 @@
 package com.ragagent.websearch.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.retrieval.api.WebSearchResult;
 import com.ragagent.websearch.api.WebSearchCode;
 import com.ragagent.websearch.assembler.WebSearchAssembler;
 import com.ragagent.websearch.config.WebSearchProviderParams;
+import com.ragagent.websearch.controller.vo.WebSearchErrorBody;
 import com.ragagent.websearch.controller.vo.WebSearchProviderRespVo;
 import com.ragagent.websearch.controller.vo.WebSearchProviderTypeVo;
+import com.ragagent.websearch.controller.vo.WebSearchTestRespVo;
+import com.ragagent.websearch.dto.CreateProviderRequest;
+import com.ragagent.websearch.dto.TestProviderRequest;
+import com.ragagent.websearch.dto.UpdateProviderRequest;
 import com.ragagent.websearch.dto.WebSearchProviderResponse;
 import com.ragagent.websearch.dto.WebSearchProviderTestTarget;
 import com.ragagent.websearch.dto.WebSearchProviderTypes;
@@ -28,9 +30,8 @@ import com.ragagent.websearch.provider.WebSearchProviderRegistry;
 import com.ragagent.websearch.service.WebSearchProviderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.LinkedHashMap;
+import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -43,6 +44,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -67,7 +69,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class WebSearchProviderController {
 
     private static final Logger log = LoggerFactory.getLogger(WebSearchProviderController.class);
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final WebSearchProviderService service;
     private final WebSearchProviderRegistry registry;
@@ -87,45 +88,26 @@ public class WebSearchProviderController {
 
     // ── POST /test（Admin+）：原始凭据连通性 ───────────────────────────
 
-    /** 请求体：provider required；parameters 可选 */
-    public record TestProviderRequest(
-            String provider,
-            WebSearchProviderParams parameters) {}
-
     @PostMapping("/test")
-    public ResponseEntity<?> testProviderRaw(@RequestBody(required = false) String rawBody) {
-        TestProviderRequest req = bind(rawBody, TestProviderRequest.class);
-        if (req.provider() == null || req.provider().isEmpty()) {
-            throw validatorError("Provider");
-        }
-        doTestSearch(req.provider(), req.parameters());
-        return ResponseEntity.ok(connectedBody());
+    public ResponseEntity<WebSearchTestRespVo> testProviderRaw(
+            @NonNullBody @RequestBody @Valid TestProviderRequest request) {
+        doTestSearch(request.provider(), paramsOrEmpty(request.parameters()));
+        return ResponseEntity.ok(new WebSearchTestRespVo(true));
     }
 
     // ── CRUD ───────────────────────────────────────────────────────────
 
-    /** 创建请求：name/provider required（校验失败按字段声明序用 \n 拼接） */
+    /** 创建请求：name/provider required */
     @PostMapping
-    public ResponseEntity<WebSearchProviderRespVo> createProvider(@RequestBody(required = false) String rawBody) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<WebSearchProviderRespVo> createProvider(
+            @NonNullBody @RequestBody @Valid CreateProviderRequest request) {
         long tenantId = requireTenant();
-        JsonNode body = parseBody(rawBody);
-        String name = textOrNull(body, "name");
-        String provider = textOrNull(body, "provider");
-        List<String> missing = new java.util.ArrayList<>();
-        if (name == null) {
-            missing.add("Name");
-        }
-        if (provider == null) {
-            missing.add("Provider");
-        }
-        if (!missing.isEmpty()) {
-            throw validatorError(missing.toArray(new String[0]));
-        }
         WebSearchProviderResponse created;
         try {
-            created = service.createResponse(tenantId, sanitize(name), provider,
-                    sanitize(textOrEmpty(body, "description")), paramsOf(body),
-                    boolOrFalse(body, "isDefault"), canViewIntegrationSecrets());
+            created = service.createResponse(tenantId, sanitize(request.name()), request.provider(),
+                    sanitize(text(request.description())), paramsOrEmpty(request.parameters()),
+                    Boolean.TRUE.equals(request.isDefault()), canViewIntegrationSecrets());
         } catch (ProviderConfigException e) {
             // provider 参数校验：信封按业务码渲染，原始英文诊断只进测试端点与日志
             throw BizException.of(e.code(), 500, e.args());
@@ -156,30 +138,21 @@ public class WebSearchProviderController {
         return ResponseEntity.ok(WebSearchAssembler.toProviderVo(provider));
     }
 
-    /** 更新请求：无 required 字段；merge 规则见下 */
-    public record UpdateProviderRequest(
-            String name,
-            String description,
-            WebSearchProviderParams parameters,
-            Boolean isDefault) {}
-
+    /** 更新请求：无 required 字段；merge 规则见 service。 */
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateProvider(@PathVariable("id") String id,
-            @RequestBody(required = false) String rawBody) {
+    public ResponseEntity<WebSearchProviderRespVo> updateProvider(@PathVariable("id") String id,
+            @NonNullBody @RequestBody UpdateProviderRequest request) {
         long tenantId = requireTenant();
         // ownership 检查先于 body 反序列化（未知 id + 坏 body 都是 404）
         if (service.getResponse(tenantId, id, false) == null) {
             throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
-        UpdateProviderRequest req = bind(rawBody, UpdateProviderRequest.class);
-        String name = req.name() == null ? null : sanitize(req.name());
-        String description = req.description() == null ? null : sanitize(req.description());
+        String name = request.name() == null ? null : sanitize(request.name());
+        String description = request.description() == null ? null : sanitize(request.description());
+        WebSearchProviderResponse updated;
         try {
-            WebSearchProviderResponse updated = service.updateResponse(tenantId, id, name,
-                    description, req.parameters(), req.isDefault(), canViewIntegrationSecrets());
-            if (updated != null) {
-                return ResponseEntity.ok(WebSearchAssembler.toProviderVo(updated));
-            }
+            updated = service.updateResponse(tenantId, id, name,
+                    description, request.parameters(), request.isDefault(), canViewIntegrationSecrets());
         } catch (ProviderConfigException e) {
             throw BizException.of(e.code(), 500, e.args());
         } catch (BizException e) {
@@ -188,7 +161,10 @@ public class WebSearchProviderController {
             log.warn("Failed to update web search provider {}", id, e);
             throw BizException.of(WebSearchCode.UPDATE_FAILED, 500);
         }
-        return ResponseEntity.ok(connectedBody());
+        if (updated == null) {
+            throw notFoundPure(WebSearchCode.NOT_FOUND);
+        }
+        return ResponseEntity.ok(WebSearchAssembler.toProviderVo(updated));
     }
 
     @DeleteMapping("/{id}")
@@ -209,14 +185,14 @@ public class WebSearchProviderController {
     // ── POST /{id}/test（Admin+）：已存 provider 连通性 ─────────────────
 
     @PostMapping("/{id}/test")
-    public ResponseEntity<?> testProviderById(@PathVariable("id") String id) {
+    public ResponseEntity<WebSearchTestRespVo> testProviderById(@PathVariable("id") String id) {
         long tenantId = requireTenant();
         WebSearchProviderTestTarget target = service.getTestTarget(tenantId, id);
         if (target == null) {
             throw notFoundPure(WebSearchCode.NOT_FOUND);
         }
         doTestSearch(target.providerType(), target.parameters());
-        return ResponseEntity.ok(connectedBody());
+        return ResponseEntity.ok(new WebSearchTestRespVo(true));
     }
 
     // ── 内部辅助 ───────────────────────────────────────────────────────
@@ -307,31 +283,13 @@ public class WebSearchProviderController {
         return scope.fullAccess() || scope.hasCapability("manage_tenant_settings");
     }
 
-    static WebSearchProviderParams paramsOf(JsonNode body) {
-        JsonNode node = body.get("parameters");
-        if (node == null || node.isNull()) {
-            return new WebSearchProviderParams();
-        }
-        try {
-            return MAPPER.treeToValue(node, WebSearchProviderParams.class);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
+    static WebSearchProviderParams paramsOrEmpty(WebSearchProviderParams params) {
+        return params == null ? new WebSearchProviderParams() : params;
     }
 
-    static String textOrNull(JsonNode body, String field) {
-        JsonNode n = body.get(field);
-        return n == null || n.isNull() ? null : n.asText();
-    }
-
-    static String textOrEmpty(JsonNode body, String field) {
-        String v = textOrNull(body, field);
-        return v == null ? "" : v;
-    }
-
-    static boolean boolOrFalse(JsonNode body, String field) {
-        JsonNode n = body.get(field);
-        return n != null && n.asBoolean(false);
+    /** 缺省字符串（与旧绑定的 {@code asText("")} 同义）。 */
+    static String text(String value) {
+        return value == null ? "" : value;
     }
 
     /** 日志安全脱敏（换行/制表符→空格、去控制字符）——结果同时是**存储值** */
@@ -349,82 +307,23 @@ public class WebSearchProviderController {
         return b.toString();
     }
 
-    static JsonNode parseBody(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        try {
-            return MAPPER.readTree(rawBody);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-    }
-
-    /** 校验错误形态：name/provider 的缺失组合各用一条固定模板（多字段按声明序换行）。 */
-    static BizException validatorError(String... fields) {
-        boolean name = false;
-        boolean provider = false;
-        for (String field : fields) {
-            name |= "Name".equalsIgnoreCase(field);
-            provider |= "Provider".equalsIgnoreCase(field);
-        }
-        if (name && provider) {
-            return BizException.of(WebSearchCode.NAME_AND_PROVIDER_REQUIRED, 400);
-        }
-        if (name) {
-            return BizException.of(WebSearchCode.NAME_FIELD_REQUIRED, 400);
-        }
-        if (provider) {
-            return BizException.of(WebSearchCode.PROVIDER_FIELD_REQUIRED, 400);
-        }
-        return BizException.of(FrameworkCode.VALIDATION, 400);
-    }
-
-    /** 绑定 JSON：EOF / 解析器原文 → 400 code 1000 */
-    static <T> T bind(String rawBody, Class<T> type) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        try {
-            return MAPPER.readValue(rawBody, type);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
-    }
-
-
-
-    /** 连通性测试成功体：{connected:true}（与失败体 {connected:false,error} 同形对称）。 */
-    private static Map<String, Object> connectedBody() {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("connected", true);
-        return body;
-    }
-
-    /** 纯字符串错误体：{"error": msg}（不进全局信封） */
-    public static Map<String, Object> errorEnvelope(String message) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("error", message);
-        return body;
-    }
-
     // ── 本控制器私有的错误形态（不进全局信封） ──
 
     @ExceptionHandler(PureNotFound.class)
-    public ResponseEntity<?> handlePureNotFound(PureNotFound e, HttpServletRequest request) {
+    public ResponseEntity<WebSearchErrorBody> handlePureNotFound(PureNotFound e, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(errorEnvelope(StaticErrorRenderer.render(e.code(), request)));
+                .body(new WebSearchErrorBody(StaticErrorRenderer.render(e.code(), request)));
     }
 
     @ExceptionHandler(TenantMissing.class)
-    public ResponseEntity<?> handleTenantMissing(HttpServletRequest request) {
+    public ResponseEntity<WebSearchErrorBody> handleTenantMissing(HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(errorEnvelope(StaticErrorRenderer.render(
+                .body(new WebSearchErrorBody(StaticErrorRenderer.render(
                         WebSearchCode.TENANT_MISSING, request)));
     }
 
     @ExceptionHandler(TestFailure.class)
-    public ResponseEntity<?> handleTestFailure(TestFailure e) {
-        return ResponseEntity.ok(errorEnvelope(e.getMessage()));
+    public ResponseEntity<WebSearchErrorBody> handleTestFailure(TestFailure e) {
+        return ResponseEntity.ok(new WebSearchErrorBody(e.getMessage()));
     }
 }
