@@ -126,7 +126,7 @@ public class WikiPageController {
      * 完全缺席 = 不过滤。用 {@code request.getParameterMap().containsKey} 区分两者。</p>
      */
     @GetMapping("/pages")
-    public ResponseEntity<?> listPages(@PathVariable("kbId") String kbId, HttpServletRequest request) {
+    public ResponseEntity<WikiPageListResponse> listPages(@PathVariable("kbId") String kbId, HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);
 
         int page = atoi(query(request, "page", "1"));
@@ -178,7 +178,7 @@ public class WikiPageController {
      * 且 {@code page_type} / {@code status} 只在<b>非空</b>时校验合法性。</p>
      */
     @PostMapping("/pages")
-    public ResponseEntity<?> createPage(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiPage> createPage(@PathVariable("kbId") String kbId,
                                         @RequestBody(required = false) WikiPageCreateRequest request) {
         kbGuard.requireWikiKB(kbId, true);
         long tenantId = currentTenantId();
@@ -216,7 +216,7 @@ public class WikiPageController {
      * 路径是 catch-all，slug 可以多段（{@code entity/acme}）。
      */
     @GetMapping("/pages/{*slug}")
-    public ResponseEntity<?> getPage(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiPage> getPage(@PathVariable("kbId") String kbId,
                                      @PathVariable(value = "slug", required = false) String slugParam) {
         kbGuard.requireWikiKB(kbId, false);
 
@@ -338,7 +338,7 @@ public class WikiPageController {
      * 真正的删除失败才报 404。</p>
      */
     @DeleteMapping("/pages/{*slug}")
-    public ResponseEntity<?> deletePage(@PathVariable("kbId") String kbId,
+    public ResponseEntity<ApiResponse<Void>> deletePage(@PathVariable("kbId") String kbId,
                                         @PathVariable(value = "slug", required = false) String slugParam) {
         kbGuard.requireWikiKB(kbId, true);
 
@@ -434,7 +434,7 @@ public class WikiPageController {
      * <p>⚠️ "回滚到的就是当前版本"错误 → <b>400</b>（不是 500）。</p>
      */
     @PostMapping("/revert")
-    public ResponseEntity<?> revertPage(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiPage> revertPage(@PathVariable("kbId") String kbId,
                                         @RequestBody(required = false) WikiPageRevertRequest req) {
         kbGuard.requireWikiKB(kbId, true);
         if (req == null) {

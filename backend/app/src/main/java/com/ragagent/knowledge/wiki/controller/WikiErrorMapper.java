@@ -13,8 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 
 /**
- * Wiki HTTP 层的错误映射与直写信封：异常文案（日志用）、单键 {@code {"error":...}} /
- * {@code {"message":...}} map、sentinel 异常 → 业务码与状态码。
+ * Wiki HTTP 层的错误映射与直写信封：异常文案（日志用）、单键 {@code {"error":...}} map、
+ * sentinel 异常 → 业务码与状态码。
  */
 final class WikiErrorMapper {
 
@@ -38,13 +38,6 @@ final class WikiErrorMapper {
     static BizException internal(RuntimeException e) {
         log.warn("Wiki request failed", e);
         return BizException.of(WikiCode.INTERNAL_ERROR, 500);
-    }
-
-    /** 单键 {@code {"message":...}} 响应。 */
-    static Map<String, Object> message(String text) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("message", text);
-        return body;
     }
 
     /**

@@ -376,106 +376,6 @@
       "maps": 1,
       "wp": "WP2"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::createFolder/2": {
-      "route": "POST /api/v1/knowledgebase/{kbId}/wiki/folders",
-      "requestBody": "WikiFolderCreateRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::deleteFolder/2": {
-      "route": "DELETE /api/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::listFolders/2": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/folders",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::movePage/2": {
-      "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/move-page",
-      "requestBody": "WikiPageMoveRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiFolderController.java::updateFolder/3": {
-      "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
-      "requestBody": "WikiFolderUpdateRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java::autoFix/1": {
-      "route": "POST /api/v1/knowledgebase/{kbId}/wiki/auto-fix",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 1,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java::lint/1": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/lint",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java::listIssues/2": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/issues",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java::rebuildLinks/1": {
-      "route": "POST /api/v1/knowledgebase/{kbId}/wiki/rebuild-links",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiMaintenanceController.java::updateIssueStatus/3": {
-      "route": "PUT /api/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status",
-      "requestBody": "WikiIssueStatusRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::applyPageUpdate/4": {
       "route": null,
       "requestBody": null,
@@ -486,59 +386,9 @@
       "maps": 1,
       "wp": "WP4"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::createPage/2": {
-      "route": "POST /api/v1/knowledgebase/{kbId}/wiki/pages",
-      "requestBody": "WikiPageCreateRequest",
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::deletePage/2": {
-      "route": "DELETE /api/v1/knowledgebase/{kbId}/wiki/pages/{*slug}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::getPage/2": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/pages/{*slug}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::listPages/2": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/pages",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::listRevisions/3": {
       "route": "GET /api/v1/knowledgebase/{kbId}/wiki/revisions/{*slug}",
       "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiPageController.java::revertPage/2": {
-      "route": "POST /api/v1/knowledgebase/{kbId}/wiki/revert",
-      "requestBody": "WikiPageRevertRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
         "wildcardReturn"
@@ -554,46 +404,6 @@
         "wildcardReturn"
       ],
       "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java::getGraph/2": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/graph",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java::getIndex/2": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/index",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java::getStats/1": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/stats",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/controller/WikiStatsController.java::searchPages/2": {
-      "route": "GET /api/v1/knowledgebase/{kbId}/wiki/search",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 1,
       "wp": "WP4"
     },
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpCredentialsController.java::ok/1": {

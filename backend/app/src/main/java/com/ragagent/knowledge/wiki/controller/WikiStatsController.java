@@ -15,13 +15,12 @@ import com.ragagent.knowledge.wiki.api.WikiIndex;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.graph.WikiGraph;
 import com.ragagent.knowledge.wiki.domain.page.WikiStats;
+import com.ragagent.knowledge.wiki.dto.WikiPageSearchResponse;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,7 +62,7 @@ public class WikiStatsController {
      * 上限由服务层夹到 200。</p>
      */
     @GetMapping("/index")
-    public ResponseEntity<?> getIndex(@PathVariable("kbId") String kbId, HttpServletRequest request) {
+    public ResponseEntity<WikiIndex.Response> getIndex(@PathVariable("kbId") String kbId, HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);
 
         List<String> pageTypes = new ArrayList<>();
@@ -104,7 +103,7 @@ public class WikiStatsController {
      * <p>"熟悉知识"叠加层（FamiliarKnowledgeIDs）无对应模块 → 传 null（空值分支）。</p>
      */
     @GetMapping("/graph")
-    public ResponseEntity<?> getGraph(@PathVariable("kbId") String kbId, HttpServletRequest request) {
+    public ResponseEntity<WikiGraph.Data> getGraph(@PathVariable("kbId") String kbId, HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);
 
         String mode = trimSpace(request.getParameter("mode"));
@@ -169,7 +168,7 @@ public class WikiStatsController {
 
     /** 统计——读端点（Viewer+ 角色 + KB 读权限）。 */
     @GetMapping("/stats")
-    public ResponseEntity<?> getStats(@PathVariable("kbId") String kbId) {
+    public ResponseEntity<WikiStats> getStats(@PathVariable("kbId") String kbId) {
         kbGuard.requireWikiKB(kbId, false);
         WikiStats stats;
         try {
@@ -186,7 +185,7 @@ public class WikiStatsController {
      * <p>⚠️ 响应是包着一层 {@code "pages"} 键的对象，<b>不是</b>裸数组（ListIssues 才是裸数组）。</p>
      */
     @GetMapping("/search")
-    public ResponseEntity<?> searchPages(@PathVariable("kbId") String kbId, HttpServletRequest request) {
+    public ResponseEntity<WikiPageSearchResponse> searchPages(@PathVariable("kbId") String kbId, HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);
 
         String searchQuery = q(request, "q");
@@ -201,8 +200,6 @@ public class WikiStatsController {
         } catch (RuntimeException e) {
             throw internal(e);
         }
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("pages", pages);
-        return ResponseEntity.ok(body);
+        return ResponseEntity.ok(new WikiPageSearchResponse(pages));
     }
 }

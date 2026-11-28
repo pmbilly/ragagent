@@ -1,7 +1,6 @@
 package com.ragagent.knowledge.wiki.controller;
 
 import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.internal;
-import static com.ragagent.knowledge.wiki.controller.WikiErrorMapper.message;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.q;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.sanitize;
 
@@ -12,14 +11,14 @@ import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.api.WikiCode;
 import com.ragagent.knowledge.wiki.domain.WikiPageIssue;
 import com.ragagent.knowledge.wiki.domain.issue.WikiLintReport;
+import com.ragagent.knowledge.wiki.dto.WikiAutoFixResponse;
 import com.ragagent.knowledge.wiki.dto.WikiIssueStatusRequest;
+import com.ragagent.knowledge.wiki.dto.WikiMessageResponse;
 import com.ragagent.knowledge.wiki.service.page.WikiLintService;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,14 +51,14 @@ public class WikiMaintenanceController {
 
     /** 重建链接——写端点（创建者/Admin+ + KB 写权限）。 */
     @PostMapping("/rebuild-links")
-    public ResponseEntity<?> rebuildLinks(@PathVariable("kbId") String kbId) {
+    public ResponseEntity<WikiMessageResponse> rebuildLinks(@PathVariable("kbId") String kbId) {
         kbGuard.requireWikiKB(kbId, true);
         try {
             wikiService.rebuildLinks(kbId);
         } catch (RuntimeException e) {
             throw internal(e);
         }
-        return ResponseEntity.ok(message("Links rebuilt successfully"));
+        return ResponseEntity.ok(new WikiMessageResponse("Links rebuilt successfully"));
     }
 
     /**
@@ -69,7 +68,7 @@ public class WikiMaintenanceController {
      * 由 {@code WikiLintReport} 的 {@code @JsonInclude(ALWAYS)} + 服务层共同保证。</p>
      */
     @GetMapping("/lint")
-    public ResponseEntity<?> lint(@PathVariable("kbId") String kbId) {
+    public ResponseEntity<WikiLintReport> lint(@PathVariable("kbId") String kbId) {
         kbGuard.requireWikiKB(kbId, false);
         WikiLintReport report;
         try {
@@ -85,7 +84,7 @@ public class WikiMaintenanceController {
      * 响应 {@code {"fixed":N,"message":"Auto-fixed N issues"}}（字母序：fixed &lt; message）。
      */
     @PostMapping("/auto-fix")
-    public ResponseEntity<?> autoFix(@PathVariable("kbId") String kbId) {
+    public ResponseEntity<WikiAutoFixResponse> autoFix(@PathVariable("kbId") String kbId) {
         kbGuard.requireWikiKB(kbId, true);
         int fixed;
         try {
@@ -93,15 +92,12 @@ public class WikiMaintenanceController {
         } catch (RuntimeException e) {
             throw internal(e);
         }
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("fixed", fixed);
-        body.put("message", "Auto-fixed " + fixed + " issues");
-        return ResponseEntity.ok(body);
+        return ResponseEntity.ok(new WikiAutoFixResponse(fixed, "Auto-fixed " + fixed + " issues"));
     }
 
     /** 问题列表——读端点（Viewer+ 角色 + KB 读权限）；响应是<b>裸数组</b>。 */
     @GetMapping("/issues")
-    public ResponseEntity<?> listIssues(@PathVariable("kbId") String kbId, HttpServletRequest request) {
+    public ResponseEntity<List<WikiPageIssue>> listIssues(@PathVariable("kbId") String kbId, HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);
 
         List<WikiPageIssue> issues;
@@ -121,7 +117,7 @@ public class WikiMaintenanceController {
      * {@code Key: 'WikiPageMoveRequest.Slug' ...} 不同。</p>
      */
     @PutMapping("/issues/{issueId}/status")
-    public ResponseEntity<?> updateIssueStatus(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiMessageResponse> updateIssueStatus(@PathVariable("kbId") String kbId,
                                                @PathVariable("issueId") String issueIdParam,
                                                @RequestBody(required = false) WikiIssueStatusRequest request) {
         kbGuard.requireWikiKB(kbId, true);
@@ -148,6 +144,6 @@ public class WikiMaintenanceController {
         } catch (RuntimeException e) {
             throw internal(e);
         }
-        return ResponseEntity.ok(message("Issue status updated successfully"));
+        return ResponseEntity.ok(new WikiMessageResponse("Issue status updated successfully"));
     }
 }

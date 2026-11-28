@@ -59,7 +59,7 @@ public class WikiFolderController {
      * <p>空结果显式归一成 {@code []}，所以响应是 {@code "folders":[]} 而不是 null。</p>
      */
     @GetMapping("/folders")
-    public ResponseEntity<?> listFolders(@PathVariable("kbId") String kbId, HttpServletRequest request) {
+    public ResponseEntity<WikiFolderListResponse> listFolders(@PathVariable("kbId") String kbId, HttpServletRequest request) {
         kbGuard.requireWikiKB(kbId, false);
 
         String parentId = trimSpace(request.getParameter("parentId"));
@@ -92,7 +92,7 @@ public class WikiFolderController {
 
     /** 新建目录——写端点（创建者/Admin+ + KB 写权限）；201。 */
     @PostMapping("/folders")
-    public ResponseEntity<?> createFolder(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiFolder> createFolder(@PathVariable("kbId") String kbId,
                                           @RequestBody(required = false) WikiFolderCreateRequest req) {
         kbGuard.requireWikiKB(kbId, true);
         if (req == null) {
@@ -110,7 +110,7 @@ public class WikiFolderController {
 
     /** 重命名/移动目录——写端点（创建者/Admin+ + KB 写权限）。 */
     @PutMapping("/folders/{folderId}")
-    public ResponseEntity<?> updateFolder(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiFolder> updateFolder(@PathVariable("kbId") String kbId,
                                           @PathVariable("folderId") String folderIdParam,
                                           @RequestBody(required = false) WikiFolderUpdateRequest req) {
         kbGuard.requireWikiKB(kbId, true);
@@ -136,7 +136,7 @@ public class WikiFolderController {
 
     /** 删除目录——写端点（创建者/Admin+ + KB 写权限）；204。 */
     @DeleteMapping("/folders/{folderId}")
-    public ResponseEntity<?> deleteFolder(@PathVariable("kbId") String kbId,
+    public ResponseEntity<ApiResponse<Void>> deleteFolder(@PathVariable("kbId") String kbId,
                                           @PathVariable("folderId") String folderIdParam) {
         kbGuard.requireWikiKB(kbId, true);
 
@@ -157,7 +157,7 @@ public class WikiFolderController {
      * 页面 slug 在请求体里（层级 slug 会撞 catch-all 路由）。
      */
     @PutMapping("/move-page")
-    public ResponseEntity<?> movePage(@PathVariable("kbId") String kbId,
+    public ResponseEntity<WikiPage> movePage(@PathVariable("kbId") String kbId,
                                       @RequestBody(required = false) WikiPageMoveRequest req) {
         kbGuard.requireWikiKB(kbId, true);
         if (req == null) {
