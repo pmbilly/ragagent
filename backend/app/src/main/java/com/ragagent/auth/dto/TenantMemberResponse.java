@@ -16,7 +16,7 @@ public record TenantMemberResponse(
         String role,
         String status,
         String invitedBy,
-        OffsetDateTime joinedAt) {
+        OffsetDateTime joinedAt) implements TenantInviteResult {
 
     public TenantMemberResponse {
         // avatar="" 与成员行 invited_by=NULL 一样整体省略

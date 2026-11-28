@@ -132,26 +132,8 @@
       "maps": 2,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::createInvitation/2": {
-      "route": "POST /api/v1/tenants/{id}/invitations",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::listMyInvitations/1": {
       "route": "GET /api/v1/me/invitations",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [],
-      "maps": 2,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::listTenantInvitations/2": {
-      "route": "GET /api/v1/tenants/{id}/invitations",
       "requestBody": null,
       "returnType": "Map<String,Object>",
       "kinds": [],

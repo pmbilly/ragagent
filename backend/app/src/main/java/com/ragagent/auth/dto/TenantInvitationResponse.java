@@ -28,7 +28,7 @@ public record TenantInvitationResponse(
         OffsetDateTime createdAt,
         String inviteUrl,
         boolean isShareLink,
-        int acceptedCount) {
+        int acceptedCount) implements TenantInviteResult {
 
     public TenantInvitationResponse {
         // 空串归一为 null：这些键空值时整个省略

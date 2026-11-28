@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.TenantInvitationRespVo;
+import com.ragagent.auth.dto.TenantInvitationListResponse;
 import com.ragagent.auth.dto.TenantInvitationResponse;
+import com.ragagent.auth.dto.TenantInviteResult;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.service.TenantInvitationReadService;
 import com.ragagent.auth.service.TenantInvitationService;
@@ -70,7 +72,8 @@ public class TenantInvitationController {
 
     /** GET /tenants/{id}/invitations（Viewer+；Owner 及以上附 invite_url） */
     @GetMapping("/api/v1/tenants/{id}/invitations")
-    public Map<String, Object> listTenantInvitations(@PathVariable String id, HttpServletRequest request) {
+    public TenantInvitationListResponse listTenantInvitations(@PathVariable String id,
+            HttpServletRequest request) {
         long tenantId = TenantMemberController.parseTenantId(id);
         boolean includeTerminal = "true".equalsIgnoreCase(
                 TenantMemberController.trimToEmpty(request.getParameter("include_terminal")));
@@ -89,18 +92,12 @@ public class TenantInvitationController {
                     : readService.projectInvitation(inv, usersById, null));
         }
         // 响应键按字母序：invitations < page < pageSize < total
-        Map<String, Object> data = new LinkedHashMap<>();
-        // 键按字母序：invitations < page < pageSize < total
-        data.put("invitations", resp);
-        data.put("page", pp[0]);
-        data.put("pageSize", pp[1]);
-        data.put("total", page.total());
-        return data;
+        return new TenantInvitationListResponse(resp, pp[0], pp[1], page.total());
     }
 
     /** POST /tenants/{id}/invitations（Owner+；auto-accept 开启时直加成员） */
     @PostMapping("/api/v1/tenants/{id}/invitations")
-    public ResponseEntity<?> createInvitation(@PathVariable String id,
+    public ResponseEntity<TenantInviteResult> createInvitation(@PathVariable String id,
                                                                 HttpServletRequest request) {
         long tenantId = TenantMemberController.parseTenantId(id);
         JsonNode body = TenantMemberController.bindJson(TenantMemberController.rawBody(request));
