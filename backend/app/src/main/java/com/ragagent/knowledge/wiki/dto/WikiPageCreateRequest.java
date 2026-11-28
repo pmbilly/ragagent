@@ -1,4 +1,4 @@
-package com.ragagent.knowledge.wiki.controller.dto;
+package com.ragagent.knowledge.wiki.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
