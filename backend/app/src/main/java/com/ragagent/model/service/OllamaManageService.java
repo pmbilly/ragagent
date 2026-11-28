@@ -1,6 +1,5 @@
 package com.ragagent.model.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -11,8 +10,9 @@ import com.ragagent.framework.web.JsonBodies;
 import com.ragagent.llm.api.OllamaAdminPort;
 import com.ragagent.llm.api.OllamaModelInfo;
 import com.ragagent.model.api.ModelCode;
+import com.ragagent.model.dto.OllamaModelDownloadRequest;
+import com.ragagent.model.dto.OllamaModelsCheckRequest;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -96,8 +96,11 @@ public final class OllamaManageService {
     }
 
     /** POST /models/ollama/models/check——逐模型可用性（map 按名字母序）。 */
-    public Object ollamaModelsCheck(String rawBody) {
-        List<String> models = bindOllamaModelsCheck(rawBody);
+    public Object ollamaModelsCheck(OllamaModelsCheckRequest request) {
+        List<String> models = request.models();
+        if (models == null || models.isEmpty()) {
+            throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "models");
+        }
         ensureOllamaStarted();
         Map<String, Boolean> sorted = new TreeMap<>();
         for (String modelName : models) {
@@ -118,8 +121,11 @@ public final class OllamaManageService {
     }
 
     /** POST /models/ollama/models/download——建任务 + 虚拟线程异步拉取。 */
-    public Object ollamaModelDownload(String rawBody) {
-        String modelName = bindDownloadRequest(rawBody);
+    public Object ollamaModelDownload(OllamaModelDownloadRequest request) {
+        String modelName = request.modelName() == null ? "" : request.modelName();
+        if (modelName.isEmpty()) {
+            throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "modelName");
+        }
         ensureOllamaStarted();
         boolean available;
         try {
@@ -245,27 +251,4 @@ public final class OllamaManageService {
             listener.onProgress(progressPercent, message);
         });
     }
-
-    private static List<String> bindOllamaModelsCheck(String rawBody) {
-        JsonNode n = JsonBodies.bindObject(rawBody);
-        JsonNode models = n.get("models");
-        List<String> out = new ArrayList<>();
-        if (models != null && models.isArray()) {
-            models.forEach(m -> out.add(m.asText("")));
-        }
-        if (models == null || !models.isArray() || out.isEmpty()) {
-throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "models");
-        }
-        return out;
-    }
-
-    private static String bindDownloadRequest(String rawBody) {
-        JsonNode n = JsonBodies.bindObject(rawBody);
-        String modelName = JsonBodies.text(n, "modelName");
-        if (modelName.isEmpty()) {
-throw BizException.of(ModelCode.FIELD_REQUIRED, 400, "modelName");
-        }
-        return modelName;
-    }
-
 }

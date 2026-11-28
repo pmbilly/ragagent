@@ -1,6 +1,11 @@
 package com.ragagent.model.controller;
 
+import com.ragagent.framework.error.AppError;
+import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.model.dto.OllamaModelDownloadRequest;
+import com.ragagent.model.dto.OllamaModelsCheckRequest;
 import com.ragagent.model.service.OllamaManageService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
@@ -40,13 +45,17 @@ public class ModelOllamaController {
     }
 
     @PostMapping("/models/check")
-    public ResponseEntity<Object> ollamaModelsCheck(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(ollamaManage.ollamaModelsCheck(rawBody));
+    public ResponseEntity<Object> ollamaModelsCheck(
+            @RequestBody(required = false) OllamaModelsCheckRequest request) {
+        requireBody(request);
+        return ResponseEntity.ok(ollamaManage.ollamaModelsCheck(request));
     }
 
     @PostMapping("/models/download")
-    public ResponseEntity<Object> ollamaModelDownload(@RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(ollamaManage.ollamaModelDownload(rawBody));
+    public ResponseEntity<Object> ollamaModelDownload(
+            @RequestBody(required = false) OllamaModelDownloadRequest request) {
+        requireBody(request);
+        return ResponseEntity.ok(ollamaManage.ollamaModelDownload(request));
     }
 
     @GetMapping("/download/progress/{taskId}")
@@ -57,5 +66,11 @@ public class ModelOllamaController {
     @GetMapping("/download/tasks")
     public ResponseEntity<Object> downloadTasksList() {
         return ResponseEntity.ok(ollamaManage.downloadTasksList());
+    }
+
+    private static void requireBody(Object request) {
+        if (request == null) {
+            throw new BizException(AppError.of(FrameworkCode.JSON_EMPTY_BODY, 400));
+        }
     }
 }

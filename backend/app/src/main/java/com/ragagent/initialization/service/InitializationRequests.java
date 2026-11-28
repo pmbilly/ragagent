@@ -1,10 +1,8 @@
 package com.ragagent.initialization.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.knowledge.api.config.ChunkingConfigView;
 import java.util.ArrayList;
@@ -12,8 +10,6 @@ import java.util.List;
 
 /** initialization 端点的原始请求体绑定器（record + 手写绑定,契约换锚时一并 DTO 化）。 */
 public final class InitializationRequests {
-
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private InitializationRequests() {
     }
@@ -29,16 +25,7 @@ public final class InitializationRequests {
             List<Object> nodeExtractNodes, List<Object> nodeExtractRelations,
             String nodeExtractCustomInstructions, boolean questionGenerationEnabled,
             int questionGenerationCount, String questionGenerationInstructions) {}
-    static KBModelConfigRequest bindKBModelConfigRequest(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
-        }
-        JsonNode n;
-        try {
-            n = MAPPER.readTree(rawBody);
-        } catch (Exception e) {
-            throw BizException.of(FrameworkCode.REQUEST_BODY_MALFORMED, 400);
-        }
+    static KBModelConfigRequest bindKBModelConfigRequest(JsonNode n) {
         if (n == null || !n.isObject()) {
             throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }

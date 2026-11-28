@@ -1,5 +1,6 @@
 package com.ragagent.initialization.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
@@ -66,8 +67,8 @@ public class InitializationController {
 
     @PutMapping("/api/v1/initialization/config/{kbId}")
     public ResponseEntity<Map<String, Object>> updateConfig(@PathVariable("kbId") String kbId,
-            @RequestBody(required = false) String rawBody) {
-        return ResponseEntity.ok(configService.updateConfig(kbId, rawBody));
+            @RequestBody(required = false) JsonNode body) {
+        return ResponseEntity.ok(configService.updateConfig(kbId, body));
     }
 
     @PostMapping("/api/v1/initialization/remote/check")

@@ -527,11 +527,10 @@
     },
     "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::updateConfig/2": {
       "route": "PUT /api/v1/initialization/config/{kbId}",
-      "requestBody": "String",
+      "requestBody": "JsonNode",
       "returnType": "ResponseEntity<Map<String,Object>>",
       "kinds": [
-        "fixedMapReturn",
-        "rawBody"
+        "fixedMapReturn"
       ],
       "maps": 1,
       "wp": "WP5"
@@ -1008,11 +1007,10 @@
     },
     "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::ollamaModelDownload/1": {
       "route": "POST /api/v1/models/ollama/models/download",
-      "requestBody": "String",
+      "requestBody": "OllamaModelDownloadRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"
@@ -1029,11 +1027,10 @@
     },
     "backend/app/src/main/java/com/ragagent/model/controller/ModelOllamaController.java::ollamaModelsCheck/1": {
       "route": "POST /api/v1/models/ollama/models/check",
-      "requestBody": "String",
+      "requestBody": "OllamaModelsCheckRequest",
       "returnType": "ResponseEntity<Object>",
       "kinds": [
-        "objectReturn",
-        "rawBody"
+        "objectReturn"
       ],
       "maps": 0,
       "wp": "WP5"

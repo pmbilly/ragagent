@@ -77,8 +77,8 @@ public final class InitializationConfigService {
     // ── PUT /initialization/config/:kbId ──
 
     public Map<String, Object> updateConfig(String kbId,
-            String rawBody) {
-        InitializationRequests.KBModelConfigRequest req = InitializationRequests.bindKBModelConfigRequest(rawBody);
+            JsonNode body) {
+        InitializationRequests.KBModelConfigRequest req = InitializationRequests.bindKBModelConfigRequest(body);
         knowledgeCatalog.requireKbAccess(kbId);
         requireOwned(kbId);
         KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
