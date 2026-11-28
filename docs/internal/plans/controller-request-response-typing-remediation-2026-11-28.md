@@ -1,7 +1,7 @@
 # Controller 请求绑定与响应类型改造方案
 
 > 日期：2026-11-28  
-> 状态：实施中（WP0、WP1、WP2 请求绑定完成；WP3 rawBody 剩 3：KV 1 + AuthSession 2）  
+> 状态：实施中（WP0、WP1、WP2 请求绑定完成；WP3 rawBody 剩 1：KV 配置更新）  
 > 实施对象：接手本任务的 Agent  
 > 范围：`backend/app` 自有 HTTP API；必要时同步 `framework` 的 Web 基础设施、契约测试、OpenAPI 快照与前端消费方  
 > 核心决策：**解除“Go 错误文案、字段大小写和零值时间默认不可变化”的约束，但不删除契约测试，不默许线上协议被无意破坏。**

@@ -52,56 +52,6 @@
       "maps": 0,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java::bindRefreshBody/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "RefreshTokenRequest",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java::bindSwitchTenantRequest/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "long",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java::extractSwitchRefreshToken/1": {
-      "route": null,
-      "requestBody": null,
-      "returnType": "String",
-      "kinds": [
-        "manualJsonParse"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java::refreshToken/1": {
-      "route": "POST /api/v1/auth/refresh",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<TokenPairRespVo>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthSessionController.java::switchTenant/1": {
-      "route": "POST /api/v1/auth/switch-tenant",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<AuthLoginRespVo>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java::bindRequest/1": {
       "route": null,
       "requestBody": null,

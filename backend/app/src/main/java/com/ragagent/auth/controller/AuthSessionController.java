@@ -1,27 +1,23 @@
 package com.ragagent.auth.controller;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.AuthLoginRespVo;
 import com.ragagent.auth.controller.vo.TokenPairRespVo;
 import com.ragagent.auth.dto.AuthLoginResponse;
+import com.ragagent.auth.dto.RefreshTokenRequest;
+import com.ragagent.auth.dto.SwitchTenantRequest;
 import com.ragagent.auth.dto.TenantResponse;
 import com.ragagent.auth.dto.TokenPairResponse;
 import com.ragagent.auth.service.LoginResult;
 import com.ragagent.auth.service.UserSessionService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.JsonBodyErrors;
 import com.ragagent.framework.web.RequestFields;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.math.BigDecimal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -51,8 +47,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthSessionController {
 
     private static final Logger log = LoggerFactory.getLogger(AuthSessionController.class);
-
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final UserSessionService sessionService;
 
@@ -93,65 +87,23 @@ public class AuthSessionController {
      */
     @PostMapping("/refresh")
     public ResponseEntity<TokenPairRespVo> refreshToken(
-            @RequestBody(required = false) String rawBody) {
+            @RequestBody(required = false) RefreshTokenRequest request) {
         log.info("Start token refresh");
-        RefreshTokenRequest req = bindRefreshBody(rawBody);
-        if (req == null || req.refreshToken() == null || req.refreshToken().isEmpty()) {
+        if (request == null) {
+            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID, JsonBodyErrors.EMPTY_BODY);
+        }
+        if (request.refreshToken() == null || request.refreshToken().isEmpty()) {
             throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
                     AuthRequestValidator.bindingError("RefreshToken", "required"));
         }
         String[] tokens;
         try {
-            tokens = sessionService.refreshToken(req.refreshToken());
+            tokens = sessionService.refreshToken(request.refreshToken());
         } catch (UserSessionService.RefreshTokenException e) {
             throw new BizException(AppError.of(AuthCode.TOKEN_REFRESH_FAILED, 401).withDetails(e.getMessage()));
         }
         return ResponseEntity.ok(
                 AuthAssembler.toTokenPairVo(new TokenPairResponse(tokens[0], tokens[1])));
-    }
-
-    RefreshTokenRequest bindRefreshBody(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID, JsonBodyErrors.EMPTY_BODY);
-        }
-        JsonNode root;
-        try {
-            root = MAPPER.readTree(rawBody);
-        } catch (Exception e) {
-            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
-                    e.getMessage());
-        }
-        RefreshTokenRequest req = new RefreshTokenRequest();
-        if (root == null || root.isNull()) {
-            return req;
-        }
-        if (!root.isObject()) {
-            throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
-                    ToolJson.expectedObjectMessage(root));
-        }
-        JsonNode node = root.get("refreshToken");
-        if (node == null || node.isNull() || node.isTextual()) {
-            req.refreshToken = node == null || node.isNull() ? null : node.asText();
-            return req;
-        }
-        throw AuthRequestValidator.invalidParams(AuthCode.REFRESH_PARAMS_INVALID,
-                RequestFields.wrongType("RefreshToken", "string", ToolJson.nodeTypeLabel(node)));
-    }
-
-    static String extractSwitchRefreshToken(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            return "";
-        }
-        try {
-            JsonNode root = MAPPER.readTree(rawBody);
-            JsonNode node = root == null ? null : root.get("refresh_token");
-            if (node != null && node.isTextual()) {
-                return node.asText();
-            }
-        } catch (Exception ignored) {
-            // 语法错误已在 bindSwitchTenantRequest 报过
-        }
-        return "";
     }
 
     // ── switch-tenant ──
@@ -165,9 +117,13 @@ public class AuthSessionController {
      */
     @PostMapping("/switch-tenant")
     public ResponseEntity<AuthLoginRespVo> switchTenant(
-            @RequestBody(required = false) String rawBody) {
-        long tenantId = bindSwitchTenantRequest(rawBody);
-        String currentRefreshToken = extractSwitchRefreshToken(rawBody);
+            @RequestBody(required = false) SwitchTenantRequest request) {
+        if (request == null) {
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
+                    JsonBodyErrors.EMPTY_BODY);
+        }
+        long tenantId = requireSwitchTenantId(request.tenantId());
+        String currentRefreshToken = request.refreshToken() == null ? "" : request.refreshToken();
 
         LoginResult result;
         try {
@@ -181,6 +137,18 @@ public class AuthSessionController {
                 activeTenantResponse(result), result.memberships(), result.token(), result.refreshToken())));
     }
 
+    private static long requireSwitchTenantId(Long tenantId) {
+        if (tenantId == null || tenantId == 0) {
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
+                    AuthRequestValidator.bindingError("TenantID", "required"));
+        }
+        if (tenantId < 0) {
+            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
+                    RequestFields.outOfRange("TenantID"));
+        }
+        return tenantId;
+    }
+
     TenantResponse activeTenantResponse(LoginResult result) {
         if (result.activeTenant() == null) {
             return null;
@@ -189,63 +157,5 @@ public class AuthSessionController {
                 result.activeTenant().getId());
         return TenantResponse.from(result.activeTenant(),
                 TenantRole.fromString(role).hasPermission(TenantRole.ADMIN));
-    }
-
-    long bindSwitchTenantRequest(String rawBody) {
-        if (rawBody == null || rawBody.isBlank()) {
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID, JsonBodyErrors.EMPTY_BODY);
-        }
-        JsonNode root;
-        try {
-            root = MAPPER.readTree(rawBody);
-        } catch (Exception e) {
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                    e.getMessage());
-        }
-        if (root == null || !root.isObject()) {
-            if (root == null || root.isNull()) {
-                // body=null → 绑定为缺省对象 → TenantID 为 0 触发 required
-                throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                        AuthRequestValidator.bindingError("TenantID", "required"));
-            }
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                    ToolJson.expectedObjectMessage(root));
-        }
-        JsonNode idNode = root.get("tenantId");
-        if (idNode == null || idNode.isNull()) {
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                    AuthRequestValidator.bindingError("TenantID", "required"));
-        }
-        if (!idNode.isNumber()) {
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                    RequestFields.wrongType("TenantID", "integer", ToolJson.nodeTypeLabel(idNode)));
-        }
-        // uint64：非负整数，0 也合法解析（validator required 才拒）
-        BigDecimal value = idNode.decimalValue();
-        if (value.scale() > 0 && value.stripTrailingZeros().scale() > 0) {
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                    RequestFields.mustBeInteger("TenantID"));
-        }
-        if (value.signum() < 0 || value.compareTo(new BigDecimal("18446744073709551615")) > 0) {
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                    RequestFields.outOfRange("TenantID"));
-        }
-        long parsed = value.longValue();
-        if (parsed == 0) {
-            // uint64 零值 → validator required
-            throw AuthRequestValidator.invalidParams(AuthCode.WORKSPACE_SWITCH_PARAMS_INVALID,
-                    AuthRequestValidator.bindingError("TenantID", "required"));
-        }
-        return parsed;
-    }
-
-
-    static final class RefreshTokenRequest {
-        @JsonProperty("refreshToken")
-        String refreshToken;
-
-        String refreshToken() {
-            return refreshToken;
-        }
     }
 }
