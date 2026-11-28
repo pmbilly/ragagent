@@ -9,8 +9,8 @@
 
 | 种类 | 域数 | 文件 | 控制器 | 说明 |
 |---|---:|---:|---:|---|
-| **产品能力** | 6 | 1036 | 24 | 直接产生用户价值、按产品需求演进的业务能力。 |
-| **集成适配** | 5 | 687 | 18 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
+| **产品能力** | 6 | 1038 | 24 | 直接产生用户价值、按产品需求演进的业务能力。 |
+| **集成适配** | 5 | 690 | 18 | 对接外部系统/渠道，变更主要由第三方 API 与协议驱动。 |
 | **控制面** | 3 | 246 | 12 | 租户、身份、系统设置与审计，变更主要由安全合规驱动。 |
 | **能力配置** | 2 | 82 | 5 | 模型/检索等运行时能力的配置面，本身不实现运行时。 |
 | **初始化向导** | 1 | 16 | 1 | 首次配置的编排面，只调契约端口，不承载业务规则。 |
@@ -20,13 +20,13 @@
 | 域 | 种类 | 文件 | 控制器 | 对外契约面 | 前端页面 |
 |---|---|---:|---:|---:|---|
 | `knowledge` | 产品能力 | 564 | 12 | — | `views/knowledge · views/knowledge/wiki` |
-| `session` | 产品能力 | 233 | 8 | — | `views/chat` |
+| `session` | 产品能力 | 235 | 8 | — | `views/chat` |
 | `memory` | 产品能力 | 115 | 1 | — | `views/settings/MemorySettings.vue · views/settings/MemoryWorkspaceSettings.vue` |
 | `agenttools` | 产品能力 | 68 | — | — | `views/chat（工具结果渲染）` |
 | `agentmanagement` | 产品能力 | 36 | 2 | — | `views/agent` |
 | `favorite` | 产品能力 | 20 | 1 | — | `views/agent · views/knowledge（列表置顶/收藏）` |
 | `mcp` | 集成适配 | 179 | 5 | — | `views/settings/McpSettings.vue` |
-| `channel` | 集成适配 | 164 | 5 | — | `views/embed · views/settings（挂件渠道与 IM 渠道面板，合并批不改前端）` |
+| `channel` | 集成适配 | 167 | 5 | — | `views/embed · views/settings（挂件渠道与 IM 渠道面板，合并批不改前端）` |
 | `datasource` | 集成适配 | 160 | 2 | — | `views/knowledge/settings/DataSourceSettings.vue` |
 | `storage` | 集成适配 | 107 | 3 | — | `views/settings/StorageBackendSettings.vue` |
 | `websearch` | 集成适配 | 77 | 3 | — | `views/settings/WebSearchSettings.vue` |

@@ -4,7 +4,9 @@ import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.session.assembler.SessionAssembler;
 import com.ragagent.session.controller.vo.MessageSuggestionRespVo;
+import com.ragagent.session.dto.EnsureSuggestionsRequest;
 import com.ragagent.session.dto.MessageSuggestionResponse;
+import com.ragagent.session.dto.SuggestionEventRequest;
 import com.ragagent.session.service.suggestion.MessageSuggestionRequestService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
@@ -48,8 +50,8 @@ public class MessageSuggestionController {
     public ResponseEntity<MessageSuggestionRespVo> ensure(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("messageId") String messageId,
-            @RequestBody(required = false) String rawBody) {
-        var set = suggestionFacade.ensureFollowUpsBody(sessionId, messageId, rawBody);
+            @RequestBody(required = false) EnsureSuggestionsRequest request) {
+        var set = suggestionFacade.ensureFollowUps(sessionId, messageId, request);
         return ResponseEntity.status(MessageSuggestionRequestService.statusFor(set))
                 .body(SessionAssembler.toSuggestionVo(MessageSuggestionResponse.from(set)));
     }
@@ -77,8 +79,8 @@ public class MessageSuggestionController {
     @PostMapping("/api/v1/sessions/{sessionId}/suggestion-events")
     public ApiResponse<Void> recordEvent(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) String rawBody) {
-        suggestionFacade.recordEventBody(sessionId, rawBody);
+            @RequestBody(required = false) SuggestionEventRequest request) {
+        suggestionFacade.recordEvent(sessionId, request);
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 }

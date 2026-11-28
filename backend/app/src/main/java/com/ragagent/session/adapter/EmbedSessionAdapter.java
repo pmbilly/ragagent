@@ -1,21 +1,19 @@
 package com.ragagent.session.adapter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageSuggestionView;
 import com.ragagent.channel.api.MessageView;
-import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.web.SseSink;
-import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageHistoryService;
 import com.ragagent.session.conversation.SessionStopService;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.domain.message.MessageSuggestionSet;
+import com.ragagent.session.dto.EnsureSuggestionsRequest;
 import com.ragagent.session.dto.StopSessionRequest;
+import com.ragagent.session.dto.SuggestionEventRequest;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;
 import com.ragagent.session.service.suggestion.MessageSuggestionRequestService;
@@ -33,8 +31,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class EmbedSessionAdapter implements EmbedSessionPort {
-
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final QaEntryRunner qaEntryRunner;
     private final MessageHistoryService messageHistory;
@@ -109,16 +105,9 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
     }
 
     @Override
-    public void stopSession(String sessionId, String rawBody) {
-        StopSessionRequest request = null;
-        if (rawBody != null && !rawBody.isEmpty()) {
-            try {
-                request = MAPPER.readValue(rawBody, StopSessionRequest.class);
-            } catch (Exception e) {
-                throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
-            }
-        }
-        sessionStop.stopSession(sessionId, request);
+    public void stopSession(String sessionId, String messageId) {
+        sessionStop.stopSession(sessionId,
+                messageId == null ? null : new StopSessionRequest(messageId));
     }
 
     @Override
@@ -129,14 +118,17 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
 
     @Override
     public EmbedReply<MessageSuggestionView> ensureSuggestions(String sessionId, String messageId,
-            String rawBody) {
-        MessageSuggestionSet set = suggestionFacade.ensureFollowUpsBody(sessionId, messageId, rawBody);
+            Boolean regenerate) {
+        MessageSuggestionSet set = suggestionFacade.ensureFollowUps(sessionId, messageId,
+                new EnsureSuggestionsRequest(regenerate));
         return new EmbedReply<>(MessageSuggestionRequestService.statusFor(set), toView(set));
     }
 
     @Override
-    public void recordSuggestionEvent(String sessionId, String rawBody) {
-        suggestionFacade.recordEventBody(sessionId, rawBody);
+    public void recordSuggestionEvent(String sessionId, String suggestionSetId,
+            String questionId, String eventType) {
+        suggestionFacade.recordEvent(sessionId,
+                new SuggestionEventRequest(suggestionSetId, questionId, eventType));
     }
 
     /** 实体 → 线格式视图（域内投影：吃实体，字段逐字搬运；null 透传）。 */

@@ -1,10 +1,6 @@
 package com.ragagent.mcp.adapter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.McpApprovalPort;
-import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.dto.ResolveToolApprovalRequest;
 import com.ragagent.mcp.service.AgentToolApprovalService;
 import com.ragagent.mcp.service.McpOAuthFlowService;
@@ -13,16 +9,12 @@ import com.ragagent.mcp.service.McpOAuthFlowService.ResolveRequest;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link McpApprovalPort} 的 mcp 侧实现：把 embed 渠道传来的原始 body 解析成既有 DTO，再调用例层。
+ * {@link McpApprovalPort} 的 mcp 侧实现：把端口命令映射为 mcp 既有请求 DTO，再调用例层。
  *
- * <p><b>零行为变化</b>：请求体解析（解析失败按请求体业务码返回）由 embedchannel
- * 移到本类，其余（租户/主体校验、闸门调用、错误映射）走用例层（原先在 controller，方向倒挂已解）；
- * 返回值与 HTTP 响应体一致（恒 200 + body）。</p>
+ * <p>租户/主体校验、闸门调用、错误映射走用例层；返回值与 HTTP 响应体一致（恒 200 + body）。</p>
  */
 @Component
 public class McpApprovalAdapter implements McpApprovalPort {
-
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final McpOAuthFlowService oauth;
     private final AgentToolApprovalService toolApproval;
@@ -33,9 +25,10 @@ public class McpApprovalAdapter implements McpApprovalPort {
     }
 
     @Override
-    public AuthorizationUrl authorizeUrl(String serviceId, String rawBodyJson) {
-        AuthorizeRequest req =
-                parse(rawBodyJson, AuthorizeRequest.class);
+    public AuthorizationUrl authorizeUrl(String serviceId, AuthorizeCommand command) {
+        AuthorizeRequest req = command == null
+                ? null
+                : new AuthorizeRequest(command.redirectUri(), command.frontendRedirect());
         return oauth.authorizeUrl(serviceId, req);
     }
 
@@ -45,8 +38,10 @@ public class McpApprovalAdapter implements McpApprovalPort {
     }
 
     @Override
-    public void resolveAuthorization(String pendingId, String rawBodyJson) {
-        oauth.resolveMcpOAuth(pendingId, parse(rawBodyJson, ResolveRequest.class));
+    public void resolveAuthorization(String pendingId, ResolveCommand command) {
+        oauth.resolveMcpOAuth(pendingId, command == null
+                ? null
+                : new ResolveRequest(command.serviceId(), command.decision()));
     }
 
     @Override
@@ -55,19 +50,11 @@ public class McpApprovalAdapter implements McpApprovalPort {
     }
 
     @Override
-    public void resolveToolApproval(String pendingId, String rawBodyJson) {
-        toolApproval.resolveToolApproval(pendingId, parse(rawBodyJson, ResolveToolApprovalRequest.class));
-    }
-
-    /** 解析口径全仓统一：空 body ⇒ null；解析失败 ⇒ 400 且带原始原因。 */
-    private static <T> T parse(String rawBodyJson, Class<T> type) {
-        if (rawBodyJson == null || rawBodyJson.isEmpty()) {
-            return null;
-        }
-        try {
-            return MAPPER.readValue(rawBodyJson, type);
-        } catch (Exception e) {
-            throw BizException.of(McpCode.EMBED_BODY_PARSE_FAILED, 400);
-        }
+    public void resolveToolApproval(String pendingId, ToolApprovalCommand command) {
+        ResolveToolApprovalRequest req = command == null
+                ? null
+                : new ResolveToolApprovalRequest(
+                        command.decision(), command.modifiedArgs(), command.reason());
+        toolApproval.resolveToolApproval(pendingId, req);
     }
 }

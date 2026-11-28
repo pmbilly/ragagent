@@ -1,7 +1,6 @@
 package com.ragagent.agentengine.api;
 
-
-
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * MCP OAuth 授权与工具审批解析的操作面（L1）：embed 渠道把访客 UI 的动作转给这两个操作族。
@@ -10,7 +9,7 @@ package com.ragagent.agentengine.api;
  * {@code AgentToolApprovalController}（**跨域直调他域 controller**，违反 硬规则 1 ✗），
  * 还要把访客请求体解析成 mcp 的嵌套 DTO（{@code McpOAuthController.AuthorizeRequest} /
  * {@code ResolveToolApprovalRequest}）✗。本端口把这一族操作收回 mcp 实现
- * （{@code mcp/api/McpApprovalAdapter}），调用方只传**原始 body 字符串**。</p>
+ * （{@code mcp/api/McpApprovalAdapter}），调用方传端口自己的命令 record。</p>
  *
  * <p><b>为什么不直接走 {@code ToolApprovalGate.resolve}</b>：mcp 的审批 controller 在闸门之前还做了
  * 租户/主体校验与错误映射（{@code BizException} 语义）——embed 路由依赖这套校验 ✗，
@@ -25,18 +24,30 @@ public interface McpApprovalPort {
     record AuthorizationUrl(String authorizationUrl, String authorizationAttempt) {
     }
 
-    /** 取 MCP OAuth 授权 URL；{@code rawBodyJson} 为空/null 时等价于无 body。 */
-    AuthorizationUrl authorizeUrl(String serviceId, String rawBodyJson);
+    /** 取授权 URL 的请求；字段语义与 mcp 内部 request 一致。 */
+    record AuthorizeCommand(String redirectUri, String frontendRedirect) {
+    }
+
+    /** 解析 OAuth 授权结果。 */
+    record ResolveCommand(String serviceId, String decision) {
+    }
+
+    /** 解析工具审批；{@code modifiedArgs} 保留原始 JSON 结构。 */
+    record ToolApprovalCommand(String decision, JsonNode modifiedArgs, String reason) {
+    }
+
+    /** 取 MCP OAuth 授权 URL；command 为 null 时等价于无 body。 */
+    AuthorizationUrl authorizeUrl(String serviceId, AuthorizeCommand command);
 
     /** OAuth 授权状态；{@code attemptId} 可为 null/空。 */
     Object authorizationStatus(String serviceId, String attemptId);
 
     /** 解析一个待决的 MCP OAuth 授权（用户在 UI 上选同意/拒绝）。 */
-    void resolveAuthorization(String pendingId, String rawBodyJson);
+    void resolveAuthorization(String pendingId, ResolveCommand command);
 
     /** 取消待决的 MCP OAuth 授权。 */
     void cancelAuthorization(String pendingId);
 
     /** 解析一个待决的工具审批（用户在 UI 上允许/拒绝）。 */
-    void resolveToolApproval(String pendingId, String rawBodyJson);
+    void resolveToolApproval(String pendingId, ToolApprovalCommand command);
 }

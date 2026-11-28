@@ -1,12 +1,12 @@
 package com.ragagent.session.service.suggestion;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.domain.message.MessageSuggestionSet;
 import com.ragagent.session.domain.message.MessageSuggestionSetNotFoundException;
+import com.ragagent.session.dto.EnsureSuggestionsRequest;
+import com.ragagent.session.dto.SuggestionEventRequest;
 import com.ragagent.session.support.MessageNotFoundException;
 import com.ragagent.session.support.SessionNotFoundException;
 import org.slf4j.Logger;
@@ -32,8 +32,6 @@ public class MessageSuggestionRequestService {
 
     private static final Logger log = LoggerFactory.getLogger(MessageSuggestionRequestService.class);
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
-
     private final MessageSuggestionService suggestionService;
 
     public MessageSuggestionRequestService(MessageSuggestionService suggestionService) {
@@ -45,17 +43,9 @@ public class MessageSuggestionRequestService {
      * 固定文案 "invalid request body"，不是解析器原文）→ 消毒 → 用例 → writeError 映射。
      * 202/200 状态判定见 {@link #statusFor}。
      */
-    public MessageSuggestionSet ensureFollowUpsBody(String sessionId, String messageId,
-            String rawBody) {
-        boolean regenerate = false;
-        if (rawBody != null && !rawBody.isEmpty()) {
-            try {
-                EnsureBody request = MAPPER.readValue(rawBody, EnsureBody.class);
-                regenerate = request != null && Boolean.TRUE.equals(request.regenerate());
-            } catch (Exception e) {
-                throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
-            }
-        }
+    public MessageSuggestionSet ensureFollowUps(String sessionId, String messageId,
+            EnsureSuggestionsRequest request) {
+        boolean regenerate = request != null && Boolean.TRUE.equals(request.regenerate());
         try {
             return suggestionService.ensureFollowUps(LogSanitizer.sanitize(sessionId),
                     LogSanitizer.sanitize(messageId), regenerate);
@@ -78,15 +68,7 @@ public class MessageSuggestionRequestService {
      * recordEvent 的双面门面：解析失败（含空 body、required 字段缺失）→ 400 固定文案
      * "invalid request body"（binding:"required" 的字段缺失同样落此文案）。
      */
-    public void recordEventBody(String sessionId, String rawBody) {
-        EventBody request = null;
-        if (rawBody != null && !rawBody.isBlank()) {
-            try {
-                request = MAPPER.readValue(rawBody, EventBody.class);
-            } catch (Exception e) {
-                throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
-            }
-        }
+    public void recordEvent(String sessionId, SuggestionEventRequest request) {
         if (request == null || isBlank(request.suggestionSetId())
                 || isBlank(request.eventType())) {
             throw BizException.of(SessionCode.REQUEST_BODY_INVALID, 400);
@@ -105,14 +87,6 @@ public class MessageSuggestionRequestService {
     public static int statusFor(MessageSuggestionSet set) {
         return set != null && MessageSuggestionSet.STATUS_GENERATING.equals(set.getStatus())
                 ? 202 : 200;
-    }
-
-    /** 请求体键名＝Java 字段名（camelCase）。 */
-    private record EnsureBody(Boolean regenerate) {
-    }
-
-    /** 请求体键名＝Java 字段名（camelCase）。 */
-    private record EventBody(String suggestionSetId, String questionId, String eventType) {
     }
 
     private static boolean isBlank(String v) {

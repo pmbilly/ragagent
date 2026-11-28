@@ -194,26 +194,6 @@
       "maps": 0,
       "wp": "WP6"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::mcpAuthorize/3": {
-      "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/mcp-services/{svcId}/oauth/authorize-url",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<McpApprovalPort.AuthorizationUrl>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::mcpResolve/3": {
-      "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/mcp-oauth-resolutions/{pendingId}",
-      "requestBody": "String",
-      "returnType": "ApiResponse<Void>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::mcpStatus/2": {
       "route": "GET /api/v1/embed/{channelId}/sessions/{sessionId}/mcp-services/{svcId}/oauth/status",
       "requestBody": null,
@@ -224,32 +204,11 @@
       "maps": 0,
       "wp": "WP6"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::stop/2": {
-      "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/stop",
-      "requestBody": "String",
-      "returnType": "ApiResponse<Void>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::suggestionEvents/2": {
-      "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/suggestion-events",
-      "requestBody": "String",
-      "returnType": "ApiResponse<Void>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::suggestionsEnsure/3": {
       "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/messages/{messageId}/suggestions",
-      "requestBody": "String",
+      "requestBody": "EmbedEnsureSuggestionsRequest",
       "returnType": "ResponseEntity<?>",
       "kinds": [
-        "rawBody",
         "wildcardReturn"
       ],
       "maps": 0,
@@ -273,16 +232,6 @@
         "objectReturn"
       ],
       "maps": 1,
-      "wp": "WP6"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::toolApprovals/3": {
-      "route": "POST /api/v1/embed/{channelId}/sessions/{sessionId}/tool-approvals/{pendingId}",
-      "requestBody": "String",
-      "returnType": "ApiResponse<Void>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
       "wp": "WP6"
     },
     "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::listAll/0": {
@@ -945,26 +894,6 @@
       "route": "POST /api/v1/knowledge-search",
       "requestBody": "String",
       "returnType": "List<SearchResult>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/MessageSuggestionController.java::ensure/3": {
-      "route": "POST /api/v1/sessions/{sessionId}/messages/{messageId}/suggestions",
-      "requestBody": "String",
-      "returnType": "ResponseEntity<MessageSuggestionRespVo>",
-      "kinds": [
-        "rawBody"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/MessageSuggestionController.java::recordEvent/2": {
-      "route": "POST /api/v1/sessions/{sessionId}/suggestion-events",
-      "requestBody": "String",
-      "returnType": "ApiResponse<Void>",
       "kinds": [
         "rawBody"
       ],

@@ -8,7 +8,10 @@ import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageSuggestionView;
 import com.ragagent.channel.api.MessageView;
+import com.ragagent.channel.dto.EmbedEnsureSuggestionsRequest;
 import com.ragagent.channel.dto.EmbedEventRequest;
+import com.ragagent.channel.dto.EmbedStopSessionRequest;
+import com.ragagent.channel.dto.EmbedSuggestionEventRequest;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.error.BizException;
@@ -142,10 +145,10 @@ public class EmbedInteractionController {
      */
     @PostMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/stop")
     public ApiResponse<Void> stop(@PathVariable("sessionId") String sessionId,
-                                  @RequestBody(required = false)
-                                  String rawBody) {
+                                  @RequestBody(required = false) EmbedStopSessionRequest request) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        sessionPort.stopSession(LogSanitizer.sanitize(sessionId), rawBody);
+        sessionPort.stopSession(LogSanitizer.sanitize(sessionId),
+                request == null ? null : request.messageId());
         return ApiResponse.ok();
     }
 
@@ -169,23 +172,27 @@ public class EmbedInteractionController {
     public ResponseEntity<?> suggestionsEnsure(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("messageId") String messageId,
-            @RequestBody(required = false) String rawBody) {
+            @RequestBody(required = false) EmbedEnsureSuggestionsRequest request) {
         ensureSession(LogSanitizer.sanitize(sessionId));
         ResponseEntity<Object> suppressed = suppressedIfChannelOff();
         if (suppressed != null) {
             return suppressed;
         }
         EmbedReply<MessageSuggestionView> reply = sessionPort.ensureSuggestions(
-                LogSanitizer.sanitize(sessionId), LogSanitizer.sanitize(messageId), rawBody);
+                LogSanitizer.sanitize(sessionId), LogSanitizer.sanitize(messageId),
+                request == null ? null : request.regenerate());
         return ResponseEntity.status(reply.status()).body(reply.body());
     }
 
     /** 建议事件上报：成功 204 无响应体。 */
     @PostMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/suggestion-events")
     public ApiResponse<Void> suggestionEvents(@PathVariable("sessionId") String sessionId,
-                                              @RequestBody(required = false) String rawBody) {
+                                              @RequestBody(required = false) EmbedSuggestionEventRequest request) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        sessionPort.recordSuggestionEvent(LogSanitizer.sanitize(sessionId), rawBody);
+        sessionPort.recordSuggestionEvent(LogSanitizer.sanitize(sessionId),
+                request == null ? null : request.suggestionSetId(),
+                request == null ? null : request.questionId(),
+                request == null ? null : request.eventType());
         return ApiResponse.ok();
     }
 
@@ -216,9 +223,9 @@ public class EmbedInteractionController {
     public ResponseEntity<McpApprovalPort.AuthorizationUrl> mcpAuthorize(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("svcId") String serviceId,
-            @RequestBody(required = false) String rawBody) {
+            @RequestBody(required = false) McpApprovalPort.AuthorizeCommand command) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        return ResponseEntity.ok(mcpApprovalPort.authorizeUrl(serviceId, rawBody));
+        return ResponseEntity.ok(mcpApprovalPort.authorizeUrl(serviceId, command));
     }
 
     /** MCP OAuth 状态查询（委托 McpOAuthController）。 */
@@ -235,9 +242,9 @@ public class EmbedInteractionController {
     public ApiResponse<Void> mcpResolve(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("pendingId") String pendingId,
-            @RequestBody(required = false) String rawBody) {
+            @RequestBody(required = false) McpApprovalPort.ResolveCommand command) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        mcpApprovalPort.resolveAuthorization(pendingId, rawBody);
+        mcpApprovalPort.resolveAuthorization(pendingId, command);
         return ApiResponse.ok();
     }
 
@@ -255,9 +262,9 @@ public class EmbedInteractionController {
     @PostMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/tool-approvals/{pendingId}")
     public ApiResponse<Void> toolApprovals(@PathVariable("sessionId") String sessionId,
                                            @PathVariable("pendingId") String pendingId,
-                                           @RequestBody(required = false) String rawBody) {
+                                           @RequestBody(required = false) McpApprovalPort.ToolApprovalCommand command) {
         ensureSession(LogSanitizer.sanitize(sessionId));
-        mcpApprovalPort.resolveToolApproval(pendingId, rawBody);
+        mcpApprovalPort.resolveToolApproval(pendingId, command);
         return ApiResponse.ok();
     }
 

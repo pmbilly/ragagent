@@ -34,16 +34,17 @@ public interface EmbedSessionPort {
     EmbedReply<List<MessageView>> loadMessages(String sessionId, String limit,
             String beforeTime, String resourceUrls);
 
-    /** 停止助手消息生成（收渠道边界透传的原始 body；解析归会话域侧，线格式与原生端点一致）。 */
-    void stopSession(String sessionId, String rawBody);
+    /** 停止助手消息生成；messageId 为 null 时等价于未携带 body。 */
+    void stopSession(String sessionId, String messageId);
 
     /** 读取建议集。 */
     EmbedReply<MessageSuggestionView> getSuggestions(String sessionId, String messageId);
 
-    /** 生成建议集（保证语义；生成中 status=202）。 */
+    /** 生成建议集（保证语义；生成中 status=202）；regenerate 为 null 时按 false 处理。 */
     EmbedReply<MessageSuggestionView> ensureSuggestions(String sessionId, String messageId,
-            String rawBody);
+            Boolean regenerate);
 
-    /** 记录建议事件。 */
-    void recordSuggestionEvent(String sessionId, String rawBody);
+    /** 记录建议事件；空字段由会话域按 "invalid request body" 拒绝。 */
+    void recordSuggestionEvent(String sessionId, String suggestionSetId,
+            String questionId, String eventType);
 }
