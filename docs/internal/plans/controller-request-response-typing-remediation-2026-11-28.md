@@ -548,6 +548,19 @@ public ResponseEntity<?> update(...) {
 
 ---
 
+#### 未使用错误码清理（2026-11-28）
+
+- 审计口径：枚举常量既无 `Enum.CONST` 源码引用，也无数字码在 Java / TS / Vue / JSON 中出现（i18n 键本身不计）。
+- 删除 18 个不再抛出的业务码：
+  - agent / auth / tenant：`INVALID_REQUEST_PARAMETERS`、`AUTH_KEY_PARAMS_INVALID`、`CREATE_PARAMS`
+  - datasource / favorite / mcp / session：`CONNECTOR_FAILURE`、`INVALID_REQUEST_BODY`、`EMBED_BODY_PARSE_FAILED`、`SUGGESTION_MODEL_MISSING`
+  - storage：`ENGINE_CHECK_BODY_INVALID`、`NAME_AND_PROVIDER_REQUIRED`、`NAME_FIELD_REQUIRED`、`PROVIDER_FIELD_REQUIRED`
+  - vectorstore：`CONFIG_FIELDS_REQUIRED`、`CONFIG_INVALID`、`FIELD_REQUIRED`、`INVALID_REQUEST_BODY`
+  - websearch：`NAME_AND_PROVIDER_REQUIRED`、`NAME_FIELD_REQUIRED`、`PROVIDER_FIELD_REQUIRED`
+- 同步删除 7 个 locale 资源里的 `code_<num>` 键。
+- 保留 3 个框架通用码：`TOO_MANY_REQUESTS` / `SERVICE_UNAVAILABLE` / `TIMEOUT`（HTTP 语义保留，暂不删）。
+- 验证：`mvn clean verify` 4445 个测试全过；守卫 56 条全绿。
+
 ### WP9：全局错误出口收口
 
 1. 将 `GlobalExceptionHandler.errorBody()` 的 LinkedHashMap 改为 typed response；

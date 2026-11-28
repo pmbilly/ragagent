@@ -61,16 +61,11 @@ public enum StorageCode implements DomainCode {
     // ── 请求体 ──
 
     /** 400 field 'name' is required */
-    NAME_FIELD_REQUIRED(1001005020, 400),
     /** 400 field 'provider' is required */
-    PROVIDER_FIELD_REQUIRED(1001005021, 400),
     /** 400 field 'name' is required\nfield 'provider' is required */
-    NAME_AND_PROVIDER_REQUIRED(1001005022, 400),
-
     // ── 存储引擎能力面 ──
 
     /** 400 invalid request body */
-    ENGINE_CHECK_BODY_INVALID(1001005023, 400),
     /** 403 storage engine is disabled */
     ENGINE_DISABLED(1001005024, 403),
 

@@ -142,7 +142,6 @@ public enum TenantCode implements DomainCode {
     /** 429 reached self-service workspace quota; contact an administrator to raise the limit */
     QUOTA_EXCEEDED(1001002065, 429),
     /** 400 Invalid request parameters */
-    CREATE_PARAMS(1001002066, 400),
     /** 401 Authentication required */
     MANAGE_AUTH_REQUIRED(1001002067, 401),
     /** 400 name cannot be blank */

@@ -84,9 +84,7 @@ public enum DataSourceCode implements DomainCode {
     /** 400 invalid credentials */
     CONNECTOR_CREDENTIALS_INVALID_BARE(1001012030, 400),
     /** 400 resource not found in source system: {0} */
-    CONNECTOR_RESOURCE_NOT_FOUND(1001012031, 400),
-    /** 400 data source connection failed */
-    CONNECTOR_FAILURE(1001012032, 400);
+    CONNECTOR_RESOURCE_NOT_FOUND(1001012031, 400);
 
     private final int code;
     private final int httpStatus;

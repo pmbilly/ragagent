@@ -17,7 +17,6 @@ public enum AgentManagementCode implements DomainCode {
     /** 400 agent ID cannot be empty（服务面） */
     AGENT_ID_REQUIRED_LOWER(1001013003, 400),
     /** 400 Invalid request parameters（details 为绑定/校验细节） */
-    INVALID_REQUEST_PARAMETERS(1001013004, 400),
     /** 403 API key scope does not allow agents that use all knowledge bases */
     API_KEY_SCOPE_ALL_KB(1001013005, 403),
     /** 403 must own the resource or have the required role */

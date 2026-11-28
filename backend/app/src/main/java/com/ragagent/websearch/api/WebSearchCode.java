@@ -66,11 +66,8 @@ public enum WebSearchCode implements DomainCode {
     // ── 请求体 ──
 
     /** 400 field 'name' is required */
-    NAME_FIELD_REQUIRED(1001008022, 400),
     /** 400 field 'provider' is required */
-    PROVIDER_FIELD_REQUIRED(1001008023, 400),
     /** 400 field 'name' is required\nfield 'provider' is required */
-    NAME_AND_PROVIDER_REQUIRED(1001008024, 400),
     /** 401 unauthorized: workspace context missing */
     TENANT_MISSING(1001008026, 401);
 

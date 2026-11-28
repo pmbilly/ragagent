@@ -188,12 +188,10 @@ public enum McpCode implements DomainCode {
     POLICY_UPSERT_SETTLE_FAILED(1001014075, 500),
 
     /** 400 unknown authType; expected one of: "" (none), api_key, bearer, oauth */
-    AUTH_TYPE_INVALID(1001014077, 400),
+    AUTH_TYPE_INVALID(1001014077, 400);
 
     // ── embed 委托面 ──
 
-    /** 400 Invalid request body */
-    EMBED_BODY_PARSE_FAILED(1001014076, 400);
 
 
     private final int code;

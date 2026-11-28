@@ -104,8 +104,6 @@ public enum SessionCode implements DomainCode {
     /** 400 click event requires question_id */
     SUGGESTION_QUESTION_REQUIRED(1001018040, 400),
     /** 500 suggestion model is not configured */
-    SUGGESTION_MODEL_MISSING(1001018091, 500),
-
     // ── 历史 ──
     /** 400 beforeTime must be an RFC3339 time */
     BEFORE_TIME_INVALID(1001018041, 400),
