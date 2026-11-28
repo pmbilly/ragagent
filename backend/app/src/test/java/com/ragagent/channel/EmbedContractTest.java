@@ -466,12 +466,6 @@ class EmbedContractTest {
                 .path("error").asText();
     }
 
-    private String ssoSecret(String channelId) throws Exception {
-        MvcResult r = mockMvc.perform(post("/api/v1/embed-channels/" + channelId
-                + "/reveal-sso-secret", owner, null)).andReturn();
-        return jsonPath(r, "ssoSecret");
-    }
-
     // ═══════════════════ 四、客户身份面（viewer / claim；放最后：claim 会改 SES_MAIN 归属） ═══════════════════
 
     private void customerFace(String cid, String ea, String origin, String ssoSecret,
