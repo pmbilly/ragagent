@@ -133,7 +133,7 @@ public class AuthFilter extends OncePerRequestFilter {
 
         // 通道 1.6：IM 平台回调（注册在认证链之前——IM 平台用自己的签名校验，
         // 签名校验在 handler 内做）。
-        if (request.getRequestURI().startsWith("/api/v1/im/callback/")) {
+        if (request.getRequestURI().startsWith("/api/open/v1/im/callback/")) {
             chain.doFilter(request, response);
             return;
         }

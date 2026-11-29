@@ -57,7 +57,7 @@ public class ImChannelController {
     // ── CRUD ──
 
     /** 创建渠道：201 + 裸资源行。 */
-    @PostMapping("/api/v1/agents/{id}/im-channels")
+    @PostMapping({"/api/admin/v1/agents/{id}/im-channels", "/api/open/v1/agents/{id}/im-channels"})
     public ResponseEntity<ImChannelRowRespVo> create(@PathVariable("id") String agentId,
                                                       @RequestBody(required = false) ImChannelCreateRequest req) {
         if (agentId == null || agentId.isEmpty()) {
@@ -107,7 +107,7 @@ public class ImChannelController {
     }
 
     /** per-agent 列表 = 裸数组（凭据不出现在列表行，IMChannelSummary）。 */
-    @GetMapping("/api/v1/agents/{id}/im-channels")
+    @GetMapping({"/api/admin/v1/agents/{id}/im-channels", "/api/open/v1/agents/{id}/im-channels"})
     public ResponseEntity<List<ImChannelSummaryRespVo>> listByAgent(@PathVariable("id") String agentId) {
         if (agentId == null || agentId.isEmpty()) {
             return plain(ChannelCode.AGENT_ID_REQUIRED, 400);
@@ -125,7 +125,7 @@ public class ImChannelController {
     }
 
     /** 跨 agent 总览 = 裸数组（行带 agentName）。 */
-    @GetMapping("/api/v1/im-channels")
+    @GetMapping({"/api/admin/v1/im-channels", "/api/open/v1/im-channels"})
     public ResponseEntity<List<Map<String, Object>>> listAll() {
         List<Map<String, Object>> rows;
         try {
@@ -157,7 +157,7 @@ public class ImChannelController {
     }
 
     /** 更新渠道：成功 200 + 资源行。 */
-    @PutMapping("/api/v1/im-channels/{id}")
+    @PutMapping({"/api/admin/v1/im-channels/{id}", "/api/open/v1/im-channels/{id}"})
     public ResponseEntity<ImChannelRowRespVo> update(@PathVariable("id") String channelId,
                                                       @RequestBody(required = false) ImChannelUpdateRequest req) {
         if (channelId == null || channelId.isEmpty()) {
@@ -212,7 +212,7 @@ public class ImChannelController {
     }
 
     /** 删除渠道：任何失败都落 500 "failed to delete channel"；成功 200 + {@code ApiResponse} 外壳。 */
-    @DeleteMapping("/api/v1/im-channels/{id}")
+    @DeleteMapping({"/api/admin/v1/im-channels/{id}", "/api/open/v1/im-channels/{id}"})
     public ApiResponse<Void> delete(@PathVariable("id") String channelId) {
         if (channelId == null || channelId.isEmpty()) {
             throw BizException.of(ChannelCode.CHANNEL_ID_REQUIRED, 400);   // 泛型助手在 ApiResponse 返回位不可用 ⇒ 就地展开
@@ -226,7 +226,7 @@ public class ImChannelController {
     }
 
     /** 切换启用状态：任何失败都落 500 "failed to toggle channel"。 */
-    @PostMapping("/api/v1/im-channels/{id}/toggle")
+    @PostMapping({"/api/admin/v1/im-channels/{id}/toggle", "/api/open/v1/im-channels/{id}/toggle"})
     public ResponseEntity<ImChannelRowRespVo> toggle(@PathVariable("id") String channelId) {
         if (channelId == null || channelId.isEmpty()) {
             return plain(ChannelCode.CHANNEL_ID_REQUIRED, 400);
@@ -257,7 +257,7 @@ public class ImChannelController {
     }
 
     /** 微信扫码出站：200 裸对象 {qrcode, qrcodeUrl}。 */
-    @PostMapping("/api/v1/wechat/qrcode")
+    @PostMapping({"/api/admin/v1/wechat/qrcode", "/api/open/v1/wechat/qrcode"})
     public ResponseEntity<WechatQrcodeResponse> wechatQrcode() {
         if (wechatQRCodeService == null) {
             throw BizException.of(ChannelCode.QRCODE_GENERATE_UNWIRED, 500);
@@ -275,7 +275,7 @@ public class ImChannelController {
      * qrcode 必填（一切绑定失败都是固定文案）；{@code confirmed} 时才给 credentials
      * （+ 非空 baseurl）。响应键序固定：status、credentials、baseUrl。
      */
-    @PostMapping("/api/v1/wechat/qrcode/status")
+    @PostMapping({"/api/admin/v1/wechat/qrcode/status", "/api/open/v1/wechat/qrcode/status"})
     public ResponseEntity<WechatQrcodeStatusResponse> wechatQrcodeStatus(
             @RequestBody(required = false) ImChannelQrcodeRequest req) {
         if (req == null || req.qrcode() == null || req.qrcode().isEmpty()) {

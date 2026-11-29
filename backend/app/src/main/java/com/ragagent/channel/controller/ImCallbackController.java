@@ -25,13 +25,13 @@ public class ImCallbackController {
         this.handler = handler;
     }
 
-    @GetMapping("/api/v1/im/callback/{channelId}")
+    @GetMapping("/api/open/v1/im/callback/{channelId}")
     public void callbackGet(@PathVariable("channelId") String channelId,
             HttpServletRequest request, HttpServletResponse response) {
         handler.handle(channelId, request, response);
     }
 
-    @PostMapping("/api/v1/im/callback/{channelId}")
+    @PostMapping("/api/open/v1/im/callback/{channelId}")
     public void callbackPost(@PathVariable("channelId") String channelId,
             HttpServletRequest request, HttpServletResponse response) {
         handler.handle(channelId, request, response);

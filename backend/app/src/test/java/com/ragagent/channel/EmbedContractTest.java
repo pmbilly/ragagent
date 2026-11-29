@@ -261,10 +261,10 @@ class EmbedContractTest {
 
         // ⚠️ golden 钉死的 quirk：create 的 enabled:false / show_suggested_questions:false
         // 走 DB 默认 true；禁用态只能经 Update 达成；update 不带 allowed_origins → null 覆写
-        assertGolden(putJson("/api/v1/embed-channels/" + cidOff, owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/" + cidOff, owner,
                 "{\"enabled\":false,\"showSuggestedQuestions\":false}"), 200,
                 "emb-mgmt-update-disable.json");
-        assertGolden(putJson("/api/v1/embed-channels/" + cidMin, owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/" + cidMin, owner,
                 "{\"showSuggestedQuestions\":false,\"allowedOrigins\":[\"*\"]}"), 200,
                 "emb-mgmt-update-sugg-off.json");
 
@@ -282,66 +282,66 @@ class EmbedContractTest {
         // 列表 / 详情
         assertGolden(get("/api/admin/v1/agents/" + AG + "/embed-channels", viewer), 200,
                 "emb-mgmt-list-by-agent.json");
-        assertGolden(get("/api/v1/embed-channels", viewer), 200, "emb-mgmt-list-all.json");
-        assertGolden(get("/api/v1/embed-channels/" + cid, viewer), 200, "emb-mgmt-get.json");
-        assertGolden(get("/api/v1/embed-channels/b9999999-0000-0000-0000-000000000001", viewer),
+        assertGolden(get("/api/admin/v1/embed-channels", viewer), 200, "emb-mgmt-list-all.json");
+        assertGolden(get("/api/admin/v1/embed-channels/" + cid, viewer), 200, "emb-mgmt-get.json");
+        assertGolden(get("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001", viewer),
                 404, "emb-mgmt-get-404.json");
 
         // authMode 写入严格校验：未知值 400（不静默回落 anonymous）
-        assertGolden(putJson("/api/v1/embed-channels/" + cid, owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/" + cid, owner,
                 "{\"authMode\":\"typo\"}"), 400, "emb-mgmt-update-bad-authmode.json");
 
         // update 家族
-        assertGolden(putJson("/api/v1/embed-channels/" + cid, owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/" + cid, owner,
                 "{\"name\":\"emb-main-renamed\",\"welcomeMessage\":\"欢迎回来\","
                         + "\"allowedOrigins\":[\"https://a.example.com\",\"*.b.example.com\","
                         + "\"https://c.example.com\"],\"primaryColor\":\"#1177ee\","
                         + "\"showThinking\":false}"), 200, "emb-mgmt-update.json");
-        assertGolden(putJson("/api/v1/embed-channels/" + cid, owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/" + cid, owner,
                 "{\"webhookUrl\":\"ftp://hook.example.com/x\"}"), 400,
                 "emb-mgmt-update-bad-webhook.json");
-        assertGolden(putJson("/api/v1/embed-channels/b9999999-0000-0000-0000-000000000001", owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001", owner,
                 "{\"name\":\"x\"}"), 404, "emb-mgmt-update-404.json");
 
         // rotate → 后续公开面用新 token
-        r = expect(200, post("/api/v1/embed-channels/" + cid + "/rotate-token", owner, null),
+        r = expect(200, post("/api/admin/v1/embed-channels/" + cid + "/rotate-token", owner, null),
                 "emb-mgmt-rotate.json");
         ptoken = jsonPath(r, "publishToken");
         sigMain = sig(ptoken, cid, SES_MAIN);
 
         // preview / stats
-        assertGolden(post("/api/v1/embed-channels/" + cid + "/preview-session", viewer, null),
+        assertGolden(post("/api/admin/v1/embed-channels/" + cid + "/preview-session", viewer, null),
                 200, "emb-mgmt-preview.json");
-        assertGolden(post("/api/v1/embed-channels/" + cidOff + "/preview-session", viewer, null),
+        assertGolden(post("/api/admin/v1/embed-channels/" + cidOff + "/preview-session", viewer, null),
                 403, "emb-mgmt-preview-disabled.json");
-        assertGolden(post("/api/v1/embed-channels/b9999999-0000-0000-0000-000000000001/preview-session",
+        assertGolden(post("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001/preview-session",
                 viewer, null), 404, "emb-mgmt-preview-404.json");
-        assertGolden(get("/api/v1/embed-channels/" + cid + "/stats", viewer), 200,
+        assertGolden(get("/api/admin/v1/embed-channels/" + cid + "/stats", viewer), 200,
                 "emb-mgmt-stats.json");
-        assertGolden(get("/api/v1/embed-channels/b9999999-0000-0000-0000-000000000001/stats", viewer),
+        assertGolden(get("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001/stats", viewer),
                 404, "emb-mgmt-stats-404.json");
 
         // SSO 密钥：未配置回显 404 → viewer 回显被 RBAC 拒（同 guard 形态）→
         // 轮换（测试环境无 SYSTEM_AES_KEY，明文直存，密钥值掩码）→ 回显 200
         // cid 创建即自动生成密钥（upgradeable）；未配置密钥的渠道回显 404 —— 用 cidMin（anonymous）
-        assertGolden(post("/api/v1/embed-channels/" + cidMin + "/reveal-sso-secret", owner, null),
+        assertGolden(post("/api/admin/v1/embed-channels/" + cidMin + "/reveal-sso-secret", owner, null),
                 404, "emb-mgmt-reveal-404.json");
-        assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", viewer, null),
+        assertGolden(post("/api/admin/v1/embed-channels/" + cid + "/reveal-sso-secret", viewer, null),
                 403, "emb-mgmt-guard-viewer.json");
-        r = expect(200, post("/api/v1/embed-channels/" + cid + "/rotate-sso-secret", owner, null),
+        r = expect(200, post("/api/admin/v1/embed-channels/" + cid + "/rotate-sso-secret", owner, null),
                 "emb-mgmt-rotate-sso.json");
         String ssoSecret = jsonPath(r, "ssoSecret");
-        assertGolden(post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret", owner, null),
+        assertGolden(post("/api/admin/v1/embed-channels/" + cid + "/reveal-sso-secret", owner, null),
                 200, "emb-mgmt-reveal.json");
 
         // 公开面（在 rotate 之后的新 token 下）
         publicFace(cid, ptoken, cidMin, cidOff, sigMain);
 
         // delete → 204（§1.13，无响应体）→ get-deleted
-        MvcResult deleted = mockMvc.perform(delete("/api/v1/embed-channels/" + cidMin, owner)).andReturn();
+        MvcResult deleted = mockMvc.perform(delete("/api/admin/v1/embed-channels/" + cidMin, owner)).andReturn();
         assertEquals(200, deleted.getResponse().getStatus(), raw(deleted));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(deleted), "删除必须无响应体");
-        assertGolden(get("/api/v1/embed-channels/" + cidMin, viewer), 404, "emb-mgmt-get-deleted.json");
+        assertGolden(get("/api/admin/v1/embed-channels/" + cidMin, viewer), 404, "emb-mgmt-get-deleted.json");
 
         // 客户身份面用与公开面一致的凭据形态（渠道密钥 + 白名单 origin）
         customerFace(cid, "Embed " + ptoken, "https://a.example.com", ssoSecret, sigMain);
@@ -353,10 +353,10 @@ class EmbedContractTest {
     private void identityFace(String cid, String cidToken, String cidAnon, String anonToken,
                               String cidReq, String reqToken, String origin) throws Exception {
         // cid 主渠道在本方法之前已带断言换过客户票（customerFace）；这里补齐矩阵其余格子
-        MvcResult r = expect(200, post("/api/v1/embed-channels/" + cid + "/reveal-sso-secret",
+        MvcResult r = expect(200, post("/api/admin/v1/embed-channels/" + cid + "/reveal-sso-secret",
                 owner, null), "emb-mgmt-reveal.json");
         String cidSecret = jsonPath(r, "ssoSecret");
-        r = expect(200, post("/api/v1/embed-channels/" + cidReq + "/reveal-sso-secret",
+        r = expect(200, post("/api/admin/v1/embed-channels/" + cidReq + "/reveal-sso-secret",
                 owner, null), "emb-mgmt-reveal.json");
         String reqSecret = jsonPath(r, "ssoSecret");
         String anonEa = "Embed " + anonToken;
@@ -366,7 +366,7 @@ class EmbedContractTest {
         assertGolden(post("/api/v1/embed/" + cidAnon + "/exchange", null, null)
                 .header("Authorization", anonEa).header("Origin", origin), 200,
                 "emb-pub-exchange.json");
-        MvcResult rr = expect(200, post("/api/v1/embed-channels/" + cidAnon + "/rotate-sso-secret",
+        MvcResult rr = expect(200, post("/api/admin/v1/embed-channels/" + cidAnon + "/rotate-sso-secret",
                 owner, null), "emb-mgmt-rotate-sso-anon.json");
         String anonSecret = jsonPath(rr, "ssoSecret");
         rr = expect(200, post("/api/v1/embed/" + cidAnon + "/exchange", null,
@@ -426,13 +426,13 @@ class EmbedContractTest {
         assertGolden(get("/api/v1/embed-frame-policy/b9999999-0000-0000-0000-000000000001", null),
                 200, "emb-pub-frame-policy-unknown.json");
         // 渠道切到 required 后，存量匿名票立即失效：降回 anonymous 换一张票，再切回 required
-        assertGolden(putJson("/api/v1/embed-channels/" + cidReq, owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/" + cidReq, owner,
                 "{\"authMode\":\"anonymous\",\"allowedOrigins\":[\"https://a.example.com\"]}"),
                 200, "emb-mgmt-update-req-anon.json");
         MvcResult legacy = expect(200, post("/api/v1/embed/" + cidReq + "/exchange", null, null)
                 .header("Authorization", reqEa).header("Origin", origin), "emb-pub-exchange.json");
         String legacyTicket = jsonPath(legacy, "sessionToken");
-        assertGolden(putJson("/api/v1/embed-channels/" + cidReq, owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/" + cidReq, owner,
                 "{\"authMode\":\"required\",\"allowedOrigins\":[\"https://a.example.com\"]}"),
                 200, "emb-mgmt-update-req-required.json");
         assertGolden(post("/api/v1/embed/" + cidReq + "/sessions", null, null)

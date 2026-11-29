@@ -509,26 +509,26 @@ final class RbacRoutePolicies {
         // 微信绑到空间）。静态段先于通配段登记（AntPathMatcher 取首个命中）。
         // /api/v1/embed/**（公开面）登记为 addPublicRule（C9b）：不设角色下限，
         // 但不再落入“未命中规则默认放行”的盲区；鉴权仍由 EmbedAuthFilter 的 publish token 自证。
-        rbac.addRule("POST", "/api/v1/agents/*/embed-channels", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/agents/*/embed-channels", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/embed-channels", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/embed-channels/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/embed-channels/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/embed-channels/*", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/embed-channels/*/rotate-token", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/embed-channels/*/rotate-sso-secret", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/embed-channels/*/revoke-sso-secret-prev", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/embed-channels/*/reveal-sso-secret", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/embed-channels/*/preview-session", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/embed-channels/*/stats", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/agents/*/im-channels", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/agents/*/im-channels", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/im-channels", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/im-channels/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/im-channels/*", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/im-channels/*/toggle", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/wechat/qrcode", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/wechat/qrcode/status", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/agents/*/embed-channels", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/agents/*/embed-channels", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/embed-channels", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/embed-channels/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/embed-channels/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/embed-channels/*", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/embed-channels/*/rotate-token", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/embed-channels/*/rotate-sso-secret", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/embed-channels/*/revoke-sso-secret-prev", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/embed-channels/*/reveal-sso-secret", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/embed-channels/*/preview-session", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/embed-channels/*/stats", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/agents/*/im-channels", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/agents/*/im-channels", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/im-channels", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/im-channels/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/im-channels/*", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/im-channels/*/toggle", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/wechat/qrcode", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/wechat/qrcode/status", TenantRole.ADMIN, false);
     }
 
     private static void registerPublic(RoutePolicyInterceptor rbac) {
@@ -552,10 +552,10 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("GET", "/api/v1/embed/*/sessions/*/messages/*/suggestions");
         rbac.addPublicRule("GET", "/api/v1/embed/*/suggested-questions");
         rbac.addPublicRule("GET", "/api/v1/files/presigned");
-        rbac.addPublicRule("GET", "/api/v1/im/callback/*");
         rbac.addPublicRule("GET", "/api/admin/v1/mcp-oauth/callback");
         rbac.addPublicRule("GET", "/api/admin/v1/me/invitations");
         rbac.addPublicRule("GET", "/api/admin/v1/me/invitations/pending-count");
+        rbac.addPublicRule("GET", "/api/open/v1/im/callback/*");
         rbac.addPublicRule("GET", "/api/v1/messages/*/load");
         rbac.addPublicRule("GET", "/api/admin/v1/tenants");
         rbac.addPublicRule("GET", "/files");
@@ -569,6 +569,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("POST", "/api/admin/v1/auth/login");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/logout");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/refresh");
+        rbac.addPublicRule("POST", "/api/open/v1/im/callback/*");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/register");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/register-by-invite");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/switch-tenant");
@@ -586,7 +587,6 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/stop");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/suggestion-events");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/tool-approvals/*");
-        rbac.addPublicRule("POST", "/api/v1/im/callback/*");
         rbac.addPublicRule("POST", "/api/admin/v1/me/invitations/accept-by-token");
         rbac.addPublicRule("POST", "/api/admin/v1/me/invitations/*/accept");
         rbac.addPublicRule("POST", "/api/admin/v1/me/invitations/*/decline");

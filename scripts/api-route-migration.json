@@ -304,6 +304,11 @@
      "method": "GET",
      "path": "/api/admin/v1/agents/{id}/embed-channels",
      "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/agents/{id}/embed-channels",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -312,8 +317,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -325,6 +330,11 @@
      "method": "POST",
      "path": "/api/admin/v1/agents/{id}/embed-channels",
      "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/agents/{id}/embed-channels",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -333,8 +343,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -346,6 +356,11 @@
      "method": "GET",
      "path": "/api/admin/v1/agents/{id}/im-channels",
      "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/agents/{id}/im-channels",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -354,8 +369,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -367,6 +382,11 @@
      "method": "POST",
      "path": "/api/admin/v1/agents/{id}/im-channels",
      "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/agents/{id}/im-channels",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -375,8 +395,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1534,8 +1554,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/embed-channels",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/embed-channels",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1544,8 +1569,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1555,8 +1580,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/embed-channels/{channelId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/embed-channels/{channelId}",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1565,8 +1595,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1576,8 +1606,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/embed-channels/{channelId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/embed-channels/{channelId}",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1586,8 +1621,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1597,8 +1632,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/embed-channels/{channelId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/embed-channels/{channelId}",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1607,8 +1647,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1618,8 +1658,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/embed-channels/{channelId}/preview-session",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}/preview-session",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/embed-channels/{channelId}/preview-session",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1628,8 +1673,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1639,8 +1684,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/embed-channels/{channelId}/reveal-sso-secret",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}/reveal-sso-secret",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/embed-channels/{channelId}/reveal-sso-secret",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1649,8 +1699,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1660,8 +1710,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/embed-channels/{channelId}/revoke-sso-secret-prev",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}/revoke-sso-secret-prev",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/embed-channels/{channelId}/revoke-sso-secret-prev",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1670,8 +1725,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1681,8 +1736,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/embed-channels/{channelId}/rotate-sso-secret",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}/rotate-sso-secret",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/embed-channels/{channelId}/rotate-sso-secret",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1691,8 +1751,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1702,8 +1762,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/embed-channels/{channelId}/rotate-token",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}/rotate-token",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/embed-channels/{channelId}/rotate-token",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1712,8 +1777,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1723,8 +1788,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/embed-channels/{channelId}/stats",
-     "group": "visitor"
+     "path": "/api/admin/v1/embed-channels/{channelId}/stats",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/embed-channels/{channelId}/stats",
+     "group": "open"
     }
    ],
    "domain": "embed-channels",
@@ -1733,8 +1803,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -1754,8 +1824,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "部署侧 auth_request 子请求：公开面路径保持不变"
   },
   {
    "legacy": {
@@ -2353,8 +2423,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/im-channels",
-     "group": "visitor"
+     "path": "/api/admin/v1/im-channels",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/im-channels",
+     "group": "open"
     }
    ],
    "domain": "im-channels",
@@ -2363,8 +2438,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -2374,8 +2449,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/im-channels/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/im-channels/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/im-channels/{id}",
+     "group": "open"
     }
    ],
    "domain": "im-channels",
@@ -2384,8 +2464,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -2395,8 +2475,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/im-channels/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/im-channels/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/im-channels/{id}",
+     "group": "open"
     }
    ],
    "domain": "im-channels",
@@ -2405,8 +2490,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -2416,8 +2501,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/im-channels/{id}/toggle",
-     "group": "visitor"
+     "path": "/api/admin/v1/im-channels/{id}/toggle",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/im-channels/{id}/toggle",
+     "group": "open"
     }
    ],
    "domain": "im-channels",
@@ -2426,8 +2516,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -2437,8 +2527,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/im/callback/{channelId}",
-     "group": "visitor"
+     "path": "/api/open/v1/im/callback/{channelId}",
+     "group": "open"
     }
    ],
    "domain": "im",
@@ -2447,8 +2537,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：平台回调迁 open（免登录+平台验签）"
   },
   {
    "legacy": {
@@ -2458,8 +2548,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/im/callback/{channelId}",
-     "group": "visitor"
+     "path": "/api/open/v1/im/callback/{channelId}",
+     "group": "open"
     }
    ],
    "domain": "im",
@@ -2468,8 +2558,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：平台回调迁 open（免登录+平台验签）"
   },
   {
    "legacy": {
@@ -8937,8 +9027,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/wechat/qrcode",
-     "group": "visitor"
+     "path": "/api/admin/v1/wechat/qrcode",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/wechat/qrcode",
+     "group": "open"
     }
    ],
    "domain": "wechat",
@@ -8947,8 +9042,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {
@@ -8958,8 +9053,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/wechat/qrcode/status",
-     "group": "visitor"
+     "path": "/api/admin/v1/wechat/qrcode/status",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/wechat/qrcode/status",
+     "group": "open"
     }
    ],
    "domain": "wechat",
@@ -8968,8 +9068,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂"
   },
   {
    "legacy": {

@@ -233,31 +233,31 @@ export function isEmbedSessionToken(token: string): boolean {
 }
 
 export async function listEmbedChannels(agentId: string) {
-  return get<EmbedChannel[]>(`/api/v1/agents/${agentId}/embed-channels`)
+  return get<EmbedChannel[]>(`/api/admin/v1/agents/${agentId}/embed-channels`)
 }
 
 export async function listAllEmbedChannels() {
-  return get<EmbedChannel[]>('/api/v1/embed-channels')
+  return get<EmbedChannel[]>('/api/admin/v1/embed-channels')
 }
 
 export async function createEmbedChannel(agentId: string, data: Partial<EmbedChannel>) {
-  return post<EmbedChannel>(`/api/v1/agents/${agentId}/embed-channels`, data)
+  return post<EmbedChannel>(`/api/admin/v1/agents/${agentId}/embed-channels`, data)
 }
 
 export async function getEmbedChannel(channelId: string) {
-  return get<EmbedChannel>(`/api/v1/embed-channels/${channelId}`)
+  return get<EmbedChannel>(`/api/admin/v1/embed-channels/${channelId}`)
 }
 
 export async function updateEmbedChannel(channelId: string, data: Partial<EmbedChannel>) {
-  return put<EmbedChannel>(`/api/v1/embed-channels/${channelId}`, data)
+  return put<EmbedChannel>(`/api/admin/v1/embed-channels/${channelId}`, data)
 }
 
 export async function deleteEmbedChannel(channelId: string) {
-  return del(`/api/v1/embed-channels/${channelId}`)
+  return del(`/api/admin/v1/embed-channels/${channelId}`)
 }
 
 export async function rotateEmbedToken(channelId: string) {
-  return post<EmbedChannel>(`/api/v1/embed-channels/${channelId}/rotate-token`, {})
+  return post<EmbedChannel>(`/api/admin/v1/embed-channels/${channelId}/rotate-token`, {})
 }
 
 /**
@@ -266,7 +266,7 @@ export async function rotateEmbedToken(channelId: string) {
  */
 export async function rotateSsoSecret(channelId: string, graceSeconds?: number) {
   return post<{ ssoSecret: string; droppedPrevious?: boolean }>(
-    `/api/v1/embed-channels/${channelId}/rotate-sso-secret`,
+    `/api/admin/v1/embed-channels/${channelId}/rotate-sso-secret`,
     graceSeconds === undefined ? {} : { graceSeconds },
   )
 }
@@ -274,26 +274,26 @@ export async function rotateSsoSecret(channelId: string, graceSeconds?: number) 
 /** 回显宿主 SSO 签名密钥（仅 ADMIN；未配置时 404；每次回显服务端写审计）。 */
 export async function revealSsoSecret(channelId: string) {
   return post<{ ssoSecret: string }>(
-    `/api/v1/embed-channels/${channelId}/reveal-sso-secret`,
+    `/api/admin/v1/embed-channels/${channelId}/reveal-sso-secret`,
     {},
   )
 }
 
 /** 立即吊销旧 SSO 密钥（密钥泄露等场景要马上切断宿主旧实现）。 */
 export async function revokeSsoSecretPrev(channelId: string) {
-  return post<{ revoked: boolean }>(`/api/v1/embed-channels/${channelId}/revoke-sso-secret-prev`, {})
+  return post<{ revoked: boolean }>(`/api/admin/v1/embed-channels/${channelId}/revoke-sso-secret-prev`, {})
 }
 
 /** Short-lived session token for management UI preview (JWT auth, no publish token needed). */
 export async function getEmbedChannelStats(channelId: string) {
   return get<EmbedChannelStats>(
-    `/api/v1/embed-channels/${channelId}/stats`,
+    `/api/admin/v1/embed-channels/${channelId}/stats`,
   )
 }
 
 export async function issueEmbedPreviewSession(channelId: string) {
   return post<EmbedSessionToken>(
-    `/api/v1/embed-channels/${channelId}/preview-session`,
+    `/api/admin/v1/embed-channels/${channelId}/preview-session`,
     {},
   )
 }

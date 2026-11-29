@@ -55,7 +55,7 @@ public class EmbedChannelManagementController {
         this.ssoSecretService = ssoSecretService;
     }
 
-    @PostMapping("/api/v1/agents/{id}/embed-channels")
+    @PostMapping({"/api/admin/v1/agents/{id}/embed-channels", "/api/open/v1/agents/{id}/embed-channels"})
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> create(@PathVariable("id") String agentId,
                                                       @RequestBody(required = false) EmbedChannelRequest req) {
         requireChannelBody(req);
@@ -95,7 +95,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 渠道列表（按 agent；列表行不含 publish token）。 */
-    @GetMapping("/api/v1/agents/{id}/embed-channels")
+    @GetMapping({"/api/admin/v1/agents/{id}/embed-channels", "/api/open/v1/agents/{id}/embed-channels"})
     public ResponseEntity<List<EmbedChannelRows.EmbedChannelRow>> listByAgent(@PathVariable("id") String agentId) {
         try {
             var rows =
@@ -107,7 +107,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 全租户渠道列表（跨 agent，publish token 永不出现在列表里）。 */
-    @GetMapping("/api/v1/embed-channels")
+    @GetMapping({"/api/admin/v1/embed-channels", "/api/open/v1/embed-channels"})
     public ResponseEntity<List<EmbedChannelRows.EmbedChannelRow>> listAll() {
         try {
             return ResponseEntity.ok(EmbedChannelRows.rows(service.listByTenant(EmbedChannelSupport.currentTenant())));
@@ -117,7 +117,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 管理详情（**含** publish token）。 */
-    @GetMapping("/api/v1/embed-channels/{channelId}")
+    @GetMapping({"/api/admin/v1/embed-channels/{channelId}", "/api/open/v1/embed-channels/{channelId}"})
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> get(@PathVariable("channelId") String channelId) {
         try {
             var ch = service.getOwnedChannel(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
@@ -128,7 +128,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 更新渠道：200 + 行视图（不含 publish token）。 */
-    @PutMapping("/api/v1/embed-channels/{channelId}")
+    @PutMapping({"/api/admin/v1/embed-channels/{channelId}", "/api/open/v1/embed-channels/{channelId}"})
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> update(@PathVariable("channelId") String channelId,
                                                       @RequestBody(required = false) EmbedChannelRequest req) {
         requireChannelBody(req);
@@ -177,7 +177,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 删除渠道 → **204**（同步完成的删除无响应体，不回 {"success":true}）。 */
-    @DeleteMapping("/api/v1/embed-channels/{channelId}")
+    @DeleteMapping({"/api/admin/v1/embed-channels/{channelId}", "/api/open/v1/embed-channels/{channelId}"})
     public ApiResponse<Void> delete(@PathVariable("channelId") String channelId) {
         try {
             service.delete(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
@@ -188,7 +188,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 轮换发布令牌：200 + 含新 token 的行。 */
-    @PostMapping("/api/v1/embed-channels/{channelId}/rotate-token")
+    @PostMapping({"/api/admin/v1/embed-channels/{channelId}/rotate-token", "/api/open/v1/embed-channels/{channelId}/rotate-token"})
     public ResponseEntity<EmbedChannelRows.EmbedChannelRow> rotate(@PathVariable("channelId") String channelId) {
         try {
             var result = service.rotateToken(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));
@@ -206,7 +206,7 @@ public class EmbedChannelManagementController {
      * 轮换 SSO 密钥：200 + 一次性明文（列表/详情/回显之外的响应永不含密钥）。
      * 请求体可选 {@code {"graceSeconds":0}}：0 = 不保留旧密钥（立即切断），缺省 24 小时过渡。
      */
-    @PostMapping("/api/v1/embed-channels/{channelId}/rotate-sso-secret")
+    @PostMapping({"/api/admin/v1/embed-channels/{channelId}/rotate-sso-secret", "/api/open/v1/embed-channels/{channelId}/rotate-sso-secret"})
     public ResponseEntity<SsoSecretResponse> rotateSsoSecret(@PathVariable("channelId") String channelId,
                                                                                  @RequestBody(required = false) SsoSecretRotateRequest request) {
         try {
@@ -242,7 +242,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 回显 SSO 密钥明文（仅 ADMIN；未配置 404；每次回显写审计）。 */
-    @PostMapping("/api/v1/embed-channels/{channelId}/reveal-sso-secret")
+    @PostMapping({"/api/admin/v1/embed-channels/{channelId}/reveal-sso-secret", "/api/open/v1/embed-channels/{channelId}/reveal-sso-secret"})
     public ResponseEntity<RevealResponse> revealSsoSecret(
             @PathVariable("channelId") String channelId) {
         try {
@@ -259,7 +259,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 立即吊销旧 SSO 密钥（没有旧密钥时返回 revoked=false，不报错——幂等）。 */
-    @PostMapping("/api/v1/embed-channels/{channelId}/revoke-sso-secret-prev")
+    @PostMapping({"/api/admin/v1/embed-channels/{channelId}/revoke-sso-secret-prev", "/api/open/v1/embed-channels/{channelId}/revoke-sso-secret-prev"})
     public ResponseEntity<RevokeResponse> revokeSsoSecretPrev(
             @PathVariable("channelId") String channelId) {
         try {
@@ -276,7 +276,7 @@ public class EmbedChannelManagementController {
     }
 
     /** 预览会话签发：禁用渠道 → 403 "embed channel is disabled"（专用分支）。 */
-    @PostMapping("/api/v1/embed-channels/{channelId}/preview-session")
+    @PostMapping({"/api/admin/v1/embed-channels/{channelId}/preview-session", "/api/open/v1/embed-channels/{channelId}/preview-session"})
     public ResponseEntity<PreviewResponse> preview(@PathVariable("channelId") String channelId) {
         EmbedChannelService.IssueResult result;
         try {
@@ -294,7 +294,7 @@ public class EmbedChannelManagementController {
     public record StatsResponse(long sessionCount) {
     }
 
-    @GetMapping("/api/v1/embed-channels/{channelId}/stats")
+    @GetMapping({"/api/admin/v1/embed-channels/{channelId}/stats", "/api/open/v1/embed-channels/{channelId}/stats"})
     public ResponseEntity<StatsResponse> stats(@PathVariable("channelId") String channelId) {
         try {
             service.getOwnedChannel(EmbedChannelSupport.currentTenant(), EmbedChannelSupport.trim(channelId));

@@ -939,7 +939,7 @@ async function loadChannels() {
 
 function getCallbackUrl(channel: IMChannel): string {
   const base = window.location.origin;
-  return `${base}/api/v1/im/callback/${channel.id}`;
+  return `${base}/api/open/v1/im/callback/${channel.id}`;
 }
 
 async function copyUrl(channel: IMChannel) {

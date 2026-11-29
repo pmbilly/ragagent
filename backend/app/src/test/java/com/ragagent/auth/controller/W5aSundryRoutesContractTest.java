@@ -263,23 +263,23 @@ class W5aSundryRoutesContractTest {
                 "{\"name\":\"w5a-im-agent\",\"description\":\"w5a im agent\",\"config\":{}}"),
                 "w5a-agent-create.json");
         String agent = jsonPath(r, "data.id");
-        assertGolden(get("/api/v1/im/callback/00000000-0000-0000-0000-000000000000"), 404,
+        assertGolden(get("/api/open/v1/im/callback/00000000-0000-0000-0000-000000000000"), 404,
                 "w5a-im-callback-unknown-get.json");
-        assertGolden(postJson("/api/v1/im/callback/00000000-0000-0000-0000-000000000000", null, "{}"),
+        assertGolden(postJson("/api/open/v1/im/callback/00000000-0000-0000-0000-000000000000", null, "{}"),
                 404, "w5a-im-callback-unknown-post.json");
         r = expect(201, postJson("/api/admin/v1/agents/" + agent + "/im-channels", owner,
                 "{\"platform\":\"mattermost\",\"name\":\"w5a-im\"}"), "w5a-im-channel-create.json");
         String channel = jsonPath(r, "id");
         // enabled 渠道：mattermost webhook 工厂建适配器失败 → 503 not available
         //（Java 无 adapter factory → 同形 503，MATCH 非 XDEP）
-        assertGolden(get("/api/v1/im/callback/" + channel), 503,
+        assertGolden(get("/api/open/v1/im/callback/" + channel), 503,
                 "w5a-im-callback-enabled-get.json");
-        assertGolden(postJson("/api/v1/im/callback/" + channel, null,
+        assertGolden(postJson("/api/open/v1/im/callback/" + channel, null,
                 "text=hello&user_id=u1&channel_id=c1&post_id=p1"), 503,
                 "w5a-im-callback-enabled-post.json");
-        assertGolden(postJson("/api/v1/im-channels/" + channel + "/toggle", owner, null), 200,
+        assertGolden(postJson("/api/admin/v1/im-channels/" + channel + "/toggle", owner, null), 200,
                 "w5a-im-channel-toggle.json");
-        assertGolden(postJson("/api/v1/im/callback/" + channel, null, "{}"), 503,
+        assertGolden(postJson("/api/open/v1/im/callback/" + channel, null, "{}"), 503,
                 "w5a-im-callback-disabled.json");
         jdbc.update("DELETE FROM custom_agents WHERE id=?", agent);
     }

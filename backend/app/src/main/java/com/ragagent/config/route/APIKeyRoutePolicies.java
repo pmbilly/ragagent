@@ -113,26 +113,26 @@ public final class APIKeyRoutePolicies {
         // /api/v1/embed/** 公开面走 publish token（EmbedAuth），**不**登记 API-Key 策略
         // ——该组注册在引擎根、不经 /api/v1 组门禁，Key 主体不可达。）
         APIKeyRoutePolicy channels = APIKeyRoutePolicy.manageChannels(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("POST", "/api/v1/agents/:id/embed-channels", channels);
-        a.registerGin("GET", "/api/v1/agents/:id/embed-channels", channels);
-        a.registerGin("GET", "/api/v1/embed-channels", channels);
-        a.registerGin("GET", "/api/v1/embed-channels/:channel_id", channels);
-        a.registerGin("PUT", "/api/v1/embed-channels/:channel_id", channels);
-        a.registerGin("DELETE", "/api/v1/embed-channels/:channel_id", channels);
-        a.registerGin("POST", "/api/v1/embed-channels/:channel_id/rotate-token", channels);
-        a.registerGin("POST", "/api/v1/embed-channels/:channel_id/rotate-sso-secret", channels);
-        a.registerGin("POST", "/api/v1/embed-channels/:channel_id/revoke-sso-secret-prev", channels);
-        a.registerGin("POST", "/api/v1/embed-channels/:channel_id/reveal-sso-secret", channels);
-        a.registerGin("POST", "/api/v1/embed-channels/:channel_id/preview-session", channels);
-        a.registerGin("GET", "/api/v1/embed-channels/:channel_id/stats", channels);
-        a.registerGin("POST", "/api/v1/agents/:id/im-channels", channels);
-        a.registerGin("GET", "/api/v1/agents/:id/im-channels", channels);
-        a.registerGin("GET", "/api/v1/im-channels", channels);
-        a.registerGin("PUT", "/api/v1/im-channels/:id", channels);
-        a.registerGin("DELETE", "/api/v1/im-channels/:id", channels);
-        a.registerGin("POST", "/api/v1/im-channels/:id/toggle", channels);
-        a.registerGin("POST", "/api/v1/wechat/qrcode", channels);
-        a.registerGin("POST", "/api/v1/wechat/qrcode/status", channels);
+        a.registerGin("POST", "/api/open/v1/agents/:id/embed-channels", channels);
+        a.registerGin("GET", "/api/open/v1/agents/:id/embed-channels", channels);
+        a.registerGin("GET", "/api/open/v1/embed-channels", channels);
+        a.registerGin("GET", "/api/open/v1/embed-channels/:channel_id", channels);
+        a.registerGin("PUT", "/api/open/v1/embed-channels/:channel_id", channels);
+        a.registerGin("DELETE", "/api/open/v1/embed-channels/:channel_id", channels);
+        a.registerGin("POST", "/api/open/v1/embed-channels/:channel_id/rotate-token", channels);
+        a.registerGin("POST", "/api/open/v1/embed-channels/:channel_id/rotate-sso-secret", channels);
+        a.registerGin("POST", "/api/open/v1/embed-channels/:channel_id/revoke-sso-secret-prev", channels);
+        a.registerGin("POST", "/api/open/v1/embed-channels/:channel_id/reveal-sso-secret", channels);
+        a.registerGin("POST", "/api/open/v1/embed-channels/:channel_id/preview-session", channels);
+        a.registerGin("GET", "/api/open/v1/embed-channels/:channel_id/stats", channels);
+        a.registerGin("POST", "/api/open/v1/agents/:id/im-channels", channels);
+        a.registerGin("GET", "/api/open/v1/agents/:id/im-channels", channels);
+        a.registerGin("GET", "/api/open/v1/im-channels", channels);
+        a.registerGin("PUT", "/api/open/v1/im-channels/:id", channels);
+        a.registerGin("DELETE", "/api/open/v1/im-channels/:id", channels);
+        a.registerGin("POST", "/api/open/v1/im-channels/:id/toggle", channels);
+        a.registerGin("POST", "/api/open/v1/wechat/qrcode", channels);
+        a.registerGin("POST", "/api/open/v1/wechat/qrcode/status", channels);
     }
 
     /**

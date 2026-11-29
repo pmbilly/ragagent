@@ -319,7 +319,7 @@ export interface IMChannel {
 }
 
 export function listIMChannels(agentId: string) {
-  return get<IMChannel[]>(`/api/v1/agents/${agentId}/im-channels`);
+  return get<IMChannel[]>(`/api/admin/v1/agents/${agentId}/im-channels`);
 }
 
 // Tenant-wide overview row. Credentials are intentionally omitted — use
@@ -341,23 +341,23 @@ export interface IMChannelOverview {
 }
 
 export function listAllIMChannels() {
-  return get<IMChannelOverview[]>('/api/v1/im-channels');
+  return get<IMChannelOverview[]>('/api/admin/v1/im-channels');
 }
 
 export function createIMChannel(agentId: string, data: Partial<IMChannel>) {
-  return post<IMChannel>(`/api/v1/agents/${agentId}/im-channels`, data);
+  return post<IMChannel>(`/api/admin/v1/agents/${agentId}/im-channels`, data);
 }
 
 export function updateIMChannel(id: string, data: Partial<IMChannel>) {
-  return put<IMChannel>(`/api/v1/im-channels/${id}`, data);
+  return put<IMChannel>(`/api/admin/v1/im-channels/${id}`, data);
 }
 
 export function deleteIMChannel(id: string) {
-  return del<void>(`/api/v1/im-channels/${id}`);
+  return del<void>(`/api/admin/v1/im-channels/${id}`);
 }
 
 export function toggleIMChannel(id: string) {
-  return post<IMChannel>(`/api/v1/im-channels/${id}/toggle`);
+  return post<IMChannel>(`/api/admin/v1/im-channels/${id}/toggle`);
 }
 
 // ===== 推荐问题 =====
@@ -404,9 +404,9 @@ export interface WeChatQRCodeStatus {
 }
 
 export function getWeChatQRCode() {
-  return post<WeChatQRCodeResult>('/api/v1/wechat/qrcode');
+  return post<WeChatQRCodeResult>('/api/admin/v1/wechat/qrcode');
 }
 
 export function pollWeChatQRCodeStatus(qrcode: string) {
-  return post<WeChatQRCodeStatus>('/api/v1/wechat/qrcode/status', { qrcode });
+  return post<WeChatQRCodeStatus>('/api/admin/v1/wechat/qrcode/status', { qrcode });
 }

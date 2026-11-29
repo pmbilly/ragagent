@@ -117,7 +117,7 @@ class ImPipelineTest {
     void callbackAckAndReplyPipeline() throws Exception {
         // URL verification 由适配器直写——fake 恒 false，走完整管线。
         MvcResult ack = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/im/callback/" + CH)
+                        .post("/api/open/v1/im/callback/" + CH)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"message\",\"text\":\"你好\"}"))
                 .andReturn();
@@ -154,14 +154,14 @@ class ImPipelineTest {
     void duplicateMessageIsSkipped() throws Exception {
         String body = "{\"type\":\"message\",\"text\":\"dup\"}";
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                .post("/api/v1/im/callback/" + CH + "?msg_id=fixed-dedup-id")
+                .post("/api/open/v1/im/callback/" + CH + "?msg_id=fixed-dedup-id")
                 .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn();
         ReplyMessage first = REPLIES.poll(30, TimeUnit.SECONDS);
         assertNotNull(first, "第一条应完整走管线");
         int afterFirst = REPLIES.size();
         // 第二条带同一 message_id → 去重（fake 从 query 解析 msg_id 作 MessageID）。
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                .post("/api/v1/im/callback/" + CH + "?msg_id=fixed-dedup-id")
+                .post("/api/open/v1/im/callback/" + CH + "?msg_id=fixed-dedup-id")
                 .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn();
         Thread.sleep(500);
         assertEquals(afterFirst, REPLIES.size(), "重复消息不应产生第二条回复");
@@ -170,7 +170,7 @@ class ImPipelineTest {
     @Test
     void missingChannelIs404AndDisabledIs503() throws Exception {
         MvcResult missing = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                .post("/api/v1/im/callback/does-not-exist")
+                .post("/api/open/v1/im/callback/does-not-exist")
                 .contentType(MediaType.APPLICATION_JSON).content("{}")).andReturn();
         assertEquals(404, missing.getResponse().getStatus());
         assertEquals("{\"error\":\"channel not found\"}",
@@ -178,7 +178,7 @@ class ImPipelineTest {
 
         jdbc.update("UPDATE im_channels SET enabled = FALSE WHERE id = ?", CH);
         MvcResult disabled = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                .post("/api/v1/im/callback/" + CH)
+                .post("/api/open/v1/im/callback/" + CH)
                 .contentType(MediaType.APPLICATION_JSON).content("{}")).andReturn();
         assertEquals(503, disabled.getResponse().getStatus());
         assertEquals("{\"error\":\"channel is disabled\"}",

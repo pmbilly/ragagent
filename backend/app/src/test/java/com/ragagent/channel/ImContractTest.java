@@ -120,36 +120,36 @@ class ImContractTest {
         // ── 列表（Viewer）──
         assertGolden(get("/api/admin/v1/agents/" + AG + "/im-channels", viewer), 200,
                 "imc-list-by-agent.json");
-        assertGolden(get("/api/v1/im-channels", viewer), 200, "imc-list-all.json");
+        assertGolden(get("/api/admin/v1/im-channels", viewer), 200, "imc-list-all.json");
 
         // ── update 家族 ──
-        assertGolden(putJson("/api/v1/im-channels/" + imc1, owner,
+        assertGolden(putJson("/api/admin/v1/im-channels/" + imc1, owner,
                 "{\"name\":\"tg-bot-renamed\",\"knowledge_base_id\":\"" + KB_A + "\","
                         + "\"credentials\":{\"bot_token\":\"7654321:AAEmbtoken123\"},\"enabled\":false}"),
                 200, "imc-update.json");
-        assertGolden(putJson("/api/v1/im-channels/b9999999-0000-0000-0000-000000000001", owner,
+        assertGolden(putJson("/api/admin/v1/im-channels/b9999999-0000-0000-0000-000000000001", owner,
                 "{\"name\":\"x\"}"), 404, "imc-update-404.json");
-        assertGolden(putJson("/api/v1/im-channels/" + imc1, owner,
+        assertGolden(putJson("/api/admin/v1/im-channels/" + imc1, owner,
                 "{\"agentId\":\"ghost-agent\"}"), 400, "imc-update-badagent.json");
-        assertGolden(putJson("/api/v1/im-channels/" + imc4, owner,
+        assertGolden(putJson("/api/admin/v1/im-channels/" + imc4, owner,
                 "{\"credentials\":{\"bot_token\":\"7654321:AAEmbtoken123\"}}"), 409,
                 "imc-update-dup.json");
 
         // ── toggle 家族 ──
-        assertGolden(post("/api/v1/im-channels/" + imc1 + "/toggle", owner), 200, "imc-toggle.json");
-        assertGolden(post("/api/v1/im-channels/" + imc1 + "/toggle", owner), 200, "imc-toggle-off.json");
-        assertGolden(post("/api/v1/im-channels/b9999999-0000-0000-0000-000000000001/toggle", owner),
+        assertGolden(post("/api/admin/v1/im-channels/" + imc1 + "/toggle", owner), 200, "imc-toggle.json");
+        assertGolden(post("/api/admin/v1/im-channels/" + imc1 + "/toggle", owner), 200, "imc-toggle-off.json");
+        assertGolden(post("/api/admin/v1/im-channels/b9999999-0000-0000-0000-000000000001/toggle", owner),
                 500, "imc-toggle-404.json");
 
         // ── delete 家族（脚本删的是 mattermost 渠道 IMC3）──
         // 204 退役 ⇒ 200 + 外壳（金片由 -Dcontract.refresh 重录）
-        assertGolden(delete("/api/v1/im-channels/" + imc3, owner), 200,
+        assertGolden(delete("/api/admin/v1/im-channels/" + imc3, owner), 200,
                 "imc-delete.json");
-        assertGolden(delete("/api/v1/im-channels/b9999999-0000-0000-0000-000000000001", owner),
+        assertGolden(delete("/api/admin/v1/im-channels/b9999999-0000-0000-0000-000000000001", owner),
                 500, "imc-delete-404.json");
 
         // ── 微信扫码（空体绑定分支；出站 iLink 是接缝不录）──
-        assertGolden(postJson("/api/v1/wechat/qrcode/status", owner, null), 400,
+        assertGolden(postJson("/api/admin/v1/wechat/qrcode/status", owner, null), 400,
                 "imc-qrcode-status-nobody.json");
     }
 
