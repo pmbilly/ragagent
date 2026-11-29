@@ -9,12 +9,15 @@ import com.ragagent.config.TenantDataSourceWiring;
 import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.domain.KnowledgeTagReferenceCount;
 import com.ragagent.knowledge.mapper.KnowledgeTagMapper;
+import com.ragagent.knowledge.repository.KnowledgeTagRepository;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -66,7 +69,7 @@ class PostgresTenantIsolationIT {
             DataSourceTransactionManagerAutoConfiguration.class,
             TransactionAutoConfiguration.class,
             MybatisPlusAutoConfiguration.class})
-    @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class})
+    @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class, KnowledgeTagRepository.class})
     @MapperScan("com.ragagent.knowledge.mapper")
     static class ItConfig {
     }
@@ -75,6 +78,9 @@ class PostgresTenantIsolationIT {
     private DataSource dataSource;
     @Autowired
     private KnowledgeTagMapper tagMapper;
+    /** 引用统计值对象经 Repository 层直测（WP1：不只覆盖 Mapper/SQL）。 */
+    @Autowired
+    private KnowledgeTagRepository tagRepository;
     @Autowired
     private PlatformTransactionManager txManager;
 
@@ -444,6 +450,178 @@ class PostgresTenantIsolationIT {
                     tagMapper.batchCountChunkRefs(tenantA, kbA, List.of(aTag));
             assertThat(batch).hasSize(1);
             assertThat(batch.get(0).getCnt()).isEqualTo(1);
+        });
+    }
+
+    @Test
+    @DisplayName("Repository 直测 countReferences：零引用/仅知识/仅 Chunk/双类同时存在四种形态")
+    void repositoryCountReferencesCoversAllReferenceShapes() {
+        String kbA = "it-kb-a-" + tenantA;
+        String tagZero = "it-tag-zero-" + tenantA;
+        String tagKnowledgeOnly = "it-tag-konly-" + tenantA;
+        String tagChunkOnly = "it-tag-conly-" + tenantA;
+        String tagBoth = "it-tag-both-" + tenantA;
+        seedTag(tenantA, tagZero, kbA, "零引用标签");
+        seedTag(tenantA, tagKnowledgeOnly, kbA, "仅知识标签");
+        seedTag(tenantA, tagChunkOnly, kbA, "仅Chunk标签");
+        seedTag(tenantA, tagBoth, kbA, "双类标签");
+        seedKnowledge(tenantA, "it-k-ko-" + tenantA, kbA, "知识-only 的知识");
+        seedKnowledge(tenantA, "it-k-b1-" + tenantA, kbA, "双类知识1");
+        seedKnowledge(tenantA, "it-k-b2-" + tenantA, kbA, "双类知识2");
+        asTenant((long) tenantA, () -> {
+            assertThat(tagMapper.insertRelation("it-k-ko-" + tenantA, tagKnowledgeOnly, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation("it-k-b1-" + tenantA, tagBoth, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation("it-k-b2-" + tenantA, tagBoth, tenantA)).isEqualTo(1);
+        });
+        seedChunkWithTag(tenantA, "it-c-conly-" + tenantA, kbA, "it-k-ko-" + tenantA, tagChunkOnly);
+        seedChunkWithTag(tenantA, "it-c-both-" + tenantA, kbA, "it-k-b1-" + tenantA, tagBoth);
+
+        asTenant((long) tenantA, () -> {
+            KnowledgeTagReferenceCount zero =
+                    tagRepository.countReferences(tenantA, kbA, tagZero);
+            assertThat(zero.knowledgeCount()).as("零引用：知识侧").isZero();
+            assertThat(zero.chunkCount()).as("零引用：Chunk 侧").isZero();
+            assertThat(zero.hasAnyReference()).as("零引用：删除保护判据").isFalse();
+
+            KnowledgeTagReferenceCount knowledgeOnly =
+                    tagRepository.countReferences(tenantA, kbA, tagKnowledgeOnly);
+            assertThat(knowledgeOnly.knowledgeCount()).isEqualTo(1);
+            assertThat(knowledgeOnly.chunkCount()).isZero();
+            assertThat(knowledgeOnly.hasAnyReference()).isTrue();
+
+            KnowledgeTagReferenceCount chunkOnly =
+                    tagRepository.countReferences(tenantA, kbA, tagChunkOnly);
+            assertThat(chunkOnly.knowledgeCount()).isZero();
+            assertThat(chunkOnly.chunkCount()).isEqualTo(1);
+            assertThat(chunkOnly.hasAnyReference()).isTrue();
+
+            KnowledgeTagReferenceCount both =
+                    tagRepository.countReferences(tenantA, kbA, tagBoth);
+            assertThat(both.knowledgeCount()).as("双类：2 条知识关系").isEqualTo(2);
+            assertThat(both.chunkCount()).as("双类：1 个 Chunk").isEqualTo(1);
+        });
+    }
+
+    @Test
+    @DisplayName("Repository 直测 batchCountReferences：知识+Chunk 合并进同一值对象，缺失/跨租户/无引用补零值")
+    void repositoryBatchCountReferencesMergesAndZeroFills() {
+        String kbA = "it-kb-a-" + tenantA;
+        String kbB = "it-kb-b-" + tenantB;
+        String tagBoth = "it-tag-both-" + tenantA;
+        String tagKnowledgeOnly = "it-tag-konly-" + tenantA;
+        String bTag = "it-tag-b-" + tenantB;
+        seedTag(tenantA, tagBoth, kbA, "双类标签");
+        seedTag(tenantA, tagKnowledgeOnly, kbA, "仅知识标签");
+        seedTag(tenantB, bTag, kbB, "B的标签");
+        seedKnowledge(tenantA, "it-k-b-" + tenantA, kbA, "双类知识");
+        seedKnowledge(tenantA, "it-k-ko-" + tenantA, kbA, "知识-only 的知识");
+        seedKnowledge(tenantB, "it-k-b-" + tenantB, kbB, "B的知识");
+        asTenant((long) tenantA, () -> {
+            assertThat(tagMapper.insertRelation("it-k-b-" + tenantA, tagBoth, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation("it-k-ko-" + tenantA, tagKnowledgeOnly, tenantA)).isEqualTo(1);
+        });
+        asTenant((long) tenantB, () ->
+                assertThat(tagMapper.insertRelation("it-k-b-" + tenantB, bTag, tenantB)).isEqualTo(1));
+        seedChunkWithTag(tenantA, "it-c-both-" + tenantA, kbA, "it-k-b-" + tenantA, tagBoth);
+        seedChunkWithTag(tenantB, "it-c-b-" + tenantB, kbB, "it-k-b-" + tenantB, bTag);
+
+        asTenant((long) tenantA, () -> {
+            Map<String, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
+                    tenantA, kbA, List.of(tagBoth, tagKnowledgeOnly, "it-tag-missing", bTag));
+            assertThat(batch.keySet()).as("入参每个 id 都有键")
+                    .containsExactlyInAnyOrder(tagBoth, tagKnowledgeOnly, "it-tag-missing", bTag);
+            assertThat(batch.get(tagBoth).knowledgeCount()).as("知识侧计数").isEqualTo(1);
+            assertThat(batch.get(tagBoth).chunkCount()).as("Chunk 侧计数").isEqualTo(1);
+            assertThat(batch.get(tagKnowledgeOnly)).isEqualTo(
+                    new KnowledgeTagReferenceCount(1, 0));
+            assertThat(batch.get("it-tag-missing")).as("缺失 id 补零值而非 null")
+                    .isEqualTo(KnowledgeTagReferenceCount.ZERO);
+            assertThat(batch.get(bTag)).as("跨租户 id 补零值而非 null")
+                    .isEqualTo(KnowledgeTagReferenceCount.ZERO);
+
+            // 重复 id 的 Map 键行为：去重为单键，计数不受重复入参影响
+            Map<String, KnowledgeTagReferenceCount> duplicated = tagRepository.batchCountReferences(
+                    tenantA, kbA, List.of(tagBoth, tagBoth));
+            assertThat(duplicated).as("重复入参收敛为单键").hasSize(1);
+            assertThat(duplicated.get(tagBoth).knowledgeCount()).isEqualTo(1);
+            assertThat(duplicated.get(tagBoth).chunkCount()).isEqualTo(1);
+        });
+    }
+
+    @Test
+    @DisplayName("Repository 直测引用统计隔离：A/B 共用同一 kbId，跨租户 tag 计数仍为零（防假阳性）")
+    void repositoryReferenceCountsSameKbCrossTenantIsolated() {
+        String sharedKb = "it-kb-shared-" + tenantA;
+        String aTag = "it-tag-a-" + tenantA;
+        String bTag = "it-tag-b-" + tenantB;
+        String aKnowledge = "it-k-a-" + tenantA;
+        String bKnowledge = "it-k-b-" + tenantB;
+        seedTag(tenantA, aTag, sharedKb, "A的标签");
+        seedTag(tenantB, bTag, sharedKb, "B的标签");
+        seedKnowledge(tenantA, aKnowledge, sharedKb, "A的知识");
+        seedKnowledge(tenantB, bKnowledge, sharedKb, "B的知识");
+        asTenant((long) tenantA, () ->
+                assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1));
+        asTenant((long) tenantB, () ->
+                assertThat(tagMapper.insertRelation(bKnowledge, bTag, tenantB)).isEqualTo(1));
+        seedChunkWithTag(tenantA, "it-c-a-" + tenantA, sharedKb, aKnowledge, aTag);
+        seedChunkWithTag(tenantB, "it-c-b-" + tenantB, sharedKb, bKnowledge, bTag);
+
+        asTenant((long) tenantA, () -> {
+            assertThat(tagRepository.countReferences(tenantA, sharedKb, aTag))
+                    .isEqualTo(new KnowledgeTagReferenceCount(1, 1));
+            assertThat(tagRepository.countReferences(tenantA, sharedKb, bTag))
+                    .as("同 kbId 下 B 的 tag 对 A 不可见").isEqualTo(KnowledgeTagReferenceCount.ZERO);
+            Map<String, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
+                    tenantA, sharedKb, List.of(aTag, bTag));
+            assertThat(batch.get(aTag)).isEqualTo(new KnowledgeTagReferenceCount(1, 1));
+            assertThat(batch.get(bTag)).isEqualTo(KnowledgeTagReferenceCount.ZERO);
+        });
+        asTenant((long) tenantB, () -> {
+            assertThat(tagRepository.countReferences(tenantB, sharedKb, bTag))
+                    .isEqualTo(new KnowledgeTagReferenceCount(1, 1));
+            assertThat(tagRepository.countReferences(tenantB, sharedKb, aTag))
+                    .as("同 kbId 下 A 的 tag 对 B 不可见").isEqualTo(KnowledgeTagReferenceCount.ZERO);
+        });
+    }
+
+    @Test
+    @DisplayName("Repository 直测软删排除：软删知识/Chunk 不计入；仅剩软删引用的标签计零（可删除形态）")
+    void repositoryReferenceCountsExcludeSoftDeletedRows() {
+        String kbA = "it-kb-a-" + tenantA;
+        String aTag = "it-tag-a-" + tenantA;
+        String ghostTag = "it-tag-ghost-" + tenantA;
+        String liveKnowledge = "it-k-live-" + tenantA;
+        String softDeletedKnowledge = "it-k-sd-" + tenantA;
+        String ghostKnowledge = "it-k-ghost-" + tenantA;
+        seedTag(tenantA, aTag, kbA, "A的标签");
+        seedTag(tenantA, ghostTag, kbA, "只剩软删引用的标签");
+        seedKnowledge(tenantA, liveKnowledge, kbA, "存活知识");
+        seedKnowledge(tenantA, softDeletedKnowledge, kbA, "软删知识");
+        seedKnowledge(tenantA, ghostKnowledge, kbA, "幽灵标签的知识");
+        asTenant((long) tenantA, () -> {
+            assertThat(tagMapper.insertRelation(liveKnowledge, aTag, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation(softDeletedKnowledge, aTag, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.insertRelation(ghostKnowledge, ghostTag, tenantA)).isEqualTo(1);
+        });
+        seedChunkWithTag(tenantA, "it-c-live-" + tenantA, kbA, liveKnowledge, aTag);
+        seedChunkWithTag(tenantA, "it-c-sd-" + tenantA, kbA, liveKnowledge, aTag);
+        seedChunkWithTag(tenantA, "it-c-ghost-" + tenantA, kbA, ghostKnowledge, ghostTag);
+        adminJdbc.update("UPDATE knowledges SET deleted_at = now() WHERE id IN (?, ?)",
+                softDeletedKnowledge, ghostKnowledge);
+        adminJdbc.update("UPDATE chunks SET deleted_at = now() WHERE id IN (?, ?)",
+                "it-c-sd-" + tenantA, "it-c-ghost-" + tenantA);
+
+        asTenant((long) tenantA, () -> {
+            KnowledgeTagReferenceCount mixed = tagRepository.countReferences(tenantA, kbA, aTag);
+            assertThat(mixed.knowledgeCount()).as("软删知识的关系不计入").isEqualTo(1);
+            assertThat(mixed.chunkCount()).as("软删 Chunk 不计入").isEqualTo(1);
+            Map<String, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
+                    tenantA, kbA, List.of(aTag, ghostTag));
+            assertThat(batch.get(aTag)).isEqualTo(new KnowledgeTagReferenceCount(1, 1));
+            assertThat(batch.get(ghostTag)).as("仅剩软删引用 → 零值（删除保护放行形态）")
+                    .isEqualTo(KnowledgeTagReferenceCount.ZERO);
+            assertThat(tagRepository.countReferences(tenantA, kbA, ghostTag).hasAnyReference()).isFalse();
         });
     }
 
