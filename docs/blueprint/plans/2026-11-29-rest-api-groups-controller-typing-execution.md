@@ -926,3 +926,128 @@ git diff --stat
 
 遗留问题与建议下一步：
 ```
+
+---
+
+## 实施结果与验收证据（WP11）
+
+> 记录时间：2026-11-30。结论以本节的命令输出为准；未运行边界单列，不用“基本通过”代替证据。
+
+### 1. HEAD 与提交
+
+- 起始 HEAD：`e988c083b`（本方案落盘）
+- 结束 HEAD：`f398e854f`（WP10 总验收；WP11 回写提交在其后）
+- 前批改动交接：本批开始时工作区无未提交改动；全程未与并行会话共享同一路由文件。
+- 提交序列（WP1→WP10）：
+  `e7178e800` WP1 台账/守卫 → `920f963c6` WP1e 生成类型入口 → `36f4ce617` WP2 三组安全装配
+  → `231d79aa8` WP3a auth → `1f6f10bd5` WP3c tenant → `5bb0c2dea` WP3d system/model/基建
+  → `32c973b61`/`210aef546`/`a3088f351` WP3e 类型化 → `c22c3f8e5` WP4 knowledge
+  → `52c144b0a`/`5424146d1`/`c09df26fe` 点检修复 → `7987b866a`/`4a32e38ba` 去改名（prefix-only 方向变更）
+  → `f2dd9328c` WP5 wiki/datasource → `b6b2ee1ae` WP6 agent/mcp/memory/favorite
+  → `4f23ba6fe` WP7 channel/embed/回调 → `dfe44b781` WP8 session/QA/steer
+  → `0d5c436cc` WP9 MCP/部署/CI → `f398e854f` WP10 清零与总验收。
+
+### 2. 路由结果
+
+| 组 | operation 数（快照） | 说明 |
+|---|---:|---|
+| admin | 359 | 控制台 JWT |
+| visitor | 28 | embed 访客面 + presigned（路径保持不变） |
+| open | 182 | API-Key / MCP 集成 |
+| infrastructure | 5 | `/files` · `/r/{token}` · `/health`（组外显式登记） |
+| 合计 | 574 | 原始台账 396 条 operation，双挂目标展开后为 574 |
+
+- 台账：`396` 条全部 `done`，`pending 0`；`check-api-route-groups.py --strict` 通过。
+- `/api/v1` 剩余 24 个路径模板（28 operation）：全部是 `/api/v1/embed/**`、`/api/v1/embed-frame-policy/**`、`/api/v1/files/presigned*`，没有管理面别名。
+- 删除的旧路径：`GET /api/v1/auth/validate`、`GET /api/v1/auth/oidc/start`（无消费方）。其余迁移是“旧管理路径消失 + 新前缀/双挂”，不是保留别名。
+- 双挂（同一控制器方法，180 条）：agents 13、datasource 17、knowledge-bases 11、knowledgebase( wiki) 21、mcp-services 18、memory 16、models 15、storage-backends 9、tenants 13、vector-stores 8、web-search-providers 10、channels 14、knowledge/chunks 6、sessions/chat 6、wechat 2、auth 1。
+- 基础设施最终态：`/files`、`/r/{token}`、`/health` 作为组外例外保留；守卫对“infrastructure done 且无 target”按保留态记账（新增自测 `test_infrastructure_done_without_targets_is_clean`）。
+
+### 3. 类型化结果
+
+| 指标 | WP1 起步（基线） | WP10 结束 |
+|---|---:|---:|
+| HTTP 端点债务 | 27 | 0 |
+| helper 债务 | 22 | 0 |
+| 动态请求体 | 7 | 0 |
+| `ResponseEntity<?>` | 2 | 0 |
+| `ResponseEntity<Object>` | 3 | 0 |
+| 裸 `Object` 返回 | 2 | 0 |
+| 树模型返回 | 8 | 0 |
+| `List<Object>` | 1 | 0 |
+| 固定 `Map` 返回 | 14 | 0 |
+| `Map<String,Object>` 用法 | 52 | 0 |
+| 手工 JSON 解析 | 6 | 0 |
+
+保留的动态协议叶子（**不是控制器签名**）：`framework.web.DynamicJsonBody`（租户 KV / 初始化配置 / 文件夹树 / 解析跨度 / MCP 更新补丁）与 `MentionedItem.RawPayload`（steer 事件 data）。二者都以 `@JsonValue`/不可变记录直出，线格式不变；OpenAPI 有显式 schema 或 `$ref`。
+
+### 4. 鉴权负向证据
+
+`ApiRouteGroupSecurityTest`（11 条，全绿）覆盖：
+`fullAccessApiKeyAccessingAdminIsDenied`、`webJwtAccessingOpenGroupIsDefaultDenied`、
+`apiKeyAccessingOpenWithoutPolicyIsDefaultDenied`、`apiKeyAccessingOpenWithRegisteredPolicyPasses`、
+`viewerJwtOnAdminOnlyWriteIsRoleDenied`、`adminJwtPassesAdminGroupRule`、
+`headInheritsGetRoleFloorOnAdminGroup`、`tenantMismatchOnAdminTemplateIsRejected`、
+`platformKeyExemptFromTenantMatchOnOpenTemplate`、`nonGroupUriKeepsShortCircuitForApiKey`、
+`assemblyCoversAllThreeGroups`。另有 `RbacDeniedAuditTest`、`APIKeyGateTest`、
+`APIKeyRouteAuthorizerTest` 在目标套件中全绿。
+
+### 5. 契约变化
+
+- Golden 夹具：`git diff e988c083b..HEAD -- backend/app/src/testFixtures/resources/contracts` 为空——本批没有改写任何金片；响应线格式靠既有金片反向证明保持。
+- OpenAPI：有意新增/替换具体 schema（`CreateKnowledgeQARequest` 上移 agent-engine、`EmbedPublicConfig`、`Steer*RespVo`、`ImChannelOverviewRespVo`、`WechatCredentials`、`SignedUrlRespVo`、`ModelDebugRequestPreview/Observations`、`UsageInstructions*` 等）；`OpenApiExportTest` 逐字通过，前端 `schema.d.ts` 由 `gen:api` 重新生成，无手改。
+- 前端 API 字面量与快照对账：`check-fe-api-paths.py` 251 条 / 35 文件全绿；白名单 21 条仅保留 sandbox 死函数与 embed/运行时拼接常量。
+
+### 6. 验证命令与实际结果
+
+```text
+bash scripts/run-guards.sh
+  → 0；路由 573 / 规则 381；受保护 337、登记公开/自服务 157、open 默认拒绝 79；API-Key 规则 98 无幽灵
+
+python3 scripts/check-api-route-groups.py --strict
+  → ✓ 396 条目，pending 0
+
+python3 scripts/check-controller-contract-types.py --report / 无参
+  → HTTP 端点 0 · helper 0 · 动态请求体 0 · wildcard 0 · Object 0 · 裸 Object 0 ·
+     树 0 · List<Object> 0 · 固定 Map 0 · Map 用法 0 · 手工解析 0；台账与源码一致
+
+python3 scripts/check-api-envelope.py
+  → ✓ 65/67 控制器已迁（2 个约定例外），清单无幽灵/双壳
+
+mvn clean verify
+  → BUILD SUCCESS；Tests run: 4505, Failures: 0, Errors: 0, Skipped: 0
+
+python3 scripts/test-summary.py
+  → backend/app 4528/0/0（含 PG IT）；framework 195/0/0；model-runtime 333/0/1；
+     retrieval-engine 328/0/1；agent-engine 178/0/0；跳过 2 条均为既有环境缺省
+
+RAGAGENT_PG_IT=true mvn -pl backend/app -am -Dtest='PostgresTenantIsolationIT,PostgresTenantLineAutoIT' test
+  → PostgresTenantIsolationIT 20/0/0；PostgresTenantLineAutoIT 3/0/0
+  → 注：本机用 `-Pit -Dit.test` 过滤 failsafe 时出现 “TestEngine failed to discover tests”，
+    未把该次 0 执行当作证据；上条 surefire 实跑 23 条为有效结果。
+
+cd frontend
+npm run check:api   → ✓ 逐字一致
+npm run type-check  → ✓ console + widget
+npm test            → 837 pass / 0 fail
+npm run build       → ✓（CI 已把 build-only 改为根 npm run build）
+
+cd mcp-server
+uv run --with pytest --with pytest-asyncio python -m pytest -q
+  → 12 passed（含 SSE 5 条、open 路径对账 2 条）
+```
+
+### 7. 未运行 / 未验证边界
+
+- 远端 CI：只改了 workflow 与本地脚本，未推送、未触发 GitHub Actions；“CI 绿”未验证。
+- 真实模型 / 真实检索 / 真实第三方 IM 回调：未连接；SSE 只用测试桩与既有契约验证。
+- 部署与运行时：未重建镜像、未重启后端点检（本批收尾后如起点检，需要按 `bash scripts/java-server-up.sh` 重启）。
+- WP9 B 的“前端手写 API interface 全量换生成类型”未清零：`console/src/api` 与 `chat-kit/src/api` 仍有约 240 个手写类型；`check:api`/类型检查保证生成文件无漂移，但这些同形 interface 的收敛是遗留债务（纯 UI 状态/视图模型未做机械替换）。
+- 其他必停条件均未触发；本批没有扩大匿名白名单、没有让 API-Key/访客进入 admin、没有关闭 default-deny。
+
+### 8. 遗留与建议下一步
+
+1. 前端 API 层手写类型分批收敛到 `@ragagent/api-client` 生成类型（按域小批，先请求/响应边界，后视图模型）。
+2. 重启后端做一次真实点检：登录、知识库分块、Embed 兑换、IM 回调 URL、MCP 工具调用。
+3. 远端 CI 跑一次，确认新增 `check:api` 与 `npm run build` 在干净 runner 上通过。
+4. 修复 `-Pit` failsafe 过滤发现失败（属构建工具配置，不影响 surefire 实跑结果）。
