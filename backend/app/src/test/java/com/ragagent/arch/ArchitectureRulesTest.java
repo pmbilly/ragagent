@@ -794,9 +794,16 @@ class ArchitectureRulesTest {
      * 边界层名单：边界类由装配层/外部调用；用例层（service）经 repository / 端口使用能力。
      * 注：同包依赖不算跨层（边界类若与用例同类同包，是落点问题、由 Mapper 包约定等规则管）。
      */
-    /** L1 底座顶层包：它们不是业务域/适配包，其内的 `task` 之类段名不算"边界层"。 */
-    private static final Set<String> BASE_TOP_LEVEL = Set.of(
-            "platform", "error", "event", "json", "text", "pagination", "tracing", "stream", "config");
+    /**
+     * L1 底座顶层包：它们不是业务域/适配包，其内的 `task` 之类段名不算"边界层"。
+     *
+     * <p><b>2026-11-29（WP1）换锚</b>：底座随多模块化收进 {@code com.ragagent.framework}
+     * （framework.task = 任务队列基建，非业务边界层），旧顶层名 platform/error/event/json/
+     * text/pagination/tracing/stream 均已不存在（Gradle 时代残留）；{@code config} 是
+     * app 组合根装配层。名单里多留无害（只用于排除），但失真会掩盖"底座"语义——
+     * 实际假阳性案例：framework.task 曾在旧锚下被误判成业务边界层（B268② 的同款问题换了地址）。</p>
+     */
+    private static final Set<String> BASE_TOP_LEVEL = Set.of("framework", "config");
 
     private static final List<String> SERVICE_FORBIDDEN_BOUNDARY =
             List.of("controller", "mapper", "task", "client");
@@ -874,9 +881,25 @@ class ArchitectureRulesTest {
      * A18a 棘轮基线（状态所有权）：{@code com.ragagent.agent} 包内**回引 {@code AgentEngine}**
      * 的协作者（phase / assembler / emitter 形态）。
      *
-     * <p>登记理由（方案 §9.1 / §12.2「状态所有权」）：协作者只许接自己需要的窄端口——
-     * 回引整个引擎会让运行态变成"谁都能写"，单测也被迫整机装配。实测存量 8 类入基线：
-     * 只许减、新增即红，随阶段 6（domains 重排）按状态所有权逐域消化。</p>
+     * <p><b>逐条分类（2026-11-29，WP1）</b>——9 条均为<b>引擎内部依赖</b>：全部落在
+     * agent-engine 模块、{@code AgentEngine} 同包（{@code com.ragagent.agent}）、包私有
+     * 构造由引擎自装配；不存在跨域消费，也无法靠「公开类型归属」消除（它们读的都是
+     * 引擎运行态，见下）。故本批不消除任何条目，只按状态所有权原则锁死只减不增：</p>
+     * <ul>
+     *   <li>{@code AgentEngineHandleAdapter} —— <b>合法单一回引点</b>（契约句柄适配器）：
+     *       把引擎宽面收窄成域侧 4 方法（setMemoryPrompt/setSteerSink/setCancellationSource/execute）；</li>
+     *   <li>{@code ActPhase} / {@code ThinkPhase} / {@code ObservePhase} / {@code ReActIteration} /
+     *       {@code FinalizePhase} —— 管线阶段：读引擎预算/取消源/估算器/迭代上限
+     *       （{@code getCompletionTokenBudget}/{@code pollCancellation}/{@code tokenEstimator}/
+     *       {@code withinIterationBudget}，ReActIteration 还写 {@code steerOverruns} 计数）；</li>
+     *   <li>{@code ContextDebugEmitter} / {@code ConversationAssembler} / {@code SteerIntake} ——
+     *       运行态读写协作者：读 {@code lastUsage}/{@code appConfig}/{@code memoryPrompt}，
+     *       SteerIntake 消费 {@code steerSink}。</li>
+     * </ul>
+     *
+     * <p><b>登记理由</b>（方案 §9.1 / §12.2「状态所有权」）：协作者只许接自己需要的窄端口——
+     * 回引整个引擎会让运行态变成"谁都能写"，单测也被迫整机装配。若将来这些阶段改接窄端口，
+     * 基线条目过期，ratchet 的 stale 断言会强制收紧。</p>
      */
     private static final Set<String> AGENT_ENGINE_BACKREF_BASELINE = Set.of(
             "com.ragagent.agent.ActPhase",
@@ -1066,18 +1089,23 @@ class ArchitectureRulesTest {
     // ── 工具/管理适配包不得直连业务域 service/mapper ───────────────────
 
     /**
- * `agenttools` / `agentmanagement` 是 domains 侧对 Agent 的**适配包**
- * （工具实现 / Agent 定义管理），只能依赖 contracts/platform 与各域**公开用例**；
- * 直接 import 业务域的 `service` / `mapper` 会绕过域边界，把域内部结构（事务边界、
- * 持久层）纳入 Agent 面——这正是阶段 6 要消除的一类耦合。
- *
- * <p>域清单**显式列举**（单段域包的 service/mapper）：不用 `com.ragagent.*.service..`
- * 通配——那会把适配包**自己的**`agentmanagement.service/mapper` 也算成违规（假阳性）。</p>
- */
-    private static final String[] FORBIDDEN_DOMAIN_PACKAGES = {
-            "session", "knowledge", "wiki", "memory", "datasource", "model", "im", "storage",
-            "websearch", "vectorstore", "settings", "auth", "mcp", "audit", "approval",
-            "embedchannel", "evaluation", "favorite", "initialization", "skill", "system", "tenant"
+     * `agenttools` / `agentmanagement` 是 domains 侧对 Agent 的**适配包**
+     * （工具实现 / Agent 定义管理），只能依赖 contracts/platform 与各域**公开用例**；
+     * 直接 import 业务域的 `service` / `mapper` 会绕过域边界，把域内部结构（事务边界、
+     * 持久层）纳入 Agent 面——这正是阶段 6 要消除的一类耦合。
+     *
+     * <p>域清单**显式列举**（单段域包的 service/mapper）：不用 `com.ragagent.*.service..`
+     * 通配——那会把适配包**自己的**`agentmanagement.service/mapper` 也算成违规（假阳性）。</p>
+     *
+     * <p><b>清单维护（2026-11-29，WP1）</b>：本名单 = {@code PackageRestructureBoundaryTest}
+     * 的 {@code DOMAINS}（17 域）摘去两个适配包自身，由 R-3 对账测试双向锁死——
+     * 旧清单 9 域失真（wiki/im/system/embedchannel/settings/approval/evaluation/skill/tenant
+     * 均已不存在）、漏 channel/customer 的教训。包级可见供 R-3 对账。</p>
+     */
+    static final String[] FORBIDDEN_DOMAIN_PACKAGES = {
+            "session", "knowledge", "memory", "datasource", "model", "storage",
+            "websearch", "vectorstore", "auth", "mcp", "audit", "favorite",
+            "initialization", "channel", "customer"
     };
 
     /**
@@ -1108,6 +1136,68 @@ class ArchitectureRulesTest {
             }
         }
         ratchet("B257 适配包→域 service/mapper", AGENT_ADAPTER_DOMAIN_SERVICE_BASELINE, actual);
+    }
+
+    // ── A21 controller 包不承载 service（Bean 与手工装配双面） ────────────────
+
+    /**
+     * A21a 基线：controller 包（含子包）里仍落着的 **Spring 构造型 Service Bean**。
+     *
+     * <p>判据：类名以 {@code Service} 结尾 + 带 {@code @Component}/{@code @Service} 派生注解
+     * + 包路径含 {@code ..controller..} 段。{@code TenantCatalogController} 曾把三个租户
+     * 协作者以 package-private 类 + 手工 {@code new} 的形式放在 controller 包里——既进不了
+     * 容器（生命周期/AOP 失效），也让 controller 包膨胀出业务编排；已迁
+     * {@code auth.service} 并容器化（WP3）。登记理由：</p>
+     * <ul>
+     *   <li>{@code auth.controller.filter.WsAuthService} —— WS 握手与 Bearer 双入口共用的
+     *       认证装配 helper，落 filter 子包；迁移涉及鉴权链路，属后续专项。</li>
+     * </ul>
+     */
+    private static final Set<String> SERVICE_IN_CONTROLLER_BASELINE = Set.of(
+            "com.ragagent.auth.controller.filter.WsAuthService");
+
+    @Test
+    @DisplayName("A21a：Spring 构造型的 *Service Bean 不得落在 ..controller.. 包（棘轮）")
+    void serviceBeansDoNotLiveInControllerPackages() {
+        Set<String> actual = new TreeSet<>();
+        for (JavaClass clazz : MAIN) {
+            if (!clazz.isTopLevelClass()
+                    || !clazz.getSimpleName().endsWith("Service")
+                    || !packageHasComponent(clazz.getPackageName(), "controller")) {
+                continue;
+            }
+            if (clazz.isMetaAnnotatedWith(Component.class)) {
+                actual.add(clazz.getName());
+            }
+        }
+        ratchet("A21a controller 包里的 Service Bean", SERVICE_IN_CONTROLLER_BASELINE, actual);
+    }
+
+    /**
+     * A21b（零基线）：controller 包里的类不得 {@code new} 一个 {@code ..service..} 包的
+     * {@code *Service}——手工装配绕过容器（生命周期/AOP/配置注入全失效，A13 的同类事故面），
+     * 跨包协作者一律构造器注入。
+     */
+    @Test
+    @DisplayName("A21b：controller 不得手工 new ..service.. 包的 *Service（零容忍）")
+    void controllersDoNotManuallyWireServices() {
+        Set<String> violations = new TreeSet<>();
+        for (JavaClass clazz : MAIN) {
+            if (!packageHasComponent(clazz.getPackageName(), "controller")) {
+                continue;
+            }
+            for (JavaConstructorCall call : clazz.getConstructorCallsFromSelf()) {
+                JavaClass target = call.getTarget().getOwner();
+                if (target.getSimpleName().endsWith("Service")
+                        && packageHasComponent(target.getPackageName(), "service")) {
+                    violations.add(clazz.getName() + " -> " + target.getName());
+                }
+            }
+        }
+        assertThat(violations)
+                .as("A21b controller 手工 new service：改容器注入（构造器参数）；"
+                        + "同包 DTO/值对象的 new 不受影响")
+                .isEmpty();
     }
 
     // ── 运行面不得依赖工具实现面 ────────────────────────────────────────

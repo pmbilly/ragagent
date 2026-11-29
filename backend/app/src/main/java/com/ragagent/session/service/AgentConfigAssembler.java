@@ -3,7 +3,7 @@ package com.ragagent.session.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.PromptSource;
-import com.ragagent.agentmanagement.service.config.AgentConfigJson;
+import com.ragagent.agentmanagement.api.AgentConfigJson;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.SearchTarget.SearchTargets;
 import com.ragagent.llm.api.ToolDefinitions;

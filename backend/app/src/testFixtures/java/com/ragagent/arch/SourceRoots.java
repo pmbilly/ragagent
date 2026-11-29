@@ -18,11 +18,18 @@ public final class SourceRoots {
     private SourceRoots() {}
 
     /**
-     * 架构测试实际扫描的模块（`common`/`engine` 已解散，从列表移除；扩面需先核过规则覆盖）。
-     * B269③ 扩 model-runtime + platform：同名 @JsonProperty 存量已清（record 面 + mixin 钉序面），
-     * 混改名 class 面由序锚整文件保护规则覆盖。
+     * 架构测试实际扫描的 Maven 模块（路径相对仓库根；扩面需先核过规则覆盖）。
+     *
+     * <p><b>2026-11-29 修正</b>：Gradle→Maven 迁移后本清单仍是旧模块名（domains/boot/platform
+     * 已不存在），而 {@link #backend} 对不存在的目录按"跳过"处理 ⇒ A5（NUL）/A9（.last 拼接）/
+     * {@code ClasspathResourcesTest}（资源反漂移）/{@code JsonPropertyHygieneTest}（注解序锚）
+     * 四条规则静默空扫（真空绿）。对账方式：新清单取自根 pom 的 {@code <modules>}；
+     * {@code PackageRestructureBoundaryTest} 的域清单对账测试兜住本清单漂移的同类风险。</p>
      */
-    private static final String[] MODULES = {"domains", "boot", "model-runtime", "platform"};
+    private static final String[] MODULES = {
+        "backend/framework", "backend/model-runtime", "backend/retrieval-engine",
+        "backend/agent-engine", "backend/app"
+    };
 
     public static Path repoRoot() {
         Path p = Path.of("").toAbsolutePath();

@@ -5,7 +5,7 @@ import com.ragagent.agentengine.api.AgentEngineFactory;
 import com.ragagent.agentengine.api.AgentEngineHandle;
 import com.ragagent.agentengine.api.AgentExecutionException;
 import com.ragagent.agentengine.api.ErrorData;
-import com.ragagent.agentmanagement.service.config.AgentConfigJson;
+import com.ragagent.agentmanagement.api.AgentConfigJson;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;

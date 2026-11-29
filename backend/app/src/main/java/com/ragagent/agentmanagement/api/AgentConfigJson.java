@@ -1,10 +1,9 @@
-package com.ragagent.agentmanagement.service.config;
+package com.ragagent.agentmanagement.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.agentmanagement.api.AgentManagementCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 
 /**
@@ -13,6 +12,11 @@ import com.ragagent.framework.jsonbind.JsonMappers;
  * <p>直接在 Jackson 树上做：缺键视为零值，默认值显式写回，
  * 序列化由 agent/management/dto/AgentResponses#agentConfigMap 按
  * 固定声明序 + 零值键省略语义输出。</p>
+ *
+ * <p><b>落位</b>：agent config jsonb 的形状语义（补默认/校验/建议项约束）是本域
+ * <b>对外契约</b>的一部分——会话域组装 QA 运行配置时按同一套语义读同一份 jsonb
+ * （{@code session.qa} / {@code session.service} 四处消费），故落 {@code api} 公开面，
+ * 跨域依赖走契约而非 {@code service} 内部。</p>
  */
 public final class AgentConfigJson {
 

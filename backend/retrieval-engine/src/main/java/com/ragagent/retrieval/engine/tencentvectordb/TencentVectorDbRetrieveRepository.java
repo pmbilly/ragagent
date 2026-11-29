@@ -410,7 +410,7 @@ public class TencentVectorDbRetrieveRepository
         if (original.startsWith(srcChunk + "-")) {
             return targetChunkId + "-" + original.substring(srcChunk.length() + 1);
         }
-        String composite = targetChunkId + " " + srcChunk + " " + original;
+        String composite = targetChunkId + "\0" + srcChunk + "\0" + original;
         return targetChunkId + "-" + Hashes.sha256HexPrefix(composite, 16);
     }
 

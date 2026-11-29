@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
+import java.nio.file.Files;
 import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
@@ -16,59 +17,65 @@ import org.junit.jupiter.api.Test;
  * 分包重构期（2026-11-19 起）的域间边界规则。
  *
  * <p>与 {@link ArchitectureRulesTest} 的分工：那个类守住已经定型的代码级约定（A1~A20），
- * 这个类只守本次重构新增的两条——两条都是<b>棘轮</b>，基线只许减不许增。</p>
+ * 这个类守域间边界与清单对账——都是<b>棘轮</b>，基线只许减不许增。</p>
  *
  * <ol>
  *   <li><b>跨域直连</b>：A 域不得 import B 域的 {@code repository / mapper / domain /
  *       service / controller} 子包。跨域只允许走 {@code api}（对外契约）与 {@code dto}
- *       （数据形状）。基线里的两条边是本次普查的存量：
- *       {@code knowledge -> wiki.service}（入库收尾实现落在 wiki 域）与
- *       {@code session -> agentmanagement.service}（会话直接取自定义智能体实现）。
- *       第一条同时是 {@code knowledge ⇄ wiki} 循环的一半，解环时基线随之收紧。</li>
+ *       （数据形状）。</li>
  *   <li><b>注解 SQL 棘轮</b>：主码方法上的 {@code @Select / @Insert / @Update / @Delete}
  *       只许减。注解 SQL 绕开实体 resultMap（jsonb/TypeHandler 不生效），且迁移时
  *       无法被 Wrapper 规则约束；本次不要求清零（存量 300+ 方法，属数据访问专项），
  *       只保证分包重构不会顺手再添。</li>
+ *   <li><b>域清单对账（2026-11-29，WP1）</b>：实际顶层包集合 ↔ 人工批准域清单双向对账——
+ *       新增域未登记、登记域消失、两份清单（{@link #DOMAINS} 与
+ *       {@link ArchitectureRulesTest} 的 B257 域名单）不同源，任何一样都红。
+ *       旧清单含 9 个已消失的域（wiki/im/system/embedchannel/settings/approval/
+ *       evaluation/skill/tenant）且漏 {@code channel}/{@code customer}，规则对真实结构失明。</li>
  * </ol>
  *
- * <p>两条规则都<b>不引入新依赖</b>：用 ArchUnit 已导入的 {@code MAIN} 集合表达，
+ * <p>规则都<b>不引入新依赖</b>：用 ArchUnit 已导入的 {@code MAIN} 集合表达，
  * 基线是代码内常量（与 A6/A8/A9 同口径），不用 FreezingArchRule 的存储文件。</p>
- *
- * @author jiangguifan
  */
 class PackageRestructureBoundaryTest {
 
-    /** 19 个业务域；`com.ragagent` 下的其它二级包（contract/platform/agent 等）不算域。 */
+    /**
+     * 17 个业务域（<b>人工维护</b>的批准清单，不从包结构生成）；
+     * 与 app 模块（组合根）的真实顶层包双向对账（见 {@link #topLevelPackagesMatchApprovedDomains()}）。
+     *
+     * <p>2026-11-29（WP1）换锚：摘除已消失的 wiki / im（并 channel）/ system /
+     * embedchannel（并 channel）/ tenant（并 auth）/ settings / approval / evaluation /
+     * skill，纳入真实的 {@code channel} / {@code customer}。</p>
+     */
     private static final Set<String> DOMAINS = Set.of(
-            "agentmanagement", "agenttools", "audit", "auth", "datasource", "embedchannel", "favorite",
-            "im", "initialization", "knowledge", "mcp", "memory", "model", "session", "storage",
-            "system", "vectorstore", "websearch", "wiki");
+            "agentmanagement", "agenttools", "audit", "auth", "channel", "customer", "datasource",
+            "favorite", "initialization", "knowledge", "mcp", "memory", "model", "session", "storage",
+            "vectorstore", "websearch");
+
+    /**
+     * app 模块顶层包里<b>不算域</b>的面（对账白名单）：组合根装配层。
+     * 新增非域顶层包（如基础设施面）必须登记到这里或 DOMAINS，二者都不在即红。
+     */
+    private static final Set<String> NON_DOMAIN_PACKAGES = Set.of("config");
 
     /** 跨域只允许进 `api` / `dto`；以下子包直连即违规。 */
     private static final Set<String> FORBIDDEN_TARGETS =
             Set.of("repository", "mapper", "domain", "service", "controller", "adapter");
 
     /**
-     * 跨域直连基线（2026-11-19 普查 2 条边；P2 期间一度涨到 4 条，P3-0 解环后收紧回 2 条）。
+     * 跨域直连基线：<b>已清零（2026-11-29，WP1）</b>——零容忍，新增即红。
      *
-     * <p>格式 {@code <from> -> <to>.<子包>}。新增条目必须先在方案文档里论证，
-     * 否则就是绕过 {@code api} 又开了一条暗通道。</p>
-     *
-     * <p><b>已解</b>：{@code knowledge ⇄ wiki} 双向实现类直连（P3-0）——wiki 改注入
-     * {@code contract.knowledge.ChunkPort} / {@code KnowledgeFinalizePort}，knowledge 改注入
-     * {@code contract.wiki.WikiIngestPort} / {@code WikiKnowledgeFinalizer}，四条边同时消失。</p>
-     *
-     * <p>余下两条：</p>
+     * <p>历史条目与清零路径：</p>
      * <ul>
-     *   <li>{@code session -> agentmanagement.service}：会话直接取自定义智能体实现，待提端口。</li>
-     *   <li>{@code system -> auth.adapter}：system 的两个 service 直接注入
-     *       {@code AdminUserAdapter}（具体类，字段名却叫 {@code adminUserPort}）。根治要把
-     *       它的方法提成 {@code contract.auth} 端口，涉及 {@code CreateUserResult} 上提
-     *       （见 HANDOFF §11.1 第 20 条）。</li>
+     *   <li>{@code knowledge -> wiki.service} / 反向四条（P3-0）：wiki 改注入
+     *       {@code contract.knowledge.ChunkPort} / {@code KnowledgeFinalizePort}，
+     *       knowledge 改注入 {@code contract.wiki.WikiIngestPort} / {@code WikiKnowledgeFinalizer}。</li>
+     *   <li>{@code session -> agentmanagement.service}（WP1）：唯一边是四个 session 类 import
+     *       {@code AgentConfigJson}——它是 agent config jsonb 的契约语义，属公开 API 面，
+     *       移入 {@code agentmanagement.api} 后边消失（纯移动，无行为变化）。</li>
      * </ul>
      */
-    private static final Set<String> CROSS_DOMAIN_BASELINE = Set.of(
-            "session -> agentmanagement.service");
+    private static final Set<String> CROSS_DOMAIN_BASELINE = Set.of();
 
     /**
      * 注解 SQL 基线：主码里带 {@code @Select/@Insert/@Update/@Delete} 的方法数。
@@ -124,7 +131,63 @@ class PackageRestructureBoundaryTest {
                 .isEqualTo(ANNOTATED_SQL_BASELINE);
     }
 
-    /** `com.ragagent.<域>...` → `<域>`；不在 19 域内返回 null。 */
+    /**
+     * R-3：实际顶层包集合 ↔ 批准域清单，双向对账（2026-11-29，WP1）。
+     *
+     * <p>三个失败面：</p>
+     * <ul>
+     *   <li><b>新增未登记</b>：app 模块出现新顶层包而既不在 {@link #DOMAINS} 也不在
+     *       {@link #NON_DOMAIN_PACKAGES} ——先论证它是域还是非域面，登记后再动结构；</li>
+     *   <li><b>登记域消失</b>：{@link #DOMAINS} 里的域在磁盘上不存在——清单已失真，
+     *       依赖它的规则（R-1 的 from/to 判定）对真实结构失明；</li>
+     *   <li><b>清单不同源</b>：{@code ArchitectureRulesTest} 的 B257 域名单
+     *       （agenttools/agentmanagement 不得直连的业务域 service/mapper）与
+     *       {@link #DOMAINS} 脱钩——两份清单各管一条规则，不同源则一处换锚另一处漂移
+     *       （旧清单 9 域失真正是这么发生的）。</li>
+     * </ul>
+     *
+     * <p>批准清单是<b>人工维护</b>的约束常量，不从当前包结构生成期望值——
+     * 本测试只做现实与约束的对账，不做现实对现实的复制。</p>
+     */
+    @Test
+    @DisplayName("R-3：实际顶层包 ↔ 批准域清单双向对账（未登记即红 / 登记域消失即红 / 清单不同源即红）")
+    void topLevelPackagesMatchApprovedDomains() throws java.io.IOException {
+        java.nio.file.Path appRoot = SourceRoots.backend("main").stream()
+                .filter(p -> p.toString().endsWith("backend/app/src/main/java"))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("找不到 app 模块源根：SourceRoots 清单已漂移"));
+        java.nio.file.Path domainRoot = appRoot.resolve("com/ragagent");
+        Set<String> actual = new TreeSet<>();
+        try (var walk = java.nio.file.Files.list(domainRoot)) {
+            walk.filter(Files::isDirectory).forEach(d -> actual.add(d.getFileName().toString()));
+        }
+
+        Set<String> unregistered = new TreeSet<>(actual);
+        unregistered.removeAll(DOMAINS);
+        unregistered.removeAll(NON_DOMAIN_PACKAGES);
+        assertThat(unregistered)
+                .as("R-3 新增顶层包未登记：先论证它是业务域（登记进 DOMAINS）还是非域面"
+                        + "（登记进 NON_DOMAIN_PACKAGES），否则依赖域清单的规则对它失明")
+                .isEmpty();
+        Set<String> vanished = new TreeSet<>(DOMAINS);
+        vanished.removeAll(actual);
+        assertThat(vanished)
+                .as("R-3 批准域清单里的域在 app 模块已不存在：清单失真，请换锚"
+                        + "（合并/解散走 NON_DOMAIN_PACKAGES 或直接摘除，并同步消费方基线）")
+                .isEmpty();
+
+        // B257 域名单（ArchitectureRulesTest）必须与 DOMAINS 同源：适配包自身在
+        // DOMAINS 里（它们有跨域边界要管），但在 B257 名单里排除（适配包自己的
+        // service/mapper 不算"业务域"——那会假阳性自指）。
+        Set<String> expectedForbidden = new TreeSet<>(DOMAINS);
+        expectedForbidden.removeAll(Set.of("agentmanagement", "agenttools"));
+        assertThat(new TreeSet<>(java.util.Arrays.asList(ArchitectureRulesTest.FORBIDDEN_DOMAIN_PACKAGES)))
+                .as("R-3 ArchitectureRulesTest.FORBIDDEN_DOMAIN_PACKAGES 与 PackageRestructureBoundaryTest"
+                        + ".DOMAINS 不同源（差异即两份清单漂移）")
+                .isEqualTo(expectedForbidden);
+    }
+
+    /** `com.ragagent.<域>...` → `<域>`；不在批准域清单内返回 null。 */
     private static String domainOf(String packageName) {
         String prefix = "com.ragagent.";
         if (!packageName.startsWith(prefix)) {
