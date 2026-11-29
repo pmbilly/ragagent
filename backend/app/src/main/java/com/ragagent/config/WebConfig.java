@@ -21,6 +21,7 @@ import com.ragagent.framework.tracing.langfuse.LangfuseHttpInterceptor;
 import com.ragagent.framework.web.ApiResultInterceptor;
 import com.ragagent.framework.web.RequestIdFilter;
 import com.ragagent.framework.web.SecurityHeadersFilter;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -166,7 +167,36 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/v1/files/presigned-preview")
                 .order(0);
 
-        registry.addInterceptor(routePolicyInterceptor).addPathPatterns("/api/v1/sessions/**",
+        registry.addInterceptor(routePolicyInterceptor).addPathPatterns(routePolicyPatterns());
+        // 漂移修复补的 pattern：chunks/messages/faq/knowledge-chat/agent-chat/
+        // knowledge-search 六个前缀的 addRule 早已存在（chunks 读组、faq/import/progress、
+        // chat 三入口），但拦截器此前不覆盖这些前缀 → 规则空转。im 的 engine 级回调
+        // 路由（/api/v1/im/callback/**）刻意不在清单：注册在 Auth 之前、无 RBAC。
+
+        // langfuse 请求级 trace。链序 Auth → langfuse → Audit。order=10 排在门禁之后：
+        // 被 RBAC/API-Key 拒绝的请求不产生 trace（langfuse 在 Auth 的下游）。
+        // 统一响应外壳打标：order=-100 ⇒ 先于 API-Key / RBAC 门禁运行 ⇒
+        // 被门禁拒绝的 @ApiResult 路由同样拿到新错误形态（{code,message,data}）。
+        // 约定见 docs/api/README.md。
+        registry.addInterceptor(new ApiResultInterceptor())
+                .addPathPatterns(envelopedPatterns())
+                .order(-100);
+
+        registry.addInterceptor(new LangfuseHttpInterceptor())
+                .addPathPatterns(envelopedPatterns())
+                .order(10);
+    }
+
+    /**
+     * 门禁覆盖面：三组全部入内（admin／open 组随域迁移逐前缀生效；visitor 组仍按
+     * 旧前缀清单覆盖待迁移路由，防止把无规则的存量路由变成 default-deny 回归）。
+     * 装配级测试断言本清单包含三组，证明三组真的进入拦截器 pattern。
+     */
+    public static List<String> routePolicyPatterns() {
+        List<String> patterns = new ArrayList<>(List.of(
+                "/api/admin/v1/**",
+                "/api/open/v1/**",
+                "/api/v1/sessions/**",
                 "/api/v1/messages/**",
                 "/api/v1/models/**",
                 "/api/v1/knowledge-bases/**", "/api/v1/knowledge/**",
@@ -185,24 +215,13 @@ public class WebConfig implements WebMvcConfigurer {
                 // presigned-preview 的 ADMIN 规则要有 pattern 才能命中；
                 // presigned 与 preview 的 GET/HEAD 也流经本拦截器，但无规则即放行
                 //（两条路由在引擎根注册、无 RBAC 中间件）。
-                "/api/v1/files/**");
-        // 漂移修复补的 pattern：chunks/messages/faq/knowledge-chat/agent-chat/
-        // knowledge-search 六个前缀的 addRule 早已存在（chunks 读组、faq/import/progress、
-        // chat 三入口），但拦截器此前不覆盖这些前缀 → 规则空转。im 的 engine 级回调
-        // 路由（/api/v1/im/callback/**）刻意不在清单：注册在 Auth 之前、无 RBAC。
+                "/api/v1/files/**"));
+        return patterns;
+    }
 
-        // langfuse 请求级 trace。链序 Auth → langfuse → Audit。order=10 排在门禁之后：
-        // 被 RBAC/API-Key 拒绝的请求不产生 trace（langfuse 在 Auth 的下游）。
-        // 统一响应外壳打标：order=-100 ⇒ 先于 API-Key / RBAC 门禁运行 ⇒
-        // 被门禁拒绝的 @ApiResult 路由同样拿到新错误形态（{code,message,data}）。
-        // 约定见 docs/api/README.md。
-        registry.addInterceptor(new ApiResultInterceptor())
-                .addPathPatterns("/api/v1/**")
-                .order(-100);
-
-        registry.addInterceptor(new LangfuseHttpInterceptor())
-                .addPathPatterns("/api/v1/**")
-                .order(10);
+    /** 外壳与 Langfuse 的覆盖面：同样三组（callback／文件／SSE 的例外由各域处理）。 */
+    public static List<String> envelopedPatterns() {
+        return List.of("/api/v1/**", "/api/admin/v1/**", "/api/open/v1/**");
     }
 
     /**

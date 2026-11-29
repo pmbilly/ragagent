@@ -125,12 +125,22 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * API-Key 主体分派：仅当路径落在原 APIKeyGateInterceptor 覆盖面内才做能力判定；
-     * 不在覆盖面（{@code /api/v1/files/**}、沙箱终端）按原 RbacInterceptor 短路放行。
+     * API-Key 主体分派：admin 组不是放行区——主体不匹配直接拒绝；
+     * visitor（原 /api/v1 覆盖面）与 open 组按能力判定（open 策略随各域迁移登记，
+     * 未登记 = default deny）；组外（/api/v1/files/**、沙箱终端）按原短路放行。
      */
     private boolean handleApiKeyPrincipal(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         String uri = request.getRequestURI();
+        String group = ApiRouteGroups.groupOf(uri);
+        if (group == null) {
+            return true;
+        }
+        if (ApiRouteGroups.ADMIN.equals(group)) {
+            // full-access Key 访问 admin 也 403：admin 只服务后台 JWT 用户。
+            return APIKeyGateResponses.writeForbidden(request, response, 403,
+                    AuthCode.API_KEY_SCOPE_OPERATION);
+        }
         if (!isApiKeyGateCoveredPath(uri)) {
             return true;
         }
@@ -143,6 +153,22 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
                 AuthCode.API_KEY_SCOPE_OPERATION);
     }
 
+    /** 原 APIKeyGateInterceptor 的覆盖面：/api/v1/** 与 /api/open/v1/**，
+     * 排除 /api/v1/files 与沙箱终端。 */
+    private static boolean isApiKeyGateCoveredPath(String uri) {
+        if (ApiRouteGroups.OPEN.equals(ApiRouteGroups.groupOf(uri))) {
+            return true;
+        }
+        if (!uri.startsWith(ApiRouteGroups.VISITOR + "/")) {
+            return false;
+        }
+        if (MATCHER.match("/api/v1/files/**", uri)) {
+            return false;
+        }
+        return !MATCHER.match("/api/v1/sessions/*/sandbox/terminal", uri)
+                && !MATCHER.match("/api/admin/v1/sessions/*/sandbox/terminal", uri);
+    }
+
     /** web（JWT）主体的角色下限判定（原 RbacInterceptor.preHandle 的 web 部分）。 */
     private boolean handleWebPrincipal(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws IOException {
@@ -152,7 +178,9 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
                 return true;
             }
             // 只对"真实控制器方法"默认拒绝；未映射路径继续由 Spring 返回 404。
-            if (request.getRequestURI().startsWith("/api/v1/")
+            // 三组（admin/visitor/open）内一律 default-deny：open 组的普通 JWT
+            // 不被当成 API-Key 或自动放行（REST 三组方案 WP2）。
+            if (ApiRouteGroups.inAnyGroup(request.getRequestURI())
                     && handler instanceof HandlerMethod) {
                 if (!tenantProperties.isRbacEnforced()) {
                     log.warn("[rbac] unmatched route (logged but not enforced): user={} path={}",
@@ -196,15 +224,17 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
         return false;
     }
 
-    /** 原 APIKeyGateInterceptor 的覆盖面：/api/v1/** 排除 /files 与沙箱终端。 */
-    private static boolean isApiKeyGateCoveredPath(String uri) {
-        if (!uri.startsWith("/api/v1/")) {
-            return false;
+    /**
+     * 租户资源前缀：三组统一按 {@code <组>/tenants} 识别（REST 三组方案 WP2）；
+     * 组外路径（/files、/r/{token} 等）不做 URL 租户匹配。
+     */
+    private static String tenantResourcePrefix(String uri) {
+        String base = ApiRouteGroups.groupOf(uri);
+        if (base == null) {
+            return null;
         }
-        if (MATCHER.match("/api/v1/files/**", uri)) {
-            return false;
-        }
-        return !MATCHER.match("/api/v1/sessions/*/sandbox/terminal", uri);
+        String prefix = base + "/tenants/";
+        return uri.startsWith(prefix) ? prefix : null;
     }
 
     private boolean denyUnmatched(HttpServletRequest request, HttpServletResponse response)
@@ -282,20 +312,22 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * 对 {@code /api/v1/tenants/{id}/**} 强制 URL 里的租户 == 调用方活动租户。
-     * 语义与原 RbacInterceptor.checkPathTenantMatch 逐字一致。
+     * 对租户资源路径（{@code .../tenants/{id}/**}，三组同语义）强制 URL 里的租户
+     * == 调用方活动租户。admin／open 目标模板与原 /api/v1/tenants/ 逐字一致：
+     * 同错误码、平台 Key 例外、租户上下文要求（REST 三组方案 WP2）。
      */
     private boolean checkPathTenantMatch(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         String uri = request.getRequestURI();
-        if (!uri.startsWith("/api/v1/tenants/")) {
+        String tenantPrefix = tenantResourcePrefix(uri);
+        if (tenantPrefix == null) {
             return true;
         }
         Object pattern = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
-        if (!(pattern instanceof String p) || !p.startsWith("/api/v1/tenants/{")) {
+        if (!(pattern instanceof String p) || !p.startsWith(tenantPrefix + "{")) {
             return true;
         }
-        String rest = uri.substring("/api/v1/tenants/".length());
+        String rest = uri.substring(tenantPrefix.length());
         int slash = rest.indexOf('/');
         String raw = (slash < 0 ? rest : rest.substring(0, slash)).trim();
 

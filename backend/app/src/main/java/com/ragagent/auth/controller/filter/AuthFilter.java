@@ -215,18 +215,26 @@ public class AuthFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 沙箱终端 WS 路径（{@code /api/v1/sessions/:id/sandbox/terminal}）：
+     * 沙箱终端 WS 路径（{@code /api/v1|/api/admin/v1/sessions/:id/sandbox/terminal}）：
      * id 是 path 段（非空、不含 /），后缀 {@code /sandbox/terminal}。
+     * 同时识别 admin 与访客两个前缀（{@code /api/v1|/api/admin/v1/…}），
+     * 两个前缀都是本守卫的合法识别范围。
      */
     static boolean isSandboxTerminalPath(String uri) {
         if (uri == null) {
             return false;
         }
-        if (!uri.startsWith("/api/v1/sessions/") || !uri.endsWith("/sandbox/terminal")) {
+        String base = null;
+        if (uri.startsWith("/api/v1/sessions/") && uri.endsWith("/sandbox/terminal")) {
+            base = "/api/v1/sessions/";
+        } else if (uri.startsWith("/api/admin/v1/sessions/")
+                && uri.endsWith("/sandbox/terminal")) {
+            base = "/api/admin/v1/sessions/";
+        }
+        if (base == null) {
             return false;
         }
-        String rest = uri.substring("/api/v1/sessions/".length(),
-                uri.length() - "/sandbox/terminal".length());
+        String rest = uri.substring(base.length(), uri.length() - "/sandbox/terminal".length());
         return !rest.isEmpty() && !rest.contains("/");
     }
 
