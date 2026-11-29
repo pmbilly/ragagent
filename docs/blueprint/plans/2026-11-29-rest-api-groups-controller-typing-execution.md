@@ -1042,12 +1042,19 @@ uv run --with pytest --with pytest-asyncio python -m pytest -q
 - 远端 CI：只改了 workflow 与本地脚本，未推送、未触发 GitHub Actions；“CI 绿”未验证。
 - 真实模型 / 真实检索 / 真实第三方 IM 回调：未连接；SSE 只用测试桩与既有契约验证。
 - 部署与运行时：未重建镜像、未重启后端点检（本批收尾后如起点检，需要按 `bash scripts/java-server-up.sh` 重启）。
-- WP9 B 的“前端手写 API interface 全量换生成类型”未清零：`console/src/api` 与 `chat-kit/src/api` 仍有约 240 个手写类型；`check:api`/类型检查保证生成文件无漂移，但这些同形 interface 的收敛是遗留债务（纯 UI 状态/视图模型未做机械替换）。
+- ~~WP9 B 的“前端手写 API interface 全量换生成类型”未清零~~ → **2026-11-30 已收官**：`fd475b374` 把 `console/src/api` 与 `chat-kit/src/api` 的请求/响应形状改为 `components['schemas']` 派生（174 条别名），仅保留 46 条 OpenAPI 无具体 schema 的动态叶子/查询参数/legacy 外壳并逐条登记理由；新增 `scripts/check-api-type-aliases.py` 守卫（新增未登记即红、条目消失提示收紧）。
 - 其他必停条件均未触发；本批没有扩大匿名白名单、没有让 API-Key/访客进入 admin、没有关闭 default-deny。
+
+### 8. 补充：前端 API 类型收敛收官（2026-11-30）
+
+- 提交：`fd475b374 types(frontend): API 层契约类型收敛到 @ragagent/api-client`。
+- 结果：API 目录请求/响应形状 174 条改为生成类型派生；46 条保留为动态协议叶子/查询参数/legacy 外壳，全部登记在 `scripts/api-type-aliases.baseline.json` 并附理由（OpenAPI schema 为空、JsonNode 动态配置、controller 手工 query 绑定等）。
+- 迭代中出现并修掉的真实契约漂移：MCP `isBuiltin` → 后端 `builtin`；`authType` 用 `api_key` 等后端枚举值；各响应嵌套数组（engines/pools/items）必须引用本地精确别名，不能退回生成 schema 的宽松元素。
+- 死代码清理：删除无调用方、后端已下线的 sandbox API 面（22 类型 + 函数），`fe-api-paths` 白名单同步收紧。
+- 验证：`npm run check:api` ✓、`npm run type-check` ✓、`npm test` 837/0、`npm run build` ✓、`bash scripts/run-guards.sh` 全绿（新增类型收敛守卫）。
 
 ### 8. 遗留与建议下一步
 
-1. 前端 API 层手写类型分批收敛到 `@ragagent/api-client` 生成类型（按域小批，先请求/响应边界，后视图模型）。
 2. 重启后端做一次真实点检：登录、知识库分块、Embed 兑换、IM 回调 URL、MCP 工具调用。
 3. 远端 CI 跑一次，确认新增 `check:api` 与 `npm run build` 在干净 runner 上通过。
 4. 修复 `-Pit` failsafe 过滤发现失败（属构建工具配置，不影响 surefire 实跑结果）。
