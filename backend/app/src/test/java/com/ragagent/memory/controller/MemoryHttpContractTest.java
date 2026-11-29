@@ -702,7 +702,7 @@ class MemoryHttpContractTest {
 
     /** 建一把 API Key 并返回**明文**（响应里 {@code data.token} 只此一次）。 */
     private String createApiKey(String body) throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/admin/v1/tenants/" + TENANT + "/open-api-keys"), body)
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/tenants/" + TENANT + "/api-keys"), body)
                 .header("Authorization", bearer()));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = TOKEN.matcher(raw(r));

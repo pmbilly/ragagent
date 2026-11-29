@@ -404,22 +404,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/tenants/{id}/open-api-keys/{keyId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["update_3"];
-        post?: never;
-        delete: operations["delete_3"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/open/v1/tenants/{id}/members/{userId}": {
         parameters: {
             query?: never;
@@ -452,23 +436,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/tenants/{id}/config/{section}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getTenantConfig"];
-        put: operations["updateTenantConfig"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/open/v1/tenants/{id}/config/api-principal": {
+    "/api/admin/v1/tenants/{id}/api-principal-config": {
         parameters: {
             query?: never;
             header?: never;
@@ -484,7 +452,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/tenants/{id}/config/api-principal": {
+    "/api/open/v1/tenants/{id}/api-principal-config": {
         parameters: {
             query?: never;
             header?: never;
@@ -493,6 +461,38 @@ export interface paths {
         };
         get: operations["getAPIPrincipalConfig_1"];
         put: operations["updateAPIPrincipalConfig_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/tenants/{id}/api-keys/{keyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_3"];
+        post?: never;
+        delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/tenants/kv/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getTenantConfig"];
+        put: operations["updateTenantConfig"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2228,22 +2228,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/tenants/{id}/open-api-keys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_2"];
-        put?: never;
-        post: operations["create_3"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/v1/tenants/{id}/members": {
         parameters: {
             query?: never;
@@ -2356,7 +2340,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/tenants/{id}/api-principal/test-token": {
+    "/api/admin/v1/tenants/{id}/api-principal-test-token": {
         parameters: {
             query?: never;
             header?: never;
@@ -2372,7 +2356,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/tenants/{id}/api-principal/test-token": {
+    "/api/open/v1/tenants/{id}/api-principal-test-token": {
         parameters: {
             query?: never;
             header?: never;
@@ -2382,6 +2366,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["createAPIPrincipalTestToken_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/tenants/{id}/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3252,7 +3252,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/auth/session/tenant": {
+    "/api/admin/v1/auth/switch-tenant": {
         parameters: {
             query?: never;
             header?: never;
@@ -4388,7 +4388,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/tenants/{id}/audit-logs": {
+    "/api/admin/v1/tenants/{id}/audit-log": {
         parameters: {
             query?: never;
             header?: never;
@@ -6107,6 +6107,13 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
         };
+        APIPrincipalConfigRespVo: {
+            mode?: string;
+            directHeaderName?: string;
+            signedTokenHeaderName?: string;
+            requireDirectHeader?: boolean;
+            hasHmacSecret?: boolean;
+        };
         TenantAPIKeyRequest: {
             name?: string;
             fullAccess?: boolean;
@@ -6129,13 +6136,6 @@ export interface components {
             expiresAt?: string;
             /** Format: date-time */
             createdAt?: string;
-        };
-        APIPrincipalConfigRespVo: {
-            mode?: string;
-            directHeaderName?: string;
-            signedTokenHeaderName?: string;
-            requireDirectHeader?: boolean;
-            hasHmacSecret?: boolean;
         };
         UpdateSettingRequest: {
             value: unknown;
@@ -7395,22 +7395,6 @@ export interface components {
             connectionConfig?: components["schemas"]["ConnectionConfig"];
             indexConfig?: components["schemas"]["IndexConfig"];
         };
-        TenantAPIKeyCreateResponse: {
-            id?: string;
-            scopeType?: string;
-            name?: string;
-            apiKey?: string;
-            fullAccess?: boolean;
-            knowledgeBaseIds?: string[];
-            capabilities?: string[];
-            /** Format: date-time */
-            lastUsedAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            token?: string;
-        };
         TenantMemberRespVo: {
             userId?: string;
             email?: string;
@@ -7456,6 +7440,22 @@ export interface components {
             /** Format: int64 */
             expiresAtUnix?: number;
             externalUserId?: string;
+        };
+        TenantAPIKeyCreateResponse: {
+            id?: string;
+            scopeType?: string;
+            name?: string;
+            apiKey?: string;
+            fullAccess?: boolean;
+            knowledgeBaseIds?: string[];
+            capabilities?: string[];
+            /** Format: date-time */
+            lastUsedAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            token?: string;
         };
         CreateUserRequest: {
             username: string;
@@ -10272,56 +10272,6 @@ export interface operations {
             };
         };
     };
-    update_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                keyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TenantAPIKeyRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TenantAPIKeyResponse"];
-                };
-            };
-        };
-    };
-    delete_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                keyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     updateMemberRole: {
         parameters: {
             query?: never;
@@ -10414,56 +10364,6 @@ export interface operations {
             };
         };
     };
-    getTenantConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                section: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    updateTenantConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                section: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": Record<string, never>;
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
     getAPIPrincipalConfig: {
         parameters: {
             query?: never;
@@ -10548,6 +10448,104 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["APIPrincipalConfigRespVo"];
+                };
+            };
+        };
+    };
+    update_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantAPIKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantAPIKeyResponse"];
+                };
+            };
+        };
+    };
+    delete_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getTenantConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+        };
+    };
+    updateTenantConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
                 };
             };
         };
@@ -14241,54 +14239,6 @@ export interface operations {
             };
         };
     };
-    list_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TenantAPIKeyResponse"][];
-                };
-            };
-        };
-    };
-    create_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TenantAPIKeyRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TenantAPIKeyCreateResponse"];
-                };
-            };
-        };
-    };
     listMembers: {
         parameters: {
             query?: never;
@@ -14571,6 +14521,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["APIPrincipalTestTokenRespVo"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantAPIKeyResponse"][];
+                };
+            };
+        };
+    };
+    create_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantAPIKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantAPIKeyCreateResponse"];
                 };
             };
         };

@@ -116,7 +116,7 @@ class AuditLogControllerTest {
                     entry(95, 7, AuditAction.ACCESS_DENIED, AuditOutcome.DENIED));
         });
 
-        String body = perform("/api/admin/v1/tenants/7/audit-logs");
+        String body = perform("/api/admin/v1/tenants/7/audit-log");
 
         assertThat(body).contains("\"nextCursor\":95");   // 本页最小 id
         assertThat(body).startsWith("{\"items\":[");
@@ -132,7 +132,7 @@ class AuditLogControllerTest {
             return List.of();
         });
 
-        perform("/api/admin/v1/tenants/7/audit-logs",
+        perform("/api/admin/v1/tenants/7/audit-log",
                 "afterId", "100", "limit", "25",
                 "action", "rbac.access_denied", "outcome", "denied", "actor", "u-probing");
 
@@ -155,7 +155,7 @@ class AuditLogControllerTest {
     void tenantListEmptyResultProducesZeroCursor() throws Exception {
         harness((tenantId, q) -> List.of());
 
-        mvc.perform(get("/api/admin/v1/tenants/7/audit-logs"))
+        mvc.perform(get("/api/admin/v1/tenants/7/audit-log"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("{\"items\":[],\"nextCursor\":0}"));
     }
@@ -167,13 +167,13 @@ class AuditLogControllerTest {
     void tenantListInvalidTenantIdReturns400() throws Exception {
         harnessForbidden();
 
-        mvc.perform(get("/api/admin/v1/tenants/not-a-number/audit-logs"))
+        mvc.perform(get("/api/admin/v1/tenants/not-a-number/audit-log"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string("{\"error\":{\"code\":1001009006,"
                         + "\"message\":\"workspace id must be a positive integer\",\"details\":null}}"));
 
         // 0 也不是合法空间 ID（非法与 0 同一分支拒绝）
-        mvc.perform(get("/api/admin/v1/tenants/0/audit-logs"))
+        mvc.perform(get("/api/admin/v1/tenants/0/audit-log"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -186,7 +186,7 @@ class AuditLogControllerTest {
             return List.of();
         });
 
-        mvc.perform(get("/api/admin/v1/tenants/7/audit-logs")
+        mvc.perform(get("/api/admin/v1/tenants/7/audit-log")
                         .param("afterId", "abc")
                         .param("limit", "-1"))
                 .andExpect(status().isOk());
@@ -204,7 +204,7 @@ class AuditLogControllerTest {
             return List.of();
         });
 
-        perform("/api/admin/v1/tenants/7/audit-logs", "afterId", "-5");
+        perform("/api/admin/v1/tenants/7/audit-log", "afterId", "-5");
         assertThat(seen.get().afterId()).isZero();
     }
 
@@ -215,7 +215,7 @@ class AuditLogControllerTest {
             throw new IllegalStateException("db: connection refused");
         });
 
-        String body = mvc.perform(get("/api/admin/v1/tenants/7/audit-logs"))
+        String body = mvc.perform(get("/api/admin/v1/tenants/7/audit-log"))
                 .andExpect(status().isInternalServerError())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 

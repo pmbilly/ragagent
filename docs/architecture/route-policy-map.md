@@ -19,7 +19,7 @@
 | POST | `/api/admin/v1/auth/refresh` | PUBLIC | `AuthSessionController` |
 | POST | `/api/admin/v1/auth/register` | PUBLIC | `AuthController` |
 | POST | `/api/admin/v1/auth/register-by-invite` | PUBLIC | `AuthController` |
-| POST | `/api/admin/v1/auth/session/tenant` | PUBLIC | `AuthSessionController` |
+| POST | `/api/admin/v1/auth/switch-tenant` | PUBLIC | `AuthSessionController` |
 | POST | `/api/admin/v1/chunking/preview` | VIEWER | `ChunkerPreviewController` |
 | DELETE | `/api/admin/v1/chunks/{id}` | VIEWER | `ChunkController` |
 | GET | `/api/admin/v1/chunks/{id}` | VIEWER | `ChunkController` |
@@ -153,16 +153,20 @@
 | GET | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | POST | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | GET | `/api/admin/v1/tenants/all` | VIEWER | `TenantCatalogController` |
+| GET | `/api/admin/v1/tenants/kv/{key}` | VIEWER | `TenantKVController` |
+| PUT | `/api/admin/v1/tenants/kv/{key}` | ADMIN | `TenantKVController` |
 | GET | `/api/admin/v1/tenants/search` | VIEWER | `TenantCatalogController` |
 | DELETE | `/api/admin/v1/tenants/{id}` | OWNER | `TenantCatalogController` |
 | GET | `/api/admin/v1/tenants/{id}` | VIEWER | `TenantCatalogController` |
 | PUT | `/api/admin/v1/tenants/{id}` | OWNER | `TenantCatalogController` |
-| POST | `/api/admin/v1/tenants/{id}/api-principal/test-token` | OWNER | `TenantAPIPrincipalController` |
-| GET | `/api/admin/v1/tenants/{id}/audit-logs` | ADMIN | `AuditLogController` |
-| GET | `/api/admin/v1/tenants/{id}/config/api-principal` | OWNER | `TenantAPIPrincipalController` |
-| PUT | `/api/admin/v1/tenants/{id}/config/api-principal` | OWNER | `TenantAPIPrincipalController` |
-| GET | `/api/admin/v1/tenants/{id}/config/{section}` | VIEWER | `TenantKVController` |
-| PUT | `/api/admin/v1/tenants/{id}/config/{section}` | ADMIN | `TenantKVController` |
+| GET | `/api/admin/v1/tenants/{id}/api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
+| POST | `/api/admin/v1/tenants/{id}/api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
+| DELETE | `/api/admin/v1/tenants/{id}/api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
+| PUT | `/api/admin/v1/tenants/{id}/api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
+| GET | `/api/admin/v1/tenants/{id}/api-principal-config` | OWNER | `TenantAPIPrincipalController` |
+| PUT | `/api/admin/v1/tenants/{id}/api-principal-config` | OWNER | `TenantAPIPrincipalController` |
+| POST | `/api/admin/v1/tenants/{id}/api-principal-test-token` | OWNER | `TenantAPIPrincipalController` |
+| GET | `/api/admin/v1/tenants/{id}/audit-log` | ADMIN | `AuditLogController` |
 | GET | `/api/admin/v1/tenants/{id}/invitations` | VIEWER | `TenantInvitationController` |
 | POST | `/api/admin/v1/tenants/{id}/invitations` | OWNER | `TenantInvitationController` |
 | DELETE | `/api/admin/v1/tenants/{id}/invitations/{invId}` | OWNER | `TenantInvitationController` |
@@ -172,10 +176,6 @@
 | POST | `/api/admin/v1/tenants/{id}/members` | OWNER | `TenantMemberController` |
 | DELETE | `/api/admin/v1/tenants/{id}/members/{userId}` | OWNER | `TenantMemberController` |
 | PUT | `/api/admin/v1/tenants/{id}/members/{userId}` | OWNER | `TenantMemberController` |
-| GET | `/api/admin/v1/tenants/{id}/open-api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| POST | `/api/admin/v1/tenants/{id}/open-api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| DELETE | `/api/admin/v1/tenants/{id}/open-api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| PUT | `/api/admin/v1/tenants/{id}/open-api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
 | GET | `/api/admin/v1/vector-stores/` | VIEWER | `VectorStoreController` |
 | POST | `/api/admin/v1/vector-stores/` | ADMIN | `VectorStoreController` |
 | GET | `/api/admin/v1/vector-stores/engine-types` | VIEWER | `VectorStoreController` |
@@ -238,9 +238,9 @@
 | POST | `/api/open/v1/storage-backends/{id}/test` | public/self-service | `StorageBackendController` |
 | GET | `/api/open/v1/tenants/` | public/self-service | `TenantOpenController` |
 | POST | `/api/open/v1/tenants/` | public/self-service | `TenantOpenController` |
-| POST | `/api/open/v1/tenants/{id}/api-principal/test-token` | public/self-service | `TenantAPIPrincipalController` |
-| GET | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service | `TenantAPIPrincipalController` |
-| PUT | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service | `TenantAPIPrincipalController` |
+| GET | `/api/open/v1/tenants/{id}/api-principal-config` | public/self-service | `TenantAPIPrincipalController` |
+| PUT | `/api/open/v1/tenants/{id}/api-principal-config` | public/self-service | `TenantAPIPrincipalController` |
+| POST | `/api/open/v1/tenants/{id}/api-principal-test-token` | public/self-service | `TenantAPIPrincipalController` |
 | GET | `/api/open/v1/tenants/{id}/invitations` | public/self-service | `TenantInvitationController` |
 | POST | `/api/open/v1/tenants/{id}/invitations` | public/self-service | `TenantInvitationController` |
 | DELETE | `/api/open/v1/tenants/{id}/invitations/{invId}` | public/self-service | `TenantInvitationController` |

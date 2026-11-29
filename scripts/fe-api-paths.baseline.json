@@ -1,0 +1,26 @@
+{
+  "note": "前端 /api 字面量与 OpenAPI 快照形状不匹配的**白名单**：只允许已下线能力的前端死函数、外部服务地址。新增条目必须逐项写理由。",
+  "allow": {
+    "frontend/apps/console/src/api/system/index.ts::/api/admin/v1/system/sandbox-check": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/sandboxes": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills/*/files": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills/*/files/content": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills/*/guidance": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills/*/install-events": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills/*/reinstall": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills/*/stop": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/*/skills/*/transcript": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/templates/query": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/api/system/index.ts::/api/v1/sandbox-configs/workspace-policy": "sandbox 能力已下线（后端无实现），前端遗留死函数；调用方为空，保留待删",
+    "frontend/apps/console/src/views/chat/index.vue::/api/v1/agent-chat": "前缀常量 + 运行时拼接路径变量（WP8 迁移后改为新路径）",
+    "frontend/apps/console/src/views/chat/index.vue::/api/v1/knowledge-chat": "前缀常量 + 运行时拼接路径变量（WP8 迁移后改为新路径）",
+    "frontend/apps/console/src/views/integrations/ApiIntegrationSettings.vue::/api/v1/agent-chat": "前缀常量 + 运行时拼接路径变量（WP8 迁移后改为新路径）",
+    "frontend/apps/widget/src/composables/useEmbedChatSession.ts::/api/v1/embed/*/agent-chat": "前缀常量 + 运行时拼接路径变量（WP8 迁移后改为新路径）",
+    "frontend/apps/widget/src/composables/useEmbedChatSession.ts::/api/v1/embed/*/knowledge-chat": "前缀常量 + 运行时拼接路径变量（WP8 迁移后改为新路径）",
+    "frontend/packages/chat-kit/src/api/embed/index.ts::/api/v1/embed": "路径判定常量（PUBLIC_AUTH_PATHS / includes 检查），非请求；embed 访客面按计划保留 /api/v1",
+    "frontend/packages/chat-kit/src/api/embed/index.ts::/api/v1/embed/\\": "路径判定常量（PUBLIC_AUTH_PATHS / includes 检查），非请求；embed 访客面按计划保留 /api/v1",
+    "frontend/packages/request/src/http.ts::/api/v1/embed": "路径判定常量（PUBLIC_AUTH_PATHS / includes 检查），非请求；embed 访客面按计划保留 /api/v1"
+  }
+}

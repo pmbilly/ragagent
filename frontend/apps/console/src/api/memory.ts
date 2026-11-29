@@ -217,9 +217,9 @@ export function deleteMemoryDocument(id: string) {
 // ---------------------------------------------------------------------------
 
 export function getTenantMemoryConfig() {
-  return get<MemoryConfig>(`/api/admin/v1/tenants/${activeTenantId()}/config/memory-config`)
+  return get<MemoryConfig>(`/api/admin/v1/tenants/kv/memory-config`)
 }
 
 export function updateTenantMemoryConfig(config: MemoryConfig) {
-  return put<MemoryConfig>(`/api/admin/v1/tenants/${activeTenantId()}/config/memory-config`, config)
+  return put<MemoryConfig>(`/api/admin/v1/tenants/kv/memory-config`, config)
 }

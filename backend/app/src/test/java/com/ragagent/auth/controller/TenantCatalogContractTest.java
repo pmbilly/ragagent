@@ -261,24 +261,24 @@ class TenantCatalogContractTest {
         long alpha = createAlpha();
         seedMember(VIEWER_ID, alpha, "viewer"); // 录制脚本 SQL 直种，避开成员 API
 
-        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/bogus-key")
+        assertGolden(get("/api/admin/v1/tenants/kv/bogus-key")
                         .header("Authorization", selfTok).header("X-Tenant-ID", alpha),
                 400, "ct-kv-unsupported.json");
         // PUT prompt-templates：录制分发器本来就没有它 → 同为 400
-        assertGolden(jsonBody(put("/api/admin/v1/tenants/" + alpha + "/config/prompt-templates"), selfTok, "{}")
+        assertGolden(jsonBody(put("/api/admin/v1/tenants/kv/prompt-templates"), selfTok, "{}")
                         .header("X-Tenant-ID", alpha),
                 400, "ct-kv-put-prompt-templates.json");
         // GET prompt-templates：走查补齐后双端 200 逐字节一致（zh-CN/en-US/ja-JP/空头
         // 四组 A/B 全 MATCH，见 docs §9 记录）。golden 即既定线格式。
-        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/prompt-templates")
+        assertGolden(get("/api/admin/v1/tenants/kv/prompt-templates")
                         .header("Authorization", selfTok).header("X-Tenant-ID", alpha),
                 200, "ct-kv-get-prompt-templates.json");
 
         // viewer 打敏感 key → 403；retrieval-config 非敏感 → viewer 可读（零值）
-        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/web-search-config")
+        assertGolden(get("/api/admin/v1/tenants/kv/web-search-config")
                         .header("Authorization", viewerTok).header("X-Tenant-ID", alpha),
                 403, "ct-kv-secret-viewer.json");
-        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/retrieval-config")
+        assertGolden(get("/api/admin/v1/tenants/kv/retrieval-config")
                         .header("Authorization", viewerTok).header("X-Tenant-ID", alpha),
                 200, "ct-kv-ret-get-viewer.json");
     }
@@ -414,12 +414,12 @@ class TenantCatalogContractTest {
     }
 
     private MockHttpServletRequestBuilder kvGet(String key, long alpha) {
-        return get("/api/admin/v1/tenants/" + alpha + "/config/" + key)
+        return get("/api/admin/v1/tenants/kv/" + key)
                 .header("Authorization", selfTok).header("X-Tenant-ID", alpha);
     }
 
     private MockHttpServletRequestBuilder kvPut(String key, long alpha, String body) {
-        return jsonBody(put("/api/admin/v1/tenants/" + alpha + "/config/" + key), selfTok, body)
+        return jsonBody(put("/api/admin/v1/tenants/kv/" + key), selfTok, body)
                 .header("X-Tenant-ID", alpha);
     }
 

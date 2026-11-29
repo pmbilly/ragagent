@@ -212,7 +212,7 @@ final class RbacRoutePolicies {
         rbac.addRule("PUT", "/api/v1/knowledgebase/*/wiki/issues/*/status", TenantRole.VIEWER, false);
 
         // 审计日志
-        rbac.addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/activity", TenantRole.VIEWER, false);
         // 平台级审计：**仅系统管理员**（租户角色再高也不放行）
         rbac.addRule("POST", "/api/admin/v1/system/model-probes", TenantRole.ADMIN, true);
@@ -403,20 +403,20 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         rbac.addRule("DELETE", "/api/admin/v1/tenants/*", TenantRole.OWNER, false);
         // 租户 KV 配置分发器：GET Viewer+、PUT Admin+；
         // 三条敏感 key 的 admin 门在控制器内（CanViewIntegrationSecrets）。
-        rbac.addRule("GET", "/api/admin/v1/tenants/*/config/api-principal", TenantRole.OWNER, false);
-        rbac.addRule("PUT", "/api/admin/v1/tenants/*/config/api-principal", TenantRole.OWNER, false);
-        rbac.addRule("POST", "/api/admin/v1/tenants/*/api-principal/test-token", TenantRole.OWNER, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/api-principal-test-token", TenantRole.OWNER, false);
         // 静态段规则先于通配：api-principal 子资源（OWNER）不得被 config/* 通配（Viewer/ADMIN）抢先命中
-        rbac.addRule("GET", "/api/admin/v1/tenants/*/config/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/tenants/*/config/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/kv/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/kv/*", TenantRole.ADMIN, false);
 
         // 租户 API Key 管理：Owner+。
         // 刻意**不**登记进 API-Key 策略表——Key 不能给自己扩权。
         // 下限取 OWNER 而非 ADMIN：ADMIN 可自建 full-access Key 属权限放大（与成员管理同款下限）。
-        rbac.addRule("GET", "/api/admin/v1/tenants/*/open-api-keys", TenantRole.OWNER, true);
-        rbac.addRule("POST", "/api/admin/v1/tenants/*/open-api-keys", TenantRole.OWNER, true);
-        rbac.addRule("PUT", "/api/admin/v1/tenants/*/open-api-keys/*", TenantRole.OWNER, true);
-        rbac.addRule("DELETE", "/api/admin/v1/tenants/*/open-api-keys/*", TenantRole.OWNER, true);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/api-keys", TenantRole.OWNER, true);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/api-keys", TenantRole.OWNER, true);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*/api-keys/*", TenantRole.OWNER, true);
+        rbac.addRule("DELETE", "/api/admin/v1/tenants/*/api-keys/*", TenantRole.OWNER, true);
 
         // 空间成员 / 邀请 / API-Principal：
         // 列表=Viewer+（任意成员可看名册）；一切变更=Owner+（**不是**
@@ -561,7 +561,7 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/refresh");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/register");
         rbac.addPublicRule("POST", "/api/admin/v1/auth/register-by-invite");
-        rbac.addPublicRule("POST", "/api/admin/v1/auth/session/tenant");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/switch-tenant");
         rbac.addPublicRule("POST", "/api/v1/embed/*/agent-chat/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/exchange");
         rbac.addPublicRule("POST", "/api/v1/embed/*/knowledge-chat/*");

@@ -889,7 +889,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/auth/session/tenant",
+     "path": "/api/admin/v1/auth/switch-tenant",
      "group": "admin"
     }
    ],
@@ -9254,7 +9254,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/tenants/{id}/config/{section}",
+     "path": "/api/admin/v1/tenants/kv/{key}",
      "group": "admin"
     }
    ],
@@ -9279,7 +9279,7 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/admin/v1/tenants/{id}/config/{section}",
+     "path": "/api/admin/v1/tenants/kv/{key}",
      "group": "admin"
     }
    ],
@@ -9404,7 +9404,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/tenants/{id}/open-api-keys",
+     "path": "/api/admin/v1/tenants/{id}/api-keys",
      "group": "admin"
     }
    ],
@@ -9429,7 +9429,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/tenants/{id}/open-api-keys",
+     "path": "/api/admin/v1/tenants/{id}/api-keys",
      "group": "admin"
     }
    ],
@@ -9454,7 +9454,7 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/admin/v1/tenants/{id}/open-api-keys/{keyId}",
+     "path": "/api/admin/v1/tenants/{id}/api-keys/{keyId}",
      "group": "admin"
     }
    ],
@@ -9469,7 +9469,7 @@
    "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "资源改名 open-api-keys"
+   "notes": "资源改名 open-api-keys；prefix-only 去改名后 target 形状变化，待 WP 复核"
   },
   {
    "legacy": {
@@ -9479,7 +9479,7 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/admin/v1/tenants/{id}/open-api-keys/{keyId}",
+     "path": "/api/admin/v1/tenants/{id}/api-keys/{keyId}",
      "group": "admin"
     }
    ],
@@ -9494,7 +9494,7 @@
    "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "资源改名 open-api-keys"
+   "notes": "资源改名 open-api-keys；prefix-only 去改名后 target 形状变化，待 WP 复核"
   },
   {
    "legacy": {
@@ -9504,12 +9504,12 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/tenants/{id}/config/api-principal",
+     "path": "/api/admin/v1/tenants/{id}/api-principal-config",
      "group": "admin"
     },
     {
      "method": "GET",
-     "path": "/api/open/v1/tenants/{id}/config/api-principal",
+     "path": "/api/open/v1/tenants/{id}/api-principal-config",
      "group": "open"
     }
    ],
@@ -9534,12 +9534,12 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/admin/v1/tenants/{id}/config/api-principal",
+     "path": "/api/admin/v1/tenants/{id}/api-principal-config",
      "group": "admin"
     },
     {
      "method": "PUT",
-     "path": "/api/open/v1/tenants/{id}/config/api-principal",
+     "path": "/api/open/v1/tenants/{id}/api-principal-config",
      "group": "open"
     }
    ],
@@ -9564,12 +9564,12 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/tenants/{id}/api-principal/test-token",
+     "path": "/api/admin/v1/tenants/{id}/api-principal-test-token",
      "group": "admin"
     },
     {
      "method": "POST",
-     "path": "/api/open/v1/tenants/{id}/api-principal/test-token",
+     "path": "/api/open/v1/tenants/{id}/api-principal-test-token",
      "group": "open"
     }
    ],
@@ -9594,7 +9594,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/tenants/{id}/audit-logs",
+     "path": "/api/admin/v1/tenants/{id}/audit-log",
      "group": "admin"
     }
    ],

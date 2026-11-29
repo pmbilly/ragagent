@@ -173,23 +173,23 @@ class AuditLogRepositoryTest {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         AuditLog e = row(7, AuditAction.ACCESS_DENIED, "", "");
         e.setActorUserId("u-viewer");
-        e.setRequestPath("/api/admin/v1/tenants/{id}/audit-logs");
+        e.setRequestPath("/api/admin/v1/tenants/{id}/audit-log");
         e.setOutcome(AuditOutcome.DENIED);
         e.setCreatedAt(now.minusSeconds(10));
         insert(e);
 
         assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
-                "/api/admin/v1/tenants/{id}/audit-logs", now.minus(Duration.ofMinutes(1)))).isEqualTo(1);
+                "/api/admin/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isEqualTo(1);
         // 窗口外（since 晚于该行）
         assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
-                "/api/admin/v1/tenants/{id}/audit-logs", now.minusSeconds(5))).isZero();
+                "/api/admin/v1/tenants/{id}/audit-log", now.minusSeconds(5))).isZero();
         // 元组任一维不同都不算
         assertThat(repo.countSinceForDedup(7, "u-other", AuditAction.ACCESS_DENIED,
-                "/api/admin/v1/tenants/{id}/audit-logs", now.minus(Duration.ofMinutes(1)))).isZero();
+                "/api/admin/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isZero();
         assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
                 "/api/v1/other", now.minus(Duration.ofMinutes(1)))).isZero();
         assertThat(repo.countSinceForDedup(8, "u-viewer", AuditAction.ACCESS_DENIED,
-                "/api/admin/v1/tenants/{id}/audit-logs", now.minus(Duration.ofMinutes(1)))).isZero();
+                "/api/admin/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isZero();
     }
 
     // ── 保留期 ───────────────────────────────────────────────────────────

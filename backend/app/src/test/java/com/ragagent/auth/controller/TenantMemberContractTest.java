@@ -421,7 +421,7 @@ class TenantMemberContractTest {
     private String createdKeyId;
 
     private String createFullAccessKey() throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/tenants/10002/open-api-keys"), owner,
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/tenants/10002/api-keys"), owner,
                 "{\"name\":\"mb-golden-key\",\"fullAccess\":true}")).andReturn();
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile("\"token\":\"([^\"]+)\"").matcher(raw(r));
@@ -436,7 +436,7 @@ class TenantMemberContractTest {
     private void deleteFullAccessKey() {
         if (createdKeyId != null) {
             try {
-                mockMvc.perform(delete("/api/admin/v1/tenants/10002/open-api-keys/" + createdKeyId)
+                mockMvc.perform(delete("/api/admin/v1/tenants/10002/api-keys/" + createdKeyId)
                         .header("Authorization", owner));
             } catch (Exception ignored) {
                 // 收尾尽力而为
@@ -682,12 +682,12 @@ class TenantMemberContractTest {
 
     @Test
     void apcDefaultMatchesGo() throws Exception {
-        MvcResult g = mockMvc.perform(get("/api/admin/v1/tenants/10002/config/api-principal")
+        MvcResult g = mockMvc.perform(get("/api/admin/v1/tenants/10002/api-principal-config")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, g.getResponse().getStatus(), raw(g));
         GoldenContract.check("mb-apc-get.json", raw(g));
 
-        MvcResult v = mockMvc.perform(get("/api/admin/v1/tenants/10002/config/api-principal")
+        MvcResult v = mockMvc.perform(get("/api/admin/v1/tenants/10002/api-principal-config")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(403, v.getResponse().getStatus(), raw(v));
         GoldenContract.check("mb-apc-get-viewer.json", raw(v));
@@ -696,17 +696,17 @@ class TenantMemberContractTest {
     /** PUT 校验：非法 mode / signed_token 缺密钥 / 非法 JSON（details 为录制原文）。 */
     @Test
     void apcPutValidationMatchesGo() throws Exception {
-        MvcResult bm = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002/config/api-principal"), owner,
+        MvcResult bm = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002/api-principal-config"), owner,
                 "{\"mode\":\"bogus\"}")).andReturn();
         assertEquals(400, bm.getResponse().getStatus(), raw(bm));
         GoldenContract.check("mb-apc-put-badmode.json", raw(bm));
 
-        MvcResult ns = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002/config/api-principal"), owner,
+        MvcResult ns = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002/api-principal-config"), owner,
                 "{\"mode\":\"signed_token\"}")).andReturn();
         assertEquals(400, ns.getResponse().getStatus(), raw(ns));
         GoldenContract.check("mb-apc-put-signed-nosecret.json", raw(ns));
 
-        MvcResult bj = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002/config/api-principal"), owner,
+        MvcResult bj = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002/api-principal-config"), owner,
                 "not-json")).andReturn();
         assertEquals(400, bj.getResponse().getStatus(), raw(bj));
         GoldenContract.check("mb-apc-put-badjson.json", raw(bj));
@@ -715,7 +715,7 @@ class TenantMemberContractTest {
     /** *** 占位符=保留存量密钥；显式 null 同义；显式空白=清空 → signed_token 校验 400。 */
     @Test
     void apcPutSecretSemanticsMatchGo() throws Exception {
-        String putUrl = "/api/admin/v1/tenants/10002/config/api-principal";
+        String putUrl = "/api/admin/v1/tenants/10002/api-principal-config";
 
         MvcResult s = mockMvc.perform(jsonBody(put(putUrl), owner,
                 "{\"mode\":\"signed_token\",\"hmacSecret\":\"mb-golden-hmac-secret-0123456789abcdef\"}"))
@@ -747,8 +747,8 @@ class TenantMemberContractTest {
     /** test-token：HS256 签发 / TTL 边界 / external_user_id 校验（details=AppError 双前缀）。 */
     @Test
     void testTokenSequenceMatchesGo() throws Exception {
-        String postUrl = "/api/admin/v1/tenants/10002/api-principal/test-token";
-        String putUrl = "/api/admin/v1/tenants/10002/config/api-principal";
+        String postUrl = "/api/admin/v1/tenants/10002/api-principal-test-token";
+        String putUrl = "/api/admin/v1/tenants/10002/api-principal-config";
 
         // 先进入 signed_token 模式（密钥见 mb-apc-put-signed）
         mockMvc.perform(jsonBody(put(putUrl), owner,

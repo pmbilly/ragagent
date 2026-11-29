@@ -219,9 +219,9 @@ public final class APIKeyRoutePolicies {
         a.registerGin("POST", "/api/open/v1/tenants/:id/invite-links", members);
         APIKeyRoutePolicy principal = APIKeyRoutePolicy.fullAccess()
                 .withCapability(APIKeyCapability.MANAGE_TENANT_SETTINGS);
-        a.registerGin("GET", "/api/open/v1/tenants/:id/config/api-principal", principal);
-        a.registerGin("PUT", "/api/open/v1/tenants/:id/config/api-principal", principal);
-        a.registerGin("POST", "/api/open/v1/tenants/:id/api-principal/test-token", principal);
+        a.registerGin("GET", "/api/open/v1/tenants/:id/api-principal-config", principal);
+        a.registerGin("PUT", "/api/open/v1/tenants/:id/api-principal-config", principal);
+        a.registerGin("POST", "/api/open/v1/tenants/:id/api-principal-test-token", principal);
     }
 
     /**

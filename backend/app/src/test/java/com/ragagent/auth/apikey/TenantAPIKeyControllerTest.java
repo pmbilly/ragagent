@@ -144,7 +144,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createScopedKeyReturns201WithOneTimeToken() throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"integration\",\"fullAccess\":false,"
@@ -181,7 +181,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createFullAccessKeyEmitsNullKbListAndEmptyCapabilities() throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"owner\",\"fullAccess\":true,"
@@ -200,7 +200,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createRejectsScopedKeyWithoutCapabilities() throws Exception {
-        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"no-caps\",\"fullAccess\":false}"))
@@ -210,7 +210,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createRejectsBlankName() throws Exception {
-        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"   \",\"fullAccess\":true}"))
@@ -220,7 +220,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createRejectsUnknownCapability() throws Exception {
-        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"chat\",\"bogus\"]}"))
@@ -231,7 +231,7 @@ class TenantAPIKeyControllerTest {
     @Test
     void createRejectsPastExpiry() throws Exception {
         long past = OffsetDateTime.now(ZoneOffset.UTC).minusHours(1).toEpochSecond();
-        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true,\"expiresAtUnix\":" + past + "}"))
@@ -242,7 +242,7 @@ class TenantAPIKeyControllerTest {
     @Test
     void createAcceptsFutureExpiryAndEmitsExpiresAt() throws Exception {
         long future = OffsetDateTime.now(ZoneOffset.UTC).plusDays(1).withNano(0).toEpochSecond();
-        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"ttl\",\"fullAccess\":true,\"expiresAtUnix\":" + future + "}"))
@@ -259,7 +259,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createRejectsForeignKnowledgeBaseWith403() throws Exception {
-        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"retrieve\"],"
@@ -270,7 +270,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createRejectsUnknownKnowledgeBaseWith400() throws Exception {
-        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"retrieve\"],"
@@ -284,7 +284,7 @@ class TenantAPIKeyControllerTest {
         // 文案与 code 来自 **PathTenantMatch 中间件**，不是 handler：
         // 租户不匹配在进入 handler 之前就拒掉了非法 id，
         // 所以 handler 里的 "Invalid workspace ID"（新码 1001003053）是**不可达的死代码**。
-        mockMvc.perform(post("/api/admin/v1/tenants/not-a-number/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/not-a-number/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true}"))
@@ -294,7 +294,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void createWithEmptyBodyIs400WithStandardDetails() throws Exception {
-        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json"))
                 .andExpect(status().isBadRequest())
@@ -307,7 +307,7 @@ class TenantAPIKeyControllerTest {
     void listReturnsBareArrayWithGoFieldOrder() throws Exception {
         String createdId = createKey("listed", "retrieve");
 
-        MvcResult result = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult result = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -327,7 +327,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void listReturnsEmptyArrayWhenNoKeys() throws Exception {
-        MvcResult result = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult result = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -342,7 +342,7 @@ class TenantAPIKeyControllerTest {
     void updateChangesConfiguration() throws Exception {
         String keyId = createKey("before", "retrieve");
 
-        MvcResult result = mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/" + keyId)
+        MvcResult result = mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/" + keyId)
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\" after \",\"fullAccess\":false,"
@@ -362,7 +362,7 @@ class TenantAPIKeyControllerTest {
     @Test
     void updateToFullAccessClearsScope() throws Exception {
         String keyId = createKey("before", "retrieve");
-        MvcResult result = mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/" + keyId)
+        MvcResult result = mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/" + keyId)
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"full\",\"fullAccess\":true,"
@@ -380,7 +380,7 @@ class TenantAPIKeyControllerTest {
     void updateAcceptsPastExpiry() throws Exception {
         String keyId = createKey("before", "retrieve");
         long past = OffsetDateTime.now(ZoneOffset.UTC).minusHours(1).toEpochSecond();
-        mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/" + keyId)
+        mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/" + keyId)
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"past\",\"fullAccess\":false,"
@@ -390,7 +390,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void updateUnknownKeyIs404() throws Exception {
-        mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/999999")
+        mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/999999")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true}"))
@@ -400,7 +400,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void updateInvalidKeyIdIs400() throws Exception {
-        mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/0")
+        mockMvc.perform(put("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/0")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":true}"))
@@ -414,7 +414,7 @@ class TenantAPIKeyControllerTest {
     void deleteRevokesAndReturnsBareSuccess() throws Exception {
         String keyId = createKey("doomed", "retrieve");
 
-        MvcResult result = mockMvc.perform(delete("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/" + keyId)
+        MvcResult result = mockMvc.perform(delete("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/" + keyId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -423,7 +423,7 @@ class TenantAPIKeyControllerTest {
                 .isEqualTo("{\"code\":0,\"message\":\"ok\",\"data\":null}");
 
         // 撤销后从列表消失
-        MvcResult list = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult list = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -432,7 +432,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void deleteUnknownKeyIs404() throws Exception {
-        mockMvc.perform(delete("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/999999")
+        mockMvc.perform(delete("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/999999")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003051,\"message\":\"API key not found\",\"data\":null}"));
@@ -440,7 +440,7 @@ class TenantAPIKeyControllerTest {
 
     @Test
     void deleteWithInvalidKeyIdIs400() throws Exception {
-        mockMvc.perform(delete("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys/abc")
+        mockMvc.perform(delete("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys/abc")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isBadRequest());
     }
@@ -451,18 +451,18 @@ class TenantAPIKeyControllerTest {
         String keyId = createKey("mine", "retrieve");
         // 用另一个租户的 id 操作同一把 Key → **PathTenantMatch 中间件先拒**（403），
         // 走不到 service 层的租户边界（RowsAffected=0 → 404）。中间件比 handler/service 都靠前。
-        mockMvc.perform(put("/api/admin/v1/tenants/" + OTHER_TENANT_ID + "/open-api-keys/" + keyId)
+        mockMvc.perform(put("/api/admin/v1/tenants/" + OTHER_TENANT_ID + "/api-keys/" + keyId)
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"stolen\",\"fullAccess\":true}"))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(delete("/api/admin/v1/tenants/" + OTHER_TENANT_ID + "/open-api-keys/" + keyId)
+        mockMvc.perform(delete("/api/admin/v1/tenants/" + OTHER_TENANT_ID + "/api-keys/" + keyId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
 
         // 原租户的 Key 仍然在
-        MvcResult list = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult list = mockMvc.perform(get("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -473,7 +473,7 @@ class TenantAPIKeyControllerTest {
 
     /** 建一把 scoped Key，返回其 id。 */
     private String createKey(String name, String capability) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/open-api-keys")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/tenants/" + TENANT_ID + "/api-keys")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"" + name + "\",\"fullAccess\":false,"

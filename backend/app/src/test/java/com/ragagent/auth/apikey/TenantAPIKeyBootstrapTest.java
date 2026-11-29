@@ -73,7 +73,7 @@ class TenantAPIKeyBootstrapTest {
         assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/", "GET")).isTrue();
         // 裸前缀匹配会误放行同前缀路径——必须用精确边界，这里钉住
         assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system-foo", "GET")).isFalse();
-        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/settings", "GET")).isFalse();
+        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/systemx", "GET")).isFalse();
     }
 
     @Test
@@ -81,7 +81,7 @@ class TenantAPIKeyBootstrapTest {
         assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/tenants", "POST")).isTrue();
         // 方法不匹配 / 其它租户路由都不放行
         assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/tenants/42", "GET")).isFalse();
-        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/tenants/42/open-api-keys", "GET")).isFalse();
+        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/tenants/42/api-keys", "GET")).isFalse();
         assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi(null, "GET")).isFalse();
     }
 }

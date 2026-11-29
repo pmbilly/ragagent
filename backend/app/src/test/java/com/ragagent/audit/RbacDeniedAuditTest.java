@@ -96,13 +96,13 @@ class RbacDeniedAuditTest {
         installRegistrar(repo);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
-                .addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
+                .addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
         TenantContext.set(10002L, TenantContext.webUserPrincipal("u-viewer"), "viewer",
                 false, "u-viewer", false);
 
         MockHttpServletResponse res = new MockHttpServletResponse();
         boolean allowed = rbac.preHandle(
-                request("GET", "/api/admin/v1/tenants/10002/audit-logs", "/api/admin/v1/tenants/{id}/audit-logs"),
+                request("GET", "/api/admin/v1/tenants/10002/audit-log", "/api/admin/v1/tenants/{id}/audit-log"),
                 res, new Object());
 
         assertThat(allowed).isFalse();
@@ -119,10 +119,10 @@ class RbacDeniedAuditTest {
         assertThat(row.getActorUserId()).isEqualTo("u-viewer");
         assertThat(row.getActorRole()).isEqualTo("viewer");
         assertThat(row.getRequestMethod()).isEqualTo("GET");
-        assertThat(row.getRequestPath()).isEqualTo("/api/admin/v1/tenants/{id}/audit-logs");
+        assertThat(row.getRequestPath()).isEqualTo("/api/admin/v1/tenants/{id}/audit-log");
         assertThat(row.getDetails().get("requiredRole").asText()).isEqualTo("admin");
         assertThat(row.getDetails().get("rawPath").asText())
-                .isEqualTo("/api/admin/v1/tenants/10002/audit-logs");
+                .isEqualTo("/api/admin/v1/tenants/10002/audit-log");
     }
 
     /** 没有 BEST_MATCHING_PATTERN 时回落到 RBAC 规则的 Ant 模式（仍不是原始 URI）。 */
@@ -150,10 +150,10 @@ class RbacDeniedAuditTest {
         installRegistrar(repo);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
-                .addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
+                .addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
         TenantContext.set(7L, TenantContext.webUserPrincipal("u-admin"), "admin", false, "u-admin", false);
 
-        assertThat(rbac.preHandle(request("GET", "/api/admin/v1/tenants/7/audit-logs", null),
+        assertThat(rbac.preHandle(request("GET", "/api/admin/v1/tenants/7/audit-log", null),
                 new MockHttpServletResponse(), new Object())).isTrue();
         verify(repo, never()).create(any(AuditLog.class));
     }
@@ -165,10 +165,10 @@ class RbacDeniedAuditTest {
         installRegistrar(repo);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(false))
-                .addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
+                .addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
         TenantContext.set(7L, TenantContext.webUserPrincipal("u-viewer"), "viewer", false, "u-viewer", false);
 
-        assertThat(rbac.preHandle(request("GET", "/api/admin/v1/tenants/7/audit-logs", null),
+        assertThat(rbac.preHandle(request("GET", "/api/admin/v1/tenants/7/audit-log", null),
                 new MockHttpServletResponse(), new Object())).isTrue();
         verify(repo, never()).create(any(AuditLog.class));
     }
@@ -183,7 +183,7 @@ class RbacDeniedAuditTest {
         installRegistrar(repo);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
-                .addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
+                .addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
         // 合一后 API-Key 主体走能力判定（原 APIKeyGate 职责）：补一条"对任何有效 Key 开放"的策略，
         // 否则空 authorizer 会 default-deny。语义等价于原双拦截器里 APIKeyGate 放行 + Rbac 短路。
         rbac.registerGin("GET", "/api/open/v1/tenants/:id/members", APIKeyRoutePolicy.any());
@@ -205,11 +205,11 @@ class RbacDeniedAuditTest {
         installRegistrar(repo);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
-                .addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
+                .addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
         TenantContext.set(7L, TenantContext.webUserPrincipal("u-viewer"), "viewer", false, "u-viewer", false);
 
         MockHttpServletResponse res = new MockHttpServletResponse();
-        boolean allowed = rbac.preHandle(request("GET", "/api/admin/v1/tenants/7/audit-logs", null),
+        boolean allowed = rbac.preHandle(request("GET", "/api/admin/v1/tenants/7/audit-log", null),
                 res, new Object());
 
         assertThat(allowed).isFalse();

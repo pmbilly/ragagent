@@ -57,7 +57,7 @@ export interface ListAuditLogParams {
 
 /**
  * List the per-tenant audit log. Cursor-paginated by descending id.
- * Backend: GET /api/admin/v1/tenants/:id/audit-logs (Admin+).
+ * Backend: GET /api/admin/v1/tenants/:id/audit-log (Admin+).
  *
  * The first call should pass no cursor. Each subsequent page should
  * pass `afterId = previousResponse.nextCursor` until nextCursor
@@ -74,6 +74,6 @@ export async function listAuditLog(
   if (params.outcome) qs.append('outcome', params.outcome)
   if (params.actor) qs.append('actor', params.actor)
   const tail = qs.toString()
-  const url = `/api/admin/v1/tenants/${tenantId}/audit-logs${tail ? '?' + tail : ''}`
+  const url = `/api/admin/v1/tenants/${tenantId}/audit-log${tail ? '?' + tail : ''}`
   return (await get(url)) as unknown as ListAuditLogResponse
 }

@@ -84,7 +84,7 @@ class APIKeyGateTest {
     private static String concretePath(String template) {
         return switch (template) {
             case "/api/open/v1/knowledge-bases/:id/documents" -> "/api/open/v1/knowledge-bases/kb-1/documents";
-            case "/api/admin/v1/tenants/:id/config/:section" -> "/api/admin/v1/tenants/1/config/some-section";
+            case "/api/admin/v1/tenants/:id/config/:section" -> "/api/admin/v1/tenants/kv/some-section";
             default -> template;
         };
     }

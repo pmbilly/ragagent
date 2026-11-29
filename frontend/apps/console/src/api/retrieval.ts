@@ -19,13 +19,13 @@ export interface RetrievalConfig {
 // Get tenant retrieval config via KV API
 export async function getTenantRetrievalConfig(): Promise<{ data: RetrievalConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await get(`/api/admin/v1/tenants/${activeTenantId()}/config/retrieval-config`)) as unknown as RetrievalConfig
+  const resp = (await get(`/api/admin/v1/tenants/kv/retrieval-config`)) as unknown as RetrievalConfig
   return { data: resp }
 }
 
 // Update tenant retrieval config via KV API
 export async function updateTenantRetrievalConfig(config: RetrievalConfig): Promise<{ data: RetrievalConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await put(`/api/admin/v1/tenants/${activeTenantId()}/config/retrieval-config`, config)) as unknown as RetrievalConfig
+  const resp = (await put(`/api/admin/v1/tenants/kv/retrieval-config`, config)) as unknown as RetrievalConfig
   return { data: resp }
 }

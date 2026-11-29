@@ -239,10 +239,10 @@ class APIKeyRouteAuthorizerTest {
     void tenantApiKeyManagementPathsStayDefaultDeny() {
         APIKeyRouteAuthorizer a = catalog();
         for (String[] mp : List.of(
-                new String[]{"GET", "/api/admin/v1/tenants/{id}/open-api-keys"},
-                new String[]{"POST", "/api/admin/v1/tenants/{id}/open-api-keys"},
-                new String[]{"PUT", "/api/admin/v1/tenants/{id}/open-api-keys/{key_id}"},
-                new String[]{"DELETE", "/api/admin/v1/tenants/{id}/open-api-keys/{key_id}"})) {
+                new String[]{"GET", "/api/admin/v1/tenants/{id}/api-keys"},
+                new String[]{"POST", "/api/admin/v1/tenants/{id}/api-keys"},
+                new String[]{"PUT", "/api/admin/v1/tenants/{id}/api-keys/{key_id}"},
+                new String[]{"DELETE", "/api/admin/v1/tenants/{id}/api-keys/{key_id}"})) {
             assertThat(a.isDeclared(mp[0], mp[1]))
                     .as("%s %s must stay undeclared (default deny)", mp[0], mp[1])
                     .isFalse();

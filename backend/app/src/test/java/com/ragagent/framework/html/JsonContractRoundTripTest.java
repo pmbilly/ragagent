@@ -632,7 +632,7 @@ class JsonContractRoundTripTest {
         entry.setTargetType("wiki");
         entry.setTargetId("kb-a");
         entry.setTargetUserId("u-target");
-        entry.setRequestPath("/api/admin/v1/tenants/*/audit-logs");
+        entry.setRequestPath("/api/admin/v1/tenants/*/audit-log");
         entry.setRequestMethod("GET");
         entry.setOutcome(AuditOutcome.DENIED);
         entry.setDetails(details);

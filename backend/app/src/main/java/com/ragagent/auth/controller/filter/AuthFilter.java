@@ -252,7 +252,7 @@ public class AuthFilter extends OncePerRequestFilter {
         if ("/api/admin/v1/auth/change-password".equals(path) && "POST".equals(method)) {
             return true;
         }
-        if ("/api/admin/v1/auth/session/tenant".equals(path) && "POST".equals(method)) {
+        if ("/api/admin/v1/auth/switch-tenant".equals(path) && "POST".equals(method)) {
             return true;
         }
         if ("/api/admin/v1/tenants".equals(path) && "POST".equals(method)) {

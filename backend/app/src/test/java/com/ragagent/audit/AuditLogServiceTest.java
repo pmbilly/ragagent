@@ -240,11 +240,11 @@ class AuditLogServiceTest {
         Fixture f = newFixture();
 
         f.svc().logDenied(10002L, "u-viewer", "viewer", "admin",
-                "/api/admin/v1/tenants/{id}/audit-logs", "GET", "/api/admin/v1/tenants/10002/audit-log");
+                "/api/admin/v1/tenants/{id}/audit-log", "GET", "/api/admin/v1/tenants/10002/audit-log");
 
         assertThat(f.created()).hasSize(1);
         AuditLog row = f.created().get(0);
-        assertThat(row.getRequestPath()).isEqualTo("/api/admin/v1/tenants/{id}/audit-logs");
+        assertThat(row.getRequestPath()).isEqualTo("/api/admin/v1/tenants/{id}/audit-log");
         assertThat(row.getRequestMethod()).isEqualTo("GET");
         assertThat(row.getDetails().get("rawPath").asText())
                 .isEqualTo("/api/admin/v1/tenants/10002/audit-log");
@@ -260,7 +260,7 @@ class AuditLogServiceTest {
         Fixture f = newFixture();
 
         f.svc().logDenied(10002L, "u-owner", "user", "system_admin",
-                "/api/admin/v1/system/audit-logs", "GET");
+                "/api/admin/v1/system/audit-log", "GET");
 
         assertThat(f.created().get(0).getDetails().get("requiredRole").asText())
                 .isEqualTo("system_admin");
