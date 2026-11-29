@@ -67,11 +67,19 @@ export RAGAGENT_SYSTEM_VERSION="${RAGAGENT_SYSTEM_VERSION:-${APP_VERSION:-${DEV_
 export RAGAGENT_SYSTEM_COMMIT_ID="${RAGAGENT_SYSTEM_COMMIT_ID:-${DEV_COMMIT}}"
 export RAGAGENT_SYSTEM_BUILD_TIME="${RAGAGENT_SYSTEM_BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 
+# JVM 进独立会话：脚本返回后服务继续跑，不随调用方命令/终端收尾被回收
+# （macOS 无 setsid 命令，用 perl 调 POSIX::setsid）。
+if command -v setsid >/dev/null 2>&1; then
+    LAUNCH=(setsid)
+else
+    LAUNCH=(perl -MPOSIX -e 'POSIX::setsid() or die "setsid: $!"; exec @ARGV or die "exec: $!"' --)
+fi
+
 SERVER_PORT="${JAVA_PORT}" \
 JWT_SECRET="${JWT_SECRET}" \
 SYSTEM_AES_KEY="${SYSTEM_AES_KEY}" \
 LOCAL_STORAGE_BASE_DIR="${LOCAL_STORAGE_BASE_DIR}" \
-"${JAVA_BIN}" -jar "${RUN_DIR}/app.jar" >> "${LOG}" 2>&1 &
+"${LAUNCH[@]}" "${JAVA_BIN}" -jar "${RUN_DIR}/app.jar" < /dev/null >> "${LOG}" 2>&1 &
 
 echo "==> waiting for readiness（Spring 启动 + Flyway 校验，约 20-40 秒）"
 wait_for_port "${JAVA_PORT}" /api/v1/knowledge-bases 40
