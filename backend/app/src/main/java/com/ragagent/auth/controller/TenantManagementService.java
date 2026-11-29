@@ -106,12 +106,6 @@ final class TenantManagementService {
         return org.springframework.http.ResponseEntity.noContent().build();
     }
 
-    /** GET/PUT 共用：租户缺失 → 500 + details "record not found"（仓储错误原文透传）。 */
-    private static DomainCode loadFailedCode(String message) {
-        return "Failed to retrieve workspace".equals(message)
-                ? TenantCode.RETRIEVE_FAILED : TenantCode.MANAGE_LOAD_FAILED;
-    }
-
     private TenantRowView loadTenantOr500(long id, DomainCode code) {
         TenantRowView tenant = tenantService.getTenantById(id);
         if (tenant == null) {
