@@ -24,9 +24,10 @@ public final class SourceRoots {
      * 已不存在），而 {@link #backend} 对不存在的目录按"跳过"处理 ⇒ A5（NUL）/A9（.last 拼接）/
      * {@code ClasspathResourcesTest}（资源反漂移）/{@code JsonPropertyHygieneTest}（注解序锚）
      * 四条规则静默空扫（真空绿）。对账方式：新清单取自根 pom 的 {@code <modules>}；
-     * {@code PackageRestructureBoundaryTest} 的域清单对账测试兜住本清单漂移的同类风险。</p>
+     * {@code PackageRestructureBoundaryTest} 的域清单对账测试兜住本清单漂移的同类风险。
+     * 包级可见性供 {@code SourceRootsTest} 与根 pom 模块集合双向对账（防再次静默少扫）。</p>
      */
-    private static final String[] MODULES = {
+    static final String[] MODULES = {
         "backend/framework", "backend/model-runtime", "backend/retrieval-engine",
         "backend/agent-engine", "backend/app"
     };
