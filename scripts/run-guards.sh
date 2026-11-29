@@ -75,6 +75,9 @@ run '前端包边界（共享包不得反向依赖应用）' python3 scripts/che
 run '业务域包规模（>30 只许降；26-30 报警）' python3 scripts/check-package-size.py
 run '引用真实性（package-info/公开文档不得断链、旧包名、死路径）' python3 scripts/check-reference-truth.py
 run '路由权限覆盖（未登记公开路由/幽灵规则/对照表过期）' python3 scripts/check-route-policy.py
+run 'REST 三组路由迁移台账（快照↔台账双向对账；组外只许显式 infrastructure；--strict 留给 WP10 总验收）' python3 scripts/check-api-route-groups.py
+run '守卫自测：路由组台账守卫负向探针' python3 -m unittest discover -s scripts/tests -p 'test_api_route_groups.py'
+run '守卫自测：控制器类型守卫负向探针' python3 -m unittest discover -s scripts/tests -p 'test_controller_contract_types.py'
 run '控制器实体导入（C10：只许降）' python3 scripts/check-controller-entity-imports.py
 run '入库链路文档（ingest-flow.md 引用的类必须存在）' python3 scripts/check-ingest-flow.py
 run '版本一致性（Boot / springdoc / MyBatis-Plus jsqlparser / wrapper / Dockerfile）' python3 scripts/check-version-consistency.py

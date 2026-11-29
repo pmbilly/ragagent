@@ -8,23 +8,44 @@
 
 ## 判据
 
-  T1 请求体不得是裸字符串：`@RequestBody` 参数类型为 `String`（任意参数名）。
-     例外：签名验证类 webhook 用 `byte[]`，不进本判据。
-  T2 响应返回不得是通配/裸类型：`ResponseEntity<?>`、`ResponseEntity<Object>`、
-     控制器方法裸返回 `Object`。
-  T3 控制器方法内不得手工 `readValue` / `readTree` 解析请求体。
+  T1 请求体不得是裸字符串：`@RequestBody` 参数类型为 `String`（rawBody）。
+  T1b 请求体不得是 Jackson 树模型：`@RequestBody JsonNode/ObjectNode/ArrayNode`
+      （dynamicRequestBody）。
+  T2 响应返回不得是通配/裸/动态类型（按完整返回类型串匹配）：
+     `ResponseEntity<?>`（wildcardReturn）、`ResponseEntity<Object>`（objectReturn）、
+     裸 `Object`（bareObjectReturn）、`JsonNode/ObjectNode/ArrayNode`（treeReturn）、
+     `List<Object>`（listObjectReturn）、固定结构 `Map<String,Object>`（fixedMapReturn）。
+  T3 控制器方法（含私有 helper）内不得手工 `readValue` / `readTree` 解析请求体
+     （manualJsonParse）。
   T4 固定结构 `Map<String, Object>` 只许减（按方法计数）。
+
+## 端点与 helper 分治
+
+  * 有方法级 Mapping 注解（Get/Post/Put/Delete/Patch/RequestMapping(method=…)/
+    RequestMapping("路径")）的方法是 **httpEndpoint**，必须有可解析的 method+path；
+  * 没有方法级 Mapping 的是 **controllerHelper**，不得伪报成端点（报告分开计数，
+    基线同样分开键面，迁移时一并清理）。
+
+## 路由解析
+
+  * 类级 `@RequestMapping`（可路径数组）+ 方法级路径按 Spring 语义拼接；
+  * 方法级路径数组 `{"/a","/b"}` 与方法数组 `{GET, HEAD}` 全部展开登记；
+  * 无类级映射且方法路径以 `/` 开头即为绝对路径，不再二次拼接（修复旧实现
+    class base 重复拼接）。
 
 ## 基线
 
-`scripts/controller-contract-types.baseline.json` 是**端点级**进度表：键为
-`<相对路径>::<方法名>/<参数个数>`，值为路由、请求体类型、返回类型、违例种类、
-方法内 Map 计数。只记总数会让"删一个旧违例、新增一个新违例"静默通过。
+`scripts/controller-contract-types.baseline.json` 是**方法级**进度表：键为
+`<相对路径>::<方法名>/<参数个数>`，值为 endpoint 标志、路由、请求体类型、返回类型、
+违例种类、Map 计数。只记总数会让"删一个旧违例、新增一个新违例"静默通过。
 
 - 当前存在、基线未登记 ⇒ 红（新端点必须 typed）；
 - 基线登记、当前已消失 ⇒ 红（迁移完成要 `--write` 收紧，台账不得虚报债务）；
 - 已登记方法新增违例种类或 Map 计数上升 ⇒ 红；
 - 基线里的控制器文件已不存在 ⇒ 红。
+
+`--write` 只允许收紧：删除条目、减少违例种类、减少 Map、更新同方法路由元数据；
+出现新增键、新增违例种类、Map 上升或文件改名逃逸时拒绝写入并非零退出。
 
 判定前剥注释与字符串字面量（保留换行与长度），避免 javadoc/文案里的
 示例代码被当成违例。
@@ -51,13 +72,16 @@ ROUTE_RE = re.compile(
     r"@(?P<verb>Get|Post|Put|Delete|Patch|Request)Mapping\s*(?:\((?P<args>(?:[^()]|\([^()]*\))*)\))?",
     re.S,
 )
-CLASS_MAPPING_RE = re.compile(r"@RequestMapping\s*\(\s*(?:value\s*=\s*)?\"(?P<path>[^\"]*)\"")
+CLASS_DECL_RE = re.compile(r"(?m)^\s*(?:public\s+)?(?:final\s+|abstract\s+)*class\s+\w+")
 KEYWORDS = {"if", "else", "for", "while", "switch", "catch", "try", "return", "new",
             "record", "class", "interface", "enum", "synchronized", "do"}
 MAPPING_PATH_RE = re.compile(r"\"(?P<path>[^\"]*)\"")
 REQUEST_BODY_RE = re.compile(r"@RequestBody\b")
 MAP_RE = re.compile(r"\bMap\s*<\s*String\s*,\s*Object\s*>")
 MANUAL_PARSE_RE = re.compile(r"\.(?:readValue|readTree)\s*\(")
+TREE_TYPES = {"JsonNode", "ObjectNode", "ArrayNode"}
+REQUEST_METHOD_RE = re.compile(r"RequestMethod\.([A-Z]+)")
+VERBS = {"Get": "GET", "Post": "POST", "Put": "PUT", "Delete": "DELETE", "Patch": "PATCH"}
 
 
 def _blank(text, mask_strings=True):
@@ -161,45 +185,92 @@ def _line_of(text, index):
     return text.count("\n", 0, index) + 1
 
 
-def _route_in(segment):
-    """在"上一方法结束 → 本方法开始"的片段里找最后一个 Mapping 注解。"""
-    last = None
+def _mapping_paths(args):
+    """Mapping 注解参数里的全部路径字符串（单值或数组）。"""
+    return MAPPING_PATH_RE.findall(args or "")
+
+
+def _routes_in(segment, class_bases, decl_pos, seg_offset=0):
+    """方法级 Mapping → [(verb, full_path)]；类级注解（decl_pos 之前）不参与。
+
+    segment 是全文 [seg_offset, …) 的切片，注解位置需加回 seg_offset 再与
+    类声明绝对位置比较。
+    """
+    routes = []
     for m in ROUTE_RE.finditer(segment):
-        last = m
-    if last is None:
-        return None
-    verb = last.group("verb")
-    args = last.group("args") or ""
-    pm = MAPPING_PATH_RE.search(args)
-    path = pm.group("path") if pm else ""
-    if verb == "Request":
-        return None
-    return verb.upper(), path
+        if seg_offset + m.start() < decl_pos:
+            continue  # 类级注解
+        verb_group = m.group("verb")
+        args = m.group("args") or ""
+        paths = _mapping_paths(args)
+        if verb_group == "Request":
+            verbs = sorted(set(REQUEST_METHOD_RE.findall(args)))
+            if not verbs:
+                verbs = ["REQ"]
+        else:
+            verbs = [VERBS[verb_group]]
+        for p in (paths or [""]):
+            for verb in verbs:
+                full = p if not class_bases else f"{class_bases[0]}{p}"
+                full = re.sub(r"//+", "/", full) or "/"
+                routes.append((verb, full))
+    return routes
 
 
 def _wp_of(rel):
-    if "/auth/" in rel:
+    """工作包映射（REST 三组 API 实施方案 WP3~WP8 的域划分）。"""
+    pkg = rel.split("com/ragagent/", 1)[-1]
+    if pkg.startswith(("auth/", "model/", "storage/", "vectorstore/", "websearch/",
+                       "initialization/", "customer/", "audit/", "config/")):
         return "WP3"
-    if "/wiki/" in rel or "/datasource/" in rel:
+    if pkg.startswith("knowledge/") and not pkg.startswith("knowledge/wiki/"):
         return "WP4"
-    if "/initialization/" in rel or "/model/" in rel:
+    if pkg.startswith(("knowledge/wiki/", "datasource/")):
         return "WP5"
-    if "/channel/" in rel:
+    if pkg.startswith(("mcp/", "agentmanagement/", "memory/", "favorite/")):
         return "WP6"
-    if "/session/" in rel:
+    if pkg.startswith("channel/"):
         return "WP7"
+    if pkg.startswith("session/"):
+        return "WP8"
     return "WP2"
 
 
-def scan_file(path):
-    rel = str(path.relative_to(ROOT))
+def _kinds_of(ret, req_type, body):
+    kinds = []
+    if req_type == "String":
+        kinds.append("rawBody")
+    if req_type in TREE_TYPES:
+        kinds.append("dynamicRequestBody")
+    if "ResponseEntity<?>" in ret:
+        kinds.append("wildcardReturn")
+    if "ResponseEntity<Object>" in ret:
+        kinds.append("objectReturn")
+    if ret == "Object":
+        kinds.append("bareObjectReturn")
+    if any(t in ret for t in TREE_TYPES):
+        kinds.append("treeReturn")
+    if "List<Object>" in ret:
+        kinds.append("listObjectReturn")
+    if re.search(r"(?:ResponseEntity<)?Map<String,Object>>?", ret):
+        kinds.append("fixedMapReturn")
+    if MANUAL_PARSE_RE.search(body):
+        kinds.append("manualJsonParse")
+    return sorted(kinds)
+
+
+def scan_file(path, root=ROOT):
+    rel = str(path.relative_to(root))
     raw = path.read_text(encoding="utf-8")
     blanked = _blank(raw)
     route_src = _blank(raw, mask_strings=False)
-    class_base = ""
-    cm = CLASS_MAPPING_RE.search(route_src)
-    if cm:
-        class_base = cm.group("path").rstrip("/")
+    decl = CLASS_DECL_RE.search(route_src)
+    decl_pos = decl.start() if decl else 0
+    class_bases = []
+    for cm in ROUTE_RE.finditer(route_src[:decl_pos]):
+        if cm.group("verb") == "Request":
+            class_bases = _mapping_paths(cm.group("args")) or [""]
+            break
     entries = {}
     prev_end = 0
     for m in METHOD_RE.finditer(blanked):
@@ -212,35 +283,28 @@ def scan_file(path):
         body_end = _brace_end(blanked, m.end() - 1)
         body = blanked[m.end() - 1:body_end]
         req_type = _request_body_type(params)
-        kinds = []
-        if req_type == "String":
-            kinds.append("rawBody")
-        if "ResponseEntity<?>" in ret:
-            kinds.append("wildcardReturn")
-        if re.fullmatch(r"ResponseEntity<Object>", ret):
-            kinds.append("objectReturn")
-        if ret == "Object":
-            kinds.append("bareObjectReturn")
-        if re.fullmatch(r"(?:ResponseEntity<)Map<String,Object>>?", ret):
-            kinds.append("fixedMapReturn")
-        if MANUAL_PARSE_RE.search(body):
-            kinds.append("manualJsonParse")
-        # 台账口径含声明（Map 作为返回/参数也是固定结构），与 body 一起计数
+        kinds = _kinds_of(ret, req_type, body)
         maps = len(MAP_RE.findall(blanked[m.start():body_end]))
+        routes = _routes_in(route_src[prev_end:m.start()], class_bases, decl_pos,
+                            seg_offset=prev_end)
+        is_endpoint = bool(routes)
         if not kinds and maps == 0:
             prev_end = body_end
             continue
-        route = _route_in(route_src[prev_end:m.start()])
-        route_text = f"{route[0]} {class_base}{route[1]}" if route else None
+        if routes:
+            route_text = " | ".join(f"{v} {p}" for v, p in routes)
+        else:
+            route_text = None
         key = f"{rel}::{name}/{arity}"
         if key in entries:
             # 同名同参数个数的重载：用行号区分，避免静默覆盖
             key = f"{rel}::{name}/{arity}@{_line_of(blanked, m.start())}"
         entries[key] = {
+            "endpoint": is_endpoint,
             "route": route_text,
             "requestBody": req_type,
             "returnType": ret,
-            "kinds": sorted(kinds),
+            "kinds": kinds,
             "maps": maps,
             "wp": _wp_of(rel),
         }
@@ -248,12 +312,18 @@ def scan_file(path):
     return rel, entries
 
 
-def scan():
+def scan(roots=None):
+    """扫描控制器；roots 为空时扫仓库全部 main 源根（rel 相对仓库根），
+    否则按给定目录扫描（rel 相对该目录，供自测夹具使用）。"""
     entries = {}
     files = set()
-    for _srcset, _module, directory in _sr.java_roots(("main",)):
-        for p in sorted(pathlib.Path(directory).rglob("*Controller.java")):
-            rel, found = scan_file(p)
+    if roots is None:
+        dirs = [(ROOT, pathlib.Path(d)) for _s, _m, d in _sr.java_roots(("main",))]
+    else:
+        dirs = [(pathlib.Path(r), pathlib.Path(r)) for r in roots]
+    for base, directory in dirs:
+        for p in sorted(directory.rglob("*Controller.java")):
+            rel, found = scan_file(p, root=base)
             if found:
                 files.add(rel)
                 entries.update(found)
@@ -269,64 +339,96 @@ def load_baseline():
 def report(entries):
     by_wp = {}
     for e in entries.values():
-        wp = e["wp"]
-        row = by_wp.setdefault(wp, {"endpoints": 0, "rawBody": 0, "wildcard": 0, "object": 0,
-                                    "bare": 0, "map": 0, "manual": 0})
-        row["endpoints"] += 1
+        row = by_wp.setdefault(e["wp"], {"endpoints": 0, "helpers": 0, "rawBody": 0,
+                                         "dynamicBody": 0, "wildcard": 0, "object": 0,
+                                         "bare": 0, "tree": 0, "listObj": 0,
+                                         "map": 0, "manual": 0})
+        if e.get("endpoint"):
+            row["endpoints"] += 1
+        else:
+            row["helpers"] += 1
         kinds = e["kinds"]
         row["rawBody"] += "rawBody" in kinds
+        row["dynamicBody"] += "dynamicRequestBody" in kinds
         row["wildcard"] += "wildcardReturn" in kinds
         row["object"] += "objectReturn" in kinds
         row["bare"] += "bareObjectReturn" in kinds
+        row["tree"] += "treeReturn" in kinds
+        row["listObj"] += "listObjectReturn" in kinds
         row["manual"] += "manualJsonParse" in kinds
         row["map"] += e["maps"]
-    print("端点级剩余量（按工作包）：")
+    print("方法级剩余量（按工作包；HTTP 端点与私有 helper 分列）：")
     for wp in sorted(by_wp):
         r = by_wp[wp]
-        print(f"  {wp}: 端点 {r['endpoints']} · rawBody {r['rawBody']} · "
-              f"ResponseEntity<?> {r['wildcard']} · ResponseEntity<Object> {r['object']} · "
-              f"裸 Object {r['bare']} · Map 用法 {r['map']} · 手工解析 {r['manual']}")
-    total = {
-        "endpoints": sum(r["endpoints"] for r in by_wp.values()),
-        "rawBody": sum(r["rawBody"] for r in by_wp.values()),
-        "wildcard": sum(r["wildcard"] for r in by_wp.values()),
-        "object": sum(r["object"] for r in by_wp.values()),
-        "bare": sum(r["bare"] for r in by_wp.values()),
-        "map": sum(r["map"] for r in by_wp.values()),
-        "manual": sum(r["manual"] for r in by_wp.values()),
-    }
-    print(f"  合计: 端点 {total['endpoints']} · rawBody {total['rawBody']} · "
-          f"ResponseEntity<?> {total['wildcard']} · ResponseEntity<Object> {total['object']} · "
-          f"裸 Object {total['bare']} · Map 用法 {total['map']} · 手工解析 {total['manual']}")
+        print(f"  {wp}: 端点 {r['endpoints']} · helper {r['helpers']} · rawBody {r['rawBody']} · "
+              f"动态请求体 {r['dynamicBody']} · ResponseEntity<?> {r['wildcard']} · "
+              f"ResponseEntity<Object> {r['object']} · 裸 Object {r['bare']} · "
+              f"树模型返回 {r['tree']} · List<Object> {r['listObj']} · "
+              f"Map 用法 {r['map']} · 手工解析 {r['manual']}")
+    total = {k: sum(r[k] for r in by_wp.values())
+             for k in next(iter(by_wp.values()))} if by_wp else {}
+    print(f"  合计: 端点 {total.get('endpoints', 0)} · helper {total.get('helpers', 0)} · "
+          f"rawBody {total.get('rawBody', 0)} · 动态请求体 {total.get('dynamicBody', 0)} · "
+          f"ResponseEntity<?> {total.get('wildcard', 0)} · ResponseEntity<Object> {total.get('object', 0)} · "
+          f"裸 Object {total.get('bare', 0)} · 树模型返回 {total.get('tree', 0)} · "
+          f"List<Object> {total.get('listObj', 0)} · Map 用法 {total.get('map', 0)} · "
+          f"手工解析 {total.get('manual', 0)}")
+
+
+def _write_allowed(old, current, old_files, files):
+    """收紧校验：只许删条目/减种类/减 Map/更新路由元数据。返回 (ok, 理由列表)。"""
+    reasons = []
+    for key in sorted(set(current) - set(old)):
+        e = current[key]
+        reasons.append(
+            f"拒绝写入：新增条目 {key}（{', '.join(e['kinds']) or 'Map 用法'}）；"
+            "新违例必须改代码消除，不得入台账")
+    for key in sorted(set(current) & set(old)):
+        now, before = current[key], old[key]
+        added = sorted(set(now["kinds"]) - set(before["kinds"]))
+        if added:
+            reasons.append(f"拒绝写入：{key} 新增违例种类 {', '.join(added)}")
+        if now["maps"] > before["maps"]:
+            reasons.append(f"拒绝写入：{key} 固定 Map 用法上升 {before['maps']} → {now['maps']}")
+    for f in sorted(files - old_files):
+        reasons.append(f"拒绝写入：新控制器文件 {f} 携带违例逃逸")
+    return not reasons, reasons
 
 
 def main():
     current, files = scan()
     baseline = load_baseline()
     old = baseline.get("entries", {})
-    problems = []
+    old_files = {k.split("::", 1)[0] for k in old}
 
     if "--write" in sys.argv[1:]:
+        ok, reasons = _write_allowed(old, current, old_files, files)
+        if not ok:
+            for r in reasons:
+                print("✗ " + r)
+            return 1
         payload = {
-            "note": "端点级台账：键 <文件>::<方法>/<参数个数>；--write 只允许收紧（迁移完成即删条目）。",
+            "note": "v2 方法级台账：键 <文件>::<方法>/<参数个数>；endpoint 区分 HTTP 端点与 "
+                    "controllerHelper；--write 只允许收紧（删条目/减种类/减 Map/更新路由元数据）。",
             "entries": dict(sorted(current.items())),
         }
-        BASELINE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"✓ 基线已写入：{len(current)} 个端点条目 / {len(files)} 个控制器")
+        BASELINE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                            encoding="utf-8")
+        print(f"✓ 基线已写入：{len(current)} 个条目 / {len(files)} 个控制器")
         return 0
 
     if "--report" in sys.argv[1:]:
         report(current)
         return 0
 
-    old_files = {k.split("::", 1)[0] for k in old}
+    problems = []
     for f in sorted(old_files - files):
         problems.append(f"基线文件已不存在：{f}（--write 收紧）")
-
     for key in sorted(set(current) - set(old)):
         e = current[key]
+        kind = "HTTP 端点" if e.get("endpoint") else "controllerHelper"
         problems.append(
-            f"新增未登记违例 {key}：{', '.join(e['kinds']) or 'Map 用法'} · "
+            f"新增未登记违例（{kind}） {key}：{', '.join(e['kinds']) or 'Map 用法'} · "
             f"{e['route'] or '无路由'} · 返回 {e['returnType']}")
     for key in sorted(set(old) - set(current)):
         problems.append(f"基线条目已消失 {key}：迁移完成请 --write 收紧台账")
@@ -338,17 +440,26 @@ def main():
         if now["maps"] > before["maps"]:
             problems.append(f"{key} 固定 Map 用法上升：{before['maps']} → {now['maps']}")
 
+    endpoints = sum(1 for e in current.values() if e.get("endpoint"))
+    helpers = len(current) - endpoints
     counts = {
         "rawBody": sum("rawBody" in e["kinds"] for e in current.values()),
-        "wildcard": sum("wildcardReturn" in e["kinds"] for e in current.values()),
-        "object": sum("objectReturn" in e["kinds"] for e in current.values()),
-        "bare": sum("bareObjectReturn" in e["kinds"] for e in current.values()),
-        "map": sum(e["maps"] for e in current.values()),
-        "manual": sum("manualJsonParse" in e["kinds"] for e in current.values()),
+        "dynamicRequestBody": sum("dynamicRequestBody" in e["kinds"] for e in current.values()),
+        "wildcardReturn": sum("wildcardReturn" in e["kinds"] for e in current.values()),
+        "objectReturn": sum("objectReturn" in e["kinds"] for e in current.values()),
+        "bareObjectReturn": sum("bareObjectReturn" in e["kinds"] for e in current.values()),
+        "treeReturn": sum("treeReturn" in e["kinds"] for e in current.values()),
+        "listObjectReturn": sum("listObjectReturn" in e["kinds"] for e in current.values()),
+        "fixedMapReturn": sum("fixedMapReturn" in e["kinds"] for e in current.values()),
+        "manualJsonParse": sum("manualJsonParse" in e["kinds"] for e in current.values()),
+        "maps": sum(e["maps"] for e in current.values()),
     }
-    print(f"控制器类型面：{len(current)} 个端点仍有违例 · rawBody {counts['rawBody']} · "
-          f"ResponseEntity<?> {counts['wildcard']} · ResponseEntity<Object> {counts['object']} · "
-          f"裸 Object {counts['bare']} · Map 用法 {counts['map']} · 手工解析 {counts['manual']}")
+    print(f"控制器类型面：HTTP 端点 {endpoints} · helper {helpers} · rawBody {counts['rawBody']} · "
+          f"动态请求体 {counts['dynamicRequestBody']} · ResponseEntity<?> {counts['wildcardReturn']} · "
+          f"ResponseEntity<Object> {counts['objectReturn']} · 裸 Object {counts['bareObjectReturn']} · "
+          f"树模型返回 {counts['treeReturn']} · List<Object> {counts['listObjectReturn']} · "
+          f"固定 Map 返回 {counts['fixedMapReturn']} · Map 用法 {counts['maps']} · "
+          f"手工解析 {counts['manualJsonParse']}")
 
     if problems:
         print("\n✗ 守卫失败：")
