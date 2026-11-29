@@ -1,6 +1,5 @@
 package com.ragagent.auth.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.assembler.AuthAssembler;
@@ -249,8 +248,7 @@ public class TenantAPIPrincipalController {
                     .withDetails(JsonBodyErrors.EMPTY_BODY));
         }
         try {
-            JsonNode node = MAPPER.readTree(rawBody);
-            return MAPPER.treeToValue(node, APIPrincipalConfigRequest.class);
+            return MAPPER.readValue(rawBody, APIPrincipalConfigRequest.class);
         } catch (Exception e) {
             throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
                     .withDetails(e.getMessage()));
@@ -263,8 +261,7 @@ public class TenantAPIPrincipalController {
                     .withDetails(JsonBodyErrors.EMPTY_BODY));
         }
         try {
-            JsonNode node = MAPPER.readTree(rawBody);
-            return MAPPER.treeToValue(node, APIPrincipalTestTokenRequest.class);
+            return MAPPER.readValue(rawBody, APIPrincipalTestTokenRequest.class);
         } catch (Exception e) {
             throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
                     .withDetails(e.getMessage()));
