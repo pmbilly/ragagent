@@ -1,0 +1,616 @@
+package com.ragagent.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
+import com.ragagent.config.MybatisPlusConfig;
+import com.ragagent.config.TenantDataSourceWiring;
+import com.ragagent.framework.persistence.TenantSystemScope;
+import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.mapper.KnowledgeTagMapper;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration;
+import org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * 真实 PostgreSQL 租户隔离测试（部署同款镜像 + 完整迁移 + 真实数据源链路）。
+ *
+ * <p><b>主测试组合</b>：tenant-line {@code off} + Guard {@code enforce} + 软删 Guard
+ * {@code enforce}——证明「手写租户条件 + Guard + RLS」三层在无 SQL 改写时已自足。
+ * tenant-line {@code auto}（application.yml 出厂缺省）由
+ * {@code PostgresTenantLineAutoIT} 单独覆盖。</p>
+ *
+ * <p><b>链路</b>：应用上下文经 {@code TenantDataSourceWiring} 装配
+ * Hikari + {@code TenantAwareDataSource}（借出绑定 {@code app.tenant_id}、归还清理），
+ * 启动期自动执行 ragagent_app 的 NOSUPERUSER/NOBYPASSRLS/非表属主断言。
+ * 管理员账号仅用于迁移与播种（对应生产 DB_OWNER_USER 语义），隔离断言一律走
+ * ragagent_app（或 ragagent_tool）。</p>
+ *
+ * <p><b>跳过语义</b>：{@code RAGAGENT_PG_IT=true} 才执行；未设时 JUnit 记为 skipped
+ * （原因可见）——绝不把缺 Docker 静默算进「通过」。</p>
+ */
+@SpringBootTest(classes = PostgresTenantIsolationIT.ItConfig.class,
+        webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@EnabledIfEnvironmentVariable(named = "RAGAGENT_PG_IT", matches = "true")
+class PostgresTenantIsolationIT {
+
+    @Configuration
+    @ImportAutoConfiguration({DataSourceAutoConfiguration.class,
+            DataSourceTransactionManagerAutoConfiguration.class,
+            TransactionAutoConfiguration.class,
+            MybatisPlusAutoConfiguration.class})
+    @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class})
+    @MapperScan("com.ragagent.knowledge.mapper")
+    static class ItConfig {
+    }
+
+    @Autowired
+    private DataSource dataSource;
+    @Autowired
+    private KnowledgeTagMapper tagMapper;
+    @Autowired
+    private PlatformTransactionManager txManager;
+
+    private JdbcTemplate appJdbc;
+    private JdbcTemplate adminJdbc;
+
+    /** 租户 id 分配器：tenants.id 是 integer；每个用例独占 id，套件内互不依赖顺序。 */
+    private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9200);
+
+    private int tenantA;
+    private int tenantB;
+
+    @DynamicPropertySource
+    static void datasourceProperties(DynamicPropertyRegistry registry) {
+        var pg = PostgresTenantIsolationInfra.start();
+        registry.add("spring.datasource.url", () -> PostgresTenantIsolationInfra.appJdbcUrl(pg));
+        registry.add("spring.datasource.username", () -> PostgresTenantIsolationInfra.APP_USER);
+        registry.add("spring.datasource.password", () -> PostgresTenantIsolationInfra.APP_PASSWORD);
+        registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
+        // 单连接池：A→B→无上下文的复用断言必须拿到同一物理连接才有意义
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> "1");
+        registry.add("spring.datasource.hikari.minimum-idle", () -> "1");
+        registry.add("spring.flyway.enabled", () -> "false");
+        // 主测试组合：无 SQL 改写，靠手写谓词 + Guard + RLS
+        registry.add("ragagent.persistence.tenant-line", () -> "off");
+        registry.add("ragagent.persistence.tenant-filter-guard", () -> "enforce");
+        registry.add("ragagent.persistence.soft-delete-guard", () -> "enforce");
+    }
+
+    @BeforeAll
+    static void startInfra() {
+        PostgresTenantIsolationInfra.start();
+    }
+
+    @BeforeEach
+    void allocateTenants() {
+        appJdbc = new JdbcTemplate(dataSource);
+        var pg = PostgresTenantIsolationInfra.start();
+        adminJdbc = new JdbcTemplate(new DriverManagerDataSource(
+                pg.getJdbcUrl(), PostgresTenantIsolationInfra.ADMIN_USER,
+                PostgresTenantIsolationInfra.ADMIN_PASSWORD));
+        tenantA = TENANT_SEQ.incrementAndGet();
+        tenantB = TENANT_SEQ.incrementAndGet();
+        seedTenant(tenantA);
+        seedTenant(tenantB);
+    }
+
+    @AfterEach
+    void clearContext() {
+        TenantContext.clear();
+    }
+
+    // ── 播种（管理员账号 = 生产 DB_OWNER_USER 语义；断言不走这些连接） ──
+
+    private void seedTenant(int tenantId) {
+        adminJdbc.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantId,
+                "it-tenant-" + tenantId);
+    }
+
+    private void seedTag(int tenantId, String tagId, String kbId, String name) {
+        adminJdbc.update("""
+                INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
+                VALUES (?, ?, ?, ?, 0)
+                """, tagId, tenantId, kbId, name);
+    }
+
+    private void seedKnowledge(int tenantId, String knowledgeId, String kbId, String title) {
+        adminJdbc.update("""
+                INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source)
+                VALUES (?, ?, ?, 'text', ?, 'it://seed')
+                """, knowledgeId, tenantId, kbId, title);
+    }
+
+    private void seedChunkWithTag(int tenantId, String chunkId, String kbId, String knowledgeId,
+                                  String tagId) {
+        adminJdbc.update("""
+                INSERT INTO chunks (id, tenant_id, knowledge_base_id, knowledge_id, content,
+                                    chunk_index, start_at, end_at, tag_id)
+                VALUES (?, ?, ?, ?, 'seed-content', 0, 0, 1, ?)
+                """, chunkId, tenantId, kbId, knowledgeId, tagId);
+    }
+
+    private void asTenant(long tenantId, Runnable body) {
+        TenantContext.set(tenantId, null, null, false, null, false);
+        try {
+            body.run();
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
+    private String currentSetting() {
+        try (Connection connection = dataSource.getConnection();
+             var st = connection.createStatement();
+             ResultSet rs = st.executeQuery("SELECT current_setting('app.tenant_id', true)")) {
+            rs.next();
+            return rs.getString(1);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // ── 1. 运行角色与连接链路 ────────────────────────────────────────────
+
+    @Test
+    @DisplayName("运行角色 ragagent_app：NOSUPERUSER/NOBYPASSRLS/非 public 表属主（启动断言之外的显式固化）")
+    void runtimeRoleIsNonPrivileged() {
+        try (Connection connection = dataSource.getConnection();
+             var st = connection.createStatement()) {
+            try (ResultSet rs = st.executeQuery(
+                    "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")) {
+                assertThat(rs.next()).isTrue();
+                assertThat(rs.getBoolean(1)).as("rolsuper").isFalse();
+                assertThat(rs.getBoolean(2)).as("rolbypassrls").isFalse();
+            }
+            try (ResultSet rs = st.executeQuery("""
+                    SELECT count(*) FROM pg_class c JOIN pg_roles r ON r.oid = c.relowner
+                    WHERE r.rolname = current_user
+                      AND c.relnamespace = 'public'::regnamespace
+                      AND c.relkind IN ('r', 'p') AND c.relname <> 'flyway_schema_history'
+                    """)) {
+                assertThat(rs.next()).isTrue();
+                assertThat(rs.getLong(1)).as("app 角色名下 public 表数").isZero();
+            }
+            assertThat(st.executeQuery("SELECT current_user").next()).isTrue();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Test
+    @DisplayName("连接按 A→B→无上下文 复用，池内无租户上下文残留")
+    void connectionReuseLeavesNoTenantResidue() {
+        asTenant(tenantA, () -> assertThat(currentSetting()).isEqualTo(String.valueOf(tenantA)));
+        asTenant(tenantB, () -> assertThat(currentSetting()).isEqualTo(String.valueOf(tenantB)));
+        // 无上下文借出：NORMAL 空串语义——普通租户表得到空集合，而非上一次租户的数据
+        assertThat(currentSetting()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("事务提交/回滚后上下文均被清理；事务内为 local 设置")
+    void transactionCommitAndRollbackClearContext() {
+        TransactionTemplate template = new TransactionTemplate(txManager);
+        // 提交路径
+        asTenant(tenantA, () -> template.executeWithoutResult(status ->
+                assertThat(currentSetting()).isEqualTo(String.valueOf(tenantA))));
+        assertThat(currentSetting()).as("提交后残留").isEmpty();
+        // 回滚路径
+        asTenant(tenantB, () -> template.executeWithoutResult(status -> {
+            assertThat(currentSetting()).isEqualTo(String.valueOf(tenantB));
+            status.setRollbackOnly();
+        }));
+        assertThat(currentSetting()).as("回滚后残留").isEmpty();
+    }
+
+    // ── 2. 同租户读写（真实链路经 mapper） ───────────────────────────────
+
+    @Test
+    @DisplayName("同租户 CRUD 经 mapper 正常工作（insert→read→update→delete）")
+    void sameTenantCrudViaMapperWorks() {
+        String tagId = "it-tag-a-" + tenantA;
+        String kbId = "it-kb-a-" + tenantA;
+        asTenant((long) tenantA, () -> {
+            KnowledgeTag tag = newTag(tagId, (long) tenantA, kbId, "A标签");
+            assertThat(tagMapper.insertTagPg(tag)).isEqualTo(1);
+            KnowledgeTag loaded = tagMapper.selectByTenantAndId(tenantA, tagId);
+            assertThat(loaded).isNotNull();
+            assertThat(loaded.getName()).isEqualTo("A标签");
+            assertThat(loaded.getSeqId()).as("PG 侧 seq 由列默认序列分配").isPositive();
+
+            loaded.setName("A标签-改");
+            assertThat(tagMapper.updateTag(loaded)).isEqualTo(1);
+            assertThat(tagMapper.selectByTenantAndId(tenantA, tagId).getName()).isEqualTo("A标签-改");
+
+            assertThat(tagMapper.deleteByTenantAndId(tenantA, tagId)).isEqualTo(1);
+            assertThat(tagMapper.selectByTenantAndId(tenantA, tagId)).isNull();
+        });
+    }
+
+    // ── 3. 跨租户读取/写入 ───────────────────────────────────────────────
+
+    @Test
+    @DisplayName("跨租户 SELECT 不可见（按 id/名称/列表均过滤）")
+    void crossTenantReadIsInvisible() {
+        String aTag = "it-tag-a-" + tenantA;
+        String bTag = "it-tag-b-" + tenantB;
+        String kbA = "it-kb-a-" + tenantA;
+        String kbB = "it-kb-b-" + tenantB;
+        seedTag(tenantA, aTag, kbA, "A的标签");
+        seedTag(tenantB, bTag, kbB, "B的标签");
+
+        asTenant((long) tenantA, () -> {
+            assertThat(tagMapper.selectByTenantAndId(tenantA, bTag)).isNull();
+            assertThat(tagMapper.selectByTenantAndId(tenantA, aTag)).isNotNull();
+            assertThat(tagMapper.countByKB(tenantA, kbB, null)).isZero();
+            assertThat(tagMapper.listByKBKeyword(tenantA, kbA, "B的标签", 10, 0)).isEmpty();
+        });
+    }
+
+    @Test
+    @DisplayName("跨租户 UPDATE/DELETE 无效果（RLS USING 过滤，0 行受影响）")
+    void crossTenantWriteHasNoEffect() {
+        String aTag = "it-tag-a-" + tenantA;
+        String bTag = "it-tag-b-" + tenantB;
+        String kbA = "it-kb-a-" + tenantA;
+        String kbB = "it-kb-b-" + tenantB;
+        seedTag(tenantA, aTag, kbA, "A的标签");
+        seedTag(tenantB, bTag, kbB, "B的标签");
+
+        asTenant((long) tenantA, () -> {
+            KnowledgeTag bRow = newTag(bTag, (long) tenantB, kbB, "B的标签");
+            bRow.setName("被A改");
+            assertThat(tagMapper.updateTag(bRow)).as("跨租户 UPDATE").isZero();
+            assertThat(tagMapper.deleteByTenantAndId(tenantB, bTag)).as("跨租户 DELETE").isZero();
+            assertThat(tagMapper.deleteUnusedTags(tenantB, kbB)).as("跨租户清理").isZero();
+        });
+        assertThat(adminJdbc.queryForObject(
+                "SELECT name FROM knowledge_tags WHERE id = ?", String.class, bTag))
+                .as("B 的标签未被改动").isEqualTo("B的标签");
+    }
+
+    @Test
+    @DisplayName("跨租户 INSERT 与关系行属主不匹配被 WITH CHECK 拒绝")
+    void crossTenantInsertAndRelationOwnershipRejected() {
+        String aKnowledge = "it-k-a-" + tenantA;
+        String aTag = "it-tag-a-" + tenantA;
+        String kbA = "it-kb-a-" + tenantA;
+        seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
+        seedTag(tenantA, aTag, kbA, "A的标签");
+
+        asTenant((long) tenantA, () -> {
+            KnowledgeTag foreign = newTag("it-tag-x-" + tenantA, (long) tenantB, kbA, "伪属主");
+            assertThatThrownBy(() -> tagMapper.insertTagPg(foreign))
+                    .as("tenant_id=B 而上下文=A 的 INSERT")
+                    .hasMessageContaining("row-level security");
+            assertThatThrownBy(() -> tagMapper.insertRelation(aKnowledge, aTag, tenantB))
+                    .as("关系行属主与父级不一致的 INSERT")
+                    .hasMessageContaining("row-level security");
+            assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1);
+        });
+        assertThat(adminJdbc.queryForObject(
+                "SELECT count(*) FROM knowledge_tags WHERE id LIKE 'it-tag-x-%'", Long.class))
+                .as("伪属主行未落库").isZero();
+        assertThat(adminJdbc.queryForObject(
+                "SELECT tenant_id FROM knowledge_tag_relations WHERE knowledge_id = ?",
+                Integer.class, aKnowledge)).as("关系行复制父级属主").isEqualTo(tenantA);
+    }
+
+    // ── 4. 防护分层：缺谓词/缺上下文 ─────────────────────────────────────
+
+    @Test
+    @DisplayName("Guard enforce：无 tenant_id 谓词的 SELECT 直接拒绝（宁可红不放行）")
+    void missingTenantPredicateSelectRejectedByGuard() {
+        String aKnowledge = "it-k-a-" + tenantA;
+        String aTag = "it-tag-a-" + tenantA;
+        String kbA = "it-kb-a-" + tenantA;
+        seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
+        seedTag(tenantA, aTag, kbA, "A的标签");
+
+        asTenant((long) tenantA, () -> {
+            // knowledge_tag_relations 属分类的 authoritativeParent 面（probeRegistry=false）：
+            // 无谓词 SELECT 过本守卫，由 RLS 兜底——只见 A 自己的关系行
+            assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1);
+            assertThat(tagMapper.selectTagsWithKnowledgeId(List.of(aKnowledge)))
+                    .extracting(KnowledgeTag::getId).containsExactly(aTag);
+            // 声称带租户参数但 SQL 不使用的语句（tenantId 形参被忽略）——off+enforce 下拒绝：
+            // 表在分类里 probeRegistry=true，产线靠 tenant-line auto 改写兜住
+            assertThatThrownBy(() -> tagMapper.selectByTenantAndIds(tenantA, List.of(aTag)))
+                    .as("selectByTenantAndIds：tenantId 参数未进 SQL")
+                    .hasStackTraceContaining("未带 tenant_id 谓词");
+            assertThatThrownBy(() -> tagMapper.selectByTenantAndSeqId(tenantA, 1L))
+                    .as("selectByTenantAndSeqId：tenantId 参数未进 SQL")
+                    .hasStackTraceContaining("未带 tenant_id 谓词");
+            assertThatThrownBy(() -> tagMapper.selectByTenantKbAndName(tenantA, kbA, "A的标签"))
+                    .as("selectByTenantKbAndName：tenantId 参数未进 SQL")
+                    .hasStackTraceContaining("未带 tenant_id 谓词");
+            assertThatThrownBy(() -> tagMapper.listByKB(tenantA, kbA, 10, 0))
+                    .as("listByKB：tenantId 参数未进 SQL")
+                    .hasStackTraceContaining("未带 tenant_id 谓词");
+            assertThat(tagMapper.maxSeqId()).as("白名单内无谓词语句可执行").isGreaterThanOrEqualTo(0);
+        });
+    }
+
+    @Test
+    @DisplayName("缺少租户上下文：带谓词与不带谓词的读取均为空（不暴露租户数据）")
+    void missingContextReadsExposeNothing() {
+        String aTag = "it-tag-a-" + tenantA;
+        String kbA = "it-kb-a-" + tenantA;
+        seedTag(tenantA, aTag, kbA, "A的标签");
+
+        // 无 TenantContext（NORMAL 空串 → ragagent_tenant_id() NULL → RLS 全过滤）
+        assertThat(tagMapper.selectByTenantAndId(tenantA, aTag)).isNull();
+        assertThat(tagMapper.countByKB(tenantA, kbA, null)).isZero();
+        // 不带谓词的裸 SELECT 走 JDBC 通道（守卫只管 MyBatis），RLS 兜底同样为空
+        assertThat(appJdbc.queryForObject("SELECT count(*) FROM knowledge_tags", Long.class))
+                .isZero();
+        assertThat(appJdbc.queryForObject(
+                "SELECT count(*) FROM knowledge_tags WHERE id = ?", Long.class, aTag)).isZero();
+    }
+
+    // ── 5. 引用统计不混租户 ──────────────────────────────────────────────
+
+    @Test
+    @DisplayName("引用统计按租户隔离：A/B 同形数据互不可见，批量含缺失与跨租户 id")
+    void referenceCountsIsolatedPerTenant() {
+        String kbA = "it-kb-a-" + tenantA;
+        String kbB = "it-kb-b-" + tenantB;
+        String aKnowledge = "it-k-a-" + tenantA;
+        String bKnowledge = "it-k-b-" + tenantB;
+        String aTag = "it-tag-a-" + tenantA;
+        String bTag = "it-tag-b-" + tenantB;
+        seedTag(tenantA, aTag, kbA, "A的标签");
+        seedTag(tenantB, bTag, kbB, "B的标签");
+        seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
+        seedKnowledge(tenantB, bKnowledge, kbB, "B的知识");
+        asTenant((long) tenantA, () -> assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1));
+        asTenant((long) tenantB, () -> assertThat(tagMapper.insertRelation(bKnowledge, bTag, tenantB)).isEqualTo(1));
+        seedChunkWithTag(tenantA, "it-c-a-" + tenantA, kbA, aKnowledge, aTag);
+        seedChunkWithTag(tenantB, "it-c-b-" + tenantB, kbB, bKnowledge, bTag);
+
+        asTenant((long) tenantA, () -> {
+            assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, aTag)).isEqualTo(1);
+            assertThat(tagMapper.countChunkRefs(tenantA, kbA, aTag)).isEqualTo(1);
+            // 跨租户 id 在 A 上下文下不可见
+            assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, bTag)).isZero();
+            assertThat(tagMapper.countChunkRefs(tenantA, kbA, bTag)).isZero();
+            // 批量：含无引用、缺失、跨租户 id —— 只返回 A 自己有引用的行
+            List<KnowledgeTagMapper.TagCountRow> knowledgeBatch =
+                    tagMapper.batchCountKnowledgeRefs(tenantA, kbA, List.of(aTag, bTag, "it-tag-missing"));
+            assertThat(knowledgeBatch).hasSize(1);
+            assertThat(knowledgeBatch.get(0).getTagId()).isEqualTo(aTag);
+            assertThat(knowledgeBatch.get(0).getCnt()).isEqualTo(1);
+            assertThat(tagMapper.batchCountChunkRefs(tenantA, kbA, List.of(aTag, bTag))).hasSize(1);
+        });
+        asTenant((long) tenantB, () -> {
+            assertThat(tagMapper.countKnowledgeRefs(tenantB, kbB, bTag)).isEqualTo(1);
+            assertThat(tagMapper.countKnowledgeRefs(tenantB, kbB, aTag)).isZero();
+            assertThat(tagMapper.countChunkRefs(tenantB, kbB, aTag)).isZero();
+        });
+    }
+
+    @Test
+    @DisplayName("软删过滤：软删的知识/Chunk 不计入引用计数（真实 PostgreSQL 断言）")
+    void softDeletedRowsAreExcludedFromReferenceCounts() {
+        String kbA = "it-kb-a-" + tenantA;
+        String aKnowledge = "it-k-a-" + tenantA;
+        String aKnowledgeSoftDeleted = "it-k-sd-" + tenantA;
+        String aTag = "it-tag-a-" + tenantA;
+        seedTag(tenantA, aTag, kbA, "A的标签");
+        seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
+        seedKnowledge(tenantA, aKnowledgeSoftDeleted, kbA, "A的软删知识");
+        seedChunkWithTag(tenantA, "it-c-a-" + tenantA, kbA, aKnowledge, aTag);
+        seedChunkWithTag(tenantA, "it-c-sd-" + tenantA, kbA, aKnowledge, aTag);
+        asTenant((long) tenantA, () -> assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1));
+        // 一条关系挂在软删知识上；一个 chunk 打软删标记
+        asTenant((long) tenantA, () -> assertThat(
+                tagMapper.insertRelation(aKnowledgeSoftDeleted, aTag, tenantA)).isEqualTo(1));
+        adminJdbc.update("UPDATE knowledges SET deleted_at = now() WHERE id = ?", aKnowledgeSoftDeleted);
+        adminJdbc.update("UPDATE chunks SET deleted_at = now() WHERE id = ?", "it-c-sd-" + tenantA);
+
+        asTenant((long) tenantA, () -> {
+            assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, aTag))
+                    .as("软删知识的关系不计入").isEqualTo(1);
+            assertThat(tagMapper.countChunkRefs(tenantA, kbA, aTag))
+                    .as("软删 chunk 不计入").isEqualTo(1);
+            List<KnowledgeTagMapper.TagCountRow> batch =
+                    tagMapper.batchCountChunkRefs(tenantA, kbA, List.of(aTag));
+            assertThat(batch).hasSize(1);
+            assertThat(batch.get(0).getCnt()).isEqualTo(1);
+        });
+    }
+
+    @Test
+    @DisplayName("关系行只对属主租户可见（A 写入，B 读不到）")
+    void relationRowsVisibleOnlyToOwner() {
+        String aKnowledge = "it-k-a-" + tenantA;
+        String aTag = "it-tag-a-" + tenantA;
+        String kbA = "it-kb-a-" + tenantA;
+        seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
+        seedTag(tenantA, aTag, kbA, "A的标签");
+        asTenant((long) tenantA, () -> {
+            assertThat(tagMapper.insertRelation(aKnowledge, aTag, tenantA)).isEqualTo(1);
+            assertThat(appJdbc.queryForObject(
+                    "SELECT count(*) FROM knowledge_tag_relations WHERE knowledge_id = ?",
+                    Long.class, aKnowledge)).as("属主视角").isEqualTo(1);
+        });
+        asTenant((long) tenantB, () -> assertThat(appJdbc.queryForObject(
+                "SELECT count(*) FROM knowledge_tag_relations WHERE knowledge_id = ?",
+                Long.class, aKnowledge)).as("邻租户视角").isZero());
+        assertThat(appJdbc.queryForObject(
+                "SELECT count(*) FROM knowledge_tag_relations WHERE knowledge_id = ?",
+                Long.class, aKnowledge)).as("无上下文视角").isZero();
+    }
+
+    // ── 6. 主体表 / 共享目录 / system-only / 系统通道 ────────────────────
+
+    @Test
+    @DisplayName("主体表 tenants：A 只见自己；插入他租户主体被拒；系统通道全量")
+    void tenantsSubjectTablePolicy() {
+        int unclaimedTenant = TENANT_SEQ.incrementAndGet();
+        asTenant((long) tenantA, () -> {
+            List<Integer> visible = appJdbc.queryForList("SELECT id FROM tenants", Integer.class);
+            assertThat(visible).as("A 视角只含自己的主体").containsExactly(tenantA);
+
+            assertThatThrownBy(() -> appJdbc.update(
+                    "INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')",
+                    unclaimedTenant, "冒名"))
+                    .as("以 A 上下文写入他租户主体")
+                    .hasStackTraceContaining("row-level security");
+        });
+        TenantSystemScope.run("it-isolation", () -> {
+            List<Integer> visible = appJdbc.queryForList("SELECT id FROM tenants", Integer.class);
+            assertThat(visible).contains(tenantA, tenantB);
+        });
+    }
+
+    @Test
+    @DisplayName("共享目录 custom_agents：内置行全租户可见；改删内置被拒；属主写非内置放行")
+    void sharedCatalogBehavior() {
+        String builtinId = "it-agent-builtin-" + tenantA;
+        String aAgentId = "it-agent-a-" + tenantA;
+        String bAgentId = "it-agent-b-" + tenantB;
+        // custom_agents.tenant_id NOT NULL：内置行同样带属主租户，靠 is_builtin 放宽读
+        adminJdbc.update("""
+                INSERT INTO custom_agents (id, tenant_id, name, is_builtin, config) VALUES (?, ?, ?, true, '{}')
+                """, builtinId, tenantA, "内置Agent");
+        adminJdbc.update("""
+                INSERT INTO custom_agents (id, tenant_id, name, is_builtin, config) VALUES (?, ?, ?, false, '{}')
+                """, aAgentId, tenantA, "A的Agent");
+        adminJdbc.update("""
+                INSERT INTO custom_agents (id, tenant_id, name, is_builtin, config) VALUES (?, ?, ?, false, '{}')
+                """, bAgentId, tenantB, "B的Agent");
+
+        asTenant((long) tenantB, () -> {
+            List<String> visible = appJdbc.queryForList(
+                    "SELECT id FROM custom_agents ORDER BY id", String.class);
+            assertThat(visible).as("B 视角：内置行仍可见（共享目录读）")
+                    .contains(builtinId, bAgentId).doesNotContain(aAgentId);
+        });
+        asTenant((long) tenantA, () -> {
+            assertThatThrownBy(() -> appJdbc.update("""
+                    INSERT INTO custom_agents (id, tenant_id, name, is_builtin, config) VALUES (?, ?, ?, true, '{}')
+                    """, "it-agent-fake-" + tenantA, tenantA, "伪内置"))
+                    .as("租户身份写内置行").hasStackTraceContaining("row-level security");
+            assertThat(appJdbc.update(
+                    "UPDATE custom_agents SET name = '改内置' WHERE id = ?", builtinId))
+                    .as("A 上下文改内置行").isZero();
+            assertThat(appJdbc.update(
+                    "UPDATE custom_agents SET name = 'A改名' WHERE id = ?", aAgentId)).isEqualTo(1);
+        });
+        assertThat(adminJdbc.queryForObject(
+                "SELECT name FROM custom_agents WHERE id = ?", String.class, builtinId))
+                .as("内置行未被改动").isEqualTo("内置Agent");
+    }
+
+    @Test
+    @DisplayName("system-only 表（users）：租户上下文不可见，仅系统通道可达")
+    void systemOnlyTablesReachableOnlyViaSystemScope() {
+        String userId = "it-user-" + tenantA;
+        adminJdbc.update("""
+                INSERT INTO users (id, username, email, password_hash, tenant_id)
+                VALUES (?, 'it-user', ?, 'it-hash', ?)
+                """, userId, "it-user-" + tenantA + "@it.local", tenantA);
+
+        assertThat(appJdbc.queryForObject(
+                "SELECT count(*) FROM users WHERE id = ?", Long.class, userId)).isZero();
+        asTenant((long) tenantA, () -> assertThat(appJdbc.queryForObject(
+                "SELECT count(*) FROM users WHERE id = ?", Long.class, userId)).isZero());
+        TenantSystemScope.run("it-isolation", () -> assertThat(appJdbc.queryForObject(
+                "SELECT count(*) FROM users WHERE id = ?", Long.class, userId)).isEqualTo(1));
+    }
+
+    // ── 7. 工具角色（ragagent_tool）能力单独验证 ─────────────────────────
+
+    @Test
+    @DisplayName("工具角色：只读三表且受 RLS 限租户；无写权限；不享受系统通道")
+    void toolRoleCapabilities() throws Exception {
+        String aKnowledge = "it-k-a-" + tenantA;
+        String bKnowledge = "it-k-b-" + tenantB;
+        String kbA = "it-kb-a-" + tenantA;
+        String kbB = "it-kb-b-" + tenantB;
+        seedKnowledge(tenantA, aKnowledge, kbA, "A的知识");
+        seedKnowledge(tenantB, bKnowledge, kbB, "B的知识");
+
+        try (Connection connection = DriverManager.getConnection(
+                PostgresTenantIsolationInfra.start().getJdbcUrl(),
+                PostgresTenantIsolationInfra.TOOL_USER,
+                PostgresTenantIsolationInfra.TOOL_PASSWORD)) {
+            try (var st = connection.createStatement()) {
+                st.execute("SELECT set_config('app.tenant_id', '" + tenantA + "', false)");
+                try (ResultSet rs = st.executeQuery("SELECT count(*) FROM knowledges")) {
+                    rs.next();
+                    assertThat(rs.getLong(1)).as("工具角色租户视角").isEqualTo(1);
+                }
+                st.execute("SELECT set_config('app.tenant_id', '" + tenantB + "', false)");
+                try (ResultSet rs = st.executeQuery("SELECT count(*) FROM knowledges")) {
+                    rs.next();
+                    assertThat(rs.getLong(1)).isEqualTo(1);
+                }
+                // 工具角色不在 ragagent_system_scope 名单：即便设 system 哨兵也不放大
+                st.execute("SELECT set_config('app.tenant_id', 'system', false)");
+                try (ResultSet rs = st.executeQuery("SELECT count(*) FROM knowledges")) {
+                    rs.next();
+                    assertThat(rs.getLong(1)).as("工具角色无系统通道").isZero();
+                }
+            }
+            assertThatThrownBy(() -> {
+                try (var ps = connection.prepareStatement(
+                        "INSERT INTO chunks (id, tenant_id, knowledge_base_id, knowledge_id, content, "
+                                + "chunk_index, start_at, end_at) VALUES ('it-tk', ?, ?, ?, 'x', 0, 0, 1)")) {
+                    ps.setInt(1, tenantA);
+                    ps.setString(2, kbA);
+                    ps.setString(3, aKnowledge);
+                    ps.executeUpdate();
+                }
+            }).as("工具角色无写权限").hasMessageContaining("permission denied");
+        }
+        try (Connection connection = DriverManager.getConnection(
+                PostgresTenantIsolationInfra.start().getJdbcUrl(),
+                PostgresTenantIsolationInfra.TOOL_USER,
+                PostgresTenantIsolationInfra.TOOL_PASSWORD);
+             var st = connection.createStatement()) {
+            assertThatThrownBy(() -> st.executeQuery("SELECT count(*) FROM knowledge_tags"))
+                    .as("工具角色只能读三张白名单表").hasMessageContaining("permission denied");
+        }
+    }
+
+    private static KnowledgeTag newTag(String id, Long tenantId, String kbId, String name) {
+        KnowledgeTag tag = new KnowledgeTag();
+        tag.setId(id);
+        tag.setTenantId(tenantId);
+        tag.setKnowledgeBaseId(kbId);
+        tag.setName(name);
+        tag.setSortOrder(0);
+        tag.setCreatedAt(OffsetDateTime.now());
+        tag.setUpdatedAt(OffsetDateTime.now());
+        return tag;
+    }
+}

@@ -1,0 +1,204 @@
+package com.ragagent.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
+import com.ragagent.config.MybatisPlusConfig;
+import com.ragagent.config.TenantDataSourceWiring;
+import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.mapper.KnowledgeTagMapper;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+/**
+ * tenant-line {@code auto}（application.yml 出厂缺省）下的真实链路验证。
+ *
+ * <p>与主隔离测试（{@code off + enforce}）互补：auto 档 TenantLine 在 Guard 之前改写 SQL
+ * ——没有手写谓词的语句也先被注入 {@code tenant_id} 再过 Guard（这正是
+ * {@code selectTagsWithKnowledgeId} 等语句在产线可执行的原因）；缺上下文的普通查询
+ * 直接抛错不放行。两档组合合起来给出「现有默认链路」的完整证据。</p>
+ */
+@SpringBootTest(classes = PostgresTenantLineAutoIT.ItConfig.class,
+        webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@EnabledIfEnvironmentVariable(named = "RAGAGENT_PG_IT", matches = "true")
+class PostgresTenantLineAutoIT {
+
+    @Configuration
+    @ImportAutoConfiguration({DataSourceAutoConfiguration.class,
+            DataSourceTransactionManagerAutoConfiguration.class,
+            MybatisPlusAutoConfiguration.class})
+    @Import({TenantDataSourceWiring.class, MybatisPlusConfig.class})
+    @MapperScan("com.ragagent.knowledge.mapper")
+    static class ItConfig {
+    }
+
+    @Autowired
+    private DataSource dataSource;
+    @Autowired
+    private KnowledgeTagMapper tagMapper;
+
+    private static final AtomicInteger TENANT_SEQ = new AtomicInteger(9700);
+
+    private int tenantA;
+    private int tenantB;
+
+    @DynamicPropertySource
+    static void datasourceProperties(DynamicPropertyRegistry registry) {
+        var pg = PostgresTenantIsolationInfra.start();
+        registry.add("spring.datasource.url", () -> PostgresTenantIsolationInfra.appJdbcUrl(pg));
+        registry.add("spring.datasource.username", () -> PostgresTenantIsolationInfra.APP_USER);
+        registry.add("spring.datasource.password", () -> PostgresTenantIsolationInfra.APP_PASSWORD);
+        registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
+        registry.add("spring.flyway.enabled", () -> "false");
+        // 出厂缺省组合（application.yml 无 env 时）：tenant-line auto + Guard enforce
+        registry.add("ragagent.persistence.tenant-line", () -> "auto");
+        registry.add("ragagent.persistence.tenant-filter-guard", () -> "enforce");
+        registry.add("ragagent.persistence.soft-delete-guard", () -> "enforce");
+    }
+
+    @BeforeAll
+    static void startInfra() {
+        PostgresTenantIsolationInfra.start();
+    }
+
+    @AfterEach
+    void clearContext() {
+        TenantContext.clear();
+    }
+
+    @Test
+    @DisplayName("auto 档：缺租户上下文的普通查询直接抛错（不放行）")
+    void missingContextNormalQueryThrows() {
+        tenantA = TENANT_SEQ.incrementAndGet();
+        String tenantAId = "it-auto-tag-a-" + tenantA;
+        var admin = adminJdbc();
+        admin.update("""
+                INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')
+                """, tenantA, "it-auto-tenant");
+        admin.update("""
+                INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
+                VALUES (?, ?, 'it-auto-kb', 'auto标签', 0)
+                """, tenantAId, tenantA);
+
+        assertThatThrownBy(() -> tagMapper.selectByTenantAndId(tenantA, tenantAId))
+                .as("无 TenantContext 时 TenantLine 拒绝注入")
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("缺少租户上下文");
+    }
+
+    @Test
+    @DisplayName("auto 档：无手写谓词的语句被改写注入租户条件后可执行，且跨租户不可见")
+    void rewrittenStatementsStayTenantScoped() {
+        tenantA = TENANT_SEQ.incrementAndGet();
+        tenantB = TENANT_SEQ.incrementAndGet();
+        String aKnowledge = "it-auto-k-a-" + tenantA;
+        String aTag = "it-auto-tag-a-" + tenantA;
+        String bTag = "it-auto-tag-b-" + tenantB;
+        String kbA = "it-auto-kb-a-" + tenantA;
+        var admin = adminJdbc();
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantA, "t-a");
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantB, "t-b");
+        admin.update("""
+                INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source)
+                VALUES (?, ?, ?, 'text', 'A知识', 'it://seed')
+                """, aKnowledge, tenantA, kbA);
+        admin.update("""
+                INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
+                VALUES (?, ?, ?, 'A标签', 0)
+                """, aTag, tenantA, kbA);
+        admin.update("""
+                INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
+                VALUES (?, ?, ?, 'B标签', 0)
+                """, bTag, tenantB, "it-auto-kb-b");
+        admin.update("""
+                INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id)
+                VALUES (?, ?, ?)
+                """, aKnowledge, aTag, tenantA);
+
+        TenantContext.set((long) tenantA, null, null, false, null, false);
+        try {
+            // 无手写谓词语句：TenantLine 先注入 tenant_id，Guard 随之放行
+            List<KnowledgeTag> tags = tagMapper.selectTagsWithKnowledgeId(List.of(aKnowledge));
+            assertThat(tags).extracting(KnowledgeTag::getId).containsExactly(aTag);
+            // 跨租户 id 被注入条件过滤（而非仅靠 RLS）
+            assertThat(tagMapper.selectTagsWithKnowledgeId(List.of(aKnowledge))
+                    .stream().map(KnowledgeTag::getId)).doesNotContain(bTag);
+            assertThat(tagMapper.maxSeqId()).as("白名单语句不受影响").isGreaterThanOrEqualTo(0);
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
+    @Test
+    @DisplayName("auto 档：JOIN ON 谓词/参数未进 SQL 的语句经改写后租户安全（产线配置的证据面）")
+    void joinOnAndUnusedParamStatementsStayTenantScoped() {
+        int tenantA = TENANT_SEQ.incrementAndGet();
+        int tenantB = TENANT_SEQ.incrementAndGet();
+        String kbA = "it-auto-kb-a-" + tenantA;
+        String aKnowledge = "it-auto-k-a-" + tenantA;
+        String aTag = "it-auto-tag-a-" + tenantA;
+        String bTag = "it-auto-tag-b-" + tenantB;
+        var admin = adminJdbc();
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantA, "t-a");
+        admin.update("INSERT INTO tenants (id, name, business) VALUES (?, ?, 'it')", tenantB, "t-b");
+        admin.update("""
+                INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source)
+                VALUES (?, ?, ?, 'text', 'A知识', 'it://seed')
+                """, aKnowledge, tenantA, kbA);
+        admin.update("""
+                INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
+                VALUES (?, ?, ?, 'A标签', 0)
+                """, aTag, tenantA, kbA);
+        admin.update("""
+                INSERT INTO knowledge_tags (id, tenant_id, knowledge_base_id, name, sort_order)
+                VALUES (?, ?, ?, 'B标签', 0)
+                """, bTag, tenantB, "it-auto-kb-b");
+        admin.update("""
+                INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id)
+                VALUES (?, ?, ?)
+                """, aKnowledge, aTag, tenantA);
+
+        TenantContext.set((long) tenantA, null, null, false, null, false);
+        try {
+            // tenantId 形参未进 SQL 的语句：改写注入后按上下文过滤（列表只见 A 的行）
+            assertThat(tagMapper.listByKB(tenantA, kbA, 10, 0))
+                    .extracting(KnowledgeTag::getId).containsExactly(aTag);
+            // JOIN ON 里的 tenant 谓词 + 改写注入：计数只算 A 的知识
+            assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, aTag)).isEqualTo(1);
+            assertThat(tagMapper.countKnowledgeRefs(tenantA, kbA, bTag)).isZero();
+            var batch = tagMapper.batchCountKnowledgeRefs(tenantA, kbA,
+                    List.of(aTag, bTag, "it-tag-missing"));
+            assertThat(batch).hasSize(1);
+            assertThat(batch.get(0).getTagId()).isEqualTo(aTag);
+            assertThat(batch.get(0).getCnt()).isEqualTo(1);
+        } finally {
+            TenantContext.clear();
+        }
+    }
+
+    private JdbcTemplate adminJdbc() {
+        var pg = PostgresTenantIsolationInfra.start();
+        return new JdbcTemplate(new DriverManagerDataSource(pg.getJdbcUrl(),
+                PostgresTenantIsolationInfra.ADMIN_USER, PostgresTenantIsolationInfra.ADMIN_PASSWORD));
+    }
+}

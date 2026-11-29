@@ -57,12 +57,16 @@ public class TenantFilterGuard implements InnerInterceptor {
     public enum Mode { OFF, ALERT, ENFORCE }
 
     /**
- * 查询时必须出现 {@code tenant_id} 谓词的表（由 V1__baseline.sql +
- * V5__skills_tenant.sql 推导；V5 已折叠 ⇒ **只看 V1__baseline.sql 即可**，且 skills 的
- * {@code tenant_id} 已直接写在 CREATE 里）。判定脚本是「CREATE TABLE 块内含 tenant_id 列」。
- * 已知误报面：按父键传递范围的查询（如 chunks 按 knowledge_id）也会命中告警——
- * alert 档盘面后，属传递范围的表迁出本表、改在调用面注释范围语义。
- */
+     * 查询时必须出现 {@code tenant_id} 谓词的表 = {@code scripts/tenant-table-classification.json}
+     * 里 {@code probeRegistry=true} 的集合（与该清单由 {@code check-tenant-table-classification.py}
+     * 双向锁死，只改一边即红）。<b>刻意不等于</b>「所有带 tenant_id 列的表」：V11 扩列的五表
+     * （embeddings / knowledge_processing_spans / knowledge_tag_relations / messages /
+     * resource_access_grants）在分类里 {@code probeRegistry=false}——范围由父行传递
+     * （{@code authoritativeParent}），无谓词 SELECT 穿透本守卫时由 <b>RLS 兜底</b>（真实
+     * PostgreSQL 隔离测试已实证：缺上下文/跨租户均不可见），auto 档另有 TenantLine 改写。
+     * 已知误报面：按父键传递范围的查询（如 chunks 按 knowledge_id）也会命中告警——
+     * alert 档盘面后，属传递范围的表迁出本表、改在调用面注释范围语义。
+     */
     public static final Set<String> TENANT_TABLES = Set.of(
             "audit_logs", "chunk_revisions", "chunks", "custom_agents", "customers", "data_sources",
             "embed_channels", "im_channel_sessions", "im_channels", "knowledge_bases",
