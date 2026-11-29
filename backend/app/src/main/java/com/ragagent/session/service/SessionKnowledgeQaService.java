@@ -116,6 +116,8 @@ public class SessionKnowledgeQaService {
         // 进入 QA 事件处理前打上「按会话属主租户查」标记——管线内的会话/
         // 消息查询由此走**租户范围**（共享 agent 场景下当前主体不是属主，带 user 范围会查不到）。
         // 清理在请求收尾处（KnowledgeQaController 的 TenantContext.clear() 旁）。
+        // qa.setup span 已在 Assembler 内先行 finish：它只描述请求装配段；
+        // 会话查询作用域从事件处理入口开始才生效——标记/清理属主保持门面唯一。
         SessionLookupScope.mark();
 
         // 会话租户设定与 sessionId 传播由 TenantContext 承担；

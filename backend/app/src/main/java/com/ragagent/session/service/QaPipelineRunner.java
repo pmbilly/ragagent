@@ -61,8 +61,9 @@ final class QaPipelineRunner {
                 SessionQaFallback.emitKnowledgeReferencesEvent(chatManage);
             }
             PluginError err = eventManager.trigger(eventType, chatManage);
-            long stageDuration = System.currentTimeMillis() - stageStart;
+            // 进度窗口先收尾、后取耗时：耗时统计不含进度收尾发射
             windows.endIfWindowClosed(eventType, lastRetrievalStage, err);
+            long stageDuration = System.currentTimeMillis() - stageStart;
 
             // 阶段 span 收尾（输出时长；SEARCH_NOTHING 不算错误）
             if (stageSpan != null) {

@@ -881,7 +881,8 @@ class ArchitectureRulesTest {
      * A18a 棘轮基线（状态所有权）：{@code com.ragagent.agent} 包内**回引 {@code AgentEngine}**
      * 的协作者（phase / assembler / emitter 形态）。
      *
-     * <p><b>逐条分类（2026-11-29，WP1）</b>——9 条均为<b>引擎内部依赖</b>：全部落在
+     * <p><b>逐条分类（2026-11-29，WP1 登记 9 条；同日第二批收尾切片后收紧为 8 条）</b>
+     * ——剩余条目均为<b>引擎内部依赖</b>：全部落在
      * agent-engine 模块、{@code AgentEngine} 同包（{@code com.ragagent.agent}）、包私有
      * 构造由引擎自装配；不存在跨域消费，也无法靠「公开类型归属」消除（它们读的都是
      * 引擎运行态，见下）。故本批不消除任何条目，只按状态所有权原则锁死只减不增：</p>
@@ -892,9 +893,11 @@ class ArchitectureRulesTest {
      *       {@code FinalizePhase} —— 管线阶段：读引擎预算/取消源/估算器/迭代上限
      *       （{@code getCompletionTokenBudget}/{@code pollCancellation}/{@code tokenEstimator}/
      *       {@code withinIterationBudget}，ReActIteration 还写 {@code steerOverruns} 计数）；</li>
-     *   <li>{@code ContextDebugEmitter} / {@code ConversationAssembler} / {@code SteerIntake} ——
-     *       运行态读写协作者：读 {@code lastUsage}/{@code appConfig}/{@code memoryPrompt}，
-     *       SteerIntake 消费 {@code steerSink}。</li>
+     *   <li>{@code ContextDebugEmitter} / {@code ConversationAssembler} ——
+     *       运行态读写协作者：读 {@code lastUsage}/{@code appConfig}/{@code memoryPrompt}。</li>
+     *   <li>{@code SteerIntake} 已于 2026-11-29 第二批收尾切片移出基线：改为只持
+     *       {@code EventBusInterface}，sink 由每次 drain 显式传入（setSteerSink 晚绑定
+     *       语义保持），不再回引引擎。</li>
      * </ul>
      *
      * <p><b>登记理由</b>（方案 §9.1 / §12.2「状态所有权」）：协作者只许接自己需要的窄端口——
@@ -908,7 +911,6 @@ class ArchitectureRulesTest {
             "com.ragagent.agent.FinalizePhase",
             "com.ragagent.agent.ObservePhase",
             "com.ragagent.agent.ReActIteration",
-            "com.ragagent.agent.SteerIntake",
             "com.ragagent.agent.ThinkPhase",
             // R5c（2026-10-16）登记：`AgentEngineHandleAdapter` 是**契约句柄的唯一适配器**——
             // 它的职责正是在边界上把 AgentEngine 的宽面收窄成域侧需要的 4 个方法

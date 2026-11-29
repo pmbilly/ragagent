@@ -509,9 +509,11 @@ class PostgresTenantIsolationIT {
         String kbB = "it-kb-b-" + tenantB;
         String tagBoth = "it-tag-both-" + tenantA;
         String tagKnowledgeOnly = "it-tag-konly-" + tenantA;
+        String tagZero = "it-tag-zero-" + tenantA;
         String bTag = "it-tag-b-" + tenantB;
         seedTag(tenantA, tagBoth, kbA, "双类标签");
         seedTag(tenantA, tagKnowledgeOnly, kbA, "仅知识标签");
+        seedTag(tenantA, tagZero, kbA, "已存在但零引用标签");
         seedTag(tenantB, bTag, kbB, "B的标签");
         seedKnowledge(tenantA, "it-k-b-" + tenantA, kbA, "双类知识");
         seedKnowledge(tenantA, "it-k-ko-" + tenantA, kbA, "知识-only 的知识");
@@ -527,13 +529,16 @@ class PostgresTenantIsolationIT {
 
         asTenant((long) tenantA, () -> {
             Map<String, KnowledgeTagReferenceCount> batch = tagRepository.batchCountReferences(
-                    tenantA, kbA, List.of(tagBoth, tagKnowledgeOnly, "it-tag-missing", bTag));
+                    tenantA, kbA, List.of(tagBoth, tagKnowledgeOnly, tagZero, "it-tag-missing", bTag));
             assertThat(batch.keySet()).as("入参每个 id 都有键")
-                    .containsExactlyInAnyOrder(tagBoth, tagKnowledgeOnly, "it-tag-missing", bTag);
+                    .containsExactlyInAnyOrder(tagBoth, tagKnowledgeOnly, tagZero,
+                            "it-tag-missing", bTag);
             assertThat(batch.get(tagBoth).knowledgeCount()).as("知识侧计数").isEqualTo(1);
             assertThat(batch.get(tagBoth).chunkCount()).as("Chunk 侧计数").isEqualTo(1);
             assertThat(batch.get(tagKnowledgeOnly)).isEqualTo(
                     new KnowledgeTagReferenceCount(1, 0));
+            assertThat(batch.get(tagZero)).as("库中已存在但零引用的标签补零值而非 null")
+                    .isNotNull().isEqualTo(KnowledgeTagReferenceCount.ZERO);
             assertThat(batch.get("it-tag-missing")).as("缺失 id 补零值而非 null")
                     .isEqualTo(KnowledgeTagReferenceCount.ZERO);
             assertThat(batch.get(bTag)).as("跨租户 id 补零值而非 null")

@@ -3,6 +3,7 @@ package com.ragagent.session.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.Event;
@@ -85,12 +86,14 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
     static final class RecorderPlugin implements Plugin {
         final List<PipelineEventType> triggered = new ArrayList<>();
         final Map<PipelineEventType, PluginError> errors = new HashMap<>();
+        ChatManage lastState;
         /** 与事件总线共享的跨触发者顺序表（null = 不参与）。 */
         List<Object> sharedOrder;
 
         @Override
         public PluginError onEvent(PipelineEventType eventType, PipelineState state, Chain next) {
             triggered.add(eventType);
+            lastState = (ChatManage) state;
             if (sharedOrder != null) {
                 sharedOrder.add(eventType);
             }
@@ -264,6 +267,46 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         req.cancellationProbe = null;
         service.knowledgeQA(req, bus);
         assertThat(recorder.triggered).endsWith(PipelineEventType.CHAT_COMPLETION_STREAM);
+    }
+
+    @Test
+    @DisplayName("取消探针置位且首事件 SEARCH_NOTHING：取消优先于降级收尾（真实入口）")
+    void cancelProbeTakesPrecedenceOverSearchNothingFallback() {
+        ConversationProperties localCfg = new ConversationProperties();
+        localCfg.setMaxRounds(0); // 纯聊天管线 = [MEMORY_RECALL, CHAT_COMPLETION_STREAM]
+        EventManager localEvents = new EventManager();
+        RecorderPlugin localRecorder = new RecorderPlugin();
+        localRecorder.errors.put(PipelineEventType.MEMORY_RECALL, PluginError.SEARCH_NOTHING);
+        localEvents.register(localRecorder);
+        ModelRowView chatModel = new ModelRowView("chat-model", "Chat", "KnowledgeQA",
+                "remote", "active", false, new ModelParameters());
+        ModelCatalogPort modelCatalog = mock(ModelCatalogPort.class);
+        when(modelCatalog.listModels()).thenReturn(List.of(chatModel));
+        when(modelCatalog.findModel("chat-model")).thenReturn(chatModel);
+        SessionKnowledgeQaService svc = new SessionKnowledgeQaService(localEvents, localCfg,
+                modelCatalog, mock(KnowledgeCatalogPort.class), mock(ModelFactoryPort.class),
+                mock(TenantConfigLookup.class), mock(WebSearchProviderPort.class),
+                mock(AgentResolver.class));
+        QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
+        Session session = new Session();
+        session.setId("s-1");
+        session.setTenantId(10001L);
+        req.session = session;
+        req.query = "问题";
+        req.cancellationProbe = () -> "context canceled";
+        List<Object> order = new ArrayList<>();
+
+        assertThatThrownBy(() -> svc.knowledgeQA(req, new RecordingBus(order)))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("context canceled");
+        assertThat(localRecorder.triggered).as("只执行首阶段，后续事件不触发")
+                .containsExactly(PipelineEventType.MEMORY_RECALL);
+        assertThat(localRecorder.lastState.getAnswer().getChatResponse())
+                .as("取消路径不走降级：无 fallback ChatResponse").isNull();
+        assertThat(order.stream().noneMatch(o -> o instanceof Event event
+                && EventType.EVENT_AGENT_FINAL_ANSWER.equals(event.getType())))
+                .as("无 fallback 终态事件").isTrue();
+        assertThat(Thread.currentThread().isInterrupted()).isFalse();
     }
 
     @Test

@@ -72,12 +72,30 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         final List<PipelineEventType> triggered = new ArrayList<>();
         ChatManage lastState;
         final Map<PipelineEventType, PluginError> errors = new HashMap<>();
+        /** 首事件内 freeze 探针：请求段 setter 已 freeze 应抛此异常。 */
+        IllegalStateException freezeViolation;
+        /** 意外可变时的标记（探针已回写原值，防次生失败掩盖首因）。 */
+        String freezeProbeMutationFallback;
 
         @Override
         public PluginError onEvent(PipelineEventType eventType, PipelineState state, Chain next) {
             triggered.add(eventType);
             lastState = (ChatManage) state;
+            if (triggered.size() == 1) {
+                probeFreeze((ChatManage) state);
+            }
             return errors.get(eventType);
+        }
+
+        private void probeFreeze(ChatManage cm) {
+            String original = cm.getQuery();
+            try {
+                cm.setQuery("freeze-probe");
+                freezeProbeMutationFallback = "freeze-probe";
+                cm.setQuery(original);
+            } catch (IllegalStateException e) {
+                freezeViolation = e;
+            }
         }
 
         @Override
@@ -312,6 +330,23 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         service.knowledgeQA(req, new NullEventBus());
 
         assertThat(recorder.lastState.getFallbackStrategy()).isEqualTo("fixed");
+    }
+
+    @Test
+    @DisplayName("首事件触发时请求段已 freeze（首事件内 setter 探针应被拒）")
+    void requestSegmentFrozenBeforeFirstPipelineEvent() {
+        SessionKnowledgeQaService service = newService();
+        QaRequestAssembler.QaRequest req = qaRequest(session(10001L));
+
+        service.knowledgeQA(req, new NullEventBus());
+
+        assertThat(recorder.freezeViolation)
+                .as("首个 Pipeline 事件内：请求段 setter 应被 freeze 拒绝")
+                .isNotNull()
+                .hasMessage("request segment is frozen");
+        assertThat(recorder.freezeProbeMutationFallback)
+                .as("freeze 探针不得意外改写成功").isNull();
+        assertThat(recorder.lastState.getQuery()).isEqualTo("你好");
     }
 
     @Test

@@ -94,15 +94,33 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
         final Map<PipelineEventType, PluginError> errors = new HashMap<>();
         ChatManage lastState;
         Runnable onEventAction;
+        /** 首事件内 freeze 探针：请求段 setter 已 freeze 应抛此异常。 */
+        IllegalStateException freezeViolation;
+        /** 意外可变时的标记（探针已回写原值，防次生失败掩盖首因）。 */
+        String freezeProbeMutationFallback;
 
         @Override
         public PluginError onEvent(PipelineEventType eventType, PipelineState state, Chain next) {
             triggered.add(eventType);
             lastState = (ChatManage) state;
+            if (triggered.size() == 1) {
+                probeFreeze((ChatManage) state);
+            }
             if (onEventAction != null) {
                 onEventAction.run();
             }
             return errors.get(eventType);
+        }
+
+        private void probeFreeze(ChatManage cm) {
+            String original = cm.getQuery();
+            try {
+                cm.setQuery("freeze-probe");
+                freezeProbeMutationFallback = "freeze-probe";
+                cm.setQuery(original);
+            } catch (IllegalStateException e) {
+                freezeViolation = e;
+            }
         }
 
         @Override
@@ -263,7 +281,9 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
         assertThatThrownBy(() -> search(List.of("kb-1"), List.of(), "问题"))
                 .isInstanceOf(BizException.class)
                 .satisfies(e -> assertThat(((BizException) e).appError().code())
-                        .isEqualTo(SessionCode.QA_PIPELINE_FAILED.code()));
+                        .isEqualTo(SessionCode.QA_PIPELINE_FAILED.code()))
+                .satisfies(e -> assertThat(((BizException) e).appError().httpCode())
+                        .as("管线错误 HTTP 状态 500").isEqualTo(500));
         assertThat(recorder.triggered).containsExactly(
                 PipelineEventType.CHUNK_SEARCH, PipelineEventType.CHUNK_RERANK);
     }
@@ -284,6 +304,22 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
         List<SearchResult> results = search(List.of("kb-1"), List.of(), "问题");
 
         assertThat(results).containsExactly(first, second);
+    }
+
+    @Test
+    @DisplayName("首事件触发时搜索请求段已 freeze（首事件内 setter 探针应被拒）")
+    void searchRequestSegmentFrozenBeforeFirstEvent() {
+        setTenant();
+
+        search(List.of("kb-1"), List.of(), "问题");
+
+        assertThat(recorder.freezeViolation)
+                .as("搜索流首个事件内：请求段 setter 应被 freeze 拒绝")
+                .isNotNull()
+                .hasMessage("request segment is frozen");
+        assertThat(recorder.freezeProbeMutationFallback)
+                .as("freeze 探针不得意外改写成功").isNull();
+        assertThat(recorder.lastState.getQuery()).isEqualTo("问题");
     }
 
     @Test

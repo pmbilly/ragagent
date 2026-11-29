@@ -1,8 +1,10 @@
 package com.ragagent.agent;
 
 import com.ragagent.agent.domain.AgentState;
+import com.ragagent.agentengine.api.SteerSink;
 import com.ragagent.agentengine.api.UserMessageInjectedData;
 import com.ragagent.framework.event.Event;
+import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.eventbus.EventIds;
 import com.ragagent.llm.api.ChatMessage;
@@ -15,16 +17,19 @@ import org.slf4j.LoggerFactory;
 /**
  * 引擎侧 steer（运行中注入）消费协作者：注入内容净化与轮首/收束前 drain。
  *
- * <p>持有 {@link AgentEngine} 回引以访问引擎字段；本类不得独立实例化。</p>
+ * <p>可窄装配的协作者：只持有 {@link EventBusInterface}；sink 由调用方在
+ * <b>每次 drain 时显式传入</b>——{@code AgentEngine.setSteerSink} 的晚绑定语义
+ * 由这一参数化保持（换 sink/清空即时生效，不固化构造时状态）。事件发布用
+ * 自己的 {@code eventBus}（引擎构造期已把 null 归一为实际总线）。</p>
  */
 final class SteerIntake {
 
     private static final Logger log = LoggerFactory.getLogger(SteerIntake.class);
 
-    private final AgentEngine engine;
+    private final EventBusInterface eventBus;
 
-    SteerIntake(AgentEngine engine) {
-        this.engine = engine;
+    SteerIntake(EventBusInterface eventBus) {
+        this.eventBus = eventBus;
     }
 
     /** 换行归一 + trim，与 chat pipeline 对 user query 的处理一致。 */
@@ -39,13 +44,14 @@ final class SteerIntake {
      *
      * @return 注入条数
      */
-    int drainSteerMessages(AgentState state, AgentEngine.MsgRef messagesRef, String sessionId, String messageId) {
-        if (engine.steerSink == null) {
+    int drainSteerMessages(SteerSink steerSink, AgentState state, AgentEngine.MsgRef messagesRef,
+            String sessionId, String messageId) {
+        if (steerSink == null) {
             return 0;
         }
         List<Map<String, Object>> events;
         try {
-            events = engine.steerSink.pollSteer(sessionId, messageId, 0);
+            events = steerSink.pollSteer(sessionId, messageId, 0);
         } catch (RuntimeException e) {
             log.warn("[Agent] Steer poll failed at round {}", state.getCurrentRound() + 1, e);
             return 0;
@@ -61,7 +67,7 @@ final class SteerIntake {
                 continue;
             }
             String steerId = mapString(evt, "id");
-            String userMessageId = engine.steerSink.persistSteerMessage(sessionId, messageId, steerId,
+            String userMessageId = steerSink.persistSteerMessage(sessionId, messageId, steerId,
                     content, evt.get("mentionedItems"), mapString(evt, "channel"));
             if (userMessageId == null || userMessageId.isEmpty()) {
                 log.warn("[Agent] Steer persist failed for {}, leaving event pending", steerId);
@@ -72,7 +78,7 @@ final class SteerIntake {
                 state.setPendingSteerMessages(new ArrayList<>());
             }
             state.getPendingSteerMessages().add(userMessageId);
-            engine.eventBus.emit(new Event(EventIds.generateEventId("injected"),
+            eventBus.emit(new Event(EventIds.generateEventId("injected"),
                     EventType.EVENT_USER_MESSAGE_INJECTED, sessionId,
                     new UserMessageInjectedData(steerId, content, messageId, userMessageId), null, ""));
             injected++;

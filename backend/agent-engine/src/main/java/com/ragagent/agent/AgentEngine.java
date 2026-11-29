@@ -223,7 +223,7 @@ public class AgentEngine {
         this.observe = new ObservePhase(this);
         this.prompts = new ConversationAssembler(this);
         this.finalize = new FinalizePhase(this);
-        this.steer = new SteerIntake(this);
+        this.steer = new SteerIntake(eventBus);
         this.iteration = new ReActIteration(this);
         this.contextDebug = new ContextDebugEmitter(this);
     }
@@ -338,7 +338,7 @@ public class AgentEngine {
     }
 
     int drainSteerMessages(AgentState state, MsgRef messagesRef, String sessionId, String messageId) {
-        return steer.drainSteerMessages(state, messagesRef, sessionId, messageId);
+        return steer.drainSteerMessages(steerSink, state, messagesRef, sessionId, messageId);
     }
 
     WindowOutcome manageContextWindow(List<ChatMessage> messages, int round, int currentTokens) {

@@ -122,7 +122,7 @@ final class ReActIteration {
         }
 
         // 轮首 drain steer：压缩之后（注入文本落在保护尾内）、engine.lastSentMsgCount 更新之前。
-        engine.steer.drainSteerMessages(state, messagesRef, sessionId, assistantMessageId);
+        engine.steer.drainSteerMessages(engine.steerSink, state, messagesRef, sessionId, assistantMessageId);
 
         log.info("[Agent][Round-{}/{}] Starting: {} messages, {} tools, est_tokens={}, tenantId={}",
                 round, engine.maxIterationsDisplay(), messagesRef.items.size(), tools.size(), currentTokens,
@@ -289,7 +289,7 @@ final class ReActIteration {
         ChatMessage assistant = new ChatMessage("assistant", finalAnswer);
         assistant.setReasoningContent(reasoningContent);
         messagesRef.items.add(assistant);
-        int injected = engine.steer.drainSteerMessages(state, messagesRef, sessionId, assistantMessageId);
+        int injected = engine.steer.drainSteerMessages(engine.steerSink, state, messagesRef, sessionId, assistantMessageId);
         return injected > 0 ? nextRound : -1;
     }
 
