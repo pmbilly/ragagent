@@ -1,4 +1,6 @@
 {
   "note": "C9b 后应为空：公开/自服务路由已显式登记在 RbacRoutePolicies.addPublicRule；此文件只保留未登记路由的例外（新增即红）。",
-  "unguarded": {}
+  "unguarded": {
+    "GET /api/open/v1/auth/me": "open 组 API-Key 能力（registerAuthRoutes）：Key 自证身份入口，由 APIKeyRouteAuthorizer 按 apiKeyAny() 判定（未登记策略 default-deny），非 RBAC 规则面；JWT 主体由三组分派拒绝"
+  }
 }

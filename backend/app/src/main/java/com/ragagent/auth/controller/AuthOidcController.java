@@ -37,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/admin/v1/auth")
 @Tag(name = "Auth")
 public class AuthOidcController {
 
@@ -84,15 +84,6 @@ public class AuthOidcController {
         setOidcNonceCookie(request, response, result.nonce());
         return ResponseEntity.ok(AuthAssembler.toOidcAuthUrlVo(new OidcAuthUrlResponse(
                 result.providerDisplayName(), result.authorizationUrl(), result.state())));
-    }
-
-    // ── GET /oidc/start（直接 302 到 IdP） ─────────────────────────────────
-
-    @GetMapping("/oidc/start")
-    public ResponseEntity<String> oidcStart(HttpServletRequest request, HttpServletResponse response) {
-        OidcService.AuthorizationUrl result = authorizationUrlOr403(oidcCallbackUrl(request));
-        setOidcNonceCookie(request, response, result.nonce());
-        return AuthOidcController.redirectFound(result.authorizationUrl());
     }
 
     // ── GET /oidc/callback ──────────────────────────────────────────────────

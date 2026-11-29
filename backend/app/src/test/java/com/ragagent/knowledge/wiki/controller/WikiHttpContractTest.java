@@ -879,7 +879,7 @@ class WikiHttpContractTest {
     }
 
     private String login(String email) throws Exception {
-        String body = body(perform(post("/api/v1/auth/login")
+        String body = body(perform(post("/api/admin/v1/auth/login")
                 .contentType("application/json")
                 .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}")));
         Matcher m = TOKEN.matcher(body);

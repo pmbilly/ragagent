@@ -166,7 +166,7 @@ class ChunkerPreviewContractTest {
     // ── 辅助 ──────────────────────────────────────────────────────────────
 
     private String login() throws Exception {
-        MvcResult result = mockMvc.perform(json(post("/api/v1/auth/login"),
+        MvcResult result = mockMvc.perform(json(post("/api/admin/v1/auth/login"),
                 "{\"email\":\"" + OWNER_EMAIL + "\",\"password\":\"Passw0rd!\"}")).andReturn();
         assertEquals(200, result.getResponse().getStatus(), raw(result));
         Matcher m = Pattern.compile("\"token\":\"([^\"]+)\"").matcher(raw(result));

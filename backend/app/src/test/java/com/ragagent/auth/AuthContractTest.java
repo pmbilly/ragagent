@@ -112,35 +112,35 @@ class AuthContractTest {
 
     @Test
     void loginValidationErrors() throws Exception {
-        assertGolden(post("/api/v1/auth/login")
+        assertGolden(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"x\",\"password\":\"y\"}"), 400, "login-validation-errors.json");
     }
 
     @Test
     void loginWrongPassword() throws Exception {
-        assertGolden(post("/api/v1/auth/login")
+        assertGolden(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"WrongPass1\"}"), 401, "login-wrong-password.json");
     }
 
     @Test
     void loginUnknownUser() throws Exception {
-        assertGolden(post("/api/v1/auth/login")
+        assertGolden(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"nobody@nowhere.test\",\"password\":\"whatever\"}"), 401, "login-unknown-user.json");
     }
 
     @Test
     void loginInactive() throws Exception {
-        assertGolden(post("/api/v1/auth/login")
+        assertGolden(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"java-phase1-inactive@ragagent.test\",\"password\":\"Passw0rd!\"}"), 401, "login-inactive.json");
     }
 
     @Test
     void loginEmptyBody() throws Exception {
-        assertGolden(post("/api/v1/auth/login")
+        assertGolden(post("/api/admin/v1/auth/login")
                         .contentType("application/json"), 400, "login-empty-body.json");
     }
 
@@ -171,7 +171,7 @@ class AuthContractTest {
 
     @Test
     void loginSuccess() throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(status().isOk())
@@ -186,7 +186,7 @@ class AuthContractTest {
     /** refresh token 当 Bearer 用 → 校验失败 → 401 "invalid or expired token" */
     @Test
     void refreshTokenRejectedAsBearer() throws Exception {
-        MvcResult login = mockMvc.perform(post("/api/v1/auth/login")
+        MvcResult login = mockMvc.perform(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"java-phase1@ragagent.test\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(status().isOk())
@@ -204,7 +204,7 @@ class AuthContractTest {
     // ── 工具 ──────────────────────────────────────────────────────────────
 
     private String login(String email) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(status().isOk())

@@ -264,11 +264,11 @@ class APIKeyRouteAuthorizerTest {
     @Test
     void authMeIsOpenToAnyValidKey() {
         APIKeyRouteAuthorizer a = catalog();
-        APIKeyRoutePolicy p = policy(a, "GET", "/api/v1/auth/me");
+        APIKeyRoutePolicy p = policy(a, "GET", "/api/admin/v1/auth/me");
         assertThat(p.requireFullAccess()).isFalse();
         assertThat(p.platformOnly()).isFalse();
         assertThat(p.capabilities()).isEmpty();
-        assertThat(a.authorize(TenantAPIKeyScope.empty(), "GET", "/api/v1/auth/me")).isTrue();
+        assertThat(a.authorize(TenantAPIKeyScope.empty(), "GET", "/api/admin/v1/auth/me")).isTrue();
     }
 
     /**
@@ -349,7 +349,7 @@ class APIKeyRouteAuthorizerTest {
     void registeredRoutesReportDeclaredKeys() {
         APIKeyRouteAuthorizer a = catalog();
         assertThat(a.registeredRoutes()).containsKey("GET");
-        assertThat(a.registeredRoutes().get("GET")).contains("/api/v1/models", "/api/v1/auth/me");
+        assertThat(a.registeredRoutes().get("GET")).contains("/api/v1/models", "/api/admin/v1/auth/me");
         assertThat(a.declaredNodes()).contains("PUT /api/v1/knowledge-bases/{id}");
     }
 }

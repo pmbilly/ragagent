@@ -735,7 +735,7 @@ class SystemContractTest {
     // ════════════════ 辅助 ════════════════
 
     private String login(String email) throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/auth/login"), null,
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/auth/login"), null,
                 "{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}")).andReturn();
         Matcher m = TOKEN.matcher(raw(r));
         assertThat(m.find()).as("login 响应应含 token: " + raw(r)).isTrue();

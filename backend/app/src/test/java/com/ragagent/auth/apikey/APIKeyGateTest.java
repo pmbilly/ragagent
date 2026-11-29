@@ -35,7 +35,7 @@ class APIKeyGateTest {
 
     private static APIKeyRouteAuthorizer newTestAuthorizer() {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
-        a.register("GET", "/api/v1/auth/me", APIKeyRoutePolicy.any());
+        a.register("GET", "/api/admin/v1/auth/me", APIKeyRoutePolicy.any());
         a.register("POST", "/api/v1/knowledge-bases/:id/knowledge/file",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.INGEST));
         a.register("GET", "/api/v1/models",
@@ -103,7 +103,7 @@ class APIKeyGateTest {
 
     @Test
     void gateAnyPolicyAllowsScopedKey() throws Exception {
-        assertThat(runGate(newTestAuthorizer(), TenantAPIKeyScope.empty(), "GET", "/api/v1/auth/me"))
+        assertThat(runGate(newTestAuthorizer(), TenantAPIKeyScope.empty(), "GET", "/api/admin/v1/auth/me"))
                 .isTrue();
     }
 

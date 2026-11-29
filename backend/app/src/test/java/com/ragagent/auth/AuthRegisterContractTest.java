@@ -143,28 +143,28 @@ class AuthRegisterContractTest {
 
     @Test
     void registerBindingAndPolicyFamily() throws Exception {
-        assertGolden(post("/api/v1/auth/register"), 400, "reg-empty-body.json");
-        assertGolden(json(post("/api/v1/auth/register"), "{}"), 400, "reg-missing-fields.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(post("/api/admin/v1/auth/register"), 400, "reg-empty-body.json");
+        assertGolden(json(post("/api/admin/v1/auth/register"), "{}"), 400, "reg-missing-fields.json");
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"someone-ok\",\"email\":\"not-an-email\",\"password\":\"Passw0rd1\"}"),
                 400, "reg-bad-email.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"a\",\"email\":\"reg-x1@ragagent.test\",\"password\":\"Passw0rd1\"}"),
                 400, "reg-short-username.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxy\","
                         + "\"email\":\"reg-x2@ragagent.test\",\"password\":\"Passw0rd1\"}"),
                 400, "reg-long-username.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"someone-ok\",\"email\":\"reg-x3@ragagent.test\",\"password\":\"abc12\"}"),
                 400, "reg-short-password.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"someone-ok\",\"email\":\"reg-x4@ragagent.test\",\"password\":\"abcdefgh\"}"),
                 400, "reg-weak-nodigit.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"someone-ok\",\"email\":\"reg-x5@ragagent.test\",\"password\":\"12345678\"}"),
                 400, "reg-weak-noletter.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"someone-ok\",\"email\":\"reg-x6@ragagent.test\","
                         + "\"password\":\"a123456789012345678901234567890123\"}"),
                 400, "reg-long-password.json");
@@ -174,16 +174,16 @@ class AuthRegisterContractTest {
 
     @Test
     void registerSuccessThenDuplicates() throws Exception {
-        MvcResult ok = mockMvc.perform(json(post("/api/v1/auth/register"),
+        MvcResult ok = mockMvc.perform(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"" + PROBE_USER + "\",\"email\":\"" + PROBE_EMAIL
                         + "\",\"password\":\"" + PROBE_PW + "\"}")).andReturn();
         assertEquals(201, ok.getResponse().getStatus(), raw(ok));
         assertMasked("reg-success.json", raw(ok));
 
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"regprobe-other\",\"email\":\"" + PROBE_EMAIL
                         + "\",\"password\":\"" + PROBE_PW + "\"}"), 400, "reg-dup-email.json");
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"" + PROBE_USER + "\",\"email\":\"reg-other@ragagent.test\","
                         + "\"password\":\"" + PROBE_PW + "\"}"), 400, "reg-dup-username.json");
     }
@@ -191,22 +191,11 @@ class AuthRegisterContractTest {
     // ── 3) validate + me ───────────────────────────────────────────────────
 
     @Test
-    void validateAndMe() throws Exception {
+    void meReturnsCurrentUser() throws Exception {
         registerProbe();
         String probe = "Bearer " + login(PROBE_EMAIL, PROBE_PW);
 
-        assertGolden(get("/api/v1/auth/validate"), 401, "reg-validate-noheader.json");
-        assertGolden(get("/api/v1/auth/validate").header("Authorization", "Bearer"),
-                401, "reg-validate-badformat.json");
-        assertGolden(get("/api/v1/auth/validate").header("Authorization", "Bearer garbage.token.here"),
-                401, "reg-validate-garbage.json");
-
-        MvcResult valid = mockMvc.perform(get("/api/v1/auth/validate")
-                .header("Authorization", probe)).andReturn();
-        assertEquals(200, valid.getResponse().getStatus(), raw(valid));
-        assertMasked("reg-validate-ok.json", raw(valid));
-
-        MvcResult me = mockMvc.perform(get("/api/v1/auth/me")
+        MvcResult me = mockMvc.perform(get("/api/admin/v1/auth/me")
                 .header("Authorization", probe)).andReturn();
         assertEquals(200, me.getResponse().getStatus(), raw(me));
         assertMasked("reg-me-ok.json", raw(me));
@@ -219,18 +208,18 @@ class AuthRegisterContractTest {
         registerProbe();
         String probe = "Bearer " + login(PROBE_EMAIL, PROBE_PW);
 
-        assertGolden(put("/api/v1/auth/me/preferences").header("Authorization", probe),
+        assertGolden(put("/api/admin/v1/auth/me/preferences").header("Authorization", probe),
                 400, "reg-prefs-empty-body.json");
 
         // 录制脚本从 reg-me-ok 取探针主租户 id；此处同样先取再回放
         long probeTenant = currentTenantId(probe);
         MvcResult tenantPref = mockMvc.perform(json(
-                put("/api/v1/auth/me/preferences").header("Authorization", probe),
+                put("/api/admin/v1/auth/me/preferences").header("Authorization", probe),
                 "{\"lastActiveTenantId\":" + probeTenant + "}")).andReturn();
         assertEquals(200, tenantPref.getResponse().getStatus(), raw(tenantPref));
         assertMasked("reg-prefs-tenant.json", raw(tenantPref));
 
-        assertGolden(json(put("/api/v1/auth/me/preferences").header("Authorization", probe),
+        assertGolden(json(put("/api/admin/v1/auth/me/preferences").header("Authorization", probe),
                 "{\"lastActiveTenantId\":0}"), 200, "reg-prefs-tenant-clear.json");
     }
 
@@ -241,28 +230,30 @@ class AuthRegisterContractTest {
         registerProbe();
         String probe = "Bearer " + login(PROBE_EMAIL, PROBE_PW);
 
-        assertGolden(json(post("/api/v1/auth/change-password").header("Authorization", probe), "{}"),
+        assertGolden(json(post("/api/admin/v1/auth/change-password").header("Authorization", probe), "{}"),
                 400, "reg-chpw-binding.json");
-        assertGolden(json(post("/api/v1/auth/change-password").header("Authorization", probe),
+        assertGolden(json(post("/api/admin/v1/auth/change-password").header("Authorization", probe),
                 "{\"oldPassword\":\"WrongPass1\",\"newPassword\":\"" + PROBE_PW_NEW + "\"}"),
                 400, "reg-chpw-wrong-old.json");
-        assertGolden(json(post("/api/v1/auth/change-password").header("Authorization", probe),
+        assertGolden(json(post("/api/admin/v1/auth/change-password").header("Authorization", probe),
                 "{\"oldPassword\":\"" + PROBE_PW + "\",\"newPassword\":\"" + PROBE_PW + "\"}"),
                 400, "reg-chpw-same.json");
-        assertGolden(json(post("/api/v1/auth/change-password").header("Authorization", probe),
+        assertGolden(json(post("/api/admin/v1/auth/change-password").header("Authorization", probe),
                 "{\"oldPassword\":\"" + PROBE_PW + "\",\"newPassword\":\"abcdefgh\"}"),
                 400, "reg-chpw-weak.json");
-        assertGolden(json(post("/api/v1/auth/change-password").header("Authorization", probe),
+        assertGolden(json(post("/api/admin/v1/auth/change-password").header("Authorization", probe),
                 "{\"oldPassword\":\"" + PROBE_PW + "\",\"newPassword\":\"" + PROBE_PW_NEW + "\"}"),
                 200, "reg-chpw-success.json");
 
         // 改密成功吊销全部会话
-        assertGolden(get("/api/v1/auth/validate").header("Authorization", probe),
-                401, "reg-validate-revoked.json");
-        assertGolden(json(post("/api/v1/auth/login"),
+        // 改密成功吊销全部会话：会话自证端点已删除，用 /auth/me 验证 401
+        assertEquals(401, mockMvc.perform(get("/api/admin/v1/auth/me")
+                .header("Authorization", probe)).andReturn().getResponse().getStatus(),
+                "revoked session must be 401");
+        assertGolden(json(post("/api/admin/v1/auth/login"),
                 "{\"email\":\"" + PROBE_EMAIL + "\",\"password\":\"" + PROBE_PW + "\"}"),
                 401, "reg-relogin-old.json");
-        MvcResult relogin = mockMvc.perform(json(post("/api/v1/auth/login"),
+        MvcResult relogin = mockMvc.perform(json(post("/api/admin/v1/auth/login"),
                 "{\"email\":\"" + PROBE_EMAIL + "\",\"password\":\"" + PROBE_PW_NEW + "\"}")).andReturn();
         assertEquals(200, relogin.getResponse().getStatus(), raw(relogin));
         assertMasked("reg-relogin-new.json", raw(relogin));
@@ -272,39 +263,39 @@ class AuthRegisterContractTest {
 
     @Test
     void autoSetupForbidden() throws Exception {
-        assertGolden(json(post("/api/v1/auth/auto-setup"), "{}"), 403, "reg-auto-setup.json");
+        assertGolden(json(post("/api/admin/v1/auth/auto-setup"), "{}"), 403, "reg-auto-setup.json");
     }
 
     // ── 7) 邀请族：lookup + register-by-invite ─────────────────────────────
 
     @Test
     void invitationFamily() throws Exception {
-        assertGolden(json(post("/api/v1/auth/invitations/lookup"), "{\"token\":\"nosuchtoken123\"}"),
+        assertGolden(json(post("/api/admin/v1/auth/invitations/lookup"), "{\"token\":\"nosuchtoken123\"}"),
                 410, "reg-inv-lookup-bad.json");
-        assertGolden(json(post("/api/v1/auth/invitations/lookup"), "{}"),
+        assertGolden(json(post("/api/admin/v1/auth/invitations/lookup"), "{}"),
                 400, "reg-inv-lookup-empty.json");
-        assertGolden(json(post("/api/v1/auth/register-by-invite"),
+        assertGolden(json(post("/api/admin/v1/auth/register-by-invite"),
                 "{\"token\":\"nosuchtoken123\",\"email\":\"" + INVITE_EMAIL + "\",\"username\":\""
                         + INVITE_USER + "\",\"password\":\"" + PROBE_PW + "\"}"),
                 410, "reg-byinvite-badtoken.json");
-        assertGolden(json(post("/api/v1/auth/register-by-invite"), "{}"),
+        assertGolden(json(post("/api/admin/v1/auth/register-by-invite"), "{}"),
                 400, "reg-byinvite-binding.json");
 
-        MvcResult lookup = mockMvc.perform(json(post("/api/v1/auth/invitations/lookup"),
+        MvcResult lookup = mockMvc.perform(json(post("/api/admin/v1/auth/invitations/lookup"),
                 "{\"token\":\"" + INVITE_TOKEN + "\"}")).andReturn();
         assertEquals(200, lookup.getResponse().getStatus(), raw(lookup));
         assertMasked("reg-inv-lookup-ok.json", raw(lookup));
 
-        assertGolden(json(post("/api/v1/auth/register-by-invite"),
+        assertGolden(json(post("/api/admin/v1/auth/register-by-invite"),
                 "{\"token\":\"" + INVITE_TOKEN + "\",\"email\":\"" + OWNER_EMAIL
                         + "\",\"username\":\"someone-ok\",\"password\":\"" + PROBE_PW + "\"}"),
                 409, "reg-byinvite-existing-email.json");
-        assertGolden(json(post("/api/v1/auth/register-by-invite"),
+        assertGolden(json(post("/api/admin/v1/auth/register-by-invite"),
                 "{\"token\":\"" + INVITE_TOKEN + "\",\"email\":\"" + INVITE_EMAIL
                         + "\",\"username\":\"" + INVITE_USER + "\",\"password\":\"abcdefgh\"}"),
                 400, "reg-byinvite-weakpw.json");
 
-        MvcResult joined = mockMvc.perform(json(post("/api/v1/auth/register-by-invite"),
+        MvcResult joined = mockMvc.perform(json(post("/api/admin/v1/auth/register-by-invite"),
                 "{\"token\":\"" + INVITE_TOKEN + "\",\"email\":\"" + INVITE_EMAIL
                         + "\",\"username\":\"" + INVITE_USER + "\",\"password\":\"" + PROBE_PW + "\"}"))
                 .andReturn();
@@ -316,7 +307,7 @@ class AuthRegisterContractTest {
 
     @Test
     void inviteOnlyMode() throws Exception {
-        assertGolden(get("/api/v1/auth/config"), 200, "reg-config.json");
+        assertGolden(get("/api/admin/v1/auth/config"), 200, "reg-config.json");
 
         String sysAdmin = "Bearer " + login(SYS_EMAIL, "Passw0rd!");
         MvcResult set = mockMvc.perform(json(
@@ -324,29 +315,29 @@ class AuthRegisterContractTest {
                 "{\"value\":\"invite_only\"}")).andReturn();
         assertEquals(200, set.getResponse().getStatus(), raw(set));
 
-        assertGolden(json(post("/api/v1/auth/register"),
+        assertGolden(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"regblock-user\",\"email\":\"reg-block@ragagent.test\","
                         + "\"password\":\"" + PROBE_PW + "\"}"), 403, "reg-invite-only.json");
-        assertGolden(get("/api/v1/auth/config"), 200, "reg-config-invite-only.json");
+        assertGolden(get("/api/admin/v1/auth/config"), 200, "reg-config-invite-only.json");
 
         MvcResult restore = mockMvc.perform(delete(
                 "/api/v1/system/admin/settings/auth.registration_mode")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, restore.getResponse().getStatus(), raw(restore));
-        assertGolden(get("/api/v1/auth/config"), 200, "reg-config-restored.json");
+        assertGolden(get("/api/admin/v1/auth/config"), 200, "reg-config-restored.json");
     }
 
     // ── 工具 ──────────────────────────────────────────────────────────────
 
     private void registerProbe() throws Exception {
-        MvcResult r = mockMvc.perform(json(post("/api/v1/auth/register"),
+        MvcResult r = mockMvc.perform(json(post("/api/admin/v1/auth/register"),
                 "{\"username\":\"" + PROBE_USER + "\",\"email\":\"" + PROBE_EMAIL
                         + "\",\"password\":\"" + PROBE_PW + "\"}")).andReturn();
         assertEquals(201, r.getResponse().getStatus(), raw(r));
     }
 
     private long currentTenantId(String bearer) throws Exception {
-        MvcResult me = mockMvc.perform(get("/api/v1/auth/me")
+        MvcResult me = mockMvc.perform(get("/api/admin/v1/auth/me")
                 .header("Authorization", bearer)).andReturn();
         // PR4：键序归一后邻接正则不可靠 → Jackson 直取
         var __root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(raw(me));
@@ -358,7 +349,7 @@ class AuthRegisterContractTest {
     }
 
     private String login(String email, String password) throws Exception {
-        MvcResult result = mockMvc.perform(json(post("/api/v1/auth/login"),
+        MvcResult result = mockMvc.perform(json(post("/api/admin/v1/auth/login"),
                 "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}")).andReturn();
         assertEquals(200, result.getResponse().getStatus(), raw(result));
         Matcher m = Pattern.compile("\"token\":\"([^\"]+)\"").matcher(raw(result));

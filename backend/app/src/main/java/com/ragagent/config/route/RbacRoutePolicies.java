@@ -536,13 +536,11 @@ final class RbacRoutePolicies {
         // 无角色下限，但并非“无鉴权”：登录态由 AuthFilter、渠道 token 由 EmbedAuthFilter、
         // 文件由签名、邀请由 token、webhook 由签名、会话/消息由所有权守卫负责。
         // 登记它们是为了关闭“/api/v1/** 未命中规则默认放行”的静默越权面。
-        rbac.addPublicRule("GET", "/api/v1/auth/config");
-        rbac.addPublicRule("GET", "/api/v1/auth/me");
-        rbac.addPublicRule("GET", "/api/v1/auth/oidc/callback");
-        rbac.addPublicRule("GET", "/api/v1/auth/oidc/config");
-        rbac.addPublicRule("GET", "/api/v1/auth/oidc/start");
-        rbac.addPublicRule("GET", "/api/v1/auth/oidc/url");
-        rbac.addPublicRule("GET", "/api/v1/auth/validate");
+        rbac.addPublicRule("GET", "/api/admin/v1/auth/config");
+        rbac.addPublicRule("GET", "/api/admin/v1/auth/me");
+        rbac.addPublicRule("GET", "/api/admin/v1/auth/oidc/callback");
+        rbac.addPublicRule("GET", "/api/admin/v1/auth/oidc/config");
+        rbac.addPublicRule("GET", "/api/admin/v1/auth/oidc/url");
         rbac.addPublicRule("DELETE", "/api/v1/embed/*/sessions/*");
         rbac.addPublicRule("GET", "/api/v1/embed/*/chunks/*");
         rbac.addPublicRule("GET", "/api/v1/embed/*/config");
@@ -565,15 +563,15 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("HEAD", "/api/v1/files/presigned");
         rbac.addPublicRule("HEAD", "/files");
         rbac.addPublicRule("HEAD", "/r/*");
-        rbac.addPublicRule("POST", "/api/v1/auth/auto-setup");
-        rbac.addPublicRule("POST", "/api/v1/auth/change-password");
-        rbac.addPublicRule("POST", "/api/v1/auth/invitations/lookup");
-        rbac.addPublicRule("POST", "/api/v1/auth/login");
-        rbac.addPublicRule("POST", "/api/v1/auth/logout");
-        rbac.addPublicRule("POST", "/api/v1/auth/refresh");
-        rbac.addPublicRule("POST", "/api/v1/auth/register");
-        rbac.addPublicRule("POST", "/api/v1/auth/register-by-invite");
-        rbac.addPublicRule("POST", "/api/v1/auth/switch-tenant");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/auto-setup");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/change-password");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/invitations/lookup");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/login");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/logout");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/refresh");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/register");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/register-by-invite");
+        rbac.addPublicRule("POST", "/api/admin/v1/auth/session/tenant");
         rbac.addPublicRule("POST", "/api/v1/embed/*/agent-chat/*");
         rbac.addPublicRule("POST", "/api/v1/embed/*/exchange");
         rbac.addPublicRule("POST", "/api/v1/embed/*/knowledge-chat/*");
@@ -593,7 +591,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("POST", "/api/v1/me/invitations/*/accept");
         rbac.addPublicRule("POST", "/api/v1/me/invitations/*/decline");
         rbac.addPublicRule("POST", "/api/v1/tenants");
-        rbac.addPublicRule("PUT", "/api/v1/auth/me/preferences");
+        rbac.addPublicRule("PUT", "/api/admin/v1/auth/me/preferences");
     }
 
 }

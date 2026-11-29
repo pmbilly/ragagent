@@ -124,7 +124,7 @@ class McpHttpContractTest {
     }
 
     private String login(String email) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(status().isOk())

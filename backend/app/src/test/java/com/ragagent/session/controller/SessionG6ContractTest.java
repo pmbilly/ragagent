@@ -338,7 +338,7 @@ class SessionG6ContractTest {
     // ════════════════ 工具 ════════════════
 
     private String login(String email) throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/auth/login"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/auth/login"),
                 "{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"));
         Matcher m = TOKEN.matcher(raw(r));
         assertThat(m.find()).as("login 响应应含 token: " + raw(r)).isTrue();

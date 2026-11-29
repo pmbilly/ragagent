@@ -3,7 +3,9 @@
 
 口径（REST 三组 API 实施方案 WP1）：
   · 台账 `scripts/api-route-migration.json` 是迁移期唯一逐 operation 台账；
-  · OpenAPI 快照里的每个 operation 必须恰好在台账中出现一次，台账不得有幽灵条目；
+  · OpenAPI 快照里的每个 operation 必须在台账中有账面：pending 条目的 legacy，
+    或 done 条目的 target（迁移完成后的新径）；台账 pending 条目的 legacy 必须仍
+    在快照中，done 条目的 legacy 消失正是迁移完成的定义；
   · target 的 group 只允许 admin/visitor/open/infrastructure，且必须与前缀一致
     （admin→/api/admin/v1，visitor→/api/v1，open→/api/open/v1，infrastructure→三组之外）；
   · target 路径变量必须是 legacy 路径变量的子集；确实要把查询参数/请求体字段提升为
@@ -126,9 +128,23 @@ def check(snapshot: dict, matrix: dict) -> list[str]:
         if not legacy_out and targets and any(t.get("group") == "infrastructure" for t in targets):
             errors.append(f"{label}: 三组之内的 legacy 不得登记为 infrastructure")
 
-    # 快照与台账双向对账
+    # 快照与台账双向对账：快照 op 必须要么是某 pending 条目的 legacy，
+    # 要么是某 done 条目的 target（迁移完成后的账面）；矩阵 legacy 只对
+    # pending 条目要求存在于快照（done 条目的 legacy 消失正是迁移完成的定义）。
+    accounted: set[tuple[str, str]] = set()
+    for entry in entries:
+        legacy = entry.get("legacy") or {}
+        method = str(legacy.get("method", "")).upper()
+        path = legacy.get("path", "")
+        if entry.get("status") != "done" and (method, path):
+            accounted.add((method, path))
+        for t in entry.get("targets") or []:
+            t_method = str(t.get("method", "")).upper()
+            t_path = t.get("path", "")
+            if t_method and t_path:
+                accounted.add((t_method, t_path))
     for op in sorted(snapshot_ops):
-        if op not in legacy_seen:
+        if op not in accounted:
             errors.append(f"快照 operation 未登记台账：{op[0]} {op[1]}")
             continue
     for entry in entries:
@@ -138,7 +154,7 @@ def check(snapshot: dict, matrix: dict) -> list[str]:
         if not method or not path:
             continue
         label = f"{method} {path}"
-        if (method, path) not in snapshot_ops:
+        if entry.get("status") != "done" and (method, path) not in snapshot_ops:
             errors.append(f"台账幽灵条目（快照中不存在）：{label}")
 
         status = entry.get("status")

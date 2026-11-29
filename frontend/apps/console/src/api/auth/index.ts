@@ -199,7 +199,7 @@ export interface ModelInfo {
  */
 export async function login(data: LoginRequest): Promise<LoginResponse> {
   try {
-    const response = await post('/api/v1/auth/login', data)
+    const response = await post('/api/admin/v1/auth/login', data)
     // 后端 200 裸 AuthLoginResponse（§2.1）；本函数保留 success 包装供视图分支
     return { ...(response as object), success: true } as unknown as LoginResponse
   } catch (error: any) {
@@ -215,7 +215,7 @@ export async function login(data: LoginRequest): Promise<LoginResponse> {
  */
 export async function getOIDCAuthorizationURL(redirectURI: string): Promise<OIDCAuthURLResponse> {
   try {
-    const response = await get(`/api/v1/auth/oidc/url?redirect_uri=${encodeURIComponent(redirectURI)}`)
+    const response = await get(`/api/admin/v1/auth/oidc/url?redirect_uri=${encodeURIComponent(redirectURI)}`)
     return response as unknown as OIDCAuthURLResponse
   } catch (error: any) {
     return {
@@ -230,7 +230,7 @@ export async function getOIDCAuthorizationURL(redirectURI: string): Promise<OIDC
  */
 export async function getOIDCConfig(): Promise<OIDCConfigResponse> {
   try {
-    const response = await get('/api/v1/auth/oidc/config')
+    const response = await get('/api/admin/v1/auth/oidc/config')
     return { ...(response as object), success: true } as unknown as OIDCConfigResponse
   } catch (error: any) {
     return {
@@ -260,7 +260,7 @@ export interface AuthConfigResponse {
 
 export async function getAuthConfig(): Promise<AuthConfigResponse> {
   try {
-    const response = await get('/api/v1/auth/config')
+    const response = await get('/api/admin/v1/auth/config')
     return { ...(response as object), success: true } as unknown as AuthConfigResponse
   } catch {
     return { success: false, registrationMode: 'self_serve', complexPasswordEnabled: false, edition: 'standard' }
@@ -273,7 +273,7 @@ export async function getAuthConfig(): Promise<AuthConfigResponse> {
 export async function register(data: RegisterRequest): Promise<RegisterResponse> {
   try {
     // 后端注册成功 201 返回裸 User（§2.1）；本函数保留 success 包装供视图分支
-    await post('/api/v1/auth/register', data)
+    await post('/api/admin/v1/auth/register', data)
     return { success: true }
   } catch (error: any) {
     return {
@@ -288,7 +288,7 @@ export async function register(data: RegisterRequest): Promise<RegisterResponse>
  */
 export async function autoSetup(): Promise<LoginResponse> {
   try {
-    const response = await post('/api/v1/auth/auto-setup', {})
+    const response = await post('/api/admin/v1/auth/auto-setup', {})
     return { ...(response as object), success: true } as unknown as LoginResponse
   } catch (error: any) {
     return {
@@ -321,7 +321,7 @@ export interface AuthCapabilities {
 
 export async function getCurrentUser(): Promise<{ user: UserInfo; tenant?: TenantInfo | null; memberships?: MembershipInfo[]; tenantRequired?: boolean; capabilities?: AuthCapabilities; preferenceDefaults?: { browserSearchInstructions: string } }> {
   try {
-    const response = await get('/api/v1/auth/me')
+    const response = await get('/api/admin/v1/auth/me')
     return response as unknown as { user: UserInfo; tenant?: TenantInfo | null; memberships?: MembershipInfo[]; tenantRequired?: boolean; capabilities?: AuthCapabilities; preferenceDefaults?: { browserSearchInstructions: string } }
   } catch (error: any) {
     throw new Error(error.message || t('error.auth.getUserFailed'))
@@ -336,7 +336,7 @@ export async function updateMyPreferences(
   patch: Partial<UserPreferences>,
 ): Promise<{ success: boolean; data?: UserPreferences; message?: string }> {
   try {
-    const response = await put('/api/v1/auth/me/preferences', patch)
+    const response = await put('/api/admin/v1/auth/me/preferences', patch)
     return { data: response as unknown as UserPreferences, success: true }
   } catch (error: any) {
     return {
@@ -351,7 +351,7 @@ export async function updateMyPreferences(
  */
 export async function refreshToken(refreshToken: string): Promise<{ success: boolean; data?: { token: string; refreshToken: string }; message?: string }> {
   try {
-    const response: any = await post('/api/v1/auth/refresh', { refreshToken })
+    const response: any = await post('/api/admin/v1/auth/refresh', { refreshToken })
     // 后端 200 裸 TokenPairResponse {token, refreshToken}（§2.1）
     if (response && response.token) {
       return {
@@ -377,7 +377,7 @@ export async function refreshToken(refreshToken: string): Promise<{ success: boo
  */
 export async function logout(): Promise<{ success: boolean; message?: string }> {
   try {
-    await post('/api/v1/auth/logout', {})
+    await post('/api/admin/v1/auth/logout', {})
     return {
       success: true
     }
@@ -423,7 +423,7 @@ export async function changePassword(
   data: ChangePasswordRequest,
 ): Promise<{ success: boolean; message?: string }> {
   try {
-    await post('/api/v1/auth/change-password', data)
+    await post('/api/admin/v1/auth/change-password', data)
     return { success: true }
   } catch (error: any) {
     return {
@@ -436,56 +436,7 @@ export async function changePassword(
 /**
  * 验证Token有效性
  */
-export async function validateToken(): Promise<{ success: boolean; valid?: boolean; message?: string }> {
-  try {
-    await get('/api/v1/auth/validate')
-    return { success: true, valid: true }
-  } catch (error: any) {
-    return {
-      success: false,
-      valid: false,
-      message: error.message || t('error.auth.validateTokenFailed')
-    }
-  }
-}
-
-
-
-
-
-// ---- share-link registration --------------------------------------------
-
-// InviteLookup is the public projection of a share-link row used by
-// /register?token=xxx — enough to render the registration page header
-// ("X invited you to Y") without leaking sensitive inviter fields.
-export interface InviteLookup {
-  tenantId: number
-  tenantName?: string
-  role: string
-  expiresAt: string
-}
-
-export interface RegisterByInviteRequest {
-  token: string
-  email: string
-  username: string
-  password: string
-}
-
-/**
- * Resolve a share-link token (no auth) into the context the
- * registration page needs (tenant name, role, expiry). Returns 410
- * when the link is invalid / revoked / expired.
- *
- * Uses POST + body (rather than GET + path) so the plaintext token
- * never appears in access logs, browser history, or tracing spans.
- */
-export async function getInvitationByToken(token: string): Promise<InviteLookup> {
-  // 后端返回信封 {code,message,data}，**响应拦截器已就地解包** ⇒ 运行时拿到的是 InviteLookup 本身。
-  // 旧签名 Promise<InviteLookupResponse>（success+data）是同步契约残留：调用方据 `resp.success` 判定
-  // ⇒ 恒 falsy ⇒ 邀请链接永远显示"无效"、进不了注册模式（B225 修）。
-  // 失败（410 失效/过期等）由拦截器 reject，交由调用方 catch 处理。
-  const response = await post(`/api/v1/auth/invitations/lookup`, { token })
+  const response = await post(`/api/admin/v1/auth/invitations/lookup`, { token })
   return response as unknown as InviteLookup
 }
 
@@ -496,7 +447,7 @@ export async function getInvitationByToken(token: string): Promise<InviteLookup>
  */
 export async function registerByInvite(data: RegisterByInviteRequest): Promise<LoginResponse> {
   try {
-    const response = await post('/api/v1/auth/register-by-invite', data)
+    const response = await post('/api/admin/v1/auth/register-by-invite', data)
     return response as unknown as LoginResponse
   } catch (error: any) {
     return { success: false, message: error.message || t('error.auth.registerFailed') }

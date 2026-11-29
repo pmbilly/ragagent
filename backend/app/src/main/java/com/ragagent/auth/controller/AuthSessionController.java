@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 会话端点：logout / refresh / switch-tenant 三端点与
+ * 会话端点：logout / refresh / session/tenant 三端点与
  * refresh body 绑定（RefreshTokenRequest 随簇）、active tenant 组装、switch 请求解析。
  *
  * 端点行为：
@@ -36,13 +36,13 @@ import org.springframework.web.bind.annotation.RestController;
  *   成功无响应体。
  * - POST /auth/refresh。noAuthAPI 白名单路径（无鉴权）；绑定失败 400 "Invalid refresh
  *   token request"+details，service 失败 401 "Token refresh failed"+details。
- * - POST /auth/switch-tenant。tenant-optional（tenantless 主体可调用）；绑定失败 400
+ * - POST /auth/session/tenant。tenant-optional（tenantless 主体可调用）；绑定失败 400
  *   "Invalid workspace switch request"+details；未认证 401 "not authenticated"；
  *   service 失败 403 "workspace switch failed"+details；成功 = 登录响应同形。
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/admin/v1/auth")
 @Tag(name = "Auth")
 public class AuthSessionController {
 
@@ -109,13 +109,13 @@ public class AuthSessionController {
     // ── switch-tenant ──
 
     /**
-     * POST /auth/switch-tenant。tenant-optional
+     * POST /auth/session/tenant。tenant-optional
      * （tenantless 主体可调用，切换成功即有空间）。绑定失败 400
      * "Invalid workspace switch request"+details；未认证 401 "not authenticated"；
      * service 失败 403 "workspace switch failed"+details；成功 = 登录响应同形
      * （AuthLoginResponse，message="Workspace switched"）。
      */
-    @PostMapping("/switch-tenant")
+    @PostMapping("/session/tenant")
     public ResponseEntity<AuthLoginRespVo> switchTenant(
             @RequestBody(required = false) SwitchTenantRequest request) {
         if (request == null) {

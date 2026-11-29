@@ -45,18 +45,17 @@ public class AuthFilter extends OncePerRequestFilter {
     /** 无鉴权白名单：精确路径 → 允许方法 */
     private static final Map<String, Set<String>> NO_AUTH_API = Map.ofEntries(
             Map.entry("/health", Set.of("GET")),
-            Map.entry("/api/v1/auth/register", Set.of("POST")),
-            Map.entry("/api/v1/auth/login", Set.of("POST")),
-            Map.entry("/api/v1/auth/auto-setup", Set.of("POST")),
-            Map.entry("/api/v1/auth/invitations/lookup", Set.of("POST")),
-            Map.entry("/api/v1/auth/register-by-invite", Set.of("POST")),
-            Map.entry("/api/v1/auth/config", Set.of("GET")),
-            Map.entry("/api/v1/auth/oidc/config", Set.of("GET")),
-            Map.entry("/api/v1/auth/oidc/url", Set.of("GET")),
-            Map.entry("/api/v1/auth/oidc/start", Set.of("GET")),
-            Map.entry("/api/v1/auth/oidc/callback", Set.of("GET")),
+            Map.entry("/api/admin/v1/auth/register", Set.of("POST")),
+            Map.entry("/api/admin/v1/auth/login", Set.of("POST")),
+            Map.entry("/api/admin/v1/auth/auto-setup", Set.of("POST")),
+            Map.entry("/api/admin/v1/auth/invitations/lookup", Set.of("POST")),
+            Map.entry("/api/admin/v1/auth/register-by-invite", Set.of("POST")),
+            Map.entry("/api/admin/v1/auth/config", Set.of("GET")),
+            Map.entry("/api/admin/v1/auth/oidc/config", Set.of("GET")),
+            Map.entry("/api/admin/v1/auth/oidc/url", Set.of("GET")),
+            Map.entry("/api/admin/v1/auth/oidc/callback", Set.of("GET")),
             Map.entry("/api/v1/mcp-oauth/callback", Set.of("GET")),
-            Map.entry("/api/v1/auth/refresh", Set.of("POST")),
+            Map.entry("/api/admin/v1/auth/refresh", Set.of("POST")),
             Map.entry("/api/v1/files/presigned", Set.of("GET", "HEAD")));
 
     private final UserService userService;
@@ -240,23 +239,20 @@ public class AuthFilter extends OncePerRequestFilter {
 
     /** tenantless 放行清单（这些路径无活动空间也可访问） */
     static boolean isTenantOptionalAPI(String path, String method) {
-        if ("/api/v1/auth/me".equals(path)
+        if ("/api/admin/v1/auth/me".equals(path)
                 && ("GET".equals(method) || "PUT".equals(method))) {
             return true;
         }
-        if ("/api/v1/auth/me/preferences".equals(path) && "PUT".equals(method)) {
+        if ("/api/admin/v1/auth/me/preferences".equals(path) && "PUT".equals(method)) {
             return true;
         }
-        if ("/api/v1/auth/logout".equals(path) && "POST".equals(method)) {
+        if ("/api/admin/v1/auth/logout".equals(path) && "POST".equals(method)) {
             return true;
         }
-        if ("/api/v1/auth/change-password".equals(path) && "POST".equals(method)) {
+        if ("/api/admin/v1/auth/change-password".equals(path) && "POST".equals(method)) {
             return true;
         }
-        if ("/api/v1/auth/validate".equals(path) && "GET".equals(method)) {
-            return true;
-        }
-        if ("/api/v1/auth/switch-tenant".equals(path) && "POST".equals(method)) {
+        if ("/api/admin/v1/auth/session/tenant".equals(path) && "POST".equals(method)) {
             return true;
         }
         if ("/api/v1/tenants".equals(path) && "POST".equals(method)) {

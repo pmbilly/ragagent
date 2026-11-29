@@ -104,47 +104,49 @@ class W5aSundryRoutesContractTest {
 
     private void authFace() throws Exception {
         // refresh：noAuthAPI 白名单路径（无鉴权可达）
-        assertGolden(postJson("/api/v1/auth/refresh", null, null), 400,
+        assertGolden(postJson("/api/admin/v1/auth/refresh", null, null), 400,
                 "w5a-auth-refresh-missing-body.json");
-        assertGolden(postJson("/api/v1/auth/refresh", null, "{}"), 400,
+        assertGolden(postJson("/api/admin/v1/auth/refresh", null, "{}"), 400,
                 "w5a-auth-refresh-empty-obj.json");
-        assertGolden(postJson("/api/v1/auth/refresh", null,
+        assertGolden(postJson("/api/admin/v1/auth/refresh", null,
                 "{\"refreshToken\":\"garbage.token.value\"}"), 401,
                 "w5a-auth-refresh-garbage.json");
 
         String refreshToken = loginForRefresh("java-phase1@ragagent.test");
         // 录制脚本同款：同秒 JWT 会逐字节相同（iat 秒级），sleep 保证轮换值不同
         Thread.sleep(2100);
-        assertGolden(postJson("/api/v1/auth/refresh", null,
+        assertGolden(postJson("/api/admin/v1/auth/refresh", null,
                 "{\"refreshToken\":\"" + refreshToken + "\"}"), 200,
                 "w5a-auth-refresh-ok.json");
-        assertGolden(postJson("/api/v1/auth/refresh", null,
+        assertGolden(postJson("/api/admin/v1/auth/refresh", null,
                 "{\"refreshToken\":\"" + refreshToken + "\"}"), 401,
                 "w5a-auth-refresh-revoked.json");
 
         // switch：tenant-optional（tenantless 可达；这里走 owner 常规链）
-        assertGolden(postJson("/api/v1/auth/switch-tenant", owner, null), 400,
+        assertGolden(postJson("/api/admin/v1/auth/session/tenant", owner, null), 400,
                 "w5a-auth-switch-missing-body.json");
-        assertGolden(postJson("/api/v1/auth/switch-tenant", owner, "{}"), 400,
+        assertGolden(postJson("/api/admin/v1/auth/session/tenant", owner, "{}"), 400,
                 "w5a-auth-switch-empty.json");
-        assertGolden(postJson("/api/v1/auth/switch-tenant", owner,
+        assertGolden(postJson("/api/admin/v1/auth/session/tenant", owner,
                 "{\"tenantId\":\"abc\"}"), 400, "w5a-auth-switch-badtype.json");
-        assertGolden(postJson("/api/v1/auth/switch-tenant", owner,
+        assertGolden(postJson("/api/admin/v1/auth/session/tenant", owner,
                 "{\"tenantId\":424242}"), 403, "w5a-auth-switch-not-member.json");
-        assertGolden(postJson("/api/v1/auth/switch-tenant", owner,
+        assertGolden(postJson("/api/admin/v1/auth/session/tenant", owner,
                 "{\"tenantId\":10002}"), 200, "w5a-auth-switch-ok.json");
 
         // logout：无头 → Auth 中间件 401（handler 里的 400 是死代码，照录）
-        assertGolden(postJson("/api/v1/auth/logout", null, null), 401,
+        assertGolden(postJson("/api/admin/v1/auth/logout", null, null), 401,
                 "w5a-auth-logout-noheader.json");
     }
 
     /** logout 场景（单独方法：吊销 owner 全部 token，必须最后跑）。 */
     private void logoutFace() throws Exception {
         String fresh = login("java-phase1@ragagent.test");
-        assertGolden(postJson("/api/v1/auth/logout", "Bearer " + fresh, null), 204, "w5a-auth-logout-ok.json");
-        assertGolden(get("/api/v1/auth/validate", "Bearer " + fresh), 401,
-                "w5a-auth-logout-revoked.json");
+        assertGolden(postJson("/api/admin/v1/auth/logout", "Bearer " + fresh, null), 204, "w5a-auth-logout-ok.json");
+        // 会话自证端点已删除：用 /auth/me 验证吊销后 401
+        assertEquals(401, mockMvc.perform(get("/api/admin/v1/auth/me")
+                .header("Authorization", "Bearer " + fresh)).andReturn().getResponse().getStatus(),
+                "revoked session must be 401");
     }
 
     // ── 2) tenants CRUD ─────────────────────────────────────────────────────
@@ -296,7 +298,7 @@ class W5aSundryRoutesContractTest {
 
     private String login(String email) throws Exception {
         MvcResult result = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/auth/login")
+                        .post("/api/admin/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                 .andReturn();
@@ -308,7 +310,7 @@ class W5aSundryRoutesContractTest {
 
     private String loginForRefresh(String email) throws Exception {
         MvcResult result = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/auth/login")
+                        .post("/api/admin/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                 .andReturn();

@@ -457,7 +457,7 @@ class ModelDebugContractTest {
     }
 
     private String login(String email) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/admin/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers

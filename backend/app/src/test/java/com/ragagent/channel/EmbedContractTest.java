@@ -704,7 +704,7 @@ class EmbedContractTest {
 
     private String login(String email) throws Exception {
         MvcResult result = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/auth/login")
+                        .post("/api/admin/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                 .andReturn();

@@ -30,8 +30,8 @@ class ContractTest {
 
     @Test
     void unauthorizedMissingAuthentication() throws Exception {
-        // golden: unauthorized-401.json（GET /api/v1/auth/me，无凭据）
-        mockMvc.perform(get("/api/v1/auth/me"))
+        // golden: unauthorized-401.json（GET /api/admin/v1/auth/me，无凭据）
+        mockMvc.perform(get("/api/admin/v1/auth/me"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().string("{\"error\":\"Unauthorized: missing authentication\"}"));
     }
@@ -39,7 +39,7 @@ class ContractTest {
     @Test
     void unauthorizedInvalidToken() throws Exception {
         // Authorization: Bearer <任意无效> → 401 invalid or expired
-        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer badtoken"))
+        mockMvc.perform(get("/api/admin/v1/auth/me").header("Authorization", "Bearer badtoken"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().string("{\"error\":\"Unauthorized: invalid or expired token\"}"));
     }

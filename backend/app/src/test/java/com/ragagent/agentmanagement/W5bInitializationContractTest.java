@@ -337,7 +337,7 @@ class W5bInitializationContractTest {
 
     private String login(String email) throws Exception {
         MvcResult r = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .post("/api/admin/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                 .andReturn();
         return new com.fasterxml.jackson.databind.ObjectMapper()

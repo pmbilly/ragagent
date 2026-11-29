@@ -724,7 +724,7 @@ class MemoryHttpContractTest {
     }
 
     private String bearer() throws Exception {
-        MvcResult result = perform(jsonBody(post("/api/v1/auth/login"),
+        MvcResult result = perform(jsonBody(post("/api/admin/v1/auth/login"),
                 "{\"email\":\"" + USER_EMAIL + "\",\"password\":\"Passw0rd!\"}"));
         Matcher m = TOKEN.matcher(raw(result));
         assertTrue(m.find(), "login 响应应含 token: " + raw(result));

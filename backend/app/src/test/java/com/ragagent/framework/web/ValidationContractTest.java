@@ -93,7 +93,7 @@ class ValidationContractTest {
         memberMapper.insert(member);
         try {
             MvcResult r = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                            .post("/api/v1/auth/login")
+                            .post("/api/admin/v1/auth/login")
                             .contentType("application/json")
                             .content("{\"email\":\"" + EMAIL + "\",\"password\":\"Passw0rd!\"}"))
                     .andReturn();

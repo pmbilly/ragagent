@@ -35,7 +35,7 @@ class SecurityHeadersWiringTest {
     @Test
     void unauthorizedResponseCarriesSecurityHeaders() throws Exception {
         // 鉴权短路写 401 的路径同样带头：过滤器在认证之前，头早已在响应上
-        MvcResult result = mockMvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized()).andReturn();
+        MvcResult result = mockMvc.perform(get("/api/admin/v1/auth/me")).andExpect(status().isUnauthorized()).andReturn();
         assertThat(result.getResponse().getHeader(SecurityHeadersFilter.CONTENT_TYPE_OPTIONS)).isEqualTo("nosniff");
         assertThat(result.getResponse().getHeader(SecurityHeadersFilter.REFERRER_POLICY)).isEqualTo("no-referrer");
     }

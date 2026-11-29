@@ -8,7 +8,6 @@ import com.ragagent.auth.controller.vo.AuthConfigRespVo;
 import com.ragagent.auth.controller.vo.AuthLoginRespVo;
 import com.ragagent.auth.controller.vo.CurrentUserRespVo;
 import com.ragagent.auth.controller.vo.InvitationLookupRespVo;
-import com.ragagent.auth.controller.vo.UserInfoVo;
 import com.ragagent.auth.dto.AuthConfigResponse;
 import com.ragagent.auth.dto.AuthLoginResponse;
 import com.ragagent.auth.dto.ChangePasswordRequest;
@@ -30,10 +29,8 @@ import com.ragagent.auth.service.LoginResult;
 import com.ragagent.auth.service.PasswordPolicy;
 import com.ragagent.auth.service.TenantInvitationReadService;
 import com.ragagent.auth.service.TenantService;
-import com.ragagent.auth.service.TokenValidationException;
 import com.ragagent.auth.service.UserService;
 import com.ragagent.auth.service.UserSessionService;
-import com.ragagent.auth.service.ValidatedToken;
 import com.ragagent.auth.system.dto.SystemSettingRegistry;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.AppError;
@@ -66,7 +63,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -92,7 +88,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/admin/v1/auth")
 @Tag(name = "Auth")
 public class AuthController {
 
@@ -337,31 +333,6 @@ public class AuthController {
     public ResponseEntity<AuthConfigRespVo> getAuthConfig() {
         return ResponseEntity.ok(AuthAssembler.toAuthConfigVo(new AuthConfigResponse(
                 userService.complexPasswordEnabled(), resolveRegistrationMode(), edition)));
-    }
-
-    // ── GET /validate ──────────────────────────────────────────────────────
-    // 注意：部署态下无/坏 Authorization 头都先被 AuthFilter 以 401 纯文本拒绝，
-    // 这里的 400/401 分支在过滤器之后不可达，仅为协议完整性保留。
-
-    @GetMapping("/validate")
-    public ResponseEntity<UserInfoVo> validateToken(
-            @RequestHeader(value = "Authorization", required = false) String authHeader) {
-        if (authHeader == null || authHeader.isEmpty()) {
-            throw BizException.of(AuthCode.AUTH_HEADER_REQUIRED, AuthCode.AUTH_HEADER_REQUIRED.httpStatus());
-        }
-        String[] tokenParts = authHeader.split(" ", -1); // 全部空格都切
-        if (tokenParts.length != 2 || !"Bearer".equals(tokenParts[0])) {
-            throw BizException.of(AuthCode.AUTH_HEADER_FORMAT_INVALID,
-                    AuthCode.AUTH_HEADER_FORMAT_INVALID.httpStatus());
-        }
-        ValidatedToken vt;
-        try {
-            vt = userService.validateToken(tokenParts[1]);
-        } catch (TokenValidationException e) {
-            throw new BizException(AppError.of(AuthCode.TOKEN_VALIDATION_FAILED, 401)
-                    .withDetails(e.getMessage()));
-        }
-        return ResponseEntity.ok(AuthAssembler.toUserInfoVo(UserInfo.from(vt.user(), vt.user().isCanAccessAllTenants())));
     }
 
     // ── GET /me ────────────────────────────────────────────────────────────

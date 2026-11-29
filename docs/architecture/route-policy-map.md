@@ -5,6 +5,22 @@
 
 | 方法 | 路由 | 角色下限 / 状态 | 控制器 |
 |---|---|---|---|
+| POST | `/api/admin/v1/auth/auto-setup` | PUBLIC | `AuthController` |
+| POST | `/api/admin/v1/auth/change-password` | PUBLIC | `AuthController` |
+| GET | `/api/admin/v1/auth/config` | PUBLIC | `AuthController` |
+| POST | `/api/admin/v1/auth/invitations/lookup` | PUBLIC | `AuthController` |
+| POST | `/api/admin/v1/auth/login` | PUBLIC | `AuthController` |
+| POST | `/api/admin/v1/auth/logout` | PUBLIC | `AuthSessionController` |
+| GET | `/api/admin/v1/auth/me` | PUBLIC | `AuthController` |
+| PUT | `/api/admin/v1/auth/me/preferences` | PUBLIC | `AuthController` |
+| GET | `/api/admin/v1/auth/oidc/callback` | PUBLIC | `AuthOidcController` |
+| GET | `/api/admin/v1/auth/oidc/config` | PUBLIC | `AuthOidcController` |
+| GET | `/api/admin/v1/auth/oidc/url` | PUBLIC | `AuthOidcController` |
+| POST | `/api/admin/v1/auth/refresh` | PUBLIC | `AuthSessionController` |
+| POST | `/api/admin/v1/auth/register` | PUBLIC | `AuthController` |
+| POST | `/api/admin/v1/auth/register-by-invite` | PUBLIC | `AuthController` |
+| POST | `/api/admin/v1/auth/session/tenant` | PUBLIC | `AuthSessionController` |
+| GET | `/api/open/v1/auth/me` | public/self-service：open 组 API-Key 能力（registerAuthRoutes）：Key 自证身份入口，由 APIKeyRouteAuthorizer 按 apiKeyAny() 判定（未登记策略 default-deny），非 RBAC 规则面；JWT 主体由三组分派拒绝 | `AuthOpenController` |
 | POST | `/api/v1/agent-chat/{sessionId}` | VIEWER | `KnowledgeQaController` |
 | POST | `/api/v1/agent/mcp-oauth-resolutions/{pendingId}` | VIEWER | `McpOAuthController` |
 | POST | `/api/v1/agent/mcp-oauth-resolutions/{pendingId}/cancel` | VIEWER | `McpOAuthController` |
@@ -22,23 +38,6 @@
 | GET | `/api/v1/agents/{id}/im-channels` | VIEWER | `ImChannelController` |
 | POST | `/api/v1/agents/{id}/im-channels` | ADMIN | `ImChannelController` |
 | GET | `/api/v1/agents/{id}/suggested-questions` | VIEWER | `AgentController` |
-| POST | `/api/v1/auth/auto-setup` | PUBLIC | `AuthController` |
-| POST | `/api/v1/auth/change-password` | PUBLIC | `AuthController` |
-| GET | `/api/v1/auth/config` | PUBLIC | `AuthController` |
-| POST | `/api/v1/auth/invitations/lookup` | PUBLIC | `AuthController` |
-| POST | `/api/v1/auth/login` | PUBLIC | `AuthController` |
-| POST | `/api/v1/auth/logout` | PUBLIC | `AuthSessionController` |
-| GET | `/api/v1/auth/me` | PUBLIC | `AuthController` |
-| PUT | `/api/v1/auth/me/preferences` | PUBLIC | `AuthController` |
-| GET | `/api/v1/auth/oidc/callback` | PUBLIC | `AuthOidcController` |
-| GET | `/api/v1/auth/oidc/config` | PUBLIC | `AuthOidcController` |
-| GET | `/api/v1/auth/oidc/start` | PUBLIC | `AuthOidcController` |
-| GET | `/api/v1/auth/oidc/url` | PUBLIC | `AuthOidcController` |
-| POST | `/api/v1/auth/refresh` | PUBLIC | `AuthSessionController` |
-| POST | `/api/v1/auth/register` | PUBLIC | `AuthController` |
-| POST | `/api/v1/auth/register-by-invite` | PUBLIC | `AuthController` |
-| POST | `/api/v1/auth/switch-tenant` | PUBLIC | `AuthSessionController` |
-| GET | `/api/v1/auth/validate` | PUBLIC | `AuthController` |
 | POST | `/api/v1/chunker/preview` | VIEWER | `ChunkerPreviewController` |
 | GET | `/api/v1/chunks/by-id/{id}` | VIEWER | `ChunkController` |
 | DELETE | `/api/v1/chunks/by-id/{id}/questions` | VIEWER | `ChunkController` |

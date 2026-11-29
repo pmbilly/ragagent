@@ -65,22 +65,21 @@ class OidcContractTest {
 
     @Test
     void oidcJsonEndpoints() throws Exception {
-        assertGolden(get("/api/v1/auth/oidc/config"), 200, "oidc-config.json");
-        assertGolden(get("/api/v1/auth/oidc/url"), 400, "oidc-url-noredirect.json");
-        assertGolden(get("/api/v1/auth/oidc/url").param("redirect_uri", REDIRECT),
+        assertGolden(get("/api/admin/v1/auth/oidc/config"), 200, "oidc-config.json");
+        assertGolden(get("/api/admin/v1/auth/oidc/url"), 400, "oidc-url-noredirect.json");
+        assertGolden(get("/api/admin/v1/auth/oidc/url").param("redirect_uri", REDIRECT),
                 403, "oidc-url-disabled.json");
-        assertGolden(get("/api/v1/auth/oidc/start"), 403, "oidc-start-disabled.json");
     }
 
     // ── 2) callback：provider error 分支（含定制 escaper 特殊字符） ─────────
 
     @Test
     void callbackProviderError() throws Exception {
-        assertEnvelope(get("/api/v1/auth/oidc/callback")
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback")
                         .param("error", "access_denied").param("error_description", "User denied"),
                 "oidc-cb-error.json");
         // description 原文含 `+ & = ? # 空格`（对照录制脚本的 cb-error-specials）
-        assertEnvelope(get("/api/v1/auth/oidc/callback")
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback")
                         .param("error", "a+b").param("error_description", "x+y&z=w?v#t u"),
                 "oidc-cb-error-specials.json");
     }
@@ -89,20 +88,20 @@ class OidcContractTest {
 
     @Test
     void callbackStateFamily() throws Exception {
-        assertEnvelope(get("/api/v1/auth/oidc/callback"), "oidc-cb-nostate.json");
-        assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", "garbage"),
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback"), "oidc-cb-nostate.json");
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback").param("state", "garbage"),
                 "oidc-cb-badstate.json");
 
         String stateOk = stateCodec.sign(NONCE, REDIRECT, 0);
-        assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk),
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback").param("state", stateOk),
                 "oidc-cb-state-nocookie.json");
-        assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk)
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback").param("state", stateOk)
                         .cookie(new Cookie("ragagent_oidc_nonce", OTHER_NONCE)),
                 "oidc-cb-state-wrongnonce.json");
 
         String stateExpired = stateCodec.sign(NONCE, REDIRECT,
                 Instant.now().getEpochSecond() - 3600);
-        assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateExpired)
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback").param("state", stateExpired)
                         .cookie(new Cookie("ragagent_oidc_nonce", NONCE)),
                 "oidc-cb-expired.json");
     }
@@ -112,10 +111,10 @@ class OidcContractTest {
     @Test
     void callbackValidState() throws Exception {
         String stateOk = stateCodec.sign(NONCE, REDIRECT, 0);
-        assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk)
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback").param("state", stateOk)
                         .cookie(new Cookie("ragagent_oidc_nonce", NONCE)),
                 "oidc-cb-missing-code.json");
-        assertEnvelope(get("/api/v1/auth/oidc/callback").param("state", stateOk)
+        assertEnvelope(get("/api/admin/v1/auth/oidc/callback").param("state", stateOk)
                         .param("code", "abc123")
                         .cookie(new Cookie("ragagent_oidc_nonce", NONCE)),
                 "oidc-cb-login-failed.json");

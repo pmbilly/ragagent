@@ -96,7 +96,7 @@ class KnowledgeQaLiveContractTest {
     }
 
     private String login() throws Exception {
-        MvcResult r = mockMvc.perform(post("/api/v1/auth/login")
+        MvcResult r = mockMvc.perform(post("/api/admin/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"qa-live@example.com\",\"password\":\"Passw0rd!\"}"))
                 .andReturn();

@@ -53,7 +53,7 @@ class AuthRegisterRollbackTest {
                 .when(memberService)
                 .addMember(anyString(), anyLong(), anyString(), any());
 
-        mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/admin/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"" + USERNAME + "\",\"email\":\"" + EMAIL
                                 + "\",\"password\":\"Passw0rd1\"}"))

@@ -468,7 +468,7 @@ public final class APIKeyRoutePolicies {
      * 任何有效 Key（含 scoped）都能读自己的身份，这是集成方探测"我这把 key 是谁"的入口。
      */
     private static void registerAuthRoutes(RoutePolicyInterceptor a) {
-        a.registerGin("GET", "/api/v1/auth/me", APIKeyRoutePolicy.any());
+        a.registerGin("GET", "/api/open/v1/auth/me", APIKeyRoutePolicy.any());
     }
 
     /**
