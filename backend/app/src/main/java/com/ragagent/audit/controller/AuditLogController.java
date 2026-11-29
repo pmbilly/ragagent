@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <h2>三个端点与守卫矩阵</h2>
  * <ul>
- *   <li>{@code GET /api/v1/tenants/{id}/audit-log} — 空间审计流。
+ *   <li>{@code GET /api/admin/v1/tenants/{id}/audit-logs} — 空间审计流。
  *       守卫为租户匹配 + Admin+。<b>Admin+ 是刻意的</b>：拒绝历史不该让普通成员看到。</li>
  *   <li>{@code GET /api/v1/knowledge-bases/{id}/activity} — 单个知识库的活动投影。
  *       守卫为 KB 归属/创建者或 Admin + KB 读权限，<b>刻意只对 JWT 开放</b>
@@ -71,7 +71,7 @@ public class AuditLogController {
      * （{@code scope_type = ''}）——知识库活动那些 {@code scope_type='knowledge_base'}
      * 的行属于各自的 KB 流，不该混进空间级 feed。</p>
      */
-    @GetMapping("/api/v1/tenants/{id}/audit-log")
+    @GetMapping("/api/admin/v1/tenants/{id}/audit-logs")
     public ResponseEntity<AuditLogListRespVo> listTenantAuditLog(
             @PathVariable("id") String rawTenantId,
             @RequestParam(value = "afterId", required = false) String afterId,

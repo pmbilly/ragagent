@@ -1,4 +1,4 @@
-import { get, put, post } from '@ragagent/chat-kit/utils/request.ts'
+import { get, put, post, activeTenantId } from '@ragagent/chat-kit/utils/request.ts'
 
 // ChatHistoryConfig represents the chat history KB configuration for a tenant.
 // knowledgeBaseId is auto-managed by the backend; frontend only sets other fields.
@@ -48,14 +48,14 @@ export interface MessageSearchResult {
 // Get tenant chat history config via KV API
 export async function getTenantChatHistoryConfig(): Promise<{ data: ChatHistoryConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await get('/api/v1/tenants/kv/chat-history-config')) as unknown as ChatHistoryConfig
+  const resp = (await get(`/api/admin/v1/tenants/${activeTenantId()}/config/chat-history-config`)) as unknown as ChatHistoryConfig
   return { data: resp }
 }
 
 // Update tenant chat history config via KV API
 export async function updateTenantChatHistoryConfig(config: ChatHistoryConfig): Promise<{ data: ChatHistoryConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await put('/api/v1/tenants/kv/chat-history-config', config)) as unknown as ChatHistoryConfig
+  const resp = (await put(`/api/admin/v1/tenants/${activeTenantId()}/config/chat-history-config`, config)) as unknown as ChatHistoryConfig
   return { data: resp }
 }
 

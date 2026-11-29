@@ -20,7 +20,51 @@
 | POST | `/api/admin/v1/auth/register` | PUBLIC | `AuthController` |
 | POST | `/api/admin/v1/auth/register-by-invite` | PUBLIC | `AuthController` |
 | POST | `/api/admin/v1/auth/session/tenant` | PUBLIC | `AuthSessionController` |
+| GET | `/api/admin/v1/me/invitations` | PUBLIC | `TenantInvitationController` |
+| POST | `/api/admin/v1/me/invitations/accept-by-token` | PUBLIC | `TenantInvitationController` |
+| GET | `/api/admin/v1/me/invitations/pending-count` | PUBLIC | `TenantInvitationController` |
+| POST | `/api/admin/v1/me/invitations/{invId}/accept` | PUBLIC | `TenantInvitationController` |
+| POST | `/api/admin/v1/me/invitations/{invId}/decline` | PUBLIC | `TenantInvitationController` |
+| GET | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
+| POST | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
+| GET | `/api/admin/v1/tenants/all` | VIEWER | `TenantCatalogController` |
+| GET | `/api/admin/v1/tenants/search` | VIEWER | `TenantCatalogController` |
+| DELETE | `/api/admin/v1/tenants/{id}` | OWNER | `TenantCatalogController` |
+| GET | `/api/admin/v1/tenants/{id}` | VIEWER | `TenantCatalogController` |
+| PUT | `/api/admin/v1/tenants/{id}` | OWNER | `TenantCatalogController` |
+| POST | `/api/admin/v1/tenants/{id}/api-principal/test-token` | OWNER | `TenantAPIPrincipalController` |
+| GET | `/api/admin/v1/tenants/{id}/audit-logs` | ADMIN | `AuditLogController` |
+| GET | `/api/admin/v1/tenants/{id}/config/api-principal` | OWNER | `TenantAPIPrincipalController` |
+| PUT | `/api/admin/v1/tenants/{id}/config/api-principal` | OWNER | `TenantAPIPrincipalController` |
+| GET | `/api/admin/v1/tenants/{id}/config/{section}` | VIEWER | `TenantKVController` |
+| PUT | `/api/admin/v1/tenants/{id}/config/{section}` | ADMIN | `TenantKVController` |
+| GET | `/api/admin/v1/tenants/{id}/invitations` | VIEWER | `TenantInvitationController` |
+| POST | `/api/admin/v1/tenants/{id}/invitations` | OWNER | `TenantInvitationController` |
+| DELETE | `/api/admin/v1/tenants/{id}/invitations/{invId}` | OWNER | `TenantInvitationController` |
+| POST | `/api/admin/v1/tenants/{id}/invite-links` | OWNER | `TenantInvitationController` |
+| POST | `/api/admin/v1/tenants/{id}/leave` | VIEWER | `TenantMemberController` |
+| GET | `/api/admin/v1/tenants/{id}/members` | VIEWER | `TenantMemberController` |
+| POST | `/api/admin/v1/tenants/{id}/members` | OWNER | `TenantMemberController` |
+| DELETE | `/api/admin/v1/tenants/{id}/members/{userId}` | OWNER | `TenantMemberController` |
+| PUT | `/api/admin/v1/tenants/{id}/members/{userId}` | OWNER | `TenantMemberController` |
+| GET | `/api/admin/v1/tenants/{id}/open-api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
+| POST | `/api/admin/v1/tenants/{id}/open-api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
+| DELETE | `/api/admin/v1/tenants/{id}/open-api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
+| PUT | `/api/admin/v1/tenants/{id}/open-api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
 | GET | `/api/open/v1/auth/me` | public/self-service：open 组 API-Key 能力（registerAuthRoutes）：Key 自证身份入口，由 APIKeyRouteAuthorizer 按 apiKeyAny() 判定（未登记策略 default-deny），非 RBAC 规则面；JWT 主体由三组分派拒绝 | `AuthOpenController` |
+| GET | `/api/open/v1/tenants/` | public/self-service：open 组 MCP 工具 list_tenants 承载面（TenantOpenController 委托同一控制器方法）；Key 策略 manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝 | `TenantOpenController` |
+| POST | `/api/open/v1/tenants/` | public/self-service：open 组 MCP 工具 create_tenant 承载面（TenantOpenController 委托同一控制器方法）；Key 策略 platform(system_tenants_manage) 判定，JWT 主体由三组分派拒绝 | `TenantOpenController` |
+| POST | `/api/open/v1/tenants/{id}/api-principal/test-token` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantAPIPrincipalController` |
+| GET | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantAPIPrincipalController` |
+| PUT | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantAPIPrincipalController` |
+| GET | `/api/open/v1/tenants/{id}/invitations` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
+| POST | `/api/open/v1/tenants/{id}/invitations` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
+| DELETE | `/api/open/v1/tenants/{id}/invitations/{invId}` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
+| POST | `/api/open/v1/tenants/{id}/invite-links` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
+| GET | `/api/open/v1/tenants/{id}/members` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
+| POST | `/api/open/v1/tenants/{id}/members` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
+| DELETE | `/api/open/v1/tenants/{id}/members/{userId}` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
+| PUT | `/api/open/v1/tenants/{id}/members/{userId}` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
 | POST | `/api/v1/agent-chat/{sessionId}` | VIEWER | `KnowledgeQaController` |
 | POST | `/api/v1/agent/mcp-oauth-resolutions/{pendingId}` | VIEWER | `McpOAuthController` |
 | POST | `/api/v1/agent/mcp-oauth-resolutions/{pendingId}/cancel` | VIEWER | `McpOAuthController` |
@@ -227,11 +271,6 @@
 | PUT | `/api/v1/mcp-services/{id}/tool-approvals/{toolName}` | ADMIN | `McpServiceController` |
 | GET | `/api/v1/mcp-services/{id}/tools` | VIEWER | `McpServiceAdminController` |
 | POST | `/api/v1/mcp-services/{id}/usage-instructions/generate` | ADMIN | `McpServiceController` |
-| GET | `/api/v1/me/invitations` | PUBLIC | `TenantInvitationController` |
-| POST | `/api/v1/me/invitations/accept-by-token` | PUBLIC | `TenantInvitationController` |
-| GET | `/api/v1/me/invitations/pending-count` | PUBLIC | `TenantInvitationController` |
-| POST | `/api/v1/me/invitations/{invId}/accept` | PUBLIC | `TenantInvitationController` |
-| POST | `/api/v1/me/invitations/{invId}/decline` | PUBLIC | `TenantInvitationController` |
 | POST | `/api/v1/memory/consolidate` | VIEWER | `MemoryController` |
 | GET | `/api/v1/memory/documents` | VIEWER | `MemoryController` |
 | DELETE | `/api/v1/memory/documents/{id}` | VIEWER | `MemoryController` |
@@ -345,32 +384,6 @@
 | GET | `/api/v1/system/info` | VIEWER | `SystemController` |
 | GET | `/api/v1/system/parser-engines` | VIEWER | `SystemController` |
 | POST | `/api/v1/system/parser-engines/check` | ADMIN | `SystemController` |
-| GET | `/api/v1/tenants` | PUBLIC | `TenantCatalogController` |
-| POST | `/api/v1/tenants` | PUBLIC | `TenantCatalogController` |
-| GET | `/api/v1/tenants/all` | VIEWER | `TenantCatalogController` |
-| GET | `/api/v1/tenants/kv/{key}` | VIEWER | `TenantKVController` |
-| PUT | `/api/v1/tenants/kv/{key}` | ADMIN | `TenantKVController` |
-| GET | `/api/v1/tenants/search` | VIEWER | `TenantCatalogController` |
-| DELETE | `/api/v1/tenants/{id}` | OWNER | `TenantCatalogController` |
-| GET | `/api/v1/tenants/{id}` | VIEWER | `TenantCatalogController` |
-| PUT | `/api/v1/tenants/{id}` | OWNER | `TenantCatalogController` |
-| GET | `/api/v1/tenants/{id}/api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| POST | `/api/v1/tenants/{id}/api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| DELETE | `/api/v1/tenants/{id}/api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| PUT | `/api/v1/tenants/{id}/api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| GET | `/api/v1/tenants/{id}/api-principal-config` | OWNER | `TenantAPIPrincipalController` |
-| PUT | `/api/v1/tenants/{id}/api-principal-config` | OWNER | `TenantAPIPrincipalController` |
-| POST | `/api/v1/tenants/{id}/api-principal-test-token` | OWNER | `TenantAPIPrincipalController` |
-| GET | `/api/v1/tenants/{id}/audit-log` | ADMIN | `AuditLogController` |
-| GET | `/api/v1/tenants/{id}/invitations` | VIEWER | `TenantInvitationController` |
-| POST | `/api/v1/tenants/{id}/invitations` | OWNER | `TenantInvitationController` |
-| DELETE | `/api/v1/tenants/{id}/invitations/{invId}` | OWNER | `TenantInvitationController` |
-| POST | `/api/v1/tenants/{id}/invite-links` | OWNER | `TenantInvitationController` |
-| POST | `/api/v1/tenants/{id}/leave` | VIEWER | `TenantMemberController` |
-| GET | `/api/v1/tenants/{id}/members` | VIEWER | `TenantMemberController` |
-| POST | `/api/v1/tenants/{id}/members` | OWNER | `TenantMemberController` |
-| DELETE | `/api/v1/tenants/{id}/members/{userId}` | OWNER | `TenantMemberController` |
-| PUT | `/api/v1/tenants/{id}/members/{userId}` | OWNER | `TenantMemberController` |
 | GET | `/api/v1/user/favorites` | VIEWER | `UserFavoriteController` |
 | POST | `/api/v1/user/favorites` | VIEWER | `UserFavoriteController` |
 | DELETE | `/api/v1/user/favorites/{type}/{id}` | VIEWER | `UserFavoriteController` |

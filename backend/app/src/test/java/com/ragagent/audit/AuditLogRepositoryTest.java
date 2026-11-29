@@ -173,23 +173,23 @@ class AuditLogRepositoryTest {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         AuditLog e = row(7, AuditAction.ACCESS_DENIED, "", "");
         e.setActorUserId("u-viewer");
-        e.setRequestPath("/api/v1/tenants/{id}/audit-log");
+        e.setRequestPath("/api/admin/v1/tenants/{id}/audit-logs");
         e.setOutcome(AuditOutcome.DENIED);
         e.setCreatedAt(now.minusSeconds(10));
         insert(e);
 
         assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
-                "/api/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isEqualTo(1);
+                "/api/admin/v1/tenants/{id}/audit-logs", now.minus(Duration.ofMinutes(1)))).isEqualTo(1);
         // 窗口外（since 晚于该行）
         assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
-                "/api/v1/tenants/{id}/audit-log", now.minusSeconds(5))).isZero();
+                "/api/admin/v1/tenants/{id}/audit-logs", now.minusSeconds(5))).isZero();
         // 元组任一维不同都不算
         assertThat(repo.countSinceForDedup(7, "u-other", AuditAction.ACCESS_DENIED,
-                "/api/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isZero();
+                "/api/admin/v1/tenants/{id}/audit-logs", now.minus(Duration.ofMinutes(1)))).isZero();
         assertThat(repo.countSinceForDedup(7, "u-viewer", AuditAction.ACCESS_DENIED,
                 "/api/v1/other", now.minus(Duration.ofMinutes(1)))).isZero();
         assertThat(repo.countSinceForDedup(8, "u-viewer", AuditAction.ACCESS_DENIED,
-                "/api/v1/tenants/{id}/audit-log", now.minus(Duration.ofMinutes(1)))).isZero();
+                "/api/admin/v1/tenants/{id}/audit-logs", now.minus(Duration.ofMinutes(1)))).isZero();
     }
 
     // ── 保留期 ───────────────────────────────────────────────────────────
@@ -228,7 +228,7 @@ class AuditLogRepositoryTest {
         ObjectNode details = MAPPER.createObjectNode();
         // 故意按非规范序插入，读回必须已被规范化
         details.put("requiredRole", "admin");
-        details.put("rawPath", "/api/v1/tenants/10002/audit-log");
+        details.put("rawPath", "/api/admin/v1/tenants/10002/audit-log");
 
         AuditLog e = row(7, AuditAction.ACCESS_DENIED, "", "");
         e.setDetails(details);
@@ -238,7 +238,7 @@ class AuditLogRepositoryTest {
         assertThat(back.getDetails()).isNotNull();
         assertThat(back.getDetails().get("requiredRole").asText()).isEqualTo("admin");
         assertThat(back.getDetails().get("rawPath").asText())
-                .isEqualTo("/api/v1/tenants/10002/audit-log");
+                .isEqualTo("/api/admin/v1/tenants/10002/audit-log");
         // 规范化后的键序：rawPath(8) 短于 requiredRole(13)
         List<String> names = new ArrayList<>();
         back.getDetails().fieldNames().forEachRemaining(names::add);

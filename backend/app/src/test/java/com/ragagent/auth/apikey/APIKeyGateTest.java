@@ -35,12 +35,12 @@ class APIKeyGateTest {
 
     private static APIKeyRouteAuthorizer newTestAuthorizer() {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
-        a.register("GET", "/api/admin/v1/auth/me", APIKeyRoutePolicy.any());
+        a.register("GET", "/api/open/v1/auth/me", APIKeyRoutePolicy.any());
         a.register("POST", "/api/v1/knowledge-bases/:id/knowledge/file",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.INGEST));
         a.register("GET", "/api/v1/models",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_MODELS));
-        a.register("PUT", "/api/v1/tenants/kv/:key",
+        a.register("PUT", "/api/admin/v1/tenants/:id/config/:section",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_TENANT_SETTINGS));
         return a;
     }
@@ -74,7 +74,7 @@ class APIKeyGateTest {
     private static String concretePath(String template) {
         return switch (template) {
             case "/api/v1/knowledge-bases/:id/knowledge/file" -> "/api/v1/knowledge-bases/kb-1/knowledge/file";
-            case "/api/v1/tenants/kv/:key" -> "/api/v1/tenants/kv/some-key";
+            case "/api/admin/v1/tenants/:id/config/:section" -> "/api/admin/v1/tenants/1/config/some-section";
             default -> template;
         };
     }
@@ -103,7 +103,8 @@ class APIKeyGateTest {
 
     @Test
     void gateAnyPolicyAllowsScopedKey() throws Exception {
-        assertThat(runGate(newTestAuthorizer(), TenantAPIKeyScope.empty(), "GET", "/api/admin/v1/auth/me"))
+        // WP3a：auth/me 的 Key 自证入口迁 open 组
+        assertThat(runGate(newTestAuthorizer(), TenantAPIKeyScope.empty(), "GET", "/api/open/v1/auth/me"))
                 .isTrue();
     }
 

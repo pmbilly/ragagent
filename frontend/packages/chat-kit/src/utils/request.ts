@@ -42,6 +42,11 @@ export type { WithStatus }
 
 export const { get, getDown, postUpload, postChat, post, put, patch, del } = http
 
+/** 活动租户 id（URL 租户子资源 `/tenants/{id}/config/*` 用；与 X-Tenant-ID 头同源）。 */
+export function activeTenantId(): string | null {
+  return localStorage.getItem(StorageKeys.selectedTenantIdSnake)
+}
+
 /** 当前用户语言（供缓存新鲜度判定等非请求场景使用）。 */
 export function getCurrentLanguage(): string {
   return activeLocale()

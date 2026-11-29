@@ -65,7 +65,7 @@ public class TenantMemberController {
     // ── 路由 ───────────────────────────────────────────────────────────────
 
     /** GET /tenants/{id}/members（Viewer+，分页 + q 筛选） */
-    @GetMapping("/api/v1/tenants/{id}/members")
+    @GetMapping({"/api/admin/v1/tenants/{id}/members", "/api/open/v1/tenants/{id}/members"})
     public Map<String, Object> listMembers(@PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);
         String q = trimToEmpty(request.getParameter("q"));
@@ -75,7 +75,7 @@ public class TenantMemberController {
     }
 
     /** POST /tenants/{id}/members（Owner+，直加路径；201 + TenantMemberResponse） */
-    @PostMapping("/api/v1/tenants/{id}/members")
+    @PostMapping({"/api/admin/v1/tenants/{id}/members", "/api/open/v1/tenants/{id}/members"})
     public org.springframework.http.ResponseEntity<TenantMemberRespVo> addMember(
             @PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);
@@ -100,7 +100,7 @@ public class TenantMemberController {
     }
 
     /** PUT /tenants/{id}/members/{userId}（Owner+，改角色；ErrLastOwner → 409） */
-    @PutMapping("/api/v1/tenants/{id}/members/{userId}")
+    @PutMapping({"/api/admin/v1/tenants/{id}/members/{userId}", "/api/open/v1/tenants/{id}/members/{userId}"})
     public ApiResponse<Void> updateMemberRole(@PathVariable String id,
                                                 @PathVariable("userId") String userId,
                                                 HttpServletRequest request) {
@@ -135,7 +135,7 @@ public class TenantMemberController {
     }
 
     /** DELETE /tenants/{id}/members/{userId}（Owner+，软删；ErrLastOwner → 409） */
-    @DeleteMapping("/api/v1/tenants/{id}/members/{userId}")
+    @DeleteMapping({"/api/admin/v1/tenants/{id}/members/{userId}", "/api/open/v1/tenants/{id}/members/{userId}"})
     public ApiResponse<Void> removeMember(@PathVariable String id,
                                             @PathVariable("userId") String userId) {
         long tenantId = parseTenantId(id);
@@ -160,7 +160,7 @@ public class TenantMemberController {
     }
 
     /** POST /tenants/{id}/leave（Viewer+，自助退出；ErrMembershipNotFound → 404 专属文案） */
-    @PostMapping("/api/v1/tenants/{id}/leave")
+    @PostMapping("/api/admin/v1/tenants/{id}/leave")
     public ApiResponse<Void> leaveTenant(@PathVariable String id) {
         long tenantId = parseTenantId(id);
         String caller = requireCaller();

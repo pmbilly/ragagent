@@ -53,6 +53,7 @@ class VectorStoreContractTest {
     private static final String VS_ES = "be000001-0000-0000-0000-000000000001";
 
     private static final String API = "/api/v1";
+    private static final String ADMIN = "/api/admin/v1";
 
     private static final Pattern UUID_VALUE = Pattern.compile(
             "\"([A-Za-z_]+)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
@@ -119,7 +120,7 @@ class VectorStoreContractTest {
 
     private String login(String email) {
         try {
-            MvcResult result = mockMvc.perform(post(API + "/auth/login")
+            MvcResult result = mockMvc.perform(post(ADMIN + "/auth/login")
                             .contentType("application/json")
                             .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                     .andReturn();

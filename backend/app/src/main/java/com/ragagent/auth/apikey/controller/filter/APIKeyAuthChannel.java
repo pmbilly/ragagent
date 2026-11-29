@@ -348,7 +348,7 @@ public class APIKeyAuthChannel {
         if (p.equals("/api/v1/system/admin") || p.startsWith("/api/v1/system/admin/")) {
             return true;
         }
-        return "POST".equals(method) && p.equals("/api/v1/tenants");
+        return "POST".equals(method) && p.equals("/api/admin/v1/tenants");
     }
 
     /** 解析 X-Tenant-ID：非数字或 ≤ 0 视为畸形，写出 400。 */

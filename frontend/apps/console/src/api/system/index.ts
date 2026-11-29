@@ -1,4 +1,4 @@
-import { get, post, put, del, patch, postUpload } from '@ragagent/chat-kit/utils/request.ts'
+import { get, post, put, del, patch, postUpload, activeTenantId } from '@ragagent/chat-kit/utils/request.ts'
 import type { CreatedTenantAPIKey, TenantAPIKey, TenantAPIKeyCapability } from '@/api/tenant/index.ts'
 
 export interface CreatePlatformAPIKeyPayload {
@@ -96,7 +96,7 @@ export function getSystemInfo(): Promise<SystemInfo> {
 
 export async function getPromptTemplates(): Promise<{ data: PromptTemplatesConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await get('/api/v1/tenants/kv/prompt-templates')) as unknown as PromptTemplatesConfig
+  const resp = (await get(`/api/admin/v1/tenants/${activeTenantId()}/config/prompt-templates`)) as unknown as PromptTemplatesConfig
   return { data: resp }
 }
 
@@ -158,13 +158,13 @@ export function checkParserEngines(config: ParserEngineConfig): Promise<ParserEn
 
 export async function getParserEngineConfig(): Promise<{ data: ParserEngineConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await get('/api/v1/tenants/kv/parser-engine-config')) as unknown as ParserEngineConfig
+  const resp = (await get(`/api/admin/v1/tenants/${activeTenantId()}/config/parser-engine-config`)) as unknown as ParserEngineConfig
   return { data: resp }
 }
 
 export async function updateParserEngineConfig(config: ParserEngineConfig): Promise<{ data: ParserEngineConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await put('/api/v1/tenants/kv/parser-engine-config', config)) as unknown as ParserEngineConfig
+  const resp = (await put(`/api/admin/v1/tenants/${activeTenantId()}/config/parser-engine-config`, config)) as unknown as ParserEngineConfig
   return { data: resp }
 }
 
@@ -246,7 +246,7 @@ export interface GetStorageEngineStatusResponse {
 
 export async function getStorageEngineConfig(): Promise<{ data: StorageEngineConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
-  const resp = (await get('/api/v1/tenants/kv/storage-engine-config')) as unknown as StorageEngineConfig
+  const resp = (await get(`/api/admin/v1/tenants/${activeTenantId()}/config/storage-engine-config`)) as unknown as StorageEngineConfig
   return { data: resp }
 }
 

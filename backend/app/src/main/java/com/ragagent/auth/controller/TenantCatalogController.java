@@ -61,20 +61,20 @@ public class TenantCatalogController {
         this.tenantService = tenantService;
     }
 
-    @PostMapping("/api/v1/tenants")
+    @PostMapping("/api/admin/v1/tenants")
     @ResponseStatus(HttpStatus.CREATED)
     public TenantCreateRespVo createTenant(
             @NonNullBody @RequestBody @Valid CreateTenantRequest request) {
         return creationService.createTenant(request);
     }
 
-    @GetMapping("/api/v1/tenants")
+    @GetMapping("/api/admin/v1/tenants")
     public TenantListResponse listTenants() {
         return new TenantListResponse(managementService.listTenants());
     }
 
     /** GET /tenants/search —— 分页 + keyword/tenantId（裸分页形态 {items,total,page,pageSize}）。 */
-    @GetMapping("/api/v1/tenants/search")
+    @GetMapping("/api/admin/v1/tenants/search")
     public TenantSearchResponse searchTenants(
             @org.springframework.web.bind.annotation.RequestParam(value = "keyword", required = false) String keyword,
             @org.springframework.web.bind.annotation.RequestParam(value = "tenantId", required = false) Long tenantId,
@@ -86,23 +86,23 @@ public class TenantCatalogController {
     }
 
     /** GET /tenants/all —— 全量目录（跨空间访问权由守卫组承担；无分页）。 */
-    @GetMapping("/api/v1/tenants/all")
+    @GetMapping("/api/admin/v1/tenants/all")
     public List<TenantRowView> listAllTenants() {
         return tenantService.searchTenants("", 0, 0, 0).items();
     }
 
-    @GetMapping("/api/v1/tenants/{id}")
+    @GetMapping("/api/admin/v1/tenants/{id}")
     public TenantResponse getTenant(@PathVariable("id") String id) {
         return managementService.getTenant(id);
     }
 
-    @PutMapping("/api/v1/tenants/{id}")
+    @PutMapping("/api/admin/v1/tenants/{id}")
     public TenantResponse updateTenant(@PathVariable("id") String id,
                                        @RequestBody(required = false) @Valid UpdateTenantRequest request) {
         return managementService.updateTenant(id, request);
     }
 
-    @DeleteMapping("/api/v1/tenants/{id}")
+    @DeleteMapping("/api/admin/v1/tenants/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTenant(@PathVariable("id") String id) {
         managementService.deleteTenant(id);

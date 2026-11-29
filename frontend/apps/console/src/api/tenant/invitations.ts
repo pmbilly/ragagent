@@ -127,7 +127,7 @@ export interface PendingCountResponse {
  * List invitations for a tenant. Defaults to pending only; pass
  * includeTerminal=true to also surface accepted/declined/revoked/
  * expired rows for the history view. Supports `page` / `pageSize`.
- * Backend: GET /api/v1/tenants/:id/invitations (Viewer+).
+ * Backend: GET /api/admin/v1/tenants/:id/invitations (Viewer+).
  */
 export async function listTenantInvitations(
   tenantId: number,
@@ -135,7 +135,7 @@ export async function listTenantInvitations(
 ): Promise<ListInvitationsResponse> {
   const qs = buildTenantInvitationsQuery(options)
   const resp = (await get(
-    `/api/v1/tenants/${tenantId}/invitations${qs}`,
+    `/api/admin/v1/tenants/${tenantId}/invitations${qs}`,
   )) as unknown as {
     invitations: TenantInvitation[]
     page?: number
@@ -157,7 +157,7 @@ export async function listTenantInvitations(
 /**
  * Send a new invitation. The invitee will see it in /me/invitations
  * and must accept before they actually become a member.
- * Backend: POST /api/v1/tenants/:id/invitations (Owner+).
+ * Backend: POST /api/admin/v1/tenants/:id/invitations (Owner+).
  *
  * 404 when the email is not a registered user (ask them to register).
  * 409 when an existing pending invitation already covers this pair, or
@@ -169,7 +169,7 @@ export async function createInvitation(
 ): Promise<CreateInvitationResponse> {
   // 后端 201 裸邀请投影（auto-accept 开启时改回成员投影）；适配成 success/data 契约
   const resp = (await post(
-    `/api/v1/tenants/${tenantId}/invitations`,
+    `/api/admin/v1/tenants/${tenantId}/invitations`,
     body,
   )) as unknown as TenantInvitation | TenantMember
   return { success: true, data: resp }
@@ -179,14 +179,14 @@ export async function createInvitation(
  * Revoke a still-pending invitation. Already-finalised rows return
  * 409; rows from another tenant render as 404 to avoid existence
  * leaks across tenants.
- * Backend: DELETE /api/v1/tenants/:id/invitations/:invId (Owner+).
+ * Backend: DELETE /api/admin/v1/tenants/:id/invitations/:invId (Owner+).
  */
 export async function revokeInvitation(
   tenantId: number,
   invId: string,
 ): Promise<SimpleResponse> {
   // 后端 204 无体（§2.1）；适配成既有的 success 契约
-  await del(`/api/v1/tenants/${tenantId}/invitations/${invId}`)
+  await del(`/api/admin/v1/tenants/${tenantId}/invitations/${invId}`)
   return { success: true }
 }
 
@@ -194,13 +194,13 @@ export async function revokeInvitation(
  * List MY invitations. Defaults to pending only — the inbox page
  * filters terminal rows by default; pass includeTerminal=true for a
  * history view if/when the UI grows one.
- * Backend: GET /api/v1/me/invitations (authenticated).
+ * Backend: GET /api/admin/v1/me/invitations (authenticated).
  */
 export async function listMyInvitations(
   options: { includeTerminal?: boolean } = {},
 ): Promise<ListInvitationsResponse> {
   const qs = options.includeTerminal ? '?include_terminal=true' : ''
-  const resp = (await get(`/api/v1/me/invitations${qs}`)) as unknown as {
+  const resp = (await get(`/api/admin/v1/me/invitations${qs}`)) as unknown as {
     invitations: TenantInvitation[]
     total: number
   }
@@ -215,11 +215,11 @@ export async function listMyInvitations(
  * Lightweight pending-count endpoint used by the avatar-row badge
  * poller. Separate from the list endpoint so polling doesn't transfer
  * the full payload every cycle.
- * Backend: GET /api/v1/me/invitations/pending-count (authenticated).
+ * Backend: GET /api/admin/v1/me/invitations/pending-count (authenticated).
  */
 export async function getMyPendingInvitationCount(): Promise<PendingCountResponse> {
   const resp = (await get(
-    `/api/v1/me/invitations/pending-count`,
+    `/api/admin/v1/me/invitations/pending-count`,
   )) as unknown as { pendingCount: number }
   // 后端 200 裸 {pendingCount}（§2.1）；适配成既有的 success/data 契约
   return { success: true, data: { pendingCount: resp?.pendingCount ?? 0 } }
@@ -229,12 +229,12 @@ export async function getMyPendingInvitationCount(): Promise<PendingCountRespons
  * Accept one of MY pending invitations. On success the backend also
  * creates the tenant_members row in the same flow; the caller should
  * then refresh memberships in the auth store.
- * Backend: POST /api/v1/me/invitations/:invId/accept (authenticated).
+ * Backend: POST /api/admin/v1/me/invitations/:invId/accept (authenticated).
  */
 export async function acceptInvitation(invId: string): Promise<AcceptInvitationResponse> {
   // 后端 200 裸 {membership,tenantName}（§2.1）；适配成既有的 success/data 契约
   const resp = (await post(
-    `/api/v1/me/invitations/${invId}/accept`,
+    `/api/admin/v1/me/invitations/${invId}/accept`,
   )) as unknown as AcceptInvitationResponse['data']
   return { success: true, data: resp }
 }
@@ -242,14 +242,14 @@ export async function acceptInvitation(invId: string): Promise<AcceptInvitationR
 /**
  * 已登录用户用共享链接 token 加入空间（需鉴权，不创建新账号）。
  * 用于 invite_only 模式下的邀请链接流程：链接导向登录而非注册，登录后再兑换 token。
- * Backend: POST /api/v1/me/invitations/accept-by-token (authenticated).
+ * Backend: POST /api/admin/v1/me/invitations/accept-by-token (authenticated).
  */
 export async function acceptInvitationByToken(
   token: string,
 ): Promise<AcceptInvitationByTokenResponse> {
   // 后端 200 裸 {membership,tenantName}（§2.1）；适配成既有的 success/data 契约
   const resp = (await post(
-    `/api/v1/me/invitations/accept-by-token`,
+    `/api/admin/v1/me/invitations/accept-by-token`,
     { token },
   )) as unknown as AcceptInvitationByTokenResponse['data']
   return { success: true, data: resp }
@@ -257,11 +257,11 @@ export async function acceptInvitationByToken(
 
 /**
  * Decline one of MY pending invitations.
- * Backend: POST /api/v1/me/invitations/:invId/decline (authenticated).
+ * Backend: POST /api/admin/v1/me/invitations/:invId/decline (authenticated).
  */
 export async function declineInvitation(invId: string): Promise<SimpleResponse> {
   // 后端 204 无体（§2.1）；适配成既有的 success 契约
-  await post(`/api/v1/me/invitations/${invId}/decline`)
+  await post(`/api/admin/v1/me/invitations/${invId}/decline`)
   return { success: true }
 }
 
@@ -285,7 +285,7 @@ export interface CreateInviteLinkResponse {
  * stays valid until expiry or revocation; revoking is the same DELETE
  * as a per-user invitation.
  *
- * Backend: POST /api/v1/tenants/:id/invite-links (Owner+).
+ * Backend: POST /api/admin/v1/tenants/:id/invite-links (Owner+).
  */
 export async function createInviteLink(
   tenantId: number,
@@ -293,7 +293,7 @@ export async function createInviteLink(
 ): Promise<CreateInviteLinkResponse> {
   // 后端 201 裸邀请投影（§2.1）；适配成既有的 success/data 契约
   const resp = (await post(
-    `/api/v1/tenants/${tenantId}/invite-links`,
+    `/api/admin/v1/tenants/${tenantId}/invite-links`,
     body,
   )) as unknown as TenantInvitation
   return { success: true, data: resp }

@@ -337,7 +337,7 @@ class W5cFileProxyContractTest {
 
     private String createApiKey(String body) {
         try {
-            MvcResult r = mockMvc.perform(post("/api/v1/tenants/10002/api-keys")
+            MvcResult r = mockMvc.perform(post("/api/admin/v1/tenants/10002/api-keys")
                             .header("Authorization", owner)
                             .contentType("application/json").content(body))
                     .andReturn();

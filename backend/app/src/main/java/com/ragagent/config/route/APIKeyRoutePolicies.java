@@ -223,57 +223,37 @@ public final class APIKeyRoutePolicies {
      * {@code /me/invitations**} 五条收件箱路由（按登录用户自证）。</p>
      */
     private static void registerTenantMemberRoutes(RoutePolicyInterceptor a) {
-        APIKeyRoutePolicy members = APIKeyRoutePolicy.manageMembers(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("GET", "/api/v1/tenants/:id/members", members);
-        a.registerGin("POST", "/api/v1/tenants/:id/members", members);
-        a.registerGin("PUT", "/api/v1/tenants/:id/members/:user_id", members);
-        a.registerGin("DELETE", "/api/v1/tenants/:id/members/:user_id", members);
-        a.registerGin("GET", "/api/v1/tenants/:id/invitations", members);
-        a.registerGin("POST", "/api/v1/tenants/:id/invitations", members);
-        a.registerGin("DELETE", "/api/v1/tenants/:id/invitations/:inv_id", members);
-        a.registerGin("POST", "/api/v1/tenants/:id/invite-links", members);
-
-        // platform 租户读/管理能力（SYSTEM_TENANTS_READ / SYSTEM_TENANTS_MANAGE）
-        a.registerGin("GET", "/api/v1/tenants/:id/api-principal-config",
-                APIKeyRoutePolicy.platform(
-                        APIKeyCapability.SYSTEM_TENANTS_READ,
-                        APIKeyCapability.SYSTEM_TENANTS_MANAGE));
-        a.registerGin("PUT", "/api/v1/tenants/:id/api-principal-config",
+        // 跨空间租户目录 + KV 分发器的 Key 策略收敛记录：
+        // - MCP 需要的 create/list 由 /api/open/v1/tenants 两条承担
+        //   （platform system_tenants_manage / manage_tenant_settings+full-access）；
+        // - members/invitations/invite-links/api-principal/kv/租户行级 CRUD 无 MCP
+        //   或集成消费（rebuild-09 无对应工具），Key 主体对 admin 组本就 403，
+        //   既有 registerGin 条目随控制器迁 admin 逐项收敛（WP3c）；
+        // - /tenants/{id}/leave 与 /me/invitations** 维持刻意不登记（人的动作）；
+        // - auth 三条（logout/refresh/session/tenant）与 IM 回调**刻意不登记**——
+        //   前者 default deny，后者在引擎根无鉴权。
+        a.registerGin("POST", "/api/open/v1/tenants",
                 APIKeyRoutePolicy.platform(
                         APIKeyCapability.SYSTEM_TENANTS_MANAGE));
-        a.registerGin("POST", "/api/v1/tenants/:id/api-principal-test-token",
-                APIKeyRoutePolicy.platform(
-                        APIKeyCapability.SYSTEM_TENANTS_MANAGE));
-
-        // 跨空间租户目录 + KV 分发器：
-        // - all/search ＝ platform(system_tenants_read | system_tenants_manage)；
-        // - POST /tenants ＝ platform(system_tenants_manage)（工作区 Key
-        //   对租户目录操作 default-deny）；
-        // - kv 两条 ＝ manage_tenant_settings 叠加 full-access（租户级配置面）。
-        APIKeyRoutePolicy catalogRead = APIKeyRoutePolicy.platform(
-                APIKeyCapability.SYSTEM_TENANTS_READ,
-                APIKeyCapability.SYSTEM_TENANTS_MANAGE);
-        a.registerGin("POST", "/api/v1/tenants",
-                APIKeyRoutePolicy.platform(
-                        APIKeyCapability.SYSTEM_TENANTS_MANAGE));
-        APIKeyRoutePolicy kv = APIKeyRoutePolicy.manageTenantSettings(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("GET", "/api/v1/tenants/kv/:key", kv);
-        a.registerGin("PUT", "/api/v1/tenants/kv/:key", kv);
-
-        // tenants CRUD：
-        // GET /tenants = manage_tenant_settings|full-access（ListTenants）；GET /tenants/:id
-        // = platform(read|manage)（同 catalogRead）；PUT/DELETE = platform(manage)。
-        // auth 三条（logout/refresh/switch-tenant）与 IM 回调**刻意不登记**——
-        // 前者 default deny，后者在引擎根无鉴权。
-        a.registerGin("GET", "/api/v1/tenants",
+        a.registerGin("GET", "/api/open/v1/tenants",
                 APIKeyRoutePolicy.manageTenantSettings(APIKeyRoutePolicy.fullAccess()));
-        a.registerGin("GET", "/api/v1/tenants/:id", catalogRead);
-        a.registerGin("PUT", "/api/v1/tenants/:id",
-                APIKeyRoutePolicy.platform(
-                        APIKeyCapability.SYSTEM_TENANTS_MANAGE));
-        a.registerGin("DELETE", "/api/v1/tenants/:id",
-                APIKeyRoutePolicy.platform(
-                        APIKeyCapability.SYSTEM_TENANTS_MANAGE));
+        // members/invitations/invite-links/api-principal 的 Key 能力按「同一控制器
+        // 方法双前缀」保留在 open 组（金片钉住 Key 无法越权指派 owner 的深度防御
+        // 行为）；kv 与租户行级 CRUD 仍收敛（无 MCP/集成消费）。
+        APIKeyRoutePolicy members = APIKeyRoutePolicy.manageMembers(APIKeyRoutePolicy.fullAccess());
+        a.registerGin("GET", "/api/open/v1/tenants/:id/members", members);
+        a.registerGin("POST", "/api/open/v1/tenants/:id/members", members);
+        a.registerGin("PUT", "/api/open/v1/tenants/:id/members/:user_id", members);
+        a.registerGin("DELETE", "/api/open/v1/tenants/:id/members/:user_id", members);
+        a.registerGin("GET", "/api/open/v1/tenants/:id/invitations", members);
+        a.registerGin("POST", "/api/open/v1/tenants/:id/invitations", members);
+        a.registerGin("DELETE", "/api/open/v1/tenants/:id/invitations/:inv_id", members);
+        a.registerGin("POST", "/api/open/v1/tenants/:id/invite-links", members);
+        APIKeyRoutePolicy principal = APIKeyRoutePolicy.fullAccess()
+                .withCapability(APIKeyCapability.MANAGE_TENANT_SETTINGS);
+        a.registerGin("GET", "/api/open/v1/tenants/:id/config/api-principal", principal);
+        a.registerGin("PUT", "/api/open/v1/tenants/:id/config/api-principal", principal);
+        a.registerGin("POST", "/api/open/v1/tenants/:id/api-principal/test-token", principal);
     }
 
     /**

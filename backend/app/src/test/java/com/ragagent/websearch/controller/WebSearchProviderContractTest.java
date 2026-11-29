@@ -54,6 +54,7 @@ class WebSearchProviderContractTest {
     private static final String CROSS_WSP = "be000003-0000-0000-0000-000000000001";
 
     private static final String API = "/api/v1";
+    private static final String ADMIN = "/api/admin/v1";
 
     /** uuid 值（带键名）→ "<uuid>"；错误文案里的裸 uuid 也掩码 */
     private static final Pattern UUID_VALUE = Pattern.compile(
@@ -127,7 +128,7 @@ class WebSearchProviderContractTest {
 
     private String login(String email) {
         try {
-            MvcResult result = mockMvc.perform(post(API + "/auth/login")
+            MvcResult result = mockMvc.perform(post(ADMIN + "/auth/login")
                             .contentType("application/json")
                             .content("{\"email\":\"" + email + "\",\"password\":\"Passw0rd!\"}"))
                     .andReturn();

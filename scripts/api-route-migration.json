@@ -5936,7 +5936,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -5961,7 +5961,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -5986,7 +5986,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -6011,7 +6011,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -6036,7 +6036,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -9136,7 +9136,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；open：rebuild-09 MCP 工具"
@@ -9166,7 +9166,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；open：rebuild-09 MCP 工具"
@@ -9191,7 +9191,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -9216,7 +9216,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": true,
    "infrastructure": null,
    "notes": "KV 换具名配置子资源，section∈retrieval/parser/websearch/memory/chat-history/api-principal（决定二.1）；其中 prompt-templates 键迁 GET /prompt-templates（system 域），storage-engine-config 键删除（前端改读 GET /storage-backends）"
@@ -9241,7 +9241,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": true,
    "infrastructure": null,
    "notes": "同上"
@@ -9266,7 +9266,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -9281,11 +9281,6 @@
      "method": "DELETE",
      "path": "/api/admin/v1/tenants/{id}",
      "group": "admin"
-    },
-    {
-     "method": "DELETE",
-     "path": "/api/open/v1/tenants/{id}",
-     "group": "open"
     }
    ],
    "domain": "tenant",
@@ -9296,10 +9291,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）"
   },
   {
    "legacy": {
@@ -9311,11 +9306,6 @@
      "method": "GET",
      "path": "/api/admin/v1/tenants/{id}",
      "group": "admin"
-    },
-    {
-     "method": "GET",
-     "path": "/api/open/v1/tenants/{id}",
-     "group": "open"
     }
    ],
    "domain": "tenant",
@@ -9326,10 +9316,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）"
   },
   {
    "legacy": {
@@ -9341,11 +9331,6 @@
      "method": "PUT",
      "path": "/api/admin/v1/tenants/{id}",
      "group": "admin"
-    },
-    {
-     "method": "PUT",
-     "path": "/api/open/v1/tenants/{id}",
-     "group": "open"
     }
    ],
    "domain": "tenant",
@@ -9356,10 +9341,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）"
   },
   {
    "legacy": {
@@ -9381,7 +9366,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源改名 open-api-keys，响应加 configuredFields"
@@ -9406,7 +9391,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源改名 open-api-keys"
@@ -9431,7 +9416,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源改名 open-api-keys"
@@ -9456,7 +9441,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源改名 open-api-keys"
@@ -9471,6 +9456,11 @@
      "method": "GET",
      "path": "/api/admin/v1/tenants/{id}/config/api-principal",
      "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/tenants/{id}/config/api-principal",
+     "group": "open"
     }
    ],
    "domain": "tenant",
@@ -9481,10 +9471,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "配置段并入 config 子资源"
+   "notes": "配置段并入 config 子资源；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9496,6 +9486,11 @@
      "method": "PUT",
      "path": "/api/admin/v1/tenants/{id}/config/api-principal",
      "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/tenants/{id}/config/api-principal",
+     "group": "open"
     }
    ],
    "domain": "tenant",
@@ -9506,10 +9501,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "配置段并入 config 子资源"
+   "notes": "配置段并入 config 子资源；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9521,6 +9516,11 @@
      "method": "POST",
      "path": "/api/admin/v1/tenants/{id}/api-principal/test-token",
      "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/tenants/{id}/api-principal/test-token",
+     "group": "open"
     }
    ],
    "domain": "tenant",
@@ -9531,10 +9531,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "配置段并入 config 子资源"
+   "notes": "配置段并入 config 子资源；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9556,7 +9556,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "复数化（rebuild-03 audit）"
@@ -9586,10 +9586,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9616,10 +9616,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9646,10 +9646,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9676,10 +9676,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9701,7 +9701,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -9731,10 +9731,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9761,10 +9761,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9791,10 +9791,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {
@@ -9821,10 +9821,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）"
+   "notes": "机械换前缀；open：保留既有 API-Key 能力（文档未限制）；open 保留项随 WP3c 收敛（无 MCP/集成消费，破坏性变更清单见 WP11）；open 双前缀（同一控制器方法，WP3c 保留既有 Key 能力）"
   },
   {
    "legacy": {

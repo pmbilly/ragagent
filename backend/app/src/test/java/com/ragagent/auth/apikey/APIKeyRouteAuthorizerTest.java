@@ -240,10 +240,10 @@ class APIKeyRouteAuthorizerTest {
     void tenantApiKeyManagementPathsStayDefaultDeny() {
         APIKeyRouteAuthorizer a = catalog();
         for (String[] mp : List.of(
-                new String[]{"GET", "/api/v1/tenants/{id}/api-keys"},
-                new String[]{"POST", "/api/v1/tenants/{id}/api-keys"},
-                new String[]{"PUT", "/api/v1/tenants/{id}/api-keys/{key_id}"},
-                new String[]{"DELETE", "/api/v1/tenants/{id}/api-keys/{key_id}"})) {
+                new String[]{"GET", "/api/admin/v1/tenants/{id}/open-api-keys"},
+                new String[]{"POST", "/api/admin/v1/tenants/{id}/open-api-keys"},
+                new String[]{"PUT", "/api/admin/v1/tenants/{id}/open-api-keys/{key_id}"},
+                new String[]{"DELETE", "/api/admin/v1/tenants/{id}/open-api-keys/{key_id}"})) {
             assertThat(a.isDeclared(mp[0], mp[1]))
                     .as("%s %s must stay undeclared (default deny)", mp[0], mp[1])
                     .isFalse();
@@ -264,11 +264,12 @@ class APIKeyRouteAuthorizerTest {
     @Test
     void authMeIsOpenToAnyValidKey() {
         APIKeyRouteAuthorizer a = catalog();
-        APIKeyRoutePolicy p = policy(a, "GET", "/api/admin/v1/auth/me");
+        // WP3a：auth/me 的 Key 自证入口迁 open 组（admin 组对 Key 一律 403）
+        APIKeyRoutePolicy p = policy(a, "GET", "/api/open/v1/auth/me");
         assertThat(p.requireFullAccess()).isFalse();
         assertThat(p.platformOnly()).isFalse();
         assertThat(p.capabilities()).isEmpty();
-        assertThat(a.authorize(TenantAPIKeyScope.empty(), "GET", "/api/admin/v1/auth/me")).isTrue();
+        assertThat(a.authorize(TenantAPIKeyScope.empty(), "GET", "/api/open/v1/auth/me")).isTrue();
     }
 
     /**
@@ -349,7 +350,8 @@ class APIKeyRouteAuthorizerTest {
     void registeredRoutesReportDeclaredKeys() {
         APIKeyRouteAuthorizer a = catalog();
         assertThat(a.registeredRoutes()).containsKey("GET");
-        assertThat(a.registeredRoutes().get("GET")).contains("/api/v1/models", "/api/admin/v1/auth/me");
+        assertThat(a.registeredRoutes().get("GET"))
+                .contains("/api/v1/models", "/api/open/v1/auth/me", "/api/open/v1/tenants");
         assertThat(a.declaredNodes()).contains("PUT /api/v1/knowledge-bases/{id}");
     }
 }

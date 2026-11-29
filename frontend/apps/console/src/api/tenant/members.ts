@@ -66,7 +66,7 @@ export interface SimpleResponse {
 
 /**
  * 分页列出空间成员。
- * Backend: GET /api/v1/tenants/:id/members (Viewer+)。查询参数：`q`、`page`、`pageSize`。
+ * Backend: GET /api/admin/v1/tenants/:id/members (Viewer+)。查询参数：`q`、`page`、`pageSize`。
  */
 export async function listMembers(
   tenantId: number,
@@ -74,7 +74,7 @@ export async function listMembers(
 ): Promise<ListMembersResponse> {
   const qs = buildMembersQuery(params)
   const resp = (await get(
-    `/api/v1/tenants/${tenantId}/members${qs}`,
+    `/api/admin/v1/tenants/${tenantId}/members${qs}`,
   )) as unknown as { members: TenantMember[]; page: number; pageSize: number; total: number }
   // 后端 200 {members,page,pageSize,total}（§2.1 无信封）；适配成既有的 success/data 契约
   return {
@@ -114,7 +114,7 @@ export async function fetchAllTenantMembers(tenantId: number): Promise<TenantMem
 
 /**
  * Invite an existing user (by email) to the tenant with the given role.
- * Backend: POST /api/v1/tenants/:id/members (Owner+).
+ * Backend: POST /api/admin/v1/tenants/:id/members (Owner+).
  *
  * Returns 404 when the email does not match any registered user — the
  * caller should ask the invitee to register first. PR 3 does not yet
@@ -125,13 +125,13 @@ export async function addMember(
   body: AddMemberRequest,
 ): Promise<AddMemberResponse> {
   // 后端 201 裸 TenantMemberResponse（§2.1）
-  const resp = (await post(`/api/v1/tenants/${tenantId}/members`, body)) as unknown as TenantMember
+  const resp = (await post(`/api/admin/v1/tenants/${tenantId}/members`, body)) as unknown as TenantMember
   return { success: true, data: resp }
 }
 
 /**
  * Change an existing member's role.
- * Backend: PUT /api/v1/tenants/:id/members/:userId (Owner+).
+ * Backend: PUT /api/admin/v1/tenants/:id/members/:userId (Owner+).
  *
  * Returns 409 when this would demote the last active Owner of the tenant.
  */
@@ -140,13 +140,13 @@ export async function updateMemberRole(
   userId: string,
   role: TenantRole,
 ): Promise<SimpleResponse> {
-  await put(`/api/v1/tenants/${tenantId}/members/${userId}`, { role })
+  await put(`/api/admin/v1/tenants/${tenantId}/members/${userId}`, { role })
   return { success: true }
 }
 
 /**
  * Remove a member from the tenant.
- * Backend: DELETE /api/v1/tenants/:id/members/:userId (Owner+).
+ * Backend: DELETE /api/admin/v1/tenants/:id/members/:userId (Owner+).
  *
  * Returns 409 when this would remove the last active Owner.
  */
@@ -154,7 +154,7 @@ export async function removeMember(
   tenantId: number,
   userId: string,
 ): Promise<SimpleResponse> {
-  await del(`/api/v1/tenants/${tenantId}/members/${userId}`)
+  await del(`/api/admin/v1/tenants/${tenantId}/members/${userId}`)
   return { success: true }
 }
 
@@ -162,9 +162,9 @@ export async function removeMember(
  * Quit the tenant on your own. Same last-Owner invariant as
  * removeMember, but does NOT require Owner+ — any active member can
  * call it.
- * Backend: POST /api/v1/tenants/:id/leave (Viewer+).
+ * Backend: POST /api/admin/v1/tenants/:id/leave (Viewer+).
  */
 export async function leaveTenant(tenantId: number): Promise<SimpleResponse> {
-  await post(`/api/v1/tenants/${tenantId}/leave`)
+  await post(`/api/admin/v1/tenants/${tenantId}/leave`)
   return { success: true }
 }

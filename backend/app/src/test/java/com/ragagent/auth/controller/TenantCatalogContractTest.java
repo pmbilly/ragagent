@@ -158,40 +158,40 @@ class TenantCatalogContractTest {
     @Test
     void createFamilyMatchesGo() throws Exception {
         // §1 自助创建成功（alpha）+ binding 家族 + 空名 500
-        MvcResult self = mockMvc.perform(jsonBody(post("/api/v1/tenants"), selfTok,
+        MvcResult self = mockMvc.perform(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-alpha\",\"description\":\"alpha workspace\"}")).andReturn();
         assertEquals(201, self.getResponse().getStatus(), raw(self));
         GoldenContract.check("ct-create-self.json", TenantCatalogContractTest::mask, raw(self));
 
-        assertGolden(jsonBody(post("/api/v1/tenants"), selfTok, "{}"),
+        assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok, "{}"),
                 400, "ct-create-binding-empty.json");
-        assertGolden(jsonBody(post("/api/v1/tenants"), selfTok,
+        assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"" + "n".repeat(129) + "\"}"),
                 400, "ct-create-binding-longname.json");
-        assertGolden(jsonBody(post("/api/v1/tenants"), selfTok,
+        assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ok-name\",\"description\":\"" + "d".repeat(513) + "\"}"),
                 400, "ct-create-binding-longdesc.json");
         // 空 body：contentType 带着但无内容（对照录制脚本的 -H 不带 -d）
-        assertGolden(post("/api/v1/tenants").header("Authorization", selfTok)
+        assertGolden(post("/api/admin/v1/tenants").header("Authorization", selfTok)
                         .contentType("application/json"),
                 400, "ct-create-empty-body.json");
-        assertGolden(jsonBody(post("/api/v1/tenants"), selfTok,
+        assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"  \",\"description\":\"\"}"),
                 400, "ct-create-wsname-400.json");
 
         // §2 超管全字段路径（status 被 service 恒写 active；storageQuota 透传 12345）
-        assertMasked(jsonBody(post("/api/v1/tenants"), superTok,
+        assertMasked(jsonBody(post("/api/admin/v1/tenants"), superTok,
                 "{\"name\":\"ct-beta\",\"description\":\"beta workspace\","
                         + "\"storageQuota\":12345,\"status\":\"suspended\"}"),
                 201, "ct-create-superuser.json");
-        assertGolden(jsonBody(post("/api/v1/tenants"), superTok,
+        assertGolden(jsonBody(post("/api/admin/v1/tenants"), superTok,
                 "{\"name\":\"\",\"description\":\"x\"}"),
                 400, "ct-create-super-noname-400.json");
 
         // §3 配额 429（cap=1，ct-self 已 owns alpha）→ DELETE 还原
         assertMasked(jsonBody(put("/api/v1/system/admin/settings/tenant.max_owned_per_user"),
                 sysTok, "{\"value\":\"1\"}"), 200, "ct-set-quota.json");
-        assertGolden(jsonBody(post("/api/v1/tenants"), selfTok,
+        assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-over-quota\"}"), 429, "ct-create-quota-429.json");
         assertGolden(delete("/api/v1/system/admin/settings/tenant.max_owned_per_user")
                         .header("Authorization", sysTok), 200, "ct-unset-quota.json");
@@ -199,7 +199,7 @@ class TenantCatalogContractTest {
         // §4 self-service 关停 403（code 2005）→ 还原
         assertMasked(jsonBody(put("/api/v1/system/admin/settings/tenant.self_service_creation_enabled"),
                 sysTok, "{\"value\":false}"), 200, "ct-set-noss.json");
-        assertGolden(jsonBody(post("/api/v1/tenants"), selfTok,
+        assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-blocked\"}"), 403, "ct-create-disabled.json");
         assertGolden(delete("/api/v1/system/admin/settings/tenant.self_service_creation_enabled")
                         .header("Authorization", sysTok), 200, "ct-unset-noss.json");
@@ -207,7 +207,7 @@ class TenantCatalogContractTest {
         // §5 auto_create_api_key 兼容路径（data.api_key 明文，掩码）→ 还原
         assertMasked(jsonBody(put("/api/v1/system/admin/settings/tenant.auto_create_api_key"),
                 sysTok, "{\"value\":true}"), 200, "ct-set-autokey.json");
-        assertMasked(jsonBody(post("/api/v1/tenants"), selfTok,
+        assertMasked(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-gamma\",\"description\":\"gamma workspace\"}"),
                 201, "ct-create-apikey.json");
         assertGolden(delete("/api/v1/system/admin/settings/tenant.auto_create_api_key")
@@ -241,12 +241,12 @@ class TenantCatalogContractTest {
     }
 
     private int createStatus(String token, String body) throws Exception {
-        return mockMvc.perform(jsonBody(post("/api/v1/tenants"), token, body))
+        return mockMvc.perform(jsonBody(post("/api/admin/v1/tenants"), token, body))
                 .andReturn().getResponse().getStatus();
     }
 
     private void assertCreateError(String token, String body, String expectedDetails) throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/tenants"), token, body)).andReturn();
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/tenants"), token, body)).andReturn();
         String text = r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertEquals(400, r.getResponse().getStatus(), text);
         var node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(text);
@@ -261,24 +261,24 @@ class TenantCatalogContractTest {
         long alpha = createAlpha();
         seedMember(VIEWER_ID, alpha, "viewer"); // 录制脚本 SQL 直种，避开成员 API
 
-        assertGolden(get("/api/v1/tenants/kv/bogus-key")
+        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/bogus-key")
                         .header("Authorization", selfTok).header("X-Tenant-ID", alpha),
                 400, "ct-kv-unsupported.json");
         // PUT prompt-templates：录制分发器本来就没有它 → 同为 400
-        assertGolden(jsonBody(put("/api/v1/tenants/kv/prompt-templates"), selfTok, "{}")
+        assertGolden(jsonBody(put("/api/admin/v1/tenants/" + alpha + "/config/prompt-templates"), selfTok, "{}")
                         .header("X-Tenant-ID", alpha),
                 400, "ct-kv-put-prompt-templates.json");
         // GET prompt-templates：走查补齐后双端 200 逐字节一致（zh-CN/en-US/ja-JP/空头
         // 四组 A/B 全 MATCH，见 docs §9 记录）。golden 即既定线格式。
-        assertGolden(get("/api/v1/tenants/kv/prompt-templates")
+        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/prompt-templates")
                         .header("Authorization", selfTok).header("X-Tenant-ID", alpha),
                 200, "ct-kv-get-prompt-templates.json");
 
         // viewer 打敏感 key → 403；retrieval-config 非敏感 → viewer 可读（零值）
-        assertGolden(get("/api/v1/tenants/kv/web-search-config")
+        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/web-search-config")
                         .header("Authorization", viewerTok).header("X-Tenant-ID", alpha),
                 403, "ct-kv-secret-viewer.json");
-        assertGolden(get("/api/v1/tenants/kv/retrieval-config")
+        assertGolden(get("/api/admin/v1/tenants/" + alpha + "/config/retrieval-config")
                         .header("Authorization", viewerTok).header("X-Tenant-ID", alpha),
                 200, "ct-kv-ret-get-viewer.json");
     }
@@ -407,19 +407,19 @@ class TenantCatalogContractTest {
 
     /** ct-self 自助创建 alpha（录制脚本 §1 第一步），返回租户 id。 */
     private long createAlpha() throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/tenants"), selfTok,
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-alpha\",\"description\":\"alpha workspace\"}")).andReturn();
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         return extractId(raw(r));
     }
 
     private MockHttpServletRequestBuilder kvGet(String key, long alpha) {
-        return get("/api/v1/tenants/kv/" + key)
+        return get("/api/admin/v1/tenants/" + alpha + "/config/" + key)
                 .header("Authorization", selfTok).header("X-Tenant-ID", alpha);
     }
 
     private MockHttpServletRequestBuilder kvPut(String key, long alpha, String body) {
-        return jsonBody(put("/api/v1/tenants/kv/" + key), selfTok, body)
+        return jsonBody(put("/api/admin/v1/tenants/" + alpha + "/config/" + key), selfTok, body)
                 .header("X-Tenant-ID", alpha);
     }
 
@@ -495,7 +495,7 @@ class TenantCatalogContractTest {
     @org.junit.jupiter.api.Test
     void tenantSearchBarePageShape() throws Exception {
         // keyword 命中种子空间名
-        var hit = mockMvc.perform(get("/api/v1/tenants/search")
+        var hit = mockMvc.perform(get("/api/admin/v1/tenants/search")
                         .param("keyword", "phase1-test-tenant")
                         .header("Authorization", superTok))
                 .andReturn();
@@ -516,7 +516,7 @@ class TenantCatalogContractTest {
                 node.has("success"), "不得有 success 键");
 
         // keyword 不命中 → items 空、total 0
-        var miss = mockMvc.perform(get("/api/v1/tenants/search")
+        var miss = mockMvc.perform(get("/api/admin/v1/tenants/search")
                         .param("keyword", "no-such-tenant-keyword")
                         .header("Authorization", superTok))
                 .andReturn();
@@ -531,7 +531,7 @@ class TenantCatalogContractTest {
     /** all：裸数组（跨空间访问权由守卫组承担——这里只钉形状）。 */
     @org.junit.jupiter.api.Test
     void tenantAllBareArrayShape() throws Exception {
-        var res = mockMvc.perform(get("/api/v1/tenants/all")
+        var res = mockMvc.perform(get("/api/admin/v1/tenants/all")
                         .header("Authorization", superTok))
                 .andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(200, res.getResponse().getStatus());
@@ -553,7 +553,7 @@ class TenantCatalogContractTest {
     @org.junit.jupiter.api.Test
     void tenantCrudCharacterization() throws Exception {
         // GET /tenants：调用者活动空间的单元素列表（viewer 视角——秘密字段省略）
-        var list = mockMvc.perform(get("/api/v1/tenants").header("Authorization", selfTok)).andReturn();
+        var list = mockMvc.perform(get("/api/admin/v1/tenants").header("Authorization", selfTok)).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(200, list.getResponse().getStatus(), raw(list));
         var listNode = dataOf(list);
         org.junit.jupiter.api.Assertions.assertTrue(listNode.has("items"), "应有 items: " + listNode);
@@ -568,11 +568,11 @@ class TenantCatalogContractTest {
         // admin（super）可见值、viewer（self）恒 null
         jdbc.update("UPDATE tenants SET web_search_config = ? WHERE id = ?",
                 "{\"max_results\":3}", TENANT);
-        var got = mockMvc.perform(get("/api/v1/tenants/10002").header("Authorization", superTok)).andReturn();
+        var got = mockMvc.perform(get("/api/admin/v1/tenants/10002").header("Authorization", superTok)).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(200, got.getResponse().getStatus(), raw(got));
         org.junit.jupiter.api.Assertions.assertFalse(dataOf(got).get("webSearchConfig").isNull(),
                 "admin 视角秘密字段应有值: " + dataOf(got));
-        var gotViewer = mockMvc.perform(get("/api/v1/tenants/10002")
+        var gotViewer = mockMvc.perform(get("/api/admin/v1/tenants/10002")
                 .header("Authorization", selfTok)).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(200, gotViewer.getResponse().getStatus());
         org.junit.jupiter.api.Assertions.assertTrue(dataOf(gotViewer).get("webSearchConfig").isNull(),
@@ -580,15 +580,15 @@ class TenantCatalogContractTest {
 
         // 中间件拒绝形态：非数字 id → 400；合法但非本租户 id → 403
         org.junit.jupiter.api.Assertions.assertEquals(400, mockMvc.perform(
-                get("/api/v1/tenants/abc").header("Authorization", selfTok)).andReturn().getResponse().getStatus());
-        var foreign = mockMvc.perform(get("/api/v1/tenants/99999")
+                get("/api/admin/v1/tenants/abc").header("Authorization", selfTok)).andReturn().getResponse().getStatus());
+        var foreign = mockMvc.perform(get("/api/admin/v1/tenants/99999")
                 .header("Authorization", selfTok)).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(403, foreign.getResponse().getStatus(), raw(foreign));
 
         // 行不存在但 path==ctx：上下文解析先于 handler 失败 → 401 invalid workspace
         //（handler 的 500 record not found 经 HTTP 不可达——中间件先拦）
         jdbc.update("DELETE FROM tenants WHERE id = ?", TENANT);
-        var missing = mockMvc.perform(get("/api/v1/tenants/10002")
+        var missing = mockMvc.perform(get("/api/admin/v1/tenants/10002")
                 .header("Authorization", superTok)).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(401, missing.getResponse().getStatus(), raw(missing));
         org.junit.jupiter.api.Assertions.assertTrue(
@@ -596,32 +596,32 @@ class TenantCatalogContractTest {
         tenantMapper.insert(reseedTenant());
 
         // PUT：首尾 Unicode 空白（含全角）裁剪后落库；响应即更新后的行
-        var renamed = mockMvc.perform(jsonBody(put("/api/v1/tenants/10002"), superTok,
+        var renamed = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002"), superTok,
                 "{\"name\":\"  改名  \",\"description\":\" 新描述 \"}")).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(200, renamed.getResponse().getStatus(), raw(renamed));
         org.junit.jupiter.api.Assertions.assertEquals("改名", dataOf(renamed).get("name").asText(), raw(renamed));
         org.junit.jupiter.api.Assertions.assertEquals("新描述", dataOf(renamed).get("description").asText());
 
         // PUT 全角空白名 → 400 name cannot be blank（trim 后空）
-        var blank = mockMvc.perform(jsonBody(put("/api/v1/tenants/10002"), superTok,
+        var blank = mockMvc.perform(jsonBody(put("/api/admin/v1/tenants/10002"), superTok,
                 "{\"name\":\"　\"}")).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(400, blank.getResponse().getStatus(), raw(blank));
         org.junit.jupiter.api.Assertions.assertTrue(
                 raw(blank).contains("name cannot be blank"), raw(blank));
 
         // PUT 无请求体（required=false）→ 200 不修改语义
-        var noBody = mockMvc.perform(put("/api/v1/tenants/10002")
+        var noBody = mockMvc.perform(put("/api/admin/v1/tenants/10002")
                 .header("Authorization", superTok).contentType("application/json")).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(200, noBody.getResponse().getStatus(), raw(noBody));
         org.junit.jupiter.api.Assertions.assertEquals("改名", dataOf(noBody).get("name").asText(), raw(noBody));
 
         // DELETE 自身租户 → 204 空体；随后读取同路径（path==ctx 仍过中间件）→ 500 record not found
-        var deleted = mockMvc.perform(delete("/api/v1/tenants/10002")
+        var deleted = mockMvc.perform(delete("/api/admin/v1/tenants/10002")
                 .header("Authorization", superTok)).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(204, deleted.getResponse().getStatus());
         // 注：MockMvc 层 204 会带 advice 包裹体的幻影内容（ApiResponse.ok(null)）；
         // 真实 HTTP 线上容器对 204 一律不带 body，故此处只钉状态码。
-        var afterDelete = mockMvc.perform(get("/api/v1/tenants/10002")
+        var afterDelete = mockMvc.perform(get("/api/admin/v1/tenants/10002")
                 .header("Authorization", superTok)).andReturn();
         org.junit.jupiter.api.Assertions.assertEquals(401, afterDelete.getResponse().getStatus(),
                 raw(afterDelete));

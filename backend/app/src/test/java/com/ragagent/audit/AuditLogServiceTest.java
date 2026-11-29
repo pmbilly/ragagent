@@ -168,14 +168,14 @@ class AuditLogServiceTest {
     void logDeniedDedupesRepeatedRejectsWithinWindow() {
         Fixture f = newFixture();
 
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/v1/tenants/7", "PUT");
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
 
         assertThat(f.created()).hasSize(1);
         AuditLog row = f.created().get(0);
         assertThat(row.getAction()).isEqualTo(AuditAction.ACCESS_DENIED);
         assertThat(row.getOutcome()).isEqualTo(AuditOutcome.DENIED);
-        assertThat(row.getRequestPath()).isEqualTo("/api/v1/tenants/7");
+        assertThat(row.getRequestPath()).isEqualTo("/api/admin/v1/tenants/7");
         assertThat(row.getRequestMethod()).isEqualTo("PUT");
         assertThat(row.getActorRole()).isEqualTo("viewer");
         assertThat(row.getDetails().get("requiredRole").asText()).isEqualTo("admin");
@@ -191,9 +191,9 @@ class AuditLogServiceTest {
     void logDeniedWritesAgainAfterWindowExpires() {
         Fixture f = newFixture();
 
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
         f.clock().advance(AuditLogService.DENY_DEDUP_WINDOW.plusSeconds(1));
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
 
         assertThat(f.created()).hasSize(2);
     }
@@ -206,8 +206,8 @@ class AuditLogServiceTest {
     void logDeniedDedupIsPerActorAndPath() {
         Fixture f = newFixture();
 
-        f.svc().logDenied(7L, "u-viewer-a", "viewer", "admin", "/api/v1/tenants/7", "PUT");
-        f.svc().logDenied(7L, "u-viewer-b", "viewer", "admin", "/api/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "u-viewer-a", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "u-viewer-b", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
         f.svc().logDenied(7L, "u-viewer-a", "viewer", "admin", "/api/v1/agents/abc", "PUT");
 
         assertThat(f.created()).hasSize(3);
@@ -222,7 +222,7 @@ class AuditLogServiceTest {
         Fixture f = newFixture();
         f.dedupErrorInjector().set(1);
 
-        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/v1/tenants/7", "PUT");
+        f.svc().logDenied(7L, "u-viewer", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
 
         assertThat(f.created()).hasSize(1);
     }
@@ -232,22 +232,22 @@ class AuditLogServiceTest {
      * 遍历 UUID 无法绕开窗口），原始 URL 进 Details 的 {@code rawPath} 供取证。
      *
      * <p>这是对运行中 dev server 实测确认的契约：
-     * {@code {"request_path":"/api/v1/tenants/:id/audit-log",
-     * "details":{"rawPath":"/api/v1/tenants/10002/audit-log","requiredRole":"admin"}}}。</p>
+     * {@code {"request_path":"/api/admin/v1/tenants/:id/audit-log",
+     * "details":{"rawPath":"/api/admin/v1/tenants/10002/audit-log","requiredRole":"admin"}}}。</p>
      */
     @Test
     void logDeniedUsesRouteTemplateAndKeepsRawPathInDetails() {
         Fixture f = newFixture();
 
         f.svc().logDenied(10002L, "u-viewer", "viewer", "admin",
-                "/api/v1/tenants/{id}/audit-log", "GET", "/api/v1/tenants/10002/audit-log");
+                "/api/admin/v1/tenants/{id}/audit-logs", "GET", "/api/admin/v1/tenants/10002/audit-log");
 
         assertThat(f.created()).hasSize(1);
         AuditLog row = f.created().get(0);
-        assertThat(row.getRequestPath()).isEqualTo("/api/v1/tenants/{id}/audit-log");
+        assertThat(row.getRequestPath()).isEqualTo("/api/admin/v1/tenants/{id}/audit-logs");
         assertThat(row.getRequestMethod()).isEqualTo("GET");
         assertThat(row.getDetails().get("rawPath").asText())
-                .isEqualTo("/api/v1/tenants/10002/audit-log");
+                .isEqualTo("/api/admin/v1/tenants/10002/audit-log");
         assertThat(row.getDetails().get("requiredRole").asText()).isEqualTo("admin");
         // 键序按字母序：rawPath 在 requiredRole 之前
         assertThat(row.getDetails().fieldNames()).toIterable()

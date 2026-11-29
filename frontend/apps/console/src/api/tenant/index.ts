@@ -152,7 +152,7 @@ export interface SearchTenantsResponse {
  */
 export async function listAllTenants(): Promise<TenantInfo[]> {
   try {
-    return (await get('/api/v1/tenants/all')) as unknown as TenantInfo[]
+    return (await get('/api/admin/v1/tenants/all')) as unknown as TenantInfo[]
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.listFailed'))
   }
@@ -162,7 +162,7 @@ export async function getAPIPrincipalConfig(
   tenantId: number,
 ): Promise<APIPrincipalConfig> {
   try {
-    const response = await get(`/api/v1/tenants/${tenantId}/api-principal-config`)
+    const response = await get(`/api/admin/v1/tenants/${tenantId}/config/api-principal`)
     return response as unknown as APIPrincipalConfig
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.getApiPrincipalConfigFailed'))
@@ -174,7 +174,7 @@ export async function updateAPIPrincipalConfig(
   payload: UpdateAPIPrincipalConfigPayload,
 ): Promise<APIPrincipalConfig> {
   try {
-    const response = await put(`/api/v1/tenants/${tenantId}/api-principal-config`, payload)
+    const response = await put(`/api/admin/v1/tenants/${tenantId}/config/api-principal`, payload)
     return response as unknown as APIPrincipalConfig
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.updateApiPrincipalConfigFailed'))
@@ -186,7 +186,7 @@ export async function createAPIPrincipalTestToken(
   payload: CreateAPIPrincipalTestTokenPayload,
 ): Promise<APIPrincipalTestToken> {
   try {
-    const response = await post(`/api/v1/tenants/${tenantId}/api-principal-test-token`, payload)
+    const response = await post(`/api/admin/v1/tenants/${tenantId}/api-principal/test-token`, payload)
     return response as unknown as APIPrincipalTestToken
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.createApiPrincipalTestTokenFailed'))
@@ -197,7 +197,7 @@ export async function listTenantAPIKeys(
   tenantId: number,
 ): Promise<TenantAPIKey[]> {
   try {
-    const response = await get(`/api/v1/tenants/${tenantId}/api-keys`)
+    const response = await get(`/api/admin/v1/tenants/${tenantId}/open-api-keys`)
     return response as unknown as TenantAPIKey[]
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.listApiKeysFailed'))
@@ -209,7 +209,7 @@ export async function createTenantAPIKey(
   payload: CreateTenantAPIKeyPayload,
 ): Promise<CreatedTenantAPIKey> {
   try {
-    const response = await post(`/api/v1/tenants/${tenantId}/api-keys`, payload)
+    const response = await post(`/api/admin/v1/tenants/${tenantId}/open-api-keys`, payload)
     return response as unknown as CreatedTenantAPIKey
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.createApiKeyFailed'))
@@ -223,7 +223,7 @@ export async function updateTenantAPIKey(
   payload: UpdateTenantAPIKeyPayload,
 ): Promise<TenantAPIKey> {
   try {
-    const response = await put(`/api/v1/tenants/${tenantId}/api-keys/${keyId}`, payload)
+    const response = await put(`/api/admin/v1/tenants/${tenantId}/open-api-keys/${keyId}`, payload)
     return response as unknown as TenantAPIKey
   } catch (error: any) {
     throw new Error(error?.message || t('integrations.api.updateApiKeyScopeFailed'))
@@ -235,7 +235,7 @@ export async function deleteTenantAPIKey(
   keyId: string,
 ): Promise<void> {
   try {
-    const response = await del(`/api/v1/tenants/${tenantId}/api-keys/${keyId}`)
+    const response = await del(`/api/admin/v1/tenants/${tenantId}/open-api-keys/${keyId}`)
     return
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.deleteApiKeyFailed'))
@@ -253,7 +253,7 @@ export async function updateTenant(
   payload: { name?: string; description?: string },
 ): Promise<TenantInfo> {
   try {
-    const response = await put(`/api/v1/tenants/${tenantId}`, payload)
+    const response = await put(`/api/admin/v1/tenants/${tenantId}`, payload)
     return response as unknown as TenantInfo
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.updateFailed'))
@@ -267,7 +267,7 @@ export async function deleteTenant(
   tenantId: number,
 ): Promise<void> {
   try {
-    const response = await del(`/api/v1/tenants/${tenantId}`)
+    const response = await del(`/api/admin/v1/tenants/${tenantId}`)
     return
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.deleteFailed'))
@@ -278,13 +278,13 @@ export async function deleteTenant(
  * 创建新工作区（任意已登录用户均可调用）。
  * 后端会自动把调用者写成新空间的 Owner，并填充默认 storageQuota
  * 等服务端字段；API Key 由用户在集成页手动创建。
- * 路由：POST /api/v1/tenants（router 上不挂 g.CrossTenant()，自助场景使用）。
+ * 路由：POST /api/admin/v1/tenants（router 上不挂 g.CrossTenant()，自助场景使用）。
  */
 export async function createTenant(
   payload: { name: string; description?: string },
 ): Promise<TenantInfo> {
   try {
-    const response = await post('/api/v1/tenants', payload)
+    const response = await post('/api/admin/v1/tenants', payload)
     return response as unknown as TenantInfo
   } catch (error: any) {
     const code = error?.error?.code ?? error?.code
@@ -315,7 +315,7 @@ export async function searchTenants(params: SearchTenantsParams = {}): Promise<S
     }
     
     const queryString = queryParams.toString()
-    const url = `/api/v1/tenants/search${queryString ? '?' + queryString : ''}`
+    const url = `/api/admin/v1/tenants/search${queryString ? '?' + queryString : ''}`
     return (await get(url)) as unknown as SearchTenantsResponse
   } catch (error: any) {
     throw new Error(error?.message || t('error.tenant.searchFailed'))

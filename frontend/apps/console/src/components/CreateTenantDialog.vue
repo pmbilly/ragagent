@@ -1,5 +1,5 @@
 <template>
-  <!-- 自助创建新工作区弹窗。任意已登录用户均可调用 POST /api/v1/tenants
+  <!-- 自助创建新工作区弹窗。任意已登录用户均可调用 POST /api/admin/v1/tenants
        （后端 router 已去掉 g.CrossTenant() 守卫），handler 会自动把当前
        用户 EnsureOwner 成新空间的 Owner。 -->
   <t-dialog :visible="visible" width="480px" :on-confirm="handleSubmit" :on-close="handleClose"

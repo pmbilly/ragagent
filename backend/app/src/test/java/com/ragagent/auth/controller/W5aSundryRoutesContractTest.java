@@ -152,37 +152,37 @@ class W5aSundryRoutesContractTest {
     // ── 2) tenants CRUD ─────────────────────────────────────────────────────
 
     private void tenantsFace() throws Exception {
-        assertGolden(get("/api/v1/tenants", owner), 200, "w5a-tenant-list.json");
-        assertGolden(get("/api/v1/tenants", viewer), 200, "w5a-tenant-list-viewer.json");
-        assertGolden(get("/api/v1/tenants/10002", owner), 200, "w5a-tenant-get.json");
-        assertGolden(get("/api/v1/tenants/10002", viewer), 200, "w5a-tenant-get-viewer.json");
+        assertGolden(get("/api/admin/v1/tenants", owner), 200, "w5a-tenant-list.json");
+        assertGolden(get("/api/admin/v1/tenants", viewer), 200, "w5a-tenant-list-viewer.json");
+        assertGolden(get("/api/admin/v1/tenants/10002", owner), 200, "w5a-tenant-get.json");
+        assertGolden(get("/api/admin/v1/tenants/10002", viewer), 200, "w5a-tenant-get-viewer.json");
         // URL 租户 ≠ 活动租户 → PathTenantMatch 403（handler 的 500 "record not found"
         // 因中间件先行而不可达——与 audit-log 路由同款死代码）
-        assertGolden(get("/api/v1/tenants/424242", owner), 403,
+        assertGolden(get("/api/admin/v1/tenants/424242", owner), 403,
                 "w5a-tenant-get-cross.json");
-        assertGolden(putJson("/api/v1/tenants/10002", owner,
+        assertGolden(putJson("/api/admin/v1/tenants/10002", owner,
                 "{\"name\":\"w5a 工作空间\",\"description\":\"w5a put 描述\"}"), 200,
                 "w5a-tenant-put.json");
         // 录制脚本随即用 psql 还原 10002 的持久状态；这里同样还原
         jdbc.update("UPDATE tenants SET name='phase1-test-tenant', description='' WHERE id=10002");
-        assertGolden(putJson("/api/v1/tenants/10002", owner,
+        assertGolden(putJson("/api/admin/v1/tenants/10002", owner,
                 "{\"name\":\"   \"}"), 400, "w5a-tenant-put-blank.json");
-        assertGolden(putJson("/api/v1/tenants/10002", owner,
+        assertGolden(putJson("/api/admin/v1/tenants/10002", owner,
                 "{\"name\":\"" + "a".repeat(129) + "\"}"), 400, "w5a-tenant-put-longname.json");
-        assertGolden(putJson("/api/v1/tenants/10002", owner,
+        assertGolden(putJson("/api/admin/v1/tenants/10002", owner,
                 "{\"name\": 123}"), 400, "w5a-tenant-put-badjson.json");
         // Viewer PUT → OWNER 角色门（RoutePolicyInterceptor 规则的直击场景）
-        assertGolden(putJson("/api/v1/tenants/10002", viewer,
+        assertGolden(putJson("/api/admin/v1/tenants/10002", viewer,
                 "{\"name\":\"nope\"}"), 403, "w5a-tenant-put-nonowner.json");
         // 自助创建 → 删除。URL 里的新租户 id ≠ 活动租户 → PathTenantMatch 403
         //（录制同形：self-serve 后 ctx 租户仍是 10002，DELETE 必走 403）
-        assertGolden(postJson("/api/v1/tenants", owner,
+        assertGolden(postJson("/api/admin/v1/tenants", owner,
                 "{\"name\":\"w5a-tmp-租户\"}"), 201, "w5a-tenant-create.json",
                 s -> NUMERIC_ID_PATTERN.matcher(s).replaceAll("\"id\":<id>"));
         Long tmpTenant = jdbc.queryForObject("SELECT id FROM tenants WHERE name='w5a-tmp-租户'", Long.class);
-        assertGolden(delete("/api/v1/tenants/" + tmpTenant, owner), 403,
+        assertGolden(delete("/api/admin/v1/tenants/" + tmpTenant, owner), 403,
                 "w5a-tenant-delete.json");
-        assertGolden(delete("/api/v1/tenants/" + tmpTenant, owner), 403,
+        assertGolden(delete("/api/admin/v1/tenants/" + tmpTenant, owner), 403,
                 "w5a-tenant-delete-again.json");
     }
 

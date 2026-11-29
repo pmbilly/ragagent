@@ -40,10 +40,10 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>路由（均由 {@code WebConfig} 注册 RBAC 规则）：</p>
  * <ul>
- *   <li>{@code GET    /api/v1/tenants/{id}/api-keys} — Owner+</li>
- *   <li>{@code POST   /api/v1/tenants/{id}/api-keys} — Owner+</li>
- *   <li>{@code PUT    /api/v1/tenants/{id}/api-keys/{keyId}} — Owner+</li>
- *   <li>{@code DELETE /api/v1/tenants/{id}/api-keys/{keyId}} — Owner+</li>
+ *   <li>{@code GET    /api/admin/v1/tenants/{id}/open-api-keys} — Owner+</li>
+ *   <li>{@code POST   /api/admin/v1/tenants/{id}/open-api-keys} — Owner+</li>
+ *   <li>{@code PUT    /api/admin/v1/tenants/{id}/open-api-keys/{keyId}} — Owner+</li>
+ *   <li>{@code DELETE /api/admin/v1/tenants/{id}/open-api-keys/{keyId}} — Owner+</li>
  * </ul>
  *
  * <p>另有两道路由守卫（本模块不注册，由框架侧承担）：</p>
@@ -65,7 +65,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/tenants/{id}/api-keys")
+@RequestMapping("/api/admin/v1/tenants/{id}/open-api-keys")
 @Tag(name = "Auth")
 public class TenantAPIKeyController {
 

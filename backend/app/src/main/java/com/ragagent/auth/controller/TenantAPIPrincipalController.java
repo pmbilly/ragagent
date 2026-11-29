@@ -71,7 +71,7 @@ public class TenantAPIPrincipalController {
     }
 
     /** GET /tenants/{id}/api-principal-config（Owner+） */
-    @GetMapping("/api/v1/tenants/{id}/api-principal-config")
+    @GetMapping({"/api/admin/v1/tenants/{id}/config/api-principal", "/api/open/v1/tenants/{id}/config/api-principal"})
     public APIPrincipalConfigRespVo getAPIPrincipalConfig(@PathVariable String id) {
         long tenantId = parseTenantId(id);
         TenantRowView tenant = loadTenant(tenantId);
@@ -79,7 +79,7 @@ public class TenantAPIPrincipalController {
     }
 
     /** PUT /tenants/{id}/api-principal-config（Owner+；*** = 保留存量密钥） */
-    @PutMapping("/api/v1/tenants/{id}/api-principal-config")
+    @PutMapping({"/api/admin/v1/tenants/{id}/config/api-principal", "/api/open/v1/tenants/{id}/config/api-principal"})
     public APIPrincipalConfigRespVo updateAPIPrincipalConfig(@PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);
         String rawBody = TenantMemberController.rawBody(request);
@@ -125,7 +125,7 @@ public class TenantAPIPrincipalController {
     }
 
     /** POST /tenants/{id}/api-principal-test-token（Owner+；HS256，TTL 15min 缺省 / 1h 上限） */
-    @PostMapping("/api/v1/tenants/{id}/api-principal-test-token")
+    @PostMapping({"/api/admin/v1/tenants/{id}/api-principal/test-token", "/api/open/v1/tenants/{id}/api-principal/test-token"})
     public APIPrincipalTestTokenRespVo createAPIPrincipalTestToken(
             @PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);

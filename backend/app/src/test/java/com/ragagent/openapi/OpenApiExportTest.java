@@ -58,7 +58,7 @@ class OpenApiExportTest {
     @Test
     void tenantCreateIsTyped() throws Exception {
         var docs = new com.fasterxml.jackson.databind.ObjectMapper().readTree(Files.readString(SNAPSHOT));
-        var post = docs.path("paths").path("/api/v1/tenants").path("post");
+        var post = docs.path("paths").path("/api/admin/v1/tenants").path("post");
         assertThat(post.path("requestBody").path("required").asBoolean()).isTrue();
         assertThat(post.path("requestBody").path("content").path("application/json")
                 .path("schema").path("$ref").asText())

@@ -618,7 +618,7 @@ class JsonContractRoundTripTest {
     @Test
     void auditLogContractsRoundTrip() {
         ObjectNode details = MAPPER.createObjectNode();
-        details.put("rawPath", "/api/v1/tenants/7");
+        details.put("rawPath", "/api/admin/v1/tenants/7");
         details.put("requiredRole", "admin");
 
         AuditLog entry = new AuditLog();
@@ -632,7 +632,7 @@ class JsonContractRoundTripTest {
         entry.setTargetType("wiki");
         entry.setTargetId("kb-a");
         entry.setTargetUserId("u-target");
-        entry.setRequestPath("/api/v1/tenants/*/audit-log");
+        entry.setRequestPath("/api/admin/v1/tenants/*/audit-logs");
         entry.setRequestMethod("GET");
         entry.setOutcome(AuditOutcome.DENIED);
         entry.setDetails(details);

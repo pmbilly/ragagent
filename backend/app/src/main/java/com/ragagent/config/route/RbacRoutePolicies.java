@@ -214,7 +214,7 @@ final class RbacRoutePolicies {
         rbac.addRule("PUT", "/api/v1/knowledgebase/*/wiki/issues/*/status", TenantRole.VIEWER, false);
 
         // 审计日志
-        rbac.addRule("GET", "/api/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/v1/knowledge-bases/*/activity", TenantRole.VIEWER, false);
         // 平台级审计：**仅系统管理员**（租户角色再高也不放行）
         rbac.addSystemAdminRule("GET", "/api/v1/system/admin/audit-log");
@@ -397,43 +397,44 @@ final class RbacRoutePolicies {
         // GET /tenants 同样**无角色门**（只回活动空间自身）→ 不登记规则。
         // tenants CRUD 的 per-id 三条：
         // GET=Viewer+（读空间设置）；PUT/DELETE=Owner+（改/删空间）。
-        // PathTenantMatch 对 /api/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建），
+        // PathTenantMatch 对 /api/admin/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建），
         // "Invalid workspace ID" 的 handler 检查是死代码。
-        rbac.addRule("GET", "/api/v1/tenants/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/tenants/*", TenantRole.OWNER, false);
-        rbac.addRule("DELETE", "/api/v1/tenants/*", TenantRole.OWNER, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*", TenantRole.OWNER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/tenants/*", TenantRole.OWNER, false);
         // 租户 KV 配置分发器：GET Viewer+、PUT Admin+；
         // 三条敏感 key 的 admin 门在控制器内（CanViewIntegrationSecrets）。
-        rbac.addRule("GET", "/api/v1/tenants/kv/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/tenants/kv/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/config/api-principal", TenantRole.OWNER, false);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*/config/api-principal", TenantRole.OWNER, false);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/api-principal/test-token", TenantRole.OWNER, false);
+        // 静态段规则先于通配：api-principal 子资源（OWNER）不得被 config/* 通配（Viewer/ADMIN）抢先命中
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/config/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*/config/*", TenantRole.ADMIN, false);
 
         // 租户 API Key 管理：Owner+。
         // 刻意**不**登记进 API-Key 策略表——Key 不能给自己扩权。
         // 下限取 OWNER 而非 ADMIN：ADMIN 可自建 full-access Key 属权限放大（与成员管理同款下限）。
-        rbac.addRule("GET", "/api/v1/tenants/*/api-keys", TenantRole.OWNER, true);
-        rbac.addRule("POST", "/api/v1/tenants/*/api-keys", TenantRole.OWNER, true);
-        rbac.addRule("PUT", "/api/v1/tenants/*/api-keys/*", TenantRole.OWNER, true);
-        rbac.addRule("DELETE", "/api/v1/tenants/*/api-keys/*", TenantRole.OWNER, true);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/open-api-keys", TenantRole.OWNER, true);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/open-api-keys", TenantRole.OWNER, true);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*/open-api-keys/*", TenantRole.OWNER, true);
+        rbac.addRule("DELETE", "/api/admin/v1/tenants/*/open-api-keys/*", TenantRole.OWNER, true);
 
         // 空间成员 / 邀请 / API-Principal：
         // 列表=Viewer+（任意成员可看名册）；一切变更=Owner+（**不是**
         // ADMIN 下限——成员/角色是租户内最高影响操作）；/leave=Viewer+（成员可自助退出）。
-        // PathTenantMatch 对 /api/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建）。
+        // PathTenantMatch 对 /api/admin/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建）。
         // /api/v1/me/invitations** 无角色门（只挂认证）→ 不登记规则、
         // 拦截器 pattern 也未覆盖 /me/**。
-        rbac.addRule("GET", "/api/v1/tenants/*/members", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/tenants/*/members", TenantRole.OWNER, false);
-        rbac.addRule("PUT", "/api/v1/tenants/*/members/*", TenantRole.OWNER, false);
-        rbac.addRule("DELETE", "/api/v1/tenants/*/members/*", TenantRole.OWNER, false);
-        rbac.addRule("POST", "/api/v1/tenants/*/leave", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/tenants/*/invitations", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/tenants/*/invitations", TenantRole.OWNER, false);
-        rbac.addRule("DELETE", "/api/v1/tenants/*/invitations/*", TenantRole.OWNER, false);
-        rbac.addRule("POST", "/api/v1/tenants/*/invite-links", TenantRole.OWNER, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/members", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/members", TenantRole.OWNER, false);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*/members/*", TenantRole.OWNER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/tenants/*/members/*", TenantRole.OWNER, false);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/leave", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/invitations", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/invitations", TenantRole.OWNER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/tenants/*/invitations/*", TenantRole.OWNER, false);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/invite-links", TenantRole.OWNER, false);
         // api-principal 三条：配置与测试签发都是 Owner 面
-        rbac.addRule("GET", "/api/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
-        rbac.addRule("PUT", "/api/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
-        rbac.addRule("POST", "/api/v1/tenants/*/api-principal-test-token", TenantRole.OWNER, false);
     }
 
     private static void registerMisc(RoutePolicyInterceptor rbac) {
@@ -554,10 +555,10 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("GET", "/api/v1/files/presigned");
         rbac.addPublicRule("GET", "/api/v1/im/callback/*");
         rbac.addPublicRule("GET", "/api/v1/mcp-oauth/callback");
-        rbac.addPublicRule("GET", "/api/v1/me/invitations");
-        rbac.addPublicRule("GET", "/api/v1/me/invitations/pending-count");
+        rbac.addPublicRule("GET", "/api/admin/v1/me/invitations");
+        rbac.addPublicRule("GET", "/api/admin/v1/me/invitations/pending-count");
         rbac.addPublicRule("GET", "/api/v1/messages/*/load");
-        rbac.addPublicRule("GET", "/api/v1/tenants");
+        rbac.addPublicRule("GET", "/api/admin/v1/tenants");
         rbac.addPublicRule("GET", "/files");
         rbac.addPublicRule("GET", "/r/*");
         rbac.addPublicRule("HEAD", "/api/v1/files/presigned");
@@ -587,10 +588,10 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/suggestion-events");
         rbac.addPublicRule("POST", "/api/v1/embed/*/sessions/*/tool-approvals/*");
         rbac.addPublicRule("POST", "/api/v1/im/callback/*");
-        rbac.addPublicRule("POST", "/api/v1/me/invitations/accept-by-token");
-        rbac.addPublicRule("POST", "/api/v1/me/invitations/*/accept");
-        rbac.addPublicRule("POST", "/api/v1/me/invitations/*/decline");
-        rbac.addPublicRule("POST", "/api/v1/tenants");
+        rbac.addPublicRule("POST", "/api/admin/v1/me/invitations/accept-by-token");
+        rbac.addPublicRule("POST", "/api/admin/v1/me/invitations/*/accept");
+        rbac.addPublicRule("POST", "/api/admin/v1/me/invitations/*/decline");
+        rbac.addPublicRule("POST", "/api/admin/v1/tenants");
         rbac.addPublicRule("PUT", "/api/admin/v1/auth/me/preferences");
     }
 

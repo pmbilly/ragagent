@@ -255,10 +255,10 @@ public class AuthFilter extends OncePerRequestFilter {
         if ("/api/admin/v1/auth/session/tenant".equals(path) && "POST".equals(method)) {
             return true;
         }
-        if ("/api/v1/tenants".equals(path) && "POST".equals(method)) {
+        if ("/api/admin/v1/tenants".equals(path) && "POST".equals(method)) {
             return true;
         }
-        return path != null && path.startsWith("/api/v1/me/invitations");
+        return path != null && path.startsWith("/api/admin/v1/me/invitations");
     }
 
     // ── 响应写入（契约逐字符锁定，golden 测试比对） ──────────────────────────

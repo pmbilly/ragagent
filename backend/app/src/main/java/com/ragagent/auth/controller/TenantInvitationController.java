@@ -71,7 +71,7 @@ public class TenantInvitationController {
     // ── 租户侧 ─────────────────────────────────────────────────────────────
 
     /** GET /tenants/{id}/invitations（Viewer+；Owner 及以上附 invite_url） */
-    @GetMapping("/api/v1/tenants/{id}/invitations")
+    @GetMapping({"/api/admin/v1/tenants/{id}/invitations", "/api/open/v1/tenants/{id}/invitations"})
     public TenantInvitationListResponse listTenantInvitations(@PathVariable String id,
             HttpServletRequest request) {
         long tenantId = TenantMemberController.parseTenantId(id);
@@ -96,7 +96,7 @@ public class TenantInvitationController {
     }
 
     /** POST /tenants/{id}/invitations（Owner+；auto-accept 开启时直加成员） */
-    @PostMapping("/api/v1/tenants/{id}/invitations")
+    @PostMapping({"/api/admin/v1/tenants/{id}/invitations", "/api/open/v1/tenants/{id}/invitations"})
     public ResponseEntity<TenantInviteResult> createInvitation(@PathVariable String id,
                                                                 HttpServletRequest request) {
         long tenantId = TenantMemberController.parseTenantId(id);
@@ -143,7 +143,7 @@ public class TenantInvitationController {
     }
 
     /** DELETE /tenants/{id}/invitations/{invId}（Owner+，撤销 pending） */
-    @DeleteMapping("/api/v1/tenants/{id}/invitations/{invId}")
+    @DeleteMapping({"/api/admin/v1/tenants/{id}/invitations/{invId}", "/api/open/v1/tenants/{id}/invitations/{invId}"})
     public ApiResponse<Void> revokeInvitation(@PathVariable String id,
             @PathVariable("invId") String invId) {
         long tenantId = TenantMemberController.parseTenantId(id);
@@ -171,7 +171,7 @@ public class TenantInvitationController {
     }
 
     /** POST /tenants/{id}/invite-links（Owner+，多用途共享链接；201 + 带 invite_url） */
-    @PostMapping("/api/v1/tenants/{id}/invite-links")
+    @PostMapping({"/api/admin/v1/tenants/{id}/invite-links", "/api/open/v1/tenants/{id}/invite-links"})
     public ResponseEntity<TenantInvitationRespVo> createInviteLink(@PathVariable String id,
                                                                 HttpServletRequest request) {
         long tenantId = TenantMemberController.parseTenantId(id);
@@ -192,7 +192,7 @@ public class TenantInvitationController {
     // ── 收件箱（/me/invitations*，登录即可、无角色门） ────────────────────────
 
     /** GET /me/invitations（默认仅 pending；include_terminal=true 带终止态） */
-    @GetMapping("/api/v1/me/invitations")
+    @GetMapping("/api/admin/v1/me/invitations")
     public Map<String, Object> listMyInvitations(HttpServletRequest request) {
         String caller = TenantMemberController.requireCaller();
         boolean includeTerminal = "true".equalsIgnoreCase(
@@ -212,7 +212,7 @@ public class TenantInvitationController {
     }
 
     /** GET /me/invitations/pending-count（头像角标轮询的轻量端点） */
-    @GetMapping("/api/v1/me/invitations/pending-count")
+    @GetMapping("/api/admin/v1/me/invitations/pending-count")
     public Map<String, Object> countMyPendingInvitations() {
         String caller = TenantMemberController.requireCaller();
         long count = invitationService.countPendingByInvitee(caller);
@@ -222,7 +222,7 @@ public class TenantInvitationController {
     }
 
     /** POST /me/invitations/{invId}/accept（接受 + 写成员行 + 首空间采纳） */
-    @PostMapping("/api/v1/me/invitations/{invId}/accept")
+    @PostMapping("/api/admin/v1/me/invitations/{invId}/accept")
     public Map<String, Object> acceptMyInvitation(@PathVariable("invId") String invId) {
         String caller = TenantMemberController.requireCaller();
         long invIdNum = TenantMemberController.parseInvitationId(invId);
@@ -236,7 +236,7 @@ public class TenantInvitationController {
     }
 
     /** POST /me/invitations/{invId}/decline（拒绝；不建成员行） */
-    @PostMapping("/api/v1/me/invitations/{invId}/decline")
+    @PostMapping("/api/admin/v1/me/invitations/{invId}/decline")
     public ApiResponse<Void> declineMyInvitation(@PathVariable("invId") String invId) {
         String caller = TenantMemberController.requireCaller();
         long invIdNum = TenantMemberController.parseInvitationId(invId);
@@ -249,7 +249,7 @@ public class TenantInvitationController {
     }
 
     /** POST /me/invitations/accept-by-token（已登录用户用共享链接 token 加入；幂等） */
-    @PostMapping("/api/v1/me/invitations/accept-by-token")
+    @PostMapping("/api/admin/v1/me/invitations/accept-by-token")
     public Map<String, Object> acceptMyInvitationByToken(HttpServletRequest request) {
         String caller = TenantMemberController.requireCaller();
         JsonNode body = TenantMemberController.bindJson(TenantMemberController.rawBody(request));

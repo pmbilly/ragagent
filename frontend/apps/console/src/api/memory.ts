@@ -1,4 +1,4 @@
-import { get, put, post, del } from '@ragagent/chat-kit/utils/request.ts'
+import { get, put, post, del, activeTenantId } from '@ragagent/chat-kit/utils/request.ts'
 
 // Kinds mirror internal/types/memory.go. profile and preference make up the
 // block injected on every turn; fact and task are pulled in only when the
@@ -217,9 +217,9 @@ export function deleteMemoryDocument(id: string) {
 // ---------------------------------------------------------------------------
 
 export function getTenantMemoryConfig() {
-  return get<MemoryConfig>('/api/v1/tenants/kv/memory-config')
+  return get<MemoryConfig>(`/api/admin/v1/tenants/${activeTenantId()}/config/memory-config`)
 }
 
 export function updateTenantMemoryConfig(config: MemoryConfig) {
-  return put<MemoryConfig>('/api/v1/tenants/kv/memory-config', config)
+  return put<MemoryConfig>(`/api/admin/v1/tenants/${activeTenantId()}/config/memory-config`, config)
 }

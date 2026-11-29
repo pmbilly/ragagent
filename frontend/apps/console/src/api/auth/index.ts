@@ -433,9 +433,23 @@ export async function changePassword(
   }
 }
 
-/**
- * 验证Token有效性
- */
+export interface InviteLookup {
+  tenantId: number
+  tenantName?: string
+  role: string
+  expiresAt: string
+}
+
+export interface RegisterByInviteRequest {
+  token: string
+  email: string
+  username: string
+  password: string
+}
+
+export async function getInvitationByToken(token: string): Promise<InviteLookup> {
+  // 后端返回信封 {code,message,data}，**响应拦截器已就地解包** ⇒ 运行时拿到的是 InviteLookup 本身。
+  // 失败（410 失效/过期等）由拦截器 reject，交由调用方 catch 处理。
   const response = await post(`/api/admin/v1/auth/invitations/lookup`, { token })
   return response as unknown as InviteLookup
 }
