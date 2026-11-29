@@ -2,8 +2,8 @@
 
 入口有两个，共用同一套解析/执行簇：
 
-- `POST /api/v1/knowledge-chat/{sessionId}` —— 普通知识库问答；
-- `POST /api/v1/agent-chat/{sessionId}` —— Agent 模式（ReAct + 工具）。
+- `POST /api/admin/v1/knowledge-chat/{sessionId}` —— 普通知识库问答；
+- `POST /api/admin/v1/agent-chat/{sessionId}` —— Agent 模式（ReAct + 工具）。
 
 ## 主链路
 
@@ -22,7 +22,7 @@ sequenceDiagram
   participant SM as StreamManager
   participant W as 帧写出实现（SseEmitter 化后的 `SseSink`）
 
-  C->>K: POST /api/v1/knowledge-chat/{sessionId}
+  C->>K: POST /api/admin/v1/knowledge-chat/{sessionId}
   K->>R: runKnowledgeQA(sessionId, rawBody, resourceUrls, sink)
   R->>R: QaRequestBinder + QaRequestParser
   R->>E: executeQA(reqCtx, mode, sink)

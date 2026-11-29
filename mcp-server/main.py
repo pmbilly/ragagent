@@ -47,7 +47,7 @@ def check_environment_variables():
     api_key = os.getenv("RAGAGENT_API_KEY")
 
     print("=== RagAgent MCP Server 环境检查 ===", file=sys.stderr)
-    print(f"Base URL: {base_url or 'http://localhost:8080/api/v1 (默认)'}", file=sys.stderr)
+    print(f"Base URL: {base_url or 'http://localhost:8080/api/open/v1 (默认)'}", file=sys.stderr)
     print(f"API Key: {'已设置' if api_key else '未设置 (警告)'}", file=sys.stderr)
 
     if not base_url:
@@ -72,7 +72,7 @@ def parse_arguments():
   python main.py --verbose          # 启用详细日志
   
 环境变量:
-  RAGAGENT_BASE_URL       RagAgent API 基础 URL (默认: http://localhost:8080/api/v1)
+  RAGAGENT_BASE_URL       RagAgent API 基础 URL (默认: http://localhost:8080/api/open/v1)
   RAGAGENT_API_KEY        RagAgent API 密钥
   MCP_SERVER_AUTH_TOKEN  SSE/HTTP 传输必填，客户端通过 Authorization: Bearer 传递
         """,
@@ -85,7 +85,7 @@ def parse_arguments():
     parser.add_argument("--verbose", "-v", action="store_true", help="启用详细日志输出")
 
     parser.add_argument(
-        "--version", action="version", version="RagAgent MCP Server 1.1.1"
+        "--version", action="version", version="RagAgent MCP Server 2.0.0"
     )
 
     parser.add_argument(

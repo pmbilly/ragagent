@@ -62,7 +62,7 @@ echo "==> 特征图：${IMG}（200x150，左红右蓝）"
 TOKEN="$(bash "${SCRIPT_DIR}/token.sh" "${PORT}")"
 AUTH=(-H "Authorization: Bearer ${TOKEN}")
 
-SID="$(curl -s -X POST "${BASE}/api/v1/sessions" "${AUTH[@]}" \
+SID="$(curl -s -X POST "${BASE}/api/admin/v1/sessions" "${AUTH[@]}" \
   -H 'Content-Type: application/json' -d '{"title":"vision-check"}' \
   | python3 -c 'import sys,json;print(json.load(sys.stdin).get("data",{}).get("id",""))')"
 if [ -z "${SID}" ]; then
@@ -72,16 +72,16 @@ fi
 echo "==> 临时会话 ${SID}"
 
 cleanup() {
-  for aid in $(curl -s "${BASE}/api/v1/sessions/${SID}/attachments" "${AUTH[@]}" 2>/dev/null \
+  for aid in $(curl -s "${BASE}/api/admin/v1/sessions/${SID}/attachments" "${AUTH[@]}" 2>/dev/null \
       | python3 -c 'import sys,json;d=json.load(sys.stdin).get("data") or [];print(" ".join(x.get("id","") for x in d))' 2>/dev/null); do
-    curl -s -X DELETE "${BASE}/api/v1/sessions/${SID}/attachments/${aid}" "${AUTH[@]}" >/dev/null
+    curl -s -X DELETE "${BASE}/api/admin/v1/sessions/${SID}/attachments/${aid}" "${AUTH[@]}" >/dev/null
   done
-  curl -s -X DELETE "${BASE}/api/v1/sessions/${SID}" "${AUTH[@]}" >/dev/null
+  curl -s -X DELETE "${BASE}/api/admin/v1/sessions/${SID}" "${AUTH[@]}" >/dev/null
   echo "==> 已清理会话 ${SID}"
 }
 trap cleanup EXIT
 
-AID="$(curl -s -X POST "${BASE}/api/v1/sessions/${SID}/attachments" "${AUTH[@]}" \
+AID="$(curl -s -X POST "${BASE}/api/admin/v1/sessions/${SID}/attachments" "${AUTH[@]}" \
   -F "file=@${IMG};filename=vision-check.png" \
   | python3 -c 'import sys,json;print(json.load(sys.stdin).get("data",{}).get("id",""))')"
 if [ -z "${AID}" ]; then
@@ -90,7 +90,7 @@ if [ -z "${AID}" ]; then
 fi
 echo "==> 附件 ${AID}，等待解析"
 for _i in $(seq 1 30); do
-  status="$(curl -s "${BASE}/api/v1/sessions/${SID}/attachments/${AID}" "${AUTH[@]}" \
+  status="$(curl -s "${BASE}/api/admin/v1/sessions/${SID}/attachments/${AID}" "${AUTH[@]}" \
     | python3 -c 'import sys,json;print(json.load(sys.stdin).get("data",{}).get("status",""))' 2>/dev/null)"
   [ "${status}" = "ready" ] && break
   [ "${status}" = "failed" ] && { echo "解析失败" >&2; exit 1; }
@@ -104,21 +104,20 @@ import sys
 
 sid, agent_id, agent_src, aid = sys.argv[1:5]
 body = {
-    "session_id": sid,
     "query": "这张图片里有什么？请描述颜色和布局。",
-    "agent_enabled": True,
-    "agent_id": agent_id,
-    "attachment_ids": [aid],
+    "agentEnabled": True,
+    "agentId": agent_id,
+    "attachmentIds": [aid],
 }
 if agent_src:
-    body["agent_source_tenant_id"] = int(agent_src)
+    body["agentSourceTenantId"] = int(agent_src)
 print(json.dumps(body, ensure_ascii=False))
 PY
 )"
 
 echo "==> 发起问答（SSE 原文：${SSE_LOG}）"
-# 端点是 `/api/v1/agent-chat/{session_id}`（会话 id 在路径上，body 里也带一份无妨）
-curl -sN -X POST "${BASE}/api/v1/agent-chat/${SID}" "${AUTH[@]}" \
+# 端点是 `/api/admin/v1/agent-chat/{session_id}`（会话 id 在路径上，body 里也带一份无妨）
+curl -sN -X POST "${BASE}/api/admin/v1/agent-chat/${SID}" "${AUTH[@]}" \
   -H 'Content-Type: application/json' -d "${BODY}" > "${SSE_LOG}"
 
 python3 - "${SSE_LOG}" <<'PY'

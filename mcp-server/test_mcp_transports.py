@@ -44,7 +44,7 @@ class TransportRegressionTest(unittest.TestCase):
     def test_ragagent_client_session_is_thread_local(self):
         from ragagent_mcp_server import RagAgentClient
 
-        client = RagAgentClient("http://localhost:8080/api/v1", "test-key")
+        client = RagAgentClient("http://localhost:8080/api/open/v1", "test-key")
         barrier = threading.Barrier(2)
         sessions: dict[str, object] = {}
 

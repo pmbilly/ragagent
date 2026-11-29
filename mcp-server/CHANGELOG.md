@@ -5,6 +5,18 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 并且本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.0.0] - 2026-11-30
+
+### 破坏性变更
+- 基地址默认改为 `/api/open/v1`（Dockerfile、README、示例与安装文档同步）；请求头继续使用 `X-API-Key`。
+- 删除 `list_shared_knowledge_bases` 工具与客户端方法、`get_tenant`/`update_knowledge_base` 客户端方法（open 组无对应路径）。
+- 工具路径全部改走 `api_paths.py` 常量；SSE 解析改用 `iter_events`（CR/LF/CRLF、BOM、注释、多行 data、event/id、末帧刷新）。
+- 请求体/查询参数改 camelCase：`retrieverEngines`、`chunkingConfig`、`embeddingModelId`、`summaryModelId`、`queryText`、`matchCount`、`knowledgeBaseIds`、`agentId`、`pageSize` 等。
+- `create_session` 只接受 `title`/`description`（后端 open 面不再接收会话策略）；`create_knowledge_from_file/url` 删除 `enable_multimodel`，`create_knowledge_from_text` 删除 `tag_ids`，`create_model` 删除 `is_default`（open 面不接受）。
+
+### 变更
+- 版本号 1.1.1 → 2.0.0；新增 `api_paths.py`、`sse.py` 与对应测试（`test_paths_against_openapi.py` 逐个断言 open 组 method+path）。
+
 ## [Unreleased]
 
 ### 新增

@@ -36,7 +36,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
       "command": "uv",
       "env": {
         "RAGAGENT_API_KEY": "your_api_key_here",
-        "RAGAGENT_BASE_URL": "http://localhost:8080/api/v1"
+        "RAGAGENT_BASE_URL": "http://localhost:8080/api/open/v1"
       }
     }
   }
@@ -60,7 +60,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
       ],
       "env": {
         "RAGAGENT_API_KEY": "your_api_key_here",
-        "RAGAGENT_BASE_URL": "http://localhost:8080/api/v1"
+        "RAGAGENT_BASE_URL": "http://localhost:8080/api/open/v1"
       }
     }
   }
@@ -84,7 +84,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
       ],
       "env": {
         "RAGAGENT_API_KEY": "your_api_key_here",
-        "RAGAGENT_BASE_URL": "http://localhost:8080/api/v1"
+        "RAGAGENT_BASE_URL": "http://localhost:8080/api/open/v1"
       }
     }
   }
@@ -108,7 +108,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
       ],
       "env": {
         "RAGAGENT_API_KEY": "your_api_key_here",
-        "RAGAGENT_BASE_URL": "http://localhost:8080/api/v1"
+        "RAGAGENT_BASE_URL": "http://localhost:8080/api/open/v1"
       }
     }
   }

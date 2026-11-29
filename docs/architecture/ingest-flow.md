@@ -26,9 +26,9 @@ flowchart LR
 
 | 入口 | 代码 | 说明 |
 |---|---|---|
-| 文件上传 | `POST /api/v1/knowledge-bases/{id}/knowledge/file` | 先落文件与 `Knowledge` 行 |
-| URL | `POST /api/v1/knowledge-bases/{id}/knowledge/url` | 抓取后同样落 `Knowledge` 行 |
-| 手工 | `POST /api/v1/knowledge-bases/{id}/knowledge/manual` | 正文在 `metadata.content` |
+| 文件上传 | `POST /api/admin/v1/knowledge-bases/{id}/knowledge/file` | 先落文件与 `Knowledge` 行 |
+| URL | `POST /api/admin/v1/knowledge-bases/{id}/knowledge/url` | 抓取后同样落 `Knowledge` 行 |
+| 手工 | `POST /api/admin/v1/knowledge-bases/{id}/knowledge/manual` | 正文在 `metadata.content` |
 | 数据源 | `DataSourceService` / `DataSourceSyncHandler` | 只负责“取回并转成仓内文档”，入库仍归本链路 |
 
 入口最终都调用 {@link com.ragagent.knowledge.task.KnowledgeProcessWorker#enqueue(String)}。

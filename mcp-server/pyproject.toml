@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ragagent-mcp"
-version = "1.1.1"
+version = "2.0.0"
 description = "RagAgent MCP Server - Model Context Protocol server for RagAgent API"
 readme = "README.md"
 license = {text = "MIT"}

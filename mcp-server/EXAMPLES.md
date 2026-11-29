@@ -21,11 +21,11 @@ python main.py --verbose
 
 ```bash
 # 设置环境变量
-export RAGAGENT_BASE_URL="http://localhost:8080/api/v1"
+export RAGAGENT_BASE_URL="http://localhost:8080/api/open/v1"
 export RAGAGENT_API_KEY="your_api_key_here"
 
 # 或者在 .env 文件中设置
-echo "RAGAGENT_BASE_URL=http://localhost:8080/api/v1" > .env
+echo "RAGAGENT_BASE_URL=http://localhost:8080/api/open/v1" > .env
 echo "RAGAGENT_API_KEY=your_api_key_here" >> .env
 ```
 
@@ -417,7 +417,7 @@ python main.py --verbose
       "command": "python",
       "args": ["path/to/main.py"],
       "env": {
-        "RAGAGENT_BASE_URL": "http://localhost:8080/api/v1",
+        "RAGAGENT_BASE_URL": "http://localhost:8080/api/open/v1",
         "RAGAGENT_API_KEY": "your_api_key"
       }
     }

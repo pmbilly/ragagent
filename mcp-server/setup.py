@@ -33,7 +33,7 @@ def read_requirements():
 
 setup(
     name="ragagent-mcp",
-    version="1.1.1",
+    version="2.0.0",
     author="RagAgent Team",
     author_email="cnbilly@qq.com",
     description="RagAgent MCP Server - Model Context Protocol server for RagAgent API",

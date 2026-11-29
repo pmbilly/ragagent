@@ -23,7 +23,7 @@ def main():
         sys.path.insert(0, str(current_dir))
 
     # 检查环境变量
-    base_url = os.getenv("RAGAGENT_BASE_URL", "http://localhost:8080/api/v1")
+    base_url = os.getenv("RAGAGENT_BASE_URL", "http://localhost:8080/api/open/v1")
     api_key = os.getenv("RAGAGENT_API_KEY", "")
 
     print("RagAgent MCP Server", file=sys.stderr)

@@ -10,15 +10,15 @@ pip install -r requirements.txt
 ### 2. 设置环境变量
 ```bash
 # Linux/macOS
-export RAGAGENT_BASE_URL="http://localhost:8080/api/v1"
+export RAGAGENT_BASE_URL="http://localhost:8080/api/open/v1"
 export RAGAGENT_API_KEY="your_api_key_here"
 
 # Windows PowerShell
-$env:RAGAGENT_BASE_URL="http://localhost:8080/api/v1"
+$env:RAGAGENT_BASE_URL="http://localhost:8080/api/open/v1"
 $env:RAGAGENT_API_KEY="your_api_key_here"
 
 # Windows CMD
-set RAGAGENT_BASE_URL=http://localhost:8080/api/v1
+set RAGAGENT_BASE_URL=http://localhost:8080/api/open/v1
 set RAGAGENT_API_KEY=your_api_key_here
 ```
 
@@ -167,7 +167,7 @@ RUN pip install -r requirements.txt
 COPY . .
 RUN pip install -e .
 
-ENV RAGAGENT_BASE_URL=http://localhost:8080/api/v1
+ENV RAGAGENT_BASE_URL=http://localhost:8080/api/open/v1
 EXPOSE 8000
 
 CMD ["ragagent-mcp-server"]
@@ -184,7 +184,7 @@ After=network.target
 Type=simple
 User=ragagent
 WorkingDirectory=/opt/ragagent-mcp
-Environment=RAGAGENT_BASE_URL=http://localhost:8080/api/v1
+Environment=RAGAGENT_BASE_URL=http://localhost:8080/api/open/v1
 Environment=RAGAGENT_API_KEY=your_api_key
 ExecStart=/usr/local/bin/ragagent-mcp-server
 Restart=always

@@ -13,31 +13,31 @@ import ragagent_mcp_server as srv
 
 class CreateKnowledgeFromTextTest(unittest.TestCase):
     def test_client_method_exists_and_callable(self):
-        client = srv.RagAgentClient("http://localhost:8080/api/v1", "k")
+        client = srv.RagAgentClient("http://localhost:8080/api/open/v1", "k")
         self.assertTrue(callable(getattr(client, "create_knowledge_from_text", None)))
 
     def test_posts_to_manual_endpoint_with_expected_body(self):
-        client = srv.RagAgentClient("http://localhost:8080/api/v1", "k")
+        client = srv.RagAgentClient("http://localhost:8080/api/open/v1", "k")
         with mock.patch.object(client, "_request", return_value={"ok": True}) as req:
-            client.create_knowledge_from_text("kb-1", "T", "C", tag_ids=["t1"])
+            client.create_knowledge_from_text("kb-1", "T", "C")
         args, kwargs = req.call_args
         self.assertEqual(args[0], "POST")
         self.assertEqual(args[1], "/knowledge-bases/kb-1/knowledge/manual")
         body = kwargs["json"]
         self.assertEqual(body["title"], "T")
         self.assertEqual(body["content"], "C")
-        self.assertEqual(body["tag_ids"], ["t1"])
+        self.assertNotIn("tag_ids", body)
         # status defaults to "publish" so the entry is indexed/searchable.
         self.assertEqual(body["status"], "publish")
 
     def test_status_can_be_overridden_to_draft(self):
-        client = srv.RagAgentClient("http://localhost:8080/api/v1", "k")
+        client = srv.RagAgentClient("http://localhost:8080/api/open/v1", "k")
         with mock.patch.object(client, "_request", return_value={"ok": True}) as req:
             client.create_knowledge_from_text("kb-1", "T", "C", status="draft")
         self.assertEqual(req.call_args.kwargs["json"]["status"], "draft")
 
-    def test_omits_tag_ids_when_none(self):
-        client = srv.RagAgentClient("http://localhost:8080/api/v1", "k")
+    def test_does_not_send_unsupported_tag_ids(self):
+        client = srv.RagAgentClient("http://localhost:8080/api/open/v1", "k")
         with mock.patch.object(client, "_request", return_value={"ok": True}) as req:
             client.create_knowledge_from_text("kb-1", "T", "C")
         body = req.call_args.kwargs["json"]
@@ -52,7 +52,7 @@ class CreateKnowledgeFromTextTest(unittest.TestCase):
         ) as method:
             srv.create_knowledge_from_text("my-kb", "T", "C", status="draft")
         rid.assert_called_once_with("my-kb")
-        method.assert_called_once_with("uuid-1", "T", "C", tag_ids=None, status="draft")
+        method.assert_called_once_with("uuid-1", "T", "C", status="draft")
 
 
 if __name__ == "__main__":

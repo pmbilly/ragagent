@@ -89,15 +89,15 @@ ragagent-mcp-server              # 全局命令
 ### 必需环境变量
 ```bash
 # Linux/macOS
-export RAGAGENT_BASE_URL="http://localhost:8080/api/v1"
+export RAGAGENT_BASE_URL="http://localhost:8080/api/open/v1"
 export RAGAGENT_API_KEY="your_api_key_here"
 
 # Windows PowerShell
-$env:RAGAGENT_BASE_URL="http://localhost:8080/api/v1"
+$env:RAGAGENT_BASE_URL="http://localhost:8080/api/open/v1"
 $env:RAGAGENT_API_KEY="your_api_key_here"
 
 # Windows CMD
-set RAGAGENT_BASE_URL=http://localhost:8080/api/v1
+set RAGAGENT_BASE_URL=http://localhost:8080/api/open/v1
 set RAGAGENT_API_KEY=your_api_key_here
 ```
 
@@ -130,7 +130,7 @@ set RAGAGENT_API_KEY=your_api_key_here
 pip install -r requirements.txt
 
 # 2. 设置环境变量
-export RAGAGENT_BASE_URL="http://localhost:8080/api/v1"
+export RAGAGENT_BASE_URL="http://localhost:8080/api/open/v1"
 export RAGAGENT_API_KEY="your_api_key"
 
 # 3. 启动服务器
@@ -234,7 +234,7 @@ Description=RagAgent MCP Server
 
 [Service]
 ExecStart=/usr/local/bin/ragagent-mcp-server
-Environment=RAGAGENT_BASE_URL=http://localhost:8080/api/v1
+Environment=RAGAGENT_BASE_URL=http://localhost:8080/api/open/v1
 ```
 
 ## 🔧 故障排除

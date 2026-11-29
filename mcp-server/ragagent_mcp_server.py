@@ -20,6 +20,9 @@ from typing import Any, Dict
 import urllib3
 import requests
 from mcp.server import MCPServer
+
+import api_paths
+from sse import iter_events
 from requests.exceptions import RequestException
 from upload_paths import resolve_upload_file_path, set_active_transport
 
@@ -28,7 +31,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Configuration - Load from environment variables with defaults
-RAGAGENT_BASE_URL = os.getenv("RAGAGENT_BASE_URL", "http://localhost:8080/api/v1")
+RAGAGENT_BASE_URL = os.getenv("RAGAGENT_BASE_URL", "http://localhost:8080/api/open/v1")
 RAGAGENT_API_KEY = os.getenv("RAGAGENT_API_KEY", "")
 # Chat SSE read timeout in seconds. LLM responses can be slow; default 300s.
 try:
@@ -97,30 +100,6 @@ class MCPAuthMiddleware:
             return
 
         await self.app(scope, receive, send)
-
-
-def _normalize_kb_entries(resp: object) -> list[Dict]:
-    """Flatten owned and shared knowledge-base list API responses.
-
-    GET /knowledge-bases returns ``data: [{id, name, ...}, ...]`` (see
-    KnowledgeBaseHandler.buildKBListResponse).
-
-    GET /shared-knowledge-bases returns ``data: [{knowledge_base: {id, name,
-    ...}, share_id, ...}, ...]`` (see organization handler sharedKBRow).
-    """
-    data = resp.get("data", resp) if isinstance(resp, dict) else resp
-    if isinstance(data, dict):
-        data = data.get("list", data.get("items", []))
-    out: list[Dict] = []
-    for item in (data or []):
-        if not isinstance(item, dict):
-            continue
-        nested = item.get("knowledge_base")
-        if isinstance(nested, dict) and nested.get("id"):
-            out.append(nested)
-        elif item.get("id"):
-            out.append(item)
-    return out
 
 
 class RagAgentClient:
@@ -192,17 +171,13 @@ class RagAgentClient:
             "name": name,
             "description": description,
             "business": business,
-            "retriever_engines": retriever_engines,  # Configuration for search engines
+            "retrieverEngines": retriever_engines,  # Configuration for search engines
         }
-        return self._request("POST", "/tenants", json=data)
-
-    def get_tenant(self, tenant_id: str) -> Dict:
-        """Get tenant information"""
-        return self._request("GET", f"/tenants/{tenant_id}")
+        return self._request("POST", api_paths.TENANTS, json=data)
 
     def list_tenants(self) -> Dict:
         """List all tenants"""
-        return self._request("GET", "/tenants")
+        return self._request("GET", api_paths.TENANTS)
 
     # Knowledge Base Management - Methods for managing knowledge bases
     def create_knowledge_base(self, name: str, description: str, config: Dict) -> Dict:
@@ -212,27 +187,19 @@ class RagAgentClient:
             "description": description,
             **config,  # Merge additional configuration (chunking, models, etc.)
         }
-        return self._request("POST", "/knowledge-bases", json=data)
+        return self._request("POST", api_paths.KNOWLEDGE_BASES, json=data)
 
     def list_knowledge_bases(self) -> Dict:
         """List all knowledge bases"""
-        return self._request("GET", "/knowledge-bases")
-
-    def list_shared_knowledge_bases(self) -> Dict:
-        """List knowledge bases shared from other workspaces"""
-        return self._request("GET", "/shared-knowledge-bases")
+        return self._request("GET", api_paths.KNOWLEDGE_BASES)
 
     def get_knowledge_base(self, kb_id: str) -> Dict:
         """Get knowledge base details"""
-        return self._request("GET", f"/knowledge-bases/{kb_id}")
-
-    def update_knowledge_base(self, kb_id: str, updates: Dict) -> Dict:
-        """Update knowledge base"""
-        return self._request("PUT", f"/knowledge-bases/{kb_id}", json=updates)
+        return self._request("GET", api_paths.KNOWLEDGE_BASE.format(id=kb_id))
 
     def delete_knowledge_base(self, kb_id: str) -> Dict:
         """Delete knowledge base"""
-        return self._request("DELETE", f"/knowledge-bases/{kb_id}")
+        return self._request("DELETE", api_paths.KNOWLEDGE_BASE.format(id=kb_id))
 
     # ── UUID pattern (8-4-4-4-12 hex) ──────────────────────────────────────
     _UUID_RE = re.compile(
@@ -251,7 +218,7 @@ class RagAgentClient:
         """
         if self._UUID_RE.match(agent_id_or_name):
             return agent_id_or_name
-        resp = self._request("GET", "/agents")
+        resp = self._request("GET", api_paths.AGENTS)
         agents = resp.get("data", resp) if isinstance(resp, dict) else resp
         if isinstance(agents, dict):
             agents = agents.get("list", agents.get("items", []))
@@ -278,43 +245,43 @@ class RagAgentClient:
         """
         if self._UUID_RE.match(kb_id_or_name):
             return kb_id_or_name
-        # Search own + shared knowledge bases for a name match
+        resp = self.list_knowledge_bases()
+        data = resp.get("data", resp) if isinstance(resp, dict) else resp
+        if isinstance(data, dict):
+            data = data.get("list", data.get("items", []))
         needle = kb_id_or_name.lower()
-        for source in (self.list_knowledge_bases, self.list_shared_knowledge_bases):
-            for kb in _normalize_kb_entries(source()):
-                if kb.get("name", "").lower() == needle:
-                    return kb["id"]
+        for kb in (data or []):
+            if isinstance(kb, dict) and kb.get("name", "").lower() == needle:
+                return kb["id"]
         raise ValueError(
             f"Knowledge base {kb_id_or_name!r} not found. "
-            "Use list_knowledge_bases or list_shared_knowledge_bases to see available IDs and names."
+            "Use list_knowledge_bases to see available IDs and names."
         )
 
     def hybrid_search(self, kb_id: str, query: str, config: Dict) -> Dict:
         """Perform hybrid search combining vector and keyword search"""
         data = {
-            "query_text": query,
-            **config,  # Include thresholds and match count
+            "queryText": query,
+            **config,  # vectorThreshold / keywordThreshold / matchCount
         }
         return self._request(
-            "POST", f"/knowledge-bases/{kb_id}/hybrid-search", json=data
+            "POST", api_paths.KNOWLEDGE_BASE_HYBRID_SEARCH.format(id=kb_id), json=data
         )
 
     # Knowledge Management - Methods for creating and managing knowledge entries
-    def create_knowledge_from_file(
-        self, kb_id: str, file_path: str, enable_multimodel: bool = True
-    ) -> Dict:
+    def create_knowledge_from_file(self, kb_id: str, file_path: str) -> Dict:
         """Create knowledge from a local file with optional multimodal processing"""
         safe_path = resolve_upload_file_path(file_path)
         with open(safe_path, "rb") as f:
             files = {"file": f}
-            data = {"enable_multimodel": str(enable_multimodel).lower()}
+            data = {}
             # Temporarily remove Content-Type header for multipart/form-data request
             # (requests will set it automatically with boundary)
             headers = self.session.headers.copy()
             del headers["Content-Type"]
             # Use requests.post directly instead of session to avoid header conflicts
             response = requests.post(
-                f"{self.base_url}/knowledge-bases/{kb_id}/knowledge/file",
+                f"{self.base_url}{api_paths.KNOWLEDGE_FILE.format(id=kb_id)}",
                 headers=headers,
                 files=files,
                 data=data,
@@ -323,16 +290,11 @@ class RagAgentClient:
             response.raise_for_status()
             return response.json()
 
-    def create_knowledge_from_url(
-        self, kb_id: str, url: str, enable_multimodel: bool = True
-    ) -> Dict:
+    def create_knowledge_from_url(self, kb_id: str, url: str) -> Dict:
         """Create knowledge from a web URL with optional multimodal processing"""
-        data = {
-            "url": url,  # Web URL to fetch and process
-            "enable_multimodel": enable_multimodel,  # Enable image/multimodal extraction
-        }
+        data = {"url": url}  # Web URL to fetch and process
         return self._request(
-            "POST", f"/knowledge-bases/{kb_id}/knowledge/url", json=data
+            "POST", api_paths.KNOWLEDGE_URL.format(id=kb_id), json=data
         )
 
     def create_knowledge_from_text(
@@ -340,7 +302,6 @@ class RagAgentClient:
         kb_id: str,
         title: str,
         content: str,
-        tag_ids: list[str] | None = None,
         status: str = "publish",
     ) -> Dict:
         """Create a knowledge entry from raw Markdown text (manual knowledge).
@@ -354,10 +315,8 @@ class RagAgentClient:
             "content": content,
             "status": status,
         }
-        if tag_ids:
-            data["tag_ids"] = tag_ids
         return self._request(
-            "POST", f"/knowledge-bases/{kb_id}/knowledge/manual", json=data
+            "POST", api_paths.KNOWLEDGE_MANUAL.format(id=kb_id), json=data
         )
 
     def update_knowledge_from_text(
@@ -378,22 +337,22 @@ class RagAgentClient:
             "content": content,
             "status": status,
         }
-        return self._request("PUT", f"/knowledge/manual/{knowledge_id}", json=data)
+        return self._request("PUT", api_paths.KNOWLEDGE_MANUAL_BY_ID.format(id=knowledge_id), json=data)
 
     def list_knowledge(self, kb_id: str, page: int = 1, page_size: int = 20) -> Dict:
         """List knowledge in a knowledge base"""
-        params = {"page": page, "page_size": page_size}
+        params = {"page": page, "pageSize": page_size}
         return self._request(
-            "GET", f"/knowledge-bases/{kb_id}/knowledge", params=params
+            "GET", api_paths.KNOWLEDGE_LIST.format(id=kb_id), params=params
         )
 
     def get_knowledge(self, knowledge_id: str) -> Dict:
         """Get knowledge details"""
-        return self._request("GET", f"/knowledge/{knowledge_id}")
+        return self._request("GET", api_paths.KNOWLEDGE_BY_ID.format(id=knowledge_id))
 
     def delete_knowledge(self, knowledge_id: str) -> Dict:
         """Delete knowledge"""
-        return self._request("DELETE", f"/knowledge/{knowledge_id}")
+        return self._request("DELETE", api_paths.KNOWLEDGE_BY_ID.format(id=knowledge_id))
 
     # Model Management - Methods for managing AI models (LLM, Embedding, Rerank)
     def create_model(
@@ -403,7 +362,6 @@ class RagAgentClient:
         source: str,
         description: str,
         parameters: Dict,
-        is_default: bool = False,
     ) -> Dict:
         """Create a new AI model configuration"""
         data = {
@@ -411,63 +369,40 @@ class RagAgentClient:
             "type": model_type,  # KnowledgeQA, Embedding, or Rerank
             "source": source,  # local, openai, etc.
             "description": description,
-            "parameters": parameters,  # API keys, base URLs, etc.
-            "is_default": is_default,  # Set as default model for this type
+            "parameters": parameters,  # baseUrl / apiKey 等
         }
-        return self._request("POST", "/models", json=data)
+        return self._request("POST", api_paths.MODELS, json=data)
 
     def list_models(self) -> Dict:
         """List all models"""
-        return self._request("GET", "/models")
+        return self._request("GET", api_paths.MODELS)
 
     def get_model(self, model_id: str) -> Dict:
         """Get model details"""
-        return self._request("GET", f"/models/{model_id}")
+        return self._request("GET", api_paths.MODEL_BY_ID.format(id=model_id))
 
     # Session Management - Methods for managing chat sessions
-    def create_session(
-        self,
-        kb_id: str,
-        max_rounds: int = 5,
-        enable_rewrite: bool = True,
-        fallback_response: str = "Sorry, I cannot answer this question.",
-        summary_model_id: str = "",
-        title: str = "",
-        description: str = "",
-    ) -> Dict:
-        """Create a new chat session with strategy configuration"""
-        strategy = {
-            "max_rounds": max_rounds,
-            "enable_rewrite": enable_rewrite,
-            "fallback_strategy": "FIXED_RESPONSE",
-            "fallback_response": fallback_response,
-            "embedding_top_k": 10,
-            "keyword_threshold": 0.5,
-            "vector_threshold": 0.7,
-            "summary_model_id": summary_model_id,
-        }
-        data = {
-            "knowledge_base_id": kb_id,
-            "session_strategy": strategy,
-        }
+    def create_session(self, title: str = "", description: str = "") -> Dict:
+        """Create a new chat session (open API binds title/description only)."""
+        data = {}
         if title:
             data["title"] = title
         if description:
             data["description"] = description
-        return self._request("POST", "/sessions", json=data)
+        return self._request("POST", api_paths.SESSIONS, json=data)
 
     def get_session(self, session_id: str) -> Dict:
         """Get session details"""
-        return self._request("GET", f"/sessions/{session_id}")
+        return self._request("GET", api_paths.SESSION_BY_ID.format(id=session_id))
 
     def list_sessions(self, page: int = 1, page_size: int = 20) -> Dict:
         """List sessions"""
-        params = {"page": page, "page_size": page_size}
-        return self._request("GET", "/sessions", params=params)
+        params = {"page": page, "pageSize": page_size}
+        return self._request("GET", api_paths.SESSIONS, params=params)
 
     def delete_session(self, session_id: str) -> Dict:
         """Delete session"""
-        return self._request("DELETE", f"/sessions/{session_id}")
+        return self._request("DELETE", api_paths.SESSION_BY_ID.format(id=session_id))
 
     # Chat Functionality - Methods for conversational interactions
     def _consume_sse_stream(self, url: str, body: Dict[str, Any]) -> Dict:
@@ -499,17 +434,9 @@ class RagAgentClient:
             # Use context manager to ensure the connection is returned to the pool
             # even when breaking early on a 'complete' event.
             with response:
-                for raw_line in response.iter_lines():
-                    if not raw_line:
-                        continue
-                    if isinstance(raw_line, bytes):
-                        raw_line = raw_line.decode("utf-8")
-                    # Each SSE event is prefixed with "data: " followed by JSON payload
-                    if not raw_line.startswith("data:"):
-                        continue
-                    payload = raw_line[5:].lstrip(" ")
+                for event in iter_events(response.iter_lines()):
                     try:
-                        event_data = json.loads(payload)
+                        event_data = json.loads(event.data)
                     except json.JSONDecodeError:
                         continue
 
@@ -552,12 +479,12 @@ class RagAgentClient:
         relevant chunks before summarising with the LLM.
         For agentic tool-calling use agent_chat() instead.
         """
-        url = f"{self.base_url}/knowledge-chat/{session_id}"
+        url = f"{self.base_url}{api_paths.KNOWLEDGE_CHAT.format(sessionId=session_id)}"
         body: Dict[str, Any] = {"query": query, "channel": "api"}
         if knowledge_base_ids:
-            body["knowledge_base_ids"] = knowledge_base_ids
+            body["knowledgeBaseIds"] = knowledge_base_ids
         if web_search_enabled:
-            body["web_search_enabled"] = True
+            body["webSearchEnabled"] = True
         result = self._consume_sse_stream(url, body)
         result["session_id"] = session_id
         return result
@@ -577,23 +504,23 @@ class RagAgentClient:
         The agent autonomously decides which knowledge bases to query;
         pass *knowledge_base_ids* to override or supplement the agent's default KBs.
         """
-        url = f"{self.base_url}/agent-chat/{session_id}"
-        body: Dict[str, Any] = {"query": query, "agent_id": agent_id, "channel": "api"}
+        url = f"{self.base_url}{api_paths.AGENT_CHAT.format(sessionId=session_id)}"
+        body: Dict[str, Any] = {"query": query, "agentId": agent_id, "channel": "api"}
         if knowledge_base_ids:
-            body["knowledge_base_ids"] = knowledge_base_ids
+            body["knowledgeBaseIds"] = knowledge_base_ids
         if web_search_enabled:
-            body["web_search_enabled"] = True
+            body["webSearchEnabled"] = True
         result = self._consume_sse_stream(url, body)
         result["session_id"] = session_id
         return result
 
     def list_agents(self, page: int = 1, page_size: int = 50) -> Dict:
         """List all custom agents available to the current tenant."""
-        return self._request("GET", "/agents", params={"page": page, "page_size": page_size})
+        return self._request("GET", api_paths.AGENTS, params={"page": page, "pageSize": page_size})
 
     def get_agent(self, agent_id: str) -> Dict:
         """Get full config of a single agent by UUID."""
-        return self._request("GET", f"/agents/{agent_id}")
+        return self._request("GET", api_paths.AGENT_BY_ID.format(id=agent_id))
 
     # Chunk Management - Methods for managing knowledge chunks (text segments)
     def list_chunks(
@@ -601,30 +528,30 @@ class RagAgentClient:
     ) -> Dict:
         """List text chunks of a knowledge entry with pagination"""
         params = {"page": page, "page_size": page_size}
-        return self._request("GET", f"/chunks/{knowledge_id}", params=params)
+        return self._request("GET", api_paths.CHUNKS.format(knowledgeId=knowledge_id), params=params)
 
     def delete_chunk(self, knowledge_id: str, chunk_id: str) -> Dict:
         """Delete a chunk"""
-        return self._request("DELETE", f"/chunks/{knowledge_id}/{chunk_id}")
+        return self._request("DELETE", api_paths.CHUNK_BY_ID.format(knowledgeId=knowledge_id, id=chunk_id))
 
     # Wiki Read-Only - Methods for querying LLM-generated wiki pages
     def wiki_search(self, kb_id: str, query: str, limit: int = 10) -> Dict:
         """Search wiki pages by full-text query"""
         return self._request(
             "GET",
-            f"/knowledgebase/{kb_id}/wiki/search",
+            api_paths.WIKI_SEARCH.format(kbId=kb_id),
             params={"q": query, "limit": limit},
         )
 
     def wiki_read_page(self, kb_id: str, slug: str) -> Dict:
         """Read a wiki page by slug, returns full markdown + metadata + links"""
-        return self._request("GET", f"/knowledgebase/{kb_id}/wiki/pages/{slug}")
+        return self._request("GET", api_paths.WIKI_PAGE.format(kbId=kb_id, slug=slug))
 
     def wiki_index_view(self, kb_id: str, limit: int = 50) -> Dict:
         """Get structured wiki index with per-type directory groups"""
         return self._request(
             "GET",
-            f"/knowledgebase/{kb_id}/wiki/index",
+            api_paths.WIKI_INDEX.format(kbId=kb_id),
             params={"limit": limit},
         )
 
@@ -632,7 +559,7 @@ class RagAgentClient:
 # Initialize MCP server instance (mcp 2.x high-level API).
 # MCPServer (formerly FastMCP) builds input schemas from function type hints
 # and serializes plain return values automatically.
-mcp = MCPServer("ragagent-server", version="1.1.1")
+mcp = MCPServer("ragagent-server", version="2.0.0")
 # Initialize RagAgent API client with configuration
 client = RagAgentClient(RAGAGENT_BASE_URL, RAGAGENT_API_KEY)
 
@@ -681,14 +608,13 @@ def create_knowledge_base(
 ) -> dict:
     """Create a new knowledge base."""
     config = {
-        "chunking_config": {
-            "chunk_size": 1000,
-            "chunk_overlap": 200,
+        "chunkingConfig": {
+            "chunkSize": 1000,
+            "chunkOverlap": 200,
             "separators": ["."],
-            "enable_multimodal": True,
         },
-        "embedding_model_id": embedding_model_id,
-        "summary_model_id": summary_model_id,
+        "embeddingModelId": embedding_model_id,
+        "summaryModelId": summary_model_id,
     }
     return client.create_knowledge_base(name, description, config)
 
@@ -697,12 +623,6 @@ def create_knowledge_base(
 def list_knowledge_bases() -> dict:
     """List all knowledge bases in the current workspace."""
     return client.list_knowledge_bases()
-
-
-@mcp.tool()
-def list_shared_knowledge_bases() -> dict:
-    """List knowledge bases shared from other workspaces."""
-    return client.list_shared_knowledge_bases()
 
 
 @mcp.tool()
@@ -728,35 +648,27 @@ def hybrid_search(
     """Perform hybrid (vector + keyword) search in a knowledge base.
 
     kb_id may be a UUID or a knowledge-base name (resolved automatically).
-    Use list_knowledge_bases or list_shared_knowledge_bases to discover available knowledge bases.
+    Use list_knowledge_bases to discover available knowledge bases.
     """
     config = {
-        "vector_threshold": vector_threshold,
-        "keyword_threshold": keyword_threshold,
-        "match_count": match_count,
+        "vectorThreshold": vector_threshold,
+        "keywordThreshold": keyword_threshold,
+        "matchCount": match_count,
     }
     resolved = client.resolve_kb_id(kb_id)
     return client.hybrid_search(resolved, query, config)
 
 
 @mcp.tool()
-def create_knowledge_from_file(
-    kb_id: str,
-    file_path: str,
-    enable_multimodel: bool = True,
-) -> dict:
+def create_knowledge_from_file(kb_id: str, file_path: str) -> dict:
     """Create knowledge from a local file on the server filesystem."""
-    return client.create_knowledge_from_file(kb_id, file_path, enable_multimodel)
+    return client.create_knowledge_from_file(kb_id, file_path)
 
 
 @mcp.tool()
-def create_knowledge_from_url(
-    kb_id: str,
-    url: str,
-    enable_multimodel: bool = True,
-) -> dict:
+def create_knowledge_from_url(kb_id: str, url: str) -> dict:
     """Create knowledge from a web URL."""
-    return client.create_knowledge_from_url(kb_id, url, enable_multimodel)
+    return client.create_knowledge_from_url(kb_id, url)
 
 
 @mcp.tool()
@@ -764,7 +676,6 @@ def create_knowledge_from_text(
     kb_id: str,
     title: str,
     content: str,
-    tag_ids: list[str] | None = None,
     status: str = "publish",
 ) -> dict:
     """Create a knowledge entry from raw Markdown text.
@@ -776,7 +687,7 @@ def create_knowledge_from_text(
     and searchable immediately; pass ``"draft"`` to save without indexing.
     """
     return client.create_knowledge_from_text(
-        client.resolve_kb_id(kb_id), title, content, tag_ids=tag_ids, status=status
+        client.resolve_kb_id(kb_id), title, content, status=status
     )
 
 
@@ -825,11 +736,10 @@ def create_model(
     source: str = "local",
     base_url: str = "",
     api_key: str = "",
-    is_default: bool = False,
 ) -> dict:
     """Create a new model configuration (type: KnowledgeQA, Embedding, or Rerank)."""
-    parameters = {"base_url": base_url, "api_key": api_key}
-    return client.create_model(name, type, source, description, parameters, is_default)
+    parameters = {"baseUrl": base_url, "apiKey": api_key}
+    return client.create_model(name, type, source, description, parameters)
 
 
 @mcp.tool()
@@ -845,28 +755,9 @@ def get_model(model_id: str) -> dict:
 
 
 @mcp.tool()
-def create_session(
-    kb_id: str,
-    max_rounds: int = 5,
-    enable_rewrite: bool = True,
-    fallback_response: str = "Sorry, I cannot answer this question.",
-    summary_model_id: str = "",
-    title: str = "",
-    description: str = "",
-) -> dict:
-    """Create a new chat session bound to a knowledge base with a retrieval strategy.
-
-    kb_id may be a UUID or a knowledge-base name (resolved automatically).
-    """
-    return client.create_session(
-        kb_id=client.resolve_kb_id(kb_id),
-        max_rounds=max_rounds,
-        enable_rewrite=enable_rewrite,
-        fallback_response=fallback_response,
-        summary_model_id=summary_model_id,
-        title=title,
-        description=description,
-    )
+def create_session(title: str = "", description: str = "") -> dict:
+    """Create a new chat session (open API binds title/description only)."""
+    return client.create_session(title=title, description=description)
 
 
 @mcp.tool()
@@ -898,7 +789,7 @@ async def chat(
 
     ALWAYS provide knowledge_base_ids (names like 'my-knowledge-base' or UUIDs) so
     retrieval can run — without them the answer is based on LLM knowledge only.
-    Use list_knowledge_bases or list_shared_knowledge_bases to discover available knowledge bases.
+    Use list_knowledge_bases to discover available knowledge bases.
     For multi-step reasoning or tool-calling use agent_chat instead.
     """
     kb_ids = (
@@ -947,15 +838,17 @@ async def agent_chat(
         try:
             agent_info = client.get_agent(resolved_agent_id)
             cfg = (agent_info.get("data") or agent_info).get("config") or {}
-            mode = cfg.get("kb_selection_mode", "selected")
-            built_in_kbs = cfg.get("knowledge_bases") or []
+            mode = cfg.get("kbSelectionMode", "selected")
+            built_in_kbs = cfg.get("knowledgeBases") or []
             needs_kbs = (mode == "none") or (
                 mode in ("selected", "") and not built_in_kbs
             )
             if needs_kbs:
-                all_kbs = _normalize_kb_entries(
-                    client.list_knowledge_bases()
-                ) + _normalize_kb_entries(client.list_shared_knowledge_bases())
+                resp = client.list_knowledge_bases()
+                rows = resp.get("data", resp) if isinstance(resp, dict) else resp
+                if isinstance(rows, dict):
+                    rows = rows.get("list", rows.get("items", []))
+                all_kbs = [kb for kb in (rows or []) if isinstance(kb, dict)]
                 seen_ids: set[str] = set()
                 unique_kbs: list[Dict] = []
                 for kb in all_kbs:

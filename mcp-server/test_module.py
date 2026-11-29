@@ -44,7 +44,7 @@ class ModuleIntegrationTest(unittest.TestCase):
     def test_client_creation(self):
         from ragagent_mcp_server import RagAgentClient
 
-        base_url = os.getenv("RAGAGENT_BASE_URL", "http://localhost:8080/api/v1")
+        base_url = os.getenv("RAGAGENT_BASE_URL", "http://localhost:8080/api/open/v1")
         api_key = os.getenv("RAGAGENT_API_KEY", "test_key")
         client = RagAgentClient(base_url, api_key)
         self.assertEqual(client.base_url, base_url)
@@ -77,7 +77,7 @@ class ModuleIntegrationTest(unittest.TestCase):
     def test_wiki_tools(self):
         import ragagent_mcp_server
 
-        client = ragagent_mcp_server.RagAgentClient("http://localhost:8080/api/v1", "test")
+        client = ragagent_mcp_server.RagAgentClient("http://localhost:8080/api/open/v1", "test")
         for method in ["wiki_search", "wiki_read_page", "wiki_index_view"]:
             self.assertTrue(hasattr(client, method), f"RagAgentClient missing: {method}")
             self.assertTrue(callable(getattr(client, method)), f"{method} not callable")

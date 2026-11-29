@@ -19,14 +19,14 @@ def check_environment():
 
     if not base_url:
         print(
-            "警告: RAGAGENT_BASE_URL 环境变量未设置，使用默认值: http://localhost:8080/api/v1",
+            "警告: RAGAGENT_BASE_URL 环境变量未设置，使用默认值: http://localhost:8080/api/open/v1",
             file=sys.stderr,
         )
 
     if not api_key:
         print("警告: RAGAGENT_API_KEY 环境变量未设置", file=sys.stderr)
 
-    print(f"RagAgent Base URL: {base_url or 'http://localhost:8080/api/v1'}", file=sys.stderr)
+    print(f"RagAgent Base URL: {base_url or 'http://localhost:8080/api/open/v1'}", file=sys.stderr)
     print(f"API Key: {'已设置' if api_key else '未设置'}", file=sys.stderr)
 
 

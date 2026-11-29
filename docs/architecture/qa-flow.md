@@ -18,7 +18,7 @@ sequenceDiagram
     participant RET as HybridSearchService
     participant LLM as LlmChatClient
 
-    C->>Ctrl: POST /api/v1/knowledge-chat/{sessionId}（SSE；Agent 模式走 /agent-chat）
+    C->>Ctrl: POST /api/admin/v1/knowledge-chat/{sessionId}（SSE；Agent 模式走 /agent-chat）
     Ctrl->>Entry: runKnowledgeQA(rawSessionId, rawBody, …)
     Entry->>Entry: {@code QaRequestParser} 解析 + 租户快照
     Entry->>Exec: executeQA(reqCtx, mode, generateTitle, sink)

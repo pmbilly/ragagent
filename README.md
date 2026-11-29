@@ -221,19 +221,23 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 - **响应外壳**：统一 `{ "code": …, "message": …, "data": … }`，错误码与可空字段显式声明
 - **API 文档**：默认关闭；本地 `SPRINGDOC_ENABLED=true bash scripts/java-server-up.sh` 后访问 `http://localhost:8083/scalar`（Scalar UI，生产保持 false）
 
+三组前缀：`/api/admin/v1`（控制台 JWT）、`/api/open/v1`（API Key / MCP 集成）、
+`/api/v1`（访客/挂件与基础设施）。同一能力可双挂（如知识库、模型、会话；控制器方法相同）。
+
 | 资源 | 前缀 |
 |---|---|
-| 认证与账号 | `/api/v1/auth` |
-| 知识库与文件 | `/api/v1/knowledge-bases` |
-| Wiki | `/api/v1/knowledgebase/{kbId}/wiki` |
-| 会话与消息 | `/api/v1/sessions` |
-| Agent 与技能 | `/api/v1/agent` |
-| 模型管理 | `/api/v1/models` |
-| MCP 服务 | `/api/v1/mcp-services` |
-| 向量库配置 | `/api/v1/vector-stores` |
-| 网页搜索提供商 | `/api/v1/web-search-providers` |
-| 存储后端 | `/api/v1/storage-backends` |
-| 系统设置与运维 | `/api/v1/system` |
+| 认证与账号 | `/api/admin/v1/auth` |
+| 知识库与文件 | `/api/admin/v1/knowledge-bases`（控制台）· `/api/open/v1/knowledge-bases`（集成） |
+| Wiki | `/api/admin/v1/knowledgebase/{kbId}/wiki` · `/api/open/v1/knowledgebase/{kbId}/wiki` |
+| 会话与消息 | `/api/admin/v1/sessions`（控制台）· `/api/open/v1/sessions`（MCP 会话工具） |
+| Agent 与技能 | `/api/admin/v1/agents`（技能/收藏/审批仅 admin） |
+| 模型管理 | `/api/admin/v1/models` · `/api/open/v1/models` |
+| MCP 服务 | `/api/admin/v1/mcp-services` · `/api/open/v1/mcp-services` |
+| 向量库配置 | `/api/admin/v1/vector-stores` · `/api/open/v1/vector-stores` |
+| 网页搜索提供商 | `/api/admin/v1/web-search-providers` · `/api/open/v1/web-search-providers` |
+| 存储后端 | `/api/admin/v1/storage-backends` · `/api/open/v1/storage-backends` |
+| 系统设置与运维 | `/api/admin/v1/system` |
+| 访客/挂件 | `/api/v1/embed/**` · `/api/v1/embed-frame-policy/{channelId}` |
 | 运维探针与指标 | `/actuator/health` · `/actuator/info` · `/actuator/metrics`（三个端点都走认证链：匿名 401，登录态 200；`/health` 才是匿名探针） |
 | 文件代理 / 预签名 | `/api/v1/files/presigned` · `/r/{token}` |
 
