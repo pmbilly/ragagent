@@ -77,7 +77,7 @@ public class MessageController {
      * 默认值），与分页参数解析失败即 400 不同；limit 进日志前也过
      * {@code SanitizeForLog}。</p>
      */
-    @GetMapping("/api/v1/messages/{sessionId}/load")
+    @GetMapping("/api/admin/v1/messages/{sessionId}/load")
     public ResponseEntity<List<MessageView>> loadMessages(
             @PathVariable("sessionId") String sessionId,
             @RequestParam(name = "limit", required = false) String limit,
@@ -95,7 +95,7 @@ public class MessageController {
      * 两个 404 文案**刻意不同**：
      * 会话不可见是 "session not found"；消息不存在是 "record not found"。
      */
-    @DeleteMapping("/api/v1/messages/{sessionId}/{id}")
+    @DeleteMapping("/api/admin/v1/messages/{sessionId}/{id}")
     public ApiResponse<Void> deleteMessage(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("id") String messageId) {
@@ -122,7 +122,7 @@ public class MessageController {
      * 文案 {@code query: 不能为空}）；handler 内没有第二道空 query 检查。</p>
      * <p>{@code query} 进搜索前还要过一遍 {@code SanitizeForLog}。</p>
      */
-    @PostMapping("/api/v1/messages/search")
+    @PostMapping("/api/admin/v1/messages/search")
     public ResponseEntity<MessageSearchRespVo> searchMessages(
             @RequestBody @Valid SearchMessagesRequest request) {
         MessageSearchResult result;
@@ -137,7 +137,7 @@ public class MessageController {
 
     // ── 聊天历史统计 ──
 
-    @GetMapping("/api/v1/messages/chat-history-stats")
+    @GetMapping("/api/admin/v1/messages/chat-history-stats")
     public ResponseEntity<ChatHistoryKbStatsRespVo> getChatHistoryKbStats() {
         ChatHistoryKbStats stats;
         stats = messageService.getChatHistoryKbStats();

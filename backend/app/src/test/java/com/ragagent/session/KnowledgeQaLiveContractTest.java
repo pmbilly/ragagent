@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 /**
- * 平台入口（{@code /api/v1/knowledge-chat}）的 live 级契约——补 SseEmitter 迁移后的 CI 盲区。
+ * 平台入口（{@code /api/admin/v1/knowledge-chat}）的 live 级契约——补 SseEmitter 迁移后的 CI 盲区。
  *
  * <p>覆盖三件事（{@code KnowledgeQaContractTest} 只校 golden 文件形状，不跑 live 路径）：
  * <ol>
@@ -123,7 +123,7 @@ class KnowledgeQaLiveContractTest {
     @Test
     @DisplayName("校验错误在请求线程同步落 400 信封（bind 前移语义）")
     void missingQueryIs400Sync() throws Exception {
-        MvcResult r = postChat("/api/v1/knowledge-chat/" + sessionId, "{}");
+        MvcResult r = postChat("/api/admin/v1/knowledge-chat/" + sessionId, "{}");
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
         assertThat(r.getResponse().getContentAsString()).contains("field 'query' is required");
     }
@@ -134,7 +134,7 @@ class KnowledgeQaLiveContractTest {
         System.out.println("[dbg-member] rows=" + jdbc.queryForList(
                 "SELECT role, status FROM tenant_members WHERE user_id = ?", USER) + "\n");
         streamManager.setLiveRun(sessionId, "other-msg", "req-other");
-        MvcResult r = postChat("/api/v1/agent-chat/" + sessionId,
+        MvcResult r = postChat("/api/admin/v1/agent-chat/" + sessionId,
                 "{\"query\":\"hi\",\"agentId\":\"" + AGENT + "\",\"agentEnabled\":true}");
         System.out.println("[dbg-role] status=" + r.getResponse().getStatus()
                 + " role=" + TenantContext.currentRole()
@@ -148,7 +148,7 @@ class KnowledgeQaLiveContractTest {
     @DisplayName("租户身份断言：409 前 memo 已在执行虚线程按 (tenant, owner) 写 lastRequestState")
     void tenantIdentitySurvivesVirtualThread() throws Exception {
         streamManager.setLiveRun(sessionId, "other-msg", "req-other");
-        postChat("/api/v1/agent-chat/" + sessionId,
+        postChat("/api/admin/v1/agent-chat/" + sessionId,
                 "{\"query\":\"hi\",\"agentId\":\"" + AGENT + "\",\"agentEnabled\":true}");
 
         // memo（persistLastRequestStateAsync）先于 409 拒绝启动，是异步虚线程：

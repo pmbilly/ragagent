@@ -120,7 +120,7 @@ public class SessionController {
     // ── 创建 ──
 
     /** 创建会话：<b>201</b> + 裸 {@code Session}。 */
-    @PostMapping("/api/v1/sessions")
+    @PostMapping({"/api/admin/v1/sessions", "/api/open/v1/sessions"})
     public ResponseEntity<SessionView> createSession(@RequestBody @Valid CreateSessionRequest request) {
         // 请求体绑定校验（@Valid）先于租户校验
         Long tenantId = TenantContext.currentTenantId();
@@ -136,7 +136,7 @@ public class SessionController {
 
     // ── 读取 ──
 
-    @GetMapping("/api/v1/sessions/{id}")
+    @GetMapping({"/api/admin/v1/sessions/{id}", "/api/open/v1/sessions/{id}"})
     public ResponseEntity<SessionView> getSession(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
@@ -157,7 +157,7 @@ public class SessionController {
  * {@code agentId}，）；分页门槛的文案是标准中文（见 {@link #bindPagination}）。
  * 响应是 {@link SessionListResponse}。</p>
  */
-    @GetMapping("/api/v1/sessions")
+    @GetMapping({"/api/admin/v1/sessions", "/api/open/v1/sessions"})
     public SessionListRespVo getSessionsByTenant(
             @RequestParam(name = "page", required = false) String page,
             @RequestParam(name = "pageSize", required = false) String pageSize,
@@ -217,7 +217,7 @@ public class SessionController {
      * 更新成功后**重新加载**再返回
      * （拿完整的落库时间戳），这是响应与请求体不同源的原因。
      */
-    @PutMapping("/api/v1/sessions/{id}")
+    @PutMapping("/api/admin/v1/sessions/{id}")
     public ResponseEntity<SessionView> updateSession(
             @PathVariable("id") String id,
             @RequestBody @Valid UpdateSessionRequest request) {
@@ -245,7 +245,7 @@ public class SessionController {
     // ── 删除 ──
 
     /** 删除会话：同步删除 → <b>200</b> + {@code ApiResponse} 外壳。 */
-    @DeleteMapping("/api/v1/sessions/{id}")
+    @DeleteMapping({"/api/admin/v1/sessions/{id}", "/api/open/v1/sessions/{id}"})
     public ApiResponse<Void> deleteSession(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
@@ -266,7 +266,7 @@ public class SessionController {
      * {@code deleteAll=true} 走全量删除；
      * 否则要求非空 ids，逐个 sanitize 后丢弃空项。成功 → <b>200</b> + {@code ApiResponse} 外壳（同步删除）。
      */
-    @DeleteMapping("/api/v1/sessions/batch")
+    @DeleteMapping("/api/admin/v1/sessions/batch")
     public ApiResponse<Void> batchDeleteSessions(
             @RequestBody @Valid BatchDeleteSessionsRequest req) {
         if (Boolean.TRUE.equals(req.deleteAll())) {
@@ -309,7 +309,7 @@ public class SessionController {
      * 会话本身保留，消息全软删（含建议与聊天历史知识清理——在 MessageService 里）。
      * 会话不可见 → 404 "session not found"。
      */
-    @DeleteMapping("/api/v1/sessions/{id}/messages")
+    @DeleteMapping("/api/admin/v1/sessions/{id}/messages")
     public ApiResponse<Void> clearSessionMessages(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
@@ -329,12 +329,12 @@ public class SessionController {
     // ── 置顶 ──
 
     /** 置顶：200 + {@code {"pinned":true}}。 */
-    @PostMapping("/api/v1/sessions/{sessionId}/pin")
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/pin")
     public SessionPinRespVo pinSession(@PathVariable("sessionId") String sessionId) {
         return setSessionPinned(sessionId, true);
     }
 
-    @DeleteMapping("/api/v1/sessions/{id}/pin")
+    @DeleteMapping("/api/admin/v1/sessions/{id}/pin")
     public SessionPinRespVo unpinSession(@PathVariable("id") String id) {
         return setSessionPinned(id, false);
     }
@@ -362,7 +362,7 @@ public class SessionController {
      * 会话全部 assistant 消息的产物元数据，**不含存储 URL**——客户端不能绕过
      * download 端点直接读 provider:// 路径。
      */
-    @GetMapping("/api/v1/sessions/{id}/artifacts")
+    @GetMapping("/api/admin/v1/sessions/{id}/artifacts")
     public List<ArtifactRespVo> listSessionArtifacts(@PathVariable("id") String id) {
         String sessionId = LogSanitizer.sanitize(id);
         if (sessionId.isEmpty()) {
@@ -382,7 +382,7 @@ public class SessionController {
     }
 
     /** 消息产物列表：裸数组。 */
-    @GetMapping("/api/v1/sessions/{id}/messages/{messageId}/artifacts")
+    @GetMapping("/api/admin/v1/sessions/{id}/messages/{messageId}/artifacts")
     public List<ArtifactRespVo> listMessageArtifacts(
             @PathVariable("id") String id,
             @PathVariable("messageId") String messageId) {
@@ -414,7 +414,7 @@ public class SessionController {
      * <p>参数/范围分支的 400/404 文案固定；实际取文件依赖的资源目录解析
      * 未实现——恒回 404 "artifact not accessible"。</p>
      */
-    @GetMapping("/api/v1/sessions/{id}/messages/{messageId}/artifacts/{index}/download")
+    @GetMapping("/api/admin/v1/sessions/{id}/messages/{messageId}/artifacts/{index}/download")
     public ResponseEntity<Void> downloadMessageArtifact(
             @PathVariable("id") String id,
             @PathVariable("messageId") String messageId,
@@ -478,7 +478,7 @@ public class SessionController {
      * 写会话行，用严格 owner 范围
      * （GetOwnedSession——管理员可读不可改）。响应 {@code {"title":"…"}}。
      */
-    @PostMapping("/api/v1/sessions/{sessionId}/generate_title")
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/generate_title")
     public GenerateTitleRespVo generateTitle(
             @PathVariable("sessionId") String sessionId,
             @RequestBody @Valid GenerateTitleRequest request) {
@@ -504,7 +504,7 @@ public class SessionController {
      * 停止事件经 StreamManager 落存储（跨语言键空间），事件 type 是
      * {@code types.ResponseType(event.EventStop)} 的字符串强转 "stop"。</p>
      */
-    @PostMapping("/api/v1/sessions/{sessionId}/stop")
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/stop")
     public ApiResponse<Void> stopSession(
             @PathVariable("sessionId") String sessionId,
             @RequestBody(required = false) StopSessionRequest request) {

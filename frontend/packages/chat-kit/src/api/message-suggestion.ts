@@ -22,14 +22,14 @@ export interface MessageSuggestionSet {
 /** 裸资源：响应体即建议集（§2.1，无 {data,success} 信封）。 */
 export function ensureMessageSuggestions(sessionId: string, messageId: string, regenerate = false) {
   return post<MessageSuggestionSet>(
-    `/api/v1/sessions/${sessionId}/messages/${messageId}/suggestions`,
+    `/api/admin/v1/sessions/${sessionId}/messages/${messageId}/suggestions`,
     { regenerate },
   )
 }
 
 export function getMessageSuggestions(sessionId: string, messageId: string) {
   return get<MessageSuggestionSet>(
-    `/api/v1/sessions/${sessionId}/messages/${messageId}/suggestions`,
+    `/api/admin/v1/sessions/${sessionId}/messages/${messageId}/suggestions`,
   )
 }
 
@@ -40,7 +40,7 @@ export function recordMessageSuggestionEvent(
   questionId = '',
 ) {
   return post(
-    `/api/v1/sessions/${sessionId}/suggestion-events`,
+    `/api/admin/v1/sessions/${sessionId}/suggestion-events`,
     { suggestionSetId, questionId, eventType },
   )
 }

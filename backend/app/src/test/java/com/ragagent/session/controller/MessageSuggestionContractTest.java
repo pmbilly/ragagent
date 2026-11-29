@@ -117,7 +117,7 @@ class MessageSuggestionContractTest {
 
         bearer = "Bearer " + login(USER_EMAIL);
 
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions"),
                 "{\"title\":\"sug-golden-session\"}").header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
@@ -157,7 +157,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void getBeforeEnsureIsSuggestionsNotFound() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1 + "/suggestions")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + A1 + "/suggestions")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-get-404.json", raw(r));
@@ -165,7 +165,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void getReadySetMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A2 + "/suggestions")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + A2 + "/suggestions")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-get-ready.json", MessageSuggestionContractTest::mask, raw(r));
@@ -176,12 +176,12 @@ class MessageSuggestionContractTest {
     /** 未配置 follow-ups → suppress("disabled")；再次 ensure 复用（不重新生成）。 */
     @Test
     void ensureSuppressesWhenDisabledAndReuses() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure.json", MessageSuggestionContractTest::mask, raw(r));
 
-        MvcResult again = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult again = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "").header("Authorization", bearer));
         GoldenContract.check("sug-ensure-again.json", MessageSuggestionContractTest::mask, raw(again));
     }
@@ -189,7 +189,7 @@ class MessageSuggestionContractTest {
     /** 空 JSON {} 与空 body 语义相同（只看 ContentLength，不解析）。 */
     @Test
     void ensureWithEmptyObjectMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "{}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure-empty-obj.json", MessageSuggestionContractTest::mask, raw(r));
@@ -197,7 +197,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void ensureRegenerateNotAllowed() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "{\"regenerate\":true}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure-regen.json", raw(r));
@@ -205,7 +205,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void ensureOnUserMessageIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + U1
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/" + U1
                 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure-user-msg.json", raw(r));
@@ -214,7 +214,7 @@ class MessageSuggestionContractTest {
     /** 消息不存在：not found 分支 → "suggestions not found"。 */
     @Test
     void ensureUnknownMessageIsSuggestionsNotFound() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/"
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/"
                 + UNKNOWN_ID + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure-unknown-msg.json", raw(r));
@@ -222,7 +222,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void ensureUnknownSessionIsSessionNotFound() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + UNKNOWN_ID + "/messages/"
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + UNKNOWN_ID + "/messages/"
                 + A1 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure-unknown-session.json", raw(r));
@@ -231,7 +231,7 @@ class MessageSuggestionContractTest {
     /** 畸形 JSON → 400 固定文案（不是解析器原文——与其他端点不同）。 */
     @Test
     void ensureBadJsonIsFixedMessage() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/suggestions"), "not-json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure-bad-json.json", raw(r));
@@ -240,7 +240,7 @@ class MessageSuggestionContractTest {
     /** ready 集合复用：ensure 直接返回既有结果（acquired=false）。 */
     @Test
     void ensureOnReadySetReuses() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/messages/" + A2
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/messages/" + A2
                 + "/suggestions"), "").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-ensure-a2.json", MessageSuggestionContractTest::mask, raw(r));
@@ -250,7 +250,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void impressionClickDismissAre204AndPersisted() throws Exception {
-        MvcResult impression = perform(jsonBody(post("/api/v1/sessions/" + sid
+        MvcResult impression = perform(jsonBody(post("/api/admin/v1/sessions/" + sid
                 + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"eventType\":\"impression\"}")
                 .header("Authorization", bearer));
@@ -258,12 +258,12 @@ class MessageSuggestionContractTest {
                 raw(impression));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(impression));   // 外壳恒存在
 
-        MvcResult click = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
+        MvcResult click = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"questionId\":\"q1\",\"eventType\":\"click\"}")
                 .header("Authorization", bearer));
         assertEquals(HttpStatus.OK.value(), click.getResponse().getStatus(), raw(click));
 
-        MvcResult dismiss = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
+        MvcResult dismiss = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"eventType\":\"dismiss\"}")
                 .header("Authorization", bearer));
         assertEquals(HttpStatus.OK.value(), dismiss.getResponse().getStatus(), raw(dismiss));
@@ -275,7 +275,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void clickWithoutQuestionIdIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"eventType\":\"click\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -284,7 +284,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void clickWithForeignQuestionIdIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"questionId\":\"nope\",\"eventType\":\"click\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -293,7 +293,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void invalidEventTypeIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\",\"eventType\":\"hover\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -302,7 +302,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void eventOnUnknownSetIsSuggestionsNotFound() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + UNKNOWN_ID + "\",\"eventType\":\"impression\"}")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -311,7 +311,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void eventWithoutBodyIsInvalidRequest() throws Exception {
-        MvcResult r = perform(post("/api/v1/sessions/" + sid + "/suggestion-events")
+        MvcResult r = perform(post("/api/admin/v1/sessions/" + sid + "/suggestion-events")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-event-no-body.json", raw(r));
@@ -319,7 +319,7 @@ class MessageSuggestionContractTest {
 
     @Test
     void eventWithMissingTypeIsInvalidRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/suggestion-events"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/suggestion-events"),
                 "{\"suggestionSetId\":\"" + SET2 + "\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sug-event-missing-type.json", raw(r));

@@ -64,7 +64,7 @@ public class TemporaryDocumentController {
     }
 
     /** 上传附件（202 受理，解析异步）。 */
-    @PostMapping("/api/v1/sessions/{sessionId}/attachments")
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/attachments")
     public ResponseEntity<TemporaryDocumentRespVo> upload(
             @PathVariable("sessionId") String sessionId,
             @RequestParam(value = "file", required = false) MultipartFile file,
@@ -147,7 +147,7 @@ throw BizException.of(SessionCode.TEMP_AUDIO_DISABLED, 400);
 throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
     }
 
-    @GetMapping({"/api/v1/sessions/{id}/attachments", "/api/v1/sessions/{sessionId}/attachments"})
+    @GetMapping({"/api/admin/v1/sessions/{id}/attachments", "/api/admin/v1/sessions/{sessionId}/attachments"})
     public ResponseEntity<List<TemporaryDocumentRespVo>> list(
             @PathVariable(value = "id", required = false) String id,
             @PathVariable(value = "sessionId", required = false) String sessionIdFallback) {
@@ -164,8 +164,8 @@ throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
                         .map(TemporaryDocumentResponse::from).toList()));
     }
 
-    @GetMapping({"/api/v1/sessions/{id}/attachments/{attachmentId}",
-            "/api/v1/sessions/{sessionId}/attachments/{attachmentId}"})
+    @GetMapping({"/api/admin/v1/sessions/{id}/attachments/{attachmentId}",
+            "/api/admin/v1/sessions/{sessionId}/attachments/{attachmentId}"})
     public ResponseEntity<TemporaryDocumentRespVo> get(
             @PathVariable(value = "id", required = false) String id,
             @PathVariable(value = "sessionId", required = false) String sessionIdFallback,
@@ -189,8 +189,8 @@ throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
     /**
      * 错误分支文案固定；成功路径的响应头按 filetransport 语义拼装。
      */
-    @GetMapping({"/api/v1/sessions/{id}/attachments/{attachmentId}/preview",
-            "/api/v1/sessions/{sessionId}/attachments/{attachmentId}/preview"})
+    @GetMapping({"/api/admin/v1/sessions/{id}/attachments/{attachmentId}/preview",
+            "/api/admin/v1/sessions/{sessionId}/attachments/{attachmentId}/preview"})
     public void preview(
             @PathVariable(value = "id", required = false) String id,
             @PathVariable(value = "sessionId", required = false) String sessionIdFallback,
@@ -235,8 +235,8 @@ throw BizException.of(SessionCode.TEMP_BODY_TOO_LARGE, 400);
     }
 
     /** 删除附件：200 + {@code ApiResponse} 外壳，幂等。 */
-    @DeleteMapping({"/api/v1/sessions/{id}/attachments/{attachmentId}",
-            "/api/v1/sessions/{sessionId}/attachments/{attachmentId}"})
+    @DeleteMapping({"/api/admin/v1/sessions/{id}/attachments/{attachmentId}",
+            "/api/admin/v1/sessions/{sessionId}/attachments/{attachmentId}"})
     public ApiResponse<Void> delete(
             @PathVariable(value = "id", required = false) String id,
             @PathVariable(value = "sessionId", required = false) String sessionIdFallback,

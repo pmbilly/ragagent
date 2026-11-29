@@ -164,7 +164,7 @@ public class SessionStreamController {
 
     // ── 端点 ───────────────────────────────────────────────────────────────
 
-    @GetMapping("/api/v1/sessions/continue-stream/{sessionId}")
+    @GetMapping("/api/admin/v1/sessions/continue-stream/{sessionId}")
     public SseEmitter continueStream(
             @PathVariable("sessionId") String rawSessionId,
             @RequestParam(value = "messageId", required = false) String rawMessageId,

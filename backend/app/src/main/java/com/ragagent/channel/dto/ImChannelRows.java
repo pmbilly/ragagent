@@ -2,6 +2,7 @@ package com.ragagent.channel.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.channel.domain.ChannelWithAgent;
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import java.time.OffsetDateTime;
@@ -88,6 +89,42 @@ public final class ImChannelRows {
                 credentialsConfigured(ch.getCredentials()),
                 ch.getCreatedAt(),
                 ch.getUpdatedAt());
+    }
+
+    /** 跨 agent 总览行：在渠道行基础上多 {@code agentName}，不出 credentials。 */
+    public record ChannelOverview(
+            String id,
+            Long tenantId,
+            String agentId,
+            String agentName,
+            String platform,
+            String name,
+            boolean enabled,
+            String mode,
+            String outputMode,
+            String sessionMode,
+            String botIdentity,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt) {
+    }
+
+    /** 跨 agent 总览行（LEFT JOIN 投影 → 响应行）。 */
+    public static ChannelOverview overviewRow(
+            ChannelWithAgent row) {
+        return new ChannelOverview(
+                row.getId(),
+                row.getTenantId(),
+                row.getAgentId(),
+                row.getAgentName(),
+                row.getPlatform(),
+                row.getName(),
+                row.isEnabled(),
+                row.getMode(),
+                row.getOutputMode(),
+                row.getSessionMode(),
+                row.getBotIdentity(),
+                row.getCreatedAt(),
+                row.getUpdatedAt());
     }
 
     /** trim 后非 "" 且非 "{}"。 */

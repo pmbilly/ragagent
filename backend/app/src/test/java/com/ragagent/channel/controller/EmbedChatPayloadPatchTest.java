@@ -1,26 +1,23 @@
 package com.ragagent.channel.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.channel.api.ChannelCode;
+import com.ragagent.agentengine.api.AttachmentUpload;
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
+import com.ragagent.agentengine.api.ImageAttachment;
 import com.ragagent.channel.domain.EmbedChannelEntity;
-import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * embed 访客请求改写器的键对齐契约（§14.9l S4）。
+ * embed 访客请求改写器的渠道约束契约（§14.9l S4）。
  *
- * <p>改写器写回的键必须与 {@code CreateKnowledgeQARequest} 的字段名一致：写错不报错，
- * 只会静默丢掉渠道约束——KB 注入失效意味着访客能拿渠道外的检索面，权限上不可接受。
- * 这里把改写结果**直接用 DTO 反序列化**（DTO 的键名即 Jackson 字段名，与
- * {@code QaRequestBinder} 走的是同一套映射），并断言渠道开关真的落到了请求体上。</p>
+ * <p>改写器直接作用于会话域请求 VO {@code CreateKnowledgeQARequest}（与 HTTP
+ * 端点是同一个类型）：渠道 agent / KB / 搜索 / 上传 / MCP 约束必须真的落到字段上。
+ * 写错字段不报错，只会静默丢掉渠道约束——KB 注入失效意味着访客能拿渠道外的检索面。</p>
  */
 class EmbedChatPayloadPatchTest {
-
-    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private EmbedChannelEntity channel(boolean allowWebSearch, boolean allowFileUpload) {
         EmbedChannelEntity ch = new EmbedChannelEntity();
@@ -31,76 +28,80 @@ class EmbedChatPayloadPatchTest {
         return ch;
     }
 
-    private CreateKnowledgeQARequest patch(String rawBody, boolean allowWebSearch,
-            boolean allowFileUpload, boolean agentMode) {
-        String patched = EmbedChannelSupport.patchEmbedChatPayload(rawBody,
-                channel(allowWebSearch, allowFileUpload), agentMode);
-        try {
-            return MAPPER.readValue(patched, CreateKnowledgeQARequest.class);
-        } catch (Exception e) {
-            throw new AssertionError("改写后的请求体无法按 DTO 反序列化：" + patched, e);
-        }
+    private CreateKnowledgeQARequest request() {
+        CreateKnowledgeQARequest req = new CreateKnowledgeQARequest();
+        req.query = "访客问题";
+        req.knowledgeBaseIds = new ArrayList<>(List.of("客户端乱给的"));
+        req.agentId = "客户端乱给的";
+        req.mcpServiceIds = new ArrayList<>(List.of("客户端乱给的"));
+        req.channel = "web";
+        return req;
     }
 
     @Test
-    void injectsChannelScopeWithDtoFieldNames() throws Exception {
-        CreateKnowledgeQARequest req = patch("""
-                {"query":"访客问题","knowledgeBaseIds":["客户端乱给的"],"agentId":"客户端乱给的",
-                 "mcpServiceIds":["客户端乱给的"],"webSearchEnabled":true,"agentEnabled":false}
-                """, true, true, true);
+    void injectsChannelScopeIntoSessionRequestVo() {
+        CreateKnowledgeQARequest req = request();
+        req.webSearchEnabled = true;
+        req.agentEnabled = false;
 
-        // 渠道值覆盖客户端值（patchEmbedChatPayload 的覆盖语义）
-        assertThat(req.agentId).isEqualTo("agent-1");
-        assertThat(req.agentEnabled).isTrue();
-        assertThat(req.mcpServiceIds()).isEmpty();
-        assertThat(req.channel).isEmpty();
-        // 渠道 KB 由服务端注入（此处渠道未配 KB → 空数组，不是 null）
-        assertThat(req.knowledgeBaseIds()).isEmpty();
-        ObjectNode patched = (ObjectNode) MAPPER.readTree(
-                EmbedChannelSupport.patchEmbedChatPayload("{}", channel(true, true), true));
-        assertThat(patched.has("knowledgeBaseIds")).isTrue();
-        assertThat(patched.get("knowledgeBaseIds").isArray()).isTrue();
+        CreateKnowledgeQARequest patched =
+                EmbedChannelSupport.patchEmbedChatPayload(req, channel(true, true), true);
+
+        // 渠道值覆盖客户端值
+        assertThat(patched.agentId).isEqualTo("agent-1");
+        assertThat(patched.agentEnabled).isTrue();
+        assertThat(patched.mcpServiceIds()).isEmpty();
+        assertThat(patched.channel).isEqualTo("web");
+        // 渠道 KB 由服务端注入（此处渠道未配 KB → 空集合，不是 null）
+        assertThat(patched.knowledgeBaseIds()).isEmpty();
     }
 
     @Test
     void clientWebSearchCountsOnlyWhenChannelAllowsIt() {
-        assertThat(patch("{\"webSearchEnabled\":true}", true, true, false).webSearchEnabled).isTrue();
-        assertThat(patch("{\"webSearchEnabled\":true}", false, true, false).webSearchEnabled).isFalse();
-        // 仅当客户端给了 bool 才算 opt-in（字符串/数字一律 false）
-        assertThat(patch("{\"webSearchEnabled\":\"yes\"}", true, true, false).webSearchEnabled).isFalse();
+        CreateKnowledgeQARequest allowed = request();
+        allowed.webSearchEnabled = true;
+        assertThat(EmbedChannelSupport.patchEmbedChatPayload(
+                allowed, channel(true, true), false).webSearchEnabled).isTrue();
+
+        CreateKnowledgeQARequest denied = request();
+        denied.webSearchEnabled = true;
+        assertThat(EmbedChannelSupport.patchEmbedChatPayload(
+                denied, channel(false, true), false).webSearchEnabled).isFalse();
     }
 
     @Test
-    void fileUploadDisabledStripsClientPayloads() throws Exception {
-        String patched = EmbedChannelSupport.patchEmbedChatPayload("""
-                {"query":"q","images":[{"data":"x"}],"attachmentUploads":[{"data":"x","fileName":"a.txt","fileSize":1}],
-                 "attachmentIds":["att-1"]}
-                """, channel(true, false), false);
-        ObjectNode node = (ObjectNode) MAPPER.readTree(patched);
+    void fileUploadDisabledStripsClientPayloads() {
+        CreateKnowledgeQARequest req = request();
+        ImageAttachment image = new ImageAttachment();
+        image.data = "x";
+        req.images = new ArrayList<>(List.of(image));
+        AttachmentUpload upload = new AttachmentUpload();
+        upload.data = "x";
+        upload.fileName = "a.txt";
+        upload.fileSize = 1;
+        req.attachmentUploads = new ArrayList<>(List.of(upload));
+        req.attachmentIds = new ArrayList<>(List.of("att-1"));
 
-        assertThat(node.has("images")).isFalse();
-        assertThat(node.has("attachmentUploads")).isFalse();
-        assertThat(node.has("attachmentIds")).isFalse();
+        CreateKnowledgeQARequest stripped =
+                EmbedChannelSupport.patchEmbedChatPayload(req, channel(true, false), false);
 
-        // 渠道允许上传时原样保留（键名不变形）
-        String kept = EmbedChannelSupport.patchEmbedChatPayload("""
-                {"query":"q","attachmentIds":["att-1"]}
-                """, channel(true, true), false);
-        assertThat(MAPPER.readTree(kept).path("attachmentIds").get(0).asText()).isEqualTo("att-1");
+        assertThat(stripped.images).isNull();
+        assertThat(stripped.attachmentUploads).isNull();
+        assertThat(stripped.attachmentIds).isNull();
+
+        // 渠道允许上传时原样保留
+        CreateKnowledgeQARequest kept = request();
+        kept.attachmentIds = new ArrayList<>(List.of("att-1"));
+        assertThat(EmbedChannelSupport.patchEmbedChatPayload(
+                kept, channel(true, true), false).attachmentIds).containsExactly("att-1");
     }
 
     @Test
-    void malformedBodiesKeepExistingContract() {
-        // 空体 → 视同 {}
-        assertThat(patch("", true, true, false).query).isEmpty();
-        // 字面量 null → 视同空体
-        assertThat(patch("null", true, true, false).query).isEmpty();
-        // 非对象 → 400 invalid json（业务码 INVALID_JSON）
-        assertThatThrownBy(() -> EmbedChannelSupport.patchEmbedChatPayload(
-                "123", channel(true, true), false))
-                .isInstanceOf(com.ragagent.framework.error.BizException.class)
-                .extracting(e -> ((com.ragagent.framework.error.BizException) e)
-                        .appError().businessCode())
-                .isEqualTo(ChannelCode.INVALID_JSON.code());
+    void emptyBodyBecomesEmptyRequest() {
+        CreateKnowledgeQARequest patched =
+                EmbedChannelSupport.patchEmbedChatPayload(null, channel(true, true), false);
+        assertThat(patched.query).isEmpty();
+        assertThat(patched.agentId).isEqualTo("agent-1");
+        assertThat(patched.knowledgeBaseIds()).isEmpty();
     }
 }

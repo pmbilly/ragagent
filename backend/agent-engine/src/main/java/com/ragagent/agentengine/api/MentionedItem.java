@@ -54,13 +54,52 @@ public class MentionedItem {
             return out;
         }
         for (Object item : list) {
-            if (item instanceof Map<?, ?> m) {
+            if (item instanceof RawPayload payload) {
+                out.add(payload.toItem());
+            } else if (item instanceof MentionedItem mentioned) {
+                out.add(mentioned);
+            } else if (item instanceof Map<?, ?> m) {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> cast = (Map<String, Object>) m;
                 out.add(fromRawMap(cast));
             }
         }
         return out;
+    }
+
+    /**
+     * 事件 data 里的冻结载荷形态：8 个键恒输出（未使用写空串）。
+     *
+     * <p>内存态存本 record（键序＝声明序）；落 Redis/JSON 后读回是 {@code Map}，
+     * {@link #fromRawList(Object)} 两种形态都认。</p>
+     */
+    public record RawPayload(
+            String id,
+            String name,
+            String type,
+            String kbType,
+            String kbId,
+            String kbName,
+            String serviceId,
+            String skillName) {
+
+        public static RawPayload of(MentionedItem item) {
+            return new RawPayload(item.getId(), item.getName(), item.getType(), item.getKbType(),
+                    item.getKbId(), item.getKbName(), item.getServiceId(), item.getSkillName());
+        }
+
+        public MentionedItem toItem() {
+            MentionedItem item = new MentionedItem();
+            item.setId(id);
+            item.setName(name);
+            item.setType(type);
+            item.setKbType(kbType);
+            item.setKbId(kbId);
+            item.setKbName(kbName);
+            item.setServiceId(serviceId);
+            item.setSkillName(skillName);
+            return item;
+        }
     }
 
     /**

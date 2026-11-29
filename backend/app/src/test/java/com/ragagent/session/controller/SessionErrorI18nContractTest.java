@@ -72,7 +72,7 @@ class SessionErrorI18nContractTest {
     @Test
     void sessionNotFoundRendersSevenLanguages() throws Exception {
         MockMvc mockMvc = mvc(controller());
-        String path = "/api/v1/sessions/missing";
+        String path = "/api/admin/v1/sessions/missing";
 
         assertEquals("{\"code\":1001018003,\"message\":\"session not found\",\"data\":null}",
                 body(mockMvc, 404, null, get(path)));
@@ -95,7 +95,7 @@ class SessionErrorI18nContractTest {
     @Test
     void stopMissingMessageIdRendersPerLanguage() throws Exception {
         MockMvc mockMvc = mvc(controller());
-        String path = "/api/v1/sessions/s-1/stop";
+        String path = "/api/admin/v1/sessions/s-1/stop";
 
         assertEquals("{\"code\":1001018009,\"message\":\"message_id is required\",\"data\":null}",
                 body(mockMvc, 400, null, post(path).contentType("application/json").content("{}")));
@@ -113,9 +113,9 @@ class SessionErrorI18nContractTest {
 
         assertEquals("{\"code\":1001001022,\"message\":\"Invalid pagination parameters\","
                         + "\"data\":\"page: must be an integer\"}",
-                body(mockMvc, 400, null, get("/api/v1/sessions").param("page", "abc")));
+                body(mockMvc, 400, null, get("/api/admin/v1/sessions").param("page", "abc")));
         assertEquals("{\"code\":1001001022,\"message\":\"分页参数不合法\",\"data\":\"page: 必须是整数\"}",
-                body(mockMvc, 400, "zh-CN", get("/api/v1/sessions").param("page", "abc")));
+                body(mockMvc, 400, "zh-CN", get("/api/admin/v1/sessions").param("page", "abc")));
     }
 
     @Test

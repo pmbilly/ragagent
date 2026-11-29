@@ -3,7 +3,7 @@ import { get, post, put, del, postChat, getDown } from "../../utils/request";
 
 
 export async function createSessions(data = {}) {
-  return post("/api/v1/sessions", data);
+  return post("/api/admin/v1/sessions", data);
 }
 
 export async function getSessionsList(page: number, page_size: number, source?: string) {
@@ -11,27 +11,27 @@ export async function getSessionsList(page: number, page_size: number, source?: 
   if (source) {
     params.set("source", source);
   }
-  return get(`/api/v1/sessions?${params.toString()}`);
+  return get(`/api/admin/v1/sessions?${params.toString()}`);
 }
 
 export async function pinSession(sessionId: string) {
-  return post(`/api/v1/sessions/${sessionId}/pin`, {});
+  return post(`/api/admin/v1/sessions/${sessionId}/pin`, {});
 }
 
 export async function unpinSession(sessionId: string) {
-  return del(`/api/v1/sessions/${sessionId}/pin`);
+  return del(`/api/admin/v1/sessions/${sessionId}/pin`);
 }
 
 export async function generateSessionsTitle(sessionId: string, data: any) {
-  return post(`/api/v1/sessions/${sessionId}/generate_title`, data);
+  return post(`/api/admin/v1/sessions/${sessionId}/generate_title`, data);
 }
 
 export async function updateSession(sessionId: string, data: { title: string; description?: string }) {
-  return put(`/api/v1/sessions/${sessionId}`, data);
+  return put(`/api/admin/v1/sessions/${sessionId}`, data);
 }
 
 export async function knowledgeChat(data: { sessionId: string; query: string; }) {
-  return postChat(`/api/v1/knowledge-chat/${data.sessionId}`, { query: data.query, channel: "web" });
+  return postChat(`/api/admin/v1/knowledge-chat/${data.sessionId}`, { query: data.query, channel: "web" });
 }
 
 // Agent chat with streaming support
@@ -41,7 +41,7 @@ export async function agentChat(data: {
   knowledgeBaseIds?: string[];
   agentEnabled: boolean;
 }) {
-  return postChat(`/api/v1/agent-chat/${data.sessionId}`, { 
+  return postChat(`/api/admin/v1/agent-chat/${data.sessionId}`, { 
     query: data.query,
     knowledgeBaseIds: data.knowledgeBaseIds,
     agentEnabled: data.agentEnabled,
@@ -53,34 +53,34 @@ export async function getMessageList(data: { sessionId: string; limit: number, c
   // 查询参数是 §14.9l S2 后的 camelCase（beforeTime）；data.created_at 只是本地游标
   // （上一页最早一条消息的 createdAt），不是线格式键。
   if (data.created_at) {
-    return get(`/api/v1/messages/${data.sessionId}/load?beforeTime=${encodeURIComponent(data.created_at)}&limit=${data.limit}`);
+    return get(`/api/admin/v1/messages/${data.sessionId}/load?beforeTime=${encodeURIComponent(data.created_at)}&limit=${data.limit}`);
   } else {
-    return get(`/api/v1/messages/${data.sessionId}/load?limit=${data.limit}`);
+    return get(`/api/admin/v1/messages/${data.sessionId}/load?limit=${data.limit}`);
   }
 }
 
 export async function delSession(sessionId: string) {
-  return del(`/api/v1/sessions/${sessionId}`);
+  return del(`/api/admin/v1/sessions/${sessionId}`);
 }
 
 export async function batchDelSessions(ids: string[]) {
-  return del(`/api/v1/sessions/batch`, { ids });
+  return del(`/api/admin/v1/sessions/batch`, { ids });
 }
 
 export async function deleteAllSessions() {
-  return del(`/api/v1/sessions/batch`, { deleteAll: true });
+  return del(`/api/admin/v1/sessions/batch`, { deleteAll: true });
 }
 
 export async function getSession(sessionId: string) {
-  return get(`/api/v1/sessions/${sessionId}`);
+  return get(`/api/admin/v1/sessions/${sessionId}`);
 }
 
 export async function stopSession(sessionId: string, messageId: string) {
-  return post(`/api/v1/sessions/${sessionId}/stop`, { messageId: messageId });
+  return post(`/api/admin/v1/sessions/${sessionId}/stop`, { messageId: messageId });
 }
 
 export async function clearSessionMessages(sessionId: string) {
-  return del(`/api/v1/sessions/${sessionId}/messages`);
+  return del(`/api/admin/v1/sessions/${sessionId}/messages`);
 }
 
 // ---------------------------------------------------------------------------
@@ -116,7 +116,7 @@ export interface ArtifactMeta {
 // message. Used by the drawer opened from the message action toolbar.
 export async function listMessageArtifacts(sessionId: string, messageId: string) {
   return get(
-    `/api/v1/sessions/${sessionId}/messages/${messageId}/artifacts`,
+    `/api/admin/v1/sessions/${sessionId}/messages/${messageId}/artifacts`,
   );
 }
 
@@ -124,7 +124,7 @@ export async function listMessageArtifacts(sessionId: string, messageId: string)
 // session, in creation order. Powers "download everything generated in this
 // chat" drawers.
 export async function listSessionArtifacts(sessionId: string) {
-  return get(`/api/v1/sessions/${sessionId}/artifacts`);
+  return get(`/api/admin/v1/sessions/${sessionId}/artifacts`);
 }
 
 // downloadArtifact streams a single artifact's bytes as a Blob so the caller
@@ -138,6 +138,6 @@ export async function downloadArtifact(
   index: number,
 ): Promise<Blob> {
   return getDown(
-    `/api/v1/sessions/${sessionId}/messages/${messageId}/artifacts/${index}/download`,
+    `/api/admin/v1/sessions/${sessionId}/messages/${messageId}/artifacts/${index}/download`,
   );
 }

@@ -610,7 +610,7 @@ export function knowledgeSemanticSearch(data: {
   knowledgeBaseIds?: string[];
   knowledgeIds?: string[];
 }) {
-  return post('/api/v1/knowledge-search', data);
+  return post('/api/admin/v1/knowledge-search', data);
 }
 
 export function batchReparseKnowledge(kbId: string, ids: string[], processConfig?: KnowledgeProcessOverrides) {

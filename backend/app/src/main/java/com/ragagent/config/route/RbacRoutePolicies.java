@@ -254,43 +254,43 @@ final class RbacRoutePolicies {
     private static void registerSessionsMessagesMemory(RoutePolicyInterceptor rbac) {
 // 会话：sessions 是 per-user 资源，handler 内自查 ownership；组内全部端点
         // Viewer+（把已吊销账号挡在门外），无逐路由差异 → 全部 VIEWER 下限。
-        rbac.addRule("GET", "/api/v1/sessions/continue-stream/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/sessions/batch", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/sessions/*", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/sessions/*", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/sessions/*/messages", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/generate_title", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/attachments", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/attachments", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/attachments/*/preview", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/attachments/*", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/sessions/*/attachments/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/stop", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/steer", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/steer", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/sessions/*/steer/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/steer/*/inject", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/pin", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/sessions/*/pin", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/messages/*/suggestions", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/messages/*/suggestions", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/sessions/*/suggestion-events", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/artifacts", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/messages/*/artifacts", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/sessions/*/messages/*/artifacts/*/download", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/continue-stream/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/sessions/batch", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/sessions/*", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/sessions/*", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/sessions/*/messages", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/generate_title", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/attachments", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/attachments", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/attachments/*/preview", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/attachments/*", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/sessions/*/attachments/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/stop", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/steer", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/steer", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/sessions/*/steer/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/steer/*/inject", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/pin", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/sessions/*/pin", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/messages/*/suggestions", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/messages/*/suggestions", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/sessions/*/suggestion-events", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/artifacts", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/messages/*/artifacts", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/messages/*/artifacts/*/download", TenantRole.VIEWER, false);
 
         // 消息面：message history 是 tenant-wide 面，
         // Viewer+ 把非成员挡在外面。静态段（search/chat-history-stats）先于通配。
-        rbac.addRule("POST", "/api/v1/messages/search", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/messages/chat-history-stats", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/messages/*", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/messages/*/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/messages/search", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/messages/chat-history-stats", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/messages/*", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/messages/*/*", TenantRole.VIEWER, false);
 
         // 消息图片代理：Viewer
-        rbac.addRule("GET", "/api/v1/sessions/*/messages/*/files", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/sessions/*/messages/*/files", TenantRole.VIEWER, false);
 
         // presigned-preview 诊断：Admin——对 API-Key 主体短路，Key 由 FileProxyController 显式拒绝；
         // presigned 与 /r/* 无角色门 → 不登记规则，拦截器放过无规则路径）
@@ -299,9 +299,9 @@ final class RbacRoutePolicies {
         // chat 三入口：
         // knowledge-chat / agent-chat / knowledge-search 全部 Viewer+（逐会话/逐 KB
         // 授权在 handler 内做）。API-Key 侧 chat/retrieve 能力见 APIKeyRoutePolicies。
-        rbac.addRule("POST", "/api/v1/knowledge-chat/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/agent-chat/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/knowledge-search", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-chat/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/agent-chat/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-search", TenantRole.VIEWER, false);
 
         // 长期记忆
         // 守卫**只有 Viewer**：路径里没有任何 subject 参数，记忆空间一律从请求主体推导，
@@ -556,7 +556,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("GET", "/api/admin/v1/me/invitations");
         rbac.addPublicRule("GET", "/api/admin/v1/me/invitations/pending-count");
         rbac.addPublicRule("GET", "/api/open/v1/im/callback/*");
-        rbac.addPublicRule("GET", "/api/v1/messages/*/load");
+        rbac.addPublicRule("GET", "/api/admin/v1/messages/*/load");
         rbac.addPublicRule("GET", "/api/admin/v1/tenants");
         rbac.addPublicRule("GET", "/files");
         rbac.addPublicRule("GET", "/r/*");

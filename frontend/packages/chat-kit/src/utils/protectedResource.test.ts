@@ -67,7 +67,7 @@ test('cross-turn files hydrate as downloadable preview cards; images remain imag
       assert.match(root.replacement.href, /^blob:/)
     }
     assert.notEqual(old.root.replacement.href, current.root.replacement.href)
-    assert.ok(requests.every(url => url.startsWith('/api/v1/sessions/s/messages/m2/files?')))
+    assert.ok(requests.every(url => url.startsWith('/api/admin/v1/sessions/s/messages/m2/files?')))
     const image = imageRoot('local://1/exports/image.png')
     await hydrateProtectedFileImages(image.root)
     assert.equal(image.root.replacement, null)

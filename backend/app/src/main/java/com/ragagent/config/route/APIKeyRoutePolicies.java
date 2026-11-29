@@ -46,7 +46,6 @@ public final class APIKeyRoutePolicies {
         registerKnowledgeAndWikiRoutes(authorizer);
         registerMcpRoutes(authorizer);
         registerSessionRoutes(authorizer);
-        registerMessageRoutes(authorizer);
         registerMemoryRoutes(authorizer);
         registerDataSourceRoutes(authorizer);
         registerInfraConfigRoutes(authorizer);
@@ -71,8 +70,6 @@ public final class APIKeyRoutePolicies {
     private static void registerFileRoutes(RoutePolicyInterceptor a) {
         a.registerGin("GET", "/api/open/v1/knowledge-bases/:id/files",
                 APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess()));
-        a.registerGin("GET", "/api/v1/sessions/:id/messages/:message_id/files",
-                APIKeyRoutePolicy.chat(APIKeyRoutePolicy.fullAccess()));
     }
 
     /** agents CRUD + initialization + embed/im 管理面（原 registerOrganizationRoutes 尾段；
@@ -330,7 +327,7 @@ public final class APIKeyRoutePolicies {
      * 记忆是<b>按人</b>的（{@code subject_id = principal.storageId()}），
      * 而一把集成 Key 代表的是一个系统、不是一个人。</p>
      *
-     * <p>注意与 {@code /api/v1/sessions/continue-stream/*} 的对比：那边是
+     * <p>注意与 {@code /api/admin/v1/sessions/continue-stream/*} 的对比：那边是
      * {@code chat(fullAccess())}（scoped Key 凭 {@code chat} 能力即可进），
      * 这边是纯 full-access。两者的差别是有意的，别顺手统一。</p>
      */
@@ -364,64 +361,16 @@ public final class APIKeyRoutePolicies {
      */
     private static void registerSessionRoutes(RoutePolicyInterceptor a) {
         APIKeyRoutePolicy sessions = APIKeyRoutePolicy.chat(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("GET", "/api/v1/sessions/continue-stream/:session_id", sessions);
-        // 会话 CRUD + 置顶
-        a.registerGin("POST", "/api/v1/sessions", sessions);
-        a.registerGin("GET", "/api/v1/sessions", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id", sessions);
-        a.registerGin("PUT", "/api/v1/sessions/:id", sessions);
-        a.registerGin("DELETE", "/api/v1/sessions/:id", sessions);
-        a.registerGin("DELETE", "/api/v1/sessions/batch", sessions);
-        a.registerGin("POST", "/api/v1/sessions/:session_id/pin", sessions);
-        a.registerGin("DELETE", "/api/v1/sessions/:id/pin", sessions);
-        a.registerGin("DELETE", "/api/v1/sessions/:id/messages", sessions);
-        // 追问建议 3 条（同组 chat 能力）
-        a.registerGin("POST", "/api/v1/sessions/:session_id/messages/:message_id/suggestions", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id/messages/:message_id/suggestions", sessions);
-        a.registerGin("POST", "/api/v1/sessions/:session_id/suggestion-events", sessions);
-        // 产物 3 条 + generate_title + stop（同组 chat 能力）
-        a.registerGin("GET", "/api/v1/sessions/:id/artifacts", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id/messages/:message_id/artifacts", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id/messages/:message_id/artifacts/:index/download", sessions);
-        a.registerGin("POST", "/api/v1/sessions/:session_id/generate_title", sessions);
-
-        // chat 三入口：chat 能力（检索为 retrieve）
-        a.registerGin("POST", "/api/v1/knowledge-chat/:session_id",
+        // open 组只承载 MCP 会话工具（create/list/get/delete session）与两条 chat 入口；
+        // 其余会话/消息/附件/steer 端点在控制台 admin 面。
+        a.registerGin("POST", "/api/open/v1/sessions", sessions);
+        a.registerGin("GET", "/api/open/v1/sessions", sessions);
+        a.registerGin("GET", "/api/open/v1/sessions/:id", sessions);
+        a.registerGin("DELETE", "/api/open/v1/sessions/:id", sessions);
+        a.registerGin("POST", "/api/open/v1/knowledge-chat/:session_id",
                 APIKeyRoutePolicy.chat(APIKeyRoutePolicy.fullAccess()));
-        a.registerGin("POST", "/api/v1/agent-chat/:session_id",
+        a.registerGin("POST", "/api/open/v1/agent-chat/:session_id",
                 APIKeyRoutePolicy.chat(APIKeyRoutePolicy.fullAccess()));
-        a.registerGin("POST", "/api/v1/knowledge-search",
-                APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess()));
-        a.registerGin("POST", "/api/v1/sessions/:session_id/stop", sessions);
-        // steer 4 条（同组 chat 能力）
-        a.registerGin("POST", "/api/v1/sessions/:session_id/steer", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id/steer", sessions);
-        a.registerGin("DELETE", "/api/v1/sessions/:id/steer/:steer_id", sessions);
-        a.registerGin("POST", "/api/v1/sessions/:session_id/steer/:steer_id/inject", sessions);
-        // 临时文档 attachments 5 条（同组 chat 能力）
-        a.registerGin("POST", "/api/v1/sessions/:session_id/attachments", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id/attachments", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id/attachments/:attachment_id", sessions);
-        a.registerGin("GET", "/api/v1/sessions/:id/attachments/:attachment_id/preview", sessions);
-        a.registerGin("DELETE", "/api/v1/sessions/:id/attachments/:attachment_id", sessions);
-    }
-
-    /**
-     * 消息路由（{@code /messages} 组）。
-     *
-     * <p>消息历史对 API Key 默认是 full-access 面，但细分子能力：
-     * {@code /search} 与 {@code /chat-history-stats} 要 {@code message_history}
-     * （租户级聊天历史元数据），{@code /load} 与 DELETE 要 {@code chat}
-     * （操作自己会话里的消息，所有权由 message service 把关）。</p>
-     */
-    private static void registerMessageRoutes(RoutePolicyInterceptor a) {
-        APIKeyRoutePolicy full = APIKeyRoutePolicy.fullAccess();
-        APIKeyRoutePolicy history = APIKeyRoutePolicy.messageHistory(full);
-        APIKeyRoutePolicy chat = APIKeyRoutePolicy.chat(full);
-        a.registerGin("POST", "/api/v1/messages/search", history);
-        a.registerGin("GET", "/api/v1/messages/chat-history-stats", history);
-        a.registerGin("GET", "/api/v1/messages/:session_id/load", chat);
-        a.registerGin("DELETE", "/api/v1/messages/:session_id/:id", chat);
     }
 
     /**

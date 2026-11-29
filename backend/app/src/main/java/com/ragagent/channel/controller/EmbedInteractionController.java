@@ -1,6 +1,6 @@
 package com.ragagent.channel.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedReply;
@@ -75,7 +75,7 @@ public class EmbedInteractionController {
     @PostMapping("/api/v1/embed/{channelId}/knowledge-chat/{sessionId}")
     public SseEmitter knowledgeChat(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) JsonNode rawBody,
+            @RequestBody(required = false) CreateKnowledgeQARequest request,
             @RequestParam(name = "resource_urls", required = false) String resourceUrls,
             HttpServletResponse response) throws IOException {
         SseEmitter emitter =
@@ -85,7 +85,8 @@ public class EmbedInteractionController {
         // port 实现（session 侧）内部做 bind/parse 同步校验并起虚拟线程执行（身份快照在 port 侧捕获）。
         var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
         ensureSession(LogSanitizer.sanitize(sessionId));
-        String patched = EmbedChannelSupport.patchEmbedChatPayload(rawBody, ch, false);
+        CreateKnowledgeQARequest patched =
+                EmbedChannelSupport.patchEmbedChatPayload(request, ch, false);
         // 校验经 port 契约（400 契约在请求线程落成 JSON；头由 sink 首帧前兜底，避免 preset Content-Type 卡死异常渲染）
         sessionPort.validateChat(patched);
         sessionPort.knowledgeQa(LogSanitizer.sanitize(sessionId), patched, resourceUrls, sink);
@@ -96,7 +97,7 @@ public class EmbedInteractionController {
     @PostMapping("/api/v1/embed/{channelId}/agent-chat/{sessionId}")
     public SseEmitter agentChat(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) JsonNode rawBody,
+            @RequestBody(required = false) CreateKnowledgeQARequest request,
             @RequestParam(name = "resource_urls", required = false) String resourceUrls,
             HttpServletResponse response) throws IOException {
         SseEmitter emitter = SseEndpoints.newStream();
@@ -104,7 +105,8 @@ public class EmbedInteractionController {
         // 同步 prelude 在请求线程；port 实现内部做 bind/parse/模式判定并起虚拟线程执行。
         var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
         ensureSession(LogSanitizer.sanitize(sessionId));
-        String patched = EmbedChannelSupport.patchEmbedChatPayload(rawBody, ch, true);
+        CreateKnowledgeQARequest patched =
+                EmbedChannelSupport.patchEmbedChatPayload(request, ch, true);
         sessionPort.validateChat(patched);
         // 分派按 agent 配置的 agentMode 判定（prepareAgentQA 内解析）：默认 quick-answer
         // 配置解析为 NORMAL 模式，行为与历史 knowledgeQa 直派一致；租户显式改过内建
@@ -229,7 +231,7 @@ public class EmbedInteractionController {
 
     /** MCP OAuth 状态查询（委托 McpOAuthController）。 */
     @GetMapping("/api/v1/embed/{channelId}/sessions/{sessionId}/mcp-services/{svcId}/oauth/status")
-    public ResponseEntity<?> mcpStatus(
+    public ResponseEntity<McpApprovalPort.AuthorizationStatus> mcpStatus(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("svcId") String serviceId) {
         ensureSession(LogSanitizer.sanitize(sessionId));

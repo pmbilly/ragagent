@@ -1,5 +1,6 @@
 package com.ragagent.session.adapter;
 
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageSuggestionView;
@@ -48,16 +49,17 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
     }
 
     @Override
-    public void validateChat(String patchedBody) {
-        QaRequestBinder.bindQaRequest(patchedBody);
+    public void validateChat(CreateKnowledgeQARequest request) {
+        QaRequestBinder.requireQuery(request);
     }
 
     @Override
-    public void knowledgeQa(String sessionId, String rawBody, String resourceUrls,
+    public void knowledgeQa(String sessionId, CreateKnowledgeQARequest request, String resourceUrls,
             SseSink sink) throws IOException {
-        // bind/parse 在调用线程同步完成（校验错误以 BizException 落普通 JSON）；
+        // parse 在调用线程同步完成（校验错误以 BizException 落普通 JSON）；
         // 执行在虚拟线程并携带身份快照（TenantContext 是 ThreadLocal，不随线程走）。
-        QaEntryRunner.PreparedQa prepared = qaEntryRunner.prepareKnowledgeQA(sessionId, rawBody, resourceUrls);
+        QaEntryRunner.PreparedQa prepared =
+                qaEntryRunner.prepareKnowledgeQA(sessionId, request, resourceUrls);
         TenantContextSnapshot identity =
                 TenantContextSnapshot.capture();
         Thread.ofVirtual().name("embed-knowledge-sse").start(() ->
@@ -75,9 +77,10 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
     }
 
     @Override
-    public void agentQa(String sessionId, String rawBody, String resourceUrls,
+    public void agentQa(String sessionId, CreateKnowledgeQARequest request, String resourceUrls,
             SseSink sink) throws IOException {
-        QaEntryRunner.PreparedQa prepared = qaEntryRunner.prepareAgentQA(sessionId, rawBody, resourceUrls);
+        QaEntryRunner.PreparedQa prepared =
+                qaEntryRunner.prepareAgentQA(sessionId, request, resourceUrls);
         TenantContextSnapshot identity =
                 TenantContextSnapshot.capture();
         Thread.ofVirtual().name("embed-agent-sse").start(() ->

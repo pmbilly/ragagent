@@ -1,11 +1,11 @@
 package com.ragagent.channel.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.ragagent.channel.domain.ChannelWithAgent;
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.domain.ImCredentialsTypeHandler;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Map;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
@@ -52,8 +52,8 @@ public interface ImChannelMapper extends BaseMapper<ImChannelEntity> {
 
     /**
      * 跨 agent 列表：LEFT JOIN custom_agents 回填 agent_name；
-     * agent 被软删且非内建的行被排除；created_at DESC。返回投影行（键名同
-     * ChannelWithAgent 的列）。
+     * agent 被软删且非内建的行被排除；created_at DESC。返回投影行
+     * {@link com.ragagent.channel.domain.ChannelWithAgent}（列名 snake → 属性 camel）。
      */
     @Select("<script>"
             + "SELECT c.id AS \"id\", c.tenant_id AS \"tenant_id\", c.agent_id AS \"agent_id\", "
@@ -72,7 +72,8 @@ public interface ImChannelMapper extends BaseMapper<ImChannelEntity> {
             + "<if test=\"builtinIds == null or builtinIds.size() == 0\">AND a.id IS NOT NULL</if>"
             + " ORDER BY c.created_at DESC"
             + "</script>")
-    List<Map<String, Object>> listByTenantWithAgent(@Param("tenantId") long tenantId,
+    List<ChannelWithAgent> listByTenantWithAgent(
+            @Param("tenantId") long tenantId,
             @Param("builtinIds") List<String> builtinIds);
 
     /** bot_identity 查重（部分唯一索引的查询形态）。 */

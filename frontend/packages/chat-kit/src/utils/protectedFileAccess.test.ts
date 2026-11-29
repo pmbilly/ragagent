@@ -51,7 +51,7 @@ test('message access routes through the session-message-scoped proxy', () => {
 
   assert.equal(
     request?.url,
-    `/api/v1/sessions/session%201/messages/message%2F1/files?file_path=${encodeURIComponent(RESOURCE)}`,
+    `/api/admin/v1/sessions/session%201/messages/message%2F1/files?file_path=${encodeURIComponent(RESOURCE)}`,
   )
 })
 
@@ -94,7 +94,7 @@ test('a component scope refines the default tenant plane', () => {
 test('all file proxies are recognized as protected proxy paths', () => {
   assert.equal(isProtectedFileProxyPath('/files'), true)
   assert.equal(isProtectedFileProxyPath('/api/admin/v1/knowledge-bases/kb-1/files'), true)
-  assert.equal(isProtectedFileProxyPath('/api/v1/sessions/session-1/messages/message-1/files'), true)
+  assert.equal(isProtectedFileProxyPath('/api/admin/v1/sessions/session-1/messages/message-1/files'), true)
   assert.equal(isProtectedFileProxyPath('/api/v1/embed/ch-1/files'), true)
   assert.equal(isProtectedFileProxyPath('/api/v1/embed/ch-1/config'), false)
 })

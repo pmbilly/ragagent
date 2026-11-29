@@ -1,11 +1,11 @@
 package com.ragagent.channel.repository;
 
+import com.ragagent.channel.domain.ChannelWithAgent;
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.mapper.ImChannelMapper;
 import com.ragagent.framework.persistence.IgnoreTenant;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Map;
 import org.springframework.stereotype.Repository;
 
 /** IM 渠道仓储门面（方法为 {@link ImChannelMapper} 的薄转发）。 */
@@ -41,7 +41,8 @@ public class ImChannelRepository {
         return mapper.listByAgent(agentId, tenantId);
     }
 
-    public List<Map<String, Object>> listByTenantWithAgent(long tenantId, List<String> builtinIds) {
+    public List<ChannelWithAgent> listByTenantWithAgent(
+            long tenantId, List<String> builtinIds) {
         return mapper.listByTenantWithAgent(tenantId, builtinIds);
     }
 

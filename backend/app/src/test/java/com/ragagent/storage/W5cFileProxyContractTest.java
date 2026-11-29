@@ -508,31 +508,31 @@ class W5cFileProxyContractTest {
     @Test
     void messageScopedFiles() throws Exception {
         compareBinary("w5c-msgfiles-ok", 200, "GET",
-                "/api/v1/sessions/" + SES_ID + "/messages/" + MSG_REF + "/files?file_path=" + PNG_ENC,
+                "/api/admin/v1/sessions/" + SES_ID + "/messages/" + MSG_REF + "/files?file_path=" + PNG_ENC,
                 owner);
         compareBinary("w5c-msgfiles-user", 200, "GET",
-                "/api/v1/sessions/" + SES_ID + "/messages/" + MSG_USER + "/files?file_path=" + TXT_ENC,
+                "/api/admin/v1/sessions/" + SES_ID + "/messages/" + MSG_USER + "/files?file_path=" + TXT_ENC,
                 owner);
         compareBinary("w5c-msgfiles-resource", 200, "GET",
-                "/api/v1/sessions/" + SES_ID + "/messages/" + MSG_RESREF
+                "/api/admin/v1/sessions/" + SES_ID + "/messages/" + MSG_RESREF
                         + "/files?file_path=resource://" + RES_HANDLE, owner);
         compareJson("w5c-msgfiles-notreferenced.json", 403, "GET",
-                "/api/v1/sessions/" + SES_ID + "/messages/" + MSG_NOREF + "/files?file_path=" + PNG_ENC,
+                "/api/admin/v1/sessions/" + SES_ID + "/messages/" + MSG_NOREF + "/files?file_path=" + PNG_ENC,
                 owner);
         compareJson("w5c-msgfiles-zerotenant.json", 403, "GET",
-                "/api/v1/sessions/" + SES_ID + "/messages/" + MSG_NOREF + "/files?file_path=" + TXT_ENC,
+                "/api/admin/v1/sessions/" + SES_ID + "/messages/" + MSG_NOREF + "/files?file_path=" + TXT_ENC,
                 owner);
         compareJson("w5c-msgfiles-missing-param.json", 400, "GET",
-                "/api/v1/sessions/" + SES_ID + "/messages/" + MSG_REF + "/files", owner);
+                "/api/admin/v1/sessions/" + SES_ID + "/messages/" + MSG_REF + "/files", owner);
         compareHead("w5c-msgfiles-head.hdr", 404, "HEAD",
-                "/api/v1/sessions/" + SES_ID + "/messages/" + MSG_REF + "/files?file_path=" + PNG_ENC,
+                "/api/admin/v1/sessions/" + SES_ID + "/messages/" + MSG_REF + "/files?file_path=" + PNG_ENC,
                 owner);
         // 消息缺失 / 会话缺失 → 404 无体
-        MvcResult r = call("GET", "/api/v1/sessions/" + SES_ID
+        MvcResult r = call("GET", "/api/admin/v1/sessions/" + SES_ID
                 + "/messages/00000000-0000-0000-0000-000000000099/files?file_path=" + PNG_ENC, owner);
         assertEquals(404, r.getResponse().getStatus());
         assertEquals(0, r.getResponse().getContentAsByteArray().length);
-        r = call("GET", "/api/v1/sessions/00000000-0000-0000-0000-000000000098/messages/"
+        r = call("GET", "/api/admin/v1/sessions/00000000-0000-0000-0000-000000000098/messages/"
                 + MSG_REF + "/files?file_path=" + PNG_ENC, owner);
         assertEquals(404, r.getResponse().getStatus());
         assertEquals(0, r.getResponse().getContentAsByteArray().length);

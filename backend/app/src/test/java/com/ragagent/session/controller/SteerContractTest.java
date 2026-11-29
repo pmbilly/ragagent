@@ -102,7 +102,7 @@ class SteerContractTest {
         memberMapper.insert(member);
 
         bearer = "Bearer " + login(USER_EMAIL);
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions"), "{\"title\":\"\"}")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions"), "{\"title\":\"\"}")
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
@@ -130,7 +130,7 @@ class SteerContractTest {
 
     @Test
     void listEmptyMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/steer")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/steer")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-list-empty.json", raw(r));
@@ -138,7 +138,7 @@ class SteerContractTest {
 
     @Test
     void deleteWithoutLiveRunIsGone() throws Exception {
-        MvcResult r = perform(delete("/api/v1/sessions/" + sid + "/steer/"
+        MvcResult r = perform(delete("/api/admin/v1/sessions/" + sid + "/steer/"
                 + "eee00001-0000-0000-0000-000000000001").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-delete-gone.json", raw(r));
@@ -146,7 +146,7 @@ class SteerContractTest {
 
     @Test
     void steerWithoutLiveRunIsNewRun() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"第一问\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-post-new-run.json", raw(r));
@@ -154,7 +154,7 @@ class SteerContractTest {
 
     @Test
     void promoteWithoutLiveRunIsNewRun() throws Exception {
-        MvcResult r = perform(post("/api/v1/sessions/" + sid + "/steer/"
+        MvcResult r = perform(post("/api/admin/v1/sessions/" + sid + "/steer/"
                 + "eee00001-0000-0000-0000-000000000001/inject")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -165,7 +165,7 @@ class SteerContractTest {
 
     @Test
     void steerEmptyObjectFailsBinding() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"), "{}")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"), "{}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-post-empty.json", raw(r));
@@ -173,7 +173,7 @@ class SteerContractTest {
 
     @Test
     void steerEmptyQueryFailsBinding() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"), "{\"query\":\"\"}")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"), "{\"query\":\"\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-post-empty-query.json", raw(r));
@@ -181,7 +181,7 @@ class SteerContractTest {
 
     @Test
     void steerBadJsonUsesStableMessage() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"), "not-json")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-post-bad-json.json", raw(r));
@@ -189,7 +189,7 @@ class SteerContractTest {
 
     @Test
     void steerBadDeliveryMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"x\",\"delivery\":\"bogus\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-post-bad-delivery.json", raw(r));
@@ -197,7 +197,7 @@ class SteerContractTest {
 
     @Test
     void steerUnknownSessionMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + UNKNOWN_ID + "/steer"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + UNKNOWN_ID + "/steer"),
                 "{\"query\":\"x\"}").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-post-unknown-session.json", raw(r));
@@ -209,7 +209,7 @@ class SteerContractTest {
         for (int i = 0; i < 10001; i++) {
             query.append("长");
         }
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"" + query + "\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("st-post-too-long.json", raw(r));
@@ -221,7 +221,7 @@ class SteerContractTest {
     @Test
     void steerWithLiveRunQueues() throws Exception {
         seedLiveRun();
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"第二问\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         String body = raw(r);
@@ -236,9 +236,9 @@ class SteerContractTest {
     @Test
     void listWithLiveRunReturnsPendingItems() throws Exception {
         seedLiveRun();
-        perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"第二问\"}").header("Authorization", bearer));
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/steer")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/steer")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         String body = raw(r);
@@ -252,11 +252,11 @@ class SteerContractTest {
     @Test
     void deleteRemovesPendingEvent() throws Exception {
         seedLiveRun();
-        MvcResult queued = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        MvcResult queued = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"第二问\"}").header("Authorization", bearer));
         String steerId = steerIdOf(queued);
 
-        MvcResult r = perform(delete("/api/v1/sessions/" + sid + "/steer/" + steerId)
+        MvcResult r = perform(delete("/api/admin/v1/sessions/" + sid + "/steer/" + steerId)
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertThat(raw(r)).contains("\"removed\":true")
@@ -268,11 +268,11 @@ class SteerContractTest {
     @Test
     void promoteFlipsDeliveryToInject() throws Exception {
         seedLiveRun();
-        MvcResult queued = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        MvcResult queued = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"第二问\"}").header("Authorization", bearer));
         String steerId = steerIdOf(queued);
 
-        MvcResult r = perform(post("/api/v1/sessions/" + sid + "/steer/" + steerId + "/inject")
+        MvcResult r = perform(post("/api/admin/v1/sessions/" + sid + "/steer/" + steerId + "/inject")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertThat(raw(r)).contains("\"delivery\":\"inject\"")
@@ -291,7 +291,7 @@ class SteerContractTest {
         evt.setData(data);
         streamManager.appendSteerEvents(sid, ASSISTANT_ID, List.of(evt));
 
-        MvcResult r = perform(delete("/api/v1/sessions/" + sid + "/steer/steer-1")
+        MvcResult r = perform(delete("/api/admin/v1/sessions/" + sid + "/steer/steer-1")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertThat(raw(r)).contains("\"removed\":false")
@@ -303,11 +303,11 @@ class SteerContractTest {
     void steerQueueDepthGuardMatchesGo() throws Exception {
         seedLiveRun();
         for (int i = 0; i < 10; i++) {
-            MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+            MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                     "{\"query\":\"第" + i + "问\"}").header("Authorization", bearer));
             assertEquals(200, r.getResponse().getStatus(), raw(r));
         }
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/steer"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/steer"),
                 "{\"query\":\"第十一问\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertThat(raw(r)).contains("too many queued messages for the running turn");

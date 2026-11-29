@@ -1,5 +1,7 @@
 package com.ragagent.agentengine.api;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.util.List;
 
 
@@ -63,7 +65,14 @@ public interface AgentLookup {
     Object defaultedConfig(String configJson);
 
     /** agent 的推荐问题（按 KB 过滤）；无配置 / 失败返回 {@code null}（调用方按"无推荐"处理）。 */
-    List<Object> suggestedQuestions(String agentId, List<String> kbIds, int limit);
+    List<SuggestedQuestion> suggestedQuestions(String agentId, List<String> kbIds, int limit);
+
+    /** 推荐问题项：{@code knowledgeBaseId} 仅在来源是知识库时输出。 */
+    record SuggestedQuestion(
+            String question,
+            String source,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String knowledgeBaseId) {
+    }
 
     /**
      * agent 只读视图（跨域传递用；不再传实体）。

@@ -4,6 +4,7 @@ import static com.ragagent.session.service.QaRequestAssembler.KnowledgeTargets;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.agentmanagement.api.AgentConfigJson;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageExecutionContext;
@@ -19,7 +20,6 @@ import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import com.ragagent.session.service.AgentResolver;
 import com.ragagent.session.service.QaRequestAssembler;
 import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;

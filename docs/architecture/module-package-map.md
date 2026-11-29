@@ -12,8 +12,8 @@
 | `:framework` | `framework` | 22 | 188 | 1 |
 | `:model-runtime` | `embedding`、`llm`、`modelcontext`、`modelruntime`、`rerank` | 25 | 236 | 0 |
 | `:retrieval-engine` | `retrieval` | 17 | 143 | 0 |
-| `:agent-engine` | `agent`、`agentengine` | 11 | 127 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 310 | 2155 | 66 |
+| `:agent-engine` | `agent`、`agentengine` | 11 | 132 | 0 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 310 | 2161 | 66 |
 
 ## 18 个业务域（domains）
 
@@ -23,7 +23,7 @@
 | `agenttools` | `com.ragagent.agenttools` | 68 | 0 |
 | `audit` | `com.ragagent.audit` | 34 | 1 |
 | `auth` | `com.ragagent.auth` | 196 | 13 |
-| `channel` | `com.ragagent.channel` | 169 | 5 |
+| `channel` | `com.ragagent.channel` | 172 | 5 |
 | `config` | `com.ragagent.config` | 42 | 0 |
 | `customer` | `com.ragagent.customer` | 24 | 1 |
 | `datasource` | `com.ragagent.datasource` | 160 | 2 |
@@ -33,7 +33,7 @@
 | `mcp` | `com.ragagent.mcp` | 179 | 5 |
 | `memory` | `com.ragagent.memory` | 115 | 1 |
 | `model` | `com.ragagent.model` | 57 | 4 |
-| `session` | `com.ragagent.session` | 242 | 8 |
+| `session` | `com.ragagent.session` | 245 | 8 |
 | `storage` | `com.ragagent.storage` | 107 | 3 |
 | `vectorstore` | `com.ragagent.vectorstore` | 31 | 1 |
 | `websearch` | `com.ragagent.websearch` | 77 | 3 |

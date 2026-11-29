@@ -49,7 +49,7 @@ public class MessageFileProxyController {
     }
 
     /** 只有 GET 注册了真实处理：HEAD 落 NoRoute 响应（见文件代理面的类注释）。 */
-    @RequestMapping(value = "/api/v1/sessions/{id}/messages/{messageId}/files",
+    @RequestMapping(value = "/api/admin/v1/sessions/{id}/messages/{messageId}/files",
             method = RequestMethod.HEAD)
     public void filesHead(@PathVariable("id") String id,
             @PathVariable("messageId") String messageId, HttpServletResponse response)
@@ -57,7 +57,7 @@ public class MessageFileProxyController {
         FileServeHttp.writeGinNoRoute(response);
     }
 
-    @GetMapping("/api/v1/sessions/{id}/messages/{messageId}/files")
+    @GetMapping("/api/admin/v1/sessions/{id}/messages/{messageId}/files")
     public void files(@PathVariable("id") String id,
             @PathVariable("messageId") String messageId, HttpServletRequest request,
             HttpServletResponse response) throws IOException {

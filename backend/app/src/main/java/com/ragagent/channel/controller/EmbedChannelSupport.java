@@ -1,8 +1,7 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.service.EmbedChannelService;
@@ -11,7 +10,6 @@ import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.customer.api.CustomerAccountPort;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
@@ -27,8 +25,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * 只放纯函数与常量，不放业务状态。
  */
 final class EmbedChannelSupport {
-
-    static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private EmbedChannelSupport() {
     }
@@ -99,57 +95,28 @@ final class EmbedChannelSupport {
     }
 
     /**
-     * 把渠道约束合并进访客 QA 请求体。
+     * 把渠道约束合并进访客 QA 请求 VO（渠道 agent / 渠道级 KB / 文件与搜索开关 / MCP 白名单）。
      *
-     * <p>写回的键名必须与 {@code QaRequests.CreateKnowledgeQARequest} 的字段名一致
-     * （均为 camelCase）——写错不会报错，只会静默丢失渠道约束
-     * （KB 注入失效 = 访客拿到越权检索面）。对齐由 {@code EmbedChatPayloadPatchTest} 钉住。</p>
+     * <p>写回的字段名必须与 {@code CreateKnowledgeQARequest} 一致——写错不会报错，
+     * 只会静默丢失渠道约束（KB 注入失效 = 访客拿到越权检索面）。
+     * 对齐由 {@code EmbedChatPayloadPatchTest} 钉住。</p>
      */
-    static String patchEmbedChatPayload(String rawBody, EmbedChannelEntity ch,
-            boolean agentMode) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            return patchEmbedChatPayload((JsonNode) null, ch, agentMode);
-        }
-        try {
-            return patchEmbedChatPayload(MAPPER.readTree(rawBody), ch, agentMode);
-        } catch (BizException e) {
-            throw e;
-        } catch (Exception e) {
-            throw BizException.of(ChannelCode.INVALID_JSON, 400);
-        }
-    }
-
-    /** 已解析的请求树版本：null / JSON null 视同空体；数组/标量 → "invalid json"。 */
-    static String patchEmbedChatPayload(JsonNode node, EmbedChannelEntity ch,
-            boolean agentMode) {
-        ObjectNode payload;
-        if (node == null || node.isNull()) {
-            payload = MAPPER.createObjectNode();
-        } else if (!node.isObject()) {
-            throw BizException.of(ChannelCode.INVALID_JSON, 400);
-        } else {
-            payload = ((ObjectNode) node).deepCopy();
-        }
-        payload.put("agentId", ch.getAgentId());
-        payload.putArray("knowledgeBaseIds");
-        // 仅当客户端给了 bool 才算 opt-in（非 bool 一律 false）
-        JsonNode clientWs = payload.get("webSearchEnabled");
-        payload.put("webSearchEnabled", ch.isAllowWebSearch()
-                && clientWs != null && clientWs.isBoolean() && clientWs.asBoolean());
+    static CreateKnowledgeQARequest patchEmbedChatPayload(CreateKnowledgeQARequest request,
+            EmbedChannelEntity ch, boolean agentMode) {
+        CreateKnowledgeQARequest req = request == null ? new CreateKnowledgeQARequest() : request;
+        req.agentId = ch.getAgentId();
+        req.knowledgeBaseIds = new ArrayList<>();
+        // 仅当客户端给了 true 才算 opt-in（类型化后 false/缺失等价）
+        req.webSearchEnabled = ch.isAllowWebSearch() && req.webSearchEnabled;
         if (!ch.isAllowFileUpload()) {
-            payload.remove("images");
-            payload.remove("attachmentUploads");
-            payload.remove("attachmentIds");
+            req.images = null;
+            req.attachmentUploads = null;
+            req.attachmentIds = null;
         }
-        payload.putArray("mcpServiceIds");
-        payload.put("agentEnabled", agentMode);
-        try {
-            return MAPPER.writeValueAsString(payload);
-        } catch (Exception e) {
-            throw BizException.of(ChannelCode.PREPARE_REQUEST_FAILED, 500);
-        }
+        req.mcpServiceIds = new ArrayList<>();
+        req.agentEnabled = agentMode;
+        return req;
     }
-
 
     static String orEmpty(String s) {
         return s == null ? "" : s;

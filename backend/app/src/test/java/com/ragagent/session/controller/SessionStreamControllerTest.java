@@ -155,7 +155,7 @@ class SessionStreamControllerTest {
         // 异步化后帧由虚拟线程经 SseEmitter 写出——直调控制器不再触达响应，
         // 改走 MockMvc 异步管线（asyncStarted → 等待虚拟线程收束 → asyncDispatch 落响应体）
         var builder = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                .get("/api/v1/sessions/continue-stream/" + SESSION_ID);
+                .get("/api/admin/v1/sessions/continue-stream/" + SESSION_ID);
         if (messageId != null) {
             builder.param("messageId", messageId);
         }

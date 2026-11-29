@@ -1,10 +1,11 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedSessionLifecyclePort;
 import com.ragagent.channel.dto.EmbedExchangeRequest;
+import com.ragagent.channel.dto.EmbedPublicConfig;
 import com.ragagent.channel.service.EmbedChannelService;
 import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
@@ -103,13 +104,14 @@ public class EmbedChannelPublicController {
 
     /** 公开配置视图。 */
     @GetMapping("/api/v1/embed/{channelId}/config")
-    public ResponseEntity<ObjectNode> config(@PathVariable("channelId") String channelId) {
+    public ResponseEntity<EmbedPublicConfig> config(
+            @PathVariable("channelId") String channelId) {
         var ch = EmbedChannelRows.channel(EmbedChannelSupport.request0());
         return ResponseEntity.ok(service.publicConfig(ch));
     }
 
     /** 推荐问题：{questions:[...]}。 */
-    public record SuggestedQuestionsResponse(List<Object> questions) {
+    public record SuggestedQuestionsResponse(List<AgentLookup.SuggestedQuestion> questions) {
     }
 
     /** 公开建议问题（开关关闭或失败时返回空列表）。 */
@@ -132,7 +134,7 @@ public class EmbedChannelPublicController {
                 // 解析失败按"未指定"处理
             }
         }
-        List<Object> questions;
+        List<AgentLookup.SuggestedQuestion> questions;
         try {
             questions = service.suggestedQuestions(ch, limitInt);
         } catch (RuntimeException e) {

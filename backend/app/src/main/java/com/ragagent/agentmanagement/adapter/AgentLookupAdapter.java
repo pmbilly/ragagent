@@ -11,6 +11,7 @@ import com.ragagent.agentmanagement.service.CustomAgentService;
 import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -105,7 +106,17 @@ public class AgentLookupAdapter implements AgentLookup {
     }
 
     @Override
-    public java.util.List<Object> suggestedQuestions(String agentId, List<String> kbIds, int limit) {
-        return JsonMappers.toJavaArray(agentService.getSuggestedQuestions(agentId, kbIds, null, null, limit, null));
+    public java.util.List<AgentLookup.SuggestedQuestion> suggestedQuestions(
+            String agentId, List<String> kbIds, int limit) {
+        var nodes = agentService.getSuggestedQuestions(agentId, kbIds, null, null, limit, null);
+        List<AgentLookup.SuggestedQuestion> out = new ArrayList<>();
+        for (JsonNode node : nodes) {
+            out.add(new AgentLookup.SuggestedQuestion(
+                    node.path("question").asText(""),
+                    node.path("source").asText(""),
+                    node.hasNonNull("knowledgeBaseId")
+                            ? node.path("knowledgeBaseId").asText("") : null));
+        }
+        return out;
     }
 }

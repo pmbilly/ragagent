@@ -13,9 +13,7 @@ import com.ragagent.mcp.domain.McpPrincipal;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.oauth.OAuthManager;
 import com.ragagent.mcp.oauth.model.OAuthAuthorizationStatus;
-import java.util.LinkedHashMap;
 import java.util.Locale;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -105,7 +103,7 @@ public class McpOAuthFlowService {
      * 授权状态。不带 {@code authorizationAttempt} 时返回 token 生命周期状态；
      * 带的时候<b>只</b>回答"这一次尝试是否完成"（历史 token 不算数）。
      */
-    public Object status(String serviceId, String attemptIdRaw) {
+    public McpApprovalPort.AuthorizationStatus status(String serviceId, String attemptIdRaw) {
         long tenantId = tenantIdOrZero();
         TenantContext.Principal principal = McpPrincipal.oauthPrincipalFromContext();
         if (tenantId == 0 || !McpPrincipal.valid(principal)) {
@@ -120,10 +118,8 @@ public class McpOAuthFlowService {
             } catch (RuntimeException e) {
                 throw BizException.of(McpCode.OAUTH_STATUS_QUERY_FAILED, 500);
             }
-            Map<String, Object> data = new LinkedHashMap<>();
-            data.put("authorized", authorized);
-            data.put("state", authorized ? "authorized" : "pending");
-            return data;
+            return new McpApprovalPort.AuthorizationStatus(authorized,
+                    authorized ? "authorized" : "pending", false, null);
         }
 
         OAuthAuthorizationStatus status;
@@ -132,7 +128,8 @@ public class McpOAuthFlowService {
         } catch (RuntimeException e) {
             throw BizException.of(McpCode.OAUTH_STATUS_QUERY_FAILED, 500);
         }
-        return status;
+        return new McpApprovalPort.AuthorizationStatus(status.authorized(), status.state(),
+                status.refreshAvailable(), status.expiresAt());
     }
 
     /**

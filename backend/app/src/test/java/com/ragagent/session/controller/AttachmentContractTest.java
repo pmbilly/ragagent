@@ -104,7 +104,7 @@ class AttachmentContractTest {
         memberMapper.insert(member);
 
         bearer = "Bearer " + login(USER_EMAIL);
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions"), "{\"title\":\"\"}")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions"), "{\"title\":\"\"}")
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
@@ -118,7 +118,7 @@ class AttachmentContractTest {
 
     @Test
     void uploadMatchesGo() throws Exception {
-        MvcResult r = perform(multipart("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult r = perform(multipart("/api/admin/v1/sessions/" + sid + "/attachments")
                 .file(new MockMultipartFile("file", "note.txt", "text/plain", TXT_CONTENT))
                 .header("Authorization", bearer));
         assertEquals(202, r.getResponse().getStatus(), raw(r));
@@ -135,7 +135,7 @@ class AttachmentContractTest {
 
     @Test
     void uploadWithoutMultipartMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/attachments"), "{}")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/attachments"), "{}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("att-upload-no-file.json", raw(r));
@@ -143,7 +143,7 @@ class AttachmentContractTest {
 
     @Test
     void uploadUnknownSessionMatchesGo() throws Exception {
-        MvcResult r = perform(multipart("/api/v1/sessions/" + UNKNOWN_ID + "/attachments")
+        MvcResult r = perform(multipart("/api/admin/v1/sessions/" + UNKNOWN_ID + "/attachments")
                 .file(new MockMultipartFile("file", "note.txt", "text/plain", TXT_CONTENT))
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -152,7 +152,7 @@ class AttachmentContractTest {
 
     @Test
     void uploadUnsupportedExtensionMatchesGo() throws Exception {
-        MvcResult r = perform(multipart("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult r = perform(multipart("/api/admin/v1/sessions/" + sid + "/attachments")
                 .file(new MockMultipartFile("file", "evil.exe", "application/octet-stream",
                         new byte[] { 'x' }))
                 .header("Authorization", bearer));
@@ -162,7 +162,7 @@ class AttachmentContractTest {
 
     @Test
     void uploadEmptyFileMatchesGo() throws Exception {
-        MvcResult r = perform(multipart("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult r = perform(multipart("/api/admin/v1/sessions/" + sid + "/attachments")
                 .file(new MockMultipartFile("file", "empty.txt", "text/plain", new byte[0]))
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -178,7 +178,7 @@ class AttachmentContractTest {
      */
     private MvcResult awaitReady(String attId) throws Exception {
         for (int i = 0; i < 100; i++) {
-            MvcResult r = perform(get("/api/v1/sessions/" + sid + "/attachments/" + attId)
+            MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/attachments/" + attId)
                     .header("Authorization", bearer));
             if (r.getResponse().getStatus() == 200
                     && raw(r).contains("\"status\":\"ready\"")) {
@@ -191,7 +191,7 @@ class AttachmentContractTest {
 
     @Test
     void listAndGetReadyStateMatchGo() throws Exception {
-        MvcResult up = perform(multipart("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult up = perform(multipart("/api/admin/v1/sessions/" + sid + "/attachments")
                 .file(new MockMultipartFile("file", "note.txt", "text/plain", TXT_CONTENT))
                 .header("Authorization", bearer));
         String attId = extractId(raw(up));
@@ -204,14 +204,14 @@ class AttachmentContractTest {
                 .contains("\"chunkCount\":1");
         GoldenContract.check("att-get.json", AttachmentContractTest::mask, body);
 
-        MvcResult list = perform(get("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult list = perform(get("/api/admin/v1/sessions/" + sid + "/attachments")
                 .header("Authorization", bearer));
         GoldenContract.check("att-list.json", AttachmentContractTest::mask, raw(list));
     }
 
     @Test
     void getUnknownAttachmentMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/attachments/" + UNKNOWN_ID)
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/attachments/" + UNKNOWN_ID)
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("att-get-404.json", raw(r));
@@ -219,7 +219,7 @@ class AttachmentContractTest {
 
     @Test
     void listUnknownSessionMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + UNKNOWN_ID + "/attachments")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + UNKNOWN_ID + "/attachments")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("att-list-404.json", raw(r));
@@ -229,13 +229,13 @@ class AttachmentContractTest {
 
     @Test
     void previewStreamsFileWithGoHeaders() throws Exception {
-        MvcResult up = perform(multipart("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult up = perform(multipart("/api/admin/v1/sessions/" + sid + "/attachments")
                 .file(new MockMultipartFile("file", "note.txt", "text/plain", TXT_CONTENT))
                 .header("Authorization", bearer));
         String attId = extractId(raw(up));
         awaitReady(attId);
 
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/attachments/" + attId
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/attachments/" + attId
                 + "/preview").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         // filetransport 头语义 + 字节体
@@ -252,7 +252,7 @@ class AttachmentContractTest {
 
     @Test
     void previewUnknownAttachmentMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/attachments/" + UNKNOWN_ID
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/attachments/" + UNKNOWN_ID
                 + "/preview").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("att-preview-404.json", raw(r));
@@ -260,22 +260,22 @@ class AttachmentContractTest {
 
     @Test
     void deleteIs204AndIdempotent() throws Exception {
-        MvcResult up = perform(multipart("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult up = perform(multipart("/api/admin/v1/sessions/" + sid + "/attachments")
                 .file(new MockMultipartFile("file", "note.txt", "text/plain", TXT_CONTENT))
                 .header("Authorization", bearer));
         String attId = extractId(raw(up));
 
-        MvcResult r = perform(delete("/api/v1/sessions/" + sid + "/attachments/" + attId)
+        MvcResult r = perform(delete("/api/admin/v1/sessions/" + sid + "/attachments/" + attId)
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r));   // 外壳恒存在
 
-        MvcResult list = perform(get("/api/v1/sessions/" + sid + "/attachments")
+        MvcResult list = perform(get("/api/admin/v1/sessions/" + sid + "/attachments")
                 .header("Authorization", bearer));
         GoldenContract.check("att-list-after-delete.json", AttachmentContractTest::mask, raw(list));
 
         // 再删：幂等 204
-        MvcResult again = perform(delete("/api/v1/sessions/" + sid + "/attachments/" + attId)
+        MvcResult again = perform(delete("/api/admin/v1/sessions/" + sid + "/attachments/" + attId)
                 .header("Authorization", bearer));
         assertEquals(200, again.getResponse().getStatus(), raw(again));
     }

@@ -707,7 +707,7 @@ const {
                 sessionId: sessionId.value,
                 query: resumeId,
                 method: 'GET',
-                url: '/api/v1/sessions/continue-stream',
+                url: '/api/admin/v1/sessions/continue-stream',
             });
             // On success the stream resumed normally; on failure the error watcher
             // already took over (quiet recovery for IM), so only clear the flag here.
@@ -1101,7 +1101,7 @@ const attachSteerFollowUp = async (completedAssistantId) => {
                     sessionId: sessionId,
                     query: newAssistant.id,
                     method: 'GET',
-                    url: '/api/v1/sessions/continue-stream',
+                    url: '/api/admin/v1/sessions/continue-stream',
                 });
                 attached = true;
                 return;
@@ -1277,7 +1277,7 @@ const sendMsg = async (value, modelId = '', mentionedItems = [], imageFiles = []
     const mcpServiceIds = [...new Set((mentionedItems || []).filter(item => item.type === 'mcp' && item.id).map(item => item.id))];
     const skillNames = [...new Set((mentionedItems || []).filter(item => item.type === 'skill' && item.id).map(item => item.skillName || item.id))];
 
-    const endpoint = agentEnabled ? '/api/v1/agent-chat' : '/api/v1/knowledge-chat';
+    const endpoint = agentEnabled ? '/api/admin/v1/agent-chat' : '/api/admin/v1/knowledge-chat';
 
     const requestMcpServiceIds = agentEnabled ? mcpServiceIds : [];
     const requestSkillNames = agentEnabled ? skillNames : [];

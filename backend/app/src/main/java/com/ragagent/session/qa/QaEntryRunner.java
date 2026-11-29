@@ -1,12 +1,12 @@
 package com.ragagent.session.qa;
 
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.SseSink;
 import com.ragagent.session.api.SessionCode;
-import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
 import com.ragagent.session.service.AgentResolver;
 import com.ragagent.session.service.QaRequestAssembler.QaMode;
 import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
@@ -50,11 +50,7 @@ public final class QaEntryRunner {
     }
 
     /** knowledge-chat 的同步预备段（校验在调用线程）。 */
-    public PreparedQa prepareKnowledgeQA(String rawSessionId, String rawBody, String resourceUrls) {
-        return prepareKnowledgeQA(rawSessionId, QaRequestBinder.bindQaRequest(rawBody), resourceUrls);
-    }
-
-    /** 已绑定的请求版本（HTTP 控制器走这条，embed 透传仍用 String 版本）。 */
+    /** 已绑定的请求版本（HTTP 控制器与 embed 委托同走这条）。 */
     public PreparedQa prepareKnowledgeQA(String rawSessionId, CreateKnowledgeQARequest request,
             String resourceUrls) {
         QaRequestBinder.requireQuery(request);
@@ -63,11 +59,7 @@ public final class QaEntryRunner {
     }
 
     /** agent-chat 的同步预备段（含 agent 模式判定）。 */
-    public PreparedQa prepareAgentQA(String rawSessionId, String rawBody, String resourceUrls) {
-        return prepareAgentQA(rawSessionId, QaRequestBinder.bindQaRequest(rawBody), resourceUrls);
-    }
-
-    /** 已绑定的请求版本（HTTP 控制器走这条，embed 透传仍用 String 版本）。 */
+    /** 已绑定的请求版本（HTTP 控制器与 embed 委托同走这条）。 */
     public PreparedQa prepareAgentQA(String rawSessionId, CreateKnowledgeQARequest request,
             String resourceUrls) {
         QaRequestBinder.requireQuery(request);

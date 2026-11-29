@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.assembler.ImChannelAssembler;
 import com.ragagent.channel.channel.wechat.WechatQRCodeService;
+import com.ragagent.channel.controller.vo.ImChannelOverviewRespVo;
 import com.ragagent.channel.controller.vo.ImChannelRowRespVo;
 import com.ragagent.channel.controller.vo.ImChannelSummaryRespVo;
 import com.ragagent.channel.dto.ImChannelCreateRequest;
@@ -18,9 +19,7 @@ import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -126,34 +125,18 @@ public class ImChannelController {
 
     /** 跨 agent 总览 = 裸数组（行带 agentName）。 */
     @GetMapping({"/api/admin/v1/im-channels", "/api/open/v1/im-channels"})
-    public ResponseEntity<List<Map<String, Object>>> listAll() {
-        List<Map<String, Object>> rows;
+    public ResponseEntity<List<ImChannelOverviewRespVo>> listAll() {
+        List<ImChannelRows.ChannelOverview> rows;
         try {
-            rows = service.listChannelsByTenant(currentTenant());
+            rows = service.listChannelsByTenant(currentTenant()).stream()
+                    .map(ImChannelRows::overviewRow)
+                    .toList();
         } catch (RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger(ImChannelController.class)
                     .error("[IM] list all channels failed", e);
             return plain(ChannelCode.LIST_CHANNELS_FAILED, 500);
         }
-        List<Map<String, Object>> data = new ArrayList<>();
-        for (Map<String, Object> row : rows) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", row.get("id"));
-            m.put("tenantId", row.get("tenant_id"));
-            m.put("agentId", row.get("agent_id"));
-            m.put("agentName", row.get("agent_name"));
-            m.put("platform", row.get("platform"));
-            m.put("name", row.get("name"));
-            m.put("enabled", row.get("enabled"));
-            m.put("mode", row.get("mode"));
-            m.put("outputMode", row.get("output_mode"));
-            m.put("sessionMode", row.get("session_mode"));
-            m.put("botIdentity", row.get("bot_identity"));
-            m.put("createdAt", row.get("created_at"));
-            m.put("updatedAt", row.get("updated_at"));
-            data.add(m);
-        }
-        return ResponseEntity.ok(data);
+        return ResponseEntity.ok(ImChannelAssembler.toOverviewVoList(rows));
     }
 
     /** 更新渠道：成功 200 + 资源行。 */
@@ -253,7 +236,12 @@ public class ImChannelController {
     }
 
     /** 扫码状态载荷：{status, credentials, baseUrl}，后两者在非 confirmed 时显式 null。 */
-    public record WechatQrcodeStatusResponse(String status, Object credentials, String baseUrl) {
+    public record WechatQrcodeStatusResponse(String status, WechatCredentials credentials,
+                                             String baseUrl) {
+    }
+
+    /** 扫码确认后的渠道凭据（三键恒输出）。 */
+    public record WechatCredentials(String botToken, String ilinkBotId, String ilinkUserId) {
     }
 
     /** 微信扫码出站：200 裸对象 {qrcode, qrcodeUrl}。 */
@@ -291,13 +279,12 @@ public class ImChannelController {
             return plain(ChannelCode.QRCODE_STATUS_FAILED, 500);
         }
         boolean confirmed = "confirmed".equals(result.status());
-        Map<String, Object> credentials = new LinkedHashMap<>();
-        credentials.put("botToken", result.botToken());
-        credentials.put("ilinkBotId", result.ilinkBotId());
-        credentials.put("ilinkUserId", result.ilinkUserId());
+        WechatCredentials credentials = confirmed
+                ? new WechatCredentials(result.botToken(), result.ilinkBotId(), result.ilinkUserId())
+                : null;
         return ResponseEntity.ok(new WechatQrcodeStatusResponse(
                 result.status(),
-                confirmed ? credentials : null,
+                credentials,
                 confirmed ? result.baseUrl() : null));
     }
 

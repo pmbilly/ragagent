@@ -46,7 +46,7 @@ public class MessageSuggestionController {
      * （regenerate=false），但畸形 JSON → 400 固定文案 "invalid request body"
      * （不是解析器原文，与其他端点不同）。
      */
-    @PostMapping("/api/v1/sessions/{sessionId}/messages/{messageId}/suggestions")
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/messages/{messageId}/suggestions")
     public ResponseEntity<MessageSuggestionRespVo> ensure(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("messageId") String messageId,
@@ -60,8 +60,8 @@ public class MessageSuggestionController {
      * GET 同时注册在 :session_id 与 :id 两个通配下
      * （router 两种写法并存），Spring 用双 pattern 表达同一件事。
      */
-    @GetMapping({"/api/v1/sessions/{sessionId}/messages/{messageId}/suggestions",
-            "/api/v1/sessions/{id}/messages/{messageId}/suggestions"})
+    @GetMapping({"/api/admin/v1/sessions/{sessionId}/messages/{messageId}/suggestions",
+            "/api/admin/v1/sessions/{id}/messages/{messageId}/suggestions"})
     public ResponseEntity<MessageSuggestionRespVo> get(
             @PathVariable(value = "sessionId", required = false) String sessionId,
             @PathVariable(value = "id", required = false) String idFallback,
@@ -76,7 +76,7 @@ public class MessageSuggestionController {
      * 成功是 <b>200</b> + {@code ApiResponse} 外壳（无业务数据）；
      * 解析失败（含空 body、required 字段缺失）→ 400 固定文案 "invalid request body"。
      */
-    @PostMapping("/api/v1/sessions/{sessionId}/suggestion-events")
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/suggestion-events")
     public ApiResponse<Void> recordEvent(
             @PathVariable("sessionId") String sessionId,
             @RequestBody(required = false) SuggestionEventRequest request) {

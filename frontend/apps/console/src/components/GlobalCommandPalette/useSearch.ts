@@ -52,8 +52,8 @@ export interface CmdkMsgGroup {
 
 /**
  * useCmdkSearch — debounced, cancellable search that fans out to
- *   • /api/v1/knowledge-search (chunks / files；session 域，尚未迁 admin)
- *   • /api/v1/messages/search  (chat history)
+ *   • /api/admin/v1/knowledge-search (chunks / files)
+ *   • /api/admin/v1/messages/search  (chat history)
  * and produces three client-side groups: kbs / files / messages.
  *
  * Cancellation is implemented with a monotonically-increasing request id so

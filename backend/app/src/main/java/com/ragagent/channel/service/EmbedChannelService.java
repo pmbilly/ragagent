@@ -2,14 +2,13 @@ package com.ragagent.channel.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
+import com.ragagent.channel.dto.EmbedPublicConfig;
 import com.ragagent.channel.repository.EmbedChannelRepository;
 import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.channel.support.CustomerIdentityToken;
@@ -516,7 +515,7 @@ public class EmbedChannelService {
     // ── 公开 config / chunk / 推荐问题 ──
 
     /** 公开 config：键按声明序输出，零值键省略。 */
-    public ObjectNode publicConfig(EmbedChannelEntity ch) {
+    public EmbedPublicConfig publicConfig(EmbedChannelEntity ch) {
         List<String> kbIds = resolveKnowledgeBaseIDs(ch);
         String[] meta = resolveDisplayMeta(ch);
         String displayTitle = meta[0];
@@ -538,34 +537,31 @@ public class EmbedChannelService {
         }
         // 键名＝实体字段名（camelCase）；且**全部键恒输出**——
         // 空集合写 []、空串照写，widget 侧不必再猜"这个键这次在不在"。
-        ObjectNode n = MAPPER.createObjectNode();
-        n.put("channelId", ch.getId());
-        n.put("name", ch.getName());
-        n.put("displayTitle", displayTitle);
-        ArrayNode kbArr = n.putArray("knowledgeBaseIds");
-        kbIds.forEach(kbArr::add);
-        n.put("agentId", ch.getAgentId());
-        n.put("agentName", agentName);
-        n.put("agentAvatar", agentAvatar);
-        n.put("welcomeMessage", ch.getWelcomeMessage());
-        n.put("primaryColor", ch.getPrimaryColor());
-        n.put("pageTitle", ch.getPageTitle());
-        n.put("headerTitleMode", normalizeHeaderTitleMode(ch.getHeaderTitleMode()));
-        n.put("authMode", ChannelAuthModes.normalize(ch.getAuthMode()));
-        n.put("showSuggestedQuestions", ch.isShowSuggestedQuestions());
-        n.put("showThinking", ch.isShowThinking());
-        ArrayNode originArr = n.putArray("allowedOrigins");
-        allowedOriginsList(ch).forEach(originArr::add);
-        n.put("widgetPosition", normalizeWidgetPosition(ch.getWidgetPosition()));
-        n.put("allowWebSearch", ch.isAllowWebSearch());
-        n.put("allowFileUpload", ch.isAllowFileUpload());
-        n.put("agentWebSearchEnabled", agentWebSearch);
-        n.put("agentImageUploadEnabled", agentImageUpload);
-        n.put("agentStarterQuestionsEnabled", agentStarters);
-        n.put("agentFollowUpQuestionsEnabled", agentFollowUps);
-        n.put("defaultLocale", normalizeDefaultLocale(ch.getDefaultLocale()));
-        n.put("launcherIcon", ch.getLauncherIcon() == null ? "" : ch.getLauncherIcon());
-        return n;
+        return new EmbedPublicConfig(
+                ch.getId(),
+                ch.getName(),
+                displayTitle,
+                kbIds,
+                ch.getAgentId(),
+                agentName,
+                agentAvatar,
+                ch.getWelcomeMessage(),
+                ch.getPrimaryColor(),
+                ch.getPageTitle(),
+                normalizeHeaderTitleMode(ch.getHeaderTitleMode()),
+                ChannelAuthModes.normalize(ch.getAuthMode()),
+                ch.isShowSuggestedQuestions(),
+                ch.isShowThinking(),
+                allowedOriginsList(ch),
+                normalizeWidgetPosition(ch.getWidgetPosition()),
+                ch.isAllowWebSearch(),
+                ch.isAllowFileUpload(),
+                agentWebSearch,
+                agentImageUpload,
+                agentStarters,
+                agentFollowUps,
+                normalizeDefaultLocale(ch.getDefaultLocale()),
+                ch.getLauncherIcon() == null ? "" : ch.getLauncherIcon());
     }
 
     /** 公开分块读取：404 优先、跨租户/不在白名单 → forbidden。 */
@@ -618,7 +614,7 @@ public class EmbedChannelService {
     }
 
     /** 推荐问题：委托 agent.management 的同语义实现。 */
-    public java.util.List<Object> suggestedQuestions(EmbedChannelEntity ch, int limit) {
+    public java.util.List<AgentLookup.SuggestedQuestion> suggestedQuestions(EmbedChannelEntity ch, int limit) {
         if (ch == null || !ch.isShowSuggestedQuestions()) {
             return null;
         }

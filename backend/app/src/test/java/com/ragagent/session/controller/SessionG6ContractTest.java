@@ -118,7 +118,7 @@ class SessionG6ContractTest {
     }
 
     private String createSession(String body) throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions"), body)
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions"), body)
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
@@ -142,7 +142,7 @@ class SessionG6ContractTest {
 
     @Test
     void listSessionArtifactsMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/artifacts")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-artifacts-list.json", SessionG6ContractTest::mask, raw(r));
@@ -150,7 +150,7 @@ class SessionG6ContractTest {
 
     @Test
     void listSessionArtifactsUnknownSessionIsNotFound() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + UNKNOWN_ID + "/artifacts")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + UNKNOWN_ID + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-artifacts-session-404.json", raw(r));
@@ -158,7 +158,7 @@ class SessionG6ContractTest {
 
     @Test
     void listMessageArtifactsMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1 + "/artifacts")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + A1 + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-artifacts-msg.json", SessionG6ContractTest::mask, raw(r));
@@ -167,7 +167,7 @@ class SessionG6ContractTest {
     /** user 消息无产物 → 空数组（make 的 []，不是 null）。 */
     @Test
     void listMessageArtifactsEmptyMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + U1 + "/artifacts")
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + U1 + "/artifacts")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-artifacts-msg-empty.json", raw(r));
@@ -175,7 +175,7 @@ class SessionG6ContractTest {
 
     @Test
     void listMessageArtifactsUnknownMessageIsNotFound() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + UNKNOWN_ID
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + UNKNOWN_ID
                 + "/artifacts").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-artifacts-msg-404.json", raw(r));
@@ -186,7 +186,7 @@ class SessionG6ContractTest {
     /** 资源目录查不到（access 层恒落此分支）→ 404 固定文案。 */
     @Test
     void downloadInaccessibleMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/artifacts/0/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-dl-noaccess.json", raw(r));
@@ -194,7 +194,7 @@ class SessionG6ContractTest {
 
     @Test
     void downloadOutOfRangeMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/artifacts/5/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-dl-range.json", raw(r));
@@ -202,7 +202,7 @@ class SessionG6ContractTest {
 
     @Test
     void downloadBadIndexIsBadRequest() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + A1
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + A1
                 + "/artifacts/abc/download").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-dl-bad-index.json", raw(r));
@@ -210,7 +210,7 @@ class SessionG6ContractTest {
 
     @Test
     void downloadUnknownMessageIsNotFound() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + sid + "/messages/" + UNKNOWN_ID
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + sid + "/messages/" + UNKNOWN_ID
                 + "/artifacts/0/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-dl-msg-404.json", raw(r));
@@ -218,7 +218,7 @@ class SessionG6ContractTest {
 
     @Test
     void downloadUnknownSessionIsNotFound() throws Exception {
-        MvcResult r = perform(get("/api/v1/sessions/" + UNKNOWN_ID + "/messages/" + A1
+        MvcResult r = perform(get("/api/admin/v1/sessions/" + UNKNOWN_ID + "/messages/" + A1
                 + "/artifacts/0/download").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-dl-session-404.json", raw(r));
@@ -229,7 +229,7 @@ class SessionG6ContractTest {
     /** 已有标题直接返回（不调模型、不落库）。 */
     @Test
     void generateTitleExistingMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + titledSid + "/generate_title"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + titledSid + "/generate_title"),
                 "{\"messages\":[{\"role\":\"user\",\"content\":\"第一问\",\"is_completed\":true}]}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -239,7 +239,7 @@ class SessionG6ContractTest {
     /** messages 非空但无 user 角色 → 500 "no user message found"。 */
     @Test
     void generateTitleWithoutUserMessageMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/generate_title"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/generate_title"),
                 "{\"messages\":[{\"role\":\"assistant\",\"content\":\"答\",\"is_completed\":true}]}")
                 .header("Authorization", bearer));
         assertEquals(500, r.getResponse().getStatus(), raw(r));
@@ -252,7 +252,7 @@ class SessionG6ContractTest {
      */
     @Test
     void generateTitleEmptyListWithoutModelMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/generate_title"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/generate_title"),
                 "{\"messages\":[]}").header("Authorization", bearer));
         assertEquals(500, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-title-empty-list.json", raw(r));
@@ -260,7 +260,7 @@ class SessionG6ContractTest {
 
     @Test
     void generateTitleNoBodyIsEof() throws Exception {
-        MvcResult r = perform(post("/api/v1/sessions/" + sid + "/generate_title")
+        MvcResult r = perform(post("/api/admin/v1/sessions/" + sid + "/generate_title")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-title-no-body.json", raw(r));
@@ -268,7 +268,7 @@ class SessionG6ContractTest {
 
     @Test
     void generateTitleBadJsonMatchesGoMessage() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/generate_title"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/generate_title"),
                 "not-json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-title-bad-json.json", raw(r));
@@ -276,7 +276,7 @@ class SessionG6ContractTest {
 
     @Test
     void generateTitleUnknownSessionIsNotFound() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + UNKNOWN_ID + "/generate_title"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + UNKNOWN_ID + "/generate_title"),
                 "{\"messages\":[{\"role\":\"user\",\"content\":\"第一问\"}]}")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -287,7 +287,7 @@ class SessionG6ContractTest {
 
     @Test
     void stopCompletedMessageMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/stop"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/stop"),
                 "{\"messageId\":\"" + U1 + "\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
@@ -296,7 +296,7 @@ class SessionG6ContractTest {
     /** 未完成消息：写 stop 事件（type=stop）→ 200 "Generation stopped"。 */
     @Test
     void stopRunningMessageMatchesGoAndWritesEvent() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + stopSid + "/stop"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + stopSid + "/stop"),
                 "{\"messageId\":\"" + A3 + "\"}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
@@ -304,7 +304,7 @@ class SessionG6ContractTest {
 
     @Test
     void stopUnknownMessageMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/stop"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/stop"),
                 "{\"messageId\":\"" + UNKNOWN_ID + "\"}").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-stop-unknown-msg.json", raw(r));
@@ -313,7 +313,7 @@ class SessionG6ContractTest {
     /** 会话不可见：GetMessage 在前 → 404 "Message not found"（纯字符串信封）。 */
     @Test
     void stopUnknownSessionMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + UNKNOWN_ID + "/stop"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + UNKNOWN_ID + "/stop"),
                 "{\"messageId\":\"" + A1 + "\"}").header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-stop-unknown-session.json", raw(r));
@@ -321,7 +321,7 @@ class SessionG6ContractTest {
 
     @Test
     void stopWithoutBodyMatchesGo() throws Exception {
-        MvcResult r = perform(post("/api/v1/sessions/" + sid + "/stop")
+        MvcResult r = perform(post("/api/admin/v1/sessions/" + sid + "/stop")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-stop-no-body.json", raw(r));
@@ -329,7 +329,7 @@ class SessionG6ContractTest {
 
     @Test
     void stopEmptyMessageIdMatchesGo() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/sessions/" + sid + "/stop"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions/" + sid + "/stop"),
                 "{\"messageId\":\"\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("g6-stop-empty-msgid.json", raw(r));

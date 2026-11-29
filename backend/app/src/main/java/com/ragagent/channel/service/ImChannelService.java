@@ -3,13 +3,13 @@ package com.ragagent.channel.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.channel.domain.ChannelWithAgent;
 import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.repository.ImChannelRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.Hashes;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
@@ -289,7 +289,7 @@ public class ImChannelService {
         return repo.listByAgent(agentId, tenantId);
     }
 
-    public List<Map<String, Object>> listChannelsByTenant(long tenantId) {
+    public List<ChannelWithAgent> listChannelsByTenant(long tenantId) {
         return repo.listByTenantWithAgent(tenantId,
                 agentLookup.builtinAgentIds());
     }

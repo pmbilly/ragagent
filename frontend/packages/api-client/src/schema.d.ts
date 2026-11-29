@@ -36,22 +36,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sessions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getSession"];
-        put: operations["updateSession"];
-        post?: never;
-        delete: operations["deleteSession"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/open/v1/knowledge/manual/{id}": {
         parameters: {
             query?: never;
@@ -367,6 +351,22 @@ export interface paths {
         put: operations["updateCatalog"];
         post?: never;
         delete: operations["deleteCatalog"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSession"];
+        put: operations["updateSession"];
+        post?: never;
+        delete: operations["deleteSession"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1156,198 +1156,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getSessionsByTenant"];
-        put?: never;
-        post: operations["createSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/suggestion-events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["recordEvent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/stop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["stopSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/steer": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSteerMessages"];
-        put?: never;
-        post: operations["steerMessage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/steer/{steerId}/inject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["promoteSteerMessage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/pin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["pinSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/messages/{messageId}/suggestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_6"];
-        put?: never;
-        post: operations["ensure"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/generate_title": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["generateTitle"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list"];
-        put?: never;
-        post: operations["upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/messages/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["searchMessages"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledge-search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["searchKnowledge"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledge-chat/{sessionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["knowledgeQA"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/embed/{channelId}/sessions": {
         parameters: {
             query?: never;
@@ -1357,7 +1165,7 @@ export interface paths {
         };
         get: operations["listSessions"];
         put?: never;
-        post: operations["createSession_1"];
+        post: operations["createSession"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1550,22 +1358,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["agentChat"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/agent-chat/{sessionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["agentQA"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2123,7 +1915,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list"];
         put?: never;
         post: operations["create"];
         delete?: never;
@@ -2363,7 +2155,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_1"];
         put?: never;
         post: operations["create_1"];
         delete?: never;
@@ -2379,7 +2171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_2"];
         put?: never;
         post: operations["create_2"];
         delete?: never;
@@ -2398,6 +2190,166 @@ export interface paths {
         get: operations["listCatalog"];
         put?: never;
         post: operations["createCatalog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/suggestion-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["stopSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/steer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSteerMessages"];
+        put?: never;
+        post: operations["steerMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/steer/{steerId}/inject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["promoteSteerMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pinSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/messages/{messageId}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_6"];
+        put?: never;
+        post: operations["ensure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/generate_title": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["generateTitle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSessionsByTenant"];
+        put?: never;
+        post: operations["createSession_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSessionsByTenant_1"];
+        put?: never;
+        post: operations["createSession_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2526,6 +2478,22 @@ export interface paths {
         get: operations["listModels_1"];
         put?: never;
         post: operations["createModel_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/messages/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["searchMessages"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3166,6 +3134,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["batchDeleteKnowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["searchKnowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-chat/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["knowledgeQA"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledge-chat/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["knowledgeQA_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4292,6 +4308,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/agent-chat/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["agentQA"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/agent-chat/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["agentQA_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/files": {
         parameters: {
             query?: never;
@@ -4308,22 +4356,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sessions/{id}/messages/{messageId}/files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["files_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head: operations["filesHead_1"];
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/files/presigned-preview": {
         parameters: {
             query?: never;
@@ -4337,6 +4369,22 @@ export interface paths {
         delete?: never;
         options?: never;
         head: operations["presignedPreviewHead"];
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/messages/{messageId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["files_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head: operations["filesHead_1"];
         patch?: never;
         trace?: never;
     };
@@ -4380,214 +4428,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["health"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/steer": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSteerMessages_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/messages/{messageId}/suggestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_7"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/messages/{messageId}/artifacts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listMessageArtifacts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/messages/{messageId}/artifacts/{index}/download": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["downloadMessageArtifact"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/attachments/{attachmentId}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["preview_2"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/attachments/{attachmentId}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["preview_3"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{sessionId}/attachments/{attachmentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_8"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_10"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/attachments/{attachmentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_9"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_11"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_6"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/artifacts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSessionArtifacts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/continue-stream/{sessionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["continueStream"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/messages/{sessionId}/load": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["loadMessages"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/messages/chat-history-stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getChatHistoryKbStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5172,6 +5012,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/sessions/{id}/steer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSteerMessages_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/messages/{messageId}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_7"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/messages/{messageId}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMessageArtifacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/messages/{messageId}/artifacts/{index}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadMessageArtifact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/attachments/{attachmentId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/attachments/{attachmentId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_8"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_10"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_9"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_11"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSessionArtifacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSession_1"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteSession_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/continue-stream/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["continueStream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/open/v1/models/providers": {
         parameters: {
             query?: never;
@@ -5324,6 +5356,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["downloadProgress_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/messages/{sessionId}/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["loadMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/messages/chat-history-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getChatHistoryKbStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6548,102 +6612,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sessions/{sessionId}/steer/{steerId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteSteerMessage"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/steer/{steerId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteSteerMessage_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/pin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["unpinSession"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["clearSessionMessages"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/batch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["batchDeleteSessions"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/messages/{sessionId}/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteMessage"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/embed/{channelId}/sessions/{sessionId}": {
         parameters: {
             query?: never;
@@ -6654,7 +6622,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["deleteSession_1"];
+        delete: operations["deleteSession_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6788,6 +6756,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/sessions/{id}/steer/{steerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteSteerMessage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{sessionId}/steer/{steerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteSteerMessage_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["unpinSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["clearSessionMessages"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/sessions/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["batchDeleteSessions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/open/v1/models/{id}/credentials/{field}": {
         parameters: {
             query?: never;
@@ -6815,6 +6863,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["deleteField_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/messages/{sessionId}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteMessage"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6984,52 +7048,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        UpdateSessionRequest: {
-            title?: string;
-            description?: string;
-        };
-        MentionedItem: {
-            id?: string;
-            name?: string;
-            type?: string;
-            kbType?: string;
-            kbId?: string;
-            kbName?: string;
-            serviceId?: string;
-            skillName?: string;
-        };
-        SessionLastRequestState: {
-            agentId?: string;
-            agentEnabled?: boolean;
-            modelId?: string;
-            knowledgeBaseIds?: string[];
-            knowledgeIds?: string[];
-            tagIds?: string[];
-            mcpServiceIds?: string[];
-            skillNames?: string[];
-            mentionedItems?: components["schemas"]["MentionedItem"][];
-            webSearchEnabled?: boolean;
-        };
-        SessionView: {
-            id?: string;
-            title?: string;
-            description?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            userId?: string;
-            embedVisitorId?: string;
-            pinned?: boolean;
-            /** Format: date-time */
-            pinnedAt?: string;
-            lastRequestState?: components["schemas"]["SessionLastRequestState"];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-            imPlatform?: string;
-        };
         UpdateManualRequest: {
             title?: string;
             content?: string;
@@ -7347,6 +7365,52 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             referencedBy?: components["schemas"]["SkillReference"][];
+        };
+        UpdateSessionRequest: {
+            title?: string;
+            description?: string;
+        };
+        MentionedItem: {
+            id?: string;
+            name?: string;
+            type?: string;
+            kbType?: string;
+            kbId?: string;
+            kbName?: string;
+            serviceId?: string;
+            skillName?: string;
+        };
+        SessionLastRequestState: {
+            agentId?: string;
+            agentEnabled?: boolean;
+            modelId?: string;
+            knowledgeBaseIds?: string[];
+            knowledgeIds?: string[];
+            tagIds?: string[];
+            mcpServiceIds?: string[];
+            skillNames?: string[];
+            mentionedItems?: components["schemas"]["MentionedItem"][];
+            webSearchEnabled?: boolean;
+        };
+        SessionView: {
+            id?: string;
+            title?: string;
+            description?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            userId?: string;
+            embedVisitorId?: string;
+            pinned?: boolean;
+            /** Format: date-time */
+            pinnedAt?: string;
+            lastRequestState?: components["schemas"]["SessionLastRequestState"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+            imPlatform?: string;
         };
         ModelCredentialsPutRequest: {
             apiKey?: string;
@@ -8170,354 +8234,6 @@ export interface components {
             deletedAt?: unknown;
             creatorName?: string;
         };
-        CreateSessionRequest: {
-            title?: string;
-            description?: string;
-        };
-        SuggestionEventRequest: {
-            suggestionSetId?: string;
-            questionId?: string;
-            eventType?: string;
-        };
-        StopSessionRequest: {
-            messageId: string;
-        };
-        SteerMessageRequest: {
-            expectedAssistantMessageId?: string;
-            steerId?: string;
-            query?: string;
-            mentionedItems?: components["schemas"]["MentionedItem"][];
-            channel?: string;
-            delivery?: string;
-        };
-        SessionPinRespVo: {
-            pinned?: boolean;
-        };
-        EnsureSuggestionsRequest: {
-            regenerate?: boolean;
-        };
-        MessageSuggestionRespVo: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            sessionId?: string;
-            assistantMessageId?: string;
-            agentId?: string;
-            placement?: string;
-            configHash?: string;
-            locale?: string;
-            status?: string;
-            allowRegenerate?: boolean;
-            suppressionReason?: string;
-            questions?: components["schemas"]["SuggestionItem"][];
-            modelId?: string;
-            /** Format: int32 */
-            promptTokens?: number;
-            /** Format: int32 */
-            completionTokens?: number;
-            /** Format: int64 */
-            latencyMs?: number;
-            errorCode?: string;
-            /** Format: date-time */
-            generatedAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        SuggestionItem: {
-            id?: string;
-            text?: string;
-            category?: string;
-            source?: string;
-            knowledgeBaseIds?: string[];
-        };
-        AgentStep: {
-            /** Format: int32 */
-            iteration?: number;
-            thought?: string;
-            userMessagesBefore?: string[];
-            intermediateAnswer?: boolean;
-            reasoningContent?: string;
-            toolCalls?: components["schemas"]["AgentToolCall"][];
-            /** Format: date-time */
-            timestamp?: string;
-            observations?: string[];
-        };
-        AgentToolCall: {
-            target?: components["schemas"]["ToolCallTarget"];
-            id?: string;
-            name?: string;
-            args?: {
-                [key: string]: unknown;
-            };
-            result?: components["schemas"]["ToolResult"];
-            reflection?: string;
-            /** Format: int64 */
-            duration?: number;
-            providerMetadata?: {
-                [key: string]: unknown;
-            };
-            executionName?: string;
-            executionArgs?: {
-                [key: string]: unknown;
-            };
-        };
-        GenerateTitleRequest: {
-            messages: components["schemas"]["Message"][];
-        };
-        Message: {
-            id?: string;
-            sessionId?: string;
-            requestId?: string;
-            content?: string;
-            role?: string;
-            knowledgeReferences?: components["schemas"]["SearchResult"][];
-            agentSteps?: components["schemas"]["AgentStep"][];
-            mentionedItems?: components["schemas"]["MentionedItem"][];
-            images?: components["schemas"]["MessageImage"][];
-            attachments?: components["schemas"]["MessageAttachment"][];
-            artifacts?: components["schemas"]["MessageArtifact"][];
-            completed?: boolean;
-            fallback?: boolean;
-            /** Format: int64 */
-            agentDurationMs?: number;
-            usage?: components["schemas"]["TokenUsage"];
-            channel?: string;
-            agentId?: string;
-            modelId?: string;
-            knowledgeId?: string;
-            usedMemories?: components["schemas"]["UsedMemory"][];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-        };
-        MessageArtifact: {
-            url?: string;
-            fileName?: string;
-            fileType?: string;
-            /** Format: int64 */
-            fileSize?: number;
-            sourcePath?: string;
-            /** Format: date-time */
-            modTime?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        MessageAttachment: {
-            id?: string;
-            fileName?: string;
-            fileType?: string;
-            /** Format: int64 */
-            fileSize?: number;
-            content?: string;
-            truncated?: boolean;
-            /** Format: int32 */
-            lineCount?: number;
-            contentMode?: string;
-            /** Format: int32 */
-            tokenCount?: number;
-            /** Format: int32 */
-            selectedChunks?: number;
-            /** Format: int32 */
-            totalChunks?: number;
-            urlValue?: string;
-        };
-        MessageImage: {
-            url?: string;
-            caption?: string;
-        };
-        SearchResult: {
-            id?: string;
-            content?: string;
-            knowledgeId?: string;
-            /** Format: int32 */
-            chunkIndex?: number;
-            knowledgeTitle?: string;
-            /** Format: int32 */
-            startAt?: number;
-            /** Format: int32 */
-            endAt?: number;
-            /** Format: int32 */
-            seq?: number;
-            /** Format: double */
-            score?: number;
-            /** Format: int32 */
-            matchType?: number;
-            subChunkId?: string[];
-            metadata?: {
-                [key: string]: string;
-            };
-            chunkType?: string;
-            parentChunkId?: string;
-            imageInfo?: string;
-            knowledgeFilename?: string;
-            knowledgeSource?: string;
-            knowledgeChannel?: string;
-            chunkMetadata?: unknown;
-            matchedContent?: string;
-            knowledgeDescription?: string;
-            knowledgeCustomMetadata?: string;
-            knowledgeBaseId?: string;
-            /** Format: int32 */
-            contentRevision?: number;
-            contentRewritten?: boolean;
-        };
-        TokenUsage: {
-            /** Format: int32 */
-            promptTokens?: number;
-            /** Format: int32 */
-            completionTokens?: number;
-            /** Format: int32 */
-            totalTokens?: number;
-            /** Format: int32 */
-            cachedTokens?: number;
-            /** Format: int32 */
-            cacheReadTokens?: number;
-            /** Format: int32 */
-            cacheWriteTokens?: number;
-            /** Format: int32 */
-            cacheMissTokens?: number;
-            cacheReported?: boolean;
-            /** @enum {string} */
-            cacheStatus?: "UNSUPPORTED" | "UNREPORTED" | "MISS" | "HIT";
-        };
-        ToolCallTarget: {
-            name?: string;
-            args?: {
-                [key: string]: unknown;
-            };
-            serviceName?: string;
-            toolName?: string;
-        };
-        ToolResult: {
-            outputFiles?: string[];
-            success?: boolean;
-            output?: string;
-            data?: {
-                [key: string]: unknown;
-            };
-            error?: string;
-            images?: string[];
-        };
-        UsedMemory: {
-            id?: string;
-            kind?: string;
-            content?: string;
-        };
-        GenerateTitleRespVo: {
-            title?: string;
-        };
-        TemporaryDocumentRespVo: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            sessionId?: string;
-            fileName?: string;
-            fileType?: string;
-            mimeType?: string;
-            /** Format: int64 */
-            fileSize?: number;
-            status?: string;
-            imageRefs?: string;
-            metadata?: string;
-            /** Format: int32 */
-            tokenCount?: number;
-            /** Format: int32 */
-            chunkCount?: number;
-            errorMessage?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            readyAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        SearchMessagesRequest: {
-            query: string;
-            mode?: string;
-            /** Format: int32 */
-            limit?: number;
-            sessionIds?: string[];
-        };
-        MessageSearchGroupItemVo: {
-            requestId?: string;
-            sessionId?: string;
-            sessionTitle?: string;
-            queryContent?: string;
-            answerContent?: string;
-            /** Format: double */
-            score?: number;
-            matchType?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        MessageSearchRespVo: {
-            items?: components["schemas"]["MessageSearchGroupItemVo"][];
-            /** Format: int32 */
-            total?: number;
-        };
-        MentionedItemRequest: {
-            id?: string;
-            name?: string;
-            type?: string;
-            kbType?: string;
-            kbId?: string;
-            kbName?: string;
-            serviceId?: string;
-            skillName?: string;
-        };
-        SearchKnowledgeRequest: {
-            query?: string;
-            knowledgeBaseId?: string;
-            knowledgeBaseIds?: string[];
-            knowledgeIds?: string[];
-            tagIds?: string[];
-            mentionedItems?: components["schemas"]["MentionedItemRequest"][];
-        };
-        AttachmentUpload: {
-            data?: string;
-            fileName?: string;
-            /** Format: int64 */
-            fileSize?: number;
-        };
-        CreateKnowledgeQARequest: {
-            query?: string;
-            knowledgeBaseIds?: string[];
-            knowledgeIds?: string[];
-            agentEnabled?: boolean;
-            agentId?: string;
-            /** Format: int64 */
-            agentSourceTenantId?: number;
-            webSearchEnabled?: boolean;
-            summaryModelId?: string;
-            mcpServiceIds?: string[];
-            skillNames?: string[];
-            tagIds?: string[];
-            mentionedItems?: components["schemas"]["MentionedItemRequest"][];
-            disableTitle?: boolean;
-            images?: components["schemas"]["ImageAttachment"][];
-            attachmentUploads?: components["schemas"]["AttachmentUpload"][];
-            attachmentIds?: string[];
-            channel?: string;
-            suggestionAttribution?: components["schemas"]["JsonNode"];
-        };
-        ImageAttachment: {
-            data?: string;
-            url?: string;
-            caption?: string;
-        };
-        SseEmitter: {
-            /** Format: int64 */
-            timeout?: number | null;
-        };
         SessionCreatedResponse: {
             id?: string;
             sig?: string;
@@ -8560,6 +8276,52 @@ export interface components {
         ClaimResponse: {
             /** Format: int32 */
             claimed?: number;
+        };
+        AttachmentUpload: {
+            data?: string;
+            fileName?: string;
+            /** Format: int64 */
+            fileSize?: number;
+        };
+        CreateKnowledgeQARequest: {
+            query?: string;
+            knowledgeBaseIds?: string[];
+            knowledgeIds?: string[];
+            agentEnabled?: boolean;
+            agentId?: string;
+            /** Format: int64 */
+            agentSourceTenantId?: number;
+            webSearchEnabled?: boolean;
+            summaryModelId?: string;
+            mcpServiceIds?: string[];
+            skillNames?: string[];
+            tagIds?: string[];
+            mentionedItems?: components["schemas"]["MentionedItemRequest"][];
+            disableTitle?: boolean;
+            images?: components["schemas"]["ImageAttachment"][];
+            attachmentUploads?: components["schemas"]["AttachmentUpload"][];
+            attachmentIds?: string[];
+            channel?: string;
+            suggestionAttribution?: components["schemas"]["JsonNode"];
+        };
+        ImageAttachment: {
+            data?: string;
+            url?: string;
+            caption?: string;
+        };
+        MentionedItemRequest: {
+            id?: string;
+            name?: string;
+            type?: string;
+            kbType?: string;
+            kbId?: string;
+            kbName?: string;
+            serviceId?: string;
+            skillName?: string;
+        };
+        SseEmitter: {
+            /** Format: int64 */
+            timeout?: number | null;
         };
         EmbedExchangeRequest: {
             customerToken?: string;
@@ -8682,12 +8444,53 @@ export interface components {
             knowledgeIds?: string[];
             tagIds?: string[];
         };
+        SearchResult: {
+            id?: string;
+            content?: string;
+            knowledgeId?: string;
+            /** Format: int32 */
+            chunkIndex?: number;
+            knowledgeTitle?: string;
+            /** Format: int32 */
+            startAt?: number;
+            /** Format: int32 */
+            endAt?: number;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: double */
+            score?: number;
+            /** Format: int32 */
+            matchType?: number;
+            subChunkId?: string[];
+            metadata?: {
+                [key: string]: string;
+            };
+            chunkType?: string;
+            parentChunkId?: string;
+            imageInfo?: string;
+            knowledgeFilename?: string;
+            knowledgeSource?: string;
+            knowledgeChannel?: string;
+            chunkMetadata?: unknown;
+            matchedContent?: string;
+            knowledgeDescription?: string;
+            knowledgeCustomMetadata?: string;
+            knowledgeBaseId?: string;
+            /** Format: int32 */
+            contentRevision?: number;
+            contentRewritten?: boolean;
+        };
         ImChannelQrcodeRequest: {
             qrcode?: string;
         };
+        WechatCredentials: {
+            botToken?: string;
+            ilinkBotId?: string;
+            ilinkUserId?: string;
+        };
         WechatQrcodeStatusResponse: {
             status?: string;
-            credentials?: unknown;
+            credentials?: components["schemas"]["WechatCredentials"];
             baseUrl?: string;
         };
         WechatQrcodeResponse: {
@@ -8903,6 +8706,246 @@ export interface components {
             description?: string;
             content?: string;
         };
+        SuggestionEventRequest: {
+            suggestionSetId?: string;
+            questionId?: string;
+            eventType?: string;
+        };
+        StopSessionRequest: {
+            messageId: string;
+        };
+        SteerMessageRequest: {
+            expectedAssistantMessageId?: string;
+            steerId?: string;
+            query?: string;
+            mentionedItems?: components["schemas"]["MentionedItem"][];
+            channel?: string;
+            delivery?: string;
+        };
+        SteerPostRespVo: {
+            assistantMessageId?: string;
+            delivery?: string;
+            status?: string;
+            steerId?: string;
+        };
+        SessionPinRespVo: {
+            pinned?: boolean;
+        };
+        EnsureSuggestionsRequest: {
+            regenerate?: boolean;
+        };
+        MessageSuggestionRespVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            sessionId?: string;
+            assistantMessageId?: string;
+            agentId?: string;
+            placement?: string;
+            configHash?: string;
+            locale?: string;
+            status?: string;
+            allowRegenerate?: boolean;
+            suppressionReason?: string;
+            questions?: components["schemas"]["SuggestionItem"][];
+            modelId?: string;
+            /** Format: int32 */
+            promptTokens?: number;
+            /** Format: int32 */
+            completionTokens?: number;
+            /** Format: int64 */
+            latencyMs?: number;
+            errorCode?: string;
+            /** Format: date-time */
+            generatedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        SuggestionItem: {
+            id?: string;
+            text?: string;
+            category?: string;
+            source?: string;
+            knowledgeBaseIds?: string[];
+        };
+        AgentStep: {
+            /** Format: int32 */
+            iteration?: number;
+            thought?: string;
+            userMessagesBefore?: string[];
+            intermediateAnswer?: boolean;
+            reasoningContent?: string;
+            toolCalls?: components["schemas"]["AgentToolCall"][];
+            /** Format: date-time */
+            timestamp?: string;
+            observations?: string[];
+        };
+        AgentToolCall: {
+            target?: components["schemas"]["ToolCallTarget"];
+            id?: string;
+            name?: string;
+            args?: {
+                [key: string]: unknown;
+            };
+            result?: components["schemas"]["ToolResult"];
+            reflection?: string;
+            /** Format: int64 */
+            duration?: number;
+            providerMetadata?: {
+                [key: string]: unknown;
+            };
+            executionName?: string;
+            executionArgs?: {
+                [key: string]: unknown;
+            };
+        };
+        GenerateTitleRequest: {
+            messages: components["schemas"]["Message"][];
+        };
+        Message: {
+            id?: string;
+            sessionId?: string;
+            requestId?: string;
+            content?: string;
+            role?: string;
+            knowledgeReferences?: components["schemas"]["SearchResult"][];
+            agentSteps?: components["schemas"]["AgentStep"][];
+            mentionedItems?: components["schemas"]["MentionedItem"][];
+            images?: components["schemas"]["MessageImage"][];
+            attachments?: components["schemas"]["MessageAttachment"][];
+            artifacts?: components["schemas"]["MessageArtifact"][];
+            completed?: boolean;
+            fallback?: boolean;
+            /** Format: int64 */
+            agentDurationMs?: number;
+            usage?: components["schemas"]["TokenUsage"];
+            channel?: string;
+            agentId?: string;
+            modelId?: string;
+            knowledgeId?: string;
+            usedMemories?: components["schemas"]["UsedMemory"][];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+        };
+        MessageArtifact: {
+            url?: string;
+            fileName?: string;
+            fileType?: string;
+            /** Format: int64 */
+            fileSize?: number;
+            sourcePath?: string;
+            /** Format: date-time */
+            modTime?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        MessageAttachment: {
+            id?: string;
+            fileName?: string;
+            fileType?: string;
+            /** Format: int64 */
+            fileSize?: number;
+            content?: string;
+            truncated?: boolean;
+            /** Format: int32 */
+            lineCount?: number;
+            contentMode?: string;
+            /** Format: int32 */
+            tokenCount?: number;
+            /** Format: int32 */
+            selectedChunks?: number;
+            /** Format: int32 */
+            totalChunks?: number;
+            urlValue?: string;
+        };
+        MessageImage: {
+            url?: string;
+            caption?: string;
+        };
+        TokenUsage: {
+            /** Format: int32 */
+            promptTokens?: number;
+            /** Format: int32 */
+            completionTokens?: number;
+            /** Format: int32 */
+            totalTokens?: number;
+            /** Format: int32 */
+            cachedTokens?: number;
+            /** Format: int32 */
+            cacheReadTokens?: number;
+            /** Format: int32 */
+            cacheWriteTokens?: number;
+            /** Format: int32 */
+            cacheMissTokens?: number;
+            cacheReported?: boolean;
+            /** @enum {string} */
+            cacheStatus?: "UNSUPPORTED" | "UNREPORTED" | "MISS" | "HIT";
+        };
+        ToolCallTarget: {
+            name?: string;
+            args?: {
+                [key: string]: unknown;
+            };
+            serviceName?: string;
+            toolName?: string;
+        };
+        ToolResult: {
+            outputFiles?: string[];
+            success?: boolean;
+            output?: string;
+            data?: {
+                [key: string]: unknown;
+            };
+            error?: string;
+            images?: string[];
+        };
+        UsedMemory: {
+            id?: string;
+            kind?: string;
+            content?: string;
+        };
+        GenerateTitleRespVo: {
+            title?: string;
+        };
+        TemporaryDocumentRespVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            sessionId?: string;
+            fileName?: string;
+            fileType?: string;
+            mimeType?: string;
+            /** Format: int64 */
+            fileSize?: number;
+            status?: string;
+            imageRefs?: string;
+            metadata?: string;
+            /** Format: int32 */
+            tokenCount?: number;
+            /** Format: int32 */
+            chunkCount?: number;
+            errorMessage?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            readyAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        CreateSessionRequest: {
+            title?: string;
+            description?: string;
+        };
         ModelDebugRespVo: {
             ok?: boolean;
             /** Format: int64 */
@@ -8942,6 +8985,30 @@ export interface components {
             source: string;
             description?: string;
             parameters: components["schemas"]["ModelParametersRequest"];
+        };
+        SearchMessagesRequest: {
+            query: string;
+            mode?: string;
+            /** Format: int32 */
+            limit?: number;
+            sessionIds?: string[];
+        };
+        MessageSearchGroupItemVo: {
+            requestId?: string;
+            sessionId?: string;
+            sessionTitle?: string;
+            queryContent?: string;
+            answerContent?: string;
+            /** Format: double */
+            score?: number;
+            matchType?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        MessageSearchRespVo: {
+            items?: components["schemas"]["MessageSearchGroupItemVo"][];
+            /** Format: int32 */
+            total?: number;
         };
         CreateMemoryItemRequest: {
             kind?: string;
@@ -9095,6 +9162,14 @@ export interface components {
             /** Format: int64 */
             deletedCount?: number;
             taskId?: string;
+        };
+        SearchKnowledgeRequest: {
+            query?: string;
+            knowledgeBaseId?: string;
+            knowledgeBaseIds?: string[];
+            knowledgeIds?: string[];
+            tagIds?: string[];
+            mentionedItems?: components["schemas"]["MentionedItemRequest"][];
         };
         CreateTagRequest: {
             name: string;
@@ -9431,52 +9506,35 @@ export interface components {
             serviceId?: string;
             decision?: string;
         };
-        SessionListItemVo: {
+        ViewerResponse: {
+            customerId?: string;
+            displayName?: string;
+            avatar?: string;
+        };
+        SuggestedQuestion: {
+            question?: string;
+            source?: string;
+            knowledgeBaseId?: string;
+        };
+        SuggestedQuestionsResponse: {
+            questions?: components["schemas"]["SuggestedQuestion"][];
+        };
+        SessionItem: {
             id?: string;
             title?: string;
-            description?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            userId?: string;
-            pinned?: boolean;
-            /** Format: date-time */
-            pinnedAt?: string;
-            lastRequestState?: components["schemas"]["SessionLastRequestState"];
-            /** Format: date-time */
-            createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-            imPlatform?: string;
-            imChatId?: string;
-            imThreadId?: string;
-            imUserId?: string;
-            imAgentId?: string;
-            imChannelId?: string;
+            sig?: string;
         };
-        SessionListRespVo: {
-            items?: components["schemas"]["SessionListItemVo"][];
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            pageSize?: number;
-            /** Format: int64 */
-            total?: number;
+        SessionsResponse: {
+            sessions?: components["schemas"]["SessionItem"][];
         };
-        ArtifactRespVo: {
-            /** Format: int32 */
-            index?: number;
-            handle?: string;
-            fileName?: string;
-            fileType?: string;
-            /** Format: int64 */
-            fileSize?: number;
-            sourcePath?: string;
+        AuthorizationStatus: {
+            authorized?: boolean;
+            state?: string;
+            refreshAvailable?: boolean;
             /** Format: date-time */
-            modTime?: string;
-            /** Format: date-time */
-            createdAt?: string;
+            expiresAt?: string;
         };
         MessageExecutionContext: {
             agentConfigHash?: string;
@@ -9533,32 +9591,31 @@ export interface components {
             suggestionSetId?: string;
             questionId?: string;
         };
-        ChatHistoryKbStatsRespVo: {
-            enabled?: boolean;
-            embeddingModelId?: string;
-            knowledgeBaseId?: string;
-            knowledgeBaseName?: string;
-            /** Format: int64 */
-            indexedMessageCount?: number;
-            hasIndexedMessages?: boolean;
-        };
-        ViewerResponse: {
-            customerId?: string;
-            displayName?: string;
-            avatar?: string;
-        };
-        SuggestedQuestionsResponse: {
-            questions?: unknown[];
-        };
-        SessionItem: {
-            id?: string;
-            title?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            sig?: string;
-        };
-        SessionsResponse: {
-            sessions?: components["schemas"]["SessionItem"][];
+        EmbedPublicConfig: {
+            channelId?: string;
+            name?: string;
+            displayTitle?: string;
+            knowledgeBaseIds?: string[];
+            agentId?: string;
+            agentName?: string;
+            agentAvatar?: string;
+            welcomeMessage?: string;
+            primaryColor?: string;
+            pageTitle?: string;
+            headerTitleMode?: string;
+            authMode?: string;
+            showSuggestedQuestions?: boolean;
+            showThinking?: boolean;
+            allowedOrigins?: string[];
+            widgetPosition?: string;
+            allowWebSearch?: boolean;
+            allowFileUpload?: boolean;
+            agentWebSearchEnabled?: boolean;
+            agentImageUploadEnabled?: boolean;
+            agentStarterQuestionsEnabled?: boolean;
+            agentFollowUpQuestionsEnabled?: boolean;
+            defaultLocale?: string;
+            launcherIcon?: string;
         };
         ChunkRowView: {
             id?: string;
@@ -9952,6 +10009,63 @@ export interface components {
             path?: string;
             content?: string;
         };
+        SteerListRespVo: {
+            assistantMessageId?: string;
+            items?: components["schemas"]["SteerQueueItemVo"][];
+        };
+        SteerQueueItemVo: {
+            steerId?: string;
+            content?: string;
+            delivery?: string;
+            mentionedItems?: components["schemas"]["MentionedItem"][];
+        };
+        ArtifactRespVo: {
+            /** Format: int32 */
+            index?: number;
+            handle?: string;
+            fileName?: string;
+            fileType?: string;
+            /** Format: int64 */
+            fileSize?: number;
+            sourcePath?: string;
+            /** Format: date-time */
+            modTime?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        SessionListItemVo: {
+            id?: string;
+            title?: string;
+            description?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            userId?: string;
+            pinned?: boolean;
+            /** Format: date-time */
+            pinnedAt?: string;
+            lastRequestState?: components["schemas"]["SessionLastRequestState"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+            imPlatform?: string;
+            imChatId?: string;
+            imThreadId?: string;
+            imUserId?: string;
+            imAgentId?: string;
+            imChannelId?: string;
+        };
+        SessionListRespVo: {
+            items?: components["schemas"]["SessionListItemVo"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int64 */
+            total?: number;
+        };
         ModelProviderRespVo: {
             value?: string;
             label?: string;
@@ -9986,6 +10100,15 @@ export interface components {
             message?: string;
             startTime?: string;
             endTime?: string;
+        };
+        ChatHistoryKbStatsRespVo: {
+            enabled?: boolean;
+            embeddingModelId?: string;
+            knowledgeBaseId?: string;
+            knowledgeBaseName?: string;
+            /** Format: int64 */
+            indexedMessageCount?: number;
+            hasIndexedMessages?: boolean;
         };
         MemoryListRespVoMemoryTopicRespVo: {
             items?: components["schemas"]["MemoryTopicRespVo"][];
@@ -10278,6 +10401,24 @@ export interface components {
             /** Format: int64 */
             updatedAt?: number;
         };
+        ImChannelOverviewRespVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            agentId?: string;
+            agentName?: string;
+            platform?: string;
+            name?: string;
+            enabled?: boolean;
+            mode?: string;
+            outputMode?: string;
+            sessionMode?: string;
+            botIdentity?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         FaqFailedEntryVo: {
             /** Format: int32 */
             index?: number;
@@ -10448,12 +10589,17 @@ export interface components {
             agents?: components["schemas"]["AgentViewRespVo"][];
             disabledOwnAgentIds?: string[];
         };
+        SessionDeletedResponse: {
+            deleted?: boolean;
+        };
+        SteerDeleteRespVo: {
+            removed?: boolean;
+            status?: string;
+            steerId?: string;
+        };
         BatchDeleteSessionsRequest: {
             ids?: string[];
             deleteAll?: boolean;
-        };
-        SessionDeletedResponse: {
-            deleted?: boolean;
         };
         DeleteTagRequest: {
             excludeIds?: number[];
@@ -10556,76 +10702,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    getSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SessionView"];
-                };
-            };
-        };
-    };
-    updateSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSessionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SessionView"];
-                };
-            };
-        };
-    };
-    deleteSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
             };
         };
     };
@@ -11640,6 +11716,76 @@ export interface operations {
             query?: {
                 force?: boolean;
             };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    updateSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    deleteSession: {
+        parameters: {
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -13921,413 +14067,6 @@ export interface operations {
             };
         };
     };
-    getSessionsByTenant: {
-        parameters: {
-            query?: {
-                page?: string;
-                pageSize?: string;
-                keyword?: string;
-                source?: string;
-                agentId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SessionListRespVo"];
-                };
-            };
-        };
-    };
-    createSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateSessionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SessionView"];
-                };
-            };
-        };
-    };
-    recordEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["SuggestionEventRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    stopSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["StopSessionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    listSteerMessages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    steerMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["SteerMessageRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    promoteSteerMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                steerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    pinSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SessionPinRespVo"];
-                };
-            };
-        };
-    };
-    get_6: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MessageSuggestionRespVo"];
-                };
-            };
-        };
-    };
-    ensure: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["EnsureSuggestionsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MessageSuggestionRespVo"];
-                };
-            };
-        };
-    };
-    generateTitle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerateTitleRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["GenerateTitleRespVo"];
-                };
-            };
-        };
-    };
-    list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TemporaryDocumentRespVo"][];
-                };
-            };
-        };
-    };
-    upload: {
-        parameters: {
-            query?: {
-                agentId?: string;
-                parserEngine?: string;
-            };
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
-                };
-            };
-        };
-    };
-    searchMessages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SearchMessagesRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MessageSearchRespVo"];
-                };
-            };
-        };
-    };
-    searchKnowledge: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["SearchKnowledgeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SearchResult"][];
-                };
-            };
-        };
-    };
-    knowledgeQA: {
-        parameters: {
-            query?: {
-                resource_urls?: string;
-            };
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SseEmitter"];
-                };
-            };
-        };
-    };
     listSessions: {
         parameters: {
             query?: never;
@@ -14350,7 +14089,7 @@ export interface operations {
             };
         };
     };
-    createSession_1: {
+    createSession: {
         parameters: {
             query?: never;
             header?: never;
@@ -14639,7 +14378,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["JsonNode"];
+                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
             };
         };
         responses: {
@@ -14681,34 +14420,6 @@ export interface operations {
         };
     };
     agentChat: {
-        parameters: {
-            query?: {
-                resource_urls?: string;
-            };
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["JsonNode"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SseEmitter"];
-                };
-            };
-        };
-    };
-    agentQA: {
         parameters: {
             query?: {
                 resource_urls?: string;
@@ -15801,7 +15512,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list: {
         parameters: {
             query?: never;
             header?: never;
@@ -16195,7 +15906,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -16239,7 +15950,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -16323,6 +16034,381 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SkillSummary"];
+                };
+            };
+        };
+    };
+    recordEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SuggestionEventRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    stopSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["StopSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    listSteerMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SteerListRespVo"];
+                };
+            };
+        };
+    };
+    steerMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SteerMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SteerPostRespVo"];
+                };
+            };
+        };
+    };
+    promoteSteerMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                steerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SteerPostRespVo"];
+                };
+            };
+        };
+    };
+    pinSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionPinRespVo"];
+                };
+            };
+        };
+    };
+    get_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageSuggestionRespVo"];
+                };
+            };
+        };
+    };
+    ensure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EnsureSuggestionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageSuggestionRespVo"];
+                };
+            };
+        };
+    };
+    generateTitle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateTitleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GenerateTitleRespVo"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemporaryDocumentRespVo"][];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: {
+                agentId?: string;
+                parserEngine?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
+                };
+            };
+        };
+    };
+    getSessionsByTenant: {
+        parameters: {
+            query?: {
+                page?: string;
+                pageSize?: string;
+                keyword?: string;
+                source?: string;
+                agentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionListRespVo"];
+                };
+            };
+        };
+    };
+    createSession_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    getSessionsByTenant_1: {
+        parameters: {
+            query?: {
+                page?: string;
+                pageSize?: string;
+                keyword?: string;
+                source?: string;
+                agentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionListRespVo"];
+                };
+            };
+        };
+    };
+    createSession_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionView"];
                 };
             };
         };
@@ -16573,6 +16659,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ModelDetailRespVo"];
+                };
+            };
+        };
+    };
+    searchMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchMessagesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageSearchRespVo"];
                 };
             };
         };
@@ -17727,6 +17837,86 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BatchTaskRespVo"];
+                };
+            };
+        };
+    };
+    searchKnowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SearchKnowledgeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchResult"][];
+                };
+            };
+        };
+    };
+    knowledgeQA: {
+        parameters: {
+            query?: {
+                resource_urls?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    knowledgeQA_1: {
+        parameters: {
+            query?: {
+                resource_urls?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SseEmitter"];
                 };
             };
         };
@@ -19730,6 +19920,62 @@ export interface operations {
             };
         };
     };
+    agentQA: {
+        parameters: {
+            query?: {
+                resource_urls?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    agentQA_1: {
+        parameters: {
+            query?: {
+                resource_urls?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
     files: {
         parameters: {
             query?: never;
@@ -19749,6 +19995,42 @@ export interface operations {
         };
     };
     filesHead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    presignedPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    presignedPreviewHead: {
         parameters: {
             query?: never;
             header?: never;
@@ -19795,42 +20077,6 @@ export interface operations {
                 id: string;
                 messageId: string;
             };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    presignedPreview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    presignedPreviewHead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -19946,347 +20192,6 @@ export interface operations {
             };
         };
     };
-    listSteerMessages_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    get_7: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MessageSuggestionRespVo"];
-                };
-            };
-        };
-    };
-    listMessageArtifacts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ArtifactRespVo"][];
-                };
-            };
-        };
-    };
-    downloadMessageArtifact: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                messageId: string;
-                index: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    preview_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    preview_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    get_8: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
-                };
-            };
-        };
-    };
-    delete_10: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    get_9: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
-                };
-            };
-        };
-    };
-    delete_11: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    list_6: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TemporaryDocumentRespVo"][];
-                };
-            };
-        };
-    };
-    listSessionArtifacts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ArtifactRespVo"][];
-                };
-            };
-        };
-    };
-    continueStream: {
-        parameters: {
-            query?: {
-                messageId?: string;
-                resource_urls?: string;
-            };
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SseEmitter"];
-                };
-            };
-        };
-    };
-    loadMessages: {
-        parameters: {
-            query?: {
-                limit?: string;
-                beforeTime?: string;
-                resourceUrls?: string;
-            };
-            header?: never;
-            path: {
-                sessionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MessageView"][];
-                };
-            };
-        };
-    };
-    getChatHistoryKbStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ChatHistoryKbStatsRespVo"];
-                };
-            };
-        };
-    };
     viewer: {
         parameters: {
             query?: never;
@@ -20351,7 +20256,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["AuthorizationStatus"];
                 };
             };
         };
@@ -20417,7 +20322,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["EmbedPublicConfig"];
                 };
             };
         };
@@ -21122,6 +21027,343 @@ export interface operations {
             };
         };
     };
+    listSteerMessages_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SteerListRespVo"];
+                };
+            };
+        };
+    };
+    get_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageSuggestionRespVo"];
+                };
+            };
+        };
+    };
+    listMessageArtifacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ArtifactRespVo"][];
+                };
+            };
+        };
+    };
+    downloadMessageArtifact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+                index: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    preview_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    preview_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_8: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
+                };
+            };
+        };
+    };
+    delete_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    get_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
+                };
+            };
+        };
+    };
+    delete_11: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    list_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemporaryDocumentRespVo"][];
+                };
+            };
+        };
+    };
+    listSessionArtifacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ArtifactRespVo"][];
+                };
+            };
+        };
+    };
+    getSession_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    deleteSession_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    continueStream: {
+        parameters: {
+            query?: {
+                messageId?: string;
+                resource_urls?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
     listModelProviders: {
         parameters: {
             query?: {
@@ -21326,6 +21568,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OllamaTaskResponse"];
+                };
+            };
+        };
+    };
+    loadMessages: {
+        parameters: {
+            query?: {
+                limit?: string;
+                beforeTime?: string;
+                resourceUrls?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    getChatHistoryKbStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChatHistoryKbStatsRespVo"];
                 };
             };
         };
@@ -21653,7 +21941,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["AuthorizationStatus"];
                 };
             };
         };
@@ -21677,7 +21965,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["AuthorizationStatus"];
                 };
             };
         };
@@ -22406,9 +22694,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    }[];
+                    "*/*": components["schemas"]["ImChannelOverviewRespVo"][];
                 };
             };
         };
@@ -22428,9 +22714,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    }[];
+                    "*/*": components["schemas"]["ImChannelOverviewRespVo"][];
                 };
             };
         };
@@ -23081,148 +23365,7 @@ export interface operations {
             };
         };
     };
-    deleteSteerMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                steerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    deleteSteerMessage_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                steerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    unpinSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SessionPinRespVo"];
-                };
-            };
-        };
-    };
-    clearSessionMessages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    batchDeleteSessions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BatchDeleteSessionsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    deleteMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    deleteSession_1: {
+    deleteSession_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -23425,6 +23568,120 @@ export interface operations {
             };
         };
     };
+    deleteSteerMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                steerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SteerDeleteRespVo"];
+                };
+            };
+        };
+    };
+    deleteSteerMessage_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                steerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SteerDeleteRespVo"];
+                };
+            };
+        };
+    };
+    unpinSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SessionPinRespVo"];
+                };
+            };
+        };
+    };
+    clearSessionMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    batchDeleteSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchDeleteSessionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     deleteField_2: {
         parameters: {
             query?: never;
@@ -23455,6 +23712,29 @@ export interface operations {
             path: {
                 id: string;
                 field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    deleteMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                id: string;
             };
             cookie?: never;
         };

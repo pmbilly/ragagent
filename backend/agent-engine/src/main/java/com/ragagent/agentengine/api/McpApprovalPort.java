@@ -1,6 +1,7 @@
 package com.ragagent.agentengine.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.time.OffsetDateTime;
 
 /**
  * MCP OAuth 授权与工具审批解析的操作面（L1）：embed 渠道把访客 UI 的动作转给这两个操作族。
@@ -40,7 +41,12 @@ public interface McpApprovalPort {
     AuthorizationUrl authorizeUrl(String serviceId, AuthorizeCommand command);
 
     /** OAuth 授权状态；{@code attemptId} 可为 null/空。 */
-    Object authorizationStatus(String serviceId, String attemptId);
+    AuthorizationStatus authorizationStatus(String serviceId, String attemptId);
+
+    /** 授权状态视图：四个键恒输出；尝试态查询的 {@code refreshAvailable=false}、{@code expiresAt=null}。 */
+    record AuthorizationStatus(boolean authorized, String state, boolean refreshAvailable,
+            OffsetDateTime expiresAt) {
+    }
 
     /** 解析一个待决的 MCP OAuth 授权（用户在 UI 上选同意/拒绝）。 */
     void resolveAuthorization(String pendingId, ResolveCommand command);

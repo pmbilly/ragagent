@@ -10,6 +10,10 @@ import com.ragagent.modelruntime.stream.LiveRun;
 import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
 import com.ragagent.session.api.SessionCode;
+import com.ragagent.session.controller.vo.SteerDeleteRespVo;
+import com.ragagent.session.controller.vo.SteerListRespVo;
+import com.ragagent.session.controller.vo.SteerPostRespVo;
+import com.ragagent.session.controller.vo.SteerQueueItemVo;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.dto.SteerMessageRequest;
@@ -67,8 +71,8 @@ public class SteerController {
         this.streamManager = streamManager;
     }
 
-    @PostMapping("/api/v1/sessions/{sessionId}/steer")
-    public ResponseEntity<Map<String, Object>> steerMessage(
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/steer")
+    public ResponseEntity<SteerPostRespVo> steerMessage(
             @PathVariable("sessionId") String sessionId,
             @RequestBody(required = false) SteerMessageRequest req) {
         String sid = LogSanitizer.sanitize(sessionId);
@@ -112,7 +116,8 @@ public class SteerController {
                     if (!delivered.getContent().equals(query)) {
                         throw BizException.of(SessionCode.STEER_ID_CONFLICT, 409);
                     }
-                    return ok(ordered("status", "already_injected", "steerId", steerIdIn));
+                    return ResponseEntity.ok(new SteerPostRespVo(
+                            null, null, "already_injected", steerIdIn));
                 }
             }
         }
@@ -121,7 +126,7 @@ public class SteerController {
             throw BizException.of(SessionCode.STEER_TURN_CHANGED, 409);
         }
         if (assistantId == null || assistantId.isEmpty()) {
-            return ok(ordered("status", "new_run"));
+            return ResponseEntity.ok(new SteerPostRespVo(null, null, "new_run", null));
         }
 
         List<StreamEvent> existing = steerEventsOr500(sid, assistantId, SessionCode.STEER_QUEUE_CHECK_FAILED);
@@ -137,12 +142,8 @@ public class SteerController {
                 if (!existingEvent.getContent().equals(query)) {
                     throw BizException.of(SessionCode.STEER_ID_CONFLICT, 409);
                 }
-                Map<String, Object> body = new LinkedHashMap<>();
-                body.put("assistantMessageId", assistantId);
-                body.put("delivery", deliveryOf(existingEvent));
-                body.put("status", "queued");
-                body.put("steerId", steerId);
-                return ResponseEntity.ok(body);
+                return ResponseEntity.ok(new SteerPostRespVo(assistantId,
+                        deliveryOf(existingEvent), "queued", steerId));
             }
         }
         int pending = selectBacklog(existing, null).size();
@@ -161,18 +162,14 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
 
         RebindResult rebind = rebindIfLiveRunMoved(sid, assistantId, evt);
         if ("new_run".equals(rebind.status())) {
-            return ok(ordered("status", "new_run"));
+            return ResponseEntity.ok(new SteerPostRespVo(null, null, "new_run", null));
         }
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("assistantMessageId", rebind.queuedOn());
-        body.put("delivery", delivery);
-        body.put("status", "queued");
-        body.put("steerId", steerId);
-        return ResponseEntity.ok(body);
+        return ResponseEntity.ok(new SteerPostRespVo(
+                rebind.queuedOn(), delivery, "queued", steerId));
     }
 
-    @PostMapping("/api/v1/sessions/{sessionId}/steer/{steerId}/inject")
-    public ResponseEntity<Map<String, Object>> promoteSteerMessage(
+    @PostMapping("/api/admin/v1/sessions/{sessionId}/steer/{steerId}/inject")
+    public ResponseEntity<SteerPostRespVo> promoteSteerMessage(
             @PathVariable("sessionId") String sessionId,
             @PathVariable("steerId") String steerId) {
         String sid = LogSanitizer.sanitize(sessionId);
@@ -188,12 +185,13 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
         }
         String assistantId = resolveLiveAgentRunOr503(sid);
         if (assistantId == null || assistantId.isEmpty()) {
-            return ok(ordered("status", "new_run"));
+            return ResponseEntity.ok(new SteerPostRespVo(null, null, "new_run", null));
         }
         List<StreamEvent> events = steerEventsOr500(sid, assistantId, SessionCode.STEER_UPDATE_FAILED);
         for (StreamEvent evt : events) {
             if (evt.getId().equals(steerId) && isConsumed(evt)) {
-                return ok(ordered("status", "already_injected", "steerId", steerId));
+                return ResponseEntity.ok(new SteerPostRespVo(
+                        null, null, "already_injected", steerId));
             }
         }
         boolean updated;
@@ -207,16 +205,12 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
         if (!updated) {
             throw BizException.of(SessionCode.STEER_QUEUED_NOT_FOUND, 404);
         }
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("assistantMessageId", assistantId);
-        body.put("delivery", DELIVERY_INJECT);
-        body.put("status", "queued");
-        body.put("steerId", steerId);
-        return ResponseEntity.ok(body);
+        return ResponseEntity.ok(new SteerPostRespVo(
+                assistantId, DELIVERY_INJECT, "queued", steerId));
     }
 
-    @GetMapping({"/api/v1/sessions/{id}/steer", "/api/v1/sessions/{sessionId}/steer"})
-    public ResponseEntity<Map<String, Object>> listSteerMessages(
+    @GetMapping({"/api/admin/v1/sessions/{id}/steer", "/api/admin/v1/sessions/{sessionId}/steer"})
+    public ResponseEntity<SteerListRespVo> listSteerMessages(
             @PathVariable(value = "id", required = false) String id,
             @PathVariable(value = "sessionId", required = false) String sessionIdFallback) {
         String sid = LogSanitizer.sanitize(id != null && !id.isEmpty() ? id : sessionIdFallback);
@@ -232,20 +226,15 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
         }
         String assistantId = resolveLiveAgentRunOr503(sid);
         if (assistantId == null || assistantId.isEmpty()) {
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("items", List.of());
-            return ResponseEntity.ok(body);
+            return ResponseEntity.ok(new SteerListRespVo(null, List.of()));
         }
         List<StreamEvent> events = steerEventsOr500(sid, assistantId, SessionCode.STEER_QUEUE_LOAD_FAILED);
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("assistantMessageId", assistantId);
-        body.put("items", pendingQueueItems(events, null));
-        return ResponseEntity.ok(body);
+        return ResponseEntity.ok(new SteerListRespVo(assistantId, pendingQueueItems(events, null)));
     }
 
-    @DeleteMapping({"/api/v1/sessions/{id}/steer/{steerId}",
-            "/api/v1/sessions/{sessionId}/steer/{steerId}"})
-    public ResponseEntity<Map<String, Object>> deleteSteerMessage(
+    @DeleteMapping({"/api/admin/v1/sessions/{id}/steer/{steerId}",
+            "/api/admin/v1/sessions/{sessionId}/steer/{steerId}"})
+    public ResponseEntity<SteerDeleteRespVo> deleteSteerMessage(
             @PathVariable(value = "id", required = false) String id,
             @PathVariable(value = "sessionId", required = false) String sessionIdFallback,
             @PathVariable("steerId") String steerId) {
@@ -262,16 +251,13 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
         }
         String assistantId = resolveLiveAgentRunOr503(sid);
         if (assistantId == null || assistantId.isEmpty()) {
-            return ok(ordered("status", "gone"));
+            return ResponseEntity.ok(new SteerDeleteRespVo(null, "gone", null));
         }
         List<StreamEvent> events = steerEventsOr500(sid, assistantId, SessionCode.STEER_DELETE_FAILED);
         for (StreamEvent evt : events) {
             if (evt.getId().equals(steerId) && isConsumed(evt)) {
-                Map<String, Object> body = new LinkedHashMap<>();
-                body.put("removed", false);
-                body.put("status", "already_injected");
-                body.put("steerId", steerId);
-                return ResponseEntity.ok(body);
+                return ResponseEntity.ok(new SteerDeleteRespVo(
+                        false, "already_injected", steerId));
             }
         }
         boolean removed;
@@ -281,11 +267,7 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
             log.error("steer delete failed: session={} steer={}", sid, steerId, e);
             throw BizException.of(SessionCode.STEER_DELETE_FAILED, 500);
         }
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("removed", removed);
-        body.put("status", "deleted");
-        body.put("steerId", steerId);
-        return ResponseEntity.ok(body);
+        return ResponseEntity.ok(new SteerDeleteRespVo(removed, "deleted", steerId));
     }
 
     // ── 内部辅助 ──────────────────────────────
@@ -374,21 +356,12 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
         return evt;
     }
 
-    /** 提及项 → 事件 data 的原始 map 形态。 */
-    static List<Object> mentionedItemsToRaw(List<MentionedItem> items) {
-        List<Object> out = new ArrayList<>();
+    /** 提及项 → 事件 data 的冻结载荷形态（8 键恒输出）。 */
+    static List<MentionedItem.RawPayload> mentionedItemsToRaw(List<MentionedItem> items) {
+        List<MentionedItem.RawPayload> out = new ArrayList<>();
         if (items != null) {
             for (MentionedItem item : items) {
-                Map<String, Object> raw = new LinkedHashMap<>();
-                raw.put("id", item.getId());
-                raw.put("name", item.getName());
-                raw.put("type", item.getType());
-                raw.put("kbType", item.getKbType());
-                raw.put("kbId", item.getKbId());
-                raw.put("kbName", item.getKbName());
-                raw.put("serviceId", item.getServiceId());
-                raw.put("skillName", item.getSkillName());
-                out.add(raw);
+                out.add(MentionedItem.RawPayload.of(item));
             }
         }
         return out;
@@ -434,19 +407,13 @@ throw BizException.of(SessionCode.STEER_DELIVERY_INVALID, 400, raw == null ? "" 
     }
 
     /** 队列项视图：事件 data 与响应体都是 camelCase 键（队列项视图字段＝线协议字段）。 */
-    static List<Map<String, Object>> pendingQueueItems(List<StreamEvent> events,
+    static List<SteerQueueItemVo> pendingQueueItems(List<StreamEvent> events,
             Set<String> injectedIds) {
-        List<Map<String, Object>> out = new ArrayList<>();
+        List<SteerQueueItemVo> out = new ArrayList<>();
         for (StreamEvent evt : selectBacklog(events, injectedIds)) {
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("steerId", evt.getId());
-            item.put("content", evt.getContent());
-            item.put("delivery", deliveryOf(evt));
             Object mentions = evt.getData() == null ? null : evt.getData().get("mentionedItems");
-            if (mentions != null) {
-                item.put("mentionedItems", MentionedItem.fromRawList(mentions));
-            }
-            out.add(item);
+            out.add(new SteerQueueItemVo(evt.getId(), evt.getContent(), deliveryOf(evt),
+                    mentions == null ? null : MentionedItem.fromRawList(mentions)));
         }
         return out;
     }
@@ -467,27 +434,5 @@ throw BizException.of(SessionCode.STEER_DELIVERY_INVALID, 400, raw == null ? "" 
         }
         log.warn("unhandled exception mapped to internal error", e);
         return BizException.of(SessionCode.INTERNAL_ERROR, 500);
-    }
-
-    /** 直接返回已拼好的载荷（原信封的 success 标记已按契约去除）。 */
-    private static ResponseEntity<Map<String, Object>> ok(Map<String, Object> body) {
-        return ResponseEntity.ok(body);
-    }
-
-    private static Map<String, Object> ordered(String k1, Object v1) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put(k1, v1);
-        return body;
-    }
-
-    private static Map<String, Object> ordered(String k1, Object v1, String k2, Object v2) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        if (k1 != null) {
-            body.put(k1, v1);
-        }
-        if (k2 != null) {
-            body.put(k2, v2);
-        }
-        return body;
     }
 }

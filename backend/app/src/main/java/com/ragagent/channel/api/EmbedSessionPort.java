@@ -1,5 +1,6 @@
 package com.ragagent.channel.api;
 
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.framework.web.SseSink;
 import java.io.IOException;
 import java.util.List;
@@ -20,14 +21,16 @@ public interface EmbedSessionPort {
 
     /** 知识问答通道（SSE 帧经 sink 写出）。 */
     /** 载荷校验（请求线程同步调用；校验错误以 BizException 落普通 JSON，不进流）。 */
-    default void validateChat(String patchedBody) {
+    default void validateChat(CreateKnowledgeQARequest request) {
     }
 
-    void knowledgeQa(String sessionId, String rawBody, String resourceUrls, SseSink sink)
+    void knowledgeQa(String sessionId, CreateKnowledgeQARequest request, String resourceUrls,
+            SseSink sink)
             throws IOException;
 
     /** agent 问答通道（agent 模式判定在实现内）。 */
-    void agentQa(String sessionId, String rawBody, String resourceUrls, SseSink sink)
+    void agentQa(String sessionId, CreateKnowledgeQARequest request, String resourceUrls,
+            SseSink sink)
             throws IOException;
 
     /** 会话消息列表（含资源 URL 重写）。 */

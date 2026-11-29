@@ -14,7 +14,7 @@
     },
     "backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java::placeholders/0": {
       "endpoint": true,
-      "route": "GET /api/v1/agents/placeholders",
+      "route": "GET /api/admin/v1/agents/placeholders | GET /api/open/v1/agents/placeholders",
       "requestBody": null,
       "returnType": "ResponseEntity<ObjectNode>",
       "kinds": [
@@ -25,7 +25,7 @@
     },
     "backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java::suggestedQuestions/6": {
       "endpoint": true,
-      "route": "GET /api/v1/agents/{id}/suggested-questions",
+      "route": "GET /api/admin/v1/agents/{id}/suggested-questions | GET /api/open/v1/agents/{id}/suggested-questions",
       "requestBody": null,
       "returnType": "ResponseEntity<ArrayNode>",
       "kinds": [
@@ -37,7 +37,7 @@
     },
     "backend/app/src/main/java/com/ragagent/agentmanagement/controller/AgentController.java::typePresets/1": {
       "endpoint": true,
-      "route": "GET /api/v1/agents/type-presets",
+      "route": "GET /api/admin/v1/agents/type-presets | GET /api/open/v1/agents/type-presets",
       "requestBody": null,
       "returnType": "ResponseEntity<ArrayNode>",
       "kinds": [
@@ -68,6 +68,29 @@
       "maps": 0,
       "wp": "WP3"
     },
+    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::getTenantConfig/2": {
+      "endpoint": true,
+      "route": "GET /api/admin/v1/tenants/kv/{key}",
+      "requestBody": null,
+      "returnType": "Object",
+      "kinds": [
+        "bareObjectReturn"
+      ],
+      "maps": 0,
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::updateTenantConfig/2": {
+      "endpoint": true,
+      "route": "PUT /api/admin/v1/tenants/kv/{key}",
+      "requestBody": "JsonNode",
+      "returnType": "Object",
+      "kinds": [
+        "bareObjectReturn",
+        "dynamicRequestBody"
+      ],
+      "maps": 0,
+      "wp": "WP3"
+    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java::bindJson/1": {
       "endpoint": false,
       "route": null,
@@ -89,73 +112,54 @@
       "maps": 2,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedChannelPublicController.java::config/1": {
+    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::getConfig/1": {
       "endpoint": true,
-      "route": "GET /api/v1/embed/{channelId}/config",
+      "route": "GET /api/admin/v1/initialization/config/{kbId}",
       "requestBody": null,
-      "returnType": "ResponseEntity<ObjectNode>",
-      "kinds": [
-        "treeReturn"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::agentChat/4": {
-      "endpoint": true,
-      "route": "POST /api/v1/embed/{channelId}/agent-chat/{sessionId}",
-      "requestBody": "JsonNode",
-      "returnType": "SseEmitter",
-      "kinds": [
-        "dynamicRequestBody"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::knowledgeChat/4": {
-      "endpoint": true,
-      "route": "POST /api/v1/embed/{channelId}/knowledge-chat/{sessionId}",
-      "requestBody": "JsonNode",
-      "returnType": "SseEmitter",
-      "kinds": [
-        "dynamicRequestBody"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/EmbedInteractionController.java::mcpStatus/2": {
-      "endpoint": true,
-      "route": "GET /api/v1/embed/{channelId}/sessions/{sessionId}/mcp-services/{svcId}/oauth/status",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::listAll/0": {
-      "endpoint": true,
-      "route": "GET /api/v1/im-channels",
-      "requestBody": null,
-      "returnType": "ResponseEntity<List<Map<String,Object>>>",
+      "returnType": "ResponseEntity<Map<String,Object>>",
       "kinds": [
         "fixedMapReturn"
       ],
-      "maps": 5,
-      "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/controller/ImChannelController.java::wechatQrcodeStatus/1": {
-      "endpoint": true,
-      "route": "POST /api/v1/wechat/qrcode/status",
-      "requestBody": "ImChannelQrcodeRequest",
-      "returnType": "ResponseEntity<WechatQrcodeStatusResponse>",
-      "kinds": [],
       "maps": 1,
-      "wp": "WP7"
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::updateConfig/2": {
+      "endpoint": true,
+      "route": "PUT /api/admin/v1/initialization/config/{kbId}",
+      "requestBody": "JsonNode",
+      "returnType": "ResponseEntity<Map<String,Object>>",
+      "kinds": [
+        "dynamicRequestBody",
+        "fixedMapReturn"
+      ],
+      "maps": 1,
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeBaseFileProxyController.java::mintSignedUrl/1": {
+      "endpoint": false,
+      "route": null,
+      "requestBody": null,
+      "returnType": "Map<String,Object>",
+      "kinds": [
+        "fixedMapReturn"
+      ],
+      "maps": 1,
+      "wp": "WP4"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeBaseFileProxyController.java::signedUrl/2": {
+      "endpoint": true,
+      "route": "GET /api/admin/v1/knowledge-bases/{id}/files/signed-url",
+      "requestBody": null,
+      "returnType": "Map<String,Object>",
+      "kinds": [
+        "fixedMapReturn"
+      ],
+      "maps": 1,
+      "wp": "WP4"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeController.java::getKnowledgeSpans/2": {
       "endpoint": true,
-      "route": "GET /api/admin/v1/knowledge-items/{id}/stages | GET /api/admin/v1/knowledge-items/{id}/spans",
+      "route": "GET /api/admin/v1/knowledge/{id}/stages | GET /api/admin/v1/knowledge/{id}/spans",
       "requestBody": null,
       "returnType": "ResponseEntity<ObjectNode>",
       "kinds": [
@@ -166,7 +170,7 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeController.java::listFolders/1": {
       "endpoint": true,
-      "route": "GET /api/admin/v1/knowledge-bases/{id}/documents/folders",
+      "route": "GET /api/admin/v1/knowledge-bases/{id}/knowledge/folders",
       "requestBody": null,
       "returnType": "ResponseEntity<JsonNode>",
       "kinds": [
@@ -177,7 +181,7 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeController.java::reparseKnowledge/2": {
       "endpoint": true,
-      "route": "POST /api/admin/v1/knowledge-items/{id}/reparse",
+      "route": "POST /api/admin/v1/knowledge/{id}/reparse",
       "requestBody": "JsonNode",
       "returnType": "ResponseEntity<KnowledgeRespVo>",
       "kinds": [
@@ -186,20 +190,9 @@
       "maps": 0,
       "wp": "WP4"
     },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpOAuthController.java::status/2": {
-      "endpoint": true,
-      "route": "GET /api/v1/mcp-services/{id}/oauth/status",
-      "requestBody": null,
-      "returnType": "ResponseEntity<?>",
-      "kinds": [
-        "wildcardReturn"
-      ],
-      "maps": 0,
-      "wp": "WP6"
-    },
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java::updateMCPService/2": {
       "endpoint": true,
-      "route": "PUT /api/v1/mcp-services/{id}",
+      "route": "PUT /api/admin/v1/mcp-services/{id}",
       "requestBody": "JsonNode",
       "returnType": "ResponseEntity<McpServiceResponse>",
       "kinds": [
@@ -210,7 +203,7 @@
     },
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java::generateMCPUsageInstructions/2": {
       "endpoint": true,
-      "route": "POST /api/v1/mcp-services/{id}/usage-instructions/generate",
+      "route": "POST /api/admin/v1/mcp-services/{id}/usage-instructions/generate",
       "requestBody": "JsonNode",
       "returnType": "ResponseEntity<Map<String,String>>",
       "kinds": [
@@ -221,7 +214,7 @@
     },
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java::getMCPMetadata/1": {
       "endpoint": true,
-      "route": "GET /api/v1/mcp-services/{id}/metadata",
+      "route": "GET /api/admin/v1/mcp-services/{id}/metadata",
       "requestBody": null,
       "returnType": "ResponseEntity<Object>",
       "kinds": [
@@ -243,7 +236,7 @@
     },
     "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceController.java::refreshMCPMetadata/1": {
       "endpoint": true,
-      "route": "POST /api/v1/mcp-services/{id}/metadata/refresh",
+      "route": "POST /api/admin/v1/mcp-services/{id}/metadata/refresh",
       "requestBody": null,
       "returnType": "ResponseEntity<Object>",
       "kinds": [
@@ -348,94 +341,6 @@
       "maps": 2,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::deleteSteerMessage/3": {
-      "endpoint": true,
-      "route": "DELETE /api/v1/sessions/{id}/steer/{steerId} | DELETE /api/v1/sessions/{sessionId}/steer/{steerId}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 3,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::listSteerMessages/2": {
-      "endpoint": true,
-      "route": "GET /api/v1/sessions/{id}/steer | GET /api/v1/sessions/{sessionId}/steer",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 3,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::mentionedItemsToRaw/1": {
-      "endpoint": false,
-      "route": null,
-      "requestBody": null,
-      "returnType": "List<Object>",
-      "kinds": [
-        "listObjectReturn"
-      ],
-      "maps": 1,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::ok/1": {
-      "endpoint": false,
-      "route": null,
-      "requestBody": null,
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 2,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::ordered/2": {
-      "endpoint": false,
-      "route": null,
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 2,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::ordered/4": {
-      "endpoint": false,
-      "route": null,
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 2,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::pendingQueueItems/2": {
-      "endpoint": false,
-      "route": null,
-      "requestBody": null,
-      "returnType": "List<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 3,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::promoteSteerMessage/2": {
-      "endpoint": true,
-      "route": "POST /api/v1/sessions/{sessionId}/steer/{steerId}/inject",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 2,
-      "wp": "WP8"
-    },
     "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::steerEvent/4": {
       "endpoint": false,
       "route": null,
@@ -444,85 +349,6 @@
       "kinds": [],
       "maps": 1,
       "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/session/controller/SteerController.java::steerMessage/2": {
-      "endpoint": true,
-      "route": "POST /api/v1/sessions/{sessionId}/steer",
-      "requestBody": "SteerMessageRequest",
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 3,
-      "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::getTenantConfig/2": {
-      "endpoint": true,
-      "route": "GET /api/admin/v1/tenants/kv/{key}",
-      "requestBody": null,
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::updateTenantConfig/2": {
-      "endpoint": true,
-      "route": "PUT /api/admin/v1/tenants/kv/{key}",
-      "requestBody": "JsonNode",
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn",
-        "dynamicRequestBody"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::getConfig/1": {
-      "endpoint": true,
-      "route": "GET /api/admin/v1/initialization/config/{kbId}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::updateConfig/2": {
-      "endpoint": true,
-      "route": "PUT /api/admin/v1/initialization/config/{kbId}",
-      "requestBody": "JsonNode",
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "dynamicRequestBody",
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeBaseFileProxyController.java::mintSignedUrl/1": {
-      "endpoint": false,
-      "route": null,
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP4"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeBaseFileProxyController.java::signedUrl/2": {
-      "endpoint": true,
-      "route": "GET /api/admin/v1/knowledge-bases/{id}/files/signed-url",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP4"
     }
   }
 }

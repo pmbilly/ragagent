@@ -139,7 +139,7 @@ public class McpOAuthController {
      * 带的时候<b>只</b>回答"这一次尝试是否完成"（历史 token 不算数）。
      */
     @GetMapping({"/api/admin/v1/mcp-services/{id}/oauth/status", "/api/open/v1/mcp-services/{id}/oauth/status"})
-    public ResponseEntity<?> status(
+    public ResponseEntity<McpApprovalPort.AuthorizationStatus> status(
             @PathVariable("id") String serviceId,
             @RequestParam(value = "authorizationAttempt", required = false) String attemptIdRaw) {
         return ResponseEntity.ok(flowService.status(serviceId, attemptIdRaw));

@@ -61,10 +61,10 @@ export async function updateTenantChatHistoryConfig(config: ChatHistoryConfig): 
 
 // Get chat history KB statistics
 export function getChatHistoryKBStats() {
-  return get('/api/v1/messages/chat-history-stats')
+  return get('/api/admin/v1/messages/chat-history-stats')
 }
 
 // Search messages across all sessions (keyword + vector hybrid search)
 export function searchMessages(data: MessageSearchRequest) {
-  return post('/api/v1/messages/search', data)
+  return post('/api/admin/v1/messages/search', data)
 }

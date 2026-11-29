@@ -1,5 +1,7 @@
 package com.ragagent.session.controller;
 
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
+import com.ragagent.agentengine.api.SearchKnowledgeRequest;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
@@ -11,8 +13,6 @@ import com.ragagent.framework.web.EmitterSseSink;
 import com.ragagent.framework.web.SseEndpoints;
 import com.ragagent.llm.api.SearchResult;
 import com.ragagent.session.api.SessionCode;
-import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
-import com.ragagent.session.dto.QaRequests.SearchKnowledgeRequest;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;
 import com.ragagent.session.service.QaRequestAssembler;
@@ -89,7 +89,8 @@ public class KnowledgeQaController {
 
     // ── 端点 ──────────────────────────────────────────────────────────────────
 
-    @PostMapping("/api/v1/knowledge-chat/{sessionId}")
+    @PostMapping({"/api/admin/v1/knowledge-chat/{sessionId}",
+            "/api/open/v1/knowledge-chat/{sessionId}"})
     public SseEmitter knowledgeQA(@PathVariable("sessionId") String rawSessionId,
             @RequestBody(required = false) CreateKnowledgeQARequest request,
             @RequestParam(value = Mode.QUERY_PARAM, required = false) String resourceUrls,
@@ -118,7 +119,8 @@ public class KnowledgeQaController {
         return emitter;
     }
 
-    @PostMapping("/api/v1/agent-chat/{sessionId}")
+    @PostMapping({"/api/admin/v1/agent-chat/{sessionId}",
+            "/api/open/v1/agent-chat/{sessionId}"})
     public SseEmitter agentQA(@PathVariable("sessionId") String rawSessionId,
             @RequestBody(required = false) CreateKnowledgeQARequest request,
             @RequestParam(value = Mode.QUERY_PARAM, required = false) String resourceUrls,
@@ -144,7 +146,7 @@ public class KnowledgeQaController {
         return emitter;
     }
 
-    @PostMapping("/api/v1/knowledge-search")
+    @PostMapping("/api/admin/v1/knowledge-search")
     public List<SearchResult> searchKnowledge(
             @RequestBody(required = false) SearchKnowledgeRequest request) {
         if (request == null) {

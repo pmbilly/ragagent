@@ -33,7 +33,7 @@ public class McpApprovalAdapter implements McpApprovalPort {
     }
 
     @Override
-    public Object authorizationStatus(String serviceId, String attemptId) {
+    public AuthorizationStatus authorizationStatus(String serviceId, String attemptId) {
         return oauth.status(serviceId, attemptId);
     }
 

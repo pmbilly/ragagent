@@ -1,12 +1,13 @@
 package com.ragagent.session.qa;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.agentengine.api.AttachmentUpload;
+import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
+import com.ragagent.agentengine.api.SearchKnowledgeRequest;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.session.api.SessionCode;
-import com.ragagent.session.dto.QaRequests.AttachmentUpload;
-import com.ragagent.session.dto.QaRequests.CreateKnowledgeQARequest;
-import com.ragagent.session.dto.QaRequests.SearchKnowledgeRequest;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -26,7 +27,7 @@ public final class QaRequestBinder {
 
     private QaRequestBinder() {}
 
-    static final com.fasterxml.jackson.databind.ObjectMapper BIND_JSON =
+    static final ObjectMapper BIND_JSON =
             JsonMappers.lenient();
     public static CreateKnowledgeQARequest bindQaRequest(String rawBody) {
         CreateKnowledgeQARequest r = parseOrBindError(rawBody, CreateKnowledgeQARequest.class);

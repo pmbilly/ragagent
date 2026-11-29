@@ -952,7 +952,7 @@ const apiBaseUrl = computed(() => {
   }
   const configured = getApiBaseUrl().trim().replace(/\/$/, '')
   const origin = typeof window !== 'undefined' && window.location.origin !== 'null' ? window.location.origin : ''
-  return `${configured || origin}/api/v1`
+  return `${configured || origin}/api/open/v1`
 })
 
 const showLanUrlUnavailableHint = computed(() => (
@@ -1029,10 +1029,10 @@ const playgroundRequestPreview = computed(() => {
   }
   const headers = buildPlaygroundHeaders(true)
   return [
-    'POST /api/v1/sessions',
+    'POST /api/open/v1/sessions',
     JSON.stringify({ headers: headers.sessionHeaders, body: {} }, null, 2),
     '',
-    'POST /api/v1/agent-chat/<sessionId>',
+    'POST /api/open/v1/agent-chat/<sessionId>',
     JSON.stringify({ headers: headers.chatHeaders, body }, null, 2),
   ].join('\n')
 })
@@ -1674,7 +1674,7 @@ async function runPlayground() {
       )
     }
     playground.session_status = 'success'
-    // 后端自 B183（全仓 API 外壳化）起，`POST /api/v1/sessions` 返回 `{code,message,data:{id,…}}`
+    // 后端自 B183（全仓 API 外壳化）起，`POST /api/open/v1/sessions` 返回 `{code,message,data:{id,…}}`
     //（金片 `session-create.json` + `SessionController` 的 `@ApiResult` 可证）。
     // 旧注释「不再有 {data,success} 信封」描述的是外壳化**之前**的形态 ⇒ 直读 `sessionPayload.id`
     // 恒 undefined ⇒ 演练必然停在第一步（报 playgroundMissingSessionId），而失败文案分支恰好能读到
