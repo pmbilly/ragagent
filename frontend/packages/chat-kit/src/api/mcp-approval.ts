@@ -5,7 +5,7 @@ import { get, post } from '../utils/request.ts'
  *
  * <p>MCP 服务目录的 CRUD 在 console 的 `apps/console/src/api/mcp-service.ts`。</p>
  */
-export const MCP_OAUTH_CALLBACK_PATH = '/api/v1/mcp-oauth/callback'
+export const MCP_OAUTH_CALLBACK_PATH = '/api/admin/v1/mcp-oauth/callback'
 
 export async function getMCPOAuthStatus(
   serviceId: string,
@@ -14,7 +14,7 @@ export async function getMCPOAuthStatus(
   const query = authorizationAttempt
     ? `?authorizationAttempt=${encodeURIComponent(authorizationAttempt)}`
     : ''
-  const response: any = await get(`/api/v1/mcp-services/${serviceId}/oauth/status${query}`)
+  const response: any = await get(`/api/admin/v1/mcp-services/${serviceId}/oauth/status${query}`)
   return Boolean(response?.authorized ?? response)
 }
 
@@ -22,22 +22,22 @@ export async function resolveMCPOAuth(
   pendingId: string,
   body: { serviceId: string; decision?: 'authorize' | 'cancel' },
 ): Promise<void> {
-  await post(`/api/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}`, body)
+  await post(`/api/admin/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}`, body)
 }
 
 export async function cancelMCPOAuth(pendingId: string): Promise<void> {
-  await post(`/api/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}/cancel`, {})
+  await post(`/api/admin/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}/cancel`, {})
 }
 
 export async function resolveToolApproval(
   pendingId: string,
   body: { decision: 'approve' | 'reject'; modifiedArgs?: Record<string, unknown>; reason?: string },
 ): Promise<void> {
-  await post(`/api/v1/agent/tool-approvals/${encodeURIComponent(pendingId)}`, body)
+  await post(`/api/admin/v1/agent/tool-approvals/${encodeURIComponent(pendingId)}`, body)
 }
 
 export async function refreshMCPMetadata(id: string): Promise<unknown> {
-  return post(`/api/v1/mcp-services/${id}/metadata/refresh`, {})
+  return post(`/api/admin/v1/mcp-services/${id}/metadata/refresh`, {})
 }
 
 export interface MCPOAuthAuthorization {
@@ -51,7 +51,7 @@ export async function getMCPOAuthAuthorizeURL(
   serviceId: string,
   body: { redirectUri: string; frontendRedirect?: string },
 ): Promise<MCPOAuthAuthorization> {
-  const data: any = await post(`/api/v1/mcp-services/${serviceId}/oauth/authorize-url`, body)
+  const data: any = await post(`/api/admin/v1/mcp-services/${serviceId}/oauth/authorize-url`, body)
   return {
     authorizationUrl: data?.authorizationUrl ?? '',
     authorizationAttempt: data?.authorizationAttempt ?? '',

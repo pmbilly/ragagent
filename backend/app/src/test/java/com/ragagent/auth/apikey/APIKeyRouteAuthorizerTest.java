@@ -28,7 +28,7 @@ class APIKeyRouteAuthorizerTest {
         assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api//admin")).isEqualTo("/api/admin");
         assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/admin/")).isEqualTo("/api/admin");
         assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/")).isEqualTo("/");
-        assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/v1/agents")).isEqualTo("/api/v1/agents");
+        assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/admin/v1/agents")).isEqualTo("/api/admin/v1/agents");
         // Java 侧补的 null 归一：null 与空串同归一为空
         assertThat(APIKeyRouteAuthorizer.normalizeRoutePath(null)).isEmpty();
         assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("")).isEmpty();
@@ -213,19 +213,19 @@ class APIKeyRouteAuthorizerTest {
     void mcpRoutesDeclareManageMcpServices() {
         APIKeyRouteAuthorizer a = catalog();
         for (String[] mp : List.of(
-                new String[]{"POST", "/api/v1/mcp-services"},
-                new String[]{"GET", "/api/v1/mcp-services"},
-                new String[]{"GET", "/api/v1/mcp-services/{id}"},
-                new String[]{"PUT", "/api/v1/mcp-services/{id}"},
-                new String[]{"DELETE", "/api/v1/mcp-services/{id}"},
-                new String[]{"POST", "/api/v1/mcp-services/{id}/test"},
-                new String[]{"GET", "/api/v1/mcp-services/{id}/tool-approvals"},
-                new String[]{"PUT", "/api/v1/mcp-services/{id}/tool-approvals/{tool_name}"},
-                new String[]{"PUT", "/api/v1/mcp-services/{id}/credentials"},
-                new String[]{"DELETE", "/api/v1/mcp-services/{id}/credentials/{field}"},
-                new String[]{"POST", "/api/v1/mcp-services/{id}/oauth/authorize-url"},
-                new String[]{"GET", "/api/v1/mcp-services/{id}/oauth/status"},
-                new String[]{"DELETE", "/api/v1/mcp-services/{id}/oauth/token"})) {
+                new String[]{"POST", "/api/open/v1/mcp-services"},
+                new String[]{"GET", "/api/open/v1/mcp-services"},
+                new String[]{"GET", "/api/open/v1/mcp-services/{id}"},
+                new String[]{"PUT", "/api/open/v1/mcp-services/{id}"},
+                new String[]{"DELETE", "/api/open/v1/mcp-services/{id}"},
+                new String[]{"POST", "/api/open/v1/mcp-services/{id}/test"},
+                new String[]{"GET", "/api/open/v1/mcp-services/{id}/tool-approvals"},
+                new String[]{"PUT", "/api/open/v1/mcp-services/{id}/tool-approvals/{tool_name}"},
+                new String[]{"PUT", "/api/open/v1/mcp-services/{id}/credentials"},
+                new String[]{"DELETE", "/api/open/v1/mcp-services/{id}/credentials/{field}"},
+                new String[]{"POST", "/api/open/v1/mcp-services/{id}/oauth/authorize-url"},
+                new String[]{"GET", "/api/open/v1/mcp-services/{id}/oauth/status"},
+                new String[]{"DELETE", "/api/open/v1/mcp-services/{id}/oauth/token"})) {
             APIKeyRoutePolicy p = policy(a, mp[0], mp[1]);
             assertThat(p.requireFullAccess()).isTrue();
             assertThat(p.hasCapability(APIKeyCapability.MANAGE_MCP_SERVICES)).isTrue();
@@ -256,8 +256,8 @@ class APIKeyRouteAuthorizerTest {
     @Test
     void agentToolApprovalRouteStaysDefaultDeny() {
         APIKeyRouteAuthorizer a = catalog();
-        assertThat(a.isDeclared("POST", "/api/v1/agent/tool-approvals/{pending_id}")).isFalse();
-        assertThat(a.isDeclared("POST", "/api/v1/agent/mcp-oauth-resolutions/{pending_id}")).isFalse();
+        assertThat(a.isDeclared("POST", "/api/admin/v1/agent/tool-approvals/{pending_id}")).isFalse();
+        assertThat(a.isDeclared("POST", "/api/admin/v1/agent/mcp-oauth-resolutions/{pending_id}")).isFalse();
     }
 
     @Test

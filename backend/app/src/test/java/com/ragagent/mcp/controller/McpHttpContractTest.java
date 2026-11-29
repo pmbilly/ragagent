@@ -144,7 +144,7 @@ class McpHttpContractTest {
     }
 
     private String createService(String token, String json) throws Exception {
-        MvcResult r = perform(post("/api/v1/mcp-services")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content(json));
@@ -167,7 +167,7 @@ class McpHttpContractTest {
     void createOmitsSecretsAndDelegatesDeliveryToCredentialsMap() throws Exception {
         String token = loginOwner();
 
-        MvcResult r = perform(post("/api/v1/mcp-services")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content(FULL_BODY));
@@ -195,13 +195,13 @@ class McpHttpContractTest {
         String viewer = loginViewer();
         String id = createService(owner, FULL_BODY);
 
-        String adminView = body(perform(get("/api/v1/mcp-services/" + id)
+        String adminView = body(perform(get("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + owner)));
         assertTrue(adminView.contains("https://example.com/mcp"), "Admin 可见 URL：" + adminView);
         assertTrue(adminView.contains("\"X-Tenant\":\"acme\""), "Admin 可见 headers：" + adminView);
         assertFalse(adminView.contains("sk-real-do-not-leak"), adminView);
 
-        String viewerView = body(perform(get("/api/v1/mcp-services/" + id)
+        String viewerView = body(perform(get("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + viewer)));
         assertFalse(viewerView.contains("https://example.com/mcp"),
                 "Viewer 必须被剥离 URL：" + viewerView);
@@ -217,7 +217,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         createService(token, FULL_BODY);
 
-        String s = body(perform(get("/api/v1/mcp-services").header("Authorization", "Bearer " + token)));
+        String s = body(perform(get("/api/admin/v1/mcp-services").header("Authorization", "Bearer " + token)));
         // §2.1：列表裸数组
         assertTrue(s.startsWith("{\"code\":0"), "列表应是统一外壳：" + s);
         assertTrue(s.contains("\"data\":[{" ), s);
@@ -228,7 +228,7 @@ class McpHttpContractTest {
     @Test
     void getUnknownServiceReturns404() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/mcp-services/nope").header("Authorization", "Bearer " + token));
+        MvcResult r = perform(get("/api/admin/v1/mcp-services/nope").header("Authorization", "Bearer " + token));
 
         assertEquals(404, r.getResponse().getStatus());
         assertTrue(body(r).contains("\"message\":\"MCP service not found\""), body(r));
@@ -243,7 +243,7 @@ class McpHttpContractTest {
         String id = createService(token, "{\"name\":\"no-cred\",\"transportType\":\"sse\","
                 + "\"url\":\"https://example.com/mcp\"}");
 
-        MvcResult r = perform(put("/api/v1/mcp-services/" + id)
+        MvcResult r = perform(put("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"description\":\"after\","
@@ -264,7 +264,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"n1\",\"transportType\":\"sse\"}");
 
-        MvcResult empty = perform(put("/api/v1/mcp-services/" + id)
+        MvcResult empty = perform(put("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"usageInstructions\":\"   \"}"));
@@ -273,7 +273,7 @@ class McpHttpContractTest {
                 "Usage instructions must contain between 1 and 16000 characters"), body(empty));
 
         String tooLong = "a".repeat(16001);
-        MvcResult longBody = perform(put("/api/v1/mcp-services/" + id)
+        MvcResult longBody = perform(put("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"usageInstructions\":\"" + tooLong + "\"}"));
@@ -285,7 +285,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"n2\",\"transportType\":\"sse\"}");
 
-        String s = body(perform(put("/api/v1/mcp-services/" + id)
+        String s = body(perform(put("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"usageInstructions\":\"  use it for search  \"}")));
@@ -298,7 +298,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"n3\",\"transportType\":\"sse\"}");
 
-        MvcResult r = perform(put("/api/v1/mcp-services/" + id)
+        MvcResult r = perform(put("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"url\":\"http://127.0.0.1:8080/mcp\"}"));
@@ -312,7 +312,7 @@ class McpHttpContractTest {
     @Test
     void createRejectsSsrfUrl() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(post("/api/v1/mcp-services")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"name\":\"ssrf\",\"transportType\":\"sse\","
@@ -325,7 +325,7 @@ class McpHttpContractTest {
     @Test
     void createRejectsStdioTransport() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(post("/api/v1/mcp-services")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"name\":\"stdio-svc\",\"transportType\":\"stdio\"}"));
@@ -339,7 +339,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"n4\",\"transportType\":\"sse\"}");
 
-        MvcResult r = perform(delete("/api/v1/mcp-services/" + id)
+        MvcResult r = perform(delete("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token));
 
         // §1.13：同步完成的删除（其 204 已退役 ⇒ 200 + 外壳）
@@ -355,7 +355,7 @@ class McpHttpContractTest {
         String id = createService(token, "{\"name\":\"cred\",\"transportType\":\"sse\"}");
 
         // 空 body 的 PUT 退化为"当前状态查询"，不是 400
-        String current = body(perform(put("/api/v1/mcp-services/" + id + "/credentials")
+        String current = body(perform(put("/api/admin/v1/mcp-services/" + id + "/credentials")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{}")));
@@ -363,7 +363,7 @@ class McpHttpContractTest {
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":{\"fields\":{\"apiKey\":{\"configured\":false},"
                 + "\"token\":{\"configured\":false}}}}", current);
 
-        String saved = body(perform(put("/api/v1/mcp-services/" + id + "/credentials")
+        String saved = body(perform(put("/api/admin/v1/mcp-services/" + id + "/credentials")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"apiKey\":\"fresh-key\"}")));
@@ -372,12 +372,12 @@ class McpHttpContractTest {
         assertFalse(saved.contains("fresh-key"), "响应只回布尔值，绝不回显凭据：" + saved);
 
         // DELETE 幂等（204 已退役 ⇒ 200 + 外壳）
-        MvcResult removed = perform(delete("/api/v1/mcp-services/" + id + "/credentials/apiKey")
+        MvcResult removed = perform(delete("/api/admin/v1/mcp-services/" + id + "/credentials/apiKey")
                 .header("Authorization", "Bearer " + token));
         assertEquals(200, removed.getResponse().getStatus());   // 204 退役 ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":null}", body(removed));   // 200 + 外壳
 
-        String after = body(perform(get("/api/v1/mcp-services/" + id)
+        String after = body(perform(get("/api/admin/v1/mcp-services/" + id)
                 .header("Authorization", "Bearer " + token)));
         assertTrue(after.contains("\"apiKey\":{\"configured\":false}"), after);
     }
@@ -387,7 +387,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"cred2\",\"transportType\":\"sse\"}");
 
-        MvcResult r = perform(delete("/api/v1/mcp-services/" + id + "/credentials/bogus")
+        MvcResult r = perform(delete("/api/admin/v1/mcp-services/" + id + "/credentials/bogus")
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
@@ -403,10 +403,10 @@ class McpHttpContractTest {
 
         // §2.1：审批行列表是裸数组
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":[]}", body(perform(
-                get("/api/v1/mcp-services/" + id + "/tool-approvals")
+                get("/api/admin/v1/mcp-services/" + id + "/tool-approvals")
                         .header("Authorization", "Bearer " + token))));
 
-        MvcResult set = perform(put("/api/v1/mcp-services/" + id + "/tool-approvals/search")
+        MvcResult set = perform(put("/api/admin/v1/mcp-services/" + id + "/tool-approvals/search")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"requireApproval\":true}"));
@@ -414,7 +414,7 @@ class McpHttpContractTest {
         assertEquals(200, set.getResponse().getStatus(), body(set));   // 204 退役 ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":null}", body(set));   // 策略写入 = 200 + 外壳
 
-        String rows = body(perform(get("/api/v1/mcp-services/" + id + "/tool-approvals")
+        String rows = body(perform(get("/api/admin/v1/mcp-services/" + id + "/tool-approvals")
                 .header("Authorization", "Bearer " + token)));
         assertTrue(rows.contains("\"toolName\":\"search\""), rows);
         assertTrue(rows.contains("\"requireApproval\":true"), rows);
@@ -426,7 +426,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"appr2\",\"transportType\":\"sse\"}");
 
-        MvcResult r = perform(put("/api/v1/mcp-services/" + id + "/tool-approvals/search")
+        MvcResult r = perform(put("/api/admin/v1/mcp-services/" + id + "/tool-approvals/search")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{}"));
@@ -439,7 +439,7 @@ class McpHttpContractTest {
     void toolApprovalOnUnknownServiceReturns404() throws Exception {
         String token = loginOwner();
 
-        MvcResult r = perform(put("/api/v1/mcp-services/nope/tool-approvals/search")
+        MvcResult r = perform(put("/api/admin/v1/mcp-services/nope/tool-approvals/search")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"enabled\":false}"));
@@ -455,7 +455,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"meta\",\"transportType\":\"sse\"}");
 
-        MvcResult r = perform(get("/api/v1/mcp-services/" + id + "/metadata")
+        MvcResult r = perform(get("/api/admin/v1/mcp-services/" + id + "/metadata")
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(200, r.getResponse().getStatus());
@@ -467,7 +467,7 @@ class McpHttpContractTest {
     void metadataRefreshOnUnknownServiceReturns404() throws Exception {
         String token = loginOwner();
 
-        MvcResult r = perform(post("/api/v1/mcp-services/nope/metadata/refresh")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services/nope/metadata/refresh")
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(404, r.getResponse().getStatus(), body(r));
@@ -482,7 +482,7 @@ class McpHttpContractTest {
         String id = createService(owner, "{\"name\":\"meta2\",\"transportType\":\"sse\","
                 + "\"url\":\"https://example.com/mcp\"}");
 
-        MvcResult r = perform(post("/api/v1/mcp-services/" + id + "/metadata/refresh")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services/" + id + "/metadata/refresh")
                 .header("Authorization", "Bearer " + viewer));
 
         assertEquals(403, r.getResponse().getStatus(), body(r));
@@ -497,7 +497,7 @@ class McpHttpContractTest {
         String token = loginOwner();
         String id = createService(token, "{\"name\":\"usage\",\"transportType\":\"sse\"}");
 
-        MvcResult r = perform(post("/api/v1/mcp-services/" + id + "/usage-instructions/generate")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services/" + id + "/usage-instructions/generate")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"language\":\"en-US\"}"));
@@ -511,7 +511,7 @@ class McpHttpContractTest {
     void generateUsageInstructionsOnUnknownServiceReturns404() throws Exception {
         String token = loginOwner();
 
-        MvcResult r = perform(post("/api/v1/mcp-services/nope/usage-instructions/generate")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services/nope/usage-instructions/generate")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{}"));
@@ -524,7 +524,7 @@ class McpHttpContractTest {
     @Test
     void toolsOnUnknownServiceReturns500WithGoMessage() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/mcp-services/nope/tools")
+        MvcResult r = perform(get("/api/admin/v1/mcp-services/nope/tools")
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(500, r.getResponse().getStatus(), body(r));
@@ -535,7 +535,7 @@ class McpHttpContractTest {
     @Test
     void testConnectionOnUnknownServiceReturnsBusinessFailure() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(post("/api/v1/mcp-services/nope/test")
+        MvcResult r = perform(post("/api/admin/v1/mcp-services/nope/test")
                 .header("Authorization", "Bearer " + token));
 
         // 与其它端点不同：连接失败也返回 200（裸 McpTestResult，success=false）

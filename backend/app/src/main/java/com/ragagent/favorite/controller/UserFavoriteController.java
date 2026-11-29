@@ -60,7 +60,7 @@ public class UserFavoriteController {
     }
 
  /** 列表 = 裸数组；?type= 缺失/非法 → 400（空串不命中白名单）。 */
-    @GetMapping("/api/v1/user/favorites")
+    @GetMapping("/api/admin/v1/user/favorites")
     public ResponseEntity<List<FavoriteRespVo>> listFavorites(@RequestParam(required = false) String type) {
         String userId = favoriteUserId();
         Long tenantId = favoriteTenantId();
@@ -68,7 +68,7 @@ public class UserFavoriteController {
     }
 
     /** 添加收藏：body 是 {type,id}；创建成功 **201 + 外壳体**（绑定文案见类注释）。 */
-    @PostMapping("/api/v1/user/favorites")
+    @PostMapping("/api/admin/v1/user/favorites")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<ApiResponse<Void>> addFavorite(
             @NonNullBody @RequestBody AddFavoriteRequest request) {
@@ -77,7 +77,7 @@ public class UserFavoriteController {
     }
 
     /** 移除收藏：类型/id 校验失败 400；删 0 行照样成功（200 + 外壳；204 不使用）。 */
-    @DeleteMapping("/api/v1/user/favorites/{type}/{id}")
+    @DeleteMapping("/api/admin/v1/user/favorites/{type}/{id}")
     public ApiResponse<Void> removeFavorite(@PathVariable String type, @PathVariable String id) {
         service.remove(favoriteUserId(), favoriteTenantId(), type, id);
         return ApiResponse.ok();

@@ -20,13 +20,13 @@ export interface FavoriteEntry {
 }
 
 export function listFavorites(type: FavoriteResourceType) {
-  return get<FavoriteEntry[]>(`/api/v1/user/favorites?type=${encodeURIComponent(type)}`)
+  return get<FavoriteEntry[]>(`/api/admin/v1/user/favorites?type=${encodeURIComponent(type)}`)
 }
 
 export function addFavorite(type: FavoriteResourceType, id: string) {
-  return post('/api/v1/user/favorites', { type, id })
+  return post('/api/admin/v1/user/favorites', { type, id })
 }
 
 export function removeFavorite(type: FavoriteResourceType, id: string) {
-  return del(`/api/v1/user/favorites/${encodeURIComponent(type)}/${encodeURIComponent(id)}`)
+  return del(`/api/admin/v1/user/favorites/${encodeURIComponent(type)}/${encodeURIComponent(id)}`)
 }

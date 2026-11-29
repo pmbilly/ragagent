@@ -208,7 +208,7 @@ class AuditLogServiceTest {
 
         f.svc().logDenied(7L, "u-viewer-a", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
         f.svc().logDenied(7L, "u-viewer-b", "viewer", "admin", "/api/admin/v1/tenants/7", "PUT");
-        f.svc().logDenied(7L, "u-viewer-a", "viewer", "admin", "/api/v1/agents/abc", "PUT");
+        f.svc().logDenied(7L, "u-viewer-a", "viewer", "admin", "/api/admin/v1/agents/abc", "PUT");
 
         assertThat(f.created()).hasSize(3);
     }

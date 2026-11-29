@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/agent")
+@RequestMapping("/api/admin/v1/agent")
 @Tag(name = "MCP")
 public class AgentToolApprovalController {
 

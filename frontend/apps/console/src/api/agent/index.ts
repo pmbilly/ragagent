@@ -192,32 +192,32 @@ export function listAgents(params?: {
   creator?: 'all' | 'mine' | 'others';
 }) {
   const qs = params?.creator && params.creator !== 'all' ? `?creator=${params.creator}` : '';
-  return get<{ agents: CustomAgent[]; disabledOwnAgentIds?: string[] }>(`/api/v1/agents${qs}`);
+  return get<{ agents: CustomAgent[]; disabledOwnAgentIds?: string[] }>(`/api/admin/v1/agents${qs}`);
 }
 
 // 获取智能体详情
 export function getAgentById(id: string) {
-  return get<CustomAgent>(`/api/v1/agents/${id}`);
+  return get<CustomAgent>(`/api/admin/v1/agents/${id}`);
 }
 
 // 创建智能体
 export function createAgent(data: CreateAgentRequest) {
-  return post<CustomAgent>('/api/v1/agents', data);
+  return post<CustomAgent>('/api/admin/v1/agents', data);
 }
 
 // 更新智能体
 export function updateAgent(id: string, data: UpdateAgentRequest) {
-  return put<CustomAgent>(`/api/v1/agents/${id}`, data);
+  return put<CustomAgent>(`/api/admin/v1/agents/${id}`, data);
 }
 
 // 删除智能体
 export function deleteAgent(id: string) {
-  return del<void>(`/api/v1/agents/${id}`);
+  return del<void>(`/api/admin/v1/agents/${id}`);
 }
 
 // 复制智能体
 export function copyAgent(id: string) {
-  return post<CustomAgent>(`/api/v1/agents/${id}/copy`);
+  return post<CustomAgent>(`/api/admin/v1/agents/${id}/copy`);
 }
 
 // 判断是否为内置智能体（通过 agent.builtin 字段或 ID 前缀判断）
@@ -246,7 +246,7 @@ export interface PlaceholdersResponse {
 // 获取占位符定义（后端统一外壳 {code,message,data} ⇒ 解包在 utils/request.ts 一处完成，
 // api 层直接返回载荷；此前的 { data: resp } 手工适配已退役）
 export function getPlaceholders() {
-  return get<PlaceholdersResponse>('/api/v1/agents/placeholders');
+  return get<PlaceholdersResponse>('/api/admin/v1/agents/placeholders');
 }
 
 // ===== 智能体类型预设 =====
@@ -294,7 +294,7 @@ export interface AgentTypePreset {
 
 // 拉取类型预设列表（编辑器用）；解包同上（request.ts 一处）
 export function getAgentTypePresets() {
-  return get<AgentTypePreset[]>('/api/v1/agents/type-presets');
+  return get<AgentTypePreset[]>('/api/admin/v1/agents/type-presets');
 }
 
 // ===== IM渠道 =====
@@ -384,7 +384,7 @@ export function getSuggestedQuestions(
   if (params?.tagScopes?.length) query.set('tagScopes', JSON.stringify(params.tagScopes));
   if (params?.limit) query.set('limit', String(params.limit));
   const qs = query.toString();
-  return get<SuggestedQuestion[]>(`/api/v1/agents/${agentId}/suggested-questions${qs ? '?' + qs : ''}`);
+  return get<SuggestedQuestion[]>(`/api/admin/v1/agents/${agentId}/suggested-questions${qs ? '?' + qs : ''}`);
 }
 // ===== WeChat QR Code Login =====
 

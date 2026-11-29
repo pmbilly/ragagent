@@ -142,9 +142,9 @@ class McpOAuthControllerTest {
 
     @Test
     void authorizeUrlReturnsUrlAndAttempt() throws Exception {
-        mvc(null, null).perform(post("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
+        mvc(null, null).perform(post("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"redirectUri\":\"https://app.example.com/api/v1/mcp-oauth/callback\"}"))
+                        .content("{\"redirectUri\":\"https://app.example.com/api/admin/v1/mcp-oauth/callback\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.authorizationUrl").exists())
                 .andExpect(jsonPath("$.authorizationAttempt").exists());
@@ -152,7 +152,7 @@ class McpOAuthControllerTest {
 
     @Test
     void authorizeUrlRequiresRedirectUri() throws Exception {
-        mvc(null, null).perform(post("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
+        mvc(null, null).perform(post("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"redirectUri\":\"  \"}"))
                 .andExpect(status().isBadRequest())
@@ -165,7 +165,7 @@ class McpOAuthControllerTest {
         apiKey.setAuthType(McpAuthType.API_KEY);
         service.setAuthConfig(apiKey);
 
-        mvc(null, null).perform(post("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
+        mvc(null, null).perform(post("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"redirectUri\":\"https://app/callback\"}"))
                 .andExpect(status().isBadRequest())
@@ -175,7 +175,7 @@ class McpOAuthControllerTest {
 
     @Test
     void authorizeUrlReturns404ForUnknownService() throws Exception {
-        mvc(null, null).perform(post("/api/v1/mcp-services/nope/oauth/authorize-url")
+        mvc(null, null).perform(post("/api/admin/v1/mcp-services/nope/oauth/authorize-url")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"redirectUri\":\"https://app/callback\"}"))
                 .andExpect(status().isNotFound())
@@ -185,7 +185,7 @@ class McpOAuthControllerTest {
     @Test
     void authorizeUrlRequiresAuthentication() throws Exception {
         TenantContext.clear();
-        mvc(null, null).perform(post("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
+        mvc(null, null).perform(post("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/authorize-url")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"redirectUri\":\"https://app/callback\"}"))
                 .andExpect(status().isUnauthorized())
@@ -196,7 +196,7 @@ class McpOAuthControllerTest {
 
     @Test
     void callbackReportsProviderError() throws Exception {
-        mvc(null, null).perform(get("/api/v1/mcp-oauth/callback").param("error", "access denied"))
+        mvc(null, null).perform(get("/api/admin/v1/mcp-oauth/callback").param("error", "access denied"))
                 .andExpect(status().isFound())
                 // urlQueryEscape：空格 → %20
                 .andExpect(header().string("Location", "/#mcp_oauth_error=access%20denied"));
@@ -204,7 +204,7 @@ class McpOAuthControllerTest {
 
     @Test
     void callbackRequiresCodeAndState() throws Exception {
-        mvc(null, null).perform(get("/api/v1/mcp-oauth/callback").param("state", "s1"))
+        mvc(null, null).perform(get("/api/admin/v1/mcp-oauth/callback").param("state", "s1"))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location",
                         "/#mcp_oauth_error=missing_code_or_state"));
@@ -212,7 +212,7 @@ class McpOAuthControllerTest {
 
     @Test
     void callbackWithUnknownStateFails() throws Exception {
-        mvc(null, null).perform(get("/api/v1/mcp-oauth/callback")
+        mvc(null, null).perform(get("/api/admin/v1/mcp-oauth/callback")
                         .param("state", "unknown").param("code", "c1"))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location",
@@ -223,9 +223,9 @@ class McpOAuthControllerTest {
     @Test
     void callbackRedirectsToFrontendWithSuccessFragment() throws Exception {
         OAuthManager.StartResult start = manager.startAuthorization(service, TENANT_ID, PRINCIPAL,
-                "https://app.example.com/api/v1/mcp-oauth/callback", "/mcp-settings");
+                "https://app.example.com/api/admin/v1/mcp-oauth/callback", "/mcp-settings");
 
-        mvc(null, null).perform(get("/api/v1/mcp-oauth/callback")
+        mvc(null, null).perform(get("/api/admin/v1/mcp-oauth/callback")
                         .param("state", start.attemptId()).param("code", "the-code"))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", "/mcp-settings#mcp_oauth_result=success"));
@@ -235,7 +235,7 @@ class McpOAuthControllerTest {
 
     @Test
     void statusWithoutAttemptReturnsLifecycleState() throws Exception {
-        mvc(null, null).perform(get("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/status"))
+        mvc(null, null).perform(get("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/status"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.authorized").value(false))
                 .andExpect(jsonPath("$.state").value("reauth_required"))
@@ -245,9 +245,9 @@ class McpOAuthControllerTest {
     @Test
     void statusWithAttemptStaysPendingUntilCallback() throws Exception {
         OAuthManager.StartResult start = manager.startAuthorization(service, TENANT_ID, PRINCIPAL,
-                "https://app.example.com/api/v1/mcp-oauth/callback", "/");
+                "https://app.example.com/api/admin/v1/mcp-oauth/callback", "/");
 
-        mvc(null, null).perform(get("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/status")
+        mvc(null, null).perform(get("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/status")
                         .param("authorizationAttempt", start.attemptId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.authorized").value(false))
@@ -258,10 +258,10 @@ class McpOAuthControllerTest {
     @Test
     void statusWithAttemptFlipsToAuthorizedAfterCallback() throws Exception {
         OAuthManager.StartResult start = manager.startAuthorization(service, TENANT_ID, PRINCIPAL,
-                "https://app.example.com/api/v1/mcp-oauth/callback", "/");
+                "https://app.example.com/api/admin/v1/mcp-oauth/callback", "/");
         manager.completeAuthorization(start.attemptId(), "the-code");
 
-        mvc(null, null).perform(get("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/status")
+        mvc(null, null).perform(get("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/status")
                         .param("authorizationAttempt", start.attemptId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.authorized").value(true))
@@ -273,10 +273,10 @@ class McpOAuthControllerTest {
     @Test
     void revokeReturnsOk() throws Exception {
         OAuthManager.StartResult start = manager.startAuthorization(service, TENANT_ID, PRINCIPAL,
-                "https://app.example.com/api/v1/mcp-oauth/callback", "/");
+                "https://app.example.com/api/admin/v1/mcp-oauth/callback", "/");
         manager.completeAuthorization(start.attemptId(), "the-code");
 
-        mvc(null, null).perform(delete("/api/v1/mcp-services/" + SERVICE_ID + "/oauth/token"))
+        mvc(null, null).perform(delete("/api/admin/v1/mcp-services/" + SERVICE_ID + "/oauth/token"))
                 .andExpect(status().isOk());   // 204 退役 ⇒ 200 + 外壳（分号在注释之前）
         assertEquals(false, manager.isAuthorized(TENANT_ID, PRINCIPAL, SERVICE_ID));
     }
@@ -285,7 +285,7 @@ class McpOAuthControllerTest {
 
     @Test
     void resolveWithoutGateIsServerError() throws Exception {
-        mvc(null, null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1")
+        mvc(null, null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceId\":\"" + SERVICE_ID + "\"}"))
                 .andExpect(status().isInternalServerError())
@@ -295,14 +295,14 @@ class McpOAuthControllerTest {
     @Test
     void cancelWithoutGateIsServerError() throws Exception {
         mvc(null, null).perform(
-                        post("/api/v1/agent/mcp-oauth-resolutions/p1/cancel"))
+                        post("/api/admin/v1/agent/mcp-oauth-resolutions/p1/cancel"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.error.message").value("OAuth gate is not configured"));
     }
 
     @Test
     void resolveRequiresServiceId() throws Exception {
-        mvc(mock(ToolApprovalGate.class), null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1")
+        mvc(mock(ToolApprovalGate.class), null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceId\":\"\"}"))
                 .andExpect(status().isBadRequest())
@@ -311,7 +311,7 @@ class McpOAuthControllerTest {
 
     @Test
     void resolveRejectsUnknownDecision() throws Exception {
-        mvc(mock(ToolApprovalGate.class), null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1")
+        mvc(mock(ToolApprovalGate.class), null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceId\":\"" + SERVICE_ID + "\",\"decision\":\"maybe\"}"))
                 .andExpect(status().isBadRequest())
@@ -321,7 +321,7 @@ class McpOAuthControllerTest {
     /** 授权还没完成就恢复 → 409（免得工具调用再撞一次 authorization-required）。 */
     @Test
     void resolveRequiresCompletedAuthorization() throws Exception {
-        mvc(mock(ToolApprovalGate.class), null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1")
+        mvc(mock(ToolApprovalGate.class), null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceId\":\"" + SERVICE_ID + "\"}"))
                 .andExpect(status().isConflict())
@@ -333,11 +333,11 @@ class McpOAuthControllerTest {
     @Test
     void resolveSucceedsOnceAuthorizationCompleted() throws Exception {
         OAuthManager.StartResult start = manager.startAuthorization(service, TENANT_ID, PRINCIPAL,
-                "https://app.example.com/api/v1/mcp-oauth/callback", "/");
+                "https://app.example.com/api/admin/v1/mcp-oauth/callback", "/");
         manager.completeAuthorization(start.attemptId(), "the-code");
 
         ToolApprovalGate gate = mock(ToolApprovalGate.class);
-        mvc(gate, null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1")
+        mvc(gate, null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceId\":\"" + SERVICE_ID + "\"}"))
                 .andExpect(status().isOk());   // 204 退役 ⇒ 200 + 外壳（分号在注释之前）
@@ -348,7 +348,7 @@ class McpOAuthControllerTest {
     @Test
     void cancelDeniesPending() throws Exception {
         ToolApprovalGate gate = mock(ToolApprovalGate.class);
-        mvc(gate, null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1/cancel"))
+        mvc(gate, null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1/cancel"))
                 .andExpect(status().isOk());   // 204 退役 ⇒ 200 + 外壳（分号在注释之前）
         org.mockito.Mockito.verify(gate).resolve(anyLong(), anyString(), anyString(), any(Decision.class));
     }
@@ -360,14 +360,14 @@ class McpOAuthControllerTest {
         doThrow(ToolApprovalException.pendingNotFound())
                 .when(gate).resolve(anyLong(), anyString(), anyString(), any(Decision.class));
 
-        mvc(gate, null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1/cancel"))
+        mvc(gate, null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1/cancel"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.message")
                         .value("pending authorization not found or already completed"));
 
         doThrow(ToolApprovalException.userMismatch())
                 .when(gate).resolve(anyLong(), anyString(), anyString(), any(Decision.class));
-        mvc(gate, null).perform(post("/api/v1/agent/mcp-oauth-resolutions/p1/cancel"))
+        mvc(gate, null).perform(post("/api/admin/v1/agent/mcp-oauth-resolutions/p1/cancel"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.message")
                         .value("user mismatch: only the session owner may resolve this prompt"));

@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -57,7 +56,6 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1")
 @Tag(name = "MCP")
 public class McpOAuthController {
 
@@ -80,7 +78,7 @@ public class McpOAuthController {
 
     // ── 1. 发起授权 ────────────────────────────────────────────────────
 
-    @PostMapping("/mcp-services/{id}/oauth/authorize-url")
+    @PostMapping({"/api/admin/v1/mcp-services/{id}/oauth/authorize-url", "/api/open/v1/mcp-services/{id}/oauth/authorize-url"})
     public ResponseEntity<McpApprovalPort.AuthorizationUrl> authorizeUrl(@PathVariable("id") String serviceId,
                                                             @RequestBody(required = false) AuthorizeRequest req) {
         return ResponseEntity.ok(flowService.authorizeUrl(serviceId, req));
@@ -94,7 +92,7 @@ public class McpOAuthController {
      * <p>结果经 URL fragment 回传前端：成功 {@code #mcp_oauth_result=success}，
      * 失败 {@code #mcp_oauth_error=<code>}。</p>
      */
-    @GetMapping("/mcp-oauth/callback")
+    @GetMapping("/api/admin/v1/mcp-oauth/callback")
     public ResponseEntity<Void> callback(@RequestParam(value = "state", required = false) String stateRaw,
                                          @RequestParam(value = "code", required = false) String codeRaw,
                                          @RequestParam(value = "error", required = false) String errorRaw) {
@@ -140,7 +138,7 @@ public class McpOAuthController {
      * 不带 {@code authorizationAttempt} 时返回 token 生命周期状态；
      * 带的时候<b>只</b>回答"这一次尝试是否完成"（历史 token 不算数）。
      */
-    @GetMapping("/mcp-services/{id}/oauth/status")
+    @GetMapping({"/api/admin/v1/mcp-services/{id}/oauth/status", "/api/open/v1/mcp-services/{id}/oauth/status"})
     public ResponseEntity<?> status(
             @PathVariable("id") String serviceId,
             @RequestParam(value = "authorizationAttempt", required = false) String attemptIdRaw) {
@@ -150,7 +148,7 @@ public class McpOAuthController {
     // ── 4. 撤销 ────────────────────────────────────────────────────────
 
     /** 撤销授权：200 + 外壳 + 回收缓存连接，让下一次调用重新走授权。 */
-    @DeleteMapping("/mcp-services/{id}/oauth/token")
+    @DeleteMapping({"/api/admin/v1/mcp-services/{id}/oauth/token", "/api/open/v1/mcp-services/{id}/oauth/token"})
     public ApiResponse<Void> revoke(@PathVariable("id") String serviceId) {
         flowService.revoke(serviceId);
         closeClient(serviceId);
@@ -163,7 +161,7 @@ public class McpOAuthController {
      * 前端在弹窗授权完成后调用；后端<b>先确认 token
      * 真的存在</b>再放行，免得过早/失败的授权把工具调用放回火坑再失败一次。
      */
-    @PostMapping("/agent/mcp-oauth-resolutions/{pendingId}")
+    @PostMapping("/api/admin/v1/agent/mcp-oauth-resolutions/{pendingId}")
     public ApiResponse<Void> resolveMcpOAuth(
             @PathVariable("pendingId") String pendingId,
             @RequestBody(required = false) ResolveRequest body) {
@@ -174,7 +172,7 @@ public class McpOAuthController {
     /**
      * 用户主动跳过授权，以"拒绝"解除 Agent 阻塞。
      */
-    @PostMapping("/agent/mcp-oauth-resolutions/{pendingId}/cancel")
+    @PostMapping("/api/admin/v1/agent/mcp-oauth-resolutions/{pendingId}/cancel")
     public ApiResponse<Void> cancelMcpOAuth(@PathVariable("pendingId") String pendingId) {
         flowService.cancelMcpOAuth(pendingId);
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳

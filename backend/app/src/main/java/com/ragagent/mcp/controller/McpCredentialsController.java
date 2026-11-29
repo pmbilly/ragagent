@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/mcp-services")
+@RequestMapping({"/api/admin/v1/mcp-services", "/api/open/v1/mcp-services"})
 @Tag(name = "MCP")
 public class McpCredentialsController {
 

@@ -81,11 +81,11 @@ export interface MemoryConfig {
 // ---------------------------------------------------------------------------
 
 export function getMemorySettings() {
-  return get<MemorySettings>('/api/v1/memory/settings')
+  return get<MemorySettings>('/api/admin/v1/memory/settings')
 }
 
 export function updateMemoryEnabled(enabled: boolean) {
-  return put<MemorySettings>('/api/v1/memory/settings', { enabled })
+  return put<MemorySettings>('/api/admin/v1/memory/settings', { enabled })
 }
 
 export function listMemoryItems(params: { status?: MemoryStatus; limit?: number; offset?: number } = {}) {
@@ -94,30 +94,30 @@ export function listMemoryItems(params: { status?: MemoryStatus; limit?: number;
   if (params.limit != null) query.set('limit', String(params.limit))
   if (params.offset != null) query.set('offset', String(params.offset))
   const suffix = query.toString() ? `?${query.toString()}` : ''
-  return get<MemoryList<MemoryItem>>(`/api/v1/memory/items${suffix}`)
+  return get<MemoryList<MemoryItem>>(`/api/admin/v1/memory/items${suffix}`)
 }
 
 /** Accept a memory the system inferred, so it starts being used. Returns the confirmed item. */
 export function confirmMemoryItem(id: string) {
-  return post<MemoryItem>(`/api/v1/memory/items/${id}/confirm`, {})
+  return post<MemoryItem>(`/api/admin/v1/memory/items/${id}/confirm`, {})
 }
 
 /** Decline an inference (204). The refusal is remembered, so it is not re-proposed. */
 export function rejectMemoryItem(id: string) {
-  return post<void>(`/api/v1/memory/items/${id}/reject`, {})
+  return post<void>(`/api/admin/v1/memory/items/${id}/reject`, {})
 }
 
 /** Create a memory by hand (201 + the created item). */
 export function createMemoryItem(payload: { kind: MemoryKind; content: string; importance?: number }) {
-  return post<MemoryItem>('/api/v1/memory/items', payload)
+  return post<MemoryItem>('/api/admin/v1/memory/items', payload)
 }
 
 export function updateMemoryItem(id: string, payload: { content: string; importance: number }) {
-  return put<MemoryItem>(`/api/v1/memory/items/${encodeURIComponent(id)}`, payload)
+  return put<MemoryItem>(`/api/admin/v1/memory/items/${encodeURIComponent(id)}`, payload)
 }
 
 export function deleteMemoryItem(id: string) {
-  return del<void>(`/api/v1/memory/items/${encodeURIComponent(id)}`)
+  return del<void>(`/api/admin/v1/memory/items/${encodeURIComponent(id)}`)
 }
 
 /**
@@ -125,7 +125,7 @@ export function deleteMemoryItem(id: string) {
  * envelope — the store is empty afterwards, which is the only thing the UI says.
  */
 export function clearMemoryItems() {
-  return del<void>('/api/v1/memory/items')
+  return del<void>('/api/admin/v1/memory/items')
 }
 
 export interface MemoryExport {
@@ -136,7 +136,7 @@ export interface MemoryExport {
 }
 
 export function exportMemoryItems() {
-  return get<MemoryExport>('/api/v1/memory/export')
+  return get<MemoryExport>('/api/admin/v1/memory/export')
 }
 
 /** Why a review changed nothing. `null` when it did change something. */
@@ -158,7 +158,7 @@ export interface MemoryConsolidationResult {
 
 /** Merge near-duplicates now, without waiting for the daily distillation pass. */
 export function consolidateMemory() {
-  return post<MemoryConsolidationResult>('/api/v1/memory/consolidate', {})
+  return post<MemoryConsolidationResult>('/api/admin/v1/memory/consolidate', {})
 }
 
 export interface MemoryTopic {
@@ -175,17 +175,17 @@ export function listMemoryTopics(params: { limit?: number; offset?: number } = {
   if (params.limit != null) query.set('limit', String(params.limit))
   if (params.offset != null) query.set('offset', String(params.offset))
   const suffix = query.toString() ? `?${query.toString()}` : ''
-  return get<MemoryList<MemoryTopic>>(`/api/v1/memory/topics${suffix}`)
+  return get<MemoryList<MemoryTopic>>(`/api/admin/v1/memory/topics${suffix}`)
 }
 
 /** Promote a counted topic into a long-term interest without waiting. Returns the new memory. */
 export function promoteMemoryTopic(id: string) {
-  return post<MemoryItem>(`/api/v1/memory/topics/${encodeURIComponent(id)}/promote`, {})
+  return post<MemoryItem>(`/api/admin/v1/memory/topics/${encodeURIComponent(id)}/promote`, {})
 }
 
 /** Stop tracking a topic (204). The refusal is remembered so it is not auto-promoted later. */
 export function deleteMemoryTopic(id: string) {
-  return del<void>(`/api/v1/memory/topics/${encodeURIComponent(id)}`)
+  return del<void>(`/api/admin/v1/memory/topics/${encodeURIComponent(id)}`)
 }
 
 export interface MemoryDoc {
@@ -202,12 +202,12 @@ export function listMemoryDocuments(params: { limit?: number; offset?: number } 
   if (params.limit != null) query.set('limit', String(params.limit))
   if (params.offset != null) query.set('offset', String(params.offset))
   const suffix = query.toString() ? `?${query.toString()}` : ''
-  return get<MemoryList<MemoryDoc>>(`/api/v1/memory/documents${suffix}`)
+  return get<MemoryList<MemoryDoc>>(`/api/admin/v1/memory/documents${suffix}`)
 }
 
 /** Stop using one document as a personal retrieval signal (204). */
 export function deleteMemoryDocument(id: string) {
-  return del<void>(`/api/v1/memory/documents/${encodeURIComponent(id)}`)
+  return del<void>(`/api/admin/v1/memory/documents/${encodeURIComponent(id)}`)
 }
 
 // ---------------------------------------------------------------------------

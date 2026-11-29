@@ -41,7 +41,7 @@ class OAuthManagerTest {
     private static final long TENANT_ID = 7L;
     private static final String SERVICE_ID = "svc-1";
     private static final String REDIRECT_URI =
-            "https://app.example.com/api/v1/mcp-oauth/callback";
+            "https://app.example.com/api/admin/v1/mcp-oauth/callback";
     private static final String FRONTEND_REDIRECT = "/mcp-settings";
     private static final TenantContext.Principal PRINCIPAL =
             new TenantContext.Principal(McpPrincipal.WEB_USER, "user-1");

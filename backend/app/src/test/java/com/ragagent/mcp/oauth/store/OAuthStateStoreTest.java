@@ -36,7 +36,7 @@ class OAuthStateStoreTest {
     private static OAuthState state() {
         return new OAuthState(TENANT_ID, McpPrincipal.storageId(PRINCIPAL),
                 OAuthState.Principal.of(PRINCIPAL), "service-1", "verifier", "client-1",
-                "https://app.example.com/api/v1/mcp-oauth/callback", "/mcp-settings");
+                "https://app.example.com/api/admin/v1/mcp-oauth/callback", "/mcp-settings");
     }
 
     // ── 1. attempt 只在 code 交换后完成 ─────────────────────────────────
@@ -185,7 +185,7 @@ class OAuthStateStoreTest {
                 "{\"tenant_id\":7,\"user_id\":\"user-1\",\"principal\":{\"type\":\"web_user\","
                         + "\"id\":\"user-1\"},\"service_id\":\"service-1\",\"code_verifier\":\"verifier\","
                         + "\"client_id\":\"client-1\","
-                        + "\"redirect_uri\":\"https://app.example.com/api/v1/mcp-oauth/callback\","
+                        + "\"redirect_uri\":\"https://app.example.com/api/admin/v1/mcp-oauth/callback\","
                         + "\"frontend_redirect\":\"/mcp-settings\"}",
                 OAuthStateStore.STATE_TTL);
         redis.set(store.attemptKey("legacy-1"),

@@ -114,7 +114,7 @@ public class SkillController {
     public record SkillCatalogResponse(List<SkillSummary> skills) {
     }
 
-    @GetMapping("/api/v1/skills/catalog")
+    @GetMapping("/api/admin/v1/skills/catalog")
     public ResponseEntity<SkillCatalogResponse> listCatalog() {
         Long tenant = TenantContext.currentTenantId();
         List<SkillSummary> skills = new ArrayList<>();
@@ -138,7 +138,7 @@ public class SkillController {
     public record SkillListResponse(List<SkillInfoResponse> skills, boolean skillsAvailable) {
     }
 
-    @GetMapping("/api/v1/skills")
+    @GetMapping("/api/admin/v1/skills")
     public ResponseEntity<SkillListResponse> listSkills() {
         List<SkillInfoResponse> response = new ArrayList<>();
         for (SkillCatalogPort.SkillRow row : catalog.listVisible(TenantContext.currentTenantId())) {
@@ -147,7 +147,7 @@ public class SkillController {
         return ResponseEntity.ok(new SkillListResponse(response, true));
     }
 
-    @PostMapping("/api/v1/skills/catalog")
+    @PostMapping("/api/admin/v1/skills/catalog")
     public ResponseEntity<SkillSummary> createCatalog(@RequestBody(required = false) CreateSkillRequest req) {
         if (req == null) {
             throw BizException.of(AgentManagementCode.REQUEST_BODY_REQUIRED, 400);
@@ -172,7 +172,7 @@ public class SkillController {
     }
 
     /** 编辑草稿：正文从落库的 SKILL.md 还原（parse → instructions）。 */
-    @GetMapping("/api/v1/skills/catalog/{id}")
+    @GetMapping("/api/admin/v1/skills/catalog/{id}")
     public ResponseEntity<SkillDetail> getCatalogItem(@PathVariable("id") String id) {
         Long tenant = TenantContext.currentTenantId();
         SkillCatalogPort.SkillRow row = requireRow(id, tenant);
@@ -184,7 +184,7 @@ public class SkillController {
     }
 
     /** 更新技能（slug 不可改；被本空间智能体引用时禁止改名；平台内置行只读）。 */
-    @PutMapping("/api/v1/skills/catalog/{id}")
+    @PutMapping("/api/admin/v1/skills/catalog/{id}")
     public ResponseEntity<SkillSummary> updateCatalog(
             @PathVariable("id") String id,
             @RequestBody(required = false) UpdateSkillRequest req) {
@@ -215,7 +215,7 @@ public class SkillController {
         return ResponseEntity.ok(summary(updated, refs));
     }
 
-    @DeleteMapping("/api/v1/skills/catalog/{id}")
+    @DeleteMapping("/api/admin/v1/skills/catalog/{id}")
     public ApiResponse<Void> deleteCatalog(
             @PathVariable("id") String id,
             @RequestParam(value = "force", required = false) Boolean force) {
@@ -241,7 +241,7 @@ public class SkillController {
     public record SkillFilesResponse(List<SkillFileEntry> files) {
     }
 
-    @GetMapping("/api/v1/skills/catalog/{id}/files")
+    @GetMapping("/api/admin/v1/skills/catalog/{id}/files")
     public ResponseEntity<SkillFilesResponse> listCatalogFiles(@PathVariable("id") String id) {
         requireRow(id, TenantContext.currentTenantId());
         // 入库技能只有 SKILL.md（附随文件未支持）；保持裁剪前的数组形状。
@@ -253,7 +253,7 @@ public class SkillController {
     public record SkillFileContentResponse(String name, String path, String content) {
     }
 
-    @GetMapping("/api/v1/skills/catalog/{id}/files/content")
+    @GetMapping("/api/admin/v1/skills/catalog/{id}/files/content")
     public ResponseEntity<SkillFileContentResponse> getCatalogFile(
             @PathVariable("id") String id,
             @RequestParam(value = "path", required = false) String path) {

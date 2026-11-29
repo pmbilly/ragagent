@@ -31,8 +31,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/agent/mcp-oauth-resolutions/{pendingId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/agent/mcp-oauth-resolutions/{pendingId}",
+     "group": "admin"
     }
    ],
    "domain": "agent",
@@ -41,8 +41,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -52,8 +52,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/agent/mcp-oauth-resolutions/{pendingId}/cancel",
-     "group": "visitor"
+     "path": "/api/admin/v1/agent/mcp-oauth-resolutions/{pendingId}/cancel",
+     "group": "admin"
     }
    ],
    "domain": "agent",
@@ -62,8 +62,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -73,8 +73,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/agent/tool-approvals/{pendingId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/agent/tool-approvals/{pendingId}",
+     "group": "admin"
     }
    ],
    "domain": "agent",
@@ -83,8 +83,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -94,8 +94,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/agents",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/agents",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -104,8 +109,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -115,8 +120,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/agents",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/agents",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -125,8 +135,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -136,8 +146,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/agents/placeholders",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/placeholders",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/agents/placeholders",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -146,8 +161,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -157,8 +172,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/agents/type-presets",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/type-presets",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/agents/type-presets",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -167,8 +187,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -178,8 +198,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/agents/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/agents/{id}",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -188,8 +213,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -199,8 +224,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/agents/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/agents/{id}",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -209,8 +239,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -220,8 +250,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/agents/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/agents/{id}",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -230,8 +265,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -241,8 +276,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/agents/{id}/copy",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}/copy",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/agents/{id}/copy",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -251,8 +291,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -262,8 +302,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/agents/{id}/embed-channels",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}/embed-channels",
+     "group": "admin"
     }
    ],
    "domain": "agents",
@@ -273,7 +313,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -283,8 +323,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/agents/{id}/embed-channels",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}/embed-channels",
+     "group": "admin"
     }
    ],
    "domain": "agents",
@@ -294,7 +334,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -304,8 +344,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/agents/{id}/im-channels",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}/im-channels",
+     "group": "admin"
     }
    ],
    "domain": "agents",
@@ -315,7 +355,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -325,8 +365,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/agents/{id}/im-channels",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}/im-channels",
+     "group": "admin"
     }
    ],
    "domain": "agents",
@@ -336,7 +376,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -346,8 +386,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/agents/{id}/suggested-questions",
-     "group": "visitor"
+     "path": "/api/admin/v1/agents/{id}/suggested-questions",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/agents/{id}/suggested-questions",
+     "group": "open"
     }
    ],
    "domain": "agents",
@@ -356,8 +401,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4562,8 +4607,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-oauth/callback",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-oauth/callback",
+     "group": "admin"
     }
    ],
    "domain": "mcp-oauth",
@@ -4572,8 +4617,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -4583,8 +4628,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-services",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/mcp-services",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4593,8 +4643,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4604,8 +4654,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/mcp-services",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/mcp-services",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4614,8 +4669,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4625,8 +4680,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-services/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/mcp-services/{id}",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4635,8 +4695,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4646,8 +4706,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/mcp-services/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/mcp-services/{id}",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4656,8 +4721,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4667,8 +4732,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/mcp-services/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/mcp-services/{id}",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4677,8 +4747,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4688,8 +4758,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/mcp-services/{id}/credentials",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/credentials",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/mcp-services/{id}/credentials",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4698,8 +4773,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4709,8 +4784,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/mcp-services/{id}/credentials/{field}",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/credentials/{field}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/mcp-services/{id}/credentials/{field}",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4719,8 +4799,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4730,8 +4810,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-services/{id}/metadata",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/metadata",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/mcp-services/{id}/metadata",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4740,8 +4825,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4751,8 +4836,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/mcp-services/{id}/metadata/refresh",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/metadata/refresh",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/mcp-services/{id}/metadata/refresh",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4761,8 +4851,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4772,8 +4862,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/mcp-services/{id}/oauth/authorize-url",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/oauth/authorize-url",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/mcp-services/{id}/oauth/authorize-url",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4782,8 +4877,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4793,8 +4888,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-services/{id}/oauth/status",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/oauth/status",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/mcp-services/{id}/oauth/status",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4803,8 +4903,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4814,8 +4914,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/mcp-services/{id}/oauth/token",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/oauth/token",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/mcp-services/{id}/oauth/token",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4824,8 +4929,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4835,8 +4940,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-services/{id}/resources",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/resources",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/mcp-services/{id}/resources",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4845,8 +4955,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4856,8 +4966,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/mcp-services/{id}/test",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/test",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/mcp-services/{id}/test",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4866,8 +4981,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4877,8 +4992,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-services/{id}/tool-approvals",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/tool-approvals",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/mcp-services/{id}/tool-approvals",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4887,8 +5007,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4898,8 +5018,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/mcp-services/{id}/tool-approvals/{toolName}",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/tool-approvals/{toolName}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/mcp-services/{id}/tool-approvals/{toolName}",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4908,8 +5033,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4919,8 +5044,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/mcp-services/{id}/tools",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/tools",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/mcp-services/{id}/tools",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4929,8 +5059,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -4940,8 +5070,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/mcp-services/{id}/usage-instructions/generate",
-     "group": "visitor"
+     "path": "/api/admin/v1/mcp-services/{id}/usage-instructions/generate",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/mcp-services/{id}/usage-instructions/generate",
+     "group": "open"
     }
    ],
    "domain": "mcp-services",
@@ -4950,8 +5085,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5066,8 +5201,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/memory/consolidate",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/consolidate",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/memory/consolidate",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5076,8 +5216,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5087,8 +5227,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/memory/documents",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/documents",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/memory/documents",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5097,8 +5242,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5108,8 +5253,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/memory/documents/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/documents/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/memory/documents/{id}",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5118,8 +5268,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5129,8 +5279,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/memory/export",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/export",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/memory/export",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5139,8 +5294,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5150,8 +5305,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/memory/items",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/items",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/memory/items",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5160,8 +5320,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5171,8 +5331,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/memory/items",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/items",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/memory/items",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5181,8 +5346,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5192,8 +5357,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/memory/items",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/items",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/memory/items",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5202,8 +5372,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5213,8 +5383,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/memory/items/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/items/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/memory/items/{id}",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5223,8 +5398,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5234,8 +5409,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/memory/items/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/items/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/memory/items/{id}",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5244,8 +5424,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5255,8 +5435,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/memory/items/{id}/confirm",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/items/{id}/confirm",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/memory/items/{id}/confirm",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5265,8 +5450,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5276,8 +5461,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/memory/items/{id}/reject",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/items/{id}/reject",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/memory/items/{id}/reject",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5286,8 +5476,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5297,8 +5487,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/memory/settings",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/settings",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/memory/settings",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5307,8 +5502,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5318,8 +5513,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/memory/settings",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/settings",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/memory/settings",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5328,8 +5528,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5339,8 +5539,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/memory/topics",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/topics",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/memory/topics",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5349,8 +5554,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5360,8 +5565,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/memory/topics/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/topics/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/memory/topics/{id}",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5370,8 +5580,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -5381,8 +5591,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/memory/topics/{id}/promote",
-     "group": "visitor"
+     "path": "/api/admin/v1/memory/topics/{id}/promote",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/memory/topics/{id}/promote",
+     "group": "open"
     }
    ],
    "domain": "memory",
@@ -5391,8 +5606,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：admin+open 双挂（rebuild-06）"
   },
   {
    "legacy": {
@@ -6632,8 +6847,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/skills",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6642,8 +6857,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -6653,8 +6868,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/skills/catalog",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills/catalog",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6663,8 +6878,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -6674,8 +6889,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/skills/catalog",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills/catalog",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6684,8 +6899,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -6695,8 +6910,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/skills/catalog/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills/catalog/{id}",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6705,8 +6920,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -6716,8 +6931,8 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/skills/catalog/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills/catalog/{id}",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6726,8 +6941,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -6737,8 +6952,8 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/skills/catalog/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills/catalog/{id}",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6747,8 +6962,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -6758,8 +6973,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/skills/catalog/{id}/files",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills/catalog/{id}/files",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6768,8 +6983,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -6779,8 +6994,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/skills/catalog/{id}/files/content",
-     "group": "visitor"
+     "path": "/api/admin/v1/skills/catalog/{id}/files/content",
+     "group": "admin"
     }
    ],
    "domain": "skills",
@@ -6789,8 +7004,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -8170,8 +8385,8 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/user/favorites",
-     "group": "visitor"
+     "path": "/api/admin/v1/user/favorites",
+     "group": "admin"
     }
    ],
    "domain": "user",
@@ -8180,8 +8395,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -8191,8 +8406,8 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/user/favorites",
-     "group": "visitor"
+     "path": "/api/admin/v1/user/favorites",
+     "group": "admin"
     }
    ],
    "domain": "user",
@@ -8201,8 +8416,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {
@@ -8212,8 +8427,8 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/user/favorites/{type}/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/user/favorites/{type}/{id}",
+     "group": "admin"
     }
    ],
    "domain": "user",
@@ -8222,8 +8437,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变"
+   "status": "done",
+   "notes": "prefix-only：仅 admin（skills/favorites/审批/OAuth 回调）"
   },
   {
    "legacy": {

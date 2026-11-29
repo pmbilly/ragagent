@@ -132,7 +132,7 @@ public class MemoryController {
     // ── 设置 ──
 
     /** 响应是裸 {@link MemorySettings}（camelCase）。 */
-    @GetMapping("/api/v1/memory/settings")
+    @GetMapping({"/api/admin/v1/memory/settings", "/api/open/v1/memory/settings"})
     public MemorySettings getSettings() {
         try {
             return memoryService.getSettings();
@@ -148,7 +148,7 @@ public class MemoryController {
      * 再"enabled 在不在"（DTO 上的 {@code @NotNull}）——{@code {"enabled":null}}
      * 落后者，两者都是 400，门前的 {@code details} 各不相同。</p>
      */
-    @PutMapping("/api/v1/memory/settings")
+    @PutMapping({"/api/admin/v1/memory/settings", "/api/open/v1/memory/settings"})
     public MemorySettings updateSettings(@RequestBody @Valid UpdateMemorySettingsRequest req) {
         try {
             memoryService.setEnabled(req.enabled());
@@ -169,7 +169,7 @@ public class MemoryController {
      * <p>空仓库输出 {@code "items":[]}（<b>不是</b> {@code null}）——与 Export 的空
      * {@code items:null} 仍是两种形态，别统一（两条路径的既有差别）。</p>
      */
-    @GetMapping("/api/v1/memory/items")
+    @GetMapping({"/api/admin/v1/memory/items", "/api/open/v1/memory/items"})
     public MemoryListRespVo<MemoryItemRespVo> listItems(
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "limit", required = false) String limit,
@@ -203,7 +203,7 @@ public class MemoryController {
     }
 
     /** 创建条目：<b>201</b> + 裸条目。 */
-    @PostMapping("/api/v1/memory/items")
+    @PostMapping({"/api/admin/v1/memory/items", "/api/open/v1/memory/items"})
     public ResponseEntity<MemoryItemRespVo> createItem(@RequestBody @Valid CreateMemoryItemRequest req) {
         MemoryItemRespVo item;
         try {
@@ -216,7 +216,7 @@ public class MemoryController {
     }
 
     /** 编辑条目：200 + 裸条目。 */
-    @PutMapping("/api/v1/memory/items/{id}")
+    @PutMapping({"/api/admin/v1/memory/items/{id}", "/api/open/v1/memory/items/{id}"})
     public MemoryItemRespVo updateItem(
             @PathVariable("id") String id,
             @RequestBody @Valid UpdateMemoryItemRequest req) {
@@ -229,7 +229,7 @@ public class MemoryController {
     }
 
     /** 永久删除条目：<b>204</b>。 */
-    @DeleteMapping("/api/v1/memory/items/{id}")
+    @DeleteMapping({"/api/admin/v1/memory/items/{id}", "/api/open/v1/memory/items/{id}"})
     public ApiResponse<Void> deleteItem(@PathVariable("id") String id) {
         try {
             memoryService.deleteItem(id);
@@ -240,7 +240,7 @@ public class MemoryController {
     }
 
     /** 接受一条待确认的推断条目：200 + 裸条目。 */
-    @PostMapping("/api/v1/memory/items/{id}/confirm")
+    @PostMapping({"/api/admin/v1/memory/items/{id}/confirm", "/api/open/v1/memory/items/{id}/confirm"})
     public MemoryItemRespVo confirmItem(@PathVariable("id") String id) {
         try {
             return MemoryAssembler.toItemVo(memoryService.confirmItemView(id));
@@ -254,7 +254,7 @@ public class MemoryController {
      *
      * <p>拒绝就是删除，响应随 DeleteItem：<b>204</b>。</p>
      */
-    @PostMapping("/api/v1/memory/items/{id}/reject")
+    @PostMapping({"/api/admin/v1/memory/items/{id}/reject", "/api/open/v1/memory/items/{id}/reject"})
     public ApiResponse<Void> rejectItem(@PathVariable("id") String id) {
         try {
             memoryService.rejectItem(id);
@@ -273,7 +273,7 @@ public class MemoryController {
  * <p>同步完成，按 返 <b>204</b>：{@code {"removed":N}}
  * 计数随信封一并移除，不再下发（前端原样展示条数的 toast 一并去掉）。</p>
  */
-    @DeleteMapping("/api/v1/memory/items")
+    @DeleteMapping({"/api/admin/v1/memory/items", "/api/open/v1/memory/items"})
     public ApiResponse<Void> clear() {
         try {
             memoryService.clear();
@@ -286,7 +286,7 @@ public class MemoryController {
     // ── 主题 ──
 
     /** 列出话题计数：{@code {items,page,pageSize,total}}。 */
-    @GetMapping("/api/v1/memory/topics")
+    @GetMapping({"/api/admin/v1/memory/topics", "/api/open/v1/memory/topics"})
     public MemoryListRespVo<MemoryTopicRespVo> listTopics(
             @RequestParam(value = "limit", required = false) String limit,
             @RequestParam(value = "offset", required = false) String offset) {
@@ -306,7 +306,7 @@ public class MemoryController {
  * <p>它是"动作"而不是创建端点：动的是主题、产出的是那条新记忆，
  * 故按 的单资源形态返 200 + 裸条目（不套 的 201）。</p>
  */
-    @PostMapping("/api/v1/memory/topics/{id}/promote")
+    @PostMapping({"/api/admin/v1/memory/topics/{id}/promote", "/api/open/v1/memory/topics/{id}/promote"})
     public MemoryItemRespVo promoteTopic(@PathVariable("id") String id) {
         try {
             return MemoryAssembler.toItemVo(memoryService.promoteTopicView(id));
@@ -316,7 +316,7 @@ public class MemoryController {
     }
 
     /** 停止跟踪一个主体：<b>204</b>。 */
-    @DeleteMapping("/api/v1/memory/topics/{id}")
+    @DeleteMapping({"/api/admin/v1/memory/topics/{id}", "/api/open/v1/memory/topics/{id}"})
     public ApiResponse<Void> deleteTopic(@PathVariable("id") String id) {
         try {
             memoryService.deleteTopic(id);
@@ -329,7 +329,7 @@ public class MemoryController {
     // ── 文档亲和度 ──
 
     /** 列出文档亲和度：{@code {items,page,pageSize,total}}。 */
-    @GetMapping("/api/v1/memory/documents")
+    @GetMapping({"/api/admin/v1/memory/documents", "/api/open/v1/memory/documents"})
     public MemoryListRespVo<MemoryDocRespVo> listDocuments(
             @RequestParam(value = "limit", required = false) String limit,
             @RequestParam(value = "offset", required = false) String offset) {
@@ -344,7 +344,7 @@ public class MemoryController {
     }
 
     /** 删除一个文档检索信号：<b>204</b>。 */
-    @DeleteMapping("/api/v1/memory/documents/{id}")
+    @DeleteMapping({"/api/admin/v1/memory/documents/{id}", "/api/open/v1/memory/documents/{id}"})
     public ApiResponse<Void> deleteDocument(@PathVariable("id") String id) {
         try {
             memoryService.deleteDocument(id);
@@ -382,7 +382,7 @@ public class MemoryController {
      * <p>{@code truncated} 是"安全上限真的砍掉了东西"，只有 {@link #EXPORT_MAX_ITEMS}
      * 能触发，所以实践中恒为 false——但要说出来，而不是让一个残缺的文件看起来完整。</p>
      */
-    @GetMapping("/api/v1/memory/export")
+    @GetMapping({"/api/admin/v1/memory/export", "/api/open/v1/memory/export"})
     public ResponseEntity<MemoryExportRespVo> export() {
         List<MemoryItemResponse> items = null;
         long total = 0;
@@ -429,7 +429,7 @@ public class MemoryController {
     }
 
     /** 立刻整理一次调用者的记忆仓库：200 + 裸结果对象。 */
-    @PostMapping("/api/v1/memory/consolidate")
+    @PostMapping({"/api/admin/v1/memory/consolidate", "/api/open/v1/memory/consolidate"})
     public MemoryConsolidationRespVo consolidate() {
         try {
             return MemoryAssembler.toConsolidationVo(consolidationService.consolidateNow());

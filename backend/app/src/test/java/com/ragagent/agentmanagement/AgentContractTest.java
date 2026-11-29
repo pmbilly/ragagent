@@ -120,8 +120,8 @@ class AgentContractTest {
 
     @Test
     void unauthorized() throws Exception {
-        assertGolden(getH("/api/v1/agents", null), 401, "ag-noauth.json");
-        assertGolden(getH("/api/v1/agents", "Bearer garbage.token.here"), 401, "ag-badtoken.json");
+        assertGolden(getH("/api/admin/v1/agents", null), 401, "ag-noauth.json");
+        assertGolden(getH("/api/admin/v1/agents", "Bearer garbage.token.here"), 401, "ag-badtoken.json");
     }
 
     /**
@@ -147,110 +147,110 @@ class AgentContractTest {
     @Test
     void agentAndInitializationFlow() throws Exception {
         // ── 1) 静态面 ──
-        assertGolden(getH("/api/v1/agents/placeholders", bearer), 200, "ag-placeholders.json");
-        assertGolden(getH("/api/v1/agents/type-presets", bearer), 200, "ag-type-presets.json");
+        assertGolden(getH("/api/admin/v1/agents/placeholders", bearer), 200, "ag-placeholders.json");
+        assertGolden(getH("/api/admin/v1/agents/type-presets", bearer), 200, "ag-type-presets.json");
 
         // ── 2) 空列表（只含内建 agent；disabled_own_agent_ids = []）──
-        assertGolden(getH("/api/v1/agents", bearer), 200, "ag-list-empty.json");
+        assertGolden(getH("/api/admin/v1/agents", bearer), 200, "ag-list-empty.json");
 
         // ── 3) 内建 get + 404 家族 ──
-        assertGolden(getH("/api/v1/agents/builtin-quick-answer", bearer), 200,
+        assertGolden(getH("/api/admin/v1/agents/builtin-quick-answer", bearer), 200,
                 "ag-get-builtin-qa.json");
-        assertGolden(getH("/api/v1/agents/builtin-nope", bearer), 404, "ag-get-builtin-nope.json");
-        assertGolden(getH("/api/v1/agents/" + MISSING, bearer), 404, "ag-get-missing.json");
+        assertGolden(getH("/api/admin/v1/agents/builtin-nope", bearer), 404, "ag-get-builtin-nope.json");
+        assertGolden(getH("/api/admin/v1/agents/" + MISSING, bearer), 404, "ag-get-missing.json");
 
         // ── 4) create 家族 ──
-        MvcResult r = expect(201, postH("/api/v1/agents", bearer,
+        MvcResult r = expect(201, postH("/api/admin/v1/agents", bearer,
                 "{\"name\":\"ag-empty\",\"description\":\"empty config agent\",\"config\":{}}"),
                 "ag-create-empty.json");
         agEmpty = jsonPath(r, "data.id");
-        assertGolden(getH("/api/v1/agents/" + agEmpty, bearer), 200, "ag-get-created.json");
+        assertGolden(getH("/api/admin/v1/agents/" + agEmpty, bearer), 200, "ag-get-created.json");
 
-        r = expect(201, postH("/api/v1/agents", bearer, FULL_CONFIG), "ag-create-full.json");
+        r = expect(201, postH("/api/admin/v1/agents", bearer, FULL_CONFIG), "ag-create-full.json");
         agFull = jsonPath(r, "data.id");
 
-        r = expect(201, postH("/api/v1/agents", bearer, "{\"name\":\"ag-kbref\","
+        r = expect(201, postH("/api/admin/v1/agents", bearer, "{\"name\":\"ag-kbref\","
                 + "\"description\":\"kb reference agent\",\"config\":{\"agentMode\":\"quick-answer\","
                 + "\"kbSelectionMode\":\"selected\",\"knowledgeBases\":[\"" + KB_FAQ + "\"]}}"),
                 "ag-create-kbref.json");
         agKbref = jsonPath(r, "data.id");
 
-        assertGolden(postH("/api/v1/agents", bearer, "{\"description\":\"no name\"}"),
+        assertGolden(postH("/api/admin/v1/agents", bearer, "{\"description\":\"no name\"}"),
                 400, "ag-create-missing-name.json");
-        assertGolden(postH("/api/v1/agents", bearer, "not-json"), 400, "ag-create-badbody.json");
-        assertGolden(postH("/api/v1/agents", bearer, "{\"name\":\"   \"}"),
+        assertGolden(postH("/api/admin/v1/agents", bearer, "not-json"), 400, "ag-create-badbody.json");
+        assertGolden(postH("/api/admin/v1/agents", bearer, "{\"name\":\"   \"}"),
                 400, "ag-create-blank-name.json");
-        assertGolden(postH("/api/v1/agents", bearer,
+        assertGolden(postH("/api/admin/v1/agents", bearer,
                 "{\"name\":\"ag-bad-count\",\"config\":{\"questionSuggestions\":{\"starters\":"
                 + "{\"enabled\":true,\"mode\":\"curated\",\"count\":9},\"followUps\":{\"enabled\":false}}}}"),
                 400, "ag-create-bad-starters-count.json");
-        assertGolden(postH("/api/v1/agents", bearer,
+        assertGolden(postH("/api/admin/v1/agents", bearer,
                 "{\"name\":\"ag-bad-mode\",\"config\":{\"questionSuggestions\":{\"starters\":"
                 + "{\"enabled\":true,\"mode\":\"nonsense\",\"count\":2},\"followUps\":{\"enabled\":false}}}}"),
                 400, "ag-create-bad-starter-mode.json");
-        assertGolden(postH("/api/v1/agents", bearer,
+        assertGolden(postH("/api/admin/v1/agents", bearer,
                 "{\"name\":\"ag-bad-item\",\"config\":{\"questionSuggestions\":{\"starters\":"
                 + "{\"enabled\":true,\"mode\":\"curated\",\"items\":[\"  \"],\"count\":1},"
                 + "\"followUps\":{\"enabled\":false}}}}"),
                 400, "ag-create-empty-starter-item.json");
         // ── 5) creator 筛选 ──
-        assertGolden(getH("/api/v1/agents?creator=mine", bearer), 200, "ag-list-mine.json");
-        assertGolden(getH("/api/v1/agents?creator=others", bearer), 200, "ag-list-others.json");
-        assertGolden(getH("/api/v1/agents?creator=nonsense", bearer), 200, "ag-list-bogus.json");
+        assertGolden(getH("/api/admin/v1/agents?creator=mine", bearer), 200, "ag-list-mine.json");
+        assertGolden(getH("/api/admin/v1/agents?creator=others", bearer), 200, "ag-list-others.json");
+        assertGolden(getH("/api/admin/v1/agents?creator=nonsense", bearer), 200, "ag-list-bogus.json");
 
         // ── 6) update 家族 ──
-        assertGolden(putH("/api/v1/agents/" + agEmpty, bearer,
+        assertGolden(putH("/api/admin/v1/agents/" + agEmpty, bearer,
                 "{\"name\":\"ag-empty-renamed\",\"description\":\"renamed\",\"config\":"
                 + "{\"agentMode\":\"quick-answer\",\"faqPriorityEnabled\":true}}"),
                 200, "ag-update.json");
-        assertGolden(putH("/api/v1/agents/" + agEmpty, bearer, "{\"name\":\"\"}"),
+        assertGolden(putH("/api/admin/v1/agents/" + agEmpty, bearer, "{\"name\":\"\"}"),
                 400, "ag-update-blank-name.json");
-        assertGolden(putH("/api/v1/agents/" + MISSING, bearer, "{\"name\":\"ghost\"}"),
+        assertGolden(putH("/api/admin/v1/agents/" + MISSING, bearer, "{\"name\":\"ghost\"}"),
                 404, "ag-update-missing.json");
 
         // ── 7) delete 家族 ──
         // 2026-10-10：DELETE 由 204 改为 200 + 统一外壳
         // {code:0,message:"Agent deleted successfully",data:null}（204 的空体与「外壳恒存在」冲突）；
         // 同时把此前**无任何引用的** ag-delete.json 钉进测试 ✓。
-        assertGolden(delH("/api/v1/agents/" + agKbref, bearer), 200, "ag-delete.json");
-        assertGolden(delH("/api/v1/agents/" + agKbref, bearer), 404, "ag-delete-again.json");
-        assertGolden(delH("/api/v1/agents/builtin-quick-answer", bearer), 403,
+        assertGolden(delH("/api/admin/v1/agents/" + agKbref, bearer), 200, "ag-delete.json");
+        assertGolden(delH("/api/admin/v1/agents/" + agKbref, bearer), 404, "ag-delete-again.json");
+        assertGolden(delH("/api/admin/v1/agents/builtin-quick-answer", bearer), 403,
                 "ag-delete-builtin.json");
 
         // ── 8) copy 家族 ──
-        r = expect(201, postH("/api/v1/agents/" + agFull + "/copy", bearer, null), "ag-copy.json");
+        r = expect(201, postH("/api/admin/v1/agents/" + agFull + "/copy", bearer, null), "ag-copy.json");
         agCopy = jsonPath(r, "data.id");
-        assertGolden(getH("/api/v1/agents/" + agCopy, bearer), 200, "ag-get-copy.json");
-        assertGolden(postH("/api/v1/agents/" + MISSING + "/copy", bearer, null), 404,
+        assertGolden(getH("/api/admin/v1/agents/" + agCopy, bearer), 200, "ag-get-copy.json");
+        assertGolden(postH("/api/admin/v1/agents/" + MISSING + "/copy", bearer, null), 404,
                 "ag-copy-missing.json");
 
         // ── 9) 内建 PUT（落 DB 行）+ 回读 + 终态列表 ──
-        assertGolden(putH("/api/v1/agents/builtin-quick-answer", bearer,
+        assertGolden(putH("/api/admin/v1/agents/builtin-quick-answer", bearer,
                 "{\"name\":\"ignored\",\"description\":\"ignored\",\"config\":{\"agentMode\":"
                 + "\"quick-answer\",\"systemPromptId\":\"default_kb\",\"temperature\":0.3}}"),
                 200, "ag-put-builtin.json");
-        assertGolden(getH("/api/v1/agents/builtin-quick-answer", bearer), 200,
+        assertGolden(getH("/api/admin/v1/agents/builtin-quick-answer", bearer), 200,
                 "ag-get-builtin-qa-after.json");
-        assertGolden(getH("/api/v1/agents", bearer), 200, "ag-list-final.json");
+        assertGolden(getH("/api/admin/v1/agents", bearer), 200, "ag-list-final.json");
 
         // ── 10) suggested-questions 家族 ──
-        assertGolden(getH("/api/v1/agents/" + agFull + "/suggested-questions", null), 401,
+        assertGolden(getH("/api/admin/v1/agents/" + agFull + "/suggested-questions", null), 401,
                 "ag-sq-noauth.json");
-        assertGolden(getH("/api/v1/agents/" + MISSING + "/suggested-questions", bearer), 404,
+        assertGolden(getH("/api/admin/v1/agents/" + MISSING + "/suggested-questions", bearer), 404,
                 "ag-sq-missing.json");
-        assertGolden(getH("/api/v1/agents/" + agFull + "/suggested-questions", bearer), 200,
+        assertGolden(getH("/api/admin/v1/agents/" + agFull + "/suggested-questions", bearer), 200,
                 "ag-sq-curated.json");
-        assertGolden(getH("/api/v1/agents/" + agFull + "/suggested-questions?limit=1", bearer),
+        assertGolden(getH("/api/admin/v1/agents/" + agFull + "/suggested-questions?limit=1", bearer),
                 200, "ag-sq-curated-limit1.json");
-        assertGolden(getH("/api/v1/agents/" + agFull + "/suggested-questions?limit=1000", bearer),
+        assertGolden(getH("/api/admin/v1/agents/" + agFull + "/suggested-questions?limit=1000", bearer),
                 200, "ag-sq-curated-cap.json");
-        assertGolden(getH("/api/v1/agents/" + agEmpty + "/suggested-questions", bearer), 200,
+        assertGolden(getH("/api/admin/v1/agents/" + agEmpty + "/suggested-questions", bearer), 200,
                 "ag-sq-default.json");
-        assertGolden(getH("/api/v1/agents/" + agFull + "/suggested-questions?tagScopes=not-json",
+        assertGolden(getH("/api/admin/v1/agents/" + agFull + "/suggested-questions?tagScopes=not-json",
                 bearer), 400, "ag-sq-badtagscopes.json");
-        assertGolden(getH("/api/v1/agents/" + agEmpty + "/suggested-questions?knowledgeBaseIds="
+        assertGolden(getH("/api/admin/v1/agents/" + agEmpty + "/suggested-questions?knowledgeBaseIds="
                 + KB_FAQ, bearer), 200, "ag-sq-faq.json");
-        assertGolden(getH("/api/v1/agents/" + agEmpty + "/suggested-questions?knowledgeIds="
+        assertGolden(getH("/api/admin/v1/agents/" + agEmpty + "/suggested-questions?knowledgeIds="
                 + KN_FAQ, bearer), 200, "ag-sq-faq-knowledge.json");
 
         // ── 11) initialization ──

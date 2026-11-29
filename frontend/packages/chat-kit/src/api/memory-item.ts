@@ -6,5 +6,5 @@ import { del } from '../utils/request.ts'
  * <p>记忆列表/设置/清空在 console 的 `apps/console/src/api/memory.ts`。</p>
  */
 export function deleteMemoryItem(id: string) {
-  return del<void>(`/api/v1/memory/items/${encodeURIComponent(id)}`)
+  return del<void>(`/api/admin/v1/memory/items/${encodeURIComponent(id)}`)
 }

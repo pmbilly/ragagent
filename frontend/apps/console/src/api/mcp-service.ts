@@ -95,64 +95,64 @@ export interface MCPTestResult {
 // List all MCP services
 export async function listMCPServices(): Promise<MCPService[]> {
   // 裸数组（§14.9n M1：无 {data,success} 信封）
-  const response: any = await get('/api/v1/mcp-services')
+  const response: any = await get('/api/admin/v1/mcp-services')
   return Array.isArray(response) ? response : []
 }
 
 // Get a single MCP service by ID
 export async function getMCPService(id: string): Promise<MCPService> {
-  return get<MCPService>(`/api/v1/mcp-services/${id}`)
+  return get<MCPService>(`/api/admin/v1/mcp-services/${id}`)
 }
 
 // Create a new MCP service
 export async function createMCPService(data: Partial<MCPService>): Promise<MCPService> {
   // 201 + 裸资源（§1.15）
-  return post<MCPService>('/api/v1/mcp-services', data)
+  return post<MCPService>('/api/admin/v1/mcp-services', data)
 }
 
 // Update an existing MCP service
 export async function updateMCPService(id: string, data: Partial<MCPService>): Promise<MCPService> {
-  return put<MCPService>(`/api/v1/mcp-services/${id}`, data)
+  return put<MCPService>(`/api/admin/v1/mcp-services/${id}`, data)
 }
 
 // Delete an MCP service
 export async function deleteMCPService(id: string): Promise<void> {
-  await del(`/api/v1/mcp-services/${id}`)
+  await del(`/api/admin/v1/mcp-services/${id}`)
 }
 
 // Test MCP service connection
 export async function testMCPService(id: string): Promise<MCPTestResult> {
   // 裸 McpTestResult（success 是**业务结论**，不是信封）
-  return post<MCPTestResult>(`/api/v1/mcp-services/${id}/test`, {})
+  return post<MCPTestResult>(`/api/admin/v1/mcp-services/${id}/test`, {})
 }
 
 // Get tools from an MCP service
 export async function getMCPServiceTools(id: string): Promise<MCPTool[]> {
-  const response: any = await get(`/api/v1/mcp-services/${id}/tools`)
+  const response: any = await get(`/api/admin/v1/mcp-services/${id}/tools`)
   return Array.isArray(response) ? response : []
 }
 
 // Get resources from an MCP service
 export async function getMCPServiceResources(id: string): Promise<MCPResource[]> {
-  const response: any = await get(`/api/v1/mcp-services/${id}/resources`)
+  const response: any = await get(`/api/admin/v1/mcp-services/${id}/resources`)
   return Array.isArray(response) ? response : []
 }
 
 /** Persisted per-tool human-approval flags (issue #1173) */
 export async function getMCPToolApprovals(serviceId: string): Promise<MCPToolApprovalRow[]> {
   // 裸数组（§14.9n M4）
-  const response: any = await get(`/api/v1/mcp-services/${serviceId}/tool-approvals`)
+  const response: any = await get(`/api/admin/v1/mcp-services/${serviceId}/tool-approvals`)
   return Array.isArray(response) ? response : []
 }
 
 export async function setMCPToolApproval(serviceId: string, toolName: string, requireApproval: boolean): Promise<void> {
-  await put(`/api/v1/mcp-services/${serviceId}/tool-approvals/${encodeURIComponent(toolName)}`, {
+  await put(`/api/admin/v1/mcp-services/${serviceId}/tool-approvals/${encodeURIComponent(toolName)}`, {
     requireApproval
   })
 }
 
 export async function setMCPToolEnabled(serviceId: string, toolName: string, enabled: boolean): Promise<void> {
-  await put(`/api/v1/mcp-services/${serviceId}/tool-approvals/${encodeURIComponent(toolName)}`, { enabled })
+  await put(`/api/admin/v1/mcp-services/${serviceId}/tool-approvals/${encodeURIComponent(toolName)}`, { enabled })
 }
 
 // ----------------------------------------------------------------------------
@@ -180,14 +180,14 @@ export async function putMCPCredentials(
   body: Partial<Record<McpCredentialField, string>>
 ): Promise<McpCredentialsResponse> {
   // 裸 {fields:{...}}（§14.9n M1）
-  return put<McpCredentialsResponse>(`/api/v1/mcp-services/${serviceId}/credentials`, body)
+  return put<McpCredentialsResponse>(`/api/admin/v1/mcp-services/${serviceId}/credentials`, body)
 }
 
 export async function deleteMCPCredentialField(
   serviceId: string,
   field: McpCredentialField
 ): Promise<void> {
-  await del(`/api/v1/mcp-services/${serviceId}/credentials/${field}`)
+  await del(`/api/admin/v1/mcp-services/${serviceId}/credentials/${field}`)
 }
 
 // ----------------------------------------------------------------------------
@@ -201,7 +201,7 @@ export async function deleteMCPCredentialField(
 
 // Path of the public backend OAuth callback (registered outside /mcp-services
 // to avoid a route conflict, and allow-listed for no-auth in the backend).
-export const MCP_OAUTH_CALLBACK_PATH = '/api/v1/mcp-oauth/callback'
+export const MCP_OAUTH_CALLBACK_PATH = '/api/admin/v1/mcp-oauth/callback'
 
 export interface MCPOAuthAuthorization {
   authorizationUrl: string
@@ -225,7 +225,7 @@ export async function getMCPOAuthAuthorizeURL(
   body: { redirectUri: string; frontendRedirect?: string }
 ): Promise<MCPOAuthAuthorization> {
   // 裸对象（§14.9n M4）
-  const data: any = await post(`/api/v1/mcp-services/${serviceId}/oauth/authorize-url`, body)
+  const data: any = await post(`/api/admin/v1/mcp-services/${serviceId}/oauth/authorize-url`, body)
   return {
     authorizationUrl: data?.authorizationUrl ?? '',
     authorizationAttempt: data?.authorizationAttempt ?? '',
@@ -240,14 +240,14 @@ export async function getMCPOAuthStatus(
   const query = authorizationAttempt
     ? `?authorizationAttempt=${encodeURIComponent(authorizationAttempt)}`
     : ''
-  const response: any = await get(`/api/v1/mcp-services/${serviceId}/oauth/status${query}`)
+  const response: any = await get(`/api/admin/v1/mcp-services/${serviceId}/oauth/status${query}`)
   return Boolean(response?.authorized)
 }
 
 // Full lifecycle status for management surfaces. Expired access tokens with a
 // refresh token are "refreshable", not falsely presented as already usable.
 export async function getMCPOAuthAuthorizationStatus(serviceId: string): Promise<MCPOAuthStatus> {
-  const data: any = await get(`/api/v1/mcp-services/${serviceId}/oauth/status`)
+  const data: any = await get(`/api/admin/v1/mcp-services/${serviceId}/oauth/status`)
   return {
     authorized: Boolean(data?.authorized),
     state: data?.state ?? 'reauth_required',
@@ -258,14 +258,14 @@ export async function getMCPOAuthAuthorizationStatus(serviceId: string): Promise
 
 // Revoke the current user's token (forces re-authorization).
 export async function revokeMCPOAuthToken(serviceId: string): Promise<void> {
-  await del(`/api/v1/mcp-services/${serviceId}/oauth/token`)
+  await del(`/api/admin/v1/mcp-services/${serviceId}/oauth/token`)
 }
 
 export async function resolveToolApproval(
   pendingId: string,
   body: { decision: 'approve' | 'reject'; modifiedArgs?: Record<string, unknown>; reason?: string }
 ): Promise<void> {
-  await post(`/api/v1/agent/tool-approvals/${encodeURIComponent(pendingId)}`, body)
+  await post(`/api/admin/v1/agent/tool-approvals/${encodeURIComponent(pendingId)}`, body)
 }
 
 // Resume an agent run that paused on an in-conversation MCP OAuth prompt.
@@ -275,11 +275,11 @@ export async function resolveMCPOAuth(
   pendingId: string,
   body: { serviceId: string; decision?: 'authorize' | 'cancel' }
 ): Promise<void> {
-  await post(`/api/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}`, body)
+  await post(`/api/admin/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}`, body)
 }
 
 export async function cancelMCPOAuth(pendingId: string): Promise<void> {
-  await post(`/api/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}/cancel`, {})
+  await post(`/api/admin/v1/agent/mcp-oauth-resolutions/${encodeURIComponent(pendingId)}/cancel`, {})
 }
 
 // Persisted directory: GET never opens an upstream MCP connection.
@@ -296,15 +296,15 @@ export interface MCPMetadata {
 
 export async function getMCPMetadata(id: string): Promise<MCPMetadata | null> {
   // 从未同步 → 裸 JSON null（§2.1）
-  const response: any = await get(`/api/v1/mcp-services/${id}/metadata`)
+  const response: any = await get(`/api/admin/v1/mcp-services/${id}/metadata`)
   return response ?? null
 }
 
 export async function refreshMCPMetadata(id: string): Promise<MCPMetadata> {
-  return post<MCPMetadata>(`/api/v1/mcp-services/${id}/metadata/refresh`, {})
+  return post<MCPMetadata>(`/api/admin/v1/mcp-services/${id}/metadata/refresh`, {})
 }
 
 export async function generateMCPUsageInstructions(id: string, language: string): Promise<string> {
-  const response: any = await post(`/api/v1/mcp-services/${id}/usage-instructions/generate`, { language }, { timeout: 65000 })
+  const response: any = await post(`/api/admin/v1/mcp-services/${id}/usage-instructions/generate`, { language }, { timeout: 65000 })
   return response.usageInstructions
 }

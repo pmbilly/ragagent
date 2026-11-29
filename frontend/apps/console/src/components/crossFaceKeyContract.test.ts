@@ -307,9 +307,9 @@ test('统一响应外壳只在 @ragagent/request 一处解包（api 层直返载
     'getPlaceholders：解包后不得再手工包 { data }')
   assert.doesNotMatch(agentApi, /data: Array\.isArray\(resp\) \? resp : \[\]/,
     'getAgentTypePresets：同上')
-  assert.match(agentApi, /return get<PlaceholdersResponse>\('\/api\/v1\/agents\/placeholders'\)/,
+  assert.match(agentApi, /return get<PlaceholdersResponse>\('\/api\/admin\/v1\/agents\/placeholders'\)/,
     'getPlaceholders 直返载荷')
-  assert.match(agentApi, /return get<AgentTypePreset\[\]>\('\/api\/v1\/agents\/type-presets'\)/,
+  assert.match(agentApi, /return get<AgentTypePreset\[\]>\('\/api\/admin\/v1\/agents\/type-presets'\)/,
     'getAgentTypePresets 直返载荷')
 
   const store = readSource('stores/editorResources.ts')

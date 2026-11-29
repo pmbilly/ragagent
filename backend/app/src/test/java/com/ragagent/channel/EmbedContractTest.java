@@ -196,30 +196,30 @@ class EmbedContractTest {
     @Test
     void managementFace() throws Exception {
         // 校验错误家族（顺序对照脚本）
-        assertGolden(postJson("/api/v1/agents/" + AG + "/embed-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/embed-channels", owner,
                 "{\"name\":\"no origins\"}"), 400, "emb-mgmt-create-missing-origin.json");
-        assertGolden(postJson("/api/v1/agents/" + AG + "/embed-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/embed-channels", owner,
                 "{\"name\":\"bad\",\"allowedOrigins\":[\"not a url\"]}"), 400,
                 "emb-mgmt-create-bad-origin.json");
-        assertGolden(postJson("/api/v1/agents/ghost-agent/embed-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/ghost-agent/embed-channels", owner,
                 "{\"name\":\"x\",\"allowedOrigins\":[\"https://a.example.com\"]}"), 500,
                 "emb-mgmt-create-bad-agent.json");
-        assertGolden(postJson("/api/v1/agents/" + AGF + "/embed-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/" + AGF + "/embed-channels", owner,
                 "{\"name\":\"x\",\"allowedOrigins\":[\"https://a.example.com\"]}"), 500,
                 "emb-mgmt-create-cross-agent.json");
-        assertGolden(postJson("/api/v1/agents/" + AG + "/embed-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/embed-channels", owner,
                 "{\"name\":\"x\",\"allowedOrigins\":[\"https://a.example.com\"],"
                         + "\"launcherIcon\":\"data:text/html;base64,PGI+\"}"), 400,
                 "emb-mgmt-create-bad-icon.json");
-        assertGolden(postJson("/api/v1/agents/" + AG + "/embed-channels", viewer,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/embed-channels", viewer,
                 "{\"name\":\"x\",\"allowedOrigins\":[\"https://a.example.com\"]}"), 403,
                 "emb-mgmt-guard-viewer.json");
-        assertGolden(postJson("/api/v1/agents/" + AG + "/embed-channels", null,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/embed-channels", null,
                 "{\"name\":\"x\",\"allowedOrigins\":[\"https://a.example.com\"]}"), 401,
                 "emb-mgmt-noauth.json");
 
         // 三个 create（完整/minimal/disabled）
-        MvcResult r = expect(201, postJson("/api/v1/agents/" + AG + "/embed-channels", owner,
+        MvcResult r = expect(201, postJson("/api/admin/v1/agents/" + AG + "/embed-channels", owner,
                 "{\"name\":\"emb-main\",\"allowedOrigins\":[\"https://a.example.com\","
                         + "\"*.b.example.com\"],\"welcomeMessage\":\"你好\",\"rateLimitPerMinute\":500,"
                         + "\"rateLimitPerDay\":9000,\"primaryColor\":\"#0052d9\","
@@ -233,13 +233,13 @@ class EmbedContractTest {
         String cid = jsonPath(r, "id");
         String ptoken = jsonPath(r, "publishToken");
 
-        r = expect(201, postJson("/api/v1/agents/" + AGP + "/embed-channels", owner,
+        r = expect(201, postJson("/api/admin/v1/agents/" + AGP + "/embed-channels", owner,
                 "{\"name\":\"emb-min\",\"allowedOrigins\":[\"*\"]}"),
                 "emb-mgmt-create-minimal.json");
         String cidMin = jsonPath(r, "id");
         ptokenMin = jsonPath(r, "publishToken");
 
-        r = expect(201, postJson("/api/v1/agents/" + AGP + "/embed-channels", owner,
+        r = expect(201, postJson("/api/admin/v1/agents/" + AGP + "/embed-channels", owner,
                 "{\"name\":\"emb-off\",\"allowedOrigins\":[\"https://c.example.com\"],"
                         + "\"enabled\":false,\"showSuggestedQuestions\":false}"),
                 "emb-mgmt-create-disabled.json");
@@ -247,12 +247,12 @@ class EmbedContractTest {
         ptokenOff = jsonPath(r, "publishToken");
 
         // 匿名对照渠道（矩阵 anonymous 三格；与既有 emb-pub-exchange 的升级渠道区分）
-        r = expect(201, post("/api/v1/agents/" + AGP + "/embed-channels", owner,
+        r = expect(201, post("/api/admin/v1/agents/" + AGP + "/embed-channels", owner,
                 "{\"name\":\"emb-anon\",\"allowedOrigins\":[\"https://a.example.com\"] }"),
                 "emb-mgmt-create-anon.json");
         String cidAnon = jsonPath(r, "id");
         String anonToken = jsonPath(r, "publishToken");
-        r = expect(201, post("/api/v1/agents/" + AGP + "/embed-channels", owner,
+        r = expect(201, post("/api/admin/v1/agents/" + AGP + "/embed-channels", owner,
                 "{\"name\":\"emb-req\",\"allowedOrigins\":[\"https://a.example.com\"],"
                         + "\"authMode\":\"required\"}"),
                 "emb-mgmt-create-required.json");
@@ -280,7 +280,7 @@ class EmbedContractTest {
         sigOther = sig(ptokenMin, cidMin, SES_OTHER);
 
         // 列表 / 详情
-        assertGolden(get("/api/v1/agents/" + AG + "/embed-channels", viewer), 200,
+        assertGolden(get("/api/admin/v1/agents/" + AG + "/embed-channels", viewer), 200,
                 "emb-mgmt-list-by-agent.json");
         assertGolden(get("/api/v1/embed-channels", viewer), 200, "emb-mgmt-list-all.json");
         assertGolden(get("/api/v1/embed-channels/" + cid, viewer), 200, "emb-mgmt-get.json");

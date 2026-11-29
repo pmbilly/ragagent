@@ -71,7 +71,7 @@ public class AgentController {
     }
 
     // ── GET /agents ──
-    @GetMapping("/api/v1/agents")
+    @GetMapping({"/api/admin/v1/agents", "/api/open/v1/agents"})
     public ResponseEntity<AgentListRespVo> list(
             @RequestParam(value = "creator", required = false) String creator,
             HttpServletRequest req) {
@@ -87,20 +87,20 @@ public class AgentController {
     }
 
     // ── GET /agents/placeholders ──
-    @GetMapping("/api/v1/agents/placeholders")
+    @GetMapping({"/api/admin/v1/agents/placeholders", "/api/open/v1/agents/placeholders"})
     public ResponseEntity<ObjectNode> placeholders() {
         return ResponseEntity.ok(placeholders.data());
     }
 
     // ── GET /agents/type-presets ──
-    @GetMapping("/api/v1/agents/type-presets")
+    @GetMapping({"/api/admin/v1/agents/type-presets", "/api/open/v1/agents/type-presets"})
     public ResponseEntity<ArrayNode> typePresets(HttpServletRequest req) {
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         return ResponseEntity.ok(typePresets.list(locale));
     }
 
     // ── POST /agents ──
-    @PostMapping("/api/v1/agents")
+    @PostMapping({"/api/admin/v1/agents", "/api/open/v1/agents"})
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<AgentViewRespVo> create(
             @NonNullBody @RequestBody @Valid CreateAgentRequest request) {
@@ -112,7 +112,7 @@ public class AgentController {
     }
 
     // ── GET /agents/:id ──
-    @GetMapping("/api/v1/agents/{id}")
+    @GetMapping({"/api/admin/v1/agents/{id}", "/api/open/v1/agents/{id}"})
     public ResponseEntity<AgentViewRespVo> get(@PathVariable("id") String id,
             HttpServletRequest req) {
         requireNonEmpty(id);
@@ -122,7 +122,7 @@ public class AgentController {
     }
 
     // ── PUT /agents/:id ──
-    @PutMapping("/api/v1/agents/{id}")
+    @PutMapping({"/api/admin/v1/agents/{id}", "/api/open/v1/agents/{id}"})
     public ResponseEntity<AgentViewRespVo> update(@PathVariable("id") String id,
             @NonNullBody @RequestBody UpdateAgentRequest request, HttpServletRequest req) {
         requireNonEmpty(id);
@@ -136,7 +136,7 @@ public class AgentController {
     }
 
     // ── DELETE /agents/:id ──
-    @DeleteMapping("/api/v1/agents/{id}")
+    @DeleteMapping({"/api/admin/v1/agents/{id}", "/api/open/v1/agents/{id}"})
     public ApiResponse<Void> delete(@PathVariable("id") String id, HttpServletRequest req) {
         requireNonEmpty(id);
         service.requireOwnedOrAdmin(id);
@@ -146,7 +146,7 @@ public class AgentController {
     }
 
     // ── POST /agents/:id/copy ──
-    @PostMapping("/api/v1/agents/{id}/copy")
+    @PostMapping({"/api/admin/v1/agents/{id}/copy", "/api/open/v1/agents/{id}/copy"})
     public ResponseEntity<AgentViewRespVo> copy(@PathVariable("id") String id,
             HttpServletRequest req) {
         requireNonEmpty(id);
@@ -159,7 +159,7 @@ public class AgentController {
     }
 
     // ── GET /agents/:id/suggested-questions ──
-    @GetMapping("/api/v1/agents/{id}/suggested-questions")
+    @GetMapping({"/api/admin/v1/agents/{id}/suggested-questions", "/api/open/v1/agents/{id}/suggested-questions"})
     public ResponseEntity<ArrayNode> suggestedQuestions(@PathVariable("id") String id,
             @RequestParam(value = "knowledgeBaseIds", required = false) String kbIdsStr,
             @RequestParam(value = "knowledgeIds", required = false) String knowledgeIdsStr,

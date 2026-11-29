@@ -102,8 +102,8 @@ class APIKeyGateTest {
         APIKeyRouteAuthorizer a = newTestAuthorizer();
         APIKeyScopeContext.set(
                 new TenantAPIKeyScope(0L, "tenant", true, null, null));
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/agents");
-        request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, "/api/v1/agents");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/admin/v1/agents");
+        request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, "/api/admin/v1/agents");
         MockHttpServletResponse response = new MockHttpServletResponse();
         boolean allowed = interceptorWith(a).preHandle(request, response, new Object());
         assertThat(allowed).isFalse();
@@ -143,10 +143,10 @@ class APIKeyGateTest {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
         a.register("POST", "/api/v1/sessions",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.CHAT));
-        a.register("GET", "/api/v1/agents", APIKeyRoutePolicy.fullAccess()
+        a.register("GET", "/api/open/v1/agents", APIKeyRoutePolicy.fullAccess()
                 .withCapability(APIKeyCapability.CHAT)
                 .withCapability(APIKeyCapability.MANAGE_AGENTS));
-        a.register("POST", "/api/v1/agents",
+        a.register("POST", "/api/open/v1/agents",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_AGENTS));
         a.register("DELETE", "/api/open/v1/knowledge-bases/:id",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_KBS));
@@ -156,11 +156,11 @@ class APIKeyGateTest {
         TenantAPIKeyScope manageKbs = new TenantAPIKeyScope(0L, "tenant", false, null, List.of("manage_kbs"));
 
         // any-of：任一能力满足即可
-        assertThat(runGate(a, chat, "GET", "/api/v1/agents")).isTrue();
-        assertThat(runGate(a, manage, "GET", "/api/v1/agents")).isTrue();
+        assertThat(runGate(a, chat, "GET", "/api/open/v1/agents")).isTrue();
+        assertThat(runGate(a, manage, "GET", "/api/open/v1/agents")).isTrue();
         // 只有 manage_agents 能编排 agent
-        assertThat(runGate(a, chat, "POST", "/api/v1/agents")).isFalse();
-        assertThat(runGate(a, manage, "POST", "/api/v1/agents")).isTrue();
+        assertThat(runGate(a, chat, "POST", "/api/open/v1/agents")).isFalse();
+        assertThat(runGate(a, manage, "POST", "/api/open/v1/agents")).isTrue();
         // 只有 manage_kbs 能管知识库元数据/配置
         assertThat(runGate(a, manage, "DELETE", "/api/open/v1/knowledge-bases/:id")).isFalse();
         assertThat(runGate(a, manageKbs, "DELETE", "/api/open/v1/knowledge-bases/:id")).isTrue();

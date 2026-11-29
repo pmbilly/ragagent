@@ -86,15 +86,15 @@ public final class APIKeyRoutePolicies {
         APIKeyRoutePolicy agRead = APIKeyRoutePolicy.readAgents(
                 APIKeyRoutePolicy.manageAgents(APIKeyRoutePolicy.chat(agFull)));
         APIKeyRoutePolicy agWrite = APIKeyRoutePolicy.manageAgents(agFull);
-        a.registerGin("GET", "/api/v1/agents/placeholders", agRead);
-        a.registerGin("GET", "/api/v1/agents/type-presets", agRead);
-        a.registerGin("POST", "/api/v1/agents", agWrite);
-        a.registerGin("GET", "/api/v1/agents", agRead);
-        a.registerGin("GET", "/api/v1/agents/:id", agRead);
-        a.registerGin("PUT", "/api/v1/agents/:id", agWrite);
-        a.registerGin("DELETE", "/api/v1/agents/:id", agWrite);
-        a.registerGin("POST", "/api/v1/agents/:id/copy", agWrite);
-        a.registerGin("GET", "/api/v1/agents/:id/suggested-questions", agRead);
+        a.registerGin("GET", "/api/open/v1/agents/placeholders", agRead);
+        a.registerGin("GET", "/api/open/v1/agents/type-presets", agRead);
+        a.registerGin("POST", "/api/open/v1/agents", agWrite);
+        a.registerGin("GET", "/api/open/v1/agents", agRead);
+        a.registerGin("GET", "/api/open/v1/agents/:id", agRead);
+        a.registerGin("PUT", "/api/open/v1/agents/:id", agWrite);
+        a.registerGin("DELETE", "/api/open/v1/agents/:id", agWrite);
+        a.registerGin("POST", "/api/open/v1/agents/:id/copy", agWrite);
+        a.registerGin("GET", "/api/open/v1/agents/:id/suggested-questions", agRead);
 
         // initialization 两条（KB 依赖属 knowledge 域；模型写只走 /models 主资源）
 
@@ -336,7 +336,7 @@ public final class APIKeyRoutePolicies {
      */
     private static void registerMemoryRoutes(RoutePolicyInterceptor a) {
         APIKeyRoutePolicy memory = APIKeyRoutePolicy.fullAccess();
-        final String base = "/api/v1/memory";
+        final String base = "/api/open/v1/memory";
         a.registerGin("GET", base + "/settings", memory);
         a.registerGin("PUT", base + "/settings", memory);
         a.registerGin("GET", base + "/items", memory);
@@ -565,24 +565,24 @@ public final class APIKeyRoutePolicies {
      */
     private static void registerMcpRoutes(RoutePolicyInterceptor a) {
         APIKeyRoutePolicy mcp = APIKeyRoutePolicy.manageMcpServices(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("POST", "/api/v1/mcp-services", mcp);
-        a.registerGin("GET", "/api/v1/mcp-services", mcp);
-        a.registerGin("GET", "/api/v1/mcp-services/:id", mcp);
-        a.registerGin("PUT", "/api/v1/mcp-services/:id", mcp);
-        a.registerGin("DELETE", "/api/v1/mcp-services/:id", mcp);
-        a.registerGin("POST", "/api/v1/mcp-services/:id/test", mcp);
-        a.registerGin("GET", "/api/v1/mcp-services/:id/tools", mcp);
-        a.registerGin("GET", "/api/v1/mcp-services/:id/resources", mcp);
-        a.registerGin("GET", "/api/v1/mcp-services/:id/metadata", mcp);
-        a.registerGin("POST", "/api/v1/mcp-services/:id/metadata/refresh", mcp);
-        a.registerGin("POST", "/api/v1/mcp-services/:id/usage-instructions/generate", mcp);
-        a.registerGin("GET", "/api/v1/mcp-services/:id/tool-approvals", mcp);
-        a.registerGin("PUT", "/api/v1/mcp-services/:id/tool-approvals/:tool_name", mcp);
-        a.registerGin("PUT", "/api/v1/mcp-services/:id/credentials", mcp);
-        a.registerGin("DELETE", "/api/v1/mcp-services/:id/credentials/:field", mcp);
-        a.registerGin("POST", "/api/v1/mcp-services/:id/oauth/authorize-url", mcp);
-        a.registerGin("GET", "/api/v1/mcp-services/:id/oauth/status", mcp);
-        a.registerGin("DELETE", "/api/v1/mcp-services/:id/oauth/token", mcp);
+        a.registerGin("POST", "/api/open/v1/mcp-services", mcp);
+        a.registerGin("GET", "/api/open/v1/mcp-services", mcp);
+        a.registerGin("GET", "/api/open/v1/mcp-services/:id", mcp);
+        a.registerGin("PUT", "/api/open/v1/mcp-services/:id", mcp);
+        a.registerGin("DELETE", "/api/open/v1/mcp-services/:id", mcp);
+        a.registerGin("POST", "/api/open/v1/mcp-services/:id/test", mcp);
+        a.registerGin("GET", "/api/open/v1/mcp-services/:id/tools", mcp);
+        a.registerGin("GET", "/api/open/v1/mcp-services/:id/resources", mcp);
+        a.registerGin("GET", "/api/open/v1/mcp-services/:id/metadata", mcp);
+        a.registerGin("POST", "/api/open/v1/mcp-services/:id/metadata/refresh", mcp);
+        a.registerGin("POST", "/api/open/v1/mcp-services/:id/usage-instructions/generate", mcp);
+        a.registerGin("GET", "/api/open/v1/mcp-services/:id/tool-approvals", mcp);
+        a.registerGin("PUT", "/api/open/v1/mcp-services/:id/tool-approvals/:tool_name", mcp);
+        a.registerGin("PUT", "/api/open/v1/mcp-services/:id/credentials", mcp);
+        a.registerGin("DELETE", "/api/open/v1/mcp-services/:id/credentials/:field", mcp);
+        a.registerGin("POST", "/api/open/v1/mcp-services/:id/oauth/authorize-url", mcp);
+        a.registerGin("GET", "/api/open/v1/mcp-services/:id/oauth/status", mcp);
+        a.registerGin("DELETE", "/api/open/v1/mcp-services/:id/oauth/token", mcp);
     }
 
     // ── 尚未实现端点的策略随各自模块落地时补登记；以下端点刻意 default deny ──

@@ -87,7 +87,7 @@ class APIKeyAuthChannelPrincipalTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("X-API-Key", "k");
         request.addHeader("X-Tenant-ID", String.valueOf(TENANT));
-        request.setRequestURI("/api/v1/agents");
+        request.setRequestURI("/api/admin/v1/agents");
         if (config != null) {
             when(tenantService.apiPrincipalConfig(TENANT)).thenReturn(config);
         }
@@ -220,7 +220,7 @@ class APIKeyAuthChannelPrincipalTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("X-API-Key", "k");
         request.addHeader("X-Tenant-ID", String.valueOf(TENANT));
-        request.setRequestURI("/api/v1/agents");
+        request.setRequestURI("/api/admin/v1/agents");
         if (externalUserId != null) {
             request.addHeader("X-External-User-ID", externalUserId);
         }

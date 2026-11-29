@@ -132,7 +132,7 @@ class McpContractTest {
         String token = login("java-phase1@ragagent.test");
 
         // 1. create 成功 → 掩码比对
-        MvcResult created = mockMvc.perform(post("/api/v1/mcp-services")
+        MvcResult created = mockMvc.perform(post("/api/admin/v1/mcp-services")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"golden-mcp\",\"description\":\"phase4 golden mcp service\","
@@ -145,7 +145,7 @@ class McpContractTest {
         String id = extractUuid(createdBody);
 
         // 2. list → 掩码比对
-        MvcResult list = mockMvc.perform(get("/api/v1/mcp-services")
+        MvcResult list = mockMvc.perform(get("/api/admin/v1/mcp-services")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -153,7 +153,7 @@ class McpContractTest {
                 "mcp-list 应与 golden 一致（掩码后）");
 
         // 3. get → 掩码比对
-        MvcResult got = mockMvc.perform(get("/api/v1/mcp-services/" + id)
+        MvcResult got = mockMvc.perform(get("/api/admin/v1/mcp-services/" + id)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -161,14 +161,14 @@ class McpContractTest {
                 "mcp-get 应与 golden 一致（掩码后）");
 
         // 4. 404 → 静态 golden
-        MvcResult gb1 = mockMvc.perform(get("/api/v1/mcp-services/00000000-0000-0000-0000-000000000000")
+        MvcResult gb1 = mockMvc.perform(get("/api/admin/v1/mcp-services/00000000-0000-0000-0000-000000000000")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
             .andReturn();
         assertGolden(gb1, "mcp-not-found.json");
 
         // 5. update → 掩码比对
-        MvcResult updated = mockMvc.perform(put("/api/v1/mcp-services/" + id)
+        MvcResult updated = mockMvc.perform(put("/api/admin/v1/mcp-services/" + id)
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"golden-mcp-renamed\",\"description\":\"updated desc\",\"enabled\":false}"))
@@ -178,13 +178,13 @@ class McpContractTest {
                 "mcp-update 应与 golden 一致（掩码后）");
 
         // 6. tool-approvals 空 → 裸 []（§2.1）
-        mockMvc.perform(get("/api/v1/mcp-services/" + id + "/tool-approvals")
+        mockMvc.perform(get("/api/admin/v1/mcp-services/" + id + "/tool-approvals")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":[]}"));   // 空数组也在 data 里
 
         // 7. 设置审批策略 → 200 + 统一外壳（§14.9n：不再回 {"success":true}）
-        mockMvc.perform(put("/api/v1/mcp-services/" + id + "/tool-approvals/golden_tool")
+        mockMvc.perform(put("/api/admin/v1/mcp-services/" + id + "/tool-approvals/golden_tool")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"requireApproval\":true}"))
@@ -192,7 +192,7 @@ class McpContractTest {
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));
 
         // 8. tool-approvals 有 1 项 → 掩码比对（含生成的 id 与时间戳）
-        MvcResult approvals = mockMvc.perform(get("/api/v1/mcp-services/" + id + "/tool-approvals")
+        MvcResult approvals = mockMvc.perform(get("/api/admin/v1/mcp-services/" + id + "/tool-approvals")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -201,7 +201,7 @@ class McpContractTest {
                 "mcp-tool-approvals 应与 golden 一致（掩码后）");
 
         // 9. credentials put → 静态 golden（只暴露 configured 布尔）
-        MvcResult credPut = mockMvc.perform(put("/api/v1/mcp-services/" + id + "/credentials")
+        MvcResult credPut = mockMvc.perform(put("/api/admin/v1/mcp-services/" + id + "/credentials")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"apiKey\":\"sk-golden-123\",\"token\":\"tok-golden-456\"}"))
@@ -212,20 +212,20 @@ class McpContractTest {
                 "凭据 PUT 应与 golden 一致（掩码后）");
 
         // 10. credentials delete → 200 + 外壳（204 已退役，golden 原是空响应体）
-        mockMvc.perform(delete("/api/v1/mcp-services/" + id + "/credentials/apiKey")
+        mockMvc.perform(delete("/api/admin/v1/mcp-services/" + id + "/credentials/apiKey")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())   // 204 退役 ⇒ 200 + 外壳
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));
 
         // 11. 非法 field → 静态 golden（"unknown credential field: bogus"）
-        MvcResult gb2 = mockMvc.perform(delete("/api/v1/mcp-services/" + id + "/credentials/bogus")
+        MvcResult gb2 = mockMvc.perform(delete("/api/admin/v1/mcp-services/" + id + "/credentials/bogus")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isBadRequest())
             .andReturn();
         assertGolden(gb2, "mcp-credentials-bad-field.json");
 
         // 12. metadata（无快照）→ 静态 golden（{"data":null,"success":true}）
-        MvcResult meta = mockMvc.perform(get("/api/v1/mcp-services/" + id + "/metadata")
+        MvcResult meta = mockMvc.perform(get("/api/admin/v1/mcp-services/" + id + "/metadata")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -234,7 +234,7 @@ class McpContractTest {
                 "从未同步应为 null");
 
         // 13. test：结构化断言（消息含网络错误文案，两侧必然不同）
-        MvcResult tested = mockMvc.perform(post("/api/v1/mcp-services/" + id + "/test")
+        MvcResult tested = mockMvc.perform(post("/api/admin/v1/mcp-services/" + id + "/test")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -244,7 +244,7 @@ class McpContractTest {
         assertTrue(testBody.contains("\"message\":"), testBody);
 
         // 14. tools：服务已被 update 停用 → 结构化断言错误码
-        MvcResult tools = mockMvc.perform(get("/api/v1/mcp-services/" + id + "/tools")
+        MvcResult tools = mockMvc.perform(get("/api/admin/v1/mcp-services/" + id + "/tools")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isInternalServerError())
                 .andReturn();
@@ -253,13 +253,13 @@ class McpContractTest {
                 "停用服务取工具应报 1001014020: " + toolsBody);
 
         // 15. delete → 200 + 外壳（§1.13 的 204 已退役）
-        mockMvc.perform(delete("/api/v1/mcp-services/" + id)
+        mockMvc.perform(delete("/api/admin/v1/mcp-services/" + id)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())   // 204 退役 ⇒ 200 + 外壳
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));
 
         // 16. 删除后列表为空
-        MvcResult empty = mockMvc.perform(get("/api/v1/mcp-services")
+        MvcResult empty = mockMvc.perform(get("/api/admin/v1/mcp-services")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -275,7 +275,7 @@ class McpContractTest {
     @Test
     void createWithAuthConfigEchoesOnlyNonSecretFields() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        MvcResult r = mockMvc.perform(post("/api/v1/mcp-services")
+        MvcResult r = mockMvc.perform(post("/api/admin/v1/mcp-services")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"golden-mcp-auth\",\"description\":\"auth variant\","
@@ -302,7 +302,7 @@ class McpContractTest {
     @Test
     void createRejectsSsrfUnsafeUrl() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        MvcResult gb3 = mockMvc.perform(post("/api/v1/mcp-services")
+        MvcResult gb3 = mockMvc.perform(post("/api/admin/v1/mcp-services")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"ssrf-probe\",\"transportType\":\"http-streamable\","
@@ -316,7 +316,7 @@ class McpContractTest {
     @Test
     void createForbiddenForViewer() throws Exception {
         String token = login("java-phase1-viewer@ragagent.test");
-        MvcResult gb4 = mockMvc.perform(post("/api/v1/mcp-services")
+        MvcResult gb4 = mockMvc.perform(post("/api/admin/v1/mcp-services")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"v-mcp\",\"transportType\":\"http-streamable\",\"url\":\"" + MCP_URL + "\"}"))

@@ -108,12 +108,12 @@ class FavoriteContractTest {
     void emptyListThenNoType() throws Exception {
         String owner = "Bearer " + login();
 
-        assertGolden(get("/api/v1/user/favorites?type=kb").header("Authorization", owner),
+        assertGolden(get("/api/admin/v1/user/favorites?type=kb").header("Authorization", owner),
                 200, "fav-list-empty-kb.json");
-        assertGolden(get("/api/v1/user/favorites?type=agent").header("Authorization", owner),
+        assertGolden(get("/api/admin/v1/user/favorites?type=agent").header("Authorization", owner),
                 200, "fav-list-empty-agent.json");
         // type 缺失 → 空串不命中白名单 → 400 信封
-        assertGolden(get("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(get("/api/admin/v1/user/favorites").header("Authorization", owner),
                 400, "fav-list-notype.json");
     }
 
@@ -123,16 +123,16 @@ class FavoriteContractTest {
     void addThenList() throws Exception {
         String owner = "Bearer " + login();
 
-        assertGolden(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"kb\",\"id\":\"fav-kb-fixed-0001\"}"), 201, "fav-add-ok.json");
-        assertGolden(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"agent\",\"id\":\"fav-agent-fixed-0001\"}"), 201, "fav-add-ok.json");
-        assertGolden(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"kb\",\"id\":\"fav-kb-fixed-0001\"}"), 201, "fav-add-ok.json");
 
-        assertMasked(get("/api/v1/user/favorites?type=kb").header("Authorization", owner),
+        assertMasked(get("/api/admin/v1/user/favorites?type=kb").header("Authorization", owner),
                 200, "fav-list-kb-after.json");
-        assertMasked(get("/api/v1/user/favorites?type=agent").header("Authorization", owner),
+        assertMasked(get("/api/admin/v1/user/favorites?type=agent").header("Authorization", owner),
                 200, "fav-list-agent-after.json");
     }
 
@@ -143,16 +143,16 @@ class FavoriteContractTest {
         String owner = "Bearer " + login();
 
         // 前置：建 kb+agent 两行（同录制脚本前缀）
-        mockMvc.perform(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        mockMvc.perform(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"kb\",\"id\":\"fav-kb-fixed-0001\"}")).andReturn();
-        mockMvc.perform(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        mockMvc.perform(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"agent\",\"id\":\"fav-agent-fixed-0001\"}")).andReturn();
 
-        assertGolden(delete("/api/v1/user/favorites/agent/fav-agent-fixed-0001")
+        assertGolden(delete("/api/admin/v1/user/favorites/agent/fav-agent-fixed-0001")
                 .header("Authorization", owner), 200, "fav-remove-ok.json");
-        assertGolden(delete("/api/v1/user/favorites/agent/ghost-id-000")
+        assertGolden(delete("/api/admin/v1/user/favorites/agent/ghost-id-000")
                 .header("Authorization", owner), 200, "fav-remove-ok.json");
-        assertGolden(get("/api/v1/user/favorites?type=agent").header("Authorization", owner),
+        assertGolden(get("/api/admin/v1/user/favorites?type=agent").header("Authorization", owner),
                 200, "fav-list-agent-after-rm.json");
     }
 
@@ -162,19 +162,19 @@ class FavoriteContractTest {
     void badRequestFamily() throws Exception {
         String owner = "Bearer " + login();
 
-        assertGolden(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"wiki\",\"id\":\"x\"}"), 400, "fav-add-invalid-type.json");
-        assertGolden(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"kb\"}"), 400, "fav-add-missing-id.json");
-        assertGolden(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "{\"type\":\"kb\",\"id\":\"   \"}"), 400, "fav-add-blank-id.json");
-        assertGolden(json(post("/api/v1/user/favorites").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
                 "not-json"), 400, "fav-add-bad-body.json");
-        assertGolden(post("/api/v1/user/favorites").header("Authorization", owner)
+        assertGolden(post("/api/admin/v1/user/favorites").header("Authorization", owner)
                 .contentType(MediaType.APPLICATION_JSON), 400, "fav-add-empty-body.json");
-        assertGolden(get("/api/v1/user/favorites?type=wiki").header("Authorization", owner),
+        assertGolden(get("/api/admin/v1/user/favorites?type=wiki").header("Authorization", owner),
                 400, "fav-list-invalid-type.json");
-        assertGolden(delete("/api/v1/user/favorites/wiki/x").header("Authorization", owner),
+        assertGolden(delete("/api/admin/v1/user/favorites/wiki/x").header("Authorization", owner),
                 400, "fav-remove-invalid-type.json");
     }
 
@@ -182,8 +182,8 @@ class FavoriteContractTest {
 
     @Test
     void authFamily() throws Exception {
-        assertGolden(get("/api/v1/user/favorites?type=kb"), 401, "fav-noauth.json");
-        assertGolden(get("/api/v1/user/favorites?type=kb")
+        assertGolden(get("/api/admin/v1/user/favorites?type=kb"), 401, "fav-noauth.json");
+        assertGolden(get("/api/admin/v1/user/favorites?type=kb")
                 .header("Authorization", "Bearer garbage.token.here"), 401, "fav-badtoken.json");
     }
 

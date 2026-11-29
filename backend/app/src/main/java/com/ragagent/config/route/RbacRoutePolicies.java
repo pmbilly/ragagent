@@ -160,29 +160,29 @@ final class RbacRoutePolicies {
     private static void registerMcp(RoutePolicyInterceptor rbac) {
 // MCP 服务
         // 更具体的路径必须排在 /mcp-services/* 之前（首个命中生效）
-        rbac.addRule("POST", "/api/v1/mcp-services", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/mcp-services", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/mcp-services/*/test", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/mcp-services/*/tools", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/mcp-services/*/resources", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/mcp-services/*/metadata/refresh", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/mcp-services/*/metadata", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/mcp-services/*/usage-instructions/generate", TenantRole.ADMIN, false);
-        rbac.addRule("PUT", "/api/v1/mcp-services/*/credentials", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/mcp-services/*/credentials/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/mcp-services/*/tool-approvals", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/mcp-services/*/tool-approvals/*", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/mcp-services", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/mcp-services", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/mcp-services/*/test", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/mcp-services/*/tools", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/mcp-services/*/resources", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/mcp-services/*/metadata/refresh", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/mcp-services/*/metadata", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/mcp-services/*/usage-instructions/generate", TenantRole.ADMIN, false);
+        rbac.addRule("PUT", "/api/admin/v1/mcp-services/*/credentials", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/mcp-services/*/credentials/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/mcp-services/*/tool-approvals", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/mcp-services/*/tool-approvals/*", TenantRole.ADMIN, false);
         // OAuth：发起/查询/撤销都是 Viewer+
-        rbac.addRule("POST", "/api/v1/mcp-services/*/oauth/authorize-url", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/mcp-services/*/oauth/status", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/mcp-services/*/oauth/token", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/mcp-services/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/mcp-services/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/mcp-services/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/mcp-services/*/oauth/authorize-url", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/mcp-services/*/oauth/status", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/mcp-services/*/oauth/token", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/mcp-services/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/mcp-services/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/mcp-services/*", TenantRole.VIEWER, false);
         // agent 会话内的审批 / OAuth 决议
-        rbac.addRule("POST", "/api/v1/agent/tool-approvals/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/agent/mcp-oauth-resolutions/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/agent/mcp-oauth-resolutions/*/cancel", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/agent/tool-approvals/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/agent/mcp-oauth-resolutions/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/agent/mcp-oauth-resolutions/*/cancel", TenantRole.VIEWER, false);
         // 注意：/api/v1/mcp-oauth/callback 是**公开路由**（靠一次性 state 自证），不注册规则
     }
 
@@ -310,23 +310,23 @@ final class RbacRoutePolicies {
         // scoped 集成 Key 不该继承一个。
         // 静态段先于通配段登记（首个命中生效）：AntPathMatcher 取**首个**匹配，
         // 而 `/items/**` 这种 Ant 模式连 `/items` 本身都能匹配上。
-        rbac.addRule("GET", "/api/v1/memory/settings", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/memory/settings", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/memory/items", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/memory/items", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/memory/items", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/memory/settings", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/memory/settings", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/memory/items", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/memory/items", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/memory/items", TenantRole.VIEWER, false);
         // 路径参数 `{id}` 是**单段**，但 AntPathMatcher 的 `*` 不跨 `/`，
         // 够不到 `/items/:id/confirm` 这类两段路径 → 用 `/**` 覆盖（同 Wiki 段的写法）。
-        rbac.addRule("PUT", "/api/v1/memory/items/**", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/memory/items/**", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/memory/items/**", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/memory/topics", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/memory/topics/**", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/memory/topics/**", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/memory/documents", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/memory/documents/**", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/memory/export", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/memory/consolidate", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/memory/items/**", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/memory/items/**", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/memory/items/**", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/memory/topics", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/memory/topics/**", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/memory/topics/**", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/memory/documents", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/memory/documents/**", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/memory/export", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/memory/consolidate", TenantRole.VIEWER, false);
     }
 
     private static void registerDataSources(RoutePolicyInterceptor rbac) {
@@ -440,27 +440,27 @@ final class RbacRoutePolicies {
 // 收藏与 chunker 调试面：
         // 收藏是"做收藏动作的人"的资源（不属资源创建者），Viewer+ 即可；
         // preview 是 KB 编辑器调试面板的只读端点。
-        rbac.addRule("GET", "/api/v1/user/favorites", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/user/favorites", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/user/favorites/*/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/user/favorites", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/user/favorites", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/user/favorites/*/*", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/admin/v1/chunker/preview", TenantRole.VIEWER, false);
         // 沙箱配置面：
         // 静态段（workspace-policy/templates/query）先于 /:id 通配登记（AntPathMatcher
         // 取首个命中）；:id/sandboxes 在 :id 之前。List/Get 是 Viewer+，其余 Admin+。
         // GET /skills（指令型技能目录，agent/management/SkillController）：选择器数据源，
         // Viewer+。
-        rbac.addRule("GET", "/api/v1/skills", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/skills", TenantRole.VIEWER, false);
         // 技能管理面（agent/management/SkillController）：技能归属空间（另有平台内置
         // 只读层），管理面由「空间 admin」掌控。静态段 /catalog 与 /catalog/* 的 files
         // 子路径逐条登记（AntPathMatcher 取首个命中）。列出/编辑的对象是
         // 「平台内置层（只读）+ 当前空间」，写入只作用于当前空间。
-        rbac.addRule("GET", "/api/v1/skills/catalog", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/skills/catalog", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/skills/catalog/*", TenantRole.ADMIN, false);
-        rbac.addRule("PUT", "/api/v1/skills/catalog/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/skills/catalog/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/skills/catalog/*/files", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/skills/catalog/*/files/content", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/skills/catalog", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/skills/catalog", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/skills/catalog/*", TenantRole.ADMIN, false);
+        rbac.addRule("PUT", "/api/admin/v1/skills/catalog/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/skills/catalog/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/skills/catalog/*/files", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/skills/catalog/*/files/content", TenantRole.ADMIN, false);
     }
 
     private static void registerAgentsAndInit(RoutePolicyInterceptor rbac) {
@@ -468,15 +468,15 @@ final class RbacRoutePolicies {
         // 静态段先于 /agents/* 通配登记（AntPathMatcher 取首个命中）。
         // placeholders/type-presets/list/get：Viewer+；create/copy：Contributor+；
         // update/delete：OwnedAgentOrAdmin（无角色门——下限 VIEWER，所有权判定在控制器内）。
-        rbac.addRule("GET", "/api/v1/agents/placeholders", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/agents/type-presets", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/agents", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("GET", "/api/v1/agents", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/agents/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/agents/*", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/agents/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/agents/*/copy", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("GET", "/api/v1/agents/*/suggested-questions", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/agents/placeholders", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/agents/type-presets", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/agents", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/agents", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/agents/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/agents/*", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/agents/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/agents/*/copy", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/agents/*/suggested-questions", TenantRole.VIEWER, false);
 
         // ── initialization 两条（模型写只走 /models 主资源，Admin+） ──
         // GET=KBAccessRead（Viewer+）；PUT=OwnedKBOrAdmin + KBAccessWrite
@@ -553,7 +553,7 @@ final class RbacRoutePolicies {
         rbac.addPublicRule("GET", "/api/v1/embed/*/suggested-questions");
         rbac.addPublicRule("GET", "/api/v1/files/presigned");
         rbac.addPublicRule("GET", "/api/v1/im/callback/*");
-        rbac.addPublicRule("GET", "/api/v1/mcp-oauth/callback");
+        rbac.addPublicRule("GET", "/api/admin/v1/mcp-oauth/callback");
         rbac.addPublicRule("GET", "/api/admin/v1/me/invitations");
         rbac.addPublicRule("GET", "/api/admin/v1/me/invitations/pending-count");
         rbac.addPublicRule("GET", "/api/v1/messages/*/load");

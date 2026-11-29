@@ -259,7 +259,7 @@ class W5aSundryRoutesContractTest {
     // ── 4) IM 回调（engine 级、无鉴权；AuthFilter 让路） ─────────────────────
 
     private void imFace(String kb) throws Exception {
-        MvcResult r = expect(201, postJson("/api/v1/agents", owner,
+        MvcResult r = expect(201, postJson("/api/admin/v1/agents", owner,
                 "{\"name\":\"w5a-im-agent\",\"description\":\"w5a im agent\",\"config\":{}}"),
                 "w5a-agent-create.json");
         String agent = jsonPath(r, "data.id");
@@ -267,7 +267,7 @@ class W5aSundryRoutesContractTest {
                 "w5a-im-callback-unknown-get.json");
         assertGolden(postJson("/api/v1/im/callback/00000000-0000-0000-0000-000000000000", null, "{}"),
                 404, "w5a-im-callback-unknown-post.json");
-        r = expect(201, postJson("/api/v1/agents/" + agent + "/im-channels", owner,
+        r = expect(201, postJson("/api/admin/v1/agents/" + agent + "/im-channels", owner,
                 "{\"platform\":\"mattermost\",\"name\":\"w5a-im\"}"), "w5a-im-channel-create.json");
         String channel = jsonPath(r, "id");
         // enabled 渠道：mattermost webhook 工厂建适配器失败 → 503 not available

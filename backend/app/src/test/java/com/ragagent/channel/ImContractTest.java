@@ -80,45 +80,45 @@ class ImContractTest {
     @Test
     void imChannelsFace() throws Exception {
         // ── 校验错误家族 ──
-        assertGolden(postJson("/api/v1/agents/" + AG + "/im-channels", owner, "{}"),
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/im-channels", owner, "{}"),
                 400, "imc-create-noplat.json");
-        assertGolden(postJson("/api/v1/agents/" + AG + "/im-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/im-channels", owner,
                 "{\"platform\":\"msn\",\"name\":\"x\"}"), 400, "imc-create-badplatform.json");
-        assertGolden(postJson("/api/v1/agents/" + AG + "/im-channels", viewer,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/im-channels", viewer,
                 "{\"platform\":\"slack\"}"), 403, "imc-guard-viewer.json");
 
         // ── 三个渠道 ──
-        MvcResult r = expectCreated(postJson("/api/v1/agents/" + AG + "/im-channels", owner,
+        MvcResult r = expectCreated(postJson("/api/admin/v1/agents/" + AG + "/im-channels", owner,
                 "{\"platform\":\"telegram\",\"name\":\"tg-bot\",\"knowledgeBaseId\":\"\","
                         + "\"credentials\":{\"bot_token\":\"7654321:AAEmbtoken123\"},\"enabled\":true}"),
                 "imc-create.json");
         String imc1 = jsonPath(r, "id");
 
-        expectCreated(postJson("/api/v1/agents/" + AG + "/im-channels", owner,
+        expectCreated(postJson("/api/admin/v1/agents/" + AG + "/im-channels", owner,
                 "{\"platform\":\"wechat\",\"name\":\"wx-bot\","
                         + "\"credentials\":{\"ilink_bot_id\":\"wx-bot-1\"}}"), "imc-create-wechat.json");
 
-        r = expectCreated(postJson("/api/v1/agents/" + AGP + "/im-channels", owner,
+        r = expectCreated(postJson("/api/admin/v1/agents/" + AGP + "/im-channels", owner,
                 "{\"platform\":\"mattermost\",\"name\":\"mm-bot\","
                         + "\"credentials\":{\"outgoing_token\":\"mm-token-1\"}}"),
                 "imc-create-mattermost.json");
         String imc3 = jsonPath(r, "id");
 
-        assertGolden(postJson("/api/v1/agents/" + AG + "/im-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/im-channels", owner,
                 "{\"platform\":\"telegram\",\"name\":\"tg-again\","
                         + "\"credentials\":{\"bot_token\":\"7654321:AAEmbtoken123\"}}"), 409,
                 "imc-create-dup.json");
-        assertGolden(postJson("/api/v1/agents/" + AG + "/im-channels", owner,
+        assertGolden(postJson("/api/admin/v1/agents/" + AG + "/im-channels", owner,
                 "{\"platform\":\"slack\",\"name\":\"bad-mode\",\"sessionMode\":\"party\"}"), 500,
                 "imc-create-badsessionmode.json");
-        r = expectCreated(postJson("/api/v1/agents/" + AGP + "/im-channels", owner,
+        r = expectCreated(postJson("/api/admin/v1/agents/" + AGP + "/im-channels", owner,
                 "{\"platform\":\"telegram\",\"name\":\"tg-two\","
                         + "\"credentials\":{\"bot_token\":\"8888777:BBOtherToken\"}}"),
                 "imc-create-tg2.json");
         String imc4 = jsonPath(r, "id");
 
         // ── 列表（Viewer）──
-        assertGolden(get("/api/v1/agents/" + AG + "/im-channels", viewer), 200,
+        assertGolden(get("/api/admin/v1/agents/" + AG + "/im-channels", viewer), 200,
                 "imc-list-by-agent.json");
         assertGolden(get("/api/v1/im-channels", viewer), 200, "imc-list-all.json");
 

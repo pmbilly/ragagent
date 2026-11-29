@@ -156,7 +156,7 @@ class MemoryHttpContractTest {
 
     @Test
     void settingsMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/memory/settings").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/settings").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-settings.json", raw(r));
@@ -164,7 +164,7 @@ class MemoryHttpContractTest {
 
     @Test
     void settingsWithoutEnabledIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(put("/api/v1/memory/settings"), "{}")
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/memory/settings"), "{}")
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -179,7 +179,7 @@ class MemoryHttpContractTest {
      */
     @Test
     void settingsInvalidJsonIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(put("/api/v1/memory/settings"), "not-json")
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/memory/settings"), "not-json")
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -189,13 +189,13 @@ class MemoryHttpContractTest {
     /** 空体与字面量 {@code null} 落同一条 400「请求体不能为空」（标准绑定）。 */
     @Test
     void settingsEmptyOrNullBodyIsBadRequest() throws Exception {
-        MvcResult empty = perform(put("/api/v1/memory/settings")
+        MvcResult empty = perform(put("/api/admin/v1/memory/settings")
                 .contentType("application/json")
                 .header("Authorization", bearer()));
         assertEquals(400, empty.getResponse().getStatus(), raw(empty));
         GoldenContract.check("memory-body-empty.json", raw(empty));
 
-        MvcResult nullBody = perform(jsonBody(put("/api/v1/memory/settings"), "null")
+        MvcResult nullBody = perform(jsonBody(put("/api/admin/v1/memory/settings"), "null")
                 .header("Authorization", bearer()));
         assertEquals(400, nullBody.getResponse().getStatus(), raw(nullBody));
         GoldenContract.check("memory-body-empty.json", raw(nullBody));
@@ -204,7 +204,7 @@ class MemoryHttpContractTest {
     /** 未知字段被**忽略**：多带一个字段不该整条 400。 */
     @Test
     void settingsToleratesUnknownFields() throws Exception {
-        MvcResult r = perform(jsonBody(put("/api/v1/memory/settings"),
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/memory/settings"),
                 "{\"enabled\":true,\"whatever\":1}").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -214,13 +214,13 @@ class MemoryHttpContractTest {
     /** 关掉自己的开关：响应是**合并视图**（实测 workspaceEnabled 仍 true、effective 翻 false）。 */
     @Test
     void updateSettingsFlipsUserSwitch() throws Exception {
-        MvcResult off = perform(jsonBody(put("/api/v1/memory/settings"), "{\"enabled\":false}")
+        MvcResult off = perform(jsonBody(put("/api/admin/v1/memory/settings"), "{\"enabled\":false}")
                 .header("Authorization", bearer()));
 
         assertEquals(200, off.getResponse().getStatus(), raw(off));
         GoldenContract.check("memory-settings-user-off.json", raw(off));
 
-        MvcResult on = perform(jsonBody(put("/api/v1/memory/settings"), "{\"enabled\":true}")
+        MvcResult on = perform(jsonBody(put("/api/admin/v1/memory/settings"), "{\"enabled\":true}")
                 .header("Authorization", bearer()));
         GoldenContract.check("memory-settings.json", raw(on));
     }
@@ -228,7 +228,7 @@ class MemoryHttpContractTest {
     /** {@code {"enabled":null}} 与"根本没给 enabled"落同一条 400（缺失与显式 null 等价）。 */
     @Test
     void updateSettingsWithNullEnabledIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(put("/api/v1/memory/settings"), "{\"enabled\":null}")
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/memory/settings"), "{\"enabled\":null}")
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -239,7 +239,7 @@ class MemoryHttpContractTest {
 
     @Test
     void listItemsEmptyMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/memory/items").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/items").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-items-empty.json", raw(r));
@@ -247,7 +247,7 @@ class MemoryHttpContractTest {
 
     @Test
     void listItemsRejectsUnsupportedStatus() throws Exception {
-        MvcResult r = perform(get("/api/v1/memory/items?status=bogus")
+        MvcResult r = perform(get("/api/admin/v1/memory/items?status=bogus")
                 .header("Authorization", bearer()));
 
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -257,7 +257,7 @@ class MemoryHttpContractTest {
     /** 分页参数是**容错**的：{@code limit=abc&offset=-5} 返回 200 的空页（实测）。 */
     @Test
     void listItemsToleratesGarbagePaging() throws Exception {
-        MvcResult r = perform(get("/api/v1/memory/items?limit=abc&offset=-5")
+        MvcResult r = perform(get("/api/admin/v1/memory/items?limit=abc&offset=-5")
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -268,7 +268,7 @@ class MemoryHttpContractTest {
     @Test
     void listItemsAcceptsEachSupportedStatus() throws Exception {
         for (String status : List.of("active", "superseded", "archived", "pending")) {
-            MvcResult r = perform(get("/api/v1/memory/items?status=" + status)
+            MvcResult r = perform(get("/api/admin/v1/memory/items?status=" + status)
                     .header("Authorization", bearer()));
             assertEquals(200, r.getResponse().getStatus(), status + " → " + raw(r));
             GoldenContract.check("memory-items-empty.json", raw(r));
@@ -289,7 +289,7 @@ class MemoryHttpContractTest {
         String id = createdId(createItem("{\"kind\":\"fact\",\"content\":\"我偏好用 PostgreSQL\","
                 + "\"importance\":4}"));
 
-        MvcResult r = perform(jsonBody(put("/api/v1/memory/items/" + id),
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/memory/items/" + id),
                 "{\"content\":\"我偏好用 MySQL\",\"importance\":2}")
                 .header("Authorization", bearer()));
 
@@ -301,11 +301,11 @@ class MemoryHttpContractTest {
     void confirmItemMatchesGo() throws Exception {
         String id = createdId(createItem("{\"kind\":\"fact\",\"content\":\"我偏好用 PostgreSQL\","
                 + "\"importance\":4}"));
-        perform(jsonBody(put("/api/v1/memory/items/" + id),
+        perform(jsonBody(put("/api/admin/v1/memory/items/" + id),
                 "{\"content\":\"我偏好用 MySQL\",\"importance\":2}")
                 .header("Authorization", bearer()));
 
-        MvcResult r = perform(post("/api/v1/memory/items/" + id + "/confirm")
+        MvcResult r = perform(post("/api/admin/v1/memory/items/" + id + "/confirm")
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -317,7 +317,7 @@ class MemoryHttpContractTest {
         String id = createdId(createItem("{\"kind\":\"fact\",\"content\":\"我偏好用 PostgreSQL\","
                 + "\"importance\":4}"));
 
-        MvcResult r = perform(post("/api/v1/memory/items/" + id + "/reject")
+        MvcResult r = perform(post("/api/admin/v1/memory/items/" + id + "/reject")
                 .header("Authorization", bearer()));
 
         // 拒绝就是删除：200 + 统一外壳（204 已退役）
@@ -327,7 +327,7 @@ class MemoryHttpContractTest {
 
     @Test
     void deleteUnknownItemIsNotFound() throws Exception {
-        MvcResult r = perform(delete("/api/v1/memory/items/" + UNKNOWN_ID)
+        MvcResult r = perform(delete("/api/admin/v1/memory/items/" + UNKNOWN_ID)
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -382,13 +382,13 @@ class MemoryHttpContractTest {
     void clearIsSynchronousDeleteWithNoContent() throws Exception {
         createItem("{\"kind\":\"fact\",\"content\":\"我偏好用 PostgreSQL\",\"importance\":4}");
 
-        MvcResult r = perform(delete("/api/v1/memory/items").header("Authorization", bearer()));
+        MvcResult r = perform(delete("/api/admin/v1/memory/items").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
 
         // 真的清掉了：列表回到空
-        MvcResult after = perform(get("/api/v1/memory/items").header("Authorization", bearer()));
+        MvcResult after = perform(get("/api/admin/v1/memory/items").header("Authorization", bearer()));
         GoldenContract.check("memory-items-empty.json", raw(after));
     }
 
@@ -396,7 +396,7 @@ class MemoryHttpContractTest {
 
     @Test
     void listTopicsEmptyMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/memory/topics").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/topics").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-topics-empty.json", raw(r));
@@ -404,7 +404,7 @@ class MemoryHttpContractTest {
 
     @Test
     void listDocumentsEmptyMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/memory/documents").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/documents").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-documents-empty.json", raw(r));
@@ -415,7 +415,7 @@ class MemoryHttpContractTest {
     void listTopicsMatchesGo() throws Exception {
         seedTopic();
 
-        MvcResult r = perform(get("/api/v1/memory/topics").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/topics").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-topics.json", MemoryHttpContractTest::mask, raw(r));
@@ -425,7 +425,7 @@ class MemoryHttpContractTest {
     void listDocumentsMatchesGo() throws Exception {
         seedDocAffinity();
 
-        MvcResult r = perform(get("/api/v1/memory/documents").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/documents").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-documents.json", MemoryHttpContractTest::mask, raw(r));
@@ -439,14 +439,14 @@ class MemoryHttpContractTest {
     void promoteTopicMatchesGo() throws Exception {
         seedTopic();
 
-        MvcResult r = perform(post("/api/v1/memory/topics/" + TOPIC_ID + "/promote")
+        MvcResult r = perform(post("/api/admin/v1/memory/topics/" + TOPIC_ID + "/promote")
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-topic-promote.json", MemoryHttpContractTest::mask, raw(r));
 
         // 提升过的主题不再出现在"正在观察"的列表里
-        MvcResult after = perform(get("/api/v1/memory/topics").header("Authorization", bearer()));
+        MvcResult after = perform(get("/api/admin/v1/memory/topics").header("Authorization", bearer()));
         GoldenContract.check("memory-topics-empty.json", raw(after));
     }
 
@@ -454,7 +454,7 @@ class MemoryHttpContractTest {
     void deleteDocumentMatchesGo() throws Exception {
         seedDocAffinity();
 
-        MvcResult r = perform(delete("/api/v1/memory/documents/" + DOC_ID)
+        MvcResult r = perform(delete("/api/admin/v1/memory/documents/" + DOC_ID)
                 .header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -463,7 +463,7 @@ class MemoryHttpContractTest {
 
     @Test
     void deleteUnknownTopicIsNotFound() throws Exception {
-        MvcResult r = perform(delete("/api/v1/memory/topics/" + UNKNOWN_ID)
+        MvcResult r = perform(delete("/api/admin/v1/memory/topics/" + UNKNOWN_ID)
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -472,7 +472,7 @@ class MemoryHttpContractTest {
 
     @Test
     void promoteUnknownTopicIsNotFound() throws Exception {
-        MvcResult r = perform(post("/api/v1/memory/topics/" + UNKNOWN_ID + "/promote")
+        MvcResult r = perform(post("/api/admin/v1/memory/topics/" + UNKNOWN_ID + "/promote")
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -481,7 +481,7 @@ class MemoryHttpContractTest {
 
     @Test
     void deleteUnknownDocumentIsNotFound() throws Exception {
-        MvcResult r = perform(delete("/api/v1/memory/documents/" + UNKNOWN_ID)
+        MvcResult r = perform(delete("/api/admin/v1/memory/documents/" + UNKNOWN_ID)
                 .header("Authorization", bearer()));
 
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -513,7 +513,7 @@ class MemoryHttpContractTest {
      */
     @Test
     void exportEmptyMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/memory/export").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/export").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-export-empty.json", raw(r));
@@ -532,10 +532,10 @@ class MemoryHttpContractTest {
     @Test
     void exportWithItemsMatchesGo() throws Exception {
         seedTopic();
-        perform(post("/api/v1/memory/topics/" + TOPIC_ID + "/promote")
+        perform(post("/api/admin/v1/memory/topics/" + TOPIC_ID + "/promote")
                 .header("Authorization", bearer()));
 
-        MvcResult r = perform(get("/api/v1/memory/export").header("Authorization", bearer()));
+        MvcResult r = perform(get("/api/admin/v1/memory/export").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-export.json", MemoryHttpContractTest::mask, raw(r));
@@ -543,7 +543,7 @@ class MemoryHttpContractTest {
 
     @Test
     void consolidateMatchesGo() throws Exception {
-        MvcResult r = perform(post("/api/v1/memory/consolidate").header("Authorization", bearer()));
+        MvcResult r = perform(post("/api/admin/v1/memory/consolidate").header("Authorization", bearer()));
 
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("memory-consolidate.json", raw(r));
@@ -555,7 +555,7 @@ class MemoryHttpContractTest {
         jdbc.update("UPDATE tenants SET memory_config = ? WHERE id = ?",
                 "{\"enabled\":false}", TENANT);
 
-        assertEquals(200, status(get("/api/v1/memory/items").header("Authorization", bearer())));
+        assertEquals(200, status(get("/api/admin/v1/memory/items").header("Authorization", bearer())));
 
         MvcResult created = createItem("{\"kind\":\"fact\",\"content\":\"x\",\"importance\":1}");
         assertEquals(400, created.getResponse().getStatus(), raw(created));
@@ -563,7 +563,7 @@ class MemoryHttpContractTest {
                 raw(created));
 
         MvcResult consolidated =
-                perform(post("/api/v1/memory/consolidate").header("Authorization", bearer()));
+                perform(post("/api/admin/v1/memory/consolidate").header("Authorization", bearer()));
         assertEquals(400, consolidated.getResponse().getStatus(), raw(consolidated));
         assertEquals("{\"code\":1001015006,\"data\":null,\"message\":\"memory is disabled\"}",
                 raw(consolidated));
@@ -583,12 +583,12 @@ class MemoryHttpContractTest {
         String scoped = createApiKey("{\"name\":\"mem-scoped\",\"fullAccess\":false,"
                 + "\"capabilities\":[\"chat\"]}");
 
-        MvcResult r = perform(get("/api/v1/memory/settings").header("X-API-Key", scoped));
+        MvcResult r = perform(get("/api/open/v1/memory/settings").header("X-API-Key", scoped));
         assertEquals(403, r.getResponse().getStatus(), raw(r));
         assertEquals(ContractJson.semantic("{\"error\":\"Forbidden: API key scope does not allow this operation\"}"), raw(r));
 
         String full = createApiKey("{\"name\":\"mem-full\",\"fullAccess\":true}");
-        MvcResult ok = perform(get("/api/v1/memory/settings").header("X-API-Key", full));
+        MvcResult ok = perform(get("/api/open/v1/memory/settings").header("X-API-Key", full));
         assertEquals(200, ok.getResponse().getStatus(), raw(ok));
     }
 
@@ -602,22 +602,22 @@ class MemoryHttpContractTest {
         APIKeyRouteAuthorizer a = interceptor.authorizer();
 
         List<String[]> routes = List.of(
-                new String[] {"GET", "/api/v1/memory/settings"},
-                new String[] {"PUT", "/api/v1/memory/settings"},
-                new String[] {"GET", "/api/v1/memory/items"},
-                new String[] {"POST", "/api/v1/memory/items"},
-                new String[] {"DELETE", "/api/v1/memory/items"},
-                new String[] {"PUT", "/api/v1/memory/items/{id}"},
-                new String[] {"DELETE", "/api/v1/memory/items/{id}"},
-                new String[] {"POST", "/api/v1/memory/items/{id}/confirm"},
-                new String[] {"POST", "/api/v1/memory/items/{id}/reject"},
-                new String[] {"GET", "/api/v1/memory/topics"},
-                new String[] {"DELETE", "/api/v1/memory/topics/{id}"},
-                new String[] {"POST", "/api/v1/memory/topics/{id}/promote"},
-                new String[] {"GET", "/api/v1/memory/documents"},
-                new String[] {"DELETE", "/api/v1/memory/documents/{id}"},
-                new String[] {"GET", "/api/v1/memory/export"},
-                new String[] {"POST", "/api/v1/memory/consolidate"});
+                new String[] {"GET", "/api/open/v1/memory/settings"},
+                new String[] {"PUT", "/api/open/v1/memory/settings"},
+                new String[] {"GET", "/api/open/v1/memory/items"},
+                new String[] {"POST", "/api/open/v1/memory/items"},
+                new String[] {"DELETE", "/api/open/v1/memory/items"},
+                new String[] {"PUT", "/api/open/v1/memory/items/{id}"},
+                new String[] {"DELETE", "/api/open/v1/memory/items/{id}"},
+                new String[] {"POST", "/api/open/v1/memory/items/{id}/confirm"},
+                new String[] {"POST", "/api/open/v1/memory/items/{id}/reject"},
+                new String[] {"GET", "/api/open/v1/memory/topics"},
+                new String[] {"DELETE", "/api/open/v1/memory/topics/{id}"},
+                new String[] {"POST", "/api/open/v1/memory/topics/{id}/promote"},
+                new String[] {"GET", "/api/open/v1/memory/documents"},
+                new String[] {"DELETE", "/api/open/v1/memory/documents/{id}"},
+                new String[] {"GET", "/api/open/v1/memory/export"},
+                new String[] {"POST", "/api/open/v1/memory/consolidate"});
 
         for (String[] route : routes) {
             APIKeyRoutePolicy policy = a.lookup(route[0], route[1]);
@@ -638,14 +638,14 @@ class MemoryHttpContractTest {
         for (String capability : scopedCapabilities) {
             TenantAPIKeyScope scoped =
                     new TenantAPIKeyScope(0L, "tenant", false, null, List.of(capability));
-            assertTrue(!gateAllows(a, scoped, "GET", "/api/v1/memory/settings"),
+            assertTrue(!gateAllows(a, scoped, "GET", "/api/open/v1/memory/settings"),
                     capability + " 不该能读记忆设置");
-            assertTrue(!gateAllows(a, scoped, "POST", "/api/v1/memory/consolidate"),
+            assertTrue(!gateAllows(a, scoped, "POST", "/api/open/v1/memory/consolidate"),
                     capability + " 不该能触发整理");
         }
         TenantAPIKeyScope full = new TenantAPIKeyScope(0L, "tenant", true, null, null);
-        assertTrue(gateAllows(a, full, "GET", "/api/v1/memory/settings"), "full-access 必须放行");
-        assertTrue(gateAllows(a, full, "POST", "/api/v1/memory/consolidate"),
+        assertTrue(gateAllows(a, full, "GET", "/api/open/v1/memory/settings"), "full-access 必须放行");
+        assertTrue(gateAllows(a, full, "POST", "/api/open/v1/memory/consolidate"),
                 "full-access 必须放行");
     }
 
@@ -668,7 +668,7 @@ class MemoryHttpContractTest {
     // ══════════════════════════ 工具方法 ══════════════════════════
 
     private MvcResult createItem(String body) throws Exception {
-        return perform(jsonBody(post("/api/v1/memory/items"), body)
+        return perform(jsonBody(post("/api/admin/v1/memory/items"), body)
                 .header("Authorization", bearer()));
     }
 
