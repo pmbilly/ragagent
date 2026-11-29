@@ -36,102 +36,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/web-search-providers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getProvider"];
-        put: operations["updateProvider"];
-        post?: never;
-        delete: operations["deleteProvider"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-search-providers/{id}/credentials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vector-stores/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getStore"];
-        put: operations["updateStore"];
-        post?: never;
-        delete: operations["deleteStore"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/settings/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getSetting"];
-        put: operations["updateSetting"];
-        post?: never;
-        delete: operations["resetSetting"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage-backends/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get"];
-        put: operations["update"];
-        post?: never;
-        delete: operations["delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage-backends/{id}/default": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["setDefault"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/skills/catalog/{id}": {
         parameters: {
             query?: never;
@@ -159,38 +63,6 @@ export interface paths {
         put: operations["updateSession"];
         post?: never;
         delete: operations["deleteSession"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getModel"];
-        put: operations["updateModel"];
-        post?: never;
-        delete: operations["deleteModel"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/{id}/credentials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["put_1"];
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -268,7 +140,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["put_2"];
+        put: operations["put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -532,22 +404,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/initialization/config/{kbId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getConfig"];
-        put: operations["updateConfig"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/im-channels/{id}": {
         parameters: {
             query?: never;
@@ -556,9 +412,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_1"];
+        put: operations["update"];
         post?: never;
-        delete: operations["delete_1"];
+        delete: operations["delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -571,10 +427,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
-        put: operations["update_2"];
+        get: operations["get"];
+        put: operations["update_1"];
         post?: never;
-        delete: operations["delete_2"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -604,25 +460,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["put_3"];
+        put: operations["put_1"];
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/customers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["detail"];
-        put: operations["update_3"];
-        post?: never;
-        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -667,10 +507,106 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
-        put: operations["update_4"];
+        get: operations["get_1"];
+        put: operations["update_2"];
         post?: never;
-        delete: operations["delete_4"];
+        delete: operations["delete_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/web-search-providers/{id}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers/{id}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_3"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProvider"];
+        put: operations["updateProvider"];
+        post?: never;
+        delete: operations["deleteProvider"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/web-search-providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProvider_1"];
+        put: operations["updateProvider_1"];
+        post?: never;
+        delete: operations["deleteProvider_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/vector-stores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStore"];
+        put: operations["updateStore"];
+        post?: never;
+        delete: operations["deleteStore"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/vector-stores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStore_1"];
+        put: operations["updateStore_1"];
+        post?: never;
+        delete: operations["deleteStore_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -700,9 +636,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_5"];
+        put: operations["update_3"];
         post?: never;
-        delete: operations["delete_5"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -788,6 +724,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/system/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSetting"];
+        put: operations["updateSetting"];
+        post?: never;
+        delete: operations["resetSetting"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage-backends/{id}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setDefault"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/storage-backends/{id}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setDefault_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/storage-backends/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put: operations["update_4"];
+        post?: never;
+        delete: operations["delete_4"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage-backends/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
+        put: operations["update_5"];
+        post?: never;
+        delete: operations["delete_5"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/{id}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_4"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/{id}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_5"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getModel"];
+        put: operations["updateModel"];
+        post?: never;
+        delete: operations["deleteModel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getModel_1"];
+        put: operations["updateModel_1"];
+        post?: never;
+        delete: operations["deleteModel_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put: operations["update_6"];
+        post?: never;
+        delete: operations["delete_6"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/auth/me/preferences": {
         parameters: {
             query?: never;
@@ -836,102 +932,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/web-search-providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listProviders"];
-        put?: never;
-        post: operations["createProvider"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-search-providers/{id}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["testProviderById"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-search-providers/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["testProviderRaw"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vector-stores": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listStores"];
-        put?: never;
-        post: operations["createStore"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vector-stores/{id}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["testStoreById"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vector-stores/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["testStoreRaw"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/user/favorites": {
         parameters: {
             query?: never;
@@ -942,214 +942,6 @@ export interface paths {
         get: operations["listFavorites"];
         put?: never;
         post: operations["addFavorite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/parser-engines/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["checkParserEngines"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/docreader/reconnect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reconnectDocReader"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/users/reset-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["resetPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/users/create": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/tenants/apply-default-storage-quota": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["applyDefaultStorageQuota"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/runtime/queues/{queue}/tasks/{taskId}/actions/{action}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["mutateRuntimeTask"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["revoke"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/promote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["promote"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/api-keys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listPlatformKeys"];
-        put?: never;
-        post: operations["createPlatformKey"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage/engine-check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["storageEngineCheck"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage-backends": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list"];
-        put?: never;
-        post: operations["create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage-backends/{id}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["testById"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage-backends/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["testRaw"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1275,7 +1067,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post: operations["ensure"];
         delete?: never;
@@ -1307,73 +1099,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list"];
         put?: never;
         post: operations["upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listModels"];
-        put?: never;
-        post: operations["createModel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/{id}/debug": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["debugModel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/ollama/models/download": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ollamaModelDownload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/ollama/models/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ollamaModelsCheck"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1988,134 +1716,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/initialization/rerank/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["rerankCheck"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/initialization/remote/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["remoteCheck"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/initialization/multimodal/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["multimodalTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/initialization/extract/text-relation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["extractTextRelations"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/initialization/extract/fabri-text": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["fabriText"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/initialization/extract/fabri-tag": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["fabriTag"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/initialization/embedding/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["embeddingTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/initialization/asr/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["asrCheck"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/im/callback/{channelId}": {
         parameters: {
             query?: never;
@@ -2603,9 +2203,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_1"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2621,7 +2221,7 @@ export interface paths {
         };
         get: operations["listByAgent"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2637,7 +2237,7 @@ export interface paths {
         };
         get: operations["listByAgent_1"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2740,6 +2340,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/web-search-providers/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testProviderById"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testProviderById_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testProviderRaw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/web-search-providers/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testProviderRaw_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listProviders"];
+        put?: never;
+        post: operations["createProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/web-search-providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listProviders_1"];
+        put?: never;
+        post: operations["createProvider_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/vector-stores/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testStoreById"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/vector-stores/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testStoreById_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/vector-stores/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testStoreRaw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/vector-stores/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testStoreRaw_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/vector-stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStores"];
+        put?: never;
+        post: operations["createStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/vector-stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStores_1"];
+        put?: never;
+        post: operations["createStore_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/tenants": {
         parameters: {
             query?: never;
@@ -2763,9 +2555,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_2"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2910,6 +2702,406 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["createAPIPrincipalTestToken_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAdmins"];
+        put?: never;
+        post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/users/{id}/system-admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["promote"];
+        delete: operations["revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/users/{id}/password-resets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/tenants/storage-quota-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["applyDefaultStorageQuota"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/storage-engine/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["storageEngineCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/runtime-queues/{queue}/tasks/{taskId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mutateRuntimeTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/platform-api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPlatformKeys"];
+        put?: never;
+        post: operations["createPlatformKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/parser-engines/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkParserEngines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/model-probes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["modelProbe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/extraction-probes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["extractionProbe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/docreader/reconnect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reconnectDocReader"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage-backends/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testById"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/storage-backends/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testById_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage-backends/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testRaw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/storage-backends/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["testRaw_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage-backends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post: operations["create_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/storage-backends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post: operations["create_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/{id}/debug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["debugModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/{id}/debug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["debugModel_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/ollama/models/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ollamaModelsCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/ollama/models/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ollamaModelsCheck_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/ollama/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadTasksList"];
+        put?: never;
+        post: operations["ollamaModelDownload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/ollama/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadTasksList_1"];
+        put?: never;
+        post: operations["ollamaModelDownload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listModels"];
+        put?: never;
+        post: operations["createModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listModels_1"];
+        put?: never;
+        post: operations["createModel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3188,214 +3380,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/web-search/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getProviders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web-search-providers/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listProviderTypes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vector-stores/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listStoreTypes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/parser-engines": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listParserEngines"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/info": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["info"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/capabilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["capabilities"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/runtime/queues": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["runtimeQueues"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/runtime/queues/{queue}/tasks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listRuntimeTasks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/list": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listAdmins"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/audit-log": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSystemAuditLog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage/engine-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["storageEngineStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/storage-backends/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["types"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/skills": {
         parameters: {
             query?: never;
@@ -3467,7 +3451,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3547,10 +3531,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
-        delete: operations["delete_6"];
+        delete: operations["delete_7"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3563,10 +3547,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
-        delete: operations["delete_7"];
+        delete: operations["delete_8"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3579,7 +3563,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3612,86 +3596,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["continueStream"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listModelProviders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/ollama/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ollamaStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/ollama/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ollamaModels"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/ollama/download/tasks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["downloadTasksList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/models/ollama/download/progress/{taskId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["downloadProgress"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4452,22 +4356,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/customers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_5"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/chunks/{knowledgeId}": {
         parameters: {
             query?: never;
@@ -4580,6 +4468,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/web-search-providers/provider-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listProviderTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers/provider-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listProviderTypes_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/vector-stores/engine-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStoreTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/vector-stores/engine-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStoreTypes_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/tenants/{id}/audit-logs": {
         parameters: {
             query?: never;
@@ -4628,6 +4580,294 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/system/storage-engine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["storageEngineStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/runtime-queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["runtimeQueues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/runtime-queues/{queue}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRuntimeTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/parser-engines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listParserEngines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["capabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSystemAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage-backends/provider-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/storage-backends/provider-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["types_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listModelProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listModelProviders_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/ollama/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ollamaStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/ollama/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ollamaStatus_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/ollama/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ollamaModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/ollama/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ollamaModels_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/ollama/downloads/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/ollama/downloads/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadProgress_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/me/invitations": {
         parameters: {
             query?: never;
@@ -4652,6 +4892,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["countMyPendingInvitations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4740,22 +4996,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/web-search-providers/{id}/credentials/{field}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteField"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/user/favorites/{type}/{id}": {
         parameters: {
             query?: never;
@@ -4767,38 +5007,6 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["removeFavorite"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/runtime/queues/{queue}/archived": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["purgeArchived"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/system/admin/api-keys/{keyId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deletePlatformKey"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4884,22 +5092,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/models/{id}/credentials/{field}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteField_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/messages/{sessionId}/{id}": {
         parameters: {
             query?: never;
@@ -4974,7 +5166,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["deleteField_2"];
+        delete: operations["deleteField"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4997,6 +5189,38 @@ export interface paths {
         trace?: never;
     };
     "/api/v1/datasource/{id}/credentials/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteField_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers/{id}/credentials/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteField_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/web-search-providers/{id}/credentials/{field}": {
         parameters: {
             query?: never;
             header?: never;
@@ -5044,199 +5268,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/system/runtime-queues/{queue}/tasks/archived": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["purgeArchived"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/platform-api-keys/{keyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deletePlatformKey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/{id}/credentials/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteField_4"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/{id}/credentials/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteField_5"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        UpdateProviderRequest: {
-            name?: string;
-            description?: string;
-            parameters?: components["schemas"]["WebSearchProviderParams"];
-            isDefault?: boolean;
-        };
-        WebSearchProviderParams: {
-            apiKey?: string;
-            engineId?: string;
-            baseUrl?: string;
-            proxyUrl?: string;
-            extraConfig?: {
-                [key: string]: string;
-            };
-        };
-        CredentialFieldMetaVo: {
-            configured?: boolean;
-        };
-        ParametersVo: {
-            engineId?: string;
-            baseUrl?: string;
-            proxyUrl?: string;
-            extraConfig?: {
-                [key: string]: string;
-            };
-        };
-        WebSearchProviderRespVo: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            name?: string;
-            provider?: string;
-            description?: string;
-            parameters?: components["schemas"]["ParametersVo"];
-            isDefault?: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            credentials?: {
-                [key: string]: components["schemas"]["CredentialFieldMetaVo"];
-            };
-        };
-        UpdateProviderCredentialsRequest: {
-            apiKey?: string;
-        };
-        FieldStatus: {
-            configured?: boolean;
-        };
-        Fields: {
-            apiKey?: components["schemas"]["FieldStatus"];
-        };
-        WebSearchCredentialsRespVo: {
-            fields?: components["schemas"]["Fields"];
-        };
-        UpdateStoreRequest: {
-            name: string;
-        };
-        ConnectionConfig: {
-            addr?: string;
-            username?: string;
-            password?: string;
-            apiKey?: string;
-            insecureSkipVerify?: boolean;
-            host?: string;
-            /** Format: int32 */
-            port?: number;
-            useTls?: boolean;
-            grpcAddress?: string;
-            scheme?: string;
-            database?: string;
-            useDefaultConnection?: boolean;
-            /** Format: int32 */
-            httpPort?: number;
-            version?: string;
-            endpoint?: string;
-        };
-        IndexConfig: {
-            indexName?: string;
-            /** Format: int32 */
-            numberOfShards?: number;
-            /** Format: int32 */
-            numberOfReplicas?: number;
-            collectionPrefix?: string;
-            collectionName?: string;
-            /** Format: int32 */
-            shardNumber?: number;
-            /** Format: int32 */
-            replicationFactor?: number;
-            /** Format: int32 */
-            shardsNum?: number;
-            /** Format: int32 */
-            replicaNumber?: number;
-            /** Format: int32 */
-            desiredShardCount?: number;
-            /** Format: int32 */
-            bucketsNum?: number;
-            /** Format: int32 */
-            replicationNum?: number;
-            /** Format: int32 */
-            hnswM?: number;
-            /** Format: int32 */
-            hnswEfConstruction?: number;
-            /** Format: int32 */
-            hnswEfSearch?: number;
-            knnEngine?: string;
-        };
-        VectorStoreRespVo: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            name?: string;
-            engineType?: string;
-            connectionConfig?: components["schemas"]["ConnectionConfig"];
-            indexConfig?: components["schemas"]["IndexConfig"];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-            source?: string;
-            readOnly?: boolean;
-        };
-        UpdateSettingRequest: {
-            value: unknown;
-        };
-        JsonNode: unknown;
-        SystemSettingResponse: {
-            id?: string;
-            key?: string;
-            value?: components["schemas"]["JsonNode"];
-            valueType?: string;
-            category?: string;
-            description?: string;
-            isSecret?: boolean;
-            requiresRestart?: boolean;
-            lastModifiedBy?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            enumOptions?: string[];
-            lastModifiedByName?: string;
-        };
-        StorageBackendRequest: {
-            name: string;
-            provider: string;
-            config?: components["schemas"]["StorageConfig"];
-            status?: string;
-        };
-        StorageConfig: {
-            mode?: string;
-            endpoint?: string;
-            region?: string;
-            accessKeyId?: string;
-            secretAccessKey?: string;
-            bucketName?: string;
-            pathPrefix?: string;
-            appId?: string;
-            useSsl?: boolean;
-            forcePathStyle?: boolean;
-            useTempBucket?: boolean;
-            tempBucketName?: string;
-            tempRegion?: string;
-        };
-        StorageBackendRespVo: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            name?: string;
-            provider?: string;
-            config?: components["schemas"]["JsonNode"];
-            source?: string;
-            status?: string;
-            legacyAlias?: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-        };
-        ApiResponseVoid: {
-            /** Format: int32 */
-            code?: number;
-            message?: string;
-            data?: unknown;
-        };
         UpdateSkillRequest: {
             name?: string;
             description?: string;
@@ -5308,105 +5407,6 @@ export interface components {
             deletedAt?: string;
             imPlatform?: string;
         };
-        EmbeddingParametersDTO: {
-            /** Format: int32 */
-            dimension?: number;
-            /** Format: int32 */
-            truncatePromptTokens?: number;
-            supportsDimensionOverride?: boolean;
-        };
-        ModelParametersRequest: {
-            baseUrl?: string;
-            apiKey?: string;
-            interfaceType?: string;
-            embeddingParameters?: components["schemas"]["EmbeddingParametersDTO"];
-            parameterSize?: string;
-            provider?: string;
-            extraConfig?: {
-                [key: string]: string;
-            };
-            customHeaders?: {
-                [key: string]: string;
-            };
-            supportsVision?: boolean;
-            /** Format: int32 */
-            contextWindow?: number;
-            /** Format: int32 */
-            maxOutputTokens?: number;
-            /** Format: int32 */
-            maxConcurrency?: number;
-            appId?: string;
-            appSecret?: string;
-        };
-        UpdateModelRequest: {
-            name?: string;
-            displayName?: string;
-            description?: string;
-            parameters?: components["schemas"]["ModelParametersRequest"];
-            source?: string;
-            type?: string;
-        };
-        EmbeddingParametersRespVo: {
-            /** Format: int32 */
-            dimension?: number;
-            /** Format: int32 */
-            truncatePromptTokens?: number;
-            supportsDimensionOverride?: boolean;
-        };
-        ModelCredentialFieldMetaVo: {
-            configured?: boolean;
-        };
-        ModelDetailRespVo: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            name?: string;
-            displayName?: string;
-            type?: string;
-            source?: string;
-            description?: string;
-            parameters?: components["schemas"]["ModelParametersRespVo"];
-            isDefault?: boolean;
-            isBuiltin?: boolean;
-            status?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            credentials?: {
-                [key: string]: components["schemas"]["ModelCredentialFieldMetaVo"];
-            };
-        };
-        ModelParametersRespVo: {
-            baseUrl?: string;
-            interfaceType?: string;
-            embeddingParameters?: components["schemas"]["EmbeddingParametersRespVo"];
-            parameterSize?: string;
-            provider?: string;
-            extraConfig?: {
-                [key: string]: string;
-            };
-            customHeaders?: {
-                [key: string]: string;
-            };
-            supportsVision?: boolean;
-            /** Format: int32 */
-            contextWindow?: number;
-            /** Format: int32 */
-            maxOutputTokens?: number;
-            /** Format: int32 */
-            maxConcurrency?: number;
-            appId?: string;
-        };
-        ModelCredentialsPutRequest: {
-            apiKey?: string;
-            appSecret?: string;
-        };
-        ModelCredentialsRespVo: {
-            fields?: {
-                [key: string]: components["schemas"]["ModelCredentialFieldMetaVo"];
-            };
-        };
         UpdateMemorySettingsRequest: {
             enabled: boolean;
         };
@@ -5457,6 +5457,7 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        JsonNode: unknown;
         McpAdvancedConfig: {
             /** Format: int32 */
             timeout?: number;
@@ -5520,6 +5521,12 @@ export interface components {
         McpToolApprovalPolicyRequest: {
             requireApproval?: boolean;
             enabled?: boolean;
+        };
+        ApiResponseVoid: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: unknown;
         };
         McpCredentialsPutRequest: {
             apiKey?: string;
@@ -6060,30 +6067,6 @@ export interface components {
                 [key: string]: components["schemas"]["DatasourceCredentialFieldMetadata"];
             };
         };
-        UpdateCustomerRequest: {
-            displayName?: string;
-            quota?: string;
-            enabled?: boolean;
-        };
-        CustomerRow: {
-            id?: string;
-            displayName?: string;
-            status?: string;
-            identifierMasked?: string;
-            quota?: string;
-            /** Format: int32 */
-            memoryCount?: number;
-            /** Format: int32 */
-            sessionCount?: number;
-            /** Format: int64 */
-            messageCount?: number;
-            /** Format: date-time */
-            lastActiveAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
         UpdateChunkRequest: {
             content?: string;
             enabled?: boolean;
@@ -6165,6 +6148,130 @@ export interface components {
             deletedAt?: unknown;
             creatorName?: string;
         };
+        UpdateProviderCredentialsRequest: {
+            apiKey?: string;
+        };
+        FieldStatus: {
+            configured?: boolean;
+        };
+        Fields: {
+            apiKey?: components["schemas"]["FieldStatus"];
+        };
+        WebSearchCredentialsRespVo: {
+            fields?: components["schemas"]["Fields"];
+        };
+        UpdateProviderRequest: {
+            name?: string;
+            description?: string;
+            parameters?: components["schemas"]["WebSearchProviderParams"];
+            isDefault?: boolean;
+        };
+        WebSearchProviderParams: {
+            apiKey?: string;
+            engineId?: string;
+            baseUrl?: string;
+            proxyUrl?: string;
+            extraConfig?: {
+                [key: string]: string;
+            };
+        };
+        CredentialFieldMetaVo: {
+            configured?: boolean;
+        };
+        ParametersVo: {
+            engineId?: string;
+            baseUrl?: string;
+            proxyUrl?: string;
+            extraConfig?: {
+                [key: string]: string;
+            };
+        };
+        WebSearchProviderRespVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            name?: string;
+            provider?: string;
+            description?: string;
+            parameters?: components["schemas"]["ParametersVo"];
+            isDefault?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            credentials?: {
+                [key: string]: components["schemas"]["CredentialFieldMetaVo"];
+            };
+        };
+        UpdateStoreRequest: {
+            name: string;
+        };
+        ConnectionConfig: {
+            addr?: string;
+            username?: string;
+            password?: string;
+            apiKey?: string;
+            insecureSkipVerify?: boolean;
+            host?: string;
+            /** Format: int32 */
+            port?: number;
+            useTls?: boolean;
+            grpcAddress?: string;
+            scheme?: string;
+            database?: string;
+            useDefaultConnection?: boolean;
+            /** Format: int32 */
+            httpPort?: number;
+            version?: string;
+            endpoint?: string;
+        };
+        IndexConfig: {
+            indexName?: string;
+            /** Format: int32 */
+            numberOfShards?: number;
+            /** Format: int32 */
+            numberOfReplicas?: number;
+            collectionPrefix?: string;
+            collectionName?: string;
+            /** Format: int32 */
+            shardNumber?: number;
+            /** Format: int32 */
+            replicationFactor?: number;
+            /** Format: int32 */
+            shardsNum?: number;
+            /** Format: int32 */
+            replicaNumber?: number;
+            /** Format: int32 */
+            desiredShardCount?: number;
+            /** Format: int32 */
+            bucketsNum?: number;
+            /** Format: int32 */
+            replicationNum?: number;
+            /** Format: int32 */
+            hnswM?: number;
+            /** Format: int32 */
+            hnswEfConstruction?: number;
+            /** Format: int32 */
+            hnswEfSearch?: number;
+            knnEngine?: string;
+        };
+        VectorStoreRespVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            name?: string;
+            engineType?: string;
+            connectionConfig?: components["schemas"]["ConnectionConfig"];
+            indexConfig?: components["schemas"]["IndexConfig"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+            source?: string;
+            readOnly?: boolean;
+        };
         UpdateTenantRequest: {
             name?: string;
             description?: string;
@@ -6225,6 +6332,187 @@ export interface components {
             requireDirectHeader?: boolean;
             hasHmacSecret?: boolean;
         };
+        UpdateSettingRequest: {
+            value: unknown;
+        };
+        SystemSettingResponse: {
+            id?: string;
+            key?: string;
+            value?: components["schemas"]["JsonNode"];
+            valueType?: string;
+            category?: string;
+            description?: string;
+            isSecret?: boolean;
+            requiresRestart?: boolean;
+            lastModifiedBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            enumOptions?: string[];
+            lastModifiedByName?: string;
+        };
+        StorageBackendRequest: {
+            name: string;
+            provider: string;
+            config?: components["schemas"]["StorageConfig"];
+            status?: string;
+        };
+        StorageConfig: {
+            mode?: string;
+            endpoint?: string;
+            region?: string;
+            accessKeyId?: string;
+            secretAccessKey?: string;
+            bucketName?: string;
+            pathPrefix?: string;
+            appId?: string;
+            useSsl?: boolean;
+            forcePathStyle?: boolean;
+            useTempBucket?: boolean;
+            tempBucketName?: string;
+            tempRegion?: string;
+        };
+        StorageBackendRespVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            name?: string;
+            provider?: string;
+            config?: components["schemas"]["JsonNode"];
+            source?: string;
+            status?: string;
+            legacyAlias?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+        };
+        ModelCredentialsPutRequest: {
+            apiKey?: string;
+            appSecret?: string;
+        };
+        ModelCredentialFieldMetaVo: {
+            configured?: boolean;
+        };
+        ModelCredentialsRespVo: {
+            fields?: {
+                [key: string]: components["schemas"]["ModelCredentialFieldMetaVo"];
+            };
+        };
+        EmbeddingParametersDTO: {
+            /** Format: int32 */
+            dimension?: number;
+            /** Format: int32 */
+            truncatePromptTokens?: number;
+            supportsDimensionOverride?: boolean;
+        };
+        ModelParametersRequest: {
+            baseUrl?: string;
+            apiKey?: string;
+            interfaceType?: string;
+            embeddingParameters?: components["schemas"]["EmbeddingParametersDTO"];
+            parameterSize?: string;
+            provider?: string;
+            extraConfig?: {
+                [key: string]: string;
+            };
+            customHeaders?: {
+                [key: string]: string;
+            };
+            supportsVision?: boolean;
+            /** Format: int32 */
+            contextWindow?: number;
+            /** Format: int32 */
+            maxOutputTokens?: number;
+            /** Format: int32 */
+            maxConcurrency?: number;
+            appId?: string;
+            appSecret?: string;
+        };
+        UpdateModelRequest: {
+            name?: string;
+            displayName?: string;
+            description?: string;
+            parameters?: components["schemas"]["ModelParametersRequest"];
+            source?: string;
+            type?: string;
+        };
+        EmbeddingParametersRespVo: {
+            /** Format: int32 */
+            dimension?: number;
+            /** Format: int32 */
+            truncatePromptTokens?: number;
+            supportsDimensionOverride?: boolean;
+        };
+        ModelDetailRespVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            name?: string;
+            displayName?: string;
+            type?: string;
+            source?: string;
+            description?: string;
+            parameters?: components["schemas"]["ModelParametersRespVo"];
+            isDefault?: boolean;
+            isBuiltin?: boolean;
+            status?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            credentials?: {
+                [key: string]: components["schemas"]["ModelCredentialFieldMetaVo"];
+            };
+        };
+        ModelParametersRespVo: {
+            baseUrl?: string;
+            interfaceType?: string;
+            embeddingParameters?: components["schemas"]["EmbeddingParametersRespVo"];
+            parameterSize?: string;
+            provider?: string;
+            extraConfig?: {
+                [key: string]: string;
+            };
+            customHeaders?: {
+                [key: string]: string;
+            };
+            supportsVision?: boolean;
+            /** Format: int32 */
+            contextWindow?: number;
+            /** Format: int32 */
+            maxOutputTokens?: number;
+            /** Format: int32 */
+            maxConcurrency?: number;
+            appId?: string;
+        };
+        UpdateCustomerRequest: {
+            displayName?: string;
+            quota?: string;
+            enabled?: boolean;
+        };
+        CustomerRow: {
+            id?: string;
+            displayName?: string;
+            status?: string;
+            identifierMasked?: string;
+            quota?: string;
+            /** Format: int32 */
+            memoryCount?: number;
+            /** Format: int32 */
+            sessionCount?: number;
+            /** Format: int64 */
+            messageCount?: number;
+            /** Format: date-time */
+            lastActiveAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         UpdatePreferencesRequest: {
             /** Format: int64 */
             lastActiveTenantId?: number;
@@ -6246,134 +6534,9 @@ export interface components {
             credentials?: unknown;
             baseUrl?: string;
         };
-        CreateProviderRequest: {
-            name: string;
-            provider: string;
-            description?: string;
-            parameters?: components["schemas"]["WebSearchProviderParams"];
-            isDefault?: boolean;
-        };
-        WebSearchTestRespVo: {
-            connected?: boolean;
-        };
-        TestProviderRequest: {
-            provider: string;
-            parameters?: components["schemas"]["WebSearchProviderParams"];
-        };
-        CreateStoreRequest: {
-            name: string;
-            engineType: string;
-            connectionConfig?: components["schemas"]["ConnectionConfig"];
-            indexConfig?: components["schemas"]["IndexConfig"];
-        };
-        VectorStoreTestRespVo: {
-            version?: string;
-        };
-        TestStoreRequest: {
-            engineType: string;
-            connectionConfig?: components["schemas"]["ConnectionConfig"];
-        };
         AddFavoriteRequest: {
             type?: string;
             id?: string;
-        };
-        ParserEnginesResponse: {
-            connected?: boolean;
-            docreaderAddr?: string;
-            docreaderTransport?: string;
-            engines?: components["schemas"]["RemoteEngineView"][];
-        };
-        RemoteEngineView: {
-            name?: string;
-            description?: string;
-            fileTypes?: string[];
-            available?: boolean;
-            unavailableReason?: string;
-        };
-        DocReaderReconnectRequest: {
-            addr?: string;
-        };
-        ResetPasswordRequest: {
-            email: string;
-            newPassword: string;
-        };
-        CreateUserRequest: {
-            username: string;
-            email: string;
-            password?: string;
-        };
-        CreateUserResponse: {
-            user?: components["schemas"]["UserInfoResponse"];
-            generatedPassword?: string;
-        };
-        UserInfoResponse: {
-            id?: string;
-            username?: string;
-            email?: string;
-            avatar?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            isActive?: boolean;
-            canAccessAllTenants?: boolean;
-            isSystemAdmin?: boolean;
-            preferences?: components["schemas"]["UserPreferences"];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        StorageQuotaApplyResponse: {
-            /** Format: int32 */
-            affected?: number;
-            /** Format: int64 */
-            quotaBytes?: number;
-            /** Format: int64 */
-            quotaGb?: number;
-        };
-        RevokeRequest: {
-            userId: string;
-        };
-        PromoteRequest: {
-            userId?: string;
-            email?: string;
-        };
-        PlatformAPIKeyCreateRequest: {
-            name: string;
-            capabilities?: string[];
-            /** Format: int64 */
-            expiresAtUnix?: number;
-        };
-        TenantAPIKeyCreateResponse: {
-            id?: string;
-            scopeType?: string;
-            name?: string;
-            apiKey?: string;
-            fullAccess?: boolean;
-            knowledgeBaseIds?: string[];
-            capabilities?: string[];
-            /** Format: date-time */
-            lastUsedAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            token?: string;
-        };
-        /**
-         * @description å­å¨å¼æè¿éæ§æ£æµï¼provider ä¹å¤çé®ä¸ºå¯¹åºå¼æçéç½®å¯¹è±¡
-         * @default null
-         */
-        StorageEngineCheckRequest: {
-            provider: string;
-        };
-        StorageCheckRespVo: {
-            ok?: boolean;
-            message?: string;
-            bucketCreated?: boolean;
-        };
-        StorageConnectionTestResponse: {
-            connected?: boolean;
-            error?: string;
         };
         CreateSkillRequest: {
             slug?: string;
@@ -6650,46 +6813,6 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
-        };
-        CreateModelRequest: {
-            name: string;
-            displayName?: string;
-            type: string;
-            source: string;
-            description?: string;
-            parameters: components["schemas"]["ModelParametersRequest"];
-        };
-        ModelDebugRespVo: {
-            ok?: boolean;
-            /** Format: int64 */
-            elapsedMs?: number;
-            error?: string;
-            request?: {
-                [key: string]: unknown;
-            };
-            rawResponse?: unknown;
-            observations?: {
-                [key: string]: unknown;
-            };
-        };
-        OllamaModelDownloadRequest: {
-            modelName?: string;
-        };
-        OllamaDownloadResponse: {
-            modelName?: string;
-            /** Format: double */
-            progress?: number;
-            status?: string;
-            taskId?: string;
-            message?: string;
-        };
-        OllamaModelsCheckRequest: {
-            models?: string[];
-        };
-        OllamaModelsCheckResponse: {
-            models?: {
-                [key: string]: boolean;
-            };
         };
         SearchMessagesRequest: {
             query: string;
@@ -7021,72 +7144,6 @@ export interface components {
             sourceId?: string;
             targetId?: string;
         };
-        ModelTestRequest: {
-            source?: string;
-            modelName?: string;
-            baseUrl?: string;
-            apiKey?: string;
-            provider?: string;
-            interfaceType?: string;
-            /** Format: int32 */
-            dimension?: number;
-            supportsDimensionOverride?: boolean;
-            customHeaders?: {
-                [key: string]: string;
-            };
-            extraConfig?: {
-                [key: string]: string;
-            };
-            appSecret?: string;
-            modelId?: string;
-        };
-        ModelAvailabilityResponse: {
-            available?: boolean;
-            message?: string;
-        };
-        MultimodalTestResponse: {
-            caption?: string;
-            ocr?: string;
-            message?: string;
-            /** Format: int64 */
-            processingTime?: number;
-            success?: boolean;
-        };
-        TextRelationRequest: {
-            text?: string;
-            tags?: string[];
-            modelId?: string;
-        };
-        Edge: {
-            node1?: string;
-            node2?: string;
-            type?: string;
-        };
-        Node: {
-            name?: string;
-            chunks?: string[];
-            attributes?: string[];
-        };
-        TextRelationResponse: {
-            nodes?: components["schemas"]["Node"][];
-            relations?: components["schemas"]["Edge"][];
-        };
-        FabriTextRequest: {
-            tags?: string[];
-            modelId?: string;
-        };
-        FabriTextResponse: {
-            text?: string;
-        };
-        FabriTagsResponse: {
-            tags?: string[];
-        };
-        EmbeddingTestResponse: {
-            available?: boolean;
-            /** Format: int32 */
-            dimension?: number;
-            message?: string;
-        };
         SessionCreatedResponse: {
             id?: string;
             sig?: string;
@@ -7301,6 +7358,49 @@ export interface components {
             deletedAt?: string;
             apiKey?: string;
         };
+        WebSearchTestRespVo: {
+            connected?: boolean;
+        };
+        TestProviderRequest: {
+            provider: string;
+            parameters?: components["schemas"]["WebSearchProviderParams"];
+        };
+        CreateProviderRequest: {
+            name: string;
+            provider: string;
+            description?: string;
+            parameters?: components["schemas"]["WebSearchProviderParams"];
+            isDefault?: boolean;
+        };
+        VectorStoreTestRespVo: {
+            version?: string;
+        };
+        TestStoreRequest: {
+            engineType: string;
+            connectionConfig?: components["schemas"]["ConnectionConfig"];
+        };
+        CreateStoreRequest: {
+            name: string;
+            engineType: string;
+            connectionConfig?: components["schemas"]["ConnectionConfig"];
+            indexConfig?: components["schemas"]["IndexConfig"];
+        };
+        TenantAPIKeyCreateResponse: {
+            id?: string;
+            scopeType?: string;
+            name?: string;
+            apiKey?: string;
+            fullAccess?: boolean;
+            knowledgeBaseIds?: string[];
+            capabilities?: string[];
+            /** Format: date-time */
+            lastUsedAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            token?: string;
+        };
         TenantMemberRespVo: {
             userId?: string;
             email?: string;
@@ -7346,6 +7446,202 @@ export interface components {
             /** Format: int64 */
             expiresAtUnix?: number;
             externalUserId?: string;
+        };
+        CreateUserRequest: {
+            username: string;
+            email: string;
+            password?: string;
+        };
+        CreateUserResponse: {
+            user?: components["schemas"]["UserInfoResponse"];
+            generatedPassword?: string;
+        };
+        UserInfoResponse: {
+            id?: string;
+            username?: string;
+            email?: string;
+            avatar?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            isActive?: boolean;
+            canAccessAllTenants?: boolean;
+            isSystemAdmin?: boolean;
+            preferences?: components["schemas"]["UserPreferences"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        PromoteRequest: {
+            userId?: string;
+            email?: string;
+        };
+        ResetPasswordRequest: {
+            email: string;
+            newPassword: string;
+        };
+        StorageQuotaApplyResponse: {
+            /** Format: int32 */
+            affected?: number;
+            /** Format: int64 */
+            quotaBytes?: number;
+            /** Format: int64 */
+            quotaGb?: number;
+        };
+        /**
+         * @description å­å¨å¼æè¿éæ§æ£æµï¼provider ä¹å¤çé®ä¸ºå¯¹åºå¼æçéç½®å¯¹è±¡
+         * @default null
+         */
+        StorageEngineCheckRequest: {
+            provider: string;
+        };
+        StorageCheckRespVo: {
+            ok?: boolean;
+            message?: string;
+            bucketCreated?: boolean;
+        };
+        RuntimeTaskActionRequest: {
+            action?: string;
+        };
+        PlatformAPIKeyCreateRequest: {
+            name: string;
+            capabilities?: string[];
+            /** Format: int64 */
+            expiresAtUnix?: number;
+        };
+        ParserEnginesResponse: {
+            connected?: boolean;
+            docreaderAddr?: string;
+            docreaderTransport?: string;
+            engines?: components["schemas"]["RemoteEngineView"][];
+        };
+        RemoteEngineView: {
+            name?: string;
+            description?: string;
+            fileTypes?: string[];
+            available?: boolean;
+            unavailableReason?: string;
+        };
+        ModelTestRequest: {
+            source?: string;
+            modelName?: string;
+            baseUrl?: string;
+            apiKey?: string;
+            provider?: string;
+            interfaceType?: string;
+            /** Format: int32 */
+            dimension?: number;
+            supportsDimensionOverride?: boolean;
+            customHeaders?: {
+                [key: string]: string;
+            };
+            extraConfig?: {
+                [key: string]: string;
+            };
+            appSecret?: string;
+            modelId?: string;
+        };
+        EmbeddingTestResponse: {
+            available?: boolean;
+            /** Format: int32 */
+            dimension?: number;
+            message?: string;
+        };
+        ModelAvailabilityResponse: {
+            available?: boolean;
+            message?: string;
+        };
+        ModelProbeResponse: {
+            kind?: string;
+            availability?: components["schemas"]["ModelAvailabilityResponse"];
+            embedding?: components["schemas"]["EmbeddingTestResponse"];
+            multimodal?: components["schemas"]["MultimodalTestResponse"];
+        };
+        MultimodalTestResponse: {
+            caption?: string;
+            ocr?: string;
+            message?: string;
+            /** Format: int64 */
+            processingTime?: number;
+            success?: boolean;
+        };
+        TextRelationRequest: {
+            text?: string;
+            tags?: string[];
+            modelId?: string;
+        };
+        Edge: {
+            node1?: string;
+            node2?: string;
+            type?: string;
+        };
+        ExtractionProbeResponse: {
+            kind?: string;
+            textRelation?: components["schemas"]["TextRelationResponse"];
+            fabriTag?: components["schemas"]["FabriTagsResponse"];
+            fabriText?: components["schemas"]["FabriTextResponse"];
+        };
+        FabriTagsResponse: {
+            tags?: string[];
+        };
+        FabriTextResponse: {
+            text?: string;
+        };
+        Node: {
+            name?: string;
+            chunks?: string[];
+            attributes?: string[];
+        };
+        TextRelationResponse: {
+            nodes?: components["schemas"]["Node"][];
+            relations?: components["schemas"]["Edge"][];
+        };
+        DocReaderReconnectRequest: {
+            addr?: string;
+        };
+        StorageConnectionTestResponse: {
+            connected?: boolean;
+            error?: string;
+        };
+        ModelDebugRespVo: {
+            ok?: boolean;
+            /** Format: int64 */
+            elapsedMs?: number;
+            error?: string;
+            request?: {
+                [key: string]: unknown;
+            };
+            rawResponse?: unknown;
+            observations?: {
+                [key: string]: unknown;
+            };
+        };
+        OllamaModelsCheckRequest: {
+            models?: string[];
+        };
+        OllamaModelsCheckResponse: {
+            models?: {
+                [key: string]: boolean;
+            };
+        };
+        OllamaModelDownloadRequest: {
+            modelName?: string;
+        };
+        OllamaDownloadResponse: {
+            modelName?: string;
+            /** Format: double */
+            progress?: number;
+            status?: string;
+            taskId?: string;
+            message?: string;
+        };
+        CreateModelRequest: {
+            name: string;
+            displayName?: string;
+            type: string;
+            source: string;
+            description?: string;
+            parameters: components["schemas"]["ModelParametersRequest"];
         };
         SwitchTenantRequest: {
             /** Format: int64 */
@@ -7461,40 +7757,6 @@ export interface components {
             oldPassword: string;
             newPassword: string;
         };
-        WebSearchProviderTypeVo: {
-            id?: string;
-            name?: string;
-            requiresApiKey?: boolean;
-            supportsOptionalApiKey?: boolean;
-            requiresEngineId?: boolean;
-            requiresBaseUrl?: boolean;
-            supportsProxy?: boolean;
-            description?: string;
-            docsUrl?: string;
-            configFields?: {
-                [key: string]: unknown;
-            }[];
-        };
-        FieldInfoVo: {
-            name?: string;
-            type?: string;
-            required?: boolean;
-            sensitive?: boolean;
-            defaultValue?: unknown;
-            description?: string;
-            immutable?: boolean;
-            /** Format: double */
-            min?: number;
-            /** Format: double */
-            max?: number;
-            enumValues?: string[];
-        };
-        VectorStoreTypeVo: {
-            type?: string;
-            displayName?: string;
-            connectionFields?: components["schemas"]["FieldInfoVo"][];
-            indexFields?: components["schemas"]["FieldInfoVo"][];
-        };
         FavoriteRespVo: {
             userId?: string;
             /** Format: int64 */
@@ -7503,124 +7765,6 @@ export interface components {
             resourceId?: string;
             /** Format: date-time */
             createdAt?: string;
-        };
-        SystemInfoResponse: {
-            version?: string;
-            edition?: string;
-            commitId?: string;
-            buildTime?: string;
-            javaVersion?: string;
-            keywordIndexEngine?: string;
-            vectorStoreEngine?: string;
-            graphDatabaseEngine?: string;
-            minioEnabled?: boolean;
-            dbVersion?: string;
-            dbMigrationError?: string;
-            startedAt?: string;
-            /** Format: int64 */
-            uptimeSeconds?: number;
-        };
-        DeploymentCapabilitiesData: {
-            edition?: string;
-            capabilities?: {
-                [key: string]: components["schemas"]["DeploymentCapability"];
-            };
-        };
-        DeploymentCapability: {
-            supported?: boolean;
-            reason?: string;
-        };
-        ModelLimiterStat: {
-            modelId?: string;
-            name?: string;
-            /** Format: int64 */
-            active?: number;
-            /** Format: int64 */
-            waiting?: number;
-            /** Format: int32 */
-            limit?: number;
-        };
-        RuntimeQueuesResponse: {
-            available?: boolean;
-            /** Format: int32 */
-            upstreamConcurrency?: number;
-            /** Format: int32 */
-            parseConcurrency?: number;
-            /** Format: int32 */
-            wikiConcurrency?: number;
-            pools?: components["schemas"]["RuntimeWorkerPool"][];
-            queues?: unknown[];
-            modelLimiterAvailable?: boolean;
-            models?: components["schemas"]["ModelLimiterStat"][];
-            /** Format: int64 */
-            timestamp?: number;
-        };
-        RuntimeWorkerPool: {
-            name?: string;
-            /** Format: int32 */
-            concurrency?: number;
-            /** Format: int32 */
-            queueCount?: number;
-            /** Format: int32 */
-            instances?: number;
-            /** Format: int32 */
-            clusterCapacity?: number;
-            /** Format: int32 */
-            active?: number;
-            /** Format: double */
-            utilization?: number;
-        };
-        RuntimeTasksResponse: {
-            available?: boolean;
-            tasks?: unknown[];
-            /** Format: int32 */
-            pageSize?: number;
-            hasMore?: boolean;
-            nextCursor?: string;
-        };
-        SystemAdminListResponse: {
-            /** Format: int64 */
-            total?: number;
-            admins?: components["schemas"]["UserInfoResponse"][];
-        };
-        AuditLogItemVo: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            actorUserId?: string;
-            actorRole?: string;
-            action?: string;
-            scopeType?: string;
-            scopeId?: string;
-            targetType?: string;
-            targetId?: string;
-            targetUserId?: string;
-            requestPath?: string;
-            requestMethod?: string;
-            outcome?: string;
-            details?: components["schemas"]["JsonNode"];
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        AuditLogListRespVo: {
-            items?: components["schemas"]["AuditLogItemVo"][];
-            /** Format: int64 */
-            nextCursor?: number;
-        };
-        StorageEngineItemVo: {
-            name?: string;
-            allowed?: boolean;
-            available?: boolean;
-            description?: string;
-        };
-        StorageEngineStatusRespVo: {
-            engines?: components["schemas"]["StorageEngineItemVo"][];
-            allowedProviders?: string[];
-            minioEnvAvailable?: boolean;
-        };
-        StorageBackendListRespVo: {
-            items?: components["schemas"]["StorageBackendRespVo"][];
-            defaultStorageBackendId?: string;
         };
         SkillInfoResponse: {
             name?: string;
@@ -7706,41 +7850,6 @@ export interface components {
             modTime?: string;
             /** Format: date-time */
             createdAt?: string;
-        };
-        ModelProviderRespVo: {
-            value?: string;
-            label?: string;
-            description?: string;
-            defaultUrls?: {
-                [key: string]: string;
-            };
-            modelTypes?: string[];
-        };
-        OllamaStatusResponse: {
-            available?: boolean;
-            baseUrl?: string;
-            version?: string;
-            error?: string;
-        };
-        OllamaModelResponse: {
-            name?: string;
-            /** Format: int64 */
-            size?: number;
-            digest?: string;
-            modifiedAt?: string;
-        };
-        OllamaModelsResponse: {
-            models?: components["schemas"]["OllamaModelResponse"][];
-        };
-        OllamaTaskResponse: {
-            id?: string;
-            modelName?: string;
-            status?: string;
-            /** Format: double */
-            progress?: number;
-            message?: string;
-            startTime?: string;
-            endTime?: string;
         };
         MessageExecutionContext: {
             agentConfigHash?: string;
@@ -8079,6 +8188,30 @@ export interface components {
             /** Format: int32 */
             pageSize?: number;
         };
+        AuditLogItemVo: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            actorUserId?: string;
+            actorRole?: string;
+            action?: string;
+            scopeType?: string;
+            scopeId?: string;
+            targetType?: string;
+            targetId?: string;
+            targetUserId?: string;
+            requestPath?: string;
+            requestMethod?: string;
+            outcome?: string;
+            details?: components["schemas"]["JsonNode"];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AuditLogListRespVo: {
+            items?: components["schemas"]["AuditLogItemVo"][];
+            /** Format: int64 */
+            nextCursor?: number;
+        };
         KbCloneProgressRespVo: {
             taskId?: string;
             sourceId?: string;
@@ -8265,15 +8398,6 @@ export interface components {
             authType?: string;
             capabilities?: string[];
         };
-        CustomerPage: {
-            items?: components["schemas"]["CustomerRow"][];
-            /** Format: int64 */
-            total?: number;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            size?: number;
-        };
         PageResultChunkRespVo: {
             items?: components["schemas"]["ChunkRespVo"][];
             /** Format: int64 */
@@ -8356,6 +8480,40 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        WebSearchProviderTypeVo: {
+            id?: string;
+            name?: string;
+            requiresApiKey?: boolean;
+            supportsOptionalApiKey?: boolean;
+            requiresEngineId?: boolean;
+            requiresBaseUrl?: boolean;
+            supportsProxy?: boolean;
+            description?: string;
+            docsUrl?: string;
+            configFields?: {
+                [key: string]: unknown;
+            }[];
+        };
+        FieldInfoVo: {
+            name?: string;
+            type?: string;
+            required?: boolean;
+            sensitive?: boolean;
+            defaultValue?: unknown;
+            description?: string;
+            immutable?: boolean;
+            /** Format: double */
+            min?: number;
+            /** Format: double */
+            max?: number;
+            enumValues?: string[];
+        };
+        VectorStoreTypeVo: {
+            type?: string;
+            displayName?: string;
+            connectionFields?: components["schemas"]["FieldInfoVo"][];
+            indexFields?: components["schemas"]["FieldInfoVo"][];
+        };
         TenantInvitationListResponse: {
             invitations?: components["schemas"]["TenantInvitationResponse"][];
             /** Format: int32 */
@@ -8435,6 +8593,144 @@ export interface components {
             /** Format: int32 */
             pageSize?: number;
         };
+        SystemAdminListResponse: {
+            /** Format: int64 */
+            total?: number;
+            admins?: components["schemas"]["UserInfoResponse"][];
+        };
+        StorageEngineItemVo: {
+            name?: string;
+            allowed?: boolean;
+            available?: boolean;
+            description?: string;
+        };
+        StorageEngineStatusRespVo: {
+            engines?: components["schemas"]["StorageEngineItemVo"][];
+            allowedProviders?: string[];
+            minioEnvAvailable?: boolean;
+        };
+        ModelLimiterStat: {
+            modelId?: string;
+            name?: string;
+            /** Format: int64 */
+            active?: number;
+            /** Format: int64 */
+            waiting?: number;
+            /** Format: int32 */
+            limit?: number;
+        };
+        RuntimeQueuesResponse: {
+            available?: boolean;
+            /** Format: int32 */
+            upstreamConcurrency?: number;
+            /** Format: int32 */
+            parseConcurrency?: number;
+            /** Format: int32 */
+            wikiConcurrency?: number;
+            pools?: components["schemas"]["RuntimeWorkerPool"][];
+            queues?: unknown[];
+            modelLimiterAvailable?: boolean;
+            models?: components["schemas"]["ModelLimiterStat"][];
+            /** Format: int64 */
+            timestamp?: number;
+        };
+        RuntimeWorkerPool: {
+            name?: string;
+            /** Format: int32 */
+            concurrency?: number;
+            /** Format: int32 */
+            queueCount?: number;
+            /** Format: int32 */
+            instances?: number;
+            /** Format: int32 */
+            clusterCapacity?: number;
+            /** Format: int32 */
+            active?: number;
+            /** Format: double */
+            utilization?: number;
+        };
+        RuntimeTasksResponse: {
+            available?: boolean;
+            tasks?: unknown[];
+            /** Format: int32 */
+            pageSize?: number;
+            hasMore?: boolean;
+            nextCursor?: string;
+        };
+        SystemInfoResponse: {
+            version?: string;
+            edition?: string;
+            commitId?: string;
+            buildTime?: string;
+            javaVersion?: string;
+            keywordIndexEngine?: string;
+            vectorStoreEngine?: string;
+            graphDatabaseEngine?: string;
+            minioEnabled?: boolean;
+            dbVersion?: string;
+            dbMigrationError?: string;
+            startedAt?: string;
+            /** Format: int64 */
+            uptimeSeconds?: number;
+        };
+        DeploymentCapabilitiesData: {
+            edition?: string;
+            capabilities?: {
+                [key: string]: components["schemas"]["DeploymentCapability"];
+            };
+        };
+        DeploymentCapability: {
+            supported?: boolean;
+            reason?: string;
+        };
+        StorageBackendListRespVo: {
+            items?: components["schemas"]["StorageBackendRespVo"][];
+            defaultStorageBackendId?: string;
+        };
+        ModelProviderRespVo: {
+            value?: string;
+            label?: string;
+            description?: string;
+            defaultUrls?: {
+                [key: string]: string;
+            };
+            modelTypes?: string[];
+        };
+        OllamaStatusResponse: {
+            available?: boolean;
+            baseUrl?: string;
+            version?: string;
+            error?: string;
+        };
+        OllamaModelResponse: {
+            name?: string;
+            /** Format: int64 */
+            size?: number;
+            digest?: string;
+            modifiedAt?: string;
+        };
+        OllamaModelsResponse: {
+            models?: components["schemas"]["OllamaModelResponse"][];
+        };
+        OllamaTaskResponse: {
+            id?: string;
+            modelName?: string;
+            status?: string;
+            /** Format: double */
+            progress?: number;
+            message?: string;
+            startTime?: string;
+            endTime?: string;
+        };
+        CustomerPage: {
+            items?: components["schemas"]["CustomerRow"][];
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+        };
         OidcAuthUrlRespVo: {
             providerDisplayName?: string;
             authorizationUrl?: string;
@@ -8466,14 +8762,14 @@ export interface components {
         SessionDeletedResponse: {
             deleted?: boolean;
         };
+        DeleteGeneratedQuestionRequest: {
+            questionId?: string;
+        };
         DeleteResult: {
             /** Format: int64 */
             memoriesErased?: number;
             /** Format: int32 */
             sessionsDeleted?: number;
-        };
-        DeleteGeneratedQuestionRequest: {
-            questionId?: string;
         };
     };
     responses: never;
@@ -8557,334 +8853,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    getProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
-                };
-            };
-        };
-    };
-    updateProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProviderRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
-                };
-            };
-        };
-    };
-    deleteProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProviderCredentialsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchCredentialsRespVo"];
-                };
-            };
-        };
-    };
-    getStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VectorStoreRespVo"];
-                };
-            };
-        };
-    };
-    updateStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateStoreRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VectorStoreRespVo"];
-                };
-            };
-        };
-    };
-    deleteStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    getSetting: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SystemSettingResponse"];
-                };
-            };
-        };
-    };
-    updateSetting: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateSettingRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SystemSettingResponse"];
-                };
-            };
-        };
-    };
-    resetSetting: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageBackendRespVo"];
-                };
-            };
-        };
-    };
-    update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StorageBackendRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageBackendRespVo"];
-                };
-            };
-        };
-    };
-    delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    setDefault: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
             };
         };
     };
@@ -9026,102 +8994,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    getModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelDetailRespVo"];
-                };
-            };
-        };
-    };
-    updateModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateModelRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelDetailRespVo"];
-                };
-            };
-        };
-    };
-    deleteModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    put_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ModelCredentialsPutRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelCredentialsRespVo"];
                 };
             };
         };
@@ -9315,7 +9187,7 @@ export interface operations {
             };
         };
     };
-    put_2: {
+    put: {
         parameters: {
             query?: never;
             header?: never;
@@ -9989,59 +9861,7 @@ export interface operations {
             };
         };
     };
-    getConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    updateConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["JsonNode"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    update_1: {
+    update: {
         parameters: {
             query?: never;
             header?: never;
@@ -10067,7 +9887,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -10089,7 +9909,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get: {
         parameters: {
             query?: never;
             header?: never;
@@ -10111,7 +9931,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10137,7 +9957,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10229,7 +10049,7 @@ export interface operations {
             };
         };
     };
-    put_3: {
+    put_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10251,76 +10071,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DatasourceCredentialsResponse"];
-                };
-            };
-        };
-    };
-    detail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CustomerRow"];
-                };
-            };
-        };
-    };
-    update_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateCustomerRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CustomerRow"];
-                };
-            };
-        };
-    };
-    delete_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeleteResult"];
                 };
             };
         };
@@ -10427,7 +10177,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10449,7 +10199,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -10475,7 +10225,339 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    put_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProviderCredentialsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchCredentialsRespVo"];
+                };
+            };
+        };
+    };
+    put_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProviderCredentialsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchCredentialsRespVo"];
+                };
+            };
+        };
+    };
+    getProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
+                };
+            };
+        };
+    };
+    updateProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
+                };
+            };
+        };
+    };
+    deleteProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getProvider_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
+                };
+            };
+        };
+    };
+    updateProvider_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
+                };
+            };
+        };
+    };
+    deleteProvider_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"];
+                };
+            };
+        };
+    };
+    updateStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStoreRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"];
+                };
+            };
+        };
+    };
+    deleteStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getStore_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"];
+                };
+            };
+        };
+    };
+    updateStore_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStoreRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"];
+                };
+            };
+        };
+    };
+    deleteStore_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10565,7 +10647,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -10592,7 +10674,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -10845,6 +10927,522 @@ export interface operations {
             };
         };
     };
+    getSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SystemSettingResponse"];
+                };
+            };
+        };
+    };
+    updateSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateSettingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SystemSettingResponse"];
+                };
+            };
+        };
+    };
+    resetSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    setDefault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    setDefault_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendRespVo"];
+                };
+            };
+        };
+    };
+    update_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageBackendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendRespVo"];
+                };
+            };
+        };
+    };
+    delete_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendRespVo"];
+                };
+            };
+        };
+    };
+    update_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageBackendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendRespVo"];
+                };
+            };
+        };
+    };
+    delete_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    put_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModelCredentialsPutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelCredentialsRespVo"];
+                };
+            };
+        };
+    };
+    put_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModelCredentialsPutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelCredentialsRespVo"];
+                };
+            };
+        };
+    };
+    getModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"];
+                };
+            };
+        };
+    };
+    updateModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateModelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"];
+                };
+            };
+        };
+    };
+    deleteModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getModel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"];
+                };
+            };
+        };
+    };
+    updateModel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateModelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"];
+                };
+            };
+        };
+    };
+    deleteModel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerRow"];
+                };
+            };
+        };
+    };
+    update_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerRow"];
+                };
+            };
+        };
+    };
+    delete_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeleteResult"];
+                };
+            };
+        };
+    };
     updateMyPreferences: {
         parameters: {
             query?: never;
@@ -10913,186 +11511,6 @@ export interface operations {
             };
         };
     };
-    listProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchProviderRespVo"][];
-                };
-            };
-        };
-    };
-    createProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateProviderRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
-                };
-            };
-        };
-    };
-    testProviderById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchTestRespVo"];
-                };
-            };
-        };
-    };
-    testProviderRaw: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TestProviderRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchTestRespVo"];
-                };
-            };
-        };
-    };
-    listStores: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VectorStoreRespVo"][];
-                };
-            };
-        };
-    };
-    createStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateStoreRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VectorStoreRespVo"];
-                };
-            };
-        };
-    };
-    testStoreById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VectorStoreTestRespVo"];
-                };
-            };
-        };
-    };
-    testStoreRaw: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TestStoreRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VectorStoreTestRespVo"];
-                };
-            };
-        };
-    };
     listFavorites: {
         parameters: {
             query?: {
@@ -11135,350 +11553,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    checkParserEngines: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": Record<string, never>;
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ParserEnginesResponse"];
-                };
-            };
-        };
-    };
-    reconnectDocReader: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["DocReaderReconnectRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ParserEnginesResponse"];
-                };
-            };
-        };
-    };
-    resetPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ResetPasswordRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    createUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateUserRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CreateUserResponse"];
-                };
-            };
-        };
-    };
-    applyDefaultStorageQuota: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageQuotaApplyResponse"];
-                };
-            };
-        };
-    };
-    mutateRuntimeTask: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                queue: string;
-                taskId: string;
-                action: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    revoke: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["RevokeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["UserInfoResponse"];
-                };
-            };
-        };
-    };
-    promote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PromoteRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["UserInfoResponse"];
-                };
-            };
-        };
-    };
-    listPlatformKeys: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TenantAPIKeyResponse"][];
-                };
-            };
-        };
-    };
-    createPlatformKey: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PlatformAPIKeyCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TenantAPIKeyCreateResponse"];
-                };
-            };
-        };
-    };
-    storageEngineCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StorageEngineCheckRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageCheckRespVo"];
-                };
-            };
-        };
-    };
-    list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageBackendListRespVo"];
-                };
-            };
-        };
-    };
-    create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StorageBackendRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageBackendRespVo"];
-                };
-            };
-        };
-    };
-    testById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageConnectionTestResponse"];
-                };
-            };
-        };
-    };
-    testRaw: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StorageBackendRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageConnectionTestResponse"];
                 };
             };
         };
@@ -11728,7 +11802,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -11804,7 +11878,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11854,131 +11928,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TemporaryDocumentRespVo"];
-                };
-            };
-        };
-    };
-    listModels: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelDetailRespVo"][];
-                };
-            };
-        };
-    };
-    createModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateModelRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelDetailRespVo"];
-                };
-            };
-        };
-    };
-    debugModel: {
-        parameters: {
-            query?: {
-                input?: string;
-                options?: string;
-                documents?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelDebugRespVo"];
-                };
-            };
-        };
-    };
-    ollamaModelDownload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["OllamaModelDownloadRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaDownloadResponse"];
-                };
-            };
-        };
-    };
-    ollamaModelsCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["OllamaModelsCheckRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaModelsCheckResponse"];
                 };
             };
         };
@@ -13158,211 +13107,6 @@ export interface operations {
             };
         };
     };
-    rerankCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ModelTestRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelAvailabilityResponse"];
-                };
-            };
-        };
-    };
-    remoteCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ModelTestRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelAvailabilityResponse"];
-                };
-            };
-        };
-    };
-    multimodalTest: {
-        parameters: {
-            query?: {
-                vlmModel?: string;
-                vlmBaseUrl?: string;
-                vlmInterfaceType?: string;
-                storageType?: string;
-                cosSecretId?: string;
-                cosSecretKey?: string;
-                cosRegion?: string;
-                cosBucketName?: string;
-                cosAppId?: string;
-                minioBucketName?: string;
-                chunkSize?: string;
-                chunkOverlap?: string;
-                separators?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** Format: binary */
-                    image?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MultimodalTestResponse"];
-                };
-            };
-        };
-    };
-    extractTextRelations: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["TextRelationRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TextRelationResponse"];
-                };
-            };
-        };
-    };
-    fabriText: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["FabriTextRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["FabriTextResponse"];
-                };
-            };
-        };
-    };
-    fabriTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["FabriTagsResponse"];
-                };
-            };
-        };
-    };
-    embeddingTest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ModelTestRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["EmbeddingTestResponse"];
-                };
-            };
-        };
-    };
-    asrCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ModelTestRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelAvailabilityResponse"];
-                };
-            };
-        };
-    };
     callbackGet: {
         parameters: {
             query?: never;
@@ -14176,7 +13920,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_1: {
         parameters: {
             query?: {
                 creator?: string;
@@ -14198,7 +13942,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14244,7 +13988,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -14292,7 +14036,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -14486,6 +14230,366 @@ export interface operations {
             };
         };
     };
+    testProviderById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchTestRespVo"];
+                };
+            };
+        };
+    };
+    testProviderById_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchTestRespVo"];
+                };
+            };
+        };
+    };
+    testProviderRaw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchTestRespVo"];
+                };
+            };
+        };
+    };
+    testProviderRaw_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchTestRespVo"];
+                };
+            };
+        };
+    };
+    listProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"][];
+                };
+            };
+        };
+    };
+    createProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
+                };
+            };
+        };
+    };
+    listProviders_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"][];
+                };
+            };
+        };
+    };
+    createProvider_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderRespVo"];
+                };
+            };
+        };
+    };
+    testStoreById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreTestRespVo"];
+                };
+            };
+        };
+    };
+    testStoreById_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreTestRespVo"];
+                };
+            };
+        };
+    };
+    testStoreRaw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestStoreRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreTestRespVo"];
+                };
+            };
+        };
+    };
+    testStoreRaw_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestStoreRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreTestRespVo"];
+                };
+            };
+        };
+    };
+    listStores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"][];
+                };
+            };
+        };
+    };
+    createStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStoreRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"];
+                };
+            };
+        };
+    };
+    listStores_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"][];
+                };
+            };
+        };
+    };
+    createStore_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStoreRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreRespVo"];
+                };
+            };
+        };
+    };
     listTenants_1: {
         parameters: {
             query?: never;
@@ -14530,7 +14634,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -14552,7 +14656,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -14864,6 +14968,823 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["APIPrincipalTestTokenRespVo"];
+                };
+            };
+        };
+    };
+    listAdmins: {
+        parameters: {
+            query?: {
+                offset?: string;
+                limit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SystemAdminListResponse"];
+                };
+            };
+        };
+    };
+    createUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CreateUserResponse"];
+                };
+            };
+        };
+    };
+    promote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PromoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserInfoResponse"];
+                };
+            };
+        };
+    };
+    revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserInfoResponse"];
+                };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    applyDefaultStorageQuota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageQuotaApplyResponse"];
+                };
+            };
+        };
+    };
+    storageEngineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageEngineCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageCheckRespVo"];
+                };
+            };
+        };
+    };
+    mutateRuntimeTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                queue: string;
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RuntimeTaskActionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPlatformKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantAPIKeyResponse"][];
+                };
+            };
+        };
+    };
+    createPlatformKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PlatformAPIKeyCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantAPIKeyCreateResponse"];
+                };
+            };
+        };
+    };
+    checkParserEngines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParserEnginesResponse"];
+                };
+            };
+        };
+    };
+    modelProbe: {
+        parameters: {
+            query: {
+                kind: string;
+                vlmModel?: string;
+                vlmBaseUrl?: string;
+                vlmInterfaceType?: string;
+                storageType?: string;
+                cosSecretId?: string;
+                cosSecretKey?: string;
+                cosRegion?: string;
+                cosBucketName?: string;
+                cosAppId?: string;
+                minioBucketName?: string;
+                chunkSize?: string;
+                chunkOverlap?: string;
+                separators?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModelTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelProbeResponse"];
+                };
+            };
+        };
+    };
+    extractionProbe: {
+        parameters: {
+            query: {
+                kind: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TextRelationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExtractionProbeResponse"];
+                };
+            };
+        };
+    };
+    reconnectDocReader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DocReaderReconnectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParserEnginesResponse"];
+                };
+            };
+        };
+    };
+    testById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageConnectionTestResponse"];
+                };
+            };
+        };
+    };
+    testById_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageConnectionTestResponse"];
+                };
+            };
+        };
+    };
+    testRaw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageBackendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageConnectionTestResponse"];
+                };
+            };
+        };
+    };
+    testRaw_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageBackendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageConnectionTestResponse"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendListRespVo"];
+                };
+            };
+        };
+    };
+    create_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageBackendRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendRespVo"];
+                };
+            };
+        };
+    };
+    list_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendListRespVo"];
+                };
+            };
+        };
+    };
+    create_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageBackendRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageBackendRespVo"];
+                };
+            };
+        };
+    };
+    debugModel: {
+        parameters: {
+            query?: {
+                input?: string;
+                options?: string;
+                documents?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDebugRespVo"];
+                };
+            };
+        };
+    };
+    debugModel_1: {
+        parameters: {
+            query?: {
+                input?: string;
+                options?: string;
+                documents?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDebugRespVo"];
+                };
+            };
+        };
+    };
+    ollamaModelsCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OllamaModelsCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaModelsCheckResponse"];
+                };
+            };
+        };
+    };
+    ollamaModelsCheck_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OllamaModelsCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaModelsCheckResponse"];
+                };
+            };
+        };
+    };
+    downloadTasksList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaTaskResponse"][];
+                };
+            };
+        };
+    };
+    ollamaModelDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OllamaModelDownloadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaDownloadResponse"];
+                };
+            };
+        };
+    };
+    downloadTasksList_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaTaskResponse"][];
+                };
+            };
+        };
+    };
+    ollamaModelDownload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OllamaModelDownloadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaDownloadResponse"];
+                };
+            };
+        };
+    };
+    listModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"][];
+                };
+            };
+        };
+    };
+    createModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateModelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"];
+                };
+            };
+        };
+    };
+    listModels_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"][];
+                };
+            };
+        };
+    };
+    createModel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateModelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelDetailRespVo"];
                 };
             };
         };
@@ -15320,280 +16241,6 @@ export interface operations {
             };
         };
     };
-    getProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchProviderTypeVo"][];
-                };
-            };
-        };
-    };
-    listProviderTypes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WebSearchProviderTypeVo"][];
-                };
-            };
-        };
-    };
-    listStoreTypes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["VectorStoreTypeVo"][];
-                };
-            };
-        };
-    };
-    listParserEngines: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ParserEnginesResponse"];
-                };
-            };
-        };
-    };
-    info: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SystemInfoResponse"];
-                };
-            };
-        };
-    };
-    capabilities: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeploymentCapabilitiesData"];
-                };
-            };
-        };
-    };
-    listSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SystemSettingResponse"][];
-                };
-            };
-        };
-    };
-    runtimeQueues: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RuntimeQueuesResponse"];
-                };
-            };
-        };
-    };
-    listRuntimeTasks: {
-        parameters: {
-            query?: {
-                state?: string;
-                pageSize?: string;
-            };
-            header?: never;
-            path: {
-                queue: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RuntimeTasksResponse"];
-                };
-            };
-        };
-    };
-    listAdmins: {
-        parameters: {
-            query?: {
-                offset?: string;
-                limit?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SystemAdminListResponse"];
-                };
-            };
-        };
-    };
-    listSystemAuditLog: {
-        parameters: {
-            query?: {
-                afterId?: string;
-                limit?: string;
-                action?: string;
-                outcome?: string;
-                actor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["AuditLogListRespVo"];
-                };
-            };
-        };
-    };
-    storageEngineStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StorageEngineStatusRespVo"];
-                };
-            };
-        };
-    };
-    types: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": string[];
-                };
-            };
-        };
-    };
     listSkills: {
         parameters: {
             query?: never;
@@ -15684,7 +16331,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -15794,58 +16441,12 @@ export interface operations {
             };
         };
     };
-    get_5: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
-                };
-            };
-        };
-    };
-    delete_6: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionId: string;
-                attachmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     get_6: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                sessionId: string;
                 attachmentId: string;
             };
             cookie?: never;
@@ -15868,6 +16469,52 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                sessionId: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    get_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TemporaryDocumentRespVo"];
+                };
+            };
+        };
+    };
+    delete_8: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
                 id: string;
                 attachmentId: string;
             };
@@ -15886,7 +16533,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -15951,110 +16598,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SseEmitter"];
-                };
-            };
-        };
-    };
-    listModelProviders: {
-        parameters: {
-            query?: {
-                modelType?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelProviderRespVo"][];
-                };
-            };
-        };
-    };
-    ollamaStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaStatusResponse"];
-                };
-            };
-        };
-    };
-    ollamaModels: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaModelsResponse"];
-                };
-            };
-        };
-    };
-    downloadTasksList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaTaskResponse"][];
-                };
-            };
-        };
-    };
-    downloadProgress: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                taskId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaTaskResponse"];
                 };
             };
         };
@@ -17147,30 +17690,6 @@ export interface operations {
             };
         };
     };
-    list_5: {
-        parameters: {
-            query?: {
-                status?: string;
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CustomerPage"];
-                };
-            };
-        };
-    };
     listKnowledgeChunks: {
         parameters: {
             query?: {
@@ -17351,6 +17870,86 @@ export interface operations {
             };
         };
     };
+    listProviderTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderTypeVo"][];
+                };
+            };
+        };
+    };
+    listProviderTypes_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderTypeVo"][];
+                };
+            };
+        };
+    };
+    listStoreTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreTypeVo"][];
+                };
+            };
+        };
+    };
+    listStoreTypes_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VectorStoreTypeVo"][];
+                };
+            };
+        };
+    };
     listTenantAuditLog: {
         parameters: {
             query?: {
@@ -17424,6 +18023,385 @@ export interface operations {
             };
         };
     };
+    storageEngineStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageEngineStatusRespVo"];
+                };
+            };
+        };
+    };
+    listSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SystemSettingResponse"][];
+                };
+            };
+        };
+    };
+    runtimeQueues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuntimeQueuesResponse"];
+                };
+            };
+        };
+    };
+    listRuntimeTasks: {
+        parameters: {
+            query?: {
+                state?: string;
+                pageSize?: string;
+            };
+            header?: never;
+            path: {
+                queue: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuntimeTasksResponse"];
+                };
+            };
+        };
+    };
+    listParserEngines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParserEnginesResponse"];
+                };
+            };
+        };
+    };
+    info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SystemInfoResponse"];
+                };
+            };
+        };
+    };
+    capabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeploymentCapabilitiesData"];
+                };
+            };
+        };
+    };
+    listSystemAuditLog: {
+        parameters: {
+            query?: {
+                afterId?: string;
+                limit?: string;
+                action?: string;
+                outcome?: string;
+                actor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuditLogListRespVo"];
+                };
+            };
+        };
+    };
+    types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string[];
+                };
+            };
+        };
+    };
+    types_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string[];
+                };
+            };
+        };
+    };
+    listModelProviders: {
+        parameters: {
+            query?: {
+                modelType?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelProviderRespVo"][];
+                };
+            };
+        };
+    };
+    listModelProviders_1: {
+        parameters: {
+            query?: {
+                modelType?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelProviderRespVo"][];
+                };
+            };
+        };
+    };
+    ollamaStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaStatusResponse"];
+                };
+            };
+        };
+    };
+    ollamaStatus_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaStatusResponse"];
+                };
+            };
+        };
+    };
+    ollamaModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaModelsResponse"];
+                };
+            };
+        };
+    };
+    ollamaModels_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaModelsResponse"];
+                };
+            };
+        };
+    };
+    downloadProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaTaskResponse"];
+                };
+            };
+        };
+    };
+    downloadProgress_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaTaskResponse"];
+                };
+            };
+        };
+    };
     listMyInvitations: {
         parameters: {
             query?: never;
@@ -17464,6 +18442,30 @@ export interface operations {
                     "*/*": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    list_6: {
+        parameters: {
+            query?: {
+                status?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerPage"];
                 };
             };
         };
@@ -17575,29 +18577,6 @@ export interface operations {
             };
         };
     };
-    deleteField: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                field: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     removeFavorite: {
         parameters: {
             query?: never;
@@ -17605,48 +18584,6 @@ export interface operations {
             path: {
                 type: string;
                 id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    purgeArchived: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                queue: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    deletePlatformKey: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                keyId: string;
             };
             cookie?: never;
         };
@@ -17781,29 +18718,6 @@ export interface operations {
             };
         };
     };
-    deleteField_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                field: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     deleteMessage: {
         parameters: {
             query?: never;
@@ -17893,7 +18807,7 @@ export interface operations {
             };
         };
     };
-    deleteField_2: {
+    deleteField: {
         parameters: {
             query?: never;
             header?: never;
@@ -17935,6 +18849,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SessionDeletedResponse"];
+                };
+            };
+        };
+    };
+    deleteField_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    deleteField_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -17992,6 +18952,94 @@ export interface operations {
             path: {
                 id: string;
                 invId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    purgeArchived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                queue: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deletePlatformKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    deleteField_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    deleteField_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                field: string;
             };
             cookie?: never;
         };

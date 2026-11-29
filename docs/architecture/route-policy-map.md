@@ -20,11 +20,66 @@
 | POST | `/api/admin/v1/auth/register` | PUBLIC | `AuthController` |
 | POST | `/api/admin/v1/auth/register-by-invite` | PUBLIC | `AuthController` |
 | POST | `/api/admin/v1/auth/session/tenant` | PUBLIC | `AuthSessionController` |
+| GET | `/api/admin/v1/customers` | ADMIN | `CustomerAdminController` |
+| DELETE | `/api/admin/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
+| GET | `/api/admin/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
+| PUT | `/api/admin/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
 | GET | `/api/admin/v1/me/invitations` | PUBLIC | `TenantInvitationController` |
 | POST | `/api/admin/v1/me/invitations/accept-by-token` | PUBLIC | `TenantInvitationController` |
 | GET | `/api/admin/v1/me/invitations/pending-count` | PUBLIC | `TenantInvitationController` |
 | POST | `/api/admin/v1/me/invitations/{invId}/accept` | PUBLIC | `TenantInvitationController` |
 | POST | `/api/admin/v1/me/invitations/{invId}/decline` | PUBLIC | `TenantInvitationController` |
+| GET | `/api/admin/v1/models/` | VIEWER | `ModelController` |
+| POST | `/api/admin/v1/models/` | ADMIN | `ModelController` |
+| GET | `/api/admin/v1/models/ollama/downloads` | VIEWER | `ModelOllamaController` |
+| POST | `/api/admin/v1/models/ollama/downloads` | ADMIN | `ModelOllamaController` |
+| GET | `/api/admin/v1/models/ollama/downloads/{taskId}` | VIEWER | `ModelOllamaController` |
+| GET | `/api/admin/v1/models/ollama/models` | VIEWER | `ModelOllamaController` |
+| POST | `/api/admin/v1/models/ollama/models/checks` | ADMIN | `ModelOllamaController` |
+| GET | `/api/admin/v1/models/ollama/status` | VIEWER | `ModelOllamaController` |
+| GET | `/api/admin/v1/models/providers` | VIEWER | `ModelController` |
+| DELETE | `/api/admin/v1/models/{id}` | ADMIN | `ModelController` |
+| GET | `/api/admin/v1/models/{id}` | VIEWER | `ModelController` |
+| PUT | `/api/admin/v1/models/{id}` | ADMIN（或 system_admin） | `ModelController` |
+| PUT | `/api/admin/v1/models/{id}/credentials` | ADMIN（或 system_admin） | `ModelCredentialsController` |
+| DELETE | `/api/admin/v1/models/{id}/credentials/{field}` | ADMIN（或 system_admin） | `ModelCredentialsController` |
+| POST | `/api/admin/v1/models/{id}/debug` | ADMIN | `ModelDebugController` |
+| GET | `/api/admin/v1/storage-backends/` | VIEWER | `StorageBackendController` |
+| POST | `/api/admin/v1/storage-backends/` | ADMIN | `StorageBackendController` |
+| GET | `/api/admin/v1/storage-backends/provider-types` | VIEWER | `StorageBackendController` |
+| POST | `/api/admin/v1/storage-backends/test` | ADMIN | `StorageBackendController` |
+| DELETE | `/api/admin/v1/storage-backends/{id}` | ADMIN | `StorageBackendController` |
+| GET | `/api/admin/v1/storage-backends/{id}` | VIEWER | `StorageBackendController` |
+| PUT | `/api/admin/v1/storage-backends/{id}` | ADMIN | `StorageBackendController` |
+| PUT | `/api/admin/v1/storage-backends/{id}/default` | ADMIN | `StorageBackendController` |
+| POST | `/api/admin/v1/storage-backends/{id}/test` | ADMIN | `StorageBackendController` |
+| GET | `/api/admin/v1/system/audit-logs` | SYSTEM_ADMIN | `AuditLogController` |
+| GET | `/api/admin/v1/system/capabilities` | VIEWER | `SystemController` |
+| POST | `/api/admin/v1/system/docreader/reconnect` | ADMIN | `SystemController` |
+| POST | `/api/admin/v1/system/extraction-probes` | ADMIN（或 system_admin） | `InitializationController` |
+| GET | `/api/admin/v1/system/info` | VIEWER | `SystemController` |
+| POST | `/api/admin/v1/system/model-probes` | ADMIN（或 system_admin） | `InitializationController` |
+| GET | `/api/admin/v1/system/parser-engines` | VIEWER | `SystemController` |
+| POST | `/api/admin/v1/system/parser-engines/check` | ADMIN | `SystemController` |
+| GET | `/api/admin/v1/system/platform-api-keys` | SYSTEM_ADMIN | `SystemAdminController` |
+| POST | `/api/admin/v1/system/platform-api-keys` | SYSTEM_ADMIN | `SystemAdminController` |
+| DELETE | `/api/admin/v1/system/platform-api-keys/{keyId}` | SYSTEM_ADMIN | `SystemAdminController` |
+| GET | `/api/admin/v1/system/runtime-queues` | SYSTEM_ADMIN | `SystemAdminController` |
+| GET | `/api/admin/v1/system/runtime-queues/{queue}/tasks` | SYSTEM_ADMIN | `SystemAdminController` |
+| DELETE | `/api/admin/v1/system/runtime-queues/{queue}/tasks/archived` | SYSTEM_ADMIN | `SystemAdminController` |
+| POST | `/api/admin/v1/system/runtime-queues/{queue}/tasks/{taskId}/actions` | SYSTEM_ADMIN | `SystemAdminController` |
+| GET | `/api/admin/v1/system/settings` | SYSTEM_ADMIN | `SystemAdminController` |
+| DELETE | `/api/admin/v1/system/settings/{key}` | SYSTEM_ADMIN | `SystemAdminController` |
+| GET | `/api/admin/v1/system/settings/{key}` | SYSTEM_ADMIN | `SystemAdminController` |
+| PUT | `/api/admin/v1/system/settings/{key}` | SYSTEM_ADMIN | `SystemAdminController` |
+| GET | `/api/admin/v1/system/storage-engine/` | VIEWER | `StorageEngineController` |
+| POST | `/api/admin/v1/system/storage-engine/checks` | ADMIN | `StorageEngineController` |
+| POST | `/api/admin/v1/system/tenants/storage-quota-defaults` | SYSTEM_ADMIN | `SystemAdminController` |
+| GET | `/api/admin/v1/system/users` | SYSTEM_ADMIN | `SystemAdminController` |
+| POST | `/api/admin/v1/system/users` | SYSTEM_ADMIN | `SystemAdminController` |
+| POST | `/api/admin/v1/system/users/{id}/password-resets` | SYSTEM_ADMIN | `SystemAdminController` |
+| DELETE | `/api/admin/v1/system/users/{id}/system-admin` | SYSTEM_ADMIN | `SystemAdminController` |
+| POST | `/api/admin/v1/system/users/{id}/system-admin` | SYSTEM_ADMIN | `SystemAdminController` |
 | GET | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | POST | `/api/admin/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | GET | `/api/admin/v1/tenants/all` | VIEWER | `TenantCatalogController` |
@@ -51,20 +106,80 @@
 | POST | `/api/admin/v1/tenants/{id}/open-api-keys/` | OWNER（或 system_admin） | `TenantAPIKeyController` |
 | DELETE | `/api/admin/v1/tenants/{id}/open-api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
 | PUT | `/api/admin/v1/tenants/{id}/open-api-keys/{keyId}` | OWNER（或 system_admin） | `TenantAPIKeyController` |
-| GET | `/api/open/v1/auth/me` | public/self-service：open 组 API-Key 能力（registerAuthRoutes）：Key 自证身份入口，由 APIKeyRouteAuthorizer 按 apiKeyAny() 判定（未登记策略 default-deny），非 RBAC 规则面；JWT 主体由三组分派拒绝 | `AuthOpenController` |
-| GET | `/api/open/v1/tenants/` | public/self-service：open 组 MCP 工具 list_tenants 承载面（TenantOpenController 委托同一控制器方法）；Key 策略 manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝 | `TenantOpenController` |
-| POST | `/api/open/v1/tenants/` | public/self-service：open 组 MCP 工具 create_tenant 承载面（TenantOpenController 委托同一控制器方法）；Key 策略 platform(system_tenants_manage) 判定，JWT 主体由三组分派拒绝 | `TenantOpenController` |
-| POST | `/api/open/v1/tenants/{id}/api-principal/test-token` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantAPIPrincipalController` |
-| GET | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantAPIPrincipalController` |
-| PUT | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantAPIPrincipalController` |
-| GET | `/api/open/v1/tenants/{id}/invitations` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
-| POST | `/api/open/v1/tenants/{id}/invitations` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
-| DELETE | `/api/open/v1/tenants/{id}/invitations/{invId}` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
-| POST | `/api/open/v1/tenants/{id}/invite-links` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantInvitationController` |
-| GET | `/api/open/v1/tenants/{id}/members` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
-| POST | `/api/open/v1/tenants/{id}/members` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
-| DELETE | `/api/open/v1/tenants/{id}/members/{userId}` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
-| PUT | `/api/open/v1/tenants/{id}/members/{userId}` | public/self-service：open 组既有 API-Key 能力（同一控制器方法双前缀）：APIKeyRouteAuthorizer 按 manage_members/manage_tenant_settings+full-access 判定，JWT 主体由三组分派拒绝，非 RBAC 规则面 | `TenantMemberController` |
+| GET | `/api/admin/v1/vector-stores/` | VIEWER | `VectorStoreController` |
+| POST | `/api/admin/v1/vector-stores/` | ADMIN | `VectorStoreController` |
+| GET | `/api/admin/v1/vector-stores/engine-types` | VIEWER | `VectorStoreController` |
+| POST | `/api/admin/v1/vector-stores/test` | ADMIN | `VectorStoreController` |
+| DELETE | `/api/admin/v1/vector-stores/{id}` | ADMIN | `VectorStoreController` |
+| GET | `/api/admin/v1/vector-stores/{id}` | VIEWER | `VectorStoreController` |
+| PUT | `/api/admin/v1/vector-stores/{id}` | ADMIN | `VectorStoreController` |
+| POST | `/api/admin/v1/vector-stores/{id}/test` | ADMIN | `VectorStoreController` |
+| GET | `/api/admin/v1/web-search-providers/` | VIEWER | `WebSearchProviderController` |
+| POST | `/api/admin/v1/web-search-providers/` | ADMIN | `WebSearchProviderController` |
+| GET | `/api/admin/v1/web-search-providers/provider-types` | VIEWER | `WebSearchProviderController` |
+| POST | `/api/admin/v1/web-search-providers/test` | ADMIN | `WebSearchProviderController` |
+| DELETE | `/api/admin/v1/web-search-providers/{id}` | ADMIN | `WebSearchProviderController` |
+| GET | `/api/admin/v1/web-search-providers/{id}` | VIEWER | `WebSearchProviderController` |
+| PUT | `/api/admin/v1/web-search-providers/{id}` | ADMIN | `WebSearchProviderController` |
+| PUT | `/api/admin/v1/web-search-providers/{id}/credentials` | ADMIN | `WebSearchProviderCredentialsController` |
+| DELETE | `/api/admin/v1/web-search-providers/{id}/credentials/{field}` | ADMIN | `WebSearchProviderCredentialsController` |
+| POST | `/api/admin/v1/web-search-providers/{id}/test` | ADMIN | `WebSearchProviderController` |
+| GET | `/api/open/v1/auth/me` | public/self-service | `AuthOpenController` |
+| GET | `/api/open/v1/models/` | public/self-service | `ModelController` |
+| POST | `/api/open/v1/models/` | public/self-service | `ModelController` |
+| GET | `/api/open/v1/models/ollama/downloads` | public/self-service | `ModelOllamaController` |
+| POST | `/api/open/v1/models/ollama/downloads` | public/self-service | `ModelOllamaController` |
+| GET | `/api/open/v1/models/ollama/downloads/{taskId}` | public/self-service | `ModelOllamaController` |
+| GET | `/api/open/v1/models/ollama/models` | public/self-service | `ModelOllamaController` |
+| POST | `/api/open/v1/models/ollama/models/checks` | public/self-service | `ModelOllamaController` |
+| GET | `/api/open/v1/models/ollama/status` | public/self-service | `ModelOllamaController` |
+| GET | `/api/open/v1/models/providers` | public/self-service | `ModelController` |
+| DELETE | `/api/open/v1/models/{id}` | public/self-service | `ModelController` |
+| GET | `/api/open/v1/models/{id}` | public/self-service | `ModelController` |
+| PUT | `/api/open/v1/models/{id}` | public/self-service | `ModelController` |
+| PUT | `/api/open/v1/models/{id}/credentials` | public/self-service | `ModelCredentialsController` |
+| DELETE | `/api/open/v1/models/{id}/credentials/{field}` | public/self-service | `ModelCredentialsController` |
+| POST | `/api/open/v1/models/{id}/debug` | public/self-service | `ModelDebugController` |
+| GET | `/api/open/v1/storage-backends/` | public/self-service | `StorageBackendController` |
+| POST | `/api/open/v1/storage-backends/` | public/self-service | `StorageBackendController` |
+| GET | `/api/open/v1/storage-backends/provider-types` | public/self-service | `StorageBackendController` |
+| POST | `/api/open/v1/storage-backends/test` | public/self-service | `StorageBackendController` |
+| DELETE | `/api/open/v1/storage-backends/{id}` | public/self-service | `StorageBackendController` |
+| GET | `/api/open/v1/storage-backends/{id}` | public/self-service | `StorageBackendController` |
+| PUT | `/api/open/v1/storage-backends/{id}` | public/self-service | `StorageBackendController` |
+| PUT | `/api/open/v1/storage-backends/{id}/default` | public/self-service | `StorageBackendController` |
+| POST | `/api/open/v1/storage-backends/{id}/test` | public/self-service | `StorageBackendController` |
+| GET | `/api/open/v1/tenants/` | public/self-service | `TenantOpenController` |
+| POST | `/api/open/v1/tenants/` | public/self-service | `TenantOpenController` |
+| POST | `/api/open/v1/tenants/{id}/api-principal/test-token` | public/self-service | `TenantAPIPrincipalController` |
+| GET | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service | `TenantAPIPrincipalController` |
+| PUT | `/api/open/v1/tenants/{id}/config/api-principal` | public/self-service | `TenantAPIPrincipalController` |
+| GET | `/api/open/v1/tenants/{id}/invitations` | public/self-service | `TenantInvitationController` |
+| POST | `/api/open/v1/tenants/{id}/invitations` | public/self-service | `TenantInvitationController` |
+| DELETE | `/api/open/v1/tenants/{id}/invitations/{invId}` | public/self-service | `TenantInvitationController` |
+| POST | `/api/open/v1/tenants/{id}/invite-links` | public/self-service | `TenantInvitationController` |
+| GET | `/api/open/v1/tenants/{id}/members` | public/self-service | `TenantMemberController` |
+| POST | `/api/open/v1/tenants/{id}/members` | public/self-service | `TenantMemberController` |
+| DELETE | `/api/open/v1/tenants/{id}/members/{userId}` | public/self-service | `TenantMemberController` |
+| PUT | `/api/open/v1/tenants/{id}/members/{userId}` | public/self-service | `TenantMemberController` |
+| GET | `/api/open/v1/vector-stores/` | public/self-service | `VectorStoreController` |
+| POST | `/api/open/v1/vector-stores/` | public/self-service | `VectorStoreController` |
+| GET | `/api/open/v1/vector-stores/engine-types` | public/self-service | `VectorStoreController` |
+| POST | `/api/open/v1/vector-stores/test` | public/self-service | `VectorStoreController` |
+| DELETE | `/api/open/v1/vector-stores/{id}` | public/self-service | `VectorStoreController` |
+| GET | `/api/open/v1/vector-stores/{id}` | public/self-service | `VectorStoreController` |
+| PUT | `/api/open/v1/vector-stores/{id}` | public/self-service | `VectorStoreController` |
+| POST | `/api/open/v1/vector-stores/{id}/test` | public/self-service | `VectorStoreController` |
+| GET | `/api/open/v1/web-search-providers/` | public/self-service | `WebSearchProviderController` |
+| POST | `/api/open/v1/web-search-providers/` | public/self-service | `WebSearchProviderController` |
+| GET | `/api/open/v1/web-search-providers/provider-types` | public/self-service | `WebSearchProviderController` |
+| POST | `/api/open/v1/web-search-providers/test` | public/self-service | `WebSearchProviderController` |
+| DELETE | `/api/open/v1/web-search-providers/{id}` | public/self-service | `WebSearchProviderController` |
+| GET | `/api/open/v1/web-search-providers/{id}` | public/self-service | `WebSearchProviderController` |
+| PUT | `/api/open/v1/web-search-providers/{id}` | public/self-service | `WebSearchProviderController` |
+| PUT | `/api/open/v1/web-search-providers/{id}/credentials` | public/self-service | `WebSearchProviderCredentialsController` |
+| DELETE | `/api/open/v1/web-search-providers/{id}/credentials/{field}` | public/self-service | `WebSearchProviderCredentialsController` |
+| POST | `/api/open/v1/web-search-providers/{id}/test` | public/self-service | `WebSearchProviderController` |
 | POST | `/api/v1/agent-chat/{sessionId}` | VIEWER | `KnowledgeQaController` |
 | POST | `/api/v1/agent/mcp-oauth-resolutions/{pendingId}` | VIEWER | `McpOAuthController` |
 | POST | `/api/v1/agent/mcp-oauth-resolutions/{pendingId}/cancel` | VIEWER | `McpOAuthController` |
@@ -93,10 +208,6 @@
 | PUT | `/api/v1/chunks/{knowledgeId}/{id}` | VIEWER | `ChunkController` |
 | POST | `/api/v1/chunks/{knowledgeId}/{id}/revert` | VIEWER | `ChunkController` |
 | GET | `/api/v1/chunks/{knowledgeId}/{id}/revisions` | VIEWER | `ChunkController` |
-| GET | `/api/v1/customers` | ADMIN | `CustomerAdminController` |
-| DELETE | `/api/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
-| GET | `/api/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
-| PUT | `/api/v1/customers/{id}` | ADMIN | `CustomerAdminController` |
 | GET | `/api/v1/datasource` | VIEWER | `DataSourceController` |
 | POST | `/api/v1/datasource` | ADMIN | `DataSourceController` |
 | GET | `/api/v1/datasource/logs/{logId}` | VIEWER | `DataSourceController` |
@@ -159,16 +270,6 @@
 | POST | `/api/v1/im-channels/{id}/toggle` | ADMIN | `ImChannelController` |
 | GET | `/api/v1/im/callback/{channelId}` | PUBLIC | `ImCallbackController` |
 | POST | `/api/v1/im/callback/{channelId}` | PUBLIC | `ImCallbackController` |
-| POST | `/api/v1/initialization/asr/check` | ADMIN | `InitializationController` |
-| GET | `/api/v1/initialization/config/{kbId}` | VIEWER | `InitializationController` |
-| PUT | `/api/v1/initialization/config/{kbId}` | CONTRIBUTOR | `InitializationController` |
-| POST | `/api/v1/initialization/embedding/test` | ADMIN | `InitializationController` |
-| POST | `/api/v1/initialization/extract/fabri-tag` | ADMIN | `InitializationController` |
-| POST | `/api/v1/initialization/extract/fabri-text` | ADMIN | `InitializationController` |
-| POST | `/api/v1/initialization/extract/text-relation` | ADMIN | `InitializationController` |
-| POST | `/api/v1/initialization/multimodal/test` | ADMIN | `InitializationController` |
-| POST | `/api/v1/initialization/remote/check` | ADMIN | `InitializationController` |
-| POST | `/api/v1/initialization/rerank/check` | ADMIN | `InitializationController` |
 | GET | `/api/v1/knowledge-bases/` | VIEWER | `KnowledgeBaseController` |
 | POST | `/api/v1/knowledge-bases/` | CONTRIBUTOR | `KnowledgeBaseController` |
 | POST | `/api/v1/knowledge-bases/copy` | CONTRIBUTOR | `KnowledgeBaseController` |
@@ -291,21 +392,6 @@
 | POST | `/api/v1/messages/search` | VIEWER | `MessageController` |
 | GET | `/api/v1/messages/{sessionId}/load` | PUBLIC | `MessageController` |
 | DELETE | `/api/v1/messages/{sessionId}/{id}` | VIEWER | `MessageController` |
-| GET | `/api/v1/models/` | VIEWER | `ModelController` |
-| POST | `/api/v1/models/` | ADMIN | `ModelController` |
-| GET | `/api/v1/models/ollama/download/progress/{taskId}` | VIEWER | `ModelOllamaController` |
-| GET | `/api/v1/models/ollama/download/tasks` | VIEWER | `ModelOllamaController` |
-| GET | `/api/v1/models/ollama/models` | VIEWER | `ModelOllamaController` |
-| POST | `/api/v1/models/ollama/models/check` | ADMIN | `ModelOllamaController` |
-| POST | `/api/v1/models/ollama/models/download` | ADMIN | `ModelOllamaController` |
-| GET | `/api/v1/models/ollama/status` | VIEWER | `ModelOllamaController` |
-| GET | `/api/v1/models/providers` | VIEWER | `ModelController` |
-| DELETE | `/api/v1/models/{id}` | ADMIN | `ModelController` |
-| GET | `/api/v1/models/{id}` | VIEWER | `ModelController` |
-| PUT | `/api/v1/models/{id}` | ADMIN（或 system_admin） | `ModelController` |
-| PUT | `/api/v1/models/{id}/credentials` | ADMIN（或 system_admin） | `ModelCredentialsController` |
-| DELETE | `/api/v1/models/{id}/credentials/{field}` | ADMIN（或 system_admin） | `ModelCredentialsController` |
-| POST | `/api/v1/models/{id}/debug` | ADMIN | `ModelDebugController` |
 | GET | `/api/v1/sessions` | VIEWER | `SessionController` |
 | POST | `/api/v1/sessions` | VIEWER | `SessionController` |
 | DELETE | `/api/v1/sessions/batch` | VIEWER | `SessionController` |
@@ -350,62 +436,9 @@
 | PUT | `/api/v1/skills/catalog/{id}` | ADMIN | `SkillController` |
 | GET | `/api/v1/skills/catalog/{id}/files` | ADMIN | `SkillController` |
 | GET | `/api/v1/skills/catalog/{id}/files/content` | ADMIN | `SkillController` |
-| GET | `/api/v1/storage-backends/` | VIEWER | `StorageBackendController` |
-| POST | `/api/v1/storage-backends/` | ADMIN | `StorageBackendController` |
-| POST | `/api/v1/storage-backends/test` | ADMIN | `StorageBackendController` |
-| GET | `/api/v1/storage-backends/types` | VIEWER | `StorageBackendController` |
-| DELETE | `/api/v1/storage-backends/{id}` | ADMIN | `StorageBackendController` |
-| GET | `/api/v1/storage-backends/{id}` | VIEWER | `StorageBackendController` |
-| PUT | `/api/v1/storage-backends/{id}` | ADMIN | `StorageBackendController` |
-| PUT | `/api/v1/storage-backends/{id}/default` | ADMIN | `StorageBackendController` |
-| POST | `/api/v1/storage-backends/{id}/test` | ADMIN | `StorageBackendController` |
-| POST | `/api/v1/storage/engine-check` | ADMIN | `StorageEngineController` |
-| GET | `/api/v1/storage/engine-status` | VIEWER | `StorageEngineController` |
-| GET | `/api/v1/system/admin/api-keys` | SYSTEM_ADMIN | `SystemAdminController` |
-| POST | `/api/v1/system/admin/api-keys` | SYSTEM_ADMIN | `SystemAdminController` |
-| DELETE | `/api/v1/system/admin/api-keys/{keyId}` | SYSTEM_ADMIN | `SystemAdminController` |
-| GET | `/api/v1/system/admin/audit-log` | SYSTEM_ADMIN | `AuditLogController` |
-| GET | `/api/v1/system/admin/list` | SYSTEM_ADMIN | `SystemAdminController` |
-| POST | `/api/v1/system/admin/promote` | SYSTEM_ADMIN | `SystemAdminController` |
-| POST | `/api/v1/system/admin/revoke` | SYSTEM_ADMIN | `SystemAdminController` |
-| GET | `/api/v1/system/admin/runtime/queues` | SYSTEM_ADMIN | `SystemAdminController` |
-| DELETE | `/api/v1/system/admin/runtime/queues/{queue}/archived` | SYSTEM_ADMIN | `SystemAdminController` |
-| GET | `/api/v1/system/admin/runtime/queues/{queue}/tasks` | SYSTEM_ADMIN | `SystemAdminController` |
-| POST | `/api/v1/system/admin/runtime/queues/{queue}/tasks/{taskId}/actions/{action}` | SYSTEM_ADMIN | `SystemAdminController` |
-| GET | `/api/v1/system/admin/settings` | SYSTEM_ADMIN | `SystemAdminController` |
-| DELETE | `/api/v1/system/admin/settings/{key}` | SYSTEM_ADMIN | `SystemAdminController` |
-| GET | `/api/v1/system/admin/settings/{key}` | SYSTEM_ADMIN | `SystemAdminController` |
-| PUT | `/api/v1/system/admin/settings/{key}` | SYSTEM_ADMIN | `SystemAdminController` |
-| POST | `/api/v1/system/admin/tenants/apply-default-storage-quota` | SYSTEM_ADMIN | `SystemAdminController` |
-| POST | `/api/v1/system/admin/users/create` | SYSTEM_ADMIN | `SystemAdminController` |
-| POST | `/api/v1/system/admin/users/reset-password` | SYSTEM_ADMIN | `SystemAdminController` |
-| GET | `/api/v1/system/capabilities` | VIEWER | `SystemController` |
-| POST | `/api/v1/system/docreader/reconnect` | ADMIN | `SystemController` |
-| GET | `/api/v1/system/info` | VIEWER | `SystemController` |
-| GET | `/api/v1/system/parser-engines` | VIEWER | `SystemController` |
-| POST | `/api/v1/system/parser-engines/check` | ADMIN | `SystemController` |
 | GET | `/api/v1/user/favorites` | VIEWER | `UserFavoriteController` |
 | POST | `/api/v1/user/favorites` | VIEWER | `UserFavoriteController` |
 | DELETE | `/api/v1/user/favorites/{type}/{id}` | VIEWER | `UserFavoriteController` |
-| GET | `/api/v1/vector-stores/` | VIEWER | `VectorStoreController` |
-| POST | `/api/v1/vector-stores/` | ADMIN | `VectorStoreController` |
-| POST | `/api/v1/vector-stores/test` | ADMIN | `VectorStoreController` |
-| GET | `/api/v1/vector-stores/types` | VIEWER | `VectorStoreController` |
-| DELETE | `/api/v1/vector-stores/{id}` | ADMIN | `VectorStoreController` |
-| GET | `/api/v1/vector-stores/{id}` | VIEWER | `VectorStoreController` |
-| PUT | `/api/v1/vector-stores/{id}` | ADMIN | `VectorStoreController` |
-| POST | `/api/v1/vector-stores/{id}/test` | ADMIN | `VectorStoreController` |
-| GET | `/api/v1/web-search-providers/` | VIEWER | `WebSearchProviderController` |
-| POST | `/api/v1/web-search-providers/` | ADMIN | `WebSearchProviderController` |
-| POST | `/api/v1/web-search-providers/test` | ADMIN | `WebSearchProviderController` |
-| GET | `/api/v1/web-search-providers/types` | VIEWER | `WebSearchProviderController` |
-| DELETE | `/api/v1/web-search-providers/{id}` | ADMIN | `WebSearchProviderController` |
-| GET | `/api/v1/web-search-providers/{id}` | VIEWER | `WebSearchProviderController` |
-| PUT | `/api/v1/web-search-providers/{id}` | ADMIN | `WebSearchProviderController` |
-| PUT | `/api/v1/web-search-providers/{id}/credentials` | ADMIN | `WebSearchProviderCredentialsController` |
-| DELETE | `/api/v1/web-search-providers/{id}/credentials/{field}` | ADMIN | `WebSearchProviderCredentialsController` |
-| POST | `/api/v1/web-search-providers/{id}/test` | ADMIN | `WebSearchProviderController` |
-| GET | `/api/v1/web-search/providers` | VIEWER | `WebSearchController` |
 | POST | `/api/v1/wechat/qrcode` | ADMIN | `ImChannelController` |
 | POST | `/api/v1/wechat/qrcode/status` | ADMIN | `ImChannelController` |
 | GET | `/files` | PUBLIC | `FileProxyController` |

@@ -254,15 +254,15 @@ class AgentContractTest {
                 + KN_FAQ, bearer), 200, "ag-sq-faq-knowledge.json");
 
         // ── 11) initialization ──
-        assertGolden(getH("/api/v1/initialization/config/" + KB_INIT, bearer), 200,
+        assertGolden(getH("/api/admin/v1/initialization/config/" + KB_INIT, bearer), 200,
                 "init-get-config.json");
-        assertGolden(getH("/api/v1/initialization/config/" + MISSING, bearer), 404,
+        assertGolden(getH("/api/admin/v1/initialization/config/" + MISSING, bearer), 404,
                 "init-get-config-404.json");
-        assertGolden(getH("/api/v1/initialization/config/" + KB_INIT, null), 401,
+        assertGolden(getH("/api/admin/v1/initialization/config/" + KB_INIT, null), 401,
                 "init-get-config-noauth.json");
 
         // 初始化写路径已下线：模型写只走 /models 主资源（Admin+、凭据脱敏）
-        MvcResult retired = mockMvc.perform(postH("/api/v1/initialization/initialize/" + KB_INIT,
+        MvcResult retired = mockMvc.perform(postH("/api/admin/v1/initialization/initialize/" + KB_INIT,
                 bearer, "{}")).andReturn();
         assertEquals(404, retired.getResponse().getStatus(),
                 "initialize 端点应已下线: " + raw(retired));
@@ -272,27 +272,27 @@ class AgentContractTest {
                 + "description, source, parse_status, enable_status) VALUES "
                 + "(?, 10005, ?, 'document', 'has-files-doc', '', 'manual', 'completed', 'enabled')",
                 "a0000000-0000-0000-0000-000000000202", KB_INIT);
-        assertGolden(getH("/api/v1/initialization/config/" + KB_INIT, bearer), 200,
+        assertGolden(getH("/api/admin/v1/initialization/config/" + KB_INIT, bearer), 200,
                 "init-get-config-hasfiles.json");
 
-        assertGolden(putH("/api/v1/initialization/config/" + KB_INIT, bearer,
+        assertGolden(putH("/api/admin/v1/initialization/config/" + KB_INIT, bearer,
                 "{\"llmModelId\":\"" + MD_LLM + "\",\"documentSplitting\":{\"chunkSize\":800,"
                 + "\"chunkOverlap\":100,\"separators\":[\"\\n\\n\",\"。\"]},\"questionGeneration\":"
                 + "{\"enabled\":true,\"questionCount\":99,\"customInstructions\":\"  gen  \"}}"),
                 200, "init-put-config.json");
-        assertGolden(putH("/api/v1/initialization/config/" + KB_INIT, bearer,
+        assertGolden(putH("/api/admin/v1/initialization/config/" + KB_INIT, bearer,
                 "{\"llmModelId\":\"" + MD_LLM + "\",\"embeddingModelId\":"
                 + "\"a0000000-0000-0000-0000-000000000402\"}"),
                 400, "init-put-config-embedding-change.json");
-        assertGolden(putH("/api/v1/initialization/config/" + KB_INIT, bearer,
+        assertGolden(putH("/api/admin/v1/initialization/config/" + KB_INIT, bearer,
                 "{\"llmModelId\":\"a0000000-0000-0000-0000-0000000004ff\"}"),
                 400, "init-put-config-llm-missing.json");
-        assertGolden(putH("/api/v1/initialization/config/" + MISSING, bearer,
+        assertGolden(putH("/api/admin/v1/initialization/config/" + MISSING, bearer,
                 "{\"llmModelId\":\"" + MD_LLM + "\"}"),
                 404, "init-put-config-404.json");
-        assertGolden(putH("/api/v1/initialization/config/" + KB_INIT, bearer, null),
+        assertGolden(putH("/api/admin/v1/initialization/config/" + KB_INIT, bearer, null),
                 400, "init-put-config-empty.json");
-        assertGolden(putH("/api/v1/initialization/config/" + KB_INIT, bearer,
+        assertGolden(putH("/api/admin/v1/initialization/config/" + KB_INIT, bearer,
                 "{\"llmModelId\":\"" + MD_LLM + "\",\"storageProvider\":\"ftp\"}"),
                 400, "init-put-config-badprovider.json");
     }

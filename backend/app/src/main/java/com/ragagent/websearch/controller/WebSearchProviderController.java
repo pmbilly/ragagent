@@ -64,7 +64,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/web-search-providers")
+@RequestMapping({"/api/admin/v1/web-search-providers", "/api/open/v1/web-search-providers"})
 @Tag(name = "Web Search")
 public class WebSearchProviderController {
 
@@ -81,7 +81,7 @@ public class WebSearchProviderController {
 
     // ── /types（Viewer+）：静态元数据 ──────────────────────────────────
 
-    @GetMapping("/types")
+    @GetMapping("/provider-types")
     public ResponseEntity<List<WebSearchProviderTypeVo>> listProviderTypes() {
         return ResponseEntity.ok(WebSearchAssembler.toTypeVoList(WebSearchProviderTypes.all()));
     }

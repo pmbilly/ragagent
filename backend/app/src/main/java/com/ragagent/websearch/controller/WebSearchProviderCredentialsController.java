@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/web-search-providers")
+@RequestMapping({"/api/admin/v1/web-search-providers", "/api/open/v1/web-search-providers"})
 @Tag(name = "Web Search")
 public class WebSearchProviderCredentialsController {
 

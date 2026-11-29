@@ -44,7 +44,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 /**
- * 模型调试契约测试：POST /api/v1/models/{id}/debug，对照 golden 逐字节比对。
+ * 模型调试契约测试：POST /api/admin/v1/models/{id}/debug，对照 golden 逐字节比对。
  *
  * <p>golden 录制：scripts/record-modeldebug-golden.sh，
  * 上游是脚本化 stub LLM（scripts/stub-llm-server.py）；本测试用 in-JVM
@@ -440,7 +440,7 @@ class ModelDebugContractTest {
 
     private MockMultipartHttpServletRequestBuilder dbg(String modelId) {
         MockMultipartHttpServletRequestBuilder builder =
-                multipart("/api/v1/models/" + modelId + "/debug");
+                multipart("/api/admin/v1/models/" + modelId + "/debug");
         builder.header("Authorization", "Bearer " + token);
         return builder;
     }

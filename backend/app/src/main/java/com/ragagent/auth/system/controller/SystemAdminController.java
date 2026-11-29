@@ -60,7 +60,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/system/admin")
+@RequestMapping("/api/admin/v1/system")
 @Tag(name = "System")
 public class SystemAdminController {
 
@@ -86,15 +86,16 @@ public class SystemAdminController {
 
     // ──：系统管理员升降级 ──────────────────────────────────────────────
 
-    /** promote 请求（userId 与 email 二选一，userId 优先）。 */
+    /** promote 请求（email 可选；目标用户以路径 {id} 为准，兼容体传 userId 的旧客户端）。 */
     public record PromoteRequest(String userId, String email) {
     }
 
-    @PostMapping("/promote")
+    @PostMapping("/users/{id}/system-admin")
     public ResponseEntity<SystemDtos.UserInfoResponse> promote(
-            @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false) PromoteRequest req) {
-        String uid = req.userId() == null ? "" : req.userId().trim();
-        String mail = req.email() == null ? "" : req.email().trim();
+            @PathVariable String id,
+            @Valid @RejectEmptyBody @RequestBody(required = false) PromoteRequest req) {
+        String uid = (id == null || id.isBlank()) ? (req == null || req.userId() == null ? "" : req.userId().trim()) : id.trim();
+        String mail = req == null || req.email() == null ? "" : req.email().trim();
         if (uid.isEmpty() && mail.isEmpty()) {
             throw BizException.of(SystemCode.USER_LOOKUP_PARAMS, 400);
         }
@@ -121,11 +122,10 @@ public class SystemAdminController {
     public record RevokeRequest(@NotBlank(message = "userId: must not be blank") String userId) {
     }
 
-    @PostMapping("/revoke")
-    public ResponseEntity<SystemDtos.UserInfoResponse> revoke(
-            @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false) RevokeRequest req) {
+    @DeleteMapping("/users/{id}/system-admin")
+    public ResponseEntity<SystemDtos.UserInfoResponse> revoke(@PathVariable String id) {
         String callerId = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
-        AdminUserView user = users.revoke(req.userId(), callerId);
+        AdminUserView user = users.revoke(id, callerId);
         if (!user.isIsSystemAdmin()) {
             // ErrUserNotSystemAdmin → 幂等 200（changed=false 审计）
             users.emitAdminAudit(AuditAction.SYSTEM_ADMIN_REVOKED, user, Map.of(
@@ -141,7 +141,7 @@ public class SystemAdminController {
         return ResponseEntity.ok(SystemDtos.UserInfoResponse.from(user));
     }
 
-    @GetMapping("/list")
+    @GetMapping("/users")
     public ResponseEntity<SystemDtos.SystemAdminListResponse> listAdmins(
             @RequestParam(name = "offset", required = false) String offset,
             @RequestParam(name = "limit", required = false) String limit) {
@@ -185,11 +185,21 @@ public class SystemAdminController {
             @NotBlank(message = "newPassword: must not be blank") String newPassword) {
     }
 
-    @PostMapping("/users/reset-password")
+    @PostMapping("/users/{id}/password-resets")
     public ApiResponse<Void> resetPassword(
+            @PathVariable String id,
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false)
                     ResetPasswordRequest req) {
-        String email = req.email().trim();
+        // 目标用户以路径 {id} 为准；兼容体传 email 的旧客户端
+        String email;
+        AdminUserView target = users.getUserById(id == null ? "" : id.trim());
+        if (target != null) {
+            email = target.getEmail();
+        } else if (req.email() != null) {
+            email = req.email().trim();
+        } else {
+            throw BizException.of(SystemCode.USER_NOT_FOUND, 404);
+        }
         if (!SystemAdminUserService.isValidEmail(email)) {
             throw BizException.of(SystemCode.PW_RESET_PARAMS, 400);
         }
@@ -220,7 +230,7 @@ public class SystemAdminController {
             String password) {
     }
 
-    @PostMapping("/users/create")
+    @PostMapping("/users")
     public ResponseEntity<SystemDtos.CreateUserResponse> createUser(
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false) CreateUserRequest req) {
         if (!SystemAdminUserService.isValidEmail(req.email())
@@ -263,12 +273,12 @@ public class SystemAdminController {
             Long expiresAtUnix) {
     }
 
-    @GetMapping("/api-keys")
+    @GetMapping("/platform-api-keys")
     public ResponseEntity<List<TenantAPIKeyResponse>> listPlatformKeys() {
         return ResponseEntity.ok(apiKeyAdmin.listPlatformMasked());   // 脱敏在 port 实现侧 ✓
     }
 
-    @PostMapping("/api-keys")
+    @PostMapping("/platform-api-keys")
     public ResponseEntity<TenantAPIKeyCreateResponse> createPlatformKey(
             @Valid @RejectEmptyBody @NonNullBody @RequestBody(required = false)
                     PlatformAPIKeyCreateRequest req) {
@@ -290,7 +300,7 @@ public class SystemAdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);   // 脱敏/投影在 port 实现侧
     }
 
-    @DeleteMapping("/api-keys/{keyId}")
+    @DeleteMapping("/platform-api-keys/{keyId}")
     public ApiResponse<Void> deletePlatformKey(@PathVariable("keyId") String keyId) {
         long id;
         try {
@@ -376,7 +386,7 @@ public class SystemAdminController {
             "default", "chat_attachment", "postprocess", "summary", "multimodal",
             "graph", "question", "memory", "sync", "low", "wiki");
 
-    @GetMapping("/runtime/queues")
+    @GetMapping("/runtime-queues")
     public ResponseEntity<SystemDtos.RuntimeQueuesResponse> runtimeQueues() {
         // 每池 concurrency = setting/env/默认 的正数折叠
         int core = positive("asynq.core_concurrency", "RAGAGENT_ASYNQ_CORE_CONCURRENCY", 8);
@@ -410,7 +420,7 @@ public class SystemAdminController {
         return v < 1 ? fallback : (int) v;
     }
 
-    @GetMapping("/runtime/queues/{queue}/tasks")
+    @GetMapping("/runtime-queues/{queue}/tasks")
     public ResponseEntity<SystemDtos.RuntimeTasksResponse> listRuntimeTasks(
             @PathVariable("queue") String queue,
             @RequestParam(name = "state", required = false) String state,
@@ -439,10 +449,16 @@ public class SystemAdminController {
         return ResponseEntity.ok(new SystemDtos.RuntimeTasksResponse(false, List.of(), size, false, null));
     }
 
-    @PostMapping("/runtime/queues/{queue}/tasks/{taskId}/actions/{action}")
+    /** 任务动作请求（动作进请求体，rebuild-03 资源化口径）。 */
+    public record RuntimeTaskActionRequest(String action) {
+    }
+
+    @PostMapping("/runtime-queues/{queue}/tasks/{taskId}/actions")
     public ResponseEntity<Void> mutateRuntimeTask(@PathVariable("queue") String queue,
                                                @PathVariable("taskId") String taskId,
-                                               @PathVariable("action") String action) {
+                                               @RequestBody(required = false)
+                                               RuntimeTaskActionRequest req) {
+        String action = req == null || req.action() == null ? "" : req.action();
         if (!KNOWN_QUEUES.contains(queue) || taskId.isEmpty()) {
             throw BizException.of(SystemCode.TASK_ID_INVALID, 400);
         }
@@ -450,7 +466,7 @@ public class SystemAdminController {
         throw BizException.of(SystemCode.TASK_QUEUE_UNAVAILABLE, 503);
     }
 
-    @DeleteMapping("/runtime/queues/{queue}/archived")
+    @DeleteMapping("/runtime-queues/{queue}/tasks/archived")
     public ResponseEntity<Void> purgeArchived(@PathVariable("queue") String queue) {
         if (!KNOWN_QUEUES.contains(queue)) {
             throw BizException.of(SystemCode.TASK_QUEUE_INVALID, 400);
@@ -464,7 +480,7 @@ public class SystemAdminController {
     public record StorageQuotaApplyResponse(int affected, long quotaBytes, long quotaGb) {
     }
 
-    @PostMapping("/tenants/apply-default-storage-quota")
+    @PostMapping("/tenants/storage-quota-defaults")
     public ResponseEntity<StorageQuotaApplyResponse> applyDefaultStorageQuota() {
         long gb = settings.getInt("tenant.default_storage_quota_gb",
                 "RAGAGENT_TENANT_DEFAULT_STORAGE_QUOTA_GB", 10);

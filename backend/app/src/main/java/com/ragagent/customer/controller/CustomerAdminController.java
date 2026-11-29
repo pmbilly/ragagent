@@ -34,7 +34,7 @@ public class CustomerAdminController {
     }
 
     /** 列表：{items,total,page,size}；{@code status} 可选（active/disabled）。 */
-    @GetMapping("/api/v1/customers")
+    @GetMapping("/api/admin/v1/customers")
     public ResponseEntity<CustomerAdminService.CustomerPage> list(
             @RequestParam(required = false) String status,
             @RequestParam(required = false, defaultValue = "1") int page,
@@ -43,7 +43,7 @@ public class CustomerAdminController {
     }
 
     /** 详情；不存在 404。 */
-    @GetMapping("/api/v1/customers/{id}")
+    @GetMapping("/api/admin/v1/customers/{id}")
     public ResponseEntity<CustomerAdminService.CustomerRow> detail(@PathVariable String id) {
         try {
             return ResponseEntity.ok(service.detail(currentTenant(), id));
@@ -53,7 +53,7 @@ public class CustomerAdminController {
     }
 
     /** 更新：body 允许 {@code displayName} / {@code quota} / {@code enabled} 三键，未给的键不改。 */
-    @PutMapping("/api/v1/customers/{id}")
+    @PutMapping("/api/admin/v1/customers/{id}")
     public ResponseEntity<CustomerAdminService.CustomerRow> update(@PathVariable String id,
                                                                   @RequestBody(required = false) UpdateCustomerRequest request) {
         UpdateCustomerRequest body = request == null ? new UpdateCustomerRequest(null, null, null) : request;
@@ -75,7 +75,7 @@ public class CustomerAdminController {
     }
 
     /** 删除客户：**同步擦除记忆**，之后同一宿主用户再登录会新建 customer。 */
-    @DeleteMapping("/api/v1/customers/{id}")
+    @DeleteMapping("/api/admin/v1/customers/{id}")
     public ResponseEntity<DeleteResult> delete(@PathVariable String id) {
         try {
             var outcome = service.delete(currentTenant(), id);

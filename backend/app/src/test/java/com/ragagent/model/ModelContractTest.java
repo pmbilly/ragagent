@@ -128,7 +128,7 @@ class ModelContractTest {
 
     @Test
     void listModelsEmpty() throws Exception {
-        MvcResult gb1 = mockMvc.perform(get("/api/v1/models").header("Authorization", "Bearer " + loginOwner()))
+        MvcResult gb1 = mockMvc.perform(get("/api/admin/v1/models").header("Authorization", "Bearer " + loginOwner()))
                 .andExpect(status().isOk())
             .andReturn();
         assertGolden(gb1, "models-list-empty.json");
@@ -136,7 +136,7 @@ class ModelContractTest {
 
     @Test
     void providers() throws Exception {
-        MvcResult gb2 = mockMvc.perform(get("/api/v1/models/providers").header("Authorization", "Bearer " + loginOwner()))
+        MvcResult gb2 = mockMvc.perform(get("/api/admin/v1/models/providers").header("Authorization", "Bearer " + loginOwner()))
                 .andExpect(status().isOk())
             .andReturn();
         assertGolden(gb2, "model-providers.json");
@@ -144,7 +144,7 @@ class ModelContractTest {
 
     @Test
     void providersFilteredByChat() throws Exception {
-        MvcResult gb3 = mockMvc.perform(get("/api/v1/models/providers?modelType=chat")
+        MvcResult gb3 = mockMvc.perform(get("/api/admin/v1/models/providers?modelType=chat")
                         .header("Authorization", "Bearer " + loginOwner()))
                 .andExpect(status().isOk())
             .andReturn();
@@ -153,7 +153,7 @@ class ModelContractTest {
 
     @Test
     void getModelNotFound() throws Exception {
-        MvcResult gb4 = mockMvc.perform(get("/api/v1/models/no-such-model-id")
+        MvcResult gb4 = mockMvc.perform(get("/api/admin/v1/models/no-such-model-id")
                         .header("Authorization", "Bearer " + loginOwner()))
                 .andExpect(status().isNotFound())
             .andReturn();
@@ -162,7 +162,7 @@ class ModelContractTest {
 
     @Test
     void createValidationError() throws Exception {
-        MvcResult gb7 = mockMvc.perform(post("/api/v1/models")
+        MvcResult gb7 = mockMvc.perform(post("/api/admin/v1/models")
                         .header("Authorization", "Bearer " + loginOwner())
                         .contentType("application/json")
                         .content("{\"type\":\"KnowledgeQA\",\"source\":\"openai\","
@@ -174,7 +174,7 @@ class ModelContractTest {
 
     @Test
     void createSsrfBlocked() throws Exception {
-        MvcResult gb8 = mockMvc.perform(post("/api/v1/models")
+        MvcResult gb8 = mockMvc.perform(post("/api/admin/v1/models")
                         .header("Authorization", "Bearer " + loginOwner())
                         .contentType("application/json")
                         .content("{\"name\":\"ssrf-test\",\"type\":\"KnowledgeQA\",\"source\":\"openai\","
@@ -186,7 +186,7 @@ class ModelContractTest {
 
     @Test
     void createForbiddenForViewer() throws Exception {
-        MvcResult gb9 = mockMvc.perform(post("/api/v1/models")
+        MvcResult gb9 = mockMvc.perform(post("/api/admin/v1/models")
                         .header("Authorization", "Bearer " + loginViewer())
                         .contentType("application/json")
                         .content("{\"name\":\"v\",\"type\":\"KnowledgeQA\",\"source\":\"openai\","
@@ -203,7 +203,7 @@ class ModelContractTest {
         String token = loginOwner();
 
         // create → 201
-        MvcResult created = mockMvc.perform(post("/api/v1/models")
+        MvcResult created = mockMvc.perform(post("/api/admin/v1/models")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content(CREATE_BODY))
@@ -213,14 +213,14 @@ class ModelContractTest {
         String modelId = extractModelId(created.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // get → 200
-        MvcResult got = mockMvc.perform(get("/api/v1/models/" + modelId)
+        MvcResult got = mockMvc.perform(get("/api/admin/v1/models/" + modelId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
         GoldenContract.check("model-get.json", ModelContractTest::mask, got.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // update → 200（golden 锁定空 type/source 覆盖语义 + 内存旧时间戳行为）
-        MvcResult updated = mockMvc.perform(put("/api/v1/models/" + modelId)
+        MvcResult updated = mockMvc.perform(put("/api/admin/v1/models/" + modelId)
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content(UPDATE_BODY))
@@ -235,7 +235,7 @@ class ModelContractTest {
         }
 
         // 更新未传 apiKey → 已有凭据保留（不得被空值覆盖）
-        MvcResult credAfterUpdate = mockMvc.perform(put("/api/v1/models/" + modelId + "/credentials")
+        MvcResult credAfterUpdate = mockMvc.perform(put("/api/admin/v1/models/" + modelId + "/credentials")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{}"))
@@ -245,7 +245,7 @@ class ModelContractTest {
                 .contains("\"apiKey\":{\"configured\":true}"), "空 apiKey 更新不得清掉已有凭据");
 
         // credentials PUT → 200（静态）
-        MvcResult gb10 = mockMvc.perform(put("/api/v1/models/" + modelId + "/credentials")
+        MvcResult gb10 = mockMvc.perform(put("/api/admin/v1/models/" + modelId + "/credentials")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"apiKey\":\"sk-rotated-key\"}"))
@@ -254,7 +254,7 @@ class ModelContractTest {
         assertGolden(gb10, "model-cred-put.json");
 
         // credentials PUT（空 body = 查询已配置状态）→ 200（静态）
-        MvcResult gb11 = mockMvc.perform(put("/api/v1/models/" + modelId + "/credentials")
+        MvcResult gb11 = mockMvc.perform(put("/api/admin/v1/models/" + modelId + "/credentials")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{}"))
@@ -263,13 +263,13 @@ class ModelContractTest {
         assertGolden(gb11, "model-cred-get.json");
 
         // credentials DELETE → 204
-        mockMvc.perform(delete("/api/v1/models/" + modelId + "/credentials/apiKey")
+        mockMvc.perform(delete("/api/admin/v1/models/" + modelId + "/credentials/apiKey")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));
 
         // delete → 204 无响应体
-        mockMvc.perform(delete("/api/v1/models/" + modelId)
+        mockMvc.perform(delete("/api/admin/v1/models/" + modelId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(content().json("{\"code\":0,\"message\":\"ok\",\"data\":null}"));

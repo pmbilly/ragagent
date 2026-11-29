@@ -39,15 +39,15 @@ final class RbacRoutePolicies {
     }
     private static void registerModels(RoutePolicyInterceptor rbac) {
         // /models 组
-        rbac.addRule("GET", "/api/v1/models", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/models/providers", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/models/*/debug", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/models", TenantRole.ADMIN, false);
-        rbac.addRule("PUT", "/api/v1/models/*/credentials", TenantRole.ADMIN, true);
-        rbac.addRule("DELETE", "/api/v1/models/*/credentials/*", TenantRole.ADMIN, true);
-        rbac.addRule("PUT", "/api/v1/models/*", TenantRole.ADMIN, true);
-        rbac.addRule("DELETE", "/api/v1/models/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/models/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/models", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/models/providers", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/models/*/debug", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/models", TenantRole.ADMIN, false);
+        rbac.addRule("PUT", "/api/admin/v1/models/*/credentials", TenantRole.ADMIN, true);
+        rbac.addRule("DELETE", "/api/admin/v1/models/*/credentials/*", TenantRole.ADMIN, true);
+        rbac.addRule("PUT", "/api/admin/v1/models/*", TenantRole.ADMIN, true);
+        rbac.addRule("DELETE", "/api/admin/v1/models/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/models/*", TenantRole.VIEWER, false);
     }
 
     private static void registerKnowledge(RoutePolicyInterceptor rbac) {
@@ -217,7 +217,9 @@ final class RbacRoutePolicies {
         rbac.addRule("GET", "/api/admin/v1/tenants/*/audit-logs", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/v1/knowledge-bases/*/activity", TenantRole.VIEWER, false);
         // 平台级审计：**仅系统管理员**（租户角色再高也不放行）
-        rbac.addSystemAdminRule("GET", "/api/v1/system/admin/audit-log");
+        rbac.addRule("POST", "/api/admin/v1/system/model-probes", TenantRole.ADMIN, true);
+        rbac.addRule("POST", "/api/admin/v1/system/extraction-probes", TenantRole.ADMIN, true);
+rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
 
         // 系统管理端：
         // /system 组读端 Viewer+（"is the parser reachable"），主动探测远端的 check/
@@ -225,30 +227,30 @@ final class RbacRoutePolicies {
         // 全部**仅系统管理员**（逐条 addSystemAdminRule；
         // 静态段先于通配段登记，AntPathMatcher 取首个命中）。
         // POST /system/sandbox-check 未实现：不登记规则（Spring 404，落地 handler 时随批恢复）。
-        rbac.addRule("GET", "/api/v1/system/capabilities", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/system/info", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/system/parser-engines", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/system/parser-engines/check", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/system/docreader/reconnect", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/storage/engine-status", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/storage/engine-check", TenantRole.ADMIN, false);
-        rbac.addSystemAdminRule("POST", "/api/v1/system/admin/promote");
-        rbac.addSystemAdminRule("POST", "/api/v1/system/admin/revoke");
-        rbac.addSystemAdminRule("GET", "/api/v1/system/admin/list");
-        rbac.addSystemAdminRule("POST", "/api/v1/system/admin/users/reset-password");
-        rbac.addSystemAdminRule("POST", "/api/v1/system/admin/users/create");
-        rbac.addSystemAdminRule("GET", "/api/v1/system/admin/api-keys");
-        rbac.addSystemAdminRule("POST", "/api/v1/system/admin/api-keys");
-        rbac.addSystemAdminRule("DELETE", "/api/v1/system/admin/api-keys/*");
-        rbac.addSystemAdminRule("GET", "/api/v1/system/admin/settings");
-        rbac.addSystemAdminRule("GET", "/api/v1/system/admin/settings/*");
-        rbac.addSystemAdminRule("PUT", "/api/v1/system/admin/settings/*");
-        rbac.addSystemAdminRule("DELETE", "/api/v1/system/admin/settings/*");
-        rbac.addSystemAdminRule("GET", "/api/v1/system/admin/runtime/queues");
-        rbac.addSystemAdminRule("GET", "/api/v1/system/admin/runtime/queues/*/tasks");
-        rbac.addSystemAdminRule("POST", "/api/v1/system/admin/runtime/queues/*/tasks/*/actions/*");
-        rbac.addSystemAdminRule("DELETE", "/api/v1/system/admin/runtime/queues/*/archived");
-        rbac.addSystemAdminRule("POST", "/api/v1/system/admin/tenants/apply-default-storage-quota");
+        rbac.addRule("GET", "/api/admin/v1/system/capabilities", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/system/info", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/system/parser-engines", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/system/parser-engines/check", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/system/docreader/reconnect", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/system/storage-engine", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/system/storage-engine/checks", TenantRole.ADMIN, false);
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/users/*/system-admin");
+        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/users/*/system-admin");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/users");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/users/*/password-resets");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/users");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/platform-api-keys");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/platform-api-keys");
+        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/platform-api-keys/*");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/settings");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/settings/*");
+        rbac.addSystemAdminRule("PUT", "/api/admin/v1/system/settings/*");
+        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/settings/*");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/runtime-queues");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/runtime-queues/*/tasks");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/runtime-queues/*/tasks/*/actions");
+        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/runtime-queues/*/tasks/archived");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/tenants/storage-quota-defaults");
     }
 
     private static void registerSessionsMessagesMemory(RoutePolicyInterceptor rbac) {
@@ -358,36 +360,35 @@ final class RbacRoutePolicies {
 // 基础设施配置三组：
         // 租户级基础设施，读 Viewer+、写与连通测试 Admin+（无 ownership 守卫）。
         // 静态段（types/test/*/credentials/*/default）先于 /x/* 通配登记（首个命中生效）。
-        rbac.addRule("GET", "/api/v1/web-search-providers/types", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/web-search-providers/test", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/web-search-providers", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/web-search-providers", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/web-search-providers/*/credentials", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/web-search-providers/*/credentials/*", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/web-search-providers/*/test", TenantRole.ADMIN, false);
-        rbac.addRule("PUT", "/api/v1/web-search-providers/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/web-search-providers/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/web-search-providers/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/web-search-providers/provider-types", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/web-search-providers/test", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/web-search-providers", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/web-search-providers", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/web-search-providers/*/credentials", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/web-search-providers/*/credentials/*", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/web-search-providers/*/test", TenantRole.ADMIN, false);
+        rbac.addRule("PUT", "/api/admin/v1/web-search-providers/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/web-search-providers/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/web-search-providers/*", TenantRole.VIEWER, false);
         // 运行时 provider 列表（兼容端点，Viewer+）；原始 group 注册 → API Key default-deny
-        rbac.addRule("GET", "/api/v1/web-search/providers", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/vector-stores/types", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/vector-stores/test", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/vector-stores", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/vector-stores", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/vector-stores/*/test", TenantRole.ADMIN, false);
-        rbac.addRule("PUT", "/api/v1/vector-stores/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/vector-stores/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/vector-stores/*", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/storage-backends/types", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/storage-backends/test", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/storage-backends", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/storage-backends", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/storage-backends/*/test", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/vector-stores/engine-types", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/vector-stores/test", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/vector-stores", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/vector-stores", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/vector-stores/*/test", TenantRole.ADMIN, false);
+        rbac.addRule("PUT", "/api/admin/v1/vector-stores/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/vector-stores/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/vector-stores/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/storage-backends/provider-types", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/storage-backends/test", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/storage-backends", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/storage-backends", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/storage-backends/*/test", TenantRole.ADMIN, false);
         // /default 是两段路径，必须先于 /storage-backends/* 登记（Ant 的 * 不跨 /）
-        rbac.addRule("PUT", "/api/v1/storage-backends/*/default", TenantRole.ADMIN, false);
-        rbac.addRule("PUT", "/api/v1/storage-backends/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/storage-backends/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/storage-backends/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/storage-backends/*/default", TenantRole.ADMIN, false);
+        rbac.addRule("PUT", "/api/admin/v1/storage-backends/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/storage-backends/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/storage-backends/*", TenantRole.VIEWER, false);
     }
 
     private static void registerTenantsAndKeys(RoutePolicyInterceptor rbac) {
@@ -482,25 +483,15 @@ final class RbacRoutePolicies {
         // ── initialization 两条（模型写只走 /models 主资源，Admin+） ──
         // GET=KBAccessRead（Viewer+）；PUT=OwnedKBOrAdmin + KBAccessWrite
         //（与 PUT /knowledge-bases/:id 同矩阵：CONTRIBUTOR 下限，所有权判定在控制器内）。
-        rbac.addRule("GET", "/api/v1/initialization/config/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/initialization/config/*", TenantRole.CONTRIBUTOR, false);
 
         // ── initialization 系统级 8 条（ollama 6 条已归 model） ──
         // "不绑某个 KB 的系统级检测/下载"：JWT 侧只读探测 Viewer+、变更 Admin+。
-        rbac.addRule("GET", "/api/v1/models/ollama/status", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/models/ollama/models", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/models/ollama/models/check", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/models/ollama/models/download", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/models/ollama/download/progress/*", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/models/ollama/download/tasks", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/initialization/remote/check", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/initialization/embedding/test", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/initialization/rerank/check", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/initialization/asr/check", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/initialization/multimodal/test", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/initialization/extract/text-relation", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/initialization/extract/fabri-tag", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/initialization/extract/fabri-text", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/models/ollama/status", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/models/ollama/models", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/models/ollama/models/checks", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/models/ollama/downloads", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/models/ollama/downloads/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/models/ollama/downloads", TenantRole.VIEWER, false);
     }
 
     private static void registerEmbedAndIm(RoutePolicyInterceptor rbac) {

@@ -186,7 +186,7 @@ class WebSearchProviderContractTest {
     }
 
     private String createProvider(String body) throws Exception {
-        MvcResult result = perform("POST", API + "/web-search-providers", owner, body);
+        MvcResult result = perform("POST", ADMIN + "/web-search-providers", owner, body);
         assertEquals(201, result.getResponse().getStatus(),
                 () -> "seed create failed: " + result.getResponse().getErrorMessage());
         com.fasterxml.jackson.databind.JsonNode node = new com.fasterxml.jackson.databind.ObjectMapper()
@@ -198,15 +198,15 @@ class WebSearchProviderContractTest {
 
     @Test
     void section1_types() throws Exception {
-        compareAndStatus("wsp-types.json", 200, "GET", API + "/web-search-providers/types", owner, null);
-        compareAndStatus("wsp-legacy-providers.json", 200, "GET", API + "/web-search/providers", owner, null);
+        compareAndStatus("wsp-types.json", 200, "GET", ADMIN + "/web-search-providers/provider-types", owner, null);
+        // 旧独立路由 /web-search/providers 已删除（并入列表端点，rebuild-03）
     }
 
     // ── 2) 创建：binding / service 校验（500）/ 角色门 ──────────────────
 
     @Test
     void section2_createFailures() throws Exception {
-        String base = API + "/web-search-providers";
+        String base = ADMIN + "/web-search-providers";
         compareAndStatus("wsp-create-empty.json", 400, "POST", base, owner, "");
         compareAndStatus("wsp-create-missing-all.json", 400, "POST", base, owner, "{}");
         compareAndStatus("wsp-create-bad-type.json", 500, "POST", base, owner,
@@ -229,7 +229,7 @@ class WebSearchProviderContractTest {
 
     @Test
     void section3_createOkAndList() throws Exception {
-        String base = API + "/web-search-providers";
+        String base = ADMIN + "/web-search-providers";
         createProvider(
                 "{\"name\":\"wsp-golden-ddg\",\"provider\":\"duckduckgo\",\"description\":\"d\","
                         + "\"parameters\":{\"baseUrl\":\"x\",\"extraConfig\":{\"k\":\"v\"}},\"isDefault\":false}");
@@ -252,7 +252,7 @@ class WebSearchProviderContractTest {
 
     @Test
     void section4_update() throws Exception {
-        String base = API + "/web-search-providers";
+        String base = ADMIN + "/web-search-providers";
         String ddg = createProvider(
                 "{\"name\":\"wsp-golden-ddg\",\"provider\":\"duckduckgo\",\"description\":\"d\","
                         + "\"parameters\":{\"baseUrl\":\"x\",\"extraConfig\":{\"k\":\"v\"}},\"isDefault\":false}");
@@ -273,7 +273,7 @@ class WebSearchProviderContractTest {
 
     @Test
     void section5_credentials() throws Exception {
-        String base = API + "/web-search-providers";
+        String base = ADMIN + "/web-search-providers";
         // 录制序：DDG 行先经 create(带 description/params) → PUT(engine_id 合并、created_at 清零)
         // → 才进入凭据流；本段必须按序串起这些前置变更
         String ddg = createProvider(
@@ -301,7 +301,7 @@ class WebSearchProviderContractTest {
 
     @Test
     void section6_testAndDelete() throws Exception {
-        String base = API + "/web-search-providers";
+        String base = ADMIN + "/web-search-providers";
         String ddg = createProvider("{\"name\":\"wsp-golden-ddg\",\"provider\":\"duckduckgo\"}");
 
         compareAndStatus("wsp-test-raw-unknown.json", 200, "POST", base + "/test", owner,
@@ -335,7 +335,7 @@ class WebSearchProviderContractTest {
         registry.register("stub-empty", params -> new StubProvider("stub-empty", null));
         registry.register("stub-fail", params -> new StubProvider("stub-fail", "explode"));
 
-        String base = API + "/web-search-providers";
+        String base = ADMIN + "/web-search-providers";
         MvcResult ok = perform("POST", base + "/test", owner, "{\"provider\":\"stub-ok\"}");
         assertEquals(200, ok.getResponse().getStatus());
         assertTrue(ok.getResponse().getContentAsString().contains("\"connected\":true"),

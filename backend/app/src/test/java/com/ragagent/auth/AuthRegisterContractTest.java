@@ -311,7 +311,7 @@ class AuthRegisterContractTest {
 
         String sysAdmin = "Bearer " + login(SYS_EMAIL, "Passw0rd!");
         MvcResult set = mockMvc.perform(json(
-                put("/api/v1/system/admin/settings/auth.registration_mode").header("Authorization", sysAdmin),
+                put("/api/admin/v1/system/settings/auth.registration_mode").header("Authorization", sysAdmin),
                 "{\"value\":\"invite_only\"}")).andReturn();
         assertEquals(200, set.getResponse().getStatus(), raw(set));
 
@@ -321,7 +321,7 @@ class AuthRegisterContractTest {
         assertGolden(get("/api/admin/v1/auth/config"), 200, "reg-config-invite-only.json");
 
         MvcResult restore = mockMvc.perform(delete(
-                "/api/v1/system/admin/settings/auth.registration_mode")
+                "/api/admin/v1/system/settings/auth.registration_mode")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, restore.getResponse().getStatus(), raw(restore));
         assertGolden(get("/api/admin/v1/auth/config"), 200, "reg-config-restored.json");

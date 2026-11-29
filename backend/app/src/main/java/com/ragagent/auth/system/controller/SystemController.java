@@ -49,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/system")
+@RequestMapping("/api/admin/v1/system")
 @Tag(name = "System")
 public class SystemController {
 

@@ -25,8 +25,8 @@ class APIKeyRouteAuthorizerTest {
 
     @Test
     void normalizeRoutePath() {
-        assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/v1//models")).isEqualTo("/api/v1/models");
-        assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/v1/models/")).isEqualTo("/api/v1/models");
+        assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/open/v1//models")).isEqualTo("/api/open/v1/models");
+        assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/admin/v1/models/")).isEqualTo("/api/admin/v1/models");
         assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/")).isEqualTo("/");
         assertThat(APIKeyRouteAuthorizer.normalizeRoutePath("/api/v1/agents")).isEqualTo("/api/v1/agents");
         // Java 侧补的 null 归一：null 与空串同归一为空
@@ -37,10 +37,10 @@ class APIKeyRouteAuthorizerTest {
     @Test
     void registerAndLookupAreNormalized() {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
-        a.register("get", "/api/v1//models/", APIKeyRoutePolicy.any());
-        assertThat(a.isDeclared("GET", "/api/v1/models")).isTrue();
-        assertThat(a.isDeclared("GET", "/api/v1/models/")).isTrue();
-        assertThat(a.isDeclared("POST", "/api/v1/models")).isFalse();
+        a.register("get", "/api/open/v1//models/", APIKeyRoutePolicy.any());
+        assertThat(a.isDeclared("GET", "/api/open/v1/models")).isTrue();
+        assertThat(a.isDeclared("GET", "/api/open/v1/models/")).isTrue();
+        assertThat(a.isDeclared("POST", "/api/open/v1/models")).isFalse();
     }
 
     // ── gin → Spring 模板转换 ──
@@ -53,11 +53,11 @@ class APIKeyRouteAuthorizerTest {
         assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath(
                 "/api/v1/knowledgebase/:kb_id/wiki/pages/*slug"))
                 .isEqualTo("/api/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}");
-        assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath("/api/v1/models"))
-                .isEqualTo("/api/v1/models");
+        assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath("/api/admin/v1/models"))
+                .isEqualTo("/api/admin/v1/models");
         // 幂等：已经是 Spring 形态的不再改写
-        assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath("/api/v1/models/{id}"))
-                .isEqualTo("/api/v1/models/{id}");
+        assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath("/api/admin/v1/models/{id}"))
+                .isEqualTo("/api/admin/v1/models/{id}");
     }
 
     @Test
@@ -75,28 +75,28 @@ class APIKeyRouteAuthorizerTest {
     @Test
     void authorizeChain() {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
-        a.register("GET", "/api/v1/system/capabilities", APIKeyRoutePolicy.any());
-        a.register("GET", "/api/v1/models",
+        a.register("GET", "/api/admin/v1/system/capabilities", APIKeyRoutePolicy.any());
+        a.register("GET", "/api/open/v1/models",
                 APIKeyRoutePolicy.manageModels(APIKeyRoutePolicy.fullAccess()));
-        a.register("GET", "/api/v1/system/admin/info",
+        a.register("GET", "/api/admin/v1/system/info",
                 APIKeyRoutePolicy.platform(APIKeyCapability.SYSTEM_RUNTIME_READ));
 
         // 未声明 → 拒绝
         assertThat(a.authorize(TenantAPIKeyScope.empty(), "GET", "/api/v1/nope")).isFalse();
         // 声明了空策略 → 任何有效 Key 放行（含 scoped）
-        assertThat(a.authorize(TenantAPIKeyScope.empty(), "GET", "/api/v1/system/capabilities")).isTrue();
+        assertThat(a.authorize(TenantAPIKeyScope.empty(), "GET", "/api/admin/v1/system/capabilities")).isTrue();
         // RequireFullAccess + 能力清单：scoped 与 full 都放行，无能力者拒绝
         assertThat(a.authorize(new TenantAPIKeyScope(0L, "tenant", true, null, null),
-                "GET", "/api/v1/models")).isTrue();
+                "GET", "/api/open/v1/models")).isTrue();
         assertThat(a.authorize(new TenantAPIKeyScope(0L, "tenant", false, null,
-                List.of(APIKeyCapability.MANAGE_MODELS)), "GET", "/api/v1/models")).isTrue();
+                List.of(APIKeyCapability.MANAGE_MODELS)), "GET", "/api/open/v1/models")).isTrue();
         assertThat(a.authorize(new TenantAPIKeyScope(0L, "tenant", false, null,
-                List.of(APIKeyCapability.RETRIEVE)), "GET", "/api/v1/models")).isFalse();
+                List.of(APIKeyCapability.RETRIEVE)), "GET", "/api/open/v1/models")).isFalse();
         // 平台专用：租户 Key（哪怕 full）拒绝；平台 Key 带能力放行
         assertThat(a.authorize(new TenantAPIKeyScope(0L, "tenant", true, null, null),
-                "GET", "/api/v1/system/admin/info")).isFalse();
+                "GET", "/api/admin/v1/system/info")).isFalse();
         assertThat(a.authorize(new TenantAPIKeyScope(0L, "platform", false, null,
-                List.of(APIKeyCapability.SYSTEM_RUNTIME_READ)), "GET", "/api/v1/system/admin/info")).isTrue();
+                List.of(APIKeyCapability.SYSTEM_RUNTIME_READ)), "GET", "/api/admin/v1/system/info")).isTrue();
     }
 
     @Test
@@ -131,14 +131,14 @@ class APIKeyRouteAuthorizerTest {
     void modelRoutesDeclareManageModelsCapability() {
         APIKeyRouteAuthorizer a = catalog();
         for (String[] methodPath : List.of(
-                new String[]{"GET", "/api/v1/models"},
-                new String[]{"POST", "/api/v1/models"},
-                new String[]{"GET", "/api/v1/models/{id}"},
-                new String[]{"PUT", "/api/v1/models/{id}"},
-                new String[]{"DELETE", "/api/v1/models/{id}"},
-                new String[]{"GET", "/api/v1/models/providers"},
-                new String[]{"PUT", "/api/v1/models/{id}/credentials"},
-                new String[]{"DELETE", "/api/v1/models/{id}/credentials/{field}"})) {
+                new String[]{"GET", "/api/open/v1/models"},
+                new String[]{"POST", "/api/open/v1/models"},
+                new String[]{"GET", "/api/open/v1/models/{id}"},
+                new String[]{"PUT", "/api/open/v1/models/{id}"},
+                new String[]{"DELETE", "/api/open/v1/models/{id}"},
+                new String[]{"GET", "/api/open/v1/models/providers"},
+                new String[]{"PUT", "/api/open/v1/models/{id}/credentials"},
+                new String[]{"DELETE", "/api/open/v1/models/{id}/credentials/{field}"})) {
             APIKeyRoutePolicy p = policy(a, methodPath[0], methodPath[1]);
             assertThat(p.requireFullAccess()).isTrue();
             assertThat(p.hasCapability(APIKeyCapability.MANAGE_MODELS)).isTrue();
@@ -351,7 +351,7 @@ class APIKeyRouteAuthorizerTest {
         APIKeyRouteAuthorizer a = catalog();
         assertThat(a.registeredRoutes()).containsKey("GET");
         assertThat(a.registeredRoutes().get("GET"))
-                .contains("/api/v1/models", "/api/open/v1/auth/me", "/api/open/v1/tenants");
+                .contains("/api/open/v1/models", "/api/open/v1/auth/me", "/api/open/v1/tenants");
         assertThat(a.declaredNodes()).contains("PUT /api/v1/knowledge-bases/{id}");
     }
 }

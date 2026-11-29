@@ -63,7 +63,7 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/models")
+@RequestMapping({"/api/admin/v1/models", "/api/open/v1/models"})
 @Tag(name = "Model")
 public class ModelDebugController {
 

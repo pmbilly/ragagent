@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/storage")
+@RequestMapping("/api/admin/v1/system/storage-engine")
 @Tag(name = "Storage")
 public class StorageEngineController {
 
@@ -38,12 +38,12 @@ public class StorageEngineController {
         this.storageProbe = storageProbe;
     }
 
-    @GetMapping("/engine-status")
+    @GetMapping
     public ResponseEntity<StorageEngineStatusRespVo> storageEngineStatus() {
         return ResponseEntity.ok(StorageEngineAssembler.toStatusVo(storageProbe.status(currentTenantId())));
     }
 
-    @PostMapping("/engine-check")
+    @PostMapping("/checks")
     public ResponseEntity<StorageCheckRespVo> storageEngineCheck(
             @NonNullBody @RequestBody @Valid StorageEngineCheckRequest request) {
         String provider = request.getProvider();

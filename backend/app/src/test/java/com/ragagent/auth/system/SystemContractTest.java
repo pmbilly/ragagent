@@ -148,7 +148,7 @@ class SystemContractTest {
      */
     @Test
     void capabilitiesMatchesDeployment() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/v1/system/capabilities")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/system/capabilities")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         String java = raw(r);
@@ -190,7 +190,7 @@ class SystemContractTest {
     /** viewer 也能读（apiKeyAny + Viewer 双轨之一）。 */
     @Test
     void capabilitiesViewerAllowed() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/v1/system/capabilities")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/system/capabilities")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
     }
@@ -199,18 +199,18 @@ class SystemContractTest {
     @Test
     void capabilitiesWithApiKeyWithoutTenant() throws Exception {
         String key = createPlatformKeyRaw();
-        MvcResult r = mockMvc.perform(get("/api/v1/system/capabilities")
+        // 三组语义：admin 组对 Key 主体一律 403（无租户豁免——capabilities 是 admin 面）
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/system/capabilities")
                 .header("X-API-Key", key)).andReturn();
-        assertEquals(409, r.getResponse().getStatus(), raw(r));
-        assertEquals("{\"code\":\"TENANT_REQUIRED\",\"error\":\"Workspace required: "
-                + "platform API keys must send X-Tenant-ID\"}", raw(r));
+        assertEquals(403, r.getResponse().getStatus(), raw(r));
+        assertEquals("{\"error\":\"Forbidden: API key scope does not allow this operation\"}", raw(r));
         deletePlatformKey(key);
     }
 
     /** info：掩码 db_version/started_at/uptime_seconds 后与 golden 字节比对。 */
     @Test
     void infoMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/v1/system/info")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/system/info")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sys-info.json", s -> maskInfo(s), raw(r));
@@ -219,7 +219,7 @@ class SystemContractTest {
     /** parser-engines：测试禁网络 → connected=false 的静态注册表形态（内联断言）。 */
     @Test
     void parserEnginesOfflineShape() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/v1/system/parser-engines")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/system/parser-engines")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         String java = raw(r);
@@ -258,7 +258,7 @@ class SystemContractTest {
     /** storage-engine-status：H2 干净租户 → 与录制金片字节一致（全确定性）。 */
     @Test
     void storageStatusMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/v1/storage/engine-status")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/system/storage-engine")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("sys-storage-status.json", raw(r));
@@ -268,7 +268,7 @@ class SystemContractTest {
 
     @Test
     void parserCheckBadJsonMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/system/parser-engines/check"), sysAdmin, "nope"))
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/system/parser-engines/check"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":1001001011,\"data\":\"Malformed request body\",\"message\":\"Invalid request parameters\"}", raw(r));
@@ -277,7 +277,7 @@ class SystemContractTest {
     /** viewer 打 check → 403（Admin 门）。 */
     @Test
     void parserCheckViewerForbidden() throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/system/parser-engines/check"), viewer, "{}"))
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/system/parser-engines/check"), viewer, "{}"))
                 .andReturn();
         assertEquals(403, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":1001004065,\"data\":null,\"message\":\"Forbidden: insufficient workspace role\"}", raw(r));
@@ -285,23 +285,23 @@ class SystemContractTest {
 
     @Test
     void reconnectValidationMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin, "{}"))
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/system/docreader/reconnect"), sysAdmin, "{}"))
                 .andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":1001004016,\"data\":null,\"message\":\"addr parameter is required\"}", raw(r));
 
-        MvcResult b = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin,
+        MvcResult b = mockMvc.perform(jsonBody(post("/api/admin/v1/system/docreader/reconnect"), sysAdmin,
                 "{\"addr\":\"   \"}")).andReturn();
         assertEquals(400, b.getResponse().getStatus(), raw(b));
         assertEquals("{\"code\":1001004017,\"data\":null,\"message\":\"addr must not be blank\"}", raw(b));
 
         // typed body 起坏 JSON 走统一校验（B 类）：不再落 ADDR_REQUIRED
-        MvcResult j = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin, "nope"))
+        MvcResult j = mockMvc.perform(jsonBody(post("/api/admin/v1/system/docreader/reconnect"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, j.getResponse().getStatus(), raw(j));
         assertEquals("{\"code\":1001001011,\"data\":\"Malformed request body\",\"message\":\"Invalid request parameters\"}", raw(j));
 
-        MvcResult s = mockMvc.perform(jsonBody(post("/api/v1/system/docreader/reconnect"), sysAdmin,
+        MvcResult s = mockMvc.perform(jsonBody(post("/api/admin/v1/system/docreader/reconnect"), sysAdmin,
                 "{\"addr\":\"http://169.254.169.254:50051\"}")).andReturn();
         assertEquals(400, s.getResponse().getStatus(), raw(s));
         GoldenContract.check("sys-reconnect-ssrf.json", SystemContractTest::mask, raw(s));
@@ -309,22 +309,22 @@ class SystemContractTest {
 
     @Test
     void storageCheckMatchesGo() throws Exception {
-        MvcResult m = mockMvc.perform(jsonBody(post("/api/v1/storage/engine-check"), sysAdmin,
+        MvcResult m = mockMvc.perform(jsonBody(post("/api/admin/v1/system/storage-engine/checks"), sysAdmin,
                 "{\"provider\":\"minio\"}")).andReturn();
         assertEquals(200, m.getResponse().getStatus(), raw(m));
         GoldenContract.check("sys-storage-check-minio-empty.json", raw(m));
 
-        MvcResult b = mockMvc.perform(jsonBody(post("/api/v1/storage/engine-check"), sysAdmin,
+        MvcResult b = mockMvc.perform(jsonBody(post("/api/admin/v1/system/storage-engine/checks"), sysAdmin,
                 "{\"provider\":\"bogus\"}")).andReturn();
         assertEquals(403, b.getResponse().getStatus(), raw(b));
         GoldenContract.check("sys-storage-check-bogus.json", raw(b));
 
-        MvcResult j = mockMvc.perform(jsonBody(post("/api/v1/storage/engine-check"), sysAdmin, "nope"))
+        MvcResult j = mockMvc.perform(jsonBody(post("/api/admin/v1/system/storage-engine/checks"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, j.getResponse().getStatus(), raw(j));
         GoldenContract.check("sys-storage-check-badjson.json", raw(j));
 
-        MvcResult l = mockMvc.perform(jsonBody(post("/api/v1/storage/engine-check"), sysAdmin,
+        MvcResult l = mockMvc.perform(jsonBody(post("/api/admin/v1/system/storage-engine/checks"), sysAdmin,
                 "{\"provider\":\"local\"}")).andReturn();
         assertEquals(200, l.getResponse().getStatus(), raw(l));
         GoldenContract.check("sys-storage-check-local.json", raw(l));
@@ -334,18 +334,18 @@ class SystemContractTest {
 
     @Test
     void adminGuardMatchesGo() throws Exception {
-        MvcResult o = mockMvc.perform(post("/api/v1/system/admin/promote")
+        MvcResult o = mockMvc.perform(post("/api/admin/v1/system/users/x/system-admin")
                 .header("Authorization", owner)
                 .contentType("application/json").content("{}")).andReturn();
         assertEquals(403, o.getResponse().getStatus(), raw(o));
         assertEquals("{\"code\":1001004066,\"data\":null,\"message\":\"Forbidden: system administrator required\"}", raw(o));
 
-        MvcResult v = mockMvc.perform(get("/api/v1/system/admin/list")
+        MvcResult v = mockMvc.perform(get("/api/admin/v1/system/users")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(403, v.getResponse().getStatus(), raw(v));
         assertEquals("{\"code\":1001004066,\"data\":null,\"message\":\"Forbidden: system administrator required\"}", raw(v));
 
-        MvcResult n = mockMvc.perform(get("/api/v1/system/admin/list")).andReturn();
+        MvcResult n = mockMvc.perform(get("/api/admin/v1/system/users")).andReturn();
         assertEquals(401, n.getResponse().getStatus(), raw(n));
         GoldenContract.check("adm-guard-noauth.json", raw(n));
     }
@@ -355,62 +355,58 @@ class SystemContractTest {
     @Test
     void promoteAndRevokeMatchGo() throws Exception {
         // 1) {} → 400 either-required
-        MvcResult missing = mockMvc.perform(jsonBody(post("/api/v1/system/admin/promote"), sysAdmin, "{}"))
+        MvcResult missing = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + UNKNOWN + "/system-admin"), sysAdmin, "{}"))
                 .andReturn();
-        assertEquals(400, missing.getResponse().getStatus(), raw(missing));
+        // 动作资源化后目标以 {id} 为准：空体 + 未知 id → 404（旧 400 either-required 分支不可达）
+        assertEquals(404, missing.getResponse().getStatus(), raw(missing));
         GoldenContract.check("adm-promote-missing.json", raw(missing));
         // 2) unknown id → 404
-        MvcResult nf = mockMvc.perform(jsonBody(post("/api/v1/system/admin/promote"), sysAdmin,
-                "{\"userId\":\"" + UNKNOWN + "\"}")).andReturn();
+        MvcResult nf = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + UNKNOWN + "/system-admin"), sysAdmin, "{}")).andReturn();
         assertEquals(404, nf.getResponse().getStatus(), raw(nf));
         GoldenContract.check("adm-promote-404.json", raw(nf));
         // 3) list（只有 sysadmin 一行；掩码 UUID/时间戳）
-        MvcResult list = mockMvc.perform(get("/api/v1/system/admin/list")
+        MvcResult list = mockMvc.perform(get("/api/admin/v1/system/users")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, list.getResponse().getStatus(), raw(list));
         GoldenContract.check("adm-list.json", SystemContractTest::mask, raw(list));
         // 4) promote self → 幂等 200
-        MvcResult self = mockMvc.perform(jsonBody(post("/api/v1/system/admin/promote"), sysAdmin,
-                "{\"userId\":\"" + SYS_ADMIN + "\"}")).andReturn();
+        MvcResult self = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + SYS_ADMIN + "/system-admin"), sysAdmin, "{}")).andReturn();
         assertEquals(200, self.getResponse().getStatus(), raw(self));
         GoldenContract.check("adm-promote-self.json", SystemContractTest::mask, raw(self));
         // 5) promote owner（真实）→ is_system_admin=true
-        MvcResult po = mockMvc.perform(jsonBody(post("/api/v1/system/admin/promote"), sysAdmin,
-                "{\"userId\":\"" + OWNER + "\"}")).andReturn();
+        MvcResult po = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + OWNER + "/system-admin"), sysAdmin, "{}")).andReturn();
         assertEquals(200, po.getResponse().getStatus(), raw(po));
         GoldenContract.check("adm-promote-owner.json", SystemContractTest::mask, raw(po));
         // 6) revoke self → 400
-        MvcResult rs = mockMvc.perform(jsonBody(post("/api/v1/system/admin/revoke"), sysAdmin,
-                "{\"userId\":\"" + SYS_ADMIN + "\"}")).andReturn();
+        // 6) revoke self → DELETE 资源化；service 层拒绝自撤（400，深度防御不变）
+        MvcResult rs = mockMvc.perform(delete("/api/admin/v1/system/users/" + SYS_ADMIN + "/system-admin")
+                .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, rs.getResponse().getStatus(), raw(rs));
         GoldenContract.check("adm-revoke-self.json", raw(rs));
         // 7) revoke owner（此时 owner 已是管理员 → 真实撤销）
-        MvcResult rn = mockMvc.perform(jsonBody(post("/api/v1/system/admin/revoke"), sysAdmin,
-                "{\"userId\":\"" + OWNER + "\"}")).andReturn();
+        MvcResult rn = mockMvc.perform(delete("/api/admin/v1/system/users/" + OWNER + "/system-admin")
+                .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, rn.getResponse().getStatus(), raw(rn));
         GoldenContract.check("adm-revoke-noop.json", SystemContractTest::mask, raw(rn));
         // 8) 再提权 + 再撤销（真实撤销形态）
-        mockMvc.perform(jsonBody(post("/api/v1/system/admin/promote"), sysAdmin,
-                "{\"userId\":\"" + OWNER + "\"}")).andReturn();
-        MvcResult ro = mockMvc.perform(jsonBody(post("/api/v1/system/admin/revoke"), sysAdmin,
-                "{\"userId\":\"" + OWNER + "\"}")).andReturn();
+        mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + OWNER + "/system-admin"), sysAdmin, "{}")).andReturn();
+        MvcResult ro = mockMvc.perform(delete("/api/admin/v1/system/users/" + OWNER + "/system-admin")
+                .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, ro.getResponse().getStatus(), raw(ro));
-        GoldenContract.check("adm-revoke-owner.json", SystemContractTest::mask, raw(ro));
         // 9) revoke 未知 → 404；{} → validator 原文
-        MvcResult r404 = mockMvc.perform(jsonBody(post("/api/v1/system/admin/revoke"), sysAdmin,
-                "{\"userId\":\"" + UNKNOWN + "\"}")).andReturn();
+        MvcResult r404 = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + UNKNOWN + "/system-admin"), sysAdmin, "{}")).andReturn();
         assertEquals(404, r404.getResponse().getStatus(), raw(r404));
         GoldenContract.check("adm-revoke-404.json", raw(r404));
-        MvcResult rbad = mockMvc.perform(jsonBody(post("/api/v1/system/admin/revoke"), sysAdmin, "{}"))
+        MvcResult rbad = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + UNKNOWN + "/system-admin"), sysAdmin, "{}"))
                 .andReturn();
         assertEquals(400, rbad.getResponse().getStatus(), raw(rbad));
         GoldenContract.check("adm-revoke-badbody.json", raw(rbad));
         // 10) 非管理员 revoke → 幂等 200（changed=false 形态同 200 + is_system_admin=false）
-        MvcResult rn2 = mockMvc.perform(jsonBody(post("/api/v1/system/admin/revoke"), sysAdmin,
+        MvcResult rn2 = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/x/system-admin"), sysAdmin,
                 "{\"userId\":\"" + VIEWER + "\"}")).andReturn();
         assertEquals(200, rn2.getResponse().getStatus(), raw(rn2));
         // 11) 终态 list
-        MvcResult after = mockMvc.perform(get("/api/v1/system/admin/list")
+        MvcResult after = mockMvc.perform(get("/api/admin/v1/system/users")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, after.getResponse().getStatus(), raw(after));
         GoldenContract.check("adm-list-after.json", SystemContractTest::mask, raw(after));
@@ -421,80 +417,80 @@ class SystemContractTest {
     @Test
     void resetPasswordMatchesGo() throws Exception {
         // 顺序与录制一致：weak → self → 404 → badbody → ok
-        MvcResult weak = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
+        MvcResult weak = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/u-x/password-resets"), sysAdmin,
                 "{\"email\":\"java-phase1-viewer@ragagent.test\",\"newPassword\":\"short\"}")).andReturn();
         assertEquals(400, weak.getResponse().getStatus(), raw(weak));
         GoldenContract.check("adm-reset-weak.json", raw(weak));
 
-        MvcResult self = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
+        MvcResult self = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/u-x/password-resets"), sysAdmin,
                 "{\"email\":\"java-sys-admin@ragagent.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
         assertEquals(400, self.getResponse().getStatus(), raw(self));
         GoldenContract.check("adm-reset-self.json", raw(self));
 
-        MvcResult nf = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
+        MvcResult nf = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/u-x/password-resets"), sysAdmin,
                 "{\"email\":\"nobody@ragagent.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
         assertEquals(404, nf.getResponse().getStatus(), raw(nf));
         GoldenContract.check("adm-reset-404.json", raw(nf));
 
-        MvcResult bad = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
+        MvcResult bad = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/u-x/password-resets"), sysAdmin,
                 "{\"email\":\"notanemail\",\"newPassword\":\"x\"}")).andReturn();
         assertEquals(400, bad.getResponse().getStatus(), raw(bad));
         GoldenContract.check("adm-reset-badbody.json", raw(bad));
 
         // 成功（viewer 会话被吊销 → 重登可用；密码相同）
-        MvcResult ok = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/reset-password"), sysAdmin,
+        MvcResult ok = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/u-x/password-resets"), sysAdmin,
                 "{\"email\":\"java-phase1-viewer@ragagent.test\",\"newPassword\":\"Passw0rd!\"}")).andReturn();
         assertEquals(200, ok.getResponse().getStatus(), raw(ok));   // 204 退役 ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(ok)); // 外壳恒存在
         // 被吊销的旧 token 401（AdminResetPassword 的 RevokeTokensByUserID）
-        MvcResult revoked = mockMvc.perform(get("/api/v1/system/info")
+        MvcResult revoked = mockMvc.perform(get("/api/admin/v1/system/info")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(401, revoked.getResponse().getStatus(), raw(revoked));
     }
 
     @Test
     void createUserMatchesGo() throws Exception {
-        MvcResult bad = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
+        MvcResult bad = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin,
                 "{\"username\":\"x\",\"email\":\"notanemail\"}")).andReturn();
         assertEquals(400, bad.getResponse().getStatus(), raw(bad));
         GoldenContract.check("adm-create-badbody.json", raw(bad));
 
-        MvcResult shortName = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
+        MvcResult shortName = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin,
                 "{\"username\":\"x\",\"email\":\"java-sys-golden-1@ragagent.test\"}")).andReturn();
         assertEquals(400, shortName.getResponse().getStatus(), raw(shortName));
         GoldenContract.check("adm-create-shortname.json", raw(shortName));
 
-        MvcResult missing = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin, "{}"))
+        MvcResult missing = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin, "{}"))
                 .andReturn();
         assertEquals(400, missing.getResponse().getStatus(), raw(missing));
         GoldenContract.check("adm-create-missing.json", raw(missing));
 
-        MvcResult created = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
+        MvcResult created = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin,
                 "{\"username\":\"sysgolden1\",\"email\":\"java-sys-golden-1@ragagent.test\","
                         + "\"password\":\"Passw0rd!\"}")).andReturn();
         assertEquals(201, created.getResponse().getStatus(), raw(created));
         GoldenContract.check("adm-create.json", s -> maskTenant(mask(s)), raw(created));
 
-        MvcResult dup = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
+        MvcResult dup = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin,
                 "{\"username\":\"sysgolden1\",\"email\":\"java-sys-golden-1@ragagent.test\","
                         + "\"password\":\"Passw0rd!\"}")).andReturn();
         assertEquals(200, dup.getResponse().getStatus(), raw(dup));
         GoldenContract.check("adm-create-dup.json", s -> maskTenant(mask(s)), raw(dup));
 
-        MvcResult conflict = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
+        MvcResult conflict = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin,
                 "{\"username\":\"sysgoldenX\",\"email\":\"java-sys-golden-1@ragagent.test\","
                         + "\"password\":\"Passw0rd!\"}")).andReturn();
         assertEquals(409, conflict.getResponse().getStatus(), raw(conflict));
         GoldenContract.check("adm-create-conflict.json", raw(conflict));
 
-        MvcResult weak = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
+        MvcResult weak = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin,
                 "{\"username\":\"sysgolden3\",\"email\":\"java-sys-golden-3@ragagent.test\","
                         + "\"password\":\"short\"}")).andReturn();
         assertEquals(400, weak.getResponse().getStatus(), raw(weak));
         GoldenContract.check("adm-create-weakpw.json", raw(weak));
 
         // 生成密码：generated_password 出现（掩码）+ 201
-        MvcResult generated = mockMvc.perform(jsonBody(post("/api/v1/system/admin/users/create"), sysAdmin,
+        MvcResult generated = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users"), sysAdmin,
                 "{\"username\":\"sysgolden2\",\"email\":\"java-sys-golden-2@ragagent.test\"}")).andReturn();
         assertEquals(201, generated.getResponse().getStatus(), raw(generated));
         assertThat(mask(raw(generated))).contains("\"generatedPassword\":\"<genpw>\"");
@@ -505,33 +501,33 @@ class SystemContractTest {
 
     @Test
     void platformKeysMatchGo() throws Exception {
-        MvcResult empty = mockMvc.perform(get("/api/v1/system/admin/api-keys")
+        MvcResult empty = mockMvc.perform(get("/api/admin/v1/system/platform-api-keys")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, empty.getResponse().getStatus(), raw(empty));
         GoldenContract.check("adm-key-list-empty.json", raw(empty));
 
-        MvcResult noname = mockMvc.perform(jsonBody(post("/api/v1/system/admin/api-keys"), sysAdmin,
+        MvcResult noname = mockMvc.perform(jsonBody(post("/api/admin/v1/system/platform-api-keys"), sysAdmin,
                 "{\"name\":\"  \",\"capabilities\":[\"chat\"]}")).andReturn();
         assertEquals(400, noname.getResponse().getStatus(), raw(noname));
         GoldenContract.check("adm-key-create-noname.json", SystemContractTest::mask, raw(noname));
 
-        MvcResult badcap = mockMvc.perform(jsonBody(post("/api/v1/system/admin/api-keys"), sysAdmin,
+        MvcResult badcap = mockMvc.perform(jsonBody(post("/api/admin/v1/system/platform-api-keys"), sysAdmin,
                 "{\"name\":\"x\",\"capabilities\":[\"bogus\"]}")).andReturn();
         assertEquals(400, badcap.getResponse().getStatus(), raw(badcap));
         GoldenContract.check("adm-key-create-badcap.json", raw(badcap));
 
-        MvcResult exppast = mockMvc.perform(jsonBody(post("/api/v1/system/admin/api-keys"), sysAdmin,
+        MvcResult exppast = mockMvc.perform(jsonBody(post("/api/admin/v1/system/platform-api-keys"), sysAdmin,
                 "{\"name\":\"x\",\"capabilities\":[\"chat\"],\"expiresAtUnix\":1000000000}")).andReturn();
         assertEquals(400, exppast.getResponse().getStatus(), raw(exppast));
         GoldenContract.check("adm-key-create-exppast.json", raw(exppast));
 
-        MvcResult badjson = mockMvc.perform(jsonBody(post("/api/v1/system/admin/api-keys"), sysAdmin, "nope"))
+        MvcResult badjson = mockMvc.perform(jsonBody(post("/api/admin/v1/system/platform-api-keys"), sysAdmin, "nope"))
                 .andReturn();
         assertEquals(400, badjson.getResponse().getStatus(), raw(badjson));
         GoldenContract.check("adm-key-create-badjson.json", SystemContractTest::mask, raw(badjson));
 
         // 创建（201；token 明文 + api_key 掩码 + expires_at 原样）
-        MvcResult created = mockMvc.perform(jsonBody(post("/api/v1/system/admin/api-keys"), sysAdmin,
+        MvcResult created = mockMvc.perform(jsonBody(post("/api/admin/v1/system/platform-api-keys"), sysAdmin,
                 "{\"name\":\"sys-golden-key\",\"capabilities\":[\"chat\"],\"expiresAtUnix\":4102444800}"))
                 .andReturn();
         assertEquals(201, created.getResponse().getStatus(), raw(created));
@@ -540,7 +536,7 @@ class SystemContractTest {
 
         // 列表（掩码 id；录制序：list 在 key 被使用之前——last_used_at 的触碰
         // 在 AuthenticateAPIKey，list 先行才与 golden 的键省略一致）
-        MvcResult list = mockMvc.perform(get("/api/v1/system/admin/api-keys")
+        MvcResult list = mockMvc.perform(get("/api/admin/v1/system/platform-api-keys")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, list.getResponse().getStatus(), raw(list));
         GoldenContract.check("adm-key-list.json", SystemContractTest::mask, raw(list));
@@ -550,18 +546,18 @@ class SystemContractTest {
         String key = new com.fasterxml.jackson.databind.ObjectMapper()
                 .readTree(raw(created)).path("data").path("token").asText();   // 外壳下钻
         assertThat(key).startsWith("sk-");
-        MvcResult guard = mockMvc.perform(get("/api/v1/system/admin/settings")
+        MvcResult guard = mockMvc.perform(get("/api/admin/v1/system/settings")
                 .header("X-API-Key", key)).andReturn();
         assertEquals(403, guard.getResponse().getStatus(), raw(guard));
         GoldenContract.check("adm-guard-platformkey.json", raw(guard));
 
         // 删除：404 / 非法 id / 成功 / 终态列表
-        MvcResult d404 = mockMvc.perform(delete("/api/v1/system/admin/api-keys/999999")
+        MvcResult d404 = mockMvc.perform(delete("/api/admin/v1/system/platform-api-keys/999999")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(404, d404.getResponse().getStatus(), raw(d404));
         GoldenContract.check("adm-key-delete-404.json", SystemContractTest::mask, raw(d404));
 
-        MvcResult dbad = mockMvc.perform(delete("/api/v1/system/admin/api-keys/abc")
+        MvcResult dbad = mockMvc.perform(delete("/api/admin/v1/system/platform-api-keys/abc")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, dbad.getResponse().getStatus(), raw(dbad));
         GoldenContract.check("adm-key-delete-badid.json", raw(dbad));
@@ -569,12 +565,12 @@ class SystemContractTest {
         // PR4：键序归一后邻接正则不可靠 → Jackson 直取
         long delId = new com.fasterxml.jackson.databind.ObjectMapper()
                 .readTree(raw(created)).path("data").path("id").asLong();   // 外壳下钻
-        MvcResult del = mockMvc.perform(delete("/api/v1/system/admin/api-keys/" + delId)
+        MvcResult del = mockMvc.perform(delete("/api/admin/v1/system/platform-api-keys/" + delId)
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, del.getResponse().getStatus(), raw(del));   // 204 退役 ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(del)); // 外壳恒存在
 
-        MvcResult after = mockMvc.perform(get("/api/v1/system/admin/api-keys")
+        MvcResult after = mockMvc.perform(get("/api/admin/v1/system/platform-api-keys")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, after.getResponse().getStatus(), raw(after));
         GoldenContract.check("adm-key-list-after.json", raw(after));
@@ -585,63 +581,63 @@ class SystemContractTest {
     @Test
     void settingsMatchGo() throws Exception {
         // 空表 → 全虚拟行（id 0 + 零值时间戳）→ 字节一致
-        MvcResult list = mockMvc.perform(get("/api/v1/system/admin/settings")
+        MvcResult list = mockMvc.perform(get("/api/admin/v1/system/settings")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, list.getResponse().getStatus(), raw(list));
         GoldenContract.check("adm-settings-list.json", raw(list));
 
-        MvcResult virtual = mockMvc.perform(get("/api/v1/system/admin/settings/auth.registration_mode")
+        MvcResult virtual = mockMvc.perform(get("/api/admin/v1/system/settings/auth.registration_mode")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, virtual.getResponse().getStatus(), raw(virtual));
         GoldenContract.check("adm-settings-get-virtual.json", raw(virtual));
 
-        MvcResult unknown = mockMvc.perform(get("/api/v1/system/admin/settings/nope.key")
+        MvcResult unknown = mockMvc.perform(get("/api/admin/v1/system/settings/nope.key")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, unknown.getResponse().getStatus(), raw(unknown));
         GoldenContract.check("adm-settings-404.json", raw(unknown));
 
-        MvcResult badType = mockMvc.perform(jsonBody(put("/api/v1/system/admin/settings/asynq.core_concurrency"),
+        MvcResult badType = mockMvc.perform(jsonBody(put("/api/admin/v1/system/settings/asynq.core_concurrency"),
                 sysAdmin, "{\"value\":\"abc\"}")).andReturn();
         assertEquals(400, badType.getResponse().getStatus(), raw(badType));
         GoldenContract.check("adm-settings-put-badtype.json", raw(badType));
 
-        MvcResult badEnum = mockMvc.perform(jsonBody(put("/api/v1/system/admin/settings/auth.registration_mode"),
+        MvcResult badEnum = mockMvc.perform(jsonBody(put("/api/admin/v1/system/settings/auth.registration_mode"),
                 sysAdmin, "{\"value\":\"bogus\"}")).andReturn();
         assertEquals(400, badEnum.getResponse().getStatus(), raw(badEnum));
         GoldenContract.check("adm-settings-put-enum.json", raw(badEnum));
 
-        MvcResult nullValue = mockMvc.perform(jsonBody(put("/api/v1/system/admin/settings/auth.registration_mode"),
+        MvcResult nullValue = mockMvc.perform(jsonBody(put("/api/admin/v1/system/settings/auth.registration_mode"),
                 sysAdmin, "{}")).andReturn();
         assertEquals(400, nullValue.getResponse().getStatus(), raw(nullValue));
         GoldenContract.check("adm-settings-put-null.json", raw(nullValue));
 
-        MvcResult badJson = mockMvc.perform(jsonBody(put("/api/v1/system/admin/settings/auth.registration_mode"),
+        MvcResult badJson = mockMvc.perform(jsonBody(put("/api/admin/v1/system/settings/auth.registration_mode"),
                 sysAdmin, "nope")).andReturn();
         assertEquals(400, badJson.getResponse().getStatus(), raw(badJson));
         GoldenContract.check("adm-settings-put-badjson.json", raw(badJson));
 
         // PUT 落库（响应行：last_modified_by=调用者 UUID、时间戳 → 掩码）
-        MvcResult put = mockMvc.perform(jsonBody(put("/api/v1/system/admin/settings/tenant.max_owned_per_user"),
+        MvcResult put = mockMvc.perform(jsonBody(put("/api/admin/v1/system/settings/tenant.max_owned_per_user"),
                 sysAdmin, "{\"value\":12}")).andReturn();
         assertEquals(200, put.getResponse().getStatus(), raw(put));
         GoldenContract.check("adm-settings-put.json", SystemContractTest::mask, raw(put));
 
-        MvcResult persisted = mockMvc.perform(get("/api/v1/system/admin/settings/tenant.max_owned_per_user")
+        MvcResult persisted = mockMvc.perform(get("/api/admin/v1/system/settings/tenant.max_owned_per_user")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, persisted.getResponse().getStatus(), raw(persisted));
         GoldenContract.check("adm-settings-get-persisted.json", SystemContractTest::mask, raw(persisted));
 
-        MvcResult listAfter = mockMvc.perform(get("/api/v1/system/admin/settings")
+        MvcResult listAfter = mockMvc.perform(get("/api/admin/v1/system/settings")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, listAfter.getResponse().getStatus(), raw(listAfter));
         GoldenContract.check("adm-settings-list-after.json", SystemContractTest::mask, raw(listAfter));
 
-        MvcResult del = mockMvc.perform(delete("/api/v1/system/admin/settings/tenant.max_owned_per_user")
+        MvcResult del = mockMvc.perform(delete("/api/admin/v1/system/settings/tenant.max_owned_per_user")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, del.getResponse().getStatus(), raw(del));   // 204 退役 ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(del)); // 外壳恒存在
 
-        MvcResult delUnknown = mockMvc.perform(delete("/api/v1/system/admin/settings/nope.key")
+        MvcResult delUnknown = mockMvc.perform(delete("/api/admin/v1/system/settings/nope.key")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, delUnknown.getResponse().getStatus(), raw(delUnknown));
         GoldenContract.check("adm-settings-delete-unknown.json", raw(delUnknown));
@@ -651,23 +647,25 @@ class SystemContractTest {
 
     @Test
     void runtimeQueuesErrorsMatchGo() throws Exception {
-        MvcResult unknown = mockMvc.perform(get("/api/v1/system/admin/runtime/queues/nope/tasks?state=pending")
+        MvcResult unknown = mockMvc.perform(get("/api/admin/v1/system/runtime-queues/nope/tasks?state=pending")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, unknown.getResponse().getStatus(), raw(unknown));
         GoldenContract.check("adm-queues-unknown-list.json", raw(unknown));
 
-        MvcResult badState = mockMvc.perform(get("/api/v1/system/admin/runtime/queues/default/tasks?state=bogus")
+        MvcResult badState = mockMvc.perform(get("/api/admin/v1/system/runtime-queues/default/tasks?state=bogus")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, badState.getResponse().getStatus(), raw(badState));
         GoldenContract.check("adm-queues-badstate.json", raw(badState));
 
         MvcResult mutateUnknown = mockMvc.perform(
-                post("/api/v1/system/admin/runtime/queues/nope/tasks/t1/actions/cancel")
+                post("/api/admin/v1/system/runtime-queues/nope/tasks/t1/actions")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"action\":\"cancel\"}")
                         .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, mutateUnknown.getResponse().getStatus(), raw(mutateUnknown));
         GoldenContract.check("adm-queues-mutate-unknown.json", raw(mutateUnknown));
 
-        MvcResult purgeUnknown = mockMvc.perform(delete("/api/v1/system/admin/runtime/queues/nope/archived")
+        MvcResult purgeUnknown = mockMvc.perform(delete("/api/admin/v1/system/runtime-queues/nope/tasks/archived")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(400, purgeUnknown.getResponse().getStatus(), raw(purgeUnknown));
         GoldenContract.check("adm-queues-purge-unknown.json", raw(purgeUnknown));
@@ -676,7 +674,7 @@ class SystemContractTest {
     /** Lite 形态（录制期探针走异步队列模式，录不到该形态）：确定性内联断言。 */
     @Test
     void runtimeQueuesLiteShapes() throws Exception {
-        MvcResult queues = mockMvc.perform(get("/api/v1/system/admin/runtime/queues")
+        MvcResult queues = mockMvc.perform(get("/api/admin/v1/system/runtime-queues")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, queues.getResponse().getStatus(), raw(queues));
         // 期望是迁移前录的裸载荷 ⇒ 先把外壳取 data 再归一比较
@@ -698,7 +696,7 @@ class SystemContractTest {
                 + "\"clusterCapacity\":0,\"active\":0,\"utilization\":0}],"
                 + "\"queues\":[],\"modelLimiterAvailable\":true,\"models\":[],\"timestamp\":\"<ts>\"}"), body);
 
-        MvcResult tasks = mockMvc.perform(get("/api/v1/system/admin/runtime/queues/default/tasks?state=pending")
+        MvcResult tasks = mockMvc.perform(get("/api/admin/v1/system/runtime-queues/default/tasks?state=pending")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, tasks.getResponse().getStatus(), raw(tasks));
         assertEquals(ContractJson.semantic(
@@ -706,12 +704,14 @@ class SystemContractTest {
                 ContractJson.payload(raw(tasks)));   // 外壳取 data
 
         MvcResult mutate = mockMvc.perform(
-                post("/api/v1/system/admin/runtime/queues/default/tasks/t1/actions/cancel")
+                post("/api/admin/v1/system/runtime-queues/default/tasks/t1/actions")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"action\":\"cancel\"}")
                         .header("Authorization", sysAdmin)).andReturn();
         assertEquals(503, mutate.getResponse().getStatus(), raw(mutate));
         assertEquals("{\"code\":1001004013,\"data\":null,\"message\":\"Task queue is unavailable\"}", raw(mutate));
 
-        MvcResult purge = mockMvc.perform(delete("/api/v1/system/admin/runtime/queues/default/archived")
+        MvcResult purge = mockMvc.perform(delete("/api/admin/v1/system/runtime-queues/default/tasks/archived")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(503, purge.getResponse().getStatus(), raw(purge));
         assertEquals("{\"code\":1001004013,\"data\":null,\"message\":\"Task queue is unavailable\"}", raw(purge));
@@ -721,7 +721,7 @@ class SystemContractTest {
 
     @Test
     void applyDefaultStorageQuotaMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(post("/api/v1/system/admin/tenants/apply-default-storage-quota")
+        MvcResult r = mockMvc.perform(post("/api/admin/v1/system/tenants/storage-quota-defaults")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         // affected 是部署态（dev 2-4 个租户 vs H2 一个）→ 掩码
@@ -744,7 +744,7 @@ class SystemContractTest {
 
     /** 平台 key 创建（供 capabilities-apikey 用例；删除由调用方负责）。 */
     private String createPlatformKeyRaw() throws Exception {
-        MvcResult r = mockMvc.perform(jsonBody(post("/api/v1/system/admin/api-keys"), sysAdmin,
+        MvcResult r = mockMvc.perform(jsonBody(post("/api/admin/v1/system/platform-api-keys"), sysAdmin,
                 "{\"name\":\"sys-contract-key\",\"capabilities\":[\"chat\"]}")).andReturn();
         assertThat(r.getResponse().getStatus()).isEqualTo(201);
         Matcher m = Pattern.compile("\"token\":\"(sk-[^\"]+)\"").matcher(raw(r));

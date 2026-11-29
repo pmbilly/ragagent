@@ -182,7 +182,7 @@ class StorageBackendContractTest {
     }
 
     private String createBackend(String body) throws Exception {
-        MvcResult result = perform("POST", API + "/storage-backends", owner, body);
+        MvcResult result = perform("POST", ADMIN + "/storage-backends", owner, body);
         String bodyStr;
         try {
             bodyStr = result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
@@ -205,10 +205,10 @@ class StorageBackendContractTest {
 
     @Test
     void section1_listAndTypes() throws Exception {
-        String base = API + "/storage-backends";
+        String base = ADMIN + "/storage-backends";
         compareAndStatus("sb-list.json", 200, "GET", base, owner, null);
-        compareAndStatus("sb-types.json", 200, "GET", base + "/types", owner, null);
-        compareAndStatus("sb-types-viewer.json", 200, "GET", base + "/types", viewer, null);
+        compareAndStatus("sb-types.json", 200, "GET", base + "/provider-types", owner, null);
+        compareAndStatus("sb-types-viewer.json", 200, "GET", base + "/provider-types", viewer, null);
         compareAndStatus("sb-get-404.json", 404, "GET", base + "/" + UNKNOWN, owner, null);
         compareAndStatus("sb-create-empty.json", 400, "POST", base, owner, "{}");
         compareAndStatus("sb-list-noauth.json", 401, "GET", base, null, null);
@@ -218,7 +218,7 @@ class StorageBackendContractTest {
 
     @Test
     void section2_create() throws Exception {
-        String base = API + "/storage-backends";
+        String base = ADMIN + "/storage-backends";
         createBackend("{\"name\":\"sb-golden-local\",\"provider\":\"local\",\"config\":"
                 + "{\"pathPrefix\":\"sbgolden\",\"accessKeyId\":\"sb-ak\",\"secretAccessKey\":\"sb-sk\"}}");
         createBackend("{\"name\":\"sb-golden-local2\",\"provider\":\"local\",\"config\":{}}");
@@ -247,7 +247,7 @@ class StorageBackendContractTest {
 
     @Test
     void section3_update() throws Exception {
-        String base = API + "/storage-backends";
+        String base = ADMIN + "/storage-backends";
         createBackend("{\"name\":\"sb-golden-local\",\"provider\":\"local\",\"config\":"
                 + "{\"pathPrefix\":\"sbgolden\",\"accessKeyId\":\"sb-ak\",\"secretAccessKey\":\"sb-sk\"}}");
 
@@ -280,7 +280,7 @@ class StorageBackendContractTest {
 
     @Test
     void section4_defaultTestDelete() throws Exception {
-        String base = API + "/storage-backends";
+        String base = ADMIN + "/storage-backends";
         String local = createBackend("{\"name\":\"sb-golden-local\",\"provider\":\"local\",\"config\":"
                 + "{\"pathPrefix\":\"sbgolden\",\"accessKeyId\":\"sb-ak\",\"secretAccessKey\":\"sb-sk\"}}");
         String local2 = createBackend("{\"name\":\"sb-golden-local2\",\"provider\":\"local\",\"config\":{}}");
@@ -322,7 +322,7 @@ class StorageBackendContractTest {
 
     @Test
     void section5_requestBindingMatrix() throws Exception {
-        String base = API + "/storage-backends";
+        String base = ADMIN + "/storage-backends";
         assertEquals(400, perform("POST", base, owner, "null").getResponse().getStatus());
         assertEquals(400, perform("POST", base, owner, "{bad-json").getResponse().getStatus());
         assertEquals(400, perform("POST", base, owner,

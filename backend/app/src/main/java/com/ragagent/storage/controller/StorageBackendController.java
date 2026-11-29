@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/storage-backends")
+@RequestMapping({"/api/admin/v1/storage-backends", "/api/open/v1/storage-backends"})
 @Tag(name = "Storage")
 public class StorageBackendController {
 
@@ -58,7 +58,7 @@ public class StorageBackendController {
         this.allowList = allowList;
     }
 
-    @GetMapping("/types")
+    @GetMapping("/provider-types")
     public ResponseEntity<List<String>> types() {
         return ResponseEntity.ok(allowList.allowedList());
     }

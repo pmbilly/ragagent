@@ -38,7 +38,7 @@ class APIKeyGateTest {
         a.register("GET", "/api/open/v1/auth/me", APIKeyRoutePolicy.any());
         a.register("POST", "/api/v1/knowledge-bases/:id/knowledge/file",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.INGEST));
-        a.register("GET", "/api/v1/models",
+        a.register("GET", "/api/open/v1/models",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_MODELS));
         a.register("PUT", "/api/admin/v1/tenants/:id/config/:section",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_TENANT_SETTINGS));
@@ -82,7 +82,7 @@ class APIKeyGateTest {
     @Test
     void gateJwtPassesThrough() throws Exception {
         // 无 scope = JWT 主体 → 永远放行，哪怕路由要求 full access
-        assertThat(runGate(newTestAuthorizer(), null, "GET", "/api/v1/models")).isTrue();
+        assertThat(runGate(newTestAuthorizer(), null, "GET", "/api/open/v1/models")).isTrue();
     }
 
     @Test
@@ -123,9 +123,9 @@ class APIKeyGateTest {
         // ingest 能力能写
         assertThat(runGate(a, ingest, "POST", "/api/v1/knowledge-bases/:id/knowledge/file")).isTrue();
         // 但 ingest 读不了模型管理路由
-        assertThat(runGate(a, ingest, "GET", "/api/v1/models")).isFalse();
+        assertThat(runGate(a, ingest, "GET", "/api/open/v1/models")).isFalse();
         // manage_models 能读
-        assertThat(runGate(a, models, "GET", "/api/v1/models")).isTrue();
+        assertThat(runGate(a, models, "GET", "/api/open/v1/models")).isTrue();
     }
 
     @Test
@@ -169,20 +169,20 @@ class APIKeyGateTest {
     void gatePlatformOnlyPolicyRejectsTenantKeyBeforeFullAccess() throws Exception {
         // 平台专用策略：租户 full-access Key 也进不去（这条判定在 fullAccess 之前）
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
-        a.register("GET", "/api/v1/system/admin/settings",
+        a.register("GET", "/api/open/v1/system/settings",
                 APIKeyRoutePolicy.platform(APIKeyCapability.SYSTEM_SETTINGS_READ));
         TenantAPIKeyScope tenantFull = new TenantAPIKeyScope(0L, "tenant", true, null, null);
         TenantAPIKeyScope platform = new TenantAPIKeyScope(
                 0L, "platform", false, null, List.of(APIKeyCapability.SYSTEM_SETTINGS_READ));
-        assertThat(runGate(a, tenantFull, "GET", "/api/v1/system/admin/settings")).isFalse();
-        assertThat(runGate(a, platform, "GET", "/api/v1/system/admin/settings")).isTrue();
+        assertThat(runGate(a, tenantFull, "GET", "/api/open/v1/system/settings")).isFalse();
+        assertThat(runGate(a, platform, "GET", "/api/open/v1/system/settings")).isTrue();
 
         // 平台专用但**没写明能力** → fail closed（哪怕 Key 自称 full access）
         APIKeyRouteAuthorizer withoutCapability = new APIKeyRouteAuthorizer();
-        withoutCapability.register("GET", "/api/v1/system/admin/unsafe",
+        withoutCapability.register("GET", "/api/admin/v1/system/unsafe",
                 new APIKeyRoutePolicy(true, false, List.of()));
         TenantAPIKeyScope corruptPlatformFull = new TenantAPIKeyScope(0L, "platform", true, null, null);
-        assertThat(runGate(withoutCapability, corruptPlatformFull, "GET", "/api/v1/system/admin/unsafe"))
+        assertThat(runGate(withoutCapability, corruptPlatformFull, "GET", "/api/admin/v1/system/unsafe"))
                 .isFalse();
     }
 

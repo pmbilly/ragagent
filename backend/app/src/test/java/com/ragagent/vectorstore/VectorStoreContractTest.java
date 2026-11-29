@@ -181,8 +181,8 @@ class VectorStoreContractTest {
 
     @Test
     void section1_typesAndEnvForms() throws Exception {
-        String base = API + "/vector-stores";
-        compareAndStatus("vs-types.json", 200, "GET", base + "/types", owner, null);
+        String base = ADMIN + "/vector-stores";
+        compareAndStatus("vs-types.json", 200, "GET", base + "/engine-types", owner, null);
         compareAndStatus("vs-list-empty.json", 200, "GET", base, owner, null);
         compareAndStatus("vs-get-env-404.json", 404, "GET", base + "/__env_postgres__", owner, null);
         compareAndStatus("vs-put-env-readonly.json", 400, "PUT", base + "/__env_bogus__", owner,
@@ -199,7 +199,7 @@ class VectorStoreContractTest {
 
     @Test
     void section2_createFailures() throws Exception {
-        String base = API + "/vector-stores";
+        String base = ADMIN + "/vector-stores";
         compareAndStatus("vs-create-empty.json", 400, "POST", base, owner, "{}");
         compareAndStatus("vs-create-sqlite.json", 400, "POST", base, owner,
                 "{\"name\":\"x\",\"engineType\":\"sqlite\",\"connectionConfig\":{}}");
@@ -221,7 +221,7 @@ class VectorStoreContractTest {
 
     @Test
     void section3_seededCrudAndTest() throws Exception {
-        String base = API + "/vector-stores";
+        String base = ADMIN + "/vector-stores";
         compareAndStatus("vs-get.json", 200, "GET", base + "/" + VS_ES, owner, null);
         compareAndStatus("vs-list-withdb.json", 200, "GET", base, owner, null);
         compareAndStatus("vs-test-byid-connrefused.json", 400, "POST", base + "/" + VS_ES + "/test", owner, null);
@@ -244,7 +244,7 @@ class VectorStoreContractTest {
 
     @Test
     void section4_requestBindingMatrix() throws Exception {
-        String base = API + "/vector-stores";
+        String base = ADMIN + "/vector-stores";
         assertEquals(400, perform("POST", base, owner, "null").getResponse().getStatus());
         assertEquals(400, perform("POST", base, owner, "{bad-json").getResponse().getStatus());
         assertEquals(400, perform("POST", base, owner,

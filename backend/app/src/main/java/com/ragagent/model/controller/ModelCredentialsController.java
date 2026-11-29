@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/models")
+@RequestMapping({"/api/admin/v1/models", "/api/open/v1/models"})
 @Tag(name = "Model")
 public class ModelCredentialsController {
 

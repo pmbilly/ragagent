@@ -124,21 +124,21 @@ class W5bInitializationContractTest {
     @Test
     @Order(1)
     void downFamily() throws Exception {
-        assertGolden(get("/api/v1/models/ollama/status", null), 401, "w5b-noauth.json");
-        assertGolden(get("/api/v1/models/ollama/status", viewerBearer()), 200,
+        assertGolden(get("/api/admin/v1/models/ollama/status", null), 401, "w5b-noauth.json");
+        assertGolden(get("/api/admin/v1/models/ollama/status", viewerBearer()), 200,
                 "w5b-ollama-status-down.json");
-        assertGolden(get("/api/v1/models/ollama/models", bearer), 500,
+        assertGolden(get("/api/admin/v1/models/ollama/models", bearer), 500,
                 "w5b-ollama-models-down.json");
-        assertGolden(post("/api/v1/models/ollama/models/check", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/models/checks", bearer,
                 "{\"models\":[\"stub-model\"]}"), 500, "w5b-ollama-check-down.json");
-        assertGolden(post("/api/v1/models/ollama/models/download", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/downloads", bearer,
                 "{\"modelName\":\"stub-model\"}"), 500, "w5b-ollama-download-down.json");
-        assertGolden(get("/api/v1/models/ollama/download/progress/" + MISSING_TASK, bearer),
+        assertGolden(get("/api/admin/v1/models/ollama/downloads/" + MISSING_TASK, bearer),
                 404, "w5b-progress-missing.json");
-        assertGolden(get("/api/v1/models/ollama/download/tasks", bearer), 200,
+        assertGolden(get("/api/admin/v1/models/ollama/downloads", bearer), 200,
                 "w5b-tasks-empty.json");
         // viewer 打 Admin+ 路由 → RBAC 403
-        assertGolden(post("/api/v1/initialization/remote/check", viewerBearer(), "{}"), 403,
+        assertGolden(post("/api/admin/v1/initialization/remote/check", viewerBearer(), "{}"), 403,
                 "w5b-viewer-post-403.json");
     }
 
@@ -148,25 +148,25 @@ class W5bInitializationContractTest {
     @Order(2)
     void upFamily() throws Exception {
         W5bStubServers.startOllama();
-        assertGolden(get("/api/v1/models/ollama/status", bearer), 200,
+        assertGolden(get("/api/admin/v1/models/ollama/status", bearer), 200,
                 "w5b-ollama-status-up.json");
-        assertGolden(get("/api/v1/models/ollama/models", bearer), 200,
+        assertGolden(get("/api/admin/v1/models/ollama/models", bearer), 200,
                 "w5b-ollama-models.json");
-        assertGolden(post("/api/v1/models/ollama/models/check", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/models/checks", bearer,
                 "{\"models\":[\"stub-model\",\"absent-model\"]}"), 200, "w5b-ollama-check.json");
-        assertGolden(post("/api/v1/models/ollama/models/check", bearer, "{}"), 400,
+        assertGolden(post("/api/admin/v1/models/ollama/models/checks", bearer, "{}"), 400,
                 "w5b-ollama-check-badbody.json");
-        assertGolden(post("/api/v1/models/ollama/models/download", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/downloads", bearer,
                 "{\"modelName\":\"stub-model\"}"), 200, "w5b-download-exists.json");
 
         // 建任务 → 轮询到 completed（stub 剧本固定 → 终态确定）
-        MvcResult created = expect(200, post("/api/v1/models/ollama/models/download",
+        MvcResult created = expect(200, post("/api/admin/v1/models/ollama/downloads",
                 bearer, "{\"modelName\":\"fresh-model\"}"), "w5b-download-created.json");
         String taskId = jsonPath(created, "taskId");
         String finalBody = "";
         for (int i = 0; i < 50; i++) {
             MvcResult progress = result(get(
-                    "/api/v1/models/ollama/download/progress/" + taskId, bearer));
+                    "/api/admin/v1/models/ollama/downloads/" + taskId, bearer));
             finalBody = raw(progress);
             if (finalBody.contains("\"status\":\"completed\"")
                     || finalBody.contains("\"status\":\"failed\"")) {
@@ -175,7 +175,7 @@ class W5bInitializationContractTest {
             Thread.sleep(100);
         }
         compareGolden(finalBody, 200, "w5b-progress-done.json");
-        assertGolden(get("/api/v1/models/ollama/download/tasks", bearer), 200,
+        assertGolden(get("/api/admin/v1/models/ollama/downloads", bearer), 200,
                 "w5b-tasks-one.json");
     }
 
@@ -186,10 +186,10 @@ class W5bInitializationContractTest {
     void upstreamFamily() throws Exception {
         // 直连 IP（10.0.0.1 不在白名单）是确定性 SSRF 400，与白名单状态无关
         ssrfGuard.reloadWhitelist("");
-        assertGolden(post("/api/v1/initialization/remote/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/remote/check", bearer,
                 "{\"modelName\":\"stub-model\",\"baseUrl\":\"http://10.0.0.1:9/v1\"}"), 400,
                 "w5b-remote-check-ssrf.json");
-        assertGolden(post("/api/v1/initialization/embedding/test", bearer,
+        assertGolden(post("/api/admin/v1/initialization/embedding/test", bearer,
                 "{\"modelName\":\"stub-model\",\"baseUrl\":\"http://10.0.0.1:9/v1\"}"), 400,
                 "w5b-embedding-ssrf.json");
 
@@ -200,43 +200,43 @@ class W5bInitializationContractTest {
                 "{\"baseUrl\":\"" + base + "\"}", MD_STUB);
 
         // ── remote/check ──
-        assertGolden(post("/api/v1/initialization/remote/check", bearer, "{}"), 400,
+        assertGolden(post("/api/admin/v1/initialization/remote/check", bearer, "{}"), 400,
                 "w5b-remote-check-missing.json");
-        assertGolden(post("/api/v1/initialization/remote/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/remote/check", bearer,
                 "{\"modelName\":\"stub-model\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-remote-check-ok.json");
 
         // ── embedding/test ──
-        assertGolden(post("/api/v1/initialization/embedding/test", bearer,
+        assertGolden(post("/api/admin/v1/initialization/embedding/test", bearer,
                 "{\"modelName\":\"stub-model\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-embedding-ok.json");
-        assertGolden(post("/api/v1/initialization/embedding/test", bearer,
+        assertGolden(post("/api/admin/v1/initialization/embedding/test", bearer,
                 "{\"provider\":\"aliyun\",\"modelName\":\"text-embedding-vision\","
                         + "\"baseUrl\":\"" + base + "\"}"), 200, "w5b-embedding-aliyun.json");
 
         // ── rerank/check ──
-        assertGolden(post("/api/v1/initialization/rerank/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/rerank/check", bearer,
                 "{\"modelName\":\"stub-model\"}"), 400, "w5b-rerank-missing.json");
-        assertGolden(post("/api/v1/initialization/rerank/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/rerank/check", bearer,
                 "{\"modelName\":\"stub-model\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-rerank-ok.json");
 
         // ── asr/check（ASR baseUrl 带 /v1；model 字段路由场景） ──
-        assertGolden(post("/api/v1/initialization/asr/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
                 "{\"modelName\":\"stub-model\"}"), 400, "w5b-asr-missing.json");
-        assertGolden(post("/api/v1/initialization/asr/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
                 "{\"apiKey\":\"sk-w5b\",\"modelName\":\"stub-model\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-asr-ok.json");
-        assertGolden(post("/api/v1/initialization/asr/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
                 "{\"apiKey\":\"sk-w5b\",\"modelName\":\"asr-401\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-asr-401.json");
-        assertGolden(post("/api/v1/initialization/asr/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
                 "{\"apiKey\":\"sk-w5b\",\"modelName\":\"asr-404\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-asr-404.json");
-        assertGolden(post("/api/v1/initialization/asr/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
                 "{\"apiKey\":\"sk-w5b\",\"modelName\":\"asr-modelmissing\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-asr-modelmissing.json");
-        assertGolden(post("/api/v1/initialization/asr/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
                 "{\"apiKey\":\"sk-w5b\",\"modelName\":\"asr-500text\",\"baseUrl\":\"" + base + "\"}"), 200,
                 "w5b-asr-500text.json");
         // fillSecrets 探针：apiKey 留空 + modelId 指存量模型（parameters 里没有明文 key
@@ -246,54 +246,54 @@ class W5bInitializationContractTest {
                         + "('a0000000-0000-0000-0000-000000000403', 10005, 'ASR', 'w5b-asr-stored', "
                         + "'remote', 'W5B stored ASR', '{}', FALSE, 'active', "
                         + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')");
-        assertGolden(post("/api/v1/initialization/asr/check", bearer,
+        assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
                 "{\"modelName\":\"stub-model\",\"modelId\":\"a0000000-0000-0000-0000-000000000403\","
                         + "\"baseUrl\":\"" + base + "\"}"), 200, "w5b-asr-storedkey.json");
 
         // ── extract ──
-        assertGolden(post("/api/v1/initialization/extract/text-relation", bearer, "{}"), 400,
+        assertGolden(post("/api/admin/v1/initialization/extract/text-relation", bearer, "{}"), 400,
                 "w5b-extract-badbody.json");
-        assertGolden(post("/api/v1/initialization/extract/text-relation", bearer,
+        assertGolden(post("/api/admin/v1/initialization/extract/text-relation", bearer,
                 "{\"text\":\"" + "a".repeat(5001) + "\",\"tags\":[\"Author\"],\"modelId\":\""
                         + MD_STUB + "\"}"), 400, "w5b-extract-toolong.json");
-        assertGolden(post("/api/v1/initialization/extract/text-relation", bearer,
+        assertGolden(post("/api/admin/v1/initialization/extract/text-relation", bearer,
                 "{\"text\":\"x\",\"tags\":[\"Author\"],\"modelId\":\"nope\"}"), 400,
                 "w5b-extract-model-missing.json");
-        assertGolden(post("/api/v1/initialization/extract/text-relation", bearer,
+        assertGolden(post("/api/admin/v1/initialization/extract/text-relation", bearer,
                 "{\"text\":\"" + GRAPH_TEXT + "\",\"tags\":[\"Author\"],\"modelId\":\""
                         + MD_STUB + "\"}"), 200, "w5b-extract-graph.json");
-        assertGolden(post("/api/v1/initialization/extract/fabri-text", bearer,
+        assertGolden(post("/api/admin/v1/initialization/extract/fabri-text", bearer,
                 "{\"tags\":[\"Author\",\"Alias\"],\"modelId\":\"" + MD_STUB + "\"}"), 200,
                 "w5b-fabritext.json");
-        assertGolden(post("/api/v1/initialization/extract/fabri-text", bearer,
+        assertGolden(post("/api/admin/v1/initialization/extract/fabri-text", bearer,
                 "{\"tags\":[],\"modelId\":\"nope\"}"), 400, "w5b-fabritext-model-missing.json");
 
         // ── multimodal 校验族（不触 docreader） ──
         MockMultipartFile png = new MockMultipartFile(
                 "image", "tiny.png", "image/png", TINY_PNG);
-        assertGolden(multipart("/api/v1/initialization/multimodal/test"), 400,
+        assertGolden(multipart("/api/admin/v1/initialization/multimodal/test"), 400,
                 "w5b-mm-missing-vlm.json");
-        assertGolden(multipart("/api/v1/initialization/multimodal/test")
+        assertGolden(multipart("/api/admin/v1/initialization/multimodal/test")
                         .param("vlmModel", "vlm-stub").param("vlmBaseUrl", base)
                         .param("storageType", "s3"), 400, "w5b-mm-badstorage.json");
-        assertGolden(multipart("/api/v1/initialization/multimodal/test")
+        assertGolden(multipart("/api/admin/v1/initialization/multimodal/test")
                         .param("vlmModel", "vlm-stub").param("vlmBaseUrl", base)
                         .param("storageType", "cos"), 400, "w5b-mm-cos-incomplete.json");
-        assertGolden(multipart("/api/v1/initialization/multimodal/test")
+        assertGolden(multipart("/api/admin/v1/initialization/multimodal/test")
                         .param("vlmModel", "vlm-stub").param("vlmBaseUrl", base)
                         .param("storageType", "minio"), 400, "w5b-mm-minio-incomplete.json");
-        assertGolden(multipart("/api/v1/initialization/multimodal/test")
+        assertGolden(multipart("/api/admin/v1/initialization/multimodal/test")
                         .file(png)
                         .param("vlmModel", "vlm-stub").param("vlmBaseUrl", base)
                         .param("storageType", "minio").param("minioBucketName", "b")
                         .param("chunkSize", "abc"), 400, "w5b-mm-chunksize.json");
-        assertGolden(multipart("/api/v1/initialization/multimodal/test")
+        assertGolden(multipart("/api/admin/v1/initialization/multimodal/test")
                         .file(png)
                         .param("vlmModel", "vlm-stub").param("vlmBaseUrl", base)
                         .param("storageType", "minio").param("minioBucketName", "b")
                         .param("chunkSize", "1000").param("chunkOverlap", "abc"), 400,
                 "w5b-mm-chunkoverlap.json");
-        assertGolden(multipart("/api/v1/initialization/multimodal/test")
+        assertGolden(multipart("/api/admin/v1/initialization/multimodal/test")
                         .file(new MockMultipartFile("image", "tiny.txt", "text/plain",
                                 "hello".getBytes(StandardCharsets.UTF_8)))
                         .param("vlmModel", "vlm-stub").param("vlmBaseUrl", base)
@@ -306,7 +306,7 @@ class W5bInitializationContractTest {
     @Test
     @Order(4)
     void fabriTagShape() throws Exception {
-        MvcResult r = result(post("/api/v1/initialization/extract/fabri-tag", bearer, ""));
+        MvcResult r = result(post("/api/admin/v1/initialization/extract/fabri-tag", bearer, ""));
         assertEquals(200, r.getResponse().getStatus());
         String body = raw(r);
         // 随机输出：tags 数组内容掩掉（形状断言见下），其余信封照 golden 比对

@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>{@code GET /api/v1/knowledge-bases/{id}/activity} — 单个知识库的活动投影。
  *       守卫为 KB 归属/创建者或 Admin + KB 读权限，<b>刻意只对 JWT 开放</b>
  *       （没有任何工作区 API-Key 能力授予审计读取）。</li>
- *   <li>{@code GET /api/v1/system/admin/audit-log} — 平台流（{@code tenant_id=0} 的行）。
+ *   <li>{@code GET /api/admin/v1/system/audit-logs} — 平台流（{@code tenant_id=0} 的行）。
  *       组级守卫 SystemAdmin，外加 API-Key 能力 {@code system_audit_read}。
  *       这条路由<b>不是</b>租户作用域的——system_settings 变更、管理员升/降级、
  *       配额批量写都写 tenant_id=0 的审计行，租户流永远看不到它们。</li>
@@ -162,7 +162,7 @@ public class AuditLogController {
      * 都必须硬钉到 0。从 URL/上下文读 tenant_id 的回归会把各租户的 rbac.* 行泄进平台流
      * （反过来也会让 SystemAdmin 看不到平台自己的 system.* 行）。</p>
      */
-    @GetMapping("/api/v1/system/admin/audit-log")
+    @GetMapping("/api/admin/v1/system/audit-logs")
     public ResponseEntity<AuditLogListRespVo> listSystemAuditLog(
             @RequestParam(value = "afterId", required = false) String afterId,
             @RequestParam(value = "limit", required = false) String limit,

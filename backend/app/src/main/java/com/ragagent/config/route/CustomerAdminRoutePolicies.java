@@ -13,9 +13,9 @@ final class CustomerAdminRoutePolicies {
     }
 
     static void register(RoutePolicyInterceptor rbac) {
-        rbac.addRule("GET", "/api/v1/customers", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/customers/*", TenantRole.ADMIN, false);
-        rbac.addRule("PUT", "/api/v1/customers/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/customers/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/customers", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/customers/*", TenantRole.ADMIN, false);
+        rbac.addRule("PUT", "/api/admin/v1/customers/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/customers/*", TenantRole.ADMIN, false);
     }
 }

@@ -38,7 +38,7 @@ class AuthFilterApiRouteGroupTest {
     void anonymousWhitelistRequiresExactMethodAndPath() {
         assertThat(AuthFilter.isNoAuthAPI("/api/admin/v1/auth/login", "POST"))
                 .as("admin 组目标路径匿名可用").isTrue();
-        assertThat(AuthFilter.isNoAuthAPI("/api/v1/auth/login", "POST"))
+        assertThat(AuthFilter.isNoAuthAPI("/api/admin/v1/auth/login", "POST"))
                 .as("旧管理路径不再匿名可用（矩阵 action=migrate 已切目标）").isFalse();
         assertThat(AuthFilter.isNoAuthAPI("/api/admin/v1/auth/login", "GET"))
                 .as("同路径换 method 不能绕过").isFalse();

@@ -333,7 +333,7 @@ class AuditLogControllerTest {
                     entry(42, 0, AuditAction.SYSTEM_ADMIN_PROMOTED, AuditOutcome.SUCCESS));
         });
 
-        String body = perform("/api/v1/system/admin/audit-log");
+        String body = perform("/api/admin/v1/system/audit-logs");
 
         assertThat(seenTenant.get()).isZero();
         assertThat(body).startsWith("{\"items\":[");
@@ -349,7 +349,7 @@ class AuditLogControllerTest {
             return List.of();
         });
 
-        perform("/api/v1/system/admin/audit-log",
+        perform("/api/admin/v1/system/audit-logs",
                 "afterId", "200", "limit", "10",
                 "action", "system.setting_changed", "outcome", "success", "actor", "u-admin-1");
 
@@ -367,7 +367,7 @@ class AuditLogControllerTest {
     void systemAuditEmptyResultProducesZeroCursor() throws Exception {
         harness((tenantId, q) -> List.of());
 
-        mvc.perform(get("/api/v1/system/admin/audit-log").param("afterId", "10"))
+        mvc.perform(get("/api/admin/v1/system/audit-logs").param("afterId", "10"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("{\"items\":[],\"nextCursor\":0}"));
     }
@@ -380,7 +380,7 @@ class AuditLogControllerTest {
             return List.of();
         });
 
-        mvc.perform(get("/api/v1/system/admin/audit-log")
+        mvc.perform(get("/api/admin/v1/system/audit-logs")
                         .param("afterId", "abc")
                         .param("limit", "-1"))
                 .andExpect(status().isOk());
@@ -395,7 +395,7 @@ class AuditLogControllerTest {
             throw new IllegalStateException("db: connection refused");
         });
 
-        String body = mvc.perform(get("/api/v1/system/admin/audit-log"))
+        String body = mvc.perform(get("/api/admin/v1/system/audit-logs"))
                 .andExpect(status().isInternalServerError())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 

@@ -50,7 +50,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/vector-stores")
+@RequestMapping({"/api/admin/v1/vector-stores", "/api/open/v1/vector-stores"})
 @Tag(name = "Vector Store")
 public class VectorStoreController {
 
@@ -62,7 +62,7 @@ public class VectorStoreController {
 
     // ── 端点 ───────────────────────────────────────────────────────────
 
-    @GetMapping("/types")
+    @GetMapping("/engine-types")
     public ResponseEntity<List<VectorStoreTypeVo>> listStoreTypes() {
         return ResponseEntity.ok(VectorStoreAssembler.toTypeVoList(VectorStoreTypes.all()));
     }

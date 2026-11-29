@@ -96,29 +96,23 @@ public final class APIKeyRoutePolicies {
         a.registerGin("POST", "/api/v1/agents/:id/copy", agWrite);
         a.registerGin("GET", "/api/v1/agents/:id/suggested-questions", agRead);
 
-        // initialization 两条（KB 依赖属 knowledge 域；模型写只走 /models 主资源）
-        a.registerGin("GET", "/api/v1/initialization/config/:kbId",
-                APIKeyRoutePolicy.retrieve(agFull));
-        a.registerGin("PUT", "/api/v1/initialization/config/:kbId",
-                APIKeyRoutePolicy.manageKnowledgeBases(agFull));
 
         // ── initialization 系统级 8 条（ollama 6 条已归 model） ──
         // 全部 apiKeyManageModels(apiKeyFullAccess())：full-access 或显式 manage_models。
         APIKeyRoutePolicy initModels = APIKeyRoutePolicy.manageModels(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("GET", "/api/v1/models/ollama/status", initModels);
-        a.registerGin("GET", "/api/v1/models/ollama/models", initModels);
-        a.registerGin("POST", "/api/v1/models/ollama/models/check", initModels);
-        a.registerGin("POST", "/api/v1/models/ollama/models/download", initModels);
-        a.registerGin("GET", "/api/v1/models/ollama/download/progress/:taskId", initModels);
-        a.registerGin("GET", "/api/v1/models/ollama/download/tasks", initModels);
-        a.registerGin("POST", "/api/v1/initialization/remote/check", initModels);
-        a.registerGin("POST", "/api/v1/initialization/embedding/test", initModels);
-        a.registerGin("POST", "/api/v1/initialization/rerank/check", initModels);
-        a.registerGin("POST", "/api/v1/initialization/asr/check", initModels);
-        a.registerGin("POST", "/api/v1/initialization/multimodal/test", initModels);
-        a.registerGin("POST", "/api/v1/initialization/extract/text-relation", initModels);
-        a.registerGin("POST", "/api/v1/initialization/extract/fabri-tag", initModels);
-        a.registerGin("POST", "/api/v1/initialization/extract/fabri-text", initModels);
+        a.registerGin("GET", "/api/open/v1/models/ollama/status", initModels);
+        a.registerGin("GET", "/api/open/v1/models/ollama/models", initModels);
+        a.registerGin("POST", "/api/open/v1/models/ollama/models/checks", initModels);
+        a.registerGin("POST", "/api/open/v1/models/ollama/downloads", initModels);
+        a.registerGin("GET", "/api/open/v1/models/ollama/downloads/:taskId", initModels);
+
+
+
+
+
+
+
+
 
         // ── embed 管理面 + im channels 清单面 + wechat 扫码组 ──
         //（四组全部 manageChannels(fullAccess())。
@@ -168,40 +162,16 @@ public final class APIKeyRoutePolicies {
         a.registerGin("GET", base + "/parser-engines", system);
         a.registerGin("POST", base + "/parser-engines/check", system);
         a.registerGin("POST", base + "/docreader/reconnect", system);
-        a.registerGin("GET", "/api/v1/storage/engine-status", system);
-        a.registerGin("POST", "/api/v1/storage/engine-check", system);
+
+
         // capabilities 的 any() 覆写在组策略之后登记（后登记覆盖先登记）
         a.registerGin("GET", base + "/capabilities", APIKeyRoutePolicy.any());
 
-        APIKeyRoutePolicy settingsRead = APIKeyRoutePolicy.platform(
-                APIKeyCapability.SYSTEM_SETTINGS_READ,
-                APIKeyCapability.SYSTEM_SETTINGS_MANAGE);
         APIKeyRoutePolicy settingsManage = APIKeyRoutePolicy.platform(
                 APIKeyCapability.SYSTEM_SETTINGS_MANAGE);
-        a.registerGin("GET", "/api/v1/system/admin/settings", settingsRead);
-        a.registerGin("GET", "/api/v1/system/admin/settings/:key", settingsRead);
-        a.registerGin("PUT", "/api/v1/system/admin/settings/:key", settingsManage);
-        a.registerGin("DELETE", "/api/v1/system/admin/settings/:key", settingsManage);
 
-        APIKeyRoutePolicy runtimeRead = APIKeyRoutePolicy.platform(
-                APIKeyCapability.SYSTEM_RUNTIME_READ,
-                APIKeyCapability.SYSTEM_RUNTIME_MANAGE);
-        APIKeyRoutePolicy runtimeManage = APIKeyRoutePolicy.platform(
-                APIKeyCapability.SYSTEM_RUNTIME_MANAGE);
-        a.registerGin("GET", "/api/v1/system/admin/runtime/queues", runtimeRead);
-        a.registerGin("GET", "/api/v1/system/admin/runtime/queues/:queue/tasks", runtimeRead);
-        a.registerGin("POST", "/api/v1/system/admin/runtime/queues/:queue/tasks/:task_id/actions/:action",
-                runtimeManage);
-        a.registerGin("DELETE", "/api/v1/system/admin/runtime/queues/:queue/archived", runtimeManage);
 
-        a.registerGin("POST", "/api/v1/system/admin/tenants/apply-default-storage-quota",
-                APIKeyRoutePolicy.platform(
-                        APIKeyCapability.SYSTEM_TENANTS_MANAGE));
 
-        // /system/admin/audit-log——platform 审计读能力
-        a.registerGin("GET", "/api/v1/system/admin/audit-log",
-                APIKeyRoutePolicy.platform(
-                        APIKeyCapability.SYSTEM_AUDIT_READ));
     }
 
     /**
@@ -269,8 +239,8 @@ public final class APIKeyRoutePolicies {
      */
     private static void registerInfraConfigRoutes(RoutePolicyInterceptor a) {
         APIKeyRoutePolicy wsp = APIKeyRoutePolicy.manageWebSearch(APIKeyRoutePolicy.fullAccess());
-        final String wspBase = "/api/v1/web-search-providers";
-        a.registerGin("GET", wspBase + "/types", wsp);
+        final String wspBase = "/api/open/v1/web-search-providers";
+        a.registerGin("GET", wspBase + "/provider-types", wsp);
         a.registerGin("POST", wspBase + "/test", wsp);
         a.registerGin("POST", wspBase, wsp);
         a.registerGin("GET", wspBase, wsp);
@@ -279,11 +249,13 @@ public final class APIKeyRoutePolicies {
         a.registerGin("DELETE", wspBase + "/:id", wsp);
         a.registerGin("PUT", wspBase + "/:id/credentials", wsp);
         a.registerGin("DELETE", wspBase + "/:id/credentials/:field", wsp);
+        a.registerGin("PUT", wspBase + "/:id/credentials", wsp);
+        a.registerGin("DELETE", wspBase + "/:id/credentials/:field", wsp);
         a.registerGin("POST", wspBase + "/:id/test", wsp);
 
         APIKeyRoutePolicy vs = APIKeyRoutePolicy.manageVectorStores(APIKeyRoutePolicy.fullAccess());
-        final String vsBase = "/api/v1/vector-stores";
-        a.registerGin("GET", vsBase + "/types", vs);
+        final String vsBase = "/api/open/v1/vector-stores";
+        a.registerGin("GET", vsBase + "/engine-types", vs);
         a.registerGin("POST", vsBase + "/test", vs);
         a.registerGin("POST", vsBase, vs);
         a.registerGin("GET", vsBase, vs);
@@ -293,7 +265,7 @@ public final class APIKeyRoutePolicies {
         a.registerGin("POST", vsBase + "/:id/test", vs);
 
         APIKeyRoutePolicy sb = APIKeyRoutePolicy.manageStorageBackends(APIKeyRoutePolicy.fullAccess());
-        final String sbBase = "/api/v1/storage-backends";
+        final String sbBase = "/api/open/v1/storage-backends";
         a.registerGin("GET", sbBase + "/types", sb);
         a.registerGin("POST", sbBase + "/test", sb);
         a.registerGin("POST", sbBase, sb);
@@ -461,15 +433,15 @@ public final class APIKeyRoutePolicies {
      */
     private static void registerModelRoutes(RoutePolicyInterceptor a) {
         APIKeyRoutePolicy models = APIKeyRoutePolicy.manageModels(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("GET", "/api/v1/models/providers", models);
-        a.registerGin("POST", "/api/v1/models", models);
-        a.registerGin("GET", "/api/v1/models", models);
-        a.registerGin("POST", "/api/v1/models/:id/debug", models);
-        a.registerGin("GET", "/api/v1/models/:id", models);
-        a.registerGin("PUT", "/api/v1/models/:id", models);
-        a.registerGin("DELETE", "/api/v1/models/:id", models);
-        a.registerGin("PUT", "/api/v1/models/:id/credentials", models);
-        a.registerGin("DELETE", "/api/v1/models/:id/credentials/:field", models);
+        a.registerGin("GET", "/api/open/v1/models/providers", models);
+        a.registerGin("POST", "/api/open/v1/models", models);
+        a.registerGin("GET", "/api/open/v1/models", models);
+        a.registerGin("POST", "/api/open/v1/models/:id/debug", models);
+        a.registerGin("GET", "/api/open/v1/models/:id", models);
+        a.registerGin("PUT", "/api/open/v1/models/:id", models);
+        a.registerGin("DELETE", "/api/open/v1/models/:id", models);
+        a.registerGin("PUT", "/api/open/v1/models/:id/credentials", models);
+        a.registerGin("DELETE", "/api/open/v1/models/:id/credentials/:field", models);
     }
 
     /**

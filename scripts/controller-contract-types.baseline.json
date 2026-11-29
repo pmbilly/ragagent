@@ -81,7 +81,7 @@
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::acceptMyInvitation/1": {
       "endpoint": true,
-      "route": "POST /api/v1/me/invitations/{invId}/accept",
+      "route": "POST /api/admin/v1/me/invitations/{invId}/accept",
       "requestBody": null,
       "returnType": "Map<String,Object>",
       "kinds": [
@@ -92,7 +92,7 @@
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::acceptMyInvitationByToken/1": {
       "endpoint": true,
-      "route": "POST /api/v1/me/invitations/accept-by-token",
+      "route": "POST /api/admin/v1/me/invitations/accept-by-token",
       "requestBody": null,
       "returnType": "Map<String,Object>",
       "kinds": [
@@ -103,7 +103,7 @@
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::countMyPendingInvitations/0": {
       "endpoint": true,
-      "route": "GET /api/v1/me/invitations/pending-count",
+      "route": "GET /api/admin/v1/me/invitations/pending-count",
       "requestBody": null,
       "returnType": "Map<String,Object>",
       "kinds": [
@@ -114,13 +114,36 @@
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::listMyInvitations/1": {
       "endpoint": true,
-      "route": "GET /api/v1/me/invitations",
+      "route": "GET /api/admin/v1/me/invitations",
       "requestBody": null,
       "returnType": "Map<String,Object>",
       "kinds": [
         "fixedMapReturn"
       ],
       "maps": 2,
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::getTenantConfig/3": {
+      "endpoint": true,
+      "route": "GET /api/admin/v1/tenants/{id}/config/{section}",
+      "requestBody": null,
+      "returnType": "Object",
+      "kinds": [
+        "bareObjectReturn"
+      ],
+      "maps": 0,
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::updateTenantConfig/3": {
+      "endpoint": true,
+      "route": "PUT /api/admin/v1/tenants/{id}/config/{section}",
+      "requestBody": "JsonNode",
+      "returnType": "Object",
+      "kinds": [
+        "bareObjectReturn",
+        "dynamicRequestBody"
+      ],
+      "maps": 0,
       "wp": "WP3"
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java::bindJson/1": {
@@ -137,7 +160,7 @@
     },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java::listMembers/2": {
       "endpoint": true,
-      "route": "GET /api/v1/tenants/{id}/members",
+      "route": "GET /api/admin/v1/tenants/{id}/members | GET /api/open/v1/tenants/{id}/members",
       "requestBody": null,
       "returnType": "Map<String,Object>",
       "kinds": [
@@ -148,7 +171,7 @@
     },
     "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::checkParserEngines/1": {
       "endpoint": true,
-      "route": "POST /api/v1/system/parser-engines/check",
+      "route": "POST /api/admin/v1/system/parser-engines/check",
       "requestBody": "JsonNode",
       "returnType": "ResponseEntity<SystemDtos.ParserEnginesResponse>",
       "kinds": [
@@ -229,29 +252,6 @@
       "kinds": [],
       "maps": 1,
       "wp": "WP7"
-    },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::getConfig/1": {
-      "endpoint": true,
-      "route": "GET /api/v1/initialization/config/{kbId}",
-      "requestBody": null,
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::updateConfig/2": {
-      "endpoint": true,
-      "route": "PUT /api/v1/initialization/config/{kbId}",
-      "requestBody": "JsonNode",
-      "returnType": "ResponseEntity<Map<String,Object>>",
-      "kinds": [
-        "dynamicRequestBody",
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP3"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeBaseFileProxyController.java::mintSignedUrl/1": {
       "endpoint": false,
@@ -403,7 +403,7 @@
     },
     "backend/app/src/main/java/com/ragagent/model/controller/ModelDebugController.java::debugModel/5": {
       "endpoint": true,
-      "route": "POST /api/v1/models/{id}/debug",
+      "route": "POST /api/admin/v1/models/{id}/debug",
       "requestBody": null,
       "returnType": "ResponseEntity<ModelDebugRespVo>",
       "kinds": [],
@@ -577,29 +577,6 @@
       ],
       "maps": 3,
       "wp": "WP8"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::getTenantConfig/3": {
-      "endpoint": true,
-      "route": "GET /api/admin/v1/tenants/{id}/config/{section}",
-      "requestBody": null,
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::updateTenantConfig/3": {
-      "endpoint": true,
-      "route": "PUT /api/admin/v1/tenants/{id}/config/{section}",
-      "requestBody": "JsonNode",
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn",
-        "dynamicRequestBody"
-      ],
-      "maps": 0,
-      "wp": "WP3"
     }
   }
 }

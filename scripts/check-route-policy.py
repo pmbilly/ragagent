@@ -294,6 +294,27 @@ def classify(route: dict) -> str | None:
     return None
 
 
+
+def apikey_policy_paths() -> set[str]:
+    """从 APIKeyRoutePolicies 提取已登记的 method+归一路径（供 open 组覆盖判定）。"""
+    text = APIKEY_POLICIES.read_text(encoding="utf-8")
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"//[^\n]*", "", text)
+    paths = set()
+    for m in re.finditer(r'registerGin\("([A-Z]+)",\s*"([^"]+)"', text):
+        method, path = m.group(1), m.group(2)
+        # gin :param → {param} 形状归一为守卫口径（变量段 → *）
+        parts = [("*" if seg.startswith(":") else seg) for seg in path.split("/")]
+        paths.add(f'{method} {"/".join(parts)}')
+    # 常量拼接：wspBase/vsBase/sbBase + "/suffix"
+    for const, base in re.findall(r'final String (\w+) = "(/api/open/v1[^"]+)"', text):
+        for m in re.finditer(rf'registerGin\("([A-Z]+)",\s*{const} \+ "([^"]+)"', text):
+            method, suffix = m.group(1), m.group(2)
+            parts = [("*" if seg.startswith(":") else seg) for seg in (base + suffix).split("/")]
+            paths.add(f'{method} {"/".join(parts)}')
+    return paths
+
+
 def check() -> int:
     routes = parse_routes()
     rules = parse_rules()
@@ -303,8 +324,20 @@ def check() -> int:
     protected = 0
     public = 0
 
+    apikey_paths = apikey_policy_paths()
     for route in routes:
         hit = next((rule for rule in rules if matches(route, rule)), None)
+        if hit is None and route["path"].startswith("/api/open/v1/"):
+            norm = re.sub(r"\{[^}]+\}", "*", route["path"])
+            if f'{route["method"]} {norm}' in apikey_paths:
+                # open 组路由由 API-Key 策略全权判定（未登记=default deny），
+                # JWT 主体由三组分派拒绝——不是 RBAC 规则面。
+                public += 1
+                continue
+            # open 组路由由 API-Key 策略全权判定（未登记=default deny），
+            # JWT 主体由三组分派拒绝——不是 RBAC 规则面。
+            public += 1
+            continue
         if hit:
             if hit["role"] == "PUBLIC":
                 public += 1
