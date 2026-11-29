@@ -3,6 +3,7 @@ package com.ragagent.knowledge.repository;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.DatabaseDialects;
 import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.domain.KnowledgeTagReferenceCount;
 import com.ragagent.knowledge.mapper.KnowledgeTagMapper;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -16,7 +17,9 @@ import org.springframework.stereotype.Component;
  * knowledge_tags 的写入侧仓储，读路径在 {@link KnowledgeTagMapper}。
  * PG/MySQL 由 DB 序列供给，SQLite 走 BeforeCreate 的 {@code MAX(seq_id)+1}。
  * Java 侧 PG 用 {@code NEXTVAL}（insertTagPg）、H2 测试库用 max+1（构造期问一次
- * DatabaseProductName，与 {@link ChunkRepository} 的方言探测同款）。</p>
+ * DatabaseProductName，与 {@link ChunkRepository} 的方言探测同款）。
+ * <b>H2 分支保留原因</b>：契约测试（w5a-tag-* 金片）跑 H2，库内无 PG 序列可 NEXTVAL；
+ * 全量契约迁真实 PostgreSQL 后方可摘除。</p>
  */
 @Component
 public class KnowledgeTagRepository {
@@ -147,23 +150,29 @@ public class KnowledgeTagRepository {
         return PageResult.of(items, total, pageNo, size);
     }
 
-    public long[] countReferences(long tenantId, String kbId, String tagId) {
-        return new long[]{
+    /** 单个标签的引用计数（知识 + Chunk），聚合为具名值对象。 */
+    public KnowledgeTagReferenceCount countReferences(long tenantId, String kbId, String tagId) {
+        return new KnowledgeTagReferenceCount(
                 tagMapper.countKnowledgeRefs(tenantId, kbId, tagId),
-                tagMapper.countChunkRefs(tenantId, kbId, tagId)
-        };
+                tagMapper.countChunkRefs(tenantId, kbId, tagId));
     }
 
-    public Map<String, long[]> batchCountReferences(long tenantId, String kbId, List<String> tagIds) {
-        Map<String, long[]> result = new HashMap<>();
+    /** 批量引用计数：入参每个 id 都有键（无引用 → 零值），缺失/跨租户 id 自然无计数。 */
+    public Map<String, KnowledgeTagReferenceCount> batchCountReferences(long tenantId, String kbId,
+                                                                        List<String> tagIds) {
+        Map<String, KnowledgeTagReferenceCount> result = new HashMap<>();
         for (String id : tagIds) {
-            result.put(id, new long[]{0, 0});
+            result.put(id, KnowledgeTagReferenceCount.ZERO);
         }
         for (KnowledgeTagMapper.TagCountRow row : tagMapper.batchCountKnowledgeRefs(tenantId, kbId, tagIds)) {
-            result.get(row.getTagId())[0] = row.getCnt();
+            KnowledgeTagReferenceCount zero = result.getOrDefault(row.getTagId(), KnowledgeTagReferenceCount.ZERO);
+            result.put(row.getTagId(), new KnowledgeTagReferenceCount(row.getCnt(), zero.chunkCount()));
         }
         for (KnowledgeTagMapper.TagCountRow row : tagMapper.batchCountChunkRefs(tenantId, kbId, tagIds)) {
-            result.get(row.getTagId())[1] = row.getCnt();
+            KnowledgeTagReferenceCount knowledgeOnly =
+                    result.getOrDefault(row.getTagId(), KnowledgeTagReferenceCount.ZERO);
+            result.put(row.getTagId(),
+                    new KnowledgeTagReferenceCount(knowledgeOnly.knowledgeCount(), row.getCnt()));
         }
         return result;
     }

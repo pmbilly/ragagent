@@ -349,8 +349,8 @@
 | GET | `/api/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | POST | `/api/v1/tenants` | PUBLIC | `TenantCatalogController` |
 | GET | `/api/v1/tenants/all` | VIEWER | `TenantCatalogController` |
-| GET | `/api/v1/tenants/kv/{key}` | VIEWER | `TenantCatalogController` |
-| PUT | `/api/v1/tenants/kv/{key}` | ADMIN | `TenantCatalogController` |
+| GET | `/api/v1/tenants/kv/{key}` | VIEWER | `TenantKVController` |
+| PUT | `/api/v1/tenants/kv/{key}` | ADMIN | `TenantKVController` |
 | GET | `/api/v1/tenants/search` | VIEWER | `TenantCatalogController` |
 | DELETE | `/api/v1/tenants/{id}` | OWNER | `TenantCatalogController` |
 | GET | `/api/v1/tenants/{id}` | VIEWER | `TenantCatalogController` |

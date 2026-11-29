@@ -19,7 +19,7 @@
 | `:backend` | `com.ragagent.agentengine.json` | Agent 面契约载荷的 Jackson 装配（mixin 与注册表）。 |
 | `:backend` | `com.ragagent.agentmanagement` | 智能体管理面：内建智能体注册表与类型预设、自定义智能体 CRUD（custom_agents）、 技能目录、推荐问题流与 agent config jsonb。 |
 | `:backend` | `com.ragagent.agentmanagement.adapter` | Agent 管理 · 端口实现：AgentLookupAdapter。 |
-| `:backend` | `com.ragagent.agentmanagement.api` | agentmanagement 域的对外契约：错误业务码。 |
+| `:backend` | `com.ragagent.agentmanagement.api` | agentmanagement 域的对外契约：错误业务码（AgentManagementCode）与 agent config jsonb 的形状语义（AgentConfigJson——补默认/校验/ |
 | `:backend` | `com.ragagent.agentmanagement.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:backend` | `com.ragagent.agentmanagement.controller` | 智能体管理面的 HTTP 薄层：智能体 CRUD（com.ragagent.agentmanagement.controller.AgentController） 与技能目录（com.ragagent |
 | `:backend` | `com.ragagent.agentmanagement.controller.vo` | 智能体管理模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
@@ -29,7 +29,7 @@
 | `:backend` | `com.ragagent.agentmanagement.repository` | Agent 定义与推荐问题的仓储门面：自定义 Agent 行与跨表取样的只读查询。 |
 | `:backend` | `com.ragagent.agentmanagement.service` | 智能体管理用例实现：自定义智能体 CRUD（com.ragagent.agentmanagement.service.CustomAgentService）。 |
 | `:backend` | `com.ragagent.agentmanagement.service.builtin` | 内置智能体面（从 agentmanagement.service 切出，对齐方案）： BuiltinAgentRegistry——内置智能体定义、类型与提示词的注册表。 |
-| `:backend` | `com.ragagent.agentmanagement.service.config` | 智能体配置面（从 agentmanagement.service 切出，对齐方案）： agent config jsonb 读写（AgentConfigJson）、占位符（AgentPlacehold |
+| `:backend` | `com.ragagent.agentmanagement.service.config` | 智能体配置面（从 agentmanagement.service 切出）： 占位符（AgentPlaceholders）、类型预设（AgentTypePresets）。 |
 | `:backend` | `com.ragagent.agenttools` | Agent 工具实现面：把工具调用翻译为业务域公开用例，并把结果格式化为模型可读输出。 |
 | `:backend` | `com.ragagent.agenttools.api` | Agent 工具域对外契约。 |
 | `:backend` | `com.ragagent.agenttools.datasource` | agent 数据分析工具族：data_analysis / data_schema 两工具 + DuckDB 生产实现 （AnalysisDuckDbJdbc）与数据分析会话桥（DataAnalysisSessionBridge）。 |
@@ -61,14 +61,14 @@
 | `:backend` | `com.ragagent.auth.apikey.service` | apikey · 服务：TenantAPIKeyService / ApiKeyAdminAdapter / TenantAPIKeyBootstrap…。 |
 | `:backend` | `com.ragagent.auth.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:backend` | `com.ragagent.auth.config` | 认证 · 配置：JwtProperties。 |
-| `:backend` | `com.ragagent.auth.controller` | auth 域控制器的 HTTP 端点与协作类（7 个协作类）。 |
+| `:backend` | `com.ragagent.auth.controller` | auth 域控制器的 HTTP 端点与协作类。 |
 | `:backend` | `com.ragagent.auth.controller.filter` | 认证过滤器面（由 auth.filter 迁入 controller.filter，对齐方案）： AuthFilter（请求鉴权入口）与 WsAuthService（WebSocket 握手鉴权）。 |
 | `:backend` | `com.ragagent.auth.controller.vo` | 认证与租户模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
 | `:backend` | `com.ragagent.auth.domain` | 认证 · 领域模型：TenantConfigRedaction / TenantInvitation / TenantMember…。 |
 | `:backend` | `com.ragagent.auth.dto` | 认证 · 数据传输：UpdatePreferencesRequest / TenantInvitationResponse / InvitationLookupResponse…。 |
 | `:backend` | `com.ragagent.auth.mapper` | 认证 · 映射：TenantInvitationMapper / TenantMemberMapper / AuthTokenMapper…。 |
 | `:backend` | `com.ragagent.auth.repository` | 认证域仓储门面：会话令牌的查询、签发落库与吊销。 |
-| `:backend` | `com.ragagent.auth.service` | 认证 · 服务：TenantInvitationService / TenantMemberService / TenantService…。 |
+| `:backend` | `com.ragagent.auth.service` | 认证 · 服务：TenantInvitationService / TenantMemberService / TenantService…； |
 | `:backend` | `com.ragagent.auth.system` | 系统设置与管理员面：系统设置读写（/api/v1/system）与管理员操作 （/api/v1/system/admin）。 |
 | `:backend` | `com.ragagent.auth.system.controller` | 系统 · HTTP 层：SystemAdminController / SystemController。 |
 | `:backend` | `com.ragagent.auth.system.domain` | 系统 · 领域模型：SystemSetting。 |

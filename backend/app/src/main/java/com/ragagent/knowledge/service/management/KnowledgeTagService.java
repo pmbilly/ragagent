@@ -10,6 +10,7 @@ import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.domain.KnowledgeTagReferenceCount;
 import com.ragagent.knowledge.dto.tag.KnowledgeTagWithStats;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
@@ -133,13 +134,15 @@ public class KnowledgeTagService {
                     tagIds.add(t.getId());
                 }
             }
-            Map<String, long[]> counts = tagRepo.batchCountReferences(tenantId, kb.getId(), tagIds);
+            Map<String, KnowledgeTagReferenceCount> counts =
+                    tagRepo.batchCountReferences(tenantId, kb.getId(), tagIds);
             for (KnowledgeTag t : result.items()) {
                 if (t == null) {
                     continue;
                 }
-                long[] c = counts.getOrDefault(t.getId(), new long[]{0, 0});
-                data.add(KnowledgeTagWithStats.from(t, c[0], c[1]));
+                KnowledgeTagReferenceCount c =
+                        counts.getOrDefault(t.getId(), KnowledgeTagReferenceCount.ZERO);
+                data.add(KnowledgeTagWithStats.from(t, c.knowledgeCount(), c.chunkCount()));
             }
         }
         return PageResult.of(data, result.total(), result.page(), result.pageSize());
@@ -216,9 +219,10 @@ public class KnowledgeTagService {
         // validateTagDeleteExclusions 的 tag 侧等价校验已在 controller 完成（排除项
         // 按 URL :id 绑定 KB）；这里只需要 UUID 清单。
 
-        long[] counts = tagRepo.countReferences(tenantId, tag.getKnowledgeBaseId(), tag.getId());
-        long kCount = counts[0];
-        long cCount = counts[1];
+        KnowledgeTagReferenceCount counts =
+                tagRepo.countReferences(tenantId, tag.getKnowledgeBaseId(), tag.getId());
+        long kCount = counts.knowledgeCount();
+        long cCount = counts.chunkCount();
 
         // contentOnly：只清内容保标签。document 型走异步 knowledge 列表删除
         if (contentOnly) {
