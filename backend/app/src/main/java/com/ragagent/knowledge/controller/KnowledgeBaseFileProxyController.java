@@ -3,6 +3,7 @@ package com.ragagent.knowledge.controller;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.KnowledgeCode;
+import com.ragagent.knowledge.controller.vo.SignedUrlRespVo;
 import com.ragagent.knowledge.service.access.ChunkAccessGuard;
 import com.ragagent.storage.fileserve.FileProxyPort;
 import com.ragagent.storage.fileserve.FileServeHttp;
@@ -11,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,7 +46,7 @@ public class KnowledgeBaseFileProxyController {
     }
 
     /** filePath → 可直接给播放器的 http(s) URL（未配置 APP_EXTERNAL_URL 时 400）。 */
-    private Map<String, Object> mintSignedUrl(String filePath) {
+    private SignedUrlRespVo mintSignedUrl(String filePath) {
         if (filePath == null || filePath.isEmpty()) {
             throw BizException.of(KnowledgeCode.SIGNED_URL_UNAVAILABLE, 400);
         }
@@ -54,7 +54,7 @@ public class KnowledgeBaseFileProxyController {
         if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) {
             throw BizException.of(KnowledgeCode.SIGNED_URL_UNAVAILABLE, 400);
         }
-        return Map.of("url", url, "expiresInSeconds", 7200);
+        return new SignedUrlRespVo(url, 7200);
     }
 
     /**
@@ -65,7 +65,7 @@ public class KnowledgeBaseFileProxyController {
      * token 恒定 → 浏览器缓存可直接复用。</p>
      */
     @GetMapping("/api/admin/v1/knowledge-bases/{id}/files/signed-url")
-    public Map<String, Object> signedUrl(@PathVariable("id") String id,
+    public SignedUrlRespVo signedUrl(@PathVariable("id") String id,
             @RequestParam("filePath") String filePath) {
         var kb = kbGuard.requireKbAccess(id);
         long tenantId = kb == null ? 0L : kb.getTenantId();

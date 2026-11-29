@@ -1,6 +1,5 @@
 package com.ragagent.mcp.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.error.FrameworkCode;
@@ -16,13 +15,14 @@ import com.ragagent.mcp.dto.McpMetadata;
 import com.ragagent.mcp.dto.McpToolApprovalPolicyRequest;
 import com.ragagent.mcp.dto.McpToolApprovalResponse;
 import com.ragagent.mcp.dto.RoleVisibility;
+import com.ragagent.mcp.dto.UsageInstructionsRequest;
+import com.ragagent.mcp.dto.UsageInstructionsResponse;
 import com.ragagent.mcp.service.McpMetadataException;
 import com.ragagent.mcp.service.McpMetadataService;
 import com.ragagent.mcp.service.McpServiceManagement;
 import com.ragagent.mcp.service.McpToolApprovalService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -105,7 +105,7 @@ public class McpServiceController {
 
     /** 权限 Viewer+；只读数据库，不连接上游 */
     @GetMapping("/{id}/metadata")
-    public ResponseEntity<Object> getMCPMetadata(@PathVariable("id") String id) {
+    public ResponseEntity<McpMetadata> getMCPMetadata(@PathVariable("id") String id) {
         return mcpMetadata(id, false);
     }
 
@@ -116,11 +116,11 @@ public class McpServiceController {
      * 静态鉴权写的是租户共享快照，故额外要求管理员。</p>
      */
     @PostMapping("/{id}/metadata/refresh")
-    public ResponseEntity<Object> refreshMCPMetadata(@PathVariable("id") String id) {
+    public ResponseEntity<McpMetadata> refreshMCPMetadata(@PathVariable("id") String id) {
         return mcpMetadata(id, true);
     }
 
-    private ResponseEntity<Object> mcpMetadata(String id, boolean refresh) {
+    private ResponseEntity<McpMetadata> mcpMetadata(String id, boolean refresh) {
         long tenant = McpControllerSupport.requireTenant();
         String serviceId = McpControllerSupport.sanitize(id);
 
@@ -146,8 +146,7 @@ throw BizException.of(McpCode.SHARED_REFRESH_ADMIN_REQUIRED, 403);
             throw mcpMetadataAppError(e, refresh);
         }
         // 从未同步 → 裸 JSON null（Spring 对 null body 会发空正文，故显式给 NullNode）
-        return ResponseEntity.ok(snapshot == null
-                ? com.fasterxml.jackson.databind.node.NullNode.getInstance() : snapshot);
+        return ResponseEntity.ok(snapshot);
     }
 
     /**
@@ -187,9 +186,10 @@ throw BizException.of(McpCode.SHARED_REFRESH_ADMIN_REQUIRED, 403);
 
 
     @PostMapping("/{id}/usage-instructions/generate")
-    public ResponseEntity<Map<String, String>> generateMCPUsageInstructions(@PathVariable("id") String id,
-                                                          @RequestBody(required = false) JsonNode body) {
-        return usageGenerator.generateMCPUsageInstructions(id, body);
+    public ResponseEntity<UsageInstructionsResponse> generateMCPUsageInstructions(
+            @PathVariable("id") String id,
+            @RequestBody(required = false) UsageInstructionsRequest request) {
+        return usageGenerator.generateMCPUsageInstructions(id, request);
     }
 
     /** 薄委托：见 {@link McpUsageInstructionsGenerator#mcpUsageExcerpt}。 */

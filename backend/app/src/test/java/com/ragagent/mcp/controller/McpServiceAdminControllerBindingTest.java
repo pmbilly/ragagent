@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.web.DynamicJsonBody;
 import com.ragagent.mcp.api.McpCode;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,7 @@ class McpServiceAdminControllerBindingTest {
     @Test
     void nonObjectBodyYieldsJsonTypeName() throws Exception {
         McpServiceAdminController ops = new McpServiceAdminController(null, null, null);
-        assertThatThrownBy(() -> ops.updateMCPService("svc", MAPPER.readTree("[1]")))
+        assertThatThrownBy(() -> ops.updateMCPService("svc", new DynamicJsonBody(MAPPER.readTree("[1]"))))
                 .isInstanceOf(BizException.class)
                 .extracting(e -> ((BizException) e).appError().businessCode())
                 .isEqualTo(McpCode.REQUEST_BODY_NOT_OBJECT.code());

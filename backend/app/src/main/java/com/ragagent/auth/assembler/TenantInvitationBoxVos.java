@@ -1,4 +1,4 @@
-package com.ragagent.auth.controller.vo;
+package com.ragagent.auth.assembler;
 
 import com.ragagent.auth.dto.TenantInvitationResponse;
 import com.ragagent.auth.dto.TenantMemberResponse;

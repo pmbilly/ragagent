@@ -182,6 +182,13 @@ class RouteGroupGuardTest(unittest.TestCase):
         s = snap(*GREEN, ("GET", "/actuator"))
         self.assert_clean(self.run_check(s, matrix))
 
+    def test_infrastructure_done_without_targets_is_clean(self):
+        matrix = green_matrix()
+        matrix["entries"].append(entry("GET", "/files", [], status="done",
+                                       infrastructure=True))
+        s = snap(*GREEN, ("GET", "/files"))
+        self.assert_clean(self.run_check(s, matrix))
+
     def test_infrastructure_target_group_enforced(self):
         matrix = green_matrix()
         matrix["entries"].append(entry("GET", "/actuator",

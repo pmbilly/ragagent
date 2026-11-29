@@ -15,6 +15,7 @@ import com.ragagent.channel.dto.EmbedSuggestionEventRequest;
 import com.ragagent.channel.dto.EmbedSuggestionResult;
 import com.ragagent.channel.dto.EmbedSuppressedSuggestionsResponse;
 import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.support.EmbedChatBody;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.LogSanitizer;
@@ -75,7 +76,7 @@ public class EmbedInteractionController {
     @PostMapping("/api/v1/embed/{channelId}/knowledge-chat/{sessionId}")
     public SseEmitter knowledgeChat(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) CreateKnowledgeQARequest request,
+            @EmbedChatBody CreateKnowledgeQARequest request,
             @RequestParam(name = "resource_urls", required = false) String resourceUrls,
             HttpServletResponse response) throws IOException {
         SseEmitter emitter =
@@ -97,7 +98,7 @@ public class EmbedInteractionController {
     @PostMapping("/api/v1/embed/{channelId}/agent-chat/{sessionId}")
     public SseEmitter agentChat(
             @PathVariable("sessionId") String sessionId,
-            @RequestBody(required = false) CreateKnowledgeQARequest request,
+            @EmbedChatBody CreateKnowledgeQARequest request,
             @RequestParam(name = "resource_urls", required = false) String resourceUrls,
             HttpServletResponse response) throws IOException {
         SseEmitter emitter = SseEndpoints.newStream();

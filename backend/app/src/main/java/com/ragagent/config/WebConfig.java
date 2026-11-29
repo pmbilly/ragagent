@@ -12,6 +12,7 @@ import com.ragagent.auth.controller.filter.AuthFilter;
 import com.ragagent.auth.controller.filter.WsAuthService;
 import com.ragagent.auth.service.UserService;
 import com.ragagent.auth.system.service.DeploymentCapabilitiesHolder;
+import com.ragagent.channel.support.EmbedChatBodyResolver;
 import com.ragagent.config.route.RoutePolicyInterceptor;
 import com.ragagent.framework.config.DeploymentProperties;
 import com.ragagent.framework.config.SecurityHeaderProperties;
@@ -32,6 +33,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -151,6 +153,11 @@ public class WebConfig implements WebMvcConfigurer {
      * RBAC 角色下限矩阵本身在 {@link com.ragagent.config.route.RoutePolicyWiring} 登记
      * （登记顺序即语义：静态段规则先于 /{id} 通配，首个命中生效）。
      */
+    @Override
+    public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+        resolvers.add(new EmbedChatBodyResolver());
+    }
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         // 角色下限 + API-Key 能力维度的统一守卫：规则矩阵集中在 RoutePolicyWiring 装配。

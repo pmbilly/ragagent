@@ -1,6 +1,5 @@
 package com.ragagent.mcp.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -19,6 +18,8 @@ import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpTool;
 import com.ragagent.mcp.domain.McpToolApproval;
 import com.ragagent.mcp.dto.McpMetadata;
+import com.ragagent.mcp.dto.UsageInstructionsRequest;
+import com.ragagent.mcp.dto.UsageInstructionsResponse;
 import com.ragagent.mcp.service.McpMetadataService;
 import com.ragagent.mcp.service.McpServiceManagement;
 import com.ragagent.mcp.service.McpToolApprovalService;
@@ -98,13 +99,14 @@ final class McpUsageInstructionsGenerator {
      * <p>只用调用者<b>已保存的目录快照</b>：不连接 MCP、不执行工具、不持久化生成的文本。
      * 整个生成过程有 60 秒上限。</p>
      */
-    public ResponseEntity<Map<String, String>> generateMCPUsageInstructions(@PathVariable("id") String id,
-                                                          @RequestBody(required = false) JsonNode body) {
+    public ResponseEntity<UsageInstructionsResponse> generateMCPUsageInstructions(
+            @PathVariable("id") String id,
+            @RequestBody(required = false) UsageInstructionsRequest request) {
         long tenant = McpControllerSupport.requireTenant();
         String serviceId = McpControllerSupport.sanitize(id);
         String language = "Simplified Chinese";
-        if (body != null && body.path("language").isTextual()) {
-            String mapped = LANGUAGE_MAP.get(body.get("language").asText());
+        if (request != null && request.language() != null) {
+            String mapped = LANGUAGE_MAP.get(request.language());
             if (mapped != null) {
                 language = mapped;
             }
@@ -171,7 +173,7 @@ throw BizException.of(McpCode.USAGE_GENERATION_FAILED, 503);
 throw BizException.of(McpCode.USAGE_GENERATION_INVALID, 503);
         }
         // 裸对象（无 {data,success} 信封），键名＝DTO 字段名
-        return McpControllerSupport.ok(Map.of("usageInstructions", text));
+        return McpControllerSupport.ok(new UsageInstructionsResponse(text));
     }
 
     /**

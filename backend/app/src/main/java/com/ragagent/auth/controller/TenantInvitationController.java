@@ -3,7 +3,7 @@ package com.ragagent.auth.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.assembler.AuthAssembler;
-import com.ragagent.auth.controller.vo.TenantInvitationBoxVos;
+import com.ragagent.auth.assembler.TenantInvitationBoxVos;
 import com.ragagent.auth.controller.vo.TenantInvitationRespVo;
 import com.ragagent.auth.dto.TenantInvitationListResponse;
 import com.ragagent.auth.dto.TenantInvitationResponse;
@@ -11,6 +11,7 @@ import com.ragagent.auth.dto.TenantInviteResult;
 import com.ragagent.auth.dto.TenantRowView;
 import com.ragagent.auth.service.TenantInvitationReadService;
 import com.ragagent.auth.service.TenantInvitationService;
+import com.ragagent.auth.service.TenantMemberBinder;
 import com.ragagent.auth.service.TenantRbacException;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.auth.service.UserService;
@@ -100,8 +101,8 @@ public class TenantInvitationController {
     public ResponseEntity<TenantInviteResult> createInvitation(@PathVariable String id,
                                                                 HttpServletRequest request) {
         long tenantId = TenantMemberController.parseTenantId(id);
-        JsonNode body = TenantMemberController.bindJson(TenantMemberController.rawBody(request));
-        TenantMemberController.requireFields(body, "email", "role");
+        JsonNode body = TenantMemberBinder.bindJson(TenantMemberController.rawBody(request));
+        TenantMemberBinder.requireFields(body, "email", "role");
         String email = body.path("email").asText();
         if (!TenantMemberController.isValidEmailFormat(email)) {
             throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
@@ -175,8 +176,8 @@ public class TenantInvitationController {
     public ResponseEntity<TenantInvitationRespVo> createInviteLink(@PathVariable String id,
                                                                 HttpServletRequest request) {
         long tenantId = TenantMemberController.parseTenantId(id);
-        JsonNode body = TenantMemberController.bindJson(TenantMemberController.rawBody(request));
-        TenantMemberController.requireFields(body, "role");
+        JsonNode body = TenantMemberBinder.bindJson(TenantMemberController.rawBody(request));
+        TenantMemberBinder.requireFields(body, "role");
         TenantRole role = TenantRole.fromString(body.path("role").asText());
         if (!role.isValid()) {
             throw BizException.of(TenantCode.ROLE_VALUE_INVALID, 400);
@@ -246,7 +247,7 @@ public class TenantInvitationController {
     @PostMapping("/api/admin/v1/me/invitations/accept-by-token")
     public TenantInvitationBoxVos.InvitationMembershipVo acceptMyInvitationByToken(HttpServletRequest request) {
         String caller = TenantMemberController.requireCaller();
-        JsonNode body = TenantMemberController.bindJson(TenantMemberController.rawBody(request));
+        JsonNode body = TenantMemberBinder.bindJson(TenantMemberController.rawBody(request));
         requireToken(body);
         String token = TenantMemberController.trimToEmpty(body.path("token").asText());
         if (token.isEmpty()) {

@@ -1,10 +1,10 @@
 package com.ragagent.initialization.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.DynamicJsonBody;
 import com.ragagent.initialization.api.InitializationCode;
 import com.ragagent.initialization.dto.EmbeddingTestResponse;
 import com.ragagent.initialization.dto.FabriTagsResponse;
@@ -19,7 +19,6 @@ import com.ragagent.initialization.service.InitializationConfigService;
 import com.ragagent.initialization.service.ModelConnectivityTestService;
 import com.ragagent.initialization.service.TextExtractionTestService;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -67,14 +66,15 @@ public class InitializationController {
     }
 
     @GetMapping("/api/admin/v1/initialization/config/{kbId}")
-    public ResponseEntity<Map<String, Object>> getConfig(@PathVariable("kbId") String kbId) {
-        return ResponseEntity.ok(configService.getConfig(kbId));
+    public ResponseEntity<DynamicJsonBody> getConfig(@PathVariable("kbId") String kbId) {
+        return ResponseEntity.ok(DynamicJsonBody.of(configService.getConfig(kbId)));
     }
 
     @PutMapping("/api/admin/v1/initialization/config/{kbId}")
-    public ResponseEntity<Map<String, Object>> updateConfig(@PathVariable("kbId") String kbId,
-            @RequestBody(required = false) JsonNode body) {
-        return ResponseEntity.ok(configService.updateConfig(kbId, body));
+    public ResponseEntity<DynamicJsonBody> updateConfig(@PathVariable("kbId") String kbId,
+            @RequestBody(required = false) DynamicJsonBody body) {
+        return ResponseEntity.ok(DynamicJsonBody.of(
+                configService.updateConfig(kbId, body == null ? null : body.value())));
     }
 
     @PostMapping("/api/admin/v1/initialization/remote/check")

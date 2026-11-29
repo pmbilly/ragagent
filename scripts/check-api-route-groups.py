@@ -138,6 +138,10 @@ def check(snapshot: dict, matrix: dict) -> list[str]:
         path = legacy.get("path", "")
         if entry.get("status") != "done" and (method, path):
             accounted.add((method, path))
+        elif entry.get("status") == "done" and entry.get("infrastructure") and not entry.get("targets"):
+            # 基础设施保留态：legacy 本身即最终路径，计入快照账面。
+            if method and path:
+                accounted.add((method, path))
         for t in entry.get("targets") or []:
             t_method = str(t.get("method", "")).upper()
             t_path = t.get("path", "")
@@ -161,6 +165,9 @@ def check(snapshot: dict, matrix: dict) -> list[str]:
         targets = entry.get("targets") or []
         target_ops = {(str(t.get("method", "")).upper(), t.get("path", "")) for t in targets}
         if status == "done":
+            if entry.get("infrastructure") and not targets:
+                # 组外基础设施的最终态就是保留：不需要 target，也不要求 legacy 消失。
+                continue
             missing = [t for t in target_ops if t not in snapshot_ops]
             for m, p in missing:
                 errors.append(f"done 条目 target 不存在于快照：{m.upper()} {p}（{label}）")

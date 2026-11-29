@@ -1,6 +1,5 @@
 package com.ragagent.auth.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.AuthCode;
 import com.ragagent.auth.assembler.AuthAssembler;
 import com.ragagent.auth.controller.vo.APIPrincipalConfigRespVo;
@@ -10,13 +9,12 @@ import com.ragagent.auth.dto.APIPrincipalDtos.APIPrincipalConfigResponse;
 import com.ragagent.auth.dto.APIPrincipalDtos.APIPrincipalTestTokenRequest;
 import com.ragagent.auth.dto.APIPrincipalDtos.APIPrincipalTestTokenResponse;
 import com.ragagent.auth.dto.TenantRowView;
+import com.ragagent.auth.service.TenantAPIPrincipalBinder;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.APIPrincipalConfig;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
 import io.jsonwebtoken.Jwts;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,10 +57,6 @@ public class TenantAPIPrincipalController {
     /** 客户端回传的打码占位符——PUT 收到它表示"保留存量密钥" */
     static final String SECRET_REDACTED = "***";
 
-    /**
-     * 请求绑定的 mapper：FAIL_ON_UNKNOWN_PROPERTIES 关掉（请求体带多余键不报错）。
-     */
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
     private final TenantService tenantService;
 
     public TenantAPIPrincipalController(TenantService tenantService) {
@@ -82,7 +76,7 @@ public class TenantAPIPrincipalController {
     public APIPrincipalConfigRespVo updateAPIPrincipalConfig(@PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);
         String rawBody = TenantMemberController.rawBody(request);
-        APIPrincipalConfigRequest req = bindRequest(rawBody);
+        APIPrincipalConfigRequest req = TenantAPIPrincipalBinder.bindConfig(rawBody);
 
         String mode = req.mode() == null || req.mode().isEmpty()
                 ? APIPrincipalConfig.MODE_TENANT
@@ -128,7 +122,8 @@ public class TenantAPIPrincipalController {
     public APIPrincipalTestTokenRespVo createAPIPrincipalTestToken(
             @PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);
-        APIPrincipalTestTokenRequest req = bindTestTokenRequest(TenantMemberController.rawBody(request));
+        APIPrincipalTestTokenRequest req = TenantAPIPrincipalBinder.bindTestToken(
+                TenantMemberController.rawBody(request));
 
         String externalUserId = req.externalUserId() == null ? "" : req.externalUserId().trim();
         validateExternalUserId(externalUserId);
@@ -242,29 +237,4 @@ public class TenantAPIPrincipalController {
         throw BizException.of(AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400);
     }
 
-    private static APIPrincipalConfigRequest bindRequest(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
-                    .withDetails(JsonBodyErrors.EMPTY_BODY));
-        }
-        try {
-            return MAPPER.readValue(rawBody, APIPrincipalConfigRequest.class);
-        } catch (Exception e) {
-            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
-                    .withDetails(e.getMessage()));
-        }
-    }
-
-    private static APIPrincipalTestTokenRequest bindTestTokenRequest(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
-                    .withDetails(JsonBodyErrors.EMPTY_BODY));
-        }
-        try {
-            return MAPPER.readValue(rawBody, APIPrincipalTestTokenRequest.class);
-        } catch (Exception e) {
-            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_PARAMS_INVALID, 400)
-                    .withDetails(e.getMessage()));
-        }
-    }
 }

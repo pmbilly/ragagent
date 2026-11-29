@@ -8946,18 +8946,63 @@ export interface components {
             title?: string;
             description?: string;
         };
+        FileInfo: {
+            name?: string;
+            /** Format: int64 */
+            size?: number;
+        };
+        ModelDebugObservations: {
+            /** Format: int32 */
+            answerCharacters?: number;
+            /** Format: int32 */
+            dimension?: number;
+            /** Format: int32 */
+            reasoningCharacters?: number;
+            reasoningReturned?: boolean;
+            requestedThinking?: boolean;
+            /** Format: int32 */
+            resultCount?: number;
+            /** Format: int32 */
+            segmentCount?: number;
+            stream?: boolean;
+            /** Format: int32 */
+            textCharacters?: number;
+            thinkingControl?: string;
+            thinkingParameterSent?: boolean;
+        };
+        ModelDebugRequestPreview: {
+            customHeaderNames?: string[];
+            documents?: string[];
+            file?: components["schemas"]["FileInfo"];
+            input?: string;
+            modelExtraConfig?: {
+                [key: string]: string;
+            };
+            modelId?: string;
+            modelName?: string;
+            modelType?: string;
+            options?: components["schemas"]["Options"];
+            provider?: string;
+            source?: string;
+        };
         ModelDebugRespVo: {
             ok?: boolean;
             /** Format: int64 */
             elapsedMs?: number;
             error?: string;
-            request?: {
-                [key: string]: unknown;
-            };
+            request?: components["schemas"]["ModelDebugRequestPreview"];
             rawResponse?: unknown;
-            observations?: {
-                [key: string]: unknown;
-            };
+            observations?: components["schemas"]["ModelDebugObservations"];
+        };
+        Options: {
+            systemPrompt?: string;
+            /** Format: double */
+            temperature?: number;
+            /** Format: double */
+            topP?: number;
+            /** Format: int32 */
+            maxTokens?: number;
+            thinking?: boolean;
         };
         OllamaModelDownloadRequest: {
             modelName?: string;
@@ -9041,6 +9086,12 @@ export interface components {
             /** Format: int64 */
             tenantId?: number;
         };
+        UsageInstructionsRequest: {
+            language?: string;
+        };
+        UsageInstructionsResponse: {
+            usageInstructions?: string;
+        };
         McpResource: {
             uri?: string;
             name?: string;
@@ -9064,6 +9115,21 @@ export interface components {
         AuthorizeRequest: {
             redirectUri?: string;
             frontendRedirect?: string;
+        };
+        McpMetadata: {
+            /** Format: int64 */
+            tenantId?: number;
+            serviceId?: string;
+            principal?: string;
+            configFingerprint?: string;
+            tools?: components["schemas"]["McpTool"][];
+            instructions?: string;
+            serverName?: string;
+            serverVersion?: string;
+            serverDescription?: string;
+            /** Format: date-time */
+            syncedAt?: string;
+            stale?: boolean;
         };
         McpAuthConfig: {
             /** @enum {string} */
@@ -9126,6 +9192,9 @@ export interface components {
             /** Format: int32 */
             fixed?: number;
             message?: string;
+        };
+        ReparseKnowledgeRequest: {
+            processConfig?: components["schemas"]["JsonNode"];
         };
         MoveKnowledgeRequest: {
             knowledgeIds: string[];
@@ -10374,6 +10443,11 @@ export interface components {
             /** Format: int32 */
             pageSize?: number;
         };
+        SignedUrlRespVo: {
+            url?: string;
+            /** Format: int64 */
+            expiresInSeconds?: number;
+        };
         PageResultFaqEntryRespVo: {
             items?: components["schemas"]["FaqEntryRespVo"][];
             /** Format: int64 */
@@ -10565,7 +10639,6 @@ export interface components {
             registrationMode?: string;
             edition?: string;
         };
-        ArrayNode: unknown;
         ImChannelSummaryRespVo: {
             id?: string;
             /** Format: int64 */
@@ -11378,7 +11451,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -11394,7 +11467,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": components["schemas"]["JsonNode"];
             };
         };
         responses: {
@@ -11404,7 +11477,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -13268,9 +13341,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -13296,9 +13367,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -14367,7 +14436,8 @@ export interface operations {
     };
     knowledgeChat: {
         parameters: {
-            query?: {
+            query: {
+                request: components["schemas"]["CreateKnowledgeQARequest"];
                 resource_urls?: string;
             };
             header?: never;
@@ -14376,11 +14446,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -14421,7 +14487,8 @@ export interface operations {
     };
     agentChat: {
         parameters: {
-            query?: {
+            query: {
+                request: components["schemas"]["CreateKnowledgeQARequest"];
                 resource_urls?: string;
             };
             header?: never;
@@ -14430,11 +14497,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateKnowledgeQARequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -17070,7 +17133,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["JsonNode"];
+                "application/json": components["schemas"]["UsageInstructionsRequest"];
             };
         };
         responses: {
@@ -17080,9 +17143,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
+                    "*/*": components["schemas"]["UsageInstructionsResponse"];
                 };
             };
         };
@@ -17098,7 +17159,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["JsonNode"];
+                "application/json": components["schemas"]["UsageInstructionsRequest"];
             };
         };
         responses: {
@@ -17108,9 +17169,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
+                    "*/*": components["schemas"]["UsageInstructionsResponse"];
                 };
             };
         };
@@ -17228,7 +17287,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["McpMetadata"];
                 };
             };
         };
@@ -17250,7 +17309,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["McpMetadata"];
                 };
             };
         };
@@ -17686,7 +17745,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["JsonNode"];
+                "application/json": components["schemas"]["ReparseKnowledgeRequest"];
             };
         };
         responses: {
@@ -21987,7 +22046,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["McpMetadata"];
                 };
             };
         };
@@ -22009,7 +22068,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["McpMetadata"];
                 };
             };
         };
@@ -22365,7 +22424,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -22389,7 +22448,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -22598,9 +22657,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["SignedUrlRespVo"];
                 };
             };
         };
@@ -23253,7 +23310,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ArrayNode"];
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -23280,7 +23337,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ArrayNode"];
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -23300,7 +23357,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ArrayNode"];
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -23320,7 +23377,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ArrayNode"];
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -23340,7 +23397,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };
@@ -23360,7 +23417,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["JsonNode"];
                 };
             };
         };

@@ -1,8 +1,5 @@
 package com.ragagent.agentmanagement.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.TagScope;
 import com.ragagent.agentmanagement.api.AgentManagementCode;
@@ -13,16 +10,15 @@ import com.ragagent.agentmanagement.dto.AgentResponses;
 import com.ragagent.agentmanagement.dto.AgentView;
 import com.ragagent.agentmanagement.dto.CreateAgentRequest;
 import com.ragagent.agentmanagement.dto.UpdateAgentRequest;
+import com.ragagent.agentmanagement.service.AgentRequestSupport;
 import com.ragagent.agentmanagement.service.CustomAgentService;
 import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.agentmanagement.service.config.AgentPlaceholders;
 import com.ragagent.agentmanagement.service.config.AgentTypePresets;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.tenant.APIKeyScopeContext;
-import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.DynamicJsonBody;
 import com.ragagent.framework.web.NonNullBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,8 +53,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Agent Management")
 public class AgentController {
 
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
-
     private final CustomAgentService service;
     private final AgentPlaceholders placeholders;
     private final AgentTypePresets typePresets;
@@ -88,15 +82,15 @@ public class AgentController {
 
     // ── GET /agents/placeholders ──
     @GetMapping({"/api/admin/v1/agents/placeholders", "/api/open/v1/agents/placeholders"})
-    public ResponseEntity<ObjectNode> placeholders() {
-        return ResponseEntity.ok(placeholders.data());
+    public ResponseEntity<DynamicJsonBody> placeholders() {
+        return ResponseEntity.ok(DynamicJsonBody.of(placeholders.data()));
     }
 
     // ── GET /agents/type-presets ──
     @GetMapping({"/api/admin/v1/agents/type-presets", "/api/open/v1/agents/type-presets"})
-    public ResponseEntity<ArrayNode> typePresets(HttpServletRequest req) {
+    public ResponseEntity<DynamicJsonBody> typePresets(HttpServletRequest req) {
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
-        return ResponseEntity.ok(typePresets.list(locale));
+        return ResponseEntity.ok(DynamicJsonBody.of(typePresets.list(locale)));
     }
 
     // ── POST /agents ──
@@ -104,8 +98,8 @@ public class AgentController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<AgentViewRespVo> create(
             @NonNullBody @RequestBody @Valid CreateAgentRequest request) {
-        ObjectNode cfg = configNode(request.config());
-        authorizeKnowledgeScope(cfg);
+        ObjectNode cfg = AgentRequestSupport.normalizeConfig(request.config());
+        AgentRequestSupport.authorizeKnowledgeScope(cfg);
         var result = service.createAgent(request.name(), text(request.description()),
                 text(request.avatar()), cfg);
         return ResponseEntity.status(HttpStatus.CREATED).body(AgentAssembler.toVo(AgentResponses.agent(result)));
@@ -127,8 +121,8 @@ public class AgentController {
             @NonNullBody @RequestBody UpdateAgentRequest request, HttpServletRequest req) {
         requireNonEmpty(id);
         service.requireOwnedOrAdmin(id);
-        ObjectNode cfg = configNode(request.config());
-        authorizeKnowledgeScope(cfg);
+        ObjectNode cfg = AgentRequestSupport.normalizeConfig(request.config());
+        AgentRequestSupport.authorizeKnowledgeScope(cfg);
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         var result = service.updateAgent(id, text(request.name()), text(request.description()),
                 text(request.avatar()), cfg, locale);
@@ -153,14 +147,14 @@ public class AgentController {
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         // 先 getAgentByID（404 路径），再对 source config 做 API-Key scope 校验
         var source = service.getAgentById(id, locale);
-        authorizeKnowledgeScope(source.config());
+        AgentRequestSupport.authorizeKnowledgeScope(AgentRequestSupport.normalizeConfig(source.config()));
         var result = service.copyAgent(id, locale);
         return ResponseEntity.status(201).body(AgentAssembler.toVo(AgentResponses.agent(result)));
     }
 
     // ── GET /agents/:id/suggested-questions ──
     @GetMapping({"/api/admin/v1/agents/{id}/suggested-questions", "/api/open/v1/agents/{id}/suggested-questions"})
-    public ResponseEntity<ArrayNode> suggestedQuestions(@PathVariable("id") String id,
+    public ResponseEntity<DynamicJsonBody> suggestedQuestions(@PathVariable("id") String id,
             @RequestParam(value = "knowledgeBaseIds", required = false) String kbIdsStr,
             @RequestParam(value = "knowledgeIds", required = false) String knowledgeIdsStr,
             @RequestParam(value = "tagScopes", required = false) String tagScopesStr,
@@ -169,28 +163,7 @@ public class AgentController {
         requireNonEmpty(id);
         List<String> kbIds = splitCsv(kbIdsStr);
         List<String> knowledgeIds = splitCsv(knowledgeIdsStr);
-        List<TagScope> tagScopes = new ArrayList<>();
-        if (tagScopesStr != null && !tagScopesStr.trim().isEmpty()) {
-            try {
-                JsonNode arr = MAPPER.readTree(tagScopesStr);
-                if (arr.isArray()) {
-                    for (JsonNode e : arr) {
-                        List<String> tagIds = new ArrayList<>();
-                        JsonNode ids = e.get("tagIds");
-                        if (ids != null && ids.isArray()) {
-                            for (JsonNode t : ids) {
-                                tagIds.add(t.asText(""));
-                            }
-                        }
-                        tagScopes.add(new TagScope(e.path("knowledgeBaseId").asText(""), tagIds));
-                    }
-                } else {
-                    throw new IllegalArgumentException("not an array");
-                }
-            } catch (Exception ex) {
-                throw BizException.of(AgentManagementCode.TAG_SCOPES_INVALID, 400);
-            }
-        }
+        List<TagScope> tagScopes = AgentRequestSupport.parseTagScopes(tagScopesStr);
         int limit = 0;
         if (limitStr != null && !limitStr.isEmpty()) {
             try {
@@ -205,7 +178,7 @@ public class AgentController {
         String locale = BuiltinAgentRegistry.localeFromRequest(req.getHeader("Accept-Language"));
         var questions = service.getSuggestedQuestions(id, kbIds, knowledgeIds, tagScopes, limit,
                 locale);
-        return ResponseEntity.ok(questions);
+        return ResponseEntity.ok(DynamicJsonBody.of(questions));
     }
 
     // ── handler 私有段 ──
@@ -216,50 +189,12 @@ public class AgentController {
         }
     }
 
-    private static ObjectNode configNode(JsonNode cfg) {
-        return cfg == null || cfg.isNull() || !cfg.isObject()
-                ? MAPPER.createObjectNode() : (ObjectNode) cfg;
-    }
-
     /** 缺省字符串（与旧绑定的 {@code asText("")} 同义）。 */
     private static String text(String value) {
         return value == null ? "" : value;
     }
 
-    /** API-Key 受限 scope 的 KB 白名单校验。 */
-    private static void authorizeKnowledgeScope(ObjectNode cfg) {
-        TenantAPIKeyScope scope = APIKeyScopeContext.current();
-        if (scope == null || !scope.isKnowledgeBaseRestricted()) {
-            return;
-        }
-        String mode = cfg.path("kbSelectionMode").asText("").toLowerCase().trim();
-        switch (mode) {
-            case "none" -> {
-            }
-            case "all" -> throw BizException.of(AgentManagementCode.API_KEY_SCOPE_ALL_KB, 403);
-            case "selected" -> TenantAPIKeyScope.authorizeKnowledgeBases(strings(cfg, "knowledgeBases"));
-            default -> {
-                List<String> kbs = strings(cfg, "knowledgeBases");
-                if (!kbs.isEmpty()) {
-                    TenantAPIKeyScope.authorizeKnowledgeBases(kbs);
-                }
-            }
-        }
-    }
-
-
     /** 归属校验在 service（{@link CustomAgentService#requireOwnedOrAdmin}）。 */
-
-    private static List<String> strings(ObjectNode cfg, String field) {
-        List<String> out = new ArrayList<>();
-        JsonNode n = cfg.get(field);
-        if (n != null && n.isArray()) {
-            for (JsonNode e : n) {
-                out.add(e.asText(""));
-            }
-        }
-        return out;
-    }
 
     private static List<String> splitCsv(String raw) {
         List<String> out = new ArrayList<>();

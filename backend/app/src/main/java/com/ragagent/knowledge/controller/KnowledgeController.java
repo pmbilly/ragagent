@@ -2,7 +2,6 @@ package com.ragagent.knowledge.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
@@ -15,6 +14,7 @@ import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.DynamicJsonBody;
 import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.assembler.KnowledgeAssembler;
@@ -26,6 +26,7 @@ import com.ragagent.knowledge.dto.chunk.UpdateImageInfoRequest;
 import com.ragagent.knowledge.dto.doc.CreateFromUrlRequest;
 import com.ragagent.knowledge.dto.doc.CreateManualRequest;
 import com.ragagent.knowledge.dto.doc.KnowledgeResponse;
+import com.ragagent.knowledge.dto.doc.ReparseKnowledgeRequest;
 import com.ragagent.knowledge.dto.doc.UpdateKnowledgeRequest;
 import com.ragagent.knowledge.dto.doc.UpdateManualRequest;
 import com.ragagent.knowledge.service.management.KnowledgeFileService;
@@ -177,9 +178,9 @@ public class KnowledgeController {
 
     /** 文件夹树（结构由数据驱动，保持不透明 JSON 载荷）。 */
     @GetMapping("/knowledge-bases/{id}/knowledge/folders")
-    public ResponseEntity<JsonNode> listFolders(
+    public ResponseEntity<DynamicJsonBody> listFolders(
             @PathVariable("id") String kbId) {
-        return ResponseEntity.ok(knowledgeService.folderTree(kbId));
+        return ResponseEntity.ok(DynamicJsonBody.of(knowledgeService.folderTree(kbId)));
     }
 
     @GetMapping("/knowledge/{id}")
@@ -218,7 +219,7 @@ public class KnowledgeController {
 
     /** {@code /stages} 与 {@code /spans} 两个路径同 handler（不透明 JSON 载荷）。 */
     @GetMapping({"/knowledge/{id}/stages", "/knowledge/{id}/spans"})
-    public ResponseEntity<ObjectNode> getKnowledgeSpans(
+    public ResponseEntity<DynamicJsonBody> getKnowledgeSpans(
             @PathVariable("id") String id,
             @RequestParam(value = "attempt", required = false) String attempt) {
         String safeId = requireKnowledgeId(id);
@@ -235,7 +236,7 @@ public class KnowledgeController {
                 // 非法 attempt 保持 0（取最新）
             }
         }
-        return ResponseEntity.ok(knowledgeService.knowledgeSpans(knowledge, requestedAttempt));
+        return ResponseEntity.ok(DynamicJsonBody.of(knowledgeService.knowledgeSpans(knowledge, requestedAttempt)));
     }
 
     /** 无既有摘要 → 同步重生；有 → 入队刷新并回读 pending 态。 */
@@ -271,10 +272,10 @@ public class KnowledgeController {
     @PostMapping("/knowledge/{id}/reparse")
     public ResponseEntity<KnowledgeRespVo> reparseKnowledge(
             @PathVariable("id") String id,
-            @RequestBody(required = false) JsonNode body) {
+            @RequestBody(required = false) ReparseKnowledgeRequest request) {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
-        JsonNode processConfig = body == null ? null : body.get("processConfig");
+        JsonNode processConfig = request == null ? null : request.processConfig();
         var k = knowledgeService.reparseKnowledge(safeId, processConfig);
         return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
     }

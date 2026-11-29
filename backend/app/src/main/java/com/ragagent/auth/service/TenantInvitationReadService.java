@@ -1,7 +1,7 @@
 package com.ragagent.auth.service;
 
 import com.ragagent.auth.api.TenantCode;
-import com.ragagent.auth.controller.vo.TenantInvitationBoxVos;
+import com.ragagent.auth.assembler.TenantInvitationBoxVos;
 import com.ragagent.auth.domain.TenantInvitation;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;

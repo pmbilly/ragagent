@@ -933,7 +933,14 @@ class ArchitectureRulesTest {
             "com.ragagent.agent.skills.Skill",
             // 2026-11-22 WP4：grep_chunks 结果行自 framework.content 迁入 agenttools.api——
             // 数据形状载体（检索打分→结果行的单写者回填路径），非运行态协作者。
-            "com.ragagent.agenttools.api.GrepChunkHit");
+            "com.ragagent.agenttools.api.GrepChunkHit",
+            // 2026-11-30 WP8：QA 请求绑定 DTO 上移 agent-engine api（channel/session 共用契约）。
+            // Spring/Jackson 需要可变公共字段承载请求体，属 HTTP 入参载体，非运行态协作者。
+            "com.ragagent.agentengine.api.CreateKnowledgeQARequest",
+            "com.ragagent.agentengine.api.SearchKnowledgeRequest",
+            "com.ragagent.agentengine.api.MentionedItemRequest",
+            "com.ragagent.agentengine.api.ImageAttachment",
+            "com.ragagent.agentengine.api.AttachmentUpload");
 
     /** A18b 作用域：运行态与编排协作者所在包。 */
     private static boolean isRuntimePackage(String packageName) {

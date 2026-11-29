@@ -1,27 +1,23 @@
 package com.ragagent.auth.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.assembler.AuthAssembler;
-import com.ragagent.auth.controller.vo.TenantInvitationBoxVos;
+import com.ragagent.auth.assembler.TenantInvitationBoxVos;
 import com.ragagent.auth.controller.vo.TenantMemberRespVo;
+import com.ragagent.auth.service.TenantMemberBinder;
 import com.ragagent.auth.service.TenantMemberReadService;
 import com.ragagent.auth.service.TenantMemberService;
 import com.ragagent.auth.service.TenantRbacException;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.framework.web.JsonBodyErrors;
 import com.ragagent.framework.web.RequestFields;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
-import java.util.List;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,8 +43,6 @@ import org.springframework.web.bind.annotation.RestController;
 @ApiResult
 @Tag(name = "Auth")
 public class TenantMemberController {
-
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     /** "system-<tenantID>" 合成用户（API-Key 主体）不入 invited_by */
     private static final String SYNTHETIC_PREFIX = "system-";
@@ -79,8 +73,8 @@ public class TenantMemberController {
     public org.springframework.http.ResponseEntity<TenantMemberRespVo> addMember(
             @PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);
-        JsonNode body = bindJson(rawBody(request));
-        requireFields(body, "email", "role");
+        JsonNode body = TenantMemberBinder.bindJson(rawBody(request));
+        TenantMemberBinder.requireFields(body, "email", "role");
         String email = body.path("email").asText();
         if (!isValidEmailFormat(email)) {
             throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
@@ -109,8 +103,8 @@ public class TenantMemberController {
         if (targetUserId.isEmpty()) {
             throw BizException.of(TenantCode.USER_ID_REQUIRED, 400);
         }
-        JsonNode body = bindJson(rawBody(request));
-        requireFields(body, "role");
+        JsonNode body = TenantMemberBinder.bindJson(rawBody(request));
+        TenantMemberBinder.requireFields(body, "role");
         TenantRole role = TenantRole.fromString(body.path("role").asText());
         if (!role.isValid()) {
             throw BizException.of(TenantCode.ROLE_VALUE_INVALID, 400);
@@ -270,43 +264,6 @@ public class TenantMemberController {
             return null;
         }
         return caller;
-    }
-
-    /**
-     * 绑定 JSON body：解析失败 → 400 validation("invalid request body") +
-     * details=legacy 解析器原文（标准 Jackson 消息；EOF 与字面量扫描逐字节一致）。
-     */
-    static JsonNode bindJson(String rawBody) {
-        if (rawBody == null || rawBody.isEmpty()) {
-            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
-                    .withDetails(JsonBodyErrors.EMPTY_BODY));
-        }
-        try {
-            return MAPPER.readTree(rawBody);
-        } catch (Exception e) {
-            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
-                    .withDetails(e.getMessage()));
-        }
-    }
-
-    /**
-     * required 校验：string 是"非零值"（空串失败、
-     * 纯空白通过）。多失败字段按声明序 \n 连接进 details。
-     */
-    static void requireFields(JsonNode body, String... jsonFields) {
-        List<String> lines = new ArrayList<>();
-        for (String field : jsonFields) {
-            JsonNode n = body.get(field);
-            boolean missing = n == null || n.isNull() || (n.isTextual() && n.asText().isEmpty());
-            if (missing) {
-                String cap = Character.toUpperCase(field.charAt(0)) + field.substring(1);
-                lines.add(RequestFields.message(cap, "required"));
-            }
-        }
-        if (!lines.isEmpty()) {
-            throw new BizException(AppError.of(TenantCode.MEMBER_BIND_INVALID, 400)
-                    .withDetails(String.join("\n", lines)));
-        }
     }
 
     /**

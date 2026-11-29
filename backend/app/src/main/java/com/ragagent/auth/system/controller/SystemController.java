@@ -1,6 +1,5 @@
 package com.ragagent.auth.system.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.DocReaderAdminPort;
 import com.ragagent.auth.api.ParserEngineCatalogPort;
 import com.ragagent.auth.api.ParserEngineConfig;
@@ -8,19 +7,18 @@ import com.ragagent.auth.api.SystemCode;
 import com.ragagent.auth.system.dto.DocReaderReconnectRequest;
 import com.ragagent.auth.system.dto.SystemDtos;
 import com.ragagent.auth.system.service.DeploymentCapabilitiesHolder;
+import com.ragagent.auth.system.service.ParserEngineOverridesSupport;
 import com.ragagent.auth.system.service.SystemInfoService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.error.LocalizedText;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.storage.api.StorageConnectivityPort;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -184,25 +182,10 @@ public class SystemController {
         return tid == null ? 0 : tid;
     }
 
-    /** overrides 组装：租户 ParserEngineConfig → map。 */
+    /** overrides 组装：租户 ParserEngineConfig → 契约 map（解析在 support）。 */
     private Map<String, String> engineOverrides() {
-        JsonNode parserCfg = JsonMappers.toJsonNode(
+        return ParserEngineOverridesSupport.fromConfig(
                 tenantConfigLookup.parserEngineConfig(currentTenantId()));
-        return overridesFromBody(parserCfg);
-    }
-
-    /** jsonb 节点 → 契约配置的 Map 形态（键集与 snake 键名在 contract 侧）。 */
-    private static Map<String, String> overridesFromBody(JsonNode node) {
-        if (node == null || node.isNull() || !node.isObject()) {
-            return new LinkedHashMap<>();
-        }
-        Object value = JsonMappers.toJavaValue(node);
-        if (!(value instanceof Map<?, ?> map)) {
-            return new LinkedHashMap<>();
-        }
-        @SuppressWarnings("unchecked")
-        Map<String, Object> raw = (Map<String, Object>) map;
-        return ParserEngineConfig.overridesFrom(raw);
     }
 
     // ── 响应组装辅助 ──────────────────────────────────────────────────────

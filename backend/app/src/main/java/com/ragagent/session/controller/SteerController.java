@@ -5,7 +5,6 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.llm.api.ResponseType;
 import com.ragagent.modelruntime.stream.LiveRun;
 import com.ragagent.modelruntime.stream.StreamEvent;
 import com.ragagent.modelruntime.stream.StreamManager;
@@ -18,9 +17,9 @@ import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.dto.SteerMessageRequest;
 import com.ragagent.session.support.SessionNotFoundException;
+import com.ragagent.session.support.SteerEventFactory;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -151,8 +150,8 @@ public class SteerController {
 throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
         }
 
-        StreamEvent evt = steerEvent(steerId, query, req.mentionedItems(), req.channel());
-        evt.getData().put("delivery", delivery);
+        StreamEvent evt = SteerEventFactory.create(
+                steerId, query, req.mentionedItems(), req.channel(), delivery);
         try {
             streamManager.appendSteerEvents(sid, assistantId, List.of(evt));
         } catch (RuntimeException e) {
@@ -340,31 +339,6 @@ throw BizException.of(SessionCode.STEER_QUEUE_FULL, 400);
     }
 
     private record RebindResult(String queuedOn, String status) {
-    }
-
-    /** 构造 steer 事件：data 键与注入事件对齐。 */
-    static StreamEvent steerEvent(String id, String query, List<MentionedItem> mentionedItems,
-                                  String channel) {
-        StreamEvent evt = new StreamEvent(id,
-                ResponseType.STEER, query, true);
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("steerId", id);
-        data.put("channel", channel == null ? "" : channel);
-        data.put("delivery", DELIVERY_INJECT);
-        data.put("mentionedItems", mentionedItemsToRaw(mentionedItems));
-        evt.setData(data);
-        return evt;
-    }
-
-    /** 提及项 → 事件 data 的冻结载荷形态（8 键恒输出）。 */
-    static List<MentionedItem.RawPayload> mentionedItemsToRaw(List<MentionedItem> items) {
-        List<MentionedItem.RawPayload> out = new ArrayList<>();
-        if (items != null) {
-            for (MentionedItem item : items) {
-                out.add(MentionedItem.RawPayload.of(item));
-            }
-        }
-        return out;
     }
 
     /** 解析 delivery：缺省 after。 */

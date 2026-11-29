@@ -1,10 +1,7 @@
 package com.ragagent.model.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.storage.config.UploadLimits;
 import com.ragagent.framework.web.ApiResult;
@@ -28,14 +25,16 @@ import com.ragagent.model.assembler.ModelAssembler;
 import com.ragagent.model.controller.vo.ModelDebugRespVo;
 import com.ragagent.model.dto.ModelDebugAsrResponse;
 import com.ragagent.model.dto.ModelDebugChatResponse;
+import com.ragagent.model.dto.ModelDebugObservations;
+import com.ragagent.model.dto.ModelDebugRequestPreview;
 import com.ragagent.model.dto.ModelDebugResult;
 import com.ragagent.model.dto.ModelDebugTarget;
+import com.ragagent.model.service.ModelDebugFormSupport;
 import com.ragagent.model.service.ModelService;
 import com.ragagent.model.service.ModelService.ModelNotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -72,8 +71,6 @@ public class ModelDebugController {
     private static final int MAX_INPUT_BYTES = 64 * 1024;
     /** documents 上限。 */
     private static final int MAX_DOCUMENTS = 100;
-
-    private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final ModelService modelService;
     private final ModelRuntime runtimeFactory;
@@ -122,11 +119,11 @@ public class ModelDebugController {
         if (input.getBytes(StandardCharsets.UTF_8).length > MAX_INPUT_BYTES) {
             throw BizException.of(ModelCode.DEBUG_INPUT_TOO_LONG, 400);
         }
-        DebugOptions opts = parseOptions(optionsRaw);
+        ModelDebugRequestPreview.Options opts = ModelDebugFormSupport.parseOptions(optionsRaw);
 
         List<String> documents = null;
         if (documentsRaw != null && !documentsRaw.trim().isEmpty()) {
-            documents = parseDocuments(documentsRaw);
+            documents = ModelDebugFormSupport.parseDocuments(documentsRaw);
             if (documents.size() > MAX_DOCUMENTS) {
                 throw BizException.of(ModelCode.DEBUG_DOCUMENTS_TOO_MANY, 400);
             }
@@ -155,9 +152,9 @@ public class ModelDebugController {
             fileSize = fileBytes.length;
         }
 
-        Map<String, Object> requestPreview =
+        ModelDebugRequestPreview requestPreview =
                 requestPreview(model, input, documents, opts, fileName, fileSize);
-        Map<String, Object> observations = new TreeMap<>(); // 按键排序输出
+        ModelDebugObservations.Builder observations = new ModelDebugObservations.Builder();
 
         return switch (model.type() == null ? "" : model.type()) {
             case "KnowledgeQA" -> debugChat(model, input, opts, startedNanos, requestPreview, observations);
@@ -171,9 +168,11 @@ public class ModelDebugController {
 
     // ── KnowledgeQA ──────────────────────────────────────────────────────
 
-    private ResponseEntity<ModelDebugRespVo> debugChat(ModelDebugTarget model, String input, DebugOptions opts,
-                                        long startedNanos, Map<String, Object> requestPreview,
-                                        Map<String, Object> observations) {
+    private ResponseEntity<ModelDebugRespVo> debugChat(ModelDebugTarget model, String input,
+                                        ModelDebugRequestPreview.Options opts,
+                                        long startedNanos,
+                                        ModelDebugRequestPreview requestPreview,
+                                        ModelDebugObservations.Builder observations) {
         if (input.trim().isEmpty()) {
             throw BizException.of(ModelCode.DEBUG_QUERY_REQUIRED, 400);
         }
@@ -184,31 +183,31 @@ public class ModelDebugController {
             return writeResult(startedNanos, requestPreview, null, errorText(e), observations);
         }
         List<ChatMessage> messages = new ArrayList<>(2);
-        if (opts.systemPrompt != null && !opts.systemPrompt.trim().isEmpty()) {
-            messages.add(new ChatMessage("system", opts.systemPrompt));
+        if (opts.systemPrompt() != null && !opts.systemPrompt().trim().isEmpty()) {
+            messages.add(new ChatMessage("system", opts.systemPrompt()));
         }
         messages.add(new ChatMessage("user", input));
         ChatOptions chatOpts = new ChatOptions();
-        if (opts.temperature != null) {
-            chatOpts.setTemperature(opts.temperature);
+        if (opts.temperature() != null) {
+            chatOpts.setTemperature(opts.temperature());
         }
-        if (opts.topP != null) {
-            chatOpts.setTopP(opts.topP);
+        if (opts.topP() != null) {
+            chatOpts.setTopP(opts.topP());
         }
-        if (opts.maxTokens != null) {
-            chatOpts.setMaxTokens(opts.maxTokens);
+        if (opts.maxTokens() != null) {
+            chatOpts.setMaxTokens(opts.maxTokens());
         }
-        chatOpts.setThinking(opts.thinking);
+        chatOpts.setThinking(opts.thinking());
 
         // 组 chat 配置 + thinking 观测
         ChatConfig chatConfig = runtimeFactory.chatConfigFor(new ModelRowView(
                 model.id(), model.name(), model.type(), model.source(), model.status(),
                 model.isDefault(), model.parameters()));
         String thinkingControl = runtimeFactory.effectiveThinkingControl(chatConfig);
-        observations.put("stream", true);
-        observations.put("requestedThinking", opts.thinking != null && opts.thinking);
-        observations.put("thinkingControl", thinkingControl);
-        observations.put("thinkingParameterSent", opts.thinking != null && !"none".equals(thinkingControl));
+        observations.stream(true);
+        observations.requestedThinking(opts.thinking() != null && opts.thinking());
+        observations.thinkingControl(thinkingControl);
+        observations.thinkingParameterSent(opts.thinking() != null && !"none".equals(thinkingControl));
 
         ChatStream stream;
         try {
@@ -269,16 +268,18 @@ public class ModelDebugController {
         }
         // resp 恒非 null（consume 出错也返回部分结果）
         String reasoning = resp.getReasoningContent() == null ? "" : resp.getReasoningContent();
-        observations.put("reasoningReturned", !reasoning.trim().isEmpty());
-        observations.put("reasoningCharacters", reasoning.codePointCount(0, reasoning.length()));
-        observations.put("answerCharacters", resp.getContent().codePointCount(0, resp.getContent().length()));
+        observations.reasoningReturned(!reasoning.trim().isEmpty());
+        observations.reasoningCharacters(reasoning.codePointCount(0, reasoning.length()));
+        observations.answerCharacters(resp.getContent().codePointCount(0, resp.getContent().length()));
         return writeResult(startedNanos, requestPreview, resp, streamError, observations);
     }
 
     // ── Embedding ────────────────────────────────────────────────────────
 
-    private ResponseEntity<ModelDebugRespVo> debugEmbedding(ModelDebugTarget model, String input, long startedNanos,
-                                             Map<String, Object> requestPreview, Map<String, Object> observations) {
+    private ResponseEntity<ModelDebugRespVo> debugEmbedding(ModelDebugTarget model, String input,
+                                             long startedNanos,
+                                             ModelDebugRequestPreview requestPreview,
+                                             ModelDebugObservations.Builder observations) {
         if (input.trim().isEmpty()) {
             throw BizException.of(ModelCode.DEBUG_INPUT_REQUIRED, 400);
         }
@@ -295,15 +296,16 @@ public class ModelDebugController {
         } catch (RuntimeException e) {
             error = errorText(e);
         }
-        observations.put("dimension", vector == null ? 0 : vector.length);
+        observations.dimension(vector == null ? 0 : vector.length);
         return writeResult(startedNanos, requestPreview, vector, error, observations);
     }
 
     // ── Rerank ───────────────────────────────────────────────────────────
 
-    private ResponseEntity<ModelDebugRespVo> debugRerank(ModelDebugTarget model, String input, List<String> documents,
-                                          long startedNanos, Map<String, Object> requestPreview,
-                                          Map<String, Object> observations) {
+    private ResponseEntity<ModelDebugRespVo> debugRerank(ModelDebugTarget model, String input,
+                                          List<String> documents, long startedNanos,
+                                          ModelDebugRequestPreview requestPreview,
+                                          ModelDebugObservations.Builder observations) {
         if (input.trim().isEmpty() || documents == null || documents.isEmpty()) {
             throw BizException.of(ModelCode.DEBUG_QUERY_DOCUMENTS_REQUIRED, 400);
         }
@@ -320,15 +322,16 @@ public class ModelDebugController {
         } catch (RuntimeException e) {
             error = errorText(e);
         }
-        observations.put("resultCount", results == null ? 0 : results.size());
+        observations.resultCount(results == null ? 0 : results.size());
         return writeResult(startedNanos, requestPreview, results, error, observations);
     }
 
     // ── VLLM ─────────────────────────────────────────────────────────────
 
-    private ResponseEntity<ModelDebugRespVo> debugVlm(ModelDebugTarget model, String input, byte[] fileBytes,
-                                       long startedNanos, Map<String, Object> requestPreview,
-                                       Map<String, Object> observations) {
+    private ResponseEntity<ModelDebugRespVo> debugVlm(ModelDebugTarget model, String input,
+                                       byte[] fileBytes, long startedNanos,
+                                       ModelDebugRequestPreview requestPreview,
+                                       ModelDebugObservations.Builder observations) {
         if (fileBytes == null || fileBytes.length == 0) {
             throw BizException.of(ModelCode.DEBUG_IMAGE_REQUIRED, 400);
         }
@@ -354,15 +357,16 @@ public class ModelDebugController {
             error = errorText(e);
         }
         String answer = result == null ? "" : result;
-        observations.put("answerCharacters", answer.codePointCount(0, answer.length()));
+        observations.answerCharacters(answer.codePointCount(0, answer.length()));
         return writeResult(startedNanos, requestPreview, result, error, observations);
     }
 
     // ── ASR ──────────────────────────────────────────────────────────────
 
-    private ResponseEntity<ModelDebugRespVo> debugAsr(ModelDebugTarget model, byte[] fileBytes, String fileName,
-                                       long startedNanos, Map<String, Object> requestPreview,
-                                       Map<String, Object> observations) {
+    private ResponseEntity<ModelDebugRespVo> debugAsr(ModelDebugTarget model, byte[] fileBytes,
+                                       String fileName, long startedNanos,
+                                       ModelDebugRequestPreview requestPreview,
+                                       ModelDebugObservations.Builder observations) {
         if (fileBytes == null || fileBytes.length == 0) {
             throw BizException.of(ModelCode.DEBUG_AUDIO_REQUIRED, 400);
         }
@@ -385,9 +389,9 @@ public class ModelDebugController {
         }
         ModelDebugAsrResponse raw = null;
         if (result != null) {
-            observations.put("textCharacters",
+            observations.textCharacters(
                     result.text() == null ? 0 : result.text().codePointCount(0, result.text().length()));
-            observations.put("segmentCount", result.segments() == null ? 0 : result.segments().size());
+            observations.segmentCount(result.segments() == null ? 0 : result.segments().size());
             List<ModelDebugAsrResponse.Segment> segments = null;
             if (result.segments() != null) {
                 segments = new ArrayList<>(result.segments().size());
@@ -403,65 +407,48 @@ public class ModelDebugController {
     // ── 结果整形 ─────────────────────────────────────────────────────────
 
     /** 结果整形：HTTP 恒 200，裸结果对象（无信封）。 */
-    private ResponseEntity<ModelDebugRespVo> writeResult(long startedNanos, Map<String, Object> request,
+    private ResponseEntity<ModelDebugRespVo> writeResult(long startedNanos,
+                                                         ModelDebugRequestPreview request,
                                                          Object rawResponse, String error,
-                                                         Map<String, Object> observations) {
+                                                         ModelDebugObservations.Builder observations) {
         long elapsedMs = (System.nanoTime() - startedNanos) / 1_000_000;
         return ResponseEntity.ok(ModelAssembler.toDebugVo(new ModelDebugResult(
-                error == null, elapsedMs, error, request, rawResponse, observations)));
+                error == null, elapsedMs, error, request, rawResponse, observations.build())));
     }
 
     /**
      * 请求预览（只含非密字段）：顶层键按字母序输出（确定性）；
      * options 各键仅在显式给出时出现（键序 = 声明序）。
      */
-    private Map<String, Object> requestPreview(ModelDebugTarget model, String input, List<String> documents,
-                                               DebugOptions opts, String fileName, long fileSize) {
+    private ModelDebugRequestPreview requestPreview(ModelDebugTarget model, String input,
+                                                    List<String> documents,
+                                                    ModelDebugRequestPreview.Options opts,
+                                                    String fileName, long fileSize) {
         ModelParameters p = model.parameters();
-        Map<String, Object> preview = new TreeMap<>();
+        List<String> headerNames = null;
         if (p != null && p.getCustomHeaders() != null && !p.getCustomHeaders().isEmpty()) {
-            // 只露头名（值可能含密钥），排序输出保证确定性
-            preview.put("customHeaderNames", new ArrayList<>(new java.util.TreeSet<>(
-                    p.getCustomHeaders().keySet())));
+            headerNames = new ArrayList<>(new java.util.TreeSet<>(p.getCustomHeaders().keySet()));
         }
-        if (documents != null && !documents.isEmpty()) {
-            preview.put("documents", documents);
-        }
+        ModelDebugRequestPreview.FileInfo fileInfo = null;
         if (fileName != null && !fileName.isEmpty()) {
-            Map<String, Object> fileInfo = new LinkedHashMap<>();
-            fileInfo.put("name", fileName);
-            fileInfo.put("size", fileSize);
-            preview.put("file", fileInfo);
+            fileInfo = new ModelDebugRequestPreview.FileInfo(fileName, fileSize);
         }
-        preview.put("input", input);
+        Map<String, String> extraConfig = null;
         if (p != null && p.getExtraConfig() != null) {
-            preview.put("modelExtraConfig", redactedDebugConfig(p.getExtraConfig()));
+            extraConfig = redactedDebugConfig(p.getExtraConfig());
         }
-        preview.put("modelId", model.id());
-        preview.put("modelName", model.name());
-        preview.put("modelType", model.type());
+        ModelDebugRequestPreview.Options options = new ModelDebugRequestPreview.Options(
+                opts.systemPrompt(), opts.temperature(), opts.topP(), opts.maxTokens(),
+                opts.thinking());
+        return new ModelDebugRequestPreview(headerNames, documents, fileInfo, input, extraConfig,
+                model.id(), model.name(), model.type(), options,
+                p == null || p.getProvider() == null ? "" : p.getProvider(), model.source());
+    }
 
-        Map<String, Object> options = new LinkedHashMap<>();
-        if (opts.systemPrompt != null && !opts.systemPrompt.isEmpty()) {
-            options.put("systemPrompt", opts.systemPrompt);
-        }
-        if (opts.temperature != null) {
-            options.put("temperature", opts.temperature);
-        }
-        if (opts.topP != null) {
-            options.put("topP", opts.topP);
-        }
-        if (opts.maxTokens != null) {
-            options.put("maxTokens", opts.maxTokens);
-        }
-        if (opts.thinking != null) {
-            options.put("thinking", opts.thinking);
-        }
-        preview.put("options", options);
-
-        preview.put("provider", p == null || p.getProvider() == null ? "" : p.getProvider());
-        preview.put("source", model.source());
-        return preview;
+    /** 上传文件名（空名视为未传）。 */
+    private static String fileName(MultipartFile file) {
+        String name = file == null ? null : file.getOriginalFilename();
+        return name == null ? null : LogSanitizer.sanitize(name);
     }
 
     /** 配置脱敏：空 → null；命中敏感词的值换 [REDACTED]（键序按字母序）。 */
@@ -481,110 +468,5 @@ public class ModelDebugController {
             }
         }
         return out;
-    }
-
-    // ── options / documents 解析 ──
-
-    /** 调试选项（null 表示"未显式给出"，与显式 false/0 区分）。 */
-    private record DebugOptions(String systemPrompt, Double temperature, Double topP,
-                                Integer maxTokens, Boolean thinking) {
-        static final DebugOptions EMPTY = new DebugOptions("", null, null, null, null);
-    }
-
-    /** options JSON 解析：键为 camelCase；null / 空 → 零值；类型/范围错误 → 400。 */
-    private static DebugOptions parseOptions(String raw) {
-        if (raw == null || raw.trim().isEmpty()) {
-            return DebugOptions.EMPTY;
-        }
-        JsonNode node;
-        try {
-            node = MAPPER.readTree(raw);
-        } catch (Exception e) {
-            throw BizException.of(ModelCode.DEBUG_OPTIONS_MALFORMED, 400);
-        }
-        if (node == null || node.isNull()) {
-            // "null" 解析为零值无错误
-            return DebugOptions.EMPTY;
-        }
-        if (!node.isObject()) {
-            throw BizException.of(ModelCode.DEBUG_OPTIONS_OBJECT_REQUIRED, 400);
-        }
-        String systemPrompt = "";
-        Double temperature = null;
-        Double topP = null;
-        Integer maxTokens = null;
-        Boolean thinking = null;
-        JsonNode v;
-        if ((v = node.get("systemPrompt")) != null && !v.isNull()) {
-            if (!v.isTextual()) {
-throw BizException.of(ModelCode.DEBUG_OPTION_SYSTEM_PROMPT_TYPE, 400);
-            }
-            systemPrompt = v.asText();
-        }
-        if ((v = node.get("temperature")) != null && !v.isNull()) {
-            if (!v.isNumber()) {
-throw BizException.of(ModelCode.DEBUG_OPTION_TEMPERATURE_TYPE, 400);
-            }
-            temperature = v.asDouble();
-        }
-        if ((v = node.get("topP")) != null && !v.isNull()) {
-            if (!v.isNumber()) {
-                throw BizException.of(ModelCode.DEBUG_OPTION_TOP_P_TYPE, 400);
-            }
-            topP = v.asDouble();
-        }
-        if ((v = node.get("maxTokens")) != null && !v.isNull()) {
-            if (!v.isIntegralNumber()) {
-throw BizException.of(ModelCode.DEBUG_OPTION_MAX_TOKENS_TYPE, 400);
-            }
-            maxTokens = v.asInt();
-        }
-        if ((v = node.get("thinking")) != null && !v.isNull()) {
-            if (!v.isBoolean()) {
-throw BizException.of(ModelCode.DEBUG_OPTION_THINKING_TYPE, 400);
-            }
-            thinking = v.asBoolean();
-        }
-        if (maxTokens != null && (maxTokens < 1 || maxTokens > 8192)) {
-            throw BizException.of(ModelCode.DEBUG_MAX_TOKENS_RANGE, 400);
-        }
-        if (temperature != null && (temperature < 0 || temperature > 2)) {
-            throw BizException.of(ModelCode.DEBUG_TEMPERATURE_RANGE, 400);
-        }
-        if (topP != null && (topP <= 0 || topP > 1)) {
-            throw BizException.of(ModelCode.DEBUG_TOP_P_RANGE, 400);
-        }
-        return new DebugOptions(systemPrompt, temperature, topP, maxTokens, thinking);
-    }
-
-    /** documents 解析：非法 JSON / 非字符串数组 → 固定文案。 */
-    private static List<String> parseDocuments(String raw) {
-        JsonNode node;
-        try {
-            node = MAPPER.readTree(raw);
-        } catch (Exception e) {
-            throw BizException.of(ModelCode.DEBUG_DOCUMENTS_FORMAT, 400);
-        }
-        if (node == null || !node.isArray()) {
-            throw BizException.of(ModelCode.DEBUG_DOCUMENTS_FORMAT, 400);
-        }
-        List<String> documents = new ArrayList<>(node.size());
-        for (JsonNode item : node) {
-            if (!item.isTextual()) {
-                throw BizException.of(ModelCode.DEBUG_DOCUMENTS_FORMAT, 400);
-            }
-            documents.add(item.asText());
-        }
-        return documents;
-    }
-
-    // ── thinking 观测 ─────────────────────────────────────────────────────
-
-
-    // ── 小工具 ───────────────────────────────────────────────────────────
-
-
-    private static String fileName(MultipartFile file) {
-        return file == null ? null : file.getOriginalFilename();
     }
 }

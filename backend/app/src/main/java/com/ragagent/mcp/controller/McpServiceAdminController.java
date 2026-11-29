@@ -9,6 +9,7 @@ import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.framework.web.DynamicJsonBody;
 import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
@@ -147,10 +148,11 @@ public class McpServiceAdminController {
      */
     @PutMapping("/{id}")
     public ResponseEntity<McpServiceResponse> updateMCPService(@PathVariable("id") String id,
-                                              @RequestBody(required = false) JsonNode updateData) {
-        if (updateData == null) {
+                                              @RequestBody(required = false) DynamicJsonBody payload) {
+        if (payload == null || payload.value() == null) {
             throw BizException.of(FrameworkCode.JSON_EMPTY_BODY, 400);
         }
+        JsonNode updateData = payload.value();
         if (!updateData.isObject() && !updateData.isNull()) {
             throw BizException.of(McpCode.REQUEST_BODY_NOT_OBJECT, 400,
                     ToolJson.expectedObjectMessage(updateData));

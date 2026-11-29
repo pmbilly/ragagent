@@ -1,6 +1,7 @@
 package com.ragagent.model.controller.vo;
 
-import java.util.Map;
+import com.ragagent.model.dto.ModelDebugObservations;
+import com.ragagent.model.dto.ModelDebugRequestPreview;
 
 /**
  * 模型调试结果的 HTTP 响应体。
@@ -12,7 +13,7 @@ public record ModelDebugRespVo(
         boolean ok,
         long elapsedMs,
         String error,
-        Map<String, Object> request,
+        ModelDebugRequestPreview request,
         Object rawResponse,
-        Map<String, Object> observations) {
+        ModelDebugObservations observations) {
 }
