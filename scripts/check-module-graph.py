@@ -105,6 +105,8 @@ MISPLACED_TEST_ALLOW: dict[str, str] = {
         "端到端 trace 依赖 domains 的 MemoryTrace；迁 platform 会形成反向边",
     "backend/app/src/test/java/com/ragagent/framework/tracing/langfuse/LangfuseTracingTest.java":
         "同上：trace 测试依赖 domains 的 MemoryTrace",
+    "backend/app/src/test/java/com/ragagent/framework/tracing/langfuse/QaLangfuseRecorder.java":
+        "QA 表征测试的录制型 Langfuse 安装门面（同包才能触达 installForTest）；迁 platform 会形成反向边",
 }
 
 GHOST_FIXTURE_PREFIXES = ("com.ragagent.common", "com.ragagent.support")
