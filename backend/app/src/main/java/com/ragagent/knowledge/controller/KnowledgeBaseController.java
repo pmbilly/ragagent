@@ -71,7 +71,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/knowledge-bases")
+@RequestMapping("/api/admin/v1/knowledge-bases")
 @Tag(name = "Knowledge")
 public class KnowledgeBaseController {
 
@@ -152,7 +152,7 @@ public class KnowledgeBaseController {
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 
-    @PutMapping("/{id}/pin")
+    @PostMapping("/{id}/pin")
     public ResponseEntity<KnowledgeBaseResponse> togglePin(@PathVariable("id") String id) {
         log.info("Start toggling pin for knowledge base, ID: {}", id);
         var kb = kbService.togglePin(id);
@@ -178,8 +178,7 @@ public class KnowledgeBaseController {
         return hybridSearch(id, req, resourceUrls);
     }
 
-    @GetMapping("/{id}/hybrid-search")
-    public ResponseEntity<List<SearchResult>> hybridSearchGet(
+        public ResponseEntity<List<SearchResult>> hybridSearchGet(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody HybridSearchRequest req,
             @RequestParam(value = "resourceUrls", required = false) String resourceUrls) {
@@ -237,11 +236,12 @@ public class KnowledgeBaseController {
     }
 
     /** 复制知识库（源在 body）；targetId 缺省 = 创建新库。异步受理 → 202 + 任务信息。 */
-    @PostMapping("/copy")
+    @PostMapping("/{id}/copy")
     public ResponseEntity<CopyKnowledgeBaseRespVo> copyKnowledgeBase(
+            @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody CopyKnowledgeBaseRequest req) {
         log.info("Start copying knowledge base");
-        String sourceId = req.sourceId() == null ? "" : req.sourceId();
+        String sourceId = id == null ? "" : id.trim();
         String targetId = req.targetId() == null ? "" : req.targetId();
         String explicitTaskId = req.taskId() == null ? "" : req.taskId();
         long caller = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
@@ -288,8 +288,9 @@ public class KnowledgeBaseController {
     }
 
     /** 复制进度（前端轮询直到 {@code terminal}）。 */
-    @GetMapping("/copy/progress/{taskId}")
-    public ResponseEntity<KbCloneProgressRespVo> getKBCloneProgress(@PathVariable("taskId") String taskId) {
+    @GetMapping("/{id}/copy-tasks/{taskId}")
+    public ResponseEntity<KbCloneProgressRespVo> getKBCloneProgress(
+            @PathVariable("id") String id, @PathVariable("taskId") String taskId) {
         if (taskId == null || taskId.isEmpty()) {
             throw BizException.of(KnowledgeCode.TASK_ID_REQUIRED, 400);
         }

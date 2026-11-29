@@ -28,6 +28,16 @@ import org.springframework.web.servlet.HandlerMapping;
  */
 class APIKeyGateTest {
 
+    @org.junit.jupiter.api.BeforeAll
+    static void installRenderer() {
+        com.ragagent.framework.error.CodeCache.register(
+                com.ragagent.auth.api.AuthCode.class,
+                com.ragagent.auth.api.AuthCode.values());
+        com.ragagent.framework.web.error.StaticErrorRenderer.install(
+                com.ragagent.fixtures.ErrorHandlerTestFixtures.renderer(),
+                new com.ragagent.framework.web.error.ErrorLocaleResolver());
+    }
+
     @AfterEach
     void clearScope() {
         APIKeyScopeContext.clear();
@@ -36,7 +46,7 @@ class APIKeyGateTest {
     private static APIKeyRouteAuthorizer newTestAuthorizer() {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
         a.register("GET", "/api/open/v1/auth/me", APIKeyRoutePolicy.any());
-        a.register("POST", "/api/v1/knowledge-bases/:id/knowledge/file",
+        a.register("POST", "/api/open/v1/knowledge-bases/:id/documents",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.INGEST));
         a.register("GET", "/api/open/v1/models",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_MODELS));
@@ -73,7 +83,7 @@ class APIKeyGateTest {
     /** 把模板参数换成字面量。 */
     private static String concretePath(String template) {
         return switch (template) {
-            case "/api/v1/knowledge-bases/:id/knowledge/file" -> "/api/v1/knowledge-bases/kb-1/knowledge/file";
+            case "/api/open/v1/knowledge-bases/:id/documents" -> "/api/open/v1/knowledge-bases/kb-1/documents";
             case "/api/admin/v1/tenants/:id/config/:section" -> "/api/admin/v1/tenants/1/config/some-section";
             default -> template;
         };
@@ -91,8 +101,8 @@ class APIKeyGateTest {
         APIKeyRouteAuthorizer a = newTestAuthorizer();
         APIKeyScopeContext.set(
                 new TenantAPIKeyScope(0L, "tenant", true, null, null));
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/agents");
-        request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, "/api/v1/agents");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/skills");
+        request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, "/api/v1/skills");
         MockHttpServletResponse response = new MockHttpServletResponse();
         boolean allowed = interceptorWith(a).preHandle(request, response, new Object());
         assertThat(allowed).isFalse();
@@ -117,11 +127,11 @@ class APIKeyGateTest {
         TenantAPIKeyScope models = new TenantAPIKeyScope(0L, "tenant", false, null, List.of("manage_models"));
 
         // 普通 scoped Key 不能写内容
-        assertThat(runGate(a, scoped, "POST", "/api/v1/knowledge-bases/:id/knowledge/file")).isFalse();
+        assertThat(runGate(a, scoped, "POST", "/api/open/v1/knowledge-bases/:id/documents")).isFalse();
         // full-access Key 能写
-        assertThat(runGate(a, full, "POST", "/api/v1/knowledge-bases/:id/knowledge/file")).isTrue();
+        assertThat(runGate(a, full, "POST", "/api/open/v1/knowledge-bases/:id/documents")).isTrue();
         // ingest 能力能写
-        assertThat(runGate(a, ingest, "POST", "/api/v1/knowledge-bases/:id/knowledge/file")).isTrue();
+        assertThat(runGate(a, ingest, "POST", "/api/open/v1/knowledge-bases/:id/documents")).isTrue();
         // 但 ingest 读不了模型管理路由
         assertThat(runGate(a, ingest, "GET", "/api/open/v1/models")).isFalse();
         // manage_models 能读
@@ -138,7 +148,7 @@ class APIKeyGateTest {
                 .withCapability(APIKeyCapability.MANAGE_AGENTS));
         a.register("POST", "/api/v1/agents",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_AGENTS));
-        a.register("PUT", "/api/v1/knowledge-bases/:id",
+        a.register("PUT", "/api/open/v1/knowledge-bases/:id",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_KBS));
 
         TenantAPIKeyScope chat = new TenantAPIKeyScope(0L, "tenant", false, null, List.of("chat"));
@@ -152,8 +162,8 @@ class APIKeyGateTest {
         assertThat(runGate(a, chat, "POST", "/api/v1/agents")).isFalse();
         assertThat(runGate(a, manage, "POST", "/api/v1/agents")).isTrue();
         // 只有 manage_kbs 能管知识库元数据/配置
-        assertThat(runGate(a, manage, "PUT", "/api/v1/knowledge-bases/:id")).isFalse();
-        assertThat(runGate(a, manageKbs, "PUT", "/api/v1/knowledge-bases/:id")).isTrue();
+        assertThat(runGate(a, manage, "PUT", "/api/open/v1/knowledge-bases/:id")).isFalse();
+        assertThat(runGate(a, manageKbs, "PUT", "/api/open/v1/knowledge-bases/:id")).isTrue();
     }
 
     @Test
@@ -162,7 +172,7 @@ class APIKeyGateTest {
         TenantAPIKeyScope restricted = new TenantAPIKeyScope(
                 0L, "tenant", false, List.of("kb-1"), List.of("ingest"));
         assertThat(runGate(newTestAuthorizer(), restricted, "POST",
-                "/api/v1/knowledge-bases/:id/knowledge/file")).isTrue();
+                "/api/open/v1/knowledge-bases/:id/documents")).isTrue();
     }
 
     @Test

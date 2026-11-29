@@ -55,7 +55,7 @@ public class KnowledgeTagController {
         this.guard = guard;
     }
 
-    @GetMapping("/api/v1/knowledge-bases/{id}/tags")
+    @GetMapping("/api/admin/v1/knowledge-bases/{id}/tags")
     public ResponseEntity<PageResult<KnowledgeTagWithStatsRespVo>> listTags(
             @PathVariable("id") String id,
             @RequestParam(value = "page", required = false) String page,
@@ -84,7 +84,7 @@ public class KnowledgeTagController {
         }
     }
 
-    @PostMapping("/api/v1/knowledge-bases/{id}/tags")
+    @PostMapping("/api/admin/v1/knowledge-bases/{id}/tags")
     public ResponseEntity<KnowledgeTagRespVo> createTag(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody CreateTagRequest req) {
@@ -99,7 +99,7 @@ public class KnowledgeTagController {
                 .body(KnowledgeAssembler.toVo(KnowledgeTagResponse.from(tag)));
     }
 
-    @PutMapping("/api/v1/knowledge-bases/{id}/tags/{tagId}")
+    @PutMapping("/api/admin/v1/knowledge-bases/{id}/tags/{tagId}")
     public ResponseEntity<KnowledgeTagRespVo> updateTag(
             @PathVariable("id") String id,
             @PathVariable("tagId") String tagIdParam,
@@ -113,7 +113,7 @@ public class KnowledgeTagController {
         return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeTagResponse.from(tag)));
     }
 
-    @DeleteMapping("/api/v1/knowledge-bases/{id}/tags/{tagId}")
+    @DeleteMapping("/api/admin/v1/knowledge-bases/{id}/tags/{tagId}")
     public ApiResponse<Void> deleteTag(
             @PathVariable("id") String id,
             @PathVariable("tagId") String tagIdParam,

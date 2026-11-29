@@ -138,7 +138,7 @@ public class ChunkerPreviewController {
      * ——该调试端点专属形态（非标准信封），契约样例 cprev-bad-body 锁定。
      */
 
-    @PostMapping("/api/v1/chunker/preview")
+    @PostMapping("/api/admin/v1/chunking/preview")
     public ResponseEntity<PreviewResponse> previewChunking(
             @NonNullBody @RequestBody PreviewRequest req) {
         String text = req.text() == null ? "" : req.text();

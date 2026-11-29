@@ -236,7 +236,7 @@ class AuditLogControllerTest {
         seedKb("kb-1", 7, "creator");
         context(7L, "creator", "viewer");
 
-        String body = perform("/api/v1/knowledge-bases/kb-1/activity",
+        String body = perform("/api/admin/v1/knowledge-bases/kb-1/activity",
                 "afterId", "30", "limit", "10", "outcome", "partial");
 
         AuditLogQuery q = seen.get();
@@ -258,7 +258,7 @@ class AuditLogControllerTest {
         seedKb("kb-1", 7, "creator");
         context(8L, "creator", "owner");
 
-        mvc.perform(get("/api/v1/knowledge-bases/kb-1/activity"))
+        mvc.perform(get("/api/admin/v1/knowledge-bases/kb-1/activity"))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string("{\"error\":{\"code\":1001009002,"
                         + "\"message\":\"knowledge base activity is only available in the owner workspace\","
@@ -278,7 +278,7 @@ class AuditLogControllerTest {
         seedKb("kb-1", 7, "creator");
         context(7L, "other", "contributor");
 
-        mvc.perform(get("/api/v1/knowledge-bases/kb-1/activity"))
+        mvc.perform(get("/api/admin/v1/knowledge-bases/kb-1/activity"))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(
                         "{\"error\":{\"code\":1001009003,\"message\":\"must own the resource or have the required role\",\"details\":null}}"));
@@ -291,7 +291,7 @@ class AuditLogControllerTest {
         seedKb("kb-1", 7, "creator");
         context(7L, "other", "admin");
 
-        mvc.perform(get("/api/v1/knowledge-bases/kb-1/activity"))
+        mvc.perform(get("/api/admin/v1/knowledge-bases/kb-1/activity"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("{\"items\":[],\"nextCursor\":0}"));
     }
@@ -303,7 +303,7 @@ class AuditLogControllerTest {
         seedNoKb();
         context(7L, "creator", "owner");
 
-        mvc.perform(get("/api/v1/knowledge-bases/no-such-kb/activity"))
+        mvc.perform(get("/api/admin/v1/knowledge-bases/no-such-kb/activity"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string("{\"error\":{\"code\":1001009001,"
                         + "\"message\":\"knowledge base not found\",\"details\":null}}"));
@@ -316,7 +316,7 @@ class AuditLogControllerTest {
         seedKb("kb-1", 7, "creator");
         context(7L, "other", null);
 
-        mvc.perform(get("/api/v1/knowledge-bases/kb-1/activity"))
+        mvc.perform(get("/api/admin/v1/knowledge-bases/kb-1/activity"))
                 .andExpect(status().isForbidden());
     }
 

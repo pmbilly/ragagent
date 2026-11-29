@@ -822,7 +822,7 @@ const loadFolderTree = async (kbIdValue: string) => {
   try {
     const res: any = await listKnowledgeFolders(kbIdValue);
     if (!isCurrentKb(kbIdValue)) return;
-    // GET .../knowledge/folders 是裸载荷 {rootDocumentCount,totalDocumentCount,folders}
+    // GET .../documents/folders 是裸载荷 {rootDocumentCount,totalDocumentCount,folders}
     folderTree.value = (res as KnowledgeFolderTree) || null;
     // A folder can disappear (its last document was deleted or moved); fall
     // back to the root instead of leaving an empty, unreachable view.

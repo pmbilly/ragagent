@@ -947,7 +947,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "名词改动名词"
@@ -978,7 +978,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "取消 by-id 旁路；open：rebuild-09 MCP 工具"
@@ -1004,7 +1004,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "取消 by-id 旁路"
@@ -1030,7 +1030,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "取消 by-id 旁路"
@@ -1056,7 +1056,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "取消 by-id 旁路"
@@ -1082,7 +1082,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "归子资源"
@@ -1113,7 +1113,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "归子资源；页码 0 起改 1 起；open：rebuild-09 MCP 工具"
@@ -1144,7 +1144,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "去掉 knowledgeId；open：rebuild-09 MCP 工具"
@@ -1170,7 +1170,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "去掉 knowledgeId，chunk ID 全局唯一"
@@ -1196,7 +1196,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "去掉 knowledgeId"
@@ -1222,7 +1222,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "去掉 knowledgeId"
@@ -2655,7 +2655,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": true,
    "infrastructure": null,
    "notes": "设计决定二.4：归知识库子资源"
@@ -3162,7 +3162,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；open：rebuild-09 MCP 工具"
@@ -3193,7 +3193,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；open：rebuild-09 MCP 工具"
@@ -3218,7 +3218,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": true,
    "infrastructure": null,
    "notes": "ID 进资源层级，body 只留 targetId"
@@ -3243,7 +3243,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": true,
    "infrastructure": null,
    "notes": "进度写 knowledge_task_progress"
@@ -3273,7 +3273,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；open：rebuild-09 MCP 工具"
@@ -3303,7 +3303,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；open：rebuild-09 MCP 工具"
@@ -3328,7 +3328,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -3353,7 +3353,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀"
@@ -3378,7 +3378,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -3403,7 +3403,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3428,7 +3428,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3453,7 +3453,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名，entryId number→string"
@@ -3478,7 +3478,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3503,7 +3503,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3528,7 +3528,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3553,7 +3553,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3578,7 +3578,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3603,7 +3603,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3622,7 +3622,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "delete",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "删除：重复路由并入 POST faq-entries"
@@ -3647,7 +3647,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "faq-imports 子资源"
@@ -3672,7 +3672,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "连字符改名"
@@ -3687,6 +3687,11 @@
      "method": "GET",
      "path": "/api/admin/v1/knowledge-bases/{id}/files",
      "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledge-bases/{id}/files",
+     "group": "open"
     }
    ],
    "domain": "knowledge",
@@ -3697,10 +3702,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
+   "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）；open：MCP/集成承载面"
   },
   {
    "legacy": {
@@ -3712,6 +3717,11 @@
      "method": "HEAD",
      "path": "/api/admin/v1/knowledge-bases/{id}/files",
      "group": "admin"
+    },
+    {
+     "method": "HEAD",
+     "path": "/api/open/v1/knowledge-bases/{id}/files",
+     "group": "open"
     }
    ],
    "domain": "knowledge",
@@ -3722,10 +3732,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀"
+   "notes": "机械换前缀；open：MCP/集成承载面"
   },
   {
    "legacy": {
@@ -3747,7 +3757,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "设计决定二.3：参数移进 body {filePath}"
@@ -3767,7 +3777,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "delete",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "删除 GET 双路由（设计决定二.1）"
@@ -3798,7 +3808,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；open：rebuild-09 MCP 工具"
@@ -3824,7 +3834,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源名复数"
@@ -3855,7 +3865,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源名复数；open：rebuild-09 MCP 工具"
@@ -3886,7 +3896,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源名复数；上传即 documents 基路径；open：rebuild-09 MCP 工具"
@@ -3912,7 +3922,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源名复数"
@@ -3938,7 +3948,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源名复数"
@@ -3969,7 +3979,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源名复数；open：rebuild-09 MCP 工具"
@@ -4000,7 +4010,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "资源名复数；open：rebuild-09 MCP 工具"
@@ -4025,7 +4035,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4050,7 +4060,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "动作接口用 POST"
@@ -4075,7 +4085,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4100,7 +4110,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4125,7 +4135,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4150,7 +4160,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4175,7 +4185,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4249,7 +4259,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/knowledge/batch",
+     "path": "/api/admin/v1/knowledge-items/batch",
      "group": "admin"
     }
    ],
@@ -4262,7 +4272,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4275,7 +4285,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/knowledge/batch-delete",
+     "path": "/api/admin/v1/knowledge-items/batch-delete",
      "group": "admin"
     }
    ],
@@ -4288,7 +4298,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4301,7 +4311,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/knowledge/batch-reparse",
+     "path": "/api/admin/v1/knowledge-items/batch-reparse",
      "group": "admin"
     }
    ],
@@ -4314,7 +4324,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4340,7 +4350,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "幂等写用 PUT"
@@ -4366,7 +4376,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "归子资源"
@@ -4397,7 +4407,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "单数改名；open：rebuild-09 MCP 工具"
@@ -4410,7 +4420,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/knowledge/move",
+     "path": "/api/admin/v1/knowledge-items/move",
      "group": "admin"
     }
    ],
@@ -4423,7 +4433,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4449,7 +4459,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "进度写 knowledge_task_progress"
@@ -4462,7 +4472,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/knowledge/search",
+     "path": "/api/admin/v1/knowledge-items/search",
      "group": "admin"
     }
    ],
@@ -4475,7 +4485,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4488,7 +4498,7 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/admin/v1/knowledge/tags",
+     "path": "/api/admin/v1/knowledge-items/tags",
      "group": "admin"
     }
    ],
@@ -4501,7 +4511,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4514,12 +4524,12 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/admin/v1/knowledge/{id}",
+     "path": "/api/admin/v1/knowledge-items/{id}",
      "group": "admin"
     },
     {
      "method": "DELETE",
-     "path": "/api/open/v1/knowledge/{id}",
+     "path": "/api/open/v1/knowledge-items/{id}",
      "group": "open"
     }
    ],
@@ -4532,10 +4542,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：rebuild-09 MCP 工具"
+   "notes": "机械换前缀；open：rebuild-09 MCP 工具；open：MCP/集成承载面；open 目标随重建计划收敛（无对应实现，见 WP11 清单）"
   },
   {
    "legacy": {
@@ -4545,12 +4555,12 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/knowledge/{id}",
+     "path": "/api/admin/v1/knowledge-items/{id}",
      "group": "admin"
     },
     {
      "method": "GET",
-     "path": "/api/open/v1/knowledge/{id}",
+     "path": "/api/open/v1/knowledge-items/{id}",
      "group": "open"
     }
    ],
@@ -4563,10 +4573,10 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
-   "notes": "机械换前缀；open：rebuild-09 MCP 工具"
+   "notes": "机械换前缀；open：rebuild-09 MCP 工具；open：MCP/集成承载面；open 目标随重建计划收敛（无对应实现，见 WP11 清单）"
   },
   {
    "legacy": {
@@ -4576,7 +4586,7 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/admin/v1/knowledge/{id}",
+     "path": "/api/admin/v1/knowledge-items/{id}",
      "group": "admin"
     }
    ],
@@ -4589,7 +4599,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4602,7 +4612,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/knowledge/{id}/cancel-parse",
+     "path": "/api/admin/v1/knowledge-items/{id}/cancel-parse",
      "group": "admin"
     }
    ],
@@ -4615,7 +4625,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4628,7 +4638,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/knowledge/{id}/download",
+     "path": "/api/admin/v1/knowledge-items/{id}/download",
      "group": "admin"
     }
    ],
@@ -4641,7 +4651,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4654,7 +4664,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/knowledge/{id}/preview",
+     "path": "/api/admin/v1/knowledge-items/{id}/preview",
      "group": "admin"
     }
    ],
@@ -4667,7 +4677,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4680,7 +4690,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/knowledge/{id}/regenerate-summary",
+     "path": "/api/admin/v1/knowledge-items/{id}/regenerate-summary",
      "group": "admin"
     }
    ],
@@ -4693,7 +4703,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4706,7 +4716,7 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/admin/v1/knowledge/{id}/reparse",
+     "path": "/api/admin/v1/knowledge-items/{id}/reparse",
      "group": "admin"
     }
    ],
@@ -4719,7 +4729,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4732,7 +4742,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/knowledge/{id}/spans",
+     "path": "/api/admin/v1/knowledge-items/{id}/spans",
      "group": "admin"
     }
    ],
@@ -4745,7 +4755,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"
@@ -4758,7 +4768,7 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/admin/v1/knowledge/{id}/stages",
+     "path": "/api/admin/v1/knowledge-items/{id}/stages",
      "group": "admin"
     }
    ],
@@ -4771,7 +4781,7 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
+   "status": "done",
    "shapeOverride": null,
    "infrastructure": null,
    "notes": "机械换前缀；既有 API-Key 策略随迁移收敛为 admin-only（rebuild 文档明确仅 admin，MCP 工具清单无此项）"

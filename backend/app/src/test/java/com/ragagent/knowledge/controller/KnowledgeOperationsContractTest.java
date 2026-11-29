@@ -291,17 +291,17 @@ class KnowledgeOperationsContractTest {
 
     @Test
     void batchMatchesGo() throws Exception {
-        assertGet("/api/v1/knowledge/batch?ids=" + KG1, "kg-batch.json");
+        assertGet("/api/admin/v1/knowledge-items/batch?ids=" + KG1, "kg-batch.json");
         assertGetTwoIds("kg-batch-multi.json", KG1, KG2);
-        assertGet("/api/v1/knowledge/batch?ids=" + KG1 + "&ids=" + UNKNOWN, "kg-batch-missing.json");
-        assertGet("/api/v1/knowledge/batch", "kg-batch-no-ids.json");
-        assertGet("/api/v1/knowledge/batch?ids=", "kg-batch-empty-ids.json");
-        assertGet("/api/v1/knowledge/batch?ids=" + KG1 + "&kbId=" + KB1, "kg-batch-kbscope.json");
-        assertGet("/api/v1/knowledge/batch?ids=" + KG1 + "&kbId=" + UNKNOWN, "kg-batch-badkb.json");
+        assertGet("/api/admin/v1/knowledge-items/batch?ids=" + KG1 + "&ids=" + UNKNOWN, "kg-batch-missing.json");
+        assertGet("/api/admin/v1/knowledge-items/batch", "kg-batch-no-ids.json");
+        assertGet("/api/admin/v1/knowledge-items/batch?ids=", "kg-batch-empty-ids.json");
+        assertGet("/api/admin/v1/knowledge-items/batch?ids=" + KG1 + "&kbId=" + KB1, "kg-batch-kbscope.json");
+        assertGet("/api/admin/v1/knowledge-items/batch?ids=" + KG1 + "&kbId=" + UNKNOWN, "kg-batch-badkb.json");
     }
 
     private void assertGetTwoIds(String golden, String id1, String id2) throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/v1/knowledge/batch")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/batch")
                 .queryParam("ids", id1).queryParam("ids", id2)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -312,55 +312,55 @@ class KnowledgeOperationsContractTest {
 
     @Test
     void spansMatchGo() throws Exception {
-        assertGet("/api/v1/knowledge/" + KG1 + "/spans", "kg-spans-completed.json");
-        assertGet("/api/v1/knowledge/" + KG1 + "/stages", "kg-stages-completed.json");
-        assertGet("/api/v1/knowledge/" + KG6 + "/spans", "kg-spans-failed.json");
-        assertGet("/api/v1/knowledge/" + KG5 + "/spans", "kg-spans-pending.json");
-        assertGet("/api/v1/knowledge/" + KG7 + "/spans", "kg-spans-cancelled.json");
-        assertGet("/api/v1/knowledge/" + KG6 + "/spans?attempt=2", "kg-spans-attempt2.json");
-        assertGet("/api/v1/knowledge/" + KG1 + "/spans?attempt=abc", "kg-spans-attempt-bad.json");
-        assertGet("/api/v1/knowledge/" + UNKNOWN + "/spans", "kg-spans-404.json");
-        assertGet("/api/v1/knowledge/" + CROSS_KG + "/spans", "kg-spans-cross.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG1 + "/spans", "kg-spans-completed.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG1 + "/stages", "kg-stages-completed.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG6 + "/spans", "kg-spans-failed.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG5 + "/spans", "kg-spans-pending.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG7 + "/spans", "kg-spans-cancelled.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG6 + "/spans?attempt=2", "kg-spans-attempt2.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG1 + "/spans?attempt=abc", "kg-spans-attempt-bad.json");
+        assertGet("/api/admin/v1/knowledge-items/" + UNKNOWN + "/spans", "kg-spans-404.json");
+        assertGet("/api/admin/v1/knowledge-items/" + CROSS_KG + "/spans", "kg-spans-cross.json");
     }
 
     // ════════════════ 3) regenerate-summary ════════════════
 
     @Test
     void regenerateSummaryMatchesGo() throws Exception {
-        assertPost("/api/v1/knowledge/" + KG1 + "/regenerate-summary", null, "kg-regen-none.json");
-        assertPost("/api/v1/knowledge/" + KG12 + "/regenerate-summary", null, "kg-regen-refresh.json");
-        assertPost("/api/v1/knowledge/" + KG12 + "/regenerate-summary", null, "kg-regen-again.json");
-        assertPost("/api/v1/knowledge/" + UNKNOWN + "/regenerate-summary", null, "kg-regen-404.json");
-        assertPost("/api/v1/knowledge/" + CROSS_KG + "/regenerate-summary", null, "kg-regen-cross.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG1 + "/regenerate-summary", null, "kg-regen-none.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG12 + "/regenerate-summary", null, "kg-regen-refresh.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG12 + "/regenerate-summary", null, "kg-regen-again.json");
+        assertPost("/api/admin/v1/knowledge-items/" + UNKNOWN + "/regenerate-summary", null, "kg-regen-404.json");
+        assertPost("/api/admin/v1/knowledge-items/" + CROSS_KG + "/regenerate-summary", null, "kg-regen-cross.json");
     }
 
     // ════════════════ 4) manual 更新（线性：publish → draft → 错误族） ════════════════
 
     @Test
     void manualUpdateMatchesGo() throws Exception {
-        assertPut("/api/v1/knowledge/manual/" + KG4,
+        assertPut("/api/admin/v1/knowledge-items/" + KG4 + "/manual",
                 "{\"title\":\"手工知识（改）\",\"content\":\"# 手工知识\\n\\n更新后的正文\",\"status\":\"publish\"}",
                 "kg-manual-update.json");
-        assertPut("/api/v1/knowledge/manual/" + KG4,
+        assertPut("/api/admin/v1/knowledge-items/" + KG4 + "/manual",
                 "{\"title\":\"手工知识（改）\",\"content\":\"# 手工知识\\n\\n草稿正文\",\"status\":\"draft\"}",
                 "kg-manual-draft.json");
-        assertPut("/api/v1/knowledge/manual/" + KG4,
+        assertPut("/api/admin/v1/knowledge-items/" + KG4 + "/manual",
                 "{\"title\":\"手工知识（改）\",\"content\":\"   \",\"status\":\"draft\"}",
                 "kg-manual-empty.json");
-        assertPut("/api/v1/knowledge/manual/" + KG4,
+        assertPut("/api/admin/v1/knowledge-items/" + KG4 + "/manual",
                 "{\"title\":\"<script>alert(1)</script>\",\"content\":\"正文\",\"status\":\"draft\"}",
                 "kg-manual-badtitle.json");
-        assertPut("/api/v1/knowledge/manual/" + KG4,
+        assertPut("/api/admin/v1/knowledge-items/" + KG4 + "/manual",
                 "{\"title\":\"手工知识（改）\",\"content\":\"正文\",\"status\":\"enabled\"}",
                 "kg-manual-badstatus.json");
-        assertPut("/api/v1/knowledge/manual/" + KG1,
+        assertPut("/api/admin/v1/knowledge-items/" + KG1 + "/manual",
                 "{\"title\":\"x\",\"content\":\"正文\",\"status\":\"draft\"}",
                 "kg-manual-notmanual.json");
-        assertPut("/api/v1/knowledge/manual/" + UNKNOWN,
+        assertPut("/api/admin/v1/knowledge-items/" + UNKNOWN + "/manual",
                 "{\"title\":\"x\",\"content\":\"正文\",\"status\":\"draft\"}",
                 "kg-manual-404.json");
-        assertPutNoBody("/api/v1/knowledge/manual/" + KG4, "kg-manual-no-body.json");
-        assertPut("/api/v1/knowledge/manual/" + CROSS_KG,
+        assertPutNoBody("/api/admin/v1/knowledge-items/" + KG4 + "/manual", "kg-manual-no-body.json");
+        assertPut("/api/admin/v1/knowledge-items/" + CROSS_KG + "/manual",
                 "{\"title\":\"x\",\"content\":\"正文\",\"status\":\"draft\"}",
                 "kg-manual-cross.json");
     }
@@ -370,28 +370,28 @@ class KnowledgeOperationsContractTest {
     @Test
     void reparseMatchesGo() throws Exception {
         replayManualUpdates();
-        assertPost("/api/v1/knowledge/" + KG10 + "/reparse", null, "kg-reparse.json");
-        assertPost("/api/v1/knowledge/" + KG10 + "/reparse", "{\"processConfig\":null}",
+        assertPost("/api/admin/v1/knowledge-items/" + KG10 + "/reparse", null, "kg-reparse.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG10 + "/reparse", "{\"processConfig\":null}",
                 "kg-reparse-null-config.json");
-        assertPost("/api/v1/knowledge/" + KG10 + "/reparse", "not-json", "kg-reparse-bad.json");
-        assertPost("/api/v1/knowledge/" + KG4 + "/reparse", null, "kg-reparse-manual.json");
-        assertPost("/api/v1/knowledge/" + UNKNOWN + "/reparse", null, "kg-reparse-404.json");
-        assertPost("/api/v1/knowledge/" + CROSS_KG + "/reparse", null, "kg-reparse-cross.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG10 + "/reparse", "not-json", "kg-reparse-bad.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG4 + "/reparse", null, "kg-reparse-manual.json");
+        assertPost("/api/admin/v1/knowledge-items/" + UNKNOWN + "/reparse", null, "kg-reparse-404.json");
+        assertPost("/api/admin/v1/knowledge-items/" + CROSS_KG + "/reparse", null, "kg-reparse-cross.json");
     }
 
     // ════════════════ 6) cancel-parse ════════════════
 
     @Test
     void cancelParseMatchesGo() throws Exception {
-        assertPost("/api/v1/knowledge/" + KG5 + "/cancel-parse", null, "kg-cancel.json");
-        assertPost("/api/v1/knowledge/" + KG5 + "/cancel-parse", null, "kg-cancel-again.json");
-        assertPost("/api/v1/knowledge/" + KG7 + "/cancel-parse", null, "kg-cancel-cancelled-row.json");
-        assertPost("/api/v1/knowledge/" + KG14 + "/cancel-parse", null, "kg-cancel-processing.json");
-        assertPost("/api/v1/knowledge/" + KG13 + "/cancel-parse", null, "kg-cancel-deleting.json");
-        assertPost("/api/v1/knowledge/" + KG1 + "/cancel-parse", null, "kg-cancel-completed.json");
-        assertPost("/api/v1/knowledge/" + KG6 + "/cancel-parse", null, "kg-cancel-failed.json");
-        assertPost("/api/v1/knowledge/" + UNKNOWN + "/cancel-parse", null, "kg-cancel-404.json");
-        assertPost("/api/v1/knowledge/" + CROSS_KG + "/cancel-parse", null, "kg-cancel-cross.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG5 + "/cancel-parse", null, "kg-cancel.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG5 + "/cancel-parse", null, "kg-cancel-again.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG7 + "/cancel-parse", null, "kg-cancel-cancelled-row.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG14 + "/cancel-parse", null, "kg-cancel-processing.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG13 + "/cancel-parse", null, "kg-cancel-deleting.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG1 + "/cancel-parse", null, "kg-cancel-completed.json");
+        assertPost("/api/admin/v1/knowledge-items/" + KG6 + "/cancel-parse", null, "kg-cancel-failed.json");
+        assertPost("/api/admin/v1/knowledge-items/" + UNKNOWN + "/cancel-parse", null, "kg-cancel-404.json");
+        assertPost("/api/admin/v1/knowledge-items/" + CROSS_KG + "/cancel-parse", null, "kg-cancel-cross.json");
     }
 
     // ════════════════ 7) download / preview（依赖 manual 前缀：KG4 标题与草稿内容） ════════════════
@@ -400,25 +400,25 @@ class KnowledgeOperationsContractTest {
     void downloadPreviewMatchesGo() throws Exception {
         replayManualUpdates();
 
-        assertFileGet("/api/v1/knowledge/" + KG1 + "/download", "kg-download.bin",
+        assertFileGet("/api/admin/v1/knowledge-items/" + KG1 + "/download", "kg-download.bin",
                 "kg-download.bin.headers", true);
-        assertFileGet("/api/v1/knowledge/" + KG4 + "/download", "kg-download-manual.bin",
+        assertFileGet("/api/admin/v1/knowledge-items/" + KG4 + "/download", "kg-download-manual.bin",
                 "kg-download-manual.bin.headers", true);
-        assertGet("/api/v1/knowledge/" + KG15 + "/download", "kg-download-traversal.json");
-        assertGet("/api/v1/knowledge/" + UNKNOWN + "/download", "kg-download-404.json");
-        assertGet("/api/v1/knowledge/" + CROSS_KG + "/download", "kg-download-cross.json");
-        MvcResult v = mockMvc.perform(get("/api/v1/knowledge/" + KG1 + "/download")
+        assertGet("/api/admin/v1/knowledge-items/" + KG15 + "/download", "kg-download-traversal.json");
+        assertGet("/api/admin/v1/knowledge-items/" + UNKNOWN + "/download", "kg-download-404.json");
+        assertGet("/api/admin/v1/knowledge-items/" + CROSS_KG + "/download", "kg-download-cross.json");
+        MvcResult v = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/download")
                 .header("Authorization", viewer)).andReturn();
         assertEquals(403, v.getResponse().getStatus(), raw(v));
         GoldenContract.check("kg-download-viewer.json", raw(v));
 
-        assertFileGet("/api/v1/knowledge/" + KG1 + "/preview", "kg-preview.bin",
+        assertFileGet("/api/admin/v1/knowledge-items/" + KG1 + "/preview", "kg-preview.bin",
                 "kg-preview.bin.headers", false);
-        assertFileGet("/api/v1/knowledge/" + KG4 + "/preview", "kg-preview-manual.bin",
+        assertFileGet("/api/admin/v1/knowledge-items/" + KG4 + "/preview", "kg-preview-manual.bin",
                 "kg-preview-manual.bin.headers", false);
-        assertGet("/api/v1/knowledge/" + KG15 + "/preview", "kg-preview-traversal.json");
-        assertGet("/api/v1/knowledge/" + UNKNOWN + "/preview", "kg-preview-404.json");
-        assertGet("/api/v1/knowledge/" + CROSS_KG + "/preview", "kg-preview-cross.json");
+        assertGet("/api/admin/v1/knowledge-items/" + KG15 + "/preview", "kg-preview-traversal.json");
+        assertGet("/api/admin/v1/knowledge-items/" + UNKNOWN + "/preview", "kg-preview-404.json");
+        assertGet("/api/admin/v1/knowledge-items/" + CROSS_KG + "/preview", "kg-preview-cross.json");
     }
 
     /**
@@ -432,7 +432,7 @@ class KnowledgeOperationsContractTest {
     @Test
     void downloadSupportsRange() throws Exception {
         replayManualUpdates();
-        MvcResult r = mockMvc.perform(get("/api/v1/knowledge/" + KG1 + "/download")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/download")
                 .header("Authorization", owner).header("Range", "bytes=0-5")).andReturn();
         assertEquals(206, r.getResponse().getStatus(), raw(r));
         assertEquals("bytes", r.getResponse().getHeader("Accept-Ranges"));
@@ -444,49 +444,49 @@ class KnowledgeOperationsContractTest {
 
     @Test
     void imageInfoMatchesGo() throws Exception {
-        assertPut("/api/v1/knowledge/image/" + KG11 + "/" + C1, IMG_BODY, "kg-image-update.json");
-        assertPut("/api/v1/knowledge/image/" + KG11 + "/" + C1, IMG_BODY, "kg-image-again.json");
-        assertPut("/api/v1/knowledge/image/" + KG11 + "/" + C1, "{\"imageInfo\":\"[]\"}",
+        assertPut("/api/admin/v1/knowledge-items/" + KG11 + "/chunks/" + C1 + "/image", IMG_BODY, "kg-image-update.json");
+        assertPut("/api/admin/v1/knowledge-items/" + KG11 + "/chunks/" + C1 + "/image", IMG_BODY, "kg-image-again.json");
+        assertPut("/api/admin/v1/knowledge-items/" + KG11 + "/chunks/" + C1 + "/image", "{\"imageInfo\":\"[]\"}",
                 "kg-image-empty.json");
-        assertPut("/api/v1/knowledge/image/" + KG11 + "/" + C1, "{\"imageInfo\":\"not-json\"}",
+        assertPut("/api/admin/v1/knowledge-items/" + KG11 + "/chunks/" + C1 + "/image", "{\"imageInfo\":\"not-json\"}",
                 "kg-image-badjson.json");
-        assertPut("/api/v1/knowledge/image/" + KG11 + "/" + C2, IMG_BODY, "kg-image-mismatch.json");
-        assertPut("/api/v1/knowledge/image/" + KG11 + "/" + UNKNOWN, IMG_BODY, "kg-image-404.json");
-        assertPutNoBody("/api/v1/knowledge/image/" + KG11 + "/" + C1, "kg-image-no-body.json");
+        assertPut("/api/admin/v1/knowledge-items/" + KG11 + "/chunks/" + C2 + "/image", IMG_BODY, "kg-image-mismatch.json");
+        assertPut("/api/admin/v1/knowledge-items/" + KG11 + "/chunks/" + UNKNOWN + "/image", IMG_BODY, "kg-image-404.json");
+        assertPutNoBody("/api/admin/v1/knowledge-items/" + KG11 + "/chunks/" + C1 + "/image", "kg-image-no-body.json");
     }
 
     // ════════════════ 9) tags 批量（线性：set → get → clear → set 无 kb_id → 错误族） ════════════════
 
     @Test
     void tagsMatchGo() throws Exception {
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + KG2 + "\":[\"" + T1 + "\"]},\"kbId\":\"" + KB1 + "\"}",
                 "kg-tags.json");
-        assertGet("/api/v1/knowledge/" + KG2, "kg-get-tagged.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertGet("/api/admin/v1/knowledge-items/" + KG2, "kg-get-tagged.json");
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + KG2 + "\":[]}}", "kg-tags-clear.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + KG2 + "\":[\"" + T1 + "\"]}}", "kg-tags-no-kbid.json");
-        assertPut("/api/v1/knowledge/tags", "{\"updates\":{}}", "kg-tags-empty-updates.json");
-        assertPutNoBody("/api/v1/knowledge/tags", "kg-tags-missing.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags", "{\"updates\":{}}", "kg-tags-empty-updates.json");
+        assertPutNoBody("/api/admin/v1/knowledge-items/tags", "kg-tags-missing.json");
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + KG2 + "\":[\"nope\"]},\"kbId\":\"" + KB1 + "\"}",
                 "kg-tags-unknown-tag.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + KG2 + "\":[\"" + T2 + "\"]},\"kbId\":\"" + KB1 + "\"}",
                 "kg-tags-wrong-kb.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + UNKNOWN + "\":[\"" + T1 + "\"]},\"kbId\":\"" + KB1 + "\"}",
                 "kg-tags-unknown-knowledge.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + CROSS_KG + "\":[\"" + T1 + "\"]}}", "kg-tags-cross-tenant.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + KG16 + "\":[\"" + T2 + "\"]},\"kbId\":\"" + KB1 + "\"}",
                 "kg-tags-cross-kb.json");
-        assertPut("/api/v1/knowledge/tags",
+        assertPut("/api/admin/v1/knowledge-items/tags",
                 "{\"updates\":{\"" + KG2 + "\":[\"" + T1 + "\"]},\"kbId\":\"" + UNKNOWN + "\"}",
                 "kg-tags-badkb.json");
-        MvcResult c = mockMvc.perform(put("/api/v1/knowledge/tags")
+        MvcResult c = mockMvc.perform(put("/api/admin/v1/knowledge-items/tags")
                 .header("Authorization", contrib)
                 .contentType("application/json")
                 .content("{\"updates\":{\"" + KG2 + "\":[\"" + T1 + "\"]},\"kbId\":\"" + KB1 + "\"}"))
@@ -499,19 +499,19 @@ class KnowledgeOperationsContractTest {
 
     @Test
     void batchDeleteMatchesGo() throws Exception {
-        assertPost("/api/v1/knowledge/batch-delete",
+        assertPost("/api/admin/v1/knowledge-items/batch-delete",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG3 + "\"]}", "kg-batch-delete.json");
-        assertPost("/api/v1/knowledge/batch-delete",
+        assertPost("/api/admin/v1/knowledge-items/batch-delete",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG2 + "\",\"" + UNKNOWN + "\"]}",
                 "kg-batch-delete-missing.json");
-        assertPost("/api/v1/knowledge/batch-delete",
+        assertPost("/api/admin/v1/knowledge-items/batch-delete",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG16 + "\"]}", "kg-batch-delete-cross.json");
-        assertPost("/api/v1/knowledge/batch-delete",
+        assertPost("/api/admin/v1/knowledge-items/batch-delete",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[]}", "kg-batch-delete-empty-ids.json");
-        assertPostNoBody("/api/v1/knowledge/batch-delete", "kg-batch-delete-no-body.json");
-        assertPost("/api/v1/knowledge/batch-delete",
+        assertPostNoBody("/api/admin/v1/knowledge-items/batch-delete", "kg-batch-delete-no-body.json");
+        assertPost("/api/admin/v1/knowledge-items/batch-delete",
                 "{\"kbId\":\"" + UNKNOWN + "\",\"ids\":[\"" + KG2 + "\"]}", "kg-batch-delete-badkb.json");
-        assertPostContrib("/api/v1/knowledge/batch-delete",
+        assertPostContrib("/api/admin/v1/knowledge-items/batch-delete",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG2 + "\"]}", "kg-batch-delete-contrib.json");
     }
 
@@ -519,19 +519,19 @@ class KnowledgeOperationsContractTest {
 
     @Test
     void batchReparseMatchesGo() throws Exception {
-        assertPost("/api/v1/knowledge/batch-reparse",
+        assertPost("/api/admin/v1/knowledge-items/batch-reparse",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG2 + "\"]}", "kg-batch-reparse.json");
-        assertPost("/api/v1/knowledge/batch-reparse",
+        assertPost("/api/admin/v1/knowledge-items/batch-reparse",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG2 + "\",\"" + UNKNOWN + "\"]}",
                 "kg-batch-reparse-missing.json");
-        assertPost("/api/v1/knowledge/batch-reparse",
+        assertPost("/api/admin/v1/knowledge-items/batch-reparse",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[]}", "kg-batch-reparse-empty-ids.json");
-        assertPostNoBody("/api/v1/knowledge/batch-reparse", "kg-batch-reparse-no-body.json");
-        assertPost("/api/v1/knowledge/batch-reparse",
+        assertPostNoBody("/api/admin/v1/knowledge-items/batch-reparse", "kg-batch-reparse-no-body.json");
+        assertPost("/api/admin/v1/knowledge-items/batch-reparse",
                 "{\"kbId\":\"" + UNKNOWN + "\",\"ids\":[\"" + KG2 + "\"]}", "kg-batch-reparse-badkb.json");
-        assertPost("/api/v1/knowledge/batch-reparse",
+        assertPost("/api/admin/v1/knowledge-items/batch-reparse",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG16 + "\"]}", "kg-batch-reparse-cross.json");
-        assertPostContrib("/api/v1/knowledge/batch-reparse",
+        assertPostContrib("/api/admin/v1/knowledge-items/batch-reparse",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG2 + "\"]}", "kg-batch-reparse-contrib.json");
     }
 
@@ -539,29 +539,29 @@ class KnowledgeOperationsContractTest {
 
     @Test
     void folderMoveMatchesGo() throws Exception {
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG2 + "\"],\"folderPath\":\"docs/notes\"}",
                 "kg-move.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG2 + "\"],\"folderPath\":\"\"}",
                 "kg-move-back.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[]}", "kg-move-empty.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + UNKNOWN + "\"]}",
                 "kg-move-missing.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG16 + "\"]}", "kg-move-cross.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + UNKNOWN + "\",\"knowledgeIds\":[\"" + KG2 + "\"]}",
                 "kg-move-badkb.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG2 + "\"],\"folderPath\":\"<script>x\"}",
                 "kg-move-badpath.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"knowledgeIds\":[\"" + KG2 + "\"]}", "kg-move-nokb.json");
-        assertPostNoBody("/api/v1/knowledge/folder", "kg-move-no-body.json");
-        assertPostContrib("/api/v1/knowledge/folder",
+        assertPutNoBody("/api/admin/v1/knowledge-items/folder", "kg-move-no-body.json");
+        assertPutContrib("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG2 + "\"]}", "kg-move-contrib.json");
     }
 
@@ -570,36 +570,36 @@ class KnowledgeOperationsContractTest {
     @Test
     void folderRenameMatchesGo() throws Exception {
         // 前缀 1：batch-delete 消费 KG3（异步任务同步完成，计数收敛）
-        assertPost("/api/v1/knowledge/batch-delete",
+        assertPost("/api/admin/v1/knowledge-items/batch-delete",
                 "{\"kbId\":\"" + KB1 + "\",\"ids\":[\"" + KG3 + "\"]}", "kg-batch-delete.json");
         // 前缀 2：move 链（KG2 最终落在 <scriptx）
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG2 + "\"],\"folderPath\":\"docs/notes\"}",
                 "kg-move.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG2 + "\"],\"folderPath\":\"\"}",
                 "kg-move-back.json");
-        assertPost("/api/v1/knowledge/folder",
+        assertPut("/api/admin/v1/knowledge-items/folder",
                 "{\"kbId\":\"" + KB1 + "\",\"knowledgeIds\":[\"" + KG2 + "\"],\"folderPath\":\"<script>x\"}",
                 "kg-move-badpath.json");
 
-        assertPut("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders",
+        assertPut("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders",
                 "{\"from\":\"docs\",\"to\":\"documents\"}", "kg-rename.json");
-        assertPut("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders",
+        assertPut("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders",
                 "{\"from\":\"documents\",\"to\":\"documents\"}", "kg-rename-same.json");
-        assertPut("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders",
+        assertPut("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders",
                 "{\"from\":\"documents\",\"to\":\"documents/sub\"}", "kg-rename-into-self.json");
-        assertPut("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders",
+        assertPut("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders",
                 "{\"from\":\"documents\",\"to\":\"<script>x\"}", "kg-rename-badto.json");
-        assertPut("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders",
+        assertPut("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders",
                 "{\"from\":\"documents\",\"to\":\"\"}", "kg-rename-empty-to.json");
-        assertPut("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders",
+        assertPut("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders",
                 "{\"to\":\"x\"}", "kg-rename-no-from.json");
-        assertPut("/api/v1/knowledge-bases/" + UNKNOWN + "/knowledge/folders",
+        assertPut("/api/admin/v1/knowledge-bases/" + UNKNOWN + "/documents/folders",
                 "{\"from\":\"documents\",\"to\":\"x\"}", "kg-rename-404.json");
-        assertPutContrib("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders",
+        assertPutContrib("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders",
                 "{\"from\":\"documents\",\"to\":\"x\"}", "kg-rename-contrib.json");
-        assertGet("/api/v1/knowledge-bases/" + KB1 + "/knowledge/folders", "kg-folders2.json");
+        assertGet("/api/admin/v1/knowledge-bases/" + KB1 + "/documents/folders", "kg-folders2.json");
     }
 
     // ════════════════ 14) clear contents ════════════════
@@ -610,11 +610,11 @@ class KnowledgeOperationsContractTest {
      */
     @Test
     void clearContentsMatchesGo() throws Exception {
-        assertDelete("/api/v1/knowledge-bases/" + KB2 + "/knowledge", "kg-clear-nonempty.json");
-        assertDelete("/api/v1/knowledge-bases/" + KB2 + "/knowledge", "kg-clear-again.json");
-        assertDelete("/api/v1/knowledge-bases/" + KB3 + "/knowledge", "kg-clear-empty.json");
-        assertDelete("/api/v1/knowledge-bases/" + UNKNOWN + "/knowledge", "kg-clear-404.json");
-        MvcResult c = mockMvc.perform(delete("/api/v1/knowledge-bases/" + KB1 + "/knowledge")
+        assertDelete("/api/admin/v1/knowledge-bases/" + KB2 + "/documents", "kg-clear-nonempty.json");
+        assertDelete("/api/admin/v1/knowledge-bases/" + KB2 + "/documents", "kg-clear-again.json");
+        assertDelete("/api/admin/v1/knowledge-bases/" + KB3 + "/documents", "kg-clear-empty.json");
+        assertDelete("/api/admin/v1/knowledge-bases/" + UNKNOWN + "/documents", "kg-clear-404.json");
+        MvcResult c = mockMvc.perform(delete("/api/admin/v1/knowledge-bases/" + KB1 + "/documents")
                 .header("Authorization", contrib)).andReturn();
         assertEquals(403, c.getResponse().getStatus(), raw(c));
         GoldenContract.check("kg-clear-contrib.json", raw(c));
@@ -624,10 +624,10 @@ class KnowledgeOperationsContractTest {
 
     /** manual 段的两个成功更新（publish v2 → draft v3），后续段落的 KG4 状态依赖。 */
     private void replayManualUpdates() throws Exception {
-        assertPut("/api/v1/knowledge/manual/" + KG4,
+        assertPut("/api/admin/v1/knowledge-items/" + KG4 + "/manual",
                 "{\"title\":\"手工知识（改）\",\"content\":\"# 手工知识\\n\\n更新后的正文\",\"status\":\"publish\"}",
                 "kg-manual-update.json");
-        assertPut("/api/v1/knowledge/manual/" + KG4,
+        assertPut("/api/admin/v1/knowledge-items/" + KG4 + "/manual",
                 "{\"title\":\"手工知识（改）\",\"content\":\"# 手工知识\\n\\n草稿正文\",\"status\":\"draft\"}",
                 "kg-manual-draft.json");
     }

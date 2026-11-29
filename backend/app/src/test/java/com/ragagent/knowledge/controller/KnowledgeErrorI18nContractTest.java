@@ -79,7 +79,7 @@ class KnowledgeErrorI18nContractTest {
     @Test
     void faqEntryNotFoundRendersSevenLanguagesWithLegacyCode() throws Exception {
         MockMvc mockMvc = mvc(faqController());
-        String path = "/api/v1/knowledge-bases/kb-1/faq/entries/5";
+        String path = "/api/admin/v1/knowledge-bases/kb-1/faq-entries/5";
 
         assertEquals("{\"code\":1001010103,\"message\":\"FAQ entry not found\",\"data\":null}",
                 body(mockMvc, 404, null, get(path)));
@@ -108,10 +108,10 @@ class KnowledgeErrorI18nContractTest {
 
         assertEquals("{\"code\":1001010038,\"message\":\"page must be at least 1\",\"data\":null}",
                 body(mockMvc, 400, null,
-                        get("/api/v1/knowledge-bases/kb-1/knowledge").param("page", "0")));
+                        get("/api/admin/v1/knowledge-bases/kb-1/documents").param("page", "0")));
         assertEquals("{\"code\":1001010038,\"message\":\"page 必须大于等于 1\",\"data\":null}",
                 body(mockMvc, 400, "zh-CN",
-                        get("/api/v1/knowledge-bases/kb-1/knowledge").param("page", "0")));
+                        get("/api/admin/v1/knowledge-bases/kb-1/documents").param("page", "0")));
     }
 
     @Test
@@ -125,9 +125,9 @@ class KnowledgeErrorI18nContractTest {
         MockMvc mockMvc = mvc(controller);
 
         assertEquals("{\"code\":1001010018,\"message\":\"vector store not found\",\"data\":null}",
-                body(mockMvc, 400, null, post("/api/v1/knowledge-bases")));
+                body(mockMvc, 400, null, post("/api/admin/v1/knowledge-bases")));
         assertEquals("{\"code\":1001010018,\"message\":\"向量库不存在\",\"data\":null}",
-                body(mockMvc, 400, "zh-CN", post("/api/v1/knowledge-bases")));
+                body(mockMvc, 400, "zh-CN", post("/api/admin/v1/knowledge-bases")));
     }
 
     @Test

@@ -45,7 +45,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -57,7 +56,6 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1")
 @Tag(name = "Knowledge")
 public class KnowledgeOperationsController {
 
@@ -78,7 +76,7 @@ public class KnowledgeOperationsController {
      * recent 判空 → offset/limit 校验 → file_types → API-Key 白名单。空 keyword
      * 只在显式 recent=true 时合法。
      */
-    @GetMapping("/knowledge/search")
+    @GetMapping("/api/admin/v1/knowledge-items/search")
     public ResponseEntity<KnowledgeSearchRespVo> searchKnowledge(
             @RequestParam(value = "keyword", required = false) String keywordParam,
             @RequestParam(value = "query", required = false) String queryParam,
@@ -152,7 +150,7 @@ public class KnowledgeOperationsController {
     // ── 批量标签 ─────────────────────────────────────────────────────────
 
     /** body 携带可选 kb_id；缺省时从首条 knowledge 推导授权 KB（handler 层守卫）。 */
-    @PutMapping("/knowledge/tags")
+    @PutMapping("/api/admin/v1/knowledge-items/tags")
     public ApiResponse<Void> updateKnowledgeTagBatch(
             @Valid @NonNullBody @RequestBody KnowledgeTagBatchRequest req) {
         if (KnowledgeRouteGuards.tenantId() == 0) {
@@ -176,7 +174,7 @@ public class KnowledgeOperationsController {
     // ── 批量删除 / 重析 ──────────────────────────────────────────────────
 
     /** 批量删除（异步受理 → 202）。守卫链：dedupe/maxBatch → KB 访问+ownership → 行校验（含搬移中拒绝）。 */
-    @PostMapping("/knowledge/batch-delete")
+    @PostMapping("/api/admin/v1/knowledge-items/batch-delete")
     public ResponseEntity<BatchTaskRespVo> batchDeleteKnowledge(
             @Valid @NonNullBody @RequestBody BatchDeleteRequest req) {
         String kbId = LogSanitizer.sanitize(req.kbId());
@@ -205,7 +203,7 @@ public class KnowledgeOperationsController {
      * 一切绑定失败（空体/缺字段/畸形 JSON/空数组）都落固定文案——兜底文案优先于
      * 标准绑定细节，故此处保留手动绑定。
      */
-    @PostMapping("/knowledge/batch-reparse")
+    @PostMapping("/api/admin/v1/knowledge-items/batch-reparse")
     public ResponseEntity<ReparseTaskDataRespVo> batchReparseKnowledge(
             @RequestBody(required = false) BatchReparseRequest request) {
         BatchReparseRequest parsed = requireBatchReparse(request);
@@ -250,7 +248,7 @@ public class KnowledgeOperationsController {
     // ── 文件夹 ───────────────────────────────────────────────────────────
 
     /** 跨库移动到文件夹（目的地不存在即创建）。 */
-    @PostMapping("/knowledge/folder")
+    @PutMapping("/api/admin/v1/knowledge-items/folder")
     public ResponseEntity<FolderMoveRespVo> moveKnowledgeToFolder(
             @Valid @NonNullBody @RequestBody MoveToFolderRequest req) {
         List<String> ids = guards.requireBatchIds(req.knowledgeIds(), "knowledge_ids");
@@ -263,7 +261,7 @@ public class KnowledgeOperationsController {
     }
 
     /** 路由 ownership（纯字符串，KB 缺失放行）→ KB 访问 + ownership（信封）→ service。 */
-    @PutMapping("/knowledge-bases/{id}/knowledge/folders")
+    @PutMapping("/api/admin/v1/knowledge-bases/{id}/documents/folders")
     public ResponseEntity<FolderMoveRespVo> renameKnowledgeFolder(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody RenameFolderRequest req) {
@@ -281,7 +279,7 @@ public class KnowledgeOperationsController {
     // ── 跨 KB 搬移 ───────────────────────────────────────────────────────
 
     /** 源/目标双库守卫链 + 兼容性校验 + 逐行归属/状态校验后入队。 */
-    @PostMapping("/knowledge/move")
+    @PostMapping("/api/admin/v1/knowledge-items/move")
     public ResponseEntity<MoveKnowledgeRespVo> moveKnowledge(
             @Valid @NonNullBody @RequestBody MoveKnowledgeRequest req) {
         String sourceKbId = LogSanitizer.sanitize(req.sourceKbId());
@@ -342,7 +340,7 @@ public class KnowledgeOperationsController {
                 taskId, sourceKbId, targetKbId, uniqueIds.size()));
     }
 
-    @GetMapping("/knowledge/move/progress/{taskId}")
+    @GetMapping("/api/admin/v1/knowledge-items/move-tasks/{taskId}")
     public ResponseEntity<KnowledgeMoveProgressRespVo> getKnowledgeMoveProgress(
             @PathVariable("taskId") String taskId) {
         if (taskId == null || taskId.isEmpty()) {

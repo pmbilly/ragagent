@@ -337,7 +337,7 @@ class W5cFileProxyContractTest {
 
     private String createApiKey(String body) {
         try {
-            MvcResult r = mockMvc.perform(post("/api/admin/v1/tenants/10002/api-keys")
+            MvcResult r = mockMvc.perform(post("/api/admin/v1/tenants/10002/open-api-keys")
                             .header("Authorization", owner)
                             .contentType("application/json").content(body))
                     .andReturn();
@@ -481,25 +481,25 @@ class W5cFileProxyContractTest {
     @Test
     void kbScopedFiles() throws Exception {
         compareBinary("w5c-kbfiles-ok", 200, "GET",
-                "/api/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT_ENC, owner);
+                "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT_ENC, owner);
         compareBinary("w5c-kbfiles-viewer", 200, "GET",
-                "/api/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT_ENC, viewer);
+                "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT_ENC, viewer);
         compareJson("w5c-kbfiles-unbound.json", 403, "GET",
-                "/api/v1/knowledge-bases/" + KB_NOBIND + "/files?file_path=" + TXT_ENC, owner);
+                "/api/admin/v1/knowledge-bases/" + KB_NOBIND + "/files?file_path=" + TXT_ENC, owner);
         compareJson("w5c-kbfiles-outside-exports.json", 403, "GET",
-                "/api/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=local://10002/private/secret.txt",
+                "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=local://10002/private/secret.txt",
                 owner);
         compareJson("w5c-kbfiles-missing-kb.json", 404, "GET",
-                "/api/v1/knowledge-bases/00000000-4444-0000-0000-000000000001/files?file_path=" + TXT_ENC,
+                "/api/admin/v1/knowledge-bases/00000000-4444-0000-0000-000000000001/files?file_path=" + TXT_ENC,
                 owner);
         compareJson("w5c-kbfiles-missing-param.json", 400, "GET",
-                "/api/v1/knowledge-bases/" + KB_MAIN + "/files", owner);
+                "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files", owner);
         compareHead("w5c-kbfiles-head.hdr", 404, "HEAD",
-                "/api/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT_ENC, owner);
+                "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT_ENC, owner);
         String kbre = createApiKey("{\"name\":\"w5c-kbrestricted\",\"capabilities\":[\"retrieve\"],"
                 + "\"knowledgeBaseIds\":[\"" + KB_MAIN + "\"]}");
         compareJson("w5c-kbfiles-key-kbrestricted.json", 403, "GET",
-                "/api/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT,
+                "/api/admin/v1/knowledge-bases/" + KB_MAIN + "/files?file_path=" + TXT,
                 null, "X-API-Key: " + kbre);
     }
 

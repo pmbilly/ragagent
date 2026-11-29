@@ -191,7 +191,7 @@ class W5aSundryRoutesContractTest {
     private String tagsFace() throws Exception {
         // 新契约（2026-09-29）：KB 创建响应为裸对象，向量库视图内联在 vectorStore 中，
         // 不再需要"剥 vector_store_engine_type"的部署态补丁
-        MvcResult r = expect(201, postJson("/api/v1/knowledge-bases", owner,
+        MvcResult r = expect(201, postJson("/api/admin/v1/knowledge-bases", owner,
                 "{\"name\":\"w5a-tag-kb\",\"description\":\"w5a 标签批\",\"type\":\"document\"}"),
                 "w5a-tag-kb-create.json");
         String kb = jsonPath(r, "id");
@@ -201,60 +201,60 @@ class W5aSundryRoutesContractTest {
                 + "(?, 10002, ?, 'document', 'w5a 引用文档', 'manual', 'completed', 'none', "
                 + "'enabled', 'w5a-ref.txt', 'txt', 10, '0000000000000000000000000000005a', '')", REF_KG, kb);
 
-        assertGolden(get("/api/v1/knowledge-bases/" + kb + "/tags", owner), 200,
+        assertGolden(get("/api/admin/v1/knowledge-bases/" + kb + "/tags", owner), 200,
                 "w5a-tag-list-empty.json");
-        r = expect(201, postJson("/api/v1/knowledge-bases/" + kb + "/tags", owner,
+        r = expect(201, postJson("/api/admin/v1/knowledge-bases/" + kb + "/tags", owner,
                 "{\"name\":\"w5a-标签A\",\"color\":\"#ff0000\",\"sortOrder\":3}"),
                 "w5a-tag-create.json");
         String tagA = jsonPath(r, "id");
-        r = expect(201, postJson("/api/v1/knowledge-bases/" + kb + "/tags", owner,
+        r = expect(201, postJson("/api/admin/v1/knowledge-bases/" + kb + "/tags", owner,
                 "{\"name\":\"w5a-标签B\"}"), "w5a-tag-create-b.json");
         String tagB = jsonPath(r, "id");
-        r = expect(201, postJson("/api/v1/knowledge-bases/" + kb + "/tags", owner,
+        r = expect(201, postJson("/api/admin/v1/knowledge-bases/" + kb + "/tags", owner,
                 "{\"name\":\"w5a-标签C\"}"), "w5a-tag-create-c.json");
         String tagC = jsonPath(r, "id");
-        assertGolden(postJson("/api/v1/knowledge-bases/" + kb + "/tags", owner,
+        assertGolden(postJson("/api/admin/v1/knowledge-bases/" + kb + "/tags", owner,
                 "{\"name\":\"w5a-标签A\"}"), 409, "w5a-tag-create-dup.json");
-        assertGolden(postJson("/api/v1/knowledge-bases/" + kb + "/tags", owner,
+        assertGolden(postJson("/api/admin/v1/knowledge-bases/" + kb + "/tags", owner,
                 "{\"color\":\"#000000\"}"), 400, "w5a-tag-create-missing-name.json");
-        assertGolden(postJson("/api/v1/knowledge-bases/" + kb + "/tags", viewer,
+        assertGolden(postJson("/api/admin/v1/knowledge-bases/" + kb + "/tags", viewer,
                 "{\"name\":\"nope\"}"), 403, "w5a-tag-create-nonowner.json");
 
-        assertGolden(get("/api/v1/knowledge-bases/" + kb + "/tags", owner), 200, "w5a-tag-list.json");
+        assertGolden(get("/api/admin/v1/knowledge-bases/" + kb + "/tags", owner), 200, "w5a-tag-list.json");
         // 中文 query 参数必须走 queryParam（URL 手拼会经 ISO-8859-1 解码变 mojibake）
         assertGolden(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                .get("/api/v1/knowledge-bases/" + kb + "/tags")
+                .get("/api/admin/v1/knowledge-bases/" + kb + "/tags")
                 .queryParam("keyword", "w5a-标签A")
                 .header("Authorization", owner), 200, "w5a-tag-list-keyword.json");
-        assertGolden(get("/api/v1/knowledge-bases/" + kb + "/tags?page=1&pageSize=1", owner), 200,
+        assertGolden(get("/api/admin/v1/knowledge-bases/" + kb + "/tags?page=1&pageSize=1", owner), 200,
                 "w5a-tag-list-page.json");
-        assertGolden(get("/api/v1/knowledge-bases/" + kb + "/tags?page=abc", owner), 400,
+        assertGolden(get("/api/admin/v1/knowledge-bases/" + kb + "/tags?page=abc", owner), 400,
                 "w5a-tag-list-badpage.json");
         // page=0 视为未提供 → 归一到 1（200，非 400——golden 纠正直觉）
-        assertGolden(get("/api/v1/knowledge-bases/" + kb + "/tags?page=0", owner), 200,
+        assertGolden(get("/api/admin/v1/knowledge-bases/" + kb + "/tags?page=0", owner), 200,
                 "w5a-tag-list-zeropage.json");
 
-        assertGolden(putJson("/api/v1/knowledge-bases/" + kb + "/tags/" + tagA, owner,
+        assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + tagA, owner,
                 "{\"name\":\"w5a-标签A2\",\"sortOrder\":1}"), 200, "w5a-tag-update.json");
         Long seqA = jdbc.queryForObject("SELECT seq_id FROM knowledge_tags WHERE id=?", Long.class, tagA);
-        assertGolden(putJson("/api/v1/knowledge-bases/" + kb + "/tags/" + seqA, owner,
+        assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + seqA, owner,
                 "{\"color\":\"#00ff00\"}"), 200, "w5a-tag-update-seqid.json");
         // UUID 指向不存在的标签 → service GetByID 的普通 error → plain-500 无 details 键
-        assertGolden(putJson("/api/v1/knowledge-bases/" + kb + "/tags/" + MISSING_UUID, owner,
+        assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + MISSING_UUID, owner,
                 "{\"name\":\"x\"}"), 500, "w5a-tag-update-missing.json");
-        assertGolden(putJson("/api/v1/knowledge-bases/" + kb + "/tags/999999", owner,
+        assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/999999", owner,
                 "{\"name\":\"x\"}"), 404, "w5a-tag-update-missing-seq.json");
-        assertGolden(putJson("/api/v1/knowledge-bases/" + kb + "/tags/" + tagA, owner,
+        assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + tagA, owner,
                 "{\"name\":\"   \"}"), 400, "w5a-tag-update-blank.json");
 
         // updates 键是 **knowledge_id**、值是 tag uuid 列表
-        assertGolden(putJson("/api/v1/knowledge/tags", owner,
+        assertGolden(putJson("/api/admin/v1/knowledge-items/tags", owner,
                 "{\"kbId\":\"" + kb + "\",\"updates\":{\"" + REF_KG + "\":[\"" + tagC + "\"]}}"), 200, "w5a-tag-ref-assign.json");
-        assertGolden(delete("/api/v1/knowledge-bases/" + kb + "/tags/" + tagC, owner), 400,
+        assertGolden(delete("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + tagC, owner), 400,
                 "w5a-tag-delete-referenced.json");
-        assertGolden(delete("/api/v1/knowledge-bases/" + kb + "/tags/" + tagC + "?contentOnly=true",
+        assertGolden(delete("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + tagC + "?contentOnly=true",
                 owner), 200, "w5a-tag-delete-content-only.json");
-        assertGolden(delete("/api/v1/knowledge-bases/" + kb + "/tags/" + tagB, owner), 200, "w5a-tag-delete-ok.json");
+        assertGolden(delete("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + tagB, owner), 200, "w5a-tag-delete-ok.json");
         return kb;
     }
 

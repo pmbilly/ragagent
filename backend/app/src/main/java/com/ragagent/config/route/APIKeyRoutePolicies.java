@@ -69,8 +69,6 @@ public final class APIKeyRoutePolicies {
      * /files 用路由级 AllowFileServeAPIKey（见 FileProxyService）。</p>
      */
     private static void registerFileRoutes(RoutePolicyInterceptor a) {
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/files",
-                APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess()));
         a.registerGin("GET", "/api/v1/sessions/:id/messages/:message_id/files",
                 APIKeyRoutePolicy.chat(APIKeyRoutePolicy.fullAccess()));
     }
@@ -461,91 +459,34 @@ public final class APIKeyRoutePolicies {
         APIKeyRoutePolicy kbRead = APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess());
         APIKeyRoutePolicy kbManage = APIKeyRoutePolicy.manageKnowledgeBases(APIKeyRoutePolicy.fullAccess());
         APIKeyRoutePolicy kbIngest = APIKeyRoutePolicy.ingest(APIKeyRoutePolicy.fullAccess());
+        final APIKeyRoutePolicy chunkIngest = APIKeyRoutePolicy.ingest(APIKeyRoutePolicy.fullAccess());
+        final APIKeyRoutePolicy chunkRead = APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess());
 
-        // /knowledge-bases 分组（base=retrieve，kbManagement=manage_kbs）
-        a.registerGin("POST", "/api/v1/knowledge-bases", kbManage);
-        a.registerGin("GET", "/api/v1/knowledge-bases", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id", kbRead);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id", kbManage);
-        a.registerGin("DELETE", "/api/v1/knowledge-bases/:id", kbManage);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id/pin", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/move-targets", kbRead);
-
-        // copy/duplicate 与 create 同档
-        // （manage_kbs）；hybrid-search 的 POST/GET 都在 kb 组（retrieve）；copy/progress
-        // 是独立的 retrieve|manage_kbs 组合。
-        // 注意 /copy 静态段先于 /:id 登记。
-        a.registerGin("POST", "/api/v1/knowledge-bases/copy", kbManage);
-        a.registerGin("GET", "/api/v1/knowledge-bases/copy/progress/:task_id",
-                APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.manageKnowledgeBases(APIKeyRoutePolicy.fullAccess())));
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/hybrid-search", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/hybrid-search", kbRead);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/duplicate", kbManage);
-        // 重建索引：与 duplicate 同档（manage_kbs）
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/rebuild-index", kbManage);
-
-        // KB 作用域的文档写入 / 读（kb=ingest，kbRead=retrieve；
-        // 清空 KB 整库内容只允许 full-access key）
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/knowledge/file", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/knowledge/url", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/knowledge/manual", kbIngest);
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/knowledge", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/knowledge/folders", kbRead);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id/knowledge/folders", kbIngest);
-        a.registerGin("DELETE", "/api/v1/knowledge-bases/:id/knowledge", APIKeyRoutePolicy.fullAccess());
-
-        // 文档（k=ingest，kRead=retrieve。
-        // 批处理/跨文档端点没有单一 :id 可挂，能力照单文档兄弟登记 ingest/retrieve，
-        // KB 白名单在 handler/service 内逐次收口）
-        a.registerGin("GET", "/api/v1/knowledge/batch", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge/:id", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge/:id/stages", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge/:id/spans", kbRead);
-        a.registerGin("POST", "/api/v1/knowledge/:id/regenerate-summary", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge/manual/:id", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge/:id/reparse", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge/:id/cancel-parse", kbIngest);
-        a.registerGin("GET", "/api/v1/knowledge/:id/download", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge/:id/preview", kbRead);
-        a.registerGin("PUT", "/api/v1/knowledge/image/:id/:chunk_id", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge/tags", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge/batch-reparse", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge/batch-delete", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge/folder", kbIngest);
-
-        // FAQ（faq=ingest，faqRead=retrieve——entries 读=retrieve、
-        // 写=ingest，与文档同档；search 是 POST 但挂 faqRead；导入进度路由在 KB 组外，
-        // retrieve|ingest 都可轮询发起过的任务）。KB 白名单仍由 KBAccess 层逐次收口。
-        APIKeyRoutePolicy faqRead = APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/faq/entries", faqRead);
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/faq/entries/export", faqRead);
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/faq/entries/:entry_id", faqRead);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/faq/search", faqRead);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/faq/entries", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/faq/entry", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id/faq/entries/:entry_id", kbIngest);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/faq/entries/:entry_id/similar-questions", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id/faq/entries/fields", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id/faq/entries/tags", kbIngest);
-        a.registerGin("DELETE", "/api/v1/knowledge-bases/:id/faq/entries", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id/faq/import/last-result/display", kbIngest);
-        a.registerGin("GET", "/api/v1/faq/import/progress/:task_id",
-                APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.ingest(APIKeyRoutePolicy.fullAccess())));
-
-        // KB 标签 CRUD（kbTags=ingest、kbTagsRead=retrieve
-        // ——与 FAQ 同档：读=retrieve、写=ingest，KB 白名单由 KBAccess 层逐次收口）
-        a.registerGin("GET", "/api/v1/knowledge-bases/:id/tags", kbRead);
-        a.registerGin("POST", "/api/v1/knowledge-bases/:id/tags", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge-bases/:id/tags/:tag_id", kbIngest);
-        a.registerGin("DELETE", "/api/v1/knowledge-bases/:id/tags/:tag_id", kbIngest);
-        // search/move-progress 是 retrieve
-        // （kRead），move 是内容写（k=ingest，requireTenantAPIKeyKnowledgeBases 在
-        // handler 内把 source+target 兜进白名单）
-        a.registerGin("GET", "/api/v1/knowledge/search", kbRead);
-        a.registerGin("GET", "/api/v1/knowledge/move/progress/:task_id", kbRead);
-        a.registerGin("POST", "/api/v1/knowledge/move", kbIngest);
-        a.registerGin("PUT", "/api/v1/knowledge/:id", kbIngest);
-        a.registerGin("DELETE", "/api/v1/knowledge/:id", kbIngest);
+        // ── knowledge 族（WP4 迁 admin；rebuild-04 全后台，open 面=rebuild-09 MCP 集）──
+        // 既有 retrieve/ingest/manage 能力随迁移收敛；MCP 工具承载面登记 open：
+        // create/list/get/delete KB、hybrid_search、create_knowledge_from_*(file/url/text)、
+        // update_knowledge_from_text、list_knowledge、get/delete_knowledge、
+        // list_chunks、delete_chunk、get_chunk(by-id)。
+        // 其余（pin/copy/duplicate/rebuild/tags/faq/stages/download/…）无 MCP/集成消费，
+        // Key 主体对 admin 组本就 403，既有条目逐项收敛（WP4）。
+        a.registerGin("POST", "/api/open/v1/knowledge-bases", kbManage);
+        a.registerGin("GET", "/api/open/v1/knowledge-bases", kbRead);
+        a.registerGin("GET", "/api/open/v1/knowledge-bases/:id", kbRead);
+        a.registerGin("DELETE", "/api/open/v1/knowledge-bases/:id", kbManage);
+        a.registerGin("POST", "/api/open/v1/knowledge-bases/:id/hybrid-search", kbRead);
+        a.registerGin("POST", "/api/open/v1/knowledge-bases/:id/documents", kbIngest);
+        a.registerGin("POST", "/api/open/v1/knowledge-bases/:id/documents/url", kbIngest);
+        a.registerGin("POST", "/api/open/v1/knowledge-bases/:id/documents/manual", kbIngest);
+        a.registerGin("GET", "/api/open/v1/knowledge-bases/:id/documents", kbRead);
+        a.registerGin("PUT", "/api/open/v1/knowledge-items/:id/manual", kbIngest);
+        a.registerGin("GET", "/api/open/v1/knowledge-items/:id", kbRead);
+        a.registerGin("DELETE", "/api/open/v1/knowledge-items/:id", kbIngest);
+        a.registerGin("GET", "/api/open/v1/knowledge-items/:id/chunks", chunkRead);
+        a.registerGin("DELETE", "/api/open/v1/chunks/:id", chunkIngest);
+        a.registerGin("GET", "/api/open/v1/chunks/:id", chunkRead);
+        // KB 文件列表/签名 URL：金片钉住的集成能力（AllowFileServeAPIKey 深度防御），
+        // 同一控制器方法双前缀保留 open；注意签名 URL 迁 admin POST 形态（body 传 filePath）。
+        a.registerGin("GET", "/api/open/v1/knowledge-bases/:id/files", kbRead);
 
         // Wiki（wiki=ingest，wikiRead=retrieve）
         // 注意前缀是 /knowledgebase（**无连字符**），与知识库的 /knowledge-bases 不同。
@@ -572,27 +513,8 @@ public final class APIKeyRoutePolicies {
         a.registerGin("GET", wiki + "/issues", kbRead);
         a.registerGin("PUT", wiki + "/issues/:issue_id/status", kbIngest);
 
-        // chunks（chunks 组=ingest，chunkRead=retrieve；
-        // scoped API key 需要 ingest 能力写内容，retrieve 能力读内容，
-        // 两者仍受 KB 白名单约束——白名单校验在 ChunkAccessGuard.requireKbAccess）
-        final APIKeyRoutePolicy chunkIngest = APIKeyRoutePolicy.ingest(APIKeyRoutePolicy.fullAccess());
-        final APIKeyRoutePolicy chunkRead = APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess());
-        a.registerGin("GET", "/api/v1/chunks/:knowledge_id", chunkRead);
-        a.registerGin("GET", "/api/v1/chunks/by-id/:id", chunkRead);
-        a.registerGin("GET", "/api/v1/chunks/:knowledge_id/:id/revisions", chunkRead);
-        a.registerGin("DELETE", "/api/v1/chunks/:knowledge_id/:id", chunkIngest);
-        a.registerGin("DELETE", "/api/v1/chunks/:knowledge_id", chunkIngest);
-        a.registerGin("PUT", "/api/v1/chunks/:knowledge_id/:id", chunkIngest);
-        a.registerGin("POST", "/api/v1/chunks/:knowledge_id/:id/revert", chunkIngest);
-        a.registerGin("DELETE", "/api/v1/chunks/by-id/:id/questions", chunkIngest);
-        a.registerGin("PUT", "/api/v1/chunks/by-id/:id/questions", chunkIngest);
-        a.registerGin("POST", "/api/v1/chunks/by-id/:id/questions/regenerate", chunkIngest);
-
-        // chunker 预览：retrieve+ingest+fullAccess 叠加——单条路由同时要
-        // retrieve+ingest 两个能力（读内容面 + 写内容面的组合门），无 KB 白名单
-        // 可挂（不碰任何存储）。favorites 不在此登记，未声明的路由走默认拒绝。
-        a.registerGin("POST", "/api/v1/chunker/preview",
-                APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.ingest(APIKeyRoutePolicy.fullAccess())));
+        // chunks 的 chunkIngest/chunkRead 声明已上移到 knowledge 段（MCP open 集引用）；
+        // chunker 预览与 revisions/revert/questions 等管理面收敛（rebuild-04 全 admin）。
     }
 
 

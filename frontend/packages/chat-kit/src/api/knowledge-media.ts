@@ -1,4 +1,4 @@
-import { get, getDown } from '../utils/request.ts'
+import { get, getDown, post } from '../utils/request.ts'
 
 /**
  * 知识文件的最小共享面：会话里的引用/预览只需要这三个读接口。
@@ -9,17 +9,19 @@ import { get, getDown } from '../utils/request.ts'
 
 /** 播放/下载签名 URL（详情接口不下发 filePath）。 */
 export function getSignedFileUrl(kbId: string, filePath: string) {
-  return get<{ url: string; expiresInSeconds: number }>(
-    `/api/v1/knowledge-bases/${kbId}/files/signed-url?filePath=${encodeURIComponent(filePath)}`,
+  // rebuild-04：查询参数移进 body（POST 签名 URL）
+  return post<{ url: string; expiresInSeconds: number }>(
+    `/api/admin/v1/knowledge-bases/${kbId}/files/signed-url`,
+    { filePath },
   )
 }
 
 /** 知识文件预览（二进制流）。 */
 export function previewKnowledgeFile(id: string) {
-  return getDown(`/api/v1/knowledge/${id}/preview`)
+  return getDown(`/api/admin/v1/knowledge-items/${id}/preview`)
 }
 
 /** 按 chunk_id 单独取分块（引用弹层用）。 */
 export function getChunkByIdOnly(chunkId: string) {
-  return get(`/api/v1/chunks/by-id/${chunkId}`)
+  return get(`/api/admin/v1/chunks/${chunkId}`)
 }

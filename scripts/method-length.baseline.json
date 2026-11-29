@@ -147,10 +147,6 @@
       "lines": 109,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/config/route/APIKeyRoutePolicies.java#registerKnowledgeAndWikiRoutes": {
-      "lines": 137,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/app/src/main/java/com/ragagent/datasource/catalog/ConnectorCatalog.java#buildRegistry": {
       "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"

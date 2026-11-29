@@ -4,7 +4,7 @@ import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
  *
  * 后端按访问主体拆分文件代理，鉴权模型互不相同：
  *   - `/files`                                → 登录态 Bearer + X-Tenant-ID
- *   - `/api/v1/knowledge-bases/:id/files`     → 知识库访问权限（跨租户共享库）
+ *   - `/api/admin/v1/knowledge-bases/:id/files`     → 知识库访问权限（跨租户共享库）
  *   - `/api/v1/sessions/:id/messages/:mid/files` → 会话消息归属 + 共享智能体权限
  *   - `/api/v1/embed/:channelId/files`       → 嵌入访客的 Embed token
  *
@@ -20,7 +20,7 @@ const STORAGE_BACKEND_FILE_SCHEME_RE = new RegExp(
   'i',
 );
 
-const KB_FILE_PROXY_PATH_RE = /^\/api\/v1\/knowledge-bases\/[^/]+\/files$/;
+const KB_FILE_PROXY_PATH_RE = /^\/api\/(?:admin|open)\/v1\/knowledge-bases\/[^/]+\/files$/;
 const EMBED_FILE_PROXY_PATH_RE = /^\/api\/v1\/embed\/[^/]+\/files$/;
 const MESSAGE_FILE_PROXY_PATH_RE = /^\/api\/v1\/sessions\/[^/]+\/messages\/[^/]+\/files$/;
 
@@ -158,7 +158,7 @@ export function buildProtectedFileRequest(
 
   if (access.mode === 'knowledgeBase') {
     return {
-      url: `/api/v1/knowledge-bases/${encodeURIComponent(access.kbId.trim())}/files?${query}`,
+      url: `/api/admin/v1/knowledge-bases/${encodeURIComponent(access.kbId.trim())}/files?${query}`,
       headers: tenantRequestHeaders(),
     };
   }

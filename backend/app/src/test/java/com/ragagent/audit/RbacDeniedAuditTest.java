@@ -133,14 +133,14 @@ class RbacDeniedAuditTest {
         installRegistrar(repo);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
-                .addRule("DELETE", "/api/v1/knowledge-bases/*", TenantRole.ADMIN, false);
+                .addRule("DELETE", "/api/admin/v1/knowledge-bases/*", TenantRole.ADMIN, false);
         TenantContext.set(7L, TenantContext.webUserPrincipal("u"), "viewer", false, "u", false);
 
-        rbac.preHandle(request("DELETE", "/api/v1/knowledge-bases/kb-1", null),
+        rbac.preHandle(request("DELETE", "/api/admin/v1/knowledge-bases/kb-1", null),
                 new MockHttpServletResponse(), new Object());
 
         assertThat(written).hasSize(1);
-        assertThat(written.get(0).getRequestPath()).isEqualTo("/api/v1/knowledge-bases/*");
+        assertThat(written.get(0).getRequestPath()).isEqualTo("/api/admin/v1/knowledge-bases/*");
     }
 
     /** 角色达标 → 放行，不落审计行。 */
@@ -224,11 +224,11 @@ class RbacDeniedAuditTest {
         DeniedAuditorRegistry.setDeniedAuditor(null);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
-                .addRule("POST", "/api/v1/knowledge-bases", TenantRole.CONTRIBUTOR, false);
+                .addRule("POST", "/api/admin/v1/knowledge-bases", TenantRole.CONTRIBUTOR, false);
         TenantContext.set(7L, TenantContext.webUserPrincipal("u-viewer"), "viewer", false, "u-viewer", false);
 
         MockHttpServletResponse res = new MockHttpServletResponse();
-        assertThat(rbac.preHandle(request("POST", "/api/v1/knowledge-bases", null),
+        assertThat(rbac.preHandle(request("POST", "/api/admin/v1/knowledge-bases", null),
                 res, new Object())).isFalse();
         assertThat(res.getContentAsString())
                 .isEqualTo("{\"error\":\"Forbidden: insufficient workspace role\"}");

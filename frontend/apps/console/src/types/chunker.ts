@@ -1,4 +1,4 @@
-// Types for the /api/v1/chunker/preview endpoint. Mirrors the JSON shape
+// Types for the /api/admin/v1/chunking/preview endpoint. Mirrors the JSON shape
 // produced by the Go-era chunker debug handler. Used by the KB editor's
 // chunking debug panel to render tier-info / chunk-cards / size stats.
 

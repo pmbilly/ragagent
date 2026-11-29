@@ -48,8 +48,8 @@ class APIKeyRouteAuthorizerTest {
     @Test
     void ginPathToSpringPath() {
         assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath(
-                "/api/v1/knowledge-bases/:id/knowledge/file"))
-                .isEqualTo("/api/v1/knowledge-bases/{id}/knowledge/file");
+                "/api/open/v1/knowledge-bases/:id/documents"))
+                .isEqualTo("/api/open/v1/knowledge-bases/{id}/documents");
         assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath(
                 "/api/v1/knowledgebase/:kb_id/wiki/pages/*slug"))
                 .isEqualTo("/api/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}");
@@ -150,31 +150,30 @@ class APIKeyRouteAuthorizerTest {
         APIKeyRouteAuthorizer a = catalog();
         // 读路由：retrieve
         for (String[] mp : List.of(
-                new String[]{"GET", "/api/v1/knowledge-bases"},
-                new String[]{"GET", "/api/v1/knowledge-bases/{id}"},
-                new String[]{"GET", "/api/v1/knowledge-bases/{id}/move-targets"},
-                new String[]{"GET", "/api/v1/knowledge-bases/{id}/knowledge"},
-                new String[]{"GET", "/api/v1/knowledge/{id}"})) {
+                new String[]{"GET", "/api/open/v1/knowledge-bases"},
+                new String[]{"GET", "/api/open/v1/knowledge-bases/{id}"},
+                new String[]{"GET", "/api/open/v1/knowledge-bases/{id}/documents"},
+                new String[]{"GET", "/api/open/v1/knowledge-items/{id}"},
+                new String[]{"GET", "/api/open/v1/knowledge-items/{id}/chunks"})) {
             APIKeyRoutePolicy p = policy(a, mp[0], mp[1]);
             assertThat(p.hasCapability(APIKeyCapability.RETRIEVE)).isTrue();
             assertThat(p.hasCapability(APIKeyCapability.INGEST)).isFalse();
         }
         // 内容写路由：ingest（**不含** manage_kbs）
         for (String[] mp : List.of(
-                new String[]{"POST", "/api/v1/knowledge-bases/{id}/knowledge/file"},
-                new String[]{"POST", "/api/v1/knowledge-bases/{id}/knowledge/url"},
-                new String[]{"POST", "/api/v1/knowledge-bases/{id}/knowledge/manual"},
-                new String[]{"PUT", "/api/v1/knowledge/{id}"},
-                new String[]{"DELETE", "/api/v1/knowledge/{id}"})) {
+                new String[]{"POST", "/api/open/v1/knowledge-bases/{id}/documents"},
+                new String[]{"POST", "/api/open/v1/knowledge-bases/{id}/documents/url"},
+                new String[]{"POST", "/api/open/v1/knowledge-bases/{id}/documents/manual"},
+                new String[]{"PUT", "/api/open/v1/knowledge-items/{id}/manual"},
+                new String[]{"DELETE", "/api/open/v1/knowledge-items/{id}"})) {
             APIKeyRoutePolicy p = policy(a, mp[0], mp[1]);
             assertThat(p.hasCapability(APIKeyCapability.INGEST)).isTrue();
             assertThat(p.hasCapability(APIKeyCapability.MANAGE_KBS)).isFalse();
         }
         // 知识库生命周期：manage_kbs（**不含** ingest）
         for (String[] mp : List.of(
-                new String[]{"POST", "/api/v1/knowledge-bases"},
-                new String[]{"PUT", "/api/v1/knowledge-bases/{id}"},
-                new String[]{"DELETE", "/api/v1/knowledge-bases/{id}"})) {
+                new String[]{"POST", "/api/open/v1/knowledge-bases"},
+                new String[]{"DELETE", "/api/open/v1/knowledge-bases/{id}"})) {
             APIKeyRoutePolicy p = policy(a, mp[0], mp[1]);
             assertThat(p.hasCapability(APIKeyCapability.MANAGE_KBS)).isTrue();
             assertThat(p.hasCapability(APIKeyCapability.INGEST)).isFalse();
@@ -207,7 +206,7 @@ class APIKeyRouteAuthorizerTest {
             assertThat(p.hasCapability(APIKeyCapability.RETRIEVE)).isFalse();
         }
         // 连字符版本**没有**策略（default deny）——前缀写错会静默 403，这里钉住它
-        assertThat(a.isDeclared("GET", "/api/v1/knowledge-bases/{kb_id}/wiki/pages")).isFalse();
+        assertThat(a.isDeclared("GET", "/api/admin/v1/knowledge-bases/{kb_id}/wiki/pages")).isFalse();
     }
 
     @Test
@@ -352,6 +351,6 @@ class APIKeyRouteAuthorizerTest {
         assertThat(a.registeredRoutes()).containsKey("GET");
         assertThat(a.registeredRoutes().get("GET"))
                 .contains("/api/open/v1/models", "/api/open/v1/auth/me", "/api/open/v1/tenants");
-        assertThat(a.declaredNodes()).contains("PUT /api/v1/knowledge-bases/{id}");
+        assertThat(a.declaredNodes()).contains("POST /api/open/v1/knowledge-bases/{id}/documents");
     }
 }

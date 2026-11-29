@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * <ul>
  *   <li>{@code GET /api/admin/v1/tenants/{id}/audit-logs} — 空间审计流。
  *       守卫为租户匹配 + Admin+。<b>Admin+ 是刻意的</b>：拒绝历史不该让普通成员看到。</li>
- *   <li>{@code GET /api/v1/knowledge-bases/{id}/activity} — 单个知识库的活动投影。
+ *   <li>{@code GET /api/admin/v1/knowledge-bases/{id}/activity} — 单个知识库的活动投影。
  *       守卫为 KB 归属/创建者或 Admin + KB 读权限，<b>刻意只对 JWT 开放</b>
  *       （没有任何工作区 API-Key 能力授予审计读取）。</li>
  *   <li>{@code GET /api/admin/v1/system/audit-logs} — 平台流（{@code tenant_id=0} 的行）。
@@ -109,7 +109,7 @@ public class AuditLogController {
      *       （处理器内部不再重复同义检查）。</li>
      * </ol>
      */
-    @GetMapping("/api/v1/knowledge-bases/{id}/activity")
+    @GetMapping("/api/admin/v1/knowledge-bases/{id}/activity")
     public ResponseEntity<AuditLogListRespVo> listKnowledgeBaseActivity(
             @PathVariable("id") String kbId,
             @RequestParam(value = "afterId", required = false) String afterId,

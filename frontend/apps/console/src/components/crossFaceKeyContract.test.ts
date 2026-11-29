@@ -254,7 +254,7 @@ test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data
     {
       file: 'views/knowledge/KnowledgeBase.vue',
       forbid: /res\?\.data\?\.moved_count/,
-      shape: 'PUT .../knowledge/folders → FolderMoveResponse{folderPath, movedCount}，否则成功也弹「重命名失败」',
+      shape: 'PUT .../documents/folders → FolderMoveResponse{folderPath, movedCount}，否则成功也弹「重命名失败」',
     },
     {
       file: 'views/knowledge/KnowledgeBase.vue',
@@ -264,7 +264,7 @@ test('信封读法：Java 后端是裸载荷，不得再按 Go 的 {success,data
     {
       file: 'views/knowledge/KnowledgeBase.vue',
       forbid: /folderTree\.value = \(res\?\.data/,
-      shape: 'GET .../knowledge/folders → {rootDocumentCount,totalDocumentCount,folders}，否则文件夹树为空',
+      shape: 'GET .../documents/folders → {rootDocumentCount,totalDocumentCount,folders}，否则文件夹树为空',
     },
     {
       file: 'views/knowledge/KnowledgeBase.vue',

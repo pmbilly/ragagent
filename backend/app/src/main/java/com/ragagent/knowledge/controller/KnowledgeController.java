@@ -49,7 +49,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -65,7 +64,6 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1")
 @Tag(name = "Knowledge")
 public class KnowledgeController {
 
@@ -94,7 +92,7 @@ public class KnowledgeController {
      * 整体写入 {@code metadata.processOverrides}，解析与收尾时优先于 KB 级配置
      * （消费点见 {@link com.ragagent.knowledge.support.ProcessOverridesResolver}）。</p>
      */
-    @PostMapping("/knowledge-bases/{id}/knowledge/file")
+    @PostMapping({"/api/admin/v1/knowledge-bases/{id}/documents", "/api/open/v1/knowledge-bases/{id}/documents"})
     public ResponseEntity<KnowledgeRespVo> createFromFile(
             @PathVariable("id") String kbId,
             @RequestParam("file") MultipartFile file,
@@ -118,7 +116,7 @@ public class KnowledgeController {
     }
 
     /** 从 URL 创建：SSRF 校验先行。 */
-    @PostMapping("/knowledge-bases/{id}/knowledge/url")
+    @PostMapping({"/api/admin/v1/knowledge-bases/{id}/documents/url", "/api/open/v1/knowledge-bases/{id}/documents/url"})
     public ResponseEntity<KnowledgeRespVo> createFromUrl(
             @PathVariable("id") String kbId,
             @Valid @NonNullBody @RequestBody CreateFromUrlRequest req) {
@@ -135,7 +133,7 @@ public class KnowledgeController {
     }
 
     /** 手工创建纯文本文档。 */
-    @PostMapping("/knowledge-bases/{id}/knowledge/manual")
+    @PostMapping({"/api/admin/v1/knowledge-bases/{id}/documents/manual", "/api/open/v1/knowledge-bases/{id}/documents/manual"})
     public ResponseEntity<KnowledgeRespVo> createManual(
             @PathVariable("id") String kbId,
             @Valid @NonNullBody @RequestBody CreateManualRequest req) {
@@ -148,7 +146,7 @@ public class KnowledgeController {
     }
 
     /** 知识库内文档分页列表：{@code {items, page, pageSize, total}}。 */
-    @GetMapping("/knowledge-bases/{id}/knowledge")
+    @GetMapping({"/api/admin/v1/knowledge-bases/{id}/documents", "/api/open/v1/knowledge-bases/{id}/documents"})
     public ResponseEntity<KnowledgeListRespVo> listKnowledge(
             @PathVariable("id") String kbId,
             @RequestParam(value = "page", defaultValue = "1") long page,
@@ -176,13 +174,13 @@ public class KnowledgeController {
     }
 
     /** 文件夹树（结构由数据驱动，保持不透明 JSON 载荷）。 */
-    @GetMapping("/knowledge-bases/{id}/knowledge/folders")
+    @GetMapping("/api/admin/v1/knowledge-bases/{id}/documents/folders")
     public ResponseEntity<JsonNode> listFolders(
             @PathVariable("id") String kbId) {
         return ResponseEntity.ok(knowledgeService.folderTree(kbId));
     }
 
-    @GetMapping("/knowledge/{id}")
+    @GetMapping({"/api/admin/v1/knowledge-items/{id}", "/api/open/v1/knowledge-items/{id}"})
     public ResponseEntity<KnowledgeRespVo> getKnowledge(@PathVariable("id") String id) {
         log.info("Start retrieving knowledge, ID: {}", id);
         String safeId = requireKnowledgeId(id);
@@ -196,7 +194,7 @@ public class KnowledgeController {
      * <p>query 绑定：{@code ids} required（{@code "ids="} → {@code [""]} 通过绑定，
      * 服务层查不到行 → 空数组）。</p>
      */
-    @GetMapping("/knowledge/batch")
+    @GetMapping("/api/admin/v1/knowledge-items/batch")
     public ResponseEntity<List<KnowledgeRespVo>> getKnowledgeBatch(
             @RequestParam(value = "ids", required = false) List<String> ids,
             @RequestParam(value = "kbId", required = false) String kbId) {
@@ -217,7 +215,7 @@ public class KnowledgeController {
     }
 
     /** {@code /stages} 与 {@code /spans} 两个路径同 handler（不透明 JSON 载荷）。 */
-    @GetMapping({"/knowledge/{id}/stages", "/knowledge/{id}/spans"})
+    @GetMapping({"/api/admin/v1/knowledge-items/{id}/stages", "/api/admin/v1/knowledge-items/{id}/spans"})
     public ResponseEntity<ObjectNode> getKnowledgeSpans(
             @PathVariable("id") String id,
             @RequestParam(value = "attempt", required = false) String attempt) {
@@ -239,7 +237,7 @@ public class KnowledgeController {
     }
 
     /** 无既有摘要 → 同步重生；有 → 入队刷新并回读 pending 态。 */
-    @PostMapping("/knowledge/{id}/regenerate-summary")
+    @PostMapping("/api/admin/v1/knowledge-items/{id}/regenerate-summary")
     public ResponseEntity<KnowledgeRespVo> regenerateKnowledgeSummary(
             @PathVariable("id") String id) {
         String safeId = requireKnowledgeId(id);
@@ -251,7 +249,7 @@ public class KnowledgeController {
         return ResponseEntity.ok(result);
     }
 
-    @PutMapping("/knowledge/manual/{id}")
+    @PutMapping({"/api/admin/v1/knowledge-items/{id}/manual", "/api/open/v1/knowledge-items/{id}/manual"})
     public ResponseEntity<KnowledgeRespVo> updateManualKnowledge(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody UpdateManualRequest req) {
@@ -268,7 +266,7 @@ public class KnowledgeController {
      * <p>body 可整体省略（保留上传时的 {@code metadata.processOverrides}）；带
      * {@code processConfig} 时用它**替换**既有覆盖——重解析弹窗里的选择必须生效。</p>
      */
-    @PostMapping("/knowledge/{id}/reparse")
+    @PostMapping("/api/admin/v1/knowledge-items/{id}/reparse")
     public ResponseEntity<KnowledgeRespVo> reparseKnowledge(
             @PathVariable("id") String id,
             @RequestBody(required = false) JsonNode body) {
@@ -280,7 +278,7 @@ public class KnowledgeController {
     }
 
     /** 取消进行中的解析（异步受理）。 */
-    @PostMapping("/knowledge/{id}/cancel-parse")
+    @PostMapping("/api/admin/v1/knowledge-items/{id}/cancel-parse")
     public ResponseEntity<KnowledgeRespVo> cancelKnowledgeParse(
             @PathVariable("id") String id) {
         String safeId = requireKnowledgeId(id);
@@ -290,7 +288,7 @@ public class KnowledgeController {
     }
 
     /** Contributor 路由门 + KBAccessWrite + handler 内 Editor 检查（守卫链 write 分支）。 */
-    @GetMapping("/knowledge/{id}/download")
+    @GetMapping("/api/admin/v1/knowledge-items/{id}/download")
     public void downloadKnowledgeFile(@PathVariable("id") String id,
                                       HttpServletRequest request, HttpServletResponse response)
             throws IOException {
@@ -308,7 +306,7 @@ public class KnowledgeController {
     }
 
     /** Viewer + KBAccessRead，Content-Type 按扩展名。 */
-    @GetMapping("/knowledge/{id}/preview")
+    @GetMapping("/api/admin/v1/knowledge-items/{id}/preview")
     public void previewKnowledgeFile(@PathVariable("id") String id,
                                      HttpServletRequest request, HttpServletResponse response)
             throws IOException {
@@ -324,7 +322,7 @@ public class KnowledgeController {
     }
 
     /** 更新分块图片信息（无响应体）。 */
-    @PutMapping("/knowledge/image/{id}/{chunkId}")
+    @PutMapping("/api/admin/v1/knowledge-items/{id}/chunks/{chunkId}/image")
     public ApiResponse<Void> updateImageInfo(
             @PathVariable("id") String id,
             @PathVariable("chunkId") String chunkId,
@@ -342,7 +340,7 @@ public class KnowledgeController {
 
     /** 守卫链 + 部分更新（更新字段集合见 {@link UpdateKnowledgeRequest}）。 */
     /** 文档部分更新（更新字段集合见 {@link UpdateKnowledgeRequest}）。 */
-    @PutMapping("/knowledge/{id}")
+    @PutMapping("/api/admin/v1/knowledge-items/{id}")
     public ResponseEntity<KnowledgeRespVo> updateKnowledge(
             @PathVariable("id") String id,
             @RequestBody(required = false) UpdateKnowledgeRequest request) {
@@ -360,7 +358,7 @@ public class KnowledgeController {
  * <p>为何不是 204：删除尚未完成，前端需要 taskId 轮询进度；
  * 同步完成的删除才用 204（见契约文档）。</p>
  */
-    @DeleteMapping("/knowledge/{id}")
+    @DeleteMapping({"/api/admin/v1/knowledge-items/{id}", "/api/open/v1/knowledge-items/{id}"})
     public ResponseEntity<TaskIdRespVo> deleteKnowledge(@PathVariable("id") String id) {
         log.info("Start deleting knowledge, ID: {}", id);
         String safeId = requireKnowledgeId(id);
@@ -371,7 +369,7 @@ public class KnowledgeController {
 
     /** Admin 路由门 + 仅 owner 租户可清。 */
     /** 清空知识库内容：异步受理 → 202 + {@code {deletedCount}}。 */
-    @DeleteMapping("/knowledge-bases/{id}/knowledge")
+    @DeleteMapping("/api/admin/v1/knowledge-bases/{id}/documents")
     public ResponseEntity<ClearContentsRespVo> clearKnowledgeBaseContents(
             @PathVariable("id") String id) {
         log.info("Start clearing knowledge base contents");
