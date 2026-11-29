@@ -1,6 +1,7 @@
 package com.ragagent.auth.service;
 
 import com.ragagent.auth.api.TenantCode;
+import com.ragagent.auth.controller.vo.TenantInvitationBoxVos;
 import com.ragagent.auth.domain.TenantInvitation;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
@@ -11,7 +12,6 @@ import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantRole;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -187,15 +187,10 @@ public class TenantInvitationReadService {
         }
     }
 
-    public static Map<String, Object> membershipResponse(TenantMember member, String tenantName) {
-        Map<String, Object> membership = new LinkedHashMap<>();
-        membership.put("joinedAt", member.getJoinedAt());
-        membership.put("role", member.getRole());
-        membership.put("status", member.getStatus());
-        membership.put("tenantId", member.getTenantId());
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("membership", membership);
-        body.put("tenantName", tenantName == null ? "" : tenantName);
-        return body;
+    public static TenantInvitationBoxVos.InvitationMembershipVo membershipResponse(
+            TenantMember member, String tenantName) {
+        return TenantInvitationBoxVos.InvitationMembershipVo.of(
+                member.getJoinedAt(), member.getRole(), member.getStatus(),
+                member.getTenantId(), tenantName);
     }
 }

@@ -3,6 +3,7 @@ package com.ragagent.auth.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.assembler.AuthAssembler;
+import com.ragagent.auth.controller.vo.TenantInvitationBoxVos;
 import com.ragagent.auth.controller.vo.TenantInvitationRespVo;
 import com.ragagent.auth.dto.TenantInvitationListResponse;
 import com.ragagent.auth.dto.TenantInvitationResponse;
@@ -23,7 +24,6 @@ import com.ragagent.framework.web.RequestFields;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.MediaType;
@@ -193,7 +193,7 @@ public class TenantInvitationController {
 
     /** GET /me/invitations（默认仅 pending；include_terminal=true 带终止态） */
     @GetMapping("/api/admin/v1/me/invitations")
-    public Map<String, Object> listMyInvitations(HttpServletRequest request) {
+    public TenantInvitationBoxVos.MyInvitationsVo listMyInvitations(HttpServletRequest request) {
         String caller = TenantMemberController.requireCaller();
         boolean includeTerminal = "true".equalsIgnoreCase(
                 TenantMemberController.trimToEmpty(request.getParameter("include_terminal")));
@@ -204,26 +204,20 @@ public class TenantInvitationController {
         for (var inv : rows) {
             resp.add(readService.projectInvitation(inv, usersById, tenantsById));
         }
-        // 键按字母序：invitations < total（没有 page/pageSize 键）
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("invitations", resp);
-        data.put("total", resp.size());
-        return data;
+        return new TenantInvitationBoxVos.MyInvitationsVo(resp, resp.size());
     }
 
     /** GET /me/invitations/pending-count（头像角标轮询的轻量端点） */
     @GetMapping("/api/admin/v1/me/invitations/pending-count")
-    public Map<String, Object> countMyPendingInvitations() {
+    public TenantInvitationBoxVos.PendingCountVo countMyPendingInvitations() {
         String caller = TenantMemberController.requireCaller();
-        long count = invitationService.countPendingByInvitee(caller);
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("pendingCount", count);
-        return data;
+        return new TenantInvitationBoxVos.PendingCountVo(
+                invitationService.countPendingByInvitee(caller));
     }
 
     /** POST /me/invitations/{invId}/accept（接受 + 写成员行 + 首空间采纳） */
     @PostMapping("/api/admin/v1/me/invitations/{invId}/accept")
-    public Map<String, Object> acceptMyInvitation(@PathVariable("invId") String invId) {
+    public TenantInvitationBoxVos.InvitationMembershipVo acceptMyInvitation(@PathVariable("invId") String invId) {
         String caller = TenantMemberController.requireCaller();
         long invIdNum = TenantMemberController.parseInvitationId(invId);
         try {
@@ -250,7 +244,7 @@ public class TenantInvitationController {
 
     /** POST /me/invitations/accept-by-token（已登录用户用共享链接 token 加入；幂等） */
     @PostMapping("/api/admin/v1/me/invitations/accept-by-token")
-    public Map<String, Object> acceptMyInvitationByToken(HttpServletRequest request) {
+    public TenantInvitationBoxVos.InvitationMembershipVo acceptMyInvitationByToken(HttpServletRequest request) {
         String caller = TenantMemberController.requireCaller();
         JsonNode body = TenantMemberController.bindJson(TenantMemberController.rawBody(request));
         requireToken(body);

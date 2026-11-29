@@ -7671,6 +7671,18 @@ export interface components {
             description?: string;
             parameters: components["schemas"]["ModelParametersRequest"];
         };
+        InvitationMembershipVo: {
+            membership?: components["schemas"]["MembershipVo"];
+            tenantName?: string;
+        };
+        MembershipVo: {
+            /** Format: date-time */
+            joinedAt?: string;
+            role?: string;
+            status?: string;
+            /** Format: int64 */
+            tenantId?: number;
+        };
         SwitchTenantRequest: {
             /** Format: int64 */
             tenantId?: number;
@@ -7682,12 +7694,6 @@ export interface components {
             memberships?: components["schemas"]["MembershipVo"][];
             token?: string;
             refreshToken?: string;
-        };
-        MembershipVo: {
-            /** Format: int64 */
-            tenantId?: number;
-            tenantName?: string;
-            role?: string;
         };
         TenantRespVo: {
             id?: string;
@@ -8542,6 +8548,26 @@ export interface components {
             connectionFields?: components["schemas"]["FieldInfoVo"][];
             indexFields?: components["schemas"]["FieldInfoVo"][];
         };
+        MemberListVo: {
+            members?: components["schemas"]["TenantMemberResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        TenantMemberResponse: {
+            userId?: string;
+            email?: string;
+            username?: string;
+            avatar?: string;
+            role?: string;
+            status?: string;
+            invitedBy?: string;
+            /** Format: date-time */
+            joinedAt?: string;
+        };
         TenantInvitationListResponse: {
             invitations?: components["schemas"]["TenantInvitationResponse"][];
             /** Format: int32 */
@@ -8749,6 +8775,15 @@ export interface components {
             message?: string;
             startTime?: string;
             endTime?: string;
+        };
+        MyInvitationsVo: {
+            invitations?: components["schemas"]["TenantInvitationResponse"][];
+            /** Format: int32 */
+            total?: number;
+        };
+        PendingCountVo: {
+            /** Format: int64 */
+            pendingCount?: number;
         };
         CustomerPage: {
             items?: components["schemas"]["CustomerRow"][];
@@ -14727,9 +14762,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["MemberListVo"];
                 };
             };
         };
@@ -14773,9 +14806,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["MemberListVo"];
                 };
             };
         };
@@ -15856,9 +15887,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["InvitationMembershipVo"];
                 };
             };
         };
@@ -15878,9 +15907,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["InvitationMembershipVo"];
                 };
             };
         };
@@ -18445,9 +18472,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["MyInvitationsVo"];
                 };
             };
         };
@@ -18467,9 +18492,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": {
-                        [key: string]: unknown;
-                    };
+                    "*/*": components["schemas"]["PendingCountVo"];
                 };
             };
         };

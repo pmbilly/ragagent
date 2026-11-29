@@ -1,6 +1,7 @@
 package com.ragagent.auth.service;
 
 import com.ragagent.auth.api.TenantCode;
+import com.ragagent.auth.controller.vo.TenantInvitationBoxVos;
 import com.ragagent.auth.domain.TenantMember;
 import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.TenantMemberResponse;
@@ -9,7 +10,6 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.tenant.TenantRole;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ public class TenantMemberReadService {
         this.userService = userService;
     }
 
-    public Map<String, Object> listMembers(long tenantId, String q, int page, int pageSize) {
+    public TenantInvitationBoxVos.MemberListVo listMembers(long tenantId, String q, int page, int pageSize) {
         PageResult<TenantMember> rows =
                 memberService.listMembersPage(tenantId, q, page, pageSize);
         List<String> ids = new ArrayList<>();
@@ -38,12 +38,8 @@ public class TenantMemberReadService {
         for (TenantMember m : rows.items()) {
             resp.add(memberResponse(m, usersById.get(m.getUserId())));
         }
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("members", resp);
-        data.put("page", page);
-        data.put("pageSize", pageSize);
-        data.put("total", rows.total());
-        return data;
+        return new TenantInvitationBoxVos.MemberListVo(
+                resp, page, pageSize, rows.total());
     }
 
     public PreparedResponse addByEmail(String email, long tenantId, TenantRole role,

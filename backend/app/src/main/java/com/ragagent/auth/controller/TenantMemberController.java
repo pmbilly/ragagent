@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.assembler.AuthAssembler;
+import com.ragagent.auth.controller.vo.TenantInvitationBoxVos;
 import com.ragagent.auth.controller.vo.TenantMemberRespVo;
 import com.ragagent.auth.service.TenantMemberReadService;
 import com.ragagent.auth.service.TenantMemberService;
@@ -21,7 +22,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,7 +66,7 @@ public class TenantMemberController {
 
     /** GET /tenants/{id}/members（Viewer+，分页 + q 筛选） */
     @GetMapping({"/api/admin/v1/tenants/{id}/members", "/api/open/v1/tenants/{id}/members"})
-    public Map<String, Object> listMembers(@PathVariable String id, HttpServletRequest request) {
+    public TenantInvitationBoxVos.MemberListVo listMembers(@PathVariable String id, HttpServletRequest request) {
         long tenantId = parseTenantId(id);
         String q = trimToEmpty(request.getParameter("q"));
         int[] pp = parseListPagination(request);

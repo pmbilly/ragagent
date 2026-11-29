@@ -68,50 +68,6 @@
       "maps": 0,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::acceptMyInvitation/1": {
-      "endpoint": true,
-      "route": "POST /api/admin/v1/me/invitations/{invId}/accept",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::acceptMyInvitationByToken/1": {
-      "endpoint": true,
-      "route": "POST /api/admin/v1/me/invitations/accept-by-token",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 1,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::countMyPendingInvitations/0": {
-      "endpoint": true,
-      "route": "GET /api/admin/v1/me/invitations/pending-count",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 2,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::listMyInvitations/1": {
-      "endpoint": true,
-      "route": "GET /api/admin/v1/me/invitations",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 2,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::getTenantConfig/3": {
       "endpoint": true,
       "route": "GET /api/admin/v1/tenants/{id}/config/{section}",
@@ -145,17 +101,6 @@
         "treeReturn"
       ],
       "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantMemberController.java::listMembers/2": {
-      "endpoint": true,
-      "route": "GET /api/admin/v1/tenants/{id}/members | GET /api/open/v1/tenants/{id}/members",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [
-        "fixedMapReturn"
-      ],
-      "maps": 1,
       "wp": "WP3"
     },
     "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::overridesFromBody/1": {
