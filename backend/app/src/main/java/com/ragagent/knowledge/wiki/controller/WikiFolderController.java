@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @ApiResult
-@RequestMapping("/api/v1/knowledgebase/{kbId}/wiki")
+@RequestMapping({"/api/admin/v1/knowledgebase/{kbId}/wiki", "/api/open/v1/knowledgebase/{kbId}/wiki"})
 @Tag(name = "Wiki")
 public class WikiFolderController {
 

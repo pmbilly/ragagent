@@ -191,27 +191,27 @@ final class RbacRoutePolicies {
         // 注意路径前缀是 /knowledgebase（**无连字符**，与知识库的 /knowledge-bases 不同）
         // 写端点是"Admin 或创建者本人"，**没有 Contributor 下限**
         // （Viewer 创建的 KB 其本人可写），所以这里只设 VIEWER 下限，所有权判定在控制器内。
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/pages", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/knowledgebase/*/wiki/pages", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/knowledgebase/*/wiki/move-page", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/pages/**", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/knowledgebase/*/wiki/pages/**", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/knowledgebase/*/wiki/pages/**", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/revisions/**", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/knowledgebase/*/wiki/revert", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/folders", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/knowledgebase/*/wiki/folders", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/knowledgebase/*/wiki/folders/*", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/v1/knowledgebase/*/wiki/folders/*", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/index", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/graph", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/stats", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/search", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/knowledgebase/*/wiki/rebuild-links", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/lint", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/knowledgebase/*/wiki/auto-fix", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/v1/knowledgebase/*/wiki/issues", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/knowledgebase/*/wiki/issues/*/status", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/pages", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledgebase/*/wiki/pages", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledgebase/*/wiki/move-page", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/pages/**", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledgebase/*/wiki/pages/**", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/knowledgebase/*/wiki/pages/**", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/revisions/**", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledgebase/*/wiki/revert", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/folders", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledgebase/*/wiki/folders", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledgebase/*/wiki/folders/*", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/knowledgebase/*/wiki/folders/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/index", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/graph", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/stats", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/search", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledgebase/*/wiki/rebuild-links", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/lint", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledgebase/*/wiki/auto-fix", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledgebase/*/wiki/issues", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledgebase/*/wiki/issues/*/status", TenantRole.VIEWER, false);
 
         // 审计日志
         rbac.addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
@@ -335,23 +335,23 @@ final class RbacRoutePolicies {
         // 同步控制、凭据子资源）Admin+。数据源持有外部服务凭据、并能触发改动整个
         // 知识库内容的同步任务，所以写端门槛取 Admin。
         // 两段路径的规则先登记（Ant 的 `*` 不跨 `/`，够不到 `/x/sync` 这类两段路径）。
-        rbac.addRule("GET", "/api/v1/datasource/types", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/datasource/validate-credentials", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/datasource/logs/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/datasource/*/credentials", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/datasource/*/credentials/*", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/datasource/*/validate", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/datasource/*/resources", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/datasource/*/resource-ancestors", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/datasource/*/sync", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/datasource/*/pause", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/v1/datasource/*/resume", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/datasource/*/logs", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/v1/datasource", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/datasource", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/v1/datasource/*", TenantRole.ADMIN, false);
-        rbac.addRule("DELETE", "/api/v1/datasource/*", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/v1/datasource/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/datasource/types", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/datasource/validate-credentials", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/datasource/logs/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/datasource/*/credentials", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/datasource/*/credentials/*", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/datasource/*/validate", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/datasource/*/resources", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/datasource/*/resource-ancestors", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/datasource/*/sync", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/datasource/*/pause", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/datasource/*/resume", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/datasource/*/logs", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/datasource", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/datasource", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/datasource/*", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/datasource/*", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/datasource/*", TenantRole.VIEWER, false);
     }
 
     private static void registerInfrastructure(RoutePolicyInterceptor rbac) {

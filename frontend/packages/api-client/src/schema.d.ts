@@ -148,70 +148,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/knowledgebase/{kbId}/wiki/pages/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getPage"];
-        put: operations["updatePage"];
-        post?: never;
-        delete: operations["deletePage"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/move-page": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["movePage"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateIssueStatus"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/folders/{folderId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateFolder"];
-        post?: never;
-        delete: operations["deleteFolder"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/im-channels/{id}": {
         parameters: {
             query?: never;
@@ -239,38 +175,6 @@ export interface paths {
         put: operations["update_1"];
         post?: never;
         delete: operations["delete_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getDataSource"];
-        put: operations["updateDataSource"];
-        post?: never;
-        delete: operations["deleteDataSource"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/credentials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["put_1"];
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -316,7 +220,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["put_2"];
+        put: operations["put_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -332,7 +236,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["put_3"];
+        put: operations["put_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -604,7 +508,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["put_4"];
+        put: operations["put_3"];
         post?: never;
         delete?: never;
         options?: never;
@@ -620,7 +524,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["put_5"];
+        put: operations["put_4"];
         post?: never;
         delete?: never;
         options?: never;
@@ -655,6 +559,134 @@ export interface paths {
         put: operations["updateModel_1"];
         post?: never;
         delete: operations["deleteModel_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPage"];
+        put: operations["updatePage"];
+        post?: never;
+        delete: operations["deletePage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPage_1"];
+        put: operations["updatePage_1"];
+        post?: never;
+        delete: operations["deletePage_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/move-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["movePage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/move-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["movePage_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateIssueStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateIssueStatus_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/folders/{folderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateFolder"];
+        post?: never;
+        delete: operations["deleteFolder"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/folders/{folderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateFolder_1"];
+        post?: never;
+        delete: operations["deleteFolder_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -863,6 +895,70 @@ export interface paths {
         put: operations["updateConfig"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_5"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_6"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDataSource"];
+        put: operations["updateDataSource"];
+        post?: never;
+        delete: operations["deleteDataSource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDataSource_1"];
+        put: operations["updateDataSource_1"];
+        post?: never;
+        delete: operations["deleteDataSource_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1316,86 +1412,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/knowledgebase/{kbId}/wiki/revert": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["revertPage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/rebuild-links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["rebuildLinks"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/pages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listPages"];
-        put?: never;
-        post: operations["createPage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/folders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listFolders_1"];
-        put?: never;
-        post: operations["createFolder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/auto-fix": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["autoFix"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/knowledge-search": {
         parameters: {
             query?: never;
@@ -1742,118 +1758,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["preview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listDataSources"];
-        put?: never;
-        post: operations["createDataSource"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/validate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["validateConnection"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["manualSync"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/resume": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["resumeDataSource"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/resource-ancestors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["resolveResourceAncestors"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/pause": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["pauseDataSource"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/validate-credentials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["validateCredentials"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2884,6 +2788,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revertPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revertPage_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/rebuild-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rebuildLinks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/rebuild-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rebuildLinks_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPages"];
+        put?: never;
+        post: operations["createPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPages_1"];
+        put?: never;
+        post: operations["createPage_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listFolders_1"];
+        put?: never;
+        post: operations["createFolder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listFolders_2"];
+        put?: never;
+        post: operations["createFolder_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/auto-fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["autoFix"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/auto-fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["autoFix_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/knowledge/{id}/reparse": {
         parameters: {
             query?: never;
@@ -3326,6 +3390,230 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["asrCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["validateConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["validateConnection_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["manualSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["manualSync_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resumeDataSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resumeDataSource_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/resource-ancestors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolveResourceAncestors"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/resource-ancestors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolveResourceAncestors_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pauseDataSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pauseDataSource_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/validate-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["validateCredentials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/validate-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["validateCredentials_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDataSources"];
+        put?: never;
+        post: operations["createDataSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDataSources_1"];
+        put?: never;
+        post: operations["createDataSource_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4020,118 +4308,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/knowledgebase/{kbId}/wiki/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["searchPages"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/revisions/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listRevisions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/lint": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["lint"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/issues": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listIssues"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/knowledgebase/{kbId}/wiki/graph": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getGraph"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/im-channels": {
         parameters: {
             query?: never;
@@ -4300,70 +4476,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["stats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/resources": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listAvailableResources"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/{id}/logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getSyncLogs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getAvailableConnectors"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasource/logs/{logId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getSyncLog"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5012,6 +5124,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStats_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchPages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchPages_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/revisions/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRevisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/revisions/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRevisions_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/lint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lint"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/lint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lint_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listIssues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listIssues_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getIndex_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledgebase/{kbId}/wiki/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getGraph"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledgebase/{kbId}/wiki/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getGraph_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/knowledge/{id}/spans": {
         parameters: {
             query?: never;
@@ -5228,6 +5564,134 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getImportProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAvailableResources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAvailableResources_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSyncLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSyncLogs_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAvailableConnectors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAvailableConnectors_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/logs/{logId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSyncLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/logs/{logId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSyncLog_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5572,22 +6036,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/datasource/{id}/credentials/{field}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteField_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/open/v1/chunks/{knowledgeId}/{id}": {
         parameters: {
             query?: never;
@@ -5614,7 +6062,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["deleteField_2"];
+        delete: operations["deleteField_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5630,7 +6078,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["deleteField_3"];
+        delete: operations["deleteField_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5710,7 +6158,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["deleteField_4"];
+        delete: operations["deleteField_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5726,7 +6174,39 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        delete: operations["deleteField_4"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/datasource/{id}/credentials/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
         delete: operations["deleteField_5"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/datasource/{id}/credentials/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteField_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5937,87 +6417,6 @@ export interface components {
                 [key: string]: components["schemas"]["McpCredentialFieldMetadata"];
             };
         };
-        WikiPageUpdateRequest: {
-            title?: string;
-            content?: string;
-            summary?: string;
-            pageType?: string;
-            status?: string;
-            aliases?: string[];
-            /** Format: int32 */
-            version?: number;
-        };
-        WikiPageUpdateResult: unknown;
-        WikiPageMoveRequest: {
-            slug?: string;
-            folderId?: string;
-        };
-        WikiPage: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            knowledgeBaseId?: string;
-            slug?: string;
-            title?: string;
-            pageType?: string;
-            status?: string;
-            content?: string;
-            summary?: string;
-            aliases?: string[];
-            parentSlug?: string;
-            folderId?: string;
-            categoryPath?: string[];
-            wikiPath?: string;
-            /** Format: int32 */
-            depth?: number;
-            /** Format: int32 */
-            sortOrder?: number;
-            sourceRefs?: string[];
-            chunkRefs?: string[];
-            inLinks?: string[];
-            outLinks?: string[];
-            pageMetadata?: components["schemas"]["JsonNode"];
-            /** Format: int32 */
-            version?: number;
-            lastEditSource?: string;
-            lastEditorId?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-        };
-        WikiIssueStatusRequest: {
-            status?: string;
-        };
-        WikiMessageResponse: {
-            message?: string;
-        };
-        WikiFolderUpdateRequest: {
-            name?: string;
-            parentId?: string;
-            moveParent?: boolean;
-        };
-        WikiFolder: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            knowledgeBaseId?: string;
-            parentId?: string;
-            name?: string;
-            path?: string;
-            /** Format: int32 */
-            depth?: number;
-            /** Format: int32 */
-            sortOrder?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-        };
         ImChannelUpdateRequest: {
             name?: string;
             mode?: string;
@@ -6107,100 +6506,6 @@ export interface components {
             webhookUrl?: string;
             welcomeMessage?: string;
             widgetPosition?: string;
-        };
-        DataSourceRequest: {
-            name?: string;
-            type?: string;
-            knowledgeBaseId?: string;
-            config?: components["schemas"]["JsonNode"];
-            syncSchedule?: string;
-            syncMode?: string;
-            status?: string;
-            conflictStrategy?: string;
-            syncDeletions?: boolean;
-            errorMessage?: string;
-            /** Format: int32 */
-            syncLogRetentionDays?: number;
-        };
-        DataSourceConfigDto: {
-            type?: string;
-            resourceIds?: string[];
-            settings?: {
-                [key: string]: unknown;
-            };
-        };
-        DataSourceResponse: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            knowledgeBaseId?: string;
-            name?: string;
-            type?: string;
-            config?: components["schemas"]["DataSourceConfigDto"];
-            syncSchedule?: string;
-            syncMode?: string;
-            status?: string;
-            conflictStrategy?: string;
-            syncDeletions?: boolean;
-            /** Format: date-time */
-            lastSyncAt?: string;
-            lastSyncCursor?: components["schemas"]["JsonNode"];
-            lastSyncResult?: components["schemas"]["JsonNode"];
-            errorMessage?: string;
-            /** Format: int32 */
-            syncLogRetentionDays?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: int64 */
-            totalItemsSynced?: number;
-            latestSyncLog?: components["schemas"]["SyncLog"];
-            credentials?: {
-                [key: string]: components["schemas"]["DatasourceCredentialFieldMetadata"];
-            };
-        };
-        DatasourceCredentialFieldMetadata: {
-            configured?: boolean;
-        };
-        SyncLog: {
-            id?: string;
-            dataSourceId?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            status?: string;
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            finishedAt?: string;
-            /** Format: int32 */
-            itemsTotal?: number;
-            /** Format: int32 */
-            itemsCreated?: number;
-            /** Format: int32 */
-            itemsUpdated?: number;
-            /** Format: int32 */
-            itemsDeleted?: number;
-            /** Format: int32 */
-            itemsSkipped?: number;
-            /** Format: int32 */
-            itemsFailed?: number;
-            errorMessage?: string;
-            result?: components["schemas"]["JsonNode"];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        DatasourceCredentialsRequest: {
-            credentials?: {
-                [key: string]: unknown;
-            };
-        };
-        DatasourceCredentialsResponse: {
-            fields?: {
-                [key: string]: components["schemas"]["DatasourceCredentialFieldMetadata"];
-            };
         };
         UpdateAgentRequest: {
             name?: string;
@@ -6610,6 +6915,87 @@ export interface components {
             maxConcurrency?: number;
             appId?: string;
         };
+        WikiPageUpdateRequest: {
+            title?: string;
+            content?: string;
+            summary?: string;
+            pageType?: string;
+            status?: string;
+            aliases?: string[];
+            /** Format: int32 */
+            version?: number;
+        };
+        WikiPageUpdateResult: unknown;
+        WikiPageMoveRequest: {
+            slug?: string;
+            folderId?: string;
+        };
+        WikiPage: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            knowledgeBaseId?: string;
+            slug?: string;
+            title?: string;
+            pageType?: string;
+            status?: string;
+            content?: string;
+            summary?: string;
+            aliases?: string[];
+            parentSlug?: string;
+            folderId?: string;
+            categoryPath?: string[];
+            wikiPath?: string;
+            /** Format: int32 */
+            depth?: number;
+            /** Format: int32 */
+            sortOrder?: number;
+            sourceRefs?: string[];
+            chunkRefs?: string[];
+            inLinks?: string[];
+            outLinks?: string[];
+            pageMetadata?: components["schemas"]["JsonNode"];
+            /** Format: int32 */
+            version?: number;
+            lastEditSource?: string;
+            lastEditorId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+        };
+        WikiIssueStatusRequest: {
+            status?: string;
+        };
+        WikiMessageResponse: {
+            message?: string;
+        };
+        WikiFolderUpdateRequest: {
+            name?: string;
+            parentId?: string;
+            moveParent?: boolean;
+        };
+        WikiFolder: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            knowledgeBaseId?: string;
+            parentId?: string;
+            name?: string;
+            path?: string;
+            /** Format: int32 */
+            depth?: number;
+            /** Format: int32 */
+            sortOrder?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+        };
         UpdateKnowledgeRequest: {
             title?: string;
             description?: components["schemas"]["JsonNode"];
@@ -6830,6 +7216,100 @@ export interface components {
             recommended?: boolean;
             /** Format: int64 */
             tagId?: number;
+        };
+        DatasourceCredentialsRequest: {
+            credentials?: {
+                [key: string]: unknown;
+            };
+        };
+        DatasourceCredentialFieldMetadata: {
+            configured?: boolean;
+        };
+        DatasourceCredentialsResponse: {
+            fields?: {
+                [key: string]: components["schemas"]["DatasourceCredentialFieldMetadata"];
+            };
+        };
+        DataSourceRequest: {
+            name?: string;
+            type?: string;
+            knowledgeBaseId?: string;
+            config?: components["schemas"]["JsonNode"];
+            syncSchedule?: string;
+            syncMode?: string;
+            status?: string;
+            conflictStrategy?: string;
+            syncDeletions?: boolean;
+            errorMessage?: string;
+            /** Format: int32 */
+            syncLogRetentionDays?: number;
+        };
+        DataSourceConfigDto: {
+            type?: string;
+            resourceIds?: string[];
+            settings?: {
+                [key: string]: unknown;
+            };
+        };
+        DataSourceResponse: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            knowledgeBaseId?: string;
+            name?: string;
+            type?: string;
+            config?: components["schemas"]["DataSourceConfigDto"];
+            syncSchedule?: string;
+            syncMode?: string;
+            status?: string;
+            conflictStrategy?: string;
+            syncDeletions?: boolean;
+            /** Format: date-time */
+            lastSyncAt?: string;
+            lastSyncCursor?: components["schemas"]["JsonNode"];
+            lastSyncResult?: components["schemas"]["JsonNode"];
+            errorMessage?: string;
+            /** Format: int32 */
+            syncLogRetentionDays?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: int64 */
+            totalItemsSynced?: number;
+            latestSyncLog?: components["schemas"]["SyncLog"];
+            credentials?: {
+                [key: string]: components["schemas"]["DatasourceCredentialFieldMetadata"];
+            };
+        };
+        SyncLog: {
+            id?: string;
+            dataSourceId?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            status?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: int32 */
+            itemsTotal?: number;
+            /** Format: int32 */
+            itemsCreated?: number;
+            /** Format: int32 */
+            itemsUpdated?: number;
+            /** Format: int32 */
+            itemsDeleted?: number;
+            /** Format: int32 */
+            itemsSkipped?: number;
+            /** Format: int32 */
+            itemsFailed?: number;
+            errorMessage?: string;
+            result?: components["schemas"]["JsonNode"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
         };
         UpdateCustomerRequest: {
             displayName?: string;
@@ -7318,35 +7798,6 @@ export interface components {
             authorizationUrl?: string;
             authorizationAttempt?: string;
         };
-        WikiPageRevertRequest: {
-            slug?: string;
-            /** Format: int32 */
-            version?: number;
-        };
-        WikiPageCreateRequest: {
-            slug?: string;
-            title?: string;
-            pageType?: string;
-            status?: string;
-            content?: string;
-            summary?: string;
-            aliases?: string[];
-            parentSlug?: string;
-            folderId?: string;
-            categoryPath?: string[];
-            /** Format: int32 */
-            sortOrder?: number;
-            pageMetadata?: components["schemas"]["JsonNode"];
-        };
-        WikiFolderCreateRequest: {
-            parentId?: string;
-            name?: string;
-        };
-        WikiAutoFixResponse: {
-            /** Format: int32 */
-            fixed?: number;
-            message?: string;
-        };
         MentionedItemRequest: {
             id?: string;
             name?: string;
@@ -7466,50 +7917,6 @@ export interface components {
             /** Format: int32 */
             expiresIn?: number;
             sessionToken?: string;
-        };
-        DataSourceStatusResponse: {
-            status?: string;
-        };
-        SyncLogResponse: {
-            id?: string;
-            dataSourceId?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            status?: string;
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            finishedAt?: string;
-            /** Format: int32 */
-            itemsTotal?: number;
-            /** Format: int32 */
-            itemsCreated?: number;
-            /** Format: int32 */
-            itemsUpdated?: number;
-            /** Format: int32 */
-            itemsDeleted?: number;
-            /** Format: int32 */
-            itemsSkipped?: number;
-            /** Format: int32 */
-            itemsFailed?: number;
-            errorMessage?: string;
-            result?: components["schemas"]["JsonNode"];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        ResolveAncestorsRequest: {
-            resourceIds?: string[];
-        };
-        ResourceAncestorsResponse: {
-            ancestors?: string[];
-        };
-        ValidateCredentialsRequest: {
-            type?: string;
-            credentials?: {
-                [key: string]: unknown;
-            };
         };
         CreateAgentRequest: {
             name: string;
@@ -7899,6 +8306,35 @@ export interface components {
             /** Format: int64 */
             tenantId?: number;
         };
+        WikiPageRevertRequest: {
+            slug?: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        WikiPageCreateRequest: {
+            slug?: string;
+            title?: string;
+            pageType?: string;
+            status?: string;
+            content?: string;
+            summary?: string;
+            aliases?: string[];
+            parentSlug?: string;
+            folderId?: string;
+            categoryPath?: string[];
+            /** Format: int32 */
+            sortOrder?: number;
+            pageMetadata?: components["schemas"]["JsonNode"];
+        };
+        WikiFolderCreateRequest: {
+            parentId?: string;
+            name?: string;
+        };
+        WikiAutoFixResponse: {
+            /** Format: int32 */
+            fixed?: number;
+            message?: string;
+        };
         MoveKnowledgeRequest: {
             knowledgeIds: string[];
             sourceKbId: string;
@@ -8048,6 +8484,50 @@ export interface components {
             /** Format: int32 */
             dimension?: number;
             message?: string;
+        };
+        DataSourceStatusResponse: {
+            status?: string;
+        };
+        SyncLogResponse: {
+            id?: string;
+            dataSourceId?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            status?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: int32 */
+            itemsTotal?: number;
+            /** Format: int32 */
+            itemsCreated?: number;
+            /** Format: int32 */
+            itemsUpdated?: number;
+            /** Format: int32 */
+            itemsDeleted?: number;
+            /** Format: int32 */
+            itemsSkipped?: number;
+            /** Format: int32 */
+            itemsFailed?: number;
+            errorMessage?: string;
+            result?: components["schemas"]["JsonNode"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        ResolveAncestorsRequest: {
+            resourceIds?: string[];
+        };
+        ResourceAncestorsResponse: {
+            ancestors?: string[];
+        };
+        ValidateCredentialsRequest: {
+            type?: string;
+            credentials?: {
+                [key: string]: unknown;
+            };
         };
         RevertChunkRequest: {
             /** Format: int32 */
@@ -8408,141 +8888,6 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
-        WikiStats: {
-            /** Format: int64 */
-            totalPages?: number;
-            pagesByType?: {
-                [key: string]: number;
-            };
-            /** Format: int64 */
-            totalLinks?: number;
-            /** Format: int64 */
-            orphanCount?: number;
-            recentUpdates?: components["schemas"]["WikiPage"][];
-            /** Format: int64 */
-            pendingTasks?: number;
-            /** Format: int64 */
-            pendingIssues?: number;
-            active?: boolean;
-        };
-        WikiPageSearchResponse: {
-            pages?: components["schemas"]["WikiPage"][];
-        };
-        WikiPageRevisionResult: unknown;
-        WikiPageListResponse: {
-            pages?: components["schemas"]["WikiPage"][];
-            /** Format: int64 */
-            total?: number;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            pageSize?: number;
-            /** Format: int32 */
-            totalPages?: number;
-        };
-        WikiLintIssue: {
-            type?: string;
-            severity?: string;
-            pageSlug?: string;
-            targetSlug?: string;
-            description?: string;
-            autoFixable?: boolean;
-        };
-        WikiLintReport: {
-            knowledgeBaseId?: string;
-            issues?: components["schemas"]["WikiLintIssue"][];
-            /** Format: int32 */
-            healthScore?: number;
-            stats?: components["schemas"]["WikiStats"];
-            summary?: string;
-        };
-        WikiPageIssue: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            knowledgeBaseId?: string;
-            slug?: string;
-            issueType?: string;
-            description?: string;
-            suspectedKnowledgeIds?: string[];
-            status?: string;
-            reportedBy?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-        };
-        Group: {
-            type?: string;
-            /** Format: int64 */
-            total?: number;
-            items?: components["schemas"]["WikiIndexEntry"][];
-            nextCursor?: string;
-        };
-        Response: {
-            intro?: string;
-            /** Format: int32 */
-            version?: number;
-            groups?: components["schemas"]["Group"][];
-        };
-        WikiIndexEntry: {
-            slug?: string;
-            title?: string;
-            summary?: string;
-            parentSlug?: string;
-            categoryPath?: string[];
-            wikiPath?: string;
-            /** Format: int32 */
-            depth?: number;
-            /** Format: int32 */
-            sortOrder?: number;
-        };
-        Data: {
-            nodes?: components["schemas"]["Node"][];
-            edges?: components["schemas"]["Edge"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        Meta: {
-            mode?: string;
-            /** Format: int32 */
-            total?: number;
-            /** Format: int32 */
-            returned?: number;
-            truncated?: boolean;
-            center?: string;
-            /** Format: int32 */
-            depth?: number;
-            /** Format: int32 */
-            familiarCount?: number;
-        };
-        WikiFolderListResponse: {
-            parentId?: string;
-            folders?: components["schemas"]["WikiFolderNode"][];
-        };
-        WikiFolderNode: {
-            id?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            knowledgeBaseId?: string;
-            parentId?: string;
-            name?: string;
-            path?: string;
-            /** Format: int32 */
-            depth?: number;
-            /** Format: int32 */
-            sortOrder?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            deletedAt?: string;
-            /** Format: int64 */
-            pageCount?: number;
-            hasChildren?: boolean;
-        };
         ViewerResponse: {
             customerId?: string;
             displayName?: string;
@@ -8607,30 +8952,6 @@ export interface components {
         StatsResponse: {
             /** Format: int64 */
             sessionCount?: number;
-        };
-        ResourceResponse: {
-            externalId?: string;
-            name?: string;
-            type?: string;
-            description?: string;
-            url?: string;
-            /** Format: date-time */
-            modifiedAt?: string;
-            parentId?: string;
-            hasChildren?: boolean;
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        ConnectorMetadata: {
-            type?: string;
-            name?: string;
-            description?: string;
-            icon?: string;
-            /** Format: int32 */
-            priority?: number;
-            authType?: string;
-            capabilities?: string[];
         };
         AgentListRespVo: {
             agents?: components["schemas"]["AgentViewRespVo"][];
@@ -9002,6 +9323,141 @@ export interface components {
             /** Format: int64 */
             pendingCount?: number;
         };
+        WikiStats: {
+            /** Format: int64 */
+            totalPages?: number;
+            pagesByType?: {
+                [key: string]: number;
+            };
+            /** Format: int64 */
+            totalLinks?: number;
+            /** Format: int64 */
+            orphanCount?: number;
+            recentUpdates?: components["schemas"]["WikiPage"][];
+            /** Format: int64 */
+            pendingTasks?: number;
+            /** Format: int64 */
+            pendingIssues?: number;
+            active?: boolean;
+        };
+        WikiPageSearchResponse: {
+            pages?: components["schemas"]["WikiPage"][];
+        };
+        WikiPageRevisionResult: unknown;
+        WikiPageListResponse: {
+            pages?: components["schemas"]["WikiPage"][];
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        WikiLintIssue: {
+            type?: string;
+            severity?: string;
+            pageSlug?: string;
+            targetSlug?: string;
+            description?: string;
+            autoFixable?: boolean;
+        };
+        WikiLintReport: {
+            knowledgeBaseId?: string;
+            issues?: components["schemas"]["WikiLintIssue"][];
+            /** Format: int32 */
+            healthScore?: number;
+            stats?: components["schemas"]["WikiStats"];
+            summary?: string;
+        };
+        WikiPageIssue: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            knowledgeBaseId?: string;
+            slug?: string;
+            issueType?: string;
+            description?: string;
+            suspectedKnowledgeIds?: string[];
+            status?: string;
+            reportedBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+        };
+        Group: {
+            type?: string;
+            /** Format: int64 */
+            total?: number;
+            items?: components["schemas"]["WikiIndexEntry"][];
+            nextCursor?: string;
+        };
+        Response: {
+            intro?: string;
+            /** Format: int32 */
+            version?: number;
+            groups?: components["schemas"]["Group"][];
+        };
+        WikiIndexEntry: {
+            slug?: string;
+            title?: string;
+            summary?: string;
+            parentSlug?: string;
+            categoryPath?: string[];
+            wikiPath?: string;
+            /** Format: int32 */
+            depth?: number;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        Data: {
+            nodes?: components["schemas"]["Node"][];
+            edges?: components["schemas"]["Edge"][];
+            meta?: components["schemas"]["Meta"];
+        };
+        Meta: {
+            mode?: string;
+            /** Format: int32 */
+            total?: number;
+            /** Format: int32 */
+            returned?: number;
+            truncated?: boolean;
+            center?: string;
+            /** Format: int32 */
+            depth?: number;
+            /** Format: int32 */
+            familiarCount?: number;
+        };
+        WikiFolderListResponse: {
+            parentId?: string;
+            folders?: components["schemas"]["WikiFolderNode"][];
+        };
+        WikiFolderNode: {
+            id?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            knowledgeBaseId?: string;
+            parentId?: string;
+            name?: string;
+            path?: string;
+            /** Format: int32 */
+            depth?: number;
+            /** Format: int32 */
+            sortOrder?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+            /** Format: int64 */
+            pageCount?: number;
+            hasChildren?: boolean;
+        };
         KnowledgeSearchRespVo: {
             items?: components["schemas"]["KnowledgeRespVo"][];
             hasMore?: boolean;
@@ -9160,6 +9616,30 @@ export interface components {
             tagId?: number;
             tagName?: string;
             standardQuestion?: string;
+        };
+        ResourceResponse: {
+            externalId?: string;
+            name?: string;
+            type?: string;
+            description?: string;
+            url?: string;
+            /** Format: date-time */
+            modifiedAt?: string;
+            parentId?: string;
+            hasChildren?: boolean;
+            metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        ConnectorMetadata: {
+            type?: string;
+            name?: string;
+            description?: string;
+            icon?: string;
+            /** Format: int32 */
+            priority?: number;
+            authType?: string;
+            capabilities?: string[];
         };
         CustomerPage: {
             items?: components["schemas"]["CustomerRow"][];
@@ -9668,182 +10148,6 @@ export interface operations {
             };
         };
     };
-    getPage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPage"];
-                };
-            };
-        };
-    };
-    updatePage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["WikiPageUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPageUpdateResult"];
-                };
-            };
-        };
-    };
-    deletePage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    movePage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["WikiPageMoveRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPage"];
-                };
-            };
-        };
-    };
-    updateIssueStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["WikiIssueStatusRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiMessageResponse"];
-                };
-            };
-        };
-    };
-    updateFolder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-                folderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["WikiFolderUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiFolder"];
-                };
-            };
-        };
-    };
-    deleteFolder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-                folderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     update: {
         parameters: {
             query?: never;
@@ -9962,102 +10266,6 @@ export interface operations {
             };
         };
     };
-    getDataSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceResponse"];
-                };
-            };
-        };
-    };
-    updateDataSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["DataSourceRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceResponse"];
-                };
-            };
-        };
-    };
-    deleteDataSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    put_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["DatasourceCredentialsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DatasourceCredentialsResponse"];
-                };
-            };
-        };
-    };
     get_1: {
         parameters: {
             query?: never;
@@ -10154,7 +10362,7 @@ export interface operations {
             };
         };
     };
-    put_2: {
+    put_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10180,7 +10388,7 @@ export interface operations {
             };
         };
     };
-    put_3: {
+    put_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -11086,7 +11294,7 @@ export interface operations {
             };
         };
     };
-    put_4: {
+    put_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -11112,7 +11320,7 @@ export interface operations {
             };
         };
     };
-    put_5: {
+    put_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -11262,6 +11470,358 @@ export interface operations {
             header?: never;
             path: {
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    updatePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageUpdateResult"];
+                };
+            };
+        };
+    };
+    deletePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getPage_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    updatePage_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageUpdateResult"];
+                };
+            };
+        };
+    };
+    deletePage_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    movePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageMoveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    movePage_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageMoveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    updateIssueStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                issueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiIssueStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiMessageResponse"];
+                };
+            };
+        };
+    };
+    updateIssueStatus_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                issueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiIssueStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiMessageResponse"];
+                };
+            };
+        };
+    };
+    updateFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiFolderUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiFolder"];
+                };
+            };
+        };
+    };
+    deleteFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    updateFolder_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiFolderUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiFolder"];
+                };
+            };
+        };
+    };
+    deleteFolder_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                folderId: string;
             };
             cookie?: never;
         };
@@ -11798,6 +12358,198 @@ export interface operations {
                     "*/*": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    put_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DatasourceCredentialsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DatasourceCredentialsResponse"];
+                };
+            };
+        };
+    };
+    put_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DatasourceCredentialsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DatasourceCredentialsResponse"];
+                };
+            };
+        };
+    };
+    getDataSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"];
+                };
+            };
+        };
+    };
+    updateDataSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DataSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"];
+                };
+            };
+        };
+    };
+    deleteDataSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    getDataSource_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"];
+                };
+            };
+        };
+    };
+    updateDataSource_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DataSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"];
+                };
+            };
+        };
+    };
+    deleteDataSource_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -12783,172 +13535,6 @@ export interface operations {
             };
         };
     };
-    revertPage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["WikiPageRevertRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPage"];
-                };
-            };
-        };
-    };
-    rebuildLinks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiMessageResponse"];
-                };
-            };
-        };
-    };
-    listPages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPageListResponse"];
-                };
-            };
-        };
-    };
-    createPage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["WikiPageCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPage"];
-                };
-            };
-        };
-    };
-    listFolders_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiFolderListResponse"];
-                };
-            };
-        };
-    };
-    createFolder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["WikiFolderCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiFolder"];
-                };
-            };
-        };
-    };
-    autoFix: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiAutoFixResponse"];
-                };
-            };
-        };
-    };
     searchKnowledge: {
         parameters: {
             query?: never;
@@ -13553,190 +14139,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PreviewResponse"];
-                };
-            };
-        };
-    };
-    listDataSources: {
-        parameters: {
-            query?: {
-                kbId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceResponse"][];
-                };
-            };
-        };
-    };
-    createDataSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["DataSourceRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceResponse"];
-                };
-            };
-        };
-    };
-    validateConnection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceStatusResponse"];
-                };
-            };
-        };
-    };
-    manualSync: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SyncLogResponse"];
-                };
-            };
-        };
-    };
-    resumeDataSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceStatusResponse"];
-                };
-            };
-        };
-    };
-    resolveResourceAncestors: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ResolveAncestorsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ResourceAncestorsResponse"];
-                };
-            };
-        };
-    };
-    pauseDataSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceStatusResponse"];
-                };
-            };
-        };
-    };
-    validateCredentials: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ValidateCredentialsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataSourceStatusResponse"];
                 };
             };
         };
@@ -15694,6 +16096,338 @@ export interface operations {
             };
         };
     };
+    revertPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageRevertRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    revertPage_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageRevertRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    rebuildLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiMessageResponse"];
+                };
+            };
+        };
+    };
+    rebuildLinks_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiMessageResponse"];
+                };
+            };
+        };
+    };
+    listPages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageListResponse"];
+                };
+            };
+        };
+    };
+    createPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    listPages_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageListResponse"];
+                };
+            };
+        };
+    };
+    createPage_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiPageCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPage"];
+                };
+            };
+        };
+    };
+    listFolders_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiFolderListResponse"];
+                };
+            };
+        };
+    };
+    createFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiFolderCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiFolder"];
+                };
+            };
+        };
+    };
+    listFolders_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiFolderListResponse"];
+                };
+            };
+        };
+    };
+    createFolder_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WikiFolderCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiFolder"];
+                };
+            };
+        };
+    };
+    autoFix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiAutoFixResponse"];
+                };
+            };
+        };
+    };
+    autoFix_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiAutoFixResponse"];
+                };
+            };
+        };
+    };
     reparseKnowledge: {
         parameters: {
             query?: never;
@@ -16532,6 +17266,374 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ModelAvailabilityResponse"];
+                };
+            };
+        };
+    };
+    validateConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    validateConnection_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    manualSync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncLogResponse"];
+                };
+            };
+        };
+    };
+    manualSync_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncLogResponse"];
+                };
+            };
+        };
+    };
+    resumeDataSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    resumeDataSource_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    resolveResourceAncestors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResolveAncestorsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceAncestorsResponse"];
+                };
+            };
+        };
+    };
+    resolveResourceAncestors_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResolveAncestorsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceAncestorsResponse"];
+                };
+            };
+        };
+    };
+    pauseDataSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    pauseDataSource_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    validateCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ValidateCredentialsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    validateCredentials_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ValidateCredentialsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceStatusResponse"];
+                };
+            };
+        };
+    };
+    listDataSources: {
+        parameters: {
+            query?: {
+                kbId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"][];
+                };
+            };
+        };
+    };
+    createDataSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DataSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"];
+                };
+            };
+        };
+    };
+    listDataSources_1: {
+        parameters: {
+            query?: {
+                kbId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"][];
+                };
+            };
+        };
+    };
+    createDataSource_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DataSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DataSourceResponse"];
                 };
             };
         };
@@ -17640,161 +18742,6 @@ export interface operations {
             };
         };
     };
-    getStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiStats"];
-                };
-            };
-        };
-    };
-    searchPages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPageSearchResponse"];
-                };
-            };
-        };
-    };
-    listRevisions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPageRevisionResult"];
-                };
-            };
-        };
-    };
-    lint: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiLintReport"];
-                };
-            };
-        };
-    };
-    listIssues: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["WikiPageIssue"][];
-                };
-            };
-        };
-    };
-    getIndex: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Response"];
-                };
-            };
-        };
-    };
-    getGraph: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kbId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Data"];
-                };
-            };
-        };
-    };
     listAll: {
         parameters: {
             query?: never;
@@ -18032,97 +18979,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StatsResponse"];
-                };
-            };
-        };
-    };
-    listAvailableResources: {
-        parameters: {
-            query?: {
-                parentId?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ResourceResponse"][];
-                };
-            };
-        };
-    };
-    getSyncLogs: {
-        parameters: {
-            query?: {
-                limit?: string;
-                offset?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SyncLogResponse"][];
-                };
-            };
-        };
-    };
-    getAvailableConnectors: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ConnectorMetadata"][];
-                };
-            };
-        };
-    };
-    getSyncLog: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                logId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SyncLogResponse"];
                 };
             };
         };
@@ -19034,6 +19890,316 @@ export interface operations {
             };
         };
     };
+    getStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiStats"];
+                };
+            };
+        };
+    };
+    getStats_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiStats"];
+                };
+            };
+        };
+    };
+    searchPages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageSearchResponse"];
+                };
+            };
+        };
+    };
+    searchPages_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageSearchResponse"];
+                };
+            };
+        };
+    };
+    listRevisions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageRevisionResult"];
+                };
+            };
+        };
+    };
+    listRevisions_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageRevisionResult"];
+                };
+            };
+        };
+    };
+    lint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiLintReport"];
+                };
+            };
+        };
+    };
+    lint_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiLintReport"];
+                };
+            };
+        };
+    };
+    listIssues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageIssue"][];
+                };
+            };
+        };
+    };
+    listIssues_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WikiPageIssue"][];
+                };
+            };
+        };
+    };
+    getIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Response"];
+                };
+            };
+        };
+    };
+    getIndex_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Response"];
+                };
+            };
+        };
+    };
+    getGraph: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Data"];
+                };
+            };
+        };
+    };
+    getGraph_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kbId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Data"];
+                };
+            };
+        };
+    };
     getKnowledgeSpans: {
         parameters: {
             query?: {
@@ -19385,6 +20551,188 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FaqImportProgressRespVo"];
+                };
+            };
+        };
+    };
+    listAvailableResources: {
+        parameters: {
+            query?: {
+                parentId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceResponse"][];
+                };
+            };
+        };
+    };
+    listAvailableResources_1: {
+        parameters: {
+            query?: {
+                parentId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResourceResponse"][];
+                };
+            };
+        };
+    };
+    getSyncLogs: {
+        parameters: {
+            query?: {
+                limit?: string;
+                offset?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncLogResponse"][];
+                };
+            };
+        };
+    };
+    getSyncLogs_1: {
+        parameters: {
+            query?: {
+                limit?: string;
+                offset?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncLogResponse"][];
+                };
+            };
+        };
+    };
+    getAvailableConnectors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConnectorMetadata"][];
+                };
+            };
+        };
+    };
+    getAvailableConnectors_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConnectorMetadata"][];
+                };
+            };
+        };
+    };
+    getSyncLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                logId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncLogResponse"];
+                };
+            };
+        };
+    };
+    getSyncLog_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                logId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncLogResponse"];
                 };
             };
         };
@@ -19889,29 +21237,6 @@ export interface operations {
             };
         };
     };
-    deleteField_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                field: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     deleteChunk_1: {
         parameters: {
             query?: never;
@@ -19935,7 +21260,7 @@ export interface operations {
             };
         };
     };
-    deleteField_2: {
+    deleteField_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -19958,7 +21283,7 @@ export interface operations {
             };
         };
     };
-    deleteField_3: {
+    deleteField_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -20069,6 +21394,29 @@ export interface operations {
             };
         };
     };
+    deleteField_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     deleteField_4: {
         parameters: {
             query?: never;
@@ -20093,6 +21441,29 @@ export interface operations {
         };
     };
     deleteField_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    deleteField_6: {
         parameters: {
             query?: never;
             header?: never;

@@ -86,7 +86,7 @@ public class DataSourceController {
      * 按优先级做<b>稳定</b>排序（同优先级保持声明序）。
      * 比对时按 type 建索引，别按下标比（见 {@link ConnectorCatalog}）。</p>
      */
-    @GetMapping("/api/v1/datasource/types")
+    @GetMapping({"/api/admin/v1/datasource/types", "/api/open/v1/datasource/types"})
     public List<ConnectorMetadata> getAvailableConnectors() {
         return ConnectorCatalog.listAvailableConnectors();
     }
@@ -100,7 +100,7 @@ public class DataSourceController {
      * （400/403/404）→ service。service 内以上下文租户覆盖实体租户
      * （body 里的 tenantId 不生效）。</p>
      */
-    @PostMapping("/api/v1/datasource")
+    @PostMapping({"/api/admin/v1/datasource", "/api/open/v1/datasource"})
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<DataSourceResponse> createDataSource(
             @RequestBody(required = false) DataSourceRequest request) {
@@ -120,7 +120,7 @@ public class DataSourceController {
     }
 
     /** 查询单个数据源。 */
-    @GetMapping("/api/v1/datasource/{id}")
+    @GetMapping({"/api/admin/v1/datasource/{id}", "/api/open/v1/datasource/{id}"})
     public ResponseEntity<DataSourceResponse> getDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
@@ -136,7 +136,7 @@ public class DataSourceController {
      * <p>⚠️ 空列表输出 {@code []} 而不是 {@code null}——仓储本来就回
      * 空列表，这里再兜一次是为了不依赖下游的实现细节。</p>
      */
-    @GetMapping("/api/v1/datasource")
+    @GetMapping({"/api/admin/v1/datasource", "/api/open/v1/datasource"})
     public ResponseEntity<List<DataSourceResponse>> listDataSources(
             @RequestParam(value = "kbId", required = false) String kbId) {
         Long tenantId = TenantContext.currentTenantId();
@@ -161,7 +161,7 @@ public class DataSourceController {
      * <p>{@code req.ID / TenantID / KnowledgeBaseID} 一律由<b>库里的行</b>覆盖——
      * 客户端改不了租户，也改不了归属知识库（service 里还有第二道"不允许换库"）。</p>
      */
-    @PutMapping("/api/v1/datasource/{id}")
+    @PutMapping({"/api/admin/v1/datasource/{id}", "/api/open/v1/datasource/{id}"})
     public ResponseEntity<DataSourceResponse> updateDataSource(@PathVariable("id") String id,
                                               @RequestBody(required = false) DataSourceRequest request) {
         Long tenantId = TenantContext.currentTenantId();
@@ -181,7 +181,7 @@ public class DataSourceController {
     }
 
     /** 删除数据源：成功回 200 + {@link ApiResponse} 外壳（204 不使用）。 */
-    @DeleteMapping("/api/v1/datasource/{id}")
+    @DeleteMapping({"/api/admin/v1/datasource/{id}", "/api/open/v1/datasource/{id}"})
     public ApiResponse<Void> deleteDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
@@ -199,7 +199,7 @@ public class DataSourceController {
     // ── 连接与资源 ──
 
     /** 校验已存连接：成功回 {@code {"status":"connected"}}。 */
-    @PostMapping("/api/v1/datasource/{id}/validate")
+    @PostMapping({"/api/admin/v1/datasource/{id}/validate", "/api/open/v1/datasource/{id}/validate"})
     public ResponseEntity<DataSourceStatusResponse> validateConnection(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
@@ -220,7 +220,7 @@ public class DataSourceController {
      * <p>请求体缺失/解析失败/字段缺一，都回<b>同一句</b>
      * {@code invalid request: type and credentials are required}。</p>
      */
-    @PostMapping("/api/v1/datasource/validate-credentials")
+    @PostMapping({"/api/admin/v1/datasource/validate-credentials", "/api/open/v1/datasource/validate-credentials"})
     public ResponseEntity<DataSourceStatusResponse> validateCredentials(
             @RequestBody(required = false) ValidateCredentialsRequest request) {
         Long tenantId = TenantContext.currentTenantId();
@@ -246,7 +246,7 @@ public class DataSourceController {
      * <p>{@code parent_id} 为空串即列顶层——这是"惰性加载层级资源"（飞书 wiki 这种
      * 大源）的入口。空列表同样归一成 {@code []}。</p>
      */
-    @GetMapping("/api/v1/datasource/{id}/resources")
+    @GetMapping({"/api/admin/v1/datasource/{id}/resources", "/api/open/v1/datasource/{id}/resources"})
     public ResponseEntity<List<ResourceResponse>> listAvailableResources(
             @PathVariable("id") String id,
             @RequestParam(value = "parentId", required = false) String parentId) {
@@ -270,7 +270,7 @@ public class DataSourceController {
      * （例如 {@code invalid character 'o' in literal null}），不同解析器措辞不同，
      * 契约测试掩码该字段。</p>
      */
-    @PostMapping("/api/v1/datasource/{id}/resource-ancestors")
+    @PostMapping({"/api/admin/v1/datasource/{id}/resource-ancestors", "/api/open/v1/datasource/{id}/resource-ancestors"})
     public ResponseEntity<ResourceAncestorsResponse> resolveResourceAncestors(
             @PathVariable("id") String id,
             @RequestBody(required = false) ResolveAncestorsRequest request) {
@@ -297,7 +297,7 @@ public class DataSourceController {
      * <p>注意两条 400 的文案不同：数据源不存在（404 {@code data source not found}）
      * 与状态不允许（400 {@code data source is not active}）——别合并。</p>
      */
-    @PostMapping("/api/v1/datasource/{id}/sync")
+    @PostMapping({"/api/admin/v1/datasource/{id}/sync", "/api/open/v1/datasource/{id}/sync"})
     public ResponseEntity<SyncLogResponse> manualSync(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
@@ -312,7 +312,7 @@ public class DataSourceController {
     }
 
     /** 暂停数据源。 */
-    @PostMapping("/api/v1/datasource/{id}/pause")
+    @PostMapping({"/api/admin/v1/datasource/{id}/pause", "/api/open/v1/datasource/{id}/pause"})
     public ResponseEntity<DataSourceStatusResponse> pauseDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
@@ -328,7 +328,7 @@ public class DataSourceController {
     }
 
     /** 恢复数据源。 */
-    @PostMapping("/api/v1/datasource/{id}/resume")
+    @PostMapping({"/api/admin/v1/datasource/{id}/resume", "/api/open/v1/datasource/{id}/resume"})
     public ResponseEntity<DataSourceStatusResponse> resumeDataSource(@PathVariable("id") String id) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {
@@ -352,7 +352,7 @@ public class DataSourceController {
      * （注意这与 memory 模块那个"非法 limit 一律归 50"是<b>相反</b>的处置）。
      * {@code offset} 反而容错：解析失败或为负都归 0。</p>
      */
-    @GetMapping("/api/v1/datasource/{id}/logs")
+    @GetMapping({"/api/admin/v1/datasource/{id}/logs", "/api/open/v1/datasource/{id}/logs"})
     public ResponseEntity<List<SyncLogResponse>> getSyncLogs(@PathVariable("id") String id,
                                          @RequestParam(value = "limit", required = false) String limit,
                                          @RequestParam(value = "offset", required = false) String offset) {
@@ -393,7 +393,7 @@ public class DataSourceController {
      * "日志不存在"与"日志属于别人"的文案不同——后者走 {@code getOwnedDataSource}，
      * 它回的是 {@code data source not found}。</p>
      */
-    @GetMapping("/api/v1/datasource/logs/{logId}")
+    @GetMapping({"/api/admin/v1/datasource/logs/{logId}", "/api/open/v1/datasource/logs/{logId}"})
     public ResponseEntity<SyncLogResponse> getSyncLog(@PathVariable("logId") String logId) {
         Long tenantId = TenantContext.currentTenantId();
         if (tenantId == null || tenantId == 0L) {

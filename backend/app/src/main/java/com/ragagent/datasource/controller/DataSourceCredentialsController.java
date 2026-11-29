@@ -65,7 +65,7 @@ public class DataSourceCredentialsController {
      * <p>成功体是<b>裸对象</b> {@code {"fields":{"credentials":{"configured":bool}}}}
      * （不包 data/success 信封）。</p>
      */
-    @PutMapping("/api/v1/datasource/{id}/credentials")
+    @PutMapping({"/api/admin/v1/datasource/{id}/credentials", "/api/open/v1/datasource/{id}/credentials"})
     public ResponseEntity<DatasourceCredentialsResponse> put(@PathVariable("id") String id,
                                  @RequestBody(required = false) DatasourceCredentialsRequest request) {
         DataSourceOwnership ds = ownDataSource(id);
@@ -96,7 +96,7 @@ public class DataSourceCredentialsController {
      * <p>清空成功回 200 + {@code ApiResponse} 外壳；service 报错落 500（不是 400）
      * ——与 PUT 的映射刻意不同。</p>
      */
-    @DeleteMapping("/api/v1/datasource/{id}/credentials/{field}")
+    @DeleteMapping({"/api/admin/v1/datasource/{id}/credentials/{field}", "/api/open/v1/datasource/{id}/credentials/{field}"})
     public ApiResponse<Void> deleteField(@PathVariable("id") String id,
                                          @PathVariable("field") String field) {
         DataSourceOwnership ds = ownDataSource(id);

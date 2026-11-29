@@ -158,7 +158,7 @@ class WikiContractTest {
     @Test
     void pageCrudLifecycle() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        String base = "/api/v1/knowledgebase/" + kbId + "/wiki";
+        String base = "/api/admin/v1/knowledgebase/" + kbId + "/wiki";
 
         // 1. create → golden 掩码比对（钉住字段序与键名；data 直出裸实体）
         MvcResult created = mockMvc.perform(post(base + "/pages")
@@ -228,7 +228,7 @@ class WikiContractTest {
     @Test
     void folderEndpoints() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        String base = "/api/v1/knowledgebase/" + kbId + "/wiki";
+        String base = "/api/admin/v1/knowledgebase/" + kbId + "/wiki";
 
         // 空列表 → 逐字节 golden（data = {"folders":[],"parentId":""}）
         MvcResult gb2 = mockMvc.perform(get(base + "/folders").header("Authorization", "Bearer " + token))
@@ -249,7 +249,7 @@ class WikiContractTest {
     @Test
     void aggregateEndpoints() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        String base = "/api/v1/knowledgebase/" + kbId + "/wiki";
+        String base = "/api/admin/v1/knowledgebase/" + kbId + "/wiki";
 
         // index → {intro,version,groups:[{type,total,items}]}
         String idx = body(get(base + "/index"), token);
@@ -286,7 +286,7 @@ class WikiContractTest {
     @Test
     void viewerCannotCreatePage() throws Exception {
         String token = login("java-phase1-viewer@ragagent.test");
-        MvcResult gb3 = mockMvc.perform(post("/api/v1/knowledgebase/" + kbId + "/wiki/pages")
+        MvcResult gb3 = mockMvc.perform(post("/api/admin/v1/knowledgebase/" + kbId + "/wiki/pages")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"slug\":\"v-page\",\"title\":\"V\"}"))
@@ -302,7 +302,7 @@ class WikiContractTest {
     @Test
     void unknownKbIsNotFound() throws Exception {
         String token = login("java-phase1@ragagent.test");
-        MvcResult r = mockMvc.perform(get("/api/v1/knowledgebase/00000000-0000-0000-0000-000000000099/wiki/pages")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledgebase/00000000-0000-0000-0000-000000000099/wiki/pages")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andReturn();

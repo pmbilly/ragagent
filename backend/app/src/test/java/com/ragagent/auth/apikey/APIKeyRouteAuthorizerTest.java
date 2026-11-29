@@ -51,8 +51,8 @@ class APIKeyRouteAuthorizerTest {
                 "/api/open/v1/knowledge-bases/:id/knowledge/file"))
                 .isEqualTo("/api/open/v1/knowledge-bases/{id}/knowledge/file");
         assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath(
-                "/api/v1/knowledgebase/:kb_id/wiki/pages/*slug"))
-                .isEqualTo("/api/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}");
+                "/api/admin/v1/knowledgebase/:kb_id/wiki/pages/*slug"))
+                .isEqualTo("/api/admin/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}");
         assertThat(APIKeyRouteAuthorizer.ginPathToSpringPath("/api/open/v1/models"))
                 .isEqualTo("/api/open/v1/models");
         // 幂等：已经是 Spring 形态的不再改写
@@ -63,11 +63,11 @@ class APIKeyRouteAuthorizerTest {
     @Test
     void ginRegisteredPolicyIsFoundBySpringPattern() {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
-        a.registerGin("GET", "/api/v1/knowledgebase/:kb_id/wiki/pages/*slug",
+        a.registerGin("GET", "/api/admin/v1/knowledgebase/:kb_id/wiki/pages/*slug",
                 APIKeyRoutePolicy.retrieve(APIKeyRoutePolicy.fullAccess()));
         // 注册用冒号参数模板，查表用 Spring 上报的 pattern —— 两者必须命中同一条
-        assertThat(a.isDeclared("GET", "/api/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}")).isTrue();
-        assertThat(a.isDeclared("GET", "/api/v1/knowledgebase/{kb_id}/wiki/pages")).isFalse();
+        assertThat(a.isDeclared("GET", "/api/admin/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}")).isTrue();
+        assertThat(a.isDeclared("GET", "/api/admin/v1/knowledgebase/{kb_id}/wiki/pages")).isFalse();
     }
 
     // ── authorize 的判定链 ──
@@ -185,22 +185,22 @@ class APIKeyRouteAuthorizerTest {
         APIKeyRouteAuthorizer a = catalog();
         // 读
         for (String[] mp : List.of(
-                new String[]{"GET", "/api/v1/knowledgebase/{kb_id}/wiki/pages"},
-                new String[]{"GET", "/api/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}"},
-                new String[]{"GET", "/api/v1/knowledgebase/{kb_id}/wiki/revisions/{*slug}"},
-                new String[]{"GET", "/api/v1/knowledgebase/{kb_id}/wiki/index"},
-                new String[]{"GET", "/api/v1/knowledgebase/{kb_id}/wiki/lint"})) {
+                new String[]{"GET", "/api/open/v1/knowledgebase/{kb_id}/wiki/pages"},
+                new String[]{"GET", "/api/open/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}"},
+                new String[]{"GET", "/api/open/v1/knowledgebase/{kb_id}/wiki/revisions/{*slug}"},
+                new String[]{"GET", "/api/open/v1/knowledgebase/{kb_id}/wiki/index"},
+                new String[]{"GET", "/api/open/v1/knowledgebase/{kb_id}/wiki/lint"})) {
             APIKeyRoutePolicy p = policy(a, mp[0], mp[1]);
             assertThat(p.hasCapability(APIKeyCapability.RETRIEVE)).isTrue();
             assertThat(p.hasCapability(APIKeyCapability.INGEST)).isFalse();
         }
         // 写
         for (String[] mp : List.of(
-                new String[]{"POST", "/api/v1/knowledgebase/{kb_id}/wiki/pages"},
-                new String[]{"PUT", "/api/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}"},
-                new String[]{"DELETE", "/api/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}"},
-                new String[]{"PUT", "/api/v1/knowledgebase/{kb_id}/wiki/move-page"},
-                new String[]{"POST", "/api/v1/knowledgebase/{kb_id}/wiki/auto-fix"})) {
+                new String[]{"POST", "/api/open/v1/knowledgebase/{kb_id}/wiki/pages"},
+                new String[]{"PUT", "/api/open/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}"},
+                new String[]{"DELETE", "/api/open/v1/knowledgebase/{kb_id}/wiki/pages/{*slug}"},
+                new String[]{"PUT", "/api/open/v1/knowledgebase/{kb_id}/wiki/move-page"},
+                new String[]{"POST", "/api/open/v1/knowledgebase/{kb_id}/wiki/auto-fix"})) {
             APIKeyRoutePolicy p = policy(a, mp[0], mp[1]);
             assertThat(p.hasCapability(APIKeyCapability.INGEST)).isTrue();
             assertThat(p.hasCapability(APIKeyCapability.RETRIEVE)).isFalse();

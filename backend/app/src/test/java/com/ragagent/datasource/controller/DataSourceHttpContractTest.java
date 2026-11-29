@@ -272,7 +272,7 @@ class DataSourceHttpContractTest {
      */
     @Test
     void connectorTypesMatchGoIgnoringSamePriorityOrder() throws Exception {
-        MvcResult r = perform(get("/api/v1/datasource/types").header("Authorization", bearer));
+        MvcResult r = perform(get("/api/admin/v1/datasource/types").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertConnectorTypesMatchGo(raw(r), "ds-types.json");
     }
@@ -322,7 +322,7 @@ class DataSourceHttpContractTest {
 
     @Test
     void listWithoutKbIdIsBadRequest() throws Exception {
-        MvcResult r = perform(get("/api/v1/datasource").header("Authorization", bearer));
+        MvcResult r = perform(get("/api/admin/v1/datasource").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-list-kb-required.json", raw(r));
     }
@@ -330,7 +330,7 @@ class DataSourceHttpContractTest {
     /** 空仓库列表是 {@code []} 而不是 {@code null}（显式初始化过的集合，恒输出）。 */
     @Test
     void listEmptyKbMatchesGo() throws Exception {
-        MvcResult r = perform(get("/api/v1/datasource?kbId=" + KB_EMPTY)
+        MvcResult r = perform(get("/api/admin/v1/datasource?kbId=" + KB_EMPTY)
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
             // 空列表也走统一外壳（载荷仍为 []）；形态由金片钉住
@@ -341,7 +341,7 @@ class DataSourceHttpContractTest {
 
     @Test
     void createWithoutBodyIsBadRequest() throws Exception {
-        MvcResult r = perform(post("/api/v1/datasource")
+        MvcResult r = perform(post("/api/admin/v1/datasource")
                 .contentType("application/json").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-create-no-body.json", raw(r));
@@ -349,7 +349,7 @@ class DataSourceHttpContractTest {
 
     @Test
     void createWithInvalidJsonIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource"), "not-json")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource"), "not-json")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-create-bad-json.json", raw(r));
@@ -358,7 +358,7 @@ class DataSourceHttpContractTest {
     /** 未登记的连接器类型：目录里有 confluence、但注册表里没有 → 400 固定文案。 */
     @Test
     void createWithUnregisteredConnectorIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource"),
                 "{\"name\":\"x\",\"type\":\"confluence\",\"knowledgeBaseId\":\"" + KB_MAIN + "\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -367,7 +367,7 @@ class DataSourceHttpContractTest {
 
     @Test
     void createWithUnknownKbIsNotFound() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource"),
                 "{\"name\":\"x\",\"type\":\"rss\",\"knowledgeBaseId\":\"" + UNKNOWN_ID + "\"}")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
@@ -377,7 +377,7 @@ class DataSourceHttpContractTest {
     /** 缺 {@code knowledge_base_id} 走的是"kb_id is required"（400），不是 404。 */
     @Test
     void createWithoutKbIdIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource"),
                 "{\"name\":\"x\",\"type\":\"rss\"}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-create-missing-kb.json", raw(r));
@@ -393,7 +393,7 @@ class DataSourceHttpContractTest {
      */
     @Test
     void createWithNullConfigSurfacesConnectorError() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource"),
                 "{\"name\":\"x\",\"type\":\"rss\",\"knowledgeBaseId\":\"" + KB_MAIN + "\"}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
@@ -427,14 +427,14 @@ class DataSourceHttpContractTest {
     @Test
     void getMatchesGo() throws Exception {
         String id = createId();
-        MvcResult r = perform(get("/api/v1/datasource/" + id).header("Authorization", bearer));
+        MvcResult r = perform(get("/api/admin/v1/datasource/" + id).header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-get.json", raw(r));
     }
 
     @Test
     void getUnknownIdIsNotFound() throws Exception {
-        MvcResult r = perform(get("/api/v1/datasource/" + UNKNOWN_ID).header("Authorization", bearer));
+        MvcResult r = perform(get("/api/admin/v1/datasource/" + UNKNOWN_ID).header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-unknown-id.json", raw(r));
     }
@@ -452,7 +452,7 @@ class DataSourceHttpContractTest {
     @Test
     void updateEchoesRequestObjectAndIgnoresCredentials() throws Exception {
         String id = createId();
-        MvcResult r = perform(jsonBody(put("/api/v1/datasource/" + id),
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/datasource/" + id),
                 "{\"name\":\"golden-rss-renamed\",\"syncMode\":\"full\",\"syncDeletions\":false,"
                         + "\"errorMessage\":\"\",\"config\":{\"type\":\"rss\",\"settings\":"
                         + "{\"feedUrls\":\"" + FEED_URL + "\"},\"credentials\":{\"feedUrls\":\""
@@ -479,7 +479,7 @@ class DataSourceHttpContractTest {
         }
 
         // 库里真实的行没有被这些零值覆盖：type/status/schedule 都还在
-        MvcResult after = perform(get("/api/v1/datasource/" + id).header("Authorization", bearer));
+        MvcResult after = perform(get("/api/admin/v1/datasource/" + id).header("Authorization", bearer));
         assertGoldenBody("ds-get-after-update.json", raw(after));
         assertThat(raw(after)).contains("\"type\":\"rss\"").contains("\"status\":\"active\"")
                 .contains("\"syncSchedule\":\"0 0 * * * *\"");
@@ -488,14 +488,14 @@ class DataSourceHttpContractTest {
     @Test
     void listAfterCreateMatchesGo() throws Exception {
         String id = createId();
-        perform(jsonBody(put("/api/v1/datasource/" + id),
+        perform(jsonBody(put("/api/admin/v1/datasource/" + id),
                 "{\"name\":\"golden-rss-renamed\",\"syncMode\":\"full\",\"syncDeletions\":false,"
                         + "\"errorMessage\":\"\",\"config\":{\"type\":\"rss\",\"settings\":"
                         + "{\"feedUrls\":\"" + FEED_URL + "\"},\"credentials\":{\"feedUrls\":\""
                         + FEED_URL + "\",\"apiToken\":\"should-be-ignored\"}}}")
                 .header("Authorization", bearer));
 
-        MvcResult r = perform(get("/api/v1/datasource?kbId=" + KB_MAIN)
+        MvcResult r = perform(get("/api/admin/v1/datasource?kbId=" + KB_MAIN)
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-list.json", raw(r));
@@ -508,7 +508,7 @@ class DataSourceHttpContractTest {
     @Test
     void validateConnectionMatchesGo() throws Exception {
         String id = createId();
-        MvcResult r = perform(post("/api/v1/datasource/" + id + "/validate")
+        MvcResult r = perform(post("/api/admin/v1/datasource/" + id + "/validate")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-validate.json", raw(r));
@@ -516,7 +516,7 @@ class DataSourceHttpContractTest {
 
     @Test
     void validateCredentialsWithoutFieldsIsBadRequest() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource/validate-credentials"), "{}")
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource/validate-credentials"), "{}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-validate-credentials-bad.json", raw(r));
@@ -525,7 +525,7 @@ class DataSourceHttpContractTest {
     /** 裸凭据试连（不落库）：{@code feedUrls} 可以走 credentials 这个历史位置。 */
     @Test
     void validateCredentialsMatchesGoAndPersistsNothing() throws Exception {
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource/validate-credentials"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource/validate-credentials"),
                 "{\"type\":\"rss\",\"credentials\":{\"feedUrls\":\"" + FEED_URL + "\"}}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -542,7 +542,7 @@ class DataSourceHttpContractTest {
     @Test
     void listResourcesMatchesGo() throws Exception {
         String id = createId();
-        MvcResult r = perform(get("/api/v1/datasource/" + id + "/resources")
+        MvcResult r = perform(get("/api/admin/v1/datasource/" + id + "/resources")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-resources.json", normalizeFeed(raw(r)));
@@ -558,7 +558,7 @@ class DataSourceHttpContractTest {
     @Test
     void resolveAncestorsWithEmptyListShortCircuits() throws Exception {
         String id = createId();
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource/" + id + "/resource-ancestors"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource/" + id + "/resource-ancestors"),
                 "{\"resourceIds\":[]}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-ancestors-empty.json", raw(r));
@@ -568,7 +568,7 @@ class DataSourceHttpContractTest {
     @Test
     void resolveAncestorsMatchesGo() throws Exception {
         String id = createId();
-        MvcResult r = perform(jsonBody(post("/api/v1/datasource/" + id + "/resource-ancestors"),
+        MvcResult r = perform(jsonBody(post("/api/admin/v1/datasource/" + id + "/resource-ancestors"),
                 "{\"resourceIds\":[\"" + FEED_URL + "\"]}").header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-ancestors.json", raw(r));
@@ -583,7 +583,7 @@ class DataSourceHttpContractTest {
     @Test
     void credentialsPutWithoutFieldIsBadRequest() throws Exception {
         String id = createId();
-        MvcResult r = perform(jsonBody(put("/api/v1/datasource/" + id + "/credentials"), "{}")
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/datasource/" + id + "/credentials"), "{}")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-credentials-put-missing.json", raw(r));
@@ -592,7 +592,7 @@ class DataSourceHttpContractTest {
     @Test
     void credentialsPutEmptyMapIsBadRequest() throws Exception {
         String id = createId();
-        MvcResult r = perform(jsonBody(put("/api/v1/datasource/" + id + "/credentials"),
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/datasource/" + id + "/credentials"),
                 "{\"credentials\":{}}").header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-credentials-put-empty.json", raw(r));
@@ -605,7 +605,7 @@ class DataSourceHttpContractTest {
     @Test
     void credentialsPutStripsRssFeedUrlsAndStaysUnconfigured() throws Exception {
         String id = createId();
-        MvcResult r = perform(jsonBody(put("/api/v1/datasource/" + id + "/credentials"),
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/datasource/" + id + "/credentials"),
                 "{\"credentials\":{\"feedUrls\":\"" + FEED_URL + "\"}}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -614,7 +614,7 @@ class DataSourceHttpContractTest {
         // 读回来确认：credentials 里没有 feedUrls（被剥掉）、settings 里照旧，
         // configured 仍是 false。⚠️ 这里不逐字节比 ds-get-after-credentials.json
         // ——那条 golden 录在"先 PUT 改过名字与 sync_mode"之后，状态不同。
-        MvcResult after = perform(get("/api/v1/datasource/" + id).header("Authorization", bearer));
+        MvcResult after = perform(get("/api/admin/v1/datasource/" + id).header("Authorization", bearer));
         String afterBody = raw(after);
         assertThat(afterBody).contains("\"configured\":false");
         assertThat(afterBody).contains(
@@ -631,7 +631,7 @@ class DataSourceHttpContractTest {
     @Test
     void credentialsPutWithAuthHeadersReportsConfigured() throws Exception {
         String id = createId();
-        MvcResult r = perform(jsonBody(put("/api/v1/datasource/" + id + "/credentials"),
+        MvcResult r = perform(jsonBody(put("/api/admin/v1/datasource/" + id + "/credentials"),
                 "{\"credentials\":{\"feedUrls\":\"" + FEED_URL
                         + "\",\"authHeaders\":\"X-Token: abc\"}}")
                 .header("Authorization", bearer));
@@ -644,7 +644,7 @@ class DataSourceHttpContractTest {
     @Test
     void credentialsDeleteUnknownFieldIsBadRequest() throws Exception {
         String id = createId();
-        MvcResult r = perform(delete("/api/v1/datasource/" + id + "/credentials/nope")
+        MvcResult r = perform(delete("/api/admin/v1/datasource/" + id + "/credentials/nope")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-credentials-delete-bad-field.json", raw(r));
@@ -654,22 +654,22 @@ class DataSourceHttpContractTest {
     @Test
     void credentialsDeleteWipesAndIsIdempotent() throws Exception {
         String id = createId();
-        perform(jsonBody(put("/api/v1/datasource/" + id + "/credentials"),
+        perform(jsonBody(put("/api/admin/v1/datasource/" + id + "/credentials"),
                 "{\"credentials\":{\"authHeaders\":\"X-Token: abc\"}}")
                 .header("Authorization", bearer));
 
-        MvcResult first = perform(delete("/api/v1/datasource/" + id + "/credentials/credentials")
+        MvcResult first = perform(delete("/api/admin/v1/datasource/" + id + "/credentials/credentials")
                 .header("Authorization", bearer));
         assertEquals(200, first.getResponse().getStatus(), raw(first));   // 204 退役 ⇒ 200 + 外壳
         assertEquals(com.ragagent.agent.fixtures.ContractJson.semantic(
                 new com.fasterxml.jackson.databind.ObjectMapper(),
                 "{\"code\":0,\"message\":\"ok\",\"data\":null}"), raw(first));
 
-        MvcResult second = perform(delete("/api/v1/datasource/" + id + "/credentials/credentials")
+        MvcResult second = perform(delete("/api/admin/v1/datasource/" + id + "/credentials/credentials")
                 .header("Authorization", bearer));
         assertEquals(200, second.getResponse().getStatus(), raw(second));   // 204 退役 ⇒ 200 + 外壳
 
-        String after = raw(perform(get("/api/v1/datasource/" + id).header("Authorization", bearer)));
+        String after = raw(perform(get("/api/admin/v1/datasource/" + id).header("Authorization", bearer)));
         assertThat(after).contains("\"configured\":false");
     }
 
@@ -679,7 +679,7 @@ class DataSourceHttpContractTest {
     @Test
     void manualSyncMatchesGo() throws Exception {
         String id = createId();
-        MvcResult r = perform(post("/api/v1/datasource/" + id + "/sync")
+        MvcResult r = perform(post("/api/admin/v1/datasource/" + id + "/sync")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-sync.json", raw(r));
@@ -690,7 +690,7 @@ class DataSourceHttpContractTest {
 
     @Test
     void manualSyncOnUnknownIdIsNotFound() throws Exception {
-        MvcResult r = perform(post("/api/v1/datasource/" + UNKNOWN_ID + "/sync")
+        MvcResult r = perform(post("/api/admin/v1/datasource/" + UNKNOWN_ID + "/sync")
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-unknown-id.json", raw(r));
@@ -700,12 +700,12 @@ class DataSourceHttpContractTest {
     @Test
     void listLogsRejectsBadLimit() throws Exception {
         String id = createId();
-        MvcResult r = perform(get("/api/v1/datasource/" + id + "/logs?limit=0")
+        MvcResult r = perform(get("/api/admin/v1/datasource/" + id + "/logs?limit=0")
                 .header("Authorization", bearer));
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-logs-bad-limit.json", raw(r));
 
-        MvcResult abc = perform(get("/api/v1/datasource/" + id + "/logs?limit=abc")
+        MvcResult abc = perform(get("/api/admin/v1/datasource/" + id + "/logs?limit=abc")
                 .header("Authorization", bearer));
         assertEquals(400, abc.getResponse().getStatus(), raw(abc));
         GoldenContract.check("ds-logs-bad-limit-abc.json", raw(abc));
@@ -715,9 +715,9 @@ class DataSourceHttpContractTest {
     @Test
     void listLogsToleratesNegativeOffset() throws Exception {
         String id = createId();
-        perform(post("/api/v1/datasource/" + id + "/sync").header("Authorization", bearer));
+        perform(post("/api/admin/v1/datasource/" + id + "/sync").header("Authorization", bearer));
 
-        MvcResult r = perform(get("/api/v1/datasource/" + id + "/logs?offset=-5")
+        MvcResult r = perform(get("/api/admin/v1/datasource/" + id + "/logs?offset=-5")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-logs-tolerant-offset.json", raw(r));
@@ -726,8 +726,8 @@ class DataSourceHttpContractTest {
     @Test
     void listLogsMatchesGo() throws Exception {
         String id = createId();
-        perform(post("/api/v1/datasource/" + id + "/sync").header("Authorization", bearer));
-        MvcResult r = perform(get("/api/v1/datasource/" + id + "/logs?limit=2&offset=0")
+        perform(post("/api/admin/v1/datasource/" + id + "/sync").header("Authorization", bearer));
+        MvcResult r = perform(get("/api/admin/v1/datasource/" + id + "/logs?limit=2&offset=0")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-logs.json", raw(r));
@@ -736,10 +736,10 @@ class DataSourceHttpContractTest {
     @Test
     void getLogMatchesGo() throws Exception {
         String id = createId();
-        String logId = createdLogId(perform(post("/api/v1/datasource/" + id + "/sync")
+        String logId = createdLogId(perform(post("/api/admin/v1/datasource/" + id + "/sync")
                 .header("Authorization", bearer)));
 
-        MvcResult r = perform(get("/api/v1/datasource/logs/" + logId)
+        MvcResult r = perform(get("/api/admin/v1/datasource/logs/" + logId)
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-log.json", raw(r));
@@ -747,7 +747,7 @@ class DataSourceHttpContractTest {
 
     @Test
     void getUnknownLogIsNotFoundWithItsOwnMessage() throws Exception {
-        MvcResult r = perform(get("/api/v1/datasource/logs/" + UNKNOWN_ID)
+        MvcResult r = perform(get("/api/admin/v1/datasource/logs/" + UNKNOWN_ID)
                 .header("Authorization", bearer));
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         assertGoldenBody("ds-log-unknown.json", raw(r));
@@ -756,12 +756,12 @@ class DataSourceHttpContractTest {
     @Test
     void pauseAndResumeMatchGo() throws Exception {
         String id = createId();
-        MvcResult paused = perform(post("/api/v1/datasource/" + id + "/pause")
+        MvcResult paused = perform(post("/api/admin/v1/datasource/" + id + "/pause")
                 .header("Authorization", bearer));
         assertEquals(200, paused.getResponse().getStatus(), raw(paused));
         GoldenContract.check("ds-pause.json", raw(paused));
 
-        MvcResult resumed = perform(post("/api/v1/datasource/" + id + "/resume")
+        MvcResult resumed = perform(post("/api/admin/v1/datasource/" + id + "/resume")
                 .header("Authorization", bearer));
         assertEquals(200, resumed.getResponse().getStatus(), raw(resumed));
         GoldenContract.check("ds-resume.json", raw(resumed));
@@ -772,13 +772,13 @@ class DataSourceHttpContractTest {
     @Test
     void deleteReturns204AndGetAfterwardsIs404() throws Exception {
         String id = createId();
-        MvcResult r = perform(delete("/api/v1/datasource/" + id).header("Authorization", bearer));
+        MvcResult r = perform(delete("/api/admin/v1/datasource/" + id).header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));   // 204 退役 ⇒ 200 + 外壳
             assertEquals(com.ragagent.agent.fixtures.ContractJson.semantic(
                     new com.fasterxml.jackson.databind.ObjectMapper(),
                     "{\"code\":0,\"message\":\"ok\",\"data\":null}"), raw(r));
 
-        MvcResult after = perform(get("/api/v1/datasource/" + id).header("Authorization", bearer));
+        MvcResult after = perform(get("/api/admin/v1/datasource/" + id).header("Authorization", bearer));
         assertEquals(404, after.getResponse().getStatus(), raw(after));
         GoldenContract.check("ds-deleted-get.json", raw(after));
     }
@@ -788,11 +788,11 @@ class DataSourceHttpContractTest {
     void viewerCanReadTypesButCannotCreate() throws Exception {
         String viewerToken = "Bearer " + login(VIEWER_EMAIL);
 
-        MvcResult types = perform(get("/api/v1/datasource/types").header("Authorization", viewerToken));
+        MvcResult types = perform(get("/api/admin/v1/datasource/types").header("Authorization", viewerToken));
         assertEquals(200, types.getResponse().getStatus(), raw(types));
         assertConnectorTypesMatchGo(raw(types), "ds-types-viewer.json");
 
-        MvcResult create = perform(jsonBody(post("/api/v1/datasource"),
+        MvcResult create = perform(jsonBody(post("/api/admin/v1/datasource"),
                 "{\"name\":\"x\",\"type\":\"rss\",\"knowledgeBaseId\":\"" + KB_MAIN + "\"}")
                 .header("Authorization", viewerToken));
         assertEquals(403, create.getResponse().getStatus(), raw(create));
@@ -811,23 +811,23 @@ class DataSourceHttpContractTest {
         APIKeyRouteAuthorizer a = interceptor.authorizer();
 
         List<String[]> routes = List.of(
-                new String[] {"GET", "/api/v1/datasource/types"},
-                new String[] {"POST", "/api/v1/datasource/validate-credentials"},
-                new String[] {"POST", "/api/v1/datasource"},
-                new String[] {"GET", "/api/v1/datasource"},
-                new String[] {"GET", "/api/v1/datasource/{id}"},
-                new String[] {"PUT", "/api/v1/datasource/{id}"},
-                new String[] {"DELETE", "/api/v1/datasource/{id}"},
-                new String[] {"PUT", "/api/v1/datasource/{id}/credentials"},
-                new String[] {"DELETE", "/api/v1/datasource/{id}/credentials/{field}"},
-                new String[] {"POST", "/api/v1/datasource/{id}/validate"},
-                new String[] {"GET", "/api/v1/datasource/{id}/resources"},
-                new String[] {"POST", "/api/v1/datasource/{id}/resource-ancestors"},
-                new String[] {"POST", "/api/v1/datasource/{id}/sync"},
-                new String[] {"POST", "/api/v1/datasource/{id}/pause"},
-                new String[] {"POST", "/api/v1/datasource/{id}/resume"},
-                new String[] {"GET", "/api/v1/datasource/{id}/logs"},
-                new String[] {"GET", "/api/v1/datasource/logs/{log_id}"});
+                new String[] {"GET", "/api/open/v1/datasource/types"},
+                new String[] {"POST", "/api/open/v1/datasource/validate-credentials"},
+                new String[] {"POST", "/api/open/v1/datasource"},
+                new String[] {"GET", "/api/open/v1/datasource"},
+                new String[] {"GET", "/api/open/v1/datasource/{id}"},
+                new String[] {"PUT", "/api/open/v1/datasource/{id}"},
+                new String[] {"DELETE", "/api/open/v1/datasource/{id}"},
+                new String[] {"PUT", "/api/open/v1/datasource/{id}/credentials"},
+                new String[] {"DELETE", "/api/open/v1/datasource/{id}/credentials/{field}"},
+                new String[] {"POST", "/api/open/v1/datasource/{id}/validate"},
+                new String[] {"GET", "/api/open/v1/datasource/{id}/resources"},
+                new String[] {"POST", "/api/open/v1/datasource/{id}/resource-ancestors"},
+                new String[] {"POST", "/api/open/v1/datasource/{id}/sync"},
+                new String[] {"POST", "/api/open/v1/datasource/{id}/pause"},
+                new String[] {"POST", "/api/open/v1/datasource/{id}/resume"},
+                new String[] {"GET", "/api/open/v1/datasource/{id}/logs"},
+                new String[] {"GET", "/api/open/v1/datasource/logs/{log_id}"});
 
         APIKeyRoutePolicy expected = APIKeyRoutePolicy.manageDataSources(
                 APIKeyRoutePolicy.fullAccess());
@@ -851,17 +851,17 @@ class DataSourceHttpContractTest {
         TenantAPIKeyScope scoped =
                 new TenantAPIKeyScope(
                         0L, "tenant", false, null, List.of("chat"));
-        assertThat(gateAllows(a, scoped, "GET", "/api/v1/datasource/types")).isFalse();
-        assertThat(gateAllows(a, scoped, "POST", "/api/v1/datasource/{id}/sync")).isFalse();
+        assertThat(gateAllows(a, scoped, "GET", "/api/open/v1/datasource/types")).isFalse();
+        assertThat(gateAllows(a, scoped, "POST", "/api/open/v1/datasource/{id}/sync")).isFalse();
 
         TenantAPIKeyScope full =
                 new TenantAPIKeyScope(0L, "tenant", true, null, null);
-        assertThat(gateAllows(a, full, "GET", "/api/v1/datasource/types")).isTrue();
+        assertThat(gateAllows(a, full, "GET", "/api/open/v1/datasource/types")).isTrue();
 
         // 行为层：scoped Key 打真实请求 → 403（纯字符串形态，不是 AppError 信封）
         String scopedKey = createApiKey("{\"name\":\"ds-scoped\",\"fullAccess\":false,"
                 + "\"capabilities\":[\"chat\"]}");
-        MvcResult r = perform(get("/api/v1/datasource/types").header("X-API-Key", scopedKey));
+        MvcResult r = perform(get("/api/open/v1/datasource/types").header("X-API-Key", scopedKey));
         assertEquals(403, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"error\":\"Forbidden: API key scope does not allow this operation\"}", raw(r));
     }
@@ -888,7 +888,7 @@ class DataSourceHttpContractTest {
     // ══════════════════════════ 工具 ══════════════════════════
 
     private MvcResult createDataSource() throws Exception {
-        return perform(jsonBody(post("/api/v1/datasource"),
+        return perform(jsonBody(post("/api/admin/v1/datasource"),
                 "{\"name\":\"golden-rss\",\"type\":\"rss\",\"knowledgeBaseId\":\"" + KB_MAIN
                         + "\",\"syncSchedule\":\"0 0 * * * *\",\"config\":{\"type\":\"rss\","
                         + "\"settings\":{\"feedUrls\":\"" + FEED_URL + "\"},"

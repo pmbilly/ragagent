@@ -325,15 +325,19 @@ def check() -> int:
     public = 0
 
     apikey_paths = apikey_policy_paths()
+    open_default_deny = [0]
     for route in routes:
         hit = next((rule for rule in rules if matches(route, rule)), None)
         if hit is None and route["path"].startswith("/api/open/v1/"):
+            # open 组路由由 API-Key 策略全权判定（未登记=default deny）；
+            # JWT 主体由三组分派拒绝——不是 RBAC 规则面。有策略记「能力面」，
+            # 无策略记「默认拒绝」（两者都安全）。
             norm = re.sub(r"\{[^}]+\}", "*", route["path"])
             if f'{route["method"]} {norm}' in apikey_paths:
-                # open 组路由由 API-Key 策略全权判定（未登记=default deny），
-                # JWT 主体由三组分派拒绝——不是 RBAC 规则面。
                 public += 1
-                continue
+            else:
+                open_default_deny[0] += 1
+            continue
             # open 组路由由 API-Key 策略全权判定（未登记=default deny），
             # JWT 主体由三组分派拒绝——不是 RBAC 规则面。
             public += 1
@@ -388,7 +392,8 @@ def check() -> int:
             print("   " + problem)
         return 1
     print(f"✓ 路由权限覆盖：{len(routes)} 条路由 / {len(rules)} 条规则；"
-          f"受保护 {protected}，登记公开/自服务 {public}；"
+          f"受保护 {protected}，登记公开/自服务 {public}，"
+          f"open 默认拒绝 {open_default_deny[0]}；"
           f"API-Key 规则 {len(api_rules)} 条无幽灵")
     return 0
 

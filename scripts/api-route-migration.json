@@ -1,6 +1,6 @@
 {
- "version": 2,
- "comment": "REST 三组台账（prefix-only 口径）：legacy→admin/open 仅换前缀；visitor/未迁域路径不变；组外仅显式 infrastructure。",
+ "version": 3,
+ "comment": "prefix-only 台账：仅前缀/组登记；open 双挂=已确认承载面。",
  "entries": [
   {
    "legacy": {
@@ -21,7 +21,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -42,7 +42,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -63,7 +63,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -84,7 +84,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -105,7 +105,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -126,7 +126,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -147,7 +147,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -168,7 +168,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -189,7 +189,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -210,7 +210,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -231,7 +231,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -252,7 +252,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -273,7 +273,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -294,7 +294,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -315,7 +315,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -336,7 +336,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -357,7 +357,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -509,7 +509,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -587,7 +587,7 @@
    "typeRefs": [],
    "action": "delete",
    "status": "done",
-   "notes": "计划删除项（validate 会话自证 / oidc-start 由 url 生成 state）"
+   "notes": "计划删除项"
   },
   {
    "legacy": {
@@ -707,7 +707,7 @@
    "typeRefs": [],
    "action": "delete",
    "status": "done",
-   "notes": "计划删除项（validate 会话自证 / oidc-start 由 url 生成 state）"
+   "notes": "计划删除项"
   },
   {
    "legacy": {
@@ -754,7 +754,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -843,7 +843,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -911,7 +911,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1047,8 +1047,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/datasource",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/datasource",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1057,8 +1062,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1068,8 +1073,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/datasource",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/datasource",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1078,8 +1088,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1089,8 +1099,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/datasource/logs/{logId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/logs/{logId}",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/datasource/logs/{logId}",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1099,8 +1114,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1110,8 +1125,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/datasource/types",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/types",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/datasource/types",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1120,8 +1140,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1131,8 +1151,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/datasource/validate-credentials",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/validate-credentials",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/datasource/validate-credentials",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1141,8 +1166,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1152,8 +1177,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/datasource/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/datasource/{id}",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1162,8 +1192,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1173,8 +1203,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/datasource/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/datasource/{id}",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1183,8 +1218,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1194,8 +1229,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/datasource/{id}",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/datasource/{id}",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1204,8 +1244,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1215,8 +1255,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/datasource/{id}/credentials",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/credentials",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/datasource/{id}/credentials",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1225,8 +1270,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1236,8 +1281,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/datasource/{id}/credentials/{field}",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/credentials/{field}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/datasource/{id}/credentials/{field}",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1246,8 +1296,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1257,8 +1307,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/datasource/{id}/logs",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/logs",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/datasource/{id}/logs",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1267,8 +1322,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1278,8 +1333,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/datasource/{id}/pause",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/pause",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/datasource/{id}/pause",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1288,8 +1348,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1299,8 +1359,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/datasource/{id}/resource-ancestors",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/resource-ancestors",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/datasource/{id}/resource-ancestors",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1309,8 +1374,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1320,8 +1385,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/datasource/{id}/resources",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/resources",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/datasource/{id}/resources",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1330,8 +1400,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1341,8 +1411,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/datasource/{id}/resume",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/resume",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/datasource/{id}/resume",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1351,8 +1426,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1362,8 +1437,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/datasource/{id}/sync",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/sync",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/datasource/{id}/sync",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1372,8 +1452,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1383,8 +1463,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/datasource/{id}/validate",
-     "group": "visitor"
+     "path": "/api/admin/v1/datasource/{id}/validate",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/datasource/{id}/validate",
+     "group": "open"
     }
    ],
    "domain": "datasource",
@@ -1393,8 +1478,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -1415,7 +1500,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1436,7 +1521,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1457,7 +1542,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1478,7 +1563,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1499,7 +1584,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1520,7 +1605,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1541,7 +1626,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1562,7 +1647,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1583,7 +1668,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1604,7 +1689,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1625,7 +1710,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1646,7 +1731,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1667,7 +1752,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1688,7 +1773,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1709,7 +1794,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1730,7 +1815,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1751,7 +1836,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1772,7 +1857,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1793,7 +1878,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1814,7 +1899,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1835,7 +1920,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1856,7 +1941,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1877,7 +1962,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1898,7 +1983,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1919,7 +2004,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1940,7 +2025,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1961,7 +2046,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -1982,7 +2067,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2003,7 +2088,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2024,7 +2109,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2045,7 +2130,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2066,7 +2151,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2087,7 +2172,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2108,7 +2193,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2150,7 +2235,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2171,7 +2256,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2192,7 +2277,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2213,7 +2298,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2234,7 +2319,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2255,7 +2340,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2276,7 +2361,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2297,7 +2382,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2318,7 +2403,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2339,7 +2424,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -2575,7 +2660,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -2601,7 +2686,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -2669,7 +2754,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -2716,7 +2801,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3036,7 +3121,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3062,7 +3147,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3130,7 +3215,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3156,7 +3241,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3203,7 +3288,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3271,7 +3356,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3297,7 +3382,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3465,7 +3550,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -3486,7 +3571,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -3617,7 +3702,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3727,7 +3812,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3774,7 +3859,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3931,8 +4016,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/auto-fix",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/auto-fix",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/auto-fix",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -3941,8 +4031,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3952,8 +4042,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/folders",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/folders",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/folders",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -3962,8 +4057,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3973,8 +4068,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/folders",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/folders",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/folders",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -3983,8 +4083,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -3994,8 +4094,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4004,8 +4109,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4015,8 +4120,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/folders/{folderId}",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4025,8 +4135,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4036,8 +4146,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/graph",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/graph",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/graph",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4046,8 +4161,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4057,8 +4172,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/index",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/index",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/index",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4067,8 +4187,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4078,8 +4198,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/issues",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/issues",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/issues",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4088,8 +4213,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4099,8 +4224,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/issues/{issueId}/status",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4109,8 +4239,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4120,8 +4250,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/lint",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/lint",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/lint",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4130,8 +4265,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4141,8 +4276,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/move-page",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/move-page",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/move-page",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4151,8 +4291,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4162,8 +4302,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/pages",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/pages",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/pages",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4172,8 +4317,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4183,8 +4328,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/pages",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/pages",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/pages",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4193,8 +4343,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4204,8 +4354,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4214,8 +4369,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4225,8 +4380,13 @@
    "targets": [
     {
      "method": "PUT",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
+     "group": "admin"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4235,8 +4395,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4246,8 +4406,13 @@
    "targets": [
     {
      "method": "DELETE",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
+     "group": "admin"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/pages/{slug}",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4256,8 +4421,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4267,8 +4432,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/rebuild-links",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/rebuild-links",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/rebuild-links",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4277,8 +4447,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4288,8 +4458,13 @@
    "targets": [
     {
      "method": "POST",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/revert",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/revert",
+     "group": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/revert",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4298,8 +4473,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4309,8 +4484,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/revisions/{slug}",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/revisions/{slug}",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/revisions/{slug}",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4319,8 +4499,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4330,8 +4510,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/search",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/search",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/search",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4340,8 +4525,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4351,8 +4536,13 @@
    "targets": [
     {
      "method": "GET",
-     "path": "/api/v1/knowledgebase/{kbId}/wiki/stats",
-     "group": "visitor"
+     "path": "/api/admin/v1/knowledgebase/{kbId}/wiki/stats",
+     "group": "admin"
+    },
+    {
+     "method": "GET",
+     "path": "/api/open/v1/knowledgebase/{kbId}/wiki/stats",
+     "group": "open"
     }
    ],
    "domain": "knowledgebase",
@@ -4361,8 +4551,8 @@
    "auth": {},
    "typeRefs": [],
    "action": "migrate",
-   "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "status": "done",
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -4383,7 +4573,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4404,7 +4594,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4425,7 +4615,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4446,7 +4636,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4467,7 +4657,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4488,7 +4678,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4509,7 +4699,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4530,7 +4720,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4551,7 +4741,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4572,7 +4762,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4593,7 +4783,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4614,7 +4804,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4635,7 +4825,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4656,7 +4846,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4677,7 +4867,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4698,7 +4888,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4719,7 +4909,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4740,7 +4930,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4761,7 +4951,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4887,7 +5077,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4908,7 +5098,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4929,7 +5119,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4950,7 +5140,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4971,7 +5161,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -4992,7 +5182,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5013,7 +5203,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5034,7 +5224,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5055,7 +5245,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5076,7 +5266,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5097,7 +5287,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5118,7 +5308,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5139,7 +5329,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5160,7 +5350,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5181,7 +5371,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5202,7 +5392,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5223,7 +5413,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5244,7 +5434,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5265,7 +5455,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5286,7 +5476,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5312,7 +5502,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5338,7 +5528,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5364,7 +5554,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5390,7 +5580,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5416,7 +5606,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5442,7 +5632,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5468,7 +5658,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5494,7 +5684,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5520,7 +5710,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5546,7 +5736,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5572,7 +5762,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5598,7 +5788,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5624,7 +5814,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5650,7 +5840,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5676,7 +5866,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -5697,7 +5887,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5718,7 +5908,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5739,7 +5929,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5760,7 +5950,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5781,7 +5971,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5802,7 +5992,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5823,7 +6013,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5844,7 +6034,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5865,7 +6055,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5886,7 +6076,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5907,7 +6097,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5928,7 +6118,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5949,7 +6139,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5970,7 +6160,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -5991,7 +6181,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6012,7 +6202,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6033,7 +6223,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6054,7 +6244,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6075,7 +6265,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6096,7 +6286,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6117,7 +6307,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6138,7 +6328,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6159,7 +6349,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6180,7 +6370,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6201,7 +6391,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6222,7 +6412,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6243,7 +6433,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6264,7 +6454,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6285,7 +6475,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6306,7 +6496,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6327,7 +6517,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6348,7 +6538,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6369,7 +6559,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6390,7 +6580,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6411,7 +6601,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6432,7 +6622,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6453,7 +6643,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6474,7 +6664,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6495,7 +6685,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6516,7 +6706,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6537,7 +6727,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6558,7 +6748,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6579,7 +6769,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6600,7 +6790,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -6626,7 +6816,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6652,7 +6842,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6678,7 +6868,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6704,7 +6894,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6730,7 +6920,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6756,7 +6946,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6782,7 +6972,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6808,7 +6998,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -6834,7 +7024,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7385,7 +7575,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7411,7 +7601,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7668,7 +7858,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7694,7 +7884,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7720,7 +7910,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7767,7 +7957,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7793,7 +7983,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7819,7 +8009,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7845,7 +8035,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7892,7 +8082,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7918,7 +8108,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7944,7 +8134,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7970,7 +8160,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -7991,7 +8181,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -8012,7 +8202,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -8033,7 +8223,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -8059,7 +8249,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8085,7 +8275,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8111,7 +8301,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8137,7 +8327,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8163,7 +8353,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8189,7 +8379,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8215,7 +8405,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8241,7 +8431,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8267,7 +8457,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8293,7 +8483,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8319,7 +8509,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8345,7 +8535,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8371,7 +8561,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8397,7 +8587,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8423,7 +8613,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8449,7 +8639,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8475,7 +8665,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8501,7 +8691,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：只换前缀；open 双挂=API-Key/MCP 承载面"
+   "notes": "prefix-only：只换前缀；open 双挂（API-Key/MCP 承载面）"
   },
   {
    "legacy": {
@@ -8522,7 +8712,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "done",
-   "notes": "prefix-only：web-search providers 并入 admin（旧路由刻意未登记 API-Key 策略）"
+   "notes": "prefix-only：web-search providers 并入 admin"
   },
   {
    "legacy": {
@@ -8543,7 +8733,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -8564,7 +8754,7 @@
    "typeRefs": [],
    "action": "migrate",
    "status": "pending",
-   "notes": "访客面/未迁域：路径不变，仅登记组归属"
+   "notes": "访客面/未迁域：路径不变"
   },
   {
    "legacy": {
@@ -8580,7 +8770,7 @@
    "action": "migrate",
    "status": "pending",
    "infrastructure": true,
-   "notes": "组外基础设施例外；目标按 rebuild-03 文件三组方案（WP3d-3）"
+   "notes": "组外基础设施例外（WP3d-3 定目标）"
   },
   {
    "legacy": {
@@ -8596,7 +8786,7 @@
    "action": "migrate",
    "status": "pending",
    "infrastructure": true,
-   "notes": "组外基础设施例外；目标按 rebuild-03 文件三组方案（WP3d-3）"
+   "notes": "组外基础设施例外（WP3d-3 定目标）"
   },
   {
    "legacy": {
@@ -8618,7 +8808,7 @@
    "action": "migrate",
    "status": "pending",
    "infrastructure": true,
-   "notes": "组外基础设施例外；目标按 rebuild-03 文件三组方案（WP3d-3）"
+   "notes": "组外基础设施例外（WP3d-3 定目标）"
   },
   {
    "legacy": {
@@ -8634,7 +8824,7 @@
    "action": "migrate",
    "status": "pending",
    "infrastructure": true,
-   "notes": "组外基础设施例外；目标按 rebuild-03 文件三组方案（WP3d-3）"
+   "notes": "组外基础设施例外（WP3d-3 定目标）"
   },
   {
    "legacy": {
@@ -8650,7 +8840,7 @@
    "action": "migrate",
    "status": "pending",
    "infrastructure": true,
-   "notes": "组外基础设施例外；目标按 rebuild-03 文件三组方案（WP3d-3）"
+   "notes": "组外基础设施例外（WP3d-3 定目标）"
   }
  ]
 }

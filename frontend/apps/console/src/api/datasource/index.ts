@@ -107,36 +107,36 @@ export interface Resource {
 // --- API calls ---
 
 export function getConnectorTypes() {
-  return get('/api/v1/datasource/types')
+  return get('/api/admin/v1/datasource/types')
 }
 
 export function listDataSources(kbId: string) {
-  return get(`/api/v1/datasource?kbId=${encodeURIComponent(kbId)}`)
+  return get(`/api/admin/v1/datasource?kbId=${encodeURIComponent(kbId)}`)
 }
 
 export function getDataSource(id: string) {
-  return get(`/api/v1/datasource/${id}`)
+  return get(`/api/admin/v1/datasource/${id}`)
 }
 
 export function createDataSource(data: Partial<DataSource>) {
-  return post('/api/v1/datasource', data)
+  return post('/api/admin/v1/datasource', data)
 }
 
 export function updateDataSource(id: string, data: Partial<DataSource>) {
-  return put(`/api/v1/datasource/${id}`, data)
+  return put(`/api/admin/v1/datasource/${id}`, data)
 }
 
 export function deleteDataSource(id: string) {
-  return del(`/api/v1/datasource/${id}`)
+  return del(`/api/admin/v1/datasource/${id}`)
 }
 
 export function validateConnection(id: string) {
-  return post(`/api/v1/datasource/${id}/validate`, {})
+  return post(`/api/admin/v1/datasource/${id}/validate`, {})
 }
 
 // Validate credentials without persisting (for "Test Connection" during creation)
 export function validateCredentials(type: string, credentials: Record<string, any>) {
-  return post('/api/v1/datasource/validate-credentials', { type, credentials })
+  return post('/api/admin/v1/datasource/validate-credentials', { type, credentials })
 }
 
 // listResources lists selectable resources for a data source. Pass parentId to
@@ -144,30 +144,30 @@ export function validateCredentials(type: string, credentials: Record<string, an
 // space/node), which avoids traversing the whole tree up front.
 export function listResources(id: string, parentId?: string) {
   const query = parentId ? `?parentId=${encodeURIComponent(parentId)}` : ''
-  return get(`/api/v1/datasource/${id}/resources${query}`, { timeout: 120000 })
+  return get(`/api/admin/v1/datasource/${id}/resources${query}`, { timeout: 120000 })
 }
 
 // resolveResourceAncestors returns the ExternalIDs of every parent that must be
 // expanded to reveal the given (possibly deeply nested) selections in a lazily
 // loaded picker. Used when editing a data source to restore an existing selection.
 export function resolveResourceAncestors(id: string, resourceIds: string[]) {
-  return post(`/api/v1/datasource/${id}/resource-ancestors`, { resourceIds }, { timeout: 120000 })
+  return post(`/api/admin/v1/datasource/${id}/resource-ancestors`, { resourceIds }, { timeout: 120000 })
 }
 
 export function triggerSync(id: string) {
-  return post(`/api/v1/datasource/${id}/sync`, {})
+  return post(`/api/admin/v1/datasource/${id}/sync`, {})
 }
 
 export function pauseDataSource(id: string) {
-  return post(`/api/v1/datasource/${id}/pause`, {})
+  return post(`/api/admin/v1/datasource/${id}/pause`, {})
 }
 
 export function resumeDataSource(id: string) {
-  return post(`/api/v1/datasource/${id}/resume`, {})
+  return post(`/api/admin/v1/datasource/${id}/resume`, {})
 }
 
 export function getSyncLogs(id: string, limit = 20, offset = 0) {
-  return get(`/api/v1/datasource/${id}/logs?limit=${limit}&offset=${offset}`)
+  return get(`/api/admin/v1/datasource/${id}/logs?limit=${limit}&offset=${offset}`)
 }
 
 // ----------------------------------------------------------------------------
@@ -187,9 +187,9 @@ export async function putDataSourceCredentials(
   credentials: Record<string, unknown>,
 ): Promise<DataSourceCredentialsResponse> {
   // 裸对象（§2.1；§14.9q D1 去掉 data/success 信封）
-  return (await put(`/api/v1/datasource/${id}/credentials`, { credentials })) as DataSourceCredentialsResponse
+  return (await put(`/api/admin/v1/datasource/${id}/credentials`, { credentials })) as DataSourceCredentialsResponse
 }
 
 export async function deleteDataSourceCredentials(id: string): Promise<void> {
-  await del(`/api/v1/datasource/${id}/credentials/credentials`)
+  await del(`/api/admin/v1/datasource/${id}/credentials/credentials`)
 }

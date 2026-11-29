@@ -300,7 +300,7 @@ public final class APIKeyRoutePolicies {
      */
     private static void registerDataSourceRoutes(RoutePolicyInterceptor a) {
         APIKeyRoutePolicy ds = APIKeyRoutePolicy.manageDataSources(APIKeyRoutePolicy.fullAccess());
-        final String base = "/api/v1/datasource";
+        final String base = "/api/open/v1/datasource";
         a.registerGin("GET", base + "/types", ds);
         a.registerGin("POST", base + "/validate-credentials", ds);
         a.registerGin("POST", base, ds);
@@ -517,7 +517,7 @@ public final class APIKeyRoutePolicies {
             APIKeyRoutePolicy kbRead, APIKeyRoutePolicy kbIngest) {
 
         // 注意前缀是 /knowledgebase（**无连字符**），与知识库的 /knowledge-bases 不同。
-        final String wiki = "/api/v1/knowledgebase/:kb_id/wiki";
+        final String wiki = "/api/open/v1/knowledgebase/:kb_id/wiki";
         a.registerGin("GET", wiki + "/pages", kbRead);
         a.registerGin("POST", wiki + "/pages", kbIngest);
         a.registerGin("PUT", wiki + "/move-page", kbIngest);

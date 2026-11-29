@@ -167,16 +167,16 @@ class WikiHttpContractTest {
      */
     @ParameterizedTest(name = "GET {0}")
     @CsvSource({
-            "/api/v1/knowledgebase/%s/wiki/pages",
-            "/api/v1/knowledgebase/%s/wiki/pages/secret-page",
-            "/api/v1/knowledgebase/%s/wiki/folders",
-            "/api/v1/knowledgebase/%s/wiki/index",
-            "/api/v1/knowledgebase/%s/wiki/graph",
-            "/api/v1/knowledgebase/%s/wiki/stats",
-            "/api/v1/knowledgebase/%s/wiki/search?q=test",
-            "/api/v1/knowledgebase/%s/wiki/lint",
-            "/api/v1/knowledgebase/%s/wiki/issues",
-            "/api/v1/knowledgebase/%s/wiki/revisions/secret-page",
+            "/api/admin/v1/knowledgebase/%s/wiki/pages",
+            "/api/admin/v1/knowledgebase/%s/wiki/pages/secret-page",
+            "/api/admin/v1/knowledgebase/%s/wiki/folders",
+            "/api/admin/v1/knowledgebase/%s/wiki/index",
+            "/api/admin/v1/knowledgebase/%s/wiki/graph",
+            "/api/admin/v1/knowledgebase/%s/wiki/stats",
+            "/api/admin/v1/knowledgebase/%s/wiki/search?q=test",
+            "/api/admin/v1/knowledgebase/%s/wiki/lint",
+            "/api/admin/v1/knowledgebase/%s/wiki/issues",
+            "/api/admin/v1/knowledgebase/%s/wiki/revisions/secret-page",
     })
     void wikiReadRoutesDenyCrossTenantKb(String pathTemplate) throws Exception {
         String token = loginOwner();
@@ -189,17 +189,17 @@ class WikiHttpContractTest {
     /** 写端点的守卫矩阵同 {@code RegisterWikiPageRoutes}：跨空间一律 403。 */
     @ParameterizedTest(name = "{0} {1}")
     @CsvSource({
-            "POST,   /api/v1/knowledgebase/%s/wiki/pages",
-            "PUT,    /api/v1/knowledgebase/%s/wiki/move-page",
-            "PUT,    /api/v1/knowledgebase/%s/wiki/pages/some-page",
-            "DELETE, /api/v1/knowledgebase/%s/wiki/pages/some-page",
-            "POST,   /api/v1/knowledgebase/%s/wiki/revert",
-            "POST,   /api/v1/knowledgebase/%s/wiki/folders",
-            "PUT,    /api/v1/knowledgebase/%s/wiki/folders/f-1",
-            "DELETE, /api/v1/knowledgebase/%s/wiki/folders/f-1",
-            "POST,   /api/v1/knowledgebase/%s/wiki/rebuild-links",
-            "POST,   /api/v1/knowledgebase/%s/wiki/auto-fix",
-            "PUT,    /api/v1/knowledgebase/%s/wiki/issues/1/status",
+            "POST,   /api/admin/v1/knowledgebase/%s/wiki/pages",
+            "PUT,    /api/admin/v1/knowledgebase/%s/wiki/move-page",
+            "PUT,    /api/admin/v1/knowledgebase/%s/wiki/pages/some-page",
+            "DELETE, /api/admin/v1/knowledgebase/%s/wiki/pages/some-page",
+            "POST,   /api/admin/v1/knowledgebase/%s/wiki/revert",
+            "POST,   /api/admin/v1/knowledgebase/%s/wiki/folders",
+            "PUT,    /api/admin/v1/knowledgebase/%s/wiki/folders/f-1",
+            "DELETE, /api/admin/v1/knowledgebase/%s/wiki/folders/f-1",
+            "POST,   /api/admin/v1/knowledgebase/%s/wiki/rebuild-links",
+            "POST,   /api/admin/v1/knowledgebase/%s/wiki/auto-fix",
+            "PUT,    /api/admin/v1/knowledgebase/%s/wiki/issues/1/status",
     })
     void wikiWriteRoutesDenyCrossTenantKb(String method, String pathTemplate) throws Exception {
         String token = loginOwner();
@@ -216,7 +216,7 @@ class WikiHttpContractTest {
     @Test
     void crossTenantKbDenialUsesGlobalErrorEnvelope() throws Exception {
         String token = loginOwner();
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_FOREIGN + "/wiki/pages")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_FOREIGN + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)));
 
         assertTrue(body.startsWith("{\"code\":1001010005,\"message\":\""),   // 统一外壳
@@ -229,7 +229,7 @@ class WikiHttpContractTest {
     @Test
     void unknownKbReturns404() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_MISSING + "/wiki/pages")
+        MvcResult r = perform(get("/api/admin/v1/knowledgebase/" + KB_MISSING + "/wiki/pages")
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(404, r.getResponse().getStatus(), body(r));
@@ -246,10 +246,10 @@ class WikiHttpContractTest {
     void nonOwnerContributorCanReadButNotWrite() throws Exception {
         String token = loginContributor();
 
-        assertEquals(200, status(get("/api/v1/knowledgebase/" + KB_OTHER_CREATOR + "/wiki/pages")
+        assertEquals(200, status(get("/api/admin/v1/knowledgebase/" + KB_OTHER_CREATOR + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)), "读不要求所有权");
 
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_OTHER_CREATOR + "/wiki/pages")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_OTHER_CREATOR + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"a\",\"title\":\"A\"}"));
@@ -261,9 +261,9 @@ class WikiHttpContractTest {
     @Test
     void viewerCanReadButNotWrite() throws Exception {
         String token = loginViewer();
-        assertEquals(200, status(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        assertEquals(200, status(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)));
-        assertEquals(403, status(json("POST", "/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages", "{}")
+        assertEquals(403, status(json("POST", "/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages", "{}")
                 .header("Authorization", "Bearer " + token)));
     }
 
@@ -274,7 +274,7 @@ class WikiHttpContractTest {
     @Test
     void removedOperationLogRouteIsGone() throws Exception {
         String token = loginOwner();
-        assertEquals(404, status(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/log")
+        assertEquals(404, status(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/log")
                 .header("Authorization", "Bearer " + token)));
     }
 
@@ -282,7 +282,7 @@ class WikiHttpContractTest {
     @Test
     void wikiDisabledKbReturns400WithAppErrorText() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_WIKI_DISABLED + "/wiki/pages")
+        MvcResult r = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI_DISABLED + "/wiki/pages")
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(400, r.getResponse().getStatus(), body(r));
@@ -297,7 +297,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)));
         body = payload(body);   // 外壳下钻（形状/序断言看载荷）
 
@@ -318,7 +318,7 @@ class WikiHttpContractTest {
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
         createPage(token, "{\"slug\":\"concept/rag\",\"title\":\"RAG\",\"pageType\":\"concept\"}");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .param("pageType", "entity")
                 .header("Authorization", "Bearer " + token)));
         assertTrue(body.contains("\"total\":1"), body);
@@ -330,7 +330,7 @@ class WikiHttpContractTest {
     @Test
     void createPageReturns201EntityInDeclarationOrder() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\","
@@ -358,14 +358,14 @@ class WikiHttpContractTest {
     void createPageRejectsInvalidPageTypeButAllowsEmpty() throws Exception {
         String token = loginOwner();
 
-        MvcResult bad = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        MvcResult bad = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"x\",\"pageType\":\"bogus\"}"));
         assertEquals(400, bad.getResponse().getStatus(), body(bad));
         assertEquals("{\"code\":1001011001,\"message\":\"Invalid page_type: bogus\",\"data\":null}", body(bad));
 
-        MvcResult empty = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        MvcResult empty = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"y\",\"pageType\":\"\",\"status\":\"\"}"));
@@ -375,7 +375,7 @@ class WikiHttpContractTest {
     @Test
     void createPageRejectsEmptyBodyWithGoEofText() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json"));
 
@@ -389,7 +389,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token)));
         assertTrue(body.contains("\"slug\":\"entity/acme\""), body);
     }
@@ -397,7 +397,7 @@ class WikiHttpContractTest {
     @Test
     void getUnknownPageReturns404WithHandlerText() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/nope")
+        MvcResult r = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/nope")
                 .header("Authorization", "Bearer " + token));
 
         assertEquals(404, r.getResponse().getStatus(), body(r));
@@ -413,7 +413,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"title\":\"Acme 2\",\"version\":99}"));
@@ -430,7 +430,7 @@ class WikiHttpContractTest {
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\","
                 + "\"summary\":\"keep me\"}");
 
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"content\":\"new body\",\"version\":1}"));
@@ -446,7 +446,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"status\":\"bogus\"}"));
@@ -460,12 +460,12 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        MvcResult del = perform(delete("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
+        MvcResult del = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token));
         assertEquals(200, del.getResponse().getStatus(), body(del));   // 204 退役 ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":null}", body(del));   // 200 + 外壳
 
-        assertEquals(404, status(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
+        assertEquals(404, status(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token)));
     }
 
@@ -478,7 +478,7 @@ class WikiHttpContractTest {
                 + "\"content\":\"v1\"}");
         editPage(token, "v2");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/entity/acme")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/entity/acme")
                 .header("Authorization", "Bearer " + token)));
         body = payload(body);   // 外壳下钻（形状断言看载荷）
         int iRev = body.indexOf("\"revisions\"");
@@ -498,7 +498,7 @@ class WikiHttpContractTest {
                 + "\"content\":\"v1\"}");
         editPage(token, "v2");
 
-        MvcResult one = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/entity/acme")
+        MvcResult one = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/entity/acme")
                 .param("version", "1")
                 .header("Authorization", "Bearer " + token));
         assertEquals(200, one.getResponse().getStatus(), body(one));
@@ -506,7 +506,7 @@ class WikiHttpContractTest {
         assertTrue(body(one).contains("\"content\":\"v1\""), body(one));
 
         for (String bad : new String[]{"0", "-1", "abc"}) {
-            MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/entity/acme")
+            MvcResult r = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/entity/acme")
                     .param("version", bad)
                     .header("Authorization", "Bearer " + token));
             assertEquals(400, r.getResponse().getStatus(), body(r));
@@ -517,7 +517,7 @@ class WikiHttpContractTest {
     @Test
     void listRevisionsUnknownPageReturns404() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/nope")
+        MvcResult r = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/revisions/nope")
                 .header("Authorization", "Bearer " + token));
         assertEquals(404, r.getResponse().getStatus(), body(r));
         assertEquals("{\"code\":1001011004,\"message\":\"Wiki page not found\",\"data\":null}", body(r));
@@ -529,7 +529,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revert")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/revert")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"entity/acme\",\"version\":1}"));
@@ -545,7 +545,7 @@ class WikiHttpContractTest {
                 + "\"content\":\"v1\"}");
         editPage(token, "v2");
 
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revert")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/revert")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"entity/acme\",\"version\":1}"));
@@ -559,7 +559,7 @@ class WikiHttpContractTest {
     @Test
     void revertWithoutRequiredFieldsReturnsGoBindingText() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/revert")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/revert")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{}"));
@@ -573,7 +573,7 @@ class WikiHttpContractTest {
     @Test
     void movePageWithoutSlugReturnsFieldBindingText() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{}"));
@@ -585,7 +585,7 @@ class WikiHttpContractTest {
     @Test
     void moveUnknownPageReturns404WithSentinelText() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"nope\"}"));
@@ -600,7 +600,7 @@ class WikiHttpContractTest {
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
         String folderId = createFolder(token, "", "AI");
 
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"entity/acme\",\"folderId\":\"" + folderId + "\"}"));
@@ -618,7 +618,7 @@ class WikiHttpContractTest {
         String folderId = createFolder(token, "", "AI");
 
         // 同名兄弟 → 409
-        MvcResult dup = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
+        MvcResult dup = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"parentId\":\"\",\"name\":\"AI\"}"));
@@ -626,7 +626,7 @@ class WikiHttpContractTest {
         assertEquals("{\"code\":1001011014,\"message\":\"wiki folder name conflict\",\"data\":null}", body(dup));
 
         // 改名
-        MvcResult renamed = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + folderId)
+        MvcResult renamed = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + folderId)
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"name\":\"人工智能\"}"));
@@ -634,12 +634,12 @@ class WikiHttpContractTest {
         assertTrue(body(renamed).contains("\"name\":\"人工智能\""), body(renamed));
 
         // 空文件夹可删（204 已退役 ⇒ 200 + 外壳）
-        MvcResult del = perform(delete("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + folderId)
+        MvcResult del = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + folderId)
                 .header("Authorization", "Bearer " + token));
         assertEquals(200, del.getResponse().getStatus(), body(del));   // 204 退役 ⇒ 200 + 外壳
 
         // 未知文件夹 → 404
-        MvcResult missing = perform(delete("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/nope")
+        MvcResult missing = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/nope")
                 .header("Authorization", "Bearer " + token));
         assertEquals(404, missing.getResponse().getStatus(), body(missing));
         assertEquals("{\"code\":1001011012,\"message\":\"wiki folder not found\",\"data\":null}", body(missing));
@@ -652,7 +652,7 @@ class WikiHttpContractTest {
         String parent = createFolder(token, "", "AI");
         createFolder(token, parent, "子目录");
 
-        MvcResult r = perform(delete("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + parent)
+        MvcResult r = perform(delete("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders/" + parent)
                 .header("Authorization", "Bearer " + token));
         assertEquals(409, r.getResponse().getStatus(), body(r));
         assertEquals("{\"code\":1001011015,\"message\":\"wiki folder is not empty\",\"data\":null}", body(r));
@@ -670,7 +670,7 @@ class WikiHttpContractTest {
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
         movePage(token, "entity/acme", child);
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
                 .header("Authorization", "Bearer " + token)));
         body = payload(body);   // 外壳下钻（形状/序断言看载荷）
         assertTrue(body.startsWith("{\"parentId\":\"\",\"folders\":["), body);
@@ -680,7 +680,7 @@ class WikiHttpContractTest {
         assertTrue(body.contains("\"hasChildren\":true"), body);
         assertFalse(body.contains("LLM"), "根层级只列直接子节点：" + body);
 
-        String children = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
+        String children = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
                 .param("parentId", parent)
                 .header("Authorization", "Bearer " + token)));
         children = payload(children);   // 外壳下钻（形状/序断言看载荷）
@@ -696,7 +696,7 @@ class WikiHttpContractTest {
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\","
                 + "\"summary\":\"s\"}");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/index")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/index")
                 .header("Authorization", "Bearer " + token)));
         body = payload(body);   // 外壳下钻（形状/序断言看载荷）
         int iIntro = body.indexOf("\"intro\"");
@@ -720,7 +720,7 @@ class WikiHttpContractTest {
     })
     void graphRejectsBadParams(String name, String query, String expected) throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/graph?" + query)
+        MvcResult r = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/graph?" + query)
                 .header("Authorization", "Bearer " + token));
         assertEquals(400, r.getResponse().getStatus(), body(r));
         assertEquals(expected, body(r));
@@ -732,7 +732,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI
                 + "/wiki/graph?mode=ego&center=entity/acme&depth=99&limit=99999")
                 .header("Authorization", "Bearer " + token)));
 
@@ -748,7 +748,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/graph")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/graph")
                 .header("Authorization", "Bearer " + token)));
         body = payload(body);   // 外壳下钻（形状/序断言看载荷）
         assertTrue(body.startsWith("{\"nodes\":["), body);
@@ -763,7 +763,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        String body = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/stats")
+        String body = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/stats")
                 .header("Authorization", "Bearer " + token)));
         body = payload(body);   // 外壳下钻（形状/序断言看载荷）
         assertTrue(body.startsWith("{\"totalPages\":1"), body);
@@ -782,12 +782,12 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        MvcResult missing = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/search")
+        MvcResult missing = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/search")
                 .header("Authorization", "Bearer " + token));
         assertEquals(400, missing.getResponse().getStatus(), body(missing));
         assertEquals("{\"code\":1001011024,\"message\":\"Search query 'q' is required\",\"data\":null}", body(missing));
 
-        MvcResult hit = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/search?q=Acme")
+        MvcResult hit = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/search?q=Acme")
                 .header("Authorization", "Bearer " + token));
         assertEquals(200, hit.getResponse().getStatus(), body(hit));
         assertTrue(payload(body(hit)).startsWith("{\"pages\":["),
@@ -797,7 +797,7 @@ class WikiHttpContractTest {
     @Test
     void rebuildLinksReturnsMessageOnly() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/rebuild-links")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/rebuild-links")
                 .header("Authorization", "Bearer " + token));
         assertEquals(200, r.getResponse().getStatus(), body(r));
         assertEquals("{\"code\":0,\"message\":\"ok\",\"data\":{\"message\":\"Links rebuilt successfully\"}}", body(r));
@@ -808,7 +808,7 @@ class WikiHttpContractTest {
         String token = loginOwner();
         createPage(token, "{\"slug\":\"entity/acme\",\"title\":\"Acme\",\"pageType\":\"entity\"}");
 
-        String report = body(perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/lint")
+        String report = body(perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/lint")
                 .header("Authorization", "Bearer " + token)));
         report = payload(report);   // 外壳下钻（形状/序断言看载荷）
         int iKb = report.indexOf("\"knowledgeBaseId\"");
@@ -819,7 +819,7 @@ class WikiHttpContractTest {
         assertTrue(iKb == 1 && iKb < iIssues && iIssues < iScore && iScore < iStats && iStats < iSummary,
                 "字段序必须是 knowledgeBaseId,issues,healthScore,stats,summary：" + report);
 
-        String fix = body(perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/auto-fix")
+        String fix = body(perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/auto-fix")
                 .header("Authorization", "Bearer " + token)));
         fix = payload(fix);   // 外壳下钻（形状/序断言看载荷）
         // 响应键按字母序：fixed < message
@@ -831,7 +831,7 @@ class WikiHttpContractTest {
     @Test
     void listIssuesReturnsBareArray() throws Exception {
         String token = loginOwner();
-        MvcResult r = perform(get("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/issues")
+        MvcResult r = perform(get("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues")
                 .header("Authorization", "Bearer " + token));
         assertEquals(200, r.getResponse().getStatus(), body(r));
         assertTrue(payload(body(r)).startsWith("["), body(r));   // 外壳下钻
@@ -841,7 +841,7 @@ class WikiHttpContractTest {
     void updateIssueStatusValidatesBodyAndReturnsMessage() throws Exception {
         String token = loginOwner();
 
-        MvcResult bad = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
+        MvcResult bad = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"status\":\"nope\"}"));
@@ -849,14 +849,14 @@ class WikiHttpContractTest {
         assertEquals("{\"code\":1001011019,\"message\":\"Invalid status. Must be pending, ignored, or resolved\",\"data\":null}", body(bad));
 
         // 缺 required 字段时的 400 文案：字段级校验错误，不带类型名前缀
-        MvcResult missing = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
+        MvcResult missing = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{}"));
         assertEquals(400, missing.getResponse().getStatus(), body(missing));
         assertEquals("{\"code\":1001011016,\"message\":\"Invalid request body: field 'status' is required\",\"data\":null}", body(missing));
 
-        MvcResult ok = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
+        MvcResult ok = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/issues/i-1/status")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"status\":\"ignored\"}"));
@@ -888,7 +888,7 @@ class WikiHttpContractTest {
     }
 
     private String createPage(String token, String json) throws Exception {
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content(json));
@@ -897,7 +897,7 @@ class WikiHttpContractTest {
     }
 
     private String createFolder(String token, String parentId, String name) throws Exception {
-        MvcResult r = perform(post("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
+        MvcResult r = perform(post("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/folders")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"parentId\":\"" + parentId + "\",\"name\":\"" + name + "\"}"));
@@ -906,7 +906,7 @@ class WikiHttpContractTest {
     }
 
     private void movePage(String token, String slug, String folderId) throws Exception {
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/move-page")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"slug\":\"" + slug + "\",\"folderId\":\"" + folderId + "\"}"));
@@ -915,7 +915,7 @@ class WikiHttpContractTest {
 
     /** 改一次正文，让页面进入 version 2（并为 version 1 落一份快照）。 */
     private void editPage(String token, String content) throws Exception {
-        MvcResult r = perform(put("/api/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
+        MvcResult r = perform(put("/api/admin/v1/knowledgebase/" + KB_WIKI + "/wiki/pages/entity/acme")
                 .header("Authorization", "Bearer " + token)
                 .contentType("application/json")
                 .content("{\"content\":\"" + content + "\"}"));

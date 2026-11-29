@@ -325,7 +325,7 @@ class ConnectorFrameworkTest {
 
     /**
      * 契约往返体检（§7.5 第 3 条）：{@code ConnectorMetadata} 是
-     * {@code GET /api/v1/datasource/types} 的响应体，必须能被按契约读回。
+     * {@code GET /api/admin/v1/datasource/types} 的响应体，必须能被按契约读回。
      * 用严格映射器往返，任何"多吐一个键"（漏 {@code @JsonIgnore}）都会被抓到。
      *
      * <p>本模块刻意把这条断言放在自己的测试里，而不是写进共享的
