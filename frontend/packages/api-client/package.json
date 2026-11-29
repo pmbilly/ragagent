@@ -1,0 +1,11 @@
+{
+  "name": "@ragagent/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "REST 契约类型（由 openapi-typescript 从后端入库快照生成）；运行时请求与信封解包仍归 @ragagent/request",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "types": "./index.ts"
+}
