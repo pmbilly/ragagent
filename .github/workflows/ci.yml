@@ -221,6 +221,9 @@ jobs:
         env:
           RAGAGENT_PG_IT: "true"
         run: mvn -B -Pit -pl backend/app verify
+      - name: PG 报告硬门槛（存在/实际执行/零失败/零跳过）
+        if: always()
+        run: python3 scripts/verify-pg-tenant-isolation-reports.py backend/app/target/failsafe-reports
       - name: failsafe 汇总（ok/failed/skipped）
         if: always()
         run: |
