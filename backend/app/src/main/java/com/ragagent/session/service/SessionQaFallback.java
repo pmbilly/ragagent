@@ -35,7 +35,8 @@ import org.slf4j.LoggerFactory;
 /**
  * 知识问答降级协作者:固定文案兜底与模型兜底的消息准备与响应。
  *
- * <p>持有 {@link SessionKnowledgeQaService} 回引以访问其依赖与共享 helpers;本类不得独立实例化。</p>
+ * <p>依赖两个窄端口（知识目录 + 模型工厂）与 {@code QaScopeSupport} 纯 helper；
+ * 不持有宿主 {@code SessionKnowledgeQaService}（架构规则防宿主回引）。</p>
  */
 final class SessionQaFallback {
 
@@ -222,7 +223,7 @@ final class SessionQaFallback {
                 if (k.getDescription() != null && !k.getDescription().isEmpty()) {
                     String desc = k.getDescription();
                     if (desc.codePointCount(0, desc.length()) > 100) {
-                        desc = SessionKnowledgeQaService.substringByCodePoints(desc, 100) + "...";
+                        desc = QaScopeSupport.substringByCodePoints(desc, 100) + "...";
                     }
                     b.append(": ").append(desc);
                 }

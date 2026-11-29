@@ -18,7 +18,9 @@ import org.junit.jupiter.api.Test;
 class SessionQaResolutionOverridesTest {
 
     private SessionQaResolution newResolution() {
-        return new SessionQaResolution(mock(SessionKnowledgeQaService.class));
+        // WP5 后解析协作者只依赖端口，不再接收整个宿主
+        return new SessionQaResolution(mock(com.ragagent.llm.api.ModelCatalogPort.class),
+                mock(com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort.class));
     }
 
     @Test

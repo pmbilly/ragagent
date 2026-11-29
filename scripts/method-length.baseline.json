@@ -567,18 +567,6 @@
       "lines": 157,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
-    "backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java#knowledgeQA": {
-      "lines": 137,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java#knowledgeQAByEvent": {
-      "lines": 96,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java#searchKnowledge": {
-      "lines": 112,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/app/src/main/java/com/ragagent/session/service/SteerRunCoordinator.java#claimNextSteerFollowUp": {
       "lines": 114,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"

@@ -6,7 +6,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.agentengine.api.PromptSource;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
+import com.ragagent.llm.api.ModelCatalogPort;
 import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.rag.ChatManage;
@@ -17,7 +19,8 @@ import java.util.List;
  * 知识库/模型/租户解析协作者:mention 与 tag 范围收敛到 agent 授权面、chat 模型选择、
  * 检索租户判定、搜索目标视图构建与自定义 agent 提示词解析。
  *
- * <p>持有 {@link SessionKnowledgeQaService} 回引以访问其依赖与共享 helpers;本类不得独立实例化。</p>
+ * <p>只持有已装配的簇协作者（簇内依赖窄端口），不持有宿主
+ * {@code SessionKnowledgeQaService}（架构规则防宿主回引）；可独立实例化做窄装配测试。</p>
  */
 final class SessionQaResolution {
 
@@ -109,13 +112,13 @@ final class SessionQaResolution {
     /** mention 解析结果(agent 授权面收敛后)。 */
     public record MentionScope(List<String> kbIds, List<String> knowledgeIds) {}
 
-    SessionQaResolution(SessionKnowledgeQaService service) {
-            this.modelSelection = new QaModelSelection(service);
-        this.kbScope = new QaKbScope(service);
-        this.mentionTagScope = new QaMentionTagScope(service, this.kbScope);
+    SessionQaResolution(ModelCatalogPort modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
+        this.modelSelection = new QaModelSelection(modelCatalog, knowledgeCatalog);
+        this.kbScope = new QaKbScope(knowledgeCatalog);
+        this.mentionTagScope = new QaMentionTagScope(knowledgeCatalog, this.kbScope);
         this.chatOverrides = new QaChatManageOverrides();
-        this.searchTargets = new QaSearchTargets(service, this.kbScope);
-}
+        this.searchTargets = new QaSearchTargets(knowledgeCatalog, this.kbScope);
+    }
 
     /** {@link #resolveCustomAgentPrompts} 的返回：system / context 两段提示词。 */
     record Prompts(String system, String context) {}

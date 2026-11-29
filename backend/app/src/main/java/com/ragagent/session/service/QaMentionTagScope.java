@@ -5,6 +5,7 @@ package com.ragagent.session.service;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
+import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -15,19 +16,21 @@ import java.util.Set;
  * {@code SessionQaResolution} 的**mention/tag 收敛簇**：把请求里 @ 提及的知识库/知识范围与
  * tag 范围收敛到 agent 允许的范围内（不满足即裁剪/丢弃）。
  *
- * <p>公共类型 {@code SessionQaResolution.MentionScope} 留在门面（类型不能委托），簇内按类名引用；
- * 已迁协作者（`modelSelection`/`kbScope`）按字段转发；门面对每个搬走成员留一行薄委托。</p>
+ * <p>依赖只有知识目录端口与 {@link QaKbScope} 协作者；不持有宿主
+ * {@code SessionKnowledgeQaService}（架构规则防宿主回引）。公共类型
+ * {@code SessionQaResolution.MentionScope} 留在门面（类型不能委托），簇内按类名引用；
+ * 门面对每个搬走成员留一行薄委托。</p>
  */
 final class QaMentionTagScope {
 
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(QaMentionTagScope.class);
 
-    private final SessionKnowledgeQaService service;
+    private final KnowledgeCatalogPort knowledgeCatalog;
     private final QaKbScope kbScope;
 
-    QaMentionTagScope(SessionKnowledgeQaService service, QaKbScope kbScope) {
-        this.service = service;
+    QaMentionTagScope(KnowledgeCatalogPort knowledgeCatalog, QaKbScope kbScope) {
+        this.knowledgeCatalog = knowledgeCatalog;
         this.kbScope = kbScope;
     }
 
@@ -87,7 +90,7 @@ final class QaMentionTagScope {
         if (knowledgeIds != null && !knowledgeIds.isEmpty()) {
             List<KnowledgeRowView> rows;
             try {
-                rows = service.knowledgeCatalog.getKnowledgeBatch(agent.tenantId(), knowledgeIds);
+                rows = knowledgeCatalog.getKnowledgeBatch(agent.tenantId(), knowledgeIds);
             } catch (RuntimeException e) {
                 log.warn("Failed to validate knowledge IDs against agent scope, blocking all", e);
                 rows = null;

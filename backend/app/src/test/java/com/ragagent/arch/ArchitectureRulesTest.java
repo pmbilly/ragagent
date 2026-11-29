@@ -1200,6 +1200,98 @@ class ArchitectureRulesTest {
                 .isEmpty();
     }
 
+    // ── A22 QA 解析协作者不得回引宿主门面（WP5 防回退） ──────────────────────
+
+    /**
+     * A22（零容忍）：session.service 的 QA 解析/降级协作者不得耦合宿主
+     * {@code SessionKnowledgeQaService}——不持有其字段/构造器/方法参数，不调用其方法
+     * （含静态回引），不构造宿主。第一批拆出的协作者曾整体持有宿主（4 个 {@code service}
+     * 字段 + {@code new SessionQaResolution(this)} + {@code QaChatManageOverrides} 的静态回引），
+     * 2026-11-29 第二批已改为窄端口装配；本规则防回潮。
+     *
+     * <p>目标清单是<b>显式列表</b>而非模式匹配：类改名或消失时存在性断言先红，
+     * 不允许空扫变绿。宿主上的公开数据形状（{@code SearchTargetView}/
+     * {@code KnowledgeResolution}/{@code MentionScope}/{@code Prompts}）按拍板暂留门面——
+     * 协作者仅引用类型不算耦合（本规则只查字段持有、参数与调用/构造）。</p>
+     */
+    private static final Set<String> QA_RESOLUTION_COLLABORATORS = Set.of(
+            "SessionQaResolution", "SessionQaFallback", "QaModelSelection", "QaKbScope",
+            "QaMentionTagScope", "QaSearchTargets", "QaChatManageOverrides", "QaWebSearchParams",
+            "QaScopeSupport", "QaExecutionPlan", "QaExecutionPlanAssembler", "QaPipelineRunner",
+            "QaKnowledgeSearchExecutor");
+
+    private static final String QA_FACADE_PACKAGE = "com.ragagent.session.service";
+
+    @Test
+    @DisplayName("A22：QA 解析协作者不得持有/静态回引宿主 SessionKnowledgeQaService（零容忍）")
+    void qaResolutionCollaboratorsDoNotCoupleToHostFacade() {
+        JavaClass host = null;
+        for (JavaClass clazz : MAIN) {
+            if (clazz.isTopLevelClass()
+                    && QA_FACADE_PACKAGE.equals(clazz.getPackageName())
+                    && "SessionKnowledgeQaService".equals(clazz.getSimpleName())) {
+                host = clazz;
+                break;
+            }
+        }
+        assertThat(host).as("宿主门面 SessionKnowledgeQaService 必须存在").isNotNull();
+
+        Set<String> missing = new TreeSet<>(QA_RESOLUTION_COLLABORATORS);
+        for (JavaClass clazz : MAIN) {
+            if (clazz.isTopLevelClass()
+                    && QA_FACADE_PACKAGE.equals(clazz.getPackageName())
+                    && QA_RESOLUTION_COLLABORATORS.contains(clazz.getSimpleName())) {
+                missing.remove(clazz.getSimpleName());
+            }
+        }
+        assertThat(missing).as("A22 目标协作者类必须存在（改名/删除先改本清单）").isEmpty();
+
+        Set<String> violations = new TreeSet<>();
+        for (JavaClass clazz : MAIN) {
+            if (!clazz.isTopLevelClass()
+                    || !QA_FACADE_PACKAGE.equals(clazz.getPackageName())
+                    || !QA_RESOLUTION_COLLABORATORS.contains(clazz.getSimpleName())) {
+                continue;
+            }
+            for (var field : clazz.getFields()) {
+                if (isHost(host, field.getRawType())) {
+                    violations.add(clazz.getName() + " 字段 " + field.getName());
+                }
+            }
+            for (var constructor : clazz.getConstructors()) {
+                for (var parameter : constructor.getParameters()) {
+                    if (isHost(host, parameter.getRawType())) {
+                        violations.add(clazz.getName() + " 构造器参数");
+                    }
+                }
+            }
+            for (var method : clazz.getMethods()) {
+                for (var parameter : method.getParameters()) {
+                    if (isHost(host, parameter.getRawType())) {
+                        violations.add(clazz.getName() + " 方法参数 " + method.getName());
+                    }
+                }
+            }
+            for (var call : clazz.getMethodCallsFromSelf()) {
+                if (isHost(host, call.getTarget().getOwner())) {
+                    violations.add(clazz.getName() + " 调用 " + call.getTarget().getFullName());
+                }
+            }
+            for (var call : clazz.getConstructorCallsFromSelf()) {
+                if (isHost(host, call.getTarget().getOwner())) {
+                    violations.add(clazz.getName() + " 构造宿主");
+                }
+            }
+        }
+        assertThat(violations)
+                .as("A22 QA 协作者耦合宿主：改窄端口/协作者参数（SessionQaResolution 不再接收宿主）")
+                .isEmpty();
+    }
+
+    private static boolean isHost(JavaClass host, JavaClass type) {
+        return host != null && type.getName().equals(host.getName());
+    }
+
     // ── 运行面不得依赖工具实现面 ────────────────────────────────────────
 
     /**

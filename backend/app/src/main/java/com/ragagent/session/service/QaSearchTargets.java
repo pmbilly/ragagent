@@ -1,5 +1,6 @@
 package com.ragagent.session.service;
 
+import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import java.util.ArrayList;
@@ -14,36 +15,37 @@ import java.util.Set;
  * （system_prompt / context / 采样与检索参数 / 各能力开关）覆盖到 {@code ChatManage} 上，
  * 以及从 agentRow + 配置读出提示词（{@code resolveCustomAgentPrompts}）。
  *
- * <p>公共嵌套类型 {@code SessionQaResolution.Prompts} 留门面（类型不能委托）；已迁协作者按字段转发；
- * 门面对每个搬走成员留一行薄委托。</p>
+ * <p>依赖只有知识目录端口、{@link QaKbScope} 协作者与 {@code QaScopeSupport} 纯 helper；
+ * 不持有宿主 {@code SessionKnowledgeQaService}（架构规则防宿主回引）。公共嵌套类型
+ * {@code SessionKnowledgeQaService.SearchTargetView} 按本批拍板留门面（数据形状不迁移）。</p>
  */
 final class QaSearchTargets {
 
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(QaSearchTargets.class);
 
-    private final SessionKnowledgeQaService service;
+    private final KnowledgeCatalogPort knowledgeCatalog;
     private final QaKbScope kbScope;
 
-    QaSearchTargets(SessionKnowledgeQaService service, QaKbScope kbScope) {
-        this.service = service;
+    QaSearchTargets(KnowledgeCatalogPort knowledgeCatalog, QaKbScope kbScope) {
+        this.knowledgeCatalog = knowledgeCatalog;
         this.kbScope = kbScope;
     }
 
     public List<SessionKnowledgeQaService.SearchTargetView> buildSearchTargets(long tenantId, List<String> knowledgeBaseIds,
             List<String> knowledgeIds, List<QaRequestAssembler.TagScope> tagScopes) {
         List<SessionKnowledgeQaService.SearchTargetView> targets = new ArrayList<>();
-        Map<String, List<String>> tagIdsByKb = SessionKnowledgeQaService.mergeTagScopesByKb(tagScopes);
+        Map<String, List<String>> tagIdsByKb = QaScopeSupport.mergeTagScopesByKb(tagScopes);
         Map<String, Long> kbTenantMap = new LinkedHashMap<>();
         Set<String> fullKbSet = new LinkedHashSet<>();
         List<String> kbIdsToFetch = new ArrayList<>(knowledgeBaseIds);
         kbIdsToFetch.addAll(tagIdsByKb.keySet());
-        kbIdsToFetch = SessionKnowledgeQaService.uniqueNonEmptyStrings(kbIdsToFetch);
+        kbIdsToFetch = QaScopeSupport.uniqueNonEmptyStrings(kbIdsToFetch);
         Map<String, KnowledgeBaseRowView> kbById = new LinkedHashMap<>();
         if (!kbIdsToFetch.isEmpty()) {
             List<KnowledgeBaseRowView> kbs = new ArrayList<>();
             for (String id : kbIdsToFetch) {
-                KnowledgeBaseRowView kb = service.knowledgeCatalog.getAllTenantById(id);
+                KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(id);
                 if (kb != null) {
                     kbs.add(kb);
                 }
@@ -97,7 +99,7 @@ final class QaSearchTargets {
         if (!knowledgeIds.isEmpty()) {
             List<KnowledgeRowView> knowledgeList;
             try {
-                knowledgeList = service.knowledgeCatalog.getKnowledgeBatchWithSharedAccess(tenantId, knowledgeIds);
+                knowledgeList = knowledgeCatalog.getKnowledgeBatchWithSharedAccess(tenantId, knowledgeIds);
             } catch (RuntimeException e) {
                 log.warn("Failed to get knowledge batch for search targets", e);
                 return targets; // Return what we have, don't fail
@@ -143,7 +145,7 @@ final class QaSearchTargets {
                 continue;
             }
             KnowledgeBaseRowView kb = kbById.get(kbId);
-            List<String> explicitKnowledgeIds = SessionKnowledgeQaService.uniqueNonEmptyStrings(
+            List<String> explicitKnowledgeIds = QaScopeSupport.uniqueNonEmptyStrings(
                     kbToKnowledgeIds.getOrDefault(kbId, new ArrayList<>()));
             boolean useDocumentTagResolution = kb == null || !"faq".equals(kb.getType());
             if (kb == null) {
@@ -151,12 +153,12 @@ final class QaSearchTargets {
             }
             if (useDocumentTagResolution) {
                 List<String> tagKnowledgeIds;
-                tagKnowledgeIds = service.knowledgeCatalog
+                tagKnowledgeIds = knowledgeCatalog
                         .listKnowledgeIdsByTagIds(kbTenant, kbId, tagIds);
                 if (!explicitKnowledgeIds.isEmpty()) {
-                    tagKnowledgeIds = SessionKnowledgeQaService.intersectStrings(tagKnowledgeIds, explicitKnowledgeIds);
+                    tagKnowledgeIds = QaScopeSupport.intersectStrings(tagKnowledgeIds, explicitKnowledgeIds);
                 }
-                tagKnowledgeIds = SessionKnowledgeQaService.uniqueNonEmptyStrings(tagKnowledgeIds);
+                tagKnowledgeIds = QaScopeSupport.uniqueNonEmptyStrings(tagKnowledgeIds);
                 if (tagKnowledgeIds.isEmpty()) {
                     continue;
                 }

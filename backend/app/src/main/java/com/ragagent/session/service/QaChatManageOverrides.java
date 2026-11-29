@@ -13,8 +13,9 @@ import java.util.Map;
  * （system_prompt / context / 采样与检索参数 / 各能力开关）覆盖到 {@code ChatManage} 上，
  * 以及从 agentRow + 配置读出提示词（{@code resolveCustomAgentPrompts}）。
  *
- * <p>公共嵌套类型 {@code SessionQaResolution.Prompts} 留门面（类型不能委托）；已迁协作者按字段转发；
- * 门面对每个搬走成员留一行薄委托。</p>
+ * <p>无状态协作者：不持有宿主 {@code SessionKnowledgeQaService}，判别/模板读取走
+ * {@code SessionQaResolution} 静态面（架构规则防静态宿主回引）。公共嵌套类型
+ * {@code SessionQaResolution.Prompts} 留门面（类型不能委托）。</p>
  */
 final class QaChatManageOverrides {
 
@@ -126,7 +127,7 @@ final class QaChatManageOverrides {
         }
         String system = c.path("systemPrompt").asText("");
         String context = c.path("contextTemplate").asText("");
-        boolean agentMode = SessionKnowledgeQaService.isAgentMode(c);
+        boolean agentMode = SessionQaResolution.isAgentMode(c);
         String systemId = c.path("systemPromptId").asText("");
         if (system.isEmpty() && !systemId.isEmpty()) {
             String content = SessionQaResolution.templateContentByIdAndFile(systemId,

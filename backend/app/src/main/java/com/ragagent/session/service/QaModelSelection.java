@@ -1,7 +1,9 @@
 package com.ragagent.session.service;
 
+import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
+import com.ragagent.llm.api.ModelCatalogPort;
 import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.session.domain.conversation.Session;
 import java.util.ArrayList;
@@ -13,7 +15,8 @@ import java.util.Set;
  * {@code SessionQaResolution} 的**模型选择簇**：按请求/知识库/会话推导 chat 模型 id
  * （findModel/selectChatModelId 内部实现）与 KB 查找（findKb/findKnowledgeBase）。
  *
- * <p>依赖只有 {@code SessionKnowledgeQaService service}（与宿主同款风格）；门面对**每个搬走的成员**留一行
+ * <p>依赖只有两个窄端口（模型目录 + 知识目录）与 {@code QaScopeSupport} 纯 helper；
+ * 不持有宿主 {@code SessionKnowledgeQaService}（架构规则防宿主回引）。门面对**每个搬走的成员**留一行
  * 薄委托，宿主与同族剩余成员的调用点零改动。</p>
  */
 final class QaModelSelection {
@@ -21,10 +24,12 @@ final class QaModelSelection {
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(QaModelSelection.class);
 
-    private final SessionKnowledgeQaService service;
+    private final ModelCatalogPort modelCatalog;
+    private final KnowledgeCatalogPort knowledgeCatalog;
 
-    QaModelSelection(SessionKnowledgeQaService service) {
-        this.service = service;
+    QaModelSelection(ModelCatalogPort modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
+        this.modelCatalog = modelCatalog;
+        this.knowledgeCatalog = knowledgeCatalog;
     }
 
     public String resolveChatModelId(QaRequestAssembler.QaRequest req, List<String> knowledgeBaseIds,
@@ -62,7 +67,7 @@ final class QaModelSelection {
     }
     ModelRowView findModel(String id) {
         try {
-            return service.modelCatalog.findModel(id);
+            return modelCatalog.findModel(id);
         } catch (RuntimeException e) {
             return null;
         }
@@ -70,9 +75,9 @@ final class QaModelSelection {
     String selectChatModelId(Session session, List<String> knowledgeBaseIds, List<String> knowledgeIds) {
         List<String> kbIds = new ArrayList<>(knowledgeBaseIds);
         if (kbIds.isEmpty() && !knowledgeIds.isEmpty()) {
-            long tenantId = SessionKnowledgeQaService.requireTenantId();
+            long tenantId = QaScopeSupport.requireTenantId();
             try {
-                List<KnowledgeRowView> knowledgeList = service.knowledgeCatalog.getKnowledgeBatchWithSharedAccess(
+                List<KnowledgeRowView> knowledgeList = knowledgeCatalog.getKnowledgeBatchWithSharedAccess(
                         tenantId, knowledgeIds);
                 Set<String> kbIdSet = new LinkedHashSet<>();
                 for (KnowledgeRowView k : knowledgeList) {
@@ -107,7 +112,7 @@ final class QaModelSelection {
                 return kb.getSummaryModelId();
             }
         }
-        List<ModelRowView> models = service.modelCatalog.listModels();
+        List<ModelRowView> models = modelCatalog.listModels();
         for (ModelRowView model : models) {
             if (model != null && "KnowledgeQA".equals(model.type())) {
                 log.info("Using first available KnowledgeQA model: {}", model.id());
@@ -121,7 +126,7 @@ final class QaModelSelection {
     }
     KnowledgeBaseRowView findKb(String kbId) {
         try {
-            return service.knowledgeCatalog.getAllTenantById(kbId);
+            return knowledgeCatalog.getAllTenantById(kbId);
         } catch (RuntimeException e) {
             return null;
         }

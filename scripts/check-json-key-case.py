@@ -328,7 +328,11 @@ BASELINE: dict[str, set[str]] = {
     # span 观测面（followUpSpan.finish 的 metadata）
     'session/service/suggestion/MessageSuggestionService.java': {'question_count'},
     # span 观测面（同本文件既有条目）
-    'session/service/SessionKnowledgeQaService.java': {'error_type', 'event_type', 'knowledge_base_ids', 'search_targets', 'total_stages'},
+    # 2026-11-29 第二批：三入口拆分搬迁——观测/日志 snake 键随实现移入新协作者
+    # （qa.setup span 输出与 PipelineLog 字段，语义冻结不可改 camel，WP4 表征钉住）。
+    'session/service/QaExecutionPlanAssembler.java': {'knowledge_base_ids', 'search_targets'},
+    'session/service/QaKnowledgeSearchExecutor.java': {'event_type'},
+    'session/service/QaPipelineRunner.java': {'error_type', 'event_type', 'total_stages'},
     # 队列任务 span 载荷（观测面；同名键在别处是 DB 列名，此处不是）
     'wiki/repository/ingest/WikiIngestTaskRunner.java': {'knowledge_base_id'},
     'wiki/service/page/NewSlugFromCitation.java': {'source_chunks'},

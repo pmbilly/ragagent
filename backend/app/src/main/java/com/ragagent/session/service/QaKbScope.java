@@ -5,6 +5,7 @@ import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -15,8 +16,8 @@ import java.util.Set;
  * {@code SessionQaResolution} 的**KB 范围簇**：从 agent 配置推导可用知识库集合、
  * KB 与 agent 约束的匹配判定、检索租户推导与调用方读权限判定。
  *
- * <p>依赖两个：{@code SessionKnowledgeQaService service}（宿主）与 {@link QaModelSelection}
- * （依赖只有宿主 service）。门面对每个搬走成员留一行
+ * <p>依赖只有知识目录端口与 {@code QaScopeSupport} 纯 helper；不持有宿主
+ * {@code SessionKnowledgeQaService}（架构规则防宿主回引）。门面对每个搬走成员留一行
  * 薄委托，宿主与同族调用点零改动。</p>
  */
 final class QaKbScope {
@@ -24,9 +25,9 @@ final class QaKbScope {
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(QaKbScope.class);
 
-    private final SessionKnowledgeQaService service;
-    QaKbScope(SessionKnowledgeQaService service) {
-        this.service = service;
+    private final KnowledgeCatalogPort knowledgeCatalog;
+    QaKbScope(KnowledgeCatalogPort knowledgeCatalog) {
+        this.knowledgeCatalog = knowledgeCatalog;
     }
 
     public List<String> resolveKnowledgeBasesFromAgent(
@@ -39,7 +40,7 @@ final class QaKbScope {
             case "all" -> {
                 // 能力过滤（DeriveKBFilterForAgent）：取 tool 能力面判定，非 wiki/rerank 工具
                 // 只要求 vector/keyword。
-                List<KnowledgeBaseRowView> allKbs = service.knowledgeCatalog.listKnowledgeBases(null);
+                List<KnowledgeBaseRowView> allKbs = knowledgeCatalog.listKnowledgeBases(null);
                 List<String> kbIds = new ArrayList<>();
                 Set<String> kbIdSet = new LinkedHashSet<>();
                 int ownSkipped = 0;
@@ -58,7 +59,7 @@ final class QaKbScope {
                 return kbIds;
             }
             case "selected" -> {
-                List<String> configured = SessionKnowledgeQaService.stringListOf(agentCfg.get("knowledgeBases"));
+                List<String> configured = QaScopeSupport.stringListOf(agentCfg.get("knowledgeBases"));
                 log.info("KBSelectionMode=selected: using {} configured knowledge bases", configured.size());
                 return configured;
             }
@@ -67,7 +68,7 @@ final class QaKbScope {
                 return new ArrayList<>();
             }
             default -> {
-                List<String> configured = SessionKnowledgeQaService.stringListOf(agentCfg.get("knowledgeBases"));
+                List<String> configured = QaScopeSupport.stringListOf(agentCfg.get("knowledgeBases"));
                 if (!configured.isEmpty()) {
                     log.info("KBSelectionMode not set: using {} configured knowledge bases", configured.size());
                 }
@@ -104,6 +105,6 @@ final class QaKbScope {
             return false;
         }
         // ② 租户判定（空间分享裁撤：跨租户共享授权链不再使用，仅本租户可读）。
-        return SessionKnowledgeQaService.kbReadableByCaller(retrievalTenantId, ownerTenantId, () -> false);
+        return QaScopeSupport.kbReadableByCaller(retrievalTenantId, ownerTenantId, () -> false);
     }
 }
