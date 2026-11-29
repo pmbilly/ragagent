@@ -74,7 +74,7 @@ public class FaqController {
 
     // ── 读 ──
 
-    @GetMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries")
+    @GetMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries")
     public ResponseEntity<PageResult<FaqEntryRespVo>> listEntries(
             @PathVariable("id") String id,
             @RequestParam(value = "page", required = false) String page,
@@ -119,7 +119,7 @@ public class FaqController {
     }
 
     /** 导出：CSV（默认，含 BOM）或 JSON（?format=json）。 */
-    @GetMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries/export")
+    @GetMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/export")
     public ResponseEntity<byte[]> exportEntries(
             @PathVariable("id") String id,
             @RequestParam(value = "format", required = false) String format) {
@@ -132,7 +132,7 @@ public class FaqController {
         return FaqExportAssembler.csv(faqEntryQuery.exportCsv(kbId));
     }
 
-    @GetMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries/{entryId}")
+    @GetMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/{entryId}")
     public ResponseEntity<FaqEntryRespVo> getEntry(
             @PathVariable("id") String id, @PathVariable("entryId") String entryId) {
         String kbId = LogSanitizer.sanitize(id);
@@ -142,7 +142,7 @@ public class FaqController {
     }
 
     /** 导入进度轮询面（前端 3 秒轮询依赖 404 语义与 data 内 camelCase 字段形状）。 */
-    @GetMapping("/api/admin/v1/knowledge-bases/{id}/faq-imports/{taskId}")
+    @GetMapping("/api/admin/v1/faq/import/progress/{taskId}")
     public ResponseEntity<FaqImportProgressRespVo> getImportProgress(
             @PathVariable("taskId") String taskId) {
         String task = LogSanitizer.sanitize(taskId);
@@ -152,7 +152,7 @@ public class FaqController {
 
     // ── 写 ──
 
-    @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries")
+    @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries")
     public ResponseEntity<TaskIdRespVo> upsertEntries(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody FaqBatchUpsertPayload req) {
@@ -162,7 +162,17 @@ public class FaqController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(new TaskIdRespVo(taskId));
     }
 
-    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries/{entryId}")
+    @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq/entry")
+    public ResponseEntity<FaqEntryRespVo> createEntry(
+            @PathVariable("id") String id,
+            @Valid @NonNullBody @RequestBody FaqEntryPayload req) {
+        String kbId = LogSanitizer.sanitize(id);
+        requireKbWrite(kbId);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(FaqEntryAssembler.toVo(faqEntryCommand.createEntry(kbId, req)));
+    }
+
+    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/{entryId}")
     public ResponseEntity<FaqEntryRespVo> updateEntry(
             @PathVariable("id") String id,
             @PathVariable("entryId") String entryId,
@@ -174,7 +184,7 @@ public class FaqController {
                 FaqEntryAssembler.toVo(faqEntryCommand.updateEntry(kbId, entrySeqId, req)));
     }
 
-    @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries/{entryId}/similar-questions")
+    @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/{entryId}/similar-questions")
     public ResponseEntity<FaqEntryRespVo> addSimilarQuestions(
             @PathVariable("id") String id,
             @PathVariable("entryId") String entryId,
@@ -186,7 +196,7 @@ public class FaqController {
                 faqEntryCommand.addSimilarQuestions(kbId, entrySeqId, req.similarQuestions())));
     }
 
-    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries/fields")
+    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/fields")
     public ApiResponse<Void> updateEntryFieldsBatch(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody FaqEntryFieldsBatchUpdate req) {
@@ -196,7 +206,7 @@ public class FaqController {
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
     }
 
-    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries/tags")
+    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries/tags")
     public ApiResponse<Void> updateEntryTagBatch(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody FaqEntryTagBatchRequest req) {
@@ -206,7 +216,7 @@ public class FaqController {
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
     }
 
-    @DeleteMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries")
+    @DeleteMapping("/api/admin/v1/knowledge-bases/{id}/faq/entries")
     public ApiResponse<Void> deleteEntries(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody FaqDeleteRequest req) {
@@ -217,7 +227,7 @@ public class FaqController {
     }
 
     /** matchCount 先钳 [10,200]（service 再钳 50）。 */
-    @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq-entries/search")
+    @PostMapping("/api/admin/v1/knowledge-bases/{id}/faq/search")
     public ResponseEntity<List<FaqEntryRespVo>> searchFAQ(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody FaqSearchRequest raw) {
@@ -230,7 +240,7 @@ public class FaqController {
         return ResponseEntity.ok(FaqEntryAssembler.toVoList(faqEntryQuery.searchEntries(kbId, req)));
     }
 
-    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq-imports/last-result/display")
+    @PutMapping("/api/admin/v1/knowledge-bases/{id}/faq/import/last-result/display")
     public ApiResponse<Void> updateLastImportResultDisplayStatus(
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody UpdateLastImportDisplayStatusRequest req) {

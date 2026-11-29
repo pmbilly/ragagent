@@ -11,5 +11,5 @@ import type {
 export function previewChunking(
   body: PreviewChunkingRequest
 ): Promise<PreviewChunkingResponse> {
-  return post('/api/admin/v1/chunking/preview', body)
+  return post('/api/admin/v1/chunker/preview', body)
 }

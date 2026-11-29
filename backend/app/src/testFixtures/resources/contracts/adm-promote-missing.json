@@ -1,1 +1,1 @@
-{"code":1001004002,"data":null,"message":"User not found"}
+{"code":1001004001,"data":null,"message":"Either userId or email is required"}

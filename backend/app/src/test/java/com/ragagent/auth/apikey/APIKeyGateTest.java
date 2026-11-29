@@ -38,6 +38,7 @@ class APIKeyGateTest {
                 new com.ragagent.framework.web.error.ErrorLocaleResolver());
     }
 
+
     @AfterEach
     void clearScope() {
         APIKeyScopeContext.clear();
@@ -46,11 +47,11 @@ class APIKeyGateTest {
     private static APIKeyRouteAuthorizer newTestAuthorizer() {
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
         a.register("GET", "/api/open/v1/auth/me", APIKeyRoutePolicy.any());
-        a.register("POST", "/api/open/v1/knowledge-bases/:id/documents",
+        a.register("POST", "/api/open/v1/knowledge-bases/:id/knowledge/file",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.INGEST));
         a.register("GET", "/api/open/v1/models",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_MODELS));
-        a.register("PUT", "/api/admin/v1/tenants/:id/config/:section",
+        a.register("PUT", "/api/open/v1/tenants/:id/members",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_TENANT_SETTINGS));
         return a;
     }
@@ -83,8 +84,8 @@ class APIKeyGateTest {
     /** 把模板参数换成字面量。 */
     private static String concretePath(String template) {
         return switch (template) {
-            case "/api/open/v1/knowledge-bases/:id/documents" -> "/api/open/v1/knowledge-bases/kb-1/documents";
-            case "/api/admin/v1/tenants/:id/config/:section" -> "/api/admin/v1/tenants/kv/some-section";
+            case "/api/open/v1/knowledge-bases/:id/knowledge/file" -> "/api/open/v1/knowledge-bases/kb-1/knowledge/file";
+            case "/api/open/v1/tenants/:id/members" -> "/api/open/v1/tenants/1/members";
             default -> template;
         };
     }
@@ -101,8 +102,8 @@ class APIKeyGateTest {
         APIKeyRouteAuthorizer a = newTestAuthorizer();
         APIKeyScopeContext.set(
                 new TenantAPIKeyScope(0L, "tenant", true, null, null));
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/skills");
-        request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, "/api/v1/skills");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/agents");
+        request.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, "/api/v1/agents");
         MockHttpServletResponse response = new MockHttpServletResponse();
         boolean allowed = interceptorWith(a).preHandle(request, response, new Object());
         assertThat(allowed).isFalse();
@@ -113,7 +114,6 @@ class APIKeyGateTest {
 
     @Test
     void gateAnyPolicyAllowsScopedKey() throws Exception {
-        // WP3a：auth/me 的 Key 自证入口迁 open 组
         assertThat(runGate(newTestAuthorizer(), TenantAPIKeyScope.empty(), "GET", "/api/open/v1/auth/me"))
                 .isTrue();
     }
@@ -127,11 +127,11 @@ class APIKeyGateTest {
         TenantAPIKeyScope models = new TenantAPIKeyScope(0L, "tenant", false, null, List.of("manage_models"));
 
         // 普通 scoped Key 不能写内容
-        assertThat(runGate(a, scoped, "POST", "/api/open/v1/knowledge-bases/:id/documents")).isFalse();
+        assertThat(runGate(a, scoped, "POST", "/api/open/v1/knowledge-bases/:id/knowledge/file")).isFalse();
         // full-access Key 能写
-        assertThat(runGate(a, full, "POST", "/api/open/v1/knowledge-bases/:id/documents")).isTrue();
+        assertThat(runGate(a, full, "POST", "/api/open/v1/knowledge-bases/:id/knowledge/file")).isTrue();
         // ingest 能力能写
-        assertThat(runGate(a, ingest, "POST", "/api/open/v1/knowledge-bases/:id/documents")).isTrue();
+        assertThat(runGate(a, ingest, "POST", "/api/open/v1/knowledge-bases/:id/knowledge/file")).isTrue();
         // 但 ingest 读不了模型管理路由
         assertThat(runGate(a, ingest, "GET", "/api/open/v1/models")).isFalse();
         // manage_models 能读
@@ -148,7 +148,7 @@ class APIKeyGateTest {
                 .withCapability(APIKeyCapability.MANAGE_AGENTS));
         a.register("POST", "/api/v1/agents",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_AGENTS));
-        a.register("PUT", "/api/open/v1/knowledge-bases/:id",
+        a.register("DELETE", "/api/open/v1/knowledge-bases/:id",
                 APIKeyRoutePolicy.fullAccess().withCapability(APIKeyCapability.MANAGE_KBS));
 
         TenantAPIKeyScope chat = new TenantAPIKeyScope(0L, "tenant", false, null, List.of("chat"));
@@ -162,8 +162,8 @@ class APIKeyGateTest {
         assertThat(runGate(a, chat, "POST", "/api/v1/agents")).isFalse();
         assertThat(runGate(a, manage, "POST", "/api/v1/agents")).isTrue();
         // 只有 manage_kbs 能管知识库元数据/配置
-        assertThat(runGate(a, manage, "PUT", "/api/open/v1/knowledge-bases/:id")).isFalse();
-        assertThat(runGate(a, manageKbs, "PUT", "/api/open/v1/knowledge-bases/:id")).isTrue();
+        assertThat(runGate(a, manage, "DELETE", "/api/open/v1/knowledge-bases/:id")).isFalse();
+        assertThat(runGate(a, manageKbs, "DELETE", "/api/open/v1/knowledge-bases/:id")).isTrue();
     }
 
     @Test
@@ -172,28 +172,33 @@ class APIKeyGateTest {
         TenantAPIKeyScope restricted = new TenantAPIKeyScope(
                 0L, "tenant", false, List.of("kb-1"), List.of("ingest"));
         assertThat(runGate(newTestAuthorizer(), restricted, "POST",
-                "/api/open/v1/knowledge-bases/:id/documents")).isTrue();
+                "/api/open/v1/knowledge-bases/:id/knowledge/file")).isTrue();
     }
 
     @Test
     void gatePlatformOnlyPolicyRejectsTenantKeyBeforeFullAccess() throws Exception {
-        // 平台专用策略：租户 full-access Key 也进不去（这条判定在 fullAccess 之前）
+        // 平台专用策略在 open 组验证（admin 组对 Key 主体一律 403，策略无从生效）
         APIKeyRouteAuthorizer a = new APIKeyRouteAuthorizer();
-        a.register("GET", "/api/open/v1/system/settings",
-                APIKeyRoutePolicy.platform(APIKeyCapability.SYSTEM_SETTINGS_READ));
+        a.register("GET", "/api/open/v1/tenants/1/members",
+                APIKeyRoutePolicy.platform(APIKeyCapability.MANAGE_MEMBERS));
         TenantAPIKeyScope tenantFull = new TenantAPIKeyScope(0L, "tenant", true, null, null);
         TenantAPIKeyScope platform = new TenantAPIKeyScope(
-                0L, "platform", false, null, List.of(APIKeyCapability.SYSTEM_SETTINGS_READ));
-        assertThat(runGate(a, tenantFull, "GET", "/api/open/v1/system/settings")).isFalse();
-        assertThat(runGate(a, platform, "GET", "/api/open/v1/system/settings")).isTrue();
+                0L, "platform", false, null, List.of(APIKeyCapability.MANAGE_MEMBERS));
+        assertThat(runGate(a, tenantFull, "GET", "/api/open/v1/tenants/1/members")).isFalse();
+        assertThat(runGate(a, platform, "GET", "/api/open/v1/tenants/1/members")).isTrue();
 
         // 平台专用但**没写明能力** → fail closed（哪怕 Key 自称 full access）
         APIKeyRouteAuthorizer withoutCapability = new APIKeyRouteAuthorizer();
-        withoutCapability.register("GET", "/api/admin/v1/system/unsafe",
+        withoutCapability.register("GET", "/api/open/v1/tenants/1/unsafe",
                 new APIKeyRoutePolicy(true, false, List.of()));
         TenantAPIKeyScope corruptPlatformFull = new TenantAPIKeyScope(0L, "platform", true, null, null);
-        assertThat(runGate(withoutCapability, corruptPlatformFull, "GET", "/api/admin/v1/system/unsafe"))
+        assertThat(runGate(withoutCapability, corruptPlatformFull, "GET", "/api/open/v1/tenants/1/unsafe"))
                 .isFalse();
+        // admin 组：即使登记了平台策略，Key 主体仍 403（组边界优先）
+        APIKeyRouteAuthorizer adminPolicy = new APIKeyRouteAuthorizer();
+        adminPolicy.register("GET", "/api/admin/v1/system/admin/settings",
+                APIKeyRoutePolicy.platform(APIKeyCapability.SYSTEM_SETTINGS_READ));
+        assertThat(runGate(adminPolicy, platform, "GET", "/api/admin/v1/system/admin/settings")).isFalse();
     }
 
     // ── DenyAPIKeyPrincipal ──

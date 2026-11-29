@@ -292,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/knowledge/manual/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateManualKnowledge"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/open/v1/web-search-providers/{id}/credentials": {
         parameters: {
             query?: never;
@@ -500,7 +516,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/settings/{key}": {
+    "/api/admin/v1/system/admin/settings/{key}": {
         parameters: {
             query?: never;
             header?: never;
@@ -644,7 +660,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{id}": {
+    "/api/admin/v1/knowledge/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -660,55 +676,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/knowledge-items/{id}/manual": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateManualKnowledge"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-items/{id}/manual": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateManualKnowledge_1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-items/{id}/chunks/{chunkId}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateImageInfo"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-items/tags": {
+    "/api/admin/v1/knowledge/tags": {
         parameters: {
             query?: never;
             header?: never;
@@ -724,7 +692,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/folder": {
+    "/api/admin/v1/knowledge/manual/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -732,7 +700,23 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["moveKnowledgeToFolder"];
+        put: operations["updateManualKnowledge_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge/image/{id}/{chunkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateImageInfo"];
         post?: never;
         delete?: never;
         options?: never;
@@ -772,7 +756,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-imports/last-result/display": {
+    "/api/admin/v1/knowledge-bases/{id}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["togglePin"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-bases/{id}/knowledge/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listFolders"];
+        put: operations["renameKnowledgeFolder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-bases/{id}/faq/import/last-result/display": {
         parameters: {
             query?: never;
             header?: never;
@@ -788,7 +804,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-entries/{entryId}": {
+    "/api/admin/v1/knowledge-bases/{id}/faq/entries/{entryId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -804,7 +820,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-entries/tags": {
+    "/api/admin/v1/knowledge-bases/{id}/faq/entries/tags": {
         parameters: {
             query?: never;
             header?: never;
@@ -820,7 +836,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-entries/fields": {
+    "/api/admin/v1/knowledge-bases/{id}/faq/entries/fields": {
         parameters: {
             query?: never;
             header?: never;
@@ -836,15 +852,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/documents/folders": {
+    "/api/admin/v1/initialization/config/{kbId}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listFolders"];
-        put: operations["renameKnowledgeFolder"];
+        get: operations["getConfig"];
+        put: operations["updateConfig"];
         post?: never;
         delete?: never;
         options?: never;
@@ -868,14 +884,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/chunks/{id}": {
+    "/api/admin/v1/chunks/{knowledgeId}/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getChunkByIdOnly"];
+        get?: never;
         put: operations["updateChunk"];
         post?: never;
         delete: operations["deleteChunk"];
@@ -884,7 +900,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/chunks/{id}/questions": {
+    "/api/admin/v1/chunks/by-id/{id}/questions": {
         parameters: {
             query?: never;
             header?: never;
@@ -2004,6 +2020,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/knowledge-bases/{id}/knowledge/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createFromUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledge-bases/{id}/knowledge/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createManual"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledge-bases/{id}/knowledge/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createFromFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/open/v1/knowledge-bases/{id}/hybrid-search": {
         parameters: {
             query?: never;
@@ -2388,118 +2452,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listAdmins"];
-        put?: never;
-        post: operations["createUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/users/{id}/system-admin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["promote"];
-        delete: operations["revoke"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/users/{id}/password-resets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["resetPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/tenants/storage-quota-defaults": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["applyDefaultStorageQuota"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/storage-engine/checks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["storageEngineCheck"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/runtime-queues/{queue}/tasks/{taskId}/actions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["mutateRuntimeTask"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/platform-api-keys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listPlatformKeys"];
-        put?: never;
-        post: operations["createPlatformKey"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/v1/system/parser-engines/check": {
         parameters: {
             query?: never;
@@ -2516,38 +2468,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/model-probes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["modelProbe"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/extraction-probes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["extractionProbe"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/v1/system/docreader/reconnect": {
         parameters: {
             query?: never;
@@ -2558,6 +2478,134 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["reconnectDocReader"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/users/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/users/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/tenants/apply-default-storage-quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["applyDefaultStorageQuota"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/runtime/queues/{queue}/tasks/{taskId}/actions/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mutateRuntimeTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["promote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPlatformKeys"];
+        put?: never;
+        post: operations["createPlatformKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage/engine-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["storageEngineCheck"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2692,7 +2740,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/models/ollama/models/checks": {
+    "/api/admin/v1/models/ollama/models/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ollamaModelDownload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/ollama/models/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ollamaModelDownload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/ollama/models/check": {
         parameters: {
             query?: never;
             header?: never;
@@ -2708,7 +2788,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/models/ollama/models/checks": {
+    "/api/open/v1/models/ollama/models/check": {
         parameters: {
             query?: never;
             header?: never;
@@ -2718,38 +2798,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ollamaModelsCheck_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/models/ollama/downloads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["downloadTasksList"];
-        put?: never;
-        post: operations["ollamaModelDownload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/open/v1/models/ollama/downloads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["downloadTasksList_1"];
-        put?: never;
-        post: operations["ollamaModelDownload_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2836,7 +2884,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{id}/reparse": {
+    "/api/admin/v1/knowledge/{id}/reparse": {
         parameters: {
             query?: never;
             header?: never;
@@ -2852,7 +2900,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{id}/regenerate-summary": {
+    "/api/admin/v1/knowledge/{id}/regenerate-summary": {
         parameters: {
             query?: never;
             header?: never;
@@ -2868,7 +2916,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{id}/cancel-parse": {
+    "/api/admin/v1/knowledge/{id}/cancel-parse": {
         parameters: {
             query?: never;
             header?: never;
@@ -2884,7 +2932,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/move": {
+    "/api/admin/v1/knowledge/move": {
         parameters: {
             query?: never;
             header?: never;
@@ -2900,7 +2948,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/batch-reparse": {
+    "/api/admin/v1/knowledge/folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moveKnowledgeToFolder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge/batch-reparse": {
         parameters: {
             query?: never;
             header?: never;
@@ -2916,7 +2980,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/batch-delete": {
+    "/api/admin/v1/knowledge/batch-delete": {
         parameters: {
             query?: never;
             header?: never;
@@ -2980,7 +3044,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/pin": {
+    "/api/admin/v1/knowledge-bases/{id}/knowledge/url": {
         parameters: {
             query?: never;
             header?: never;
@@ -2989,7 +3053,39 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["togglePin"];
+        post: operations["createFromUrl_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-bases/{id}/knowledge/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createManual_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-bases/{id}/knowledge/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createFromFile_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3003,7 +3099,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["hybridSearchGet"];
         put?: never;
         post: operations["hybridSearchPost"];
         delete?: never;
@@ -3012,7 +3108,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/files/signed-url": {
+    "/api/admin/v1/knowledge-bases/{id}/faq/search": {
         parameters: {
             query?: never;
             header?: never;
@@ -3021,14 +3117,30 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["signedUrl"];
+        post: operations["searchFAQ"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-entries": {
+    "/api/admin/v1/knowledge-bases/{id}/faq/entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-bases/{id}/faq/entries": {
         parameters: {
             query?: never;
             header?: never;
@@ -3044,7 +3156,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-entries/{entryId}/similar-questions": {
+    "/api/admin/v1/knowledge-bases/{id}/faq/entries/{entryId}/similar-questions": {
         parameters: {
             query?: never;
             header?: never;
@@ -3054,22 +3166,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["addSimilarQuestions"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-bases/{id}/faq-entries/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["searchFAQ"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3092,103 +3188,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/documents/url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createFromUrl"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/open/v1/knowledge-bases/{id}/documents/url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createFromUrl_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-bases/{id}/documents/manual": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createManual"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/open/v1/knowledge-bases/{id}/documents/manual": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createManual_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-bases/{id}/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listKnowledge"];
-        put?: never;
-        post: operations["createFromFile"];
-        delete: operations["clearKnowledgeBaseContents"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/open/v1/knowledge-bases/{id}/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listKnowledge_1"];
-        put?: never;
-        post: operations["createFromFile_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-bases/{id}/copy": {
+    "/api/admin/v1/knowledge-bases/copy": {
         parameters: {
             query?: never;
             header?: never;
@@ -3204,7 +3204,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/chunks/{id}/revert": {
+    "/api/admin/v1/initialization/rerank/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rerankCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/initialization/remote/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["remoteCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/initialization/multimodal/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["multimodalTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/initialization/extract/text-relation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["extractTextRelations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/initialization/extract/fabri-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fabriText"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/initialization/extract/fabri-tag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fabriTag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/initialization/embedding/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["embeddingTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/initialization/asr/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["asrCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/chunks/{knowledgeId}/{id}/revert": {
         parameters: {
             query?: never;
             header?: never;
@@ -3220,7 +3348,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/chunks/{id}/questions/regenerate": {
+    "/api/admin/v1/chunks/by-id/{id}/questions/regenerate": {
         parameters: {
             query?: never;
             header?: never;
@@ -3236,7 +3364,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/chunking/preview": {
+    "/api/admin/v1/chunker/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -4292,6 +4420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/knowledge/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getKnowledge_1"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteKnowledge_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/open/v1/knowledge-bases/{id}": {
         parameters: {
             query?: never;
@@ -4303,6 +4447,54 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["deleteKnowledgeBase_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/knowledge-bases/{id}/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listKnowledge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/chunks/{knowledgeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listKnowledgeChunks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/chunks/by-id/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getChunkByIdOnly"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4324,7 +4516,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/web-search-providers/provider-types": {
+    "/api/admin/v1/web-search/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/web-search-providers/types": {
         parameters: {
             query?: never;
             header?: never;
@@ -4340,7 +4548,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/web-search-providers/provider-types": {
+    "/api/open/v1/web-search-providers/types": {
         parameters: {
             query?: never;
             header?: never;
@@ -4356,7 +4564,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/vector-stores/engine-types": {
+    "/api/open/v1/vector-stores/types": {
         parameters: {
             query?: never;
             header?: never;
@@ -4372,7 +4580,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/vector-stores/engine-types": {
+    "/api/admin/v1/vector-stores/types": {
         parameters: {
             query?: never;
             header?: never;
@@ -4436,70 +4644,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/storage-engine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["storageEngineStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/runtime-queues": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["runtimeQueues"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/system/runtime-queues/{queue}/tasks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listRuntimeTasks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/v1/system/parser-engines": {
         parameters: {
             query?: never;
@@ -4548,7 +4692,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/audit-logs": {
+    "/api/admin/v1/system/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/runtime/queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["runtimeQueues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/runtime/queues/{queue}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRuntimeTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAdmins"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/system/admin/audit-log": {
         parameters: {
             query?: never;
             header?: never;
@@ -4564,7 +4772,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/storage-backends/provider-types": {
+    "/api/admin/v1/storage/engine-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["storageEngineStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/storage-backends/types": {
         parameters: {
             query?: never;
             header?: never;
@@ -4580,7 +4804,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/storage-backends/provider-types": {
+    "/api/open/v1/storage-backends/types": {
         parameters: {
             query?: never;
             header?: never;
@@ -4692,7 +4916,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/models/ollama/downloads/{taskId}": {
+    "/api/admin/v1/models/ollama/download/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadTasksList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/open/v1/models/ollama/download/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadTasksList_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/models/ollama/download/progress/{taskId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4708,7 +4964,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/models/ollama/downloads/{taskId}": {
+    "/api/open/v1/models/ollama/download/progress/{taskId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4756,39 +5012,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{knowledgeId}/chunks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listKnowledgeChunks"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteChunksByKnowledgeId"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/open/v1/knowledge-items/{knowledgeId}/chunks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listKnowledgeChunks_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-items/{id}/spans": {
+    "/api/admin/v1/knowledge/{id}/spans": {
         parameters: {
             query?: never;
             header?: never;
@@ -4804,7 +5028,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{id}/stages": {
+    "/api/admin/v1/knowledge/{id}/stages": {
         parameters: {
             query?: never;
             header?: never;
@@ -4820,7 +5044,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{id}/preview": {
+    "/api/admin/v1/knowledge/{id}/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -4836,7 +5060,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/{id}/download": {
+    "/api/admin/v1/knowledge/{id}/download": {
         parameters: {
             query?: never;
             header?: never;
@@ -4852,23 +5076,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/knowledge-items/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getKnowledge_1"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteKnowledge_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-items/search": {
+    "/api/admin/v1/knowledge/search": {
         parameters: {
             query?: never;
             header?: never;
@@ -4884,7 +5092,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/move-tasks/{taskId}": {
+    "/api/admin/v1/knowledge/move/progress/{taskId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4900,7 +5108,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-items/batch": {
+    "/api/admin/v1/knowledge/batch": {
         parameters: {
             query?: never;
             header?: never;
@@ -4932,14 +5140,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-imports/{taskId}": {
+    "/api/admin/v1/knowledge-bases/{id}/knowledge": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getImportProgress"];
+        get: operations["listKnowledge_1"];
+        put?: never;
+        post?: never;
+        delete: operations["clearKnowledgeBaseContents"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/knowledge-bases/{id}/files/signed-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["signedUrl"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4948,7 +5172,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/knowledge-bases/{id}/faq-entries/export": {
+    "/api/admin/v1/knowledge-bases/{id}/faq/entries/export": {
         parameters: {
             query?: never;
             header?: never;
@@ -4956,22 +5180,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["exportEntries"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/v1/knowledge-bases/{id}/copy-tasks/{taskId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getKBCloneProgress"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4996,6 +5204,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/v1/knowledge-bases/copy/progress/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getKBCloneProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/faq/import/progress/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getImportProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/customers": {
         parameters: {
             query?: never;
@@ -5012,7 +5252,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/chunks/{id}/revisions": {
+    "/api/admin/v1/chunks/{knowledgeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listKnowledgeChunks_1"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteChunksByKnowledgeId"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/chunks/{knowledgeId}/{id}/revisions": {
         parameters: {
             query?: never;
             header?: never;
@@ -5028,7 +5284,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/open/v1/chunks/{id}": {
+    "/api/admin/v1/chunks/by-id/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -5038,7 +5294,7 @@ export interface paths {
         get: operations["getChunkByIdOnly_1"];
         put?: never;
         post?: never;
-        delete: operations["deleteChunk_1"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5332,6 +5588,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open/v1/chunks/{knowledgeId}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteChunk_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/web-search-providers/{id}/credentials/{field}": {
         parameters: {
             query?: never;
@@ -5396,7 +5668,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/runtime-queues/{queue}/tasks/archived": {
+    "/api/admin/v1/system/admin/runtime/queues/{queue}/archived": {
         parameters: {
             query?: never;
             header?: never;
@@ -5412,7 +5684,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/v1/system/platform-api-keys/{keyId}": {
+    "/api/admin/v1/system/admin/api-keys/{keyId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -5953,6 +6225,50 @@ export interface components {
             deletedAt?: unknown;
             creatorName?: string;
         };
+        UpdateManualRequest: {
+            title?: string;
+            content?: string;
+            status?: string;
+            channel?: string;
+        };
+        KnowledgeRespVo: {
+            id?: string;
+            knowledgeBaseId?: string;
+            tags?: components["schemas"]["JsonNode"][];
+            type?: string;
+            title?: string;
+            description?: string;
+            source?: string;
+            channel?: string;
+            /** @enum {string} */
+            parseStatus?: "draft" | "pending" | "processing" | "finalizing" | "completed" | "failed" | "deleting" | "cancelled";
+            /** Format: int32 */
+            pendingSubtasksCount?: number;
+            /** @enum {string} */
+            summaryStatus?: "none" | "draft" | "pending" | "processing" | "completed" | "failed";
+            /** @enum {string} */
+            enableStatus?: "enabled" | "disabled";
+            embeddingModelId?: string;
+            fileName?: string;
+            folderPath?: string;
+            fileType?: string;
+            /** Format: int64 */
+            fileSize?: number;
+            fileHash?: string;
+            /** Format: int64 */
+            storageSize?: number;
+            metadata?: components["schemas"]["JsonNode"];
+            customMetadata?: components["schemas"]["JsonNode"];
+            lastFaqImportResult?: components["schemas"]["JsonNode"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: date-time */
+            processedAt?: string;
+            errorMessage?: string;
+            knowledgeBaseName?: string;
+        };
         UpdateProviderCredentialsRequest: {
             apiKey?: string;
         };
@@ -6299,68 +6615,14 @@ export interface components {
             description?: components["schemas"]["JsonNode"];
             customMetadata?: components["schemas"]["JsonNode"];
         };
-        KnowledgeRespVo: {
-            id?: string;
-            knowledgeBaseId?: string;
-            tags?: components["schemas"]["JsonNode"][];
-            type?: string;
-            title?: string;
-            description?: string;
-            source?: string;
-            channel?: string;
-            /** @enum {string} */
-            parseStatus?: "draft" | "pending" | "processing" | "finalizing" | "completed" | "failed" | "deleting" | "cancelled";
-            /** Format: int32 */
-            pendingSubtasksCount?: number;
-            /** @enum {string} */
-            summaryStatus?: "none" | "draft" | "pending" | "processing" | "completed" | "failed";
-            /** @enum {string} */
-            enableStatus?: "enabled" | "disabled";
-            embeddingModelId?: string;
-            fileName?: string;
-            folderPath?: string;
-            fileType?: string;
-            /** Format: int64 */
-            fileSize?: number;
-            fileHash?: string;
-            /** Format: int64 */
-            storageSize?: number;
-            metadata?: components["schemas"]["JsonNode"];
-            customMetadata?: components["schemas"]["JsonNode"];
-            lastFaqImportResult?: components["schemas"]["JsonNode"];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: date-time */
-            processedAt?: string;
-            errorMessage?: string;
-            knowledgeBaseName?: string;
-        };
-        UpdateManualRequest: {
-            title?: string;
-            content?: string;
-            status?: string;
-            channel?: string;
-        };
-        UpdateImageInfoRequest: {
-            imageInfo?: string;
-        };
         KnowledgeTagBatchRequest: {
             updates: {
                 [key: string]: string[];
             };
             kbId?: string;
         };
-        MoveToFolderRequest: {
-            kbId: string;
-            knowledgeIds?: string[];
-            folderPath?: string;
-        };
-        FolderMoveRespVo: {
-            folderPath?: string;
-            /** Format: int64 */
-            movedCount?: number;
+        UpdateImageInfoRequest: {
+            imageInfo?: string;
         };
         UpdateKnowledgeBaseRequest: {
             name?: string;
@@ -6493,6 +6755,15 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        RenameFolderRequest: {
+            from: string;
+            to: string;
+        };
+        FolderMoveRespVo: {
+            folderPath?: string;
+            /** Format: int64 */
+            movedCount?: number;
+        };
         UpdateLastImportDisplayStatusRequest: {
             displayStatus: string;
         };
@@ -6559,10 +6830,6 @@ export interface components {
             recommended?: boolean;
             /** Format: int64 */
             tagId?: number;
-        };
-        RenameFolderRequest: {
-            from: string;
-            to: string;
         };
         UpdateCustomerRequest: {
             displayName?: string;
@@ -7352,6 +7619,19 @@ export interface components {
             apiKey?: string;
             interfaceType?: string;
         };
+        CreateFromUrlRequest: {
+            url: string;
+            fileName?: string;
+            fileType?: string;
+            title?: string;
+            channel?: string;
+        };
+        CreateManualRequest: {
+            title: string;
+            content?: string;
+            status?: string;
+            channel?: string;
+        };
         HybridSearchRequest: {
             queryText?: string;
             queryEmbedding?: number[];
@@ -7457,68 +7737,6 @@ export interface components {
             createdAt?: string;
             token?: string;
         };
-        CreateUserRequest: {
-            username: string;
-            email: string;
-            password?: string;
-        };
-        CreateUserResponse: {
-            user?: components["schemas"]["UserInfoResponse"];
-            generatedPassword?: string;
-        };
-        UserInfoResponse: {
-            id?: string;
-            username?: string;
-            email?: string;
-            avatar?: string;
-            /** Format: int64 */
-            tenantId?: number;
-            isActive?: boolean;
-            canAccessAllTenants?: boolean;
-            isSystemAdmin?: boolean;
-            preferences?: components["schemas"]["UserPreferences"];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        PromoteRequest: {
-            userId?: string;
-            email?: string;
-        };
-        ResetPasswordRequest: {
-            email: string;
-            newPassword: string;
-        };
-        StorageQuotaApplyResponse: {
-            /** Format: int32 */
-            affected?: number;
-            /** Format: int64 */
-            quotaBytes?: number;
-            /** Format: int64 */
-            quotaGb?: number;
-        };
-        /**
-         * @description å­å¨å¼æè¿éæ§æ£æµï¼provider ä¹å¤çé®ä¸ºå¯¹åºå¼æçéç½®å¯¹è±¡
-         * @default null
-         */
-        StorageEngineCheckRequest: {
-            provider: string;
-        };
-        StorageCheckRespVo: {
-            ok?: boolean;
-            message?: string;
-            bucketCreated?: boolean;
-        };
-        RuntimeTaskActionRequest: {
-            action?: string;
-        };
-        PlatformAPIKeyCreateRequest: {
-            name: string;
-            capabilities?: string[];
-            /** Format: int64 */
-            expiresAtUnix?: number;
-        };
         ParserEngineCheckRequest: {
             mineru_endpoint?: string;
             mineru_api_key?: string;
@@ -7560,82 +7778,70 @@ export interface components {
             available?: boolean;
             unavailableReason?: string;
         };
-        ModelTestRequest: {
-            source?: string;
-            modelName?: string;
-            baseUrl?: string;
-            apiKey?: string;
-            provider?: string;
-            interfaceType?: string;
-            /** Format: int32 */
-            dimension?: number;
-            supportsDimensionOverride?: boolean;
-            customHeaders?: {
-                [key: string]: string;
-            };
-            extraConfig?: {
-                [key: string]: string;
-            };
-            appSecret?: string;
-            modelId?: string;
-        };
-        EmbeddingTestResponse: {
-            available?: boolean;
-            /** Format: int32 */
-            dimension?: number;
-            message?: string;
-        };
-        ModelAvailabilityResponse: {
-            available?: boolean;
-            message?: string;
-        };
-        ModelProbeResponse: {
-            kind?: string;
-            availability?: components["schemas"]["ModelAvailabilityResponse"];
-            embedding?: components["schemas"]["EmbeddingTestResponse"];
-            multimodal?: components["schemas"]["MultimodalTestResponse"];
-        };
-        MultimodalTestResponse: {
-            caption?: string;
-            ocr?: string;
-            message?: string;
-            /** Format: int64 */
-            processingTime?: number;
-            success?: boolean;
-        };
-        TextRelationRequest: {
-            text?: string;
-            tags?: string[];
-            modelId?: string;
-        };
-        Edge: {
-            node1?: string;
-            node2?: string;
-            type?: string;
-        };
-        ExtractionProbeResponse: {
-            kind?: string;
-            textRelation?: components["schemas"]["TextRelationResponse"];
-            fabriTag?: components["schemas"]["FabriTagsResponse"];
-            fabriText?: components["schemas"]["FabriTextResponse"];
-        };
-        FabriTagsResponse: {
-            tags?: string[];
-        };
-        FabriTextResponse: {
-            text?: string;
-        };
-        Node: {
-            name?: string;
-            chunks?: string[];
-            attributes?: string[];
-        };
-        TextRelationResponse: {
-            nodes?: components["schemas"]["Node"][];
-            relations?: components["schemas"]["Edge"][];
-        };
         DocReaderReconnectRequest: {
             addr?: string;
+        };
+        ResetPasswordRequest: {
+            email: string;
+            newPassword: string;
+        };
+        CreateUserRequest: {
+            username: string;
+            email: string;
+            password?: string;
+        };
+        CreateUserResponse: {
+            user?: components["schemas"]["UserInfoResponse"];
+            generatedPassword?: string;
+        };
+        UserInfoResponse: {
+            id?: string;
+            username?: string;
+            email?: string;
+            avatar?: string;
+            /** Format: int64 */
+            tenantId?: number;
+            isActive?: boolean;
+            canAccessAllTenants?: boolean;
+            isSystemAdmin?: boolean;
+            preferences?: components["schemas"]["UserPreferences"];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        StorageQuotaApplyResponse: {
+            /** Format: int32 */
+            affected?: number;
+            /** Format: int64 */
+            quotaBytes?: number;
+            /** Format: int64 */
+            quotaGb?: number;
+        };
+        RevokeRequest: {
+            userId: string;
+        };
+        PromoteRequest: {
+            userId?: string;
+            email?: string;
+        };
+        PlatformAPIKeyCreateRequest: {
+            name: string;
+            capabilities?: string[];
+            /** Format: int64 */
+            expiresAtUnix?: number;
+        };
+        /**
+         * @description å­å¨å¼æè¿éæ§æ£æµï¼provider ä¹å¤çé®ä¸ºå¯¹åºå¼æçéç½®å¯¹è±¡
+         * @default null
+         */
+        StorageEngineCheckRequest: {
+            provider: string;
+        };
+        StorageCheckRespVo: {
+            ok?: boolean;
+            message?: string;
+            bucketCreated?: boolean;
         };
         StorageConnectionTestResponse: {
             connected?: boolean;
@@ -7654,14 +7860,6 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        OllamaModelsCheckRequest: {
-            models?: string[];
-        };
-        OllamaModelsCheckResponse: {
-            models?: {
-                [key: string]: boolean;
-            };
-        };
         OllamaModelDownloadRequest: {
             modelName?: string;
         };
@@ -7672,6 +7870,14 @@ export interface components {
             status?: string;
             taskId?: string;
             message?: string;
+        };
+        OllamaModelsCheckRequest: {
+            models?: string[];
+        };
+        OllamaModelsCheckResponse: {
+            models?: {
+                [key: string]: boolean;
+            };
         };
         CreateModelRequest: {
             name: string;
@@ -7706,6 +7912,11 @@ export interface components {
             /** Format: int32 */
             knowledgeCount?: number;
         };
+        MoveToFolderRequest: {
+            kbId: string;
+            knowledgeIds?: string[];
+            folderPath?: string;
+        };
         BatchReparseRequest: {
             kbId?: string;
             ids?: string[];
@@ -7734,13 +7945,15 @@ export interface components {
             /** Format: int64 */
             documentCount?: number;
         };
-        SignedUrlRequest: {
-            filePath?: string;
-        };
-        SignedFileUrlVo: {
-            url?: string;
-            /** Format: int64 */
-            expiresInSeconds?: number;
+        FaqSearchRequest: {
+            queryText: string;
+            /** Format: double */
+            vectorThreshold?: number;
+            /** Format: int32 */
+            matchCount?: number;
+            firstPriorityTagIds?: number[];
+            secondPriorityTagIds?: number[];
+            onlyRecommended?: boolean;
         };
         FaqBatchUpsertPayload: {
             entries: components["schemas"]["FaqEntryPayload"][];
@@ -7755,36 +7968,13 @@ export interface components {
         AddSimilarQuestionsRequest: {
             similarQuestions: string[];
         };
-        FaqSearchRequest: {
-            queryText: string;
-            /** Format: double */
-            vectorThreshold?: number;
-            /** Format: int32 */
-            matchCount?: number;
-            firstPriorityTagIds?: number[];
-            secondPriorityTagIds?: number[];
-            onlyRecommended?: boolean;
-        };
         DuplicateKnowledgeBaseRespVo: {
             sourceId?: string;
             targetId?: string;
             knowledgeBase?: components["schemas"]["KnowledgeBaseResponse"];
         };
-        CreateFromUrlRequest: {
-            url: string;
-            fileName?: string;
-            fileType?: string;
-            title?: string;
-            channel?: string;
-        };
-        CreateManualRequest: {
-            title: string;
-            content?: string;
-            status?: string;
-            channel?: string;
-        };
         CopyKnowledgeBaseRequest: {
-            sourceId?: string;
+            sourceId: string;
             targetId?: string;
             taskId?: string;
         };
@@ -7792,6 +7982,72 @@ export interface components {
             taskId?: string;
             sourceId?: string;
             targetId?: string;
+        };
+        ModelTestRequest: {
+            source?: string;
+            modelName?: string;
+            baseUrl?: string;
+            apiKey?: string;
+            provider?: string;
+            interfaceType?: string;
+            /** Format: int32 */
+            dimension?: number;
+            supportsDimensionOverride?: boolean;
+            customHeaders?: {
+                [key: string]: string;
+            };
+            extraConfig?: {
+                [key: string]: string;
+            };
+            appSecret?: string;
+            modelId?: string;
+        };
+        ModelAvailabilityResponse: {
+            available?: boolean;
+            message?: string;
+        };
+        MultimodalTestResponse: {
+            caption?: string;
+            ocr?: string;
+            message?: string;
+            /** Format: int64 */
+            processingTime?: number;
+            success?: boolean;
+        };
+        TextRelationRequest: {
+            text?: string;
+            tags?: string[];
+            modelId?: string;
+        };
+        Edge: {
+            node1?: string;
+            node2?: string;
+            type?: string;
+        };
+        Node: {
+            name?: string;
+            chunks?: string[];
+            attributes?: string[];
+        };
+        TextRelationResponse: {
+            nodes?: components["schemas"]["Node"][];
+            relations?: components["schemas"]["Edge"][];
+        };
+        FabriTextRequest: {
+            tags?: string[];
+            modelId?: string;
+        };
+        FabriTextResponse: {
+            text?: string;
+        };
+        FabriTagsResponse: {
+            tags?: string[];
+        };
+        EmbeddingTestResponse: {
+            available?: boolean;
+            /** Format: int32 */
+            dimension?: number;
+            message?: string;
         };
         RevertChunkRequest: {
             /** Format: int32 */
@@ -8403,6 +8659,24 @@ export interface components {
         TenantListResponse: {
             items?: components["schemas"]["TenantResponse"][];
         };
+        KnowledgeListRespVo: {
+            items?: components["schemas"]["KnowledgeRespVo"][];
+            /** Format: int64 */
+            page?: number;
+            /** Format: int64 */
+            pageSize?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        PageResultChunkRespVo: {
+            items?: components["schemas"]["ChunkRespVo"][];
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+        };
         CurrentUserRespVo: {
             capabilities?: components["schemas"]["UserCapabilitiesVo"];
             memberships?: components["schemas"]["MembershipVo"][];
@@ -8590,21 +8864,31 @@ export interface components {
             /** Format: int32 */
             pageSize?: number;
         };
-        SystemAdminListResponse: {
+        SystemInfoResponse: {
+            version?: string;
+            edition?: string;
+            commitId?: string;
+            buildTime?: string;
+            javaVersion?: string;
+            keywordIndexEngine?: string;
+            vectorStoreEngine?: string;
+            graphDatabaseEngine?: string;
+            minioEnabled?: boolean;
+            dbVersion?: string;
+            dbMigrationError?: string;
+            startedAt?: string;
             /** Format: int64 */
-            total?: number;
-            admins?: components["schemas"]["UserInfoResponse"][];
+            uptimeSeconds?: number;
         };
-        StorageEngineItemVo: {
-            name?: string;
-            allowed?: boolean;
-            available?: boolean;
-            description?: string;
+        DeploymentCapabilitiesData: {
+            edition?: string;
+            capabilities?: {
+                [key: string]: components["schemas"]["DeploymentCapability"];
+            };
         };
-        StorageEngineStatusRespVo: {
-            engines?: components["schemas"]["StorageEngineItemVo"][];
-            allowedProviders?: string[];
-            minioEnvAvailable?: boolean;
+        DeploymentCapability: {
+            supported?: boolean;
+            reason?: string;
         };
         ModelLimiterStat: {
             modelId?: string;
@@ -8654,31 +8938,21 @@ export interface components {
             hasMore?: boolean;
             nextCursor?: string;
         };
-        SystemInfoResponse: {
-            version?: string;
-            edition?: string;
-            commitId?: string;
-            buildTime?: string;
-            javaVersion?: string;
-            keywordIndexEngine?: string;
-            vectorStoreEngine?: string;
-            graphDatabaseEngine?: string;
-            minioEnabled?: boolean;
-            dbVersion?: string;
-            dbMigrationError?: string;
-            startedAt?: string;
+        SystemAdminListResponse: {
             /** Format: int64 */
-            uptimeSeconds?: number;
+            total?: number;
+            admins?: components["schemas"]["UserInfoResponse"][];
         };
-        DeploymentCapabilitiesData: {
-            edition?: string;
-            capabilities?: {
-                [key: string]: components["schemas"]["DeploymentCapability"];
-            };
+        StorageEngineItemVo: {
+            name?: string;
+            allowed?: boolean;
+            available?: boolean;
+            description?: string;
         };
-        DeploymentCapability: {
-            supported?: boolean;
-            reason?: string;
+        StorageEngineStatusRespVo: {
+            engines?: components["schemas"]["StorageEngineItemVo"][];
+            allowedProviders?: string[];
+            minioEnvAvailable?: boolean;
         };
         StorageBackendListRespVo: {
             items?: components["schemas"]["StorageBackendRespVo"][];
@@ -8727,15 +9001,6 @@ export interface components {
         PendingCountVo: {
             /** Format: int64 */
             pendingCount?: number;
-        };
-        PageResultChunkRespVo: {
-            items?: components["schemas"]["ChunkRespVo"][];
-            /** Format: int64 */
-            total?: number;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            pageSize?: number;
         };
         KnowledgeSearchRespVo: {
             items?: components["schemas"]["KnowledgeRespVo"][];
@@ -8789,6 +9054,33 @@ export interface components {
             page?: number;
             /** Format: int32 */
             pageSize?: number;
+        };
+        PageResultFaqEntryRespVo: {
+            items?: components["schemas"]["FaqEntryRespVo"][];
+            /** Format: int64 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+        };
+        KbCloneProgressRespVo: {
+            taskId?: string;
+            sourceId?: string;
+            targetId?: string;
+            status?: string;
+            /** Format: int32 */
+            progress?: number;
+            /** Format: int32 */
+            total?: number;
+            /** Format: int32 */
+            processed?: number;
+            message?: string;
+            error?: string;
+            /** Format: int64 */
+            createdAt?: number;
+            /** Format: int64 */
+            updatedAt?: number;
         };
         FaqFailedEntryVo: {
             /** Format: int32 */
@@ -8869,42 +9161,6 @@ export interface components {
             tagName?: string;
             standardQuestion?: string;
         };
-        PageResultFaqEntryRespVo: {
-            items?: components["schemas"]["FaqEntryRespVo"][];
-            /** Format: int64 */
-            total?: number;
-            /** Format: int32 */
-            page?: number;
-            /** Format: int32 */
-            pageSize?: number;
-        };
-        KnowledgeListRespVo: {
-            items?: components["schemas"]["KnowledgeRespVo"][];
-            /** Format: int64 */
-            page?: number;
-            /** Format: int64 */
-            pageSize?: number;
-            /** Format: int64 */
-            total?: number;
-        };
-        KbCloneProgressRespVo: {
-            taskId?: string;
-            sourceId?: string;
-            targetId?: string;
-            status?: string;
-            /** Format: int32 */
-            progress?: number;
-            /** Format: int32 */
-            total?: number;
-            /** Format: int32 */
-            processed?: number;
-            message?: string;
-            error?: string;
-            /** Format: int64 */
-            createdAt?: number;
-            /** Format: int64 */
-            updatedAt?: number;
-        };
         CustomerPage: {
             items?: components["schemas"]["CustomerRow"][];
             /** Format: int64 */
@@ -8954,12 +9210,12 @@ export interface components {
         DeleteTagRequest: {
             excludeIds?: number[];
         };
-        FaqDeleteRequest: {
-            ids: number[];
-        };
         ClearContentsRespVo: {
             /** Format: int64 */
             deletedCount?: number;
+        };
+        FaqDeleteRequest: {
+            ids: number[];
         };
         DeleteResult: {
             /** Format: int64 */
@@ -9868,6 +10124,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    updateManualKnowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateManualRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
                 };
             };
         };
@@ -11066,18 +11348,16 @@ export interface operations {
             };
         };
     };
-    updateManualKnowledge: {
+    updateKnowledgeTagBatch: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateManualRequest"];
+                "application/json": components["schemas"]["KnowledgeTagBatchRequest"];
             };
         };
         responses: {
@@ -11087,7 +11367,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -11141,54 +11421,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    updateKnowledgeTagBatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["KnowledgeTagBatchRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    moveKnowledgeToFolder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MoveToFolderRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["FolderMoveRespVo"];
                 };
             };
         };
@@ -11316,6 +11548,76 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    togglePin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeBaseResponse"];
+                };
+            };
+        };
+    };
+    listFolders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["JsonNode"];
+                };
+            };
+        };
+    };
+    renameKnowledgeFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FolderMoveRespVo"];
                 };
             };
         };
@@ -11448,12 +11750,12 @@ export interface operations {
             };
         };
     };
-    listFolders: {
+    getConfig: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                kbId: string;
             };
             cookie?: never;
         };
@@ -11465,23 +11767,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["JsonNode"];
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
     };
-    renameKnowledgeFolder: {
+    updateConfig: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                kbId: string;
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RenameFolderRequest"];
+                "application/json": components["schemas"]["JsonNode"];
             };
         };
         responses: {
@@ -11491,7 +11795,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["FolderMoveRespVo"];
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -11566,33 +11872,12 @@ export interface operations {
             };
         };
     };
-    getChunkByIdOnly: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ChunkRespVo"];
-                };
-            };
-        };
-    };
     updateChunk: {
         parameters: {
             query?: never;
             header?: never;
             path: {
+                knowledgeId: string;
                 id: string;
             };
             cookie?: never;
@@ -11619,6 +11904,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                knowledgeId: string;
                 id: string;
             };
             cookie?: never;
@@ -13809,6 +14095,93 @@ export interface operations {
             };
         };
     };
+    createFromUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFromUrlRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                };
+            };
+        };
+    };
+    createManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateManualRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                };
+            };
+        };
+    };
+    createFromFile: {
+        parameters: {
+            query?: {
+                fileName?: string;
+                metadata?: string;
+                tagIds?: string;
+                channel?: string;
+                processConfig?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                };
+            };
+        };
+    };
     hybridSearch: {
         parameters: {
             query?: never;
@@ -14573,17 +14946,18 @@ export interface operations {
             };
         };
     };
-    listAdmins: {
+    checkParserEngines: {
         parameters: {
-            query?: {
-                offset?: string;
-                limit?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ParserEngineCheckRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -14591,7 +14965,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SystemAdminListResponse"];
+                    "*/*": components["schemas"]["ParserEnginesResponse"];
+                };
+            };
+        };
+    };
+    reconnectDocReader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DocReaderReconnectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParserEnginesResponse"];
+                };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -14620,80 +15042,6 @@ export interface operations {
             };
         };
     };
-    promote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PromoteRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["UserInfoResponse"];
-                };
-            };
-        };
-    };
-    revoke: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["UserInfoResponse"];
-                };
-            };
-        };
-    };
-    resetPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ResetPasswordRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     applyDefaultStorageQuota: {
         parameters: {
             query?: never;
@@ -14714,16 +15062,38 @@ export interface operations {
             };
         };
     };
-    storageEngineCheck: {
+    mutateRuntimeTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                queue: string;
+                taskId: string;
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revoke: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["StorageEngineCheckRequest"];
+                "application/json": components["schemas"]["RevokeRequest"];
             };
         };
         responses: {
@@ -14733,24 +15103,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["StorageCheckRespVo"];
+                    "*/*": components["schemas"]["UserInfoResponse"];
                 };
             };
         };
     };
-    mutateRuntimeTask: {
+    promote: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                queue: string;
-                taskId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["RuntimeTaskActionRequest"];
+                "application/json": components["schemas"]["PromoteRequest"];
             };
         };
         responses: {
@@ -14759,7 +15126,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["UserInfoResponse"];
+                };
             };
         };
     };
@@ -14807,16 +15176,16 @@ export interface operations {
             };
         };
     };
-    checkParserEngines: {
+    storageEngineCheck: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["ParserEngineCheckRequest"];
+                "application/json": components["schemas"]["StorageEngineCheckRequest"];
             };
         };
         responses: {
@@ -14826,96 +15195,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ParserEnginesResponse"];
-                };
-            };
-        };
-    };
-    modelProbe: {
-        parameters: {
-            query: {
-                kind: string;
-                vlmModel?: string;
-                vlmBaseUrl?: string;
-                vlmInterfaceType?: string;
-                storageType?: string;
-                cosSecretId?: string;
-                cosSecretKey?: string;
-                cosRegion?: string;
-                cosBucketName?: string;
-                cosAppId?: string;
-                minioBucketName?: string;
-                chunkSize?: string;
-                chunkOverlap?: string;
-                separators?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ModelTestRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ModelProbeResponse"];
-                };
-            };
-        };
-    };
-    extractionProbe: {
-        parameters: {
-            query: {
-                kind: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["TextRelationRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ExtractionProbeResponse"];
-                };
-            };
-        };
-    };
-    reconnectDocReader: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["DocReaderReconnectRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ParserEnginesResponse"];
+                    "*/*": components["schemas"]["StorageCheckRespVo"];
                 };
             };
         };
@@ -15166,6 +15446,54 @@ export interface operations {
             };
         };
     };
+    ollamaModelDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OllamaModelDownloadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaDownloadResponse"];
+                };
+            };
+        };
+    };
+    ollamaModelDownload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OllamaModelDownloadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaDownloadResponse"];
+                };
+            };
+        };
+    };
     ollamaModelsCheck: {
         parameters: {
             query?: never;
@@ -15210,94 +15538,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OllamaModelsCheckResponse"];
-                };
-            };
-        };
-    };
-    downloadTasksList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaTaskResponse"][];
-                };
-            };
-        };
-    };
-    ollamaModelDownload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["OllamaModelDownloadRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaDownloadResponse"];
-                };
-            };
-        };
-    };
-    downloadTasksList_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaTaskResponse"][];
-                };
-            };
-        };
-    };
-    ollamaModelDownload_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["OllamaModelDownloadRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OllamaDownloadResponse"];
                 };
             };
         };
@@ -15548,6 +15788,30 @@ export interface operations {
             };
         };
     };
+    moveKnowledgeToFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveToFolderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FolderMoveRespVo"];
+                };
+            };
+        };
+    };
     batchReparseKnowledge: {
         parameters: {
             query?: never;
@@ -15716,7 +15980,7 @@ export interface operations {
             };
         };
     };
-    togglePin: {
+    createFromUrl_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -15725,7 +15989,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFromUrlRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -15733,7 +16001,96 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["KnowledgeBaseResponse"];
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                };
+            };
+        };
+    };
+    createManual_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateManualRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                };
+            };
+        };
+    };
+    createFromFile_1: {
+        parameters: {
+            query?: {
+                fileName?: string;
+                metadata?: string;
+                tagIds?: string;
+                channel?: string;
+                processConfig?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                };
+            };
+        };
+    };
+    hybridSearchGet: {
+        parameters: {
+            query?: {
+                resourceUrls?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HybridSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchResult"][];
                 };
             };
         };
@@ -15766,7 +16123,7 @@ export interface operations {
             };
         };
     };
-    signedUrl: {
+    searchFAQ: {
         parameters: {
             query?: never;
             header?: never;
@@ -15777,7 +16134,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SignedUrlRequest"];
+                "application/json": components["schemas"]["FaqSearchRequest"];
             };
         };
         responses: {
@@ -15787,7 +16144,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SignedFileUrlVo"];
+                    "*/*": components["schemas"]["FaqEntryRespVo"][];
+                };
+            };
+        };
+    };
+    createEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaqEntryPayload"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FaqEntryRespVo"];
                 };
             };
         };
@@ -15902,32 +16285,6 @@ export interface operations {
             };
         };
     };
-    searchFAQ: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FaqSearchRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["FaqEntryRespVo"][];
-                };
-            };
-        };
-    };
     duplicateKnowledgeBase: {
         parameters: {
             query?: never;
@@ -15950,267 +16307,11 @@ export interface operations {
             };
         };
     };
-    createFromUrl: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateFromUrlRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
-                };
-            };
-        };
-    };
-    createFromUrl_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateFromUrlRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
-                };
-            };
-        };
-    };
-    createManual: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateManualRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
-                };
-            };
-        };
-    };
-    createManual_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateManualRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
-                };
-            };
-        };
-    };
-    listKnowledge: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                keyword?: string;
-                parseStatus?: string;
-                fileType?: string;
-                folderPath?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeListRespVo"];
-                };
-            };
-        };
-    };
-    createFromFile: {
-        parameters: {
-            query?: {
-                fileName?: string;
-                metadata?: string;
-                tagIds?: string;
-                channel?: string;
-                processConfig?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
-                };
-            };
-        };
-    };
-    clearKnowledgeBaseContents: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ClearContentsRespVo"];
-                };
-            };
-        };
-    };
-    listKnowledge_1: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                keyword?: string;
-                parseStatus?: string;
-                fileType?: string;
-                folderPath?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeListRespVo"];
-                };
-            };
-        };
-    };
-    createFromFile_1: {
-        parameters: {
-            query?: {
-                fileName?: string;
-                metadata?: string;
-                tagIds?: string;
-                channel?: string;
-                processConfig?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
-                };
-            };
-        };
-    };
     copyKnowledgeBase: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -16230,11 +16331,217 @@ export interface operations {
             };
         };
     };
+    rerankCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModelTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelAvailabilityResponse"];
+                };
+            };
+        };
+    };
+    remoteCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModelTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelAvailabilityResponse"];
+                };
+            };
+        };
+    };
+    multimodalTest: {
+        parameters: {
+            query?: {
+                vlmModel?: string;
+                vlmBaseUrl?: string;
+                vlmInterfaceType?: string;
+                storageType?: string;
+                cosSecretId?: string;
+                cosSecretKey?: string;
+                cosRegion?: string;
+                cosBucketName?: string;
+                cosAppId?: string;
+                minioBucketName?: string;
+                chunkSize?: string;
+                chunkOverlap?: string;
+                separators?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    image?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MultimodalTestResponse"];
+                };
+            };
+        };
+    };
+    extractTextRelations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TextRelationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TextRelationResponse"];
+                };
+            };
+        };
+    };
+    fabriText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FabriTextRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FabriTextResponse"];
+                };
+            };
+        };
+    };
+    fabriTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FabriTagsResponse"];
+                };
+            };
+        };
+    };
+    embeddingTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModelTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EmbeddingTestResponse"];
+                };
+            };
+        };
+    };
+    asrCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ModelTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelAvailabilityResponse"];
+                };
+            };
+        };
+    };
     revertChunk: {
         parameters: {
             query?: never;
             header?: never;
             path: {
+                knowledgeId: string;
                 id: string;
             };
             cookie?: never;
@@ -17887,6 +18194,50 @@ export interface operations {
             };
         };
     };
+    getKnowledge_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeRespVo"];
+                };
+            };
+        };
+    };
+    deleteKnowledge_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskIdRespVo"];
+                };
+            };
+        };
+    };
     getKnowledgeBase_1: {
         parameters: {
             query?: never;
@@ -17931,6 +18282,83 @@ export interface operations {
             };
         };
     };
+    listKnowledge: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                keyword?: string;
+                parseStatus?: string;
+                fileType?: string;
+                folderPath?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KnowledgeListRespVo"];
+                };
+            };
+        };
+    };
+    listKnowledgeChunks: {
+        parameters: {
+            query?: {
+                page?: string;
+                pageSize?: string;
+                chunkType?: string[];
+            };
+            header?: never;
+            path: {
+                knowledgeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResultChunkRespVo"];
+                };
+            };
+        };
+    };
+    getChunkByIdOnly: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChunkRespVo"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -17947,6 +18375,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CurrentUserRespVo"];
+                };
+            };
+        };
+    };
+    getProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebSearchProviderTypeVo"][];
                 };
             };
         };
@@ -18104,7 +18552,7 @@ export interface operations {
             };
         };
     };
-    storageEngineStatus: {
+    listParserEngines: {
         parameters: {
             query?: never;
             header?: never;
@@ -18119,7 +18567,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["StorageEngineStatusRespVo"];
+                    "*/*": components["schemas"]["ParserEnginesResponse"];
+                };
+            };
+        };
+    };
+    info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SystemInfoResponse"];
+                };
+            };
+        };
+    };
+    capabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeploymentCapabilitiesData"];
                 };
             };
         };
@@ -18189,29 +18677,12 @@ export interface operations {
             };
         };
     };
-    listParserEngines: {
+    listAdmins: {
         parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ParserEnginesResponse"];
-                };
+            query?: {
+                offset?: string;
+                limit?: string;
             };
-        };
-    };
-    info: {
-        parameters: {
-            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -18224,27 +18695,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SystemInfoResponse"];
-                };
-            };
-        };
-    };
-    capabilities: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeploymentCapabilitiesData"];
+                    "*/*": components["schemas"]["SystemAdminListResponse"];
                 };
             };
         };
@@ -18271,6 +18722,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AuditLogListRespVo"];
+                };
+            };
+        };
+    };
+    storageEngineStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StorageEngineStatusRespVo"];
                 };
             };
         };
@@ -18439,6 +18910,46 @@ export interface operations {
             };
         };
     };
+    downloadTasksList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaTaskResponse"][];
+                };
+            };
+        };
+    };
+    downloadTasksList_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OllamaTaskResponse"][];
+                };
+            };
+        };
+    };
     downloadProgress: {
         parameters: {
             query?: never;
@@ -18519,80 +19030,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PendingCountVo"];
-                };
-            };
-        };
-    };
-    listKnowledgeChunks: {
-        parameters: {
-            query?: {
-                page?: string;
-                pageSize?: string;
-                chunkType?: string[];
-            };
-            header?: never;
-            path: {
-                knowledgeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResultChunkRespVo"];
-                };
-            };
-        };
-    };
-    deleteChunksByKnowledgeId: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                knowledgeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    listKnowledgeChunks_1: {
-        parameters: {
-            query?: {
-                page?: string;
-                pageSize?: string;
-                chunkType?: string[];
-            };
-            header?: never;
-            path: {
-                knowledgeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResultChunkRespVo"];
                 };
             };
         };
@@ -18682,50 +19119,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    getKnowledge_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KnowledgeRespVo"];
-                };
-            };
-        };
-    };
-    deleteKnowledge_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TaskIdRespVo"];
-                };
             };
         };
     };
@@ -18823,12 +19216,19 @@ export interface operations {
             };
         };
     };
-    getImportProgress: {
+    listKnowledge_1: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                keyword?: string;
+                parseStatus?: string;
+                fileType?: string;
+                folderPath?: string;
+            };
             header?: never;
             path: {
-                taskId: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -18840,7 +19240,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["FaqImportProgressRespVo"];
+                    "*/*": components["schemas"]["KnowledgeListRespVo"];
+                };
+            };
+        };
+    };
+    clearKnowledgeBaseContents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClearContentsRespVo"];
+                };
+            };
+        };
+    };
+    signedUrl: {
+        parameters: {
+            query: {
+                filePath: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -18865,29 +19313,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
-                };
-            };
-        };
-    };
-    getKBCloneProgress: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                taskId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["KbCloneProgressRespVo"];
                 };
             };
         };
@@ -18920,6 +19345,50 @@ export interface operations {
             };
         };
     };
+    getKBCloneProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KbCloneProgressRespVo"];
+                };
+            };
+        };
+    };
+    getImportProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FaqImportProgressRespVo"];
+                };
+            };
+        };
+    };
     list_6: {
         parameters: {
             query?: {
@@ -18944,11 +19413,60 @@ export interface operations {
             };
         };
     };
+    listKnowledgeChunks_1: {
+        parameters: {
+            query?: {
+                page?: string;
+                pageSize?: string;
+                chunkType?: string[];
+            };
+            header?: never;
+            path: {
+                knowledgeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResultChunkRespVo"];
+                };
+            };
+        };
+    };
+    deleteChunksByKnowledgeId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                knowledgeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     listChunkRevisions: {
         parameters: {
             query?: never;
             header?: never;
             path: {
+                knowledgeId: string;
                 id: string;
             };
             cookie?: never;
@@ -18984,28 +19502,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ChunkRespVo"];
-                };
-            };
-        };
-    };
-    deleteChunk_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -19400,6 +19896,29 @@ export interface operations {
             path: {
                 id: string;
                 field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    deleteChunk_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                knowledgeId: string;
+                id: string;
             };
             cookie?: never;
         };

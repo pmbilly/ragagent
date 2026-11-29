@@ -35,7 +35,7 @@ export interface StorageBackendListResponse {
 }
 
 export const listStorageBackends = (): Promise<StorageBackendListResponse> => get('/api/admin/v1/storage-backends')
-export const listStorageBackendTypes = (): Promise<string[]> => get('/api/admin/v1/storage-backends/provider-types')
+export const listStorageBackendTypes = (): Promise<string[]> => get('/api/admin/v1/storage-backends/types')
 export const createStorageBackend = (data: Partial<StorageBackend>) => post('/api/admin/v1/storage-backends', data)
 export const updateStorageBackend = (id: string, data: Partial<StorageBackend>) => put(`/api/admin/v1/storage-backends/${id}`, data)
 export const deleteStorageBackend = (id: string) => del(`/api/admin/v1/storage-backends/${id}`)

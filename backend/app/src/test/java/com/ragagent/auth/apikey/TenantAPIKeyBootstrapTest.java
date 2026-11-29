@@ -68,12 +68,12 @@ class TenantAPIKeyBootstrapTest {
 
     @Test
     void platformTenantOptionalApiExactAdminPrefixOnly() {
-        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system", "GET")).isTrue();
-        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/settings", "GET")).isTrue();
-        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/", "GET")).isTrue();
+        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/admin", "GET")).isTrue();
+        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/admin/settings", "GET")).isTrue();
+        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/admin/", "GET")).isTrue();
         // 裸前缀匹配会误放行同前缀路径——必须用精确边界，这里钉住
-        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system-foo", "GET")).isFalse();
-        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/systemx", "GET")).isFalse();
+        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/adminx", "GET")).isFalse();
+        assertThat(APIKeyAuthChannel.isPlatformTenantOptionalApi("/api/admin/v1/system/capabilities", "GET")).isFalse();
     }
 
     @Test

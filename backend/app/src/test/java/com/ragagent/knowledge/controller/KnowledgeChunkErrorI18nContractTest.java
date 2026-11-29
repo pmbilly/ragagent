@@ -65,18 +65,9 @@ class KnowledgeChunkErrorI18nContractTest {
         return result.getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 
-    private static com.ragagent.knowledge.domain.Chunk chunkWithKnowledge(String id, String knowledgeId) {
-        com.ragagent.knowledge.domain.Chunk chunk = new com.ragagent.knowledge.domain.Chunk();
-        chunk.setId(id);
-        chunk.setKnowledgeId(knowledgeId);
-        return chunk;
-    }
-
     private static ChunkController chunkController() {
         ChunkReadService read = mock(ChunkReadService.class);
-        // 全局 chunk id 校验链：getChunkById 反查 knowledgeId
-        when(read.getChunkById(anyLong(), eq("c-1")))
-                .thenReturn(chunkWithKnowledge("c-1", "kg-1"));
+        when(read.chunkIdIfOwned(anyLong(), eq("kg-1"), eq("c-1"))).thenReturn("c-1");
         when(read.getChunkResponseByIdOnly("c-1")).thenThrow(new ChunkNotFoundException());
         ChunkEditService edit = mock(ChunkEditService.class);
         when(edit.updateDocumentChunk(anyString(), any(), any(), any()))
@@ -88,7 +79,7 @@ class KnowledgeChunkErrorI18nContractTest {
     @Test
     void chunkRevisionConflictRendersSevenLanguagesWithLegacyCode() throws Exception {
         MockMvc mockMvc = mvc(chunkController());
-        String path = "/api/admin/v1/chunks/c-1";
+        String path = "/api/admin/v1/chunks/kg-1/c-1";
 
         assertEquals("{\"code\":1001010144,\"message\":\"Chunk was modified by another user; refresh and retry\",\"data\":null}",
                 body(mockMvc, 409, null, put(path).contentType("application/json").content("{}")));
@@ -112,7 +103,7 @@ class KnowledgeChunkErrorI18nContractTest {
     @Test
     void chunkNotFoundRendersPerLanguage() throws Exception {
         MockMvc mockMvc = mvc(chunkController());
-        String path = "/api/admin/v1/chunks/c-1";
+        String path = "/api/admin/v1/chunks/by-id/c-1";
 
         assertEquals("{\"code\":1001010141,\"message\":\"Chunk not found\",\"data\":null}",
                 body(mockMvc, 404, null, get(path)));
@@ -128,10 +119,10 @@ class KnowledgeChunkErrorI18nContractTest {
         String payload = "{\"text\":\"" + "x".repeat(ChunkerPreviewController.PREVIEW_MAX_CHARS + 1) + "\"}";
 
         assertEquals("{\"code\":1001010198,\"message\":\"text exceeds preview limit\",\"data\":\"limit: 65536\"}",
-                body(mockMvc, 413, null, post("/api/admin/v1/chunking/preview")
+                body(mockMvc, 413, null, post("/api/admin/v1/chunker/preview")
                         .contentType("application/json").content(payload)));
         assertEquals("{\"code\":1001010198,\"message\":\"文本超过预览上限\",\"data\":\"limit: 65536\"}",
-                body(mockMvc, 413, "zh-CN", post("/api/admin/v1/chunking/preview")
+                body(mockMvc, 413, "zh-CN", post("/api/admin/v1/chunker/preview")
                         .contentType("application/json").content(payload)));
     }
 

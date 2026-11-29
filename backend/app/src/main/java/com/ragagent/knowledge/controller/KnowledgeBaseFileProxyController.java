@@ -11,12 +11,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -46,12 +46,15 @@ public class KnowledgeBaseFileProxyController {
     }
 
     /** filePath → 可直接给播放器的 http(s) URL（未配置 APP_EXTERNAL_URL 时 400）。 */
-    private SignedFileUrlVo mintSignedUrl(String filePath) {
+    private Map<String, Object> mintSignedUrl(String filePath) {
+        if (filePath == null || filePath.isEmpty()) {
+            throw BizException.of(KnowledgeCode.SIGNED_URL_UNAVAILABLE, 400);
+        }
         String url = fileUrlPort.getFileURL(filePath);
         if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) {
             throw BizException.of(KnowledgeCode.SIGNED_URL_UNAVAILABLE, 400);
         }
-        return new SignedFileUrlVo(url, 7200);
+        return Map.of("url", url, "expiresInSeconds", 7200);
     }
 
     /**
@@ -61,22 +64,16 @@ public class KnowledgeBaseFileProxyController {
      * 而且预览与分块会各下载一次。签名 URL 支持 Range（206），同一文件在有效期内
      * token 恒定 → 浏览器缓存可直接复用。</p>
      */
-    /** 签名 URL 响应 VO（url + expiresInSeconds，具名 schema 可生成契约）。 */
-    public record SignedFileUrlVo(String url, long expiresInSeconds) {
-    }
-
-    @PostMapping("/api/admin/v1/knowledge-bases/{id}/files/signed-url")
-    public SignedFileUrlVo signedUrl(@PathVariable("id") String id,
-            @RequestBody SignedUrlRequest request) {
-        String filePath = request == null ? "" : request.filePath();
-        if (filePath == null || filePath.isEmpty()) {
-            throw BizException.of(KnowledgeCode.SIGNED_URL_UNAVAILABLE, 400);
+    @GetMapping("/api/admin/v1/knowledge-bases/{id}/files/signed-url")
+    public Map<String, Object> signedUrl(@PathVariable("id") String id,
+            @RequestParam("filePath") String filePath) {
+        var kb = kbGuard.requireKbAccess(id);
+        long tenantId = kb == null ? 0L : kb.getTenantId();
+        String prefix = "local://" + tenantId + "/exports/";
+        if (tenantId <= 0 || !filePath.startsWith(prefix)) {
+            throw BizException.of(KnowledgeCode.FILE_OUTSIDE_KB, 403);
         }
         return mintSignedUrl(filePath);
-    }
-
-    /** 签名 URL 请求体（查询参数在 body 承载，避免落访问日志）。 */
-    public record SignedUrlRequest(String filePath) {
     }
 
     @RequestMapping(value = {"/api/admin/v1/knowledge-bases/{id}/files", "/api/open/v1/knowledge-bases/{id}/files"}, method = RequestMethod.HEAD)

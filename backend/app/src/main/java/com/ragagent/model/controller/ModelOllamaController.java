@@ -50,28 +50,28 @@ public class ModelOllamaController {
         return ResponseEntity.ok(ollamaManage.ollamaModels());
     }
 
-    @PostMapping("/models/checks")
+    @PostMapping("/models/check")
     public ResponseEntity<OllamaModelsCheckResponse> ollamaModelsCheck(
             @RequestBody(required = false) OllamaModelsCheckRequest request) {
         requireBody(request);
         return ResponseEntity.ok(ollamaManage.ollamaModelsCheck(request));
     }
 
-    @PostMapping("/downloads")
+    @PostMapping("/models/download")
     public ResponseEntity<OllamaDownloadResponse> ollamaModelDownload(
             @RequestBody(required = false) OllamaModelDownloadRequest request) {
         requireBody(request);
         return ResponseEntity.ok(ollamaManage.ollamaModelDownload(request));
     }
 
-    @GetMapping("/downloads")
-    public ResponseEntity<List<OllamaTaskResponse>> downloadTasksList() {
-        return ResponseEntity.ok(ollamaManage.downloadTasksList());
-    }
-
-    @GetMapping("/downloads/{taskId}")
+    @GetMapping("/download/progress/{taskId}")
     public ResponseEntity<OllamaTaskResponse> downloadProgress(@PathVariable("taskId") String taskId) {
         return ResponseEntity.ok(ollamaManage.downloadProgress(taskId));
+    }
+
+    @GetMapping("/download/tasks")
+    public ResponseEntity<List<OllamaTaskResponse>> downloadTasksList() {
+        return ResponseEntity.ok(ollamaManage.downloadTasksList());
     }
 
     private static void requireBody(Object request) {

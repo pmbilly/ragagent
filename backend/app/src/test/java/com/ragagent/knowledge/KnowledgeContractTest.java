@@ -178,7 +178,7 @@ class KnowledgeContractTest {
         GoldenContract.check("kb-update.json", KnowledgeContractTest::mask, updated.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 8. pin → 掩码比对
-        MvcResult pinned = mockMvc.perform(post("/api/admin/v1/knowledge-bases/" + kbId + "/pin")
+        MvcResult pinned = mockMvc.perform(put("/api/admin/v1/knowledge-bases/" + kbId + "/pin")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -221,7 +221,7 @@ class KnowledgeContractTest {
         // 1. 上传文件 → 掩码比对（file_hash 静态：内容字节与录制一致）
         MockMultipartFile file = new MockMultipartFile(
                 "file", "golden-doc.txt", "text/plain", DOC_BYTES);
-        MvcResult uploaded = mockMvc.perform(multipart("/api/admin/v1/knowledge-bases/" + kbId + "/documents")
+        MvcResult uploaded = mockMvc.perform(multipart("/api/admin/v1/knowledge-bases/" + kbId + "/knowledge/file")
                         .file(file)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isCreated())
@@ -230,7 +230,7 @@ class KnowledgeContractTest {
         String docId = extractUuid(uploaded.getResponse().getContentAsString(StandardCharsets.UTF_8), "\"id\":\"");
 
         // 1b. 重复上传同一内容 → 409 统一错误体（code=1001010204，details 带已存在文档 ID）
-        MvcResult dup = mockMvc.perform(multipart("/api/admin/v1/knowledge-bases/" + kbId + "/documents")
+        MvcResult dup = mockMvc.perform(multipart("/api/admin/v1/knowledge-bases/" + kbId + "/knowledge/file")
                         .file(new MockMultipartFile("file", "golden-doc.txt", "text/plain", DOC_BYTES))
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isConflict())
@@ -243,7 +243,7 @@ class KnowledgeContractTest {
         assertTrue(dupBody.startsWith("{\"code\":1001010204"), "统一错误体应含 code:1001010204: " + dupBody);
 
         // 2. list/get：结构断言（处理状态由异步 worker 竞态决定）
-        MvcResult list = mockMvc.perform(get("/api/admin/v1/knowledge-bases/" + kbId + "/documents")
+        MvcResult list = mockMvc.perform(get("/api/admin/v1/knowledge-bases/" + kbId + "/knowledge")
                         .header("Authorization", "Bearer " + token)
                         .param("page", "1")
                         .param("page_size", "20"))
@@ -252,7 +252,7 @@ class KnowledgeContractTest {
         String listBody = list.getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertTrue(listBody.contains("\"total\":1") && listBody.contains("golden-doc.txt"), "list 应含 1 篇文档: " + listBody);
 
-        MvcResult got = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + docId)
+        MvcResult got = mockMvc.perform(get("/api/admin/v1/knowledge/" + docId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -260,21 +260,21 @@ class KnowledgeContractTest {
         assertTrue(gotBody.contains("\"title\":\"golden-doc.txt\""), "get 应返回该文档: " + gotBody);
 
         // 3. 404 → 静态 golden
-        MvcResult gb3 = mockMvc.perform(get("/api/admin/v1/knowledge-items/00000000-0000-0000-0000-000000000000")
+        MvcResult gb3 = mockMvc.perform(get("/api/admin/v1/knowledge/00000000-0000-0000-0000-000000000000")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
             .andReturn();
         assertGolden(gb3, "doc-not-found.json");
 
         // 4. folders → 静态 golden（录制时仅上传文档 1 篇；只排除 deleting，draft 计入）
-        MvcResult gb4 = mockMvc.perform(get("/api/admin/v1/knowledge-bases/" + kbId + "/documents/folders")
+        MvcResult gb4 = mockMvc.perform(get("/api/admin/v1/knowledge-bases/" + kbId + "/knowledge/folders")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
             .andReturn();
         assertGolden(gb4, "doc-folders.json");
 
         // 5. manual draft → 掩码比对
-        MvcResult manual = mockMvc.perform(post("/api/admin/v1/knowledge-bases/" + kbId + "/documents/manual")
+        MvcResult manual = mockMvc.perform(post("/api/admin/v1/knowledge-bases/" + kbId + "/knowledge/manual")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"title\":\"golden-manual\",\"content\":\"# Golden Manual\\n\\nhello manual knowledge\",\"status\":\"draft\"}"))
@@ -284,7 +284,7 @@ class KnowledgeContractTest {
         String manualId = extractUuid(manual.getResponse().getContentAsString(StandardCharsets.UTF_8), "\"id\":\"");
 
         // 6. manual 非法 status → 静态 golden（400）
-        MvcResult gb5 = mockMvc.perform(post("/api/admin/v1/knowledge-bases/" + kbId + "/documents/manual")
+        MvcResult gb5 = mockMvc.perform(post("/api/admin/v1/knowledge-bases/" + kbId + "/knowledge/manual")
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"title\":\"x\",\"content\":\"y\",\"status\":\"enabled\"}"))
@@ -293,7 +293,7 @@ class KnowledgeContractTest {
         assertGolden(gb5, "doc-manual-bad-status.json");
 
         // 7. update → 掩码比对
-        MvcResult updated = mockMvc.perform(put("/api/admin/v1/knowledge-items/" + manualId)
+        MvcResult updated = mockMvc.perform(put("/api/admin/v1/knowledge/" + manualId)
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"title\":\"golden-manual-renamed\",\"description\":\"updated\"}"))
@@ -302,7 +302,7 @@ class KnowledgeContractTest {
         GoldenContract.check("doc-update.json", KnowledgeContractTest::mask, updated.getResponse().getContentAsString(StandardCharsets.UTF_8));
 
         // 8. delete → 202 异步受理 + 掩码比对（taskId 动态）
-        MvcResult deleted = mockMvc.perform(delete("/api/admin/v1/knowledge-items/" + manualId)
+        MvcResult deleted = mockMvc.perform(delete("/api/admin/v1/knowledge/" + manualId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isAccepted())
                 .andReturn();

@@ -195,6 +195,7 @@ class AuthRegisterContractTest {
         registerProbe();
         String probe = "Bearer " + login(PROBE_EMAIL, PROBE_PW);
 
+        // 会话自证端点（/auth/validate）已按计划删除：用 /auth/me 验证有效会话
         MvcResult me = mockMvc.perform(get("/api/admin/v1/auth/me")
                 .header("Authorization", probe)).andReturn();
         assertEquals(200, me.getResponse().getStatus(), raw(me));
@@ -246,7 +247,6 @@ class AuthRegisterContractTest {
                 200, "reg-chpw-success.json");
 
         // 改密成功吊销全部会话
-        // 改密成功吊销全部会话：会话自证端点已删除，用 /auth/me 验证 401
         assertEquals(401, mockMvc.perform(get("/api/admin/v1/auth/me")
                 .header("Authorization", probe)).andReturn().getResponse().getStatus(),
                 "revoked session must be 401");
@@ -311,7 +311,7 @@ class AuthRegisterContractTest {
 
         String sysAdmin = "Bearer " + login(SYS_EMAIL, "Passw0rd!");
         MvcResult set = mockMvc.perform(json(
-                put("/api/admin/v1/system/settings/auth.registration_mode").header("Authorization", sysAdmin),
+                put("/api/admin/v1/system/admin/settings/auth.registration_mode").header("Authorization", sysAdmin),
                 "{\"value\":\"invite_only\"}")).andReturn();
         assertEquals(200, set.getResponse().getStatus(), raw(set));
 
@@ -321,7 +321,7 @@ class AuthRegisterContractTest {
         assertGolden(get("/api/admin/v1/auth/config"), 200, "reg-config-invite-only.json");
 
         MvcResult restore = mockMvc.perform(delete(
-                "/api/admin/v1/system/settings/auth.registration_mode")
+                "/api/admin/v1/system/admin/settings/auth.registration_mode")
                 .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, restore.getResponse().getStatus(), raw(restore));
         assertGolden(get("/api/admin/v1/auth/config"), 200, "reg-config-restored.json");

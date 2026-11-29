@@ -58,7 +58,7 @@ public class StorageBackendController {
         this.allowList = allowList;
     }
 
-    @GetMapping("/provider-types")
+    @GetMapping("/types")
     public ResponseEntity<List<String>> types() {
         return ResponseEntity.ok(allowList.allowedList());
     }

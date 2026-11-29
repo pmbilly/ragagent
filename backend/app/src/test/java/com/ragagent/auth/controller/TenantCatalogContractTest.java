@@ -189,28 +189,28 @@ class TenantCatalogContractTest {
                 400, "ct-create-super-noname-400.json");
 
         // §3 配额 429（cap=1，ct-self 已 owns alpha）→ DELETE 还原
-        assertMasked(jsonBody(put("/api/admin/v1/system/settings/tenant.max_owned_per_user"),
+        assertMasked(jsonBody(put("/api/admin/v1/system/admin/settings/tenant.max_owned_per_user"),
                 sysTok, "{\"value\":\"1\"}"), 200, "ct-set-quota.json");
         assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-over-quota\"}"), 429, "ct-create-quota-429.json");
-        assertGolden(delete("/api/admin/v1/system/settings/tenant.max_owned_per_user")
+        assertGolden(delete("/api/admin/v1/system/admin/settings/tenant.max_owned_per_user")
                         .header("Authorization", sysTok), 200, "ct-unset-quota.json");
 
         // §4 self-service 关停 403（code 2005）→ 还原
-        assertMasked(jsonBody(put("/api/admin/v1/system/settings/tenant.self_service_creation_enabled"),
+        assertMasked(jsonBody(put("/api/admin/v1/system/admin/settings/tenant.self_service_creation_enabled"),
                 sysTok, "{\"value\":false}"), 200, "ct-set-noss.json");
         assertGolden(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-blocked\"}"), 403, "ct-create-disabled.json");
-        assertGolden(delete("/api/admin/v1/system/settings/tenant.self_service_creation_enabled")
+        assertGolden(delete("/api/admin/v1/system/admin/settings/tenant.self_service_creation_enabled")
                         .header("Authorization", sysTok), 200, "ct-unset-noss.json");
 
         // §5 auto_create_api_key 兼容路径（data.api_key 明文，掩码）→ 还原
-        assertMasked(jsonBody(put("/api/admin/v1/system/settings/tenant.auto_create_api_key"),
+        assertMasked(jsonBody(put("/api/admin/v1/system/admin/settings/tenant.auto_create_api_key"),
                 sysTok, "{\"value\":true}"), 200, "ct-set-autokey.json");
         assertMasked(jsonBody(post("/api/admin/v1/tenants"), selfTok,
                 "{\"name\":\"ct-gamma\",\"description\":\"gamma workspace\"}"),
                 201, "ct-create-apikey.json");
-        assertGolden(delete("/api/admin/v1/system/settings/tenant.auto_create_api_key")
+        assertGolden(delete("/api/admin/v1/system/admin/settings/tenant.auto_create_api_key")
                         .header("Authorization", sysTok), 200, "ct-unset-autokey.json");
     }
 

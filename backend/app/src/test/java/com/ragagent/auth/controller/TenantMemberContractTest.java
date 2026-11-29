@@ -407,7 +407,6 @@ class TenantMemberContractTest {
     void apiKeyCannotAssignOwnerMatchesGo() throws Exception {
         String key = createFullAccessKey();
         try {
-            // Key 主体走 open 组双前缀（admin 组对 Key 一律 403，见 ApiRouteGroupSecurityTest）
             MvcResult r = mockMvc.perform(jsonBody(post("/api/open/v1/tenants/10002/members"), null,
                             "{\"email\":\"" + NEW_EMAIL + "\",\"role\":\"owner\"}")
                     .header("X-API-Key", key)).andReturn();

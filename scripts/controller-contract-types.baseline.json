@@ -478,6 +478,51 @@
       ],
       "maps": 0,
       "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::getConfig/1": {
+      "endpoint": true,
+      "route": "GET /api/admin/v1/initialization/config/{kbId}",
+      "requestBody": null,
+      "returnType": "ResponseEntity<Map<String,Object>>",
+      "kinds": [
+        "fixedMapReturn"
+      ],
+      "maps": 1,
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/initialization/controller/InitializationController.java::updateConfig/2": {
+      "endpoint": true,
+      "route": "PUT /api/admin/v1/initialization/config/{kbId}",
+      "requestBody": "JsonNode",
+      "returnType": "ResponseEntity<Map<String,Object>>",
+      "kinds": [
+        "dynamicRequestBody",
+        "fixedMapReturn"
+      ],
+      "maps": 1,
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeBaseFileProxyController.java::mintSignedUrl/1": {
+      "endpoint": false,
+      "route": null,
+      "requestBody": null,
+      "returnType": "Map<String,Object>",
+      "kinds": [
+        "fixedMapReturn"
+      ],
+      "maps": 1,
+      "wp": "WP4"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeBaseFileProxyController.java::signedUrl/2": {
+      "endpoint": true,
+      "route": "GET /api/admin/v1/knowledge-bases/{id}/files/signed-url",
+      "requestBody": null,
+      "returnType": "Map<String,Object>",
+      "kinds": [
+        "fixedMapReturn"
+      ],
+      "maps": 1,
+      "wp": "WP4"
     }
   }
 }

@@ -345,7 +345,7 @@ public class APIKeyAuthChannel {
         while (p.endsWith("/") && p.length() > 1) {
             p = p.substring(0, p.length() - 1);
         }
-        if (p.equals("/api/admin/v1/system") || p.startsWith("/api/admin/v1/system/")
+        if (p.equals("/api/admin/v1/system/admin") || p.startsWith("/api/admin/v1/system/admin/")
                 || p.equals("/api/v1/system/admin") || p.startsWith("/api/v1/system/admin/")) {
             return true;
         }

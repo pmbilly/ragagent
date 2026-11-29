@@ -260,7 +260,7 @@ class AuditLogServiceTest {
         Fixture f = newFixture();
 
         f.svc().logDenied(10002L, "u-owner", "user", "system_admin",
-                "/api/admin/v1/system/audit-log", "GET");
+                "/api/admin/v1/system/admin/audit-log", "GET");
 
         assertThat(f.created().get(0).getDetails().get("requiredRole").asText())
                 .isEqualTo("system_admin");

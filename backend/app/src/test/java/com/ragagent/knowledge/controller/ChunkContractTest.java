@@ -187,7 +187,7 @@ class ChunkContractTest {
 
     @Test
     void listMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-list.json", ChunkContractTest::mask, raw(r));
@@ -195,7 +195,7 @@ class ChunkContractTest {
 
     @Test
     void listTypeFilterMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1)
                 .queryParam("chunkType", "image_ocr")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -204,7 +204,7 @@ class ChunkContractTest {
 
     @Test
     void listPagedMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1)
                 .queryParam("page", "1").queryParam("pageSize", "2")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -214,7 +214,7 @@ class ChunkContractTest {
     /** page=0 视为未传（200 且归一化成 1）。 */
     @Test
     void listPageZeroMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1)
                 .queryParam("page", "0").queryParam("pageSize", "2")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
@@ -223,7 +223,7 @@ class ChunkContractTest {
 
     @Test
     void listBadPageMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1)
                 .queryParam("page", "abc").header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-list-badpage.json", raw(r));
@@ -231,7 +231,7 @@ class ChunkContractTest {
 
     @Test
     void listBadSizeMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1)
                 .queryParam("pageSize", "-5").header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-list-badsize.json", raw(r));
@@ -240,7 +240,7 @@ class ChunkContractTest {
     /** 空仓库 → "data":[]（空结果也输出数组，不落 null）。 */
     @Test
     void listEmptyMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG3 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG3)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-list-empty.json", ChunkContractTest::mask, raw(r));
@@ -248,7 +248,7 @@ class ChunkContractTest {
 
     @Test
     void listUnknownKnowledgeIsNotFound() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + UNKNOWN + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + UNKNOWN)
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-list-404.json", raw(r));
@@ -256,7 +256,7 @@ class ChunkContractTest {
 
     @Test
     void listCrossTenantKnowledgeIsForbidden() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + CROSS_KG + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + CROSS_KG)
                 .header("Authorization", owner)).andReturn();
         assertEquals(403, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-list-cross-tenant.json", raw(r));
@@ -264,7 +264,7 @@ class ChunkContractTest {
 
     @Test
     void byIdMatchesGo() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + C1)
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/by-id/" + C1)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-by-id.json", ChunkContractTest::mask, raw(r));
@@ -272,7 +272,7 @@ class ChunkContractTest {
 
     @Test
     void byIdUnknownIsNotFound() throws Exception {
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + UNKNOWN)
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/by-id/" + UNKNOWN)
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-by-id-404.json", raw(r));
@@ -283,13 +283,13 @@ class ChunkContractTest {
     @Test
     void updateThenConflictMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C1), owner,
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C1), owner,
                 "{\"content\":\"第一段内容（已编辑）\",\"expectedRevision\":0}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-update.json", ChunkContractTest::mask, raw(r));
 
         MvcResult c = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C1), owner,
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C1), owner,
                 "{\"content\":\"再改一次\",\"expectedRevision\":0}")).andReturn();
         assertEquals(409, c.getResponse().getStatus(), raw(c));
         GoldenContract.check("chunk-update-conflict.json", raw(c));
@@ -299,7 +299,7 @@ class ChunkContractTest {
     @Test
     void updateEmptyContentIs500() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C2), owner, "{\"content\":\"   \"}"))
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C2), owner, "{\"content\":\"   \"}"))
                 .andReturn();
         assertEquals(500, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-update-empty.json", raw(r));
@@ -308,7 +308,7 @@ class ChunkContractTest {
     @Test
     void updateImageChunkIs500() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C3), owner, "{\"content\":\"不能改图\"}"))
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C3), owner, "{\"content\":\"不能改图\"}"))
                 .andReturn();
         assertEquals(500, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-update-image-chunk.json", raw(r));
@@ -317,7 +317,7 @@ class ChunkContractTest {
     @Test
     void updateAddingImageIs500() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C5), owner,
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C5), owner,
                 "{\"content\":\"带图 ![img](resource://a.png) 加新图 ![n](resource://new.png)\"}"))
                 .andReturn();
         assertEquals(500, r.getResponse().getStatus(), raw(r));
@@ -327,45 +327,39 @@ class ChunkContractTest {
     @Test
     void updateUnknownChunkIsNotFound() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + UNKNOWN), owner, "{\"content\":\"x\"}"))
+                put("/api/admin/v1/chunks/" + KG1 + "/" + UNKNOWN), owner, "{\"content\":\"x\"}"))
                 .andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-update-404.json", raw(r));
     }
 
     /** chunk 存在但与 URL knowledge_id 不符 → 403 信封 "No permission to access this chunk"。 */
-    /**
-     * chunk ID 全局唯一（rebuild-04）：路径不再携带 knowledgeId，
-     * 不存在「knowledgeId 与 chunk 不匹配」的 403 分支——按 chunk id 直接定位。
-     */
     @Test
-    void updateByGlobalChunkIdNeedsNoKnowledgeSegment() throws Exception {
+    void updateKnowledgeMismatchIsForbidden() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C1), owner, "{\"content\":\"x\"}"))
+                put("/api/admin/v1/chunks/" + KG2 + "/" + C1), owner, "{\"content\":\"x\"}"))
                 .andReturn();
-        assertEquals(200, r.getResponse().getStatus(), raw(r));
-        org.assertj.core.api.Assertions.assertThat(raw(r))
-                .as("更新响应应回显 chunk id（全局 id 定位无需 knowledgeId 段）")
-                .contains(C1);
+        assertEquals(403, r.getResponse().getStatus(), raw(r));
+        GoldenContract.check("chunk-update-mismatch.json", raw(r));
     }
 
     /** null 字面量体 = 零值绑定（全指针字段全空 = 无变更，200 返回当前 chunk）。 */
     @Test
     void updateLiteralNullBodyIsZeroValueBinding() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C2), owner, "null")).andReturn();
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C2), owner, "null")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
     }
 
     @Test
     void updateNoBodyAndBadJsonMatchGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C2), owner, null)).andReturn();
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C2), owner, null)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-update-no-body.json", raw(r));
 
         MvcResult b = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C2), owner, "not-json")).andReturn();
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C2), owner, "not-json")).andReturn();
         assertEquals(400, b.getResponse().getStatus(), raw(b));
         GoldenContract.check("chunk-update-bad-json.json", raw(b));
     }
@@ -373,7 +367,7 @@ class ChunkContractTest {
     @Test
     void updateDisableOnlyMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C2), owner, "{\"enabled\":false}"))
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C2), owner, "{\"enabled\":false}"))
                 .andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-update-disable.json", ChunkContractTest::mask, raw(r));
@@ -383,9 +377,9 @@ class ChunkContractTest {
 
     @Test
     void revisionsAfterUpdateMatchGo() throws Exception {
-        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + C1), owner,
+        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + KG1 + "/" + C1), owner,
                 "{\"content\":\"第一段内容（已编辑）\",\"expectedRevision\":0}")).andReturn();
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + C1 + "/revisions")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1 + "/" + C1 + "/revisions")
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-revisions.json", ChunkContractTest::mask, raw(r));
@@ -394,12 +388,12 @@ class ChunkContractTest {
     @Test
     void revertValidationMatchesGo() throws Exception {
         MvcResult m = mockMvc.perform(jsonBody(
-                post("/api/admin/v1/chunks/" + C1 + "/revert"), owner, "{}")).andReturn();
+                post("/api/admin/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner, "{}")).andReturn();
         assertEquals(400, m.getResponse().getStatus(), raw(m));
         GoldenContract.check("chunk-revert-missing.json", raw(m));
 
         MvcResult n = mockMvc.perform(jsonBody(
-                post("/api/admin/v1/chunks/" + C1 + "/revert"), owner,
+                post("/api/admin/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner,
                 "{\"revision\":-1}")).andReturn();
         assertEquals(400, n.getResponse().getStatus(), raw(n));
         GoldenContract.check("chunk-revert-negative.json", raw(n));
@@ -409,7 +403,7 @@ class ChunkContractTest {
     @Test
     void revertUnknownRevisionMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                post("/api/admin/v1/chunks/" + C1 + "/revert"), owner,
+                post("/api/admin/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner,
                 "{\"revision\":99}")).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-revert-unknown.json", raw(r));
@@ -417,10 +411,10 @@ class ChunkContractTest {
 
     @Test
     void revertAfterEditMatchesGo() throws Exception {
-        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + C1), owner,
+        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + KG1 + "/" + C1), owner,
                 "{\"content\":\"第一段内容（已编辑）\",\"expectedRevision\":0}")).andReturn();
         MvcResult r = mockMvc.perform(jsonBody(
-                post("/api/admin/v1/chunks/" + C1 + "/revert"), owner,
+                post("/api/admin/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner,
                 "{\"revision\":0}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-revert.json", ChunkContractTest::mask, raw(r));
@@ -431,7 +425,7 @@ class ChunkContractTest {
     @Test
     void questionCreateMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C4 + "/questions"), owner,
+                put("/api/admin/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"question\":\"新问题?\"}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-create.json", ChunkContractTest::mask, raw(r));
@@ -440,13 +434,13 @@ class ChunkContractTest {
     @Test
     void questionUpdateAndMissingMatchGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C4 + "/questions"), owner,
+                put("/api/admin/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"questionId\":\"" + Q1 + "\",\"question\":\"已有问题（改）?\"}")).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-update.json", ChunkContractTest::mask, raw(r));
 
         MvcResult m = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C4 + "/questions"), owner,
+                put("/api/admin/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"questionId\":\"nope\",\"question\":\"x\"}")).andReturn();
         assertEquals(400, m.getResponse().getStatus(), raw(m));
         GoldenContract.check("chunk-q-update-missing.json", raw(m));
@@ -456,7 +450,7 @@ class ChunkContractTest {
     @Test
     void questionBlankMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C4 + "/questions"), owner,
+                put("/api/admin/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"questionId\":\"" + Q1 + "\",\"question\":\"   \"}")).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-empty.json", raw(r));
@@ -465,7 +459,7 @@ class ChunkContractTest {
     @Test
     void questionUnknownChunkIsNotFound() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + UNKNOWN + "/questions"), owner,
+                put("/api/admin/v1/chunks/by-id/" + UNKNOWN + "/questions"), owner,
                 "{\"question\":\"x\"}")).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-404.json", raw(r));
@@ -477,7 +471,7 @@ class ChunkContractTest {
      */
     @Test
     void questionDeleteWithoutModelMatchesGo() throws Exception {
-        String path = "/api/admin/v1/chunks/" + C4 + "/questions";
+        String path = "/api/admin/v1/chunks/by-id/" + C4 + "/questions";
         // 录制序此前已创建过一个问题（chunk-q-create）；先同样创建一个并取回其 id
         MvcResult created = mockMvc.perform(jsonBody(put(path), owner,
                 "{\"question\":\"新问题?\"}")).andReturn();
@@ -505,7 +499,7 @@ class ChunkContractTest {
     @Test
     void questionDeleteNoBodyMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(jsonBody(
-                delete("/api/admin/v1/chunks/" + C4 + "/questions"), owner, null)).andReturn();
+                delete("/api/admin/v1/chunks/by-id/" + C4 + "/questions"), owner, null)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-delete-no-body.json", raw(r));
     }
@@ -513,7 +507,7 @@ class ChunkContractTest {
     @Test
     void regenerateWithoutSummaryModelMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(
-                post("/api/admin/v1/chunks/" + C1 + "/questions/regenerate")
+                post("/api/admin/v1/chunks/by-id/" + C1 + "/questions/regenerate")
                         .header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-regen-no-model.json", raw(r));
@@ -522,7 +516,7 @@ class ChunkContractTest {
     @Test
     void regenerateImageChunkMatchesGo() throws Exception {
         MvcResult r = mockMvc.perform(
-                post("/api/admin/v1/chunks/" + C3 + "/questions/regenerate")
+                post("/api/admin/v1/chunks/by-id/" + C3 + "/questions/regenerate")
                         .header("Authorization", owner)).andReturn();
         assertEquals(400, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-regen-image.json", raw(r));
@@ -531,7 +525,7 @@ class ChunkContractTest {
     @Test
     void regenerateUnknownChunkIsNotFound() throws Exception {
         MvcResult r = mockMvc.perform(
-                post("/api/admin/v1/chunks/" + UNKNOWN + "/questions/regenerate")
+                post("/api/admin/v1/chunks/by-id/" + UNKNOWN + "/questions/regenerate")
                         .header("Authorization", owner)).andReturn();
         assertEquals(404, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-q-regen-404.json", raw(r));
@@ -543,12 +537,12 @@ class ChunkContractTest {
     @Test
     void contributorWriteIsPureStringForbidden() throws Exception {
         MvcResult p = mockMvc.perform(jsonBody(
-                put("/api/admin/v1/chunks/" + C2), contrib, "{\"content\":\"越权改\"}"))
+                put("/api/admin/v1/chunks/" + KG1 + "/" + C2), contrib, "{\"content\":\"越权改\"}"))
                 .andReturn();
         assertEquals(403, p.getResponse().getStatus(), raw(p));
         GoldenContract.check("chunk-own-contrib-put.json", raw(p));
 
-        MvcResult d = mockMvc.perform(delete("/api/admin/v1/chunks/" + C2)
+        MvcResult d = mockMvc.perform(delete("/api/admin/v1/chunks/" + KG1 + "/" + C2)
                 .header("Authorization", contrib)).andReturn();
         assertEquals(403, d.getResponse().getStatus(), raw(d));
         GoldenContract.check("chunk-own-contrib-delete.json", raw(d));
@@ -560,23 +554,23 @@ class ChunkContractTest {
      */
     @Test
     void viewerWriteForbiddenButReadAllowed() throws Exception {
-        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + C1), owner,
+        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + KG1 + "/" + C1), owner,
                 "{\"content\":\"第一段内容（已编辑）\",\"expectedRevision\":0}")).andReturn();
-        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + C2), owner,
+        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + KG1 + "/" + C2), owner,
                 "{\"enabled\":false}")).andReturn();
-        mockMvc.perform(jsonBody(post("/api/admin/v1/chunks/" + C1 + "/revert"), owner,
+        mockMvc.perform(jsonBody(post("/api/admin/v1/chunks/" + KG1 + "/" + C1 + "/revert"), owner,
                 "{\"revision\":0}")).andReturn();
-        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + C4 + "/questions"), owner,
+        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"question\":\"新问题?\"}")).andReturn();
-        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/" + C4 + "/questions"), owner,
+        mockMvc.perform(jsonBody(put("/api/admin/v1/chunks/by-id/" + C4 + "/questions"), owner,
                 "{\"questionId\":\"" + Q1 + "\",\"question\":\"已有问题（改）?\"}")).andReturn();
 
-        MvcResult d = mockMvc.perform(delete("/api/admin/v1/chunks/" + C2)
+        MvcResult d = mockMvc.perform(delete("/api/admin/v1/chunks/" + KG1 + "/" + C2)
                 .header("Authorization", viewer)).andReturn();
         assertEquals(403, d.getResponse().getStatus(), raw(d));
         GoldenContract.check("chunk-own-viewer-delete.json", raw(d));
 
-        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-items/" + KG1 + "/chunks")
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/chunks/" + KG1)
                 .header("Authorization", viewer)).andReturn();
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         GoldenContract.check("chunk-viewer-read.json", ChunkContractTest::mask, raw(r));
@@ -586,23 +580,23 @@ class ChunkContractTest {
 
     @Test
     void deleteFlowMatchesGo() throws Exception {
-        MvcResult a = mockMvc.perform(delete("/api/admin/v1/chunks/" + C6)
+        MvcResult a = mockMvc.perform(delete("/api/admin/v1/chunks/" + KG2 + "/" + C6)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, a.getResponse().getStatus(), raw(a));
         GoldenContract.check("chunk-delete.json", raw(a));
 
-        MvcResult b = mockMvc.perform(delete("/api/admin/v1/chunks/" + C6)
+        MvcResult b = mockMvc.perform(delete("/api/admin/v1/chunks/" + KG2 + "/" + C6)
                 .header("Authorization", owner)).andReturn();
         assertEquals(404, b.getResponse().getStatus(), raw(b));
         GoldenContract.check("chunk-delete-404.json", raw(b));
 
-        MvcResult c = mockMvc.perform(delete("/api/admin/v1/knowledge-items/" + KG2 + "/chunks")
+        MvcResult c = mockMvc.perform(delete("/api/admin/v1/chunks/" + KG2)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, c.getResponse().getStatus(), raw(c));
         GoldenContract.check("chunk-delete-all.json", raw(c));
 
         // 知识仍在 → 幂等成功（loadKnowledgeWriteBatch 只校验 knowledge）。
-        MvcResult d = mockMvc.perform(delete("/api/admin/v1/knowledge-items/" + KG2 + "/chunks")
+        MvcResult d = mockMvc.perform(delete("/api/admin/v1/chunks/" + KG2)
                 .header("Authorization", owner)).andReturn();
         assertEquals(200, d.getResponse().getStatus(), raw(d));
         GoldenContract.check("chunk-delete-all-again.json", raw(d));

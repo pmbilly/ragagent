@@ -109,16 +109,16 @@ class ChunkerPreviewContractTest {
 
     @Test
     void errorFamily() throws Exception {
-        assertGolden(json(post("/api/admin/v1/chunking/preview"), "{\"text\":\"hello\"}"),
+        assertGolden(json(post("/api/admin/v1/chunker/preview"), "{\"text\":\"hello\"}"),
                 401, "cprev-noauth.json");
         String owner = "Bearer " + login();
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "not-json"), 400, "cprev-bad-body.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":\"   \"}"), 400, "cprev-empty-text.json");
         // 70000 个 'x'（> 64k 码点上限）→ 413 三键裸错误体
         String oversize = "{\"text\":\"" + "x".repeat(70000) + "\"}";
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner), oversize),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner), oversize),
                 413, "cprev-oversize.json");
     }
 
@@ -129,35 +129,35 @@ class ChunkerPreviewContractTest {
         String owner = "Bearer " + login();
         String md = jsonQuote(MARKDOWN);
 
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":" + md + ",\"chunkingConfig\":{\"chunkSize\":200,\"chunkOverlap\":20}}"),
                 200, "cprev-basic-markdown.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":\"Just a plain paragraph. No structure at all. Still needs a second"
                         + " sentence to be realistic.\",\"chunkingConfig\":{\"chunkSize\":200,"
                         + "\"chunkOverlap\":20}}"),
                 200, "cprev-plain-text.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":" + md + ",\"chunkingConfig\":{\"chunkSize\":200,\"chunkOverlap\":20,"
                         + "\"strategy\":\"legacy\"}}"),
                 200, "cprev-explicit-legacy.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":" + md + ",\"chunkingConfig\":{\"chunkSize\":200,\"chunkOverlap\":20,"
                         + "\"strategy\":\"heading\"}}"),
                 200, "cprev-explicit-heading.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":" + md + ",\"chunkingConfig\":{\"chunkSize\":200,\"chunkOverlap\":20,"
                         + "\"strategy\":\"nonsense\"}}"),
                 200, "cprev-unknown-strategy.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":" + md + ",\"chunkingConfig\":{\"enableParentChild\":true,"
                         + "\"parentChunkSize\":300,\"childChunkSize\":100}}"),
                 200, "cprev-parent-child.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":" + md + ",\"chunkingConfig\":{\"chunkSize\":1600,\"chunkOverlap\":160,"
                         + "\"tokenLimit\":80}}"),
                 200, "cprev-token-limit.json");
-        assertGolden(json(post("/api/admin/v1/chunking/preview").header("Authorization", owner),
+        assertGolden(json(post("/api/admin/v1/chunker/preview").header("Authorization", owner),
                 "{\"text\":" + jsonQuote(CHINESE) + ",\"chunkingConfig\":{\"chunkSize\":60,"
                         + "\"chunkOverlap\":10}}"),
                 200, "cprev-chinese.json");

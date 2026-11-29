@@ -52,6 +52,20 @@ import org.springframework.web.servlet.HandlerMapping;
  */
 class RbacDeniedAuditTest {
 
+    @org.junit.jupiter.api.BeforeAll
+    static void installRenderer() {
+        com.ragagent.framework.error.CodeCache.register(
+                com.ragagent.config.api.ConfigCode.class,
+                com.ragagent.config.api.ConfigCode.values());
+        com.ragagent.framework.error.CodeCache.register(
+                com.ragagent.framework.error.FrameworkCode.class,
+                com.ragagent.framework.error.FrameworkCode.values());
+        com.ragagent.framework.web.error.StaticErrorRenderer.install(
+                com.ragagent.fixtures.ErrorHandlerTestFixtures.renderer(),
+                new com.ragagent.framework.web.error.ErrorLocaleResolver());
+    }
+
+
     /** 开关构造（跨空间访问与自助创建本测试不用）。 */
     private static TenantProperties props(Boolean enableRbac) {
         return new TenantProperties(enableRbac, false, null);
@@ -183,9 +197,9 @@ class RbacDeniedAuditTest {
         installRegistrar(repo);
 
         RoutePolicyInterceptor rbac = new RoutePolicyInterceptor(props(true))
-                .addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
-        // 合一后 API-Key 主体走能力判定（原 APIKeyGate 职责）：补一条"对任何有效 Key 开放"的策略，
-        // 否则空 authorizer 会 default-deny。语义等价于原双拦截器里 APIKeyGate 放行 + Rbac 短路。
+                .addRule("GET", "/api/open/v1/tenants/*/members", TenantRole.ADMIN, false);
+        // API-Key 主体只在 open 组走能力判定（admin 组对 Key 一律 403）；
+        // 补一条"对任何有效 Key 开放"的策略后应短路放行**且不写审计**。
         rbac.registerGin("GET", "/api/open/v1/tenants/:id/members", APIKeyRoutePolicy.any());
         TenantContext.set(7L, TenantContext.webUserPrincipal("u-viewer"), "viewer", false, "u-viewer", false);
         APIKeyScopeContext.set(TenantAPIKeyScope.empty());

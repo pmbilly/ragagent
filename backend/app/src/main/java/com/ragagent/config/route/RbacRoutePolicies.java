@@ -54,16 +54,17 @@ final class RbacRoutePolicies {
 // 知识库
         rbac.addRule("POST", "/api/admin/v1/knowledge-bases", TenantRole.CONTRIBUTOR, false);
         rbac.addRule("GET", "/api/admin/v1/knowledge-bases", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/pin", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/pin", TenantRole.VIEWER, false);
         rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/move-targets", TenantRole.VIEWER, false);
         rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*", TenantRole.CONTRIBUTOR, false);
         rbac.addRule("DELETE", "/api/admin/v1/knowledge-bases/*", TenantRole.CONTRIBUTOR, false);
         rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*", TenantRole.VIEWER, false);
         // copy 是静态段，必须先于 /knowledge-bases/* 通配登记（AntPathMatcher 取首个命中）；
         // hybrid-search 的 POST/GET 都登记；duplicate=Contributor（create 档）。
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/copy", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/copy-tasks/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/copy", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/copy/progress/*", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/hybrid-search", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/hybrid-search", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/duplicate", TenantRole.CONTRIBUTOR, false);
         // 重建索引（评审补端点）：索引策略变更后的全量重处理，与
         // duplicate 同档（KB 级重写面，Contributor+）
@@ -71,81 +72,82 @@ final class RbacRoutePolicies {
         // KB 图片代理：Viewer 下限（KB 访问判定在 KnowledgeBaseFileProxyController 内）
         rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/files", TenantRole.VIEWER, false);
         // 播放用签名 URL（视频/音频直连，Range + 浏览器缓存）
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/files/signed-url", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/files/signed-url", TenantRole.VIEWER, false);
         // 文档（OwnedKBOrAdmin 的所有权判定在 controller/service 层，拦截器只做角色下限）
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/documents", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/documents/url", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/documents/manual", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/documents/folders", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/knowledge/file", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/knowledge/url", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/knowledge/manual", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/knowledge/folders", TenantRole.VIEWER, false);
         // 清空 KB 内容：Admin+，比同组写端更严
-        rbac.addRule("DELETE", "/api/admin/v1/knowledge-bases/*/documents", TenantRole.ADMIN, false);
+        rbac.addRule("DELETE", "/api/admin/v1/knowledge-bases/*/knowledge", TenantRole.ADMIN, false);
         // 重命名文件夹：无角色门（所有权 + 写权限判定在控制器内）→ 取最低的 VIEWER 下限
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/documents/folders", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/documents", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/knowledge/folders", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/knowledge", TenantRole.VIEWER, false);
         // 文档操作面：
         // 静态段（batch/tags/folder/batch-*）先于 /knowledge/* 通配登记（AntPathMatcher 取首个命中）；
         // 带 :id 的写端没有角色门（ownership 在控制器内）→ 一律 VIEWER 下限；
         // download 是 Contributor（比 preview 严）、批处理写是 Contributor。
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/batch", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-items/tags", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-items/batch-delete", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-items/batch-reparse", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-items/folder", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/batch", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge/tags", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge/batch-delete", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge/batch-reparse", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge/folder", TenantRole.CONTRIBUTOR, false);
         // search/move/progress 与
         // 批处理同组——静态段先于 /knowledge/* 通配（move 是两段静态，search 单段）
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/search", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/move-tasks/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-items/move", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/search", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/move/progress/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge/move", TenantRole.CONTRIBUTOR, false);
         // 两段路径（Ant 的 * 不跨 /，与 /knowledge/* 互不遮蔽，仍按静态段先登记）
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/*/stages", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/*/spans", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/*/download", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/*/preview", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-items/*/regenerate-summary", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-items/*/manual", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-items/*/reparse", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-items/*/cancel-parse", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-items/*/chunks/*/image", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-items/*", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("DELETE", "/api/admin/v1/knowledge-items/*", TenantRole.CONTRIBUTOR, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/*/stages", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/*/spans", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/*/download", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/*/preview", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge/*/regenerate-summary", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge/manual/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge/*/reparse", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge/*/cancel-parse", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge/image/*/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge/*", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("DELETE", "/api/admin/v1/knowledge/*", TenantRole.CONTRIBUTOR, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge/*", TenantRole.VIEWER, false);
     }
 
     private static void registerChunksFaqTags(RoutePolicyInterceptor rbac) {
 // chunks 读组：读 = Viewer+；写无角色门，ownership 守卫在 ChunkController 内判定
+        rbac.addRule("GET", "/api/admin/v1/chunks/by-id/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/chunks/*/*/revisions", TenantRole.VIEWER, false);
         rbac.addRule("GET", "/api/admin/v1/chunks/*", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/chunks/*/revisions", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-items/*/chunks", TenantRole.VIEWER, false);
         // chunks 写组：写权限是"KB 创建者本人 OR Admin+"（无 Contributor
         // 下限——Viewer 创建的 KB 其本人可写）→ 拦截器只设 VIEWER 下限，
         // "creator OR Admin+" 判定在 ChunkAccessGuard（requireOwnedChunkKb*）内，
         // 与 FAQ/Wiki 写路由同款。静态段 by-id 先于通配登记。
-        rbac.addRule("DELETE", "/api/admin/v1/chunks/*/questions", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/chunks/*/questions", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/chunks/*/questions/regenerate", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/chunks/by-id/*/questions", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/chunks/by-id/*/questions", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/chunks/by-id/*/questions/regenerate", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/chunks/*/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/chunks/*/*", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/chunks/*/*/revert", TenantRole.VIEWER, false);
         rbac.addRule("DELETE", "/api/admin/v1/chunks/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/chunks/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/chunks/*/revert", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/admin/v1/knowledge-items/*/chunks", TenantRole.VIEWER, false);
         // FAQ：读 = Viewer+
         // （KBAccessRead 在 FaqController）；写路由是 OwnedKBOrAdmin +
         // KBAccessWrite、**无角色门**（Viewer 创建的 KB 其本人可写）→ 一律 VIEWER 下限，
         // 所有权判定在 FaqController 内（requireKbWrite）。静态段（entries/fields/tags、
         // entry、search、import）先于 /entries/* 通配登记（AntPathMatcher 取首个命中）；
         // search 是 POST 但走 faqRead（retrieve 能力）。
-        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/faq-entries/export", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/faq-entries", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/faq-entries", TenantRole.VIEWER, false);
-        rbac.addRule("DELETE", "/api/admin/v1/knowledge-bases/*/faq-entries", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/faq-entries/search", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq-entries/fields", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq-entries/tags", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq-imports/last-result/display", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/faq-entries/*/similar-questions", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/faq-entries/*", TenantRole.VIEWER, false);
-        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq-entries/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/faq/entries/export", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/faq/entries", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/faq/entries", TenantRole.VIEWER, false);
+        rbac.addRule("DELETE", "/api/admin/v1/knowledge-bases/*/faq/entries", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/faq/entry", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/faq/search", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq/entries/fields", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq/entries/tags", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq/import/last-result/display", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/knowledge-bases/*/faq/entries/*/similar-questions", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/faq/entries/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/knowledge-bases/*/faq/entries/*", TenantRole.VIEWER, false);
         // FAQ 导入进度（KB 作用域外）：Viewer+
-        rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/faq-imports/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/faq/import/progress/*", TenantRole.VIEWER, false);
         // KB 标签 CRUD：读 = Viewer + KBAccessRead；写 = OwnedKBOrAdmin + KBAccessWrite、**无角色门**
         // （与 KB 主体的 creator OR Admin+ 矩阵一致）→ VIEWER 下限，
         // 所有权判定在 KnowledgeTagController 内。静态段先于 /tags/* 通配登记。
@@ -215,9 +217,7 @@ final class RbacRoutePolicies {
         rbac.addRule("GET", "/api/admin/v1/tenants/*/audit-log", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/admin/v1/knowledge-bases/*/activity", TenantRole.VIEWER, false);
         // 平台级审计：**仅系统管理员**（租户角色再高也不放行）
-        rbac.addRule("POST", "/api/admin/v1/system/model-probes", TenantRole.ADMIN, true);
-        rbac.addRule("POST", "/api/admin/v1/system/extraction-probes", TenantRole.ADMIN, true);
-rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/admin/audit-log");
 
         // 系统管理端：
         // /system 组读端 Viewer+（"is the parser reachable"），主动探测远端的 check/
@@ -230,25 +230,25 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         rbac.addRule("GET", "/api/admin/v1/system/parser-engines", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/admin/v1/system/parser-engines/check", TenantRole.ADMIN, false);
         rbac.addRule("POST", "/api/admin/v1/system/docreader/reconnect", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/admin/v1/system/storage-engine", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/system/storage-engine/checks", TenantRole.ADMIN, false);
-        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/users/*/system-admin");
-        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/users/*/system-admin");
-        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/users");
-        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/users/*/password-resets");
-        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/users");
-        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/platform-api-keys");
-        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/platform-api-keys");
-        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/platform-api-keys/*");
-        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/settings");
-        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/settings/*");
-        rbac.addSystemAdminRule("PUT", "/api/admin/v1/system/settings/*");
-        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/settings/*");
-        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/runtime-queues");
-        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/runtime-queues/*/tasks");
-        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/runtime-queues/*/tasks/*/actions");
-        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/runtime-queues/*/tasks/archived");
-        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/tenants/storage-quota-defaults");
+        rbac.addRule("GET", "/api/admin/v1/storage/engine-status", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/storage/engine-check", TenantRole.ADMIN, false);
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/admin/promote");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/admin/revoke");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/admin/list");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/admin/users/reset-password");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/admin/users/create");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/admin/api-keys");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/admin/api-keys");
+        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/admin/api-keys/*");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/admin/settings");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/admin/settings/*");
+        rbac.addSystemAdminRule("PUT", "/api/admin/v1/system/admin/settings/*");
+        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/admin/settings/*");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/admin/runtime/queues");
+        rbac.addSystemAdminRule("GET", "/api/admin/v1/system/admin/runtime/queues/*/tasks");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/admin/runtime/queues/*/tasks/*/actions/*");
+        rbac.addSystemAdminRule("DELETE", "/api/admin/v1/system/admin/runtime/queues/*/archived");
+        rbac.addSystemAdminRule("POST", "/api/admin/v1/system/admin/tenants/apply-default-storage-quota");
     }
 
     private static void registerSessionsMessagesMemory(RoutePolicyInterceptor rbac) {
@@ -358,7 +358,7 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
 // 基础设施配置三组：
         // 租户级基础设施，读 Viewer+、写与连通测试 Admin+（无 ownership 守卫）。
         // 静态段（types/test/*/credentials/*/default）先于 /x/* 通配登记（首个命中生效）。
-        rbac.addRule("GET", "/api/admin/v1/web-search-providers/provider-types", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/web-search-providers/types", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/admin/v1/web-search-providers/test", TenantRole.ADMIN, false);
         rbac.addRule("POST", "/api/admin/v1/web-search-providers", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/admin/v1/web-search-providers", TenantRole.VIEWER, false);
@@ -369,7 +369,8 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         rbac.addRule("DELETE", "/api/admin/v1/web-search-providers/*", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/admin/v1/web-search-providers/*", TenantRole.VIEWER, false);
         // 运行时 provider 列表（兼容端点，Viewer+）；原始 group 注册 → API Key default-deny
-        rbac.addRule("GET", "/api/admin/v1/vector-stores/engine-types", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/web-search/providers", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/vector-stores/types", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/admin/v1/vector-stores/test", TenantRole.ADMIN, false);
         rbac.addRule("POST", "/api/admin/v1/vector-stores", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/admin/v1/vector-stores", TenantRole.VIEWER, false);
@@ -377,7 +378,7 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         rbac.addRule("PUT", "/api/admin/v1/vector-stores/*", TenantRole.ADMIN, false);
         rbac.addRule("DELETE", "/api/admin/v1/vector-stores/*", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/admin/v1/vector-stores/*", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/storage-backends/provider-types", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/storage-backends/types", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/admin/v1/storage-backends/test", TenantRole.ADMIN, false);
         rbac.addRule("POST", "/api/admin/v1/storage-backends", TenantRole.ADMIN, false);
         rbac.addRule("GET", "/api/admin/v1/storage-backends", TenantRole.VIEWER, false);
@@ -396,17 +397,13 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         // GET /tenants 同样**无角色门**（只回活动空间自身）→ 不登记规则。
         // tenants CRUD 的 per-id 三条：
         // GET=Viewer+（读空间设置）；PUT/DELETE=Owner+（改/删空间）。
-        // PathTenantMatch 对 /api/admin/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建），
+        // PathTenantMatch 对 /api/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建），
         // "Invalid workspace ID" 的 handler 检查是死代码。
         rbac.addRule("GET", "/api/admin/v1/tenants/*", TenantRole.VIEWER, false);
         rbac.addRule("PUT", "/api/admin/v1/tenants/*", TenantRole.OWNER, false);
         rbac.addRule("DELETE", "/api/admin/v1/tenants/*", TenantRole.OWNER, false);
         // 租户 KV 配置分发器：GET Viewer+、PUT Admin+；
         // 三条敏感 key 的 admin 门在控制器内（CanViewIntegrationSecrets）。
-        rbac.addRule("GET", "/api/admin/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
-        rbac.addRule("PUT", "/api/admin/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
-        rbac.addRule("POST", "/api/admin/v1/tenants/*/api-principal-test-token", TenantRole.OWNER, false);
-        // 静态段规则先于通配：api-principal 子资源（OWNER）不得被 config/* 通配（Viewer/ADMIN）抢先命中
         rbac.addRule("GET", "/api/admin/v1/tenants/kv/*", TenantRole.VIEWER, false);
         rbac.addRule("PUT", "/api/admin/v1/tenants/kv/*", TenantRole.ADMIN, false);
 
@@ -421,7 +418,7 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         // 空间成员 / 邀请 / API-Principal：
         // 列表=Viewer+（任意成员可看名册）；一切变更=Owner+（**不是**
         // ADMIN 下限——成员/角色是租户内最高影响操作）；/leave=Viewer+（成员可自助退出）。
-        // PathTenantMatch 对 /api/admin/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建）。
+        // PathTenantMatch 对 /api/v1/tenants/{id}/** 自动生效（RoutePolicyInterceptor 内建）。
         // /api/v1/me/invitations** 无角色门（只挂认证）→ 不登记规则、
         // 拦截器 pattern 也未覆盖 /me/**。
         rbac.addRule("GET", "/api/admin/v1/tenants/*/members", TenantRole.VIEWER, false);
@@ -434,6 +431,9 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         rbac.addRule("DELETE", "/api/admin/v1/tenants/*/invitations/*", TenantRole.OWNER, false);
         rbac.addRule("POST", "/api/admin/v1/tenants/*/invite-links", TenantRole.OWNER, false);
         // api-principal 三条：配置与测试签发都是 Owner 面
+        rbac.addRule("GET", "/api/admin/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
+        rbac.addRule("PUT", "/api/admin/v1/tenants/*/api-principal-config", TenantRole.OWNER, false);
+        rbac.addRule("POST", "/api/admin/v1/tenants/*/api-principal-test-token", TenantRole.OWNER, false);
     }
 
     private static void registerMisc(RoutePolicyInterceptor rbac) {
@@ -443,7 +443,7 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         rbac.addRule("GET", "/api/v1/user/favorites", TenantRole.VIEWER, false);
         rbac.addRule("POST", "/api/v1/user/favorites", TenantRole.VIEWER, false);
         rbac.addRule("DELETE", "/api/v1/user/favorites/*/*", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/chunking/preview", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/chunker/preview", TenantRole.VIEWER, false);
         // 沙箱配置面：
         // 静态段（workspace-policy/templates/query）先于 /:id 通配登记（AntPathMatcher
         // 取首个命中）；:id/sandboxes 在 :id 之前。List/Get 是 Viewer+，其余 Admin+。
@@ -481,15 +481,25 @@ rbac.addSystemAdminRule("GET", "/api/admin/v1/system/audit-logs");
         // ── initialization 两条（模型写只走 /models 主资源，Admin+） ──
         // GET=KBAccessRead（Viewer+）；PUT=OwnedKBOrAdmin + KBAccessWrite
         //（与 PUT /knowledge-bases/:id 同矩阵：CONTRIBUTOR 下限，所有权判定在控制器内）。
+        rbac.addRule("GET", "/api/admin/v1/initialization/config/*", TenantRole.VIEWER, false);
+        rbac.addRule("PUT", "/api/admin/v1/initialization/config/*", TenantRole.CONTRIBUTOR, false);
 
         // ── initialization 系统级 8 条（ollama 6 条已归 model） ──
         // "不绑某个 KB 的系统级检测/下载"：JWT 侧只读探测 Viewer+、变更 Admin+。
         rbac.addRule("GET", "/api/admin/v1/models/ollama/status", TenantRole.VIEWER, false);
         rbac.addRule("GET", "/api/admin/v1/models/ollama/models", TenantRole.VIEWER, false);
-        rbac.addRule("POST", "/api/admin/v1/models/ollama/models/checks", TenantRole.ADMIN, false);
-        rbac.addRule("POST", "/api/admin/v1/models/ollama/downloads", TenantRole.ADMIN, false);
-        rbac.addRule("GET", "/api/admin/v1/models/ollama/downloads/*", TenantRole.VIEWER, false);
-        rbac.addRule("GET", "/api/admin/v1/models/ollama/downloads", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/models/ollama/models/check", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/models/ollama/models/download", TenantRole.ADMIN, false);
+        rbac.addRule("GET", "/api/admin/v1/models/ollama/download/progress/*", TenantRole.VIEWER, false);
+        rbac.addRule("GET", "/api/admin/v1/models/ollama/download/tasks", TenantRole.VIEWER, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/remote/check", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/embedding/test", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/rerank/check", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/asr/check", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/multimodal/test", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/extract/text-relation", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/extract/fabri-tag", TenantRole.ADMIN, false);
+        rbac.addRule("POST", "/api/admin/v1/initialization/extract/fabri-text", TenantRole.ADMIN, false);
     }
 
     private static void registerEmbedAndIm(RoutePolicyInterceptor rbac) {

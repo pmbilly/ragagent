@@ -210,31 +210,31 @@ class KnowledgeSearchMoveContractTest {
 
     @Test
     void searchMatchesGo() throws Exception {
-        assertGet(owner, "/api/admin/v1/knowledge-items/search", "ks-search-missing.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search", "ks-search-missing.json");
         // MockMvc 的 queryParam 会做 UTF-8 编码：空白/中文关键词用它传（避免手写 %XX 被二次编码）
-        assertGetQ(owner, "/api/admin/v1/knowledge-items/search", new String[][] {{"keyword", "  "}},
+        assertGetQ(owner, "/api/admin/v1/knowledge/search", new String[][] {{"keyword", "  "}},
                 "ks-search-blank.json");
-        assertGetQ(owner, "/api/admin/v1/knowledge-items/search",
+        assertGetQ(owner, "/api/admin/v1/knowledge/search",
                 new String[][] {{"keyword", ""}, {"recent", "false"}}, "ks-search-recent-false.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?query=ksdoc&limit=100", "ks-search-query-alias.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=ksdoc", "ks-search-hits.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=KSDOC", "ks-search-case.json");
-        assertGetQ(owner, "/api/admin/v1/knowledge-items/search", new String[][] {{"keyword", "指南"}},
+        assertGet(owner, "/api/admin/v1/knowledge/search?query=ksdoc&limit=100", "ks-search-query-alias.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=ksdoc", "ks-search-hits.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=KSDOC", "ks-search-case.json");
+        assertGetQ(owner, "/api/admin/v1/knowledge/search", new String[][] {{"keyword", "指南"}},
                 "ks-search-title.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=zzzznope", "ks-search-none.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?recent=true&fileTypes=url", "ks-search-recent-url.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=ksdoc&fileTypes=pdf", "ks-search-ft-pdf.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=ksdoc&fileTypes=xls", "ks-search-ft-xls-alias.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=ksdoc&fileTypes=pdf,txt", "ks-search-ft-multi.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=ksdoc&offset=1&limit=2", "ks-search-page.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=ksdoc&offset=99&limit=2", "ks-search-offset-beyond.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=a&offset=-1", "ks-search-offset-neg.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=a&offset=abc", "ks-search-offset-nan.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=a&limit=0", "ks-search-limit-zero.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=a&limit=101", "ks-search-limit-over.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=a&limit=abc", "ks-search-limit-nan.json");
-        assertGet(viewer, "/api/admin/v1/knowledge-items/search?keyword=ksdoc&limit=1", "ks-search-viewer.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/search?keyword=zzz&recent=notabool", "ks-search-badbool.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=zzzznope", "ks-search-none.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?recent=true&fileTypes=url", "ks-search-recent-url.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=ksdoc&fileTypes=pdf", "ks-search-ft-pdf.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=ksdoc&fileTypes=xls", "ks-search-ft-xls-alias.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=ksdoc&fileTypes=pdf,txt", "ks-search-ft-multi.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=ksdoc&offset=1&limit=2", "ks-search-page.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=ksdoc&offset=99&limit=2", "ks-search-offset-beyond.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=a&offset=-1", "ks-search-offset-neg.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=a&offset=abc", "ks-search-offset-nan.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=a&limit=0", "ks-search-limit-zero.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=a&limit=101", "ks-search-limit-over.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=a&limit=abc", "ks-search-limit-nan.json");
+        assertGet(viewer, "/api/admin/v1/knowledge/search?keyword=ksdoc&limit=1", "ks-search-viewer.json");
+        assertGet(owner, "/api/admin/v1/knowledge/search?keyword=zzz&recent=notabool", "ks-search-badbool.json");
     }
 
     // ════════════════ 2) hybrid-search（确定性分支） ════════════════
@@ -267,7 +267,14 @@ class KnowledgeSearchMoveContractTest {
         assertPostJson("/api/admin/v1/knowledge-bases/" + KB3 + "/hybrid-search",
                 "{\"queryText\":\"x\",\"knowledgeBaseIds\":[\"" + UNKNOWN + "\"]}", owner,
                 "ks-hybrid-unknown-multi.json");
-        // GET 变体已按重建计划删除（hybrid-search 只保留 POST）
+        // GET 变体（同 handler；body 语义一致）
+        MvcResult r = mockMvc.perform(get("/api/admin/v1/knowledge-bases/" + KB3 + "/hybrid-search")
+                        .header("Authorization", owner)
+                        .header("Content-Type", "application/json")
+                        .content("{\"queryText\":\"probe\"}")).andReturn();
+        assertEquals(200, r.getResponse().getStatus(), raw(r));
+        GoldenContract.check("ks-hybrid-get.json", KnowledgeSearchMoveContractTest::mask, raw(r));
+        assertGet(owner, "/api/admin/v1/knowledge-bases/" + KB3 + "/hybrid-search", "ks-hybrid-get-nobody.json");
     }
 
     // ════════════════ 3) move + progress ════════════════
@@ -275,43 +282,43 @@ class KnowledgeSearchMoveContractTest {
     @Test
     void moveMatchesGo() throws Exception {
         // 错误族（无状态变更）
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, KB1, KB1, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, KB1, KB1, "reparse"), owner,
                 "ks-move-same.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, UNKNOWN, KB2, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, UNKNOWN, KB2, "reparse"), owner,
                 "ks-move-missing-source.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, KB1, UNKNOWN, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, KB1, UNKNOWN, "reparse"), owner,
                 "ks-move-missing-target.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(UNKNOWN, KB1, KB2, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(UNKNOWN, KB1, KB2, "reparse"), owner,
                 "ks-move-unknown-item.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG6, KB1, KB2, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG6, KB1, KB2, "reparse"), owner,
                 "ks-move-wrong-kb.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG5, KB1, KB2, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG5, KB1, KB2, "reparse"), owner,
                 "ks-move-pending.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, KB1, KB2, "bogus"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, KB1, KB2, "bogus"), owner,
                 "ks-move-bad-mode.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", null, owner, "ks-move-no-body.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", "{}", owner, "ks-move-empty-body.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move",
+        assertPostJson("/api/admin/v1/knowledge/move", null, owner, "ks-move-no-body.json");
+        assertPostJson("/api/admin/v1/knowledge/move", "{}", owner, "ks-move-empty-body.json");
+        assertPostJson("/api/admin/v1/knowledge/move",
                 "{\"knowledgeIds\":[\"" + KG1 + "\"],\"sourceKbId\":\"" + KB1
                         + "\",\"targetKbId\":\"" + KB2 + "\"}", owner, "ks-move-missing-mode.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move",
+        assertPostJson("/api/admin/v1/knowledge/move",
                 "{\"knowledgeIds\":[],\"sourceKbId\":\"" + KB1 + "\",\"targetKbId\":\"" + KB2
                         + "\",\"mode\":\"reparse\"}", owner, "ks-move-empty-ids.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move",
+        assertPostJson("/api/admin/v1/knowledge/move",
                 "{\"knowledgeIds\":[\" \"],\"sourceKbId\":\"" + KB1 + "\",\"targetKbId\":\"" + KB2
                         + "\",\"mode\":\"reparse\"}", owner, "ks-move-blank-id.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, KB1, KB4, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, KB1, KB4, "reparse"), owner,
                 "ks-move-type-mismatch.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, KB1, KB5, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, KB1, KB5, "reparse"), owner,
                 "ks-move-emb-mismatch.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, KB1, KB6, "reuse_vectors"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, KB1, KB6, "reuse_vectors"), owner,
                 "ks-move-store-mismatch.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, CROSS_KB, KB2, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, CROSS_KB, KB2, "reparse"), owner,
                 "ks-move-cross-source.json");
-        assertPostJson("/api/admin/v1/knowledge-items/move", moveBody(KG1, KB1, CROSS_KB, "reparse"), owner,
+        assertPostJson("/api/admin/v1/knowledge/move", moveBody(KG1, KB1, CROSS_KB, "reparse"), owner,
                 "ks-move-cross-target.json");
         // happy path：真实搬 KG2（KB1 → KB2, reuse_vectors）
-        MvcResult mv = postForAccepted("/api/admin/v1/knowledge-items/move", moveBody(KG2, KB1, KB2, "reuse_vectors"),
+        MvcResult mv = postForAccepted("/api/admin/v1/knowledge/move", moveBody(KG2, KB1, KB2, "reuse_vectors"),
                 owner, "ks-move-ok.json");
         String taskId = extractTaskId(raw(mv));
         // 等 worker 完成（Java 进程内虚拟线程），比对终态进度
@@ -321,10 +328,10 @@ class KnowledgeSearchMoveContractTest {
 
     @Test
     void moveProgressGuardsMatchGo() throws Exception {
-        assertGet(owner, "/api/admin/v1/knowledge-items/move-tasks/kg_move_10002_1704628851692_a1b2c3d4_probe",
+        assertGet(owner, "/api/admin/v1/knowledge/move/progress/kg_move_10002_1704628851692_a1b2c3d4_probe",
                 "ks-move-progress-unknown.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/move-tasks/bogus", "ks-move-progress-invalid.json");
-        assertGet(owner, "/api/admin/v1/knowledge-items/move-tasks/kg_move_10000_1704628851692_a1b2c3d4_probe",
+        assertGet(owner, "/api/admin/v1/knowledge/move/progress/bogus", "ks-move-progress-invalid.json");
+        assertGet(owner, "/api/admin/v1/knowledge/move/progress/kg_move_10000_1704628851692_a1b2c3d4_probe",
                 "ks-move-progress-cross.json");
     }
 
@@ -334,47 +341,48 @@ class KnowledgeSearchMoveContractTest {
     void copyMatchesGo() throws Exception {
         // 录制序前置：copy 之前 KG2 已被 move 搬进 KS2（进度 total=4 依赖这个状态：
         // remove = KS2 里的 KG2+KG6 两行）。本用例只驱动状态，golden 断言在 moveMatchesGo。
-        MvcResult mv = postForAccepted("/api/admin/v1/knowledge-items/move", moveBody(KG2, KB1, KB2, "reuse_vectors"),
+        MvcResult mv = postForAccepted("/api/admin/v1/knowledge/move", moveBody(KG2, KB1, KB2, "reuse_vectors"),
                 owner, null);
         awaitMoveProgress(extractTaskId(raw(mv)));
         // create 目标（KS3 空库，total=0）
-        postForAccepted("/api/admin/v1/knowledge-bases/" + KB3 + "/copy", "{}", owner,
+        postForAccepted("/api/admin/v1/knowledge-bases/copy", "{\"sourceId\":\"" + KB3 + "\"}", owner,
                 "ks-copy-create.json");
         // copy 到已有目标（KS7 → KS2）：add=2 remove=2 → total=4；录到的 progress 是这条任务的
-        MvcResult cp = postForAccepted("/api/admin/v1/knowledge-bases/" + KB7 + "/copy",
-                "{\"targetId\":\"" + KB2 + "\"}", owner,
+        MvcResult cp = postForAccepted("/api/admin/v1/knowledge-bases/copy",
+                "{\"sourceId\":\"" + KB7 + "\",\"targetId\":\"" + KB2 + "\"}", owner,
                 "ks-copy-to-existing.json");
         String taskId = extractTaskId(raw(cp));
         GoldenContract.check("ks-copy-progress.json", KnowledgeSearchMoveContractTest::mask, awaitCloneProgress(taskId));
         // 错误族
-        assertPostJson("/api/admin/v1/knowledge-bases/" + UNKNOWN + "/copy", "{}", owner,
+        assertPostJson("/api/admin/v1/knowledge-bases/copy", "{\"sourceId\":\"" + UNKNOWN + "\"}", owner,
                 "ks-copy-missing-source.json");
-        assertPostJson("/api/admin/v1/knowledge-bases/" + CROSS_KB + "/copy", "{}", owner,
+        assertPostJson("/api/admin/v1/knowledge-bases/copy", "{\"sourceId\":\"" + CROSS_KB + "\"}", owner,
                 "ks-copy-cross-source.json");
-        assertPostJson("/api/admin/v1/knowledge-bases/" + KB3 + "/copy", null, owner, "ks-copy-no-body.json");
-        assertPostJson("/api/admin/v1/knowledge-bases/" + KB3 + "/copy",
-                "{\"taskId\":\"bogus\"}", owner,
+        assertPostJson("/api/admin/v1/knowledge-bases/copy", null, owner, "ks-copy-no-body.json");
+        assertPostJson("/api/admin/v1/knowledge-bases/copy", "{}", owner, "ks-copy-missing-field.json");
+        assertPostJson("/api/admin/v1/knowledge-bases/copy",
+                "{\"sourceId\":\"" + KB3 + "\",\"taskId\":\"bogus\"}", owner,
                 "ks-copy-bad-task-id.json");
-        assertPostJson("/api/admin/v1/knowledge-bases/" + KB3 + "/copy",
-                "{\"taskId\":\"kb_clone_10000_1704628851692_a1b2c3d4_probe\"}",
+        assertPostJson("/api/admin/v1/knowledge-bases/copy",
+                "{\"sourceId\":\"" + KB3 + "\",\"taskId\":\"kb_clone_10000_1704628851692_a1b2c3d4_probe\"}",
                 owner, "ks-copy-cross-task-id.json");
-        assertPostJson("/api/admin/v1/knowledge-bases/" + KB3 + "/copy",
-                "{\"targetId\":\"" + KB2 + "\"}", contrib,
+        assertPostJson("/api/admin/v1/knowledge-bases/copy",
+                "{\"sourceId\":\"" + KB3 + "\",\"targetId\":\"" + KB2 + "\"}", contrib,
                 "ks-copy-contrib-replace.json");
-        assertPostJson("/api/admin/v1/knowledge-bases/" + KB3 + "/copy",
-                "{\"targetId\":\"" + KB4 + "\"}", owner,
+        assertPostJson("/api/admin/v1/knowledge-bases/copy",
+                "{\"sourceId\":\"" + KB7 + "\",\"targetId\":\"" + KB4 + "\"}", owner,
                 "ks-copy-type-mismatch.json");
-        assertPostJson("/api/admin/v1/knowledge-bases/" + KB3 + "/copy",
-                "{\"targetId\":\"" + KB5 + "\"}", owner,
+        assertPostJson("/api/admin/v1/knowledge-bases/copy",
+                "{\"sourceId\":\"" + KB7 + "\",\"targetId\":\"" + KB5 + "\"}", owner,
                 "ks-copy-emb-mismatch.json");
     }
 
     @Test
     void copyProgressGuardsMatchGo() throws Exception {
-        assertGet(owner, "/api/admin/v1/knowledge-bases/" + KB3 + "/copy-tasks/kb_clone_10002_1704628851692_a1b2c3d4_probe",
+        assertGet(owner, "/api/admin/v1/knowledge-bases/copy/progress/kb_clone_10002_1704628851692_a1b2c3d4_probe",
                 "ks-copy-progress-unknown.json");
-        assertGet(owner, "/api/admin/v1/knowledge-bases/" + KB3 + "/copy-tasks/bogus", "ks-copy-progress-invalid.json");
-        assertGet(owner, "/api/admin/v1/knowledge-bases/" + KB3 + "/copy-tasks/kb_clone_10000_1704628851692_a1b2c3d4_probe",
+        assertGet(owner, "/api/admin/v1/knowledge-bases/copy/progress/bogus", "ks-copy-progress-invalid.json");
+        assertGet(owner, "/api/admin/v1/knowledge-bases/copy/progress/kb_clone_10000_1704628851692_a1b2c3d4_probe",
                 "ks-copy-progress-cross.json");
     }
 
@@ -436,11 +444,11 @@ class KnowledgeSearchMoveContractTest {
     }
 
     private String awaitMoveProgress(String taskId) throws Exception {
-        return awaitProgress("/api/admin/v1/knowledge-items/move-tasks/" + taskId, "completed");
+        return awaitProgress("/api/admin/v1/knowledge/move/progress/" + taskId, "completed");
     }
 
     private String awaitCloneProgress(String taskId) throws Exception {
-        return awaitProgress("/api/admin/v1/knowledge-bases/" + KB3 + "/copy-tasks/" + taskId, "completed");
+        return awaitProgress("/api/admin/v1/knowledge-bases/copy/progress/" + taskId, "completed");
     }
 
     /** worker 是异步虚拟线程：轮询到终态再比（对齐录制脚本 sleep 4 的确定性语义）。 */

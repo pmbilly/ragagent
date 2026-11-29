@@ -80,7 +80,7 @@ export function deleteWebSearchProvider(id: string) {
 
 // Get available provider types (for dynamic form rendering)
 export function listWebSearchProviderTypes(): Promise<WebSearchProviderTypeInfo[]> {
-  return get('/api/admin/v1/web-search-providers/provider-types')
+  return get('/api/admin/v1/web-search-providers/types')
 }
 
 // ----------------------------------------------------------------------------

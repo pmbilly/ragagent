@@ -62,7 +62,7 @@ public class VectorStoreController {
 
     // ── 端点 ───────────────────────────────────────────────────────────
 
-    @GetMapping("/engine-types")
+    @GetMapping("/types")
     public ResponseEntity<List<VectorStoreTypeVo>> listStoreTypes() {
         return ResponseEntity.ok(VectorStoreAssembler.toTypeVoList(VectorStoreTypes.all()));
     }

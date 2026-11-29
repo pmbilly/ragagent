@@ -81,7 +81,7 @@ public class WebSearchProviderController {
 
     // ── /types（Viewer+）：静态元数据 ──────────────────────────────────
 
-    @GetMapping("/provider-types")
+    @GetMapping("/types")
     public ResponseEntity<List<WebSearchProviderTypeVo>> listProviderTypes() {
         return ResponseEntity.ok(WebSearchAssembler.toTypeVoList(WebSearchProviderTypes.all()));
     }

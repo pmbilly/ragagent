@@ -143,10 +143,8 @@ class W5aSundryRoutesContractTest {
     private void logoutFace() throws Exception {
         String fresh = login("java-phase1@ragagent.test");
         assertGolden(postJson("/api/admin/v1/auth/logout", "Bearer " + fresh, null), 204, "w5a-auth-logout-ok.json");
-        // 会话自证端点已删除：用 /auth/me 验证吊销后 401
-        assertEquals(401, mockMvc.perform(get("/api/admin/v1/auth/me")
-                .header("Authorization", "Bearer " + fresh)).andReturn().getResponse().getStatus(),
-                "revoked session must be 401");
+        assertGolden(get("/api/admin/v1/auth/validate", "Bearer " + fresh), 401,
+                "w5a-auth-logout-revoked.json");
     }
 
     // ── 2) tenants CRUD ─────────────────────────────────────────────────────
@@ -248,7 +246,7 @@ class W5aSundryRoutesContractTest {
                 "{\"name\":\"   \"}"), 400, "w5a-tag-update-blank.json");
 
         // updates 键是 **knowledge_id**、值是 tag uuid 列表
-        assertGolden(putJson("/api/admin/v1/knowledge-items/tags", owner,
+        assertGolden(putJson("/api/admin/v1/knowledge/tags", owner,
                 "{\"kbId\":\"" + kb + "\",\"updates\":{\"" + REF_KG + "\":[\"" + tagC + "\"]}}"), 200, "w5a-tag-ref-assign.json");
         assertGolden(delete("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + tagC, owner), 400,
                 "w5a-tag-delete-referenced.json");

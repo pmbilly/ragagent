@@ -163,9 +163,7 @@ export function deleteKnowledgeBase(id: string) {
 }
 
 export function copyKnowledgeBase(data: { sourceId: string; targetId?: string }) {
-  // rebuild-04：源库进路径（body 只留 targetId/taskId）
-  const { sourceId, ...rest } = data;
-  return post(`/api/admin/v1/knowledge-bases/${encodeURIComponent(sourceId)}/copy`, rest);
+  return post(`/api/admin/v1/knowledge-bases/copy`, data);
 }
 
 export function duplicateKnowledgeBase(id: string) {
@@ -184,12 +182,12 @@ export function moveKnowledge(data: {
   targetKbId: string;
   mode: 'reuse_vectors' | 'reparse';
 }) {
-  return post('/api/admin/v1/knowledge-items/move', data);
+  return post('/api/admin/v1/knowledge/move', data);
 }
 
 // 获取知识移动进度
 export function getKnowledgeMoveProgress(taskId: string) {
-  return get(`/api/admin/v1/knowledge-items/move-tasks/${taskId}`);
+  return get(`/api/admin/v1/knowledge/move/progress/${taskId}`);
 }
 
 export function togglePinKnowledgeBase(id: string) {
@@ -221,7 +219,7 @@ export function uploadKnowledgeFile(
       formData.append(key, value);
     }
   });
-  return postUpload(`/api/admin/v1/knowledge-bases/${kbId}/documents`, formData, onProgress);
+  return postUpload(`/api/admin/v1/knowledge-bases/${kbId}/knowledge/file`, formData, onProgress);
 }
 
 // 从URL创建知识
@@ -230,7 +228,7 @@ export function createKnowledgeFromURL(
   kbId: string,
   data: { url: string; enableMultimodel?: boolean; tagIds?: string[]; processConfig?: KnowledgeProcessOverrides },
 ) {
-  return post(`/api/admin/v1/knowledge-bases/${kbId}/documents/url`, data);
+  return post(`/api/admin/v1/knowledge-bases/${kbId}/knowledge/url`, data);
 }
 
 // 手工创建知识
@@ -245,7 +243,7 @@ export function createManualKnowledge(
     processConfig?: KnowledgeProcessOverrides
   },
 ) {
-  return post(`/api/admin/v1/knowledge-bases/${kbId}/documents/manual`, data);
+  return post(`/api/admin/v1/knowledge-bases/${kbId}/knowledge/manual`, data);
 }
 
 export function listKnowledgeFiles(
@@ -289,7 +287,7 @@ export function listKnowledgeFiles(
     if (params.folderRecursive) query.append('folderRecursive', 'true');
   }
   const qs = query.toString();
-  return get(`/api/admin/v1/knowledge-bases/${kbId}/documents?${qs}`);
+  return get(`/api/admin/v1/knowledge-bases/${kbId}/knowledge?${qs}`);
 }
 
 /** One node of the knowledge base folder tree. */
@@ -314,7 +312,7 @@ export interface KnowledgeFolderTree {
 }
 
 export function listKnowledgeFolders(kbId: string) {
-  return get(`/api/admin/v1/knowledge-bases/${kbId}/documents/folders`);
+  return get(`/api/admin/v1/knowledge-bases/${kbId}/knowledge/folders`);
 }
 
 /**
@@ -323,7 +321,7 @@ export function listKnowledgeFolders(kbId: string) {
  * created by this call. Only the grouping changes; documents are not re-parsed.
  */
 export function moveKnowledgeToFolder(kbId: string, ids: string[], folderPath: string) {
-  return post('/api/admin/v1/knowledge-items/folder', {
+  return post('/api/admin/v1/knowledge/folder', {
     kbId: kbId,
     knowledgeIds: ids,
     folderPath: folderPath,
@@ -332,44 +330,44 @@ export function moveKnowledgeToFolder(kbId: string, ids: string[], folderPath: s
 
 /** Rename or move a folder together with everything below it. */
 export function renameKnowledgeFolder(kbId: string, from: string, to: string) {
-  return put(`/api/admin/v1/knowledge-bases/${kbId}/documents/folders`, { from, to });
+  return put(`/api/admin/v1/knowledge-bases/${kbId}/knowledge/folders`, { from, to });
 }
 
 export function getKnowledgeDetails(id: string) {
-  return get(`/api/admin/v1/knowledge-items/${id}`);
+  return get(`/api/admin/v1/knowledge/${id}`);
 }
 
 export function updateManualKnowledge(
   id: string,
   data: { title: string; content: string; status: string; processConfig?: KnowledgeProcessOverrides },
 ) {
-  return put(`/api/admin/v1/knowledge-items/${id}/manual`, data);
+  return put(`/api/admin/v1/knowledge/manual/${id}`, data);
 }
 
 export function reparseKnowledge(id: string, data?: { processConfig?: KnowledgeProcessOverrides }) {
-  return post(`/api/admin/v1/knowledge-items/${id}/reparse`, data);
+  return post(`/api/admin/v1/knowledge/${id}/reparse`, data);
 }
 
 export function cancelKnowledgeParse(id: string) {
-  return post(`/api/admin/v1/knowledge-items/${id}/cancel-parse`);
+  return post(`/api/admin/v1/knowledge/${id}/cancel-parse`);
 }
 
 export function getKnowledgeSpans(id: string, attempt?: number) {
   const qs = attempt ? `?attempt=${attempt}` : '';
-  return get(`/api/admin/v1/knowledge-items/${id}/spans${qs}`);
+  return get(`/api/admin/v1/knowledge/${id}/spans${qs}`);
 }
 
 export function delKnowledgeDetails(id: string) {
-  return del(`/api/admin/v1/knowledge-items/${id}`);
+  return del(`/api/admin/v1/knowledge/${id}`);
 }
 
 // 批量删除（同一知识库内）。后端会校验所有 id 隶属于 kbId 且具有编辑权限。
 export function batchDeleteKnowledge(kbId: string, ids: string[]) {
-  return post(`/api/admin/v1/knowledge-items/batch-delete`, { kbId: kbId, ids });
+  return post(`/api/admin/v1/knowledge/batch-delete`, { kbId: kbId, ids });
 }
 
 export function downKnowledgeDetails(id: string) {
-  return getDown(`/api/admin/v1/knowledge-items/${id}/download`);
+  return getDown(`/api/admin/v1/knowledge/${id}/download`);
 }
 
 /**
@@ -379,28 +377,31 @@ export function downKnowledgeDetails(id: string) {
  * 且 token 在有效期内恒定 → 浏览器缓存可复用，不会每次打开都重下。</p>
  */
 export function getSignedFileUrl(kbId: string, filePath: string) {
-  // rebuild-04：查询参数移进 body（POST 签名 URL）
-  return post<{ url: string; expiresInSeconds: number }>(
-    `/api/admin/v1/knowledge-bases/${kbId}/files/signed-url`,
-    { filePath },
+  return get<{ url: string; expiresInSeconds: number }>(
+    `/api/admin/v1/knowledge-bases/${kbId}/files/signed-url?filePath=${encodeURIComponent(filePath)}`,
   );
 }
 
+/** 按知识 id 取播放用签名 URL（详情接口不下发 filePath）。 */
+export function getSignedFileUrlByKnowledge(id: string) {
+  return get<{ url: string; expiresInSeconds: number }>(`/api/admin/v1/knowledge/${id}/signed-url`);
+}
+
 export function previewKnowledgeFile(id: string) {
-  return getDown(`/api/admin/v1/knowledge-items/${id}/preview`);
+  return getDown(`/api/admin/v1/knowledge/${id}/preview`);
 }
 
 /** @param idsQueryString - query string with ids (e.g. ids=xxx&ids=yyy) */
 export function batchQueryKnowledge(idsQueryString: string, kbId?: string) {
   let qs = idsQueryString;
   if (kbId) qs += `&kbId=${encodeURIComponent(kbId)}`;
-  return get(`/api/admin/v1/knowledge-items/batch?${qs}`);
+  return get(`/api/admin/v1/knowledge/batch?${qs}`);
 }
 
 export const KNOWLEDGE_CHUNK_PAGE_SIZE = 25;
 
 export function getKnowledgeDetailsCon(id: string, page: number) {
-  return get(`/api/admin/v1/knowledge-items/${id}/chunks?page=${page}&pageSize=${KNOWLEDGE_CHUNK_PAGE_SIZE}`);
+  return get(`/api/admin/v1/chunks/${id}?page=${page}&pageSize=${KNOWLEDGE_CHUNK_PAGE_SIZE}`);
 }
 
 export interface ChunkEditPayload {
@@ -409,53 +410,52 @@ export interface ChunkEditPayload {
   expectedRevision?: number;
 }
 
-// chunk id 全局唯一；knowledgeId 仅保留签名兼容（不参与 URL）
-export function updateDocumentChunk(_knowledgeId: string, chunkId: string, data: ChunkEditPayload) {
-  return put(`/api/admin/v1/chunks/${chunkId}`, data);
+export function updateDocumentChunk(knowledgeId: string, chunkId: string, data: ChunkEditPayload) {
+  return put(`/api/admin/v1/chunks/${knowledgeId}/${chunkId}`, data);
 }
 
-export function listChunkRevisions(_knowledgeId: string, chunkId: string) {
-  return get(`/api/admin/v1/chunks/${chunkId}/revisions`);
+export function listChunkRevisions(knowledgeId: string, chunkId: string) {
+  return get(`/api/admin/v1/chunks/${knowledgeId}/${chunkId}/revisions`);
 }
 
-export function revertDocumentChunk(_knowledgeId: string, chunkId: string, revision: number, expectedRevision: number) {
-  return post(`/api/admin/v1/chunks/${chunkId}/revert`, {
+export function revertDocumentChunk(knowledgeId: string, chunkId: string, revision: number, expectedRevision: number) {
+  return post(`/api/admin/v1/chunks/${knowledgeId}/${chunkId}/revert`, {
     revision,
     expectedRevision: expectedRevision,
   });
 }
 
 export function updateKnowledgeMetadata(knowledgeId: string, customMetadata: Record<string, unknown>) {
-  return put(`/api/admin/v1/knowledge-items/${knowledgeId}`, { customMetadata });
+  return put(`/api/admin/v1/knowledge/${knowledgeId}`, { customMetadata });
 }
 
 export function updateKnowledgeSummary(knowledgeId: string, description: string) {
-  return put(`/api/admin/v1/knowledge-items/${knowledgeId}`, { description });
+  return put(`/api/admin/v1/knowledge/${knowledgeId}`, { description });
 }
 
 export function regenerateKnowledgeSummary(knowledgeId: string) {
-  return post(`/api/admin/v1/knowledge-items/${knowledgeId}/regenerate-summary`, {});
+  return post(`/api/admin/v1/knowledge/${knowledgeId}/regenerate-summary`, {});
 }
 
 // Get chunk by chunk_id only (new endpoint - to be added to backend)
 export function getChunkByIdOnly(chunkId: string) {
-  return get(`/api/admin/v1/chunks/${chunkId}`);
+  return get(`/api/admin/v1/chunks/by-id/${chunkId}`);
 }
 
 // Delete a single generated question from a chunk by question ID
 export function deleteGeneratedQuestion(chunkId: string, questionId: string) {
-  return del(`/api/admin/v1/chunks/${chunkId}/questions`, { questionId });
+  return del(`/api/admin/v1/chunks/by-id/${chunkId}/questions`, { questionId });
 }
 
 export function upsertGeneratedQuestion(chunkId: string, question: string, questionId?: string) {
-  return put(`/api/admin/v1/chunks/${chunkId}/questions`, {
+  return put(`/api/admin/v1/chunks/by-id/${chunkId}/questions`, {
     questionId: questionId || '',
     question,
   });
 }
 
 export function regenerateGeneratedQuestions(chunkId: string) {
-  return post(`/api/admin/v1/chunks/${chunkId}/questions/regenerate`, {});
+  return post(`/api/admin/v1/chunks/by-id/${chunkId}/questions/regenerate`, {});
 }
 
 export function listKnowledgeTags(
@@ -487,11 +487,11 @@ export function deleteKnowledgeBaseTag(kbId: string, tagSeqId: number, params?: 
 }
 
 export function updateKnowledgeTagBatch(data: { updates: Record<string, string[]> }) {
-  return put(`/api/admin/v1/knowledge-items/tags`, data);
+  return put(`/api/admin/v1/knowledge/tags`, data);
 }
 
 export function updateFAQEntryTagBatch(kbId: string, data: { updates: Record<number, number | null> }) {
-  return put(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries/tags`, data);
+  return put(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/tags`, data);
 }
 
 const buildQuery = (params?: Record<string, any>) => {
@@ -517,20 +517,19 @@ export function listFAQEntries(
   },
 ) {
   const query = buildQuery(params);
-  return get(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries${query}`);
+  return get(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries${query}`);
 }
 
 export function upsertFAQEntries(kbId: string, data: { entries: any[]; mode: 'append' | 'replace' }) {
-  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries`, data);
+  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries`, data);
 }
 
 export function createFAQEntry(kbId: string, data: any) {
-  // 重复的 faq/entry 路由已并入 faq-entries（同一 handler）
-  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries`, data);
+  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq/entry`, data);
 }
 
 export function updateFAQEntry(kbId: string, entryId: number, data: any) {
-  return put(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries/${entryId}`, data);
+  return put(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/${entryId}`, data);
 }
 
 // Unified batch update API - supports enabled, recommended, tagId
@@ -550,11 +549,11 @@ export interface FAQEntryFieldsBatchRequest {
 }
 
 export function updateFAQEntryFieldsBatch(kbId: string, data: FAQEntryFieldsBatchRequest) {
-  return put(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries/fields`, data);
+  return put(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/fields`, data);
 }
 
 export function deleteFAQEntries(kbId: string, ids: number[]) {
-  return del(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries`, { ids });
+  return del(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries`, { ids });
 }
 
 export function searchFAQEntries(
@@ -565,24 +564,23 @@ export function searchFAQEntries(
     matchCount?: number
   }
 ) {
-  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries/search`, data);
+  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq/search`, data);
 }
 
 // Export FAQ entries as CSV or JSON file
 export async function exportFAQEntries(kbId: string, format: 'csv' | 'json' = 'csv'): Promise<Blob> {
   const suffix = format === 'json' ? '?format=json' : ''
-  const response = await getDown(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries/export${suffix}`)
+  const response = await getDown(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/export${suffix}`)
   return response as unknown as Blob
 }
 
 // FAQ Import Progress API
-export function getFAQImportProgress(kbId: string, taskId: string) {
-  // import 进度收进知识库子资源（faq-imports/{taskId}）
-  return get(`/api/admin/v1/knowledge-bases/${encodeURIComponent(kbId)}/faq-imports/${encodeURIComponent(taskId)}`);
+export function getFAQImportProgress(taskId: string) {
+  return get(`/api/admin/v1/faq/import/progress/${taskId}`);
 }
 
 export function updateFAQImportResultDisplayStatus(knowledgeBaseId: string, displayStatus: 'open' | 'close') {
-  return put(`/api/admin/v1/knowledge-bases/${knowledgeBaseId}/faq-imports/last-result/display`, {
+  return put(`/api/admin/v1/knowledge-bases/${knowledgeBaseId}/faq/import/last-result/display`, {
     displayStatus: displayStatus
   });
 }
@@ -604,7 +602,7 @@ export function searchKnowledge(
     query.set('fileTypes', fileTypes.join(','));
   }
   if (options?.recent) query.set('recent', 'true');
-  return get(`/api/admin/v1/knowledge-items/search?${query.toString()}`);
+  return get(`/api/admin/v1/knowledge/search?${query.toString()}`);
 }
 
 export function knowledgeSemanticSearch(data: {
@@ -616,7 +614,7 @@ export function knowledgeSemanticSearch(data: {
 }
 
 export function batchReparseKnowledge(kbId: string, ids: string[], processConfig?: KnowledgeProcessOverrides) {
-  return post(`/api/admin/v1/knowledge-items/batch-reparse`, {
+  return post(`/api/admin/v1/knowledge/batch-reparse`, {
     kbId,
     ids,
   });

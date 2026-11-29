@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 /**
- * 平台入口（{@code /api/admin/v1/knowledge-items-chat}）的 live 级契约——补 SseEmitter 迁移后的 CI 盲区。
+ * 平台入口（{@code /api/v1/knowledge-chat}）的 live 级契约——补 SseEmitter 迁移后的 CI 盲区。
  *
  * <p>覆盖三件事（{@code KnowledgeQaContractTest} 只校 golden 文件形状，不跑 live 路径）：
  * <ol>
@@ -123,7 +123,7 @@ class KnowledgeQaLiveContractTest {
     @Test
     @DisplayName("校验错误在请求线程同步落 400 信封（bind 前移语义）")
     void missingQueryIs400Sync() throws Exception {
-        MvcResult r = postChat("/api/admin/v1/knowledge-items-chat/" + sessionId, "{}");
+        MvcResult r = postChat("/api/v1/knowledge-chat/" + sessionId, "{}");
         assertThat(r.getResponse().getStatus()).isEqualTo(400);
         assertThat(r.getResponse().getContentAsString()).contains("field 'query' is required");
     }

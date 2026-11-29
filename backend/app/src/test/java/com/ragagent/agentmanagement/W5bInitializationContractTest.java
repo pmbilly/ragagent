@@ -129,13 +129,13 @@ class W5bInitializationContractTest {
                 "w5b-ollama-status-down.json");
         assertGolden(get("/api/admin/v1/models/ollama/models", bearer), 500,
                 "w5b-ollama-models-down.json");
-        assertGolden(post("/api/admin/v1/models/ollama/models/checks", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/models/check", bearer,
                 "{\"models\":[\"stub-model\"]}"), 500, "w5b-ollama-check-down.json");
-        assertGolden(post("/api/admin/v1/models/ollama/downloads", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/models/download", bearer,
                 "{\"modelName\":\"stub-model\"}"), 500, "w5b-ollama-download-down.json");
-        assertGolden(get("/api/admin/v1/models/ollama/downloads/" + MISSING_TASK, bearer),
+        assertGolden(get("/api/admin/v1/models/ollama/download/progress/" + MISSING_TASK, bearer),
                 404, "w5b-progress-missing.json");
-        assertGolden(get("/api/admin/v1/models/ollama/downloads", bearer), 200,
+        assertGolden(get("/api/admin/v1/models/ollama/download/tasks", bearer), 200,
                 "w5b-tasks-empty.json");
         // viewer 打 Admin+ 路由 → RBAC 403
         assertGolden(post("/api/admin/v1/initialization/remote/check", viewerBearer(), "{}"), 403,
@@ -152,21 +152,21 @@ class W5bInitializationContractTest {
                 "w5b-ollama-status-up.json");
         assertGolden(get("/api/admin/v1/models/ollama/models", bearer), 200,
                 "w5b-ollama-models.json");
-        assertGolden(post("/api/admin/v1/models/ollama/models/checks", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/models/check", bearer,
                 "{\"models\":[\"stub-model\",\"absent-model\"]}"), 200, "w5b-ollama-check.json");
-        assertGolden(post("/api/admin/v1/models/ollama/models/checks", bearer, "{}"), 400,
+        assertGolden(post("/api/admin/v1/models/ollama/models/check", bearer, "{}"), 400,
                 "w5b-ollama-check-badbody.json");
-        assertGolden(post("/api/admin/v1/models/ollama/downloads", bearer,
+        assertGolden(post("/api/admin/v1/models/ollama/models/download", bearer,
                 "{\"modelName\":\"stub-model\"}"), 200, "w5b-download-exists.json");
 
         // 建任务 → 轮询到 completed（stub 剧本固定 → 终态确定）
-        MvcResult created = expect(200, post("/api/admin/v1/models/ollama/downloads",
+        MvcResult created = expect(200, post("/api/admin/v1/models/ollama/models/download",
                 bearer, "{\"modelName\":\"fresh-model\"}"), "w5b-download-created.json");
         String taskId = jsonPath(created, "taskId");
         String finalBody = "";
         for (int i = 0; i < 50; i++) {
             MvcResult progress = result(get(
-                    "/api/admin/v1/models/ollama/downloads/" + taskId, bearer));
+                    "/api/admin/v1/models/ollama/download/progress/" + taskId, bearer));
             finalBody = raw(progress);
             if (finalBody.contains("\"status\":\"completed\"")
                     || finalBody.contains("\"status\":\"failed\"")) {
@@ -175,7 +175,7 @@ class W5bInitializationContractTest {
             Thread.sleep(100);
         }
         compareGolden(finalBody, 200, "w5b-progress-done.json");
-        assertGolden(get("/api/admin/v1/models/ollama/downloads", bearer), 200,
+        assertGolden(get("/api/admin/v1/models/ollama/download/tasks", bearer), 200,
                 "w5b-tasks-one.json");
     }
 

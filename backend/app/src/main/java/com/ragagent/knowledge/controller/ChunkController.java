@@ -81,7 +81,7 @@ public class ChunkController {
     // ── 读 ──
 
     /** 分页钳位：page&lt;1→1、size&lt;1→10、size&gt;100→100（size 的小值是合法值，非 clamp）。 */
-    @GetMapping({"/api/admin/v1/knowledge-items/{knowledgeId}/chunks", "/api/open/v1/knowledge-items/{knowledgeId}/chunks"})
+    @GetMapping("/api/admin/v1/chunks/{knowledgeId}")
     public ResponseEntity<PageResult<ChunkRespVo>> listKnowledgeChunks(
             @PathVariable("knowledgeId") String knowledgeId,
             @RequestParam(value = "page", required = false) String page,
@@ -119,7 +119,7 @@ public class ChunkController {
         return ResponseEntity.ok(PageResult.of(items, result.total(), pageValue, sizeValue));
     }
 
-    @GetMapping({"/api/admin/v1/chunks/{id}", "/api/open/v1/chunks/{id}"})
+    @GetMapping("/api/admin/v1/chunks/by-id/{id}")
     public ResponseEntity<ChunkRespVo> getChunkByIdOnly(@PathVariable("id") String id) {
         String chunkId = LogSanitizer.sanitize(id);
         if (chunkId.isEmpty()) {
@@ -135,10 +135,11 @@ public class ChunkController {
     }
 
     /** 分块修订历史（直接返回数组）。 */
-    @GetMapping("/api/admin/v1/chunks/{id}/revisions")
+    @GetMapping("/api/admin/v1/chunks/{knowledgeId}/{id}/revisions")
     public ResponseEntity<List<ChunkRevisionRespVo>> listChunkRevisions(
+            @PathVariable("knowledgeId") String knowledgeId,
             @PathVariable("id") String id) {
-        String chunkId = fetchChunkAndVerifyOwnershipById(id);
+        String chunkId = fetchChunkAndVerifyOwnership(knowledgeId, id);
         List<ChunkRevisionRespVo> items = chunkEdit.listChunkRevisions(chunkId).stream()
                 .map(ChunkRevisionResponse::from)
                 .map(ChunkAssembler::toVo)
@@ -149,16 +150,17 @@ public class ChunkController {
     // ── 更新 / 回滚 ──
 
     /** 业务失败（fmt.Errorf 族）→ 500 信封 message=原文。 */
-    @PutMapping("/api/admin/v1/chunks/{id}")
+    @PutMapping("/api/admin/v1/chunks/{knowledgeId}/{id}")
     public ResponseEntity<ChunkUpdateRespVo> updateChunk(
+            @PathVariable("knowledgeId") String knowledgeId,
             @PathVariable("id") String id,
             @Valid @RejectEmptyBody @RequestBody(required = false) UpdateChunkRequest req) {
-        String chunkId = fetchChunkAndVerifyOwnershipById(id);
+        String chunkId = fetchChunkAndVerifyOwnership(knowledgeId, id);
         UpdateChunkRequest body = req == null ? new UpdateChunkRequest(null, null, null) : req;
         try {
             var updated = chunkEdit.updateDocumentChunk(
                     chunkId, body.content(), body.enabled(), body.expectedRevision());
-            return updatedResponse(ChunkResponse.from(updated), updated.getKnowledgeId());
+            return updatedResponse(ChunkResponse.from(updated), knowledgeId);
         } catch (ChunkRevisionConflictException e) {
             throw BizException.of(KnowledgeCode.CHUNK_REVISION_CONFLICT, 409);
         } catch (BizException e) {
@@ -170,11 +172,12 @@ public class ChunkController {
     }
 
     /** 未归类的运行时异常在这里是 <b>400</b> 不是 500（revert 端点特有）。 */
-    @PostMapping("/api/admin/v1/chunks/{id}/revert")
+    @PostMapping("/api/admin/v1/chunks/{knowledgeId}/{id}/revert")
     public ResponseEntity<ChunkUpdateRespVo> revertChunk(
+            @PathVariable("knowledgeId") String knowledgeId,
             @PathVariable("id") String id,
             @Valid @RejectEmptyBody @RequestBody(required = false) RevertChunkRequest req) {
-        String chunkId = fetchChunkAndVerifyOwnershipById(id);
+        String chunkId = fetchChunkAndVerifyOwnership(knowledgeId, id);
         RevertChunkRequest body = req == null ? new RevertChunkRequest(null, null) : req;
         if (body.revision() != null && body.revision() < 0) {
             throw BizException.of(KnowledgeCode.CHUNK_REVISION_INVALID, 400);
@@ -182,7 +185,7 @@ public class ChunkController {
         try {
             var updated = chunkEdit.revertDocumentChunk(chunkId, body.revision(),
                     body.expectedRevision());
-            return updatedResponse(ChunkResponse.from(updated), updated.getKnowledgeId());
+            return updatedResponse(ChunkResponse.from(updated), knowledgeId);
         } catch (ChunkRevisionConflictException e) {
             throw BizException.of(KnowledgeCode.CHUNK_REVISION_CONFLICT, 409);
         } catch (BizException e) {
@@ -195,7 +198,7 @@ public class ChunkController {
 
     // ── 生成问题 ──
 
-    @PutMapping("/api/admin/v1/chunks/{id}/questions")
+    @PutMapping("/api/admin/v1/chunks/by-id/{id}/questions")
     public ResponseEntity<GeneratedQuestionRespVo> upsertGeneratedQuestion(
             @PathVariable("id") String id,
             @Valid @RequestBody UpsertGeneratedQuestionRequest req) {
@@ -216,7 +219,7 @@ public class ChunkController {
     }
 
     /** 重新生成问题（直接返回数组）。 */
-    @PostMapping("/api/admin/v1/chunks/{id}/questions/regenerate")
+    @PostMapping("/api/admin/v1/chunks/by-id/{id}/questions/regenerate")
     public ResponseEntity<List<GeneratedQuestionRespVo>> regenerateGeneratedQuestions(
             @PathVariable("id") String id) {
         String chunkId = LogSanitizer.sanitize(id);
@@ -237,7 +240,7 @@ public class ChunkController {
      * 一切 bind 失败（EOF/缺字段/畸形 JSON/null 字面量）都落固定文案
      * 「Question ID is required」——body 可省，缺字段/空体统一走该固定文案。
      */
-    @DeleteMapping("/api/admin/v1/chunks/{id}/questions")
+    @DeleteMapping("/api/admin/v1/chunks/by-id/{id}/questions")
     public ApiResponse<Void> deleteGeneratedQuestion(
             @PathVariable("id") String id,
             @RequestBody(required = false) DeleteGeneratedQuestionRequest req) {
@@ -257,10 +260,11 @@ public class ChunkController {
 
     // ── 删除 ──
 
-    @DeleteMapping({"/api/admin/v1/chunks/{id}", "/api/open/v1/chunks/{id}"})
+    @DeleteMapping("/api/admin/v1/chunks/{knowledgeId}/{id}")
     public ApiResponse<Void> deleteChunk(
+            @PathVariable("knowledgeId") String knowledgeId,
             @PathVariable("id") String id) {
-        String chunkId = fetchChunkAndVerifyOwnershipById(id);
+        String chunkId = fetchChunkAndVerifyOwnership(knowledgeId, id);
         try {
             chunkEdit.deleteChunk(chunkId);
         } catch (BizException e) {
@@ -272,7 +276,7 @@ public class ChunkController {
         return ApiResponse.ok();   // 204 退役 ⇒ 200 + 外壳
     }
 
-    @DeleteMapping("/api/admin/v1/knowledge-items/{knowledgeId}/chunks")
+    @DeleteMapping("/api/admin/v1/chunks/{knowledgeId}")
     public ApiResponse<Void> deleteChunksByKnowledgeId(
             @PathVariable("knowledgeId") String knowledgeId) {
         String kgId = LogSanitizer.sanitize(knowledgeId);
@@ -295,26 +299,6 @@ public class ChunkController {
     // ── 共用 ──
 
     /** 取 chunk 并校验属于 URL 里的 :knowledge_id（同租户横向越权防线）；守卫链先行。 */
-    /**
-     * 按 chunk id 校验归属（chunk ID 全局唯一）：先反查 knowledgeId，再走 KB 校验链。
-     * 路径不再携带 knowledgeId（rebuild-04：chunk 资源 ID 全局唯一）。
-     */
-    private String fetchChunkAndVerifyOwnershipById(String id) {
-        String chunkId = LogSanitizer.sanitize(id);
-        if (chunkId.isEmpty()) {
-            throw BizException.of(KnowledgeCode.CHUNK_ID_REQUIRED, 400);
-        }
-        String knowledgeId;
-        try {
-            knowledgeId = chunkRead.getChunkById(tenantId(), chunkId).getKnowledgeId();
-        } catch (ChunkNotFoundException e) {
-            throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
-        }
-        guard.requireOwnedChunkKbByKnowledge(knowledgeId);
-        guard.requireKbAccess(guard.kbIdFromKnowledgeParam(knowledgeId));
-        return chunkId;
-    }
-
     private String fetchChunkAndVerifyOwnership(String knowledgeId, String id) {
         String kgId = LogSanitizer.sanitize(knowledgeId);
         if (kgId.isEmpty()) {

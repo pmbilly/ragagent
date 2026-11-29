@@ -46,7 +46,7 @@ export interface FieldSchema {
 // ===== API Functions =====
 
 export function listVectorStoreTypes(): Promise<VectorStoreTypeInfo[]> {
-  return get('/api/admin/v1/vector-stores/engine-types')
+  return get('/api/admin/v1/vector-stores/types')
 }
 
 export function listVectorStores(): Promise<VectorStoreEntity[]> {

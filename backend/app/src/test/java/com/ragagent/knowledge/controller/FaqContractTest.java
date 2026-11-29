@@ -307,7 +307,7 @@ class FaqContractTest {
         return s;
     }
 
-    private static final String API = "/api/v1";
+    private static final String API = "/api/admin/v1";
     private static final String B1 = API + "/knowledge-bases/" + FKB1;
     private static final String B2 = API + "/knowledge-bases/" + FKB2;
     private static final String B3 = API + "/knowledge-bases/" + FKB3;
