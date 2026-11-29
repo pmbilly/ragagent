@@ -1,29 +1,21 @@
 package com.ragagent.auth.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.auth.api.KnowledgeBaseProvisioner;
-import com.ragagent.auth.api.SystemSettingGateway;
-import com.ragagent.auth.apikey.service.ApiKeyAdminAdapter;
 import com.ragagent.auth.dto.CreateTenantRequest;
 import com.ragagent.auth.dto.TenantCreateRespVo;
+import com.ragagent.auth.dto.TenantListResponse;
 import com.ragagent.auth.dto.TenantResponse;
 import com.ragagent.auth.dto.TenantRowView;
+import com.ragagent.auth.dto.TenantSearchResponse;
 import com.ragagent.auth.dto.UpdateTenantRequest;
-import com.ragagent.auth.service.TenantMemberService;
+import com.ragagent.auth.service.TenantCreationService;
+import com.ragagent.auth.service.TenantManagementService;
 import com.ragagent.auth.service.TenantService;
-import com.ragagent.auth.service.UserService;
-import com.ragagent.framework.config.TenantProperties;
-import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
-import com.ragagent.storage.config.StorageAllowList;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,97 +26,63 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 跨空间租户目录 + KV 配置分发器（五条路由）：
+ * 跨空间租户目录（目录/CRUD 路由；KV 分发已拆 {@link TenantKVController}）：
  *
  * <ul>
- *   <li>GET  /tenants/all     —— 全量租户列表，viewer 形态裁剪</li>
- *   <li>GET  /tenants/search  —— 分页搜索 + keyword/tenant_id</li>
- *   <li>POST /tenants         —— 创建：自助/超管双路径、配额、
+ *   <li>GET  /tenants       —— 调用者活动空间单元素列表</li>
+ *   <li>GET  /tenants/all   —— 全量租户列表，viewer 形态裁剪</li>
+ *   <li>GET  /tenants/search —— 分页搜索 + keyword/tenant_id</li>
+ *   <li>POST /tenants       —— 创建：自助/超管双路径、配额、
  *       owner 引导、tenantless 回填、auto_create_api_key 兼容</li>
- *   <li>GET/PUT /tenants/kv/{key} —— KV 分发器，6 个 DB-backed key
- *       + GET prompt-templates（PromptTemplateCatalog 装载 vendored
- *       yaml + 本地化；PUT 分发器不支持该 key → 400）</li>
+ *   <li>GET/PUT/DELETE /tenants/{id} —— 读取/更新/删除</li>
  * </ul>
  *
+ * <p>三个协作者（{@link TenantCreationService} / {@link TenantManagementService} /
+ * {@code TenantConfigurationService}）由 Spring 容器管理、构造器注入；本控制器只做
+ * HTTP 形态（状态码、信封、请求绑定），不承载业务编排。</p>
+ *
  * <p>跨空间守卫（all/search）在 {@code RoutePolicyInterceptor.addCrossTenantRule}；
- * 角色下限（kv GET=Viewer+、PUT=Admin+）在 {@code WebConfig}；
- * 三条敏感 key 的 admin 门在本类 {@code canViewIntegrationSecrets()}。</p>
+ * KV 的角色下限（GET=Viewer+、PUT=Admin+）在 {@code WebConfig}。</p>
  */
 @RestController
 @ApiResult
 @Tag(name = "Auth")
 public class TenantCatalogController {
-    final TenantService tenantService;
-    final TenantMemberService memberService;
-    final UserService userService;
-    final SystemSettingGateway systemSettingService;
-    final ApiKeyAdminAdapter apiKeyAdmin;
-    final KnowledgeBaseProvisioner knowledgeProvisioner;
-    final TenantProperties tenantProperties;
-    final SsrfGuard ssrfGuard;
-    final StorageAllowList storageAllowList;
 
-    /** 创建租户协作者。 */
-    final TenantCreationService creationService;
+    private final TenantCreationService creationService;
+    private final TenantManagementService managementService;
+    private final TenantService tenantService;
 
-    /** tenants CRUD 协作者。 */
-    final TenantManagementService managementService;
-
-    /** KV 配置分发协作者。 */
-    final TenantConfigurationService configurationService;
-
-    public TenantCatalogController(TenantService tenantService,
-                                   TenantMemberService memberService,
-                                   UserService userService,
-                                   SystemSettingGateway systemSettingService,
-                                   ApiKeyAdminAdapter apiKeyAdmin,
-                                   KnowledgeBaseProvisioner knowledgeProvisioner,
-                                   TenantProperties tenantProperties,
-                                   SsrfGuard ssrfGuard,
-                                   StorageAllowList storageAllowList) {
+    public TenantCatalogController(TenantCreationService creationService,
+                                   TenantManagementService managementService,
+                                   TenantService tenantService) {
+        this.creationService = creationService;
+        this.managementService = managementService;
         this.tenantService = tenantService;
-        this.memberService = memberService;
-        this.userService = userService;
-        this.systemSettingService = systemSettingService;
-        this.apiKeyAdmin = apiKeyAdmin;
-        this.knowledgeProvisioner = knowledgeProvisioner;
-        this.tenantProperties = tenantProperties;
-        this.ssrfGuard = ssrfGuard;
-        this.storageAllowList = storageAllowList;
-        this.creationService = new TenantCreationService(tenantService, memberService, userService,
-                systemSettingService, apiKeyAdmin, tenantProperties);
-        this.managementService = new TenantManagementService(tenantService);
-        this.configurationService = new TenantConfigurationService(tenantService, knowledgeProvisioner, ssrfGuard);
     }
 
     @PostMapping("/api/v1/tenants")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<TenantCreateRespVo> createTenant(
+    public TenantCreateRespVo createTenant(
             @NonNullBody @RequestBody @Valid CreateTenantRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(creationService.createTenant(request));
+        return creationService.createTenant(request);
     }
 
-
     @GetMapping("/api/v1/tenants")
-    public Map<String, Object> listTenants() {
-        return managementService.listTenants();
+    public TenantListResponse listTenants() {
+        return new TenantListResponse(managementService.listTenants());
     }
 
     /** GET /tenants/search —— 分页 + keyword/tenantId（裸分页形态 {items,total,page,pageSize}）。 */
     @GetMapping("/api/v1/tenants/search")
-    public Map<String, Object> searchTenants(
+    public TenantSearchResponse searchTenants(
             @org.springframework.web.bind.annotation.RequestParam(value = "keyword", required = false) String keyword,
             @org.springframework.web.bind.annotation.RequestParam(value = "tenantId", required = false) Long tenantId,
             @org.springframework.web.bind.annotation.RequestParam(value = "page", defaultValue = "1") int page,
             @org.springframework.web.bind.annotation.RequestParam(value = "pageSize", defaultValue = "20") int pageSize) {
         var result = tenantService.searchTenants(keyword == null ? "" : keyword,
                 tenantId == null ? 0 : tenantId, page, pageSize);
-        Map<String, Object> body = new java.util.LinkedHashMap<>();
-        body.put("items", result.items());
-        body.put("total", result.total());
-        body.put("page", page);
-        body.put("pageSize", pageSize);
-        return body;
+        return TenantSearchResponse.from(result, page, pageSize);
     }
 
     /** GET /tenants/all —— 全量目录（跨空间访问权由守卫组承担；无分页）。 */
@@ -139,29 +97,14 @@ public class TenantCatalogController {
     }
 
     @PutMapping("/api/v1/tenants/{id}")
-    public ResponseEntity<TenantResponse> updateTenant(@PathVariable("id") String id,
-                                            @RequestBody(required = false) @Valid UpdateTenantRequest request) {
-        return ResponseEntity.ok(managementService.updateTenant(id, request));
+    public TenantResponse updateTenant(@PathVariable("id") String id,
+                                       @RequestBody(required = false) @Valid UpdateTenantRequest request) {
+        return managementService.updateTenant(id, request);
     }
 
     @DeleteMapping("/api/v1/tenants/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ResponseEntity<Void> deleteTenant(@PathVariable("id") String id) {
-        return managementService.deleteTenant(id);
+    public void deleteTenant(@PathVariable("id") String id) {
+        managementService.deleteTenant(id);
     }
-
-    @GetMapping("/api/v1/tenants/kv/{key}")
-    public Object getTenantKV(@PathVariable String key,
-                              jakarta.servlet.http.HttpServletRequest request) {
-        return configurationService.getTenantKV(key, request);
-    }
-
-    @PutMapping("/api/v1/tenants/kv/{key}")
-    public Object updateTenantKV(@PathVariable String key,
-                                 @Schema(description = "Tenant KV config (snake_case keys; shape depends on key)",
-                                         type = "object")
-                                 @RequestBody(required = false) JsonNode body) {
-        return configurationService.updateTenantKV(key, body);
-    }
-
 }

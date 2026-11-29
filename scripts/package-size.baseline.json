@@ -12,6 +12,11 @@
       "files": 31,
       "reason": "wiki 工具按能力分组；工具类短小、共用视图，暂不拆",
       "target": 25
+    },
+    "backend/app/src/main/java/com/ragagent/auth/dto": {
+      "files": 32,
+      "reason": "租户目录类型化样板新增 TenantListResponse/TenantSearchResponse 两个响应记录（WP3）；",
+      "target": 30
     }
   }
 }

@@ -1,6 +1,7 @@
-package com.ragagent.auth.controller;
+package com.ragagent.auth.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.NullNode;
 import com.ragagent.auth.PromptTemplateCatalog;
 import com.ragagent.auth.api.ChatHistoryConfig;
 import com.ragagent.auth.api.KnowledgeBaseProvisioner;
@@ -11,7 +12,6 @@ import com.ragagent.auth.api.TenantCode;
 import com.ragagent.auth.api.WebSearchConfig;
 import com.ragagent.auth.domain.TenantConfigRedaction;
 import com.ragagent.auth.dto.TenantRowView;
-import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.DomainCode;
@@ -24,16 +24,17 @@ import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.AcceptLanguages;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.stereotype.Service;
 
 /**
- * KV 配置分发协作者（自 {@link TenantCatalogController} 拆出）：6 个 DB-backed key 的
+ * KV 配置分发协作者（自 {@code TenantCatalogController} 拆出）：6 个 DB-backed key 的
  * get（put 仅 5 个可写——storage-engine-config 的写入口已关闭，指向 /api/v1/storage-backends）、
  * 敏感 key 的 admin 门、jsonb 强类型解析与各配置段校验。
- * 持门面回引取 tenantService/ssrfGuard/storageAllowList/knowledgeProvisioner。
+ * <p>Spring 容器管理（构造器注入）。方法只收业务输入（key、Accept-Language 头值），
+ * 不接 {@code HttpServletRequest}——Servlet 类型留在控制器层。</p>
  */
-final class TenantConfigurationService {
+@Service
+public class TenantConfigurationService {
 
 
     private final TenantService tenantService;
@@ -50,14 +51,13 @@ final class TenantConfigurationService {
 
     // ── KV 分发器 ──────────────────────────────────────────────────────────
 
-    public Object getTenantKV(@PathVariable String key,
-                              jakarta.servlet.http.HttpServletRequest request) {
+    public Object getTenantKV(String key, String acceptLanguage) {
         requireIntegrationSecretsIfSensitive(key);
         return switch (key) {
             case "web-search-config" -> {
                 WebSearchConfig ws = getWebSearch();
                 yield ws == null
-                        ? com.fasterxml.jackson.databind.node.NullNode.getInstance()
+                        ? NullNode.getInstance()
                         : ws;
             }
             // config.yaml 模板 + Accept-Language 本地化
@@ -65,7 +65,7 @@ final class TenantConfigurationService {
             case "prompt-templates" ->
                     PromptTemplateCatalog.toJson(
                             PromptTemplateCatalog.load(),
-                            AcceptLanguages.localeOrFallback(request.getHeader("Accept-Language")));
+                            AcceptLanguages.localeOrFallback(acceptLanguage));
             case "parser-engine-config" -> getParserEngine();
             case "storage-engine-config" -> getStorageEngine();
             case "chat-history-config" -> getChatHistory();
@@ -75,8 +75,7 @@ final class TenantConfigurationService {
         };
     }
 
-    public Object updateTenantKV(@PathVariable String key,
-                                              @RequestBody(required = false) JsonNode body) {
+    public Object updateTenantKV(String key, JsonNode body) {
         requireIntegrationSecretsIfSensitive(key);
         return switch (key) {
             case "web-search-config" -> putWebSearch(body);

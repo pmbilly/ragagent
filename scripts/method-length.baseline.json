@@ -115,13 +115,13 @@
       "lines": 151,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCreationService.java#createTenant": {
-      "lines": 135,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/filter/AuthFilter.java#doFilterInternal": {
       "lines": 112,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/app/src/main/java/com/ragagent/auth/service/TenantCreationService.java#createTenant": {
+      "lines": 114,
+      "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
     "backend/app/src/main/java/com/ragagent/channel/channel/feishu/FeishuCallbackHandler.java#parseCallback": {
       "lines": 101,
@@ -260,7 +260,7 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/controller/ChunkerPreviewController.java#previewChunking": {
-      "lines": 109,
+      "lines": 105,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/domain/span/SpanTracker.java#beginStage": {
@@ -292,15 +292,15 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqBatchFieldUpdater.java#updateFields": {
-      "lines": 147,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportBatchService.java#executeImportBatches": {
-      "lines": 118,
+      "lines": 146,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqEntryQueryService.java#searchEntries": {
       "lines": 92,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportBatchService.java#executeImportBatches": {
+      "lines": 118,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportValidator.java#validateReplaceMode": {
@@ -308,11 +308,15 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeFileService.java#updateImageInfo": {
-      "lines": 106,
+      "lines": 105,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/parser/ParserEngineCatalog.java#listAll": {
       "lines": 93,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIndexWriter.java#rebuildIndexPage": {
+      "lines": 99,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestBatchHandler.java#newWikiBatchContext": {
@@ -330,14 +334,6 @@
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestFinalizePhase.java#runFinalize": {
       "lines": 192,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIndexWriter.java#rebuildIndexPage": {
-      "lines": 99,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiLlmAdapter.java#generateWithTemplate": {
-      "lines": 120,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestMapPhase.java#buildUpdates": {
       "lines": 133,
@@ -359,6 +355,10 @@
       "lines": 372,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
+    "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiLlmAdapter.java#generateWithTemplate": {
+      "lines": 120,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/graph/WikiGraphCalculator.java#compute": {
       "lines": 153,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
@@ -373,6 +373,10 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/page/WikiLintService.java#runLint": {
       "lines": 253,
+      "reason": "存量基线（M1 首次登记，2026-10-20）"
+    },
+    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java#updateMCPService": {
+      "lines": 170,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
     "backend/app/src/main/java/com/ragagent/mcp/oauth/OAuthDiscovery.java#discover": {
@@ -428,7 +432,7 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/memory/service/MemoryInsightService.java#observeTopics": {
-      "lines": 106,
+      "lines": 87,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/memory/service/MemoryInsightService.java#searchMemory": {
@@ -499,13 +503,13 @@
       "lines": 110,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginQueryExpander.java#runQueryExpansion": {
-      "lines": 110,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginIntoChatMessage.java#onEvent": {
       "lines": 174,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
+    },
+    "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginQueryExpander.java#runQueryExpansion": {
+      "lines": 110,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginQueryUnderstand.java#onEvent": {
       "lines": 101,
@@ -572,7 +576,7 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java#searchKnowledge": {
-      "lines": 113,
+      "lines": 112,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/session/service/SteerRunCoordinator.java#claimNextSteerFollowUp": {
@@ -580,7 +584,7 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/session/service/suggestion/MessageSuggestionService.java#ensureFollowUpsInner": {
-      "lines": 93,
+      "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/session/support/ToolResultPersist.java#compactToolSummary": {
@@ -643,8 +647,16 @@
       "lines": 105,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
+    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridResultAssembler.java#processSearchResults": {
+      "lines": 122,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridSearchService.java#hybridSearch": {
       "lines": 126,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/elasticsearch/ElasticsearchV8IndexWriter.java#copyIndices": {
+      "lines": 94,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/opensearch/OpenSearchWriteOps.java#copyIndices": {
@@ -661,18 +673,6 @@
     },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/support/KeywordScoreNormalizer.java#normalizeKeywordScores": {
       "lines": 88,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/app/src/main/java/com/ragagent/mcp/controller/McpServiceAdminController.java#updateMCPService": {
-      "lines": 170,
-      "reason": "存量基线（M1 首次登记，2026-10-20）"
-    },
-    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/HybridResultAssembler.java#processSearchResults": {
-      "lines": 122,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/elasticsearch/ElasticsearchV8IndexWriter.java#copyIndices": {
-      "lines": 94,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     }
   }

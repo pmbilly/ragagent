@@ -1,4 +1,4 @@
-package com.ragagent.auth.controller;
+package com.ragagent.auth.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -21,9 +21,6 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.CreateTenantRequest;
 import com.ragagent.auth.dto.TenantCreateRespVo;
 import com.ragagent.auth.dto.TenantRowView;
-import com.ragagent.auth.service.TenantMemberService;
-import com.ragagent.auth.service.TenantService;
-import com.ragagent.auth.service.UserService;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.BizException;
 import java.util.ArrayList;

@@ -41,42 +41,6 @@
       "maps": 0,
       "wp": "WP3"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::getTenantKV/2": {
-      "route": "GET /api/v1/tenants/kv/{key}",
-      "requestBody": null,
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::listTenants/0": {
-      "route": "GET /api/v1/tenants",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [],
-      "maps": 1,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::searchTenants/4": {
-      "route": "GET /api/v1/tenants/search",
-      "requestBody": null,
-      "returnType": "Map<String,Object>",
-      "kinds": [],
-      "maps": 2,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/controller/TenantCatalogController.java::updateTenantKV/2": {
-      "route": "PUT /api/v1/tenants/kv/{key}",
-      "requestBody": "JsonNode",
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantInvitationController.java::acceptMyInvitation/1": {
       "route": "POST /api/v1/me/invitations/{invId}/accept",
       "requestBody": null,
@@ -410,6 +374,26 @@
       ],
       "maps": 3,
       "wp": "WP7"
+    },
+    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::getTenantKV/2": {
+      "route": "GET /api/v1/tenants/kv/{key}",
+      "requestBody": null,
+      "returnType": "Object",
+      "kinds": [
+        "bareObjectReturn"
+      ],
+      "maps": 0,
+      "wp": "WP3"
+    },
+    "backend/app/src/main/java/com/ragagent/auth/controller/TenantKVController.java::updateTenantKV/2": {
+      "route": "PUT /api/v1/tenants/kv/{key}",
+      "requestBody": "JsonNode",
+      "returnType": "Object",
+      "kinds": [
+        "bareObjectReturn"
+      ],
+      "maps": 0,
+      "wp": "WP3"
     }
   }
 }

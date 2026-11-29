@@ -543,4 +543,112 @@ class TenantCatalogContractTest {
         org.junit.jupiter.api.Assertions.assertTrue(node.size() >= 1);
     }
 
+    // ════════════════ 10) tenants CRUD 表征（读/改/删/单列表） ════════════════
+
+    /**
+     * 表征现状（重构前钉行为，不设 golden）：单列表、读取、更新（含 trim 空白语义与
+     * 全角空白）、删除、以及 PathTenantMatch 中间件的拒绝形态。全部断言来自实测，
+     * 重构前后必须逐字节一致。
+     */
+    @org.junit.jupiter.api.Test
+    void tenantCrudCharacterization() throws Exception {
+        // GET /tenants：调用者活动空间的单元素列表（viewer 视角——秘密字段省略）
+        var list = mockMvc.perform(get("/api/v1/tenants").header("Authorization", selfTok)).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(200, list.getResponse().getStatus(), raw(list));
+        var listNode = dataOf(list);
+        org.junit.jupiter.api.Assertions.assertTrue(listNode.has("items"), "应有 items: " + listNode);
+        org.junit.jupiter.api.Assertions.assertEquals(1, listNode.get("items").size(), listNode.toString());
+        var selfRow = listNode.get("items").get(0);
+        org.junit.jupiter.api.Assertions.assertEquals("10002", selfRow.get("id").asText());
+        org.junit.jupiter.api.Assertions.assertEquals("phase1-test-tenant", selfRow.get("name").asText());
+        org.junit.jupiter.api.Assertions.assertTrue(selfRow.get("webSearchConfig").isNull(),
+                "viewer 视角秘密字段应为 null: " + selfRow);
+
+        // GET /tenants/{id}：秘密字段按角色门控——预置 web_search_config 后，
+        // admin（super）可见值、viewer（self）恒 null
+        jdbc.update("UPDATE tenants SET web_search_config = ? WHERE id = ?",
+                "{\"max_results\":3}", TENANT);
+        var got = mockMvc.perform(get("/api/v1/tenants/10002").header("Authorization", superTok)).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(200, got.getResponse().getStatus(), raw(got));
+        org.junit.jupiter.api.Assertions.assertFalse(dataOf(got).get("webSearchConfig").isNull(),
+                "admin 视角秘密字段应有值: " + dataOf(got));
+        var gotViewer = mockMvc.perform(get("/api/v1/tenants/10002")
+                .header("Authorization", selfTok)).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(200, gotViewer.getResponse().getStatus());
+        org.junit.jupiter.api.Assertions.assertTrue(dataOf(gotViewer).get("webSearchConfig").isNull(),
+                "viewer 视角秘密字段应为 null: " + dataOf(gotViewer));
+
+        // 中间件拒绝形态：非数字 id → 400；合法但非本租户 id → 403
+        org.junit.jupiter.api.Assertions.assertEquals(400, mockMvc.perform(
+                get("/api/v1/tenants/abc").header("Authorization", selfTok)).andReturn().getResponse().getStatus());
+        var foreign = mockMvc.perform(get("/api/v1/tenants/99999")
+                .header("Authorization", selfTok)).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(403, foreign.getResponse().getStatus(), raw(foreign));
+
+        // 行不存在但 path==ctx：上下文解析先于 handler 失败 → 401 invalid workspace
+        //（handler 的 500 record not found 经 HTTP 不可达——中间件先拦）
+        jdbc.update("DELETE FROM tenants WHERE id = ?", TENANT);
+        var missing = mockMvc.perform(get("/api/v1/tenants/10002")
+                .header("Authorization", superTok)).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(401, missing.getResponse().getStatus(), raw(missing));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                raw(missing).contains("invalid workspace"), raw(missing));
+        tenantMapper.insert(reseedTenant());
+
+        // PUT：首尾 Unicode 空白（含全角）裁剪后落库；响应即更新后的行
+        var renamed = mockMvc.perform(jsonBody(put("/api/v1/tenants/10002"), superTok,
+                "{\"name\":\"  改名  \",\"description\":\" 新描述 \"}")).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(200, renamed.getResponse().getStatus(), raw(renamed));
+        org.junit.jupiter.api.Assertions.assertEquals("改名", dataOf(renamed).get("name").asText(), raw(renamed));
+        org.junit.jupiter.api.Assertions.assertEquals("新描述", dataOf(renamed).get("description").asText());
+
+        // PUT 全角空白名 → 400 name cannot be blank（trim 后空）
+        var blank = mockMvc.perform(jsonBody(put("/api/v1/tenants/10002"), superTok,
+                "{\"name\":\"　\"}")).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(400, blank.getResponse().getStatus(), raw(blank));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                raw(blank).contains("name cannot be blank"), raw(blank));
+
+        // PUT 无请求体（required=false）→ 200 不修改语义
+        var noBody = mockMvc.perform(put("/api/v1/tenants/10002")
+                .header("Authorization", superTok).contentType("application/json")).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(200, noBody.getResponse().getStatus(), raw(noBody));
+        org.junit.jupiter.api.Assertions.assertEquals("改名", dataOf(noBody).get("name").asText(), raw(noBody));
+
+        // DELETE 自身租户 → 204 空体；随后读取同路径（path==ctx 仍过中间件）→ 500 record not found
+        var deleted = mockMvc.perform(delete("/api/v1/tenants/10002")
+                .header("Authorization", superTok)).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(204, deleted.getResponse().getStatus());
+        // 注：MockMvc 层 204 会带 advice 包裹体的幻影内容（ApiResponse.ok(null)）；
+        // 真实 HTTP 线上容器对 204 一律不带 body，故此处只钉状态码。
+        var afterDelete = mockMvc.perform(get("/api/v1/tenants/10002")
+                .header("Authorization", superTok)).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(401, afterDelete.getResponse().getStatus(),
+                raw(afterDelete));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                raw(afterDelete).contains("invalid workspace"), raw(afterDelete));
+    }
+
+    private Tenant reseedTenant() {
+        Tenant tenant = new Tenant();
+        tenant.setId(TENANT);
+        tenant.setName("phase1-test-tenant");
+        tenant.setStatus("active");
+        return tenant;
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode nodeOf(MvcResult r) throws Exception {
+        return new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /** 统一外壳下钻 data（{code,message,data} → data）。 */
+    private com.fasterxml.jackson.databind.JsonNode dataOf(MvcResult r) throws Exception {
+        var node = nodeOf(r);
+        if (node.isObject() && node.has("code") && node.has("data")) {
+            return node.get("data");
+        }
+        return node;
+    }
+
 }

@@ -1,4 +1,4 @@
-package com.ragagent.auth.controller;
+package com.ragagent.auth.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,7 +12,7 @@ import com.ragagent.framework.web.RequestFields;
 
 /**
  * 租户目录的绑定错误形态助手（全静态）：
- * 请求绑定 mapper（EOF/语法/类型错误 → legacy 文案）、
+ * 请求绑定 mapper（EOF/语法/类型错误 → 文案）、
  * validator 错误文案、Unicode trim。四簇协作者共用。
  */
 final class TenantRequestValidator {
@@ -54,8 +54,8 @@ final class TenantRequestValidator {
         return new BizException(AppError.of(code, 400).withDetails(details));
     }
 
-    /** 去除首尾 Unicode 空白（null → 空串）。 */
-    static String trimGo(String s) {
+    /** 去除首尾 Unicode 空白（{@link String#strip}，null 归空串）。 */
+    static String stripToEmpty(String s) {
         return s == null ? "" : s.strip();
     }
 }

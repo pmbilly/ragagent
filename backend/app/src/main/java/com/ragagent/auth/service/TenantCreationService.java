@@ -1,4 +1,4 @@
-package com.ragagent.auth.controller;
+package com.ragagent.auth.service;
 
 import com.ragagent.auth.api.SystemSettingGateway;
 import com.ragagent.auth.api.TenantCode;
@@ -8,9 +8,6 @@ import com.ragagent.auth.domain.User;
 import com.ragagent.auth.dto.CreateTenantRequest;
 import com.ragagent.auth.dto.TenantCreateRespVo;
 import com.ragagent.auth.dto.TenantRowView;
-import com.ragagent.auth.service.TenantMemberService;
-import com.ragagent.auth.service.TenantService;
-import com.ragagent.auth.service.UserService;
 import com.ragagent.framework.config.TenantProperties;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
@@ -19,13 +16,16 @@ import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantRole;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 /**
- * POST /tenants 创建租户协作者（自 {@link TenantCatalogController} 拆出）：自助/超管双路径、配额预检与
+ * POST /tenants 创建租户协作者（自 {@code TenantCatalogController} 拆出）：自助/超管双路径、配额预检与
  * TOCTOU 复检、owner 引导与 tenantless 回填、auto_create_api_key 兼容。
- * 持门面回引取各 service 依赖（可变面归门面）。
+ * <p>Spring 容器管理（构造器注入）——由 {@code TenantCatalogController} 与
+ * {@code TenantKVController} 按需注入，不在控制器内手工 {@code new}。</p>
  */
-final class TenantCreationService {
+@Service
+public class TenantCreationService {
 
     private static final Logger log = LoggerFactory.getLogger(TenantCreationService.class);
 
@@ -55,7 +55,7 @@ final class TenantCreationService {
 
     // ── POST /tenants ───────────────────────────────────────────────────────
 
-    TenantCreateRespVo createTenant(CreateTenantRequest request) {
+    public TenantCreateRespVo createTenant(CreateTenantRequest request) {
         User caller = userService.getCurrentUser();
         if (caller == null) {
             throw BizException.of(TenantCode.CREATE_AUTH_REQUIRED, 401);
