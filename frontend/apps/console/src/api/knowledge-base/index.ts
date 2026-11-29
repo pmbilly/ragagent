@@ -163,7 +163,9 @@ export function deleteKnowledgeBase(id: string) {
 }
 
 export function copyKnowledgeBase(data: { sourceId: string; targetId?: string }) {
-  return post(`/api/admin/v1/knowledge-bases/copy`, data);
+  // rebuild-04：源库进路径（body 只留 targetId/taskId）
+  const { sourceId, ...rest } = data;
+  return post(`/api/admin/v1/knowledge-bases/${encodeURIComponent(sourceId)}/copy`, rest);
 }
 
 export function duplicateKnowledgeBase(id: string) {
@@ -187,7 +189,7 @@ export function moveKnowledge(data: {
 
 // 获取知识移动进度
 export function getKnowledgeMoveProgress(taskId: string) {
-  return get(`/api/admin/v1/knowledge-items/move/progress/${taskId}`);
+  return get(`/api/admin/v1/knowledge-items/move-tasks/${taskId}`);
 }
 
 export function togglePinKnowledgeBase(id: string) {
@@ -341,7 +343,7 @@ export function updateManualKnowledge(
   id: string,
   data: { title: string; content: string; status: string; processConfig?: KnowledgeProcessOverrides },
 ) {
-  return put(`/api/admin/v1/knowledge-items/manual/${id}`, data);
+  return put(`/api/admin/v1/knowledge-items/${id}/manual`, data);
 }
 
 export function reparseKnowledge(id: string, data?: { processConfig?: KnowledgeProcessOverrides }) {
@@ -398,7 +400,7 @@ export function batchQueryKnowledge(idsQueryString: string, kbId?: string) {
 export const KNOWLEDGE_CHUNK_PAGE_SIZE = 25;
 
 export function getKnowledgeDetailsCon(id: string, page: number) {
-  return get(`/api/admin/v1/knowledge-items/${id}?page=${page}&pageSize=${KNOWLEDGE_CHUNK_PAGE_SIZE}`);
+  return get(`/api/admin/v1/knowledge-items/${id}/chunks?page=${page}&pageSize=${KNOWLEDGE_CHUNK_PAGE_SIZE}`);
 }
 
 export interface ChunkEditPayload {
@@ -407,16 +409,17 @@ export interface ChunkEditPayload {
   expectedRevision?: number;
 }
 
-export function updateDocumentChunk(knowledgeId: string, chunkId: string, data: ChunkEditPayload) {
-  return put(`/api/admin/v1/knowledge-items/${knowledgeId}/${chunkId}`, data);
+// chunk id 全局唯一；knowledgeId 仅保留签名兼容（不参与 URL）
+export function updateDocumentChunk(_knowledgeId: string, chunkId: string, data: ChunkEditPayload) {
+  return put(`/api/admin/v1/chunks/${chunkId}`, data);
 }
 
-export function listChunkRevisions(knowledgeId: string, chunkId: string) {
-  return get(`/api/admin/v1/knowledge-items/${knowledgeId}/${chunkId}/revisions`);
+export function listChunkRevisions(_knowledgeId: string, chunkId: string) {
+  return get(`/api/admin/v1/chunks/${chunkId}/revisions`);
 }
 
-export function revertDocumentChunk(knowledgeId: string, chunkId: string, revision: number, expectedRevision: number) {
-  return post(`/api/admin/v1/knowledge-items/${knowledgeId}/${chunkId}/revert`, {
+export function revertDocumentChunk(_knowledgeId: string, chunkId: string, revision: number, expectedRevision: number) {
+  return post(`/api/admin/v1/chunks/${chunkId}/revert`, {
     revision,
     expectedRevision: expectedRevision,
   });
@@ -522,7 +525,8 @@ export function upsertFAQEntries(kbId: string, data: { entries: any[]; mode: 'ap
 }
 
 export function createFAQEntry(kbId: string, data: any) {
-  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq/entry`, data);
+  // 重复的 faq/entry 路由已并入 faq-entries（同一 handler）
+  return post(`/api/admin/v1/knowledge-bases/${kbId}/faq-entries`, data);
 }
 
 export function updateFAQEntry(kbId: string, entryId: number, data: any) {
@@ -572,8 +576,9 @@ export async function exportFAQEntries(kbId: string, format: 'csv' | 'json' = 'c
 }
 
 // FAQ Import Progress API
-export function getFAQImportProgress(taskId: string) {
-  return get(`/api/admin/v1/import/progress/${taskId}`);
+export function getFAQImportProgress(kbId: string, taskId: string) {
+  // import 进度收进知识库子资源（faq-imports/{taskId}）
+  return get(`/api/admin/v1/knowledge-bases/${encodeURIComponent(kbId)}/faq-imports/${encodeURIComponent(taskId)}`);
 }
 
 export function updateFAQImportResultDisplayStatus(knowledgeBaseId: string, displayStatus: 'open' | 'close') {

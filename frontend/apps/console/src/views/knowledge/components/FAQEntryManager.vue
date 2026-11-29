@@ -2050,7 +2050,7 @@ const startPolling = (taskId: string) => {
 
   importState.pollingInterval = setInterval(async () => {
     try {
-      const res: any = await getFAQImportProgress(taskId)
+      const res: any = await getFAQImportProgress(props.kbId, taskId)
       const progressData = res
       if (progressData) {
         // 从Redis进度数据中提取状态
@@ -2187,7 +2187,7 @@ const restoreImportTask = async () => {
 
   try {
     // 查询Redis中的进度状态
-    const res: any = await getFAQImportProgress(savedTaskId)
+    const res: any = await getFAQImportProgress(props.kbId, savedTaskId)
     const progressData = res
 
     if (progressData) {
@@ -2270,7 +2270,7 @@ const loadImportResult = async () => {
   }
 
   try {
-    const res: any = await getFAQImportProgress(lastTaskId)
+    const res: any = await getFAQImportProgress(props.kbId, lastTaskId)
     const data = res
     if (data && data.status === 'completed') {
       // 检查后端返回的 displayStatus，如果是 close 则不显示
