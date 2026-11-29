@@ -171,25 +171,10 @@ export interface KBModelConfigRequest {
     }
 }
 
-export function updateKBConfig(kbId: string, config: KBModelConfigRequest): Promise<any> {
-    return new Promise((resolve, reject) => {
-        console.log('Starting KB config update (simplified)...', kbId, config);
-        put(`/api/v1/initialization/config/${kbId}`, config)
-            .then((response: any) => {
-                console.log('KB config update completed', response);
-                resolve(response);
-            })
-            .catch((error: any) => {
-                console.error('Failed to update KB config:', error);
-                reject(error.error || error);
-            });
-    });
-}
-
 // 检查Ollama服务状态
 export function checkOllamaStatus(): Promise<{ available: boolean; version?: string; error?: string; baseUrl?: string }> {
     return new Promise((resolve, reject) => {
-        get('/api/v1/models/ollama/status')
+        get('/api/admin/v1/models/ollama/status')
             .then((response: any) => {
                 resolve(response || { available: false });
             })
@@ -211,7 +196,7 @@ export interface OllamaModelInfo {
 // 列出已安装的 Ollama 模型（详细信息）
 export function listOllamaModels(): Promise<OllamaModelInfo[]> {
     return new Promise((resolve, reject) => {
-        get('/api/v1/models/ollama/models')
+        get('/api/admin/v1/models/ollama/models')
             .then((response: any) => {
                 resolve((response?.models) || []);
             })
@@ -225,7 +210,7 @@ export function listOllamaModels(): Promise<OllamaModelInfo[]> {
 // 检查Ollama模型状态
 export function checkOllamaModels(models: string[]): Promise<{ models: Record<string, boolean> }> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/models/ollama/models/check', { models })
+        post('/api/admin/v1/models/ollama/models/checks', { models })
             .then((response: any) => {
                 resolve(response || { models: {} });
             })
@@ -239,7 +224,7 @@ export function checkOllamaModels(models: string[]): Promise<{ models: Record<st
 // 启动Ollama模型下载（异步）
 export function downloadOllamaModel(modelName: string): Promise<{ taskId: string; modelName: string; status: string; progress: number }> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/models/ollama/models/download', { modelName })
+        post('/api/admin/v1/models/ollama/downloads', { modelName })
             .then((response: any) => {
                 resolve(response || { taskId: '', modelName, status: 'failed', progress: 0 });
             })
@@ -253,7 +238,7 @@ export function downloadOllamaModel(modelName: string): Promise<{ taskId: string
 // 查询下载进度
 export function getDownloadProgress(taskId: string): Promise<DownloadTask> {
     return new Promise((resolve, reject) => {
-        get(`/api/v1/models/ollama/download/progress/${taskId}`)
+        get(`/api/admin/v1/models/ollama/downloads/${taskId}`)
             .then((response: any) => {
                 resolve(response);
             })
@@ -267,7 +252,7 @@ export function getDownloadProgress(taskId: string): Promise<DownloadTask> {
 // 获取所有下载任务
 export function listDownloadTasks(): Promise<DownloadTask[]> {
     return new Promise((resolve, reject) => {
-        get('/api/v1/models/ollama/download/tasks')
+        get('/api/admin/v1/models/ollama/downloads')
             .then((response: any) => {
                 resolve(response || []);
             })
@@ -278,19 +263,6 @@ export function listDownloadTasks(): Promise<DownloadTask[]> {
     });
 }
 
-
-export function getCurrentConfigByKB(kbId: string): Promise<InitializationConfig & { hasFiles: boolean }> {
-    return new Promise((resolve, reject) => {
-        get(`/api/v1/initialization/config/${kbId}`)
-            .then((response: any) => {
-                resolve(response || {});
-            })
-            .catch((error: any) => {
-                console.error('Failed to get KB config:', error);
-                reject(error);
-            });
-    });
-}
 
 // 所有"测试连接"接口共用的通用可选参数。
 // customHeaders / extraConfig / interfaceType 对应后端 ModelTestRequest 里的同名字段，
@@ -317,9 +289,9 @@ export function checkRemoteModel(modelConfig: {
     message?: string;
 }> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/initialization/remote/check', modelConfig)
+        post('/api/admin/v1/system/model-probes?kind=CHAT', modelConfig)
             .then((response: any) => {
-                resolve(response || {});
+                resolve(response?.availability || {});
             })
             .catch((error: any) => {
                 console.error('Failed to check remote model:', error);
@@ -340,9 +312,9 @@ export function testEmbeddingModel(modelConfig: {
     modelId?: string;
 } & BaseModelTestPayload): Promise<{ available: boolean; message?: string; dimension?: number }> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/initialization/embedding/test', modelConfig)
+        post('/api/admin/v1/system/model-probes?kind=EMBEDDING', modelConfig)
             .then((response: any) => {
-                resolve(response || {});
+                resolve(response?.embedding || {});
             })
             .catch((error: any) => {
                 console.error('Failed to test Embedding model:', error);
@@ -363,9 +335,9 @@ export function checkRerankModel(modelConfig: {
     message?: string;
 }> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/initialization/rerank/check', modelConfig)
+        post('/api/admin/v1/system/model-probes?kind=RERANK', modelConfig)
             .then((response: any) => {
-                resolve(response || {});
+                resolve(response?.availability || {});
             })
             .catch((error: any) => {
                 console.error('Failed to check Rerank model:', error);
@@ -386,9 +358,9 @@ export function checkASRModel(modelConfig: {
     message?: string;
 }> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/initialization/asr/check', modelConfig)
+        post('/api/admin/v1/system/model-probes?kind=ASR', modelConfig)
             .then((response: any) => {
-                resolve(response || {});
+                resolve(response?.availability || {});
             })
             .catch((error: any) => {
                 console.error('Failed to check ASR model:', error);
@@ -471,7 +443,7 @@ export function testMultimodalFunction(testData: {
 
         // 使用原生fetch因为需要发送FormData
         // raw-fetch-ok: FormData 上传必须裸 fetch；响应在下方用 unwrapEnvelope 解包（见 return 那段）。
-        fetch('/api/v1/initialization/multimodal/test', {
+        fetch('/api/admin/v1/system/model-probes?kind=MULTIMODAL', {
             method: 'POST',
             headers,
             body: formData
@@ -488,7 +460,10 @@ export function testMultimodalFunction(testData: {
                 // 裸 fetch（FormData 上传，必须）：**自己补解包** —— 后端成功体是外壳
                 // {code,message,data}（B183 起）；解包入口见 utils/request.ts 的 unwrapEnvelope
                 //（用键集精确判定，不会误伤业务对象自带的 data 字段）。
-                return response.json().then((body: any) => resolve(unwrapEnvelope(body) ?? {}));
+                return response.json().then((body: any) => {
+                    const payload: any = unwrapEnvelope(body) ?? {};
+                    resolve(payload.multimodal ?? payload);
+                });
             })
             .catch((error: any) => {
                 console.error('Failed multimodal test:', error);
@@ -523,9 +498,9 @@ export interface TextRelationExtractionResponse {
 // 文本内容关系提取
 export function extractTextRelations(request: TextRelationExtractionRequest): Promise<TextRelationExtractionResponse> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/initialization/extract/text-relation', request, { timeout: 60000 })
+        post('/api/admin/v1/system/extraction-probes?kind=TEXT_RELATION', request, { timeout: 60000 })
             .then((response: any) => {
-                resolve(response || { nodes: [], relations: [] });
+                resolve(response?.textRelation || { nodes: [], relations: [] });
             })
             .catch((error: any) => {
                 console.error('Failed to extract text relations:', error);
@@ -546,9 +521,9 @@ export interface FabriTextResponse {
 // 文本内容生成
 export function fabriText(request: FabriTextRequest): Promise<FabriTextResponse> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/initialization/extract/fabri-text', request)
+        post('/api/admin/v1/system/extraction-probes?kind=FABRI_TEXT', request)
             .then((response: any) => {
-                resolve(response || { text: '' });
+                resolve(response?.fabriText || { text: '' });
             })
             .catch((error: any) => {
                 console.error('Failed to generate text:', error);
@@ -567,9 +542,9 @@ export interface FabriTagResponse {
 // 标签生成
 export function fabriTag(request: FabriTagRequest): Promise<FabriTagResponse> {
     return new Promise((resolve, reject) => {
-        post('/api/v1/initialization/extract/fabri-tag', request)
+        post('/api/admin/v1/system/extraction-probes?kind=FABRI_TAG', request)
             .then((response: any) => {
-                resolve(response || { tags: [] as string[] });
+                resolve(response?.fabriTag || { tags: [] as string[] });
             })
             .catch((error: any) => {
                 console.error('Failed to generate tags:', error);
@@ -591,8 +566,8 @@ export interface ModelProviderOption {
 export function listModelProviders(modelType?: string): Promise<ModelProviderOption[]> {
     return new Promise((resolve, reject) => {
         const url = modelType
-            ? `/api/v1/models/providers?modelType=${encodeURIComponent(modelType)}`
-            : '/api/v1/models/providers';
+            ? `/api/admin/v1/models/providers?modelType=${encodeURIComponent(modelType)}`
+            : '/api/admin/v1/models/providers';
         get(url)
             .then((response: any) => {
                 resolve(response || []);

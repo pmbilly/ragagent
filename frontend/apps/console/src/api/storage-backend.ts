@@ -34,11 +34,11 @@ export interface StorageBackendListResponse {
   defaultStorageBackendId?: string | null
 }
 
-export const listStorageBackends = (): Promise<StorageBackendListResponse> => get('/api/v1/storage-backends')
-export const listStorageBackendTypes = (): Promise<string[]> => get('/api/v1/storage-backends/types')
-export const createStorageBackend = (data: Partial<StorageBackend>) => post('/api/v1/storage-backends', data)
-export const updateStorageBackend = (id: string, data: Partial<StorageBackend>) => put(`/api/v1/storage-backends/${id}`, data)
-export const deleteStorageBackend = (id: string) => del(`/api/v1/storage-backends/${id}`)
-export const setDefaultStorageBackend = (id: string) => put(`/api/v1/storage-backends/${id}/default`, {})
-export const testStorageBackend = (data: Partial<StorageBackend>) => post('/api/v1/storage-backends/test', data)
-export const testStorageBackendByID = (id: string) => post(`/api/v1/storage-backends/${id}/test`, {})
+export const listStorageBackends = (): Promise<StorageBackendListResponse> => get('/api/admin/v1/storage-backends')
+export const listStorageBackendTypes = (): Promise<string[]> => get('/api/admin/v1/storage-backends/provider-types')
+export const createStorageBackend = (data: Partial<StorageBackend>) => post('/api/admin/v1/storage-backends', data)
+export const updateStorageBackend = (id: string, data: Partial<StorageBackend>) => put(`/api/admin/v1/storage-backends/${id}`, data)
+export const deleteStorageBackend = (id: string) => del(`/api/admin/v1/storage-backends/${id}`)
+export const setDefaultStorageBackend = (id: string) => put(`/api/admin/v1/storage-backends/${id}/default`, {})
+export const testStorageBackend = (data: Partial<StorageBackend>) => post('/api/admin/v1/storage-backends/test', data)
+export const testStorageBackendByID = (id: string) => post(`/api/admin/v1/storage-backends/${id}/test`, {})

@@ -168,7 +168,7 @@ public class AuthOidcController {
         if (request.isSecure() || "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto"))) {
             scheme = "https";
         }
-        return scheme + "://" + request.getHeader("Host") + "/api/v1/auth/oidc/callback";
+        return scheme + "://" + request.getHeader("Host") + "/api/admin/v1/auth/oidc/callback";
     }
     OidcStateCodec.Payload decodeOidcState(String rawState, HttpServletRequest request) {
         OidcStateCodec.Payload payload;

@@ -82,5 +82,5 @@ LOCAL_STORAGE_BASE_DIR="${LOCAL_STORAGE_BASE_DIR}" \
 "${LAUNCH[@]}" "${JAVA_BIN}" -jar "${RUN_DIR}/app.jar" < /dev/null >> "${LOG}" 2>&1 &
 
 echo "==> waiting for readiness（Spring 启动 + Flyway 校验，约 20-40 秒）"
-wait_for_port "${JAVA_PORT}" /api/v1/knowledge-bases 40
+wait_for_port "${JAVA_PORT}" /api/admin/v1/knowledge-bases 40
 echo "==> Java server ready. token: TOKEN=\$(scripts/token.sh ${JAVA_PORT})"

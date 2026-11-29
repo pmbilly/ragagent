@@ -77,7 +77,7 @@ function invalidateCache(): void {
 
 /** 分页列表（2s 内同参数复用；写入操作会清缓存）。 */
 export function listCustomers(query: CustomerQuery = {}): Promise<CustomerPage> {
-  const url = `/api/v1/customers${queryString(query)}`
+  const url = `/api/admin/v1/customers${queryString(query)}`
 
   const cached = listCache.get(url)
   if (cached && Date.now() - cached.at < LIST_CACHE_TTL_MS) {
@@ -99,12 +99,12 @@ export function listCustomers(query: CustomerQuery = {}): Promise<CustomerPage> 
 
 /** 详情。 */
 export async function getCustomer(id: string): Promise<CustomerRow> {
-  return (await get(`/api/v1/customers/${id}`)) as unknown as CustomerRow
+  return (await get(`/api/admin/v1/customers/${id}`)) as unknown as CustomerRow
 }
 
 /** 改展示名 / 配额 / 启停（只传要改的键）。 */
 export async function updateCustomer(id: string, patch: CustomerPatch): Promise<CustomerRow> {
-  const row = (await put(`/api/v1/customers/${id}`, patch)) as unknown as CustomerRow
+  const row = (await put(`/api/admin/v1/customers/${id}`, patch)) as unknown as CustomerRow
   invalidateCache()
   return row
 }
@@ -113,7 +113,7 @@ export async function updateCustomer(id: string, patch: CustomerPatch): Promise<
 export async function deleteCustomer(
   id: string,
 ): Promise<{ memoriesErased: number; sessionsDeleted: number }> {
-  const result = (await del(`/api/v1/customers/${id}`)) as unknown as {
+  const result = (await del(`/api/admin/v1/customers/${id}`)) as unknown as {
     memoriesErased: number
     sessionsDeleted: number
   }

@@ -91,7 +91,7 @@ export TEST_PASSWORD="${TEST_PASSWORD:-Passw0rd!}"
 # 登录并回显 token（供录制脚本使用）
 login() {
   local email="${1:-${TEST_EMAIL}}"
-  curl -s -X POST "http://localhost:${2:-8083}/api/v1/auth/login" \
+  curl -s -X POST "http://localhost:${2:-8083}/api/admin/v1/auth/login" \
     -H 'Content-Type: application/json' \
     -d "{\"email\":\"${email}\",\"password\":\"${TEST_PASSWORD}\"}" \
     | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["token"])'
@@ -99,7 +99,7 @@ login() {
 
 # 等待服务就绪（轮询到非 000 即认为起来了）
 wait_for_port() {
-  local port="$1" path="${2:-/api/v1/knowledge-bases}" tries="${3:-40}"
+  local port="$1" path="${2:-/api/admin/v1/knowledge-bases}" tries="${3:-40}"
   for _ in $(seq 1 "${tries}"); do
     local code
     code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${port}${path}" || true)

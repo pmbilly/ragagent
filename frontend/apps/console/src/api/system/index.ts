@@ -8,17 +8,17 @@ export interface CreatePlatformAPIKeyPayload {
 }
 
 export async function listPlatformAPIKeys(): Promise<TenantAPIKey[]> {
-  return await get('/api/v1/system/admin/api-keys') as unknown as TenantAPIKey[]
+  return await get('/api/admin/v1/system/platform-api-keys') as unknown as TenantAPIKey[]
 }
 
 export async function createPlatformAPIKey(
   payload: CreatePlatformAPIKeyPayload,
 ): Promise<CreatedTenantAPIKey> {
-  return await post('/api/v1/system/admin/api-keys', payload) as unknown as CreatedTenantAPIKey
+  return await post('/api/admin/v1/system/platform-api-keys', payload) as unknown as CreatedTenantAPIKey
 }
 
 export async function deletePlatformAPIKey(keyId: string): Promise<void> {
-  await del(`/api/v1/system/admin/api-keys/${keyId}`)
+  await del(`/api/admin/v1/system/platform-api-keys/${keyId}`)
 }
 
 export interface SystemInfo {
@@ -54,7 +54,7 @@ export interface DeploymentCapabilitiesResponse {
 }
 
 export function getDeploymentCapabilities(): Promise<DeploymentCapabilitiesResponse> {
-  return get('/api/v1/system/capabilities')
+  return get('/api/admin/v1/system/capabilities')
 }
 
 export interface PlaceholderDefinition {
@@ -91,7 +91,7 @@ export interface PromptTemplatesConfig {
 }
 
 export function getSystemInfo(): Promise<SystemInfo> {
-  return get('/api/v1/system/info')
+  return get('/api/admin/v1/system/info')
 }
 
 export async function getPromptTemplates(): Promise<{ data: PromptTemplatesConfig }> {
@@ -148,12 +148,12 @@ export interface ParserEnginesResponse {
 }
 
 export function getParserEngines(): Promise<ParserEnginesResponse> {
-  return get('/api/v1/system/parser-engines')
+  return get('/api/admin/v1/system/parser-engines')
 }
 
 /** 使用当前填写的参数检测引擎可用性（不保存），用于填写新参数后即时测试 */
 export function checkParserEngines(config: ParserEngineConfig): Promise<ParserEnginesResponse> {
-  return post('/api/v1/system/parser-engines/check', config)
+  return post('/api/admin/v1/system/parser-engines/check', config)
 }
 
 export async function getParserEngineConfig(): Promise<{ data: ParserEngineConfig }> {
@@ -169,7 +169,7 @@ export async function updateParserEngineConfig(config: ParserEngineConfig): Prom
 }
 
 export function reconnectDocReader(addr: string): Promise<ParserEnginesResponse> {
-  return post('/api/v1/system/docreader/reconnect', { addr })
+  return post('/api/admin/v1/system/docreader/reconnect', { addr })
 }
 
 // ---- 存储引擎配置（空间级，供文档/图片存储与 docreader 使用） ----
@@ -255,7 +255,7 @@ export async function getStorageEngineConfig(): Promise<{ data: StorageEngineCon
 // 编辑器资源 store 使用，故保留。
 
 export function getStorageEngineStatus(): Promise<GetStorageEngineStatusResponse> {
-  return get('/api/v1/storage/engine-status')
+  return get('/api/admin/v1/system/storage-engine')
 }
 
 export interface StorageCheckRequest {
@@ -276,7 +276,7 @@ export interface StorageCheckResponse {
 }
 
 export function checkStorageEngine(req: StorageCheckRequest): Promise<StorageCheckResponse> {
-  return post('/api/v1/storage/engine-check', req)
+  return post('/api/admin/v1/system/storage-engine/checks', req)
 }
 
 // ---- System Admin Management ----
@@ -333,7 +333,13 @@ export interface PromoteUserToSystemAdminRequest {
 export async function promoteUserToSystemAdmin(
   req: PromoteUserToSystemAdminRequest,
 ): Promise<SystemAdminUser> {
-  const response = await post('/api/v1/system/admin/promote', req)
+  // 目标以路径 {id} 承载；email-only 调用把 email 放进 id 段（后端等价解析）
+  const target = (req.userId && req.userId.trim()) || (req.email && req.email.trim()) || ''
+  if (!target) throw new Error('userId or email is required')
+  const response = await post(
+    `/api/admin/v1/system/users/${encodeURIComponent(target)}/system-admin`,
+    req.email && !req.userId ? { email: req.email } : {},
+  )
   return response as unknown as SystemAdminUser
 }
 
@@ -342,7 +348,7 @@ export async function promoteUserToSystemAdmin(
  * Same wrapping convention as promoteUserToSystemAdmin.
  */
 export async function revokeSystemAdmin(userId: string): Promise<SystemAdminUser> {
-  const response = await post('/api/v1/system/admin/revoke', { userId: userId })
+  const response = await del(`/api/admin/v1/system/users/${encodeURIComponent(userId)}/system-admin`)
   return response as unknown as SystemAdminUser
 }
 
@@ -360,7 +366,7 @@ export async function listSystemAdmins(
   if (params?.offset != null) qs.set('offset', String(params.offset))
   if (params?.limit != null) qs.set('limit', String(params.limit))
   const suffix = qs.toString() ? `?${qs.toString()}` : ''
-  const response = await get(`/api/v1/system/admin/list${suffix}`)
+  const response = await get(`/api/admin/v1/system/users${suffix}`)
   return response as unknown as ListSystemAdminsResponse
 }
 
@@ -375,7 +381,8 @@ export interface ResetUserPasswordRequest {
  * to reset the caller's own password.
  */
 export async function resetUserPassword(req: ResetUserPasswordRequest): Promise<void> {
-  await post('/api/v1/system/admin/users/reset-password', req)
+  // 目标以路径 {id} 承载；本端点按 email 定位，把 email 放进 id 段（后端等价解析）
+  await post(`/api/admin/v1/system/users/${encodeURIComponent(req.email)}/password-resets`, req)
 }
 
 export interface CreateSystemUserRequest {
@@ -417,7 +424,7 @@ export interface CreateSystemUserResult extends CreateSystemUserResponse {
  * `created`.
  */
 export async function createSystemUser(req: CreateSystemUserRequest): Promise<CreateSystemUserResult> {
-  const response = await post<CreateSystemUserResponse>('/api/v1/system/admin/users/create', req)
+  const response = await post<CreateSystemUserResponse>('/api/admin/v1/system/users', req)
   return { ...response, created: response.$httpStatus === 201 }
 }
 
@@ -472,7 +479,7 @@ export interface SystemSettingItem {
  * the project-wide axios contract (see utils/request.ts:97).
  */
 export async function listSystemSettings(): Promise<SystemSettingItem[]> {
-  const response = await get('/api/v1/system/admin/settings')
+  const response = await get('/api/admin/v1/system/settings')
   return response as unknown as SystemSettingItem[]
 }
 
@@ -481,7 +488,7 @@ export async function listSystemSettings(): Promise<SystemSettingItem[]> {
  * if the key is unknown to the registry, or if the row is not yet persisted.
  */
 export async function getSystemSetting(key: string): Promise<SystemSettingItem> {
-  const response = await get(`/api/v1/system/admin/settings/${encodeURIComponent(key)}`)
+  const response = await get(`/api/admin/v1/system/settings/${encodeURIComponent(key)}`)
   return response as unknown as SystemSettingItem
 }
 
@@ -498,7 +505,7 @@ export async function updateSystemSetting(
   value: unknown,
 ): Promise<SystemSettingItem> {
   const response = await put(
-    `/api/v1/system/admin/settings/${encodeURIComponent(key)}`,
+    `/api/admin/v1/system/settings/${encodeURIComponent(key)}`,
     { value },
   )
   return response as unknown as SystemSettingItem
@@ -510,7 +517,7 @@ export async function updateSystemSetting(
  * persisted resolves successfully.
  */
 export async function resetSystemSetting(key: string): Promise<void> {
-  await del(`/api/v1/system/admin/settings/${encodeURIComponent(key)}`)
+  await del(`/api/admin/v1/system/settings/${encodeURIComponent(key)}`)
 }
 
 /**
@@ -532,7 +539,7 @@ export interface ApplyDefaultStorageQuotaResult {
  * Idempotent: running twice with the same setting has the same effect.
  */
 export async function applyDefaultStorageQuotaToAllTenants(): Promise<ApplyDefaultStorageQuotaResult> {
-  const response = await post('/api/v1/system/admin/tenants/apply-default-storage-quota')
+  const response = await post('/api/admin/v1/system/tenants/storage-quota-defaults')
   return response as unknown as ApplyDefaultStorageQuotaResult
 }
 
@@ -556,7 +563,7 @@ import type { ListAuditLogParams, ListAuditLogResponse } from '@/api/tenant/audi
 /**
  * List the platform-wide audit log (system-scope, tenantId=0).
  *
- * Backend: GET /api/v1/system/admin/audit-log (SystemAdmin only).
+ * Backend: GET /api/admin/v1/system/audit-logs (SystemAdmin only).
  * Covers system.setting_changed / system.admin_promoted /
  * system.admin_revoked etc. — events emitted by SystemAdmin actions.
  *
@@ -574,7 +581,7 @@ export async function listSystemAuditLog(
   if (params.outcome) qs.append('outcome', params.outcome)
   if (params.actor) qs.append('actor', params.actor)
   const tail = qs.toString()
-  const url = `/api/v1/system/admin/audit-log${tail ? '?' + tail : ''}`
+  const url = `/api/admin/v1/system/audit-logs${tail ? '?' + tail : ''}`
   return (await get(url)) as unknown as ListAuditLogResponse
 }
 
@@ -686,12 +693,12 @@ export interface RuntimeTasksResponse {
 
 /**
  * Fetch the live asynq queue depths + worker-pool concurrency.
- * Backend: GET /api/v1/system/admin/runtime/queues (SystemAdmin only).
+ * Backend: GET /api/admin/v1/system/runtime-queues (SystemAdmin only).
  * Returns the object directly — no {data: ...} wrapping (see
  * utils/request.ts interceptor).
  */
 export async function getRuntimeQueues(): Promise<RuntimeQueuesResponse> {
-  const response = await get('/api/v1/system/admin/runtime/queues')
+  const response = await get('/api/admin/v1/system/runtime-queues')
   return response as unknown as RuntimeQueuesResponse
 }
 
@@ -701,7 +708,7 @@ export async function getRuntimeTasks(
   cursor = '',
   pageSize = 20,
 ): Promise<RuntimeTasksResponse> {
-  return get(`/api/v1/system/admin/runtime/queues/${encodeURIComponent(queue)}/tasks`, {
+  return get(`/api/admin/v1/system/runtime-queues/${encodeURIComponent(queue)}/tasks`, {
     params: { state, ...(cursor ? { cursor } : {}), pageSize: pageSize },
   })
 }
@@ -712,21 +719,22 @@ export async function mutateRuntimeTask(
   action: RuntimeTaskAction,
 ): Promise<void> {
   await post(
-    `/api/v1/system/admin/runtime/queues/${encodeURIComponent(queue)}/tasks/${encodeURIComponent(taskID)}/actions/${encodeURIComponent(action)}`,
+    `/api/admin/v1/system/runtime-queues/${encodeURIComponent(queue)}/tasks/${encodeURIComponent(taskID)}/actions`,
+    { action },
   )
 }
 
 /**
  * Clear every archived (finally-failed) task in one queue in a single call.
  * Only touches the archived dead-letter set — live tasks are never affected.
- * Backend: DELETE /api/v1/system/admin/runtime/queues/{queue}/archived.
+ * Backend: DELETE /api/admin/v1/system/runtime-queues/{queue}/tasks/archived.
  * Returns the object directly (no {data: ...} wrapping, see request.ts).
  */
 export async function purgeArchivedRuntimeTasks(
   queue: string,
 ): Promise<{ success: boolean; deleted: number }> {
   const response = await del(
-    `/api/v1/system/admin/runtime/queues/${encodeURIComponent(queue)}/archived`,
+    `/api/admin/v1/system/runtime-queues/${encodeURIComponent(queue)}/tasks/archived`,
   )
   return response as unknown as { success: boolean; deleted: number }
 }
@@ -1015,7 +1023,7 @@ export function checkSandboxConfig(payload: {
   config_id?: string
   deep?: boolean
 }): Promise<{ data: SandboxCheckResult }> {
-  return post('/api/v1/system/sandbox-check', payload) as unknown as Promise<{
+  return post('/api/admin/v1/system/sandbox-check', payload) as unknown as Promise<{
     data: SandboxCheckResult
   }>
 }

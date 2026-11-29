@@ -417,8 +417,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import KbCreateContextualGuide from '@/components/KbCreateContextualGuide.vue'
 import { KB_EDITOR_FOCUS_SECTION_EVENT, markContextualGuideDone } from '@/config/contextualGuides'
 import { MessagePlugin, DialogPlugin } from 'tdesign-vue-next'
-import { createKnowledgeBase, getKnowledgeBaseById, listKnowledgeFiles, rebuildKBIndex } from '@/api/knowledge-base/index.ts'
-import { updateKBConfig, type KBModelConfigRequest } from '@/api/initialization'
+import { createKnowledgeBase, getKnowledgeBaseById, listKnowledgeFiles, rebuildKBIndex, updateKnowledgeBase } from '@/api/knowledge-base/index.ts'
 import { useChatResourcesStore } from '@/stores/chatResources.ts'
 import { selectInitialModelId } from '@/utils/modelDefaults'
 import { copyWithToast } from '@ragagent/chat-kit/utils/clipboard.ts'
@@ -1283,81 +1282,16 @@ const doSubmit = async () => {
         throw new Error(t('knowledgeEditor.messages.missingId'))
       }
 
-      // 1. 更新基本信息（名称、描述）和 FAQ/Wiki 配置
-      const updateConfig: any = {}
-      if (formData.value.type === 'faq' && formData.value.faqConfig) {
-        updateConfig.faqConfig = {
-          indexMode: formData.value.faqConfig.indexMode || 'question_only',
-          questionIndexMode: formData.value.faqConfig.questionIndexMode || 'separate'
-        }
-      }
-      if (formData.value.wikiConfig && formData.value.type !== 'faq') {
-        updateConfig.wikiConfig = {
-          synthesisModelId: formData.value.modelConfig?.wikiSynthesisModelId || '',
-          maxPagesPerIngest: formData.value.wikiConfig.maxPagesPerIngest || 0,
-          extractionGranularity: formData.value.wikiConfig.extractionGranularity || 'standard',
-          contentInstructions: formData.value.wikiConfig.contentInstructions || '',
-          extractionInstructions: formData.value.wikiConfig.extractionInstructions || '',
-        }
-      }
-      if (formData.value.type !== 'faq') {
-        updateConfig.autoTagConfig = data.autoTagConfig
-        updateConfig.indexingStrategy = {
-          vectorEnabled: formData.value.indexingStrategy?.vectorEnabled ?? true,
-          keywordEnabled: formData.value.indexingStrategy?.keywordEnabled ?? true,
-          wikiEnabled: formData.value.indexingStrategy?.wikiEnabled ?? false,
-          graphEnabled: formData.value.indexingStrategy?.graphEnabled ?? false,
-        }
-      }
-      // 2. 一次命令提交全部权威字段（基本信息 + FAQ/Wiki + 索引策略 + 模型/分块/存储）
-      const config: KBModelConfigRequest = {
-        name: data.name,
-        description: data.description,
-        faqConfig: updateConfig.faqConfig,
-        wikiConfig: updateConfig.wikiConfig,
-        autoTagConfig: updateConfig.autoTagConfig,
-        indexingStrategy: updateConfig.indexingStrategy,
-        llmModelId: data.summaryModelId,
-        embeddingModelId: data.embeddingModelId,
-        vlmConfig: data.vlmConfig,
-        asrConfig: data.asrConfig,
-        documentSplitting: {
-          chunkSize: data.chunkingConfig.chunkSize,
-          chunkOverlap: data.chunkingConfig.chunkOverlap,
-          separators: data.chunkingConfig.separators,
-          parserEngineRules: data.chunkingConfig.parserEngineRules || undefined,
-          enableParentChild: data.chunkingConfig.enableParentChild || false,
-          parentChunkSize: data.chunkingConfig.parentChunkSize || 4096,
-          childChunkSize: data.chunkingConfig.childChunkSize || 384,
-          // Always send strategy / tokenLimit / languages — backend treats
-          // empty/0/[] as a valid clear, so we must include them in the
-          // payload to let users reset back to defaults.
-          strategy: formData.value?.chunkingConfig.strategy ?? '',
-          tokenLimit: formData.value?.chunkingConfig.tokenLimit ?? 0,
-          languages: formData.value?.chunkingConfig.languages ?? [],
-          tableMetadataInstructions: formData.value?.chunkingConfig.tableMetadataInstructions ?? ''
-        },
-        multimodal: {
-          enabled: !!data.vlmConfig?.enabled
-        },
-        storageBackendId: formData.value?.storageBackendId || '',
-        storageProvider: data.storageProvider || 'local',
-        nodeExtract: {
-          enabled: data.extractConfig?.enabled || false,
-          text: data.extractConfig?.text || '',
-          tags: data.extractConfig?.tags || [],
-          nodes: data.extractConfig?.nodes || [],
-          relations: data.extractConfig?.relations || [],
-          customInstructions: data.extractConfig?.customInstructions || ''
-        },
-        questionGeneration: {
-          enabled: data.questionGenerationConfig?.enabled || false,
-          questionCount: data.questionGenerationConfig?.questionCount || 3,
-          customInstructions: data.questionGenerationConfig?.customInstructions || ''
-        }
-      }
-
-      await updateKBConfig(kbId, config)
+      // 2. 一次命令提交全部权威字段：复用创建用的嵌套形状（chunkingConfig/
+      // imageProcessingConfig/asrConfig/…），PUT /knowledge-bases/{id} 的 config 段
+      // 内层 dispatch 键＝Java 字段名，与 CreateKnowledgeBaseRequest 同名同形。
+      const { type: _ignoredType, name: cfgName, description: cfgDesc, ...nestedConfig } =
+        data as Record<string, any>
+      await updateKnowledgeBase(kbId, {
+        name: cfgName || '',
+        description: cfgDesc ?? '',
+        config: nestedConfig,
+      })
       MessagePlugin.success(t('knowledgeEditor.messages.updateSuccess'))
 
       // Check if indexing strategy changed and offer rebuild

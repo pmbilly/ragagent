@@ -94,8 +94,10 @@ public class SystemAdminController {
     public ResponseEntity<SystemDtos.UserInfoResponse> promote(
             @PathVariable String id,
             @Valid @RejectEmptyBody @RequestBody(required = false) PromoteRequest req) {
-        String uid = (id == null || id.isBlank()) ? (req == null || req.userId() == null ? "" : req.userId().trim()) : id.trim();
-        String mail = req == null || req.email() == null ? "" : req.email().trim();
+        String raw = id == null ? "" : id.trim();
+        String uid = raw.contains("@") ? "" : (raw.isEmpty()
+                ? (req == null || req.userId() == null ? "" : req.userId().trim()) : raw);
+        String mail = raw.contains("@") ? raw : (req == null || req.email() == null ? "" : req.email().trim());
         if (uid.isEmpty() && mail.isEmpty()) {
             throw BizException.of(SystemCode.USER_LOOKUP_PARAMS, 400);
         }
@@ -125,7 +127,12 @@ public class SystemAdminController {
     @DeleteMapping("/users/{id}/system-admin")
     public ResponseEntity<SystemDtos.UserInfoResponse> revoke(@PathVariable String id) {
         String callerId = TenantContext.currentUserId() == null ? "" : TenantContext.currentUserId();
-        AdminUserView user = users.revoke(id, callerId);
+        String raw = id == null ? "" : id.trim();
+        AdminUserView target = raw.contains("@") ? users.getUserByEmail(raw) : users.getUserById(raw);
+        if (target == null) {
+            throw BizException.of(SystemCode.USER_NOT_FOUND, 404);
+        }
+        AdminUserView user = users.revoke(target.getId(), callerId);
         if (!user.isIsSystemAdmin()) {
             // ErrUserNotSystemAdmin → 幂等 200（changed=false 审计）
             users.emitAdminAudit(AuditAction.SYSTEM_ADMIN_REVOKED, user, Map.of(
@@ -192,7 +199,11 @@ public class SystemAdminController {
                     ResetPasswordRequest req) {
         // 目标用户以路径 {id} 为准；兼容体传 email 的旧客户端
         String email;
-        AdminUserView target = users.getUserById(id == null ? "" : id.trim());
+        String raw = id == null ? "" : id.trim();
+        AdminUserView target = users.getUserById(raw);
+        if (target == null && raw.contains("@")) {
+            target = users.getUserByEmail(raw);
+        }
         if (target != null) {
             email = target.getEmail();
         } else if (req.email() != null) {

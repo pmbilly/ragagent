@@ -57,7 +57,7 @@ export interface ModelConfig {
 // 创建模型
 export function createModel(data: ModelConfig): Promise<ModelConfig> {
   return new Promise((resolve, reject) => {
-    post('/api/v1/models', data)
+    post('/api/admin/v1/models', data)
       .then((response: any) => {
         if (response && response.id) {
           resolve(response);
@@ -75,7 +75,7 @@ export function createModel(data: ModelConfig): Promise<ModelConfig> {
 // 获取模型列表
 export function listModels(type?: string): Promise<ModelConfig[]> {
   return new Promise((resolve, reject) => {
-    const url = `/api/v1/models`;
+    const url = `/api/admin/v1/models`;
     get(url)
       .then((response: any) => {
         const items: ModelConfig[] = Array.isArray(response) ? response : [];
@@ -93,7 +93,7 @@ export function listModels(type?: string): Promise<ModelConfig[]> {
 // 获取单个模型
 export function getModel(id: string): Promise<ModelConfig> {
   return new Promise((resolve, reject) => {
-    get(`/api/v1/models/${id}`)
+    get(`/api/admin/v1/models/${id}`)
       .then((response: any) => {
         if (response && response.id) {
           resolve(response);
@@ -111,7 +111,7 @@ export function getModel(id: string): Promise<ModelConfig> {
 // 更新模型
 export function updateModel(id: string, data: Partial<ModelConfig>): Promise<ModelConfig> {
   return new Promise((resolve, reject) => {
-    put(`/api/v1/models/${id}`, data)
+    put(`/api/admin/v1/models/${id}`, data)
       .then((response: any) => {
         if (response && response.id) {
           resolve(response);
@@ -129,7 +129,7 @@ export function updateModel(id: string, data: Partial<ModelConfig>): Promise<Mod
 // 删除模型（204 无响应体：成功即无异常）
 export function deleteModel(id: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    del(`/api/v1/models/${id}`)
+    del(`/api/admin/v1/models/${id}`)
       .then(() => resolve())
       .catch((error: any) => {
         console.error('Failed to delete model:', error);
@@ -179,7 +179,7 @@ export async function debugModel(
   form.append('options', JSON.stringify(data.options || {}))
   if (data.file) form.append('file', data.file)
   const response: any = await postUpload(
-    `/api/v1/models/${id}/debug`,
+    `/api/admin/v1/models/${id}/debug`,
     form,
     undefined,
     { timeout: 300000 },
@@ -204,7 +204,7 @@ export async function putModelCredentials(
   id: string,
   body: { apiKey?: string; appSecret?: string },
 ): Promise<ModelCredentialsResponse> {
-  const response: any = await put(`/api/v1/models/${id}/credentials`, body)
+  const response: any = await put(`/api/admin/v1/models/${id}/credentials`, body)
   return response as ModelCredentialsResponse
 }
 
@@ -212,6 +212,6 @@ export async function deleteModelCredentialField(
   id: string,
   field: ModelCredentialField,
 ): Promise<void> {
-  await del(`/api/v1/models/${id}/credentials/${field}`)
+  await del(`/api/admin/v1/models/${id}/credentials/${field}`)
 }
 

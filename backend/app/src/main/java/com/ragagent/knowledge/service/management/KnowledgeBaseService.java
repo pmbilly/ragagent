@@ -22,6 +22,7 @@ import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeBaseIndexingStrategy;
 import com.ragagent.knowledge.domain.UserKbPin;
 import com.ragagent.knowledge.dto.KnowledgeBaseAccess;
+import com.ragagent.knowledge.dto.kb.CreateKnowledgeBaseRequest;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
@@ -567,6 +568,36 @@ public class KnowledgeBaseService
             kb.setAsrConfig(KnowledgeBaseConfigMaps.toDomain(asr));
         }
         // indexingStrategy：引用语义 null=不变；hasAnyIndexing 为 false → 400
+        // 模型/存储五键：与创建请求同名同形（config 内层 dispatch 键＝Java 字段名，
+        // 与 CreateKnowledgeBaseRequest 同名同形）。
+        // 注：已有文档时改 embedding 由前端锁定（KBModelConfig 在 ragEnabled && hasFiles
+        // 时禁用选择器）；服务端硬门需独立错误码与七语种文案，登记为后续批。
+        if (config.hasNonNull("embeddingModelId")) {
+            kb.setEmbeddingModelId(config.get("embeddingModelId").asText(""));
+        }
+        if (config.hasNonNull("summaryModelId")) {
+            kb.setSummaryModelId(config.get("summaryModelId").asText(""));
+        }
+        if (config.hasNonNull("vlmConfig")) {
+            CreateKnowledgeBaseRequest.VlmConfigRequest vlm = JsonMappers.lenient()
+                    .convertValue(config.get("vlmConfig"), CreateKnowledgeBaseRequest.VlmConfigRequest.class);
+            if (vlm != null && vlm.apiKey() == null && kb.getVlmConfig() != null
+                    && kb.getVlmConfig().getApiKey() != null) {
+                // 凭据只进不出：请求未带 apiKey 时沿用库中现值
+                vlm = new CreateKnowledgeBaseRequest.VlmConfigRequest(vlm.enabled(), vlm.modelId(),
+                        vlm.descriptionLanguage(), vlm.customInstructions(), vlm.modelName(),
+                        vlm.baseUrl(), kb.getVlmConfig().getApiKey(), vlm.interfaceType());
+            }
+            if (vlm != null) {
+                kb.setVlmConfig(vlm.toDomain());
+            }
+        }
+        if (config.hasNonNull("storageBackendId")) {
+            kb.setStorageBackendId(config.get("storageBackendId").asText(""));
+        }
+        if (config.hasNonNull("storageProvider")) {
+            kb.setStorageProvider(config.get("storageProvider").asText(""));
+        }
         if (config.has("indexingStrategy") && config.get("indexingStrategy") != null
                 && config.get("indexingStrategy").isObject()) {
             KnowledgeBaseIndexingStrategy strategy = KnowledgeBaseConfigCodec.indexingStrategyFrom(config.get("indexingStrategy"));

@@ -46,29 +46,29 @@ export interface FieldSchema {
 // ===== API Functions =====
 
 export function listVectorStoreTypes(): Promise<VectorStoreTypeInfo[]> {
-  return get('/api/v1/vector-stores/types')
+  return get('/api/admin/v1/vector-stores/engine-types')
 }
 
 export function listVectorStores(): Promise<VectorStoreEntity[]> {
-  return get('/api/v1/vector-stores')
+  return get('/api/admin/v1/vector-stores')
 }
 
 export function createVectorStore(data: Partial<VectorStoreEntity>) {
-  return post('/api/v1/vector-stores', data)
+  return post('/api/admin/v1/vector-stores', data)
 }
 
 export function updateVectorStore(id: string, data: Partial<VectorStoreEntity>) {
-  return put(`/api/v1/vector-stores/${id}`, data)
+  return put(`/api/admin/v1/vector-stores/${id}`, data)
 }
 
 export function deleteVectorStore(id: string) {
-  return del(`/api/v1/vector-stores/${id}`)
+  return del(`/api/admin/v1/vector-stores/${id}`)
 }
 
 export function testVectorStoreRaw(data: { engineType: string; connectionConfig: any }): Promise<any> {
-  return post('/api/v1/vector-stores/test', data)
+  return post('/api/admin/v1/vector-stores/test', data)
 }
 
 export function testVectorStoreById(id: string): Promise<any> {
-  return post(`/api/v1/vector-stores/${id}/test`, {})
+  return post(`/api/admin/v1/vector-stores/${id}/test`, {})
 }
