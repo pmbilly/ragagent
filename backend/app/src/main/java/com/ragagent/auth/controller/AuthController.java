@@ -59,6 +59,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -311,8 +312,11 @@ public class AuthController {
             throw passwordPolicyError(policyError);
         }
 
+        // RegistrationException 由本控制器的 @ExceptionHandler 统一映射（registrationError）
+        var registered = userService.register(username, email, req.password(),
+                UserService.PROVISIONING_TENANTLESS);
         var completedUser = accountService.completeInviteRegistration(
-                registerUser(username, email, req.password()), inv.tenantId(), token);
+                registered, inv.tenantId(), token);
 
         String[] tokens = generateTokensOr500(completedUser, AuthCode.TOKEN_GENERATION_FAILED);
         TenantRowView tenant = null;
@@ -439,15 +443,6 @@ public class AuthController {
 
     // ── 共享辅助 ──────────────────────────────────────────────────────────
 
-    private Object registerUser(String username, String email, String password) {
-        try {
-            return userService.register(username, email, password,
-                    UserService.PROVISIONING_TENANTLESS);
-        } catch (UserService.RegistrationException e) {
-            throw registrationError(e);
-        }
-    }
-
     String currentUserIdOr401() {
         var user = userService.getCurrentUser();
         if (user == null) {
@@ -495,6 +490,12 @@ public class AuthController {
     }
 
     /** 注册失败 Kind → 业务码（文案由边界渲染；原文留日志）。 */
+    /** 注册失败的统一映射（register 调用点内联后由异常处理器承接，转抛给全局渲染器）。 */
+    @ExceptionHandler(UserService.RegistrationException.class)
+    public BizException handleRegistration(UserService.RegistrationException e) {
+        return registrationError(e);
+    }
+
     private static BizException registrationError(UserService.RegistrationException e) {
         DomainCode code = switch (e.kind()) {
             case MISSING_FIELDS -> AuthCode.REGISTER_MISSING_FIELDS;

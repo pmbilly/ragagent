@@ -1,5 +1,6 @@
 package com.ragagent.auth.api;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -201,6 +202,68 @@ public class ParserEngineConfig {
         Object v = raw.get(field);
         if (v instanceof Boolean b) {
             out.put(field, String.valueOf(b));
+        }
+    }
+
+    /** POST /system/parser-engines/check 请求体：snake 键兼容的解析引擎覆盖（未知键忽略）。 */
+    public record ParserEngineCheckRequest(
+        @JsonProperty("mineru_endpoint") String mineruEndpoint,
+        @JsonProperty("mineru_api_key") String mineruApiKey,
+        @JsonProperty("mineru_model") String mineruModel,
+        @JsonProperty("mineru_vlm_server_url") String mineruVlmServerUrl,
+        @JsonProperty("mineru_enable_formula") Boolean mineruEnableFormula,
+        @JsonProperty("mineru_enable_table") Boolean mineruEnableTable,
+        @JsonProperty("mineru_enable_ocr") Boolean mineruEnableOcr,
+        @JsonProperty("mineru_language") String mineruLanguage,
+        @JsonProperty("mineru_cloud_model") String mineruCloudModel,
+        @JsonProperty("mineru_cloud_enable_formula") Boolean mineruCloudEnableFormula,
+        @JsonProperty("mineru_cloud_enable_table") Boolean mineruCloudEnableTable,
+        @JsonProperty("mineru_cloud_enable_ocr") Boolean mineruCloudEnableOcr,
+        @JsonProperty("mineru_cloud_language") String mineruCloudLanguage,
+        @JsonProperty("odl_hybrid") String odlHybrid,
+        @JsonProperty("odl_hybrid_url") String odlHybridUrl,
+        @JsonProperty("odl_hybrid_mode") String odlHybridMode,
+        @JsonProperty("odl_hybrid_fallback") Boolean odlHybridFallback,
+        @JsonProperty("odl_markdown_with_html") Boolean odlMarkdownWithHtml,
+        @JsonProperty("paddleocr_vl_endpoint") String paddleocrVlEndpoint,
+        @JsonProperty("paddleocr_vl_use_seal_recognition") Boolean paddleocrVlUseSealRecognition,
+        @JsonProperty("paddleocr_vl_use_chart_recognition") Boolean paddleocrVlUseChartRecognition,
+        @JsonProperty("paddleocr_vl_cloud_token") String paddleocrVlCloudToken,
+        @JsonProperty("paddleocr_vl_cloud_model") String paddleocrVlCloudModel,
+        @JsonProperty("paddleocr_vl_cloud_use_seal_recognition") Boolean paddleocrVlCloudUseSealRecognition,
+        @JsonProperty("paddleocr_vl_cloud_use_chart_recognition") Boolean paddleocrVlCloudUseChartRecognition,
+        @JsonProperty("mineru_parse_method") String mineruParseMethod
+    ) {
+        /** snake 键 → 覆盖值（语义与 overridesFrom(Map) 一致：null 值省略）。 */
+        public Map<String, Object> overridesMap() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("mineru_endpoint", mineruEndpoint);
+            m.put("mineru_api_key", mineruApiKey);
+            m.put("mineru_model", mineruModel);
+            m.put("mineru_vlm_server_url", mineruVlmServerUrl);
+            m.put("mineru_enable_formula", mineruEnableFormula);
+            m.put("mineru_enable_table", mineruEnableTable);
+            m.put("mineru_enable_ocr", mineruEnableOcr);
+            m.put("mineru_language", mineruLanguage);
+            m.put("mineru_cloud_model", mineruCloudModel);
+            m.put("mineru_cloud_enable_formula", mineruCloudEnableFormula);
+            m.put("mineru_cloud_enable_table", mineruCloudEnableTable);
+            m.put("mineru_cloud_enable_ocr", mineruCloudEnableOcr);
+            m.put("mineru_cloud_language", mineruCloudLanguage);
+            m.put("odl_hybrid", odlHybrid);
+            m.put("odl_hybrid_url", odlHybridUrl);
+            m.put("odl_hybrid_mode", odlHybridMode);
+            m.put("odl_hybrid_fallback", odlHybridFallback);
+            m.put("odl_markdown_with_html", odlMarkdownWithHtml);
+            m.put("paddleocr_vl_endpoint", paddleocrVlEndpoint);
+            m.put("paddleocr_vl_use_seal_recognition", paddleocrVlUseSealRecognition);
+            m.put("paddleocr_vl_use_chart_recognition", paddleocrVlUseChartRecognition);
+            m.put("paddleocr_vl_cloud_token", paddleocrVlCloudToken);
+            m.put("paddleocr_vl_cloud_model", paddleocrVlCloudModel);
+            m.put("paddleocr_vl_cloud_use_seal_recognition", paddleocrVlCloudUseSealRecognition);
+            m.put("paddleocr_vl_cloud_use_chart_recognition", paddleocrVlCloudUseChartRecognition);
+            m.put("mineru_parse_method", mineruParseMethod);
+            return m;
         }
     }
 }

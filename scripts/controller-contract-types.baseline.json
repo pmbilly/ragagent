@@ -46,17 +46,6 @@
       "maps": 0,
       "wp": "WP6"
     },
-    "backend/app/src/main/java/com/ragagent/auth/controller/AuthController.java::registerUser/3": {
-      "endpoint": false,
-      "route": null,
-      "requestBody": null,
-      "returnType": "Object",
-      "kinds": [
-        "bareObjectReturn"
-      ],
-      "maps": 0,
-      "wp": "WP3"
-    },
     "backend/app/src/main/java/com/ragagent/auth/controller/TenantAPIPrincipalController.java::bindRequest/1": {
       "endpoint": false,
       "route": null,
@@ -167,17 +156,6 @@
         "fixedMapReturn"
       ],
       "maps": 1,
-      "wp": "WP3"
-    },
-    "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::checkParserEngines/1": {
-      "endpoint": true,
-      "route": "POST /api/admin/v1/system/parser-engines/check",
-      "requestBody": "JsonNode",
-      "returnType": "ResponseEntity<SystemDtos.ParserEnginesResponse>",
-      "kinds": [
-        "dynamicRequestBody"
-      ],
-      "maps": 0,
       "wp": "WP3"
     },
     "backend/app/src/main/java/com/ragagent/auth/system/controller/SystemController.java::overridesFromBody/1": {

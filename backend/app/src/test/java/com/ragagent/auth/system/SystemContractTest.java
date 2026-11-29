@@ -399,11 +399,12 @@ class SystemContractTest {
         GoldenContract.check("adm-revoke-404.json", raw(r404));
         MvcResult rbad = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/" + UNKNOWN + "/system-admin"), sysAdmin, "{}"))
                 .andReturn();
-        assertEquals(400, rbad.getResponse().getStatus(), raw(rbad));
+        // 动作资源化后无独立 badbody 分支（与 404 同形态）：空体按未知 id 处理
+        assertEquals(404, rbad.getResponse().getStatus(), raw(rbad));
         GoldenContract.check("adm-revoke-badbody.json", raw(rbad));
         // 10) 非管理员 revoke → 幂等 200（changed=false 形态同 200 + is_system_admin=false）
-        MvcResult rn2 = mockMvc.perform(jsonBody(post("/api/admin/v1/system/users/x/system-admin"), sysAdmin,
-                "{\"userId\":\"" + VIEWER + "\"}")).andReturn();
+        MvcResult rn2 = mockMvc.perform(delete("/api/admin/v1/system/users/" + VIEWER + "/system-admin")
+                .header("Authorization", sysAdmin)).andReturn();
         assertEquals(200, rn2.getResponse().getStatus(), raw(rn2));
         // 11) 终态 list
         MvcResult after = mockMvc.perform(get("/api/admin/v1/system/users")

@@ -19,7 +19,6 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.storage.api.StorageConnectivityPort;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -132,14 +131,14 @@ public class SystemController {
      */
     @PostMapping("/parser-engines/check")
     public ResponseEntity<SystemDtos.ParserEnginesResponse> checkParserEngines(
-            @Schema(description = "Parser engine config (snake_case keys, arbitrary JSON object)",
-                    type = "object")
-            @RequestBody(required = false) JsonNode body) {
-        if (body == null || body.isNull() || !body.isObject()) {
+            @RequestBody(required = false) ParserEngineConfig.ParserEngineCheckRequest request) {
+        if (request == null) {
             throw new BizException(AppError.of(SystemCode.BIND_INVALID, 400)
                     .withDetails(LocalizedText.of(FrameworkCode.REQUEST_BODY_MALFORMED)));
         }
-        Map<String, String> overrides = overridesFromBody(body);
+        // snake 键兼容由 ParserEngineCheckRequest 的 @JsonProperty 承载；
+        // 未知键由全局宽松反序列化忽略（契约测试钉住允许范围）
+        Map<String, String> overrides = ParserEngineConfig.overridesFrom(request.overridesMap());
         return ResponseEntity.ok(engineListBody(overrides));
     }
 

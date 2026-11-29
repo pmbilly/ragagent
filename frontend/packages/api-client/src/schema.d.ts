@@ -7509,6 +7509,34 @@ export interface components {
             /** Format: int64 */
             expiresAtUnix?: number;
         };
+        ParserEngineCheckRequest: {
+            mineru_endpoint?: string;
+            mineru_api_key?: string;
+            mineru_model?: string;
+            mineru_vlm_server_url?: string;
+            mineru_enable_formula?: boolean;
+            mineru_enable_table?: boolean;
+            mineru_enable_ocr?: boolean;
+            mineru_language?: string;
+            mineru_cloud_model?: string;
+            mineru_cloud_enable_formula?: boolean;
+            mineru_cloud_enable_table?: boolean;
+            mineru_cloud_enable_ocr?: boolean;
+            mineru_cloud_language?: string;
+            odl_hybrid?: string;
+            odl_hybrid_url?: string;
+            odl_hybrid_mode?: string;
+            odl_hybrid_fallback?: boolean;
+            odl_markdown_with_html?: boolean;
+            paddleocr_vl_endpoint?: string;
+            paddleocr_vl_use_seal_recognition?: boolean;
+            paddleocr_vl_use_chart_recognition?: boolean;
+            paddleocr_vl_cloud_token?: string;
+            paddleocr_vl_cloud_model?: string;
+            paddleocr_vl_cloud_use_seal_recognition?: boolean;
+            paddleocr_vl_cloud_use_chart_recognition?: boolean;
+            mineru_parse_method?: string;
+        };
         ParserEnginesResponse: {
             connected?: boolean;
             docreaderAddr?: string;
@@ -15215,7 +15243,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": components["schemas"]["ParserEngineCheckRequest"];
             };
         };
         responses: {
