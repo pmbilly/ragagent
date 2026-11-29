@@ -332,7 +332,7 @@ const OBSERVATION_LABELS: Record<string, string> = {
 
 const resultMetrics = computed(() => {
   if (!result.value?.observations) return []
-  const obs = result.value.observations
+  const obs = result.value.observations as Record<string, unknown>
   const keys = Object.keys(OBSERVATION_LABELS).filter(key => obs[key] !== undefined && obs[key] !== null)
   return keys.map(key => ({
     key,

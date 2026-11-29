@@ -73,6 +73,7 @@ run '客户/记忆隔离（两域零互相引用）' python3 scripts/check-custo
 run 'Mapper 注解形态（一个方法不得挂两条 SQL 注解）' python3 scripts/check-mapper-annotations.py
 run '前端包边界（共享包不得反向依赖应用）' python3 scripts/check-fe-package-boundary.py
 run '前端 API 路径对账（字面量 vs OpenAPI 快照形状；批量迁径后必跑）' python3 scripts/check-fe-api-paths.py
+run '前端 API 类型收敛（请求/响应只许引用生成类型；动态叶子逐条登记）' python3 scripts/check-api-type-aliases.py
 run '业务域包规模（>30 只许降；26-30 报警）' python3 scripts/check-package-size.py
 run '引用真实性（package-info/公开文档不得断链、旧包名、死路径）' python3 scripts/check-reference-truth.py
 run '路由权限覆盖（未登记公开路由/幽灵规则/对照表过期）' python3 scripts/check-route-policy.py

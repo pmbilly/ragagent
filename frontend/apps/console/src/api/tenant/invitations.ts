@@ -1,5 +1,7 @@
 import { get, post, del } from '@ragagent/chat-kit/utils/request.ts'
 import type { TenantMember, TenantRole } from './members.ts'
+import type { LegacyAck, LegacySuccess } from '../legacy.ts'
+import type { components } from '@ragagent/api-client'
 
 // TenantInvitationStatus mirrors internal/types/tenant_invitation.go's
 // five-state machine. pending is the only non-terminal state; the rest
@@ -15,45 +17,12 @@ export type TenantInvitationStatus =
 // hydrated with the inviter / invitee user fields and the tenant name
 // when the backend has them. Missing optional fields render as the
 // raw id in the UI rather than dropping the row.
-export interface TenantInvitation {
-  id: string
-  tenantId: number
-  tenantName?: string
-  inviteeUserId: string
-  inviteeEmail?: string
-  inviteeName?: string
-  invitedBy?: string | null
-  inviterEmail?: string
-  inviterName?: string
+export type TenantInvitation = Omit<components['schemas']['TenantInvitationRespVo'], 'role' | 'status'> & {
   role: TenantRole
   status: TenantInvitationStatus
-  message?: string
-  expiresAt: string
-  respondedAt?: string | null
-  createdAt: string
-  // inviteUrl is set on share-link rows that are still pending. The
-  // backend re-emits it on every list/get so Owners can copy the
-  // link on demand without "copy now or revoke" pressure.
-  inviteUrl?: string
-  // isShareLink distinguishes share-link rows (no specific invitee,
-  // multi-use, copyable URL) from per-user invitations.
-  isShareLink?: boolean
-  // acceptedCount counts how many users have completed registration
-  // through this invitation. Surfaced in the management UI for
-  // share-link rows ("已加入 N 人").
-  acceptedCount?: number
-}
+} & Required<Pick<components['schemas']['TenantInvitationRespVo'], 'createdAt' | 'expiresAt' | 'id' | 'inviteeUserId' | 'tenantId'>>
 
-export interface ListInvitationsResponse {
-  success: boolean
-  data?: {
-    invitations: TenantInvitation[]
-    total: number
-    page?: number
-    pageSize?: number
-  }
-  message?: string
-}
+export type ListInvitationsResponse = LegacySuccess<Omit<components['schemas']['TenantInvitationListResponse'], 'invitations'> & { invitations: TenantInvitation[] }>
 
 export interface ListTenantInvitationsParams {
   includeTerminal?: boolean
@@ -76,52 +45,16 @@ export interface CreateInvitationRequest {
   message?: string
 }
 
-export interface CreateInvitationResponse {
-  success: boolean
-  // With tenant.auto_accept_invitation enabled the backend returns a
-  // TenantMember (userId set) instead of a pending TenantInvitation.
-  data?: TenantInvitation | TenantMember
-  message?: string
-}
+export type CreateInvitationResponse = LegacySuccess<TenantInvitation | TenantMember>
 
-export interface SimpleResponse {
-  success: boolean
-  message?: string
-}
+export type SimpleResponse = LegacyAck
 
-export interface AcceptInvitationResponse {
-  success: boolean
-  data?: {
-    membership: {
-      tenantId: number
-      role: TenantRole
-      status: string
-      joinedAt: string
-    }
-  }
-  message?: string
-}
+export type AcceptInvitationResponse = LegacySuccess<components['schemas']['InvitationMembershipVo']>
 
 // AcceptInvitationByTokenResponse：已登录用户用 token 加入空间的响应（tenantName 供前端展示）。
-export interface AcceptInvitationByTokenResponse {
-  success: boolean
-  data?: {
-    membership: {
-      tenantId: number
-      role: TenantRole
-      status: string
-      joinedAt: string
-    }
-    tenantName?: string
-  }
-  message?: string
-}
+export type AcceptInvitationByTokenResponse = LegacySuccess<components['schemas']['InvitationMembershipVo']>
 
-export interface PendingCountResponse {
-  success: boolean
-  data?: { pendingCount: number }
-  message?: string
-}
+export type PendingCountResponse = LegacySuccess<components['schemas']['PendingCountVo']>
 
 /**
  * List invitations for a tenant. Defaults to pending only; pass
@@ -272,11 +205,7 @@ export interface CreateInviteLinkRequest {
   message?: string
 }
 
-export interface CreateInviteLinkResponse {
-  success: boolean
-  data?: TenantInvitation
-  message?: string
-}
+export type CreateInviteLinkResponse = LegacySuccess<TenantInvitation>
 
 /**
  * Generate a multi-use share-link invitation for the tenant. The

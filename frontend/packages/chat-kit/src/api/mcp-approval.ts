@@ -1,4 +1,5 @@
 import { get, post } from '../utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 /**
  * MCP 授权/审批的最小共享面：会话里弹出的授权卡与工具审批卡要用它。
@@ -40,12 +41,10 @@ export async function refreshMCPMetadata(id: string): Promise<unknown> {
   return post(`/api/admin/v1/mcp-services/${id}/metadata/refresh`, {})
 }
 
-export interface MCPOAuthAuthorization {
-  authorizationUrl: string
-  authorizationAttempt: string
+export type MCPOAuthAuthorization = Omit<components['schemas']['AuthorizationUrl'], 'expiresAt'> & {
   expiresAt: string | null
   [key: string]: unknown
-}
+} & Required<Pick<components['schemas']['AuthorizationUrl'], 'authorizationAttempt' | 'authorizationUrl'>>
 
 export async function getMCPOAuthAuthorizeURL(
   serviceId: string,

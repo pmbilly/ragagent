@@ -1,43 +1,16 @@
 import { get, post, put, del } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 // WebSearchProviderEntity represents a configured web search provider instance
-export interface WebSearchProviderEntity {
-  id?: string
-  tenantId?: number
-  name: string
-  provider: 'brave' | 'bing' | 'google' | 'duckduckgo' | 'tavily' | 'ollama' | 'baidu' | 'searxng' | 'keenable' | 'zhipu' | 'metaso' | 'exa' | 'bocha'
-  description?: string
-  parameters: {
-    // apiKey is never returned by the server in this shape; it lives behind
-    // the /credentials subresource. Kept on the type so the initial create
-    // POST can still include it.
-    apiKey?: string
-    engineId?: string
-    baseUrl?: string
-    proxyUrl?: string
-    extraConfig?: Record<string, string>
-  }
-  isDefault?: boolean
-  // Per-field configured? metadata from the main response.
+export type WebSearchProviderEntity = Omit<components['schemas']['WebSearchProviderRespVo'], 'parameters' | 'credentials'> & {
+  parameters: components['schemas']['WebSearchProviderParams']
   credentials?: Record<WebSearchCredentialField, { configured: boolean }>
-  createdAt?: string
-  updatedAt?: string
-}
+} & Required<Pick<components['schemas']['WebSearchProviderRespVo'], 'name' | 'provider'>>
 
 // WebSearchProviderTypeInfo describes metadata for a provider type
-export interface WebSearchProviderTypeInfo {
-  id: string
-  name: string
-  requiresApiKey: boolean
-  // Keyless-by-default providers that still accept an optional key (e.g. Keenable).
-  supportsOptionalApiKey?: boolean
-  requiresEngineId?: boolean
-  requiresBaseUrl?: boolean
-  supportsProxy?: boolean
-  description?: string
-  docsUrl?: string
+export type WebSearchProviderTypeInfo = Omit<components['schemas']['WebSearchProviderTypeVo'], 'configFields'> & {
   configFields?: WebSearchProviderConfigField[]
-}
+} & Required<Pick<components['schemas']['WebSearchProviderTypeVo'], 'id' | 'name' | 'requiresApiKey'>>
 
 export interface WebSearchProviderConfigField {
   key: string
@@ -89,7 +62,7 @@ export function listWebSearchProviderTypes(): Promise<WebSearchProviderTypeInfo[
 
 export type WebSearchCredentialField = 'apiKey'
 
-export interface WebSearchCredentialsResponse {
+export type WebSearchCredentialsResponse = Omit<components['schemas']['WebSearchCredentialsRespVo'], 'fields'> & {
   fields: Record<WebSearchCredentialField, { configured: boolean }>
 }
 

@@ -1,96 +1,29 @@
 import { get, post, put, del } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
-export interface MCPService {
-  id: string
-  tenantId?: number
-  name: string
-  description: string
-  usageInstructions?: string
-  enabled: boolean
+export type MCPService = Omit<components['schemas']['McpServiceResponse'], 'transportType' | 'authConfig' | 'stdioConfig' | 'isBuiltin' | 'credentials'> & {
   transportType: 'sse' | 'http-streamable' | 'stdio'
-  url?: string // Optional: required for SSE/HTTP Streamable
-  headers?: Record<string, string>
-  authConfig?: {
-    // Authentication strategy — wire values are the backend enum's lowercase
-    // values (contract §1.7): "" (none) / "api_key" / "bearer" / "oauth",
-    // NOT camelCase. "oauth" enables the per-user OAuth2 authorization-code
-    // flow (zero-config: discovery + dynamic client registration).
-    // 2026-10-03 缺陷实录：这里曾写成 'apiKey'（camel）→ 后端 fromValue 不匹配
-    // → 策略被静默写成 null，用户"配了 API Key 却不生效"。
-    authType?: '' | 'api_key' | 'bearer' | 'oauth'
-    // Secret fields (api_key, token) are NEVER returned by the server in
-    // this shape — they live behind the /credentials subresource. The
-    // optional-property typing remains so create-mode payloads can still
-    // carry them in the initial POST body.
-    apiKey?: string
-    // Header name carrying api_key when auth_type is "api_key". Non-secret;
-    // empty defaults to "X-API-Key". Lets services expecting the key in a
-    // different header (e.g. raw token in "Authorization") work.
-    apiKeyHeader?: string
-    token?: string
-    customHeaders?: Record<string, string>
-    // OAuth-only, non-secret configuration.
-    scopes?: string[]
-    authServerMetadataUrl?: string
-  }
-  advancedConfig?: {
-    timeout?: number
-    retryCount?: number
-    retryDelay?: number
-  }
-  stdioConfig?: {
-    command: 'uvx' | 'npx' // Command: uvx or npx
-    args: string[] // Command arguments array
-  }
-  envVars?: Record<string, string> // Environment variables for stdio transport
-  isBuiltin?: boolean // Whether this is a builtin MCP service
+  authConfig?: components['schemas']['McpAuthConfigResponse'] & { authType?: '' | 'api_key' | 'bearer' | 'oauth'; apiKey?: string; token?: string }
+  stdioConfig?: components['schemas']['McpStdioConfig'] & { command: 'uvx' | 'npx' }
   // Per-field "configured?" map embedded on the main response (server-side
   // dto.MCPServiceResponse.Credentials). Drives the CredentialResource card
   // without a follow-up GET. Absent for builtin services.
   credentials?: Record<McpCredentialField, CredentialFieldMetadata>
-  createdAt?: string
-  updatedAt?: string
-  catalog?: {
-    toolCount: number
-    stale: boolean
-    syncedAt: string
-  }
-}
+} & Required<Pick<components['schemas']['McpServiceResponse'], 'description' | 'enabled' | 'id' | 'name'>>
 
-export interface MCPTool {
-  name: string
-  description: string
-  inputSchema: Record<string, any>
-  requireApproval?: boolean
+export type MCPTool = Omit<components['schemas']['McpTool'], 'inputSchema' | 'enabled'> & {
+  inputSchema: Record<string, unknown>
   enabled?: boolean
-}
+} & Required<Pick<components['schemas']['McpTool'], 'description' | 'name'>>
 
-export interface MCPToolApprovalRow {
-  id: string
-  tenantId?: number
-  serviceId: string
-  toolName: string
-  requireApproval: boolean
-  enabled: boolean
-}
+export type MCPToolApprovalRow = components['schemas']['McpToolApprovalResponse'] & Required<Pick<components['schemas']['McpToolApprovalResponse'], 'enabled' | 'id' | 'requireApproval' | 'serviceId' | 'toolName'>>
 
-export interface MCPResource {
-  uri: string
-  name: string
-  description?: string
-  mimeType?: string
-}
+export type MCPResource = components['schemas']['McpResource'] & Required<Pick<components['schemas']['McpResource'], 'name' | 'uri'>>
 
-export interface MCPTestResult {
-  success: boolean
-  message?: string
-  description?: string
-  // Set when the server requires OAuth (RFC 9728) but the service was not
-  // configured for it — the UI guides the user to switch to OAuth 2.0.
-  oauthRequired?: boolean
+export type MCPTestResult = Omit<components['schemas']['McpTestResult'], 'tools' | 'resources'> & {
   tools?: MCPTool[]
   resources?: MCPResource[]
-}
+} & Required<Pick<components['schemas']['McpTestResult'], 'success'>>
 
 // List all MCP services
 export async function listMCPServices(): Promise<MCPService[]> {
@@ -167,11 +100,9 @@ export async function setMCPToolEnabled(serviceId: string, toolName: string, ena
 
 export type McpCredentialField = 'apiKey' | 'token'
 
-export interface CredentialFieldMetadata {
-  configured: boolean
-}
+export type CredentialFieldMetadata = components['schemas']['McpCredentialFieldMetadata'] & Required<Pick<components['schemas']['McpCredentialFieldMetadata'], 'configured'>>
 
-export interface McpCredentialsResponse {
+export type McpCredentialsResponse = Omit<components['schemas']['McpCredentialsResponse'], 'fields'> & {
   fields: Record<McpCredentialField, CredentialFieldMetadata>
 }
 
@@ -203,20 +134,14 @@ export async function deleteMCPCredentialField(
 // to avoid a route conflict, and allow-listed for no-auth in the backend).
 export const MCP_OAUTH_CALLBACK_PATH = '/api/admin/v1/mcp-oauth/callback'
 
-export interface MCPOAuthAuthorization {
-  authorizationUrl: string
-  authorizationAttempt: string
-}
+export type MCPOAuthAuthorization = components['schemas']['AuthorizationUrl'] & Required<Pick<components['schemas']['AuthorizationUrl'], 'authorizationAttempt' | 'authorizationUrl'>>
 
 export type MCPOAuthTokenState = 'authorized' | 'refreshable' | 'reauth_required' | 'pending'
 
-export interface MCPOAuthStatus {
-  authorized: boolean
+export type MCPOAuthStatus = Omit<components['schemas']['AuthorizationStatus'], 'state' | 'expiresAt'> & {
   state: MCPOAuthTokenState
-  refreshAvailable: boolean
-  /** null = 不过期（§1.6：键恒在，不再是 omitempty 式的"键消失"） */
   expiresAt: string | null
-}
+} & Required<Pick<components['schemas']['AuthorizationStatus'], 'authorized' | 'refreshAvailable'>>
 
 // Begin authorization for the current user. The attempt id binds polling to
 // this popup, so an older stored token cannot be mistaken for fresh consent.
@@ -283,16 +208,9 @@ export async function cancelMCPOAuth(pendingId: string): Promise<void> {
 }
 
 // Persisted directory: GET never opens an upstream MCP connection.
-export interface MCPMetadata {
-  serviceId: string
+export type MCPMetadata = Omit<components['schemas']['McpMetadata'], 'tools'> & {
   tools: MCPTool[]
-  instructions: string
-  serverName: string
-  serverVersion: string
-  serverDescription: string
-  syncedAt: string
-  stale: boolean
-}
+} & Required<Pick<components['schemas']['McpMetadata'], 'instructions' | 'serverDescription' | 'serverName' | 'serverVersion' | 'serviceId' | 'stale' | 'syncedAt'>>
 
 export async function getMCPMetadata(id: string): Promise<MCPMetadata | null> {
   // 从未同步 → 裸 JSON null（§2.1）

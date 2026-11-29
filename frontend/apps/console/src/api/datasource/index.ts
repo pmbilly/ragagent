@@ -1,56 +1,42 @@
 import { get, post, put, del } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 // --- Types ---
 
 // 键名＝服务端字段名（§14.9q D1 换锚后的 camelCase）
-export interface DataSource {
-  id: string
-  tenantId: number
-  knowledgeBaseId: string
-  name: string
-  type: string
+export type DataSource = Omit<components['schemas']['DataSourceResponse'], 'config' | 'syncMode' | 'status' | 'conflictStrategy' | 'lastSyncCursor' | 'lastSyncResult' | 'deletedAt' | 'latestSyncLog'> & {
   config: DataSourceConfig | null
-  syncSchedule: string
   syncMode: 'incremental' | 'full'
   status: 'active' | 'paused' | 'error'
   conflictStrategy: 'overwrite' | 'skip'
-  syncDeletions: boolean
-  lastSyncAt: string | null
   lastSyncCursor?: unknown
   lastSyncResult: any
-  errorMessage: string
-  syncLogRetentionDays: number
-  totalItemsSynced: number
-  // Single-field "credentials" map from the main response — DataSource
-  // credentials are a per-connector atomic set.
-  credentials?: { credentials: { configured: boolean } }
-  createdAt: string
-  updatedAt: string
   deletedAt?: string | null
   latestSyncLog?: SyncLog
-}
+} & Required<Pick<components['schemas']['DataSourceResponse'], 'createdAt' | 'errorMessage' | 'id' | 'knowledgeBaseId' | 'lastSyncAt' | 'name' | 'syncDeletions' | 'syncLogRetentionDays' | 'syncSchedule' | 'tenantId' | 'totalItemsSynced' | 'type' | 'updatedAt'>>
 
 /** jsonb `config` 的外层包装（内层 settings/credentials 是各 connector 的字段名，原样）。 */
-export interface DataSourceConfig {
-  type: string
+export type DataSourceConfig = Omit<components['schemas']['DataSourceConfigDto'], 'resourceIds' | 'settings' | 'credentials'> & {
   resourceIds: string[] | null
   settings?: Record<string, unknown> | null
   credentials?: Record<string, unknown> | null
-}
+} & Required<Pick<components['schemas']['DataSourceConfigDto'], 'type'>>
 
 /**
  * One user-facing failure sample. The backend sends a stable i18n `code`
  * (+ interpolation `params`) so the UI localises it to the viewer's language;
  * `message` is a fallback when no i18n key exists (old logs decode into it).
  */
-export interface SyncItemError {
+/** 同步失败样本（服务端 i18n code/params；结果 JSON 为动态叶子）。 */
+export type SyncItemError = {
   title: string
   code: string
   params: Record<string, string> | null
   message: string
 }
 
-export interface SyncResultDetail {
+/** 同步结果明细（result 在 schema 中为 JsonNode）。 */
+export type SyncResultDetail = {
   total: number
   created: number
   updated: number
@@ -63,46 +49,16 @@ export interface SyncResultDetail {
   nextCursor?: unknown
 }
 
-export interface SyncLog {
-  id: string
-  dataSourceId: string
-  tenantId: number
+export type SyncLog = Omit<components['schemas']['SyncLogResponse'], 'status' | 'result'> & {
   status: 'running' | 'success' | 'partial' | 'failed' | 'canceled'
-  startedAt: string
-  finishedAt: string | null
-  itemsTotal: number
-  itemsCreated: number
-  itemsUpdated: number
-  itemsDeleted: number
-  itemsSkipped: number
-  itemsFailed: number
-  errorMessage: string
   result: SyncResultDetail | null
-  createdAt: string
-  updatedAt: string
-}
+} & Required<Pick<components['schemas']['SyncLogResponse'], 'createdAt' | 'dataSourceId' | 'errorMessage' | 'finishedAt' | 'id' | 'itemsCreated' | 'itemsDeleted' | 'itemsFailed' | 'itemsSkipped' | 'itemsTotal' | 'itemsUpdated' | 'startedAt' | 'tenantId' | 'updatedAt'>>
 
-export interface ConnectorMeta {
-  type: string
-  name: string
-  description: string
-  icon: string
-  priority: number
-  authType: string
-  capabilities: string[]
-}
+export type ConnectorMeta = components['schemas']['ConnectorMetadata'] & Required<Pick<components['schemas']['ConnectorMetadata'], 'authType' | 'capabilities' | 'description' | 'icon' | 'name' | 'priority' | 'type'>>
 
-export interface Resource {
-  externalId: string
-  name: string
-  type: string
-  description: string
-  url: string
-  modifiedAt?: string
-  parentId?: string
-  hasChildren?: boolean
+export type Resource = Omit<components['schemas']['ResourceResponse'], 'metadata'> & {
   metadata?: Record<string, unknown> | null
-}
+} & Required<Pick<components['schemas']['ResourceResponse'], 'description' | 'externalId' | 'name' | 'type' | 'url'>>
 
 // --- API calls ---
 
@@ -176,7 +132,8 @@ export function getSyncLogs(id: string, limit = 20, offset = 0) {
 // auth is a per-connector atomic map. See internal/handler/dto/datasource.go.
 // ----------------------------------------------------------------------------
 
-export interface DataSourceCredentialsResponse {
+/** 数据源凭据存在性响应（无独立 schema）。 */
+export type DataSourceCredentialsResponse = {
   fields: {
     credentials: { configured: boolean }
   }

@@ -1,58 +1,19 @@
 import { get, post, postUpload, put, del } from '@ragagent/chat-kit/utils/request.ts';
 import { tText } from '@ragagent/shared-utils/activeI18n'
 import { ModelInUseError, modelInUseErrorFromRequest } from './modelUsage'
+import type { components } from '@ragagent/api-client'
 
 export * from './modelUsage'
 
 const t = (key: string) => tText(key)
 
 // 模型类型定义（键名 = 后端 JSON 字段名，camelCase）
-export interface ModelConfig {
-  id?: string;
-  tenantId?: number;
-  name: string;
-  displayName?: string;
-  type: 'KnowledgeQA' | 'Embedding' | 'Rerank' | 'VLLM' | 'ASR';
-  source: 'local' | 'remote';
-  description?: string;
-  parameters: {
-    baseUrl?: string;
-    apiKey?: string;
-    provider?: string; // Provider identifier: openai, aliyun, zhipu, generic
-    embeddingParameters?: {
-      dimension?: number;
-      truncatePromptTokens?: number;
-      supportsDimensionOverride?: boolean;
-    };
-    interfaceType?: 'ollama' | 'openai'; // VLLM专用
-    parameterSize?: string; // Ollama模型参数大小 (e.g., "7B", "13B", "70B")
-    extraConfig?: Record<string, string>; // Provider-specific configuration
-    // 自定义 HTTP 请求头（类似 Python OpenAI SDK 的 extra_headers），
-    // 会在调用远程模型 API 时附加到每个请求上。Authorization、Content-Type 等保留头会被忽略。
-    customHeaders?: Record<string, string>;
-    supportsVision?: boolean; // Whether the model accepts image/multimodal input
-    // 对话/VLM 的上下文窗口（token）。0 或不填表示使用后端默认 200000。
-    contextWindow?: number;
-    maxOutputTokens?: number;
-    // 后台任务（入库/富化）对该模型的并发上限，按模型 ID 全副本共享。
-    // 0 或不填表示沿用全局默认（model.max_concurrency）；仅对 chat/embedding/vllm 生效。
-    maxConcurrency?: number;
-    appId?: string;
-    // Secret fields (apiKey, appSecret) are never returned by the server in
-    // this shape — they live behind the /credentials subresource. They are
-    // kept on the type so create-mode payloads can still carry them in the
-    // initial POST body.
-    appSecret?: string;
-  };
-  isDefault?: boolean;
-  isBuiltin?: boolean;
-  status?: string;
-  // Per-field configured? metadata from the main response. For builtin
-  // models it is returned only to system administrators.
-  credentials?: Record<ModelCredentialField, { configured: boolean }>;
-  createdAt?: string;
-  updatedAt?: string;
-}
+export type ModelConfig = Omit<components['schemas']['ModelDetailRespVo'], 'type' | 'source' | 'parameters' | 'credentials'> & {
+  type: 'KnowledgeQA' | 'Embedding' | 'Rerank' | 'VLLM' | 'ASR'
+  source: 'local' | 'remote'
+  parameters: components['schemas']['ModelParametersRequest']
+  credentials?: Record<ModelCredentialField, { configured: boolean }>
+} & Required<Pick<components['schemas']['ModelDetailRespVo'], 'name'>>
 
 // 创建模型
 export function createModel(data: ModelConfig): Promise<ModelConfig> {
@@ -147,22 +108,11 @@ export function deleteModel(id: string): Promise<void> {
   });
 }
 
-export interface ModelDebugOptions {
-  systemPrompt?: string
-  temperature?: number
-  topP?: number
-  maxTokens?: number
-  thinking?: boolean
-}
+export type ModelDebugOptions = components['schemas']['Options']
 
-export interface ModelDebugResult {
-  ok: boolean
-  elapsedMs: number
-  error: string | null
-  request: Record<string, unknown>
+export type ModelDebugResult = Omit<components['schemas']['ModelDebugRespVo'], 'rawResponse'> & {
   rawResponse: unknown
-  observations: Record<string, unknown>
-}
+} & Required<Pick<components['schemas']['ModelDebugRespVo'], 'elapsedMs' | 'error' | 'observations' | 'ok' | 'request'>>
 
 export async function debugModel(
   id: string,
@@ -196,7 +146,7 @@ export async function debugModel(
 
 export type ModelCredentialField = 'apiKey' | 'appSecret'
 
-export interface ModelCredentialsResponse {
+export type ModelCredentialsResponse = Omit<components['schemas']['ModelCredentialsRespVo'], 'fields'> & {
   fields: Record<ModelCredentialField, { configured: boolean }>
 }
 

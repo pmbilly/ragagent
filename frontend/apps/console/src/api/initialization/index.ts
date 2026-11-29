@@ -1,21 +1,25 @@
 import { get, post, put, unwrapEnvelope } from '@ragagent/chat-kit/utils/request.ts';
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 import { tText } from '@ragagent/shared-utils/activeI18n'
+import type { components } from '@ragagent/api-client'
 
 const t = (key: string) => tText(key)
 
 // GET /initialization/config/:kbId exposes credential presence, not values.
-export interface ModelCredentialStatus {
+/** 凭据存在性视图（GET 不返回值）。 */
+export type ModelCredentialStatus = {
     apiKey?: boolean;
 }
 
-export interface COSCredentialStatus {
+/** COS 凭据存在性视图。 */
+export type COSCredentialStatus = {
     secretId?: boolean;
     secretKey?: boolean;
 }
 
 // 初始化配置数据类型
-export interface InitializationConfig {
+/** 租户 KV 初始化配置（动态形状，OpenAPI 无 schema）。 */
+export type InitializationConfig = {
     llm: {
         source: string;
         modelName: string;
@@ -93,18 +97,13 @@ export interface InitializationConfig {
 }
 
 // 下载任务状态类型
-export interface DownloadTask {
-    id: string;
-    modelName: string;
-    status: 'pending' | 'downloading' | 'completed' | 'failed';
-    progress: number;
-    message: string;
-    startTime: string;
-    endTime?: string;
-}
+export type DownloadTask = Omit<components['schemas']['OllamaTaskResponse'], 'status'> & {
+  status: 'pending' | 'downloading' | 'completed' | 'failed'
+} & Required<Pick<components['schemas']['OllamaTaskResponse'], 'id' | 'message' | 'modelName' | 'progress' | 'startTime'>>
 
 // 简化版知识库配置更新接口（只传模型ID）
-export interface KBModelConfigRequest {
+/** 知识库模型配置请求（复合 KV 形状）。 */
+export type KBModelConfigRequest = {
     llmModelId: string
     embeddingModelId: string
     vlmConfig?: {
@@ -201,12 +200,7 @@ export function checkOllamaStatus(): Promise<{ available: boolean; version?: str
 }
 
 // Ollama 模型详细信息接口
-export interface OllamaModelInfo {
-    name: string;
-    size: number;
-    digest: string;
-    modifiedAt: string;
-}
+export type OllamaModelInfo = components['schemas']['OllamaModelResponse'] & Required<Pick<components['schemas']['OllamaModelResponse'], 'digest' | 'modifiedAt' | 'name' | 'size'>>
 
 // 列出已安装的 Ollama 模型（详细信息）
 export function listOllamaModels(): Promise<OllamaModelInfo[]> {
@@ -498,26 +492,15 @@ export function testMultimodalFunction(testData: {
 }
 
 // 文本内容关系提取接口
-export interface TextRelationExtractionRequest {
-    text: string;
-    tags: string[];
-    modelId: string;
-}
+export type TextRelationExtractionRequest = components['schemas']['TextRelationRequest'] & Required<Pick<components['schemas']['TextRelationRequest'], 'modelId' | 'tags' | 'text'>>
 
-export interface Node {
-    name: string;
-    attributes: string[];
-}
+export type Node = components['schemas']['Node'] & Required<Pick<components['schemas']['Node'], 'attributes' | 'name'>>
 
-export interface Relation {
-    node1: string;
-    node2: string;
-    type: string;
-}
+export type Relation = components['schemas']['Edge'] & Required<Pick<components['schemas']['Edge'], 'node1' | 'node2' | 'type'>>
 
-export interface TextRelationExtractionResponse {
-    nodes: Node[];
-    relations: Relation[];
+export type TextRelationExtractionResponse = Omit<components['schemas']['TextRelationResponse'], 'nodes' | 'relations'> & {
+  nodes: Node[]
+  relations: Relation[]
 }
 
 // 文本内容关系提取
@@ -534,14 +517,9 @@ export function extractTextRelations(request: TextRelationExtractionRequest): Pr
     });
 }
 
-export interface FabriTextRequest {
-    tags: string[];
-    modelId: string;
-}
+export type FabriTextRequest = components['schemas']['FabriTextRequest'] & Required<Pick<components['schemas']['FabriTextRequest'], 'modelId' | 'tags'>>
 
-export interface FabriTextResponse {
-    text: string;
-}
+export type FabriTextResponse = components['schemas']['FabriTextResponse'] & Required<Pick<components['schemas']['FabriTextResponse'], 'text'>>
 
 // 文本内容生成
 export function fabriText(request: FabriTextRequest): Promise<FabriTextResponse> {
@@ -557,12 +535,11 @@ export function fabriText(request: FabriTextRequest): Promise<FabriTextResponse>
     });
 }
 
-export interface FabriTagRequest {
+/** 标签生成请求（空体）。 */
+export type FabriTagRequest = {
 }
 
-export interface FabriTagResponse {
-    tags: string[];
-}
+export type FabriTagResponse = components['schemas']['FabriTagsResponse'] & Required<Pick<components['schemas']['FabriTagsResponse'], 'tags'>>
 
 // 标签生成
 export function fabriTag(request: FabriTagRequest): Promise<FabriTagResponse> {
@@ -579,13 +556,7 @@ export function fabriTag(request: FabriTagRequest): Promise<FabriTagResponse> {
 }
 
 // 模型厂商信息类型
-export interface ModelProviderOption {
-    value: string;        // provider 标识符
-    label: string;        // 显示名称
-    description: string;  // 描述
-    defaultUrls: Record<string, string>;  // 按模型类型区分的默认 URL
-    modelTypes: string[]; // 支持的模型类型
-}
+export type ModelProviderOption = components['schemas']['ModelProviderRespVo'] & Required<Pick<components['schemas']['ModelProviderRespVo'], 'defaultUrls' | 'description' | 'label' | 'modelTypes' | 'value'>>
 
 // 获取模型厂商列表
 export function listModelProviders(modelType?: string): Promise<ModelProviderOption[]> {

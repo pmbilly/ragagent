@@ -1,4 +1,5 @@
 import { get, post, put, del } from "@ragagent/chat-kit/utils/request.ts";
+import type { components } from '@ragagent/api-client'
 
 // 智能体配置
 // 智能推理下的智能体类型预设 ID
@@ -8,7 +9,8 @@ import { get, post, put, del } from "@ragagent/chat-kit/utils/request.ts";
 // 'custom'       : 完全自定义（不应用预设）
 export type AgentType = 'rag-qa' | 'wiki-qa' | 'hybrid-rag-wiki' | 'data-analysis' | 'custom';
 
-export interface QuestionSuggestionConfig {
+/** 智能体推荐问题配置（agent config 为动态 JsonNode）。 */
+export type QuestionSuggestionConfig = {
   starters: {
     enabled: boolean;
     mode: 'curated' | 'knowledge' | 'hybrid';
@@ -30,7 +32,8 @@ export interface QuestionSuggestionConfig {
   };
 }
 
-export interface CustomAgentConfig {
+/** 智能体配置形状（schema 中为 JsonNode；前端表单精确视图）。 */
+export type CustomAgentConfig = {
   // ===== 基础设置 =====
   agentMode?: 'quick-answer' | 'smart-reasoning';  // 运行模式：quick-answer=RAG模式, smart-reasoning=ReAct Agent模式
   // 智能推理模式下的类型预设，用于一键应用"系统提示词 + 工具 + KB 兼容性"组合
@@ -136,36 +139,21 @@ export interface CustomAgentConfig {
 }
 
 // 智能体
-export interface CustomAgent {
-  id: string;
-  name: string;
-  description?: string;
-  avatar?: string;
-  builtin: boolean;
-  tenantId?: number;
-  createdBy?: string;
-  // creatorName 由后端 list 接口批量回填，仅用于列表卡片来源徽章。
-  creatorName?: string;
-  config: CustomAgentConfig;
-  createdAt?: string;
-  updatedAt?: string;
-}
+export type CustomAgent = Omit<components['schemas']['AgentViewRespVo'], 'config' | 'createdAt' | 'updatedAt'> & {
+  config: CustomAgentConfig
+  createdAt?: string
+  updatedAt?: string
+} & Required<Pick<components['schemas']['AgentViewRespVo'], 'builtin' | 'id' | 'name'>>
 
 // 创建智能体请求
-export interface CreateAgentRequest {
-  name: string;
-  description?: string;
-  avatar?: string;
-  config?: CustomAgentConfig;
-}
+export type CreateAgentRequest = Omit<components['schemas']['CreateAgentRequest'], 'config'> & {
+  config?: CustomAgentConfig
+} & Required<Pick<components['schemas']['CreateAgentRequest'], 'name'>>
 
 // 更新智能体请求
-export interface UpdateAgentRequest {
-  name: string;
-  description?: string;
-  avatar?: string;
-  config?: CustomAgentConfig;
-}
+export type UpdateAgentRequest = Omit<components['schemas']['UpdateAgentRequest'], 'config'> & {
+  config?: CustomAgentConfig
+} & Required<Pick<components['schemas']['UpdateAgentRequest'], 'name'>>
 
 // 内置智能体 ID（常用的保留常量，便于代码引用）
 export const BUILTIN_QUICK_ANSWER_ID = 'builtin-quick-answer';
@@ -226,14 +214,16 @@ export function isBuiltinAgent(agentId: string): boolean {
 }
 
 // 占位符定义
-export interface PlaceholderDefinition {
+/** 占位符定义（动态配置视图）。 */
+export type PlaceholderDefinition = {
   name: string;
   label: string;
   description: string;
 }
 
 // 占位符响应
-export interface PlaceholdersResponse {
+/** 占位符响应（动态配置视图）。 */
+export type PlaceholdersResponse = {
   all: PlaceholderDefinition[];
   systemPrompt: PlaceholderDefinition[];
   agentSystemPrompt: PlaceholderDefinition[];
@@ -252,23 +242,19 @@ export function getPlaceholders() {
 // ===== 智能体类型预设 =====
 
 // 后端 kbFilter 结构（见 agent/management/service/AgentTypePresets）
-export interface AgentTypeKBFilter {
+/** 类型预设的 KB 过滤视图。 */
+export type AgentTypeKBFilter = {
   anyOf?: string[];   // KB 至少拥有其一
   allOf?: string[];   // KB 必须全部拥有
   noneOf?: string[];  // KB 必须全部不拥有
 }
 
 // KB 能力标签（后端 types.KBCapabilities 的 JSON）
-export interface KBCapabilities {
-  vector: boolean;
-  keyword: boolean;
-  wiki: boolean;
-  graph: boolean;
-  faq: boolean;
-}
+export type KBCapabilities = components['schemas']['Capabilities'] & Required<Pick<components['schemas']['Capabilities'], 'faq' | 'graph' | 'keyword' | 'vector' | 'wiki'>>
 
 // 预设的"自动填充"配置载荷：仅包含被预设覆盖的字段；其他字段不动
-export interface AgentTypePresetConfig {
+/** 类型预设配置视图。 */
+export type AgentTypePresetConfig = {
   systemPromptId?: string;
   temperature?: number;
   maxIterations?: number;
@@ -280,12 +266,14 @@ export interface AgentTypePresetConfig {
   kbSelectionMode?: 'all' | 'selected' | 'none';
 }
 
-export interface AgentTypePresetI18n {
+/** 类型预设文案视图。 */
+export type AgentTypePresetI18n = {
   label: string;
   description: string;
 }
 
-export interface AgentTypePreset {
+/** 类型预设视图。 */
+export type AgentTypePreset = {
   id: AgentType;
   i18n: Record<string, AgentTypePresetI18n>;
   config?: AgentTypePresetConfig;     // 为空表示"自定义"类型（无预设）
@@ -299,24 +287,14 @@ export function getAgentTypePresets() {
 
 // ===== IM渠道 =====
 
-export interface IMChannel {
-  id: string;
-  tenantId?: number;
-  agentId: string;
-  // 'lark' is Feishu's international edition; it shares Feishu's credentials and modes.
-  platform: 'wecom' | 'feishu' | 'lark' | 'slack' | 'telegram' | 'dingtalk' | 'mattermost' | 'wechat' | 'qqbot' | 'yunzhijia';
-  name: string;
-  enabled: boolean;
-  mode: 'webhook' | 'websocket' | 'longpoll';
-  outputMode: 'stream' | 'full';
-  sessionMode?: 'user' | 'thread';
-  knowledgeBaseId?: string;
-  credentials: Record<string, any>;
-  botIdentity?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  deletedAt?: string | null;
-}
+export type IMChannel = Omit<components['schemas']['ImChannelRowRespVo'], 'platform' | 'mode' | 'outputMode' | 'sessionMode' | 'credentials' | 'deletedAt'> & {
+  platform: 'wecom' | 'feishu' | 'lark' | 'slack' | 'telegram' | 'dingtalk' | 'mattermost' | 'wechat' | 'qqbot' | 'yunzhijia'
+  mode: 'webhook' | 'websocket' | 'longpoll'
+  outputMode: 'stream' | 'full'
+  sessionMode?: 'user' | 'thread'
+  credentials: Record<string, unknown>
+  deletedAt?: string | null
+} & Required<Pick<components['schemas']['ImChannelRowRespVo'], 'agentId' | 'enabled' | 'id' | 'name'>>
 
 export function listIMChannels(agentId: string) {
   return get<IMChannel[]>(`/api/admin/v1/agents/${agentId}/im-channels`);
@@ -324,21 +302,12 @@ export function listIMChannels(agentId: string) {
 
 // Tenant-wide overview row. Credentials are intentionally omitted — use
 // listIMChannels(agentId) when you need to edit a specific channel.
-export interface IMChannelOverview {
-  id: string;
-  tenantId: number;
-  agentId: string;
-  agentName: string; // localized built-in name when the agent is built-in
-  platform: IMChannel['platform'];
-  name: string;
-  enabled: boolean;
-  mode: IMChannel['mode'];
-  outputMode: IMChannel['outputMode'];
-  sessionMode?: IMChannel['sessionMode'];
-  botIdentity: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type IMChannelOverview = Omit<components['schemas']['ImChannelOverviewRespVo'], 'platform' | 'mode' | 'outputMode' | 'sessionMode'> & {
+  platform: IMChannel['platform']
+  mode: IMChannel['mode']
+  outputMode: IMChannel['outputMode']
+  sessionMode?: IMChannel['sessionMode']
+} & Required<Pick<components['schemas']['ImChannelOverviewRespVo'], 'agentId' | 'agentName' | 'botIdentity' | 'createdAt' | 'enabled' | 'id' | 'name' | 'tenantId' | 'updatedAt'>>
 
 export function listAllIMChannels() {
   return get<IMChannelOverview[]>('/api/admin/v1/im-channels');
@@ -363,11 +332,9 @@ export function toggleIMChannel(id: string) {
 // ===== 推荐问题 =====
 
 // 推荐问题
-export interface SuggestedQuestion {
-  question: string;
-  source: 'faq' | 'document' | 'agent_config' | 'wiki';
-  knowledgeBaseId?: string;
-}
+export type SuggestedQuestion = Omit<components['schemas']['SuggestedQuestion'], 'source'> & {
+  source: 'faq' | 'document' | 'agent_config' | 'wiki'
+} & Required<Pick<components['schemas']['SuggestedQuestion'], 'question'>>
 
 // 获取智能体推荐问题
 // 根据智能体关联的知识库范围返回推荐问题，用于前端对话面板快捷提问
@@ -388,20 +355,11 @@ export function getSuggestedQuestions(
 }
 // ===== WeChat QR Code Login =====
 
-export interface WeChatQRCodeResult {
-  qrcodeUrl: string;
-  qrcode: string;
-}
+export type WeChatQRCodeResult = components['schemas']['WechatQrcodeResponse'] & Required<Pick<components['schemas']['WechatQrcodeResponse'], 'qrcode' | 'qrcodeUrl'>>
 
-export interface WeChatQRCodeStatus {
-  status: 'wait' | 'scaned' | 'confirmed' | 'expired';
-  credentials: {
-    botToken: string;
-    ilinkBotId: string;
-    ilinkUserId: string;
-  } | null;
-  baseUrl: string | null;
-}
+export type WeChatQRCodeStatus = Omit<components['schemas']['WechatQrcodeStatusResponse'], 'status'> & {
+  status: 'wait' | 'scaned' | 'confirmed' | 'expired'
+} & Required<Pick<components['schemas']['WechatQrcodeStatusResponse'], 'baseUrl' | 'credentials'>>
 
 export function getWeChatQRCode() {
   return post<WeChatQRCodeResult>('/api/admin/v1/wechat/qrcode');

@@ -1,4 +1,5 @@
 import { get, post, put, del } from "@ragagent/chat-kit/utils/request.ts";
+import type { components } from '@ragagent/api-client'
 
 // encodeSlugPath encodes each segment of a hierarchical wiki slug (e.g.
 // "foo/bar baz?") so the URL is safe while preserving the "/" separators
@@ -9,106 +10,33 @@ function encodeSlugPath(slug: string): string {
 }
 
 // Wiki Page Types
-export interface WikiPage {
-  id: string;
-  tenantId: number;
-  knowledgeBaseId: string;
-  slug: string;
-  title: string;
-  pageType: string;
-  status: string;
-  content: string;
-  summary: string;
-  aliases: string[];
-  parentSlug?: string;
-  categoryPath?: string[];
-  wikiPath?: string;
-  depth?: number;
-  sortOrder?: number;
-  sourceRefs: string[];
-  inLinks: string[];
-  outLinks: string[];
-  pageMetadata: Record<string, any>;
-  version: number;
-  // Author kind of the current version: 'pipeline' | 'agent' | 'user' |
-  // 'revert'. Empty/missing on legacy rows (treat as 'pipeline').
-  lastEditSource?: string;
-  lastEditorId?: string;
-  createdAt: string;
-  updatedAt: string;
+export type WikiPage = Omit<components['schemas']['WikiPage'], 'pageMetadata'> & {
+  pageMetadata: Record<string, any>
+} & Required<Pick<components['schemas']['WikiPage'], 'aliases' | 'content' | 'createdAt' | 'id' | 'inLinks' | 'knowledgeBaseId' | 'outLinks' | 'pageType' | 'slug' | 'sourceRefs' | 'status' | 'summary' | 'tenantId' | 'title' | 'updatedAt' | 'version'>>
+
+export type WikiPageListResponse = components['schemas']['WikiPageListResponse'] & Required<Pick<components['schemas']['WikiPageListResponse'], 'page' | 'pageSize' | 'pages' | 'total' | 'totalPages'>>
+
+export type WikiFolder = components['schemas']['WikiFolder'] & Required<Pick<components['schemas']['WikiFolder'], 'createdAt' | 'depth' | 'id' | 'knowledgeBaseId' | 'name' | 'parentId' | 'path' | 'sortOrder' | 'tenantId' | 'updatedAt'>>
+
+export type WikiFolderNode = components['schemas']['WikiFolderNode'] & Required<Pick<components['schemas']['WikiFolderNode'], 'hasChildren' | 'pageCount'>>
+
+export type WikiFolderListResponse = Omit<components['schemas']['WikiFolderListResponse'], 'folders'> & {
+  folders: WikiFolderNode[]
+} & Required<Pick<components['schemas']['WikiFolderListResponse'], 'parentId'>>
+
+export type WikiGraphMeta = components['schemas']['Meta'] & Required<Pick<components['schemas']['Meta'], 'mode' | 'returned' | 'total' | 'truncated'>>
+
+export type WikiGraphData = Omit<components['schemas']['Data'], 'nodes' | 'edges' | 'meta'> & {
+  nodes: { slug: string; title: string; pageType: string; linkCount: number; familiar?: boolean }[]
+  edges: { source: string; target: string }[]
+  meta: WikiGraphMeta
 }
 
-export interface WikiPageListResponse {
-  pages: WikiPage[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+export type WikiStats = Omit<components['schemas']['WikiStats'], 'recentUpdates'> & {
+  recentUpdates: WikiPage[]
+} & Required<Pick<components['schemas']['WikiStats'], 'active' | 'orphanCount' | 'pagesByType' | 'pendingIssues' | 'pendingTasks' | 'totalLinks' | 'totalPages'>>
 
-export interface WikiFolder {
-  id: string;
-  tenantId: number;
-  knowledgeBaseId: string;
-  parentId: string;
-  name: string;
-  path: string;
-  depth: number;
-  sortOrder: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface WikiFolderNode extends WikiFolder {
-  pageCount: number;
-  hasChildren: boolean;
-}
-
-export interface WikiFolderListResponse {
-  parentId: string;
-  folders: WikiFolderNode[];
-}
-
-export interface WikiGraphMeta {
-  mode: 'overview' | 'ego' | string;
-  total: number;
-  returned: number;
-  truncated: boolean;
-  center?: string;
-  depth?: number;
-  familiarCount?: number;
-}
-
-export interface WikiGraphData {
-  nodes: { slug: string; title: string; pageType: string; linkCount: number; familiar?: boolean }[];
-  edges: { source: string; target: string }[];
-  meta: WikiGraphMeta;
-}
-
-export interface WikiStats {
-  totalPages: number;
-  pagesByType: Record<string, number>;
-  totalLinks: number;
-  orphanCount: number;
-  recentUpdates: WikiPage[];
-  pendingTasks: number;
-  pendingIssues: number;
-  active: boolean;
-}
-
-export interface WikiPageIssue {
-  id: string;
-  tenantId: number;
-  knowledgeBaseId: string;
-  slug: string;
-  issueType: string;
-  description: string;
-  suspectedKnowledgeIds: string[];
-  status: string;
-  reportedBy: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type WikiPageIssue = components['schemas']['WikiPageIssue'] & Required<Pick<components['schemas']['WikiPageIssue'], 'createdAt' | 'description' | 'id' | 'issueType' | 'knowledgeBaseId' | 'reportedBy' | 'slug' | 'status' | 'suspectedKnowledgeIds' | 'tenantId' | 'updatedAt'>>
 
 // Wiki API Functions
 export function listWikiPages(kbId: string, params?: {
@@ -186,15 +114,7 @@ export function getWikiPage(kbId: string, slug: string) {
 // value. `version` is the optimistic-lock guard — send the version the page
 // had when the user started editing; the backend answers 409 (with
 // `current_version` in the body) when someone else edited in between.
-export interface WikiPageUpdatePayload {
-  title?: string;
-  content?: string;
-  summary?: string;
-  pageType?: string;
-  status?: string;
-  aliases?: string[];
-  version?: number;
-}
+export type WikiPageUpdatePayload = components['schemas']['WikiPageUpdateRequest']
 
 export function updateWikiPage(kbId: string, slug: string, data: WikiPageUpdatePayload) {
   return put(`/api/admin/v1/knowledgebase/${kbId}/wiki/pages/${encodeSlugPath(slug)}`, data);
@@ -254,29 +174,15 @@ export function revertWikiPage(kbId: string, slug: string, version: number) {
   return post(`/api/admin/v1/knowledgebase/${kbId}/wiki/revert`, { slug, version });
 }
 
-export interface WikiIndexEntryDTO {
-  slug: string;
-  title: string;
-  summary: string;
-  parentSlug?: string;
-  categoryPath?: string[];
-  wikiPath?: string;
-  depth?: number;
-  sortOrder?: number;
-}
+export type WikiIndexEntryDTO = components['schemas']['WikiIndexEntry'] & Required<Pick<components['schemas']['WikiIndexEntry'], 'slug' | 'summary' | 'title'>>
 
-export interface WikiIndexGroup {
-  type: string;
-  total: number;
-  items: WikiIndexEntryDTO[];
-  nextCursor?: string;
-}
+export type WikiIndexGroup = Omit<components['schemas']['Group'], 'items'> & {
+  items: WikiIndexEntryDTO[]
+} & Required<Pick<components['schemas']['Group'], 'total' | 'type'>>
 
-export interface WikiIndexResponse {
-  intro: string;
-  version: number;
-  groups: WikiIndexGroup[];
-}
+export type WikiIndexResponse = Omit<components['schemas']['Response'], 'groups'> & {
+  groups: WikiIndexGroup[]
+} & Required<Pick<components['schemas']['Response'], 'intro' | 'version'>>
 
 // getWikiIndex fetches the structured index view for a wiki KB. The
 // backend replaced the legacy "markdown blob of intro + directory" with
@@ -299,7 +205,8 @@ export function getWikiIndex(
   return get(`/api/admin/v1/knowledgebase/${kbId}/wiki/index${suffix}`);
 }
 
-export interface WikiGraphQueryParams {
+/** 图查询参数模型（controller 手工解析 query）。 */
+export type WikiGraphQueryParams = {
   mode?: 'overview' | 'ego';
   center?: string;
   depth?: number;

@@ -1,5 +1,6 @@
 import { get, post, put, del } from '../../utils/request.ts'
 import { resolveEmbedBaseUrl } from '@ragagent/shared-utils/embedBaseUrl'
+import type { components } from '@ragagent/api-client'
 
 /**
  * 渠道管理视图（§14.9m E1 后：键名＝服务端实体字段名；响应是**裸对象/裸数组**，
@@ -8,88 +9,27 @@ import { resolveEmbedBaseUrl } from '@ragagent/shared-utils/embedBaseUrl'
  * `publishToken` 是唯一的条件键（列表行不带、详情/创建/轮换带）——那是授权边界，
  * 不是 §1.6 说的数据条件键。
  */
-export interface EmbedChannel {
-  id: string
-  tenantId: number
-  agentId: string
-  name: string
-  enabled: boolean
-  allowedOrigins: string[]
-  welcomeMessage: string
-  rateLimitPerMinute: number
-  rateLimitPerDay?: number
-  primaryColor?: string
-  launcherIcon?: string
-  pageTitle?: string
+export type EmbedChannel = Omit<components['schemas']['EmbedChannelRow'], 'headerTitleMode' | 'authMode' | 'widgetPosition'> & {
   headerTitleMode?: HeaderTitleMode
   authMode?: AuthMode
-  showSuggestedQuestions?: boolean
-  showThinking?: boolean
   widgetPosition?: WidgetPosition
-  allowWebSearch?: boolean
-  allowFileUpload?: boolean
-  defaultLocale?: string
-  webhookUrl?: string
-  hasSsoSecret?: boolean
-  /** 是否还有旧密钥（轮换后的过渡期内为 true）。 */
-  hasSsoSecretPrev?: boolean
-  /** 旧密钥到期时刻：到期后自动失效。 */
-  ssoSecretPrevExpiresAt?: string | null
-  hasWebhookSecret?: boolean
-  publishToken?: string
-  createdAt: string
-  updatedAt: string
-}
+} & Required<Pick<components['schemas']['EmbedChannelRow'], 'agentId' | 'allowedOrigins' | 'createdAt' | 'enabled' | 'id' | 'name' | 'rateLimitPerMinute' | 'tenantId' | 'updatedAt' | 'welcomeMessage'>>
 
 /** 访客公开配置（§14.9m E1：camelCase，且**全部键恒输出**——空集合写成 []）。 */
-export interface EmbedChannelPublicConfig {
-  channelId: string
-  name: string
-  displayTitle: string
-  knowledgeBaseIds: string[]
-  agentId: string
-  agentName: string
-  agentAvatar: string
-  welcomeMessage: string
-  primaryColor: string
-  launcherIcon: string
-  pageTitle: string
+export type EmbedChannelPublicConfig = Omit<components['schemas']['EmbedPublicConfig'], 'headerTitleMode' | 'authMode' | 'widgetPosition'> & {
   headerTitleMode: HeaderTitleMode | ''
   authMode: AuthMode
-  showSuggestedQuestions: boolean
-  showThinking: boolean
   widgetPosition: WidgetPosition | ''
-  allowWebSearch: boolean
-  allowFileUpload: boolean
-  agentWebSearchEnabled: boolean
-  agentImageUploadEnabled: boolean
-  /** 智能体的开场推荐问题开关（渠道 showSuggestedQuestions 为总闸）。 */
-  agentStarterQuestionsEnabled: boolean
-  /** 智能体的追问建议开关（渠道 showSuggestedQuestions 为总闸）。 */
-  agentFollowUpQuestionsEnabled: boolean
-  defaultLocale: string
-}
+} & Required<Pick<components['schemas']['EmbedPublicConfig'], 'agentAvatar' | 'agentFollowUpQuestionsEnabled' | 'agentId' | 'agentImageUploadEnabled' | 'agentName' | 'agentStarterQuestionsEnabled' | 'agentWebSearchEnabled' | 'allowFileUpload' | 'allowWebSearch' | 'channelId' | 'defaultLocale' | 'displayTitle' | 'knowledgeBaseIds' | 'launcherIcon' | 'name' | 'pageTitle' | 'primaryColor' | 'showSuggestedQuestions' | 'showThinking' | 'welcomeMessage'>>
 
 /** 兑换/预览得到的短时会话令牌（裸对象）。身份断言被拒但按模式降级放行时带 identityRejected。 */
-export interface EmbedSessionToken {
-  sessionToken: string
-  expiresIn: number
-  identityRejected?: string
-}
+export type EmbedSessionToken = components['schemas']['ExchangeResponse'] & Required<Pick<components['schemas']['ExchangeResponse'], 'expiresIn' | 'sessionToken'>>
 
 /** 访客会话创建回执（201 裸对象）。 */
-export interface EmbedCreatedSession {
-  id: string
-  sig: string
-}
+export type EmbedCreatedSession = components['schemas']['SessionCreatedResponse'] & Required<Pick<components['schemas']['SessionCreatedResponse'], 'id' | 'sig'>>
 
 /** 访客历史会话列表项：列表接口逐条附会话签名（读消息时必须出示）。 */
-export interface EmbedVisitorSessionSummary {
-  id: string
-  sig: string
-  title: string
-  updatedAt: string
-}
+export type EmbedVisitorSessionSummary = components['schemas']['SessionItem'] & Required<Pick<components['schemas']['SessionItem'], 'id' | 'sig' | 'title' | 'updatedAt'>>
 
 export type EmbedLocaleTag =
   | 'zh-CN'
@@ -101,15 +41,13 @@ export type EmbedLocaleTag =
   | 'th-TH'
   | ''
 
-export interface EmbedChannelStats {
-  sessionCount: number
-}
+export type EmbedChannelStats = components['schemas']['StatsResponse'] & Required<Pick<components['schemas']['StatsResponse'], 'sessionCount'>>
 
-export type HeaderTitleMode = 'channel' | 'session'
+export type HeaderTitleMode = NonNullable<components['schemas']['EmbedChannelRow']['headerTitleMode']> & ('channel' | 'session')
 
 /** 客户登录模式：仅访客 / 访客可升级 / 必须登录。 */
-export type AuthMode = 'anonymous' | 'upgradeable' | 'required'
-export type WidgetPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
+export type AuthMode = NonNullable<components['schemas']['EmbedChannelRow']['authMode']> & ('anonymous' | 'upgradeable' | 'required')
+export type WidgetPosition = NonNullable<components['schemas']['EmbedChannelRow']['widgetPosition']> & ('bottom-right' | 'bottom-left' | 'top-right' | 'top-left')
 
 /** Prefix of short-lived embed session tokens minted by the backend. */
 export const EMBED_SESSION_TOKEN_PREFIX = 'ems_'
@@ -298,19 +236,16 @@ export async function issueEmbedPreviewSession(channelId: string) {
   )
 }
 
-export interface SuggestedQuestion {
-  question: string
+export type SuggestedQuestion = Omit<components['schemas']['SuggestedQuestion'], 'source'> & {
   source?: string
-}
+} & Required<Pick<components['schemas']['SuggestedQuestion'], 'question'>>
 
-export interface EmbedMessageSuggestionItem {
-  id: string
-  text: string
+export type EmbedMessageSuggestionItem = Omit<components['schemas']['SuggestionItem'], 'category'> & {
   category?: string
-  source: string
-}
+} & Required<Pick<components['schemas']['SuggestionItem'], 'id' | 'source' | 'text'>>
 
-export interface EmbedMessageSuggestionSet {
+/** 建议集（schema EmbedSuggestionResult 为空对象，保留前端精确视图）。 */
+export type EmbedMessageSuggestionSet = {
   id: string
   status: 'generating' | 'ready' | 'suppressed' | 'failed'
   allowRegenerate: boolean
@@ -438,11 +373,7 @@ export async function exchangeEmbedSession(channelId: string, publishToken: stri
 }
 
 /** 当前访问者身份：customerId 为空表示匿名（挂件据此判断显示登录入口还是聊天）。 */
-export interface EmbedViewer {
-  customerId: string
-  displayName: string
-  avatar: string
-}
+export type EmbedViewer = components['schemas']['ViewerResponse'] & Required<Pick<components['schemas']['ViewerResponse'], 'avatar' | 'customerId' | 'displayName'>>
 
 export async function getEmbedViewer(channelId: string, token: string) {
   return get<EmbedViewer>(

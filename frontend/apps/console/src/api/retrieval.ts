@@ -2,7 +2,8 @@ import { get, put, activeTenantId } from '@ragagent/chat-kit/utils/request.ts'
 
 // RetrievalConfig represents the global retrieval/search configuration for a tenant.
 // Shared by knowledge search and message search.
-export interface RetrievalConfig {
+/** 租户 KV 检索配置（动态形状，OpenAPI 无 schema）。 */
+export type RetrievalConfig = {
   embeddingTopK: number
   vectorThreshold: number
   keywordThreshold: number

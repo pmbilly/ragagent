@@ -1,4 +1,5 @@
 import { get, post, put, del, postChat, getDown } from "../../utils/request";
+import type { components } from '@ragagent/api-client'
 
 
 
@@ -92,25 +93,9 @@ export async function clearSessionMessages(sessionId: string) {
 // the actual bytes so ownership checks always run server-side.
 // ---------------------------------------------------------------------------
 
-export interface ArtifactMeta {
-  index: number;
-  /**
-   * `resource://<handle>` — the artifact's stable identity, and the destination
-   * the answer body references. Empty when the deployment runs without a
-   * resource catalog, in which case the body references files by name.
-   */
-  handle?: string | null;
-  // 键名＝服务端字段名（§14.9l S2 后为 camelCase）：产物列表端点（ArtifactView）与
-  // 消息面 jsonb（messages.artifacts 里的 MessageArtifact）两处形状一致。
-  fileName: string;
-  fileType: string;
-  fileSize: number;
-  sourcePath: string;
-  modTime: string;
-  createdAt: string;
-  /** 消息面 jsonb 里的存储引用（`resource://<handle>`）；ArtifactView 用 `handle` 表达。 */
-  url?: string;
-}
+export type ArtifactMeta = Omit<components['schemas']['ArtifactRespVo'], 'url'> & {
+  url?: string
+} & Required<Pick<components['schemas']['ArtifactRespVo'], 'createdAt' | 'fileName' | 'fileSize' | 'fileType' | 'index' | 'modTime' | 'sourcePath'>>
 
 // listMessageArtifacts returns the artifacts attached to a single assistant
 // message. Used by the drawer opened from the message action toolbar.

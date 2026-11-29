@@ -1,37 +1,14 @@
 import { get, post, put, del } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
-export interface StorageBackendConfig {
-  mode?: string
-  endpoint?: string
-  region?: string
-  accessKeyId?: string
-  secretAccessKey?: string
-  bucketName?: string
-  pathPrefix?: string
-  appId?: string
-  useSsl?: boolean
-  forcePathStyle?: boolean
-  useTempBucket?: boolean
-  tempBucketName?: string
-  tempRegion?: string
-}
+export type StorageBackendConfig = components['schemas']['StorageConfig']
 
-export interface StorageBackend {
-  id: string
-  tenantId?: number
-  name: string
-  provider: string
+export type StorageBackend = Omit<components['schemas']['StorageBackendRespVo'], 'config'> & {
   config: StorageBackendConfig
-  source: 'user' | 'env'
-  status: 'active' | 'disabled'
-  legacyAlias?: boolean
-  createdAt?: string
-  updatedAt?: string
-}
+} & Required<Pick<components['schemas']['StorageBackendRespVo'], 'id' | 'name' | 'provider' | 'source' | 'status'>>
 
-export interface StorageBackendListResponse {
+export type StorageBackendListResponse = Omit<components['schemas']['StorageBackendListRespVo'], 'items'> & {
   items: StorageBackend[]
-  defaultStorageBackendId?: string | null
 }
 
 export const listStorageBackends = (): Promise<StorageBackendListResponse> => get('/api/admin/v1/storage-backends')

@@ -1,18 +1,15 @@
 import { del, get, post } from "@ragagent/chat-kit/utils/request.ts";
 import type { MentionedItem } from "@ragagent/chat-kit/types/mention.ts";
+import type { components } from '@ragagent/api-client'
 
 export type SteerDelivery = 'inject' | 'after'
 
 /** 队列/overlay 项：键名与 steer 端点的响应、请求体一致（camelCase）。 */
-export type SteerQueueItem = {
-  steerId: string
-  content: string
+export type SteerQueueItem = components['schemas']['SteerQueueItemVo'] & Required<Pick<components['schemas']['SteerQueueItemVo'], 'content' | 'delivery' | 'steerId'>> & {
   delivery: SteerDelivery
   mentionedItems?: MentionedItem[]
   promoting?: boolean
   awaitingIdleSend?: boolean
-  // True while POST /steer is in flight. The stable client UUID is also the
-  // durable server ID; disable actions until its queue entry exists.
   pending?: boolean
   failed?: boolean
   expectedAssistantMessageId?: string
@@ -20,12 +17,8 @@ export type SteerQueueItem = {
 }
 
 /** 裸资源响应（§2.1，无 {data,success} 信封）。 */
-export type SteerMutationResponse = {
+export type SteerMutationResponse = (components['schemas']['SteerPostRespVo'] | components['schemas']['SteerDeleteRespVo']) & {
   status: 'queued' | 'already_injected' | 'new_run' | 'gone' | 'deleted'
-  steerId?: string
-  delivery?: SteerDelivery
-  assistantMessageId?: string
-  removed?: boolean
 }
 
 /**

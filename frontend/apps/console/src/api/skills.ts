@@ -1,4 +1,5 @@
 import { del, get, post, put } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 /**
  * 指令型技能（**空间级**技能库；此前为平台级）。
@@ -12,66 +13,26 @@ import { del, get, post, put } from '@ragagent/chat-kit/utils/request.ts'
  * `GET /api/admin/v1/skills`（Viewer）；管理面 `GET/POST/PUT/DELETE /api/admin/v1/skills/catalog**`
  * 由**空间 admin** 掌控（此前是平台 SystemAdmin）。
  */
-export interface InstructionalSkillInfo {
-  name: string
-  description: string
-}
+export type InstructionalSkillInfo = components['schemas']['SkillInfoResponse'] & Required<Pick<components['schemas']['SkillInfoResponse'], 'description' | 'name'>>
 
 /** 引用该技能的智能体（删除保护的提示来源）。 */
-export interface SkillReference {
-  agentId: string
-  agentName: string
-  /** true = 该智能体是「全部技能」模式（隐式引用）。 */
-  allMode: boolean
-}
+export type SkillReference = components['schemas']['SkillReference'] & Required<Pick<components['schemas']['SkillReference'], 'agentId' | 'agentName' | 'allMode'>>
 
-export interface SkillCatalogItem {
-  id: string
-  slug: string
-  name: string
-  description: string
-  version: number
-  /** true = 平台内置层（官方预置）：全员可见、**只读**（改/删返回 403）。 */
-  readOnly?: boolean
-  createdBy: string
-  createdAt: string
-  updatedAt: string
+export type SkillCatalogItem = Omit<components['schemas']['SkillSummary'], 'referencedBy'> & {
   referencedBy: SkillReference[]
-}
+} & Required<Pick<components['schemas']['SkillSummary'], 'createdAt' | 'createdBy' | 'description' | 'id' | 'name' | 'slug' | 'updatedAt' | 'version'>>
 
-export interface SkillFileEntry {
-  name: string
-  path: string
-}
+export type SkillFileEntry = components['schemas']['SkillFileEntry'] & Required<Pick<components['schemas']['SkillFileEntry'], 'name' | 'path'>>
 
-export interface CreateSkillPayload {
-  slug: string
-  name: string
-  description: string
-  /** 指令正文（不含 frontmatter；frontmatter 由服务端组装）。 */
-  content: string
-}
+export type CreateSkillPayload = components['schemas']['CreateSkillRequest'] & Required<Pick<components['schemas']['CreateSkillRequest'], 'content' | 'description' | 'name' | 'slug'>>
 
 /** 更新载荷：slug 不可改（服务端也不接收）。 */
-export interface UpdateSkillPayload {
-  name: string
-  description: string
-  content: string
-}
+export type UpdateSkillPayload = components['schemas']['UpdateSkillRequest'] & Required<Pick<components['schemas']['UpdateSkillRequest'], 'content' | 'description' | 'name'>>
 
 /** 编辑草稿：content 是**正文**（服务端已从落库的 SKILL.md 里剥掉 frontmatter）。 */
-export interface SkillDetail {
-  id: string
-  slug: string
-  name: string
-  description: string
-  content: string
-  version: number
-  createdBy: string
-  createdAt: string
-  updatedAt: string
+export type SkillDetail = Omit<components['schemas']['SkillDetail'], 'referencedBy'> & {
   referencedBy: SkillReference[]
-}
+} & Required<Pick<components['schemas']['SkillDetail'], 'content' | 'createdAt' | 'createdBy' | 'description' | 'id' | 'name' | 'slug' | 'updatedAt' | 'version'>>
 
 /** 选择器数据源：智能体编辑器 → 技能区（Viewer）。 */
 export function listSkills() {

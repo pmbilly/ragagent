@@ -7,17 +7,11 @@
 // right namespace.
 
 import { get, post, del } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 export type FavoriteResourceType = 'kb' | 'agent'
 
-export interface FavoriteEntry {
-  userId: string
-  tenantId: number
-  resourceType: FavoriteResourceType
-  resourceId: string
-  /** ISO timestamp from the server (createdAt column). */
-  createdAt: string
-}
+export type FavoriteEntry = components['schemas']['FavoriteRespVo'] & Required<Pick<components['schemas']['FavoriteRespVo'], 'createdAt' | 'resourceId' | 'resourceType' | 'tenantId' | 'userId'>>
 
 export function listFavorites(type: FavoriteResourceType) {
   return get<FavoriteEntry[]>(`/api/admin/v1/user/favorites?type=${encodeURIComponent(type)}`)

@@ -1,11 +1,7 @@
 import { get, post, put, del, patch, postUpload } from '@ragagent/chat-kit/utils/request.ts'
 import type { CreatedTenantAPIKey, TenantAPIKey, TenantAPIKeyCapability } from '@/api/tenant/index.ts'
 
-export interface CreatePlatformAPIKeyPayload {
-  name: string
-  capabilities: TenantAPIKeyCapability[]
-  expiresAtUnix?: number
-}
+export type CreatePlatformAPIKeyPayload = components['schemas']['PlatformAPIKeyCreateRequest'] & Required<Pick<components['schemas']['PlatformAPIKeyCreateRequest'], 'capabilities' | 'name'>>
 
 export async function listPlatformAPIKeys(): Promise<TenantAPIKey[]> {
   return await get('/api/admin/v1/system/admin/api-keys') as unknown as TenantAPIKey[]
@@ -21,37 +17,11 @@ export async function deletePlatformAPIKey(keyId: string): Promise<void> {
   await del(`/api/admin/v1/system/admin/api-keys/${keyId}`)
 }
 
-export interface SystemInfo {
-  version: string
-  edition?: string
-  commitId?: string | null
-  buildTime?: string | null
-  /** JVM runtime version (Java backend; renamed from Go's go_version). */
-  javaVersion?: string | null
-  keywordIndexEngine?: string | null
-  vectorStoreEngine?: string | null
-  graphDatabaseEngine?: string | null
-  minioEnabled?: boolean
-  dbVersion?: string | null
-  /** Human-readable error message when the startup migration failed.
-   *  When non-empty, the system info view should surface a troubleshooting
-   *  banner (see docs/migration-troubleshooting.md). */
-  dbMigrationError?: string | null
-  /** Server process boot time (RFC3339, UTC). */
-  startedAt?: string | null
-  /** Seconds since process start. */
-  uptimeSeconds?: number
-}
+export type SystemInfo = components['schemas']['SystemInfoResponse'] & Required<Pick<components['schemas']['SystemInfoResponse'], 'version'>>
 
-export interface DeploymentCapability {
-  supported: boolean
-  reason: string | null
-}
+export type DeploymentCapability = components['schemas']['DeploymentCapability'] & Required<Pick<components['schemas']['DeploymentCapability'], 'reason' | 'supported'>>
 
-export interface DeploymentCapabilitiesResponse {
-  edition: string
-  capabilities: Record<string, DeploymentCapability>
-}
+export type DeploymentCapabilitiesResponse = components['schemas']['DeploymentCapabilitiesData'] & Required<Pick<components['schemas']['DeploymentCapabilitiesData'], 'capabilities' | 'edition'>>
 
 export function getDeploymentCapabilities(): Promise<DeploymentCapabilitiesResponse> {
   return get('/api/admin/v1/system/capabilities')
@@ -100,51 +70,15 @@ export async function getPromptTemplates(): Promise<{ data: PromptTemplatesConfi
   return { data: resp }
 }
 
-export interface ParserEngineInfo {
-  name: string
-  description: string
-  fileTypes: string[]
-  available: boolean
-  unavailableReason: string | null
-}
+export type ParserEngineInfo = components['schemas']['RemoteEngineView'] & Required<Pick<components['schemas']['RemoteEngineView'], 'available' | 'description' | 'fileTypes' | 'name' | 'unavailableReason'>>
 
 /** 解析引擎配置（引擎连接参数存空间；聊天附件解析策略在智能体中配置） */
 export type MinerUParseMethod = 'auto' | 'ocr' | 'txt'
 
-export interface ParserEngineConfig {
-  mineru_endpoint?: string
-  mineru_api_key?: string
-  // MinerU 自建参数
-  mineru_model?: string
-  mineru_vlm_server_url?: string
-  mineru_enable_formula?: boolean | null
-  mineru_enable_table?: boolean | null
-  mineru_parse_method?: MinerUParseMethod
-  mineru_enable_ocr?: boolean | null
-  mineru_language?: string
-  // MinerU 云 API 参数
-  mineru_cloud_model?: string
-  mineru_cloud_enable_formula?: boolean | null
-  mineru_cloud_enable_table?: boolean | null
-  mineru_cloud_enable_ocr?: boolean | null
-  mineru_cloud_language?: string
-  // PaddleOCR-VL 自建参数
-  paddleocr_vl_endpoint?: string
-  paddleocr_vl_use_seal_recognition?: boolean | null
-  paddleocr_vl_use_chart_recognition?: boolean | null
-  // PaddleOCR-VL 云 API 参数
-  paddleocr_vl_cloud_token?: string
-  paddleocr_vl_cloud_model?: string
-  paddleocr_vl_cloud_use_seal_recognition?: boolean | null
-  paddleocr_vl_cloud_use_chart_recognition?: boolean | null
-}
+export type ParserEngineConfig = components['schemas']['ParserEngineCheckRequest']
 
-export interface ParserEnginesResponse {
+export type ParserEnginesResponse = Omit<components['schemas']['ParserEnginesResponse'], 'engines'> & {
   engines: ParserEngineInfo[]
-  docreaderAddr?: string
-  /** 连接方式：grpc | http，由服务端环境/配置决定 */
-  docreaderTransport?: string
-  connected?: boolean
 }
 
 export function getParserEngines(): Promise<ParserEnginesResponse> {
@@ -231,18 +165,11 @@ export interface StorageEngineConfig {
   }
 }
 
-export interface StorageEngineStatusItem {
-  name: string
-  allowed?: boolean
-  available: boolean
-  description: string
-}
+export type StorageEngineStatusItem = components['schemas']['StorageEngineItemVo'] & Required<Pick<components['schemas']['StorageEngineItemVo'], 'available' | 'description' | 'name'>>
 
-export interface GetStorageEngineStatusResponse {
+export type GetStorageEngineStatusResponse = Omit<components['schemas']['StorageEngineStatusRespVo'], 'engines'> & {
   engines: StorageEngineStatusItem[]
-  allowedProviders: string[]
-  minioEnvAvailable: boolean
-}
+} & Required<Pick<components['schemas']['StorageEngineStatusRespVo'], 'allowedProviders' | 'minioEnvAvailable'>>
 
 export async function getStorageEngineConfig(): Promise<{ data: StorageEngineConfig }> {
   // 后端 200 裸配置对象（§2.1）；适配成消费端既有的 { data } 契约
@@ -258,8 +185,7 @@ export function getStorageEngineStatus(): Promise<GetStorageEngineStatusResponse
   return get('/api/admin/v1/storage/engine-status')
 }
 
-export interface StorageCheckRequest {
-  provider: string // "minio" | "cos" | "tos" | "s3" | "oss" | "ks3" | "obs"
+export type StorageCheckRequest = Omit<components['schemas']['StorageEngineCheckRequest'], 'minio' | 'cos' | 'tos' | 's3' | 'oss' | 'ks3' | 'obs'> & {
   minio?: StorageEngineConfig['minio']
   cos?: StorageEngineConfig['cos']
   tos?: StorageEngineConfig['tos']
@@ -267,13 +193,9 @@ export interface StorageCheckRequest {
   oss?: StorageEngineConfig['oss']
   ks3?: StorageEngineConfig['ks3']
   obs?: StorageEngineConfig['obs']
-}
+} & Required<Pick<components['schemas']['StorageEngineCheckRequest'], 'provider'>>
 
-export interface StorageCheckResponse {
-  ok: boolean
-  message: string
-  bucketCreated: boolean
-}
+export type StorageCheckResponse = components['schemas']['StorageCheckRespVo'] & Required<Pick<components['schemas']['StorageCheckRespVo'], 'bucketCreated' | 'message' | 'ok'>>
 
 export function checkStorageEngine(req: StorageCheckRequest): Promise<StorageCheckResponse> {
   return post('/api/admin/v1/storage/engine-check', req)
@@ -281,29 +203,15 @@ export function checkStorageEngine(req: StorageCheckRequest): Promise<StorageChe
 
 // ---- System Admin Management ----
 
-export interface SystemAdminUser {
-  id: string
-  username: string
-  email: string
-  avatar?: string
-  isActive: boolean
-  isSystemAdmin: boolean
-  createdAt: string
-  updatedAt: string
-}
+export type SystemAdminUser = components['schemas']['UserInfoVo'] & Required<Pick<components['schemas']['UserInfoVo'], 'createdAt' | 'email' | 'id' | 'isActive' | 'isSystemAdmin' | 'updatedAt' | 'username'>>
 
-export interface PromoteUserRequest {
-  userId: string
-}
+export type PromoteUserRequest = components['schemas']['RevokeRequest'] & Required<Pick<components['schemas']['RevokeRequest'], 'userId'>>
 
-export interface RevokeSystemAdminRequest {
-  userId: string
-}
+export type RevokeSystemAdminRequest = components['schemas']['RevokeRequest'] & Required<Pick<components['schemas']['RevokeRequest'], 'userId'>>
 
-export interface ListSystemAdminsResponse {
-  total: number
+export type ListSystemAdminsResponse = Omit<components['schemas']['SystemAdminListResponse'], 'admins'> & {
   admins: SystemAdminUser[]
-}
+} & Required<Pick<components['schemas']['SystemAdminListResponse'], 'total'>>
 
 /**
  * Promote a user to system administrator.
@@ -323,12 +231,7 @@ export interface ListSystemAdminsResponse {
  * compile (sometimes — vue-tsc is inconsistent on AxiosResponse vs
  * inline interface assignability) but is fragile.
  */
-export interface PromoteUserToSystemAdminRequest {
-  /** UUID of the user to promote. Optional; supply this OR `email`. */
-  userId?: string
-  /** Email address of the user to promote. Optional; supply this OR `userId`. */
-  email?: string
-}
+export type PromoteUserToSystemAdminRequest = components['schemas']['PromoteRequest']
 
 export async function promoteUserToSystemAdmin(
   req: PromoteUserToSystemAdminRequest,
@@ -364,10 +267,7 @@ export async function listSystemAdmins(
   return response as unknown as ListSystemAdminsResponse
 }
 
-export interface ResetUserPasswordRequest {
-  email: string
-  newPassword: string
-}
+export type ResetUserPasswordRequest = components['schemas']['ResetPasswordRequest'] & Required<Pick<components['schemas']['ResetPasswordRequest'], 'email' | 'newPassword'>>
 
 /**
  * Replace another user's password and revoke all of their active sessions.
@@ -378,36 +278,16 @@ export async function resetUserPassword(req: ResetUserPasswordRequest): Promise<
   await post('/api/admin/v1/system/admin/users/reset-password', req)
 }
 
-export interface CreateSystemUserRequest {
-  /** 2-50 characters. */
-  username: string
-  /** Must be a valid email address. */
-  email: string
-  /**
-   * Optional. Omit the key (or send null) to have the server generate a
-   * random password, returned exactly once in `generatedPassword`.
-   * Any provided value (including empty string) is subject to the
-   * password policy and can be rejected.
-   */
-  password?: string
-}
+export type CreateSystemUserRequest = components['schemas']['CreateUserRequest'] & Required<Pick<components['schemas']['CreateUserRequest'], 'email' | 'username'>>
 
-export interface CreateSystemUserResponse {
+export type CreateSystemUserResponse = Omit<components['schemas']['CreateUserResponse'], 'user'> & {
   user: SystemAdminUser
-  /**
-   * Present only when the request omitted `password` (or sent null): the
-   * server-minted plaintext password, returned exactly once and could not
-   * be fetched again.
-   */
-  generatedPassword?: string
 }
 
-export interface CreateSystemUserResult extends CreateSystemUserResponse {
-  /**
-   * True only when this call created the account (HTTP 201), false on the
-   * idempotent 200 retry (identity already existed).
-   */
+export type CreateSystemUserResult = Omit<components['schemas']['CreateUserResponse'], 'user'> & {
+  user: SystemAdminUser
   created: boolean
+  generatedPassword?: string
 }
 
 /**
@@ -434,37 +314,9 @@ export async function createSystemUser(req: CreateSystemUserRequest): Promise<Cr
  * hold an int / string / bool depending on `valueType`. Callers narrow
  * via the valueType field (`'int' | 'string' | 'bool'`).
  */
-export interface SystemSettingItem {
-  id: string
-  key: string
-  /** Raw JSON value — narrow via valueType before rendering. */
+export type SystemSettingItem = Omit<components['schemas']['SystemSettingResponse'], 'value'> & {
   value: unknown
-  valueType: 'int' | 'string' | 'bool' | 'string_list'
-  category: string
-  description: string
-  /** P3+ — currently always false. UI may surface a "redacted" state when true. */
-  isSecret: boolean
-  /** P3+ — currently always false. UI may show "needs restart to take effect" badge when true. */
-  requiresRestart: boolean
-  lastModifiedBy: string
-  /**
-   * Display label resolved from lastModifiedBy (UUID) on the server —
-   * username when known, email as a fallback. Empty/undefined for
-   * virtual rows that were never persisted; UI then falls back to the
-   * UUID prefix.
-   */
-   lastModifiedByName?: string
-  // Wire keys are camel (接口实测：createdAt / updatedAt，ISO-8601 UTC）。
-  // 曾写成 created_at/updatedAt 之外的 snake → 「上次修改」行永远取不到时间（2026-10-03 修复）。
-  createdAt: string
-  updatedAt: string
-  /**
-   * Allowed values for `value` when this setting is constrained. Populated by
-   * the service from the in-code registry; absent/empty means "free-form".
-   * Frontend renders a t-select instead of t-input when this is non-empty.
-   */
-  enumOptions?: string[]
-}
+} & Required<Pick<components['schemas']['SystemSettingResponse'], 'category' | 'description' | 'id' | 'isSecret' | 'key' | 'lastModifiedBy' | 'requiresRestart' | 'valueType'>>
 
 /**
  * List every system setting row (system-scope, not tenant-scope).
@@ -518,11 +370,7 @@ export async function resetSystemSetting(key: string): Promise<void> {
  * `affected` is the count of tenant rows whose storage_quota was
  * overwritten; `quotaBytes` is the value written.
  */
-export interface ApplyDefaultStorageQuotaResult {
-  affected: number
-  quotaBytes: number
-  quotaGb: number
-}
+export type ApplyDefaultStorageQuotaResult = components['schemas']['StorageQuotaApplyResponse'] & Required<Pick<components['schemas']['StorageQuotaApplyResponse'], 'affected' | 'quotaBytes' | 'quotaGb'>>
 
 /**
  * Apply the current `tenant.default_storage_quotaGb` setting to every
@@ -552,6 +400,7 @@ export type {
 } from '@/api/tenant/audit-log.ts'
 
 import type { ListAuditLogParams, ListAuditLogResponse } from '@/api/tenant/audit-log.ts'
+import type { components } from '@ragagent/api-client'
 
 /**
  * List the platform-wide audit log (system-scope, tenantId=0).
@@ -606,23 +455,9 @@ export interface QueueStat {
   memory_usage_bytes: number
 }
 
-export interface RuntimeWorkerPool {
-  name: string
-  concurrency: number
-  queueCount: number
-  instances: number
-  clusterCapacity: number
-  active: number
-  utilization: number
-}
+export type RuntimeWorkerPool = components['schemas']['RuntimeWorkerPool'] & Required<Pick<components['schemas']['RuntimeWorkerPool'], 'active' | 'clusterCapacity' | 'concurrency' | 'instances' | 'name' | 'queueCount' | 'utilization'>>
 
-export interface ModelRuntimeStat {
-  modelId: string
-  name: string
-  active: number
-  waiting: number
-  limit: number
-}
+export type ModelRuntimeStat = components['schemas']['ModelLimiterStat'] & Required<Pick<components['schemas']['ModelLimiterStat'], 'active' | 'limit' | 'modelId' | 'name' | 'waiting'>>
 
 /**
  * Runtime queue dashboard payload. `available` is false in Lite mode
@@ -631,17 +466,11 @@ export interface ModelRuntimeStat {
  * concurrency and live cluster capacity/active workers aggregated from asynq
  * server heartbeats.
  */
-export interface RuntimeQueuesResponse {
-  available: boolean
-  upstreamConcurrency: number
-  parseConcurrency: number
-  wikiConcurrency: number
+export type RuntimeQueuesResponse = Omit<components['schemas']['RuntimeQueuesResponse'], 'pools' | 'queues' | 'models'> & {
   pools: RuntimeWorkerPool[]
   queues: QueueStat[]
-  modelLimiterAvailable: boolean
   models: ModelRuntimeStat[]
-  timestamp: number
-}
+} & Required<Pick<components['schemas']['RuntimeQueuesResponse'], 'available' | 'modelLimiterAvailable' | 'parseConcurrency' | 'timestamp' | 'upstreamConcurrency' | 'wikiConcurrency'>>
 
 export type RuntimeTaskState = 'pending' | 'active' | 'scheduled' | 'retry' | 'archived' | 'completed'
 export type RuntimeTaskAction = 'cancel' | 'run_now' | 'delete'
@@ -676,13 +505,9 @@ export interface RuntimeTask {
   knowledgeCount?: number
 }
 
-export interface RuntimeTasksResponse {
-  available: boolean
+export type RuntimeTasksResponse = Omit<components['schemas']['RuntimeTasksResponse'], 'tasks'> & {
   tasks: RuntimeTask[]
-  pageSize: number
-  hasMore: boolean
-  nextCursor?: string | null
-}
+} & Required<Pick<components['schemas']['RuntimeTasksResponse'], 'available' | 'hasMore' | 'pageSize'>>
 
 /**
  * Fetch the live asynq queue depths + worker-pool concurrency.
@@ -731,522 +556,3 @@ export async function purgeArchivedRuntimeTasks(
   return response as unknown as { success: boolean; deleted: number }
 }
 
-// --- Sandbox backend configuration (per workspace) ---
-
-export interface SandboxVolumeMountConfig {
-  enabled: boolean
-  mount_path?: string
-  provider?: string
-  volume_id?: string
-  volume_name?: string
-  volume_owner_fingerprint?: string
-}
-
-export interface SandboxCubeConfig {
-  api_url?: string
-  proxy_url?: string
-  sandbox_domain?: string
-  api_key?: string
-  template_id?: string
-  http_timeout_sec?: number
-  cube_sandbox_ttl_seconds?: number
-  dns_servers?: string[]
-}
-
-export interface SandboxE2BConfig {
-  api_url?: string
-  proxy_url?: string
-  sandbox_domain?: string
-  api_key?: string
-  template_id?: string
-  http_timeout_sec?: number
-  e2b_sandbox_ttl_seconds?: number
-}
-
-export interface SandboxSkillImage {
-  snapshot_id?: string
-  generation?: number
-  built_at?: string
-  base_template_id?: string
-  owner_fingerprint?: string
-}
-
-export interface SandboxConfig {
-  sandbox_type?: string
-  default_timeout_sec?: number
-  terminal_idle_disconnect_sec?: number
-  allow_private_endpoints?: boolean
-  env_vars?: Record<string, string>
-  volume_mount?: SandboxVolumeMountConfig
-  skill_image?: SandboxSkillImage
-  skill_rollout?: 'next_turn' | 'new_session'
-  network?: SandboxNetworkPolicy
-  cube?: SandboxCubeConfig
-  e2b?: SandboxE2BConfig
-  docker?: SandboxDockerConfig
-}
-
-/** Docker backend: one daemon, one long-lived container per session. */
-export interface SandboxDockerConfig {
-  image?: string
-  host?: string
-  tls_cert_path?: string
-  cpu_limit?: number
-  memory_limit_mb?: number
-  pids_limit?: number
-  network_mode?: string
-  runtime?: string
-  idle_ttl_seconds?: number
-  http_timeout_sec?: number
-}
-
-/** One injected credential header on a Cube L7 rule. */
-export interface SandboxCubeHeaderInject {
-  header: string
-  /** Masked as '***' in responses; send the placeholder back to keep it. */
-  secret?: string
-  /** Defaults to '${SECRET}' server-side. */
-  format?: string
-}
-
-/** One CubeEgress L7 rule. Match fields are AND-ed; methods are OR-ed. */
-export interface SandboxCubeEgressRule {
-  name: string
-  scheme?: string
-  sni?: string
-  host?: string
-  methods?: string[]
-  path?: string
-  /** Absent means allow. A deny rule still needs host or sni. */
-  deny?: boolean
-  audit?: string
-  inject?: SandboxCubeHeaderInject[]
-}
-
-/** One E2B per-host request transform. host must also be in allow_out. */
-export interface SandboxE2BHostRule {
-  host: string
-  /** Values are masked as '***' in responses. */
-  headers?: Record<string, string>
-}
-
-/**
- * Network policy for every sandbox created from this config. Absent fields
- * mean egress allowed. Inbound is always credential-required:
- * allow_public_inbound is accepted then ignored/cleared.
- */
-export interface SandboxNetworkPolicy {
-  deny_egress_by_default?: boolean
-  /** Ignored. Inbound is always credential-required. */
-  allow_public_inbound?: boolean
-  allow_out?: string[]
-  deny_out?: string[]
-  cube_rules?: SandboxCubeEgressRule[]
-  e2b_host_rules?: SandboxE2BHostRule[]
-}
-
-/** `ok: null` means the probe was not executed in this run. */
-export interface SandboxCheckItem {
-  name: string
-  ok: boolean | null
-  message?: string
-  /** Stable code for why a probe was skipped; localized by the caller. */
-  reason?: string
-  latency_ms?: number
-}
-
-export interface SandboxCheckResult {
-  ok: boolean
-  provider: string
-  checks: SandboxCheckItem[]
-  capabilities?: Record<string, boolean>
-}
-
-export interface SandboxTemplate {
-  id: string
-  name: string
-  status?: string
-  version?: string
-  image?: string
-  created_at?: string
-  updated_at?: string
-  standard: boolean
-  /** The provider's own explanation for a failed build, when it reports one. */
-  error?: string
-  instance_type?: string
-  network_type?: string
-  allow_internet_access?: boolean
-}
-
-export interface SandboxTemplateCatalog {
-  templates: SandboxTemplate[]
-  standard_template_id?: string
-  provisioned: boolean
-}
-
-/** One named sandbox backend config. Credentials arrive masked. */
-export interface SandboxConfigRecord {
-  id: string
-  name: string
-  description?: string
-  sandbox_type: string
-  config: SandboxConfig
-  created_at: string
-  updated_at: string
-}
-
-/** Create/update payload. */
-export interface SandboxConfigUpsert {
-  name: string
-  description?: string
-  config: SandboxConfig
-}
-
-/**
- * What a config currently holds. `sandbox_count` comes from the provider, so a
- * non-zero value is authoritative: identity edits and deletion are refused
- * until it reaches zero.
- *
- * `unverifiable` means the provider could not be reached, so the count is
- * UNKNOWN rather than zero — never render it as "0 sandboxes".
- */
-export interface SandboxInventory {
-  sandbox_count: number
-  session_ids?: string[]
-  agent_names?: string[]
-  unverifiable?: boolean
-}
-
-/** Sandbox backends managed as named workspace configurations. */
-export const NAMED_SANDBOX_BACKEND_TYPES = ['cube', 'e2b', 'docker'] as const
-
-export function isNamedSandboxBackend(type: string): boolean {
-  return (NAMED_SANDBOX_BACKEND_TYPES as readonly string[]).includes(type)
-}
-
-/** Returns every sandbox config of the workspace. No config means disabled. */
-export function listSandboxConfigs(): Promise<{
-  data: SandboxConfigRecord[]
-  workspace_scripts_disabled?: boolean
-}> {
-  return get('/api/v1/sandbox-configs') as unknown as Promise<{
-    data: SandboxConfigRecord[]
-    workspace_scripts_disabled?: boolean
-  }>
-}
-
-export function setSandboxWorkspacePolicy(scriptsDisabled: boolean): Promise<{
-  workspace_scripts_disabled: boolean
-}> {
-  return put('/api/v1/sandbox-configs/workspace-policy', {
-    scripts_disabled: scriptsDisabled,
-  }) as unknown as Promise<{ workspace_scripts_disabled: boolean }>
-}
-
-export function createSandboxConfig(
-  payload: SandboxConfigUpsert,
-): Promise<{ data: SandboxConfigRecord }> {
-  return post('/api/v1/sandbox-configs', payload) as unknown as Promise<{
-    data: SandboxConfigRecord
-  }>
-}
-
-export function getSandboxConfigById(id: string): Promise<{ data: SandboxConfigRecord }> {
-  return get(`/api/v1/sandbox-configs/${id}`) as unknown as Promise<{
-    data: SandboxConfigRecord
-  }>
-}
-
-export function updateSandboxConfigById(
-  id: string,
-  payload: SandboxConfigUpsert,
-): Promise<{ data: SandboxConfigRecord }> {
-  return put(`/api/v1/sandbox-configs/${id}`, payload) as unknown as Promise<{
-    data: SandboxConfigRecord
-  }>
-}
-
-/**
- * `force` only overrides an inventory the backend could not verify; it never
- * overrides sandboxes the backend can actually see. Ask for it exclusively in
- * response to a `sandbox_inventory_unverifiable` conflict.
- */
-export function deleteSandboxConfig(id: string, force = false): Promise<void> {
-  const query = force ? '?force=true' : ''
-  return del(`/api/v1/sandbox-configs/${id}${query}`) as unknown as Promise<void>
-}
-
-export function getSandboxConfigInventory(id: string): Promise<{ data: SandboxInventory }> {
-  return get(`/api/v1/sandbox-configs/${id}/sandboxes`) as unknown as Promise<{
-    data: SandboxInventory
-  }>
-}
-
-/**
- * Fetch templates using the connection currently entered in the drawer.
- * `ensure_standard` starts a provider-side build when no RagAgent template is
- * present. `replace_standard` rebuilds the RagAgent template so a new spec
- * (DNS, image) can take effect; it requires `config_id`. The returned
- * building item can be polled through the same endpoint.
- */
-export function querySandboxTemplates(payload: {
-  config: SandboxConfig
-  config_id?: string
-  ensure_standard?: boolean
-  replace_standard?: boolean
-}): Promise<{ data: SandboxTemplateCatalog }> {
-  return post('/api/v1/sandbox-configs/templates/query', payload) as unknown as Promise<{
-    data: SandboxTemplateCatalog
-  }>
-}
-
-/**
- * Probe a sandbox configuration without saving it. Redacted secrets are
- * resolved server-side, so pass `config_id` alongside an edited `config` to
- * test unsaved changes without retyping an API key. Omit `config` to probe a
- * stored config as-is.
- *
- * `deep` additionally creates and destroys one sandbox, which is the only way
- * to validate the template ID, Cube's proxy data plane and outbound egress.
- * It consumes real sandbox time.
- */
-export function checkSandboxConfig(payload: {
-  config?: SandboxConfig
-  config_id?: string
-  deep?: boolean
-}): Promise<{ data: SandboxCheckResult }> {
-  return post('/api/admin/v1/system/sandbox-check', payload) as unknown as Promise<{
-    data: SandboxCheckResult
-  }>
-}
-
-/**
- * The two refusals a save or a delete can hit. They mean opposite things:
- * `sandboxes_still_live` says the backend counted live sandboxes, so the only
- * ways forward are ending the owning sessions or creating a second config;
- * `sandbox_inventory_unverifiable` says the backend is unreachable, so nothing
- * could be counted — the one case a force delete may override.
- */
-export type SandboxConflictCode =
-  | 'sandboxes_still_live'
-  | 'sandbox_inventory_unverifiable'
-  | 'skill_snapshot_blocks_template'
-
-export interface SandboxConflict {
-  code: SandboxConflictCode
-  message?: string
-  /** Present for `sandboxes_still_live`; there is nothing to report otherwise. */
-  inventory?: SandboxInventory
-}
-
-/**
- * Reads a sandbox-config conflict out of a rejected request, or returns null
- * when the failure is anything else.
- *
- * The interceptor spreads the response body onto the rejection, so the code
- * sits at `err.error.code`. Parsing it in one place keeps callers from
- * hard-coding that shape — and from confusing the two conflicts, which drive
- * different recovery paths in the UI.
- */
-export function parseSandboxConflict(err: unknown): SandboxConflict | null {
-  if (typeof err !== 'object' || err === null) return null
-  const detail = (err as { error?: { code?: string; message?: string; data?: SandboxInventory } }).error
-  if (!detail || typeof detail !== 'object') return null
-  if (
-    detail.code !== 'sandboxes_still_live' &&
-    detail.code !== 'sandbox_inventory_unverifiable' &&
-    detail.code !== 'skill_snapshot_blocks_template'
-  ) {
-    return null
-  }
-  return { code: detail.code, message: detail.message, inventory: detail.data }
-}
-
-// --- Agent skills installed onto a sandbox config's image ---
-
-export type ConfigSkillStatus = 'installing' | 'ready' | 'failed' | 'removing' | 'removed'
-
-/**
- * One environment variable the skill's installer declared. `is_set` reports
- * whether a workspace-wide value exists; the value itself is never returned,
- * so an editor can show that something is stored but not what.
- */
-export interface ConfigSkillEnv {
-  name: string
-  description?: string
-  required?: boolean
-  is_set: boolean
-}
-
-export interface ConfigSkill {
-  id: string
-  name: string
-  version?: string
-  description?: string
-  enabled: boolean
-  status: ConfigSkillStatus | string
-  error?: string
-  bundle_sha256?: string
-  installed_snapshot_id?: string
-  // Locators for this skill's most recent install conversation. Absent for
-  // skills installed before transcripts existed, which is how the drawer
-  // decides whether to offer the "view install" entry point.
-  install_session_id?: string
-  install_message_id?: string
-  created_at: string
-  updated_at: string
-  // Absent for a skill whose installer declared nothing, which is how the
-  // panel decides whether to offer the environment variable editor at all.
-  envs?: ConfigSkillEnv[]
-}
-
-export interface ConfigSkillInstallEvent {
-  percent: number
-  stage: string
-  log?: string
-  status?: string
-  done: boolean
-}
-
-export function listConfigSkills(configId: string): Promise<{ data: ConfigSkill[] }> {
-  return get(`/api/v1/sandbox-configs/${configId}/skills`) as unknown as Promise<{ data: ConfigSkill[] }>
-}
-
-export function uploadConfigSkill(
-  configId: string, file: File, onProgress?: (percent: number) => void,
-): Promise<{ data: { skill_id: string } }> {
-  const form = new FormData()
-  form.append('file', file)
-  return postUpload(`/api/v1/sandbox-configs/${configId}/skills`, form, (e: any) => {
-    if (e.total) onProgress?.(Math.round((e.loaded * 100) / e.total))
-  }, { timeout: 5 * 60 * 1000 })
-}
-
-export function installConfigSkillFromSource(
-  configId: string,
-  payload: { source: string },
-): Promise<{ data: { skill_id: string } }> {
-  return post(`/api/v1/sandbox-configs/${configId}/skills`, payload, {
-    timeout: 2 * 60 * 1000,
-  }) as unknown as Promise<{ data: { skill_id: string } }>
-}
-
-// Retries an install from the archive the server already stores, so a failure
-// that had nothing to do with the bundle does not send the operator looking
-// for the original zip or registry URL.
-export function reinstallConfigSkill(
-  configId: string,
-  skillId: string,
-  instructions = '',
-): Promise<{ data: { skill_id: string } }> {
-  return post(
-    `/api/v1/sandbox-configs/${configId}/skills/${skillId}/reinstall`,
-    { instructions },
-  ) as unknown as Promise<{ data: { skill_id: string } }>
-}
-
-// Aborts an in-flight install so retry/uninstall become available.
-// After a process restart the row may still say installing with nothing running.
-export function stopConfigSkill(
-  configId: string,
-  skillId: string,
-): Promise<{ data: ConfigSkill }> {
-  return post(
-    `/api/v1/sandbox-configs/${configId}/skills/${skillId}/stop`,
-    {},
-  ) as unknown as Promise<{ data: ConfigSkill }>
-}
-
-/**
- * Partial update: an absent field is left alone. `envs` names only the
- * variables to write — an entry with an empty string clears the stored value
- * while keeping the declaration, and undeclared names are ignored server-side.
- */
-export function patchConfigSkill(
-  configId: string,
-  skillId: string,
-  payload: { enabled?: boolean; envs?: Record<string, string> },
-): Promise<{ data: ConfigSkill }> {
-  return patch(`/api/v1/sandbox-configs/${configId}/skills/${skillId}`, payload) as unknown as Promise<{
-    data: ConfigSkill
-  }>
-}
-
-export function deleteConfigSkill(
-  configId: string,
-  skillId: string,
-): Promise<{ data: { skill_id: string } }> {
-  return del(`/api/v1/sandbox-configs/${configId}/skills/${skillId}`) as unknown as Promise<{
-    data: { skill_id: string }
-  }>
-}
-
-export function getConfigSkill(
-  configId: string,
-  skillId: string,
-): Promise<{ data: ConfigSkill }> {
-  return get(`/api/v1/sandbox-configs/${configId}/skills/${skillId}`) as unknown as Promise<{
-    data: ConfigSkill
-  }>
-}
-
-export function configSkillInstallEventsUrl(configId: string, skillId: string): string {
-  return `/api/v1/sandbox-configs/${configId}/skills/${skillId}/install-events`
-}
-
-// The installer agent's own transcript: its prompt, thinking, commands and
-// their output, replayed from the start and then followed live. Answers 404
-// once the event log has expired, which is the signal to read the durable
-// message history instead.
-export function configSkillTranscriptUrl(configId: string, skillId: string): string {
-  return `/api/v1/sandbox-configs/${configId}/skills/${skillId}/transcript`
-}
-
-export interface ConfigSkillFileEntry {
-  path: string
-  size: number
-}
-
-export interface ConfigSkillFileContent {
-  path: string
-  size: number
-  encoding: 'utf-8' | 'base64' | 'binary' | string
-  content?: string
-  media_type?: string
-  truncated?: boolean
-  binary?: boolean
-}
-
-export function listConfigSkillFiles(
-  configId: string,
-  skillId: string,
-): Promise<{ data: ConfigSkillFileEntry[] }> {
-  return get(`/api/v1/sandbox-configs/${configId}/skills/${skillId}/files`) as unknown as Promise<{
-    data: ConfigSkillFileEntry[]
-  }>
-}
-
-export function getConfigSkillFile(
-  configId: string,
-  skillId: string,
-  path: string,
-): Promise<{ data: ConfigSkillFileContent }> {
-  return get(`/api/v1/sandbox-configs/${configId}/skills/${skillId}/files/content`, {
-    params: { path },
-  }) as unknown as Promise<{ data: ConfigSkillFileContent }>
-}
-
-export interface SkillInstallGuidanceState {
-  accepting: boolean
-  messages: Array<{ id: string; content: string; status: 'pending' | 'injected' | 'unprocessed' }>
-}
-
-export function getConfigSkillGuidance(configId: string, skillId: string) {
-  return get(`/api/v1/sandbox-configs/${configId}/skills/${skillId}/guidance`) as unknown as Promise<{ data: SkillInstallGuidanceState }>
-}
-
-export function steerConfigSkill(configId: string, skillId: string, payload: {
-  expected_message_id: string; steerId: string; content: string
-}) {
-  return post(`/api/v1/sandbox-configs/${configId}/skills/${skillId}/guidance`, payload)
-}

@@ -1,4 +1,5 @@
 import { get } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 // AuditAction mirrors audit/domain/AuditAction's namespaced action
 // enum. The dot prefix (`rbac.`) is deliberate — future PRs will add
@@ -20,30 +21,18 @@ export type AuditOutcome = 'accepted' | 'success' | 'failed' | 'partial' | 'canc
 // for access_denied it carries `{"requiredRole":...}`. We keep it as
 // an opaque record so future detail shapes don't need a frontend
 // breaking change.
-export interface AuditLog {
-  id: string
-  tenantId: number
-  actorUserId: string
-  actorRole: string
+export type AuditLog = Omit<components['schemas']['AuditLogItemVo'], 'action' | 'outcome' | 'details'> & {
   action: AuditAction
-  scopeType: string
-  scopeId: string
-  targetType: string
-  targetId: string
-  targetUserId: string
-  requestPath: string
-  requestMethod: string
   outcome: AuditOutcome
   details: Record<string, unknown> | string | null
-  createdAt: string
-}
+} & Required<Pick<components['schemas']['AuditLogItemVo'], 'actorRole' | 'actorUserId' | 'createdAt' | 'id' | 'requestMethod' | 'requestPath' | 'scopeId' | 'scopeType' | 'targetId' | 'targetType' | 'targetUserId' | 'tenantId'>>
 
-export interface ListAuditLogResponse {
+export type ListAuditLogResponse = Omit<components['schemas']['AuditLogListRespVo'], 'items'> & {
   items: AuditLog[]
-  nextCursor: number
-}
+} & Required<Pick<components['schemas']['AuditLogListRespVo'], 'nextCursor'>>
 
-export interface ListAuditLogParams {
+/** 审计列表查询参数模型（controller 手工解析 query）。 */
+export type ListAuditLogParams = {
   // Cursor: rows with id < afterId, newest first. Pass the
   // previous response's `nextCursor`. Omit on first page.
   afterId?: number

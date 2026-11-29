@@ -1,122 +1,38 @@
 import { post, get, put } from '@ragagent/chat-kit/utils/request.ts'
 import type { TenantInfo } from '../tenant'
 import { tText } from '@ragagent/shared-utils/activeI18n'
+import type { LegacyFlat, LegacySuccess } from '../legacy.ts'
+import type { components } from '@ragagent/api-client'
 
 const t = (key: string) => tText(key)
 
 // 用户登录接口
-export interface LoginRequest {
-  email: string
-  password: string
-}
+export type LoginRequest = components['schemas']['LoginRequest'] & Required<Pick<components['schemas']['LoginRequest'], 'email' | 'password'>>
 
-export interface LoginResponse {
-  success: boolean
-  message?: string
-  user?: {
-    id: string
-    username: string
-    email: string
-    avatar?: string
-    tenantId: number
-    canAccessAllTenants?: boolean
-    isSystemAdmin?: boolean
-    isActive: boolean
-    createdAt: string
-    updatedAt: string
-  }
-  tenant?: {
-    id: string
-    name: string
-    description: string
-    status: string
-    business: string
-    storageQuota: number
-    storageUsed: number
-    createdAt: string
-    updatedAt: string
-  } | null
-  // activeTenant mirrors `tenant` for endpoints that distinguish home
-  // tenant from current tenant (e.g. /auth/register-by-invite). Only
-  // one of `tenant` / `activeTenant` is populated by any given endpoint.
-  activeTenant?: {
-    id: string
-    name: string
-    description?: string
-    status?: string
-    business?: string
-    storageQuota?: number
-    storageUsed?: number
-    createdAt?: string
-    updatedAt?: string
-  } | null
+export type LoginResponse = { success: boolean; message?: string; tenant?: components['schemas']['TenantRespVo'] | null } & Omit<components['schemas']['AuthLoginRespVo'], 'user' | 'activeTenant' | 'memberships'> & {
+  user?: components['schemas']['User']
+  activeTenant?: components['schemas']['TenantRespVo'] | null
   memberships?: MembershipInfo[]
-  token?: string
-  refreshToken?: string
 }
 
-export interface OIDCAuthURLResponse {
-  success: boolean
-  authorizationUrl?: string
-  state?: string
-  message?: string
-}
+export type OIDCAuthURLResponse = LegacyFlat & components['schemas']['OidcAuthUrlRespVo']
 
-export interface OIDCConfigResponse {
-  success: boolean
-  enabled: boolean
-  providerDisplayName?: string
-  message?: string
-}
+export type OIDCConfigResponse = LegacyFlat & components['schemas']['OidcConfigRespVo']
 
 // 用户注册接口
-export interface RegisterRequest {
-  username: string
-  email: string
-  password: string
-}
+export type RegisterRequest = components['schemas']['RegisterRequest'] & Required<Pick<components['schemas']['RegisterRequest'], 'email' | 'password' | 'username'>>
 
-export interface RegisterResponse {
-  success: boolean
-  message?: string
-  data?: {
-    user: {
-      id: string
-      username: string
-      email: string
-    }
-    tenant: {
-      id: string
-      name: string
-    }
-  }
-}
+export type RegisterResponse = LegacySuccess<{ user: Pick<components['schemas']['User'], 'id' | 'username' | 'email'>; tenant: Pick<components['schemas']['TenantRespVo'], 'id' | 'name'> }>
 
 // 用户偏好（与后端 types.UserPreferences 对齐，字段可选 = 没显式设置过）。
 // 新加 key 时记得：后端 service.UpdateUserPreferences 也要在 merge 分支里
 // 处理；前端调用方按需读 / 默认值降级。
-export interface UserPreferences {
-  // last_activeTenant_id 持久化「刷新 / 换设备 / 重新登录后回到上次的空间」
-  // 偏好；后端在 Login / RefreshToken 时校验 membership 有效后才会沿用，
-  // 否则回退到 home 并清掉这个字段。传 0 给 PATCH 表示「清除偏好」。
-  lastActiveTenantId?: number | null
-  // oidc_only_login 为 true 表示账号由 OIDC 自动开通且用户尚未设置已知密码。
-  oidcOnlyLogin?: boolean
-}
+export type UserPreferences = components['schemas']['UserPreferences']
 
 // 用户信息接口
-export interface UserInfo {
-  id: string
-  username: string
-  email: string
-  avatar?: string
+export type UserInfo = Omit<components['schemas']['UserInfoResponse'], 'tenantId'> & {
   tenantId: string
-  canAccessAllTenants?: boolean
-  preferences?: UserPreferences
-  isSystemAdmin?: boolean
-  createdAt: string
-  updatedAt: string
-}
+} & Required<Pick<components['schemas']['UserInfoResponse'], 'createdAt' | 'email' | 'id' | 'updatedAt' | 'username'>>
 
 /**
  * 把后端返回的 user JSON 规范化成前端 UserInfo。
@@ -164,35 +80,15 @@ export function userInfoFromApi(
 export type { TenantInfo }
 
 // 知识库信息接口
-export interface KnowledgeBaseInfo {
-  id: string
-  name: string
-  description: string
+export type KnowledgeBaseInfo = Omit<components['schemas']['KnowledgeBaseResponse'], 'tenantId'> & {
   tenantId: string
   // creator_id is the user id of whoever originally created the KB.
   // Set by PR 5 of the multi-tenant RBAC series; nullable for legacy
   // KBs created before that migration backfilled the column.
-  creatorId?: string
-  // creator_name 由后端 list 接口批量回填（username 优先，退化到 email），
-  // 仅用于列表卡片来源徽章；缺失代表无法解析（已删除 / 老数据）。
-  creatorName?: string
-  createdAt: string
-  updatedAt: string
-  knowledgeCount?: number
-  chunkCount?: number
-}
+} & Required<Pick<components['schemas']['KnowledgeBaseResponse'], 'createdAt' | 'description' | 'id' | 'name' | 'updatedAt'>>
 
 // 模型信息接口
-export interface ModelInfo {
-  id: string
-  name: string
-  type: string
-  source: string
-  description?: string
-  isDefault?: boolean
-  createdAt: string
-  updatedAt: string
-}
+export type ModelInfo = components['schemas']['ModelDetailRespVo'] & Required<Pick<components['schemas']['ModelDetailRespVo'], 'createdAt' | 'id' | 'name' | 'source' | 'type' | 'updatedAt'>>
 
 /**
  * 用户登录
@@ -250,13 +146,7 @@ export async function getOIDCConfig(): Promise<OIDCConfigResponse> {
  *
  * 失败时回落到 self_serve，避免接口异常导致注册入口直接消失。
  */
-export interface AuthConfigResponse {
-  /** 部署版本（ragagent.system.edition，缺省 standard）：lite 之外 /auth/auto-setup 恒 403。 */
-  edition: string
-  success: boolean
-  registrationMode: 'self_serve' | 'invite_only' | string
-  complexPasswordEnabled: boolean
-}
+export type AuthConfigResponse = LegacyFlat & components['schemas']['AuthConfigRespVo'] & Required<Pick<components['schemas']['AuthConfigRespVo'], 'complexPasswordEnabled' | 'edition' | 'registrationMode'>>
 
 export async function getAuthConfig(): Promise<AuthConfigResponse> {
   try {
@@ -305,19 +195,16 @@ export async function autoSetup(): Promise<LoginResponse> {
  * us in a peer tenant) stay invisible until the user logs out and back
  * in.
  */
-export interface MembershipInfo {
-  tenantId: number
+export type MembershipInfo = Omit<components['schemas']['MembershipVo'], 'tenantName' | 'role'> & {
   tenantName?: string
   role: string
-}
+} & Required<Pick<components['schemas']['MembershipVo'], 'tenantId'>>
 
 /**
  * 获取当前用户信息
  */
-export interface AuthCapabilities {
-  canCreateTenant: boolean
-  autoAcceptInvitation: boolean
-}
+/** /auth/me 的客户端能力视图（OpenAPI 未声明独立 schema）。 */
+export type AuthCapabilities = components['schemas']['UserCapabilitiesVo'] & Required<Pick<components['schemas']['UserCapabilitiesVo'], 'autoAcceptInvitation' | 'canCreateTenant'>>
 
 export async function getCurrentUser(): Promise<{ user: UserInfo; tenant?: TenantInfo | null; memberships?: MembershipInfo[]; tenantRequired?: boolean; capabilities?: AuthCapabilities; preferenceDefaults?: { browserSearchInstructions: string } }> {
   try {
@@ -389,10 +276,7 @@ export async function logout(): Promise<{ success: boolean; message?: string }> 
   }
 }
 
-export interface ChangePasswordRequest {
-  oldPassword: string
-  newPassword: string
-}
+export type ChangePasswordRequest = components['schemas']['ChangePasswordRequest'] & Required<Pick<components['schemas']['ChangePasswordRequest'], 'newPassword' | 'oldPassword'>>
 
 /** Map change-password API failures to localized UI strings. */
 export function resolveChangePasswordError(error: any): string {
@@ -433,19 +317,9 @@ export async function changePassword(
   }
 }
 
-export interface InviteLookup {
-  tenantId: number
-  tenantName?: string
-  role: string
-  expiresAt: string
-}
+export type InviteLookup = components['schemas']['InvitationLookupRespVo'] & Required<Pick<components['schemas']['InvitationLookupRespVo'], 'expiresAt' | 'role' | 'tenantId'>>
 
-export interface RegisterByInviteRequest {
-  token: string
-  email: string
-  username: string
-  password: string
-}
+export type RegisterByInviteRequest = components['schemas']['RegisterByInviteRequest'] & Required<Pick<components['schemas']['RegisterByInviteRequest'], 'email' | 'password' | 'token' | 'username'>>
 
 export async function getInvitationByToken(token: string): Promise<InviteLookup> {
   // 后端返回信封 {code,message,data}，**响应拦截器已就地解包** ⇒ 运行时拿到的是 InviteLookup 本身。

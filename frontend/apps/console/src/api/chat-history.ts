@@ -1,49 +1,22 @@
 import { get, put, post, activeTenantId } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 // ChatHistoryConfig represents the chat history KB configuration for a tenant.
 // knowledgeBaseId is auto-managed by the backend; frontend only sets other fields.
-export interface ChatHistoryConfig {
-  enabled: boolean
-  embeddingModelId: string
-  knowledgeBaseId?: string // read-only, auto-managed
-}
+export type ChatHistoryConfig = Required<Pick<components['schemas']['ChatHistoryKbStatsRespVo'], 'enabled' | 'embeddingModelId'>> & Partial<Pick<components['schemas']['ChatHistoryKbStatsRespVo'], 'knowledgeBaseId'>>
 
 // ChatHistoryKBStats represents statistics about the chat history knowledge base
 // 键名＝服务端字段名（§14.9l S2 后为 camelCase）
-export interface ChatHistoryKBStats {
-  enabled: boolean
-  embeddingModelId?: string
-  knowledgeBaseId?: string
-  knowledgeBaseName?: string
-  indexedMessageCount: number
-  hasIndexedMessages: boolean
-}
+export type ChatHistoryKBStats = components['schemas']['ChatHistoryKbStatsRespVo'] & Required<Pick<components['schemas']['ChatHistoryKbStatsRespVo'], 'enabled' | 'hasIndexedMessages' | 'indexedMessageCount'>>
 
 // MessageSearchRequest defines search parameters for message search
-export interface MessageSearchRequest {
-  query: string
-  mode?: 'keyword' | 'vector' | 'hybrid'
-  limit?: number
-  sessionIds?: string[]
-}
+export type MessageSearchRequest = components['schemas']['SearchMessagesRequest'] & Required<Pick<components['schemas']['SearchMessagesRequest'], 'query'>>
 
 // MessageSearchGroupItem represents a merged Q&A pair in search results
-export interface MessageSearchGroupItem {
-  requestId: string
-  sessionId: string
-  sessionTitle: string
-  queryContent: string
-  answerContent: string
-  score: number
-  matchType: string
-  createdAt: string
-}
+export type MessageSearchGroupItem = components['schemas']['MessageSearchGroupItemVo'] & Required<Pick<components['schemas']['MessageSearchGroupItemVo'], 'answerContent' | 'createdAt' | 'matchType' | 'queryContent' | 'requestId' | 'score' | 'sessionId' | 'sessionTitle'>>
 
 // MessageSearchResult represents the full search result
-export interface MessageSearchResult {
-  items: MessageSearchGroupItem[]
-  total: number
-}
+export type MessageSearchResult = components['schemas']['MessageSearchRespVo'] & Required<Pick<components['schemas']['MessageSearchRespVo'], 'items' | 'total'>>
 
 // Get tenant chat history config via KV API
 export async function getTenantChatHistoryConfig(): Promise<{ data: ChatHistoryConfig }> {

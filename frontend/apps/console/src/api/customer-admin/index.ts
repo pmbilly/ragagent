@@ -1,4 +1,5 @@
 import { del, get, put } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 /**
  * C 端客户管理面（租户管理员）。
@@ -6,45 +7,18 @@ import { del, get, put } from '@ragagent/chat-kit/utils/request.ts'
  * 只到账号维度：列表/详情/启停/配额/删除，**没有**记忆或会话内容读取——
  * 宿主能管客户账号，读不到客户私人记忆（后端有源码守卫钉着）。
  */
-export interface CustomerRow {
-  id: string
-  displayName: string
-  /** active / disabled */
-  status: string
-  /** 宿主用户标识，只回显尾部 4 位 */
-  identifierMasked: string
-  /** 配额 JSON 字符串（后端原样透传） */
-  quota: string
-  /** 记忆条数（只给计数，内容不可读） */
-  memoryCount: number
-  /** 会话数（按 customer_id 归属统计） */
-  sessionCount: number
-  /** 消息数（用户 + 助手，不含软删） */
-  messageCount: number
-  /** 最后一条消息时间；没有消息为 null */
-  lastActiveAt: string | null
-  createdAt: string
-  updatedAt: string
-}
+export type CustomerRow = components['schemas']['CustomerRow'] & Required<Pick<components['schemas']['CustomerRow'], 'createdAt' | 'displayName' | 'id' | 'identifierMasked' | 'lastActiveAt' | 'memoryCount' | 'messageCount' | 'quota' | 'sessionCount' | 'status' | 'updatedAt'>>
 
-export interface CustomerPage {
-  items: CustomerRow[]
-  total: number
-  page: number
-  size: number
-}
+export type CustomerPage = Omit<components['schemas']['CustomerPage'], 'items'> & { items: CustomerRow[] } & Required<Pick<components['schemas']['CustomerPage'], 'page' | 'size' | 'total'>>
 
-export interface CustomerQuery {
+/** 客户列表查询参数模型。 */
+export type CustomerQuery = {
   page?: number
   size?: number
   status?: string
 }
 
-export interface CustomerPatch {
-  displayName?: string
-  quota?: string
-  enabled?: boolean
-}
+export type CustomerPatch = components['schemas']['UpdateCustomerRequest']
 
 function queryString(query: CustomerQuery): string {
   const params = new URLSearchParams()

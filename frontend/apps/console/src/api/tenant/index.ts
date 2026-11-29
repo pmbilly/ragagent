@@ -1,55 +1,31 @@
 import { del, get, post, put } from '@ragagent/chat-kit/utils/request.ts'
 import { tText } from '@ragagent/shared-utils/activeI18n'
+import type { components } from '@ragagent/api-client'
 
 const t = (key: string) => tText(key)
 
 // 空间信息接口（**唯一真源**；auth 侧从这里 re-export，不要再另立一份）
-export interface TenantInfo {
-  /** 后端 TenantResponse 的 id 是 String ⇒ string */
-  id: string
-  name: string
-  description?: string
-  status?: string
-  business?: string
-  /** 仅客户端态使用（setTenant 快照）；后端 TenantResponse 无此键 */
+export type TenantInfo = Omit<components['schemas']['TenantResponse'], 'ownerId'> & {
   ownerId?: string
-  storageQuota?: number
-  storageUsed?: number
-  createdAt: string
-  updatedAt: string
-}
+} & Required<Pick<components['schemas']['TenantResponse'], 'createdAt' | 'id' | 'name' | 'updatedAt'>>
 
-export type APIPrincipalMode = 'tenant' | 'direct_header' | 'signed_token'
+export type APIPrincipalMode = NonNullable<components['schemas']['APIPrincipalConfigRespVo']['mode']> & ('tenant' | 'direct_header' | 'signed_token')
 
-export interface APIPrincipalConfig {
+export type APIPrincipalConfig = Omit<components['schemas']['APIPrincipalConfigRespVo'], 'mode'> & {
   mode: APIPrincipalMode
-  directHeaderName: string
-  signedTokenHeaderName: string
-  requireDirectHeader: boolean
-  // The server never returns the plaintext secret; only its presence.
-  hasHmacSecret: boolean
-}
+} & Required<Pick<components['schemas']['APIPrincipalConfigRespVo'], 'directHeaderName' | 'hasHmacSecret' | 'requireDirectHeader' | 'signedTokenHeaderName'>>
 
-export interface UpdateAPIPrincipalConfigPayload {
+export type UpdateAPIPrincipalConfigPayload = Omit<components['schemas']['APIPrincipalConfig'], 'mode'> & {
   mode: APIPrincipalMode
-  directHeaderName?: string
-  signedTokenHeaderName?: string
-  requireDirectHeader?: boolean
-  hmacSecret?: string
 }
 
-export interface CreateAPIPrincipalTestTokenPayload {
+/** 测试令牌请求（controller 手写绑定）。 */
+export type CreateAPIPrincipalTestTokenPayload = {
   externalUserId: string
   expiresInSeconds?: number
 }
 
-export interface APIPrincipalTestToken {
-  token: string
-  headerName: string
-  expiresInSeconds: number
-  expiresAtUnix: number
-  externalUserId: string
-}
+export type APIPrincipalTestToken = components['schemas']['APIPrincipalTestTokenRespVo'] & Required<Pick<components['schemas']['APIPrincipalTestTokenRespVo'], 'expiresAtUnix' | 'expiresInSeconds' | 'externalUserId' | 'headerName' | 'token'>>
 
 // Bounded per-key grants for non-full-access API keys.
 //  - 'retrieve': read/search knowledge-base data within scope
@@ -69,7 +45,7 @@ export interface APIPrincipalTestToken {
 //  - 'manage_members': manage tenant members and invitations
 //  - 'manage_spaces': manage organization/space collaboration
 //  - 'manage_tenant_settings': read/update tenant integration settings (API principal mode, headers, tenant KV)
-export type TenantAPIKeyCapability =
+export type TenantAPIKeyCapability = NonNullable<components['schemas']['TenantAPIKeyResponse']['capabilities']>[number] | (
   | 'retrieve'
   | 'chat'
   | 'read_agents'
@@ -95,42 +71,28 @@ export type TenantAPIKeyCapability =
   | 'system_runtime_read'
   | 'system_runtime_manage'
   | 'system_audit_read'
+)
 
-export interface TenantAPIKey {
-  id: string
-  scopeType?: 'tenant' | 'platform'
-  name: string
-  apiKey: string
-  fullAccess: boolean
+export type TenantAPIKey = Omit<components['schemas']['TenantAPIKeyResponse'], 'knowledgeBaseIds' | 'capabilities'> & {
   knowledgeBaseIds: string[] | null
   capabilities?: TenantAPIKeyCapability[]
-  lastUsedAt?: string
-  expiresAt?: string
-  createdAt: string
-}
+} & Required<Pick<components['schemas']['TenantAPIKeyResponse'], 'apiKey' | 'createdAt' | 'fullAccess' | 'id' | 'name'>>
 
-export interface CreatedTenantAPIKey extends TenantAPIKey {
-  token?: string
-}
-
-export interface CreateTenantAPIKeyPayload {
-  name: string
-  fullAccess?: boolean
-  knowledgeBaseIds?: string[]
+export type CreatedTenantAPIKey = Omit<components['schemas']['TenantAPIKeyCreateResponse'], 'capabilities'> & {
   capabilities?: TenantAPIKeyCapability[]
-  expiresAtUnix?: number
-}
+} & { token?: string }
 
-export interface UpdateTenantAPIKeyPayload {
-  name: string
-  fullAccess: boolean
-  knowledgeBaseIds: string[]
+export type CreateTenantAPIKeyPayload = Omit<components['schemas']['TenantAPIKeyRequest'], 'capabilities'> & {
+  capabilities?: TenantAPIKeyCapability[]
+} & Required<Pick<components['schemas']['TenantAPIKeyRequest'], 'name'>>
+
+export type UpdateTenantAPIKeyPayload = Omit<components['schemas']['TenantAPIKeyRequest'], 'capabilities'> & {
   capabilities: TenantAPIKeyCapability[]
-  expiresAtUnix?: number
-}
+} & Required<Pick<components['schemas']['TenantAPIKeyRequest'], 'fullAccess' | 'knowledgeBaseIds' | 'name'>>
 
 // 搜索空间参数
-export interface SearchTenantsParams {
+/** 搜索空间查询参数模型。 */
+export type SearchTenantsParams = {
   keyword?: string
   tenantId?: number
   page?: number
@@ -138,13 +100,10 @@ export interface SearchTenantsParams {
 }
 
 // 搜索空间响应
-export interface SearchTenantsResponse {
+export type SearchTenantsResponse = Omit<components['schemas']['TenantSearchResponse'], 'items' | 'message'> & {
   items: TenantInfo[]
-  total: number
-  page: number
-  pageSize: number
   message?: string
-}
+} & Required<Pick<components['schemas']['TenantSearchResponse'], 'page' | 'pageSize' | 'total'>>
 
 /**
  * 获取所有空间列表（需要跨空间访问权限）

@@ -1,23 +1,15 @@
 import { get, post } from '../utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
-export interface MessageSuggestionItem {
-  id: string
-  text: string
+export type MessageSuggestionItem = Omit<components['schemas']['SuggestionItem'], 'category' | 'source'> & {
   category?: 'clarify' | 'deepen' | 'action'
   source: 'model' | 'faq' | 'document' | 'wiki' | string
-  knowledgeBaseIds?: string[]
-}
+} & Required<Pick<components['schemas']['SuggestionItem'], 'id' | 'text'>>
 
-export interface MessageSuggestionSet {
-  id: string
-  sessionId: string
-  assistantMessageId: string
+export type MessageSuggestionSet = Omit<components['schemas']['MessageSuggestionRespVo'], 'status' | 'questions'> & {
   status: 'generating' | 'ready' | 'suppressed' | 'failed'
-  allowRegenerate: boolean
-  suppressionReason?: string
   questions: MessageSuggestionItem[]
-  generatedAt?: string
-}
+} & Required<Pick<components['schemas']['MessageSuggestionRespVo'], 'allowRegenerate' | 'assistantMessageId' | 'id' | 'sessionId'>>
 
 /** 裸资源：响应体即建议集（§2.1，无 {data,success} 信封）。 */
 export function ensureMessageSuggestions(sessionId: string, messageId: string, regenerate = false) {

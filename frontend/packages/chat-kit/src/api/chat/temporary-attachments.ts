@@ -1,25 +1,13 @@
 import { del, get, getDown, postUpload } from '../../utils/request.ts';
+import type { components } from '@ragagent/api-client'
 
-export type TemporaryAttachmentStatus = 'uploaded' | 'processing' | 'ready' | 'failed';
+export type TemporaryAttachmentStatus = NonNullable<components['schemas']['TemporaryDocumentRespVo']['status']> & ('uploaded' | 'processing' | 'ready' | 'failed');
 
 /** 键名＝服务端字段名（§14.9l S3 后为 camelCase）。 */
-export interface TemporaryAttachment {
-  id: string;
-  sessionId: string;
-  fileName: string;
-  fileType: string;
-  fileSize: number;
-  mimeType?: string;
-  status: TemporaryAttachmentStatus;
-  tokenCount: number;
-  chunkCount: number;
-  imageRefs?: Array<{ originalRef?: string; url: string; mimeType?: string }>;
-  errorMessage?: string;
-  expiresAt: string;
-  startedAt?: string | null;
-  readyAt?: string | null;
-  updatedAt?: string;
-}
+export type TemporaryAttachment = Omit<components['schemas']['TemporaryDocumentRespVo'], 'status' | 'imageRefs'> & {
+  status: TemporaryAttachmentStatus
+  imageRefs?: Array<{ originalRef?: string; url: string; mimeType?: string }>
+} & Required<Pick<components['schemas']['TemporaryDocumentRespVo'], 'chunkCount' | 'expiresAt' | 'fileName' | 'fileSize' | 'fileType' | 'id' | 'sessionId' | 'tokenCount'>>
 
 export function uploadTemporaryAttachment(
   sessionId: string,

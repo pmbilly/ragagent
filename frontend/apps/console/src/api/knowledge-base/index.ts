@@ -1,10 +1,12 @@
 import { get, post, put, del, postUpload, getDown } from "@ragagent/chat-kit/utils/request.ts";
 import type { KnowledgeProcessOverrides } from '@/types/knowledgeProcess.ts';
 import type { AuditLog, AuditOutcome, ListAuditLogResponse } from '@/api/tenant/audit-log.ts';
+import type { components } from '@ragagent/api-client'
 
 export type KnowledgeBaseActivity = AuditLog;
 
-export interface ListKnowledgeBaseActivityParams {
+/** 活动列表查询参数模型。 */
+export type ListKnowledgeBaseActivityParams = {
   afterId?: number;
   limit?: number;
   action?: string;
@@ -68,12 +70,9 @@ export function listKnowledgeBases(params?: {
 export type VectorStoreSource = 'env' | 'user' | 'shared' | 'unavailable';
 export type VectorStoreStatus = 'available' | 'unavailable';
 
-export interface KnowledgeBaseStoreView {
-  id?: string | null;
-  name?: string;
-  engineType?: string;
-  source?: VectorStoreSource;
-  status?: VectorStoreStatus;
+export type KnowledgeBaseStoreView = Omit<components['schemas']['VectorStoreView'], 'source' | 'status'> & {
+  source?: VectorStoreSource
+  status?: VectorStoreStatus
 }
 
 export function createKnowledgeBase(data: {
@@ -291,7 +290,8 @@ export function listKnowledgeFiles(
 }
 
 /** One node of the knowledge base folder tree. */
-export interface KnowledgeFolderNode {
+/** 文件夹树节点（动态 JSON 载荷，服务端 schema 为空对象）。 */
+export type KnowledgeFolderNode = {
   /** Canonical folder path, e.g. "docs/spec". */
   path: string;
   /** Last segment of the path, used as the row label. */
@@ -303,7 +303,8 @@ export interface KnowledgeFolderNode {
   children?: KnowledgeFolderNode[];
 }
 
-export interface KnowledgeFolderTree {
+/** 文件夹树根（动态 JSON 载荷）。 */
+export type KnowledgeFolderTree = {
   /** Documents that are not part of any uploaded folder. */
   rootDocumentCount: number;
   /** Documents in the whole knowledge base. */
@@ -404,11 +405,7 @@ export function getKnowledgeDetailsCon(id: string, page: number) {
   return get(`/api/admin/v1/chunks/${id}?page=${page}&pageSize=${KNOWLEDGE_CHUNK_PAGE_SIZE}`);
 }
 
-export interface ChunkEditPayload {
-  content?: string;
-  enabled?: boolean;
-  expectedRevision?: number;
-}
+export type ChunkEditPayload = components['schemas']['UpdateChunkRequest']
 
 export function updateDocumentChunk(knowledgeId: string, chunkId: string, data: ChunkEditPayload) {
   return put(`/api/admin/v1/chunks/${knowledgeId}/${chunkId}`, data);
@@ -536,17 +533,9 @@ export function updateFAQEntry(kbId: string, entryId: number, data: any) {
 // Supports two modes:
 // 1. By entry ID: use byId field
 // 2. By Tag: use byTag field to apply the same update to all entries under a tag
-export interface FAQEntryFieldsUpdate {
-  enabled?: boolean
-  recommended?: boolean
-  tagId?: number | null
-}
+export type FAQEntryFieldsUpdate = components['schemas']['FaqEntryFieldsUpdate']
 
-export interface FAQEntryFieldsBatchRequest {
-  byId?: Record<number, FAQEntryFieldsUpdate>
-  byTag?: Record<number, FAQEntryFieldsUpdate>
-  excludeIds?: number[]
-}
+export type FAQEntryFieldsBatchRequest = components['schemas']['FaqEntryFieldsBatchUpdate']
 
 export function updateFAQEntryFieldsBatch(kbId: string, data: FAQEntryFieldsBatchRequest) {
   return put(`/api/admin/v1/knowledge-bases/${kbId}/faq/entries/fields`, data);

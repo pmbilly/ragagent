@@ -1,4 +1,6 @@
 import { get, post, put, del } from '@ragagent/chat-kit/utils/request.ts'
+import type { LegacyAck, LegacySuccess } from '../legacy.ts'
+import type { components } from '@ragagent/api-client'
 
 // TenantRole mirrors common/tenant/TenantRole's four-role enum.
 // Keep the string values aligned with the Java constants.
@@ -8,29 +10,15 @@ export type TenantMemberStatus = 'active' | 'invited' | 'suspended'
 
 // TenantMember is the API projection of a (user, tenant) membership row,
 // already joined with the user's email/username/avatar by the backend.
-export interface TenantMember {
-  userId: string
-  email: string
-  username: string
-  avatar?: string
+export type TenantMember = Omit<components['schemas']['TenantMemberRespVo'], 'role' | 'status'> & {
   role: TenantRole
   status: TenantMemberStatus
-  invitedBy?: string | null
-  joinedAt: string
-}
+} & Required<Pick<components['schemas']['TenantMemberRespVo'], 'email' | 'joinedAt' | 'userId' | 'username'>>
 
-export interface ListMembersResponse {
-  success: boolean
-  data?: {
-    members: TenantMember[]
-    total: number
-    page?: number
-    pageSize?: number
-  }
-  message?: string
-}
+export type ListMembersResponse = LegacySuccess<Omit<components['schemas']['MemberListVo'], 'members'> & { members: TenantMember[] }>
 
-export interface ListMembersParams {
+/** 成员列表查询参数模型（controller 手工解析）。 */
+export type ListMembersParams = {
   page?: number
   pageSize?: number
   /** 按邮箱/用户名筛选（服务端模糊匹配） */
@@ -48,21 +36,15 @@ function buildMembersQuery(params: ListMembersParams | undefined): string {
   return qs ? `?${qs}` : ''
 }
 
-export interface AddMemberRequest {
+/** 加成员请求（controller 手写绑定，OpenAPI 未声明独立 schema）。 */
+export type AddMemberRequest = {
   email: string
   role: TenantRole
 }
 
-export interface AddMemberResponse {
-  success: boolean
-  data?: TenantMember
-  message?: string
-}
+export type AddMemberResponse = LegacySuccess<TenantMember>
 
-export interface SimpleResponse {
-  success: boolean
-  message?: string
-}
+export type SimpleResponse = LegacyAck
 
 /**
  * 分页列出空间成员。

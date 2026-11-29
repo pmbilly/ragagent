@@ -1,4 +1,5 @@
 import { get, put, post, del, activeTenantId } from '@ragagent/chat-kit/utils/request.ts'
+import type { components } from '@ragagent/api-client'
 
 // Kinds mirror internal/types/memory.go. profile and preference make up the
 // block injected on every turn; fact and task are pulled in only when the
@@ -10,48 +11,20 @@ export type MemoryOrigin = 'explicit' | 'extracted' | 'manual'
 // Wire format follows docs/knowledge-api-contract-v1.md: JSON field names are
 // the Java field names (camelCase), success responses carry no {data, success}
 // envelope, list endpoints answer {items, page, pageSize, total}.
-export interface MemoryItem {
-  id: string
-  tenantId: number
-  subjectId: string
+export type MemoryItem = Omit<components['schemas']['MemoryItemRespVo'], 'kind' | 'origin' | 'status'> & {
   kind: MemoryKind
-  content: string
-  topic: string
-  normalizedKey: string
-  importance: number
   origin: MemoryOrigin
   status: MemoryStatus
-  sourceSessionId: string
-  sourceMessageId: string
-  validFrom: string
-  invalidAt: string | null
-  expiresAt: string | null
-  replacesId: string
-  supersededBy: string
-  lastUsedAt: string | null
-  useCount: number
-  createdAt: string
-  updatedAt: string
-}
+} & Required<Pick<components['schemas']['MemoryItemRespVo'], 'content' | 'createdAt' | 'expiresAt' | 'id' | 'importance' | 'invalidAt' | 'lastUsedAt' | 'normalizedKey' | 'replacesId' | 'sourceMessageId' | 'sourceSessionId' | 'subjectId' | 'supersededBy' | 'tenantId' | 'topic' | 'updatedAt' | 'useCount' | 'validFrom'>>
 
 // MemorySettings is already merged server-side, so the UI never has to combine
 // a workspace switch with a personal one itself.
-export interface MemorySettings {
-  workspaceEnabled: boolean
-  userEnabled: boolean
-  effective: boolean
-  writeMode: string
-  itemCount: number
-  maxItems: number
-}
+export type MemorySettings = components['schemas']['MemorySettings'] & Required<Pick<components['schemas']['MemorySettings'], 'effective' | 'itemCount' | 'maxItems' | 'userEnabled' | 'workspaceEnabled' | 'writeMode'>>
 
 /** Paginated list shape shared by items / topics / documents (§2.1). */
-export interface MemoryList<T> {
+export type MemoryList<T> = Omit<components['schemas']['MemoryListRespVoMemoryItemRespVo'], 'items'> & {
   items: T[]
-  page: number
-  pageSize: number
-  total: number
-}
+} & Required<Pick<components['schemas']['MemoryListRespVoMemoryItemRespVo'], 'page' | 'pageSize' | 'total'>>
 
 export interface MemoryConfig {
   enabled: boolean
@@ -128,12 +101,9 @@ export function clearMemoryItems() {
   return del<void>('/api/admin/v1/memory/items')
 }
 
-export interface MemoryExport {
-  /** `null` (not `[]`) when the export found nothing — a server-side quirk kept on purpose. */
+export type MemoryExport = Omit<components['schemas']['MemoryExportRespVo'], 'items'> & {
   items: MemoryItem[] | null
-  total: number
-  truncated: boolean
-}
+} & Required<Pick<components['schemas']['MemoryExportRespVo'], 'total' | 'truncated'>>
 
 export function exportMemoryItems() {
   return get<MemoryExport>('/api/admin/v1/memory/export')
@@ -147,28 +117,16 @@ export type MemoryConsolidationSkip =
   | 'model_declined'
   | 'too_soon'
 
-export interface MemoryConsolidationResult {
-  merged: number
-  demoted: number
-  expired: number
-  reviewed: number
-  candidates: number
+export type MemoryConsolidationResult = Omit<components['schemas']['MemoryConsolidationRespVo'], 'skipped'> & {
   skipped: MemoryConsolidationSkip | null
-}
+} & Required<Pick<components['schemas']['MemoryConsolidationRespVo'], 'candidates' | 'demoted' | 'expired' | 'merged' | 'reviewed'>>
 
 /** Merge near-duplicates now, without waiting for the daily distillation pass. */
 export function consolidateMemory() {
   return post<MemoryConsolidationResult>('/api/admin/v1/memory/consolidate', {})
 }
 
-export interface MemoryTopic {
-  id: string
-  topic: string
-  aliases: string[]
-  hits: number
-  threshold: number
-  lastSeenAt: string
-}
+export type MemoryTopic = components['schemas']['MemoryTopicRespVo'] & Required<Pick<components['schemas']['MemoryTopicRespVo'], 'aliases' | 'hits' | 'id' | 'lastSeenAt' | 'threshold' | 'topic'>>
 
 export function listMemoryTopics(params: { limit?: number; offset?: number } = {}) {
   const query = new URLSearchParams()
@@ -188,14 +146,7 @@ export function deleteMemoryTopic(id: string) {
   return del<void>(`/api/admin/v1/memory/topics/${encodeURIComponent(id)}`)
 }
 
-export interface MemoryDoc {
-  id: string
-  knowledgeId: string
-  knowledgeBaseId: string
-  title: string
-  hits: number
-  lastUsedAt: string
-}
+export type MemoryDoc = components['schemas']['MemoryDocRespVo'] & Required<Pick<components['schemas']['MemoryDocRespVo'], 'hits' | 'id' | 'knowledgeBaseId' | 'knowledgeId' | 'lastUsedAt' | 'title'>>
 
 export function listMemoryDocuments(params: { limit?: number; offset?: number } = {}) {
   const query = new URLSearchParams()
