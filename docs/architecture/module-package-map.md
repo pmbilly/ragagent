@@ -12,7 +12,7 @@
 | `:framework` | `framework` | 23 | 207 | 1 |
 | `:model-runtime` | `modelruntime` | 25 | 232 | 0 |
 | `:retrieval-engine` | `retrieval` | 17 | 143 | 0 |
-| `:agent-engine` | `agentengine` | 10 | 131 | 0 |
+| `:agent-engine` | `agentengine` | 10 | 135 | 0 |
 | `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 312 | 2182 | 66 |
 
 ## 18 个业务域（domains）

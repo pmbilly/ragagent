@@ -63,8 +63,8 @@ final class ContextBudget {
         Map<Integer, Integer> baseCosts = new HashMap<>();
         int remaining = budget;
         for (int idx : toolIndexes) {
-            ChatMessage copy = ObservePhase.shallowCopy(out.get(idx));
-            copy.setContent(ObservePhase.compactedToolResultMarker(messages.get(idx).getContent()));
+            ChatMessage copy = ToolResultTrimmer.shallowCopy(out.get(idx));
+            copy.setContent(ToolResultTrimmer.compactedToolResultMarker(messages.get(idx).getContent()));
             out.set(idx, copy);
             int cost = estimator.estimateMessage(out.get(idx));
             baseCosts.put(idx, cost);
@@ -84,7 +84,7 @@ final class ContextBudget {
                 remaining -= extra;
                 continue;
             }
-            out.set(idx, ObservePhase.compactToolMessage(messages.get(idx),
+            out.set(idx, ToolResultTrimmer.compactToolMessage(messages.get(idx),
                     baseCosts.get(idx) + remaining, estimator));
             remaining = 0;
         }

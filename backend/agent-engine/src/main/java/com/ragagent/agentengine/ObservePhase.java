@@ -7,7 +7,6 @@ import com.ragagent.agentengine.api.AgentToolCall;
 import com.ragagent.agentengine.api.ContextCompactedData;
 import com.ragagent.agentengine.api.ThinkBlocks;
 import com.ragagent.agentengine.budget.ContextDiagnostics;
-import com.ragagent.agentengine.budget.TokenEstimator;
 import com.ragagent.agentengine.compaction.CompactionOverflow;
 import com.ragagent.agentengine.compaction.CompactionReason;
 import com.ragagent.agentengine.compaction.CompactionResult;
@@ -23,7 +22,6 @@ import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.FunctionCall;
 import com.ragagent.modelruntime.api.ToolCall;
-import com.ragagent.modelruntime.api.ToolDefinitions;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -50,11 +48,6 @@ final class ObservePhase {
     ObservePhase(AgentEngine engine) {
         this.engine = engine;
     }
-
-    private static final int MIN_TOOL_RESULT_TOKENS = 8 * 1024;
-    private static final int MAX_TOOL_RESULT_TOKENS = 32 * 1024;
-    private static final int TOOL_RESULT_TOKEN_FRACTION = 5; // 20%
-    private static final int MIN_FREED_FRACTION = 20; // 5%
 
     /**
      * 上下文过阈值时把老对话摘要掉。
@@ -117,7 +110,7 @@ final class ObservePhase {
             return new CompactionOutcome(messages, false);
         }
         // "腾出了"太弱：240/26700 也算进展，循环会每轮白付一次摘要而上下文原地不动。
-        if (result.freed() < result.getTokensBefore() / MIN_FREED_FRACTION) {
+        if (result.freed() < result.getTokensBefore() / ToolResultTrimmer.MIN_FREED_FRACTION) {
             log.warn("[Agent][Round-{}] Compaction freed too little ({} → {} tokens); not attempting again at this size",
                     round, result.getTokensBefore(), result.getTokensAfter());
             engine.compactionExhaustedAt = messages.size();
@@ -175,93 +168,46 @@ final class ObservePhase {
         return engine.compactor == null ? CompactionSettings.ofDefaults() : engine.compactor.settings();
     }
 
-    /** 用预览替换工具输出直到装进窗口的一部分（最后的兜底）。 */
+    /** 薄委托：窗口兜底裁剪见 {@link ToolResultTrimmer#trim}。 */
     private AgentEngine.WindowOutcome trimToolResults(List<ChatMessage> messages, int round,
             CompactionSettings settings) {
-        ContextBudget.TrimOutcome trimmed = ContextBudget.trimToolResultsToBudget(messages, engine.tokenEstimator,
-                toolResultBudget(settings.maxContextTokens()));
-        if (!trimmed.ok()) {
-            return new AgentEngine.WindowOutcome(messages, false);
-        }
-        log.info("[Agent][Round-{}] Trimmed tool results to the token budget", round);
-        return new AgentEngine.WindowOutcome(trimmed.messages(), true);
+        return ToolResultTrimmer.trim(messages, round, settings, engine.tokenEstimator);
     }
 
-    static int toolResultBudget(int maxContextTokens) {
-        if (maxContextTokens <= 0) {
-            return MAX_TOOL_RESULT_TOKENS;
+    /** 工具参数 JSON：键按字节序归一 + 标准 Jackson 输出。 */
+    private static String argsJson(Map<String, Object> args) {
+        if (args == null) {
+            return "null";
         }
-        int budget = maxContextTokens / TOOL_RESULT_TOKEN_FRACTION;
-        if (budget < MIN_TOOL_RESULT_TOKENS) {
-            return MIN_TOOL_RESULT_TOKENS;
-        }
-        if (budget > MAX_TOOL_RESULT_TOKENS) {
-            return MAX_TOOL_RESULT_TOKENS;
-        }
-        return budget;
+        return ToolJson.write(JSON.valueToTree(ActPhase.deepSortedMap(args)));
     }
 
-    /** trimToolResultsToBudget 的 (messages, ok)。 */
-
-    static ChatMessage shallowCopy(ChatMessage m) {
-        ChatMessage c = new ChatMessage(m.getRole(), m.getContent());
-        c.setMultiContent(m.getMultiContent());
-        c.setName(m.getName());
-        c.setToolCallId(m.getToolCallId());
-        c.setToolCalls(m.getToolCalls());
-        c.setImages(m.getImages());
-        c.setReasoningContent(m.getReasoningContent());
-        c.setKind(m.getKind());
-        return c;
+    /** 工具图片随结果消息走（工具结果图片的 VLM 描述内联在图片富化回调里）。 */
+    List<ChatMessage> appendToolImages(List<ChatMessage> messages, AgentStep step) {
+        return ToolImages.appendToolImages(messages, step,
+                engine.config != null && engine.config.isChatModelSupportsVision(),
+                images -> {
+                    if (engine.imageDescriber == null) {
+                        return null;
+                    }
+                    List<String> raw = new ArrayList<>();
+                    for (String uri : images) {
+                        byte[] bytes;
+                        try {
+                            bytes = ActPhase.decodeDataURIBytes(uri);
+                        } catch (Exception e) {
+                            log.warn("[Agent] Failed to decode tool result image", e);
+                            continue;
+                        }
+                        try {
+                            raw.add(engine.imageDescriber.describe(bytes, ActPhase.TOOL_IMAGE_ANALYSIS_PROMPT));
+                        } catch (Exception e) {
+                            log.warn("[Agent] VLM analysis failed for tool result image", e);
+                        }
+                    }
+                    return raw;
+                });
     }
-
-    static String compactedToolResultMarker(String content) {
-        return "[Tool result compacted: original_bytes=" + content.length()
-                + ". Re-run the tool with narrower filters or a smaller range if more detail is needed.]";
-    }
-
-    /** 单条工具消息压到 maxTokens 内（keep 值二分）。 */
-    static ChatMessage compactToolMessage(ChatMessage msg, int maxTokens,
-            TokenEstimator estimator) {
-        String content = msg.getContent();
-        int runeCount = content.codePointCount(0, content.length());
-        ChatMessage base = shallowCopy(msg);
-        base.setContent(compactedToolResultMarker(content));
-        if (ToolDefinitions.TOOL_DISCOVER_MCP_TOOLS.equals(msg.getName())) {
-            // 目录游标与参数 schema 是结构化协议数据；头尾预览会静默删掉必填字段或约束。
-            base.setContent("[MCP directory result omitted to fit the context budget. Use smaller list pages. If "
-                    + "a single describe result cannot fit, report that limitation; do not invoke a tool "
-                    + "using a partial schema.]");
-            return base;
-        }
-        if (runeCount == 0 || estimator.estimateMessage(base) >= maxTokens) {
-            return base;
-        }
-
-        ChatMessage best = base;
-        int low = 1;
-        int high = runeCount;
-        while (low <= high) {
-            int keep = low + (high - low) / 2;
-            int head = keep / 4;
-            int tail = keep - head;
-            int headEnd = content.offsetByCodePoints(0, head);
-            int tailStart = content.offsetByCodePoints(content.length(), -tail);
-            ChatMessage candidate = shallowCopy(base);
-            candidate.setContent(base.getContent() + "\n\n" + content.substring(0, headEnd)
-                    + "\n...[tool result preview omitted]...\n" + content.substring(tailStart));
-            if (estimator.estimateMessage(candidate) <= maxTokens) {
-                best = candidate;
-                low = keep + 1;
-            } else {
-                high = keep - 1;
-            }
-        }
-        return best;
-    }
-
-    /** 响应分析的裁决。 */
-
     /** 一步响应的分析结论（终态判定 + 步骤与答案事件的落点）。 */
     static final class ResponseVerdict {
         boolean isDone;
@@ -382,40 +328,5 @@ final class ObservePhase {
             }
         }
         return messages;
-    }
-
-    /** 工具参数 JSON：键按字节序归一 + 标准 Jackson 输出。 */
-    private static String argsJson(Map<String, Object> args) {
-        if (args == null) {
-            return "null";
-        }
-        return ToolJson.write(JSON.valueToTree(ActPhase.deepSortedMap(args)));
-    }
-
-    /** 工具图片随结果消息走（工具结果图片的 VLM 描述内联在图片富化回调里）。 */
-    List<ChatMessage> appendToolImages(List<ChatMessage> messages, AgentStep step) {
-        return ToolImages.appendToolImages(messages, step,
-                engine.config != null && engine.config.isChatModelSupportsVision(),
-                images -> {
-                    if (engine.imageDescriber == null) {
-                        return null;
-                    }
-                    List<String> raw = new ArrayList<>();
-                    for (String uri : images) {
-                        byte[] bytes;
-                        try {
-                            bytes = ActPhase.decodeDataURIBytes(uri);
-                        } catch (Exception e) {
-                            log.warn("[Agent] Failed to decode tool result image", e);
-                            continue;
-                        }
-                        try {
-                            raw.add(engine.imageDescriber.describe(bytes, ActPhase.TOOL_IMAGE_ANALYSIS_PROMPT));
-                        } catch (Exception e) {
-                            log.warn("[Agent] VLM analysis failed for tool result image", e);
-                        }
-                    }
-                    return raw;
-                });
     }
 }
