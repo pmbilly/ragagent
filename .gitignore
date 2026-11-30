@@ -58,6 +58,10 @@ __pycache__/
 # IDE 本地 AI 数据（.workbuddy-ai）
 .workbuddy-ai/
 
+# 本地工具与临时目录
+.superpowers/
+.tmp/
+
 # 本地工具输出（outputs）
 /outputs/
 
