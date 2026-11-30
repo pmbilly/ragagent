@@ -696,7 +696,6 @@ const {
             // actually operate on.
             const resumeId = persistedAssistantId(lastMessage);
             currentAssistantMessageId.value = resumeId;
-            console.log('[Continue Stream] Set assistant message ID:', resumeId);
             // Only IM-originated replies (channel === 'im') get the quiet poll-to-recover
             // path: their answer is generated on the IM side and never streams through
             // this server, so continue-stream always 404s even though the reply *is*
@@ -826,7 +825,6 @@ const getmsgList = (data, isScrollType = false, scrollHeight) => {
 // 发送消息
 // 处理停止生成事件 - 立即清除 loading 状态
 const handleStopGeneration = () => {
-    console.log('[Stop Generation] Immediately clearing loading state');
     stopStream();
     loading.value = false;
     isReplying.value = false;
@@ -1377,10 +1375,6 @@ onChunk((data) => {
     if (data.responseType === 'sessionTitle') {
         const title = data.content || data.data?.title;
         if (title && data.data?.sessionId) {
-            console.log('[Session Title Update]', {
-                sessionId: data.data.sessionId,
-                title: title,
-            });
             usemenuStore.updatasessionTitle(data.data.sessionId, title);
             usemenuStore.changeIsFirstSession(false);
             notifySessionMutation({

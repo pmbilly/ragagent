@@ -110,7 +110,7 @@ export function useStream(options: { onClosed?: (reason: StreamCloseReason) => v
         params.method == "POST"
           ? `${apiUrl}${params.url}/${params.sessionId}`
           : `${apiUrl}${params.url}/${params.sessionId}?messageId=${params.query}`;
-      console.log(`[TTFB] request:start requestId=${requestID} url=${url} sent_at=${Date.now()}`);
+      console.debug(`[TTFB] request:start requestId=${requestID} url=${url} sent_at=${Date.now()}`);
       
       // Prepare POST body with required fields for agent-chat
       // knowledgeBaseIds array and agentEnabled can update Session's SessionAgentConfig
@@ -205,7 +205,7 @@ export function useStream(options: { onClosed?: (reason: StreamCloseReason) => v
           // 401 is recoverable (refresh + replay); everything else is not.
           if (res.status === 401) throw new StreamAuthError(res.status);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          console.log(`[TTFB] response:headers requestId=${requestID} elapsed_ms=${(performance.now() - sentAt).toFixed(1)}`);
+          console.debug(`[TTFB] response:headers requestId=${requestID} elapsed_ms=${(performance.now() - sentAt).toFixed(1)}`);
           isLoading.value = false;
           armIdle();
         },
@@ -219,7 +219,7 @@ export function useStream(options: { onClosed?: (reason: StreamCloseReason) => v
           // calls, etc.) don't count as the "first token" arrival.
           if (!firstAnswerLogged && (parsed?.responseType === 'answer' || parsed?.type === 'answer')) {
             firstAnswerLogged = true;
-            console.log(`[TTFB] response:first_answer requestId=${requestID} elapsed_ms=${(performance.now() - sentAt).toFixed(1)}`);
+            console.debug(`[TTFB] response:first_answer requestId=${requestID} elapsed_ms=${(performance.now() - sentAt).toFixed(1)}`);
           }
           buffer.push(parsed); // 数据存入缓冲
           // 执行自定义处理

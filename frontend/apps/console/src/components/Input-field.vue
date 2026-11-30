@@ -969,14 +969,6 @@ const updateModelDropdownPosition = () => {
   // the browser will render them under the root `zoom` (see utils/zoom.ts).
   const zoom = getRootZoom();
   const rect = rectToCssPx(anchor.getBoundingClientRect(), zoom);
-  console.log('[Model Dropdown] Button rect:', {
-    top: rect.top,
-    bottom: rect.bottom,
-    left: rect.left,
-    right: rect.right,
-    width: rect.width,
-    height: rect.height
-  });
 
   const dropdownWidth = 280;
   const offsetY = 8;
@@ -999,12 +991,6 @@ const updateModelDropdownPosition = () => {
   const spaceBelow = vh - rect.bottom; // 下方剩余空间
   const spaceAbove = rect.top; // 上方剩余空间
 
-  console.log('[Model Dropdown] Space check:', {
-    spaceBelow,
-    spaceAbove,
-    windowHeight: vh
-  });
-
   let actualHeight: number;
   let shouldOpenBelow: boolean;
 
@@ -1013,7 +999,6 @@ const updateModelDropdownPosition = () => {
     // 下方有足够空间，向下弹出
     actualHeight = Math.min(preferredDropdownHeight, spaceBelow - offsetY - 16);
     shouldOpenBelow = true;
-    console.log('[Model Dropdown] Position: below button', { actualHeight });
   } else {
     // 向上弹出，优先使用 preferredHeight，必要时才扩展到 maxHeight
     const availableHeight = spaceAbove - offsetY - topMargin;
@@ -1025,14 +1010,12 @@ const updateModelDropdownPosition = () => {
       actualHeight = Math.max(minDropdownHeight, availableHeight);
     }
     shouldOpenBelow = false;
-    console.log('[Model Dropdown] Position: above button', { actualHeight });
   }
 
   // 根据弹出方向使用不同的定位方式
   if (shouldOpenBelow) {
     // 向下弹出：使用 top 定位，左对齐
     const top = Math.floor(rect.bottom + offsetY);
-    console.log('[Model Dropdown] Opening below, top:', top);
     modelDropdownStyle.value = {
       position: 'fixed !important',
       width: `${dropdownWidth}px`,
@@ -1046,7 +1029,6 @@ const updateModelDropdownPosition = () => {
   } else {
     // 向上弹出：使用 bottom 定位，左对齐
     const bottom = vh - rect.top + offsetY;
-    console.log('[Model Dropdown] Opening above, bottom:', bottom);
     modelDropdownStyle.value = {
       position: 'fixed !important',
       width: `${dropdownWidth}px`,
@@ -1058,15 +1040,11 @@ const updateModelDropdownPosition = () => {
       padding: '0 !important'
     };
   }
-
-  console.log('[Model Dropdown] Applied style:', modelDropdownStyle.value);
 };
 
 // Mention Logic
 let lastMentionQuery = '';
 const loadMentionItems = async (q: string, resetIndex = true, append = false) => {
-  console.log('[Mention] loadMentionItems called with query:', q, 'append:', append);
-
   if (!append) {
     mentionOffset.value = 0;
   }
@@ -1201,7 +1179,6 @@ const loadMentionItems = async (q: string, resetIndex = true, append = false) =>
         fileTypesParam,
         searchOptions
       );
-      console.log('[Mention] searchKnowledge response:', res);
       if (res.items && Array.isArray(res.items)) {
         let files = res.items;
         const rawTotal = typeof res.total === 'number' ? res.total : undefined;
@@ -1255,7 +1232,6 @@ const loadMentionItems = async (q: string, resetIndex = true, append = false) =>
   } else {
     mentionItems.value = [...kbItems, ...tagItems, ...mcpItems, ...skillItems, ...fileItems];
   }
-  console.log('[Mention] Total items:', mentionItems.value.length, { kbItems: kbItems.length, fileItems: fileItems.length, tagItems: tagItems.length, mcpItems: mcpItems.length, skillItems: skillItems.length });
 
   // Only reset index if query changed or explicitly requested
   if (resetIndex || q !== lastMentionQuery) {
@@ -1307,8 +1283,6 @@ const onInput = (val: string | InputEvent) => {
   const cursor = textarea.selectionStart;
   const textBeforeCursor = inputVal.slice(0, cursor);
 
-  console.log('[Mention] onInput called', { inputVal, cursor, textBeforeCursor, showMention: showMention.value });
-
   if (showMention.value) {
     // 如果不是按钮触发的，检查 @ 符号
     if (!isMentionTriggeredByButton.value) {
@@ -1346,7 +1320,6 @@ const onInput = (val: string | InputEvent) => {
         return;
       }
 
-      console.log('[Mention] @ detected, opening menu');
       isMentionTriggeredByButton.value = false;
       mentionStartPos.value = cursor - 1;
       showMention.value = true;
@@ -1871,12 +1844,6 @@ const updateAgentModeDropdownPosition = () => {
   const spaceBelow = vh - rect.bottom;
   const spaceAbove = rect.top;
 
-  console.log('[Agent Dropdown] Space check:', {
-    spaceBelow,
-    spaceAbove,
-    windowHeight: vh
-  });
-
   let actualHeight: number;
 
   // 优先考虑下方空间
@@ -1895,7 +1862,6 @@ const updateAgentModeDropdownPosition = () => {
       margin: '0 !important',
       padding: '0 !important',
     };
-    console.log('[Agent Dropdown] Position: below button', { actualHeight });
   } else {
     // 向上弹出，使用 bottom 定位确保紧贴按钮
     const availableHeight = spaceAbove - offsetY - topMargin;
@@ -1917,7 +1883,6 @@ const updateAgentModeDropdownPosition = () => {
       margin: '0 !important',
       padding: '0 !important',
     };
-    console.log('[Agent Dropdown] Position: above button', { actualHeight, bottom });
   }
 };
 
@@ -2316,8 +2281,6 @@ const handleStop = async () => {
     MessagePlugin.warning(t('input.messages.messageMissing'));
     return;
   }
-
-  console.log('[Stop] Stopping generation for message:', props.assistantMessageId);
 
   emit('stop-generation');
 

@@ -221,7 +221,6 @@ const updateDropdownPosition = () => {
   // Convert to CSS pixels so subsequent comparisons against the dropdown's
   // own width/height stay in one coordinate system.
   const rect = rectToCssPx(rawRect, zoom)
-  console.log('[KB Selector] Button rect (css px):', rect)
   const vw = vwFallback
   const vh = vhFallback
   
@@ -241,13 +240,7 @@ const updateDropdownPosition = () => {
   const topMargin = 20 // 顶部留白
   const spaceBelow = vh - rect.bottom // 下方剩余空间
   const spaceAbove = rect.top // 上方剩余空间
-  
-  console.log('[KB Selector] Space check:', {
-    spaceBelow,
-    spaceAbove,
-    windowHeight: vh
-  })
-  
+
   let actualHeight: number
   let shouldOpenBelow: boolean
   
@@ -256,7 +249,6 @@ const updateDropdownPosition = () => {
     // 下方有足够空间，向下弹出
     actualHeight = Math.min(preferredDropdownHeight, spaceBelow - offsetY - 16)
     shouldOpenBelow = true
-    console.log('[KB Selector] Position: below button', { actualHeight })
   } else {
     // 向上弹出，优先使用 preferredHeight，必要时才扩展到 maxHeight
     const availableHeight = spaceAbove - offsetY - topMargin
@@ -268,14 +260,12 @@ const updateDropdownPosition = () => {
       actualHeight = Math.max(minDropdownHeight, availableHeight)
     }
     shouldOpenBelow = false
-    console.log('[KB Selector] Position: above button', { actualHeight })
   }
   
   // 根据弹出方向使用不同的定位方式
   if (shouldOpenBelow) {
     // 向下弹出：使用 top 定位
     const top = Math.floor(rect.bottom + offsetY)
-    console.log('[KB Selector] Opening below, top:', top)
     dropdownStyle.value = {
       position: 'fixed',
       width: `${dropdownWidth}px`,
@@ -289,7 +279,6 @@ const updateDropdownPosition = () => {
   } else {
     // 向上弹出：使用 bottom 定位
     const bottom = vh - rect.top + offsetY
-    console.log('[KB Selector] Opening above, bottom:', bottom)
     dropdownStyle.value = {
       position: 'fixed',
       width: `${dropdownWidth}px`,

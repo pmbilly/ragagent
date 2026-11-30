@@ -270,8 +270,11 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
     instance,
     unwrapEnvelope,
     get: <T = any>(url: string, config?: any) => instance.get<T>(url, config) as unknown as Promise<WithStatus<T>>,
+    // 下载走 fetch 适配器：blob 响应下，XHR 包装脚本（Vue Devtools 等）读 responseText
+    // 会抛 InvalidStateError，控制台每次预览都留一条红字。
     getDown: async (url: string) => await instance.get<Blob>(url, {
       responseType: 'blob',
+      adapter: 'fetch',
     }) as unknown as Blob,
     postUpload: (
       url: string,

@@ -172,10 +172,8 @@ export type KBModelConfigRequest = {
 
 export function updateKBConfig(kbId: string, config: KBModelConfigRequest): Promise<any> {
     return new Promise((resolve, reject) => {
-        console.log('Starting KB config update (simplified)...', kbId, config);
         put(`/api/admin/v1/initialization/config/${kbId}`, config)
             .then((response: any) => {
-                console.log('KB config update completed', response);
                 resolve(response);
             })
             .catch((error: any) => {
