@@ -1,8 +1,9 @@
 {
   "note": "冻结覆盖快照（B169）：被 FROZEN_PREFIXES 覆盖且含 snake 键的文件 → 命中前缀。由 --write 生成；离开或新进入冻结集合都会使 --strict 失败（确认后用 --write 登记）。⚠️ 前缀冻结会在「换包」时静默失效 ⇒ 换包后务必回核 FROZEN_PREFIXES 并 --write。",
   "files": {
-    "agentengine/AgentEngine.java": "agentengine/AgentEngine",
+    "agentengine/AgentSpanRecorder.java": "agentengine/AgentSpanRecorder",
     "agentengine/ReActIteration.java": "agentengine/ReActIteration",
+    "agentengine/ToolSpanRecorder.java": "agentengine/ToolSpanRecorder",
     "auth/api/ParserEngineConfig.java": "auth/api/ParserEngineConfig",
     "config/json/AppJsonMixins.java": "config/json/",
     "config/json/WebSearchJsonMixins.java": "config/json/",

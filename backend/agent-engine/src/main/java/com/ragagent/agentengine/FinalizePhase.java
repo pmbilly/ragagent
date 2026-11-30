@@ -53,7 +53,7 @@ final class FinalizePhase {
      */
     void streamFinalAnswerToEventBus(String query, AgentState state, String sessionId,
             List<ChatMessage> conversation) {
-        int totalToolCalls = AgentEngine.countTotalToolCalls(state.getRoundSteps());
+        int totalToolCalls = AgentRunSupport.countTotalToolCalls(state.getRoundSteps());
         log.info("[Agent][FinalAnswer] Synthesizing from {} steps, {} tool calls",
                 state.getRoundSteps().size(), totalToolCalls);
         log.info("[PIPELINE] stage=Agent action=final_answer_start session_id=\"{}\" query=\"{}\" steps={} tool_results={}",
@@ -74,7 +74,7 @@ final class FinalizePhase {
         log.debug("[Agent][FinalAnswer] AnswerID: {}", answerId);
         AtomicBoolean answerDoneEmitted = new AtomicBoolean(false);
 
-        int budget = engine.clampCompletionBudgetToContext(engine.tokenEstimator.estimateMessages(messages));
+        int budget = engine.budget.clampCompletionBudgetToContext(engine.budget.estimator().estimateMessages(messages));
         ChatOptions opts = new ChatOptions();
         opts.setTemperature(engine.config.getTemperature());
         opts.setMaxCompletionTokens(budget);

@@ -3,8 +3,8 @@ package com.ragagent.agentengine;
 import com.ragagent.agentengine.api.AgentEngineFactory;
 import com.ragagent.agentengine.api.AgentEngineHandle;
 import com.ragagent.agentengine.api.AgentEngineRequest;
-import com.ragagent.agentengine.api.McpToolRegistrationPort;
-import com.ragagent.agentengine.api.McpToolingGateway;
+import com.ragagent.agentengine.api.McpToolProvider;
+import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.prompt.AgentPromptTemplates;
 import com.ragagent.agentengine.prompt.PinnedMCPServiceInfo;
@@ -43,11 +43,11 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
     private static final Logger log = LoggerFactory.getLogger(AgentEngineFactoryImpl.class);
 
     private final SkillCatalogPort skillCatalog;
-    private final McpToolRegistrationPort mcpTools;
+    private final McpToolProvider mcpTools;
     private final EventBusFactory eventBusFactory;
     private final ErrorMessageRenderer errorRenderer;
 
-    public AgentEngineFactoryImpl(SkillCatalogPort skillCatalog, McpToolRegistrationPort mcpTools,
+    public AgentEngineFactoryImpl(SkillCatalogPort skillCatalog, McpToolProvider mcpTools,
             EventBusFactory eventBusFactory,
             ObjectProvider<ErrorMessageRenderer> errorRendererProvider) {
         this.skillCatalog = skillCatalog;
@@ -85,7 +85,7 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
         }
 
         // 3) MCP：编排端口 + 按需目录（模式裁剪与空清单短路口径同迁移前）
-        McpToolingGateway mcpTooling = mcpTools.createTooling(toolRegistry.port());
+        McpToolSession mcpTooling = mcpTools.openSession(toolRegistry.port());
         toolRegistry.setMcpTooling(mcpTooling);
         String mcpMode = request.mcpSelectionMode() == null || request.mcpSelectionMode().isEmpty()
                 ? "all" : request.mcpSelectionMode();

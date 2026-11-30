@@ -1,7 +1,7 @@
 package com.ragagent.mcp.adapter;
 
-import com.ragagent.agentengine.api.McpToolRegistrationPort;
-import com.ragagent.agentengine.api.McpToolingGateway;
+import com.ragagent.agentengine.api.McpToolProvider;
+import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.mcp.approval.ToolApprovalGate;
 import com.ragagent.mcp.domain.McpService;
@@ -17,13 +17,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link McpToolRegistrationPort} 的 MCP 域实现：注册编排（列表 → 启用过滤 →
+ * {@link McpToolProvider} 的 MCP 域实现：注册编排（列表 → 启用过滤 →
  * 按需暴露）逐字保留自会话装配的原块——"selected 模式列出所选服务"、"只注册
  * 已启用服务"、各分支日志文案与级别均不变；身份与装载参数说明见
  * {@link McpExposure} / {@code McpOAuthPort}。
  */
 @Component
-public class McpToolRegistrationAdapter implements McpToolRegistrationPort {
+public class McpToolRegistrationAdapter implements McpToolProvider {
 
     private static final Logger log =
             LoggerFactory.getLogger(McpToolRegistrationAdapter.class);
@@ -44,14 +44,14 @@ public class McpToolRegistrationAdapter implements McpToolRegistrationPort {
     }
 
     @Override
-    public McpToolingGateway createTooling(ToolRegistryPort registry) {
+    public McpToolSession openSession(ToolRegistryPort registry) {
         return new McpTooling(registry);
     }
 
     @Override
     public void registerOnDemandTools(long tenantId, String selectionMode,
             List<String> selectedServiceIds, ToolRegistryPort registry,
-            McpToolingGateway tooling, int authWaitTimeoutSeconds) {
+            McpToolSession tooling, int authWaitTimeoutSeconds) {
         if (tenantId == 0) {
             // 租户缺失直接 return；补一条日志——否则该分支
             // 完全静默，装配线程丢租户时表现为"MCP 工具凭空消失"（排查成本高）。

@@ -3,8 +3,6 @@
   "growthSlack": 30,
   "exemptLine": 800,
   "limits": {
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ActPhase.java": 690,
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/AgentEngine.java": 727,
     "backend/app/src/main/java/com/ragagent/agenttools/knowledge/GrepChunksTool.java": 636,
     "backend/app/src/main/java/com/ragagent/agenttools/web/WebFetchTool.java": 695,
     "backend/app/src/main/java/com/ragagent/channel/channel/wecom/WecomLongConnClient.java": 660,
@@ -43,10 +41,6 @@
     "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginMerge.java": 654,
     "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginRerank.java": 679,
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/ollama/OllamaService.java": 608,
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/ModelOutput.java": 759,
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/Registry.java": 644,
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/ToolPolicy.java": 648,
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicChat.java": 758,
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/tencentvectordb/TencentVectorDbRetrieveRepository.java": 634
   },
   "exempt": {}

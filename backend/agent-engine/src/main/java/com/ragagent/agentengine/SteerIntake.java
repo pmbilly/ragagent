@@ -40,7 +40,7 @@ final class SteerIntake {
 
     /**
      * 轮边界 drain steer：压缩后、下一次 LLM 调用前，注入文本
-     * 落在保护尾内、计入 engine.lastSentMsgCount 的增量、下一次调用立即可见。
+     * 落在保护尾内、计入 engine.budget.recordSentCount 的增量、下一次调用立即可见。
      * 持久化先于追加：失败留下事件待下次重试——先追加会让模型看到历史没记录的文本。
      *
      * @return 注入条数

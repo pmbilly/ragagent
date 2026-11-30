@@ -4,7 +4,7 @@ import com.ragagent.modelruntime.api.ChatMessage;
 import java.util.List;
 
 /**
- * MCP 工具编排端口（引擎侧接口）。
+ * MCP 工具会话（引擎侧接口）：单个工具注册表上的目录发布与目标解析。
  *
  * <p>引擎只声明"MCP 需要做什么"，实现放在 MCP 适配层（那里才允许依赖
  * {@code com.ragagent.mcp.*} 与审批栈）。这样 agent 引擎对业务域的 import 归零，
@@ -16,7 +16,7 @@ import java.util.List;
  * <p>载荷按契约惯例用**不透明 JSON**（{@code Object}）：本接口不引 Jackson，
  * 由实现侧按其 JSON 库解释。</p>
  */
-public interface McpToolingGateway {
+public interface McpToolSession {
 
     /**
      * 启动期准备：按需广告来源，随后加载完整函数定义。

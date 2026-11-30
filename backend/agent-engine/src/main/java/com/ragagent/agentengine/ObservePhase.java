@@ -17,7 +17,6 @@ import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.eventbus.EventIds;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ToolJson;
-import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.FunctionCall;
@@ -67,7 +66,7 @@ final class ObservePhase {
         if (compacted.ok()) {
             messages = compacted.messages();
             changed = true;
-            currentTokens = engine.tokenEstimator.estimateMessages(messages);
+            currentTokens = engine.budget.estimator().estimateMessages(messages);
             if (!settings.shouldCompact(currentTokens)) {
                 return new AgentEngine.WindowOutcome(messages, true);
             }
@@ -122,18 +121,17 @@ final class ObservePhase {
                 result.getMessagesBefore(), result.getMessagesAfter(), result.isSplitTurn(),
                 result.isDegraded());
         log.debug("[Agent][Round-{}][ctx] post-compaction: summary={} tail={} (keep_recent={}) | {}",
-                round, engine.tokenEstimator.estimateString(result.getSummary()),
-                result.getTokensAfter() - engine.tokenEstimator.estimateString(result.getSummary()),
+                round, engine.budget.estimator().estimateString(result.getSummary()),
+                result.getTokensAfter() - engine.budget.estimator().estimateString(result.getSummary()),
                 engine.compactor.settings().keepRecentTokens(),
-                ContextDiagnostics.breakdownContext(result.getMessages(), List.of(), engine.tokenEstimator));
+                ContextDiagnostics.breakdownContext(result.getMessages(), List.of(), engine.budget.estimator()));
         log.info("[PIPELINE] stage=Agent action=context_compacted round={} reason={} tokens_before={} tokens_after={} degraded={}",
                 round, result.getReason(), result.getTokensBefore(), result.getTokensAfter(),
                 result.isDegraded());
         emitContextCompacted(result, round);
 
         // usage 基线描述的是压缩前的上下文；留着会让下一轮对着不存在的历史估、立刻再压。
-        engine.lastUsage = new TokenUsage();
-        engine.lastSentMsgCount = 0;
+        engine.budget.resetUsage();
 
         return new CompactionOutcome(result.getMessages(), true);
     }
@@ -150,7 +148,7 @@ final class ObservePhase {
     /** 响应是否由满窗口塑形而非我们要求的补全预算。 */
     boolean responseHitContextLimit(ChatResponse response) {
         int window = engine.config == null ? 0 : engine.config.getMaxContextTokens();
-        return CompactionOverflow.responseHitContextLimit(response, window, engine.getCompletionTokenBudget());
+        return CompactionOverflow.responseHitContextLimit(response, window, engine.budget.completionBudget());
     }
 
     /** 不看阈值直接压缩：provider 已说窗口满了，让估计见鬼去吧。 */
@@ -171,7 +169,7 @@ final class ObservePhase {
     /** 薄委托：窗口兜底裁剪见 {@link ToolResultTrimmer#trim}。 */
     private AgentEngine.WindowOutcome trimToolResults(List<ChatMessage> messages, int round,
             CompactionSettings settings) {
-        return ToolResultTrimmer.trim(messages, round, settings, engine.tokenEstimator);
+        return ToolResultTrimmer.trim(messages, round, settings, engine.budget.estimator());
     }
 
     /** 工具参数 JSON：键按字节序归一 + 标准 Jackson 输出。 */

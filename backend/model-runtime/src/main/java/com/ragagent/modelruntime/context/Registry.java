@@ -1,21 +1,14 @@
 package com.ragagent.modelruntime.context;
 
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.TextNode;
-import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.jsonbind.ToolJson;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.ChatTool;
-import com.ragagent.modelruntime.api.FunctionDef;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.modelruntime.api.ToolCall;
 import com.ragagent.modelruntime.api.ToolResult;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeSet;
 
 /**
@@ -53,16 +46,16 @@ public final class Registry {
     final SourceRegistry sources;
     final ResourceRegistry resources;
     final HandleTable issues;
-    final HandleTable mcpServers;
-    final HandleTable mcpTools;
+    final McpHandleCodec mcp;
+    final McpSourceCandidates mcpSources;
 
     /** 为一次模型请求 / Agent 执行创建 registry。 */
     public Registry(boolean citationsEnabled) {
         this.sources = new SourceRegistry(citationsEnabled);
         this.resources = new ResourceRegistry();
         this.issues = new HandleTable("i", 0, 1);
-        this.mcpServers = new HandleTable("ms", 0, 1);
-        this.mcpTools = new HandleTable("mt", 0, 1);
+        this.mcp = new McpHandleCodec();
+        this.mcpSources = new McpSourceCandidates(sources);
     }
 
     SourceRegistry sources() {
@@ -87,7 +80,7 @@ public final class Registry {
         // 扫描刻意与顺序无关，匹配 source 编解码的两遍回放行为
         for (ChatMessage m : messages) {
             if ("system".equals(m.getRole()) || "user".equals(m.getRole())) {
-                m.setContent(encodeMCPRoutingText(m.getContent()));
+                m.setContent(mcp.encodeRoutingText(m.getContent()));
             }
             if ("tool".equals(m.getRole())) {
                 m.setContent(encodeToolPrivateResult(m.getName(), m.getContent()));
@@ -123,7 +116,8 @@ public final class Registry {
         sources.decodeToolCallsWithPolicy(toolCalls, ToolPolicy::sourceArgumentAllowed);
         for (ToolCall call : toolCalls) {
             ToolPolicy.decodeToolPolicies(this, call);
-            DecodedMCP decodedMCP = decodeMCPArguments(call.getFunction().getName(), call.getFunction().getArguments());
+            McpHandleCodec.DecodedMCP decodedMCP = mcp.decodeArguments(
+                    call.getFunction().getName(), call.getFunction().getArguments());
             call.getFunction().setArguments(decodedMCP.arguments());
             String resolved = call.getFunction().getArguments();
             List<String> unresolved = new ArrayList<>();
@@ -176,7 +170,7 @@ public final class Registry {
 
     /** 一个响应文本通道的有序解码器。 */
     public StreamDecoder streamDecoder() {
-        return new StreamDecoder(resources, sources, issues, mcpServers, mcpTools);
+        return new StreamDecoder(resources, sources, issues, mcp.mcpServers, mcp.mcpTools);
     }
 
     /** 模型自造、无持久引用背书的 resource 句柄。 */
@@ -266,7 +260,7 @@ public final class Registry {
             modelOutput = sources.compactKnownText(modelOutput);
         }
         if (result.isSuccess() && ("call_mcp_tool".equals(toolName) || toolName.startsWith("mcp_"))) {
-            modelOutput += mcpSourceCandidates(result.getOutput());
+            modelOutput += mcpSources.candidates(result.getOutput());
         }
         return resources.encodeText(modelOutput) + outputFilesPrompt(result);
     }
@@ -294,7 +288,7 @@ public final class Registry {
         text = resources.decodeText(text);
         text = resources.stripOrphanHandles(text);
         text = sources.expandText(text);
-        return mcpTools.decodeKnownText(mcpServers.decodeKnownText(issues.decodeKnownText(text)));
+        return mcp.decodeKnownText(issues.decodeKnownText(text));
     }
 
     /** 引擎在 observe/act 里登记工具私有结果。 */
@@ -302,343 +296,29 @@ public final class Registry {
         return ToolPolicy.encodeToolPrivateResult(this, toolName, output);
     }
 
-    // ── MCP 服务/工具句柄与参数改写 ──
-
-    /** MCP 路由身份属于 bridge 而非远端 schema（对照 mcpArgumentTable）。 */
-    private record McpArgumentTable(String key, HandleTable table) {
-    }
-
-    private McpArgumentTable mcpArgumentTable(String toolName) {
-        return switch (ToolPolicy.mcpRoutingKeyOf(toolName)) {
-            case "serverId" -> new McpArgumentTable("serverId", mcpServers);
-            case "toolRef" -> new McpArgumentTable("toolRef", mcpTools);
-            default -> null;
-        };
-    }
-
-    /** 顶层对象的单字段改写；其余值原字节保留。 */
-    static String rewriteMCPField(String raw, String key, java.util.function.UnaryOperator<String> rewrite) {
-        String result = RawJson.rewriteRawObject(raw, key, rawValue -> {
-            JsonNode value = ModelJsonValues.parse(rawValue);
-            if (value == null || !value.isTextual()) {
-                return null;
-            }
-            String rewritten = rewrite.apply(value.asText());
-            if (rewritten.equals(value.asText())) {
-                return null;
-            }
-            return new RawJson.Raw(ToolJson.write(TextNode.valueOf(rewritten)));
-        });
-        return result != null ? result : raw;
-    }
-
-    static boolean mcpHandleShape(String value, HandleTable table) {
-        String prefix = table.store().prefix();
-        return value.startsWith(prefix) && StreamDecoder.allDigits(value.substring(prefix.length()));
-    }
-
-    private String registerMCPIdentity(HandleTable table, String value) {
-        // 回放的当轮结果已编码。绝不为别名再分配别名，包括压缩历史里的未知别名
-        if (value == null || value.isEmpty() || mcpHandleShape(value, table)) {
-            return value;
-        }
-        return table.register(value);
-    }
+    // ── MCP 句柄/工具清单（实现见 McpHandleCodec、McpSourceCandidates） ──
 
     String encodeMCPArguments(String toolName, String raw) {
-        McpArgumentTable entry = mcpArgumentTable(toolName);
-        if (entry == null) {
-            return raw;
-        }
-        return rewriteMCPField(raw, entry.key(), value -> {
-            String handle = entry.table().handle(value);
-            return !handle.isEmpty() ? handle : value;
-        });
-    }
-
-    record DecodedMCP(String arguments, List<String> unresolved) {
-    }
-
-    DecodedMCP decodeMCPArguments(String toolName, String raw) {
-        McpArgumentTable entry = mcpArgumentTable(toolName);
-        if (entry == null) {
-            return new DecodedMCP(raw, null);
-        }
-        List<String> unresolved = new ArrayList<>();
-        String decoded = rewriteMCPField(raw, entry.key(), value -> {
-            if (!mcpHandleShape(value, entry.table())) {
-                return value;
-            }
-            HandleTable.Resolved durable = entry.table().resolve(value);
-            if (durable.ok()) {
-                return durable.value();
-            }
-            unresolved.add(value);
-            return value;
-        });
-        return new DecodedMCP(decoded, unresolved);
+        return mcp.encodeArguments(toolName, raw);
     }
 
     String encodeMCPDirectory(String output) {
-        java.util.function.UnaryOperator<String> encodeRow = raw -> rewriteMCPField(raw, "serverId",
-                value -> registerMCPIdentity(mcpServers, value));
-        java.util.function.UnaryOperator<String> encodeRowBoth = raw -> rewriteMCPField(encodeRow.apply(raw), "toolRef",
-                value -> registerMCPIdentity(mcpTools, value));
-        Map<String, String> object = RawJson.scanTopLevelObject(output);
-        if (object == null || object.isEmpty()) {
-            // 校验失败文本以 prose 形式含已知持久标识
-            return mcpTools.encodeKnownText(mcpServers.encodeKnownText(output));
-        }
-        Map<String, String> rebuilt = new java.util.LinkedHashMap<>(object);
-        for (String key : new String[] {"servers", "tools"}) {
-            String raw = rebuilt.get(key);
-            if (raw == null) {
-                continue;
-            }
-            List<String> rows = RawJson.scanTopLevelArray(raw);
-            if (rows == null) {
-                continue;
-            }
-            List<String> encodedRows = new ArrayList<>(rows.size());
-            for (String row : rows) {
-                encodedRows.add(encodeRowBoth.apply(row));
-            }
-            rebuilt.put(key, marshalRawArray(encodedRows));
-        }
-        // 重组后整体编码，再走一遍行编码
-        String encoded = RawJson.marshalObject(rebuilt);
-        return encodeRowBoth.apply(encoded);
+        return mcp.encodeDirectory(output);
     }
 
-    /** 原字节元素按紧凑 JSON 数组输出。 */
-    static String marshalRawArray(List<String> elements) {
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < elements.size(); i++) {
-            if (i > 0) {
-                sb.append(',');
-            }
-            sb.append(elements.get(i));
-        }
-        return sb.append(']').toString();
+    /** 运行时上下文文本只压缩系统私有的路由语法（表征测试 seam）。 */
+    String encodeMCPRoutingText(String text) {
+        return mcp.encodeRoutingText(text);
+    }
+
+    /** MCP 结果链接旁路（表征测试 seam）。 */
+    String mcpSourceCandidates(String output) {
+        return mcpSources.candidates(output);
     }
 
     /** 模型面工具清单副本；registry/executor 保留原 UUID enum。 */
     public List<ChatTool> encodeTools(List<ChatTool> tools) {
-        List<ChatTool> encoded = new ArrayList<>(tools.size());
-        for (ChatTool tool : tools) {
-            ChatTool copy = new ChatTool();
-            copy.setType(tool.getType());
-            FunctionDef original = tool.getFunction();
-            JsonNode parameters = JsonMappers.toJsonNode(original.getParameters());
-            copy.setFunction(new FunctionDef(original.getName(), original.getDescription(),
-                    parameters == null ? null : parameters.deepCopy()));
-            encoded.add(copy);
-        }
-        // 先注册路由 enum，与工具描述顺序无关
-        for (ChatTool tool : encoded) {
-            FunctionDef def = tool.getFunction();
-            McpArgumentTable entry = mcpArgumentTable(def.getName());
-            if (entry == null) {
-                continue;
-            }
-            JsonNode defParameters = JsonMappers.toJsonNode(def.getParameters());
-            String parametersText = defParameters == null ? null : ToolJson.write(defParameters);
-            Map<String, String> schema = RawJson.scanTopLevelObject(parametersText);
-            if (schema == null || !schema.containsKey("properties")) {
-                continue;
-            }
-            Map<String, String> properties = RawJson.scanTopLevelObject(schema.get("properties"));
-            if (properties == null || !properties.containsKey(entry.key())) {
-                continue;
-            }
-            Map<String, String> field = RawJson.scanTopLevelObject(properties.get(entry.key()));
-            if (field == null || !field.containsKey("enum")) {
-                continue;
-            }
-            List<String> ids = decodeStringArray(field.get("enum"));
-            if (ids == null) {
-                continue;
-            }
-            for (int j = 0; j < ids.size(); j++) {
-                ids.set(j, registerMCPIdentity(entry.table(), ids.get(j)));
-            }
-            // 替换 enum 后逐层按键序重组
-            Map<String, String> fieldRewritten = new java.util.LinkedHashMap<>(field);
-            fieldRewritten.put("enum", ToolJson.write(ModelJsonValues.MAPPER.valueToTree(ids)));
-            Map<String, String> propertiesRewritten = new java.util.LinkedHashMap<>(properties);
-            propertiesRewritten.put(entry.key(), RawJson.marshalObject(fieldRewritten));
-            Map<String, String> schemaRewritten = new java.util.LinkedHashMap<>(schema);
-            schemaRewritten.put("properties", RawJson.marshalObject(propertiesRewritten));
-            String marshaled = RawJson.marshalObject(schemaRewritten);
-            // FunctionDef.parameters 是 JsonNode：把编出文本保序解析回树，
-            // 后续序列化保持同样的键序与数字形态
-            def.setParameters(ModelJsonValues.parse(marshaled));
-        }
-        for (ChatTool tool : encoded) {
-            FunctionDef def = tool.getFunction();
-            if ("discover_mcp_tools".equals(def.getName())) {
-                String[] lines = def.getDescription().split("\n", -1);
-                for (int j = 0; j < lines.length; j++) {
-                    lines[j] = rewriteMCPField(lines[j], "serverId",
-                            value -> registerMCPIdentity(mcpServers, value));
-                }
-                def.setDescription(String.join("\n", lines));
-            } else if (def.getName().startsWith("mcp_") && def.getDescription().startsWith("[MCP service ")) {
-                int cut = def.getDescription().indexOf(" (external)] ");
-                if (cut < 0) {
-                    continue;
-                }
-                String prefix = def.getDescription().substring(0, cut);
-                String body = def.getDescription().substring(cut + " (external)] ".length());
-                def.setDescription(encodeMCPRoutingText(prefix) + " (external)] " + body);
-            }
-        }
-        return encoded;
+        return mcp.encodeTools(tools);
     }
 
-    /** 解码一个 JSON 字符串数组的原始文本；任何元素非字符串返回 null。 */
-    static List<String> decodeStringArray(String raw) {
-        JsonNode node = ModelJsonValues.parse(raw);
-        if (node == null || !node.isArray()) {
-            return null;
-        }
-        ArrayNode array = (ArrayNode) node;
-        List<String> ids = new ArrayList<>(array.size());
-        for (JsonNode id : array) {
-            if (!id.isTextual()) {
-                return null;
-            }
-            ids.add(id.asText());
-        }
-        return ids;
-    }
-
-    /** 运行时上下文文本只压缩系统私有的路由语法。 */
-    String encodeMCPRoutingText(String text) {
-        for (HandleStore.Pair<Void> pair : mcpServers.store().pairs()) {
-            text = text.replace(
-                    "serverId=" + ToolJson.quoted(pair.value),
-                    "serverId=" + ToolJson.quoted(pair.handle));
-        }
-        return text;
-    }
-
-    // ── MCP 结果来源发现 ──
-
-    /** MCP 结果里观察到的字面 HTTP(S) 链接索引上限。 */
-    static final int MAX_MCP_SOURCE_CANDIDATES = 50;
-
-    private static final java.util.regex.Pattern MCP_JSON_STRING =
-            java.util.regex.Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"");
-    private static final java.util.regex.Pattern MCP_URL = java.util.regex.Pattern
-            .compile("https?://[^\\t\\n\\u000c\\r <>\"'`\\\\，。；！？、（）【】]+");
-
-    /** 成功结果里观察到的链接 sidecar；结果本身保持不变。 */
-    String mcpSourceCandidates(String output) {
-        if (!sources.citationsEnabled) {
-            return "";
-        }
-        // 只在用于找链接的草稿副本里解 JSON 字符串转义；外部正文与持久 ToolResult 不动
-        String scanned = SourceProtocol.replaceAllFunc(MCP_JSON_STRING, output, token -> {
-            JsonNode value = ModelJsonValues.parse(token);
-            if (value != null && value.isTextual()) {
-                return "\"" + value.asText() + "\"";
-            }
-            return token;
-        });
-        java.util.Set<String> seen = new java.util.LinkedHashSet<>();
-        StringBuilder rows = new StringBuilder();
-        java.util.regex.Matcher m = MCP_URL.matcher(scanned);
-        while (m.find()) {
-            String match = m.group();
-            String rawURL = HtmlCodec.unescape(match);
-            rawURL = trimRight(rawURL, ".,;!?");
-            // 剥 Markdown/prose 收尾定界符，保留平衡的 URL 括号（如 /wiki/Function_(mathematics)）
-            for (String[] pair : new String[][] {{"(", ")"}, {"[", "]"}, {"{", "}"}}) {
-                while (rawURL.endsWith(pair[1]) && countOf(rawURL, pair[1]) > countOf(rawURL, pair[0])) {
-                    rawURL = rawURL.substring(0, rawURL.length() - pair[1].length());
-                }
-            }
-            if (!isFetchableWebURL(rawURL)) {
-                continue;
-            }
-            String key = SourceProtocol.canonicalWebURL(rawURL);
-            if (seen.contains(key)) {
-                continue;
-            }
-            seen.add(key);
-            String handle = sources.registerWeb(rawURL, "");
-            rows.append("<source id=\"").append(handle).append("\" url=\"")
-                    .append(SourceProtocol.escapeAttr(rawURL)).append("\"/>\n");
-            if (seen.size() >= MAX_MCP_SOURCE_CANDIDATES) {
-                break;
-            }
-        }
-        if (rows.length() == 0) {
-            return "";
-        }
-        return "\n\n<externalSourceCandidates>\n"
-                + "System-indexed links from this MCP result. Cite the matching wN only when the result supports the claim; "
-                + "a link alone does not mean the linked page was read. Do not use KB cN handles for this external content.\n"
-                + rows + "</externalSourceCandidates>";
-    }
-
-    /**
-     * 可抓取 web URL 守卫：host 非空、无 userinfo、无控制字符、scheme 是
-     * http/https（regex 已保证前缀）。
-     */
-    private static boolean isFetchableWebURL(String rawURL) {
-        String rest = rawURL;
-        int schemeEnd = rest.indexOf("://");
-        if (schemeEnd < 0) {
-            return false;
-        }
-        rest = rest.substring(schemeEnd + 3);
-        if (rest.isEmpty()) {
-            return false;
-        }
-        String authority = rest;
-        int pathStart = authority.indexOf('/');
-        if (pathStart >= 0) {
-            authority = authority.substring(0, pathStart);
-        }
-        if (authority.lastIndexOf('@') >= 0) {
-            return false; // 带 userinfo（user@host）的 URL 不处理
-        }
-        int hash = authority.indexOf('#');
-        if (hash >= 0) {
-            authority = authority.substring(0, hash);
-        }
-        int question = authority.indexOf('?');
-        if (question >= 0) {
-            authority = authority.substring(0, question);
-        }
-        if (authority.isEmpty()) {
-            return false; // Hostname() == ""
-        }
-        for (int i = 0; i < rawURL.length(); i++) {
-            if (rawURL.charAt(i) < 0x20) {
-                return false; // 含 ASCII 控制字符的 URL 直接拒绝
-            }
-        }
-        return true;
-    }
-
-    static String trimRight(String s, String cutset) {
-        int end = s.length();
-        while (end > 0 && cutset.indexOf(s.charAt(end - 1)) >= 0) {
-            end--;
-        }
-        return s.substring(0, end);
-    }
-
-    static int countOf(String s, String sub) {
-        int count = 0;
-        int idx = 0;
-        while ((idx = s.indexOf(sub, idx)) >= 0) {
-            count++;
-            idx += sub.length();
-        }
-        return count;
-    }
 }

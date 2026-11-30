@@ -1,11 +1,8 @@
 package com.ragagent.agentengine;
 
 import com.fasterxml.jackson.databind.node.NullNode;
-import com.ragagent.agentengine.api.AgentBudgets;
 import com.ragagent.agentengine.api.AgentRunSpec;
-import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.AgentToolCall;
-import com.ragagent.agentengine.api.ErrorData;
 import com.ragagent.agentengine.api.ImageDescriberFunc;
 import com.ragagent.agentengine.api.KnowledgeBaseInfo;
 import com.ragagent.agentengine.api.SelectedDocumentInfo;
@@ -21,15 +18,11 @@ import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.agentengine.tool.ErrorTexts;
 import com.ragagent.agentengine.tool.ToolRegistry;
 import com.ragagent.framework.error.ErrorMessageRenderer;
-import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
-import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.eventbus.EventBus;
-import com.ragagent.framework.eventbus.EventIds;
 import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
-import com.ragagent.framework.tracing.langfuse.LangfuseManager;
 import com.ragagent.framework.tracing.langfuse.Span;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatResponse;
@@ -37,15 +30,9 @@ import com.ragagent.modelruntime.api.ChatTool;
 import com.ragagent.modelruntime.api.FunctionDef;
 import com.ragagent.modelruntime.api.LlmChatClient;
 import com.ragagent.modelruntime.api.ToolCall;
-import com.ragagent.modelruntime.api.ToolDefinitions;
 import com.ragagent.modelruntime.context.Registry;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -98,10 +85,6 @@ public class AgentEngine {
     private static final Logger log = LoggerFactory.getLogger(AgentEngine.class);
 
 
-    /** agent.execute span 输入里 query 的预览上限。 */
-    private static final int LANGFUSE_QUERY_PREVIEW = 2000;
-
-    /** 循环结束注入最多多跑一轮。 */
     static final int MAX_STEER_OVERRUNS = 1;
 
     // 引擎字段
@@ -150,23 +133,17 @@ public class AgentEngine {
     /** 工具结果图片的 VLM 描述函数（可选）。 */
     ImageDescriberFunc imageDescriber;
 
-    /** token 估算器（预算判断、压缩与摘要共用同一套估算）。 */
-    final TokenEstimator tokenEstimator = new TokenEstimator();
-
     /** 上下文压缩器（超预算时裁剪历史；阈值取本轮 config）。 */
     Compactor compactor;
-
-    /** 最近一次 LLM 调用的用量（usage 基线）。 */
-    TokenUsage lastUsage = new TokenUsage();
-
-    /** 最近一次 LLM 调用发送的消息数。 */
-    int lastSentMsgCount;
 
     /** 本轮已用过的一次溢出压缩重试。 */
     boolean overflowRecovered;
 
     /** 压缩上次"腾不出空间"时的消息数。 */
     int compactionExhaustedAt;
+
+    /** token 预算（迭代上限、补全预算、usage 基线）。 */
+    final AgentBudgetPolicy budget;
 
     /** 请求内 model-context 边界。 */
     final Registry modelContext;
@@ -192,6 +169,7 @@ public class AgentEngine {
     final SteerIntake steer;
     final ReActIteration iteration;
     final ContextDebugEmitter contextDebug;
+    private final AgentEventPublisher publisher;
 
     // 构造
 
@@ -211,13 +189,14 @@ public class AgentEngine {
         this.sessionId = sessionId;
         this.systemPromptTemplate = systemPromptTemplate == null ? "" : systemPromptTemplate;
         this.modelContext = new Registry(config == null || config.citationsEnabled());
+        this.budget = new AgentBudgetPolicy(config);
 
-        this.compactor = Compactor.create(chatModel, tokenEstimator,
+        this.compactor = Compactor.create(chatModel, budget.estimator(),
                 new CompactionSettings(true,
                         config == null ? 0 : config.getMaxContextTokens(),
-                        contextReserveTokens(),
+                        budget.contextReserveTokens(),
                         config == null ? 0 : config.getCompactionKeepRecentTokens(),
-                        getCompletionTokenBudget()));
+                        budget.completionBudget()));
         this.think = new ThinkPhase(this);
         this.act = new ActPhase(this);
         this.observe = new ObservePhase(this);
@@ -226,6 +205,14 @@ public class AgentEngine {
         this.steer = new SteerIntake(eventBus);
         this.iteration = new ReActIteration(this);
         this.contextDebug = new ContextDebugEmitter(this);
+        this.publisher = new AgentEventPublisher(eventBus, this::wireText,
+                (state, sid, mid, start, errorText) -> {
+                    if (errorText == null) {
+                        finalize.emitCompletionEvent(state, sid, mid, start);
+                    } else {
+                        finalize.emitCompletionEvent(state, sid, mid, start, errorText);
+                    }
+                });
     }
 
     /** 带技能管理器的构造变体。 */
@@ -318,12 +305,12 @@ public class AgentEngine {
     }
 
     TokenEstimator tokenEstimatorForTest() {
-        return tokenEstimator;
+        return budget.estimator();
     }
 
     void setUsageBaselineForTest(TokenUsage usage, int sentCount) {
-        this.lastUsage = usage;
-        this.lastSentMsgCount = sentCount;
+        budget.recordUsage(usage);
+        budget.recordSentCount(sentCount);
     }
 
     CompactionSettings compactorSettingsForTest() {
@@ -350,66 +337,10 @@ public class AgentEngine {
         return think.streamThinkingToEventBus(messages, tools, iteration, sessionId);
     }
 
-    // token 预算与迭代上限
+    // token 预算与迭代上限（策略实现见 AgentBudgetPolicy）
 
     int estimateCurrentTokens(List<ChatMessage> messages) {
-        int baseline = ContextBudget.contextTokensFromUsage(lastUsage);
-        if (baseline > 0 && lastSentMsgCount > 0 && lastSentMsgCount <= messages.size()) {
-            return baseline + tokenEstimator
-                    .estimateMessages(messages.subList(deltaStart(messages), messages.size()));
-        }
-        return tokenEstimator.estimateMessages(messages);
-    }
-
-    /** 第一个尚未被 lastUsage 覆盖的消息下标。 */
-    private int deltaStart(List<ChatMessage> messages) {
-        int start = lastSentMsgCount;
-        if (start < messages.size() && "assistant".equals(messages.get(start).getRole())) {
-            start++;
-        }
-        return start;
-    }
-
-    /** 是否还允许一个 ReAct 轮次；负 MaxIterations = 无上限。 */
-    boolean withinIterationBudget(int round) {
-        if (config == null) {
-            return false;
-        }
-        if (config.unlimitedIterations()) {
-            return true;
-        }
-        return round < config.getMaxIterations();
-    }
-    String maxIterationsDisplay() {
-        if (config != null && config.unlimitedIterations()) {
-            return "unlimited";
-        }
-        return String.valueOf(config == null ? 0 : config.getMaxIterations());
-    }
-
-    /** 单轮 ReAct 的补全预算。 */
-    int getCompletionTokenBudget() {
-        int configured = 0;
-        if (config != null) {
-            configured = config.getMaxCompletionTokens();
-        }
-        return AgentBudgets.agentRoundMaxCompletionTokens(configured);
-    }
-
-    int contextReserveTokens() {
-        return AgentConsts.contextReserveTokens(getCompletionTokenBudget());
-    }
-
-    int clampCompletionBudgetToContext(int currentTokens) {
-        int budget = getCompletionTokenBudget();
-        if (config == null || config.getMaxContextTokens() <= 0) {
-            return budget;
-        }
-        return AgentConsts.clampCompletionBudgetToContext(config.getMaxContextTokens(), currentTokens, budget);
-    }
-
-    Duration getLLMStallTimeout() {
-        return AgentConsts.llmStallTimeout(config == null ? null : config.getLlmCallTimeout());
+        return budget.estimateCurrentTokens(messages);
     }
 
     // 执行主入口
@@ -452,120 +383,49 @@ public class AgentEngine {
 
     private AgentState executeInner(String sessionId, String messageId, String query,
             List<ChatMessage> llmContext, List<String> imageURLs) {
-        // 顶层 Langfuse span：整轮归到一个节点（no-op 实现零成本）。
         int imgCount = imageURLs == null ? 0 : imageURLs.size();
-        List<String> kbIds = new ArrayList<>();
-        if (knowledgeBasesInfo != null) {
-            for (KnowledgeBaseInfo kb : knowledgeBasesInfo) {
-                if (kb != null) {
-                    kbIds.add(kb.id());
-                }
-            }
-        }
-        Map<String, Object> spanInput = new LinkedHashMap<>();
-        spanInput.put("query", truncateRunes(query, LANGFUSE_QUERY_PREVIEW));
-        spanInput.put("query_len", query.length());
-        spanInput.put("context_msgs", llmContext.size());
-        spanInput.put("image_count", imgCount);
-        Map<String, Object> spanMeta = new LinkedHashMap<>();
-        spanMeta.put("sessionId", sessionId);
-        spanMeta.put("messageId", messageId);
-        spanMeta.put("max_iterations", config.getMaxIterations());
-        spanMeta.put("parallel_tool_calls", config.isParallelToolCalls());
-        spanMeta.put("web_search", config.isWebSearchEnabled());
-        spanMeta.put("multi_turn", config.isMultiTurnEnabled());
-        spanMeta.put("knowledge_base_ids", kbIds);
-        spanMeta.put("allowed_tools", config.getAllowedTools());
-        Span agentSpan = LangfuseManager.get().startSpan(
-                new LangfuseManager.SpanOptions("agent.execute", spanInput, spanMeta));
-
-        // Initialize state
-        AgentState state = new AgentState();
-        state.setRoundSteps(new ArrayList<>());
-        state.setKnowledgeRefs(new ArrayList<>());
-        state.setComplete(false);
-        state.setCurrentRound(0);
+        Span agentSpan = AgentSpanRecorder.start(config, knowledgeBasesInfo, sessionId, messageId,
+                query, llmContext.size(), imgCount);
 
         String systemPrompt = prompts.buildSystemPrompt();
         log.debug("[Agent] SystemPrompt: {} chars", systemPrompt.length());
 
-        List<String> imgs = imageURLs;
         List<ChatMessage> messages = prompts.buildMessagesWithLLMContext(systemPrompt, query, sessionId,
-                llmContext, imgs);
+                llmContext, imageURLs);
         if (toolRegistry != null) {
             toolRegistry.rememberMcpHistory(messages);
             toolRegistry.refreshMcpTools();
         }
 
         List<ChatTool> tools = buildToolsForLLM();
-        String toolListStr = String.join(", ", listToolNames(tools));
+        String toolListStr = String.join(", ", AgentRunSupport.listToolNames(tools));
         log.info("[Agent] Ready: {} messages, {} tools [{}], mcp_catalog={} chars, {} images",
-                messages.size(), tools.size(), toolListStr, mcpCatalogDescriptionLen(tools),
-                imgs == null ? 0 : imgs.size());
+                messages.size(), tools.size(), toolListStr, AgentRunSupport.mcpCatalogDescriptionLen(tools),
+                imgCount);
 
-        // 终态门：成功由 executeLoop 的 finally 收口；失败由下面 catch 补终态——
-        // 两者共用这道门 ⇒ 恰好一次。
-        AtomicBoolean completionEmitted = new AtomicBoolean(false);
-        Instant startTime = Instant.now();
+        AgentRunContext ctx = new AgentRunContext(sessionId, messageId, query, messages, tools,
+                imageURLs, agentSpan);
         try {
-            executeLoop(state, query, new MsgRef(messages), tools, sessionId, messageId,
-                    completionEmitted, startTime);
+            executeLoop(ctx);
         } catch (RuntimeException e) {
             log.error("[Agent] Execution failed", e);
             // 顺序契约：终态帧（agentComplete）是 SSE 的退出条件——必须先发错误事件，
             // 否则错误帧落在流关闭之后（客户端只看到"成功收尾"）。
             String errorText = ErrorTexts.hasBusinessCode(e) ? wireText(e) : e.getMessage();
-            eventBus.emit(new Event(EventIds.generateEventId("error"), EventType.EVENT_ERROR,
-                    sessionId, new ErrorData(errorText, "", "agent_execution", sessionId,
-                            "", null), null, ""));
-            finishAgentSpan(agentSpan, state, errorText);
-            if (completionEmitted.compareAndSet(false, true)) {
-                finalize.emitCompletionEvent(state, sessionId, messageId, startTime, errorText);
-            }
-            //：失败上报的**唯一所有者**在引擎侧——非契约异常统一收编为
-            // AgentEngineException（消息沿用既有 wireText 口径、保留 state 与 cause），
-            // 调用方据此判定"已上报"、不再补发第二份 error。
+            publisher.emitError(sessionId, errorText);
+            AgentSpanRecorder.finish(agentSpan, ctx.state, errorText);
+            publisher.tryEmitCompletion(ctx, errorText);
+            // 失败上报的**唯一所有者**在引擎侧——非契约异常统一收编为
+            // AgentEngineException（消息沿用既有 wireText 口径、保留 state 与 cause）。
             throw e instanceof AgentEngineException aee
                     ? aee
-                    : new AgentEngineException(wireText(e), state, e);
+                    : new AgentEngineException(wireText(e), ctx.state, e);
         }
 
         log.info("[Agent] Completed: {} rounds, {} steps, complete={}",
-                state.getCurrentRound(), state.getRoundSteps().size(), state.isComplete());
-        finishAgentSpan(agentSpan, state, null);
-        return state;
-    }
-
-    /** 成败共用同一份 span 载荷。 */
-    private static void finishAgentSpan(Span span, AgentState state, String err) {
-        if (span == null) {
-            return;
-        }
-        int totalToolCalls = countTotalToolCalls(state.getRoundSteps());
-        Map<String, Object> output = new LinkedHashMap<>();
-        output.put("rounds", state.getCurrentRound());
-        output.put("steps", state.getRoundSteps().size());
-        output.put("toolCalls", totalToolCalls);
-        output.put("complete", state.isComplete());
-        output.put("final_answer_len", state.getFinalAnswer().length());
-        output.put("finalAnswer", truncateRunes(state.getFinalAnswer(), LANGFUSE_QUERY_PREVIEW));
-        Map<String, Object> meta = new LinkedHashMap<>();
-        meta.put("rounds", state.getCurrentRound());
-        meta.put("steps", state.getRoundSteps().size());
-        meta.put("toolCalls", totalToolCalls);
-        meta.put("complete", state.isComplete());
-        span.finish(output, meta, err);
-    }
-
-    /** 按码点截断 + 尾加 "…"。 */
-    static String truncateRunes(String s, int n) {
-        if (n <= 0 || s.isEmpty()) {
-            return s;
-        }
-        if (s.codePointCount(0, s.length()) <= n) {
-            return s;
-        }
-        return s.substring(0, s.offsetByCodePoints(0, n)) + "…";
+                ctx.state.getCurrentRound(), ctx.state.getRoundSteps().size(), ctx.state.isComplete());
+        AgentSpanRecorder.finish(agentSpan, ctx.state, null);
+        return ctx.state;
     }
 
     // ReAct 主循环
@@ -593,9 +453,11 @@ public class AgentEngine {
         }
     }
 
-    private void executeLoop(AgentState state, String query, MsgRef messagesRef,
-            List<ChatTool> tools, String sessionId, String messageId,
-            AtomicBoolean completionEmitted, Instant startTime) {
+    private void executeLoop(AgentRunContext ctx) {
+        AgentState state = ctx.state;
+        MsgRef messagesRef = ctx.messages;
+        List<ChatTool> tools = ctx.tools;
+        String query = ctx.query;
         log.info("[PIPELINE] stage=Agent action=loop_start max_iterations={}", config.getMaxIterations());
 
         boolean loopCompleted = false;
@@ -605,17 +467,17 @@ public class AgentEngine {
             AtomicReference<String> lastResponseContent = new AtomicReference<>("");
 
             loop:
-            while (withinIterationBudget(state.getCurrentRound()) || allowSteerOverrun) {
+            while (budget.withinIterationBudget(state.getCurrentRound()) || allowSteerOverrun) {
                 allowSteerOverrun = false;
                 // 轮首取消检查（请求超时/用户停止）。
                 String cancelErr = pollCancellation();
                 if (cancelErr != null) {
                     log.warn("[Agent] Context cancelled at round {}: {}", state.getCurrentRound() + 1,
                             cancelErr);
-                    int totalTC = countTotalToolCalls(state.getRoundSteps());
+                    int totalTC = AgentRunSupport.countTotalToolCalls(state.getRoundSteps());
                     if (totalTC > 0) {
                         log.info("[Agent] Synthesizing final answer from {} existing tool results", totalTC);
-                        finalize.streamFinalAnswerToEventBus(query, state, sessionId, messagesRef.items);
+                        finalize.streamFinalAnswerToEventBus(query, state, ctx.sessionId, messagesRef.items);
                         state.setComplete(true);
                     }
                     throw new AgentEngineException(cancelErr, state);
@@ -628,7 +490,7 @@ public class AgentEngine {
                 }
 
                 IterOutcome outcome = iteration.runReActIteration(state, messagesRef, tools,
-                        sessionId, messageId, query, emptyRetries, consecutiveSameContent,
+                        ctx.sessionId, ctx.messageId, query, emptyRetries, consecutiveSameContent,
                         lastResponseContent);
                 switch (outcome) {
                     case CONTINUE -> {
@@ -644,14 +506,14 @@ public class AgentEngine {
             // 循环走完没有最终答案就补一个——上下文被取消（用户停止）时跳过：
             // 兜底调用会在已取消的上下文上失败并把占位文案漏给用户。
             if (!state.isComplete() && pollCancellation() == null) {
-                finalize.handleMaxIterations(query, state, sessionId, messagesRef.items);
+                finalize.handleMaxIterations(query, state, ctx.sessionId, messagesRef.items);
             }
             loopCompleted = true;
         } finally {
             // 只有循环自己走完才在这里收口；失败路径的终态由 executeInner 的 catch 在
             // **错误事件之后**补（顺序契约：错误帧在前、终态帧在后）。
-            if (loopCompleted && completionEmitted.compareAndSet(false, true)) {
-                finalize.emitCompletionEvent(state, sessionId, messageId, startTime);
+            if (loopCompleted) {
+                publisher.tryEmitCompletion(ctx, null);
             }
         }
     }
@@ -662,22 +524,14 @@ public class AgentEngine {
 
     // finish reason 判定（供测试与 ReAct 迭代共用）
 
-    /** 自然停 finish reason。 */
+    /** 自然停 finish reason（实现见 {@link AgentRunSupport}）。 */
     static boolean isNaturalStopFinishReason(String reason) {
-        String r = reason == null ? "" : reason.trim().toLowerCase(java.util.Locale.ROOT);
-        return switch (r) {
-            case "stop", "end_turn", "stop_sequence" -> true;
-            default -> false;
-        };
+        return AgentRunSupport.isNaturalStopFinishReason(reason);
     }
 
-    /** 截断 finish reason。 */
+    /** 截断 finish reason（实现见 {@link AgentRunSupport}）。 */
     static boolean isLengthFinishReason(String reason) {
-        String r = reason == null ? "" : reason.trim().toLowerCase(java.util.Locale.ROOT);
-        return switch (r) {
-            case "length", "max_tokens", "max_output_tokens" -> true;
-            default -> false;
-        };
+        return AgentRunSupport.isLengthFinishReason(reason);
     }
 
     /**
@@ -688,20 +542,7 @@ public class AgentEngine {
     }
 
     static List<String> listToolNames(List<ChatTool> tools) {
-        List<String> names = new ArrayList<>(tools.size());
-        for (ChatTool t : tools) {
-            names.add(t.getFunction().getName());
-        }
-        return names;
-    }
-
-    static int mcpCatalogDescriptionLen(List<ChatTool> tools) {
-        for (ChatTool t : tools) {
-            if (ToolDefinitions.TOOL_DISCOVER_MCP_TOOLS.equals(t.getFunction().getName())) {
-                return t.getFunction().getDescription().length();
-            }
-        }
-        return 0;
+        return AgentRunSupport.listToolNames(tools);
     }
 
     /** LLM 函数调用用的工具列表。 */
@@ -712,16 +553,5 @@ public class AgentEngine {
             tools.add(new ChatTool(def.getName(), def.getDescription(), def.getParameters()));
         }
         return modelContext.encodeTools(tools);
-    }
-
-    static int countTotalToolCalls(List<AgentStep> steps) {
-        int total = 0;
-        if (steps == null) {
-            return 0;
-        }
-        for (AgentStep step : steps) {
-            total += step.getToolCalls() == null ? 0 : step.getToolCalls().size();
-        }
-        return total;
     }
 }

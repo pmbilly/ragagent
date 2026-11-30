@@ -3,7 +3,7 @@ package com.ragagent.mcp.tool;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.AgentTool;
-import com.ragagent.agentengine.api.McpToolingGateway;
+import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.ToolCallTarget;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.framework.jsonbind.JsonMappers;
@@ -28,12 +28,12 @@ import java.util.concurrent.LinkedBlockingQueue;
  *
  * <p>存在意义：这些逻辑必须依赖 {@code com.ragagent.mcp.*} 与审批栈（业务域类型），
  * 留在引擎里会让 agent 无法独立成模块。抽到本类后，引擎只通过
- * {@link McpToolingGateway} / {@link ToolRegistryPort} 两个端口与之交互，
+ * {@link McpToolSession} / {@link ToolRegistryPort} 两个端口与之交互，
  * 方向恒为「业务域 → 引擎」。</p>
  *
  * <p>本类随 MCP 适配层一起搬往业务域包（见 F 波计划 A-3），届时可见性与 import 同步调整。</p>
  */
-public final class McpTooling implements McpToolingGateway {
+public final class McpTooling implements McpToolSession {
 
     private final ToolRegistryPort registry;
     private boolean prepared;

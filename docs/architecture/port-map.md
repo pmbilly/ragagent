@@ -9,7 +9,7 @@
 - 域间（解耦）：**35**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
-- 跨模块（必要）：**8**
+- 跨模块（必要）：**7**
 
 ## 明细
 
@@ -61,7 +61,6 @@
 | `KnowledgeSpanPort` | `KnowledgeSpanAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `McpApprovalPort` | `McpApprovalAdapter` | backend/app | channel、mcp | 域间（解耦） |
 | `McpOAuthPort` | `McpOAuthSupportImpl` | backend/app | mcp | 域内（可评估内联） |
-| `McpToolRegistrationPort` | `McpToolRegistrationAdapter` | backend/app | backend/agent-engine、config | 跨模块（必要） |
 | `MemoryQueryPort` | `MemoryPipelineAdapter` | backend/app | session | 域间（解耦） |
 | `MessageTranscriptPort` | `MessageTranscriptAdapter` | backend/app | memory | 域间（解耦） |
 | `ModelFactoryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |

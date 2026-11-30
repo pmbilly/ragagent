@@ -1,7 +1,7 @@
 package com.ragagent.mcp.tool;
 
 import com.ragagent.agentengine.api.AgentTool;
-import com.ragagent.agentengine.api.McpToolingGateway;
+import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.mcp.approval.ToolApprovalGate;
@@ -179,7 +179,7 @@ public final class McpExposure {
      */
     public static int registerMcpTools(
             ToolRegistryPort registry,
-            McpToolingGateway mcpTooling,
+            McpToolSession mcpTooling,
             List<McpService> services,
             McpClientManager mcpManager,
             ToolApprovalGate gate,

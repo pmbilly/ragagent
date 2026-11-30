@@ -3,7 +3,7 @@ package com.ragagent.mcp.tool;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.AgentTool;
 import com.ragagent.agentengine.api.BaseTool;
-import com.ragagent.agentengine.api.McpToolingGateway;
+import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
@@ -21,10 +21,10 @@ public class McpCallTool extends BaseTool {
 
     private final McpCatalog catalog;
     private final ToolRegistryPort registry;
-    private final McpToolingGateway mcpTooling;
+    private final McpToolSession mcpTooling;
 
     McpCallTool(String name, String description, String parameters, McpCatalog catalog,
-            ToolRegistryPort registry, McpToolingGateway mcpTooling) {
+            ToolRegistryPort registry, McpToolSession mcpTooling) {
         super(name, description, ToolSchemas.parse(parameters));
         this.catalog = catalog;
         this.registry = registry;

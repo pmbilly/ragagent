@@ -114,18 +114,18 @@ final class ReActIteration {
             ChatResponse[] responseHolder, int[] toolCallCount, Instant roundStart, int round) {
 
         // 下一响应前压缩老历史（触发估计不计工具 schema）。
-        int currentTokens = engine.estimateCurrentTokens(messagesRef.items);
+        int currentTokens = engine.budget.estimateCurrentTokens(messagesRef.items);
         AgentEngine.WindowOutcome managed = engine.observe.manageContextWindow(messagesRef.items, round, currentTokens);
         if (managed.changed()) {
             messagesRef.items = managed.messages();
-            currentTokens = engine.tokenEstimator.estimateMessages(managed.messages());
+            currentTokens = engine.budget.estimator().estimateMessages(managed.messages());
         }
 
-        // 轮首 drain steer：压缩之后（注入文本落在保护尾内）、engine.lastSentMsgCount 更新之前。
+        // 轮首 drain steer：压缩之后（注入文本落在保护尾内）、engine.budget.recordSentCount 更新之前。
         engine.steer.drainSteerMessages(engine.steerSink, state, messagesRef, sessionId, assistantMessageId);
 
         log.info("[Agent][Round-{}/{}] Starting: {} messages, {} tools, est_tokens={}, tenantId={}",
-                round, engine.maxIterationsDisplay(), messagesRef.items.size(), tools.size(), currentTokens,
+                round, engine.budget.maxIterationsDisplay(), messagesRef.items.size(), tools.size(), currentTokens,
                 TenantContext.currentTenantId());
         engine.contextDebug.logContextPrediction(round, messagesRef.items, tools, currentTokens);
         log.info("[PIPELINE] stage=Agent action=round_start iteration={} round={} message_count={} pending_tools={} max_iterations={}",
@@ -133,7 +133,7 @@ final class ReActIteration {
                 engine.config.getMaxIterations());
 
         // 1. Think：带重试与优雅降级的 LLM 调用
-        engine.lastSentMsgCount = messagesRef.items.size();
+        engine.budget.recordSentCount(messagesRef.items.size());
         ChatResponse response = engine.think.callLLMWithRetry(messagesRef, tools, state, query,
                 state.getCurrentRound(), sessionId);
         if (response == null) {
@@ -146,9 +146,9 @@ final class ReActIteration {
             engine.overflowRecovered = true;
             log.warn("[Agent][Round-{}] Response hit the context window (finish={}, completion={} of {} requested); compacting and retrying once",
                     round, response.getFinishReason(), response.getUsage().getCompletionTokens(),
-                    engine.getCompletionTokenBudget());
+                    engine.budget.completionBudget());
             messagesRef.items = engine.observe.forceCompaction(messagesRef.items, round);
-            engine.lastSentMsgCount = messagesRef.items.size();
+            engine.budget.recordSentCount(messagesRef.items.size());
             response = engine.think.callLLMWithRetry(messagesRef, tools, state, query, state.getCurrentRound(),
                     sessionId);
             if (response == null) {
@@ -158,7 +158,7 @@ final class ReActIteration {
         responseHolder[0] = response;
         engine.contextDebug.logContextDrift(round, currentTokens, response.getUsage());
         if (response.getUsage().getTotalTokens() > 0) {
-            engine.lastUsage = response.getUsage();
+            engine.budget.recordUsage(response.getUsage());
             state.getTurnUsage().accumulate(response.getUsage());
             log.info("[Agent][Round-{}] Usage: prompt={}, completion={}, total={}, cache_read={}, cache_write={}, cache_hit_rate={}, cache_status={}",
                     round, response.getUsage().getPromptTokens(),
@@ -282,7 +282,7 @@ final class ReActIteration {
             return -1;
         }
         int nextRound = state.getCurrentRound() + 1;
-        boolean canContinue = engine.withinIterationBudget(nextRound) || engine.steerOverruns < AgentEngine.MAX_STEER_OVERRUNS;
+        boolean canContinue = engine.budget.withinIterationBudget(nextRound) || engine.steerOverruns < AgentEngine.MAX_STEER_OVERRUNS;
         if (!canContinue) {
             return -1;
         }
@@ -295,7 +295,7 @@ final class ReActIteration {
 
     /** 超出迭代预算仍续跑（steer overrun）：计数一次并放行后续 overrun。 */
     private void bumpSteerOverrunIfNeeded(int nextRound) {
-        if (!engine.withinIterationBudget(nextRound)) {
+        if (!engine.budget.withinIterationBudget(nextRound)) {
             engine.steerOverruns++;
             engine.allowSteerOverrun = true;
         }

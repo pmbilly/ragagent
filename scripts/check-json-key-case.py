@@ -116,6 +116,9 @@ FROZEN_PREFIXES = (
     'framework/web/ContractJsonMixins',   # 剩余面（error/event/json/text 等）
     'llm/json/',                          # 模型面 mixin（从 platform.web 整体迁入）
     'framework/vocabulary/wiki/ExtractedItem', 'session/rag/plugin', 'agentengine/AgentEngine',
+    # E5 拆类：AgentEngine 的 Langfuse span 载荷键随 span 装配/工具 span 外移；键名是
+    # Langfuse 观测面（第三方 metadata），与 framework/tracing/langfuse 同族，不属自有 JSON 面。
+    'agentengine/AgentSpanRecorder', 'agentengine/ToolSpanRecorder',
     'agentengine/ReActIteration', 'retrieval/HybridSearchService', 'retrieval/vlm/VlmClient',
     'knowledge/service/chunk/ChunkExtractService', 'knowledge/task/KnowledgeProcessWorker',
     # C11b 阶段拆分：worker 内的 span 键随代码外移到取文本/分块协作者，冻结前缀同步换锚

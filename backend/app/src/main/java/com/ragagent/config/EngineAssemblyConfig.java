@@ -1,7 +1,7 @@
 package com.ragagent.config;
 
 import com.ragagent.agentengine.AgentEngineFactoryImpl;
-import com.ragagent.agentengine.api.McpToolRegistrationPort;
+import com.ragagent.agentengine.api.McpToolProvider;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.ErrorMessageRenderer;
@@ -156,7 +156,7 @@ public class EngineAssemblyConfig {
 
     @Bean
     public AgentEngineFactoryImpl agentEngineFactory(SkillCatalogPort skillCatalog,
-            McpToolRegistrationPort mcpTools, EventBusFactory eventBusFactory,
+            McpToolProvider mcpTools, EventBusFactory eventBusFactory,
             ObjectProvider<ErrorMessageRenderer> errorRenderer) {
         return new AgentEngineFactoryImpl(skillCatalog, mcpTools, eventBusFactory,
                 errorRenderer);

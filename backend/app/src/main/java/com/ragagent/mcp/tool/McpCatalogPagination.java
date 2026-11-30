@@ -1,7 +1,7 @@
 package com.ragagent.mcp.tool;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agentengine.api.McpToolingGateway;
+import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.Hashes;
@@ -172,7 +172,7 @@ final class McpCatalogPagination {
     }
 
     static void installMcpCatalog(ToolRegistryPort registry, McpCatalog c,
-            McpToolingGateway mcpTooling) {
+            McpToolSession mcpTooling) {
         // 有界的目录预览给模型路由提示，不暴露凭据、工具或 schema。全列表可经分页到达。
         List<String> ids = new ArrayList<>(c.servers.keySet());
         java.util.Collections.sort(ids);

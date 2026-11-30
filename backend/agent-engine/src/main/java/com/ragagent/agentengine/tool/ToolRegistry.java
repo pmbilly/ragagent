@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.AgentTool;
 import com.ragagent.agentengine.api.Cleanable;
 import com.ragagent.agentengine.api.McpCatalogGuardedTool;
-import com.ragagent.agentengine.api.McpToolingGateway;
+import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.ToolCallTarget;
 import com.ragagent.agentengine.api.ToolCancellation;
 import com.ragagent.agentengine.api.ToolExecContext;
@@ -50,7 +50,7 @@ public class ToolRegistry {
     private final Map<String, AgentTool> tools = new HashMap<>();
     private final Map<String, Boolean> deferred = new HashMap<>();
     /** MCP 编排端口（逻辑在 MCP 适配层，装配期注入）。 */
-    private McpToolingGateway mcpTooling;
+    private McpToolSession mcpTooling;
     /** 工具输出上限（字符数）；0 = 用 {@code ToolOutput.DEFAULT_MAX_TOOL_OUTPUT}。 */
     private int maxToolOutputSize;
     /** 内部诊断渲染器（装配期注入；缺省时退回静态 wireText）。 */
@@ -225,7 +225,7 @@ public class ToolRegistry {
     // MCP 编排端口（逻辑在 MCP 适配层 McpTooling，装配期注入）
 
     /** 注入 MCP 编排端口（未接线时所有 MCP 调用为空操作 / null）。 */
-    public void setMcpTooling(McpToolingGateway gateway) {
+    public void setMcpTooling(McpToolSession gateway) {
         this.mcpTooling = gateway;
     }
 
@@ -239,13 +239,13 @@ public class ToolRegistry {
 
     /** 目录是否已 Prepare 过（转发）。 */
     public boolean isMcpPrepared() {
-        McpToolingGateway gateway = mcpTooling;
+        McpToolSession gateway = mcpTooling;
         return gateway != null && gateway.isPrepared();
     }
 
     /** 完整暴露是否开启（转发）。 */
     public boolean isMcpDirect() {
-        McpToolingGateway gateway = mcpTooling;
+        McpToolSession gateway = mcpTooling;
         return gateway != null && gateway.isDirect();
     }
 
@@ -256,7 +256,7 @@ public class ToolRegistry {
 
     /** 预先广告来源，describe 之后才加载完整函数（转发 MCP 编排；未接线忽略）。 */
     public void prepareMcpTools() {
-        McpToolingGateway gateway = mcpTooling;
+        McpToolSession gateway = mcpTooling;
         if (gateway != null) {
             gateway.prepare(false);
         }
@@ -264,7 +264,7 @@ public class ToolRegistry {
 
     /** 完整暴露的兼容路径。 */
     public void prepareMcpToolsDirect() {
-        McpToolingGateway gateway = mcpTooling;
+        McpToolSession gateway = mcpTooling;
         if (gateway != null) {
             gateway.prepare(true);
         }
@@ -272,7 +272,7 @@ public class ToolRegistry {
 
     /** 在模型请求之间发布就绪定义（转发 MCP 编排）。 */
     public void refreshMcpTools() {
-        McpToolingGateway gateway = mcpTooling;
+        McpToolSession gateway = mcpTooling;
         if (gateway != null) {
             gateway.refresh();
         }
@@ -280,7 +280,7 @@ public class ToolRegistry {
 
     /** 把本会话已 describe 或调用过的工具重新发布（转发 MCP 编排）。 */
     public void rememberMcpHistory(List<ChatMessage> messages) {
-        McpToolingGateway gateway = mcpTooling;
+        McpToolSession gateway = mcpTooling;
         if (gateway != null) {
             gateway.rememberHistory(messages);
         }
@@ -289,7 +289,7 @@ public class ToolRegistry {
 
     /** 展示层的调用目标解析（转发 MCP 编排；未接线返回 null）。 */
     public ToolCallTarget mcpCallTarget(String name, JsonNode raw) {
-        McpToolingGateway gateway = mcpTooling;
+        McpToolSession gateway = mcpTooling;
         return gateway == null ? null : gateway.callTarget(name, raw);
     }
 

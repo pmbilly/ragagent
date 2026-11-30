@@ -1,17 +1,9 @@
 package com.ragagent.agentengine;
 
-import com.ragagent.agentengine.api.AgentFinalAnswerData;
-import com.ragagent.agentengine.api.AgentThoughtData;
-import com.ragagent.agentengine.api.AgentToolCallData;
-import com.ragagent.agentengine.api.ThinkBlocks;
 import com.ragagent.agentengine.compaction.CompactionOverflow;
 import com.ragagent.agentengine.domain.AgentState;
 import com.ragagent.agentengine.tool.runtime.MessageSanitizer;
-import com.ragagent.agentengine.tool.runtime.ThinkStreamSplitter;
 import com.ragagent.framework.event.Event;
-import com.ragagent.framework.event.EventType;
-import com.ragagent.framework.eventbus.EventIds;
-import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.modelruntime.api.ChatMessage;
@@ -24,10 +16,7 @@ import com.ragagent.modelruntime.api.ToolCall;
 import com.ragagent.modelruntime.context.StreamDecoder;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,38 +62,6 @@ final class ThinkPhase {
     }
 
 
-
-    private void emitThought(String sessionId, Map<String, Integer> emittedEventTypes,
-            String thinkingId, int iteration, String content, boolean done) {
-        if ((content == null || content.isEmpty()) && !done) {
-            return;
-        }
-        emittedEventTypes.merge("thought_chunk", 1, Integer::sum);
-        engine.eventBus.emit(new Event(thinkingId, EventType.EVENT_AGENT_THOUGHT, sessionId,
-                new AgentThoughtData(content, iteration, done), null, ""));
-    }
-
-    private void emitAnswer(String sessionId, Map<String, Integer> emittedEventTypes,
-            String answerId, String content, AtomicBoolean answerStreamed,
-            AtomicBoolean thinkingOpen, String thinkingId, int iteration) {
-        if (content == null || content.isEmpty()) {
-            return;
-        }
-        // 真答案开始前压制纯空白（OpenAI 兼容模型常在 tool_call 块同块夹空换行）；
-        // 真答案开播后原样保留全部空白。
-        if (!answerStreamed.get() && content.trim().isEmpty()) {
-            return;
-        }
-        // closeThinking：第一个答案分片前发思考 Done，UI 的思考卡翻成"已完成"。
-        if (thinkingOpen.get()) {
-            emitThought(sessionId, emittedEventTypes, thinkingId, iteration, "", true);
-            thinkingOpen.set(false);
-        }
-        answerStreamed.set(true);
-        emittedEventTypes.merge("final_answer_chunk", 1, Integer::sum);
-        engine.eventBus.emit(new Event(answerId, EventType.EVENT_AGENT_FINAL_ANSWER, sessionId,
-                new AgentFinalAnswerData(content, false, false), null, ""));
-    }
 
     /**
      * 一轮 ReAct 的 LLM 调用（瞬态重试 + 优雅降级）。
@@ -169,7 +126,7 @@ final class ThinkPhase {
             List<ChatMessage> compacted = engine.observe.forceCompaction(messages, round);
             messagesRef.items = compacted;
             messages = MessageSanitizer.sanitizeMessages(compacted);
-            engine.lastSentMsgCount = compacted.size();
+            engine.budget.recordSentCount(compacted.size());
             try {
                 response = streamThinkingToEventBus(messages, tools, iteration, sessionId);
                 error = null;
@@ -207,7 +164,7 @@ final class ThinkPhase {
             log.info("[PIPELINE] stage=Agent action=think_failed iteration={} error=\"\"", iteration, error);
 
             // 优雅降级：有历史工具结果时从它们合成最终答案，而不是全丢。
-            int totalTC = AgentEngine.countTotalToolCalls(state.getRoundSteps());
+            int totalTC = AgentRunSupport.countTotalToolCalls(state.getRoundSteps());
             if (totalTC > 0) {
                 log.warn("[Agent] LLM failed but have {} steps with {} tool calls — attempting final answer synthesis from existing results",
                         state.getRoundSteps().size(), totalTC);
@@ -264,135 +221,36 @@ final class ThinkPhase {
      */
     ChatResponse streamThinkingToEventBus(List<ChatMessage> messages, List<ChatTool> tools,
             int iteration, String sessionId) {
-        int budget = engine.clampCompletionBudgetToContext(engine.tokenEstimator.estimateMessages(messages));
-        log.debug("[Agent][Thinking] Iteration-{}: temp={}, tools={}, thinking={}, max_tokens={}",
-                iteration + 1, String.format(java.util.Locale.ROOT, "%.2f", engine.config.getTemperature()),
-                tools.size(), engine.config.getThinking(), budget);
-
-        ChatOptions opts = new ChatOptions();
-        opts.setTemperature(engine.config.getTemperature());
-        opts.setMaxCompletionTokens(budget);
-        opts.setTools(tools);
-        opts.setThinking(engine.config.getThinking());
-        opts.setParallelToolCalls(Boolean.TRUE);
-        opts.setPromptCacheKey(sessionId);
-
-        Map<String, Boolean> pendingToolCalls = new HashMap<>();
-        Map<String, String> thinkingToolIDs = new HashMap<>();
-        Map<String, Integer> emittedEventTypes = new HashMap<>();
-        String thinkingId = EventIds.generateEventId("thinking");
-        String answerId = EventIds.generateEventId("answer");
-
-        ThinkStreamSplitter splitter = new ThinkStreamSplitter();
-        AtomicBoolean thinkingOpen = new AtomicBoolean(false);
-        AtomicBoolean answerStreamed = new AtomicBoolean(false);
-
-        ThinkChunkEmitter emitFunc = (chunk, fullContent) -> {
-            if (chunk.getResponseType() == ResponseType.TOOL_CALL && chunk.getData() != null) {
-                String toolCallId = SteerIntake.mapString(chunk.getData(), "toolCallId");
-                String toolName = SteerIntake.mapString(chunk.getData(), "toolName");
-                @SuppressWarnings("unchecked")
-                Map<String, Object> args = (Map<String, Object>) chunk.getData().get("arguments");
-
-                if (!toolCallId.isEmpty() && !toolName.isEmpty()
-                        && !pendingToolCalls.containsKey(toolCallId)) {
-                    pendingToolCalls.put(toolCallId, Boolean.TRUE);
-                    emittedEventTypes.merge("tool_call_pending", 1, Integer::sum);
-                    engine.eventBus.emit(new Event(toolCallId + "-tool-call-pending",
-                            EventType.EVENT_AGENT_TOOL_CALL, sessionId,
-                            new AgentToolCallData(toolCallId, toolName, ToolCallFormatting.deepSortedMap(args),
-                                    iteration, ""), null, ""));
-                } else if (!toolCallId.isEmpty() && pendingToolCalls.containsKey(toolCallId)
-                        && args != null) {
-                    emittedEventTypes.merge("tool_call_progress", 1, Integer::sum);
-                    engine.eventBus.emit(new Event(toolCallId + "-tool-call-progress",
-                            EventType.EVENT_AGENT_TOOL_CALL, sessionId,
-                            new AgentToolCallData(toolCallId, toolName, ToolCallFormatting.deepSortedMap(args),
-                                    iteration, ""), null, ""));
-                }
+        return new ThinkAnswerStreamer(new ThinkAnswerStreamer.Runtime() {
+            @Override
+            public int completionBudget(List<ChatMessage> input) {
+                return engine.budget.clampCompletionBudgetToContext(
+                        engine.budget.estimator().estimateMessages(input));
             }
 
-            // thinking 工具的流式思考内容
-            if (chunk.getResponseType() == ResponseType.THINKING && chunk.getData() != null) {
-                if ("thinking_tool".equals(SteerIntake.mapString(chunk.getData(), "source"))) {
-                    String toolCallId = SteerIntake.mapString(chunk.getData(), "toolCallId");
-                    String eventId = thinkingToolIDs.computeIfAbsent(toolCallId,
-                            k -> EventIds.generateEventId("thinking-tool"));
-                    emittedEventTypes.merge("thinking_tool_chunk", 1, Integer::sum);
-                    engine.eventBus.emit(new Event(eventId, EventType.EVENT_AGENT_THOUGHT, sessionId,
-                            new AgentThoughtData(chunk.getContent(), iteration, false), null, ""));
-                    return;
-                }
+            @Override
+            public double temperature() {
+                return engine.config.getTemperature();
             }
 
-            // reasoning_content（独立思考通道，如 DeepSeek V4）→ 思考区；
-            // 透传 provider 从推理切到答案时发的 Done 标记。
-            if (chunk.getResponseType() == ResponseType.THINKING) {
-                if (chunk.getContent() != null && !chunk.getContent().isEmpty()) {
-                    thinkingOpen.set(true);
-                    emitThought(sessionId, emittedEventTypes, thinkingId, iteration,
-                            chunk.getContent(), false);
-                } else if (chunk.isDone() && thinkingOpen.get()) {
-                    emitThought(sessionId, emittedEventTypes, thinkingId, iteration, "", true);
-                    thinkingOpen.set(false);
-                }
-                return;
+            @Override
+            public Boolean thinking() {
+                return engine.config.getThinking();
             }
 
-            // 纯 content 通道：直播到答案区（乐观渲染为最终答案）。本轮若调了工具，
-            // 那是 preamble——随后的 tool-call 事件让 UI 收回。内联 <think> 拆到思考区。
-            if (chunk.getContent() != null && !chunk.getContent().isEmpty()) {
-                ThinkStreamSplitter.FeedResult parts = splitter.feed(chunk.getContent());
-                if (parts.think() != null && !parts.think().isEmpty()) {
-                    thinkingOpen.set(true);
-                    emitThought(sessionId, emittedEventTypes, thinkingId, iteration, parts.think(), false);
-                }
-                emitAnswer(sessionId, emittedEventTypes, answerId, parts.answer(), answerStreamed,
-                        thinkingOpen, thinkingId, iteration);
+            @Override
+            public void emit(Event event) {
+                engine.eventBus.emit(event);
             }
-            if (chunk.isDone()) {
-                ThinkStreamSplitter.FeedResult parts = splitter.flush();
-                if (parts.think() != null && !parts.think().isEmpty()) {
-                    thinkingOpen.set(true);
-                    emitThought(sessionId, emittedEventTypes, thinkingId, iteration, parts.think(), false);
-                }
-                emitAnswer(sessionId, emittedEventTypes, answerId, parts.answer(), answerStreamed,
-                        thinkingOpen, thinkingId, iteration);
-                if (thinkingOpen.get()) {
-                    emitThought(sessionId, emittedEventTypes, thinkingId, iteration, "", true);
-                    thinkingOpen.set(false);
-                }
+
+            @Override
+            public StreamLLMResult pump(List<ChatMessage> input, ChatOptions opts,
+                    ThinkChunkEmitter emit) {
+                return ThinkPhase.this.streamLLMToEventBus(input, opts, emit);
             }
-        };
-
-        StreamLLMResult llmResult = streamLLMToEventBus(messages, opts, emitFunc);
-
-        log.info("[Agent][Thinking] Iteration-{} completed: content={} chars, tool_calls={}, emitted_events={}",
-                iteration + 1, llmResult.content.length(),
-                llmResult.toolCalls == null ? 0 : llmResult.toolCalls.size(), emittedEventTypes);
-
-        String fullContent = ThinkBlocks.stripThinkBlocks(llmResult.content);
-
-        // 用 LLM 流的实际 finish_reason 而非硬编码 "stop"；流未报时回退 "stop"。
-        String finishReason = llmResult.finishReason;
-        if (finishReason == null || finishReason.isEmpty()) {
-            finishReason = "stop";
-        }
-
-        ChatResponse resp = new ChatResponse();
-        resp.setContent(fullContent);
-        resp.setReasoningContent(llmResult.reasoningContent);
-        resp.setToolCalls(llmResult.toolCalls);
-        resp.setFinishReason(finishReason);
-        resp.setAnswerStreamed(answerStreamed.get());
-        if (answerStreamed.get()) {
-            resp.setAnswerEventId(answerId);
-        }
-        if (llmResult.usage != null) {
-            resp.setUsage(llmResult.usage);
-        }
-        return resp;
+        }, sessionId, iteration, tools).stream(messages);
     }
+
     static final class ThinkPumpRuntime implements ModelStreamPump.Runtime {
 
     private final AgentEngine engine;
@@ -417,7 +275,7 @@ final class ThinkPhase {
 
         @Override
         public Duration stallTimeout() {
-            return engine.getLLMStallTimeout();
+            return engine.budget.llmStallTimeout();
         }
 
         @Override

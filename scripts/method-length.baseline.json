@@ -3,17 +3,13 @@
   "threshold": 80,
   "growthSlack": 10,
   "methods": {
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ActPhase.java#runToolCallInner": {
-      "lines": 153,
-      "reason": "存量基线（M1 首次登记，2026-10-20）"
-    },
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/AgentEngine.java#executeInner": {
-      "lines": 84,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/agent-engine/src/main/java/com/ragagent/agentengine/AgentEngineFactoryImpl.java#create": {
       "lines": 108,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ModelStreamPump.java#pump": {
+      "lines": 151,
+      "reason": "存量基线（M1 首次登记，2026-10-20）"
     },
     "backend/agent-engine/src/main/java/com/ragagent/agentengine/ReActIteration.java#runReActIterationBody": {
       "lines": 163,
@@ -23,12 +19,12 @@
       "lines": 147,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ThinkPhase.java#streamThinkingToEventBus": {
-      "lines": 131,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/agent-engine/src/main/java/com/ragagent/agentengine/tool/ParamCaster.java#castValue": {
       "lines": 95,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/tool/ToolExecutionPipeline.java#execute": {
+      "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestions.java#getSuggestedQuestions": {
@@ -579,10 +575,6 @@
       "lines": 96,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/embedding/EmbedderFactory.java#newEmbedderInner": {
-      "lines": 89,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/OllamaChat.java#chatStream": {
       "lines": 94,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
@@ -593,6 +585,26 @@
     },
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiStreamOps.java#processToolCallsDelta": {
       "lines": 92,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicStreamReader.java#parseSse": {
+      "lines": 83,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicStreamReader.java#process": {
+      "lines": 85,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/KnowledgeToolRendering.java#renderKnowledgeChunks": {
+      "lines": 92,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/WebToolRendering.java#modelWebFetchOutput": {
+      "lines": 102,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/embedding/EmbedderFactory.java#newEmbedderInner": {
+      "lines": 89,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/tracing/LangfuseChatClient.java#chatStream": {
@@ -625,30 +637,6 @@
     },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/support/KeywordScoreNormalizer.java#normalizeKeywordScores": {
       "lines": 88,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicStreamReader.java#parseSse": {
-      "lines": 83,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicStreamReader.java#process": {
-      "lines": 85,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/WebToolRendering.java#modelWebFetchOutput": {
-      "lines": 102,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/KnowledgeToolRendering.java#renderKnowledgeChunks": {
-      "lines": 92,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ModelStreamPump.java#pump": {
-      "lines": 151,
-      "reason": "存量基线（M1 首次登记，2026-10-20）"
-    },
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/tool/ToolExecutionPipeline.java#execute": {
-      "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     }
   }

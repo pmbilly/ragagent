@@ -2,32 +2,21 @@ package com.ragagent.agentengine;
 
 import static com.ragagent.agentengine.ToolCallFormatting.*;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.AgentActionData;
 import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.AgentToolCall;
-import com.ragagent.agentengine.api.AgentToolCallData;
 import com.ragagent.agentengine.api.AgentToolResultData;
-import com.ragagent.agentengine.api.ToolCallTarget;
-import com.ragagent.agentengine.api.ToolExecContext;
-import com.ragagent.agentengine.tool.runtime.JsonRepair;
+import com.ragagent.agentengine.api.ToolCancellation;
+import com.ragagent.agentengine.tool.ToolRegistry;
 import com.ragagent.agentengine.tool.runtime.NormalizeToolCallId;
 import com.ragagent.framework.event.Event;
+import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
-import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
-import com.ragagent.framework.tenant.TenantScope;
-import com.ragagent.framework.tracing.langfuse.LangfuseManager;
-import com.ragagent.framework.tracing.langfuse.Span;
 import com.ragagent.modelruntime.api.ChatResponse;
-import com.ragagent.modelruntime.api.FunctionCall;
 import com.ragagent.modelruntime.api.ToolCall;
 import com.ragagent.modelruntime.api.ToolResult;
-import java.time.Duration;
-import java.time.Instant;
+import com.ragagent.modelruntime.context.Registry;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,11 +33,6 @@ final class ActPhase {
 
     private static final Logger log = LoggerFactory.getLogger(ActPhase.class);
 
-    private static final ObjectMapper JSON = JsonMappers.lenient();
-
-    /** 工具输出进 Langfuse 前的预览截断长度。 */
-    private static final int LANGFUSE_TOOL_OUTPUT_PREVIEW = 4000;
-
     /** 拒执行截断参数的模型可见文案。 */
     static final String TRUNCATED_ARGUMENTS_ERROR = "Tool call was not executed: the model output was cut off "
             + "before the arguments finished, so they are incomplete rather than wrong. "
@@ -59,15 +43,39 @@ final class ActPhase {
     static final String TOOL_IMAGE_ANALYSIS_PROMPT = "Describe the content of this image in detail. ";
 
     private final AgentEngine engine;
+    private final ToolCallDispatcher dispatcher;
 
     ActPhase(AgentEngine engine) {
         this.engine = engine;
+        this.dispatcher = new ToolCallDispatcher(new ToolCallDispatcher.Runtime() {
+            @Override
+            public ToolRegistry toolRegistry() {
+                return engine.toolRegistry;
+            }
+
+            @Override
+            public EventBusInterface eventBus() {
+                return engine.eventBus;
+            }
+
+            @Override
+            public ToolCancellation cancellation() {
+                return engine::pollCancellation;
+            }
+
+            @Override
+            public String wireText(Throwable error) {
+                return engine.wireText(error);
+            }
+
+            @Override
+            public Registry modelContext() {
+                return engine.modelContext;
+            }
+        });
     }
 
-
-
-
-    /** "data:mime;base64,..." → 原始字节；标准解码失败退回无填充解码。 */
+    /** 补全预算切断响应时，把每个工具调用记为参数不可执行的失败结果。 */
     private void failTruncatedToolCalls(ChatResponse response, AgentStep step, int iteration,
             String sessionId) {
         List<ToolCall> calls = response.getToolCalls();
@@ -95,14 +103,9 @@ final class ActPhase {
      */
     private void executeToolCallsParallel(ChatResponse response, AgentStep step, int iteration,
             String sessionId, String assistantMessageId) {
-        int round = iteration + 1;
-        List<ToolCall> calls = response.getToolCalls();
-        TenantContextSnapshot tenant = TenantContextSnapshot.capture();
-
-        // 结果按调用序返回（乱序完成也稳定回填）；屏障调用借快照在引擎线程执行。
-        List<AgentToolCall> results = ToolBatchExecutor.execute(calls, round,
-                tenant, (idx, call, inWorker) -> runToolCall(call, idx, iteration, round, sessionId,
-                        assistantMessageId, inWorker ? null : tenant), engine.errorRenderer());
+        // 结果按调用序返回（乱序完成也稳定回填）；身份快照与屏障语义在 dispatcher 内。
+        List<AgentToolCall> results = dispatcher.executeParallel(response.getToolCalls(), iteration,
+                sessionId, assistantMessageId, engine.errorRenderer());
 
         for (AgentToolCall toolCall : results) {
             step.getToolCalls().add(toolCall);
@@ -149,296 +152,11 @@ final class ActPhase {
      */
     AgentToolCall runToolCall(ToolCall tc, int i, int iteration, int round,
             String sessionId, String assistantMessageId, TenantContextSnapshot tenant) {
-        if (tenant == null) {
-            // 顺序路径：直接用当前线程上下文（引擎线程）
-            return runToolCallInner(tc, i, iteration, round, sessionId, assistantMessageId);
-        }
-        // 借用快照执行：并发执行的子线程传 null（子线程自行 replay/clear），
-        // 突变屏障分支在**主线程**以非 null 快照调用——TenantScope 保存-恢复，
-        // 否则引擎线程的租户/身份会被清掉，后续轮次的模型/KB 解析全部失败。
-        return TenantScope.supply(tenant,
-                () -> runToolCallInner(tc, i, iteration, round, sessionId, assistantMessageId));
+        return dispatcher.run(tc, i, iteration, round, sessionId, assistantMessageId, tenant);
     }
 
-    /** 参数解析结果：{@code Ok} 可执行；{@code Failed} 已是可直接返回的失败调用。 */
-    sealed interface ArgumentsOutcome {
 
-        record Ok(Map<String, Object> args) implements ArgumentsOutcome {
-        }
-
-        record Failed(AgentToolCall call) implements ArgumentsOutcome {
-        }
-    }
-
-    /** 构造「参数不可用」的失败调用（三处失败分支共用同一形状）。 */
-    private static AgentToolCall failedCall(ToolCall tc, String rawJson, String errorMessage) {
-        AgentToolCall c = new AgentToolCall();
-        c.setId(tc.getId());
-        c.setName(tc.getFunction().getName());
-        Map<String, Object> rawArgs = new LinkedHashMap<>();
-        rawArgs.put("_raw", rawJson);
-        c.setArgs(rawArgs);
-        c.setProviderMetadata(tc.getProviderMetadata());
-        ToolResult r = new ToolResult();
-        r.setSuccess(false);
-        r.setError(errorMessage);
-        c.setResult(r);
-        return c;
-    }
-
-    /**
-     * 解析工具参数；坏 JSON 走修复，修复后仍不可用或**被截断**则返回失败调用。
-     *
-     * <p>截断必须拒绝：补齐未终止的字符串/括号能让 payload 解析，但值是 provider 挤出的
-     * 残缺值——执行会写半个文件或搜半个查询还报成功。这是无 finish reason 断流的保险带。</p>
-     */
-    private ArgumentsOutcome parseArguments(ToolCall tc, String argsStr, String toolTag) {
-        try {
-            return new ArgumentsOutcome.Ok(parseArgsMap(argsStr));
-        } catch (Exception firstError) {
-            JsonRepair.RepairResult repaired = JsonRepair.repairJsonDetail(argsStr);
-            try {
-                parseArgsMap(repaired.repaired());
-            } catch (Exception ignored) {
-                log.error("{} Failed to parse arguments (repair failed)", toolTag, firstError);
-                return new ArgumentsOutcome.Failed(failedCall(tc, argsStr,
-                        "Failed to parse tool arguments: " + firstError.getMessage()
-                                + "\n\nIf the JSON looks cut off, the previous round likely hit the output "
-                                + "token cap. Retry with complete JSON (required fields first) and a smaller "
-                                + "payload.\n\n[Analyze the error above and try a different approach.]"));
-            }
-            if (repaired.truncated()) {
-                log.warn("{} Arguments were cut off mid-emission ({} bytes); refusing to execute",
-                        toolTag, argsStr == null ? 0 : argsStr.length());
-                return new ArgumentsOutcome.Failed(failedCall(tc, argsStr, TRUNCATED_ARGUMENTS_ERROR));
-            }
-            log.warn("{} Repaired malformed JSON arguments", toolTag);
-            // 首趟 model-context 扫不动坏 JSON：执行前解码修复后的 payload，
-            // 同时保留 tc.ModelArguments 里的原始 provider 载荷。
-            ToolCall decoded = new ToolCall();
-            decoded.setId(tc.getId());
-            decoded.setType(tc.getType());
-            decoded.setModelArguments("");
-            decoded.setFunction(new FunctionCall(tc.getFunction().getName(), repaired.repaired()));
-            decoded.setProviderMetadata(tc.getProviderMetadata());
-            engine.modelContext.decodeToolCalls(List.of(decoded));
-            tc.getFunction().setArguments(decoded.getFunction().getArguments());
-            tc.setArgumentResolution(decoded.getArgumentResolution());
-            tc.setUnresolvedHandles(decoded.getUnresolvedHandles());
-            try {
-                return new ArgumentsOutcome.Ok(parseArgsMap(tc.getFunction().getArguments()));
-            } catch (Exception e) {
-                return new ArgumentsOutcome.Failed(failedCall(tc, tc.getFunction().getArguments(),
-                        "Failed to parse repaired tool arguments: " + e.getMessage()));
-            }
-        }
-    }
-
-    private AgentToolCall runToolCallInner(ToolCall tc, int i, int iteration,
-            int round, String sessionId, String assistantMessageId) {
-        log.info("[Agent][Round-{}][Tool {}] tenantId={}", round, tc.getFunction().getName(),
-                TenantContext.currentTenantId());
-        tc.setId(NormalizeToolCallId.normalize(tc.getId(), tc.getFunction().getName(), i));
-        String total = "?"; // 孤立时未知；调用方记批量大小
-        String toolTag = String.format("[Agent][Round-%d][Tool %s (%d/%s)]",
-                round, tc.getFunction().getName(), i + 1, total);
-
-        String argsStr = tc.getFunction().getArguments();
-        ArgumentsOutcome outcome = parseArguments(tc, argsStr, toolTag);
-        if (outcome instanceof ArgumentsOutcome.Failed failed) {
-            return failed.call();
-        }
-        Map<String, Object> args = ((ArgumentsOutcome.Ok) outcome).args();
-
-        // provider 可见的代理调用保持完整；为活事件/持久展示/追踪解析独立的目标身份。
-        ToolCallTarget target = null;
-        if (tc.getUnresolvedHandles() == null || tc.getUnresolvedHandles().isEmpty()) {
-            try {
-                JsonNode raw = JSON.readTree(argsStr == null ? "null" : argsStr);
-                target = engine.toolRegistry.mcpCallTarget(tc.getFunction().getName(), raw);
-            } catch (Exception e) {
-                target = null;
-            }
-        }
-        String executionName = tc.getFunction().getName();
-        Map<String, Object> executionArgs = args;
-        if (target != null) {
-            executionName = target.getName();
-            executionArgs = target.getArgs();
-        }
-
-        log.debug("{} Args: {}", toolTag, tc.getFunction().getArguments());
-
-        Instant toolCallStartTime = Instant.now();
-
-        // UI 进度提示事件
-        String toolHint = formatToolHint(executionName, executionArgs);
-        engine.eventBus.emit(new Event(tc.getId() + "-tool-hint", EventType.EVENT_AGENT_TOOL_CALL, sessionId,
-                new AgentToolCallData(tc.getId(), executionName,
-                        executionArgs,
-                        iteration, toolHint), null, ""));
-
-        log.info("[PIPELINE] stage=Agent action=tool_call_start iteration={} round={} tool={} tool_call_id={} tool_index={}/{}",
-                iteration, round, executionName, tc.getId(), i + 1, total);
-
-        // 工具执行的 Langfuse span（trace → agent.execute → agent.round.N → agent.tool.<name>）。
-        // database_query 的 SQL 被提示层判敏感；langfuse 同策略：原始参数只报键。
-        Map<String, Object> toolSpanInput = buildToolSpanInput(tc, executionArgs,
-                Boolean.TRUE.equals(TOOL_HINT_SENSITIVE_ARGS.get(executionName)));
-        if (target != null) {
-            toolSpanInput.put("mcp_service", target.getServiceName());
-            toolSpanInput.put("mcp_tool", target.getToolName());
-        }
-        Object resolutionValue = toolSpanInput.get("argument_resolution");
-        String argumentResolution = resolutionValue instanceof String s ? s : "";
-        Map<String, Object> toolSpanMeta = new LinkedHashMap<>();
-        toolSpanMeta.put("iteration", iteration);
-        toolSpanMeta.put("round", round);
-        toolSpanMeta.put("tool_index", i + 1);
-        toolSpanMeta.put("toolCallId", tc.getId());
-        toolSpanMeta.put("sessionId", sessionId);
-        toolSpanMeta.put("argument_resolution", argumentResolution);
-        toolSpanMeta.put("unresolved_handle_count",
-                tc.getUnresolvedHandles() == null ? 0 : tc.getUnresolvedHandles().size());
-        Span toolSpan = LangfuseManager.get().startSpan(new LangfuseManager.SpanOptions(
-                "agent.tool." + executionName, toolSpanInput, toolSpanMeta));
-
-        Duration execTimeout = AgentConsts.toolExecutionTimeout(tc.getFunction().getName(),
-                tc.getFunction().getArguments());
-        // 取消语义（不带每工具超时的父取消源）：approvalCancellation=null
-        // 时回落外层取消源；人工审批长等待经 ApprovalBridge 桥接，不受工具超时限制。
-        ToolExecContext toolExecCtx = new ToolExecContext(sessionId, assistantMessageId, "",
-                tc.getId(), TenantContext.currentPrincipal() == null ? ""
-                        : TenantContext.currentPrincipal().id(),
-                engine.eventBus, null, execTimeout.toMillis());
-
-        ToolResult result = null;
-        RuntimeException execError = null;
-        if (tc.getUnresolvedHandles() != null && !tc.getUnresolvedHandles().isEmpty()) {
-            // 临时句柄不是应用身份：幻觉/过期的 cN/dN/bN/wN/iN/res:// 令牌不能到
-            // 持久层、外部服务或路由判定。
-            execError = new AgentEngineException(
-                    "tool arguments contain unresolved model handles: " + tc.getUnresolvedHandles()
-                            + ". Use only handles present in the current conversation; handle numbers are"
-                            + " re-assigned every turn, so re-read the latest tool results and retry.");
-        } else {
-            try {
-                JsonNode raw = JSON.readTree(tc.getFunction().getArguments() == null ? "null"
-                        : tc.getFunction().getArguments());
-                result = engine.toolRegistry.executeTool(engine::pollCancellation, toolExecCtx,
-                        tc.getFunction().getName(), raw);
-            } catch (JsonProcessingException e) {
-                execError = new AgentEngineException(e.getMessage());
-            } catch (RuntimeException e) {
-                execError = e;
-            }
-        }
-        long duration = Duration.between(toolCallStartTime, Instant.now()).toMillis();
-
-        AgentToolCall toolCall = new AgentToolCall();
-        toolCall.setTarget(target);
-        toolCall.setId(tc.getId());
-        toolCall.setName(tc.getFunction().getName());
-        toolCall.setArgs(args);
-        toolCall.setResult(result);
-        toolCall.setDuration(duration);
-        toolCall.setProviderMetadata(tc.getProviderMetadata());
-
-        if (execError != null) {
-            // 错误文本要**带着 `error code: N, error message: ` 前缀**（BizException.wireText）。
-            // 取 getMessage() 会把前缀丢掉，SSE 终止错误帧的 content 就与既有线格式不一致。
-            String execText = engine.wireText(execError);
-            log.error("{} Failed in {}ms: {}", toolTag, duration, execText);
-            ToolResult r = new ToolResult();
-            r.setSuccess(false);
-            r.setError(execText);
-            toolCall.setResult(r);
-        } else {
-            boolean success = toolCall.getResult() != null && toolCall.getResult().isSuccess();
-            int outputLen = toolCall.getResult() == null ? 0 : toolCall.getResult().getOutput().length();
-            log.info("{} Completed in {}ms: success={}, output={} chars", toolTag, duration, success,
-                    outputLen);
-        }
-
-        finishToolSpan(toolSpan, toolCall, execError, duration);
-
-        // Pipeline 监控事件（日志）
-        boolean toolSuccess = toolCall.getResult() != null && toolCall.getResult().isSuccess();
-        String pipelineError = toolCall.getResult() == null ? "" : toolCall.getResult().getError();
-        if (execError != null) {
-            log.error("[PIPELINE] stage=Agent action=tool_call_result iteration={} round={} tool={} tool_call_id={} duration_ms={} success={} error=\"{}\"",
-                    iteration, round, executionName, tc.getId(), duration, toolSuccess, pipelineError);
-        } else if (toolSuccess) {
-            log.info("[PIPELINE] stage=Agent action=tool_call_result iteration={} round={} tool={} tool_call_id={} duration_ms={} success={}",
-                    iteration, round, executionName, tc.getId(), duration, toolSuccess);
-        } else {
-            log.warn("[PIPELINE] stage=Agent action=tool_call_result iteration={} round={} tool={} tool_call_id={} duration_ms={} success={} error=\"{}\"",
-                    iteration, round, executionName, tc.getId(), duration, toolSuccess, pipelineError);
-        }
-
-        if (toolCall.getResult() != null && !toolCall.getResult().getOutput().isEmpty()) {
-            String preview = toolCall.getResult().getOutput();
-            if (preview.length() > 500) {
-                preview = preview.substring(0, 500) + "... (truncated)";
-            }
-            log.debug("{} Output preview:\n{}", toolTag, preview);
-        }
-        if (toolCall.getResult() != null && !toolCall.getResult().getError().isEmpty()) {
-            log.debug("{} Tool error: {}", toolTag, toolCall.getResult().getError());
-        }
-
-        return toolCall;
-    }
-
-    /** 解析参数 JSON；"null" 输入 → null map。 */
-    private static Map<String, Object> parseArgsMap(String argsStr) throws Exception {
-        return JSON.readValue(argsStr == null ? "null" : argsStr,
-                JSON.getTypeFactory().constructMapType(LinkedHashMap.class, String.class, Object.class));
-    }
-
-    /** Langfuse 工具 span 收尾。 */
-    private static void finishToolSpan(Span span, AgentToolCall tc, RuntimeException execErr, long durationMs) {
-        if (span == null) {
-            return;
-        }
-        boolean success = tc.getResult() != null && tc.getResult().isSuccess();
-        Map<String, Object> output = new LinkedHashMap<>();
-        output.put("success", success);
-        output.put("durationMs", durationMs);
-        if (tc.getResult() != null) {
-            if (!tc.getResult().getOutput().isEmpty()) {
-                output.put("output", AgentEngine.truncateRunes(tc.getResult().getOutput(), LANGFUSE_TOOL_OUTPUT_PREVIEW));
-                output.put("output_len", tc.getResult().getOutput().length());
-            }
-            if (!tc.getResult().getError().isEmpty()) {
-                output.put("error", tc.getResult().getError());
-            }
-            if (tc.getResult().getData() != null && !tc.getResult().getData().isEmpty()) {
-                // Data 结构化但可以任意大——只报键形状。
-                output.put("data_keys", sortedKeys(tc.getResult().getData()));
-            }
-            if (tc.getResult().getImages() != null && !tc.getResult().getImages().isEmpty()) {
-                output.put("image_count", tc.getResult().getImages().size());
-            }
-        }
-        // span 结果分类：execErr 恒错误；Success=false 的结果也当错误（LLM 会换个思路重试）。
-        String spanErr = null;
-        if (execErr != null) {
-            spanErr = execErr.getMessage();
-        } else if (tc.getResult() != null && !tc.getResult().isSuccess()) {
-            String msg = tc.getResult().getError();
-            if (msg == null || msg.isEmpty()) {
-                msg = "tool returned success=false";
-            }
-            spanErr = msg;
-        }
-        Map<String, Object> meta = new LinkedHashMap<>();
-        meta.put("success", success);
-        meta.put("durationMs", durationMs);
-        span.finish(output, meta, spanErr);
-    }
-
-    /** 键序按 UTF-8 字节序比较（事件 payload 与既有 jsonb 记录逐字节一致）。 */
+    /** 工具调用分发：补全截断拒执，否则按配置并行/串行执行。 */
     void executeToolCalls(ChatResponse response, AgentStep step, int iteration,
             String sessionId, String assistantMessageId) {
         if (response.getToolCalls() == null || response.getToolCalls().isEmpty()) {
@@ -467,6 +185,4 @@ final class ActPhase {
                     sessionId, assistantMessageId);
         }
     }
-
-
 }
