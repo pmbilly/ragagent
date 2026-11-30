@@ -179,7 +179,7 @@ final class ObservePhase {
         if (args == null) {
             return "null";
         }
-        return ToolJson.write(JSON.valueToTree(ActPhase.deepSortedMap(args)));
+        return ToolJson.write(JSON.valueToTree(ToolCallFormatting.deepSortedMap(args)));
     }
 
     /** 工具图片随结果消息走（工具结果图片的 VLM 描述内联在图片富化回调里）。 */
@@ -194,7 +194,7 @@ final class ObservePhase {
                     for (String uri : images) {
                         byte[] bytes;
                         try {
-                            bytes = ActPhase.decodeDataURIBytes(uri);
+                            bytes = ToolCallFormatting.decodeDataURIBytes(uri);
                         } catch (Exception e) {
                             log.warn("[Agent] Failed to decode tool result image", e);
                             continue;

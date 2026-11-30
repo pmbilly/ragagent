@@ -23,10 +23,6 @@
       "lines": 147,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ThinkPhase.java#streamLLMToEventBus": {
-      "lines": 151,
-      "reason": "存量基线（M1 首次登记，2026-10-20）"
-    },
     "backend/agent-engine/src/main/java/com/ragagent/agentengine/ThinkPhase.java#streamThinkingToEventBus": {
       "lines": 131,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
@@ -650,6 +646,10 @@
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/KnowledgeToolRendering.java#renderKnowledgeChunks": {
       "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ModelStreamPump.java#pump": {
+      "lines": 151,
+      "reason": "存量基线（M1 首次登记，2026-10-20）"
     }
   }
 }
