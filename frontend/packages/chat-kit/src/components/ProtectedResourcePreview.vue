@@ -20,8 +20,10 @@ onUnmounted(() => window.removeEventListener(RESOURCE_PREVIEW_EVENT, open))
 </script>
 
 <template>
+  <!-- lazy：关闭态不渲染，避免 TDesign Drawer 挂载时对空节点 focus（嵌入页在 iframe 内会被
+       Chrome 记为 focus-without-user-activation 权限违规） -->
   <t-drawer v-model:visible="visible" :header="file?.fileName" size="70%"
-    :z-index="2200" attach="body" :footer="false" destroy-on-close>
+    :z-index="2200" attach="body" :footer="false" destroy-on-close lazy>
     <template v-if="file">
       <a :href="file.blobURL" :download="file.fileName">{{ $t('agent.artifactDrawer.download') }}</a>
       <DocumentPreview :key="version" :source-blob="file.blob" :file-name="file.fileName"

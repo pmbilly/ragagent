@@ -417,15 +417,18 @@ export default {
       listKnowledgeChunks: 'List Knowledge Chunks',
       getRelatedDocuments: 'Find Related Documents',
       getDocumentContent: 'Get Document Content',
+      wikiReadSourceDoc: 'Читать исходный документ',
       todoWrite: 'Plan Management',
       knowledgeGraphExtract: 'Knowledge Graph Extraction',
       thinking: 'Thinking',
+      attachmentParsing: 'Разбор вложения',
       imageAnalysis: 'Image Analysis',
       queryUnderstand: 'Understand Query',
       queryKnowledgeGraph: 'Knowledge Graph Query',
       readSkill: 'Read Skill',
       executeSkillScript: 'Execute Skill Script',
       listSandboxFiles: 'List sandbox files',
+      readFile: 'Чтение файла',
       readSandboxFile: 'Read sandbox file',
       writeSandboxFile: 'Write sandbox file',
       editSandboxFile: 'Edit sandbox file',
@@ -604,6 +607,20 @@ export default {
       messageMissing: 'Unable to get message ID. Please refresh the page and try again.',
       stopSuccess: 'Генерация остановлена',
       stopFailed: 'Не удалось остановить. Попробуйте снова.'
+    }
+  },
+  // chat-kit 的工具名映射引用平台 agentEditor.tools，访客侧只同步会用到的词条。
+  agentEditor: {
+    tools: {
+      wikiSearch: 'Поиск по Wiki',
+      wikiReadPage: 'Читать страницу Wiki',
+      wikiFlagIssue: 'Отметить проблему в Wiki',
+      wikiWritePage: 'Создать/перезаписать Wiki',
+      wikiReplaceText: 'Заменить текст в Wiki',
+      wikiRenamePage: 'Переименовать Wiki',
+      wikiDeletePage: 'Удалить Wiki',
+      wikiReadIssue: 'Просмотр проблемы Wiki',
+      wikiUpdateIssue: 'Обновить проблему Wiki'
     }
   },
   knowledgeEditor: {

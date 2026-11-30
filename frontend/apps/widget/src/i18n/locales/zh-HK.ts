@@ -418,15 +418,18 @@ export default {
       listKnowledgeChunks: '列出知識分段',
       getRelatedDocuments: '尋找相關文件',
       getDocumentContent: '取得文件內容',
+      wikiReadSourceDoc: '深度閱讀來源文件',
       todoWrite: '計畫管理',
       knowledgeGraphExtract: '知識圖譜抽取',
       thinking: '思考中',
+      attachmentParsing: '解析附件',
       imageAnalysis: '圖片分析',
       queryUnderstand: '理解查詢',
       queryKnowledgeGraph: '知識圖譜查詢',
       readSkill: '讀取技能',
       executeSkillScript: '執行技能腳本',
       listSandboxFiles: '列出沙箱檔案',
+      readFile: '讀取檔案',
       readSandboxFile: '讀取沙箱檔案',
       writeSandboxFile: '寫入沙箱檔案',
       editSandboxFile: '編輯沙箱檔案',
@@ -605,6 +608,20 @@ export default {
       tooltip: '上傳文件等附件',
       tooMany: '最多上傳 5 個附件',
       tooLarge: '附件超過 20MB 限制'
+    }
+  },
+  // chat-kit 的工具名映射引用平台 agentEditor.tools，访客侧只同步会用到的词条。
+  agentEditor: {
+    tools: {
+      wikiSearch: '搜尋 Wiki',
+      wikiReadPage: '讀取 Wiki 頁面',
+      wikiFlagIssue: '標記 Wiki 問題',
+      wikiWritePage: '建立／覆寫 Wiki',
+      wikiReplaceText: '在 Wiki 中取代文字',
+      wikiRenamePage: '重新命名 Wiki 頁面',
+      wikiDeletePage: '刪除 Wiki 頁面',
+      wikiReadIssue: '檢視 Wiki 問題',
+      wikiUpdateIssue: '更新 Wiki 問題'
     }
   },
   knowledgeEditor: {

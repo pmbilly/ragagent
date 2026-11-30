@@ -417,15 +417,18 @@ export default {
       listKnowledgeChunks: '查看知识分块',
       getRelatedDocuments: '查找相关文档',
       getDocumentContent: '获取文档内容',
+      wikiReadSourceDoc: '精读源文档',
       todoWrite: '计划管理',
       knowledgeGraphExtract: '知识图谱抽取',
       thinking: '思考',
+      attachmentParsing: '解析附件',
       imageAnalysis: '查看图片内容',
       queryUnderstand: '理解问题',
       queryKnowledgeGraph: '知识图谱查询',
       readSkill: '读取技能',
       executeSkillScript: '执行技能脚本',
       listSandboxFiles: '列出沙箱文件',
+      readFile: '读取文件',
       readSandboxFile: '读取沙箱文件',
       writeSandboxFile: '写入沙箱文件',
       editSandboxFile: '编辑沙箱文件',
@@ -604,6 +607,20 @@ export default {
       messageMissing: '无法获取消息 ID，请刷新页面后重试',
       stopSuccess: '已停止生成',
       stopFailed: '停止失败，请重试'
+    }
+  },
+  // chat-kit 的工具名映射引用平台 agentEditor.tools，访客侧只同步会用到的词条。
+  agentEditor: {
+    tools: {
+      wikiSearch: '搜索 Wiki',
+      wikiReadPage: '阅读 Wiki 页面',
+      wikiFlagIssue: '标记 Wiki 问题',
+      wikiWritePage: '创建/覆盖 Wiki',
+      wikiReplaceText: '局部替换 Wiki',
+      wikiRenamePage: '重命名 Wiki',
+      wikiDeletePage: '删除 Wiki',
+      wikiReadIssue: '查看 Wiki 问题',
+      wikiUpdateIssue: '更新 Wiki 问题'
     }
   },
   knowledgeEditor: {

@@ -7,7 +7,10 @@ import {
   Drawer,
   Icon,
   ImageViewer,
+  Link,
   Loading,
+  Popup,
+  Tag,
   Textarea,
   Tooltip,
 } from 'tdesign-vue-next'
@@ -37,7 +40,19 @@ const app = createApp({ render: () => [h(RouterView), h(ProtectedResourcePreview
 
 // 只注册 embed 页面实际用到的组件：整包 app.use(TDesign) 会把所有组件与图标库
 // 一并拖进首屏 chunk（弱网下首帧要多等 1 MB 以上）。
-const EMBED_COMPONENTS: Plugin[] = [Button, Dialog, Drawer, Icon, ImageViewer, Loading, Textarea, Tooltip]
+const EMBED_COMPONENTS: Plugin[] = [
+  Button,
+  Dialog,
+  Drawer,
+  Icon,
+  ImageViewer,
+  Link,
+  Loading,
+  Popup,
+  Tag,
+  Textarea,
+  Tooltip,
+]
 EMBED_COMPONENTS.forEach((component) => {
   app.use(component)
 })

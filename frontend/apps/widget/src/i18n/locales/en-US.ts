@@ -417,15 +417,18 @@ export default {
       listKnowledgeChunks: 'List Knowledge Chunks',
       getRelatedDocuments: 'Find Related Documents',
       getDocumentContent: 'Get Document Content',
+      wikiReadSourceDoc: 'Deep-read Source Doc',
       todoWrite: 'Plan Management',
       knowledgeGraphExtract: 'Knowledge Graph Extraction',
       thinking: 'Thinking',
+      attachmentParsing: 'Parsing Attachment',
       imageAnalysis: 'Image Analysis',
       queryUnderstand: 'Understand Query',
       queryKnowledgeGraph: 'Knowledge Graph Query',
       readSkill: 'Read Skill',
       executeSkillScript: 'Execute Skill Script',
       listSandboxFiles: 'List sandbox files',
+      readFile: 'Read file',
       readSandboxFile: 'Read sandbox file',
       writeSandboxFile: 'Write sandbox file',
       editSandboxFile: 'Edit sandbox file',
@@ -604,6 +607,20 @@ export default {
       messageMissing: 'Unable to get message ID. Please refresh the page and try again.',
       stopSuccess: 'Generation stopped',
       stopFailed: 'Failed to stop. Please try again.'
+    }
+  },
+  // chat-kit 的工具名映射引用平台 agentEditor.tools，访客侧只同步会用到的词条。
+  agentEditor: {
+    tools: {
+      wikiSearch: 'Search Wiki',
+      wikiReadPage: 'Read Wiki Page',
+      wikiFlagIssue: 'Flag Wiki Issue',
+      wikiWritePage: 'Create / Overwrite Wiki',
+      wikiReplaceText: 'Replace Text in Wiki',
+      wikiRenamePage: 'Rename Wiki Page',
+      wikiDeletePage: 'Delete Wiki Page',
+      wikiReadIssue: 'View Wiki Issue',
+      wikiUpdateIssue: 'Update Wiki Issue'
     }
   },
   knowledgeEditor: {

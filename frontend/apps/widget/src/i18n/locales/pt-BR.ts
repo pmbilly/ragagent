@@ -418,15 +418,18 @@ export default {
       listKnowledgeChunks: 'Listar fragmentos de conhecimento',
       getRelatedDocuments: 'Encontrar documentos relacionados',
       getDocumentContent: 'Obter conteúdo do documento',
+      wikiReadSourceDoc: 'Leitura profunda do documento-fonte',
       todoWrite: 'Gestão de plano',
       knowledgeGraphExtract: 'Extração de grafo de conhecimento',
       thinking: 'Pensando',
+      attachmentParsing: 'Analisando anexo',
       imageAnalysis: 'Análise de imagem',
       queryUnderstand: 'Entender consulta',
       queryKnowledgeGraph: 'Consulta ao grafo de conhecimento',
       readSkill: 'Ler skill',
       executeSkillScript: 'Executar script de skill',
       listSandboxFiles: 'Listar arquivos do sandbox',
+      readFile: 'Ler arquivo',
       readSandboxFile: 'Ler arquivo do sandbox',
       writeSandboxFile: 'Escrever arquivo do sandbox',
       editSandboxFile: 'Editar arquivo do sandbox',
@@ -605,6 +608,20 @@ export default {
       tooltip: 'Enviar anexos de documentos',
       tooMany: 'Máximo de 5 anexos',
       tooLarge: 'O anexo excede o limite de 20 MB'
+    }
+  },
+  // chat-kit 的工具名映射引用平台 agentEditor.tools，访客侧只同步会用到的词条。
+  agentEditor: {
+    tools: {
+      wikiSearch: 'Buscar no Wiki',
+      wikiReadPage: 'Ler página Wiki',
+      wikiFlagIssue: 'Sinalizar problema Wiki',
+      wikiWritePage: 'Criar / Sobrescrever Wiki',
+      wikiReplaceText: 'Substituir texto no Wiki',
+      wikiRenamePage: 'Renomear página Wiki',
+      wikiDeletePage: 'Excluir página Wiki',
+      wikiReadIssue: 'Ver problema Wiki',
+      wikiUpdateIssue: 'Atualizar problema Wiki'
     }
   },
   knowledgeEditor: {
