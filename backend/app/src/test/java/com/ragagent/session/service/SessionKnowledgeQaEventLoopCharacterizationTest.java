@@ -15,11 +15,11 @@ import com.ragagent.framework.tracing.langfuse.LangfuseAttributes;
 import com.ragagent.framework.tracing.langfuse.QaLangfuseRecorder;
 import com.ragagent.framework.tracing.langfuse.RecordedSpan;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelFactoryPort;
-import com.ragagent.llm.api.ModelParameters;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.ModelFactoryPort;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.rag.ChatManage;
@@ -63,7 +63,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         bus = new RecordingBus(new ArrayList<>());
         ModelRowView chatModel = new ModelRowView("chat-model", "Chat", "KnowledgeQA",
                 "remote", "active", false, new ModelParameters());
-        ModelCatalogPort modelCatalog = mock(ModelCatalogPort.class);
+        ModelCatalogReader modelCatalog = mock(ModelCatalogReader.class);
         org.mockito.Mockito.when(modelCatalog.listModels()).thenReturn(List.of(chatModel));
         org.mockito.Mockito.when(modelCatalog.findModel("chat-model")).thenReturn(chatModel);
         service = new SessionKnowledgeQaService(eventManager, new ConversationProperties(),
@@ -280,7 +280,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         localEvents.register(localRecorder);
         ModelRowView chatModel = new ModelRowView("chat-model", "Chat", "KnowledgeQA",
                 "remote", "active", false, new ModelParameters());
-        ModelCatalogPort modelCatalog = mock(ModelCatalogPort.class);
+        ModelCatalogReader modelCatalog = mock(ModelCatalogReader.class);
         when(modelCatalog.listModels()).thenReturn(List.of(chatModel));
         when(modelCatalog.findModel("chat-model")).thenReturn(chatModel);
         SessionKnowledgeQaService svc = new SessionKnowledgeQaService(localEvents, localCfg,

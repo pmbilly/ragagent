@@ -1,9 +1,9 @@
 package com.ragagent.knowledge.adapter;
 
 import com.ragagent.knowledge.api.kb.EmbeddingModelPort;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -23,10 +23,10 @@ public class EmbeddingModelAdapter implements EmbeddingModelPort {
     /** model.parameters.type 里表示 embedding 模型的取值 */
     static final String MODEL_TYPE_EMBEDDING = "Embedding";
 
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final ModelRuntime modelRuntime;
 
-    public EmbeddingModelAdapter(ModelCatalogPort modelCatalog, ModelRuntime modelRuntime) {
+    public EmbeddingModelAdapter(ModelCatalogReader modelCatalog, ModelRuntime modelRuntime) {
         this.modelCatalog = modelCatalog;
         this.modelRuntime = modelRuntime;
     }

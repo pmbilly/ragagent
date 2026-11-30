@@ -1,7 +1,7 @@
 package com.ragagent.retrieval.api;
 
-import com.ragagent.llm.api.GraphNode;
-import com.ragagent.llm.api.GraphRelation;
+import com.ragagent.modelruntime.api.GraphNode;
+import com.ragagent.modelruntime.api.GraphRelation;
 import java.util.List;
 
 /**

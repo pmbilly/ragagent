@@ -18,10 +18,10 @@ import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.support.KnowledgeIndexContent;
 import com.ragagent.knowledge.support.SourceTypes;
-import com.ragagent.llm.api.Embedder;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.Embedder;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
 import com.ragagent.retrieval.api.IndexDocument;
 import com.ragagent.retrieval.api.IndexEngine;
@@ -53,7 +53,7 @@ public class ChunkVectorIndexer {
 
     private final KnowledgeBaseRepository kbRepository;
     private final KnowledgeRepository knowledgeRepository;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final VectorIndexStore vectorStore;
     private final KnowledgeVectorWrites vectorWrites;
     private final ModelRuntime modelRuntimeAssembler;
@@ -62,7 +62,7 @@ public class ChunkVectorIndexer {
 
     public ChunkVectorIndexer(KnowledgeBaseRepository kbRepository,
                               KnowledgeRepository knowledgeRepository,
-                              ModelCatalogPort modelCatalog,
+                              ModelCatalogReader modelCatalog,
                               VectorIndexStore vectorStore,
                               KnowledgeVectorWrites vectorWrites,
                               ModelRuntime modelRuntimeAssembler,

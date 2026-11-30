@@ -1,8 +1,8 @@
 package com.ragagent.knowledge.api;
 
-import com.ragagent.llm.api.GraphNode;
-import com.ragagent.llm.api.GraphRelation;
-import com.ragagent.llm.api.PipelineConfig.PromptTemplateStructured;
+import com.ragagent.modelruntime.api.GraphNode;
+import com.ragagent.modelruntime.api.GraphRelation;
+import com.ragagent.modelruntime.api.PipelineConfig.PromptTemplateStructured;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;

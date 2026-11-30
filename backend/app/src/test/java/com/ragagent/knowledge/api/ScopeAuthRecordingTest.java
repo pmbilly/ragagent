@@ -8,8 +8,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agent.fixtures.RecordingSupport;
-import com.ragagent.agent.fixtures.ToolContractGoldenB;
+import com.ragagent.agentengine.fixtures.RecordingSupport;
+import com.ragagent.agentengine.fixtures.ToolContractGoldenB;
 import com.ragagent.knowledge.api.SearchAuth.ChunkView;
 import com.ragagent.knowledge.api.SearchAuth.KnowledgeView;
 import com.ragagent.knowledge.api.SearchAuth.ScopeAuthException;

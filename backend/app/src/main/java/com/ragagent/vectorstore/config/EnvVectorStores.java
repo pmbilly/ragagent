@@ -62,30 +62,8 @@ public final class EnvVectorStores {
         return switch (driver) {
             case "postgres" -> store("__env_postgres__", "PostgreSQL", "postgres",
                     conn(null, null, null, null, true, null, 0), null);
-            case "sqlite" -> {
-                VectorStore s = base("__env_sqlite__", "SQLite", "sqlite");
-                s.setConnectionConfig(new ConnectionConfig());
-                s.setIndexConfig(new IndexConfig());
-                yield s;
-            }
             case "elasticsearch_v8" -> esStore("__env_elasticsearch_v8__", "Elasticsearch v8", env);
-            case "elasticsearch_v7" -> esStore("__env_elasticsearch_v7__", "Elasticsearch v7", env);
-            case "opensearch" -> {
-                ConnectionConfig c = new ConnectionConfig();
-                c.addr = lookup(env, "OPENSEARCH_ADDR");
-                c.username = lookup(env, "OPENSEARCH_USERNAME");
-                c.password = lookup(env, "OPENSEARCH_PASSWORD");
-                c.insecureSkipVerify = "true".equalsIgnoreCase(lookup(env, "OPENSEARCH_INSECURE_SKIP_VERIFY"));
-                IndexConfig ic = new IndexConfig();
-                ic.indexName = lookup(env, "OPENSEARCH_INDEX");
-                yield store("__env_opensearch__", "OpenSearch", "opensearch", c, ic);
-            }
-            case "qdrant" -> {
-                ConnectionConfig c = new ConnectionConfig();
-                c.host = lookup(env, "QDRANT_HOST");
-                c.apiKey = lookup(env, "QDRANT_API_KEY");
-                yield store("__env_qdrant__", "Qdrant", "qdrant", c, null);
-            }
+            case "elasticsearch" -> esStore("__env_elasticsearch__", "Elasticsearch", env);
             case "milvus" -> {
                 ConnectionConfig c = new ConnectionConfig();
                 c.addr = lookup(env, "MILVUS_ADDRESS");
@@ -93,45 +71,9 @@ public final class EnvVectorStores {
                 c.password = lookup(env, "MILVUS_PASSWORD");
                 yield store("__env_milvus__", "Milvus", "milvus", c, null);
             }
-            case "tencent_vectordb" -> {
-                ConnectionConfig c = new ConnectionConfig();
-                c.addr = lookup(env, "TENCENT_VECTORDB_ADDR");
-                c.username = lookup(env, "TENCENT_VECTORDB_USERNAME");
-                c.apiKey = lookup(env, "TENCENT_VECTORDB_API_KEY");
-                c.database = lookup(env, "TENCENT_VECTORDB_DATABASE");
-                IndexConfig ic = new IndexConfig();
-                ic.collectionName = lookup(env, "TENCENT_VECTORDB_COLLECTION");
-                yield store("__env_tencent_vectordb__", "Tencent VectorDB", "tencent_vectordb", c, ic);
-            }
-            case "weaviate" -> {
-                ConnectionConfig c = new ConnectionConfig();
-                c.host = lookup(env, "WEAVIATE_HOST");
-                c.grpcAddress = lookup(env, "WEAVIATE_GRPC_ADDRESS");
-                c.scheme = lookup(env, "WEAVIATE_SCHEME");
-                c.apiKey = lookup(env, "WEAVIATE_API_KEY");
-                yield store("__env_weaviate__", "Weaviate", "weaviate", c, null);
-            }
-            case "doris" -> {
-                int httpPort = 0;
-                String raw = lookup(env, "DORIS_HTTP_PORT");
-                if (raw != null && !raw.isEmpty()) {
-                    try {
-                        httpPort = Integer.parseInt(raw);
-                    } catch (NumberFormatException ignored) {
-                        // 解析失败 → 保持 0
-                    }
-                }
-                ConnectionConfig c = new ConnectionConfig();
-                c.addr = lookup(env, "DORIS_ADDR");
-                c.httpPort = httpPort;
-                c.database = lookup(env, "DORIS_DATABASE");
-                c.username = lookup(env, "DORIS_USERNAME");
-                c.password = lookup(env, "DORIS_PASSWORD");
-                IndexConfig ic = new IndexConfig();
-                ic.collectionPrefix = lookup(env, "DORIS_TABLE_PREFIX");
-                yield store("__env_doris__", "Apache Doris", "doris", c, ic);
-            }
-            default -> null;
+            default -> throw new IllegalArgumentException(
+                    "unsupported retrieval engine type: " + driver
+                    + " (enabled: postgres, elasticsearch, milvus)");
         };
     }
 

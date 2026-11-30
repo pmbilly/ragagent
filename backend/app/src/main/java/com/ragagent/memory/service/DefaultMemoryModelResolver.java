@@ -1,12 +1,12 @@
 package com.ragagent.memory.service;
 
-import com.ragagent.llm.api.EmbeddingPort;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelFacts;
-import com.ragagent.llm.api.ModelParameters;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.EmbeddingPort;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelFacts;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * {@link MemoryModelResolver} 的默认实现：按模型 id 取运行时的聊天 / 嵌入模型实例
  * （与 {@code wiki.service.DefaultWikiModelResolver} 同款）。
  *
- * <p><b>目录读取走 L1 端口 {@link ModelCatalogPort}</b>（模型行视图 = id/name/type/status/参数），
+ * <p><b>目录读取走 L1 端口 {@link ModelCatalogReader}</b>（模型行视图 = id/name/type/status/参数），
  * 不再直接依赖模型域服务与实体。</p>
  *
  * <p><b>chat 客户端走契约端口 {@link ModelRuntime#chatClientFor}</b>（取数口径留在本类：
@@ -27,11 +27,11 @@ public class DefaultMemoryModelResolver implements MemoryModelResolver {
     /** embedding 模型的 type 值。 */
     static final String MODEL_TYPE_EMBEDDING = "Embedding";
 
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final ModelRuntime modelRuntime;
     private final EmbeddingPort embeddingPort;
 
-    public DefaultMemoryModelResolver(ModelCatalogPort modelCatalog,
+    public DefaultMemoryModelResolver(ModelCatalogReader modelCatalog,
                                       ModelRuntime modelRuntime,
                                       EmbeddingPort embeddingPort) {
         this.modelCatalog = modelCatalog;

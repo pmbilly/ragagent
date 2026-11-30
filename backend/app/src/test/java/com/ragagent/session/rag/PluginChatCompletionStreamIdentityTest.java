@@ -2,14 +2,14 @@ package com.ragagent.session.rag;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatResponse;
-import com.ragagent.llm.api.ChatStream;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.StreamResponse;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatResponse;
+import com.ragagent.modelruntime.api.ChatStream;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.StreamResponse;
 import com.ragagent.modelruntime.stream.QueuedChatStream;
 import com.ragagent.session.rag.plugin.PluginChatCompletionStream;
 import java.util.List;

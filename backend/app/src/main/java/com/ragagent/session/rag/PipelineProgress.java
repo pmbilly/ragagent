@@ -6,7 +6,7 @@ import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.session.rag.plugin.PluginError;
 import java.time.Clock;
 import java.util.LinkedHashMap;

@@ -182,6 +182,15 @@ class VectorStoreContractTest {
     void section1_typesAndEnvForms() throws Exception {
         String base = API + "/vector-stores";
         compareAndStatus("vs-types.json", 200, "GET", base + "/types", owner, null);
+        // E1：类型接口精确返回三种启用引擎，顺序稳定
+        MvcResult types = perform("GET", base + "/types", owner, null);
+        com.fasterxml.jackson.databind.JsonNode data = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(types.getResponse().getContentAsString(
+                        java.nio.charset.StandardCharsets.UTF_8)).path("data");
+        assertEquals(3, data.size());
+        assertEquals("postgres", data.get(0).path("type").asText());
+        assertEquals("elasticsearch", data.get(1).path("type").asText());
+        assertEquals("milvus", data.get(2).path("type").asText());
         compareAndStatus("vs-list-empty.json", 200, "GET", base, owner, null);
         compareAndStatus("vs-get-env-404.json", 404, "GET", base + "/__env_postgres__", owner, null);
         compareAndStatus("vs-put-env-readonly.json", 400, "PUT", base + "/__env_bogus__", owner,
@@ -202,10 +211,23 @@ class VectorStoreContractTest {
         compareAndStatus("vs-create-empty.json", 400, "POST", base, owner, "{}");
         compareAndStatus("vs-create-sqlite.json", 400, "POST", base, owner,
                 "{\"name\":\"x\",\"engineType\":\"sqlite\",\"connectionConfig\":{}}");
-        compareAndStatus("vs-create-postgres.json", 400, "POST", base, owner,
-                "{\"name\":\"x\",\"engineType\":\"postgres\",\"connectionConfig\":{\"use_default_connection\":true}}");
-        compareAndStatus("vs-create-qdrant-missing-host.json", 400, "POST", base, owner,
+        // E1：postgres 与另外两种引擎一样进入可配置集合（默认连接即可创建）
+        compareAndStatus("vs-create-postgres.json", 201, "POST", base, owner,
+                "{\"name\":\"x\",\"engineType\":\"postgres\","
+                        + "\"connectionConfig\":{\"useDefaultConnection\":true}}");
+        compareAndStatus("vs-create-qdrant-disabled.json", 400, "POST", base, owner,
                 "{\"name\":\"x\",\"engineType\":\"qdrant\",\"connectionConfig\":{}}");
+        // E1：其余停用引擎全部明确报 ENGINE_TYPE_UNSUPPORTED，不静默回退
+        for (String disabled : new String[] {"weaviate", "doris", "opensearch",
+                "tencent_vectordb", "elasticsearch_v7"}) {
+            MvcResult r = perform("POST", base, owner,
+                    "{\"name\":\"x\",\"engineType\":\"" + disabled + "\",\"connectionConfig\":{}}");
+            assertEquals(400, r.getResponse().getStatus(), disabled);
+            assertEquals(1001007013, new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(r.getResponse().getContentAsString(
+                            java.nio.charset.StandardCharsets.UTF_8)).path("code").asInt(),
+                    disabled);
+        }
         compareAndStatus("vs-create-es-ssrf.json", 400, "POST", base, owner,
                 "{\"name\":\"x\",\"engineType\":\"elasticsearch\",\"connectionConfig\":{\"addr\":\"http://127.0.0.1:19200\"}}");
         // SSRF（2.1）先于 index 校验（2.5）——顺序由本 golden 钉住
@@ -227,8 +249,8 @@ class VectorStoreContractTest {
         compareAndStatus("vs-put.json", 200, "PUT", base + "/" + VS_ES, owner,
                 "{\"name\":\"vs-golden-es-renamed\"}");
         compareAndStatus("vs-put-badjson.json", 400, "PUT", base + "/" + VS_ES, owner, "");
-        compareAndStatus("vs-test-raw-postgres.json", 400, "POST", base + "/test", owner,
-                "{\"engineType\":\"postgres\",\"connectionConfig\":{\"use_default_connection\":true}}");
+        compareAndStatus("vs-test-raw-postgres.json", 200, "POST", base + "/test", owner,
+                "{\"engineType\":\"postgres\",\"connectionConfig\":{\"useDefaultConnection\":true}}");
         compareAndStatus("vs-test-raw-es-missing-addr.json", 400, "POST", base + "/test", owner,
                 "{\"engineType\":\"elasticsearch\",\"connectionConfig\":{}}");
         compareAndStatus("vs-test-raw-es-ssrf.json", 400, "POST", base + "/test", owner,

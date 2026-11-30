@@ -2,10 +2,10 @@ package com.ragagent.session.service.sse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ragagent.agent.fixtures.ContractJson;
+import com.ragagent.agentengine.fixtures.ContractJson;
+import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.web.SseSink;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.StreamResponse;
+import com.ragagent.modelruntime.api.StreamResponse;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

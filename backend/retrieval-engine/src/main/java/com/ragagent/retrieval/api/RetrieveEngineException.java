@@ -42,6 +42,8 @@ public class RetrieveEngineException extends RuntimeException {
         ENGINE_TYPE_NOT_REGISTERED,
         /** 引擎类型重复注册。 */
         ENGINE_TYPE_ALREADY_REGISTERED,
+        /** store 的引擎类型已停用或未知（永久失败，明确报错不静默回退）。 */
+        ENGINE_TYPE_UNSUPPORTED,
     }
 
     private final Kind kind;

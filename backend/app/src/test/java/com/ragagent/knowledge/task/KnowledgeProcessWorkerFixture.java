@@ -13,8 +13,8 @@ import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
 import com.ragagent.knowledge.storage.TenantFileStorage;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.retrieval.api.RetrieveGraphRepository;
 import com.ragagent.retrieval.api.VectorIndexStore;
 import org.springframework.beans.factory.ObjectProvider;
@@ -37,7 +37,7 @@ final class KnowledgeProcessWorkerFixture {
             DocReaderClient docReader,
             KnowledgeOcrProperties ocrProperties,
             VectorIndexStore vectorStore,
-            ModelCatalogPort modelCatalog,
+            ModelCatalogReader modelCatalog,
             KnowledgeVectorWrites vectorWrites,
             ChunkVectorIndexer chunkVectorIndexer,
             ModelRuntime modelRuntime,

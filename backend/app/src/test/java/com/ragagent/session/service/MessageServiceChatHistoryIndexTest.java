@@ -17,7 +17,7 @@ import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.repository.MessageRepository;

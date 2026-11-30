@@ -16,8 +16,8 @@ import com.ragagent.knowledge.api.config.ChunkingConfigView;
 import com.ragagent.knowledge.api.config.IndexingStrategyView;
 import com.ragagent.knowledge.api.config.VlmConfigView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelView;
+import com.ragagent.modelruntime.api.ModelView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.storage.api.StorageBackendPort;
 import com.ragagent.storage.api.StorageBackendView;
 import java.util.ArrayList;
@@ -37,11 +37,11 @@ public final class InitializationConfigService {
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
     private final KnowledgeCatalogPort knowledgeCatalog;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final StorageBackendPort storageBackendPort;
 
     public InitializationConfigService(KnowledgeCatalogPort knowledgeCatalog,
-            ModelCatalogPort modelCatalog,
+            ModelCatalogReader modelCatalog,
             StorageBackendPort storageBackendPort) {
         this.knowledgeCatalog = knowledgeCatalog;
         this.modelCatalog = modelCatalog;

@@ -160,6 +160,10 @@ public class KnowledgeBaseService
                         log.info("[kb.create] vector store currently unavailable: tenant_id={} "
                                 + "store_id={}", tenantId, sanitized);
                         throw BizException.of(KnowledgeCode.VECTOR_STORE_UNAVAILABLE, 400);
+                    case ENGINE_TYPE_UNSUPPORTED:
+                        log.warn("[kb.create] unsupported engine type: tenant_id={} store_id={}",
+                                tenantId, sanitized);
+                        throw BizException.of(KnowledgeCode.ENGINE_TYPE_UNSUPPORTED, 400);
                     default:
                         break;
                 }

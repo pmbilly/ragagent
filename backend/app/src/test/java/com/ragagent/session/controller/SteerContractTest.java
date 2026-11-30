@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.ragagent.TestSchema;
-import com.ragagent.agent.fixtures.ContractJson;
+import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.domain.Tenant;
 import com.ragagent.auth.domain.TenantMember;
@@ -16,9 +16,9 @@ import com.ragagent.auth.mapper.TenantMapper;
 import com.ragagent.auth.mapper.TenantMemberMapper;
 import com.ragagent.auth.mapper.UserMapper;
 import com.ragagent.fixtures.GoldenContract;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.modelruntime.stream.StreamEvent;
-import com.ragagent.modelruntime.stream.StreamManager;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.StreamEvent;
+import com.ragagent.framework.stream.StreamManager;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;

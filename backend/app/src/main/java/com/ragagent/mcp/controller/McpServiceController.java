@@ -8,8 +8,6 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelRuntime;
 import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.dto.McpMetadata;
 import com.ragagent.mcp.dto.McpToolApprovalPolicyRequest;
@@ -21,6 +19,8 @@ import com.ragagent.mcp.service.McpMetadataException;
 import com.ragagent.mcp.service.McpMetadataService;
 import com.ragagent.mcp.service.McpServiceManagement;
 import com.ragagent.mcp.service.McpToolApprovalService;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.slf4j.Logger;
@@ -73,7 +73,7 @@ public class McpServiceController {
     final McpMetadataService mcpMetadataService;
     final McpToolApprovalService mcpToolApprovalService;
     final SsrfGuard ssrfGuard;
-    final ModelCatalogPort modelCatalog;
+    final ModelCatalogReader modelCatalog;
     final ModelRuntime modelRuntime;
     final ErrorMessageRenderer errorRenderer;
 
@@ -84,7 +84,7 @@ public class McpServiceController {
                                 McpMetadataService mcpMetadataService,
                                 McpToolApprovalService mcpToolApprovalService,
                                 SsrfGuard ssrfGuard,
-                                ModelCatalogPort modelCatalog,
+                                ModelCatalogReader modelCatalog,
                                 ModelRuntime modelRuntime,
                                 ErrorMessageRenderer errorRenderer) {
         this.mcpServiceService = mcpServiceService;

@@ -1,13 +1,13 @@
 package com.ragagent.modelruntime.adapter.provider.chat.common;
 
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatResponse;
-import com.ragagent.llm.api.ChatStream;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.StreamResponse;
-import com.ragagent.llm.limiter.ConcurrencyGovernor;
-import com.ragagent.llm.limiter.Release;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatResponse;
+import com.ragagent.modelruntime.api.ChatStream;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.StreamResponse;
+import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.limiter.Release;
 import com.ragagent.modelruntime.stream.SyncChatStream;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;

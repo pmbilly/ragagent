@@ -9,7 +9,7 @@ import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestConstants;
 import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestPayload;
 import com.ragagent.knowledge.wiki.prompt.WikiPrompts;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
-import com.ragagent.llm.api.LlmChatClient;
+import com.ragagent.modelruntime.api.LlmChatClient;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;

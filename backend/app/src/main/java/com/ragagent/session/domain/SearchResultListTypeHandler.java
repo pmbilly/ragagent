@@ -1,7 +1,7 @@
 package com.ragagent.session.domain;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import java.util.List;
 
 /**

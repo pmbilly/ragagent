@@ -5,7 +5,7 @@
  * <p><b>种类</b>：能力配置<br>
  * <b>入口</b>：{@code ModelController}、{@code ModelCredentialsController}、
  * {@code ModelDebugController}、{@code ModelOllamaController}<br>
- * <b>对外契约面</b>：{@code ModelCatalogPort}<br>
+ * <b>对外契约面</b>：{@code ModelCatalogReader}<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
 package com.ragagent.model;

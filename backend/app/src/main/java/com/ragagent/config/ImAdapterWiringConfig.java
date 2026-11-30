@@ -13,7 +13,7 @@ import com.ragagent.channel.channel.yunzhijia.YunzhijiaAdapterFactory;
 import com.ragagent.channel.runtime.ImTypes;
 import com.ragagent.channel.service.ImTurnOrchestrator;
 import com.ragagent.framework.security.SsrfGuard;
-import com.ragagent.modelruntime.stream.StreamManager;
+import com.ragagent.framework.stream.StreamManager;
 import org.springframework.context.annotation.Configuration;
 
 /**

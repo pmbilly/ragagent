@@ -168,7 +168,8 @@ public final class RetrieveEngineFactories {
         if (err instanceof RetrieveEngineException e
                 && (e.kind() == RetrieveEngineException.Kind.VECTOR_STORE_NOT_FOUND
                         || e.kind() == RetrieveEngineException.Kind.VECTOR_STORE_UNAVAILABLE
-                        || e.kind() == RetrieveEngineException.Kind.VECTOR_STORE_FORBIDDEN)) {
+                        || e.kind() == RetrieveEngineException.Kind.VECTOR_STORE_FORBIDDEN
+                        || e.kind() == RetrieveEngineException.Kind.ENGINE_TYPE_UNSUPPORTED)) {
             return e;
         }
         // 未知失败一律当可重试——把未知当永久，正是静默丢单的根源。

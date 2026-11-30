@@ -1,6 +1,6 @@
 package com.ragagent.knowledge.wiki.service;
 
-import com.ragagent.llm.api.ChunkView;
+import com.ragagent.modelruntime.api.ChunkView;
 import java.util.List;
 
 /**

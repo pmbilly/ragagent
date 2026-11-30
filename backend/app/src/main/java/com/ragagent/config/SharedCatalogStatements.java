@@ -19,8 +19,8 @@ public final class SharedCatalogStatements {
             "com.ragagent.model.mapper.ModelMapper.selectOne",
             "com.ragagent.model.mapper.ModelMapper.selectList",
             // skills：tenant_id IS NULL（平台内置）+ 本租户
-            "com.ragagent.agent.skills.mapper.SkillMapper.selectOne",
-            "com.ragagent.agent.skills.mapper.SkillMapper.selectList",
+            "com.ragagent.agentengine.skills.mapper.SkillMapper.selectOne",
+            "com.ragagent.agentengine.skills.mapper.SkillMapper.selectList",
             // mcp_services：tenant_id = ? OR is_builtin
             "com.ragagent.mcp.mapper.McpServiceMapper.getByIdForTenant",
             "com.ragagent.mcp.mapper.McpServiceMapper.listForTenant",

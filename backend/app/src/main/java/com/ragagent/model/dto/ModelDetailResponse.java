@@ -1,7 +1,7 @@
 package com.ragagent.model.dto;
 
-import com.ragagent.llm.api.ModelParameters;
 import com.ragagent.model.domain.Model;
+import com.ragagent.modelruntime.api.ModelParameters;
 import java.time.OffsetDateTime;
 import java.util.Map;
 

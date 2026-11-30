@@ -1,7 +1,7 @@
 package com.ragagent.model.dto;
 
-import com.ragagent.llm.api.ModelParameters;
 import com.ragagent.model.domain.Model;
+import com.ragagent.modelruntime.api.ModelParameters;
 
 /** 调试面需要的模型字段投影：控制器不再直接持有 {@link Model}。 */
 public record ModelDebugTarget(

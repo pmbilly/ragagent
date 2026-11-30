@@ -1,6 +1,6 @@
 package com.ragagent.mcp.approval;
 
-import com.ragagent.llm.api.ResponseType;
+import com.ragagent.framework.stream.ResponseType;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;

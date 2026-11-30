@@ -1,7 +1,7 @@
 package com.ragagent.memory.service;
 
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelRowView;
 import java.util.List;
 
 /**
@@ -13,7 +13,7 @@ import java.util.List;
  *
  * <h2>跨域口径</h2>
  * <p>本端口只出现 L1 载荷（{@link ModelRowView}）与 L2 客户端类型（{@link LlmChatClient}），
- * 不出现模型域实体——目录读取由实现类经 {@code common.model.ModelCatalogPort} 完成。</p>
+ * 不出现模型域实体——目录读取由实现类经 {@code common.model.ModelCatalogReader} 完成。</p>
  *
  * <h2>失败语义</h2>
  * <p>取模型失败**抛异常**；调用方按各自语义降级：</p>

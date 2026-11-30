@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.llm.api.ResponseType;
+import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.mcp.api.MCPOAuthRequiredData;
 import com.ragagent.mcp.api.MCPOAuthResolvedData;
 import com.ragagent.mcp.api.ToolApprovalRequiredData;

@@ -14,13 +14,13 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatResponse;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatResponse;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.domain.message.Message;
@@ -64,7 +64,7 @@ public class SessionService {
     private final MessageRepository messageRepository;
     private final MessageSuggestionRepository suggestionRepository;
     private final KnowledgeCatalogPort knowledgeService;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final ModelRuntime modelRuntimeAssembler;
     private final ConversationProperties conversationProps;
     private final WebSearchTempStatePort webSearchTempState;
@@ -73,7 +73,7 @@ public class SessionService {
                           MessageRepository messageRepository,
                           MessageSuggestionRepository suggestionRepository,
                           KnowledgeCatalogPort knowledgeService,
-                          ModelCatalogPort modelCatalog,
+                          ModelCatalogReader modelCatalog,
                           ModelRuntime modelRuntimeAssembler,
                           ConversationProperties conversationProps,
                           WebSearchTempStatePort webSearchTempState) {

@@ -2,9 +2,9 @@ package com.ragagent.knowledge.support;
 
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.llm.api.AsrTranscriber;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.AsrTranscriber;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 
 /**
  * 音视频入库所需的依赖集合。
@@ -13,7 +13,7 @@ import com.ragagent.llm.api.ModelRuntime;
  * {@code (图片存储, 这组依赖)} 两个参数。</p>
  */
 public record MediaPipelineDeps(
-        ModelCatalogPort modelCatalog,
+        ModelCatalogReader modelCatalog,
         ModelRuntime modelRuntime,
         AsrTranscriber asrTranscriber,
         KnowledgeBaseRepository kbRepository,

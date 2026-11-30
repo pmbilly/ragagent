@@ -1,7 +1,7 @@
 package com.ragagent.session.runtime;
 
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.Reranker;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.Reranker;
 import com.ragagent.modelruntime.tracing.LangfuseChatClient;
 import com.ragagent.modelruntime.tracing.LangfuseReranker;
 

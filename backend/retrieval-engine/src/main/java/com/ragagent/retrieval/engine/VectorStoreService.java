@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
-import org.springframework.stereotype.Service;
 
 /**
  * postgres 检索引擎的 embeddings 索引写面（写/删/更新），与读侧
@@ -28,7 +27,6 @@ import org.springframework.stereotype.Service;
  * <p><b>source_id 契约</b>：chunk 行 = chunkID（无前缀）；生成问题行 =
  * {@code chunkID-qID}（超 64 字节折叠 {@code chunkID-q<sha256 前 12 字节 hex>}，
  */
-@Service
 public class VectorStoreService implements VectorIndexStore {
 
 

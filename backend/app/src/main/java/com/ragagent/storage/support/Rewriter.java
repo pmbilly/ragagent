@@ -1,6 +1,6 @@
 package com.ragagent.storage.support;
 
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

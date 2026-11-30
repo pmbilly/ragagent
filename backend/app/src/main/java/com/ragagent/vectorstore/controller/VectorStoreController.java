@@ -7,6 +7,7 @@ import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
+import com.ragagent.retrieval.api.VectorStoreCatalogApi;
 import com.ragagent.vectorstore.api.VectorStoreCode;
 import com.ragagent.vectorstore.assembler.VectorStoreAssembler;
 import com.ragagent.vectorstore.config.EnvVectorStores;
@@ -17,7 +18,6 @@ import com.ragagent.vectorstore.dto.CreateStoreRequest;
 import com.ragagent.vectorstore.dto.TestStoreRequest;
 import com.ragagent.vectorstore.dto.UpdateStoreRequest;
 import com.ragagent.vectorstore.dto.VectorStoreResponse;
-import com.ragagent.vectorstore.dto.VectorStoreTypes;
 import com.ragagent.vectorstore.service.VectorStoreConfigService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -55,16 +55,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class VectorStoreController {
 
     private final VectorStoreConfigService service;
+    private final VectorStoreCatalogApi catalog;
 
-    public VectorStoreController(VectorStoreConfigService service) {
+    public VectorStoreController(VectorStoreConfigService service, VectorStoreCatalogApi catalog) {
         this.service = service;
+        this.catalog = catalog;
     }
 
     // ── 端点 ───────────────────────────────────────────────────────────
 
     @GetMapping("/types")
     public ResponseEntity<List<VectorStoreTypeVo>> listStoreTypes() {
-        return ResponseEntity.ok(VectorStoreAssembler.toTypeVoList(VectorStoreTypes.all()));
+        return ResponseEntity.ok(VectorStoreAssembler.toTypeVoList(catalog.descriptors()));
     }
 
     @PostMapping("/test")

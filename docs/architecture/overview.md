@@ -35,7 +35,7 @@ graph TD
 | `:contract` | 公开 API、SPI、不可变载荷；**纯 JDK，零生产依赖** | 无 | `com.ragagent.contract.*`（24 个子包） |
 | `:platform` | Web 外壳、错误形态、SSRF、事件总线、SSE 流、追踪、提示词与配置装载 | contract | `com.ragagent.platform.*`（19 个子包） |
 | `:model-runtime` | 26 家 LLM provider、Embedding / Rerank 客户端、模型上下文装配、抽取、Ollama | platform · contract | `com.ragagent.{embedding,llm,modelcontext,modelruntime,rerank}` |
-| `:retrieval-engine` | 九种向量/检索后端、混合检索融合、重排管线、索引写入 | platform · contract | `com.ragagent.retrieval.*` |
+| `:retrieval-engine` | 三种启用向量/检索后端、混合检索融合、重排管线、索引写入 | platform · contract | `com.ragagent.retrieval.*` |
 | `:agent-engine` | ReAct 循环、工具注册表、技能、上下文压缩、预算与转向 | platform · contract · model-runtime | `com.ragagent.agent.*` |
 | `:domains` | 19 个业务域；51 个 HTTP 控制器；持久层 | platform · contract · model-runtime | `com.ragagent.<domain>.*` |
 | `:boot` | 应用入口、全局装配、跨模块 Bean、扫描与打包；只出不进 | 全部 | `com.ragagent` + `com.ragagent.config` |
@@ -54,8 +54,8 @@ graph TD
 | 业务用例 / 事务边界 | `<域>/service/` |
 | SQL / 软删 / 方言 | `<域>/repository/` 或 `<域>/mapper/` |
 | 检索融合、重排、引擎注册 | `backend/retrieval-engine/src/main/java/com/ragagent/retrieval/` |
-| LLM provider / embedding / rerank 客户端 | `backend/model-runtime/src/main/java/com/ragagent/{llm,embedding,rerank}/` |
-| Agent 循环 / 工具 / 技能 / 压缩 | `backend/agent-engine/src/main/java/com/ragagent/agent/` |
+| LLM provider / embedding / rerank 客户端 | `backend/model-runtime/src/main/java/com/ragagent/modelruntime/{api,spi,embedding,rerank}/` |
+| Agent 循环 / 工具 / 技能 / 压缩 | `backend/agent-engine/src/main/java/com/ragagent/agentengine/` |
 | 管线阶段与插件 | `domains/.../session/rag/`，装配在 `session/assembly/QaWiring` |
 | 跨模块 Bean / 端口实现 | `backend/app/src/main/java/com/ragagent/config/`；域内装配点见下方「装配点」 |
 | 跨模块公开类型 | `backend/contract/src/main/java/com/ragagent/contract/` |
@@ -79,7 +79,7 @@ graph TD
 
 ## 装配点（`@Configuration`）
 
-全仓 28 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
+全仓 25 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
 
 **组合根（`:boot/config`，12 个）**——跨模块 Bean 的唯一集中地：
 
@@ -90,7 +90,7 @@ graph TD
 | `EnvLookupWiring` | 向量库 env 族查找面（`System::getenv` → Spring `Environment`，测试可覆盖） |
 | `ImAdapterWiringConfig` | 9 个 IM 渠道适配器工厂逐行注册进编排器 |
 | `ModelConcurrencyGovernorWiring` | 模型并发闸门（limit 取 DB → env → 缺省，后端可选进程内/共享实现） |
-| `ModelRuntimeBeansWiring` | 模型运行时的两个进程级 bean |
+| `EngineAssemblyConfig` | 三个引擎模块的唯一装配点：严格装配公开 API Bean + app 侧 SPI 实现 |
 | `MybatisPlusConfig` | 持久层插件链：分页 + 全表写防护 + 租户过滤探测 + 软删过滤探测 |
 | `RetrievalEngineWiringConfig` | 检索引擎注册表与环境店注册（`RETRIEVE_DRIVER` 按段注册） |
 | `RuntimeSnapshotWiring` | 启动期只读快照（语言默认值、上传限额、AES 密钥、SSRF 白名单等） |
@@ -114,17 +114,14 @@ graph TD
 | `StorageUrlWiringConfig` | 存储 URL 签名策略（策略与 provider 面都在本域） |
 | `WikiRedisWiring` | wiki 队列与分布式锁的 Redis 实现选择 |
 
-**能力模块内装配（`framework` / `platform` / `retrieval-engine`，5 个）**——模块自己的基建装配：
+**能力模块内装配（`framework` / `platform`，2 个）**——模块自己的基建装配：
 
 | 装配点 | 负责什么 |
 |---|---|
 | `ErrorI18nConfig` | 错误文案 i18n 基建：双 basename MessageSource + 渲染器 |
 | `LlmTransportWiring` | 把可运行时调谐的 `SsrfGuard` 单例交给 LLM 传输层 |
-| `StreamManagerConfig` | SSE 流管理器 Memory/Redis 选择；选 Redis 时启动即 Ping |
-| `LangfuseWiring` | 追踪装饰器装配（未配置即 no-op，配置无效拒启） |
-| `Neo4jGraphConfig` | 图仓储装配（`NEO4J_ENABLE` 门控，未启用退化为 no-op） |
 
-**已知机制**：`agent-engine` 的 Bean 不在上表——`:boot` 对它主码 0 引用，其 Bean 由 `@SpringBootApplication` 的根包组件扫描（`com.ragagent`）发现。编译图看不见运行图，这是端口化的代价，按已知机制登记而非待修缺陷。
+**装配纪律**：三个引擎模块的实现类不再使用 `@Component/@Service/@Configuration` 自装配；公开 API Bean 与 app 侧 SPI 实现统一在 `EngineAssemblyConfig` 创建，业务代码只按 `api`/`spi` 类型取用。
 
 ## 19 个业务域
 

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.redis.RedisPubSub;
 import com.ragagent.framework.redis.SpringRedisPubSub;
-import com.ragagent.llm.api.ResponseType;
+import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.mcp.api.ToolApprovalRequiredData;
 import java.io.BufferedReader;
 import java.io.IOException;

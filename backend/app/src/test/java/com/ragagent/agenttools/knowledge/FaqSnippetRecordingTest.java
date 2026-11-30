@@ -3,8 +3,8 @@ package com.ragagent.agenttools.knowledge;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agent.fixtures.RecordingSupport;
-import com.ragagent.agent.fixtures.ToolContractGoldenA;
+import com.ragagent.agentengine.fixtures.RecordingSupport;
+import com.ragagent.agentengine.fixtures.ToolContractGoldenA;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.retrieval.api.ChunkFacts;

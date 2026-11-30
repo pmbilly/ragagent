@@ -6,7 +6,7 @@ import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseResponse;
 import com.ragagent.knowledge.dto.HybridSearchRequest;
 import com.ragagent.knowledge.dto.kb.CreateKnowledgeBaseRequest;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;

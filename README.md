@@ -39,7 +39,7 @@
 
 - **文档摄取管线**：多格式解析（独立 gRPC 文档解析服务）→ 分块 → 实体/关系抽取 → 向量化，全程可重试、可重处理
 - **混合检索**：向量召回 + 关键词召回，融合打分与可插拔**重排**；阈值、TopK、融合策略按知识库配置
-- **九种向量/检索引擎适配**：pgvector（默认，PGroonga）、Elasticsearch、OpenSearch、Milvus、Qdrant、Weaviate、腾讯 VectorDB、Doris、SQLite —— 知识库之间可混用
+- **三种向量/检索引擎适配**：Postgres（默认，pgvector + PGroonga）、Elasticsearch、Milvus —— 知识库之间可混用；其余六种实现保留源码但停用
 - **知识形态**：文件 / FAQ / 网页 / 知识图谱；Wiki 页面、文件夹树与链接图
 - **连接外部数据源**：飞书、GitLab、Notion、语雀、RSS、IMA 等连接器按计划同步
 
@@ -95,7 +95,7 @@
 |---|---|---|
 | `:framework` | **技术底座**：Web 统一外壳与错误形态、SSRF 防护、事件总线、SSE 流管理、追踪与装饰、提示词与配置装载、持久化方言与租户过滤、通用面（`error` / `event` / `json` / `text` / `pagination`）、跨域词汇（`vocabulary`）、租户与 API Key（`tenant`） | 无 |
 | `:model-runtime` | **模型运行时**：26 家 LLM provider 的传输与出站请求体拼装、Embedding / 重排客户端族、模型上下文协议（工具调用与思考块解析）、抽取、Ollama 本地模型管理、SSE 流泵与 langfuse 装饰 | framework |
-| `:retrieval-engine` | **检索引擎**：九种向量/检索后端的适配与注册、混合检索融合、重排管线、索引写入与向量店连通性探测 | framework |
+| `:retrieval-engine` | **检索引擎**：三种启用向量/检索后端的适配与注册、混合检索融合、重排管线、索引写入与向量店连通性探测 | framework |
 | `:agent-engine` | **Agent 引擎**：ReAct 执行循环与阶段（think/act/observe/finalize）、工具注册表与工具框架、技能目录与装载、上下文压缩、预算与转向 | framework · model-runtime |
 | `:app` | **应用（组合根 + 业务域）**：17 个业务域（知识库、会话、Wiki、Agent 管理、MCP（含工具审批）、IM、数据源、认证（含租户）、审计、记忆、收藏、系统设置……）含 51 个控制器与持久层，外加应用入口与 17 个全局装配类。只出不进（无任何模块依赖它） | 全部 |
 

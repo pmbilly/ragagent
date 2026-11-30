@@ -5,12 +5,12 @@ import java.util.Set;
 /**
  * 向量 / 检索引擎类型的**唯一常量来源**。
  *
- * <p>运行时工厂（{@code retrieval-engine} 的 {@code EngineTypes}）与域侧白名单
- * （{@code vectorstore} 的 {@code VectorStoreEngines}）都从这里派生：新增一种引擎只改本类，
- * 并明确它是否允许注册为 DB 向量库（{@link #CONFIGURABLE}）。</p>
+ * <p>运行集合只有三种：{@link #POSTGRES}、{@link #ELASTICSEARCH}、{@link #MILVUS}。
+ * {@link #ALL} 与 {@link #CONFIGURABLE} 都精确等于这三种——三种引擎既可作为环境引擎
+ * （{@code RETRIEVE_DRIVER}）出现，也可作为数据库里的 {@code vector_stores} 行注册。</p>
  *
- * <p>postgres / sqlite 是环境引擎——只能经 {@code RETRIEVE_DRIVER} 的 env store 出现，
- * 不能作为 DB 里的 {@code vector_stores} 行注册，故不在 {@link #CONFIGURABLE} 内。</p>
+ * <p>其余六个常量（sqlite/opensearch/doris/qdrant/weaviate/tencent_vectordb）只为停用
+ * 引擎的 main 源码编译保留：不注册 Bean、不进 env 探测、不出现在类型接口中。</p>
  */
 public final class VectorEngineTypes {
 
@@ -19,20 +19,25 @@ public final class VectorEngineTypes {
 
     public static final String ELASTICSEARCH = "elasticsearch";
     public static final String POSTGRES = "postgres";
-    public static final String SQLITE = "sqlite";
-    public static final String OPENSEARCH = "opensearch";
-    public static final String DORIS = "doris";
-    public static final String QDRANT = "qdrant";
-    public static final String WEAVIATE = "weaviate";
     public static final String MILVUS = "milvus";
+
+    // ── 停用引擎：只保留常量供 main 源码编译，运行集合不含它们 ──────────────
+    /** 停用引擎，仅源码编译保留。 */
+    public static final String SQLITE = "sqlite";
+    /** 停用引擎，仅源码编译保留。 */
+    public static final String OPENSEARCH = "opensearch";
+    /** 停用引擎，仅源码编译保留。 */
+    public static final String DORIS = "doris";
+    /** 停用引擎，仅源码编译保留。 */
+    public static final String QDRANT = "qdrant";
+    /** 停用引擎，仅源码编译保留。 */
+    public static final String WEAVIATE = "weaviate";
+    /** 停用引擎，仅源码编译保留。 */
     public static final String TENCENT_VECTORDB = "tencent_vectordb";
 
-    /** 全部引擎类型（含只能经 env store 出现的 postgres / sqlite）。 */
-    public static final Set<String> ALL = Set.of(
-            ELASTICSEARCH, POSTGRES, SQLITE, OPENSEARCH, DORIS,
-            QDRANT, WEAVIATE, MILVUS, TENCENT_VECTORDB);
+    /** 全部可运行引擎类型。 */
+    public static final Set<String> ALL = Set.of(POSTGRES, ELASTICSEARCH, MILVUS);
 
-    /** 可注册为 DB 向量库的类型（env 引擎除外）。 */
-    public static final Set<String> CONFIGURABLE = Set.of(
-            ELASTICSEARCH, OPENSEARCH, DORIS, QDRANT, WEAVIATE, MILVUS, TENCENT_VECTORDB);
+    /** 可注册为 DB 向量库的类型（与运行集合一致）。 */
+    public static final Set<String> CONFIGURABLE = Set.of(POSTGRES, ELASTICSEARCH, MILVUS);
 }

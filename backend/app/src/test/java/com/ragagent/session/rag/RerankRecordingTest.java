@@ -8,9 +8,9 @@ import static com.ragagent.session.rag.Rec46cSupport.scores;
 import static com.ragagent.session.rag.Rec46cSupport.searchResultsShape;
 
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.llm.api.SearchResult;
 import com.ragagent.memory.api.MemoryItemView;
 import com.ragagent.memory.api.MemoryRecall;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.session.rag.plugin.PluginError;
 import com.ragagent.session.rag.plugin.PluginMemoryAffinity;
 import com.ragagent.session.rag.plugin.PluginMemoryRecall;

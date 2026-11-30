@@ -1,6 +1,6 @@
 package com.ragagent.retrieval.api;
 
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import java.util.List;
 import java.util.Map;
 

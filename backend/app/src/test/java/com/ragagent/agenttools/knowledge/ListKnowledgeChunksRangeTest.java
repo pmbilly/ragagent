@@ -6,7 +6,7 @@ import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agenttools.api.DocChunkAssembler;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.llm.api.ToolResult;
+import com.ragagent.modelruntime.api.ToolResult;
 import com.ragagent.retrieval.api.ChunkFacts;
 import java.util.ArrayList;
 import java.util.List;

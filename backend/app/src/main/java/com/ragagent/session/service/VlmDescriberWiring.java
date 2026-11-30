@@ -1,9 +1,9 @@
 package com.ragagent.session.service;
 
 import com.ragagent.agentengine.api.ImageDescriberFunc;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntime;
-import com.ragagent.llm.api.VlmPredictor;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.api.VlmPredictor;
 import org.springframework.stereotype.Component;
 
 /**

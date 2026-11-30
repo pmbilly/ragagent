@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agent.fixtures.ContractJson;
+import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.fixtures.JsonRoundTrip;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;

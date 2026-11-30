@@ -1,7 +1,7 @@
 package com.ragagent.model.service;
 
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.model.domain.Model;
+import com.ragagent.modelruntime.api.ModelRowView;
 
 /**
  * 模型实体 → L1 载荷视图（{@link ModelRowView}）的转换。

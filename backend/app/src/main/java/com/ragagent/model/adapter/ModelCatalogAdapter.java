@@ -1,22 +1,23 @@
 package com.ragagent.model.adapter;
 
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelView;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.mapper.ModelMapper;
 import com.ragagent.model.service.ModelRowViews;
 import com.ragagent.model.service.ModelService;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link ModelCatalogPort} 的 model 侧实现：行读取与视图成形都发生在属主域。
+ * {@link ModelCatalogReader} 的 model 侧实现：行读取与视图成形都发生在属主域。
  *
  * <p>实体 → 载荷视图的转换见 {@link ModelRowViews}（service 包，保持 api → service 单向）。</p>
  */
 @Component
-public class ModelCatalogAdapter implements ModelCatalogPort {
+public class ModelCatalogAdapter implements ModelCatalogReader {
 
     private final ModelService modelService;
     private final ModelMapper modelMapper;

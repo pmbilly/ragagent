@@ -1,8 +1,8 @@
 package com.ragagent.model.dto;
 
-import com.ragagent.llm.api.StreamResponse;
-import com.ragagent.llm.api.TokenUsage;
-import com.ragagent.llm.api.ToolCall;
+import com.ragagent.framework.stream.TokenUsage;
+import com.ragagent.modelruntime.api.StreamResponse;
+import com.ragagent.modelruntime.api.ToolCall;
 import java.util.ArrayList;
 import java.util.List;
 

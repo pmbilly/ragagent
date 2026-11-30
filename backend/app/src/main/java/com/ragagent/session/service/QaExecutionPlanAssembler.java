@@ -3,8 +3,8 @@ package com.ragagent.session.service;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.tenant.TenantConfigLookup;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.MessageAttachmentsPrompt;
 import com.ragagent.session.qa.EffectiveRetrievalConfig;
 import com.ragagent.session.rag.ChatManage;
@@ -34,13 +34,13 @@ final class QaExecutionPlanAssembler {
     private static final Logger log = LoggerFactory.getLogger(QaExecutionPlanAssembler.class);
 
     private final ConversationProperties cfg;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final AgentResolver agentResolver;
     private final SessionQaResolution resolution;
     private final QaWebSearchParams webSearchParams;
     private final TenantConfigLookup tenantService;
 
-    QaExecutionPlanAssembler(ConversationProperties cfg, ModelCatalogPort modelCatalog,
+    QaExecutionPlanAssembler(ConversationProperties cfg, ModelCatalogReader modelCatalog,
             AgentResolver agentResolver, SessionQaResolution resolution,
             QaWebSearchParams webSearchParams, TenantConfigLookup tenantService) {
         this.cfg = cfg;

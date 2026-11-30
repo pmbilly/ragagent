@@ -1,8 +1,8 @@
 package com.ragagent.session.support;
 
 import com.ragagent.agentengine.api.MentionedItem;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.modelruntime.stream.StreamEvent;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.StreamEvent;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

@@ -6,9 +6,9 @@ package com.ragagent.agenttools.knowledge;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agent.fixtures.RecordingSupport;
-import com.ragagent.agent.fixtures.ToolContractGoldenB;
 import com.ragagent.agentengine.api.ToolRequest;
+import com.ragagent.agentengine.fixtures.RecordingSupport;
+import com.ragagent.agentengine.fixtures.ToolContractGoldenB;
 import com.ragagent.agenttools.knowledge.QueryKnowledgeGraphTool.ExtractConfigView;
 import com.ragagent.agenttools.knowledge.QueryKnowledgeGraphTool.GraphNodeView;
 import com.ragagent.agenttools.knowledge.QueryKnowledgeGraphTool.GraphRelationView;
@@ -18,7 +18,7 @@ import com.ragagent.agenttools.knowledge.QueryKnowledgeGraphTool.SearchResultVie
 import com.ragagent.knowledge.api.SearchAuth.KnowledgeTagsFetcher;
 import com.ragagent.knowledge.api.SearchAuth.TagView;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.llm.api.ToolResult;
+import com.ragagent.modelruntime.api.ToolResult;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

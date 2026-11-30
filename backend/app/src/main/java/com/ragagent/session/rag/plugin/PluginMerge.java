@@ -5,7 +5,7 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.ChunkQueryPort;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkFacts;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
 import com.ragagent.retrieval.api.ChunkTypes;

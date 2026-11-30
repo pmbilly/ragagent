@@ -285,6 +285,12 @@ public class EngineRegistry implements RetrieveEngineRegistry {
             RetrieveEngineService svc;
             try {
                 svc = factory.build(store);
+            } catch (EngineFactory.EngineNotSupportedException e) {
+                // 停用/未知类型是配置错误，不是暂时不可用：明确分类，不静默改走别的引擎。
+                log.warn("[retriever.registry] store {} uses unsupported engine type", storeId, e);
+                markBuildFailed(storeId);
+                throw new RetrieveEngineException(
+                        RetrieveEngineException.Kind.ENGINE_TYPE_UNSUPPORTED, e.getMessage());
             } catch (RuntimeException e) {
                 // 原因止于这条日志：它带着后端端点，不能回流给调用方。
                 log.error("[retriever.registry] rebuilding engine for store {} failed, retrying no sooner than {}", storeId, rebuildCooldown, e);

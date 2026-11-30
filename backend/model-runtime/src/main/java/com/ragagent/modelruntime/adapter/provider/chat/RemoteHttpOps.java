@@ -2,8 +2,8 @@ package com.ragagent.modelruntime.adapter.provider.chat;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.LlmTransport;
-import com.ragagent.llm.api.ModelRuntimeCode;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ProviderAdapter;
+import com.ragagent.modelruntime.api.ModelRuntimeCode;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;

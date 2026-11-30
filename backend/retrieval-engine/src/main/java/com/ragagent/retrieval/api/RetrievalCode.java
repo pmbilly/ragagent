@@ -25,7 +25,9 @@ public enum RetrievalCode implements DomainCode {
     /** 400 connection test not supported for engine type: {0} */
     CONNECTION_TEST_UNSUPPORTED(1001021007, 400),
     /** 400 connection test failed: {0} */
-    CONNECTION_TEST_FAILED(1001021008, 400);
+    CONNECTION_TEST_FAILED(1001021008, 400),
+    /** 400 unsupported engine type: {0} */
+    ENGINE_TYPE_UNSUPPORTED(1001021009, 400);
 
     private final int code;
     private final int httpStatus;

@@ -259,6 +259,22 @@ class EngineRegistryTest {
         }
 
         @Test
+        @DisplayName("停用引擎类型：明确 ENGINE_TYPE_UNSUPPORTED，不折叠成不可用、不回退")
+        void unsupportedEngineTypeIsClassified() {
+            EngineRegistry registry = registryWith(store -> {
+                throw new EngineFactory.EngineNotSupportedException(
+                        "vector store engine \"qdrant\" has no SSRF address policy");
+            });
+
+            RetrieveEngineException e = assertThrows(RetrieveEngineException.class,
+                    () -> registry.getOrLoadByStoreId(1L, STORE_ID));
+
+            assertEquals(RetrieveEngineException.Kind.ENGINE_TYPE_UNSUPPORTED, e.kind());
+            assertThrows(RetrieveEngineException.class, () -> registry.getByStoreId(STORE_ID),
+                    "停用类型不得静默回退到别的引擎");
+        }
+
+        @Test
         @DisplayName("构建\"炸了\"（Error）折成可重试哨兵，且不留残留")
         void factoryPanicDoesNotCrashProcess() {
             EngineRegistry registry = registryWith(store -> {

@@ -1,9 +1,9 @@
 package com.ragagent.session.rag.plugin;
 
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatResponse;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelFactoryPort;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatResponse;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;

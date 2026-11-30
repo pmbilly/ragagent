@@ -1,10 +1,9 @@
 package com.ragagent.modelruntime.application;
 
-import com.ragagent.llm.api.EmbeddingPort;
-import com.ragagent.llm.api.ModelFacts;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.EmbeddingPort;
+import com.ragagent.modelruntime.api.ModelFacts;
+import com.ragagent.modelruntime.api.ModelRuntime;
 import java.util.List;
-import org.springframework.stereotype.Component;
 
 /**
  * {@link EmbeddingPort} 的运行时实现：按模型 id 走 provider-aware 装配。
@@ -12,7 +11,6 @@ import org.springframework.stereotype.Component;
  * <p>与问答 / 索引走同一条客户端路径（同一套 provider 参数、SSRF 与响应校验），
  * 不再维护第二条"最小 OpenAI 兼容"客户端。</p>
  */
-@Component
 public class ModelRuntimeEmbeddingAdapter implements EmbeddingPort {
 
     private final ModelRuntime runtime;

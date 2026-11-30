@@ -2,11 +2,11 @@ package com.ragagent.session.service;
 
 import com.ragagent.agentengine.api.MentionedItem;
 import com.ragagent.agentengine.api.SteerSink;
+import com.ragagent.framework.stream.StreamBatch;
+import com.ragagent.framework.stream.StreamEvent;
+import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
-import com.ragagent.modelruntime.stream.StreamBatch;
-import com.ragagent.modelruntime.stream.StreamEvent;
-import com.ragagent.modelruntime.stream.StreamManager;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.domain.message.Message;
 import java.util.LinkedHashMap;

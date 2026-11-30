@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.http.LlmTransport;
 import com.ragagent.framework.security.SsrfGuard;
-import com.ragagent.llm.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatMessage;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;

@@ -6,13 +6,13 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatResponse;
-import com.ragagent.llm.api.ChatStream;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatResponse;
+import com.ragagent.modelruntime.api.ChatStream;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.domain.message.Message;
@@ -36,7 +36,7 @@ class SessionServiceTitleTraceTest {
         when(properties.getGenerateSessionTitlePrompt()).thenReturn("Generate a title");
         SessionService service = new SessionService(sessions, mock(MessageRepository.class),
                 mock(MessageSuggestionRepository.class), mock(KnowledgeCatalogPort.class),
-                mock(ModelCatalogPort.class), models, properties, mock(WebSearchTempStatePort.class));
+                mock(ModelCatalogReader.class), models, properties, mock(WebSearchTempStatePort.class));
         Session session = new Session();
         session.setId("session-1");
         session.setTitle("");

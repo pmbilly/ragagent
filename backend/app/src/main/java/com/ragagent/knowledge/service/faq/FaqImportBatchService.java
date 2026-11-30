@@ -15,7 +15,7 @@ import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
 import com.ragagent.knowledge.service.faq.FaqImportService.ImportJob;
 import com.ragagent.knowledge.storage.TenantFileStorage;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRowView;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

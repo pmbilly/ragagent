@@ -10,10 +10,10 @@ import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
-import com.ragagent.llm.api.Embedder;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.Embedder;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.retrieval.api.IndexEngine;
 import com.ragagent.retrieval.api.NameSpace;
 import com.ragagent.retrieval.api.RetrieveGraphRepository;
@@ -36,7 +36,7 @@ final class KnowledgeIndexStage {
     private final ChunkRepository chunkRepository;
     private final ExtractedImageStore extractedImageStore;
     private final VectorIndexStore vectorStore;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final KnowledgeVectorWrites vectorWrites;
     private final ChunkVectorIndexer chunkVectorIndexer;
     private final ModelRuntime modelRuntimeAssembler;
@@ -47,7 +47,7 @@ final class KnowledgeIndexStage {
             ChunkRepository chunkRepository,
             ExtractedImageStore extractedImageStore,
             VectorIndexStore vectorStore,
-            ModelCatalogPort modelCatalog,
+            ModelCatalogReader modelCatalog,
             KnowledgeVectorWrites vectorWrites,
             ChunkVectorIndexer chunkVectorIndexer,
             ModelRuntime modelRuntimeAssembler,

@@ -10,7 +10,7 @@ import com.ragagent.agenttools.knowledge.KnowledgeSearchTool.ResultWithMeta;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
-import com.ragagent.llm.api.ToolResult;
+import com.ragagent.modelruntime.api.ToolResult;
 import com.ragagent.retrieval.api.ChunkFacts;
 import com.ragagent.retrieval.api.ChunkTypes;
 import java.io.IOException;

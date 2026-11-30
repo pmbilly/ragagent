@@ -1,6 +1,6 @@
 package com.ragagent.knowledge.api.kb;
 
-import com.ragagent.llm.api.Embedder;
+import com.ragagent.modelruntime.api.Embedder;
 import java.util.List;
 
 /**

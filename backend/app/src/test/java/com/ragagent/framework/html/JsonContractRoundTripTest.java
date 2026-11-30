@@ -48,6 +48,10 @@ import com.ragagent.datasource.dto.DataSourceResponse;
 import com.ragagent.datasource.dto.DatasourceCredentialFieldMetadata;
 import com.ragagent.datasource.dto.DatasourceCredentialsResponse;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.stream.LiveRunSnapshot;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.StreamEvent;
+import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.framework.tenant.StorageEngineConfig;
 import com.ragagent.knowledge.api.DocumentChunkMetadata;
 import com.ragagent.knowledge.api.GeneratedQuestion;
@@ -88,14 +92,6 @@ import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestPayload;
 import com.ragagent.knowledge.wiki.domain.ingest.WikiPendingOp;
 import com.ragagent.knowledge.wiki.service.ingest.support.CombinedExtraction;
 import com.ragagent.knowledge.wiki.service.page.NewSlugFromCitation;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatTool;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.SearchResult;
-import com.ragagent.llm.api.StreamResponse;
-import com.ragagent.llm.api.TokenUsage;
-import com.ragagent.llm.api.ToolResult;
 import com.ragagent.mcp.domain.McpAdvancedConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
 import com.ragagent.mcp.domain.McpAuthType;
@@ -109,8 +105,12 @@ import com.ragagent.memory.config.MemorySettings;
 import com.ragagent.memory.dto.MemoryConsolidationResult;
 import com.ragagent.memory.dto.MemoryDocView;
 import com.ragagent.memory.dto.MemoryTopicView;
-import com.ragagent.modelruntime.stream.LiveRunPayload;
-import com.ragagent.modelruntime.stream.StreamEvent;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatTool;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.api.StreamResponse;
+import com.ragagent.modelruntime.api.ToolResult;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
 import com.ragagent.retrieval.api.MessageArtifact;
@@ -668,7 +668,7 @@ class JsonContractRoundTripTest {
      * 所以同样纳入这道防线。</p>
      *
      * <p>timestamp 留空：本工具用的是**裸** ObjectMapper（未注册 JSR-310），
-     * 非空值会在这里炸；其真实字节形状由 {@code com.ragagent.modelruntime.stream.StreamJsonTest} 钉住。</p>
+     * 非空值会在这里炸；其真实字节形状由 {@code com.ragagent.framework.stream.StreamJsonTest} 钉住。</p>
      */
     @Test
     void streamEventContractsRoundTrip() {
@@ -685,8 +685,8 @@ class JsonContractRoundTripTest {
         assertRoundTrips(new StreamEvent("e-2", ResponseType.STEER, "", false), StreamEvent.class,
                 "interfaces.StreamEvent ← StreamEvent（省略 data/usage）");
 
-        assertRoundTrips(new LiveRunPayload("msg-1", "req-1"), LiveRunPayload.class,
-                "stream.liveRunPayload ← LiveRunPayload");
+        assertRoundTrips(new LiveRunSnapshot("msg-1", "req-1"), LiveRunSnapshot.class,
+                "stream.liveRunPayload ← LiveRunSnapshot");
     }
 
     // ── 会话 / 消息 ──────────────────────────────────────────────────────

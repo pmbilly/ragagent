@@ -139,6 +139,12 @@ public class VectorStoreConfigService {
 
     public VectorStoreResponse updateNameResponse(long tenantId,
             String id, String name) {
+        VectorStore existing = getById(tenantId, id);
+        if (existing != null && !VectorStoreEngines.isValidEngineType(existing.getEngineType())) {
+            // 历史停用引擎行不改写 engine_type，但操作时明确报错、不静默回退。
+            throw BizException.of(VectorStoreCode.ENGINE_TYPE_UNSUPPORTED, 400,
+                    existing.getEngineType());
+        }
         VectorStore updated = new VectorStore();
         updated.setId(id);
         updated.setTenantId(tenantId);
@@ -187,10 +193,6 @@ public class VectorStoreConfigService {
         validateConnectionAddrSSRF(store.getEngineType(), store.getConnectionConfig());
         // 2.5 IndexConfig 边界/名字
         validateIndexConfig(store.getIndexConfig());
-        // 2.6 OpenSearch HNSW（仅 create）
-        if ("opensearch".equals(store.getEngineType())) {
-            validateOpenSearchIndexConfig(store.getIndexConfig());
-        }
         // 3. DB 去重（应用层比较——JSONB 抽取语法因库而异）
         String endpoint = store.getConnectionConfig().getEndpoint();
         String indexName = store.getIndexConfig().getIndexNameOrDefault(store.getEngineType());
@@ -264,7 +266,7 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
     /** 白名单 → 必填 → SSRF → TestConnection。失败抛 BizException（业务码） */
     public String testRawConnection(String engineType, ConnectionConfig config) {
         if (!VectorStoreEngines.isValidEngineType(engineType)) {
-            throw BizException.of(VectorStoreCode.TEST_UNSUPPORTED, 400, engineType);
+            throw BizException.of(VectorStoreCode.ENGINE_TYPE_UNSUPPORTED, 400, engineType);
         }
         validateConnectionConfig(engineType, config);
         validateConnectionAddrSSRF(engineType, config);
@@ -347,23 +349,6 @@ throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
     private static void checkRange(String name, int value, int max) {
         if (value < 0 || value > max) {
             throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, name, 0, max);
-        }
-    }
-
-    /** OpenSearch 索引配置校验（HNSW 边界） */
-    public void validateOpenSearchIndexConfig(IndexConfig ic) {
-        IndexConfig c = ic == null ? new IndexConfig() : ic;
-        if (c.hnswM != 0 && (c.hnswM < 2 || c.hnswM > 100)) {
-            throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, "hnsw_m", 2, 100);
-        }
-        if (c.hnswEfConstruction != 0 && (c.hnswEfConstruction < 2 || c.hnswEfConstruction > 4096)) {
-            throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, "hnsw_ef_construction", 2, 4096);
-        }
-        if (c.hnswEfSearch != 0 && (c.hnswEfSearch < 1 || c.hnswEfSearch > 10000)) {
-            throw BizException.of(VectorStoreCode.INDEX_RANGE_INVALID, 400, "hnsw_ef_search", 1, 10000);
-        }
-        if (notEmpty(c.knnEngine) && !c.knnEngine.equals("lucene") && !c.knnEngine.equals("faiss")) {
-            throw BizException.of(VectorStoreCode.KNN_ENGINE_INVALID, 400);
         }
     }
 

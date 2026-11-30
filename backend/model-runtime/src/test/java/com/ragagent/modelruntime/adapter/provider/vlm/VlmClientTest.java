@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.ragagent.llm.api.VlmConfig;
 import com.ragagent.modelruntime.adapter.provider.vlm.VlmClient.VlmException;
+import com.ragagent.modelruntime.api.VlmConfig;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.LinkedHashMap;

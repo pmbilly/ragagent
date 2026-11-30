@@ -1,8 +1,8 @@
 package com.ragagent.modelruntime.application;
 
-import com.ragagent.llm.api.ChatConfig;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelParameters;
+import com.ragagent.modelruntime.api.ChatConfig;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRowView;
 
 /**
  * 「模型行 → chat 运行时配置」的 L2 映射。

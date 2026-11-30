@@ -25,10 +25,6 @@
       "kind": "composition-root",
       "why": "模型并发闸门：limit 取 DB→env→缺省，后端在进程内/共享实现间选择"
     },
-    "com.ragagent.config.ModelRuntimeBeansWiring": {
-      "kind": "composition-root",
-      "why": "模型运行时两个进程级 bean（跨模块组装权归组合根）"
-    },
     "com.ragagent.config.MybatisPlusConfig": {
       "kind": "composition-root",
       "why": "持久层插件链：分页 + 全表写防护 + 租户过滤探测 + 软删过滤探测"
@@ -85,18 +81,6 @@
       "kind": "domain-internal",
       "why": "记忆抽取队列的实现选择"
     },
-    "com.ragagent.modelruntime.stream.StreamManagerConfig": {
-      "kind": "module-internal",
-      "why": "SSE 流管理器 Memory/Redis 实现选择；选 Redis 时启动即 Ping"
-    },
-    "com.ragagent.modelruntime.tracing.LangfuseWiring": {
-      "kind": "module-internal",
-      "why": "langfuse 追踪装饰器装配：未配置即 no-op，配置无效拒启"
-    },
-    "com.ragagent.retrieval.graph.Neo4jGraphConfig": {
-      "kind": "module-internal",
-      "why": "图仓储装配：NEO4J_ENABLE 门控，未启用时退化为 no-op"
-    },
     "com.ragagent.session.assembly.QaWiring": {
       "kind": "domain-internal",
       "why": "chat 管线装配：17 个插件类与管线端口适配器都是本域内部类型，上移会把域内实现拉进组合根"
@@ -112,6 +96,10 @@
     "com.ragagent.config.ErrorCodeWiring": {
       "kind": "composition-root",
       "why": "全部业务域业务码集中注册（CodeCache + 对外码映射），启动期重复/非法码 fail-fast"
+    },
+    "com.ragagent.config.EngineAssemblyConfig": {
+      "kind": "composition-root",
+      "why": "三个引擎模块的唯一装配点：显式创建 model-runtime/retrieval-engine/agent-engine 的公开 API Bean 并注入 app 侧 SPI 实现"
     }
   }
 }

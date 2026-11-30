@@ -316,7 +316,7 @@ class ArchitectureRulesTest {
             Map.entry("com.ragagent.config.TenantDataSourceWiring",
                     "启动期角色断言（pg_roles / pg_class 元数据查询）"),
             Map.entry("com.ragagent.knowledge.recovery.KnowledgeStartupRecovery", "启动恢复（知识/摘要复位，自 boot 下沉）"),
-            Map.entry("com.ragagent.agent.skills.SkillCatalogService", "PG 专有 SQL（技能目录）"),
+            Map.entry("com.ragagent.agentengine.skills.SkillCatalogService", "PG 专有 SQL（技能目录）"),
             Map.entry("com.ragagent.agenttools.datasource.AnalysisDuckDbJdbc", "非业务库引擎（DuckDB）"),
             Map.entry("com.ragagent.knowledge.repository.KnowledgeSpanRepository", "PG 专有 SQL（span 批量写）"),
             Map.entry("com.ragagent.knowledge.service.HousekeepingService", "PG 专有 SQL（超时清理）"),
@@ -652,11 +652,11 @@ class ArchitectureRulesTest {
     private static final Set<String> SELF_MADE_MAPPER_BASELINE = Set.of(
             "com.ragagent.framework.jsonbind.JsonMappers",
             "com.ragagent.framework.tracing.langfuse.LangfuseAttributes",
-            "com.ragagent.modelruntime.stream.StreamJson",
+            "com.ragagent.framework.stream.StreamJson",
             "com.ragagent.framework.eventbus.EventJson",
             "com.ragagent.datasource.connector.gitlab.GitLabConnector",
             "com.ragagent.datasource.connector.notion.NotionJson",
-            "com.ragagent.modelcontext.ModelJsonValues");
+            "com.ragagent.modelruntime.context.ModelJsonValues");
 
     @Test
     @DisplayName("A15：JSON mapper 必须来自 JsonMappers 工厂（不得自建 ObjectMapper / JsonMapper.builder）")
@@ -875,7 +875,7 @@ class ArchitectureRulesTest {
     // ── A18 状态所有权：协作者不回引引擎 / 运行态无公共可变字段 ──────────────────
 
     /** {@code AgentEngine} 全限定名（判据用字符串，测试不直接依赖引擎类型）。 */
-    private static final String AGENT_ENGINE_NAME = "com.ragagent.agent.AgentEngine";
+    private static final String AGENT_ENGINE_NAME = "com.ragagent.agentengine.AgentEngine";
 
     /**
      * A18a 棘轮基线（状态所有权）：{@code com.ragagent.agent} 包内**回引 {@code AgentEngine}**
@@ -905,18 +905,18 @@ class ArchitectureRulesTest {
      * 基线条目过期，ratchet 的 stale 断言会强制收紧。</p>
      */
     private static final Set<String> AGENT_ENGINE_BACKREF_BASELINE = Set.of(
-            "com.ragagent.agent.ActPhase",
-            "com.ragagent.agent.ContextDebugEmitter",
-            "com.ragagent.agent.ConversationAssembler",
-            "com.ragagent.agent.FinalizePhase",
-            "com.ragagent.agent.ObservePhase",
-            "com.ragagent.agent.ReActIteration",
-            "com.ragagent.agent.ThinkPhase",
+            "com.ragagent.agentengine.ActPhase",
+            "com.ragagent.agentengine.ContextDebugEmitter",
+            "com.ragagent.agentengine.ConversationAssembler",
+            "com.ragagent.agentengine.FinalizePhase",
+            "com.ragagent.agentengine.ObservePhase",
+            "com.ragagent.agentengine.ReActIteration",
+            "com.ragagent.agentengine.ThinkPhase",
             // R5c（2026-10-16）登记：`AgentEngineHandleAdapter` 是**契约句柄的唯一适配器**——
             // 它的职责正是在边界上把 AgentEngine 的宽面收窄成域侧需要的 4 个方法
             // （setMemoryPrompt/setSteerSink/setCancellationSource/execute，且 execute 归 void）。
             // 属"合法的单一回引点"：若把它算违例，等于禁止句柄模式本身。
-            "com.ragagent.agent.AgentEngineHandleAdapter");
+            "com.ragagent.agentengine.AgentEngineHandleAdapter");
 
     /**
      * A18b 棘轮基线：运行态包（agent / chatpipeline / session.controller）里仍带
@@ -930,7 +930,7 @@ class ArchitectureRulesTest {
     private static final Set<String> RUNTIME_PUBLIC_FIELD_BASELINE = Set.of(
             // skill 定义载体：带 loaded / frontmatterRepaired 运行标记——收编为不可变 model +
             // 独立状态容器的候选（阶段 6 消化）。其余命中都在内嵌 DTO（不在治理范围）。
-            "com.ragagent.agent.skills.Skill",
+            "com.ragagent.agentengine.skills.Skill",
             // 2026-11-22 WP4：grep_chunks 结果行自 framework.content 迁入 agenttools.api——
             // 数据形状载体（检索打分→结果行的单写者回填路径），非运行态协作者。
             "com.ragagent.agenttools.api.GrepChunkHit",
@@ -1306,7 +1306,7 @@ class ArchitectureRulesTest {
     /**
  * 工具**框架**（{@code AgentTool} / {@code BaseTool} / {@code ToolDefinitions} /
  * {@code ToolRegistry} / 执行上下文与预算 / 参数校验 / 输出持久化 / 流式修正 —— 现落
- * {@code com.ragagent.agent.tool*}）属 **Agent 运行面**；工具**实现**（按能力分族的业务工具 ——
+ * {@code com.ragagent.agentengine.tool*}）属 **Agent 运行面**；工具**实现**（按能力分族的业务工具 ——
  * {@code com.ragagent.agenttools}）属 **适配面**。
  *
  * <p>运行面反向依赖实现面，等于把"引擎 → 具体工具"写成硬编码依赖：引擎只该看框架与注册表，
@@ -1319,7 +1319,7 @@ class ArchitectureRulesTest {
         Set<String> violations = new TreeSet<>();
         for (JavaClass clazz : MAIN) {
             String pkg = clazz.getPackageName();
-            if (!pkg.equals("com.ragagent.agent") && !pkg.startsWith("com.ragagent.agent.")) {
+            if (!pkg.equals("com.ragagent.agent") && !pkg.startsWith("com.ragagent.agentengine.")) {
                 continue;
             }
             clazz.getDirectDependenciesFromSelf().stream()

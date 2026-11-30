@@ -1,0 +1,172 @@
+package com.ragagent.config;
+
+import com.ragagent.agentengine.AgentEngineFactoryImpl;
+import com.ragagent.agentengine.api.McpToolRegistrationPort;
+import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.agentengine.skills.SkillCatalogService;
+import com.ragagent.agentengine.skills.mapper.SkillMapper;
+import com.ragagent.framework.config.RetrievalDriverProperties;
+import com.ragagent.framework.error.ErrorMessageRenderer;
+import com.ragagent.framework.event.EventBusFactory;
+import com.ragagent.framework.security.CryptoService;
+import com.ragagent.framework.security.SsrfGuard;
+import com.ragagent.framework.stream.StreamManager;
+import com.ragagent.framework.stream.StreamManagerConfig;
+import com.ragagent.framework.stream.StreamProperties;
+import com.ragagent.framework.tenant.TenantConfigLookup;
+import com.ragagent.framework.tracing.langfuse.LangfuseEnvProperties;
+import com.ragagent.knowledge.api.ExtractPrompts;
+import com.ragagent.modelruntime.adapter.provider.asr.AsrTranscriberRouter;
+import com.ragagent.modelruntime.api.EmbeddingPort;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.application.ModelRuntimeAssembler;
+import com.ragagent.modelruntime.application.ModelRuntimeEmbeddingAdapter;
+import com.ragagent.modelruntime.extract.EntityExtractionAdapter;
+import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.ollama.OllamaService;
+import com.ragagent.modelruntime.provider.ProviderModelConfigValidator;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
+import com.ragagent.modelruntime.spi.ModelFactsReader;
+import com.ragagent.modelruntime.tracing.LangfuseWiring;
+import com.ragagent.retrieval.HybridSearchService;
+import com.ragagent.retrieval.api.ChunkSearchGateway;
+import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
+import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
+import com.ragagent.retrieval.api.RetrieveGraphRepository;
+import com.ragagent.retrieval.api.TenantStoreOwnership;
+import com.ragagent.retrieval.engine.IndexEngineGateway;
+import com.ragagent.retrieval.engine.PgVectorEngineRepository;
+import com.ragagent.retrieval.engine.PgVectorRetrieveRepository;
+import com.ragagent.retrieval.engine.RetrieveEngineRegistry;
+import com.ragagent.retrieval.engine.VectorStoreEngineCatalog;
+import com.ragagent.retrieval.engine.VectorStoreService;
+import com.ragagent.retrieval.graph.Neo4jGraphConfig;
+import com.ragagent.retrieval.graph.Neo4jProperties;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+
+/**
+ * 三个引擎模块的**唯一装配点**：显式创建公开 API Bean、显式注入 app 侧 SPI 实现。
+ *
+ * <p>引擎实现不再使用 {@code @Component}/{@code @Service}/{@code @Configuration} 自装配；
+ * 业务代码只经 {@code api}/{@code spi} 取 Bean，不按内部实现类型查找。</p>
+ */
+@Configuration
+public class EngineAssemblyConfig {
+
+    // ── model-runtime ──────────────────────────────────────────────────────
+
+    @Bean
+    public ConcurrencyGovernor modelConcurrencyGovernor() {
+        return new ConcurrencyGovernor();
+    }
+
+    @Bean
+    public ProviderModelConfigValidator providerModelConfigValidator() {
+        return new ProviderModelConfigValidator();
+    }
+
+    @Bean
+    public AsrTranscriberRouter asrTranscriberRouter(SsrfGuard ssrfGuard) {
+        return new AsrTranscriberRouter(ssrfGuard);
+    }
+
+    @Bean
+    public EntityExtractionAdapter entityExtractionAdapter() {
+        return new EntityExtractionAdapter();
+    }
+
+    @Bean
+    public LangfuseWiring langfuseWiring(
+            LangfuseEnvProperties properties) {
+        return new LangfuseWiring(properties);
+    }
+
+    @Bean
+    public StreamManager streamManager(StreamProperties properties,
+            ObjectProvider<StringRedisTemplate> templates) {
+        return StreamManagerConfig.create(properties, templates);
+    }
+
+    @Bean
+    public ModelRuntime modelRuntime(ModelCatalogReader modelCatalog,
+            CryptoService cryptoService, ObjectProvider<OllamaService> ollamaService,
+            ConcurrencyGovernor governor, SsrfGuard ssrfGuard) {
+        return new ModelRuntimeAssembler(modelCatalog, cryptoService, ollamaService, governor,
+                ssrfGuard);
+    }
+
+    @Bean
+    public EmbeddingPort embeddingPort(ModelRuntime modelRuntime) {
+        return new ModelRuntimeEmbeddingAdapter(modelRuntime);
+    }
+
+    @Bean
+    public OllamaService ollamaService() {
+        return OllamaService.getOllamaService();
+    }
+
+    @Bean
+    public ExtractPrompts extractPrompts() {
+        return new ExtractPrompts();
+    }
+
+    // ── retrieval-engine ───────────────────────────────────────────────────
+
+    @Bean
+    public PgVectorRetrieveRepository pgVectorRetrieveRepository(JdbcTemplate jdbc,
+            PlatformTransactionManager txManager) {
+        return new PgVectorRetrieveRepository(jdbc, txManager);
+    }
+
+    @Bean
+    public VectorStoreService vectorStoreService(JdbcTemplate jdbc) {
+        return new VectorStoreService(jdbc);
+    }
+
+    @Bean
+    public VectorStoreEngineCatalog vectorStoreEngineCatalog(SsrfGuard ssrfGuard) {
+        return new VectorStoreEngineCatalog(ssrfGuard);
+    }
+
+    @Bean
+    public IndexEngineGateway indexEngineGateway(RetrieveEngineRegistry registry,
+            TenantStoreOwnership ownership, PgVectorEngineRepository pgAdapter) {
+        return new IndexEngineGateway(registry, ownership, pgAdapter);
+    }
+
+    @Bean
+    public HybridSearchService hybridSearchService(KnowledgeBaseSearchGateway kbGateway,
+            KnowledgeDocumentGateway documentGateway, ChunkSearchGateway chunkGateway,
+            ModelFactsReader modelFacts, TenantConfigLookup tenantConfigLookup,
+            EmbeddingPort embeddingPort, RetrieveEngineRegistry registry,
+            TenantStoreOwnership ownership, RetrievalDriverProperties driverProperties) {
+        return new HybridSearchService(kbGateway, documentGateway, chunkGateway, modelFacts,
+                tenantConfigLookup, embeddingPort, registry, ownership, driverProperties);
+    }
+
+    @Bean
+    public RetrieveGraphRepository retrieveGraphRepository(Neo4jProperties properties) {
+        return Neo4jGraphConfig.createRepository(properties);
+    }
+
+    // ── agent-engine ───────────────────────────────────────────────────────
+
+    @Bean
+    public SkillCatalogService skillCatalogService(
+            SkillMapper mapper, JdbcTemplate jdbc) {
+        return new SkillCatalogService(mapper, jdbc);
+    }
+
+    @Bean
+    public AgentEngineFactoryImpl agentEngineFactory(SkillCatalogPort skillCatalog,
+            McpToolRegistrationPort mcpTools, EventBusFactory eventBusFactory,
+            ObjectProvider<ErrorMessageRenderer> errorRenderer) {
+        return new AgentEngineFactoryImpl(skillCatalog, mcpTools, eventBusFactory,
+                errorRenderer);
+    }
+}

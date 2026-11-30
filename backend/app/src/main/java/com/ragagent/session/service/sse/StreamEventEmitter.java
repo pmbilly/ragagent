@@ -1,9 +1,9 @@
 package com.ragagent.session.service.sse;
 
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.StreamEvent;
 import com.ragagent.framework.web.SseSink;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.StreamResponse;
-import com.ragagent.modelruntime.stream.StreamEvent;
+import com.ragagent.modelruntime.api.StreamResponse;
 import com.ragagent.storage.support.Rewriter;
 import com.ragagent.storage.support.StreamRewriter;
 import java.io.IOException;

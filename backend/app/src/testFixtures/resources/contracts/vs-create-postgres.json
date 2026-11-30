@@ -1,1 +1,49 @@
-{"code":1001007013,"message":"unsupported engine type: postgres","data":null}
+{
+ "code": 0,
+ "message": "ok",
+ "data": {
+  "id": "<uuid>",
+  "tenantId": 10002,
+  "name": "x",
+  "engineType": "postgres",
+  "connectionConfig": {
+   "addr": "",
+   "username": "",
+   "password": "",
+   "apiKey": "",
+   "insecureSkipVerify": false,
+   "host": "",
+   "port": 0,
+   "useTls": false,
+   "grpcAddress": "",
+   "scheme": "",
+   "database": "",
+   "useDefaultConnection": true,
+   "httpPort": 0,
+   "version": ""
+  },
+  "indexConfig": {
+   "indexName": "",
+   "numberOfShards": 0,
+   "numberOfReplicas": 0,
+   "collectionPrefix": "",
+   "collectionName": "",
+   "shardNumber": 0,
+   "replicationFactor": 0,
+   "shardsNum": 0,
+   "replicaNumber": 0,
+   "desiredShardCount": 0,
+   "bucketsNum": 0,
+   "replicationNum": 0,
+   "hnswM": 0,
+   "hnswEfConstruction": 0,
+   "hnswEfSearch": 0,
+   "knnEngine": ""
+  },
+  "createdAt": null,
+  "updatedAt": null,
+  "deletedAt": null,
+  "source": "user",
+  "readOnly": false
+ }
+}

@@ -2,7 +2,7 @@ package com.ragagent.session.rag.plugin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

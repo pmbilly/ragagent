@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.llm.api.ResponseType;
+import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.mcp.api.ToolApprovalRequiredData;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;

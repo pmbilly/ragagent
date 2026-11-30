@@ -6,8 +6,6 @@ import org.neo4j.driver.Driver;
 import org.neo4j.driver.GraphDatabase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 /**
  * 图仓储装配。
@@ -21,8 +19,10 @@ import org.springframework.context.annotation.Configuration;
  * 验证连通性）。全部失败 → 抛出（装配失败即让启动失败，
  * 而不是带着半个图库继续跑）。</p>
  */
-@Configuration
-public class Neo4jGraphConfig {
+public final class Neo4jGraphConfig {
+
+    private Neo4jGraphConfig() {
+    }
 
     private static final Logger log = LoggerFactory.getLogger(Neo4jGraphConfig.class);
 
@@ -30,8 +30,7 @@ public class Neo4jGraphConfig {
     static final int MAX_RETRIES = 30;
     static final long RETRY_INTERVAL_MS = 2000L;
 
-    @Bean
-    public RetrieveGraphRepository retrieveGraphRepository(Neo4jProperties properties) {
+    public static RetrieveGraphRepository createRepository(Neo4jProperties properties) {
         return new Neo4jGraphRepository(createDriverIfEnabled(properties));
     }
 

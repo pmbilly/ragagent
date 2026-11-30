@@ -12,13 +12,13 @@ import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.tenant.TenantConfigLookup;
-import com.ragagent.llm.api.EmbeddingPort;
-import com.ragagent.llm.api.ModelFacts;
+import com.ragagent.modelruntime.api.EmbeddingPort;
+import com.ragagent.modelruntime.api.ModelFacts;
+import com.ragagent.modelruntime.spi.ModelFactsReader;
 import com.ragagent.retrieval.api.ChunkSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
-import com.ragagent.retrieval.api.ModelFactsPort;
 import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.RetrieveEngineException;
 import com.ragagent.retrieval.api.SearchParams;
@@ -60,7 +60,7 @@ class HybridSearchServiceStoreGroupTest {
     private KnowledgeBaseSearchGateway kbGateway;
     private KnowledgeDocumentGateway documentGateway;
     private ChunkSearchGateway chunkGateway;
-    private ModelFactsPort modelFactsPort;
+    private ModelFactsReader modelFactsPort;
     private TenantConfigLookup tenantService;
     private EmbeddingPort embeddingPort;
     private RetrieveEngineRegistry registry;
@@ -72,7 +72,7 @@ class HybridSearchServiceStoreGroupTest {
         kbGateway = mock(KnowledgeBaseSearchGateway.class);
         documentGateway = mock(KnowledgeDocumentGateway.class);
         chunkGateway = mock(ChunkSearchGateway.class);
-        modelFactsPort = mock(ModelFactsPort.class);
+        modelFactsPort = mock(ModelFactsReader.class);
         tenantService = mock(TenantConfigLookup.class);
         embeddingPort = mock(EmbeddingPort.class);
         registry = mock(RetrieveEngineRegistry.class);
@@ -235,7 +235,7 @@ class HybridSearchServiceStoreGroupTest {
                 List.of(base), 42);
 
         HybridStoreGroupRouter router =
-                new HybridStoreGroupRouter(null, null, null, null);
+                new HybridStoreGroupRouter(null, null, null, null, null);
         List<RetrieveResult> out = router.retrieveFromStores(List.of(group));
 
         assertThat(out).hasSize(1).as("RecordingRepo 返回一条命中");
@@ -259,7 +259,7 @@ class HybridSearchServiceStoreGroupTest {
                 List.of(vectorParams(5)), 5);
 
         HybridStoreGroupRouter router =
-                new HybridStoreGroupRouter(null, null, null, null);
+                new HybridStoreGroupRouter(null, null, null, null, null);
         assertThatThrownBy(() -> router.retrieveFromStores(List.of(g1, g2)))
                 .isInstanceOfSatisfying(BizException.class, e -> {
                     assertThat(e.appError().code())

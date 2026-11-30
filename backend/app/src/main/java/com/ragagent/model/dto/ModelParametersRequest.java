@@ -1,6 +1,6 @@
 package com.ragagent.model.dto;
 
-import com.ragagent.llm.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelParameters;
 import java.util.Map;
 
 /**

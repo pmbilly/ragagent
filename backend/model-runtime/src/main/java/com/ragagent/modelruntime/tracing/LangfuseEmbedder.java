@@ -2,7 +2,7 @@ package com.ragagent.modelruntime.tracing;
 
 import com.ragagent.framework.tracing.langfuse.Generation;
 import com.ragagent.framework.tracing.langfuse.LangfuseManager;
-import com.ragagent.llm.api.Embedder;
+import com.ragagent.modelruntime.api.Embedder;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;

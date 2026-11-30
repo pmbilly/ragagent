@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.eventbus.EventBus;
-import com.ragagent.llm.api.ResponseType;
+import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.mcp.api.ToolApprovalRequiredData;
 import com.ragagent.mcp.approval.ApprovalEvent;
 import com.ragagent.mcp.approval.ApprovalEventBus;

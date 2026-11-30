@@ -28,7 +28,7 @@ import com.ragagent.knowledge.service.management.KnowledgeBaseService;
 import com.ragagent.knowledge.service.management.KnowledgeService;
 import com.ragagent.knowledge.support.KnowledgeBaseRowViews;
 import com.ragagent.knowledge.support.KnowledgeTaskIdCodec;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.storage.support.PublicModeForbiddenException;

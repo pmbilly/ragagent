@@ -944,47 +944,18 @@ onMounted(async () => {
   display: block;
 }
 
-// 各 vector engine 配色（覆盖 11 类常见后端，未列出的回落到默认蓝）
-.store-card--qdrant .store-card__badge {
-  background: rgba(225, 38, 38, 0.12);
-  color: #E12626;
-}
+// 各 vector engine 配色（三种启用引擎；未列出的回落到默认蓝）
 .store-card--milvus .store-card__badge {
   background: rgba(0, 137, 255, 0.12);
   color: #0089FF;
 }
-.store-card--weaviate .store-card__badge {
-  background: rgba(7, 192, 95, 0.12);
-  color: #07A050;
-}
-.store-card--elasticsearch .store-card__badge,
-.store-card--elasticfaiss .store-card__badge {
+.store-card--elasticsearch .store-card__badge {
   background: rgba(255, 153, 0, 0.12);
   color: #D97706;
 }
 .store-card--postgres .store-card__badge {
   background: rgba(0, 82, 217, 0.1);
   color: #0052D9;
-}
-.store-card--opensearch .store-card__badge {
-  background: rgba(98, 53, 187, 0.12);
-  color: #6235BB;
-}
-.store-card--infinity .store-card__badge {
-  background: rgba(98, 53, 187, 0.12);
-  color: #6235BB;
-}
-.store-card--tencent_vectordb .store-card__badge {
-  background: rgba(0, 82, 217, 0.1);
-  color: #0052D9;
-}
-.store-card--doris .store-card__badge {
-  background: rgba(255, 90, 0, 0.12);
-  color: #E55A00;
-}
-.store-card--sqlite .store-card__badge {
-  background: rgba(70, 70, 70, 0.1);
-  color: #464646;
 }
 
 .store-card__body {
@@ -1291,45 +1262,16 @@ onMounted(async () => {
   box-shadow: inset 0 0 0 1px var(--td-component-stroke);
 }
 
-.vectorstore-drawer--qdrant .setting-drawer__header-icon {
-  background: rgba(225, 38, 38, 0.12);
-  color: #E12626;
-}
 .vectorstore-drawer--milvus .setting-drawer__header-icon {
   background: rgba(0, 137, 255, 0.12);
   color: #0089FF;
 }
-.vectorstore-drawer--weaviate .setting-drawer__header-icon {
-  background: rgba(7, 192, 95, 0.12);
-  color: #07A050;
-}
-.vectorstore-drawer--elasticsearch .setting-drawer__header-icon,
-.vectorstore-drawer--elasticfaiss .setting-drawer__header-icon {
+.vectorstore-drawer--elasticsearch .setting-drawer__header-icon {
   background: rgba(255, 153, 0, 0.12);
   color: #D97706;
 }
 .vectorstore-drawer--postgres .setting-drawer__header-icon {
   background: rgba(0, 82, 217, 0.1);
   color: #0052D9;
-}
-.vectorstore-drawer--opensearch .setting-drawer__header-icon {
-  background: rgba(98, 53, 187, 0.12);
-  color: #6235BB;
-}
-.vectorstore-drawer--infinity .setting-drawer__header-icon {
-  background: rgba(98, 53, 187, 0.12);
-  color: #6235BB;
-}
-.vectorstore-drawer--tencent_vectordb .setting-drawer__header-icon {
-  background: rgba(0, 82, 217, 0.1);
-  color: #0052D9;
-}
-.vectorstore-drawer--doris .setting-drawer__header-icon {
-  background: rgba(255, 90, 0, 0.12);
-  color: #E55A00;
-}
-.vectorstore-drawer--sqlite .setting-drawer__header-icon {
-  background: rgba(70, 70, 70, 0.1);
-  color: #464646;
 }
 </style>

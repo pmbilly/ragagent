@@ -2,11 +2,13 @@ package com.ragagent.retrieval.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.auth.domain.Tenant;
+import com.ragagent.framework.error.BizException;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -73,5 +75,27 @@ class EffectiveEnginesTest {
     void supportsRetrieverHandlesNull() {
         assertFalse(EffectiveEngines.supportsRetriever(null, "vector"));
         assertFalse(EffectiveEngines.supportsRetriever(List.of(), "vector"));
+    }
+
+    @Test
+    @DisplayName("停用/未知驱动 → ENGINE_TYPE_UNSUPPORTED，不静默跳过")
+    void disabledDriverIsRejected() {
+        for (String disabled : List.of("sqlite", "qdrant", "weaviate", "doris",
+                "opensearch", "tencent_vectordb", "elasticsearch_v7", "unknown")) {
+            BizException e = assertThrows(BizException.class,
+                    () -> EffectiveEngines.defaults(disabled));
+            assertEquals(400, e.appError().httpCode(), disabled);
+        }
+    }
+
+    @Test
+    @DisplayName("租户显式配置指向停用类型 → ENGINE_TYPE_UNSUPPORTED")
+    void tenantExplicitDisabledTypeIsRejected() {
+        ObjectNode root = MAPPER.createObjectNode();
+        ObjectNode engine = root.putArray("engines").addObject();
+        engine.put("retriever_type", "vector");
+        engine.put("retriever_engine_type", "qdrant");
+
+        assertThrows(BizException.class, () -> EffectiveEngines.of(root, "postgres"));
     }
 }

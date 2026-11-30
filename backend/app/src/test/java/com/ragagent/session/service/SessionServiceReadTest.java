@@ -11,8 +11,8 @@ import static org.mockito.Mockito.when;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.Session;
@@ -48,7 +48,7 @@ class SessionServiceReadTest {
                 org.mockito.Mockito.mock(MessageRepository.class),
                 org.mockito.Mockito.mock(MessageSuggestionRepository.class),
                 org.mockito.Mockito.mock(KnowledgeCatalogPort.class),
-                org.mockito.Mockito.mock(ModelCatalogPort.class),
+                org.mockito.Mockito.mock(ModelCatalogReader.class),
                 org.mockito.Mockito.mock(ModelRuntime.class),
                 org.mockito.Mockito.mock(ConversationProperties.class),
                 org.mockito.Mockito.mock(

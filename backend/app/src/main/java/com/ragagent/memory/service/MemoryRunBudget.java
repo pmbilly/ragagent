@@ -1,9 +1,9 @@
 package com.ragagent.memory.service;
 
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatResponse;
-import com.ragagent.llm.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatResponse;
+import com.ragagent.modelruntime.api.LlmChatClient;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;

@@ -19,7 +19,7 @@ import com.ragagent.knowledge.dto.faq.FaqSearchRequest;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.SearchParams;
 import java.nio.charset.StandardCharsets;

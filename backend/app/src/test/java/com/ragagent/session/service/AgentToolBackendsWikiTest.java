@@ -15,7 +15,7 @@ import com.ragagent.agenttools.wiki.WikiScope;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
-import com.ragagent.llm.api.ToolDefinitions;
+import com.ragagent.modelruntime.api.ToolDefinitions;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,9 +1,9 @@
 package com.ragagent.model.service;
 
-import com.ragagent.llm.provider.ModelType;
-import com.ragagent.llm.provider.ProviderInfo;
-import com.ragagent.llm.provider.ProviderRegistry;
 import com.ragagent.model.dto.ModelProviderDto;
+import com.ragagent.modelruntime.provider.ModelType;
+import com.ragagent.modelruntime.provider.ProviderInfo;
+import com.ragagent.modelruntime.provider.ProviderRegistry;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

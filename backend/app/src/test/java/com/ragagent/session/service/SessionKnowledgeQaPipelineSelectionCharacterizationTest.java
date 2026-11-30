@@ -17,10 +17,10 @@ import com.ragagent.framework.event.EventHandler;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelFactoryPort;
-import com.ragagent.llm.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelFactoryPort;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.MessageAttachmentsPrompt;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.domain.conversation.Session;
@@ -53,7 +53,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private ConversationProperties cfg;
-    private ModelCatalogPort modelCatalog;
+    private ModelCatalogReader modelCatalog;
     private KnowledgeCatalogPort knowledgeCatalog;
     private AgentResolver agentResolver;
     private TenantConfigLookup tenantService;
@@ -112,7 +112,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
 
     private SessionKnowledgeQaService newService() {
         cfg = new ConversationProperties();
-        modelCatalog = mock(ModelCatalogPort.class);
+        modelCatalog = mock(ModelCatalogReader.class);
         knowledgeCatalog = mock(KnowledgeCatalogPort.class);
         agentResolver = mock(AgentResolver.class);
         tenantService = mock(TenantConfigLookup.class);

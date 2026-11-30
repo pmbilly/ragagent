@@ -104,8 +104,8 @@ class ContractBoundaryRulesTest {
             boolean commonSide = isCommonSide(pkg);
             boolean engineSide = pkg.startsWith("com.ragagent.llm")
                     || pkg.startsWith("com.ragagent.retrieval")
-                    || pkg.startsWith("com.ragagent.modelcontext")
-                    || pkg.startsWith("com.ragagent.rerank")
+                    || pkg.startsWith("com.ragagent.modelruntime.context")
+                    || pkg.startsWith("com.ragagent.modelruntime.rerank")
                     || pkg.startsWith("com.ragagent.webfetch")
                     || pkg.startsWith("com.ragagent.tracing");
             if (!commonSide && !engineSide) {
@@ -126,7 +126,7 @@ class ContractBoundaryRulesTest {
     /**
      * R3 基线（棘轮：只许减不许增）：**当前为 0 处**——底座/引擎层对业务域的依赖已清。
      *
-     * <p><b>纠错记录</b>：起草时把 `com.ragagent.embedding` 当成业务域，于是把检索引擎/
+     * <p><b>纠错记录</b>：起草时把 `com.ragagent.modelruntime.embedding` 当成业务域，于是把检索引擎/
      * Langfuse 装饰器误判成 4 处违例；查实 `embedding` 是 **engine 模块自己的包**（与
      * domains 侧同名包不是一回事）。业务域清单现改为按模块实际目录派生（domains 有、
      * engine 无），避免同名包假阳性。</p>

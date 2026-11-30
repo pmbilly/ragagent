@@ -1,9 +1,10 @@
 package com.ragagent.vectorstore.assembler;
 
+import com.ragagent.retrieval.api.VectorStoreEngineDescriptor;
+import com.ragagent.retrieval.api.VectorStoreFieldDescriptor;
 import com.ragagent.vectorstore.controller.vo.VectorStoreRespVo;
 import com.ragagent.vectorstore.controller.vo.VectorStoreTypeVo;
 import com.ragagent.vectorstore.dto.VectorStoreResponse;
-import com.ragagent.vectorstore.dto.VectorStoreTypes;
 import java.util.List;
 
 /** 向量库响应 DTO 到 HTTP VO 的装配。 */
@@ -39,8 +40,8 @@ public final class VectorStoreAssembler {
         return src.stream().map(VectorStoreAssembler::toVo).toList();
     }
 
-    /** 装配类型元数据列表，顺序即注册表声明序。 */
-    public static List<VectorStoreTypeVo> toTypeVoList(List<VectorStoreTypes.TypeInfo> src) {
+    /** 装配类型元数据列表，顺序即引擎目录声明序。 */
+    public static List<VectorStoreTypeVo> toTypeVoList(List<VectorStoreEngineDescriptor> src) {
         if (src == null) {
             return List.of();
         }
@@ -48,18 +49,19 @@ public final class VectorStoreAssembler {
     }
 
     /** 装配单个类型元数据。 */
-    public static VectorStoreTypeVo toTypeVo(VectorStoreTypes.TypeInfo src) {
+    public static VectorStoreTypeVo toTypeVo(VectorStoreEngineDescriptor src) {
         if (src == null) {
             return null;
         }
         return new VectorStoreTypeVo(
-                src.type,
-                src.displayName,
-                toFieldVoList(src.connectionFields),
-                toFieldVoList(src.indexFields));
+                src.type(),
+                src.displayName(),
+                toFieldVoList(src.connectionFields()),
+                toFieldVoList(src.indexFields()));
     }
 
-    private static List<VectorStoreTypeVo.FieldInfoVo> toFieldVoList(List<VectorStoreTypes.FieldInfo> src) {
+    private static List<VectorStoreTypeVo.FieldInfoVo> toFieldVoList(
+            List<VectorStoreFieldDescriptor> src) {
         if (src == null) {
             return null;
         }
@@ -67,9 +69,9 @@ public final class VectorStoreAssembler {
                 .map(f -> f == null
                         ? null
                         : new VectorStoreTypeVo.FieldInfoVo(
-                                f.name, f.type, f.required, f.sensitive,
-                                f.defaultValue, f.description, f.immutable,
-                                f.min, f.max, f.enumValues))
+                                f.name(), f.type(), f.required(), f.sensitive(),
+                                f.defaultValue(), f.description(), f.immutable(),
+                                f.min(), f.max(), f.enumValues()))
                 .toList();
     }
 }

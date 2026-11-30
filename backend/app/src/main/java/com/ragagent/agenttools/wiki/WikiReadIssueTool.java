@@ -6,8 +6,8 @@ import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.SearchAuth;
-import com.ragagent.llm.api.ToolDefinitions;
-import com.ragagent.llm.api.ToolResult;
+import com.ragagent.modelruntime.api.ToolDefinitions;
+import com.ragagent.modelruntime.api.ToolResult;
 import java.util.ArrayList;
 import java.util.List;
 

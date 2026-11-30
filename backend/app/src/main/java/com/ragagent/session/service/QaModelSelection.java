@@ -3,8 +3,8 @@ package com.ragagent.session.service;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.domain.conversation.Session;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -24,10 +24,10 @@ final class QaModelSelection {
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(QaModelSelection.class);
 
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final KnowledgeCatalogPort knowledgeCatalog;
 
-    QaModelSelection(ModelCatalogPort modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
+    QaModelSelection(ModelCatalogReader modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
         this.modelCatalog = modelCatalog;
         this.knowledgeCatalog = knowledgeCatalog;
     }

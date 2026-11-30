@@ -77,7 +77,7 @@ import org.slf4j.LoggerFactory;
  *   <li><b>存储估算</b>：保守下界 n*(1024+4*768+128)
  *       （按 _stats 读取的实现未落地——删除守卫 fail-closed）</li>
  *   <li><b>审计</b>：AuditSink 接口（EmitIndexCreated/EmitReindexExecuted）+
- *       no-op 缺省；生产适配器见 config.OpenSearchAuditSinkAdapter</li>
+ *       no-op 缺省；停用引擎不做运行接线</li>
  * </ul>
  *
  * <h2>实现说明</h2>

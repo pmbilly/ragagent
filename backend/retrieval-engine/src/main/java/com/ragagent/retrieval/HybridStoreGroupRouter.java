@@ -1,5 +1,6 @@
 package com.ragagent.retrieval;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.retrieval.HybridSearchService.StoreGroup;
@@ -44,7 +45,20 @@ final class HybridStoreGroupRouter {
 
     private static final Logger log = LoggerFactory.getLogger(HybridStoreGroupRouter.class);
 
-    private final HybridSearchService service;
+    /** 窄口：按当前租户取 retriever_engines jsonb（本类不持有宿主）。 */
+    @FunctionalInterface
+    interface RetrieverEnginesReader {
+        JsonNode current();
+    }
+
+    /** 窄口：组内基础检索参数构建（原方法在 HybridSearchService）。 */
+    @FunctionalInterface
+    interface RetrievalParamsBuilder {
+        List<RetrieveParams> build(CompositeRetrieveEngine engine, KnowledgeBaseSearchFacts primary,
+                                   List<KnowledgeBaseSearchFacts> groupKbs, SearchParams params,
+                                   int matchCount);
+    }
+
     private final RetrieveEngineRegistry engineRegistry;
 
     private final TenantStoreOwnership storeOwnership;
@@ -52,12 +66,18 @@ final class HybridStoreGroupRouter {
     /** RETRIEVE_DRIVER 原始串（由调用方注入，本类不读进程环境）。 */
     private final String retrieveDriver;
 
-    HybridStoreGroupRouter(HybridSearchService service, RetrieveEngineRegistry engineRegistry,
-            TenantStoreOwnership storeOwnership, String retrieveDriver) {
-        this.service = service;
+    private final RetrieverEnginesReader retrieverEngines;
+
+    private final RetrievalParamsBuilder paramsBuilder;
+
+    HybridStoreGroupRouter(RetrieveEngineRegistry engineRegistry,
+            TenantStoreOwnership storeOwnership, String retrieveDriver,
+            RetrieverEnginesReader retrieverEngines, RetrievalParamsBuilder paramsBuilder) {
         this.engineRegistry = engineRegistry;
         this.storeOwnership = storeOwnership;
         this.retrieveDriver = retrieveDriver;
+        this.retrieverEngines = retrieverEngines;
+        this.paramsBuilder = paramsBuilder;
     }
 
     /**
@@ -76,7 +96,7 @@ final class HybridStoreGroupRouter {
         // env-store 组的租户有效引擎：按当前租户解析；引擎列表为空 =
         // RETRIEVE_DRIVER 未配置 = 检索全关。
         List<RetrieverEngineParams> tenantEngines =
-                EffectiveEngines.of(service.currentRetrieverEngines(), retrieveDriver);
+                EffectiveEngines.of(retrieverEngines.current(), retrieveDriver);
 
         List<StoreGroup> groups = new ArrayList<>(buckets.size());
         for (List<KnowledgeBaseSearchFacts> groupKbs : buckets.values()) {
@@ -91,7 +111,7 @@ final class HybridStoreGroupRouter {
                 throw classifyFactoryError(e, ownerTenantId, storeId);
             }
             List<RetrieveParams> baseParams =
-                    service.buildRetrievalParams(engine, primary, groupKbs, params, matchCount);
+                    paramsBuilder.build(engine, primary, groupKbs, params, matchCount);
             List<String> ids = new ArrayList<>(groupKbs.size());
             for (KnowledgeBaseSearchFacts kb : groupKbs) {
                 ids.add(kb.id());
@@ -115,6 +135,8 @@ final class HybridStoreGroupRouter {
                 case VECTOR_STORE_NOT_FOUND:
                 case VECTOR_STORE_UNAVAILABLE:
                     return vectorStoreUnavailable();
+                case ENGINE_TYPE_UNSUPPORTED:
+                    return BizException.of(RetrievalCode.ENGINE_TYPE_UNSUPPORTED, 400);
                 case TENANT_INFO_MISSING:
                     return BizException.of(RetrievalCode.TENANT_CONTEXT_MISSING, 400);
                 default:

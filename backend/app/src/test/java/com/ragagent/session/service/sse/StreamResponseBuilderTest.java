@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agent.fixtures.ContractJson;
+import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.StreamEvent;
 import com.ragagent.framework.web.SseContract;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.SearchResult;
-import com.ragagent.llm.api.StreamResponse;
-import com.ragagent.modelruntime.stream.StreamEvent;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.api.StreamResponse;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.ragagent.session.rag.plugin;
 
-import com.ragagent.llm.api.SearchResult;
 import com.ragagent.memory.api.MemoryQueryPort;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineState;
 import java.util.LinkedHashMap;

@@ -1,6 +1,6 @@
 package com.ragagent.agentengine.api;
 
-import com.ragagent.llm.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatMessage;
 import java.util.List;
 
 /**

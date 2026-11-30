@@ -2,8 +2,8 @@ package com.ragagent.modelruntime.tracing;
 
 import com.ragagent.framework.tracing.langfuse.Generation;
 import com.ragagent.framework.tracing.langfuse.LangfuseManager;
-import com.ragagent.llm.api.RankResult;
-import com.ragagent.llm.api.Reranker;
+import com.ragagent.modelruntime.api.RankResult;
+import com.ragagent.modelruntime.api.Reranker;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

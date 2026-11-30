@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.ragagent.llm.api.OllamaModelInfo;
-import com.ragagent.llm.ollama.OllamaService;
+import com.ragagent.modelruntime.api.OllamaModelInfo;
+import com.ragagent.modelruntime.ollama.OllamaService;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

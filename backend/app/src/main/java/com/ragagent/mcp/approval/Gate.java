@@ -2,7 +2,7 @@ package com.ragagent.mcp.approval;
 
 import com.ragagent.framework.config.AppEnvLookup;
 import com.ragagent.framework.redis.RedisPubSub;
-import com.ragagent.llm.api.ResponseType;
+import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.mcp.api.MCPOAuthRequiredData;
 import com.ragagent.mcp.api.MCPOAuthResolvedData;
 import com.ragagent.mcp.api.ToolApprovalRequiredData;

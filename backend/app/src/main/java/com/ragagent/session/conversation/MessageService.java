@@ -12,7 +12,7 @@ import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.MessageArtifact;
 import com.ragagent.session.domain.message.ArtifactVersions;

@@ -1,1 +1,7 @@
-{"code":1001007014,"message":"connection test is not supported for engine type: postgres","data":null}
+{
+ "code": 0,
+ "message": "ok",
+ "data": {
+  "version": ""
+ }
+}

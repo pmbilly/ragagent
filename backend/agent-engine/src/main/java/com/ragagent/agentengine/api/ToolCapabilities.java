@@ -1,6 +1,6 @@
 package com.ragagent.agentengine.api;
 
-import com.ragagent.llm.api.ToolDefinitions;
+import com.ragagent.modelruntime.api.ToolDefinitions;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;

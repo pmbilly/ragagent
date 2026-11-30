@@ -11,12 +11,12 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantConfigLookup;
-import com.ragagent.llm.api.ModelConfigDraft;
-import com.ragagent.llm.api.ModelConfigValidator;
-import com.ragagent.llm.api.ModelParameters;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.repository.ModelRepository;
 import com.ragagent.model.repository.ModelUsageRepository;
+import com.ragagent.modelruntime.api.ModelConfigDraft;
+import com.ragagent.modelruntime.api.ModelConfigValidator;
+import com.ragagent.modelruntime.api.ModelParameters;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 

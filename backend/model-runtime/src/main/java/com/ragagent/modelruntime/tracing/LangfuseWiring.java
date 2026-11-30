@@ -3,11 +3,10 @@ package com.ragagent.modelruntime.tracing;
 import com.ragagent.framework.tracing.langfuse.LangfuseConfig;
 import com.ragagent.framework.tracing.langfuse.LangfuseEnvProperties;
 import com.ragagent.framework.tracing.langfuse.LangfuseManager;
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.InitializingBean;
 
 /**
  * langfuse 装配：启动即按环境变量安装单例；配置无效
@@ -17,8 +16,7 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>取值走 {@link LangfuseEnvProperties} 的 {@code @ConfigurationProperties} 绑定。</p>
  */
-@Configuration
-public class LangfuseWiring {
+public class LangfuseWiring implements InitializingBean, DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(LangfuseWiring.class);
 
@@ -29,8 +27,8 @@ public class LangfuseWiring {
     }
 
     /** 失败即启动失败。 */
-    @PostConstruct
-    public void init() {
+    @Override
+    public void afterPropertiesSet() {
         LangfuseConfig cfg = LangfuseConfig.fromEnv(envProperties);
         LangfuseManager.init(cfg);
         if (!cfg.enabled()) {
@@ -39,8 +37,8 @@ public class LangfuseWiring {
     }
 
     /** 退出清理：终刷未导出 span。 */
-    @PreDestroy
-    public void shutdown() {
+    @Override
+    public void destroy() {
         LangfuseManager.shutdown();
     }
 }

@@ -8,7 +8,7 @@ import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.knowledge.api.SearchTarget.SearchTargets;
-import com.ragagent.llm.api.ToolDefinitions;
+import com.ragagent.modelruntime.api.ToolDefinitions;
 import com.ragagent.session.qa.EffectiveRetrievalConfig;
 import java.io.InputStream;
 import java.util.ArrayList;

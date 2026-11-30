@@ -25,6 +25,14 @@
   <<SCENARIO:early-close>> → 200 + **零帧**直接关流（"只截断"形态）
   环境变量 STUB_RECORD_DIR=<dir> → 每个 chat 请求落盘 <ns>.json（请求体原文）+ .meta（path），
   用于 E2E 看出站 tools 段/消息（默认不落盘，行为不变）。
+- 故障注入扩展（重构安全网，2026-11-30）：
+  <<SCENARIO:empty>>     → 首帧空正文 + finish_reason=stop，第二帧 done 带 usage
+  <<SCENARIO:repeat>>    → 每次请求返回完全相同的正文（连续轮次比对）
+  <<SCENARIO:slow>>      → 首帧正文后暂停 STUB_SLOW_GAP_SEC（默认 90）再发 done
+  <<SCENARIO:slowtool>>  → 工具参数每 STUB_SLOWTOOL_GAP_SEC（默认 2）秒一片共 3 片
+  <<SCENARIO:badjson>>   → arguments 为尾逗号 + 非法转义的坏 JSON
+  <<SCENARIO:truncated>> → finish_reason=length 且 arguments 从中间截断
+  既有场景行为不变。
 - 幂等：无状态；除非设了 STUB_RECORD_DIR，否则无落盘。
 """
 import json
@@ -38,6 +46,13 @@ ID = "chatcmpl-stub46d"
 CREATED = 1735689600  # 固定（2025-01-01），A/B 掩码兜底
 
 RECORD_DIR = os.environ.get("STUB_RECORD_DIR") or ""
+SLOW_GAP_SEC = float(os.environ.get("STUB_SLOW_GAP_SEC") or 90)
+SLOWTOOL_GAP_SEC = float(os.environ.get("STUB_SLOWTOOL_GAP_SEC") or 2)
+REPEAT_REPLY = "重复内容，用于卡死检测。"
+SLOWTOOL_NAME = "knowledge_search"
+SLOWTOOL_ARG_PIECES = ["{\"query\":\"", "slow", " tool\"}"]
+BADJSON_ARGS = "{\"query\":\"weknora\",\"opt\":\"bad\\xescape\",}"
+TRUNCATED_ARGS = "{\"query\":\"weknora"
 
 
 def record_request(path, body):
@@ -185,6 +200,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(b"0\r\n\r\n")
             self.wfile.flush()
             return
+        if scenario in ("empty", "repeat", "slow", "slowtool", "badjson", "truncated"):
+            return self.chat_fault(scenario, body, stream)
         if scenario == "echo":
             chunks = [user_text]
         elif "<<SCENARIO:graph>>" in user_text:
@@ -224,6 +241,97 @@ class Handler(BaseHTTPRequestHandler):
         self._sse_done()
         self.wfile.write(b"0\r\n\r\n")
         self.wfile.flush()
+
+    def chat_fault(self, scenario, body, stream):
+        """故障注入场景（empty/repeat/slow/slowtool/badjson/truncated）。
+
+        既有 chat/echo/graph 路径不受影响；这些场景只按显式 `<<SCENARIO:xxx>>` 触发。
+        """
+        model = body.get("model") or "stub-model"
+        if not stream:
+            return self._chat_fault_json(scenario, model)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.end_headers()
+        if scenario == "empty":
+            self._sse(self._chunk(model, {"role": "assistant", "content": ""}, "stop"))
+            self._sse(self._usage_chunk(model))
+        elif scenario == "repeat":
+            self._sse(self._chunk(model, {"role": "assistant", "content": "重复内容，"}, None))
+            self._sse(self._chunk(model, {"content": "用于卡死检测。"}, "stop"))
+            self._sse(self._usage_chunk(model))
+        elif scenario == "slow":
+            # 暂停期间不写 socket：客户端停顿看门狗只能靠 poll 超时感知
+            self._sse(self._chunk(model, {"role": "assistant", "content": "慢流开始。"}, None))
+            time.sleep(SLOW_GAP_SEC)
+            self._sse(self._chunk(model, {"content": "慢流结束。"}, "stop"))
+            self._sse(self._usage_chunk(model))
+        elif scenario == "slowtool":
+            for i, piece in enumerate(SLOWTOOL_ARG_PIECES):
+                if i > 0:
+                    time.sleep(SLOWTOOL_GAP_SEC)
+                finish = "tool_calls" if i == len(SLOWTOOL_ARG_PIECES) - 1 else None
+                self._sse(self._tool_chunk(model, piece, first=(i == 0), finish=finish))
+            self._sse(self._usage_chunk(model))
+        elif scenario == "badjson":
+            self._sse(self._tool_chunk(model, BADJSON_ARGS, first=True, finish="tool_calls"))
+            self._sse(self._usage_chunk(model))
+        elif scenario == "truncated":
+            self._sse(self._tool_chunk(model, TRUNCATED_ARGS, first=True, finish="length"))
+            self._sse(self._usage_chunk(model))
+        self._sse_done()
+        self.wfile.write(b"0\r\n\r\n")
+        self.wfile.flush()
+
+    def _chat_fault_json(self, scenario, model):
+        """非流式形态：内容/工具调用形状与流式一致，供单元测试直接断言。"""
+        message = {"role": "assistant", "content": ""}
+        finish = "stop"
+        if scenario == "empty":
+            message["content"] = ""
+        elif scenario == "repeat":
+            message["content"] = REPEAT_REPLY
+        elif scenario == "slow":
+            message["content"] = "慢流开始。慢流结束。"
+        elif scenario == "slowtool":
+            message["tool_calls"] = [self._tool_call("".join(SLOWTOOL_ARG_PIECES))]
+            finish = "tool_calls"
+        elif scenario == "badjson":
+            message["tool_calls"] = [self._tool_call(BADJSON_ARGS)]
+            finish = "tool_calls"
+        elif scenario == "truncated":
+            message["tool_calls"] = [self._tool_call(TRUNCATED_ARGS)]
+            finish = "length"
+        return self._json({
+            "id": ID, "object": "chat.completion", "created": CREATED, "model": model,
+            "choices": [{"index": 0, "message": message, "finish_reason": finish}],
+            "usage": USAGE,
+        })
+
+    def _chunk(self, model, delta, finish):
+        return {"id": ID, "object": "chat.completion.chunk", "created": CREATED,
+                "model": model,
+                "choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}
+
+    def _usage_chunk(self, model):
+        return {"id": ID, "object": "chat.completion.chunk", "created": CREATED,
+                "model": model, "choices": [], "usage": USAGE}
+
+    def _tool_chunk(self, model, piece, first, finish):
+        tool_call = {"index": 0, "function": {"arguments": piece}}
+        delta = {"tool_calls": [tool_call]}
+        if first:
+            delta["role"] = "assistant"
+            tool_call["id"] = "call-stub-fault"
+            tool_call["type"] = "function"
+            tool_call["function"]["name"] = SLOWTOOL_NAME
+        return self._chunk(model, delta, finish)
+
+    def _tool_call(self, arguments):
+        return {"id": "call-stub-fault", "type": "function",
+                "function": {"name": SLOWTOOL_NAME, "arguments": arguments}}
 
     def _sse(self, obj):
         data = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))

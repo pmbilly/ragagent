@@ -3,31 +3,31 @@
   "threshold": 7,
   "growthSlack": 0,
   "parameters": {
-    "backend/agent-engine/src/main/java/com/ragagent/agent/AgentEngine.java#AgentEngine": {
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/AgentEngine.java#AgentEngine": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agent/AgentEngine.java#executeLoop": {
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/AgentEngine.java#executeLoop": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agent/AgentEngine.java#withSkills": {
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/AgentEngine.java#withSkills": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agent/ReActIteration.java#runReActIteration": {
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ReActIteration.java#runReActIteration": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agent/ReActIteration.java#runReActIterationBody": {
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ReActIteration.java#runReActIterationBody": {
       "count": 13,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agent/ThinkPhase.java#emitAnswer": {
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/ThinkPhase.java#emitAnswer": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agent/compaction/CompactionResult.java#CompactionResult": {
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/compaction/CompactionResult.java#CompactionResult": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
@@ -307,11 +307,11 @@
       "count": 10,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/model-runtime/src/main/java/com/ragagent/embedding/provider/AzureOpenAiEmbedder.java#AzureOpenAiEmbedder": {
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/embedding/provider/AzureOpenAiEmbedder.java#AzureOpenAiEmbedder": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/model-runtime/src/main/java/com/ragagent/modelcontext/ToolPolicy.java#policy": {
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/ToolPolicy.java#policy": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
@@ -323,10 +323,6 @@
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/elasticsearch/ElasticsearchV7RetrieveRepository.java#ElasticsearchV7RetrieveRepository": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/elasticsearch/ElasticsearchV8RetrieveRepository.java#ElasticsearchV8RetrieveRepository": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
@@ -334,6 +330,10 @@
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/opensearch/OpenSearchRetrieveRepository.java#OpenSearchRetrieveRepository": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/config/EngineAssemblyConfig.java#hybridSearchService": {
+      "count": 9,
+      "reason": "Bean 方法镜像既有 HybridSearchService 9 参构造器（WPQ2c 存量面，构造器契约未变）"
     }
   }
 }

@@ -11,7 +11,7 @@ import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.EmitterSseSink;
 import com.ragagent.framework.web.SseEndpoints;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;

@@ -11,7 +11,7 @@
     成员只许减不许增（2026-10-08 B91 补：实测曾存在 {audit,auth,knowledge,model,retrieval,storage,wiki}
      与 {config,im,session,stream} 两组，后者已随 StreamProperties 搬家消除）；
   R2 组合根单向：任何域不得 import `config`（config 是 Spring 装配层，应只出不进）；
-  R3 能力层不依赖业务层：L2 = llm/retrieval/embedding/rerank/chatpipeline/modelcontext/searchutil/
+  R3 能力层不依赖业务层：L2 = modelruntime/retrieval/chatpipeline/searchutil/
      storageurl/webfetch，不得 import L3 业务域（基线计数只减不增）——这是阶段 4 模块化的前置。
   R8 禁内联全限定名（依赖图完整性）：R1/R1b/R3 只解析 import 行，代码里写成
      `com.ragagent.x.y.Z` 的引用是图盲区——字节码依赖早已存在，图里却没有边。
@@ -19,7 +19,7 @@
   **允许的内聚环（2026-10-18 实测登记，勿当债重提）**：
     · retrieval.engine ⇄ engine.{doris,elasticsearch,milvus,opensearch,qdrant,sqlite,tencentvectordb,weaviate}
       —— 父包是注册表/工厂，子包是各引擎实现（插件模式）；
-    · embedding ⇄ embedding.provider、rerank ⇄ rerank.provider、agent.skills ⇄ agent.skills.mapper
+    · modelruntime.embedding ⇄ modelruntime.embedding.provider、modelruntime.rerank ⇄ modelruntime.rerank.provider、agent.skills ⇄ agent.skills.mapper
       —— 同上；
     · contract.model ⇄ contract.retrieval —— StreamResponse 携带检索引用快照（SearchResult），
       是「流响应回传引用」的产品耦合；断它需要造一个更窄的引用类型，收益低于成本。
@@ -107,7 +107,7 @@ def rel(f):
 
 
 BASELINE = pathlib.Path("scripts/package-cycles.baseline.json")
-L2 = {"llm", "modelruntime", "retrieval", "embedding", "rerank", "chatpipeline", "modelcontext",
+L2 = {"modelruntime", "retrieval", "chatpipeline",
       "searchutil", "storageurl", "webfetch"}
 L1 = {"common", "event", "json", "text", "pagination", "error", "stream", "tracing", "config", "vocabulary", "tenant", "framework"}  # B258 契约面 / B259 平台面 属底座
 L3 = sorted(set(DOMAIN_FILES) - L2 - L1)

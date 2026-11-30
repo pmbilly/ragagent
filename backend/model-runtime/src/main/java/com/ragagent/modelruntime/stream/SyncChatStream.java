@@ -1,8 +1,8 @@
 package com.ragagent.modelruntime.stream;
 
-import com.ragagent.llm.api.ChatStream;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.StreamResponse;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.modelruntime.api.ChatStream;
+import com.ragagent.modelruntime.api.StreamResponse;
 import java.util.concurrent.SynchronousQueue;
 
 /**

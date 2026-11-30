@@ -15,9 +15,9 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 @ConfigurationPropertiesScan({
         "com.ragagent.config",
         "com.ragagent.storage.config",
-        "com.ragagent.framework.config", "com.ragagent.knowledge.config",
+        "com.ragagent.framework.config", "com.ragagent.framework.stream", "com.ragagent.knowledge.config",
         "com.ragagent.framework.security", "com.ragagent.framework.storage.config", "com.ragagent.auth.config", "com.ragagent.retrieval.graph",
-        "com.ragagent.modelruntime.stream", "com.ragagent.framework.tracing.langfuse"})
+        "com.ragagent.framework.stream", "com.ragagent.framework.tracing.langfuse"})
 public class RagAgentApplication {
 
     public static void main(String[] args) {

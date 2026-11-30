@@ -9,7 +9,7 @@
 - 域间（解耦）：**35**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
-- 跨模块（必要）：**10**
+- 跨模块（必要）：**8**
 
 ## 明细
 
@@ -36,7 +36,7 @@
 | `EmbedSessionLifecyclePort` | `EmbedSessionCatalogAdapter` | backend/app | channel | 域间（解耦） |
 | `EmbedSessionPort` | `EmbedSessionAdapter` | backend/app | channel | 域间（解耦） |
 | `EmbeddingModelPort` | `EmbeddingModelAdapter` | backend/app | knowledge | 域内（可评估内联） |
-| `EmbeddingPort` | `ModelRuntimeEmbeddingAdapter` | backend/model-runtime | backend/retrieval-engine、knowledge、memory | 跨模块（必要） |
+| `EmbeddingPort` | `ModelRuntimeEmbeddingAdapter` | backend/model-runtime | backend/retrieval-engine、config、knowledge、memory | 跨模块（必要） |
 | `EntityExtractionPort` | `EntityExtractionAdapter` | backend/model-runtime | initialization、knowledge、session | 跨模块（必要） |
 | `FileProxyPort` | `FileProxyService` | backend/app | channel、knowledge、session | 域间（解耦） |
 | `FileUrlPort` | `DefaultFileUrlPort` | backend/app | knowledge、session、storage | 域间（解耦） |
@@ -61,18 +61,16 @@
 | `KnowledgeSpanPort` | `KnowledgeSpanAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `McpApprovalPort` | `McpApprovalAdapter` | backend/app | channel、mcp | 域间（解耦） |
 | `McpOAuthPort` | `McpOAuthSupportImpl` | backend/app | mcp | 域内（可评估内联） |
-| `McpToolRegistrationPort` | `McpToolRegistrationAdapter` | backend/app | backend/agent-engine | 跨模块（必要） |
+| `McpToolRegistrationPort` | `McpToolRegistrationAdapter` | backend/app | backend/agent-engine、config | 跨模块（必要） |
 | `MemoryQueryPort` | `MemoryPipelineAdapter` | backend/app | session | 域间（解耦） |
 | `MessageTranscriptPort` | `MessageTranscriptAdapter` | backend/app | memory | 域间（解耦） |
-| `ModelCatalogPort` | `ModelCatalogAdapter` | backend/app | backend/model-runtime、initialization、knowledge、mcp、memory、session | 跨模块（必要） |
 | `ModelFactoryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
-| `ModelFactsPort` | `ModelService` | backend/app | backend/retrieval-engine | 跨模块（必要） |
 | `OllamaAdminPort` | `OllamaService` | backend/model-runtime | model | 跨模块（必要） |
 | `ParserEngineCatalogPort` | `ParserEngineCatalog` | backend/app | auth | 域间（解耦） |
 | `ProviderFileStorePort` | `ProviderFileStoreAdapter` | backend/app | knowledge | 域间（解耦） |
 | `ResourceCatalogPort` | `ResourceCatalogAdapter` | backend/app | knowledge、session | 域间（解耦） |
 | `SessionQaPort` | `SessionQaAdapter` | backend/app | channel | 域间（解耦） |
-| `SkillCatalogPort` | `SkillCatalogService` | backend/agent-engine | agentmanagement、backend/agent-engine | 跨模块（必要） |
+| `SkillCatalogPort` | `SkillCatalogService` | backend/agent-engine | agentmanagement、backend/agent-engine、config | 跨模块（必要） |
 | `StorageBackendPort` | `StorageBackendPortAdapter` | backend/app | initialization、knowledge、storage | 域间（解耦） |
 | `StorageConnectivityPort` | `StorageConnectivityService` | backend/app | auth、storage | 域间（解耦） |
 | `TenantStorageQuotaPort` | `TenantStorageQuotaAdapter` | backend/app | auth、knowledge | 域间（解耦） |

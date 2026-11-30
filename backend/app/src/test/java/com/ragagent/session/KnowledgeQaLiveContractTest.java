@@ -6,11 +6,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.ragagent.TestSchema;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.StreamBatch;
+import com.ragagent.framework.stream.StreamEvent;
+import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.modelruntime.stream.StreamBatch;
-import com.ragagent.modelruntime.stream.StreamEvent;
-import com.ragagent.modelruntime.stream.StreamManager;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;

@@ -11,15 +11,15 @@ import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.tracing.langfuse.LangfuseManager;
 import com.ragagent.framework.tracing.langfuse.Span;
-import com.ragagent.llm.api.EmbeddingPort;
-import com.ragagent.llm.api.ModelFacts;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.EmbeddingPort;
+import com.ragagent.modelruntime.api.ModelFacts;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.spi.ModelFactsReader;
 import com.ragagent.retrieval.api.ChunkSearchGateway;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
-import com.ragagent.retrieval.api.ModelFactsPort;
 import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
@@ -36,7 +36,6 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 
 /**
  * HybridSearch 执行面：多 KB 检索的 store-group 路由、扇出执行、RRF 融合
@@ -67,7 +66,6 @@ import org.springframework.stereotype.Service;
  *   <li>langfuse span 与部分 INFO 日志不入契约。</li>
  * </ul>
  */
-@Service
 public class HybridSearchService implements HybridSearchPort {
 
     private static final Logger log = LoggerFactory.getLogger(HybridSearchService.class);
@@ -90,7 +88,7 @@ public class HybridSearchService implements HybridSearchPort {
     private final KnowledgeBaseSearchGateway kbGateway;
     final KnowledgeDocumentGateway documentGateway;
     final ChunkSearchGateway chunkGateway;
-    private final ModelFactsPort modelFactsPort;
+    private final ModelFactsReader modelFactsPort;
     private final TenantConfigLookup tenantConfigLookup;
     private final EmbeddingPort embeddingPort;
     final RetrieveEngineRegistry engineRegistry;
@@ -101,7 +99,7 @@ public class HybridSearchService implements HybridSearchPort {
 
     public HybridSearchService(KnowledgeBaseSearchGateway kbGateway,
             KnowledgeDocumentGateway documentGateway, ChunkSearchGateway chunkGateway,
-            ModelFactsPort modelFactsPort, TenantConfigLookup tenantConfigLookup, EmbeddingPort embeddingPort,
+            ModelFactsReader modelFactsPort, TenantConfigLookup tenantConfigLookup, EmbeddingPort embeddingPort,
             RetrieveEngineRegistry engineRegistry,
             TenantStoreOwnership storeOwnership, RetrievalDriverProperties driverProperties) {
         this.kbGateway = kbGateway;
@@ -111,8 +109,9 @@ public class HybridSearchService implements HybridSearchPort {
         this.tenantConfigLookup = tenantConfigLookup;
         this.embeddingPort = embeddingPort;
         this.engineRegistry = engineRegistry;
-        this.storeGroupRouter = new HybridStoreGroupRouter(this, engineRegistry, storeOwnership,
-                driverProperties.driver());
+        this.storeGroupRouter = new HybridStoreGroupRouter(engineRegistry, storeOwnership,
+                driverProperties.driver(), this::currentRetrieverEngines,
+                this::buildRetrievalParams);
         this.fusionService = new HybridFusionService(chunkGateway, storeGroupRouter);
         this.resultAssembler = new HybridResultAssembler(chunkGateway, documentGateway);
     }

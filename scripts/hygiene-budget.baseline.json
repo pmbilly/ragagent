@@ -1,8 +1,8 @@
 {
   "note": "卫生预算计数基线：只许减；--write 只收紧，不上调。口径见 scripts/check-hygiene-budget.py。",
   "metrics": {
-    "ctorsOver8": 48,
-    "methodsOver100": 104,
+    "ctorsOver8": 46,
+    "methodsOver100": 99,
     "trimCopies": 11
   }
 }

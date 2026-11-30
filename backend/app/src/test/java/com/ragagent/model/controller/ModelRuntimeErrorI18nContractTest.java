@@ -6,7 +6,7 @@ import com.ragagent.fixtures.ErrorHandlerTestFixtures;
 import com.ragagent.framework.error.CodeCache;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.error.FrameworkCode;
-import com.ragagent.llm.api.ModelRuntimeCode;
+import com.ragagent.modelruntime.api.ModelRuntimeCode;
 import java.util.Locale;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

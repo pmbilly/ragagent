@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.http.LlmTransport;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
-import com.ragagent.llm.api.AsrTranscriber;
+import com.ragagent.modelruntime.api.AsrTranscriber;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -16,7 +16,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.stereotype.Component;
 
 /**
  * ASR 缺省实现：OpenAI 兼容 transcription（所有 ASR 厂商共用
@@ -36,7 +35,6 @@ import org.springframework.stereotype.Component;
  *   <li>200 响应 {text, segments}：text 去首尾空白。</li>
  * </ul>
  */
-@Component
 public class OpenAiAsrTranscriber implements AsrTranscriber {
 
     /** 300s 超时（audio transcription can be slow）。 */

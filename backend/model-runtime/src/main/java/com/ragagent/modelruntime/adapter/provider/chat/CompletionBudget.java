@@ -1,8 +1,8 @@
 package com.ragagent.modelruntime.adapter.provider.chat;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.llm.provider.OpenAIProvider;
-import com.ragagent.llm.provider.ProviderName;
+import com.ragagent.modelruntime.provider.OpenAIProvider;
+import com.ragagent.modelruntime.provider.ProviderName;
 
 /**
  * 单次生成的补全预算。
@@ -11,7 +11,7 @@ import com.ragagent.llm.provider.ProviderName;
  * max_completion_tokens 为互斥；火山 Ark 之类的网关会直接拒绝同时携带两者的请求
  * （Tencent/RagAgent#3014）。ChatOptions 上的两个字段是同一预算的输入别名
  * （YAML、老调用方、agent UI 各喂其中一个），都设时取较新的 MaxCompletionTokens
- * ——该逻辑在 {@link com.ragagent.llm.api.ChatOptions#completionBudget()}。
+ * ——该逻辑在 {@link com.ragagent.modelruntime.api.ChatOptions#completionBudget()}。
  */
 public enum CompletionBudget {
 

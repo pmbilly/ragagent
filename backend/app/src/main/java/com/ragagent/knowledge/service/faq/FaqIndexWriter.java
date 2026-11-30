@@ -13,11 +13,11 @@ import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.support.EmbeddingFacts;
 import com.ragagent.knowledge.support.SourceTypes;
-import com.ragagent.llm.api.Embedder;
-import com.ragagent.llm.api.EmbeddingPort;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.Embedder;
+import com.ragagent.modelruntime.api.EmbeddingPort;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.retrieval.api.IndexDocument;
 import com.ragagent.retrieval.api.IndexEngine;
 import com.ragagent.retrieval.api.IndexRow;
@@ -47,7 +47,7 @@ public class FaqIndexWriter {
     private final VectorIndexStore vectorStore;
     private final EmbeddingPort embedder;
     private final ModelRuntime modelRuntimeAssembler;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     /** 批量向量化批大小（属性绑定）。 */
     private final BatchEmbedProperties batchEmbedProperties;
 
@@ -56,7 +56,7 @@ public class FaqIndexWriter {
                           TenantStorageQuotaPort tenantStorage,
                           KnowledgeVectorWrites vectorWrites,
                           VectorIndexStore vectorStore,
-                          ModelCatalogPort modelCatalog,
+                          ModelCatalogReader modelCatalog,
                           EmbeddingPort embedder,
                           ModelRuntime modelRuntimeAssembler,
                           BatchEmbedProperties batchEmbedProperties) {

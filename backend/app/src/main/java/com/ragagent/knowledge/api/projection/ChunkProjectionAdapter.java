@@ -2,7 +2,7 @@ package com.ragagent.knowledge.api.projection;
 
 
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
-import com.ragagent.llm.api.ChunkView;
+import com.ragagent.modelruntime.api.ChunkView;
 import com.ragagent.retrieval.api.ChunkFacts;
 import java.util.ArrayList;
 import java.util.List;

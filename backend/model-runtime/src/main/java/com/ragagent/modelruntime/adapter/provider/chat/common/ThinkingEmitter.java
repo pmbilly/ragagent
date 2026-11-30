@@ -1,7 +1,7 @@
 package com.ragagent.modelruntime.adapter.provider.chat.common;
 
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.StreamResponse;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.modelruntime.api.StreamResponse;
 import java.util.concurrent.BlockingQueue;
 
 /**

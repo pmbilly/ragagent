@@ -452,7 +452,9 @@ public enum KnowledgeCode implements DomainCode {
     /** 409 file already exists (same content)；details 带 existingKnowledgeId */
     KNOWLEDGE_DUPLICATE_FILE(1001010204, 409),
     /** 409 URL already exists；details 带 existingKnowledgeId */
-    KNOWLEDGE_DUPLICATE_URL(1001010205, 409);
+    KNOWLEDGE_DUPLICATE_URL(1001010205, 409),
+    /** 400 unsupported engine type for the bound vector store */
+    ENGINE_TYPE_UNSUPPORTED(1001010206, 400);
 
     private final int code;
     private final int httpStatus;

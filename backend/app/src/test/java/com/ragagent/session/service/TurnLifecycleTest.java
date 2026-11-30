@@ -3,8 +3,8 @@ package com.ragagent.session.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.modelruntime.stream.StreamEvent;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.framework.stream.StreamEvent;
 import org.junit.jupiter.api.Test;
 
 class TurnLifecycleTest {

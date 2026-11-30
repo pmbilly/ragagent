@@ -1,7 +1,7 @@
 package com.ragagent.retrieval.engine;
 
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.llm.api.Embedder;
+import com.ragagent.modelruntime.api.Embedder;
 import com.ragagent.retrieval.api.IndexDocument;
 import com.ragagent.retrieval.api.IndexEngine;
 import com.ragagent.retrieval.api.IndexEngineResolver;
@@ -9,7 +9,6 @@ import com.ragagent.retrieval.api.TenantRetrievalDefault;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
 import java.util.List;
 import java.util.Map;
-import org.springframework.stereotype.Component;
 
 /**
  * 索引引擎解析 + 适配（契约化）：把内部 {@link CompositeRetrieveEngine} 包成契约面
@@ -22,7 +21,6 @@ import org.springframework.stereotype.Component;
  * <p>解析口径与迁出前的 domain 侧网关逐字一致：{@code createForKb(registry, ownership, tenantId,
  * storeId, fallbackEngineType=null)}（内含跨租户归属校验 + 失败分类）。</p>
  */
-@Component
 public class IndexEngineGateway implements IndexEngineResolver {
 
     private final RetrieveEngineRegistry retrieveEngineRegistry;

@@ -1,6 +1,6 @@
 package com.ragagent.knowledge.wiki.service.ingest;
 
-import com.ragagent.llm.api.ChunkView;
+import com.ragagent.modelruntime.api.ChunkView;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

@@ -22,16 +22,16 @@ import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseViews;
 import com.ragagent.knowledge.api.projection.KnowledgeProjectionAdapter;
-import com.ragagent.llm.api.EntityExtractionPort;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelFactoryPort;
-import com.ragagent.llm.api.ModelRuntime;
-import com.ragagent.llm.api.PipelineConfig;
-import com.ragagent.llm.api.Reranker;
-import com.ragagent.llm.api.SearchResult;
 import com.ragagent.memory.api.MemoryQueryPort;
+import com.ragagent.modelruntime.api.EntityExtractionPort;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelFactoryPort;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.api.PipelineConfig;
+import com.ragagent.modelruntime.api.Reranker;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.KnowledgeDocumentFacts;
 import com.ragagent.retrieval.api.RetrieveGraphRepository;
@@ -110,7 +110,7 @@ public class QaWiring {
     /** {@link ModelFactoryPort}：getChatModel/getRerankModel 的运行时工厂。 */
     @Bean
     public ModelFactoryPort qaPipelineModelService(
-            ModelCatalogPort modelCatalog,
+            ModelCatalogReader modelCatalog,
             ModelRuntime modelRuntime) {
         return new ModelFactoryPort() {
             @Override

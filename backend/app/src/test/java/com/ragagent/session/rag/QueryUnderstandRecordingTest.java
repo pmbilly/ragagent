@@ -10,8 +10,8 @@ import static com.ragagent.session.rag.Rec46cSupport.msgsJSON;
 
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageImage;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.PipelineConfig;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.PipelineConfig;
 import com.ragagent.session.PipelineMessageAttachmentView;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.rag.plugin.PluginError;

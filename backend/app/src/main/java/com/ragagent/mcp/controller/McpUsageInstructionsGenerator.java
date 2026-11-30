@@ -6,13 +6,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.ChatResponse;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntime;
 import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.domain.McpTool;
@@ -23,6 +16,13 @@ import com.ragagent.mcp.dto.UsageInstructionsResponse;
 import com.ragagent.mcp.service.McpMetadataService;
 import com.ragagent.mcp.service.McpServiceManagement;
 import com.ragagent.mcp.service.McpToolApprovalService;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.ChatResponse;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,14 +49,14 @@ final class McpUsageInstructionsGenerator {
     private final McpServiceManagement mcpServiceService;
     private final McpMetadataService mcpMetadataService;
     private final McpToolApprovalService mcpToolApprovalService;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final ModelRuntime modelRuntime;
     private final ErrorMessageRenderer errorRenderer;
 
     McpUsageInstructionsGenerator(McpServiceManagement mcpServiceService,
                             McpMetadataService mcpMetadataService,
                             McpToolApprovalService mcpToolApprovalService,
-                            ModelCatalogPort modelCatalog,
+                            ModelCatalogReader modelCatalog,
                             ModelRuntime modelRuntime,
                             ErrorMessageRenderer errorRenderer) {
         this.mcpServiceService = mcpServiceService;
@@ -286,7 +286,7 @@ throw BizException.of(McpCode.USAGE_GENERATION_INVALID, 503);
         ModelRowView selected = null;
         for (ModelRowView model : models) {
             if (model == null || !"KnowledgeQA".equals(model.type())
-                    || !ModelCatalogPort.ACTIVE_STATUS.equals(model.status())) {
+                    || !ModelCatalogReader.ACTIVE_STATUS.equals(model.status())) {
                 continue;
             }
             if (selected == null || model.defaultModel()) {

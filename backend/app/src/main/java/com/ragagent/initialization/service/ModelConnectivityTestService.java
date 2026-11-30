@@ -15,15 +15,15 @@ import com.ragagent.initialization.dto.ModelTestRequest;
 import com.ragagent.initialization.dto.ModelViews;
 import com.ragagent.initialization.dto.MultimodalTestResponse;
 import com.ragagent.knowledge.api.DocReaderParsePort;
-import com.ragagent.llm.api.AsrTranscriber;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ChatOptions;
-import com.ragagent.llm.api.Embedder;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelParameters;
-import com.ragagent.llm.api.ModelRuntime;
-import com.ragagent.llm.api.ModelView;
+import com.ragagent.modelruntime.api.AsrTranscriber;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ChatOptions;
+import com.ragagent.modelruntime.api.Embedder;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -47,13 +47,13 @@ public final class ModelConnectivityTestService {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final SsrfGuard ssrfGuard;
     private final ModelRuntime modelRuntime;
     private final AsrTranscriber asrTranscriber;
     private final DocReaderParsePort documentReader;
 
-    public ModelConnectivityTestService(ModelCatalogPort modelCatalog, SsrfGuard ssrfGuard, ModelRuntime modelRuntime, AsrTranscriber asrTranscriber, DocReaderParsePort documentReader) {
+    public ModelConnectivityTestService(ModelCatalogReader modelCatalog, SsrfGuard ssrfGuard, ModelRuntime modelRuntime, AsrTranscriber asrTranscriber, DocReaderParsePort documentReader) {
         this.modelCatalog = modelCatalog;
         this.ssrfGuard = ssrfGuard;
         this.modelRuntime = modelRuntime;

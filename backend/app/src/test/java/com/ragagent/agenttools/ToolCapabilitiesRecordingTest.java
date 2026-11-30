@@ -3,12 +3,12 @@ package com.ragagent.agenttools;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agent.fixtures.RecordingSupport;
-import com.ragagent.agent.fixtures.ToolContractGoldenA;
 import com.ragagent.agentengine.api.ToolCapabilities;
 import com.ragagent.agentengine.api.ToolCapabilities.KbCapability;
 import com.ragagent.agentengine.api.ToolCapabilities.KbCaps;
 import com.ragagent.agentengine.api.ToolCapabilities.KbFilter;
+import com.ragagent.agentengine.fixtures.RecordingSupport;
+import com.ragagent.agentengine.fixtures.ToolContractGoldenA;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;

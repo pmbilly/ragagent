@@ -14,7 +14,7 @@ import com.ragagent.agentengine.api.ErrorData;
 import com.ragagent.agentengine.api.ToolCallTarget;
 import com.ragagent.agentengine.api.UserMessageInjectedData;
 import com.ragagent.framework.jsonbind.JsonModuleProvider;
-import com.ragagent.llm.api.ToolResult;
+import com.ragagent.modelruntime.api.ToolResult;
 
 /**
  * Agent 面载荷的 Jackson 装配。

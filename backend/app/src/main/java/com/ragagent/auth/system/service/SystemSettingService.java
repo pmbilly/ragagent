@@ -17,7 +17,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.llm.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;

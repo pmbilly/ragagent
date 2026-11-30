@@ -1,10 +1,9 @@
 package com.ragagent.modelruntime.adapter.provider.asr;
 
 import com.ragagent.framework.security.SsrfGuard;
-import com.ragagent.llm.api.AsrTranscriber;
+import com.ragagent.modelruntime.api.AsrTranscriber;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Component;
 
 /**
  * ASR 端口的路由：按 Base URL 选择协议实现。
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Component;
  * 之前只有 OpenAI 兼容一条路，配了专属实例就会 400「Model not exist.」。</p>
  */
 @Primary
-@Component
 public class AsrTranscriberRouter implements AsrTranscriber {
 
     private final AsrTranscriber openAiCompatible;

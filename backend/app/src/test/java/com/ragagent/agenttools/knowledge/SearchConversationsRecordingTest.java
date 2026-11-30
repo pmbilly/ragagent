@@ -3,10 +3,10 @@ package com.ragagent.agenttools.knowledge;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agent.fixtures.RecordingSupport;
-import com.ragagent.agent.fixtures.ToolContractGoldenB;
 import com.ragagent.agentengine.api.ToolRequest;
-import com.ragagent.llm.api.ToolResult;
+import com.ragagent.agentengine.fixtures.RecordingSupport;
+import com.ragagent.agentengine.fixtures.ToolContractGoldenB;
+import com.ragagent.modelruntime.api.ToolResult;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -11,14 +11,14 @@ import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.llm.api.EmbeddingPort;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.EmbeddingPort;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.spi.ModelFactsReader;
 import com.ragagent.retrieval.api.ChunkFacts;
 import com.ragagent.retrieval.api.ChunkSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeDocumentFacts;
 import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
-import com.ragagent.retrieval.api.ModelFactsPort;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
 import com.ragagent.retrieval.engine.EngineTypes;
 import com.ragagent.retrieval.engine.RetrieveEngineRegistry;
@@ -62,7 +62,7 @@ class HybridResultOpsContextExpansionTest {
 
         HybridSearchService service = new HybridSearchService(
                 kbGateway, documentGateway, chunkGateway,
-                mock(ModelFactsPort.class), mock(TenantConfigLookup.class), mock(EmbeddingPort.class),
+                mock(ModelFactsReader.class), mock(TenantConfigLookup.class), mock(EmbeddingPort.class),
                 mock(RetrieveEngineRegistry.class),
                 mock(TenantStoreOwnership.class), new RetrievalDriverProperties(null));
         ops = new HybridResultAssembler(chunkGateway, documentGateway);

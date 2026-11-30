@@ -19,7 +19,7 @@ class SessionQaResolutionOverridesTest {
 
     private SessionQaResolution newResolution() {
         // WP5 后解析协作者只依赖端口，不再接收整个宿主
-        return new SessionQaResolution(mock(com.ragagent.llm.api.ModelCatalogPort.class),
+        return new SessionQaResolution(mock(com.ragagent.modelruntime.spi.ModelCatalogReader.class),
                 mock(com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort.class));
     }
 

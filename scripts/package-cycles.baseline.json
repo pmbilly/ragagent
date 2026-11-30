@@ -3,27 +3,21 @@
   "sccs": [],
   "package_sccs": [
     [
-      "com.ragagent.agent.skills",
-      "com.ragagent.agent.skills.mapper"
+      "com.ragagent.agentengine.skills",
+      "com.ragagent.agentengine.skills.mapper"
     ],
     [
-      "com.ragagent.embedding",
-      "com.ragagent.embedding.provider"
+      "com.ragagent.modelruntime.embedding",
+      "com.ragagent.modelruntime.embedding.provider"
     ],
     [
-      "com.ragagent.rerank",
-      "com.ragagent.rerank.provider"
+      "com.ragagent.modelruntime.rerank",
+      "com.ragagent.modelruntime.rerank.provider"
     ],
     [
       "com.ragagent.retrieval.engine",
-      "com.ragagent.retrieval.engine.doris",
       "com.ragagent.retrieval.engine.elasticsearch",
-      "com.ragagent.retrieval.engine.milvus",
-      "com.ragagent.retrieval.engine.opensearch",
-      "com.ragagent.retrieval.engine.qdrant",
-      "com.ragagent.retrieval.engine.sqlite",
-      "com.ragagent.retrieval.engine.tencentvectordb",
-      "com.ragagent.retrieval.engine.weaviate"
+      "com.ragagent.retrieval.engine.milvus"
     ],
     [
       "com.ragagent.storage.api",

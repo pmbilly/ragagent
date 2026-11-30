@@ -12,12 +12,12 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.security.CryptoService;
 import com.ragagent.framework.security.SsrfGuard;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelParameters;
-import com.ragagent.llm.api.ModelRuntime;
-import com.ragagent.llm.api.VlmPredictor;
-import com.ragagent.llm.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.api.VlmPredictor;
+import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
  */
 class ModelRuntimeAssemblerVlmTest {
 
-    private final ModelCatalogPort catalog = mock(ModelCatalogPort.class);
+    private final ModelCatalogReader catalog = mock(ModelCatalogReader.class);
     private final CryptoService crypto = mock(CryptoService.class);
     private final ConcurrencyGovernor governor = new ConcurrencyGovernor();
     private final SsrfGuard ssrfGuard = mock(SsrfGuard.class);

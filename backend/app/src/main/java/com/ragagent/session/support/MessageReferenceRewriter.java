@@ -7,7 +7,7 @@ import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.AgentToolCall;
 import com.ragagent.channel.api.MessageImage;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.storage.support.Rewriter;
 import java.io.IOException;

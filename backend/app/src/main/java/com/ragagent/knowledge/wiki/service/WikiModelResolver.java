@@ -1,6 +1,6 @@
 package com.ragagent.knowledge.wiki.service;
 
-import com.ragagent.llm.api.LlmChatClient;
+import com.ragagent.modelruntime.api.LlmChatClient;
 import java.util.List;
 
 /**

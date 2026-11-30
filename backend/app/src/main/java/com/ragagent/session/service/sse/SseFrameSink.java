@@ -1,7 +1,7 @@
 package com.ragagent.session.service.sse;
 
 import com.ragagent.framework.web.SseSink;
-import com.ragagent.llm.api.StreamResponse;
+import com.ragagent.modelruntime.api.StreamResponse;
 import java.io.IOException;
 
 /**

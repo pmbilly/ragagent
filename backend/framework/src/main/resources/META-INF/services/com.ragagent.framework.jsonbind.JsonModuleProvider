@@ -1,1 +1,3 @@
 com.ragagent.framework.jsonbind.ContractJsonModule$Provider
+
+com.ragagent.framework.stream.StreamJsonModule$Provider

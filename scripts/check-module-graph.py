@@ -29,7 +29,7 @@
      · `boot → *`：组合根测试天然要看到全部模块。
   D) **夹具不得与别模块主码同包**（`testFixtures` 会被别的模块当依赖吃进来，与对方主码同包
      等于把测试件混进业务包——R6 前的 `com.ragagent.agenttools` / `com.ragagent.support` 就是这种
-     情形，已改名 `com.ragagent.agent.fixtures`）。
+     情形，已改名 `com.ragagent.agentengine.fixtures`）。
      · 唯一豁免：**根包 `com.ragagent`**（仓库惯例：`com.ragagent.TestSchema` 一类通用夹具 +
        组合根的启动类都放根包，类名不冲突、无遮蔽风险）。
      · 另有硬性判据 **D2：同一 FQN 不得出现在两个模块**（真重复类，classpath 上直接冲突）。
@@ -79,7 +79,7 @@ PKG_RE = re.compile(r"^package\s+([\w.]+);", re.M)
 
 # ── 判据 E 的存量登记（路径 → 理由；只许减）────────────────────────────────
 MISPLACED_TEST_ALLOW: dict[str, str] = {
-    "backend/app/src/test/java/com/ragagent/agent/EngineRecordingTest.java":
+    "backend/app/src/test/java/com/ragagent/agentengine/EngineRecordingTest.java":
         "录制夹具集成测试：需要 app 侧装配与 agent-engine testFixtures，迁回 agent-engine 会形成反向依赖",
     "backend/app/src/test/java/com/ragagent/framework/web/ContractTest.java":
         "HTTP 契约金片驱动：需要 app 的 Spring 上下文与真 PG，platform 模块内无此装配",
@@ -89,11 +89,11 @@ MISPLACED_TEST_ALLOW: dict[str, str] = {
         "检索引擎的装配级测试：需要 app 的配置与真库，retrieval-engine 模块内无此装配",
     "backend/app/src/test/java/com/ragagent/retrieval/engine/PgVectorEngineRepositoryTest.java":
         "同上：pgvector 仓储测试依赖 app 的数据源装配",
-    "backend/app/src/test/java/com/ragagent/embedding/EmbeddingWireTest.java":
+    "backend/app/src/test/java/com/ragagent/modelruntime/embedding/EmbeddingWireTest.java":
         "wire A/B 使用 domains 的 Model/ModelRowViews；迁 model-runtime 会形成 test→domains 反向边",
-    "backend/app/src/test/java/com/ragagent/rerank/RerankWireTest.java":
+    "backend/app/src/test/java/com/ragagent/modelruntime/rerank/RerankWireTest.java":
         "同上：wire A/B 使用 domains 的 Model/ModelRowViews",
-    "backend/app/src/test/java/com/ragagent/llm/provider/ProviderRegistryTest.java":
+    "backend/app/src/test/java/com/ragagent/modelruntime/provider/ProviderRegistryTest.java":
         "provider 目录测试使用 domains 的 Model/ModelRowViews；迁 model-runtime 会形成反向边",
     "backend/app/src/test/java/com/ragagent/framework/tracing/langfuse/TracingCarrierNestingTest.java":
         "用 domains 的任务载荷验证平台 tracing carrier；迁 platform 会形成反向边",

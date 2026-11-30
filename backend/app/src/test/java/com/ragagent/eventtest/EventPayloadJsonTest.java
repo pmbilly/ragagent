@@ -3,7 +3,6 @@ package com.ragagent.eventtest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.ragagent.agent.fixtures.ContractJson;
 import com.ragagent.agentengine.api.AgentActionData;
 import com.ragagent.agentengine.api.AgentCompleteData;
 import com.ragagent.agentengine.api.AgentFinalAnswerData;
@@ -13,6 +12,7 @@ import com.ragagent.agentengine.api.AgentToolResultData;
 import com.ragagent.agentengine.api.ContextCompactedData;
 import com.ragagent.agentengine.api.ErrorData;
 import com.ragagent.agentengine.api.UserMessageInjectedData;
+import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.eventbus.EventJson;
 import com.ragagent.mcp.api.MCPOAuthRequiredData;

@@ -17,7 +17,7 @@ import com.ragagent.knowledge.wiki.service.ingest.support.DocIngestResult;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiBatchContext;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiCleanupScope;
 import com.ragagent.knowledge.wiki.service.page.WikiTextUtils;
-import com.ragagent.llm.api.LlmChatClient;
+import com.ragagent.modelruntime.api.LlmChatClient;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

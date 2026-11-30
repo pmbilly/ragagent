@@ -14,7 +14,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tracing.langfuse.LangfuseAttributes;
 import com.ragagent.framework.tracing.langfuse.LangfuseConfig;
 import com.ragagent.framework.tracing.langfuse.LangfuseTestSupport;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.domain.message.MessageSuggestionSet;

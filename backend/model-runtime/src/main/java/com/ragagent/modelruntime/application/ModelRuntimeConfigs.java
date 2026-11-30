@@ -1,24 +1,24 @@
 package com.ragagent.modelruntime.application;
 
-import com.ragagent.embedding.EmbedderConfig;
-import com.ragagent.embedding.EmbedderConfigs;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.llm.api.ChatConfig;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelRuntimeCode;
-import com.ragagent.llm.api.VlmConfig;
-import com.ragagent.llm.provider.Config;
-import com.ragagent.llm.provider.ProviderName;
-import com.ragagent.llm.provider.ProviderRegistry;
-import com.ragagent.rerank.RerankerConfig;
-import com.ragagent.rerank.RerankerConfigs;
+import com.ragagent.modelruntime.api.ChatConfig;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntimeCode;
+import com.ragagent.modelruntime.api.VlmConfig;
+import com.ragagent.modelruntime.embedding.EmbedderConfig;
+import com.ragagent.modelruntime.embedding.EmbedderConfigs;
+import com.ragagent.modelruntime.provider.Config;
+import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.provider.ProviderRegistry;
+import com.ragagent.modelruntime.rerank.RerankerConfig;
+import com.ragagent.modelruntime.rerank.RerankerConfigs;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * 「模型行 → 各能力运行时配置」的映射（原散在 5 个能力层配置类里的 {@code fromModel} 静态工厂）。
  *
- * <p><b>为什么集中到本域</b>：映射的输入是模型行载荷（{@code ModelCatalogPort.ModelRowView}），输出才是能力层配置。
+ * <p><b>为什么集中到本域</b>：映射的输入是模型行载荷（{@code ModelRowView}），输出才是能力层配置。
  * 原先工厂写在配置类上，等于让 embedding/rerank/llm/retrieval 反向 import {@code model.domain}
  * （{@code embedding ⇄ model}、{@code llm ⇄ model}、{@code model ⇄ rerank}、{@code model ⇄ retrieval} 四条环的成因）。
  * 配置类字段本就是普通值，不带实体；映射搬到这里后，依赖方向回到"调用方（本域或上层）→ 能力层配置"。

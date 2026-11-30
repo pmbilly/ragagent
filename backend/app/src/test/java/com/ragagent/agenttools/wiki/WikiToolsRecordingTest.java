@@ -3,13 +3,13 @@ package com.ragagent.agenttools.wiki;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agent.fixtures.RecordingSupport;
-import com.ragagent.agent.fixtures.ToolContractGoldenB;
 import com.ragagent.agentengine.api.ToolCancellation;
 import com.ragagent.agentengine.api.ToolRequest;
+import com.ragagent.agentengine.fixtures.RecordingSupport;
+import com.ragagent.agentengine.fixtures.ToolContractGoldenB;
 import com.ragagent.knowledge.api.SearchAuth.KnowledgeTagsFetcher;
 import com.ragagent.knowledge.api.SearchAuth.TagView;
-import com.ragagent.llm.api.ToolResult;
+import com.ragagent.modelruntime.api.ToolResult;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;

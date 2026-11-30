@@ -6,7 +6,7 @@ import com.ragagent.channel.api.SessionQaPort;
 import com.ragagent.channel.api.SessionView;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.llm.api.TokenUsage;
+import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.Session;

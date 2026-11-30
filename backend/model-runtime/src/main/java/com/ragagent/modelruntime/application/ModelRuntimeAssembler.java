@@ -1,39 +1,38 @@
 package com.ragagent.modelruntime.application;
 
-import com.ragagent.embedding.EmbedderFactory;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.security.CryptoService;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.llm.api.ChatConfig;
-import com.ragagent.llm.api.Embedder;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelParameters;
-import com.ragagent.llm.api.ModelRuntime;
-import com.ragagent.llm.api.Reranker;
-import com.ragagent.llm.api.VlmConfig;
-import com.ragagent.llm.api.VlmPredictor;
-import com.ragagent.llm.limiter.ConcurrencyGovernor;
-import com.ragagent.llm.limiter.Release;
-import com.ragagent.llm.ollama.OllamaService;
-import com.ragagent.llm.provider.ProviderName;
-import com.ragagent.llm.provider.ProviderRegistry;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ProviderAdapters;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ThinkingStrategies;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ThinkingStrategy;
 import com.ragagent.modelruntime.adapter.provider.vlm.VlmClient;
 import com.ragagent.modelruntime.adapter.provider.vlm.VlmHttpTransport;
+import com.ragagent.modelruntime.api.ChatConfig;
+import com.ragagent.modelruntime.api.Embedder;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.api.Reranker;
+import com.ragagent.modelruntime.api.VlmConfig;
+import com.ragagent.modelruntime.api.VlmPredictor;
+import com.ragagent.modelruntime.embedding.EmbedderFactory;
+import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.limiter.Release;
+import com.ragagent.modelruntime.ollama.OllamaService;
+import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.provider.ProviderRegistry;
+import com.ragagent.modelruntime.rerank.RerankerFactory;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.modelruntime.tracing.LangfuseChatClient;
 import com.ragagent.modelruntime.tracing.LangfuseEmbedder;
 import com.ragagent.modelruntime.tracing.LangfuseReranker;
 import com.ragagent.modelruntime.tracing.LangfuseVlm;
-import com.ragagent.rerank.RerankerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.stereotype.Component;
 
 /**
  * 模型运行时装配（{@link ModelRuntime} 的实现）：chat / embedding / rerank / vlm / asr 五类
@@ -41,7 +40,7 @@ import org.springframework.stereotype.Component;
  *
  * <p><b>为什么在 model-runtime</b>：构造要用的都是本模块的部件（{@code LlmChatClients} /
  * {@code EmbedderFactory} / {@code RerankerFactory} / {@code OllamaService} / 限流器）；
- * 只有"模型行"与"凭据解密"是外部能力——前者走契约端口 {@link ModelCatalogPort}、
+ * 只有"模型行"与"凭据解密"是外部能力——前者走契约端口 {@link ModelCatalogReader}、
  * 后者走平台层 {@link CryptoService}。这样消费域只 import 契约面，不必看到本模块实现。</p>
  *
  * <p>两类取数口径（差别是契约，别统一）：</p>
@@ -56,12 +55,11 @@ import org.springframework.stereotype.Component;
  * （错误文案是契约）；底层部件抛 {@link BizException} 时在此拆包取其 message
  * （BizException 的 getMessage 带 "error code: ..." 前缀，不能直接当对外文案用）。</p>
  */
-@Component
 public class ModelRuntimeAssembler implements ModelRuntime {
 
     private static final Logger log = LoggerFactory.getLogger(ModelRuntimeAssembler.class);
 
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final CryptoService cryptoService;
     private final ObjectProvider<OllamaService> ollamaService;
     private final ConcurrencyGovernor concurrencyGovernor;
@@ -70,7 +68,7 @@ public class ModelRuntimeAssembler implements ModelRuntime {
     /** VLM 出站通道（无状态，进程内复用）。 */
     private final VlmClient.Transport vlmTransport = new VlmHttpTransport();
 
-    public ModelRuntimeAssembler(ModelCatalogPort modelCatalog,
+    public ModelRuntimeAssembler(ModelCatalogReader modelCatalog,
                                CryptoService cryptoService, ObjectProvider<OllamaService> ollamaService,
                                ConcurrencyGovernor concurrencyGovernor, SsrfGuard ssrfGuard) {
         this.modelCatalog = modelCatalog;

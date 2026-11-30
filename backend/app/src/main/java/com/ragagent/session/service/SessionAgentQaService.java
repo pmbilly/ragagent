@@ -12,12 +12,12 @@ import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelRuntime;
-import com.ragagent.llm.api.Reranker;
 import com.ragagent.memory.api.MemoryAccess;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.api.Reranker;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.MessageAttachmentsPrompt;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.dto.MemoryRecalledData;
@@ -52,7 +52,7 @@ public class SessionAgentQaService {
     static final int AGENT_HISTORY_FETCH_MULTIPLIER = 2;
     static final int AGENT_HISTORY_FETCH_MIN = 20;
 
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final MemoryAccess memoryService;
     private final SessionKnowledgeQaService knowledgeQa;
 
@@ -72,7 +72,7 @@ public class SessionAgentQaService {
     private final AgentResolver agentResolver;
 
     public SessionAgentQaService(MessageService messageService,
-            ModelCatalogPort modelCatalog,
+            ModelCatalogReader modelCatalog,
             MemoryAccess memoryService,
             SessionKnowledgeQaService knowledgeQa,
             AgentToolBackends toolBackends,

@@ -10,9 +10,9 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelFactoryPort;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.ModelFactoryPort;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.rag.ChatManage;
 import com.ragagent.session.rag.EventManager;
@@ -59,7 +59,7 @@ public class SessionKnowledgeQaService {
 
     public SessionKnowledgeQaService(EventManager eventManager,
             ConversationProperties cfg,
-            ModelCatalogPort modelCatalog,
+            ModelCatalogReader modelCatalog,
             KnowledgeCatalogPort knowledgeCatalog,
             ModelFactoryPort pipelineModelService,
             TenantConfigLookup tenantService,

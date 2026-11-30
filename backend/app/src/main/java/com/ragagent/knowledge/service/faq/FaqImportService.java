@@ -25,7 +25,7 @@ import com.ragagent.knowledge.storage.TenantFileStorage;
 import com.ragagent.knowledge.support.FaqImportTaskStore;
 import com.ragagent.knowledge.support.KnowledgeTaskIdCodec;
 import com.ragagent.knowledge.support.KnowledgeTaskRunner;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRowView;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

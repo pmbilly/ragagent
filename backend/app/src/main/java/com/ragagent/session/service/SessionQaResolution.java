@@ -8,8 +8,8 @@ import com.ragagent.agentengine.api.PromptSource;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.rag.ChatManage;
 import java.io.InputStream;
@@ -112,7 +112,7 @@ final class SessionQaResolution {
     /** mention 解析结果(agent 授权面收敛后)。 */
     public record MentionScope(List<String> kbIds, List<String> knowledgeIds) {}
 
-    SessionQaResolution(ModelCatalogPort modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
+    SessionQaResolution(ModelCatalogReader modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
         this.modelSelection = new QaModelSelection(modelCatalog, knowledgeCatalog);
         this.kbScope = new QaKbScope(knowledgeCatalog);
         this.mentionTagScope = new QaMentionTagScope(knowledgeCatalog, this.kbScope);

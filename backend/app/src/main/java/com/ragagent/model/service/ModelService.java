@@ -9,10 +9,6 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.llm.api.ModelConfigDraft;
-import com.ragagent.llm.api.ModelConfigValidator;
-import com.ragagent.llm.api.ModelFacts;
-import com.ragagent.llm.api.ModelParameters;
 import com.ragagent.model.api.ModelCode;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.dto.CreateModelRequest;
@@ -22,7 +18,11 @@ import com.ragagent.model.dto.ModelDetailResponse;
 import com.ragagent.model.dto.UpdateModelRequest;
 import com.ragagent.model.repository.ModelRepository;
 import com.ragagent.model.repository.ModelUsageRepository;
-import com.ragagent.retrieval.api.ModelFactsPort;
+import com.ragagent.modelruntime.api.ModelConfigDraft;
+import com.ragagent.modelruntime.api.ModelConfigValidator;
+import com.ragagent.modelruntime.api.ModelFacts;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.spi.ModelFactsReader;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -45,10 +45,10 @@ import org.springframework.stereotype.Service;
  * - DeleteModel：内置 400；被 KB/agent/长期记忆引用 → 400 code=2300 + usage details
  */
 @Service
-public class ModelService implements ModelFactsPort  {
+public class ModelService implements ModelFactsReader  {
 
     /**
-     * 跨域只读端口的实现（{@link ModelFactsPort}）：只回填调用侧需要的字段。
+     * 跨域只读端口的实现（{@link ModelFactsReader}）：只回填调用侧需要的字段。
      *
      * <p>空值归一为 {@code ""}（与消费方原先的 {@code p == null ? "" : p.getBaseUrl()} 一致；
      * parameters 为 null 时也不会 NPE）。</p>

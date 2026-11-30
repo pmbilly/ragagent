@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.ragagent.llm.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelParameters;
 import java.time.OffsetDateTime;
 
 

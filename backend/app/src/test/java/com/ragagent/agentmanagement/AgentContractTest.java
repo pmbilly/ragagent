@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.TestSchema;
-import com.ragagent.agent.fixtures.ContractJson;
+import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.agentmanagement.service.CustomAgentService;
 import com.ragagent.fixtures.GoldenContract;
 import com.ragagent.framework.tenant.TenantContext;

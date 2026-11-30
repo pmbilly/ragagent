@@ -446,7 +446,7 @@ public final class Fetcher {
         }
     }
 
-    /** HTTP 短语表（{@link com.ragagent.rerank.RerankHttp} 同款表的小副本）。 */
+    /** HTTP 短语表（{@link com.ragagent.modelruntime.rerank.RerankHttp} 同款表的小副本）。 */
     static final class RerankPhrase {
         private RerankPhrase() {
         }

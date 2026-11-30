@@ -4,7 +4,7 @@ package com.ragagent.model.domain;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.CryptoService;
-import com.ragagent.llm.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelParameters;
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

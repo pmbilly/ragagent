@@ -5,7 +5,7 @@ import com.ragagent.knowledge.api.projection.ChunkProjectionAdapter;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.support.ChunkRowViews;
-import com.ragagent.llm.api.ChunkView;
+import com.ragagent.modelruntime.api.ChunkView;
 import com.ragagent.retrieval.support.ImageInfoEnricher;
 import java.util.ArrayList;
 import java.util.List;

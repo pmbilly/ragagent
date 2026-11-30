@@ -6,6 +6,7 @@ import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
 import com.ragagent.retrieval.api.VectorStoreLookup;
+import com.ragagent.retrieval.api.VectorStoreView;
 import com.ragagent.retrieval.config.RetrievalEnvLookup;
 import com.ragagent.retrieval.engine.EngineFactory;
 import com.ragagent.retrieval.engine.EngineRegistry;
@@ -16,13 +17,8 @@ import com.ragagent.retrieval.engine.PgVectorRetrieveRepository;
 import com.ragagent.retrieval.engine.RetrieveEngineService;
 import com.ragagent.retrieval.engine.VectorStoreRepoOwnership;
 import com.ragagent.retrieval.engine.VectorStoreService;
-import com.ragagent.retrieval.engine.doris.DorisRetrieveRepository;
+import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8RetrieveRepository;
 import com.ragagent.retrieval.engine.milvus.MilvusRetrieveRepository;
-import com.ragagent.retrieval.engine.opensearch.OpenSearchRetrieveRepository;
-import com.ragagent.retrieval.engine.qdrant.QdrantRetrieveRepository;
-import com.ragagent.retrieval.engine.sqlite.SqliteRetrieveRepository;
-import com.ragagent.retrieval.engine.tencentvectordb.TencentVectorDbRetrieveRepository;
-import com.ragagent.retrieval.engine.weaviate.WeaviateRetrieveRepository;
 import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,18 +32,18 @@ import org.springframework.core.env.Environment;
  * <h2>装配三件</h2>
  * <ul>
  *   <li>{@link EngineRegistry}：挂存储查找端口 + 引擎工厂（含 SSRF 地址策略），
- *       让 DB-store（vector_stores 表绑定）能按需重建；</li>
+ *       让 DB-store（vector_stores 表绑定）能按需重建；postgres 的 DB-store 实例
+ *       复用默认连接上的 {@link PgVectorEngineRepository}，其余两种走
+ *       {@link EngineFactory}。</li>
  *   <li><b>env-store 注册</b>：按 {@code RETRIEVE_DRIVER} 逐段注册进程级引擎——
  *       postgres 由 {@link PgVectorEngineRepository} 承担（既有 JDBC 件的引擎口适配）；
- *       elasticsearch_v7/v8 从 {@code ELASTICSEARCH_ADDR/USERNAME/PASSWORD} 现场建驱动；
- *       opensearch / doris / qdrant / weaviate / milvus 同法（{@code OPENSEARCH_*} /
- *       {@code DORIS_*} / {@code QDRANT_*} / {@code WEAVIATE_*} / {@code MILVUS_*} /
- *       {@code TENCENT_VECTORDB_*} / sqlite（{@code SQLITE_PATH}，独立文件）；
- *       <b>九家店至此全部落地</b>。</li>
+ *       elasticsearch 从 {@code ELASTICSEARCH_ADDR/USERNAME/PASSWORD} 现场建 v8 驱动；
+ *       milvus 同法（{@code MILVUS_*}）。<b>只有这三种驱动可用</b>；
+ *       停用/未知驱动在装配期直接失败并指出类型。</li>
  *   <li>{@link TenantStoreOwnership}：store 归属查表（工厂的跨租户防御）。</li>
  * </ul>
  *
- * <p>注册失败只记日志继续——注册表缺一个
+ * <p>单个引擎的构造失败（如 ES 缺 addr）只记日志继续——注册表缺一个
  * env-store 时检索按"租户有效引擎里挑得到谁"运行，不阻塞启动。</p>
  */
 @Configuration
@@ -76,209 +72,50 @@ public class RetrievalEngineWiringConfig {
     @Bean
     public EngineRegistry retrievalEngineRegistry(VectorStoreLookup storeLookup, SsrfGuard guard,
                                                   PgVectorEngineRepository pgAdapter,
-                                                  OpenSearchAuditSinkAdapter osAuditSink,
                                                   RetrievalDriverProperties driverProperties) {
-        // DB-store 工厂带 OpenSearch 的 audit sink；其它引擎忽略 sink
-        EngineRegistry registry = new EngineRegistry(storeLookup,
-                store -> EngineFactory.createFromStore(store, guard, osAuditSink));
-        // RETRIEVE_DRIVER 按逗号分段——不 trim，精确匹配
+        EngineRegistry registry = new EngineRegistry(storeLookup, store ->
+                storeEngine(store, pgAdapter, guard));
+        // RETRIEVE_DRIVER 按逗号分段——逐段必须是启用引擎
         String driver = driverProperties.driver();
         String[] drivers = driver == null ? new String[] {""} : driver.split(",");
-        registerEnvStores(registry, drivers, pgAdapter, osAuditSink, guard);
+        registerEnvStores(registry, drivers, pgAdapter, guard);
         return registry;
+    }
+
+    /** DB-store 构造：postgres 复用默认连接适配器，其余两种走引擎工厂。 */
+    private static RetrieveEngineService storeEngine(VectorStoreView store,
+                                                     PgVectorEngineRepository pgAdapter,
+                                                     SsrfGuard guard) {
+        if (EngineTypes.ENGINE_POSTGRES.equals(store.getEngineType())) {
+            return new KeywordsVectorHybridRetrieveEngineService(pgAdapter,
+                    EngineTypes.ENGINE_POSTGRES);
+        }
+        return EngineFactory.createFromStore(store, guard);
     }
 
     /** env-store 注册主体（抽出便于测试：传定 drivers 而不读进程环境）。 */
     static void registerEnvStores(EngineRegistry registry, String[] drivers,
-                                  PgVectorEngineRepository pgAdapter,
-                                  OpenSearchAuditSinkAdapter osAuditSink, SsrfGuard guard) {
+                                  PgVectorEngineRepository pgAdapter, SsrfGuard guard) {
         for (String d : drivers) {
-            switch (d == null ? "" : d) {
+            String driver = d == null ? "" : d.strip();
+            switch (driver) {
                 case "postgres":
                     register(registry, new KeywordsVectorHybridRetrieveEngineService(pgAdapter,
                             EngineTypes.ENGINE_POSTGRES), "postgres");
                     break;
-                case "elasticsearch_v8":
-                    envElasticsearch(registry, false);
-                    break;
-                case "elasticsearch_v7":
-                    envElasticsearch(registry, true);
-                    break;
-                case "opensearch":
-                    envOpenSearch(registry, osAuditSink, guard);
-                    break;
-                case "doris":
-                    envDoris(registry, guard);
-                    break;
-                case "qdrant":
-                    envQdrant(registry, guard);
-                    break;
-                case "weaviate":
-                    envWeaviate(registry, guard);
+                case "elasticsearch_v8", "elasticsearch":
+                    envElasticsearch(registry);
                     break;
                 case "milvus":
                     envMilvus(registry, guard);
                     break;
-                case "tencent_vectordb":
-                    envTencentVectorDb(registry, guard);
-                    break;
-                case "sqlite":
-                    envSqlite(registry);
-                    break;
                 case "":
                     break;
                 default:
-                    log.warn("retriever engine {} driver not ported in this deployment"
-                            + " (tracked as W5γ4 follow-up)", d);
-                    break;
+                    throw new IllegalStateException(
+                            "unsupported retrieval engine type: " + driver
+                            + " (enabled: postgres, elasticsearch, milvus)");
             }
-        }
-    }
-
-    /**
-     * env-path 的 OpenSearch 注册——连接配置取
-     * OPENSEARCH_ADDR/USERNAME/PASSWORD/OPENSEARCH_INSECURE_SKIP_VERIFY（equalFold
-     * "true"）；client 失败 / repository 失败（探针：版本 + 每节点 k-NN 插件）/
-     * Register 失败分段记 error，互不掩盖。与 ES 的 env-path 不同：OpenSearch 的
-     * 客户端构造<b>无条件过 SSRF 校验</b> → 传 guard。
-     */
-    private static void envOpenSearch(EngineRegistry registry, OpenSearchAuditSinkAdapter sink,
-                                      SsrfGuard guard) {
-        String label = "opensearch";
-        String addr = env("OPENSEARCH_ADDR");
-        if (addr.isEmpty()) {
-            log.error("Create {} client failed: {}", label,
-                    "opensearch: ConnectionConfig.Addr required: opensearch: invalid index config");
-            return;
-        }
-        boolean insecure = "true".equalsIgnoreCase(env("OPENSEARCH_INSECURE_SKIP_VERIFY"));
-        try {
-            OpenSearchRetrieveRepository repo = new OpenSearchRetrieveRepository(addr, "",
-                    null, env("OPENSEARCH_USERNAME"), env("OPENSEARCH_PASSWORD"), insecure,
-                    guard);
-            if (sink != null) {
-                repo.withAuditSink(sink);
-            }
-            register(registry, new KeywordsVectorHybridRetrieveEngineService(repo,
-                    EngineTypes.ENGINE_OPENSEARCH), label);
-        } catch (RuntimeException e) {
-            log.error("Create {} repository failed", label, e);
-        }
-    }
-
-    /**
-     * env-path 的 Doris 注册——{@code DORIS_ADDR}（缺省
-     * {@code doris-fe:9030}）/ {@code DORIS_DATABASE}（缺省 {@code ragagent}）/
-     * {@code DORIS_USERNAME}（缺省 {@code root}）/ {@code DORIS_PASSWORD} /
-     * {@code DORIS_HTTP_PORT}（缺省 8030）；Stream Load 的 HTTP base = addr 的 host + 该端口。
-     * 地址在构造期过一次 SSRF 校验（同
-     * ES/OpenSearch 驱动的姿态）。
-     */
-    private static void envDoris(EngineRegistry registry, SsrfGuard guard) {
-        String label = "doris";
-        String addr = env("DORIS_ADDR");
-        if (addr.isEmpty()) {
-            addr = "doris-fe:9030";
-        }
-        String database = env("DORIS_DATABASE");
-        if (database.isEmpty()) {
-            database = "ragagent";
-        }
-        String username = env("DORIS_USERNAME");
-        if (username.isEmpty()) {
-            username = "root";
-        }
-        String password = env("DORIS_PASSWORD");
-        int httpPort = 8030;
-        String rawPort = env("DORIS_HTTP_PORT");
-        if (!rawPort.isEmpty()) {
-            try {
-                httpPort = Integer.parseInt(rawPort);
-            } catch (NumberFormatException ignored) {
-                // 端口解析失败 → 保留缺省
-            }
-        }
-        String httpBase = "http://"
-                + DorisRetrieveRepository.hostFromAddr(addr)
-                + ":" + httpPort;
-        try {
-            DorisRetrieveRepository repo =
-                    DorisRetrieveRepository.create(
-                            addr, httpBase, username, password, database, null, guard);
-            register(registry, new KeywordsVectorHybridRetrieveEngineService(repo,
-                    EngineTypes.ENGINE_DORIS), label);
-        } catch (RuntimeException e) {
-            log.error("Create {} client failed", label, e);
-        }
-    }
-
-    /**
-     * env-path 的 Qdrant 注册——{@code QDRANT_HOST}（缺省
-     * {@code localhost}）/ {@code QDRANT_PORT}（缺省 6334，Atoi 失败保缺省）/
-     * {@code QDRANT_API_KEY} / {@code QDRANT_USE_TLS}（非 "false"/"0" 即开，大小写不敏感 +
-     * trim）。地址在构造期过一次 SSRF 校验。
-     */
-    private static void envQdrant(EngineRegistry registry, SsrfGuard guard) {
-        String label = "qdrant";
-        String host = env("QDRANT_HOST");
-        if (host.isEmpty()) {
-            host = "localhost";
-        }
-        int port = 6334;
-        String rawPort = env("QDRANT_PORT");
-        if (!rawPort.isEmpty()) {
-            try {
-                port = Integer.parseInt(rawPort);
-            } catch (NumberFormatException ignored) {
-                // 端口解析失败 → 保留缺省
-            }
-        }
-        boolean useTls = false;
-        String rawTls = env("QDRANT_USE_TLS");
-        if (!rawTls.isEmpty()) {
-            String lower = rawTls.trim().toLowerCase(java.util.Locale.ROOT);
-            useTls = !"false".equals(lower) && !"0".equals(lower);
-        }
-        try {
-            QdrantRetrieveRepository repo =
-                    QdrantRetrieveRepository.create(host,
-                            port, env("QDRANT_API_KEY"), useTls, null, guard);
-            register(registry, new KeywordsVectorHybridRetrieveEngineService(repo,
-                    EngineTypes.ENGINE_QDRANT), label);
-        } catch (RuntimeException e) {
-            log.error("Create {} client failed", label, e);
-        }
-    }
-
-    /**
-     * env-path 的 Weaviate 注册——{@code WEAVIATE_HOST}
-     * （缺省 {@code weaviate:8080}）/ {@code WEAVIATE_GRPC_ADDRESS}（缺省
-     * {@code weaviate:50051}；本实现走 REST，仅作配置面保留）/ {@code WEAVIATE_SCHEME}
-     * （缺省 http）/ {@code WEAVIATE_AUTH_ENABLED}（equalFold "true" 且 API key 非空才带）
-     * + {@code WEAVIATE_API_KEY}。地址过 SSRF 校验。
-     */
-    private static void envWeaviate(EngineRegistry registry, SsrfGuard guard) {
-        String label = "weaviate";
-        String host = env("WEAVIATE_HOST");
-        if (host.isEmpty()) {
-            host = "weaviate:8080";
-        }
-        String scheme = env("WEAVIATE_SCHEME");
-        if (scheme.isEmpty()) {
-            scheme = "http";
-        }
-        String apiKey = "";
-        if ("true".equalsIgnoreCase(env("WEAVIATE_AUTH_ENABLED").trim())) {
-            apiKey = env("WEAVIATE_API_KEY").trim();
-        }
-        try {
-            WeaviateRetrieveRepository repo =
-                    WeaviateRetrieveRepository.create(host,
-                            scheme, apiKey, null, guard);
-            register(registry, new KeywordsVectorHybridRetrieveEngineService(repo,
-                    EngineTypes.ENGINE_WEAVIATE), label);
-        } catch (RuntimeException e) {
-            log.error("Create {} client failed", label, e);
         }
     }
 
@@ -305,51 +142,6 @@ public class RetrievalEngineWiringConfig {
         }
     }
 
-    /**
-     * env-path 的腾讯 VectorDB 注册——{@code TENCENT_VECTORDB_ADDR}
-     * / {@code TENCENT_VECTORDB_USERNAME} / {@code TENCENT_VECTORDB_API_KEY} <b>三者缺一即拒</b>
-     * （打 "Missing Tencent VectorDB configuration" 日志并跳过）+ {@code TENCENT_VECTORDB_DATABASE}
-     * （缺省 {@code ragagent}）。HTTP 客户端构造不拨号（首个请求才连）。
-     */
-    private static void envTencentVectorDb(EngineRegistry registry, SsrfGuard guard) {
-        String label = "tencent_vectordb";
-        String addr = env("TENCENT_VECTORDB_ADDR");
-        String username = env("TENCENT_VECTORDB_USERNAME");
-        String apiKey = env("TENCENT_VECTORDB_API_KEY");
-        if (addr.isEmpty() || username.isEmpty() || apiKey.isEmpty()) {
-            log.error("Missing Tencent VectorDB configuration");
-            return;
-        }
-        try {
-            TencentVectorDbRetrieveRepository repo =
-                    TencentVectorDbRetrieveRepository
-                            .create(addr, username, apiKey, env("TENCENT_VECTORDB_DATABASE"),
-                                    null, guard);
-            register(registry, new KeywordsVectorHybridRetrieveEngineService(repo,
-                    EngineTypes.ENGINE_TENCENT_VECTORDB), label);
-        } catch (RuntimeException e) {
-            log.error("Create {} client failed", label, e);
-        }
-    }
-
-    /**
-     * env-path 的 SQLite 注册。独立 SQLite 文件，路径 {@code SQLITE_PATH}（缺省
-     * {@code ./data/ragagent-retrieval.sqlite}）。建表/建 FTS 在构造期完成；
-     * 失败只记日志不炸装配。
-     */
-    private static void envSqlite(EngineRegistry registry) {
-        try {
-            SqliteRetrieveRepository repo =
-                    SqliteRetrieveRepository.create(
-                            SqliteRetrieveRepository
-                                    .resolvePath(null));
-            register(registry, new KeywordsVectorHybridRetrieveEngineService(repo,
-                    EngineTypes.ENGINE_SQLITE), "sqlite");
-        } catch (RuntimeException e) {
-            log.error("Register sqlite retrieve engine failed", e);
-        }
-    }
-
     @Bean
     public TenantStoreOwnership tenantStoreOwnership(VectorStoreLookup storeLookup) {
         return new VectorStoreRepoOwnership(storeLookup);
@@ -370,8 +162,8 @@ public class RetrievalEngineWiringConfig {
      * env-path 的 ES 注册——客户端从 ELASTICSEARCH_* env 建，索引名/shards/replicas
      * 走缺省；地址是运维给的，不走 SSRF 组件（guard 传 null——SSRF 校验属 DB-store 工厂路径）。
      */
-    private static void envElasticsearch(EngineRegistry registry, boolean v7) {
-        String label = v7 ? "elasticsearch_v7" : "elasticsearch_v8";
+    private static void envElasticsearch(EngineRegistry registry) {
+        String label = "elasticsearch";
         String addr = env("ELASTICSEARCH_ADDR");
         if (addr.isEmpty()) {
             log.error("Create {} client failed: ELASTICSEARCH_ADDR is required", label);
@@ -379,12 +171,8 @@ public class RetrievalEngineWiringConfig {
         }
         try {
             KeywordsVectorHybridRetrieveEngineService engine =
-                    new KeywordsVectorHybridRetrieveEngineService(v7
-                            ? new com.ragagent.retrieval.engine.elasticsearch
-                                    .ElasticsearchV7RetrieveRepository(addr, "", 0, -1,
-                                    env("ELASTICSEARCH_USERNAME"), env("ELASTICSEARCH_PASSWORD"), null)
-                            : new com.ragagent.retrieval.engine.elasticsearch
-                                    .ElasticsearchV8RetrieveRepository(addr, "", 0, -1,
+                    new KeywordsVectorHybridRetrieveEngineService(
+                            new ElasticsearchV8RetrieveRepository(addr, "", 0, -1,
                                     env("ELASTICSEARCH_USERNAME"), env("ELASTICSEARCH_PASSWORD"), null),
                             EngineTypes.ENGINE_ELASTICSEARCH);
             register(registry, engine, label);

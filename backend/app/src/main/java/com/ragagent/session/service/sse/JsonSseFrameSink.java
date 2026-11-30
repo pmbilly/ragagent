@@ -3,7 +3,7 @@ package com.ragagent.session.service.sse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.web.SseSink;
-import com.ragagent.llm.api.StreamResponse;
+import com.ragagent.modelruntime.api.StreamResponse;
 import java.io.IOException;
 import org.springframework.stereotype.Component;
 

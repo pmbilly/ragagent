@@ -6,9 +6,9 @@ import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.qa.EffectiveRetrievalConfig;
@@ -38,12 +38,12 @@ final class QaKnowledgeSearchExecutor {
 
     private final ConversationProperties cfg;
     private final EventManager eventManager;
-    private final ModelCatalogPort modelCatalog;
+    private final ModelCatalogReader modelCatalog;
     private final TenantConfigLookup tenantService;
     private final SessionQaResolution resolution;
 
     QaKnowledgeSearchExecutor(ConversationProperties cfg, EventManager eventManager,
-            ModelCatalogPort modelCatalog, TenantConfigLookup tenantService,
+            ModelCatalogReader modelCatalog, TenantConfigLookup tenantService,
             SessionQaResolution resolution) {
         this.cfg = cfg;
         this.eventManager = eventManager;

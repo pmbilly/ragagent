@@ -6,7 +6,6 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Component;
 
 /**
  * PostgreSQL 检索引擎仓库（keywords/vector 两个读面）。
@@ -15,7 +14,6 @@ import org.springframework.stereotype.Component;
  * 含 expandedTopK 钳位、distance 阈值、ef_search/iterative_scan 的 SET LOCAL +
  * 降级重试。写面（Index/CopyIndices/BatchUpdate*）属入库管线，由知识库写入件承担。</p>
  */
-@Component
 public class PgVectorRetrieveRepository {
 
     private final JdbcTemplate jdbc;

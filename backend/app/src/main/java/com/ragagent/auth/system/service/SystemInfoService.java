@@ -143,17 +143,11 @@ public class SystemInfoService {
     }
 
     /**
-     * 向量库能力表：
-     * postgres/qdrant/milvus/weaviate/doris/sqlite/tencent_vectordb/opensearch 双能力，
-     * elasticsearch_v7 仅 keywords、elasticsearch_v8 双能力。
+     * 向量库能力表：三种启用引擎（postgres / elasticsearch / milvus）均支持
+     * keywords + vector；停用驱动不在能力集合内。
      */
     static boolean supportsRetrieverType(String driver, boolean keyword) {
-        Set<String> vectorCapable = Set.of("postgres", "elasticsearch_v8", "qdrant", "milvus",
-                "weaviate", "doris", "sqlite", "tencent_vectordb", "opensearch");
-        if (keyword) {
-            return vectorCapable.contains(driver) || "elasticsearch_v7".equals(driver);
-        }
-        return vectorCapable.contains(driver);
+        return Set.of("postgres", "elasticsearch_v8", "elasticsearch", "milvus").contains(driver);
     }
 
     /**

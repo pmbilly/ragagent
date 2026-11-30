@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.http.LlmTransport;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
-import com.ragagent.llm.api.AsrTranscriber;
+import com.ragagent.modelruntime.api.AsrTranscriber;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;

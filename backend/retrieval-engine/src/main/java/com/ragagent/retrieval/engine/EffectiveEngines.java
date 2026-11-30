@@ -1,6 +1,9 @@
 package com.ragagent.retrieval.engine;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.error.BizException;
+import com.ragagent.retrieval.api.RetrievalCode;
+import com.ragagent.retrieval.api.VectorEngineTypes;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,6 +14,10 @@ import java.util.Map;
  *
  * <p>工厂（{@code RetrieveEngineFactories} 的 env-store 分支）与
  * HybridSearch 的引擎路由共用本类，保证两边用<b>同一份</b>映射表与派发规则。</p>
+ *
+ * <p><b>只接受三种启用引擎</b>：postgres、elasticsearch（驱动名
+ * {@code elasticsearch_v8} 或 {@code elasticsearch}）、milvus。显式配置或 env 指向
+ * 停用/未知类型时抛 {@code ENGINE_TYPE_UNSUPPORTED}，不静默回退。</p>
  *
  * <p><b>RETRIEVE_DRIVER 未配置 → 空集 → 检索全关</b>（"No retrievable indexing pipelines"）。</p>
  */
@@ -28,32 +35,16 @@ public final class EffectiveEngines {
         m.put("postgres", List.of(
                 new RetrieverEngineParams("keywords", EngineTypes.ENGINE_POSTGRES),
                 new RetrieverEngineParams("vector", EngineTypes.ENGINE_POSTGRES)));
-        m.put("elasticsearch_v7", List.of(
-                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_ELASTICSEARCH)));
         m.put("elasticsearch_v8", List.of(
                 new RetrieverEngineParams("keywords", EngineTypes.ENGINE_ELASTICSEARCH),
                 new RetrieverEngineParams("vector", EngineTypes.ENGINE_ELASTICSEARCH)));
-        m.put("qdrant", List.of(
-                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_QDRANT),
-                new RetrieverEngineParams("vector", EngineTypes.ENGINE_QDRANT)));
+        // 新类型名直写也能用；与 elasticsearch_v8 等价。
+        m.put("elasticsearch", List.of(
+                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_ELASTICSEARCH),
+                new RetrieverEngineParams("vector", EngineTypes.ENGINE_ELASTICSEARCH)));
         m.put("milvus", List.of(
                 new RetrieverEngineParams("vector", EngineTypes.ENGINE_MILVUS),
                 new RetrieverEngineParams("keywords", EngineTypes.ENGINE_MILVUS)));
-        m.put("weaviate", List.of(
-                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_WEAVIATE),
-                new RetrieverEngineParams("vector", EngineTypes.ENGINE_WEAVIATE)));
-        m.put("doris", List.of(
-                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_DORIS),
-                new RetrieverEngineParams("vector", EngineTypes.ENGINE_DORIS)));
-        m.put("sqlite", List.of(
-                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_SQLITE),
-                new RetrieverEngineParams("vector", EngineTypes.ENGINE_SQLITE)));
-        m.put("tencent_vectordb", List.of(
-                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_TENCENT_VECTORDB),
-                new RetrieverEngineParams("vector", EngineTypes.ENGINE_TENCENT_VECTORDB)));
-        m.put("opensearch", List.of(
-                new RetrieverEngineParams("keywords", EngineTypes.ENGINE_OPENSEARCH),
-                new RetrieverEngineParams("vector", EngineTypes.ENGINE_OPENSEARCH)));
         return m;
     }
 
@@ -68,35 +59,52 @@ public final class EffectiveEngines {
                 && !retrieverEngines.get("engines").isEmpty()) {
             List<RetrieverEngineParams> out = new ArrayList<>();
             for (JsonNode n : retrieverEngines.get("engines")) {
+                String engineType = n.path("retriever_engine_type").asText("");
+                requireSupported(engineType);
                 out.add(new RetrieverEngineParams(
-                        n.path("retriever_type").asText(""),
-                        n.path("retriever_engine_type").asText("")));
+                        n.path("retriever_type").asText(""), engineType));
             }
             return out;
         }
         return defaults(retrieveDriver);
     }
 
-    /** 按 RETRIEVE_DRIVER 逐段映射并去重。 */
+    /** 按 RETRIEVE_DRIVER 逐段映射并去重；停用/未知驱动直接报错。 */
     public static List<RetrieverEngineParams> defaults(String driver) {
         List<RetrieverEngineParams> out = new ArrayList<>();
         if (driver == null || driver.isBlank()) {
             return out;
         }
         for (String d : driver.split(",")) {
-            List<RetrieverEngineParams> params = RETRIEVER_ENGINE_MAPPING.get(d.strip());
-            if (params != null) {
-                for (RetrieverEngineParams p : params) {
-                    boolean seen = out.stream().anyMatch(e ->
-                            e.retrieverType().equals(p.retrieverType())
-                                    && e.retrieverEngineType().equals(p.retrieverEngineType()));
-                    if (!seen) {
-                        out.add(p);
-                    }
+            String segment = d.strip();
+            if (segment.isEmpty()) {
+                continue;
+            }
+            List<RetrieverEngineParams> params = RETRIEVER_ENGINE_MAPPING.get(segment);
+            if (params == null) {
+                throw unsupported(segment);
+            }
+            for (RetrieverEngineParams p : params) {
+                boolean seen = out.stream().anyMatch(e ->
+                        e.retrieverType().equals(p.retrieverType())
+                                && e.retrieverEngineType().equals(p.retrieverEngineType()));
+                if (!seen) {
+                    out.add(p);
                 }
             }
         }
         return out;
+    }
+
+    /** 构建 store 绑定的检索参数时也要过同一道白名单（历史禁用行不静默丢）。 */
+    private static void requireSupported(String engineType) {
+        if (!VectorEngineTypes.ALL.contains(engineType)) {
+            throw unsupported(engineType);
+        }
+    }
+
+    private static BizException unsupported(String engineType) {
+        return BizException.of(RetrievalCode.ENGINE_TYPE_UNSUPPORTED, 400, engineType);
     }
 
     /** {@link CompositeRetrieveEngine} 用到的那半：按检索类型判定。 */

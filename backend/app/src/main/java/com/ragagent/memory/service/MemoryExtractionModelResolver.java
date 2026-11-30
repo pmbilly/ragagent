@@ -1,9 +1,9 @@
 package com.ragagent.memory.service;
 
 import com.ragagent.auth.api.MemoryConfig;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.memory.domain.MemoryExtractPayload;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,7 +58,7 @@ final class MemoryExtractionModelResolver {
             if (model == null || !"KnowledgeQA".equals(model.type())) {
                 continue;
             }
-            if (!model.status().isEmpty() && !ModelCatalogPort.ACTIVE_STATUS.equals(model.status())) {
+            if (!model.status().isEmpty() && !ModelCatalogReader.ACTIVE_STATUS.equals(model.status())) {
                 continue;
             }
             log.info("memory: no extraction model configured, using workspace model {}", model.id());

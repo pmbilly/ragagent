@@ -14,11 +14,11 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
-import com.ragagent.llm.api.ModelFactoryPort;
-import com.ragagent.llm.api.ModelParameters;
-import com.ragagent.llm.api.SearchResult;
+import com.ragagent.modelruntime.api.ModelFactoryPort;
+import com.ragagent.modelruntime.api.ModelParameters;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.rag.ChatManage;
 import com.ragagent.session.rag.EventManager;
@@ -50,7 +50,7 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
     private static final long TENANT = 10001L;
 
     private ConversationProperties cfg;
-    private ModelCatalogPort modelCatalog;
+    private ModelCatalogReader modelCatalog;
     private KnowledgeCatalogPort knowledgeCatalog;
     private TenantConfigLookup tenantService;
     private EventManager eventManager;
@@ -63,7 +63,7 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
     @BeforeEach
     void setUp() {
         cfg = new ConversationProperties();
-        modelCatalog = mock(ModelCatalogPort.class);
+        modelCatalog = mock(ModelCatalogReader.class);
         knowledgeCatalog = mock(KnowledgeCatalogPort.class);
         tenantService = mock(TenantConfigLookup.class);
         eventManager = new EventManager();

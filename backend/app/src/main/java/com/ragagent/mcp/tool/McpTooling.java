@@ -9,10 +9,10 @@ import com.ragagent.agentengine.api.ToolRegistryPort;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
-import com.ragagent.llm.api.ChatMessage;
-import com.ragagent.llm.api.ToolCall;
-import com.ragagent.llm.api.ToolDefinitions;
 import com.ragagent.mcp.domain.McpService;
+import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ToolCall;
+import com.ragagent.modelruntime.api.ToolDefinitions;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -24,7 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * MCP 工具编排（原 {@code com.ragagent.agent.tool.ToolRegistry} 的 MCP 目录方法与状态，逐行搬出）。
+ * MCP 工具编排（原 {@code com.ragagent.agentengine.tool.ToolRegistry} 的 MCP 目录方法与状态，逐行搬出）。
  *
  * <p>存在意义：这些逻辑必须依赖 {@code com.ragagent.mcp.*} 与审批栈（业务域类型），
  * 留在引擎里会让 agent 无法独立成模块。抽到本类后，引擎只通过

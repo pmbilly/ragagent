@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.ragagent.llm.api.ResponseType;
-import com.ragagent.llm.api.StreamResponse;
+import com.ragagent.framework.stream.ResponseType;
+import com.ragagent.modelruntime.api.StreamResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;

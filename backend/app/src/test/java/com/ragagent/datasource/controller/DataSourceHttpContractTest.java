@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import com.ragagent.TestSchema;
-import com.ragagent.agent.fixtures.ContractJson;
+import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.auth.domain.Tenant;
 import com.ragagent.auth.domain.TenantMember;
@@ -661,7 +661,7 @@ class DataSourceHttpContractTest {
         MvcResult first = perform(delete("/api/admin/v1/datasource/" + id + "/credentials/credentials")
                 .header("Authorization", bearer));
         assertEquals(200, first.getResponse().getStatus(), raw(first));   // 204 退役 ⇒ 200 + 外壳
-        assertEquals(com.ragagent.agent.fixtures.ContractJson.semantic(
+        assertEquals(com.ragagent.agentengine.fixtures.ContractJson.semantic(
                 new com.fasterxml.jackson.databind.ObjectMapper(),
                 "{\"code\":0,\"message\":\"ok\",\"data\":null}"), raw(first));
 
@@ -774,7 +774,7 @@ class DataSourceHttpContractTest {
         String id = createId();
         MvcResult r = perform(delete("/api/admin/v1/datasource/" + id).header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));   // 204 退役 ⇒ 200 + 外壳
-            assertEquals(com.ragagent.agent.fixtures.ContractJson.semantic(
+            assertEquals(com.ragagent.agentengine.fixtures.ContractJson.semantic(
                     new com.fasterxml.jackson.databind.ObjectMapper(),
                     "{\"code\":0,\"message\":\"ok\",\"data\":null}"), raw(r));
 

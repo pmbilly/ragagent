@@ -1,17 +1,17 @@
 package com.ragagent.modelruntime.application;
 
 import com.ragagent.framework.error.BizException;
-import com.ragagent.llm.api.ChatConfig;
-import com.ragagent.llm.api.LlmChatClient;
-import com.ragagent.llm.api.ModelRuntimeCode;
-import com.ragagent.llm.limiter.ConcurrencyGovernor;
-import com.ragagent.llm.ollama.OllamaService;
-import com.ragagent.llm.provider.ProviderName;
-import com.ragagent.llm.provider.ProviderRegistry;
 import com.ragagent.modelruntime.adapter.provider.chat.OllamaChat;
 import com.ragagent.modelruntime.adapter.provider.chat.RemoteApiChat;
 import com.ragagent.modelruntime.adapter.provider.chat.anthropic.AnthropicChat;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ConcurrencyChatClient;
+import com.ragagent.modelruntime.api.ChatConfig;
+import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelRuntimeCode;
+import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.ollama.OllamaService;
+import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.provider.ProviderRegistry;
 
 /**
  * 聊天实例工厂。

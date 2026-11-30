@@ -50,7 +50,7 @@ def probe_count() -> int:
 
 def provider_count() -> int:
     # 注册数只看静态块；它与 ProviderName 全集的一致性由 ProviderRegistryCompletenessTest 兜底
-    text = (ROOT / "backend/model-runtime/src/main/java/com/ragagent/llm/provider/ProviderRegistry.java") \
+    text = (ROOT / "backend/model-runtime/src/main/java/com/ragagent/modelruntime/provider/ProviderRegistry.java") \
         .read_text(encoding="utf-8")
     return len(re.findall(r"^\s*register\(new \w+Provider\(\)\);", text, re.M))
 

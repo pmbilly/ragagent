@@ -35,11 +35,9 @@ RagAgent 是一个基于 LLM 的开源企业知识框架，集 RAG 问答、ReAc
 
 | 驱动 | 适合场景 |
 |------|---------|
-| pgvector | 已有 PostgreSQL，规模 < 1000 万 chunk |
+| Postgres | 默认引擎，pgvector + PGroonga，规模 < 1000 万 chunk |
 | Elasticsearch | 需要混合检索 + 关键词高亮 |
 | Milvus | 大规模、低延迟 |
-| Weaviate | 需要混合 BM25 + GraphQL 查询 |
-| Qdrant | 默认推荐，部署简单、性能均衡 |
 
 ### 数据源连接器
 
@@ -62,7 +60,7 @@ RagAgent 是一个基于 LLM 的开源企业知识框架，集 RAG 问答、ReAc
 \`\`\`bash
 git clone https://github.com/pmbilly/ragagent.git && cd ragagent
 cp .env.example .env       # 修改你的模型与数据库配置
-make dev-start             # 启动 postgres / redis / qdrant
+make dev-start             # 启动 postgres / redis
 make dev-app               # 启动后端，热重载
 make dev-frontend          # 启动前端，自动刷新
 \`\`\`
@@ -137,7 +135,7 @@ const FAQ_SAMPLE = `# RagAgent 部署与使用 FAQ
 ## 配置
 
 ### Q6: 如何切换向量库？
-修改 \`.env\` 中的 \`RETRIEVE_DRIVER\`，可选值：\`qdrant\` (默认) / \`pgvector\` / \`elasticsearch\` / \`milvus\` / \`weaviate\`。切换后需要重新嵌入存量数据。
+修改 \`.env\` 中的 \`RETRIEVE_DRIVER\`，可选值：\`postgres\` (默认) / \`elasticsearch\` / \`milvus\`。切换后需要重新嵌入存量数据。
 
 ### Q7: 如何修改默认 chunk 大小？
 全局默认在 \`config/config.yaml\` 的 \`knowledge.chunking\` 段；单个知识库可在 UI 的"分块设置"页覆盖。修改后仅对新上传文档生效。
@@ -154,7 +152,7 @@ const FAQ_SAMPLE = `# RagAgent 部署与使用 FAQ
 按这个顺序排查：
 
 1. 确认知识库状态为 \`completed\`，而不是 \`indexing\` 或 \`failed\`
-2. 检查向量库连接（默认 qdrant:6334），\`docker compose ps\` 看 qdrant 是否健康
+2. 检查向量库连接（默认使用应用 PostgreSQL 连接），确认数据库容器健康
 3. 在管理页"重建索引"，确认嵌入模型工作正常
 4. 查看后端日志中 retriever 是否报 dimension mismatch
 
@@ -263,7 +261,7 @@ docker compose up -d
 
 4.2 备份与恢复
 
-PG 全量每日备份 + WAL 增量；MinIO/对象存储依赖云端版本管理。Qdrant 用 snapshot 接口定期落盘到对象存储。
+PG 全量每日备份 + WAL 增量；MinIO/对象存储依赖云端版本管理。外部向量库（Milvus / Elasticsearch）用各自 snapshot 接口定期落盘到对象存储。
 
 4.3 故障排查
 

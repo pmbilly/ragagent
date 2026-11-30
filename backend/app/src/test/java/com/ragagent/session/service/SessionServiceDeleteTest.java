@@ -17,8 +17,8 @@ import static org.mockito.Mockito.when;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
-import com.ragagent.llm.api.ModelCatalogPort;
-import com.ragagent.llm.api.ModelRuntime;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.Session;
@@ -58,7 +58,7 @@ class SessionServiceDeleteTest {
                 mock(MessageRepository.class),
                 suggestionRepository,
                 mock(KnowledgeCatalogPort.class),
-                mock(ModelCatalogPort.class),
+                mock(ModelCatalogReader.class),
                 mock(ModelRuntime.class),
                 mock(ConversationProperties.class),
                 mock(WebSearchTempStatePort.class));
