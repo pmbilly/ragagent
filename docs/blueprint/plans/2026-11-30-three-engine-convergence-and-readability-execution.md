@@ -1163,9 +1163,9 @@ mvn -f backend/pom.xml verify
 | E2-agent | 部分 | 包归一；技能管理面迁 app（移除 MyBatis）；AgentTurn/SteerMessage；Manager→SkillDisclosureLevels | agent-engine 167/0/0；边界规则 4/4 | MCP 端口合并未做 |
 | E2-assembly | 完成 | 新增 `EngineAssemblyConfig`；移除引擎自装配注解；wiring-points/overview 同步；新增 EngineAssemblyBoundaryTest | 3/3；61 守卫绿；app 4523/0/0 | `agentEngineHasNoPersistenceDependencies` 因技能面未迁而暂缓 |
 | E3 | 部分 | Hybrid 回引去除；EngineRegistry 拆 StoreEngineLoader；ES 拆 Transport 窄口 | retrieval 187/0/0；包环 0 | Milvus/PgVector 未进一步拆（已在规模线内） |
-| E4 | 部分 | ModelOutput/Anthropic/RemoteApiChat/ToolPolicy(RawJson) 拆分 | model-runtime 298/0/1 | Registry/SourceRegistry/SourceToolCodec 未拆 |
-| E5 | 部分 | AgentPrompts/ConversationAssembler/ObservePhase/ThinkPhase 流泵/ActPhase 格式化/ToolRegistry 执行管线拆分 | agent-engine 167/0/0 | AgentEngine 主体与 Act 调度未拆；部分类仍 >400 行 |
-| E6 | 未开始 |  |  | Testcontainers 三引擎集成、质量门禁终验未做 |
+| E4 | 部分 | ModelOutput/Anthropic/RemoteApiChat/ToolPolicy(RawJson)/SourceRegistry(SourceProtocol)/SourceToolCodec(ToolArgumentJson) 拆分 | model-runtime 298/0/1；SourceRegistry 380/Codec 396 | `Registry`（644）未拆（ToolPolicy `this` 耦合需窄接口改造） |
+| E5 | 部分 | AgentPrompts/ConversationAssembler/ObservePhase/ThinkPhase 流泵/ActPhase 格式化/ToolRegistry 执行管线拆分 | agent-engine 167/0/0 | `AgentEngine`（727）未拆；`ActPhase`（472）/`ThinkPhase`（438）仍 >400 行 |
+| E6 | 部分 | Testcontainers：MilvusEngineIT + ElasticsearchEngineIT；PG 复用 app 两个 IT；CI 去手工 Milvus | Milvus 1/1、ES 1/1、PG 23/23 实际执行；全量 verify 绿 | 质量硬门终验与 Agent 41 项终验未完整执行；Registry/AgentEngine 拆类缺口 |
 
 ### 本次执行补充说明
 
