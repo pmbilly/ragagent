@@ -114,6 +114,23 @@ test('工具失败帧（done=false）不得断流，后续帧继续处理', asyn
   } finally { stream.stopStream() }
 })
 
+test('正常关流只复位状态，不再 abort 已结束的请求', async () => {
+  let stream!: ReturnType<typeof useStream>
+  await renderToString(createSSRApp({ setup() { stream = useStream(); return () => null } }))
+  try {
+    await stream.startStream({ sessionId: 's4', query: 'q', method: 'POST', url: '/api/v1/chat' })
+    const request = transport.requests.at(-1)!
+    assert.equal(stream.isStreaming.value, true, '开流后应处于生成中')
+
+    request.options.onclose()
+
+    assert.equal(request.options.signal.aborted, false,
+      '正常关流不得 abort：调试脚本读响应体会抛 AbortError')
+    assert.equal(stream.isStreaming.value, false, '收尾后不再显示生成中')
+    assert.equal(stream.isLoading.value, false)
+  } finally { stream.stopStream() }
+})
+
 test('长时间没有帧：超时收束并给出可读原因', async () => {
   let stream!: ReturnType<typeof useStream>
   await renderToString(createSSRApp({ setup() { stream = useStream(); return () => null } }))

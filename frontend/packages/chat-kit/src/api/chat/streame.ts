@@ -244,7 +244,8 @@ export function useStream(options: { onClosed?: (reason: StreamCloseReason) => v
           // 服务端正常收尾与连接被意外关闭都会走到这里；是否兜底由上层
           // 按“消息是否已完成”判断，这里只负责把事件交出去。
           notifyClosed('closed')
-          stopStream();
+          // 流已结束，不能再 abort：会让正在读响应体的调试脚本报 AbortError。
+          finishStream()
         },
       });
 
@@ -290,6 +291,15 @@ export function useStream(options: { onClosed?: (reason: StreamCloseReason) => v
     streamGeneration++
     controller.abort();
     controller = new AbortController(); // 重置控制器（如需重新发起）
+    isStreaming.value = false;
+    isLoading.value = false;
+  }
+
+  /** 正常收尾（服务端已关流）：只复位状态，不 abort 已结束的请求。 */
+  const finishStream = () => {
+    disarmIdle()
+    intentionalStop = true
+    streamGeneration++
     isStreaming.value = false;
     isLoading.value = false;
   }

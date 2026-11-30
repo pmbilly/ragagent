@@ -89,8 +89,9 @@ export function useChatStreamHandler(options: UseChatStreamHandlerOptions) {
     onMessageUpdated?.(message, payload)
   }
 
+  // 逐帧事件日志只在 Verbose 级别出现（默认 Console 不显示），排查时再打开。
   const log = (...args: unknown[]) => {
-    if (debug) console.log(...args)
+    if (debug) console.debug(...args)
   }
 
   const findLastMessage = (predicate: (item: ChatMessage) => boolean) => {
