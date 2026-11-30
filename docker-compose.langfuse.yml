@@ -20,7 +20,10 @@ name: ragagent-langfuse
 
 services:
   langfuse-db-init:
-    image: paradedb/paradedb:v0.22.2-pg17
+    image: ragagent/postgres:17-pgvector-pgroonga
+    build:
+      context: .
+      dockerfile: deploy/db/Dockerfile
     container_name: RagAgent-langfuse-db-init
     environment:
       PGPASSWORD: ${DB_PASSWORD}

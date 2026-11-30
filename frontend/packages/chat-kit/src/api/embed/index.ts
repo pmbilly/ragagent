@@ -620,16 +620,13 @@ export function relayEmbedWebhookEvent(
   token: string,
   sessionId: string,
   sessionSig: string,
+  visitorId: string,
   body: { type: 'message_sent' | 'message_received'; query?: string; content?: string },
 ) {
-  const headers: Record<string, string> = {
-    Authorization: `Embed ${token}`,
-    'X-Embed-Session': sessionSig,
-  }
   void post(
     `/api/v1/embed/${channelId}/sessions/${sessionId}/events`,
     { type: body.type, sessionId, query: body.query, content: body.content },
-    { headers },
+    { headers: embedSessionHeaders(token, sessionSig, visitorId) },
   ).catch(() => {
     // Webhook relay must not block chat.
   })

@@ -4,9 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.PromptSource;
 import com.ragagent.agentmanagement.api.AgentConfigJson;
+import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.knowledge.api.SearchTarget.SearchTargets;
 import com.ragagent.llm.api.ToolDefinitions;
+import com.ragagent.session.qa.EffectiveRetrievalConfig;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,14 +31,23 @@ final class AgentConfigAssembler {
     private static final Logger log = LoggerFactory.getLogger(AgentConfigAssembler.class);
 
     private final SessionKnowledgeQaService knowledgeQa;
+    private final ConversationProperties conversation;
+    private final TenantConfigLookup tenantService;
 
-    AgentConfigAssembler(SessionKnowledgeQaService knowledgeQa) {
+    AgentConfigAssembler(SessionKnowledgeQaService knowledgeQa,
+            ConversationProperties conversation, TenantConfigLookup tenantService) {
         this.knowledgeQa = knowledgeQa;
+        this.conversation = conversation;
+        this.tenantService = tenantService;
     }
 
     QaAgentConfig buildAgentConfig(QaRequestAssembler.QaRequest req, long agentTenantId) {
+        // 必须先读显式字段，再补其余 Agent 默认值，避免“未配置”被提前物化。
+        EffectiveRetrievalConfig retrieval = EffectiveRetrievalConfig.resolve(
+                conversation, tenantService, agentTenantId, req.agentConfig);
         ObjectNode c = AgentConfigJson.ensureDefaults(req.agentConfig);
         QaAgentConfig ac = new QaAgentConfig();
+        ac.setRetrievalConfig(retrieval);
         ac.setMaxIterations(c.path("maxIterations").asInt(0));
         // temperature==0 视为未配置（0 不单独出键）。内建 agent 的 0.7 来自
         // agent_type_presets.yaml 显式配置，不靠此缺省。

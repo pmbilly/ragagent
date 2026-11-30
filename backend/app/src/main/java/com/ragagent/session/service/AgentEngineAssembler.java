@@ -9,6 +9,7 @@ import com.ragagent.agentengine.api.ImageDescriberFunc;
 import com.ragagent.agentengine.api.KnowledgeBaseInfo;
 import com.ragagent.agentengine.api.RecentDocInfo;
 import com.ragagent.agentengine.api.SelectedDocumentInfo;
+import com.ragagent.agenttools.knowledge.KnowledgeSearchTool;
 import com.ragagent.agenttools.web.WebFetchTool;
 import com.ragagent.agenttools.web.WebSearchTool;
 import com.ragagent.agenttools.wiki.WikiRouteResolver;
@@ -430,7 +431,10 @@ final class AgentEngineAssembler {
                         ToolDefinitions.TOOL_SEARCH_MEMORY, ToolDefinitions.TOOL_DATABASE_QUERY,
                         ToolDefinitions.TOOL_DATA_SCHEMA, ToolDefinitions.TOOL_DATA_ANALYSIS ->
                         toolToRegister = toolBackends.createTool(toolName,
-                                config.getSearchTargets(), rerankModel, toolOwnerId, sessionId);
+                                config.getSearchTargets(), rerankModel, toolOwnerId, sessionId,
+                                config.getRetrievalConfig() == null
+                                        ? KnowledgeSearchTool.SearchConfig.defaults()
+                                        : config.getRetrievalConfig().toSearchConfig());
                 // wiki 族 10 件
                 case ToolDefinitions.TOOL_WIKI_READ_PAGE, ToolDefinitions.TOOL_WIKI_SEARCH,
                         ToolDefinitions.TOOL_WIKI_READ_SOURCE_DOC, ToolDefinitions.TOOL_WIKI_FLAG_ISSUE,

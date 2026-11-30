@@ -2,6 +2,7 @@ package com.ragagent.retrieval.engine;
 
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.retrieval.api.SearchParams;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * PostgreSQL 检索引擎仓库（keywords/vector 两个读面）。
  *
- * <p>表 {@code embeddings}：halfvec 多维度列 + ParadeDB pg_search BM25 索引。
+ * <p>表 {@code embeddings}：halfvec 多维度列 + PGroonga 多语言全文索引。
  * 含 expandedTopK 钳位、distance 阈值、ef_search/iterative_scan 的 SET LOCAL +
  * 降级重试。写面（Index/CopyIndices/BatchUpdate*）属入库管线，由知识库写入件承担。</p>
  */
@@ -74,12 +75,16 @@ public class PgVectorRetrieveRepository {
     public static final int MATCH_KEYWORDS = 1;
 
     /**
-     * 关键词检索：ParadeDB BM25，
-     * {@code content ||| ?} 匹配任意 token，paradedb.score(id) 打分，score DESC。
-     * 条件拼装序：kb IN → knowledge IN → tag IN → content ||| → is_enabled。
+     * 关键词检索：PGroonga bigram + NFKC + 拉丁去重音，保留旧 {@code |||} 的任意词命中语义。
+     * 查询先归一化，再按 Unicode 空白拆词；每项由 pgroonga_query_escape 转义后以 OR 连接。
+     * 无空白语种（如泰语）保持完整查询。条件拼装序：tenant → kb → knowledge → tag → content。
      */
     public RetrieveResult keywordsRetrieve(SearchParams params, List<String> knowledgeBaseIds,
             List<String> knowledgeIds, List<String> tagIds, int topK, String query) {
+        String normalizedQuery = normalizeQuery(query);
+        if (normalizedQuery.isEmpty()) {
+            return RetrieveResult.of(List.of(), ENGINE_POSTGRES, EngineTypes.RETRIEVER_KEYWORDS);
+        }
         StringBuilder where = new StringBuilder();
         List<Object> vars = new ArrayList<>();
         boolean first = true;
@@ -92,6 +97,9 @@ public class PgVectorRetrieveRepository {
             first = false;
         }
         if (knowledgeBaseIds != null && !knowledgeBaseIds.isEmpty()) {
+            if (!first) {
+                where.append(" AND ");
+            }
             where.append("knowledge_base_id IN (").append(placeholders(knowledgeBaseIds.size()))
                     .append(')');
             vars.addAll(knowledgeBaseIds);
@@ -116,14 +124,15 @@ public class PgVectorRetrieveRepository {
         if (!first) {
             where.append(" AND ");
         }
-        where.append("content ||| ?");
-        vars.add(query);
+        where.append("content &@~ (SELECT string_agg(pgroonga_query_escape(term), ' OR ') "
+                + "FROM regexp_split_to_table(?, '\\s+') AS terms(term))");
+        vars.add(normalizedQuery);
         where.append(" AND (is_enabled IS NULL OR is_enabled = ?)");
         vars.add(Boolean.TRUE);
 
-        String sql = "SELECT paradedb.score(id) as score, id, content, source_id, source_type, "
-                + "chunk_id, knowledge_id, knowledge_base_id, tag_id FROM embeddings WHERE "
-                + where + " ORDER BY score DESC LIMIT " + topK;
+        String sql = "SELECT pgroonga_score(tableoid, ctid) AS score, id, content, source_id, "
+                + "source_type, chunk_id, knowledge_id, knowledge_base_id, tag_id FROM embeddings WHERE "
+                + where + " ORDER BY score DESC, id ASC LIMIT " + topK;
 
         List<IndexHit> results = jdbc.query(sql, (rs, i) -> IndexHit.of(
                 String.valueOf(rs.getLong("id")),
@@ -134,9 +143,18 @@ public class PgVectorRetrieveRepository {
                 rs.getString("knowledge_base_id"),
                 rs.getString("tag_id"),
                 rs.getString("content"),
-                rs.getDouble("score"),
+                toUnitScore(rs.getDouble("score")),
                 MATCH_KEYWORDS), vars.toArray());
         return RetrieveResult.of(results, ENGINE_POSTGRES, EngineTypes.RETRIEVER_KEYWORDS);
+    }
+
+    private static String normalizeQuery(String query) {
+        return query == null ? "" : Normalizer.normalize(query, Normalizer.Form.NFKC).strip();
+    }
+
+    /** PGroonga 原始分是 TF；归一到 [0,1) 只用于展示和跨引擎比较，排序仍用原始分。 */
+    private static double toUnitScore(double score) {
+        return score <= 0 ? 0 : score / (1.0 + score);
     }
 
     /**

@@ -1,8 +1,8 @@
 -- =============================================================================
 -- V1__baseline.sql —— 裁剪定稿后的 schema 基线（2026-09-29）
 -- =============================================================================
--- 生成方式：把退役前的全部增量迁移按序应用到干净 PG（ParadeDB pg17 镜像，
--- 自带 pg_search + pgvector），pg_dump --schema-only 后整理而成。
+-- 生成方式：把退役前的全部增量迁移按序应用到干净 PG，pg_dump --schema-only 后整理而成。
+-- v0.11.9 起全新库使用 PGroonga + pgvector；存量库须按 deploy/db/README.md 审核并 repair 本次 V1 校验和，再由 V13 完成切换。
 -- 2026-09-29 第二版：空间分享（organizations / organization_* / *_shares /
 -- tenant_disabled_shared_agents）七表随裁剪移除。
 -- 此后 schema 变更正常追加 V2+ 增量迁移；本文件只对全新部署生效
@@ -12,7 +12,7 @@
 -- （沙箱与技能安装管线）、sessions.sandbox_config_id、空间分享七表。
 -- 扩展（镜像自带或迁移自建）在此显式建立：
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS pg_search;
+CREATE EXTENSION IF NOT EXISTS pgroonga;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE EXTENSION IF NOT EXISTS vector;
 
@@ -2142,14 +2142,13 @@ CREATE INDEX embeddings_embedding_idx_798 ON public.embeddings USING hnsw (((emb
 
 
 --
--- Name: embeddings_search_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: embeddings_content_pgroonga; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX embeddings_search_idx ON public.embeddings USING bm25 (id, knowledge_base_id, content, knowledge_id, chunk_id) WITH (key_field=id, text_fields='{
-                "content": {
-                  "tokenizer": {"type": "chinese_lindera"}
-                }
-            }');
+CREATE INDEX embeddings_content_pgroonga ON public.embeddings
+    USING pgroonga (content public.pgroonga_text_full_text_search_ops_v2)
+    WITH (tokenizer = 'TokenBigramSplitSymbolAlphaDigit',
+          normalizers = 'NormalizerNFKC("unify_latin_alphabet_with", true)');
 
 
 --

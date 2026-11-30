@@ -42,8 +42,8 @@ class PgVectorRetrieveRepositoryTenantTest {
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
         org.mockito.Mockito.verify(jdbc).query(sql.capture(), any(RowMapper.class), args.capture());
-        assertThat(sql.getValue()).contains("tenant_id = ?");
-        assertThat(args.getValue()).contains(TENANT);
+        assertThat(sql.getValue()).contains("tenant_id = ? AND knowledge_base_id IN (?)");
+        assertThat(args.getValue()).containsExactly(TENANT, "kb-a", "q", true);
     }
 
     @Test

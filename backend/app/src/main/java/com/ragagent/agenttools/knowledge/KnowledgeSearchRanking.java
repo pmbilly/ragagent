@@ -7,6 +7,7 @@ import com.ragagent.agenttools.knowledge.KnowledgeSearchTool.RankResult;
 import com.ragagent.agenttools.knowledge.KnowledgeSearchTool.ResultWithMeta;
 import com.ragagent.agenttools.knowledge.KnowledgeSearchTool.SearchResultView;
 import com.ragagent.knowledge.api.SearchTarget;
+import com.ragagent.retrieval.api.ChunkTypes;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -53,9 +54,9 @@ final class KnowledgeSearchRanking {
         return reranker.rerank(query, passages);
     }
 
-    /** 重排阈值：配置 &gt;0 用之，否则 0.3。 */
+    /** 重排阈值：配置已在装配期解析，0 与负数均为合法显式值。 */
     double rerankThreshold() {
-        return config.rerankThreshold() > 0 ? config.rerankThreshold() : 0.3;
+        return config.rerankThreshold();
     }
 
     /** 阈值过滤；全被滤掉时视 preserveTop/兜底分决定是否回落最高分单条。 */
@@ -104,6 +105,43 @@ final class KnowledgeSearchRanking {
         }
         out.sort((a, b) -> Double.compare(b.sr.score, a.sr.score));
         return out;
+    }
+
+    /** FAQ 加成 → MMR 截断 → 去重排序 → FAQ 稳定优先，与普通 QA 的重排语义对齐。 */
+    List<ResultWithMeta> finalizeResults(List<ResultWithMeta> results) {
+        if (results.isEmpty()) {
+            return results;
+        }
+        List<ResultWithMeta> working = new ArrayList<>(results);
+        if (config.faqPriorityEnabled() && config.faqScoreBoost() > 1.0) {
+            for (ResultWithMeta result : working) {
+                if (ChunkTypes.FAQ.equals(result.sr.chunkType)) {
+                    result.sr.score = Math.min(result.sr.score * config.faqScoreBoost(), 1.0);
+                }
+            }
+        }
+        int mmrK = Math.min(working.size(), Math.max(1, config.rerankTopK()));
+        List<ResultWithMeta> mmrResults = applyMMR(working, mmrK, KnowledgeSearchTool.MMR_LAMBDA);
+        if (mmrResults != null && !mmrResults.isEmpty()) {
+            working = mmrResults;
+        }
+        List<ResultWithMeta> deduplicated = deduplicateResults(working);
+        deduplicated.sort((a, b) -> {
+            if (a.sr.score != b.sr.score) {
+                return Double.compare(b.sr.score, a.sr.score);
+            }
+            return nz(a.sr.knowledgeId).compareTo(nz(b.sr.knowledgeId));
+        });
+        if (!config.faqPriorityEnabled()) {
+            return deduplicated;
+        }
+        List<ResultWithMeta> faqResults = new ArrayList<>();
+        List<ResultWithMeta> documentResults = new ArrayList<>();
+        for (ResultWithMeta result : deduplicated) {
+            (ChunkTypes.FAQ.equals(result.sr.chunkType) ? faqResults : documentResults).add(result);
+        }
+        faqResults.addAll(documentResults);
+        return faqResults;
     }
 
     /** 多键 + 内容签名去重；同 ID 保留最高分（与 grep 的留先不同）。 */

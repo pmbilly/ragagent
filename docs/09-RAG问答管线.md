@@ -60,21 +60,22 @@ flowchart LR
 
 ## 9.5 检索参数从哪里来
 
-两层叠加：先取全局默认（`application.yml` 的 `conversation:` 段，绑定进 `ConversationProperties`），再被 agent 配置 JSON 覆盖（`QaChatManageOverrides.applyAgentOverridesToChatManage`，仅非零/非空值生效）：
+检索配置由 `EffectiveRetrievalConfig` 按 **`application.yml` → 租户 `retrievalConfig` → 当前 Agent 显式字段** 解析，普通 QA、Agent 工具和无 LLM 搜索共用同一语义；提示词、生成、历史等其余 Agent 覆盖仍由 `QaChatManageOverrides` 处理：
 
-| 参数 | `conversation:` 默认 | agent 配置覆盖键 |
+| 参数 | `conversation:` 默认 | 覆盖键与边界 |
 |---|---|---|
-| 历史轮数 | `max-rounds: 5` | `historyTurns`（`multiTurnEnabled=false` 时强制 0） |
-| 向量阈值 | `vector-threshold: 0.2` | `vectorThreshold` |
-| 关键词阈值 | `keyword-threshold: 0.3` | `keywordThreshold` |
-| 召回 TopK | `embedding-top-k: 30` | `embeddingTopK` |
-| 重排 TopK | `rerank-top-k: 30` | `rerankTopK` |
-| 重排阈值 | `rerank-threshold: 0.3` | `rerankThreshold`（含 `rerankModelId`） |
-| 查询改写 | `enable-rewrite: true` | `enableRewrite` |
-| 查询扩展 | `enable-query-expansion: true` | `enableQueryExpansion` |
-| 兜底策略 | `fallback-strategy: model` | `fallbackStrategy` / `fallbackResponse` / `fallbackPrompt` |
+| 历史轮数 | `max-rounds: 5` | Agent `historyTurns`（`multiTurnEnabled=false` 时强制 0） |
+| 向量阈值 | `vector-threshold: 0.2` | `vectorThreshold`；允许显式 `0`，负数/非法值回落上一层 |
+| 关键词阈值 | `keyword-threshold: 0.3` | `keywordThreshold`；允许显式 `0`，负数/非法值回落上一层 |
+| 召回 TopK | `embedding-top-k: 30` | `embeddingTopK`；仅正数生效 |
+| 重排 TopK | `rerank-top-k: 30` | `rerankTopK`；仅正数生效，独立限制重排/MMR 输出数 |
+| 重排阈值 | `rerank-threshold: 0.3` | `rerankThreshold`；允许 `0` 和负数，不再回落默认 |
+| 重排模型 | 空 | 租户与 Agent 的 `rerankModelId`；Agent 空串不覆盖租户值，无 LLM 搜索仍未配置时选择首个 Rerank 模型 |
+| 查询改写 | `enable-rewrite: true` | Agent `enableRewrite` |
+| 查询扩展 | `enable-query-expansion: true` | Agent `enableQueryExpansion` |
+| 兜底策略 | `fallback-strategy: model` | Agent `fallbackStrategy` / `fallbackResponse` / `fallbackPrompt` |
 
-会话表 `sessions` 也有同名阈值列（会话级），agent 配置是更上层的覆盖来源；最终全部落进 `ChatManage` 请求段。
+`AgentConfigJson.ensureDefaults` 不物化上述检索默认值，以区分“未配置”和显式零值；最终有效值落进 `ChatManage` 请求段或 `KnowledgeSearchTool.SearchConfig`。FAQ 三项只来自 Agent：`faqScoreBoost` 在重排后、MMR 前对 FAQ 分数做乘算并封顶 `1.0`，`faqPriorityEnabled` 开启 FAQ 稳定优先，`faqDirectAnswerThreshold` 给首个达阈值 FAQ 标记 `match="exact"`；Agent 工具仍把结果交给 LLM，不绕开模型直接返答。
 
 ## 9.6 加一个新阶段的步骤
 

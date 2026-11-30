@@ -120,6 +120,15 @@ public final class ContractJsonMixinsModelChat {
         @JsonIgnore
         private CacheRetention cacheRetention;
 
+        @JsonIgnore
+        private String callPurpose;
+
+        @JsonIgnore
+        private String traceSessionId;
+
+        @JsonIgnore
+        private String traceMessageId;
+
     }
 
     /** ChatResponse 的 mixin（注解逐条对位，行为与搬迁前一致）。 */

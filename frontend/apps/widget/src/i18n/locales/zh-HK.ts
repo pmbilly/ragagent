@@ -305,6 +305,8 @@ export default {
   error: {
     tokenNotFound: '找不到登入 Token，請重新登入',
     invalidImageLink: '圖片連結無效',
+    tokenRefreshFailed: '權杖重新整理失敗',
+    pleaseRelogin: '請重新登入',
     streamFailed: '串流連線失敗'
   },
   agent: {

@@ -50,27 +50,7 @@ final class QaChatManageOverrides {
         JsonNode thinking = c.get("thinking");
         cm.getSummaryConfig().setThinking(thinking != null && thinking.isBoolean() ? thinking.asBoolean() : null);
         cm.setCitationEnabled(c.path("citationEnabled").asBoolean(true));
-        int embeddingTopK = c.path("embeddingTopK").asInt(0);
-        if (embeddingTopK > 0) {
-            cm.setEmbeddingTopK(embeddingTopK);
-        }
-        double keywordThreshold = c.path("keywordThreshold").asDouble(0);
-        if (keywordThreshold > 0) {
-            cm.setKeywordThreshold(keywordThreshold);
-        }
-        double vectorThreshold = c.path("vectorThreshold").asDouble(0);
-        if (vectorThreshold > 0) {
-            cm.setVectorThreshold(vectorThreshold);
-        }
-        int rerankTopK = c.path("rerankTopK").asInt(0);
-        if (rerankTopK > 0) {
-            cm.setRerankTopK(rerankTopK);
-        }
-        cm.setRerankThreshold(c.path("rerankThreshold").asDouble(0));
-        String rerankModelId = c.path("rerankModelId").asText("");
-        if (!rerankModelId.isEmpty()) {
-            cm.setRerankModelId(rerankModelId);
-        }
+        // 检索与 FAQ 参数已由 EffectiveRetrievalConfig 统一应用，这里不再重复覆盖。
         cm.setEnableRewrite(c.path("enableRewrite").asBoolean(false));
         cm.setEnableQueryExpansion(c.path("enableQueryExpansion").asBoolean(false));
         String rwSys = c.path("rewritePromptSystem").asText("");
@@ -110,9 +90,6 @@ final class QaChatManageOverrides {
             cm.setMaxRounds(0);
             log.info("Multi-turn disabled by custom agent, clearing history");
         }
-        cm.setFaqPriorityEnabled(c.path("faqPriorityEnabled").asBoolean(false));
-        cm.setFaqDirectAnswerThreshold(c.path("faqDirectAnswerThreshold").asDouble(0.0));
-        cm.setFaqScoreBoost(c.path("faqScoreBoost").asDouble(0.0));
         cm.setDataAnalysisEnabled(c.path("dataAnalysisEnabled").asBoolean(false));
         JsonNode intentPrompts = c.get("intentPrompts");
         if (intentPrompts != null && intentPrompts.isObject() && intentPrompts.size() > 0) {

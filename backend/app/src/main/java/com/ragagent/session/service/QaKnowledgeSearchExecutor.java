@@ -2,10 +2,8 @@ package com.ragagent.session.service;
 
 import static com.ragagent.session.service.SessionKnowledgeQaService.SearchTargetView;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.llm.api.ModelCatalogPort;
@@ -13,6 +11,7 @@ import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.llm.api.SearchResult;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.SessionService;
+import com.ragagent.session.qa.EffectiveRetrievalConfig;
 import com.ragagent.session.rag.ChatManage;
 import com.ragagent.session.rag.EventManager;
 import com.ragagent.session.rag.PipelineEventType;
@@ -87,20 +86,11 @@ final class QaKnowledgeSearchExecutor {
         }
     }
 
-    /** 搜索 ChatManage 装配：RetrievalConfig 有效值 + Rerank 选择，与外提前逐字一致。 */
+    /** 搜索 ChatManage 装配：与 QA 共用有效配置，保留首个可用 Rerank 的搜索流兜底。 */
     private ChatManage assembleChatManage(long tenantId, List<String> knowledgeBaseIds,
             List<String> knowledgeIds, List<SearchTargetView> searchTargets, String query) {
-        // Create default retrieval parameters — prefer tenant RetrievalConfig
         String userId = SessionService.sessionUserIdForLookup();
-        RetrievalConfigView rc = new RetrievalConfigView(null);
-        try {
-            JsonNode retrieval = JsonMappers.toJsonNode(tenantService.retrievalConfig(tenantId));
-            if (retrieval != null) {
-                rc = new RetrievalConfigView(retrieval);
-            }
-        } catch (RuntimeException e) {
-            // 获取失败 → 保持 null（由 GetEffective* 兜底）
-        }
+        EffectiveRetrievalConfig rc = EffectiveRetrievalConfig.resolve(cfg, tenantService, tenantId, null);
 
         ChatManage chatManage = new ChatManage();
         chatManage.setQuery(query);
@@ -113,15 +103,10 @@ final class QaKnowledgeSearchExecutor {
         chatManage.setKnowledgeIds(knowledgeIds);
         chatManage.setSearchTargets(SearchTargetView.toPipeline(searchTargets));
         chatManage.setMaxRounds(cfg.getMaxRounds());
-        chatManage.setEmbeddingTopK(rc.embeddingTopK());
-        chatManage.setVectorThreshold(rc.vectorThreshold());
-        chatManage.setKeywordThreshold(rc.keywordThreshold());
-        chatManage.setRerankTopK(rc.rerankTopK());
-        chatManage.setRerankThreshold(rc.rerankThreshold());
+        rc.applyTo(chatManage);
         chatManage.getQueryPlan().setRewriteQuery(query);
 
-        // Use rerank model from RetrievalConfig if set, otherwise first available
-        String rerankModelId = resolveRerankModelId(rc);
+        String rerankModelId = resolveRerankModelId(rc.rerankModelId());
         if (rerankModelId != null) {
             chatManage.setRerankModelId(rerankModelId);
         }
@@ -129,9 +114,9 @@ final class QaKnowledgeSearchExecutor {
     }
 
     /** 配置的 Rerank 模型优先，否则取第一个可用 Rerank 类型模型。 */
-    private String resolveRerankModelId(RetrievalConfigView rc) {
-        if (rc.rerankModelId() != null && !rc.rerankModelId().isEmpty()) {
-            return rc.rerankModelId();
+    private String resolveRerankModelId(String configured) {
+        if (configured != null && !configured.isEmpty()) {
+            return configured;
         }
         try {
             for (ModelRowView model : modelCatalog.listModels()) {
@@ -192,17 +177,4 @@ final class QaKnowledgeSearchExecutor {
         return chatManage.getMerged().getResults() == null ? new ArrayList<>() : chatManage.getMerged().getResults();
     }
 
-    /** RetrievalConfig 的读取视图（GetEffective* 兜底；自门面随方法整体搬迁）。 */
-    private record RetrievalConfigView(JsonNode raw) {
-        String rerankModelId() { return raw == null ? null : raw.path("rerankModelId").asText(null); }
-        int embeddingTopK() { return effInt("embeddingTopK", 30); }
-        double vectorThreshold() { return effDouble("vectorThreshold", 0.2); }
-        double keywordThreshold() { return effDouble("keywordThreshold", 0.3); }
-        int rerankTopK() { return effInt("rerankTopK", 30); }
-        double rerankThreshold() { return effDouble("rerankThreshold", 0.3); }
-        private int effInt(String f, int d) { return raw == null || raw.path(f).asInt(0) <= 0 ? d : raw.path(f).asInt(); }
-        private double effDouble(String f, double d) {
-            return raw == null || raw.path(f).asDouble(-1) < 0 ? d : raw.path(f).asDouble();
-        }
-    }
 }

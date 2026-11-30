@@ -80,7 +80,7 @@ import org.springframework.context.annotation.Configuration;
  * <h2>实现边界</h2>
  * <ul>
  *   <li><b>HybridSearch 执行面</b>：adapter 委托
- *       {@code HybridSearchPort}（pgvector + ParadeDB BM25 + RRF 融合 +
+ *       {@code HybridSearchPort}（pgvector + PGroonga + RRF 融合 +
  *       FAQ 迭代/负例过滤 + 富化装配）。
  *       外部向量店（ES/milvus/…）绑定仍按 2201 unavailable 同形拒绝（provider 批）。</li>
  *   <li><b>RetrieveGraphRepository（已接线）</b>：注入 {@code Neo4jGraphConfig} 提供的

@@ -505,6 +505,15 @@ class EmbedContractTest {
         assertGolden(get("/api/v1/embed/" + cid + "/messages/" + SES_MAIN + "/load", null)
                 .header("Authorization", customerEa).header("Origin", origin)
                 .header("X-Embed-Session", sigMain), 200, "emb-pub-load.json");
+
+        // 登录客户上报 message_sent：客户票 + 会话签名即可，不能依赖访客头。
+        MvcResult customerEvent = mockMvc.perform(postJson("/api/v1/embed/" + cid + "/sessions/"
+                + SES_MAIN + "/events", null,
+                "{\"type\":\"message_sent\",\"query\":\"登录后的问题\",\"sessionId\":\"" + SES_MAIN + "\"}")
+                .header("Authorization", customerEa).header("Origin", origin)
+                .header("X-Embed-Session", sigMain)).andReturn();
+        assertEquals(200, customerEvent.getResponse().getStatus(), raw(customerEvent));
+        assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(customerEvent));
     }
 
     // ═══════════════════ 二、公开面 ═══════════════════

@@ -39,7 +39,7 @@
 
 - **文档摄取管线**：多格式解析（独立 gRPC 文档解析服务）→ 分块 → 实体/关系抽取 → 向量化，全程可重试、可重处理
 - **混合检索**：向量召回 + 关键词召回，融合打分与可插拔**重排**；阈值、TopK、融合策略按知识库配置
-- **九种向量/检索引擎适配**：pgvector（默认，ParadeDB）、Elasticsearch、OpenSearch、Milvus、Qdrant、Weaviate、腾讯 VectorDB、Doris、SQLite —— 知识库之间可混用
+- **九种向量/检索引擎适配**：pgvector（默认，PGroonga）、Elasticsearch、OpenSearch、Milvus、Qdrant、Weaviate、腾讯 VectorDB、Doris、SQLite —— 知识库之间可混用
 - **知识形态**：文件 / FAQ / 网页 / 知识图谱；Wiki 页面、文件夹树与链接图
 - **连接外部数据源**：飞书、GitLab、Notion、语雀、RSS、IMA 等连接器按计划同步
 
@@ -125,7 +125,7 @@ POST（SSE）                                     ← 前端 / 任意 HTTP 客�
 |---|---|
 | 语言与框架 | JDK 21（虚拟线程用于管线并发与工具并行）· Spring Boot 3.3 |
 | 数据访问 | MyBatis-Plus + 手写 SQL/仓储门面 · Flyway 迁移（`migrations/versioned/`） |
-| 数据库 | PostgreSQL 17 + pgvector（默认以 ParadeDB 提供检索能力）· Redis 7（事件流、限流、跨实例协调） |
+| 数据库 | PostgreSQL 17 + pgvector（默认以 PGroonga 提供检索能力）· Redis 7（事件流、限流、跨实例协调） |
 | 检索引擎 | pgvector · Elasticsearch · OpenSearch · Milvus · Qdrant · Weaviate · 腾讯 VectorDB · Doris · SQLite |
 | 模型接入 | 26 家 LLM 提供商 · Embedding / 重排客户端族 · Ollama 本地模型 |
 | 文档解析 | 独立 gRPC 服务（proto 随仓库交付，构建期生成本地客户端） |
@@ -200,7 +200,7 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 | 变量 | 缺省 | 说明 |
 |---|---|---|
 | `SERVER_PORT` | 8080 | 服务端口（dev `.env` 用 8083） |
-| `DB_HOST` / `DB_PORT` | localhost / 15432 | PostgreSQL（ParadeDB） |
+| `DB_HOST` / `DB_PORT` | localhost / 15432 | PostgreSQL（PGroonga） |
 | `DB_USER` / `DB_PASSWORD` | postgres / postgres123!@# | 数据库凭据，与 compose 容器一致 |
 | `DB_NAME` | RagAgent | 库名，与 compose 容器初始化库名一致 |
 | `REDIS_HOST` / `REDIS_PORT` | localhost / 16379 | 事件流、限流与跨实例协调 |

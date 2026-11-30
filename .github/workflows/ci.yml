@@ -1,6 +1,6 @@
 # CI 起步三样：build / test / Spotless（docs/internal/HANDOFF.md §8）。
-# 测试自含（契约 fixture，无 Testcontainers）；backend job 另起 ParadeDB 服务容器（B158）：
-# 灌基线（全新库守卫）+ 支撑两个连真 PG 的录测试。
+# 测试自含（契约 fixture）；backend job 构建并启动 PGroonga + pgvector 真库：
+# 灌基线（全新库守卫）+ 支撑连真 PG 的录制、RLS 与多语种检索测试。
 # 2026-09-30 增：包结构守卫（环 / 分层棘轮，scripts/check-package-cycles.py）。
 # 2026-10-02 增（B10）：架构规则随测试套件跑（boot/src/test/.../arch/ArchitectureRulesTest.java（B165 迁入）：
 #   禁裸 getenv / 属性类必须被 @ConfigurationPropertiesScan 覆盖 / 配置类不得双装配 /
@@ -37,28 +37,28 @@ jobs:
   backend:
     name: 后端 build + test + spotless
     runs-on: ubuntu-24.04
-    services:
-      # 与 docker-compose.yml 同镜像同口令（dev 1:1，B158）。CI 也起真库的两条理由：
-      #   ① 灌库守卫：V1__baseline.sql 必须能灌进**全新** ParadeDB（B156 那类只有真库才暴露的缺陷）；
-      #   ② 两个录测试（GrepChunksRecordingTest / DatabaseQueryRecordingTest）连真 PG 才跑 ——
-      #      B157 曾因 CI 无库把它们按标签排除，现由本服务支撑、回归真跑（顺带成为 schema 冒烟）。
-      postgres:
-        image: paradedb/paradedb:v0.22.2-pg17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres123!@#
-          POSTGRES_DB: RagAgent
-        ports:
-          - 15432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # spotless ratchetFrom('seed') 需要基线 tag 可达
+      # services 不支持先构建镜像；先由唯一 Dockerfile 构建，再以服务容器同口径起库。
+      - name: 构建并启动 PostgreSQL（pgvector + PGroonga）
+        run: |
+          docker build -t ragagent/postgres:17-pgvector-pgroonga deploy/db
+          docker run -d --name ragagent-postgres-ci \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD='postgres123!@#' \
+            -e POSTGRES_DB=RagAgent \
+            -p 15432:5432 \
+            ragagent/postgres:17-pgvector-pgroonga
+          for i in $(seq 1 60); do
+            if docker exec ragagent-postgres-ci pg_isready -h 127.0.0.1 -U postgres -d RagAgent; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs ragagent-postgres-ci
+          exit 1
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -69,11 +69,11 @@ jobs:
       # 复现出同样的 4 skipped，而 CI 只报 '4 skipped' 看不出丢了什么覆盖）。与 B158「CI 起真 PG」同一精神。
       - name: 装 redis-server（让 Redis 测试在 CI 真跑，不再静默跳过）
         run: sudo apt-get update -qq && sudo apt-get install -y -qq redis-server
-      - name: 灌迁移（全新库守卫：versioned 下全部迁移必须按序灌进空 ParadeDB）
+      - name: 灌迁移（全新库守卫：versioned 下全部迁移必须按序灌进空 PGroonga 库）
         env:
           PGPASSWORD: 'postgres123!@#'
         run: |
-          for f in migrations/versioned/V*.sql; do
+          printf '%s\n' migrations/versioned/V*.sql | sort -V | while read -r f; do
             echo "applying $f"
             psql -h localhost -p 15432 -U postgres -d RagAgent -v ON_ERROR_STOP=1 -q -f "$f"
           done
@@ -217,7 +217,9 @@ jobs:
           n=$(grep -rl 'class .*IT' backend/app/src/test/java/com/ragagent/persistence --include='*IT.java' | wc -l)
           echo "discovered $n IT classes"
           test "$n" -ge 2
-      - name: 安装依赖（跳过测试；Testcontainers 自起 paradedb 部署同款镜像）
+      - name: 构建 PostgreSQL 测试镜像（pgvector + PGroonga）
+        run: docker build -t ragagent/postgres:17-pgvector-pgroonga deploy/db
+      - name: 安装依赖（跳过测试；Testcontainers 自起部署同款镜像）
         run: mvn -B -q -DskipTests install
       - name: 真实 PostgreSQL 隔离（-Pit + env）
         env:

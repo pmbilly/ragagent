@@ -44,6 +44,11 @@ public class ChatOptions {
     /** provider prompt 缓存 TTL 控制；none 关闭缓存标记，空/short 为默认 5 分钟，long 请求 1h/24h。 */
     private CacheRetention cacheRetention;
 
+    /** 以下三项仅用于观测，不参与模型请求 JSON。 */
+    private String callPurpose;
+    private String traceSessionId;
+    private String traceMessageId;
+
     /** 补全预算：MaxCompletionTokens 优先，否则 MaxTokens。 */
     public int completionBudget() {
         return maxCompletionTokens > 0 ? maxCompletionTokens : maxTokens;
@@ -77,4 +82,10 @@ public class ChatOptions {
     public void setPromptCacheKey(String v) { promptCacheKey = v; }
     public CacheRetention getCacheRetention() { return cacheRetention; }
     public void setCacheRetention(CacheRetention v) { cacheRetention = v; }
+    public String getCallPurpose() { return callPurpose; }
+    public void setCallPurpose(String v) { callPurpose = v; }
+    public String getTraceSessionId() { return traceSessionId; }
+    public void setTraceSessionId(String v) { traceSessionId = v; }
+    public String getTraceMessageId() { return traceMessageId; }
+    public void setTraceMessageId(String v) { traceMessageId = v; }
 }

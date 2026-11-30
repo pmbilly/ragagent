@@ -127,10 +127,13 @@ public final class AgentResponses {
         m.put("multiTurnEnabled", boolOf(c, "multiTurnEnabled"));
         m.put("historyTurns", intOf(c, "historyTurns"));
         ifBoolPtrNonNil(c, "memoryEnabled", m);
-        m.put("embeddingTopK", intOf(c, "embeddingTopK"));
-        m.put("keywordThreshold", wireNumber(c, "keywordThreshold"));
-        m.put("vectorThreshold", wireNumber(c, "vectorThreshold"));
-        m.put("rerankTopK", intOf(c, "rerankTopK"));
+        // 运行时保留字段缺省语义；HTTP 响应仍展示既有默认值，显式 0 原样返回。
+        m.put("embeddingTopK", c.path("embeddingTopK").isNumber() ? intOf(c, "embeddingTopK") : 10);
+        m.put("keywordThreshold", c.path("keywordThreshold").isNumber()
+                ? wireNumber(c, "keywordThreshold") : 0.3);
+        m.put("vectorThreshold", c.path("vectorThreshold").isNumber()
+                ? wireNumber(c, "vectorThreshold") : 0.5);
+        m.put("rerankTopK", c.path("rerankTopK").isNumber() ? intOf(c, "rerankTopK") : 5);
         m.put("rerankThreshold", wireNumber(c, "rerankThreshold"));
         m.put("enableQueryExpansion", boolOf(c, "enableQueryExpansion"));
         m.put("enableRewrite", boolOf(c, "enableRewrite"));

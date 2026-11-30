@@ -121,7 +121,8 @@ class LangfuseTracerTest {
     @Test
     @DisplayName("autoTrace：无活跃 trace 时 startSpan 自动开根，Finish 连根一起导出")
     void autoTraceWrapsOrphanSpan() {
-        Span span = manager.startSpan(SpanOptions.of("orphan"));
+        Span span = manager.startSpan(new SpanOptions("orphan", null,
+                Map.of("sessionId", "s-auto", "messageId", "m-auto")));
         span.finish(null, null, null);
 
         // span 先 Finish（含 autoTrace 的根收尾），导出序 = [child, root]
@@ -132,6 +133,9 @@ class LangfuseTracerTest {
         assertEquals("span", type(child));
         assertEquals(root.traceIdHex, child.traceIdHex);
         assertEquals(root.spanIdHex, child.parentSpanIdHex);
+        assertEquals("s-auto", root.attributes.get(LangfuseAttributes.ATTR_SESSION_ID));
+        assertEquals("{\"messageId\":\"m-auto\",\"sessionId\":\"s-auto\"}",
+                root.attributes.get(LangfuseAttributes.ATTR_TRACE_METADATA));
     }
 
     @Test

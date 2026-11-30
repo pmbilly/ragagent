@@ -201,7 +201,8 @@ public final class QaSseOrchestrator {
             }
             log.info("Session has no title, starting async title generation, session ID: {}, model: {}",
                     reqCtx.sessionId, modelId);
-            sessionService.generateTitleAsync(reqCtx.session, reqCtx.query, modelId, eventBus);
+            sessionService.generateTitleAsync(reqCtx.session, reqCtx.query, modelId,
+                    reqCtx.assistantMessage.getId(), eventBus);
         }
         return streamCtx;
     }

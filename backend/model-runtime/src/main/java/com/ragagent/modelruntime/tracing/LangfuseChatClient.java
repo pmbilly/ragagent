@@ -27,8 +27,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * 由 {@code ModelRuntime.getChatModel} 在管理器启用时装配。
  * 未启用时 {@link #wrap} 原样返回，零成本。
  *
- * <p><b>实现边界</b>：调用点未携带 call_purpose / prompt_prefix_fingerprint
- * 的元数据载体，两键恒为空串（真实取值不产出）。</p>
+ * <p>调用方可经 ChatOptions 传入用途、会话与消息标识；prompt_prefix_fingerprint
+ * 暂无调用方载体，保持空串。</p>
  */
 public final class LangfuseChatClient implements LlmChatClient {
 
@@ -236,8 +236,13 @@ public final class LangfuseChatClient implements LlmChatClient {
         meta.put("streaming", streaming);
         meta.put("has_tools", options != null && options.getTools() != null
                 && !options.getTools().isEmpty());
-        meta.put("call_purpose", PURPOSE);
+        meta.put("call_purpose", options == null || options.getCallPurpose() == null
+                ? PURPOSE : options.getCallPurpose());
         meta.put("prompt_prefix_fingerprint", PREFIX_FINGERPRINT);
+        if (options != null) {
+            putNonEmpty(meta, "sessionId", options.getTraceSessionId());
+            putNonEmpty(meta, "messageId", options.getTraceMessageId());
+        }
         if (options == null || options.getTools() == null || options.getTools().isEmpty()) {
             return meta;
         }
@@ -254,6 +259,12 @@ public final class LangfuseChatClient implements LlmChatClient {
         }
         meta.put("tool_names", names);
         return meta;
+    }
+
+    private static void putNonEmpty(Map<String, Object> metadata, String key, String value) {
+        if (value != null && !value.isEmpty()) {
+            metadata.put(key, value);
+        }
     }
 
     /** generation 观测的 output 载荷（tool_calls 键恒在，值可能 null）。 */

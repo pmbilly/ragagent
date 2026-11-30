@@ -305,6 +305,8 @@ export default {
   error: {
     tokenNotFound: 'ไม่พบโทเค็นการเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง',
     invalidImageLink: 'ลิงก์รูปภาพไม่ถูกต้อง',
+    tokenRefreshFailed: 'รีเฟรชโทเค็นไม่สำเร็จ',
+    pleaseRelogin: 'กรุณาเข้าสู่ระบบอีกครั้ง',
     streamFailed: 'การเชื่อมต่อสตรีมล้มเหลว'
   },
   agent: {

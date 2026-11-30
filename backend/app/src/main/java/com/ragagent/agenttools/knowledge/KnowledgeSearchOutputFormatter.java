@@ -12,6 +12,7 @@ import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.llm.api.ToolResult;
 import com.ragagent.retrieval.api.ChunkFacts;
+import com.ragagent.retrieval.api.ChunkTypes;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -33,13 +34,22 @@ final class KnowledgeSearchOutputFormatter {
     private final ChunkInfoBackend chunkBackend;
     private final SearchTarget.SearchTargets searchTargets;
     private final Set<String> seenChunks;
+    private final KnowledgeSearchTool.SearchConfig config;
 
     KnowledgeSearchOutputFormatter(ChunkInfoBackend chunkBackend,
                                     SearchTarget.SearchTargets searchTargets,
                                     Set<String> seenChunks) {
+        this(chunkBackend, searchTargets, seenChunks, KnowledgeSearchTool.SearchConfig.defaults());
+    }
+
+    KnowledgeSearchOutputFormatter(ChunkInfoBackend chunkBackend,
+                                    SearchTarget.SearchTargets searchTargets,
+                                    Set<String> seenChunks,
+                                    KnowledgeSearchTool.SearchConfig config) {
         this.chunkBackend = chunkBackend;
         this.searchTargets = searchTargets;
         this.seenChunks = seenChunks;
+        this.config = config;
     }
 
     FaqChunkMetadata getFAQMetadata(String chunkId, Map<String, FaqChunkMetadata> cache) {
@@ -198,9 +208,10 @@ final class KnowledgeSearchOutputFormatter {
 
             boolean seen = !seenChunks.add(nz(result.sr.id));
             String sourceQuery = nz(result.sourceQuery);
-            appendResultXml(ob, i, result, faqMeta, queries, seen, sourceQuery);
+            boolean directFaq = isDirectFaq(results, i);
+            appendResultXml(ob, i, result, faqMeta, queries, seen, directFaq);
             long totalChunks = knowledgeTotalMap.getOrDefault(nz(result.sr.knowledgeId), 0L);
-            formattedResults.add(formattedResult(i, result, faqMeta, sourceQuery, totalChunks));
+            formattedResults.add(formattedResult(i, result, faqMeta, sourceQuery, totalChunks, directFaq));
         }
 
         ob.append("<retrievalStatistics>\n");
@@ -262,19 +273,38 @@ final class KnowledgeSearchOutputFormatter {
         return r;
     }
 
+    /** 首个达到直接回答阈值的 FAQ 与普通管线的 match=exact 语义对齐。 */
+    private boolean isDirectFaq(List<ResultWithMeta> results, int index) {
+        ResultWithMeta current = results.get(index);
+        if (!config.faqPriorityEnabled() || !ChunkTypes.FAQ.equals(current.sr.chunkType)
+                || current.sr.score < config.faqDirectAnswerThreshold()) {
+            return false;
+        }
+        for (int i = 0; i < index; i++) {
+            ResultWithMeta previous = results.get(i);
+            if (ChunkTypes.FAQ.equals(previous.sr.chunkType)
+                    && previous.sr.score >= config.faqDirectAnswerThreshold()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** 单条结果的 XML 片段（已见 / 新命中两条路径）。 */
     private void appendResultXml(StringBuilder ob, int i, ResultWithMeta result,
                                  FaqChunkMetadata faqMeta, List<String> queries,
-                                 boolean seen, String sourceQuery) {
+                                 boolean seen, boolean directFaq) {
+        String sourceQuery = nz(result.sourceQuery);
         boolean isFAQ = faqMeta != null;
+        String directAttribute = directFaq ? " match=\"exact\"" : "";
         if (seen) {
             if (isFAQ) {
                 ob.append(String.format(Locale.ROOT,
-                        "<faq rank=\"%d\" faqId=\"%s\" index=\"%d\" knowledgeBaseId=\"%s\" knowledgeTitle=\"%s\" score=\"%.3f\" sourceQuery=\"%s\" already_seen=\"true\">\n",
+                        "<faq rank=\"%d\" faqId=\"%s\" index=\"%d\" knowledgeBaseId=\"%s\" knowledgeTitle=\"%s\" score=\"%.3f\" sourceQuery=\"%s\" already_seen=\"true\"%s>\n",
                         i + 1, FaqSnippet.xmlEscape(nz(result.sr.id)), result.sr.chunkIndex,
                         FaqSnippet.xmlEscape(nz(result.sr.knowledgeBaseId)),
                         FaqSnippet.xmlEscape(nz(result.sr.knowledgeTitle)),
-                        result.sr.score, FaqSnippet.xmlEscape(sourceQuery)));
+                        result.sr.score, FaqSnippet.xmlEscape(sourceQuery), directAttribute));
             } else {
                 ob.append(String.format(Locale.ROOT,
                         "<chunk rank=\"%d\" chunkId=\"%s\" chunkIndex=\"%d\" knowledgeId=\"%s\" knowledgeBaseId=\"%s\" knowledgeTitle=\"%s\" score=\"%.3f\" sourceQuery=\"%s\" already_seen=\"true\">\n",
@@ -290,11 +320,11 @@ final class KnowledgeSearchOutputFormatter {
         }
         if (isFAQ) {
             ob.append(String.format(Locale.ROOT,
-                    "<faq rank=\"%d\" faqId=\"%s\" index=\"%d\" knowledgeBaseId=\"%s\" knowledgeTitle=\"%s\" score=\"%.3f\" sourceQuery=\"%s\">\n",
+                    "<faq rank=\"%d\" faqId=\"%s\" index=\"%d\" knowledgeBaseId=\"%s\" knowledgeTitle=\"%s\" score=\"%.3f\" sourceQuery=\"%s\"%s>\n",
                     i + 1, FaqSnippet.xmlEscape(nz(result.sr.id)), result.sr.chunkIndex,
                     FaqSnippet.xmlEscape(nz(result.sr.knowledgeBaseId)),
                     FaqSnippet.xmlEscape(nz(result.sr.knowledgeTitle)),
-                    result.sr.score, FaqSnippet.xmlEscape(sourceQuery)));
+                    result.sr.score, FaqSnippet.xmlEscape(sourceQuery), directAttribute));
         } else {
             ob.append(String.format(Locale.ROOT,
                     "<chunk rank=\"%d\" chunkId=\"%s\" chunkIndex=\"%d\" knowledgeId=\"%s\" knowledgeBaseId=\"%s\" knowledgeTitle=\"%s\" score=\"%.3f\" sourceQuery=\"%s\">\n",
@@ -336,7 +366,8 @@ final class KnowledgeSearchOutputFormatter {
 
     /** 单条结果的结构化 data 条目。 */
     private Map<String, Object> formattedResult(int i, ResultWithMeta result,
-                                                FaqChunkMetadata faqMeta, String sourceQuery, long totalChunks) {
+                                                FaqChunkMetadata faqMeta, String sourceQuery, long totalChunks,
+                                                boolean directFaq) {
         Map<String, Object> formatted = new LinkedHashMap<>();
         formatted.put("resultIndex", i + 1);
         formatted.put("content", nz(result.sr.content));

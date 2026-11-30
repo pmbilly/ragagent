@@ -9,8 +9,8 @@ import org.testcontainers.utility.DockerImageName;
 /**
  * 真实 PostgreSQL 隔离测试的共享基座（单容器/单库，两个 IT 类共用）。
  *
- * <p><b>镜像</b>：{@code paradedb/paradedb:v0.22.2-pg17}——与 docker-compose.yml 部署完全一致
- * （V1 需要 pg_search 扩展，普通 postgres 镜像不等价，不得替换）。</p>
+ * <p><b>镜像</b>：{@code ragagent/postgres:17-pgvector-pgroonga}——与 docker-compose.yml
+ * 部署完全一致（V1 需要 PGroonga + pgvector，普通 postgres 镜像不等价，不得替换）。</p>
  *
  * <p><b>初始化顺序</b>（对应生产语义）：</p>
  * <ol>
@@ -51,7 +51,7 @@ final class PostgresTenantIsolationInfra {
             return container;
         }
         PostgreSQLContainer<?> started = new PostgreSQLContainer<>(
-                DockerImageName.parse("paradedb/paradedb:v0.22.2-pg17").asCompatibleSubstituteFor("postgres"))
+                DockerImageName.parse("ragagent/postgres:17-pgvector-pgroonga").asCompatibleSubstituteFor("postgres"))
                 .withDatabaseName("ragagent_it")
                 .withUsername(ADMIN_USER)
                 .withPassword(ADMIN_PASSWORD);

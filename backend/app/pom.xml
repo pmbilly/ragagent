@@ -226,7 +226,7 @@
       <scope>test</scope>
     </dependency>
     <!-- 真实 PostgreSQL 隔离测试（*IT，-Pit + RAGAGENT_PG_IT 才执行）：
-         Testcontainers 起 paradedb/paradedb（部署同款镜像），跑完整 migrations 后
+         Testcontainers 起 ragagent/postgres:17-pgvector-pgroonga（部署同款镜像），跑完整 migrations 后
          经真实 TenantAwareDataSource/Hikari/MyBatis 链路验证 RLS/Guard/租户上下文。
          版本由 Spring Boot BOM 管理（spring-boot-dependencies 内含 testcontainers BOM）。 -->
     <dependency>
@@ -454,7 +454,7 @@
 
   <!-- 真实 PostgreSQL 隔离测试：默认 mvn verify 不依赖 Docker；-Pit 显式激活。
        本地：RAGAGENT_PG_IT=true mvn -Pit -pl backend/app verify（需 Docker 与
-       paradedb/paradedb 镜像）。 -->
+       ragagent/postgres:17-pgvector-pgroonga 镜像）。 -->
   <profiles>
     <profile>
       <id>it</id>

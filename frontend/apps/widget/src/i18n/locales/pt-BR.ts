@@ -305,6 +305,8 @@ export default {
   error: {
     tokenNotFound: 'Token de login não encontrado, por favor faça login novamente',
     invalidImageLink: 'Link de imagem inválido',
+    tokenRefreshFailed: 'Falha ao renovar o token',
+    pleaseRelogin: 'Por favor faça login novamente',
     streamFailed: 'Falha na conexão de stream'
   },
   agent: {

@@ -5,7 +5,7 @@ name: ragagent
 
 services:
   postgres:
-    image: paradedb/paradedb:v0.22.2-pg17
+    image: ragagent/postgres:17-pgvector-pgroonga
     container_name: RagAgent-postgres
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}

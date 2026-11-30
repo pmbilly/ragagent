@@ -222,11 +222,21 @@ public class KnowledgeSearchTool extends BaseTool {
         void enrich(long tenantId, List<SearchResultView> results);
     }
 
-    /** 检索配置（0/null 回落硬编码默认）。 */
+    /** 完整检索配置；默认值显式保存，执行期不再把 0 阈值解释为未配置。 */
     public record SearchConfig(int embeddingTopK, double vectorThreshold, double keywordThreshold,
-            double rerankThreshold) {
+            int rerankTopK, double rerankThreshold, boolean faqPriorityEnabled,
+            double faqDirectAnswerThreshold, double faqScoreBoost) {
+        /** 兼容旧四参数构造：仅旧入口沿用数值 0 回落规则。 */
+        public SearchConfig(int embeddingTopK, double vectorThreshold, double keywordThreshold,
+                double rerankThreshold) {
+            this(embeddingTopK == 0 ? 5 : embeddingTopK,
+                    vectorThreshold == 0 ? 0.6 : vectorThreshold,
+                    keywordThreshold == 0 ? 0.5 : keywordThreshold,
+                    5, rerankThreshold == 0 ? 0.3 : rerankThreshold, false, 0, 0);
+        }
+
         public static SearchConfig defaults() {
-            return new SearchConfig(0, 0, 0, 0);
+            return new SearchConfig(5, 0.6, 0.5, 5, 0.3, false, 0, 0);
         }
     }
 
@@ -269,7 +279,7 @@ public class KnowledgeSearchTool extends BaseTool {
         this.searchTargets = searchTargets;
         this.config = config == null ? SearchConfig.defaults() : config;
         this.ranking = new KnowledgeSearchRanking(this.config, this.reranker, this.searchTargets);
-        this.formatter = new KnowledgeSearchOutputFormatter(chunkBackend, searchTargets, seenChunks);
+        this.formatter = new KnowledgeSearchOutputFormatter(chunkBackend, searchTargets, seenChunks, this.config);
     }
 
     @Override
@@ -336,10 +346,10 @@ public class KnowledgeSearchTool extends BaseTool {
             return failure("queries parameter is required");
         }
 
-        // 参数回落：config 值 ≤0 → 硬编码默认。
-        int topK = config.embeddingTopK() == 0 ? 5 : config.embeddingTopK();
-        double vectorThreshold = config.vectorThreshold() == 0 ? 0.6 : config.vectorThreshold();
-        double keywordThreshold = config.keywordThreshold() == 0 ? 0.5 : config.keywordThreshold();
+        // 配置已在装配期完成缺省与优先级解析，显式 0 阈值必须原样进入检索。
+        int topK = config.embeddingTopK();
+        double vectorThreshold = config.vectorThreshold();
+        double keywordThreshold = config.keywordThreshold();
 
         log.info("[Tool][KnowledgeSearch] Using {} search targets across {} KBs",
                 searchTargetsList.size(), kbIDs.size());
@@ -361,27 +371,7 @@ public class KnowledgeSearchTool extends BaseTool {
             filteredResults = deduplicatedBeforeRerank;
         }
 
-        if (!filteredResults.isEmpty()) {
-            int mmrK = filteredResults.size();
-            if (topK > 0 && mmrK > topK) {
-                mmrK = topK;
-            }
-            if (mmrK < 1) {
-                mmrK = 1;
-            }
-            List<ResultWithMeta> mmrResults = KnowledgeSearchRanking.applyMMR(filteredResults, mmrK, MMR_LAMBDA);
-            if (!mmrResults.isEmpty()) {
-                filteredResults = mmrResults;
-            }
-        }
-
-        List<ResultWithMeta> deduplicatedResults = KnowledgeSearchRanking.deduplicateResults(filteredResults);
-        deduplicatedResults.sort((a, b) -> {
-            if (a.sr.score != b.sr.score) {
-                return Double.compare(b.sr.score, a.sr.score);
-            }
-            return nz(a.sr.knowledgeId).compareTo(nz(b.sr.knowledgeId));
-        });
+        List<ResultWithMeta> deduplicatedResults = ranking.finalizeResults(filteredResults);
 
         // 图片富化（null enricher 跳过）。
         if (imageEnricher != null && !deduplicatedResults.isEmpty()) {

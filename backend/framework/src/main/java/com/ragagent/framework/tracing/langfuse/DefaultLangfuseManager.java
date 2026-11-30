@@ -121,7 +121,7 @@ public final class DefaultLangfuseManager implements LangfuseManager {
         TraceHandle autoTrace = null;
         if (LangfuseContext.current() == null) {
             // 无活跃 trace → 开浅根（否则子 span 成孤儿）并持有句柄，Finish 时连根收
-            autoTrace = (TraceHandle) startTrace(TraceOptions.of(opts.name()));
+            autoTrace = startAutoTrace(opts.name(), opts.input(), opts.metadata());
         }
         RecordedSpan span = newSpan(opts.name(), LangfuseContext.current());
         span.putAttribute(LangfuseAttributes.ATTR_OBS_TYPE, LangfuseAttributes.OBS_TYPE_SPAN);
@@ -151,7 +151,7 @@ public final class DefaultLangfuseManager implements LangfuseManager {
         }
         TraceHandle autoTrace = null;
         if (LangfuseContext.current() == null) {
-            autoTrace = (TraceHandle) startTrace(TraceOptions.of(opts.name()));
+            autoTrace = startAutoTrace(opts.name(), opts.input(), opts.metadata());
         }
         RecordedSpan span = newSpan(opts.name(), LangfuseContext.current());
         span.putAttribute(LangfuseAttributes.ATTR_OBS_TYPE, LangfuseAttributes.OBS_TYPE_GENERATION);
@@ -166,6 +166,24 @@ public final class DefaultLangfuseManager implements LangfuseManager {
     }
 
     // ── 内部 ──
+
+    /** 自动根继承调用的会话标签与元数据，避免独立任务在 Langfuse 中失去会话归属。 */
+    private TraceHandle startAutoTrace(String name, Object input, Map<String, Object> metadata) {
+        String sessionId = traceIdentifier(metadata, "sessionId");
+        if (LangfuseAttributes.isEmpty(sessionId) && input instanceof Map<?, ?> inputMap) {
+            sessionId = traceIdentifier(inputMap, "sessionId");
+        }
+        return (TraceHandle) startTrace(new TraceOptions(name, LangfuseTracing.userLabel(), sessionId,
+                null, metadata, null, null, null));
+    }
+
+    private static String traceIdentifier(Map<?, ?> values, String key) {
+        if (values == null) {
+            return "";
+        }
+        Object value = values.get(key);
+        return value == null ? "" : value.toString();
+    }
 
     private RecordedSpan newSpan(String name, LangfuseContext.Frame parent) {
         String traceId = parent != null

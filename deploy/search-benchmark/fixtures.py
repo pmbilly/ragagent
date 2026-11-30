@@ -1,0 +1,136 @@
+"""Deterministic multilingual corpus and relevance judgments for the isolated benchmark."""
+
+CORPUS = [
+    {"chunk_id": "th-refund", "lang": "th", "content": "ระบบรองรับการคืนเงินให้ลูกค้า ภายในห้าวัน"},
+    {"chunk_id": "th-password", "lang": "th", "content": "ผู้ใช้สามารถเปลี่ยนรหัสผ่านได้จากหน้าตั้งค่าบัญชี"},
+    {"chunk_id": "th-invoice", "lang": "th", "content": "ดาวน์โหลดใบแจ้งหนี้จากเมนูการเรียกเก็บเงิน"},
+    {"chunk_id": "th-delivery", "lang": "th", "content": "การจัดส่งสินค้าใช้เวลาสามถึงเจ็ดวัน"},
+    {"chunk_id": "fr-refund", "lang": "fr", "content": "Le service français traite les remboursements sous cinq jours."},
+    {"chunk_id": "fr-password", "lang": "fr", "content": "Vous pouvez modifier le mot de passe dans les paramètres du compte."},
+    {"chunk_id": "fr-invoice", "lang": "fr", "content": "La facture est disponible dans l’espace de facturation."},
+    {"chunk_id": "fr-delivery", "lang": "fr", "content": "La livraison express arrive sous deux jours ouvrés."},
+    {"chunk_id": "pt-refund", "lang": "pt", "content": "O reembolso será processado em cinco dias úteis."},
+    {"chunk_id": "pt-password", "lang": "pt", "content": "Você pode alterar a senha nas configurações da conta."},
+    {"chunk_id": "pt-invoice", "lang": "pt", "content": "A fatura pode ser baixada na área de faturamento."},
+    {"chunk_id": "pt-delivery", "lang": "pt", "content": "A entrega expressa chega em dois dias úteis."},
+    {"chunk_id": "es-refund", "lang": "es", "content": "El reembolso se procesa en cinco días hábiles."},
+    {"chunk_id": "es-password", "lang": "es", "content": "Puede cambiar la contraseña en la configuración de la cuenta."},
+    {"chunk_id": "es-invoice", "lang": "es", "content": "La factura está disponible en el área de facturación."},
+    {"chunk_id": "es-delivery", "lang": "es", "content": "La entrega exprés llega en dos días laborables."},
+    {"chunk_id": "ru-refund", "lang": "ru", "content": "Возврат средств выполняется в течение пяти дней."},
+    {"chunk_id": "ru-password", "lang": "ru", "content": "Вы можете изменить пароль в настройках учетной записи."},
+    {"chunk_id": "ru-invoice", "lang": "ru", "content": "Счет можно скачать в разделе выставления счетов."},
+    {"chunk_id": "ru-delivery", "lang": "ru", "content": "Экспресс-доставка занимает два рабочих дня."},
+    {"chunk_id": "zh-refund", "lang": "zh", "content": "中文关键词召回必须保持正常，退款将在五个工作日内完成。"},
+    {"chunk_id": "zh-password", "lang": "zh", "content": "您可以在账户设置中修改登录密码。"},
+    {"chunk_id": "zh-invoice", "lang": "zh", "content": "发票可以在费用中心下载。"},
+    {"chunk_id": "zh-delivery", "lang": "zh", "content": "快递配送通常需要三到七天。"},
+    {"chunk_id": "width-abc", "lang": "multi", "content": "全角订单号 ＡＢＣ１２３ 可以检索。"},
+    {"chunk_id": "syntax-pgroonga", "lang": "multi", "content": "PGroonga (PostgreSQL+Groonga) treats punctuation literally."},
+]
+
+
+def query(qid, lang, text, *expected, category="exact"):
+    return {
+        "id": qid,
+        "lang": lang,
+        "query": text,
+        "expected": list(expected),
+        "category": category,
+    }
+
+
+QUERIES = [
+    query("th-refund-exact", "th", "คืนเงิน", "th-refund"),
+    query("th-password-exact", "th", "รหัสผ่าน", "th-password"),
+    query("th-invoice-exact", "th", "ใบแจ้งหนี้", "th-invoice"),
+    query("th-delivery-exact", "th", "การจัดส่ง", "th-delivery"),
+    query("th-refund-substring", "th", "กค้", "th-refund", category="substring"),
+    query("th-password-substring", "th", "หัสผ่", "th-password", category="substring"),
+    query("th-invoice-substring", "th", "บแจ้ง", "th-invoice", category="substring"),
+    query("th-or", "th", "คืนเงิน รหัสผ่าน", "th-refund", "th-password", category="or"),
+    query("th-no-result", "th", "แอปพลิเคชัน", category="no-result"),
+    query("th-five-days", "th", "ห้าวัน", "th-refund"),
+    query("fr-case-accent", "fr", "FRANÇAIS", "fr-refund", category="case"),
+    query("fr-accent-fold", "fr", "francais", "fr-refund", category="accent-fold"),
+    query("fr-refund-plural", "fr", "remboursements", "fr-refund"),
+    query("fr-refund-singular", "fr", "remboursement", "fr-refund", category="inflection"),
+    query("fr-password", "fr", "mot de passe", "fr-password"),
+    query("fr-invoice", "fr", "facture", "fr-invoice"),
+    query("fr-delivery", "fr", "livraison", "fr-delivery"),
+    query("fr-delivery-prefix", "fr", "livrai", "fr-delivery", category="substring"),
+    query("fr-settings-accent", "fr", "paramètres", "fr-password"),
+    query("fr-settings-fold", "fr", "parametres", "fr-password", category="accent-fold"),
+    query("fr-or", "fr", "mot-absent remboursements", "fr-refund", category="or"),
+    query("fr-no-result", "fr", "resiliation", category="no-result"),
+    query("pt-refund", "pt", "reembolso", "pt-refund"),
+    query("pt-refund-plural", "pt", "reembolsos", "pt-refund", category="inflection"),
+    query("pt-password", "pt", "senha", "pt-password"),
+    query("pt-settings-accent", "pt", "configurações", "pt-password"),
+    query("pt-settings-fold", "pt", "configuracoes", "pt-password", category="accent-fold"),
+    query("pt-invoice", "pt", "fatura", "pt-invoice"),
+    query("pt-invoicing", "pt", "faturamento", "pt-invoice"),
+    query("pt-delivery", "pt", "entrega", "pt-delivery"),
+    query("pt-delivery-prefix", "pt", "entre", "pt-delivery", category="substring"),
+    query("pt-or", "pt", "ausente reembolso", "pt-refund", category="or"),
+    query("pt-no-result", "pt", "cancelamento", category="no-result"),
+    query("es-refund", "es", "reembolso", "es-refund"),
+    query("es-refund-plural", "es", "reembolsos", "es-refund", category="inflection"),
+    query("es-password", "es", "contraseña", "es-password"),
+    query("es-password-fold", "es", "contrasena", "es-password", category="accent-fold"),
+    query("es-settings-accent", "es", "configuración", "es-password"),
+    query("es-settings-fold", "es", "configuracion", "es-password", category="accent-fold"),
+    query("es-invoice", "es", "factura", "es-invoice"),
+    query("es-invoicing", "es", "facturación", "es-invoice"),
+    query("es-delivery", "es", "entrega", "es-delivery"),
+    query("es-delivery-prefix", "es", "entreg", "es-delivery", category="substring"),
+    query("es-or", "es", "ausente reembolso", "es-refund", category="or"),
+    query("es-no-result", "es", "cancelacion", category="no-result"),
+    query("ru-refund-case", "ru", "возврат", "ru-refund", category="case"),
+    query("ru-refund-inflection", "ru", "возврата", "ru-refund", category="inflection"),
+    query("ru-password", "ru", "пароль", "ru-password"),
+    query("ru-password-inflection", "ru", "пароля", "ru-password", category="inflection"),
+    query("ru-settings", "ru", "настройки", "ru-password"),
+    query("ru-settings-inflection", "ru", "настройках", "ru-password", category="inflection"),
+    query("ru-invoice", "ru", "счет", "ru-invoice"),
+    query("ru-invoice-inflection", "ru", "счета", "ru-invoice", category="inflection"),
+    query("ru-delivery", "ru", "доставка", "ru-delivery"),
+    query("ru-delivery-prefix", "ru", "достав", "ru-delivery", category="substring"),
+    query("ru-or", "ru", "отсутствует возврат", "ru-refund", category="or"),
+    query("ru-no-result", "ru", "отмена", category="no-result"),
+    query("zh-keyword", "zh", "关键词", "zh-refund"),
+    query("zh-refund", "zh", "退款", "zh-refund"),
+    query("zh-login-password", "zh", "登录密码", "zh-password"),
+    query("zh-password", "zh", "密码", "zh-password"),
+    query("zh-invoice", "zh", "发票", "zh-invoice"),
+    query("zh-expense-center", "zh", "费用中心", "zh-invoice"),
+    query("zh-delivery", "zh", "配送", "zh-delivery"),
+    query("zh-express", "zh", "快递", "zh-delivery"),
+    query("zh-substring", "zh", "用中", "zh-invoice", category="substring"),
+    query("zh-or", "zh", "不存在词 退款", "zh-refund", category="or"),
+    query("zh-no-result", "zh", "取消订阅", category="no-result"),
+    query("width-nfkc", "multi", "ABC123", "width-abc", category="nfkc"),
+    query("syntax-special", "multi", "(PostgreSQL+Groonga)", "syntax-pgroonga", category="syntax"),
+]
+
+NOISE_TEXT = {
+    "th": "บันทึกประชุม โครงการ งบประมาณ รายงาน ประจำเดือน ทีมงาน หมายเลข",
+    "fr": "reunion projet budget equipe rapport mensuel archive reference document",
+    "pt": "reuniao projeto orcamento equipe relatorio mensal arquivo referencia documento",
+    "es": "reunion proyecto presupuesto equipo informe mensual archivo referencia documento",
+    "ru": "совещание проект бюджет команда отчет архив справочник документ",
+    "zh": "会议 项目 预算 团队 月报 档案 参考 文档 编号",
+}
+
+
+def corpus_with_noise(noise_rows):
+    rows = list(CORPUS)
+    langs = list(NOISE_TEXT)
+    for i in range(noise_rows):
+        lang = langs[i % len(langs)]
+        rows.append({
+            "chunk_id": f"noise-{i}",
+            "lang": lang,
+            "content": f"{NOISE_TEXT[lang]} 批次 {i} 序号 {i * 37}",
+        })
+    return rows

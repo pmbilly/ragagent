@@ -2,7 +2,9 @@
 
 services:
   postgres:
-    image: paradedb/paradedb:v0.22.2-pg17
+    image: ragagent/postgres:17-pgvector-pgroonga
+    build:
+      context: ./deploy/db
     container_name: RagAgent-postgres-dev
     environment:
       POSTGRES_USER: postgres

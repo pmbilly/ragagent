@@ -304,6 +304,8 @@ export default {
   error: {
     tokenNotFound: 'Токен входа не найден, войдите снова',
     invalidImageLink: 'Недействительная ссылка на изображение',
+    tokenRefreshFailed: 'Не удалось обновить токен',
+    pleaseRelogin: 'Пожалуйста, войдите снова',
     streamFailed: 'Ошибка потокового соединения'
   },
   agent: {

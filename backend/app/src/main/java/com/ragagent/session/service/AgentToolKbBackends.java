@@ -23,6 +23,7 @@ import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.support.ImageInfoEnricher;
+import com.ragagent.session.qa.EffectiveRetrievalConfig;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -60,11 +61,9 @@ final class AgentToolKbBackends {
         this.jdbc = jdbc;
     }
 
-    /** 检索工具的阈值配置（Conversation 检索段）。 */
+    /** 旧装配入口的应用级配置；请求级 Agent 链路由有效配置 overload 传入。 */
     public KnowledgeSearchTool.SearchConfig searchConfig() {
-        return new KnowledgeSearchTool.SearchConfig(
-                conversation.getEmbeddingTopK(), conversation.getVectorThreshold(),
-                conversation.getKeywordThreshold(), conversation.getRerankThreshold());
+        return EffectiveRetrievalConfig.resolve(conversation, null, 0, null).toSearchConfig();
     }
     public KnowledgeSearchTool.KnowledgeSearchBackend knowledgeSearchBackend() {
         return new KnowledgeSearchTool.KnowledgeSearchBackend() {

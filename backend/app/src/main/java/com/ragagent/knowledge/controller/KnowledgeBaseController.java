@@ -215,7 +215,7 @@ public class KnowledgeBaseController {
         TenantAPIKeyScope.authorizeKnowledgeBases(searchKbIds);
         kbService.validatedSearchKbIds(kb.getId(), req.knowledgeBaseIds());
 
-        // 检索执行：pgvector + ParadeDB BM25 + RRF + FAQ 后处理 + 富化装配
+        // 检索执行：pgvector + PGroonga + RRF + FAQ 后处理 + 富化装配
         SearchParams params = new SearchParams();
         params.setQueryText(req.queryText() == null ? "" : req.queryText());
         if (req.queryEmbedding() != null && req.queryEmbedding().length > 0) {

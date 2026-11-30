@@ -56,6 +56,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
     private ModelCatalogPort modelCatalog;
     private KnowledgeCatalogPort knowledgeCatalog;
     private AgentResolver agentResolver;
+    private TenantConfigLookup tenantService;
     private EventManager eventManager;
     private RecorderPlugin recorder;
 
@@ -114,6 +115,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         modelCatalog = mock(ModelCatalogPort.class);
         knowledgeCatalog = mock(KnowledgeCatalogPort.class);
         agentResolver = mock(AgentResolver.class);
+        tenantService = mock(TenantConfigLookup.class);
         ModelParameters params = new ModelParameters();
         params.setSupportsVision(false);
         ModelRowView chatModel =
@@ -131,7 +133,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         recorder = new RecorderPlugin();
         eventManager.register(recorder);
         return new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, knowledgeCatalog,
-                mock(ModelFactoryPort.class), mock(TenantConfigLookup.class),
+                mock(ModelFactoryPort.class), tenantService,
                 mock(WebSearchProviderPort.class), agentResolver);
     }
 
@@ -213,6 +215,35 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         assertThat(recorder.lastState.getSearchTargets()).hasSize(1);
         assertThat(recorder.lastState.getSearchTargets().get(0).knowledgeBaseId()).isEqualTo("kb-1");
         assertThat(recorder.lastState.getSearchTargets().get(0).type()).isEqualTo("knowledge_base");
+    }
+
+    @Test
+    @DisplayName("普通 QA：应用/租户/Agent 有效检索配置进入冻结的 ChatManage，显式零值不被覆盖")
+    void ragPipelineUsesEffectiveAgentAndTenantRetrievalConfig() {
+        SessionKnowledgeQaService service = newService();
+        when(tenantService.retrievalConfig(10001L)).thenReturn(Map.of(
+                "embeddingTopK", 12, "vectorThreshold", 0.7, "keywordThreshold", 0.6,
+                "rerankTopK", 9, "rerankThreshold", 0.4, "rerankModelId", "tenant-rerank"));
+        QaRequestAssembler.QaRequest req = qaRequest(session(10001L));
+        req.knowledgeBaseIds.add("kb-1");
+        req.agentConfig = config("{\"modelId\":\"chat-model\",\"embeddingTopK\":10,"
+                + "\"vectorThreshold\":0,\"keywordThreshold\":0,\"rerankTopK\":3,"
+                + "\"rerankThreshold\":0,\"rerankModelId\":\"\","
+                + "\"faqPriorityEnabled\":true,\"faqDirectAnswerThreshold\":0.85,"
+                + "\"faqScoreBoost\":1.2}");
+
+        service.knowledgeQA(req, new NullEventBus());
+
+        ChatManage cm = recorder.lastState;
+        assertThat(cm.getEmbeddingTopK()).isEqualTo(10);
+        assertThat(cm.getVectorThreshold()).isZero();
+        assertThat(cm.getKeywordThreshold()).isZero();
+        assertThat(cm.getRerankTopK()).isEqualTo(3);
+        assertThat(cm.getRerankThreshold()).isZero();
+        assertThat(cm.getRerankModelId()).isEqualTo("tenant-rerank");
+        assertThat(cm.isFaqPriorityEnabled()).isTrue();
+        assertThat(cm.getFaqDirectAnswerThreshold()).isEqualTo(0.85);
+        assertThat(cm.getFaqScoreBoost()).isEqualTo(1.2);
     }
 
     @Test

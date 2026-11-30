@@ -2,6 +2,7 @@ package com.ragagent.session.service;
 
 import com.ragagent.agentengine.api.AgentRunSpec;
 import com.ragagent.knowledge.api.SearchTarget.SearchTargets;
+import com.ragagent.session.qa.EffectiveRetrievalConfig;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,6 +46,7 @@ public class QaAgentConfig implements AgentRunSpec {
     private List<String> knowledgeBases = new ArrayList<>();
     private List<String> knowledgeIds = new ArrayList<>();
     private SearchTargets searchTargets;
+    private EffectiveRetrievalConfig retrievalConfig;
     private boolean useCustomSystemPrompt;
     private String systemPrompt = "";
     private boolean skillsEnabled;
@@ -74,6 +76,8 @@ public class QaAgentConfig implements AgentRunSpec {
     public void setKnowledgeIds(List<String> v) { knowledgeIds = v == null ? new ArrayList<>() : v; }
     public SearchTargets getSearchTargets() { return searchTargets; }
     public void setSearchTargets(SearchTargets v) { searchTargets = v; }
+    public EffectiveRetrievalConfig getRetrievalConfig() { return retrievalConfig; }
+    public void setRetrievalConfig(EffectiveRetrievalConfig v) { retrievalConfig = v; }
     public boolean useCustomSystemPrompt() { return useCustomSystemPrompt; }
     public void setUseCustomSystemPrompt(boolean v) { useCustomSystemPrompt = v; }
     public String getSystemPrompt() { return systemPrompt; }

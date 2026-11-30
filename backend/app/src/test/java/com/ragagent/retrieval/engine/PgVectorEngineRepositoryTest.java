@@ -20,8 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * IndexInfo + additionalParams → IndexRow 的映射（embedding 按 SourceID、
  * chunk_enabled 按 ChunkID 覆写）、删除三件委托、move 改写 knowledge_base_id 并清
  * tag_id、CopyIndices 的三态 SourceID 改写 + is_enabled 缺省、未知检索类型报
- * {@code invalid retriever type}。检索的 SQL 语义在既有 pgvector/ParadeDB 件里
- * （H2 不支持 halfvec/||| 运算符），由真 PG A/B 覆盖。
+ * {@code invalid retriever type}。检索的 SQL 语义在既有 PgVectorRetrieveRepository 锁定
+ * （H2 不支持 halfvec/PGroonga 运算符），由真实 PG 多语种用例覆盖。
  */
 @SpringBootTest
 @AutoConfigureMockMvc

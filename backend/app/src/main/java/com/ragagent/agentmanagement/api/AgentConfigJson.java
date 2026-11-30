@@ -52,18 +52,8 @@ public final class AgentConfigJson {
         if (cfg.path("historyTurns").asInt(0) == 0) {
             cfg.put("historyTurns", 5);
         }
-        if (cfg.path("embeddingTopK").asInt(0) == 0) {
-            cfg.put("embeddingTopK", 10);
-        }
-        if (cfg.path("keywordThreshold").asDouble(0) == 0) {
-            cfg.put("keywordThreshold", 0.3);
-        }
-        if (cfg.path("vectorThreshold").asDouble(0) == 0) {
-            cfg.put("vectorThreshold", 0.5);
-        }
-        if (cfg.path("rerankTopK").asInt(0) == 0) {
-            cfg.put("rerankTopK", 5);
-        }
+        // 检索参数不在配置树上补默认：运行时按 application → 租户 → Agent 显式字段解析。
+        // 尤其不能把显式 0 阈值改写成默认值，否则“关闭阈值过滤”无法表达。
         if (cfg.path("fallbackStrategy").asText("").isEmpty()) {
             cfg.put("fallbackStrategy", "model");
         }

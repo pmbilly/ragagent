@@ -28,7 +28,6 @@ import com.ragagent.session.runtime.SessionTrace;
 import com.ragagent.session.support.SessionOwnerIds;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -103,41 +102,10 @@ public class MessageSuggestionService {
         if (!"assistant".equals(message.getRole()) || !message.isCompleted()) {
             throw BizException.of(SessionCode.SUGGESTION_COMPLETED_ASSISTANT_REQUIRED, 400);
         }
-
-        var spanEc = message.getExecutionContext();
-        // 派生请求先按 ExecutionContext 里存的 traceparent 续接**原对话**的 trace，再开
-        // follow_up.suggestions span——否则下游 generation 会自动开一个孤儿根
-        SessionTrace.attachTraceparent(
-                spanEc == null ? null : spanEc.getLangfuseTraceparent());
-        Map<String, Object> spanConfig = followUps(
-                spanEc == null ? null : spanEc.getQuestionSuggestions());
-        Map<String, Object> spanInput = new LinkedHashMap<>();
-        spanInput.put("sessionId", sessionId);
-        spanInput.put("assistantMessageId", assistantMessageId);
-        spanInput.put("mode", strVal(spanConfig, "mode"));
-        Map<String, Object> spanMeta = new LinkedHashMap<>();
-        spanMeta.put("count", spanConfig == null ? null : spanConfig.get("count"));
-        spanMeta.put("modelId", strVal(spanConfig, "modelId"));
-        SessionTrace.SpanHandle followUpSpan =
-                SessionTrace.start(
-                                "follow_up.suggestions", spanInput, spanMeta);
-        MessageSuggestionSet result;
-        try {
-            result = ensureFollowUpsInner(message, sessionId, assistantMessageId, regenerate);
-        } catch (RuntimeException e) {
-            followUpSpan.finish(null, null, e.toString());
-            throw e;
-        }
-        // span 收尾：output = {question_count}；失败态带 error_code
-        followUpSpan.finish(Map.of("question_count",
-                        result.getQuestions() == null ? 0 : result.getQuestions().size()),
-                null,
-                MessageSuggestionSet.STATUS_FAILED.equals(result.getStatus())
-                        ? result.getErrorCode() : null);
-        return result;
+        return ensureFollowUpsInner(message, sessionId, assistantMessageId, regenerate);
     }
 
-    /** 建议生成主体（装配/生成/落库）。 */
+    /** 建议生成主体（装配/原子抢占/生成/落库）。 */
     private MessageSuggestionSet ensureFollowUpsInner(Message message, String sessionId,
             String assistantMessageId, boolean regenerate) {
         long tenantId = requireTenantId();
@@ -148,15 +116,104 @@ public class MessageSuggestionService {
                 ? "no-agent-config" : ec.getAgentConfigHash();
         Map<String, Object> config = ec == null ? null : ec.getQuestionSuggestions();
         Map<String, Object> followUps = followUps(config);
-        boolean enabled = followUps != null
-                && Boolean.TRUE.equals(followUps.get("enabled"));
-        boolean allowRegenerate = followUps != null
-                && Boolean.TRUE.equals(followUps.get("allowRegenerate"));
+        boolean enabled = boolVal(followUps, "enabled");
+        boolean allowRegenerate = boolVal(followUps, "allowRegenerate");
+        verifyRegenerate(regenerate, config != null, enabled, allowRegenerate);
+        MessageSuggestionSet candidate = newCandidate(message, sessionId, assistantMessageId,
+                tenantId, configHash, locale, config != null && allowRegenerate);
 
-        if (regenerate && (config == null || !enabled || !allowRegenerate)) {
+        var acquire = suggestionRepository.acquireGeneration(candidate, regenerate);
+        MessageSuggestionSet set = acquire.set();
+        if (!acquire.acquired()) {
+            return set;
+        }
+        SessionTrace.SpanHandle followUpSpan = MessageSuggestionTracer.start(ec, sessionId, assistantMessageId, followUps);
+        String traceError = null;
+        try {
+            if (!enabled) {
+                return suppress(set, "disabled");
+            }
+            boolean suppressOnFallback = boolVal(followUps, "suppressOnFallback");
+            if (message.isFallback() && suppressOnFallback) {
+                return suppress(set, "fallback_answer");
+            }
+            String answer = MessageSuggestionPipeline.stripThink(message.getContent()).trim();
+            if (answer.isEmpty()) {
+                return suppress(set, "empty_answer");
+            }
+            boolean suppressWhenAnswerAsksQuestion =
+                    boolVal(followUps, "suppressWhenAnswerAsksQuestion");
+            if (suppressWhenAnswerAsksQuestion
+                    && MessageSuggestionPipeline.answerEndsWithQuestion(answer)) {
+                return suppress(set, "answer_asks_question");
+            }
+
+            long startedAt = System.currentTimeMillis();
+            String modelId = strVal(followUps, "modelId");
+            if (modelId == null || modelId.isEmpty()) {
+                modelId = message.getModelId() == null ? "" : message.getModelId();
+            }
+            set.setModelId(modelId);
+
+            List<SuggestionItem> questions;
+            try {
+                questions = generate(message, answer, followUps);
+            } catch (RuntimeException generateErr) {
+                set.setStatus(MessageSuggestionSet.STATUS_FAILED);
+                set.setErrorCode(MessageSuggestionPipeline.suggestionErrorCode(generateErr));
+                set.setLatencyMs(System.currentTimeMillis() - startedAt);
+                set.setLeaseUntil(null);
+                set.setGeneratedAt(OffsetDateTime.now());
+                suggestionRepository.save(set);
+                log.error("Suggestion generation failed (session {}, message {}, set {})",
+                        sessionId, assistantMessageId, set.getId(), generateErr);
+                return set;
+            }
+            long latency = System.currentTimeMillis() - startedAt;
+
+            if (questions.isEmpty()) {
+                return suppress(set, "no_candidates");
+            }
+            set.setQuestions(questions);
+            set.setStatus(MessageSuggestionSet.STATUS_READY);
+            set.setErrorCode("");
+            set.setLatencyMs(latency);
+            set.setPromptTokens(lastPromptTokens);
+            set.setCompletionTokens(lastCompletionTokens);
+            set.setLeaseUntil(null);
+            set.setGeneratedAt(OffsetDateTime.now());
+            suggestionRepository.save(set);
+            if (regenerate) {
+                createEvent(set, "", "regenerate");
+            }
+            return set;
+        } catch (RuntimeException e) {
+            traceError = e.toString();
+            throw e;
+        } finally {
+            finishFollowUpTrace(followUpSpan, set, traceError);
+        }
+    }
+
+    private static void finishFollowUpTrace(SessionTrace.SpanHandle span,
+            MessageSuggestionSet result, String traceError) {
+        String error = traceError != null ? traceError
+                : MessageSuggestionSet.STATUS_FAILED.equals(result.getStatus())
+                        ? result.getErrorCode() : null;
+        span.finish(Map.of("question_count",
+                result.getQuestions() == null ? 0 : result.getQuestions().size()), null, error);
+    }
+
+    private static void verifyRegenerate(boolean regenerate, boolean hasConfig,
+            boolean enabled, boolean allowRegenerate) {
+        if (regenerate && (!hasConfig || !enabled || !allowRegenerate)) {
             throw BizException.of(SessionCode.SUGGESTION_REGENERATE_NOT_ALLOWED, 400);
         }
+    }
 
+    private static MessageSuggestionSet newCandidate(Message message, String sessionId,
+            String assistantMessageId, long tenantId, String configHash, String locale,
+            boolean allowRegenerate) {
         MessageSuggestionSet candidate = new MessageSuggestionSet();
         candidate.setTenantId(tenantId);
         candidate.setSessionId(sessionId);
@@ -166,69 +223,8 @@ public class MessageSuggestionService {
         candidate.setPlacement(MessageSuggestionSet.PLACEMENT_AFTER_ANSWER);
         candidate.setConfigHash(configHash);
         candidate.setLocale(locale);
-        candidate.setAllowRegenerate(config != null && allowRegenerate);
-
-        var acquire = suggestionRepository.acquireGeneration(candidate, regenerate);
-        MessageSuggestionSet set = acquire.set();
-        if (!acquire.acquired()) {
-            return set;
-        }
-
-        if (config == null || !enabled) {
-            return suppress(set, "disabled");
-        }
-        boolean suppressOnFallback = boolVal(followUps, "suppressOnFallback");
-        if (message.isFallback() && suppressOnFallback) {
-            return suppress(set, "fallback_answer");
-        }
-        String answer = MessageSuggestionPipeline.stripThink(message.getContent()).trim();
-        if (answer.isEmpty()) {
-            return suppress(set, "empty_answer");
-        }
-        boolean suppressWhenAnswerAsksQuestion =
-                boolVal(followUps, "suppressWhenAnswerAsksQuestion");
-        if (suppressWhenAnswerAsksQuestion && MessageSuggestionPipeline.answerEndsWithQuestion(answer)) {
-            return suppress(set, "answer_asks_question");
-        }
-
-        long startedAt = System.currentTimeMillis();
-        String modelId = strVal(followUps, "modelId");
-        if (modelId == null || modelId.isEmpty()) {
-            modelId = message.getModelId() == null ? "" : message.getModelId();
-        }
-        set.setModelId(modelId);
-
-        List<SuggestionItem> questions;
-        try {
-            questions = generate(message, answer, followUps);
-        } catch (RuntimeException generateErr) {
-            set.setStatus(MessageSuggestionSet.STATUS_FAILED);
-            set.setErrorCode(MessageSuggestionPipeline.suggestionErrorCode(generateErr));
-            set.setLatencyMs(System.currentTimeMillis() - startedAt);
-            set.setLeaseUntil(null);
-            set.setGeneratedAt(OffsetDateTime.now());
-            suggestionRepository.save(set);
-            log.error("Suggestion generation failed (session {}, message {}, set {})", sessionId, assistantMessageId, set.getId(), generateErr);
-            return set;
-        }
-        long latency = System.currentTimeMillis() - startedAt;
-
-        if (questions.isEmpty()) {
-            return suppress(set, "no_candidates");
-        }
-        set.setQuestions(questions);
-        set.setStatus(MessageSuggestionSet.STATUS_READY);
-        set.setErrorCode("");
-        set.setLatencyMs(latency);
-        set.setPromptTokens(lastPromptTokens);
-        set.setCompletionTokens(lastCompletionTokens);
-        set.setLeaseUntil(null);
-        set.setGeneratedAt(OffsetDateTime.now());
-        suggestionRepository.save(set);
-        if (regenerate) {
-            createEvent(set, "", "regenerate");
-        }
-        return set;
+        candidate.setAllowRegenerate(allowRegenerate);
+        return candidate;
     }
 
     /** 四条 suppress 分支：不满足前置条件时落 suppressed。 */

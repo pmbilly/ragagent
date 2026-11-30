@@ -2,9 +2,11 @@ package com.ragagent.session.service;
 
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.EventBusInterface;
+import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.llm.api.ModelCatalogPort;
 import com.ragagent.llm.api.ModelCatalogPort.ModelRowView;
 import com.ragagent.session.MessageAttachmentsPrompt;
+import com.ragagent.session.qa.EffectiveRetrievalConfig;
 import com.ragagent.session.rag.ChatManage;
 import com.ragagent.session.rag.PipelineBuilder;
 import com.ragagent.session.rag.PipelineEventType;
@@ -36,15 +38,17 @@ final class QaExecutionPlanAssembler {
     private final AgentResolver agentResolver;
     private final SessionQaResolution resolution;
     private final QaWebSearchParams webSearchParams;
+    private final TenantConfigLookup tenantService;
 
     QaExecutionPlanAssembler(ConversationProperties cfg, ModelCatalogPort modelCatalog,
             AgentResolver agentResolver, SessionQaResolution resolution,
-            QaWebSearchParams webSearchParams) {
+            QaWebSearchParams webSearchParams, TenantConfigLookup tenantService) {
         this.cfg = cfg;
         this.modelCatalog = modelCatalog;
         this.agentResolver = agentResolver;
         this.resolution = resolution;
         this.webSearchParams = webSearchParams;
+        this.tenantService = tenantService;
     }
 
     /** 装配执行计划：解析 → ChatManage（freeze）→ Pipeline 选择 → setup span 收尾。 */
@@ -139,11 +143,14 @@ final class QaExecutionPlanAssembler {
         ChatManage chatManage = ChatManageFactory.create(req, sessionId,
                 inputs.retrievalTenantId(), eventBus);
         ChatManageFactory.applyRetrieval(chatManage, kb, searchTargets, cfg);
+        // 在 AgentConfigJson.ensureDefaults 之前解析，统一应用 → 租户 → Agent 的优先级。
+        EffectiveRetrievalConfig.resolve(cfg, tenantService, inputs.retrievalTenantId(), req.agentConfig)
+                .applyTo(chatManage);
         ChatManageFactory.applyModel(chatManage, inputs.chatModelId(), summaryConfig,
                 inputs.chatModelSupportsVision(), inputs.vlmModelId());
         ChatManageFactory.applyGeneration(chatManage, cfg, fallbackStrategy);
         ChatManageFactory.applyWeb(chatManage, req, inputs.retrievalTenantId(), webSearchParams);
-        // Apply custom agent overrides
+        // 其余 custom agent 覆盖（提示词、生成、历史等）保持原装配点。
         resolution.applyAgentOverridesToChatManage(req, chatManage);
         chatManage.freeze();
         return chatManage;

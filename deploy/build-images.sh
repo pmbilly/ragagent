@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # 构建 ragagent 生产镜像（linux/amd64），供 `docker load` 到服务器使用。
 #
-#   VERSION=01b9820 ./deploy/build-images.sh            # 全量：后端 jar + 前端 dist + 两个镜像
+#   VERSION=01b9820 ./deploy/build-images.sh            # 全量：后端 jar + 前端 dist + 三个镜像
 #   ./deploy/build-images.sh --save                     # 额外导出 deploy/.build/images.tar.gz
-#   ./deploy/build-images.sh --skip-frontend            # 只重建后端（jar 有改动时）
+#   ./deploy/build-images.sh --skip-frontend            # 重建后端与数据库镜像（jar 有改动时）
 #
 # 本机是 arm64、目标是 amd64：Maven 与 Vite 都在本机原生跑，镜像里只做 COPY，
 # 避免在容器内模拟 x86 编译。
@@ -70,6 +70,9 @@ stage_frontend() {
 [ "$skip_backend" -eq 1 ] || stage_backend
 [ "$skip_frontend" -eq 1 ] || stage_frontend
 
+echo "== 镜像：ragagent/postgres:17-pgvector-pgroonga ($PLATFORM) =="
+PLATFORM="$PLATFORM" bash "$ROOT/deploy/db/build.sh"
+
 if [ "$skip_backend" -eq 0 ]; then
   echo "== 镜像：ragagent-server:$VERSION ($PLATFORM) =="
   docker buildx build --platform "$PLATFORM" --load \
@@ -88,6 +91,6 @@ if [ "$save" -eq 1 ]; then
   echo "== 导出 $BUILD/images.tar.gz =="
   docker save $(for t in ragagent-server ragagent-ui; do
       docker image inspect "$t:$VERSION" >/dev/null 2>&1 && echo "$t:$VERSION"
-    done) | gzip -1 > "$BUILD/images.tar.gz"
+    done) ragagent/postgres:17-pgvector-pgroonga | gzip -1 > "$BUILD/images.tar.gz"
   ls -lh "$BUILD/images.tar.gz"
 fi

@@ -67,7 +67,7 @@ public class SessionKnowledgeQaService {
             AgentResolver agentResolver) {
         this.resolution = new SessionQaResolution(modelCatalog, knowledgeCatalog);
         this.planAssembler = new QaExecutionPlanAssembler(cfg, modelCatalog, agentResolver,
-                resolution, new QaWebSearchParams(tenantService, webSearchProviders));
+                resolution, new QaWebSearchParams(tenantService, webSearchProviders), tenantService);
         this.runner = new QaPipelineRunner(eventManager,
                 new SessionQaFallback(knowledgeCatalog, pipelineModelService));
         this.searchExecutor = new QaKnowledgeSearchExecutor(cfg, eventManager, modelCatalog,

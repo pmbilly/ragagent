@@ -321,7 +321,7 @@ H7（platform 判据换血）· H8（适配层逻辑化）· H9（管理面模�
 - **起停服**：`bash scripts/java-server-up.sh` / `bash scripts/java-server-down.sh`（up 自挡端口占用；down 是唯一正确停服方式）。
 - **指标面**：`/actuator/health`、`/actuator/metrics`（只暴露 health/info/metrics）；与业务接口同一认证链，匿名 401，带 JWT 200。QA 轮次计数在 `ragagent.qa.turns` / `ragagent.qa.failures`（按 mode 打 tag），终态在 `ragagent.qa.terminal{mode,outcome=done|failed|cancelled}`，首次问答后出现。
 - **⚠️ 跑完 `mvn verify` 必须重启后端**（jar 被替换而进程仍跑旧代码 ⇒ 表现为"改了没生效"；用 `spring-boot:run` 时则是 `target/classes` 被就地重写）。
-- CI 三 job：guards（`bash scripts/run-guards.sh` 为准）· backend（spotless ratchet + 全量测试 + 灌 `V1__baseline.sql` 进全新 ParadeDB）· frontend（type-check + test + build）。`seed` tag 已推送（spotless ratchet 需要）。
+- CI 三 job：guards（`bash scripts/run-guards.sh` 为准）· backend（spotless ratchet + 全量测试 + 灌 `V1__baseline.sql` 进全新 PGroonga 数据库）· frontend（type-check + test + build）。`seed` tag 已推送（spotless ratchet 需要）。
 - 全量闸门（**推送/批次收尾必跑**；迭代中按 §9 分档）：
   ```bash
   cd ~/ragagent && env -u SYSTEM_AES_KEY \

@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * （tenant 过滤 / soft-delete / hidden-KB / chunk-enabled / scope 注入都在
  * 语料的结果集里可见）。dev PG 不可达时测试显式失败（不允许跳过）。</p>
  *
- * <p><b>CI</b>：{@code .github/workflows/ci.yml} 起同镜像 ParadeDB 并灌 {@code V1__baseline.sql}
+ * <p><b>CI</b>：{@code .github/workflows/ci.yml} 起同镜像 PGroonga 数据库并灌 {@code V1__baseline.sql}
  * ⇒ 本类在 CI 也真跑（顺带充当基线 schema 冒烟）。</p>
  */
 class DatabaseQueryRecordingTest {

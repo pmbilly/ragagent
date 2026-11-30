@@ -134,10 +134,17 @@ public class AgentToolBackends {
     public AgentTool createTool(String toolName,
             SearchTarget.SearchTargets targets, Reranker rerankModel,
             String ownerId, String sessionId) {
+        return createTool(toolName, targets, rerankModel, ownerId, sessionId, searchConfig());
+    }
+
+    /** 请求级有效检索配置入口；旧签名保留给既有工具装配测试与调用方。 */
+    public AgentTool createTool(String toolName,
+            SearchTarget.SearchTargets targets, Reranker rerankModel,
+            String ownerId, String sessionId, KnowledgeSearchTool.SearchConfig retrievalConfig) {
         return switch (toolName) {
             case ToolDefinitions.TOOL_KNOWLEDGE_SEARCH ->
                     new KnowledgeSearchTool(knowledgeSearchBackend(), chunkInfoBackend(),
-                            imageEnricher(), rerankerModel(rerankModel), targets, searchConfig());
+                            imageEnricher(), rerankerModel(rerankModel), targets, retrievalConfig);
             case ToolDefinitions.TOOL_GREP_CHUNKS ->
                     new GrepChunksTool(grepChunkSearch(), targets);
             case ToolDefinitions.TOOL_LIST_KNOWLEDGE_CHUNKS ->

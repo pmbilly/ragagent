@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * （~* 正则、scopeClause OR、created_at DESC LIMIT 500、COUNT(*) 回填）。
  * dev PG 不可达时测试显式失败（不允许跳过）。</p>
  *
- * <p><b>CI</b>：{@code .github/workflows/ci.yml} 起同镜像 ParadeDB 并灌 {@code V1__baseline.sql}
+ * <p><b>CI</b>：{@code .github/workflows/ci.yml} 起同镜像 PGroonga 数据库并灌 {@code V1__baseline.sql}
  * ⇒ 本类在 CI 也真跑（顺带充当基线 schema 冒烟）。</p>
  */
 class GrepChunksRecordingTest {

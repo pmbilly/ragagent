@@ -473,7 +473,8 @@ public class SessionService {
      * Chat（temperature 0.3 / thinking=false）→ sanitizeGeneratedTitle（剥 think 前缀
      * + 100 码点截断）→ 落库。
      */
-    public String generateTitle(Session session, List<Message> messages, String modelId) {
+    public String generateTitle(Session session, List<Message> messages, String modelId,
+            String traceMessageId) {
         if (session == null) {
             throw BizException.of(SessionCode.SESSION_EMPTY, 500);
         }
@@ -513,7 +514,7 @@ public class SessionService {
                 }
             }
             if (modelId == null || modelId.isEmpty()) {
-throw BizException.of(SessionCode.TITLE_MODEL_MISSING, 500);
+                throw BizException.of(SessionCode.TITLE_MODEL_MISSING, 500);
             }
         }
 
@@ -535,6 +536,10 @@ throw BizException.of(SessionCode.TITLE_MODEL_MISSING, 500);
         ChatOptions options = new ChatOptions();
         options.setTemperature(0.3); // 固定 0.3
         options.setThinking(Boolean.FALSE);
+        options.setCallPurpose("session_title");
+        options.setTraceSessionId(session.getId());
+        options.setTraceMessageId(traceMessageId == null || traceMessageId.isEmpty()
+                ? message.getId() : traceMessageId);
         ChatResponse response;
         try {
             response = chatModel.chat(
@@ -614,7 +619,7 @@ throw BizException.of(SessionCode.TITLE_MODEL_MISSING, 500);
      * emit {@code session_title} 事件（AgentStreamBridge 转发 SSE，前端据此更新标题）。
      */
     public void generateTitleAsync(Session session, String userQuery, String modelId,
-                                   EventBusInterface bus) {
+                                   String assistantMessageId, EventBusInterface bus) {
         final Long tenantId = TenantContext.currentTenantId();
         final String requestId = TenantContext.currentRequestId();
         final String userId = TenantContext.currentUserId();
@@ -633,7 +638,7 @@ throw BizException.of(SessionCode.TITLE_MODEL_MISSING, 500);
                 userMessage.setContent(userQuery);
                 String title;
                 try {
-                    title = generateTitle(session, List.of(userMessage), modelId);
+                    title = generateTitle(session, List.of(userMessage), modelId, assistantMessageId);
                 } catch (RuntimeException e) {
                     log.error("Failed to generate title for session {}", session.getId(), e);
                     return;

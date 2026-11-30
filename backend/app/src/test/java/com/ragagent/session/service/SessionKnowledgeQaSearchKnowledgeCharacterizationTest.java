@@ -214,7 +214,7 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
     }
 
     @Test
-    @DisplayName("RetrievalConfig 无效值回退缺省（0/负值 → GetEffective* 缺省）")
+    @DisplayName("RetrievalConfig 非法 TopK/召回阈值回退，负重排阈值作为显式值保留")
     void invalidRetrievalValuesFallBackToDefaults() {
         setTenant();
         when(tenantService.retrievalConfig(TENANT)).thenReturn(Map.of(
@@ -228,7 +228,7 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
         assertThat(cm.getVectorThreshold()).isEqualTo(0.2);
         assertThat(cm.getKeywordThreshold()).isEqualTo(0.3);
         assertThat(cm.getRerankTopK()).isEqualTo(30);
-        assertThat(cm.getRerankThreshold()).isEqualTo(0.3);
+        assertThat(cm.getRerankThreshold()).isEqualTo(-5.0);
     }
 
     @Test

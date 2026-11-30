@@ -5,10 +5,11 @@ import com.ragagent.agentengine.api.AgentEngineFactory;
 import com.ragagent.agentengine.api.AgentEngineHandle;
 import com.ragagent.agentengine.api.AgentExecutionException;
 import com.ragagent.agentengine.api.ErrorData;
-import com.ragagent.agentmanagement.api.AgentConfigJson;
+import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
+import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
 import com.ragagent.llm.api.ChatMessage;
@@ -82,14 +83,16 @@ public class SessionAgentQaService {
             ModelRuntime modelRuntime,
             AgentEngineFactory engineFactory,
             VlmDescriberWiring vlmDescriberWiring,
-            AgentResolver agentResolver) {
+            AgentResolver agentResolver,
+            ConversationProperties conversation,
+            TenantConfigLookup tenantService) {
         this.agentResolver = agentResolver;
         this.modelRuntime = modelRuntime;
         this.modelCatalog = modelCatalog;
         this.memoryService = memoryService;
         this.knowledgeQa = knowledgeQa;
         this.historyAssembler = new AgentHistoryAssembler(messageService);
-        this.configAssembler = new AgentConfigAssembler(knowledgeQa);
+        this.configAssembler = new AgentConfigAssembler(knowledgeQa, conversation, tenantService);
         this.engineAssembler =
                 new AgentEngineAssembler(
                         memoryService,
@@ -122,8 +125,7 @@ public class SessionAgentQaService {
         log.info("Start agent-based question answering, session ID: {}, agent tenant ID: {}, query: {}",
                 sessionId, agentTenantId, req.query);
 
-        // 补默认值（config 树在 parseQARequest 已跑一遍，这里再钉一次）
-        AgentConfigJson.ensureDefaults(req.agentConfig);
+        // 有效检索配置先在 Assembler 中从原始显式字段解析，再补其余 Agent 默认值。
         QaAgentConfig agentConfig = configAssembler.buildAgentConfig(req, agentTenantId);
 
         AgentModels models = applyModelConfig(req, agentConfig);
@@ -182,7 +184,7 @@ public class SessionAgentQaService {
 
         Reranker rerankModel = null;
         if (AgentConfigAssembler.agentRequiresRerankModel(req.agentConfig)) {
-            String rerankModelId = req.agentConfig.path("rerankModelId").asText("");
+            String rerankModelId = agentConfig.getRetrievalConfig().rerankModelId();
             if (rerankModelId.isEmpty()) {
                 throw new RuntimeException(
                         "rerank model is not configured: please set rerank_model_id on the agent");

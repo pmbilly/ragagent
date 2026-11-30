@@ -114,6 +114,32 @@ class LangfuseModelDecoratorsTest {
     }
 
     @Test
+    @DisplayName("chat：标题等辅助调用携带来源用途、会话与消息标识")
+    void chatCarriesTraceCorrelation() {
+        ChatResponse response = new ChatResponse();
+        response.setContent("短标题");
+        LlmChatClient wrapped = LangfuseChatClient.wrap(new FakeChatClient(response));
+        ChatOptions options = new ChatOptions();
+        options.setCallPurpose("session_title");
+        options.setTraceSessionId("session-1");
+        options.setTraceMessageId("assistant-1");
+
+        wrapped.chat(List.of(ChatMessage.user("问题")), options);
+
+        assertEquals(2, exported.size());
+        SpanView generation = exported.get(0);
+        SpanView root = exported.get(1);
+        assertEquals("{\"call_purpose\":\"session_title\",\"has_tools\":false,"
+                        + "\"messageId\":\"assistant-1\",\"model_id\":\"m-1\","
+                        + "\"prompt_prefix_fingerprint\":\"\",\"sessionId\":\"session-1\","
+                        + "\"streaming\":false}",
+                generation.attributes().get(LangfuseAttributes.ATTR_OBS_METADATA));
+        assertEquals("session-1", root.attributes().get(LangfuseAttributes.ATTR_SESSION_ID));
+        assertEquals(generation.attributes().get(LangfuseAttributes.ATTR_OBS_METADATA),
+                root.attributes().get(LangfuseAttributes.ATTR_TRACE_METADATA));
+    }
+
+    @Test
     @DisplayName("chat：thinking 只在非 null 时进 model parameters（null = 键省略，可反推漏传）")
     void modelParamsCarryThinking() {
         ChatResponse response = new ChatResponse();

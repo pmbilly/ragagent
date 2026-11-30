@@ -121,6 +121,7 @@ export function useEmbedChatSession(options: {
       options.token,
       options.sessionId.value,
       options.sessionSig.value,
+      options.visitorId.value,
       { type: 'message_received', content },
     )
   }
@@ -338,6 +339,7 @@ export function useEmbedChatSession(options: {
       options.token,
       options.sessionId.value,
       options.sessionSig.value,
+      options.visitorId.value,
       { type: 'message_sent', query: value },
     )
     userHasScrolledUp.value = false

@@ -45,6 +45,6 @@ public class SessionReadService {
 
     public String generateTitleForOwnedSession(String sessionId, List<Message> messages) {
         return sessionService.generateTitle(
-                sessionService.getOwnedSession(sessionId), messages, "");
+                sessionService.getOwnedSession(sessionId), messages, "", "");
     }
 }

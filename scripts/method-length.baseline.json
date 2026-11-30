@@ -60,7 +60,7 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/agenttools/knowledge/KnowledgeSearchTool.java#execute": {
-      "lines": 127,
+      "lines": 107,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/agenttools/knowledge/ListKnowledgeChunksTool.java#executeByKnowledgePage": {
@@ -553,10 +553,6 @@
     },
     "backend/app/src/main/java/com/ragagent/session/service/AgentToolWikiBackends.java#wikiPages": {
       "lines": 113,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/app/src/main/java/com/ragagent/session/service/QaChatManageOverrides.java#applyAgentOverridesToChatManage": {
-      "lines": 96,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/session/service/QaSearchTargets.java#buildSearchTargets": {

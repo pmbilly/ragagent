@@ -304,6 +304,8 @@ export default {
   error: {
     tokenNotFound: '未找到登录令牌，请重新登录',
     invalidImageLink: '无效的图片链接',
+    tokenRefreshFailed: 'Token刷新失败',
+    pleaseRelogin: '请重新登录',
     streamFailed: '流式连接失败'
   },
   agent: {
