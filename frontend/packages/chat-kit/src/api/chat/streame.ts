@@ -200,6 +200,18 @@ export function useStream(options: { onClosed?: (reason: StreamCloseReason) => v
             : null,
         signal: streamAbort.signal,
         openWhenHidden: true,
+        // 库在正常收尾后也会 abort 它内部的请求控制器；浏览器调试脚本（inspector.js）
+        // 读响应体副本时会因此抛 AbortError。真实请求改由外层 signal 驱动：正常结束
+        // 不 abort，主动停止 / 卸载仍随 streamAbort 一起中断。
+        fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+          const requestAbort = new AbortController()
+          if (streamAbort.signal.aborted) {
+            requestAbort.abort()
+          } else {
+            streamAbort.signal.addEventListener('abort', () => requestAbort.abort(), { once: true })
+          }
+          return fetch(input, { ...init, signal: requestAbort.signal })
+        },
 
         onopen: async (res) => {
           // 401 is recoverable (refresh + replay); everything else is not.

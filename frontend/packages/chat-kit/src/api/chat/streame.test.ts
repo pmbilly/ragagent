@@ -136,6 +136,35 @@ test('正常关流只复位状态，不再 abort 已结束的请求', async () =
   } finally { stream.stopStream() }
 })
 
+test('正常关流不 abort 真实请求：库内部 dispose 的 abort 不外溢', async () => {
+  let stream!: ReturnType<typeof useStream>
+  await renderToString(createSSRApp({ setup() { stream = useStream(); return () => null } }))
+  const originalFetch = globalThis.fetch
+  let requestSignal: AbortSignal | undefined
+  Object.defineProperty(globalThis, 'fetch', { configurable: true, value: (_url: any, init: any) => {
+    requestSignal = init?.signal
+    return new Promise<Response>(() => {}) // 挂起，模拟打开中的 SSE
+  } })
+  try {
+    await stream.startStream({ sessionId: 's5', query: 'q', method: 'POST', url: '/api/v1/chat' })
+    const request = transport.requests.at(-1)!
+
+    // 模拟库在正常收尾后 abort 自己的 curRequestController
+    const libraryAbort = new AbortController()
+    void request.options.fetch('/sse', { signal: libraryAbort.signal })
+    assert.ok(requestSignal, '真实请求应带上自己的 signal')
+    libraryAbort.abort()
+    assert.equal(requestSignal!.aborted, false,
+      '库内部控制器的 abort 不应中断真实请求（否则响应体副本读取会抛 AbortError）')
+
+    stream.stopStream()
+    assert.equal(requestSignal!.aborted, true, '主动停止仍要中断真实请求')
+  } finally {
+    Object.defineProperty(globalThis, 'fetch', { configurable: true, value: originalFetch })
+    stream.stopStream()
+  }
+})
+
 test('长时间没有帧：超时收束并给出可读原因', async () => {
   let stream!: ReturnType<typeof useStream>
   await renderToString(createSSRApp({ setup() { stream = useStream(); return () => null } }))
