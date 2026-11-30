@@ -539,7 +539,7 @@ public final class Registry {
             return "";
         }
         // 只在用于找链接的草稿副本里解 JSON 字符串转义；外部正文与持久 ToolResult 不动
-        String scanned = SourceRegistry.replaceAllFunc(MCP_JSON_STRING, output, token -> {
+        String scanned = SourceProtocol.replaceAllFunc(MCP_JSON_STRING, output, token -> {
             JsonNode value = ModelJsonValues.parse(token);
             if (value != null && value.isTextual()) {
                 return "\"" + value.asText() + "\"";
@@ -562,14 +562,14 @@ public final class Registry {
             if (!isFetchableWebURL(rawURL)) {
                 continue;
             }
-            String key = SourceRegistry.canonicalWebURL(rawURL);
+            String key = SourceProtocol.canonicalWebURL(rawURL);
             if (seen.contains(key)) {
                 continue;
             }
             seen.add(key);
             String handle = sources.registerWeb(rawURL, "");
             rows.append("<source id=\"").append(handle).append("\" url=\"")
-                    .append(SourceRegistry.escapeAttr(rawURL)).append("\"/>\n");
+                    .append(SourceProtocol.escapeAttr(rawURL)).append("\"/>\n");
             if (seen.size() >= MAX_MCP_SOURCE_CANDIDATES) {
                 break;
             }

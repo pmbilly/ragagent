@@ -39,7 +39,7 @@ final class CitationStreamExpander {
                     break;
                 }
                 String tag = data.substring(0, end + 1);
-                if (SourceRegistry.refTagMatches(tag)) {
+                if (SourceProtocol.refTagMatches(tag)) {
                     out.append(registry.expandText(tag));
                 }
                 data = data.substring(end + 1);

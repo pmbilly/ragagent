@@ -40,20 +40,20 @@ final class KnowledgeToolRendering {
                 if (chunkId.isEmpty()) {
                     continue;
                 }
-                String title = SourceRegistry.firstNonEmpty(stringValue(row, "faqQuestion"), stringValue(row, "title"));
+                String title = SourceProtocol.firstNonEmpty(stringValue(row, "faqQuestion"), stringValue(row, "title"));
                 SourceRegistry.ChunkReference ref = new SourceRegistry.ChunkReference();
                 ref.chunkId = chunkId;
                 ref.knowledgeId = knowledgeId;
                 ref.documentTitle = title;
                 ref.chunkType = "faq";
                 String chunkHandle = r.registerChunk(ref);
-                b.append("  <document id=\"").append(SourceRegistry.escapeAttr(docHandle)).append("\" type=\"faq\">\n");
-                b.append("    <chunk id=\"").append(SourceRegistry.escapeAttr(chunkHandle)).append("\" type=\"faq\">\n");
+                b.append("  <document id=\"").append(SourceProtocol.escapeAttr(docHandle)).append("\" type=\"faq\">\n");
+                b.append("    <chunk id=\"").append(SourceProtocol.escapeAttr(chunkHandle)).append("\" type=\"faq\">\n");
                 if (!title.isEmpty()) {
-                    b.append("      <question>").append(SourceRegistry.escapeText(title)).append("</question>\n");
+                    b.append("      <question>").append(SourceProtocol.escapeText(title)).append("</question>\n");
                 }
                 for (String answer : stringSliceValue(row.get("faqAnswers"))) {
-                    b.append("      <answer>").append(SourceRegistry.escapeText(answer)).append("</answer>\n");
+                    b.append("      <answer>").append(SourceProtocol.escapeText(answer)).append("</answer>\n");
                 }
                 b.append("    </chunk>\n  </document>\n");
                 count++;
@@ -63,23 +63,23 @@ final class KnowledgeToolRendering {
             if (docHandle.isEmpty()) {
                 continue;
             }
-            b.append("  <document id=\"").append(SourceRegistry.escapeAttr(docHandle)).append("\"");
+            b.append("  <document id=\"").append(SourceProtocol.escapeAttr(docHandle)).append("\"");
             String title = stringValue(row, "title");
             if (!title.isEmpty()) {
-                b.append(" title=\"").append(SourceRegistry.escapeAttr(title)).append("\"");
+                b.append(" title=\"").append(SourceProtocol.escapeAttr(title)).append("\"");
             }
             String docType = stringValue(row, "type");
             if (!docType.isEmpty()) {
-                b.append(" type=\"").append(SourceRegistry.escapeAttr(docType)).append("\"");
+                b.append(" type=\"").append(SourceProtocol.escapeAttr(docType)).append("\"");
             }
             String fileType = stringValue(row, "fileType");
             if (!fileType.isEmpty()) {
-                b.append(" fileType=\"").append(SourceRegistry.escapeAttr(fileType)).append("\"");
+                b.append(" fileType=\"").append(SourceProtocol.escapeAttr(fileType)).append("\"");
             }
             b.append(" chunkCount=\"").append(intValue(row, "chunkCount")).append("\">\n");
             String description = stringValue(row, "description");
             if (!description.isEmpty()) {
-                b.append("    <description>").append(SourceRegistry.escapeText(description)).append("</description>\n");
+                b.append("    <description>").append(SourceProtocol.escapeText(description)).append("</description>\n");
             }
             b.append("  </document>\n");
             count++;
@@ -118,11 +118,11 @@ final class KnowledgeToolRendering {
         List<ModelChunk> chunks = new ArrayList<>(rows.size());
         for (int idx = 0; idx < rows.size(); idx++) {
             Map<String, JsonNode> row = rows.get(idx);
-            String chunkId = SourceRegistry.firstNonEmpty(
+            String chunkId = SourceProtocol.firstNonEmpty(
                     stringValue(row, "chunkId"), stringValue(row, "faqId"), stringValue(row, "id"));
             String knowledgeId = stringValue(row, "knowledgeId");
-            String kbId = SourceRegistry.firstNonEmpty(stringValue(row, "knowledgeBaseId"), stringValue(row, "knowledgeBase"));
-            String title = SourceRegistry.firstNonEmpty(stringValue(row, "knowledgeTitle"), stringValue(row, "title"));
+            String kbId = SourceProtocol.firstNonEmpty(stringValue(row, "knowledgeBaseId"), stringValue(row, "knowledgeBase"));
+            String title = SourceProtocol.firstNonEmpty(stringValue(row, "knowledgeTitle"), stringValue(row, "title"));
             if (chunkId.isEmpty()) {
                 continue;
             }
@@ -151,9 +151,9 @@ final class KnowledgeToolRendering {
             mc.chunkType = chunkType;
             mc.index = chunkIndex;
             mc.view = viewForRow(row, mode);
-            mc.match = SourceRegistry.firstNonEmpty(stringValue(row, "matchSnippet"), stringValue(row, "matched_content"));
+            mc.match = SourceProtocol.firstNonEmpty(stringValue(row, "matchSnippet"), stringValue(row, "matched_content"));
             mc.content = stringValue(row, "content");
-            mc.question = SourceRegistry.firstNonEmpty(stringValue(row, "faqQuestion"), stringValue(row, "faqStandardQuestion"));
+            mc.question = SourceProtocol.firstNonEmpty(stringValue(row, "faqQuestion"), stringValue(row, "faqStandardQuestion"));
             mc.answers = stringSliceValue(row.get("faqAnswers"));
             List<Map<String, JsonNode>> images = mapsValue(row.get("images"));
             mc.images = images == null ? List.of() : images;
@@ -253,43 +253,43 @@ final class KnowledgeToolRendering {
         groups.sort(Comparator.comparingInt(g -> g.order));
 
         StringBuilder b = new StringBuilder();
-        b.append("<retrieval type=\"knowledge\" mode=\"").append(SourceRegistry.escapeAttr(mode)).append("\">\n");
+        b.append("<retrieval type=\"knowledge\" mode=\"").append(SourceProtocol.escapeAttr(mode)).append("\">\n");
         for (DocGroup group : groups) {
             b.append("  <document");
             if (!group.handle.isEmpty()) {
-                b.append(" id=\"").append(SourceRegistry.escapeAttr(group.handle)).append("\"");
+                b.append(" id=\"").append(SourceProtocol.escapeAttr(group.handle)).append("\"");
             }
             if (!group.kbHandle.isEmpty()) {
-                b.append(" kb=\"").append(SourceRegistry.escapeAttr(group.kbHandle)).append("\"");
+                b.append(" kb=\"").append(SourceProtocol.escapeAttr(group.kbHandle)).append("\"");
             }
             if (!group.title.isEmpty()) {
-                b.append(" title=\"").append(SourceRegistry.escapeAttr(group.title)).append("\"");
+                b.append(" title=\"").append(SourceProtocol.escapeAttr(group.title)).append("\"");
             }
             if (group.totalChunks > 0) {
                 b.append(" totalChunks=\"").append(group.totalChunks).append("\"");
             }
             b.append(">\n");
             if (!group.metadata.isEmpty()) {
-                b.append("    <metadata>").append(SourceRegistry.escapeText(group.metadata)).append("</metadata>\n");
+                b.append("    <metadata>").append(SourceProtocol.escapeText(group.metadata)).append("</metadata>\n");
             }
             for (ModelChunk chunk : group.groupChunks) {
                 b.append("    <chunk id=\"").append(chunk.handle).append("\" index=\"").append(chunk.index)
                         .append("\" view=\"").append(chunk.view).append("\"");
                 if (!chunk.chunkType.isEmpty()) {
-                    b.append(" type=\"").append(SourceRegistry.escapeAttr(chunk.chunkType)).append("\"");
+                    b.append(" type=\"").append(SourceProtocol.escapeAttr(chunk.chunkType)).append("\"");
                 }
                 b.append(">\n");
                 if (!chunk.question.isEmpty()) {
-                    b.append("      <question>").append(SourceRegistry.escapeText(chunk.question)).append("</question>\n");
+                    b.append("      <question>").append(SourceProtocol.escapeText(chunk.question)).append("</question>\n");
                 }
                 if (!chunk.match.isEmpty()) {
-                    b.append("      <match>").append(SourceRegistry.escapeText(chunk.match)).append("</match>\n");
+                    b.append("      <match>").append(SourceProtocol.escapeText(chunk.match)).append("</match>\n");
                 }
                 if (!chunk.content.isEmpty()) {
-                    b.append("      <content>").append(SourceRegistry.escapeText(chunk.content)).append("</content>\n");
+                    b.append("      <content>").append(SourceProtocol.escapeText(chunk.content)).append("</content>\n");
                 }
                 for (String answer : chunk.answers) {
-                    b.append("      <answer>").append(SourceRegistry.escapeText(answer)).append("</answer>\n");
+                    b.append("      <answer>").append(SourceProtocol.escapeText(answer)).append("</answer>\n");
                 }
                 for (Map<String, JsonNode> image : chunk.images) {
                     String imageURL = stringValue(image, "url");

@@ -46,7 +46,7 @@ final class ResourceRegistry {
         if (value == null || value.isEmpty()) {
             return value;
         }
-        return SourceRegistry.replaceAllFunc(STORED_REF, value, ref -> table.register(ref, ref, null, null));
+        return SourceProtocol.replaceAllFunc(STORED_REF, value, ref -> table.register(ref, ref, null, null));
     }
 
     /**

@@ -1,5 +1,7 @@
 package com.ragagent.modelruntime.context;
 
+import static com.ragagent.modelruntime.context.ToolArgumentJson.isHttpUrl;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -53,11 +55,11 @@ final class SourceToolCodec {
         if (raw == null || raw.strip().isEmpty()) {
             return null;
         }
-        JsonNode value = SourceRegistry.parseJson(raw);
+        JsonNode value = SourceProtocol.parseJson(raw);
         if (value == null) {
             return null;
         }
-        Set<String> seen = SourceRegistry.setOf();
+        Set<String> seen = SourceProtocol.setOf();
         collectUnresolvedToolHandles("", value, seen,
                 key -> policy == null || policy.allowed(toolName, key));
         List<String> result = new ArrayList<>(seen);
@@ -71,7 +73,7 @@ final class SourceToolCodec {
                 return;
             }
             String handle = value.asText().strip();
-            if (SourceRegistry.SHORT_SOURCE_HANDLE.matcher(handle).matches() && durableForHandle(handle).isEmpty()) {
+            if (SourceProtocol.SHORT_SOURCE_HANDLE.matcher(handle).matches() && durableForHandle(handle).isEmpty()) {
                 seen.add(handle);
             }
         } else if (value.isArray()) {
@@ -164,7 +166,7 @@ final class SourceToolCodec {
         if (text == null || text.isEmpty()) {
             return text;
         }
-        return HandleStore.replaceAll(SourceRegistry.SHORT_SOURCE_HANDLE_IN_TEXT, text, handle -> {
+        return HandleStore.replaceAll(SourceProtocol.SHORT_SOURCE_HANDLE_IN_TEXT, text, handle -> {
             String real = durableForHandle(handle);
             return real.isEmpty() ? handle : real;
         });
@@ -175,7 +177,7 @@ final class SourceToolCodec {
         if (text == null || text.isEmpty()) {
             return text;
         }
-        return rewriteQuotedText(text, segment -> HandleStore.replaceAll(SourceRegistry.SHORT_SOURCE_HANDLE_IN_TEXT, segment, handle -> {
+        return rewriteQuotedText(text, segment -> HandleStore.replaceAll(SourceProtocol.SHORT_SOURCE_HANDLE_IN_TEXT, segment, handle -> {
             String real = durableForHandle(handle);
             return real.isEmpty() ? handle : real;
         }));
@@ -186,9 +188,9 @@ final class SourceToolCodec {
         if (text == null || text.isEmpty()) {
             return null;
         }
-        Set<String> seen = SourceRegistry.setOf();
+        Set<String> seen = SourceProtocol.setOf();
         rewriteQuotedText(text, segment -> {
-            Matcher m = SourceRegistry.SHORT_SOURCE_HANDLE_IN_TEXT.matcher(segment);
+            Matcher m = SourceProtocol.SHORT_SOURCE_HANDLE_IN_TEXT.matcher(segment);
             while (m.find()) {
                 if (durableForHandle(m.group()).isEmpty()) {
                     seen.add(m.group());
@@ -201,46 +203,16 @@ final class SourceToolCodec {
         return result;
     }
 
-    /** 引号段扫描：单引号/双引号/反引号，'' 双写与 \\ 转义都留在同一段里。 */
+    /** 薄委托：引号段扫描见 {@link ToolArgumentJson#rewriteQuotedText}。 */
     static String rewriteQuotedText(String text, java.util.function.UnaryOperator<String> rewrite) {
-        StringBuilder out = new StringBuilder(text.length());
-        int i = 0;
-        while (i < text.length()) {
-            char quote = text.charAt(i);
-            if (quote != '\'' && quote != '"' && quote != '`') {
-                out.append(text.charAt(i));
-                i++;
-                continue;
-            }
-            int start = i;
-            i++;
-            while (i < text.length()) {
-                if (text.charAt(i) == '\\' && i + 1 < text.length()) {
-                    i += 2;
-                    continue;
-                }
-                if (text.charAt(i) != quote) {
-                    i++;
-                    continue;
-                }
-                // SQL 用双写引号（''）转义引号——继续扫同一段字面量
-                if (i + 1 < text.length() && text.charAt(i + 1) == quote) {
-                    i += 2;
-                    continue;
-                }
-                i++;
-                break;
-            }
-            out.append(rewrite.apply(text.substring(start, i)));
-        }
-        return out.toString();
+        return ToolArgumentJson.rewriteQuotedText(text, rewrite);
     }
 
     void registerToolArguments(String raw, java.util.function.Predicate<String> allowed) {
         if (raw == null || raw.strip().isEmpty()) {
             return;
         }
-        JsonNode value = SourceRegistry.parseJson(raw);
+        JsonNode value = SourceProtocol.parseJson(raw);
         if (value == null) {
             return;
         }
@@ -269,7 +241,7 @@ final class SourceToolCodec {
      */
     void registerSourceIdByKey(String key, String value, boolean evidence) {
         value = value == null ? "" : value.strip();
-        if (value.isEmpty() || SourceRegistry.SHORT_SOURCE_HANDLE.matcher(value).matches()) {
+        if (value.isEmpty() || SourceProtocol.SHORT_SOURCE_HANDLE.matcher(value).matches()) {
             return;
         }
         ToolPolicy.SourceKeySpace space = ToolPolicy.sourceKeySpaceOf(key);
@@ -302,20 +274,13 @@ final class SourceToolCodec {
         return ref;
     }
 
-    private static boolean isHttpUrl(String value) {
-        String v = value.strip();
-        if (v.toLowerCase().startsWith("http://") || v.toLowerCase().startsWith("https://")) {
-            return true;
-        }
-        // scheme 非法（含控制字符等）的值不算 http(s)
-        return false;
-    }
+
 
     String decodeJSONWithPolicy(String raw, boolean encode, java.util.function.Predicate<String> allowed) {
         if (raw == null || raw.strip().isEmpty()) {
             return raw;
         }
-        JsonNode value = SourceRegistry.parseJson(raw);
+        JsonNode value = SourceProtocol.parseJson(raw);
         if (value == null) {
             return raw;
         }
@@ -339,7 +304,7 @@ final class SourceToolCodec {
             if (!ToolPolicy.hasSourceKeySpace(key)) {
                 return value;
             }
-            if (!SourceRegistry.SHORT_SOURCE_HANDLE.matcher(typed.strip()).matches()) {
+            if (!SourceProtocol.SHORT_SOURCE_HANDLE.matcher(typed.strip()).matches()) {
                 return value;
             }
             String real = durableForHandle(typed);
@@ -375,7 +340,7 @@ final class SourceToolCodec {
         if (handle != null) {
             return handle;
         }
-        handle = reg.webs.handleForKey(SourceRegistry.canonicalWebURL(real));
+        handle = reg.webs.handleForKey(SourceProtocol.canonicalWebURL(real));
         // 未命中必须返回空串而不是 null：调用方对返回值直接判空，返回 null 会在
         // MCP 工具参数经此路径时 NPE。
         return handle == null ? "" : handle;

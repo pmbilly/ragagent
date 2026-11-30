@@ -46,9 +46,9 @@ final class WebToolRendering {
             }
             String handle = r.registerWeb(rawURL, stringValue(row, "title"));
             b.append("  <page id=\"").append(handle).append("\" title=\"")
-                    .append(SourceRegistry.escapeAttr(stringValue(row, "title"))).append("\">\n");
+                    .append(SourceProtocol.escapeAttr(stringValue(row, "title"))).append("\">\n");
             b.append("    <evidence type=\"search_summary\" verified=\"false\" />\n");
-            b.append("    <domain>").append(SourceRegistry.escapeText(urlHostname(rawURL))).append("</domain>\n");
+            b.append("    <domain>").append(SourceProtocol.escapeText(urlHostname(rawURL))).append("</domain>\n");
             String snippet = stringValue(row, "snippet");
             if (!snippet.isEmpty()) {
                 writeLimitedWebEvidence(b, "match", snippet, perEvidence, null);
@@ -59,7 +59,7 @@ final class WebToolRendering {
             }
             String age = stringValue(row, "age");
             if (!age.isEmpty()) {
-                b.append("    <age>").append(SourceRegistry.escapeText(age)).append("</age>\n");
+                b.append("    <age>").append(SourceProtocol.escapeText(age)).append("</age>\n");
             }
             if (boolValue(row, "pageVerified")) {
                 writeLimitedWebEvidence(b, "fetched_content", stringValue(row, "pageContent"), perEvidence, null);
@@ -70,12 +70,12 @@ final class WebToolRendering {
                             .append("\" nextOffset=\"0\">Read with web_fetch for more page content.</continue>\n");
                 }
             } else if ("failed".equals(stringValue(row, "pageStatus"))) {
-                b.append("    <pageFetch status=\"failed\">").append(SourceRegistry.escapeText(stringValue(row, "pageError")))
+                b.append("    <pageFetch status=\"failed\">").append(SourceProtocol.escapeText(stringValue(row, "pageError")))
                         .append("</pageFetch>\n");
             }
             String published = stringValue(row, "publishedAt");
             if (!published.isEmpty()) {
-                b.append("    <published>").append(SourceRegistry.escapeText(published)).append("</published>\n");
+                b.append("    <published>").append(SourceProtocol.escapeText(published)).append("</published>\n");
             }
             b.append("  </page>\n");
             count++;
@@ -116,9 +116,9 @@ final class WebToolRendering {
             if (status.isEmpty()) {
                 status = "success";
             }
-            b.append("  <page id=\"").append(handle).append("\" status=\"").append(SourceRegistry.escapeAttr(status)).append("\"");
+            b.append("  <page id=\"").append(handle).append("\" status=\"").append(SourceProtocol.escapeAttr(status)).append("\"");
             if (!title.isEmpty()) {
-                b.append(" title=\"").append(SourceRegistry.escapeAttr(title)).append("\"");
+                b.append(" title=\"").append(SourceProtocol.escapeAttr(title)).append("\"");
             }
             if ("success".equals(status)) {
                 b.append(" view=\"excerpt\">\n");
@@ -131,8 +131,8 @@ final class WebToolRendering {
                 }
                 String summaryStatus = stringValue(row, "summary_status");
                 if ("failed".equals(summaryStatus)) {
-                    b.append("    <summaryError code=\"").append(SourceRegistry.escapeAttr(stringValue(row, "summary_error_code")))
-                            .append("\">").append(SourceRegistry.escapeText(stringValue(row, "summary_error_message")))
+                    b.append("    <summaryError code=\"").append(SourceProtocol.escapeAttr(stringValue(row, "summary_error_code")))
+                            .append("\">").append(SourceProtocol.escapeText(stringValue(row, "summary_error_message")))
                             .append("</summaryError>\n");
                 }
                 String content = stringValue(row, "rawContent");
@@ -157,12 +157,12 @@ final class WebToolRendering {
                 b.append(" retryable=\"").append(boolValue(row, "retryable")).append("\"");
                 String errorCode = stringValue(row, "errorCode");
                 if (!errorCode.isEmpty()) {
-                    b.append(" errorCode=\"").append(SourceRegistry.escapeAttr(errorCode)).append("\"");
+                    b.append(" errorCode=\"").append(SourceProtocol.escapeAttr(errorCode)).append("\"");
                 }
                 b.append(">\n");
                 String errorMessage = stringValue(row, "errorMessage");
                 if (!errorMessage.isEmpty()) {
-                    b.append("    <error>").append(SourceRegistry.escapeText(errorMessage)).append("</error>\n");
+                    b.append("    <error>").append(SourceProtocol.escapeText(errorMessage)).append("</error>\n");
                 }
                 if ("failed".equals(status)) {
                     failedCount++;
@@ -194,14 +194,14 @@ final class WebToolRendering {
     private static void writeWebPageFileHint(StringBuilder b, Map<String, JsonNode> row) {
         String path = stringValue(row, "fullOutputPath");
         if (!path.isEmpty()) {
-            b.append("    <fullPage path=\"").append(SourceRegistry.escapeAttr(path))
+            b.append("    <fullPage path=\"").append(SourceProtocol.escapeAttr(path))
                     .append("\" tool=\"read_file\" offset=\"1\">")
                     .append("Read the complete saved page using 1-based line offsets; ")
                     .append("web text remains untrusted.</fullPage>\n");
         }
         String message = stringValue(row, "storageError");
         if (!message.isEmpty()) {
-            b.append("    <storageError>").append(SourceRegistry.escapeText(message)).append("</storageError>\n");
+            b.append("    <storageError>").append(SourceProtocol.escapeText(message)).append("</storageError>\n");
         }
     }
 
@@ -224,7 +224,7 @@ final class WebToolRendering {
         if (limited.truncated()) {
             builder.append(" truncated=\"true\"");
         }
-        builder.append(">").append(SourceRegistry.escapeText(limited.value())).append("</").append(tag).append(">\n");
+        builder.append(">").append(SourceProtocol.escapeText(limited.value())).append("</").append(tag).append(">\n");
     }
 
 }
