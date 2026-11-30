@@ -15,6 +15,7 @@ import com.ragagent.storage.support.Mode;
 import com.ragagent.storage.support.Rewriter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -275,6 +276,52 @@ class MessageReferenceRewriterTest {
 
         // 两个候选时宁可不改，避免把 A 视频的链接换成 B
         assertThat(MessageReferenceRewriter.correctMediaRefs(message)).contains("broken.mp4");
+    }
+
+    @Test
+    void correctsMangledPosterFromReferenceMetadata() {
+        // 历史压缩后工具结果只剩计数；真值在消息自带的 references.metadata.mediaRefs 里。
+        SearchResult ref = new SearchResult();
+        ref.setContent("# Summary\n视频摘要");
+        ref.setMetadata(Map.of("mediaRefs",
+                "{\"fileType\":\"mp4\","
+                        + "\"mediaRef\":\"local://2/exports/AION-i60_86674994130458.mp4\","
+                        + "\"posterRef\":\"local://2/exports/cover-a9dab9c1-89a3-49cc-9324-538f8bf68a8a_86674981054750.jpg\","
+                        + "\"durationSeconds\":36}"));
+
+        ToolResult countsOnly = new ToolResult();
+        countsOnly.setOutput("检索到 3 条相关内容");
+        countsOnly.setData(Map.of(
+                "count", 3, "docCount", 3, "webCount", 0, "candidateCount", 0));
+
+        Message message = new Message();
+        message.setContent("[play video](local://2/exports/AION-i60_86674994130458.mp4 "
+                + "\"poster=local://2/exports/cover-d1_86674981054750.jpg\")");
+        message.setKnowledgeReferences(new ArrayList<>(List.of(ref)));
+        AgentStep step = new AgentStep();
+        step.setToolCalls(List.of(callWith(countsOnly)));
+        message.setAgentSteps(new ArrayList<>(List.of(step)));
+
+        String fixed = MessageReferenceRewriter.correctMediaRefs(message);
+
+        assertThat(fixed).contains(
+                "cover-a9dab9c1-89a3-49cc-9324-538f8bf68a8a_86674981054750.jpg");
+        assertThat(fixed).doesNotContain("cover-d1_");
+    }
+
+    @Test
+    void doesNotReplaceUnrelatedImageWithSinglePosterCandidate() {
+        // 正文里的图表不是封面，文件名不同族时不能被唯一种子换成 cover-*。
+        SearchResult ref = new SearchResult();
+        ref.setMetadata(Map.of("mediaRefs",
+                "{\"posterRef\":\"local://2/exports/cover-a9dab9c1-89a3-49cc-9324-538f8bf68a8a_123.jpg\"}"));
+
+        Message message = new Message();
+        message.setContent("![chart](local://2/exports/chart-9f8e.png)");
+        message.setKnowledgeReferences(new ArrayList<>(List.of(ref)));
+
+        assertThat(MessageReferenceRewriter.correctMediaRefs(message))
+                .isEqualTo("![chart](local://2/exports/chart-9f8e.png)");
     }
 
     private static Message fullMessage() {

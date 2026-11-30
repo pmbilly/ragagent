@@ -1,14 +1,19 @@
 package com.ragagent.session.support;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.AgentToolCall;
 import com.ragagent.channel.api.MessageImage;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.llm.api.SearchResult;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.storage.support.Rewriter;
+import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * 消息历史响应的存储引用重写。
@@ -154,38 +159,42 @@ public class MessageReferenceRewriter {
             "(?i).*\\.(?:jpg|jpeg|png|webp|gif|bmp)(?:[?#].*)?$");
 
     /**
-     * 用检索工具输出里的**真实**媒体引用校正回答正文。
+     * 用**真实**媒体引用校正回答正文。
      *
      * <p>模型会照着分块里的 {@code poster=…} / 播放链接复述，但可能把文档句柄拼进文件名
      * （例如把 {@code cover-839e….jpg} 写成 {@code cover-d1_….jpg}），导致前端 404、封面丢失。
-     * 这里以工具结果 {@code <media>} 块里的值为准：正文里同类型引用只要不是已知值，
-     * 且该类型只有一个候选，就替换成真实值；候选不唯一（多个视频/图片）时保持原样，
+     * 真值有两个来源：工具结果（{@code <media>} 块 / 分块正文），以及消息自带的
+     * {@code knowledge_references[].metadata.mediaRefs}——工具结果被历史压缩成计数后，
+     * 后者仍然保留。正文里同类型引用按尾部签名匹配；匹配不到且文件名不同族时保持原样，
      * 宁可不改也不猜错。</p>
      */
     static String correctMediaRefs(Message message) {
         String content = message == null ? null : message.getContent();
-        if (content == null || content.isEmpty() || message.getAgentSteps() == null) {
+        if (content == null || content.isEmpty()) {
             return content == null ? "" : content;
         }
         java.util.Set<String> mediaRefs = new java.util.LinkedHashSet<>();
         java.util.Set<String> posterRefs = new java.util.LinkedHashSet<>();
-        for (AgentStep step : message.getAgentSteps()) {
-            if (step == null || step.getToolCalls() == null) {
-                continue;
-            }
-            for (AgentToolCall call : step.getToolCalls()) {
-                if (call == null || call.getResult() == null) {
+        if (message.getAgentSteps() != null) {
+            for (AgentStep step : message.getAgentSteps()) {
+                if (step == null || step.getToolCalls() == null) {
                     continue;
                 }
-                String output = call.getResult().getOutput();
-                collect(output, POSTER_TAG, posterRefs);
-                collect(output, POSTER_LINE, posterRefs);
-                collect(output, PLAY_TAG, mediaRefs);
-                collect(output, MEDIA_LINE, mediaRefs);
-                // 工具结果的结构化 data 里也带分块正文（results[].content）
-                collectFromObject(call.getResult().getData(), posterRefs, mediaRefs);
+                for (AgentToolCall call : step.getToolCalls()) {
+                    if (call == null || call.getResult() == null) {
+                        continue;
+                    }
+                    String output = call.getResult().getOutput();
+                    collect(output, POSTER_TAG, posterRefs);
+                    collect(output, POSTER_LINE, posterRefs);
+                    collect(output, PLAY_TAG, mediaRefs);
+                    collect(output, MEDIA_LINE, mediaRefs);
+                    // 工具结果的结构化 data 里也带分块正文（results[].content）
+                    collectFromObject(call.getResult().getData(), posterRefs, mediaRefs);
+                }
             }
         }
+        collectReferenceMediaRefs(message, posterRefs, mediaRefs);
         if (mediaRefs.isEmpty() && posterRefs.isEmpty()) {
             return content;
         }
@@ -210,7 +219,7 @@ public class MessageReferenceRewriter {
      *
      * <p>顺序：本身就是已知值 → 按**尾部签名**唯一匹配（模型常把文档句柄 d1/b2 拼进
      * 文件名，如 {@code cover-d1_624238583779583.jpg}，而真名是
-     * {@code cover-39c1e550-…_624238583779583.jpg}，尾部一致）→ 只有一个候选时直取。</p>
+     * {@code cover-39c1e550-…_624238583779583.jpg}，尾部一致）→ 只有一个候选项且文件名同族时直取。</p>
      */
     private static String pickReplacement(String token, java.util.Set<String> candidates) {
         if (candidates.contains(token)) {
@@ -229,9 +238,39 @@ public class MessageReferenceRewriter {
             return matched;
         }
         if (candidates.size() == 1) {
-            return candidates.iterator().next();
+            String only = candidates.iterator().next();
+            if (sameFileFamily(token, only)) {
+                return only;
+            }
         }
         return token;
+    }
+
+    /**
+     * 文件名首段（首个 {@code -} / {@code _} 之前，忽略大小写）与扩展名相同才算同族：
+     * 尾部签名也匹配不上时，避免把正文里的图表（{@code chart-*.png}）换成封面。
+     */
+    static boolean sameFileFamily(String a, String b) {
+        String family = fileFamily(a);
+        return !family.isEmpty() && family.equals(fileFamily(b));
+    }
+
+    private static String fileFamily(String ref) {
+        if (ref == null || ref.isEmpty()) {
+            return "";
+        }
+        String name = ref.substring(ref.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
+        int dot = name.lastIndexOf('.');
+        String ext = dot >= 0 ? name.substring(dot) : "";
+        String stem = dot >= 0 ? name.substring(0, dot) : name;
+        int cut = stem.length();
+        for (char separator : new char[] {'-', '_'}) {
+            int index = stem.indexOf(separator);
+            if (index >= 0) {
+                cut = Math.min(cut, index);
+            }
+        }
+        return stem.substring(0, cut) + ext;
     }
 
     /** 文件名最后一段（下划线之后 / 扩展名起）：用于跨“句柄前缀被改坏”的匹配。 */
@@ -283,6 +322,45 @@ public class MessageReferenceRewriter {
             String value = m.group(1).trim();
             if (!value.isEmpty()) {
                 out.add(value);
+            }
+        }
+    }
+
+    /**
+     * 引用元数据里的媒体真值：{@code knowledge_references[].metadata.mediaRefs}
+     * （JSON 串，含 {@code mediaRef} / {@code posterRef}）。
+     *
+     * <p>工具结果落库时只留计数，正文校正靠这里兜底；缺失或损坏时跳过。</p>
+     */
+    private static void collectReferenceMediaRefs(Message message,
+            Set<String> posterRefs, Set<String> mediaRefs) {
+        if (message.getKnowledgeReferences() == null) {
+            return;
+        }
+        for (SearchResult ref : message.getKnowledgeReferences()) {
+            if (ref == null || ref.getMetadata() == null) {
+                continue;
+            }
+            String raw = ref.getMetadata().get("mediaRefs");
+            if (raw == null || raw.isBlank()) {
+                continue;
+            }
+            JsonNode node;
+            try {
+                node = JsonMappers.lenient().readTree(raw);
+            } catch (IOException e) {
+                continue;
+            }
+            if (node == null || !node.isObject()) {
+                continue;
+            }
+            String poster = node.path("posterRef").asText("");
+            String media = node.path("mediaRef").asText("");
+            if (!poster.isEmpty()) {
+                posterRefs.add(poster);
+            }
+            if (!media.isEmpty()) {
+                mediaRefs.add(media);
             }
         }
     }
