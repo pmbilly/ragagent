@@ -1,8 +1,8 @@
 package com.ragagent.modelruntime.adapter.provider.chat;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import com.ragagent.modelruntime.provider.OpenAIProvider;
-import com.ragagent.modelruntime.provider.ProviderName;
 
 /**
  * 单次生成的补全预算。

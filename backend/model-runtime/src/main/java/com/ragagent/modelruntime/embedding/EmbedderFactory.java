@@ -1,6 +1,7 @@
 package com.ragagent.modelruntime.embedding;
 
 import com.ragagent.modelruntime.api.Embedder;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import com.ragagent.modelruntime.embedding.provider.AliyunEmbedder;
 import com.ragagent.modelruntime.embedding.provider.AzureOpenAiEmbedder;
 import com.ragagent.modelruntime.embedding.provider.BaseEmbedder;
@@ -13,7 +14,6 @@ import com.ragagent.modelruntime.embedding.provider.VolcengineEmbedder;
 import com.ragagent.modelruntime.embedding.provider.ZhipuEmbedder;
 import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
 import com.ragagent.modelruntime.ollama.OllamaService;
-import com.ragagent.modelruntime.provider.ProviderName;
 import com.ragagent.modelruntime.provider.ProviderRegistry;
 import java.util.Locale;
 import java.util.Map;

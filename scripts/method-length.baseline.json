@@ -595,11 +595,11 @@
       "lines": 85,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/KnowledgeToolRendering.java#renderKnowledgeChunks": {
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/api/context/KnowledgeToolRendering.java#renderKnowledgeChunks": {
       "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/WebToolRendering.java#modelWebFetchOutput": {
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/api/context/WebToolRendering.java#modelWebFetchOutput": {
       "lines": 102,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },

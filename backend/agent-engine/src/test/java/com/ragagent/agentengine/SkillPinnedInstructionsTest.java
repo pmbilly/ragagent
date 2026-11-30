@@ -2,10 +2,10 @@ package com.ragagent.agentengine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.prompt.PinnedSkillInfo;
 import com.ragagent.agentengine.prompt.PinnedSkillInstructions;
-import com.ragagent.agentengine.skills.Skill;
 import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.agentengine.skills.SkillSource;
 import java.util.ArrayList;

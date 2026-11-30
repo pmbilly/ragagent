@@ -1,5 +1,6 @@
 package com.ragagent.modelruntime.limiter;
 
+import com.ragagent.modelruntime.api.MaxConcurrencySettingPort;
 import java.util.List;
 
 /**
@@ -18,7 +19,7 @@ import java.util.List;
  * 见装配类的 llm.limiter.redis-enabled 开关）。
  * 该类是无状态 Spring 组件，按构造器注入方式使用（不用 Lombok）。
  */
-public class ConcurrencyGovernor {
+public class ConcurrencyGovernor implements MaxConcurrencySettingPort {
 
     /**
      * 用不可变状态对象 + volatile 引用保护 (limiter, limit) 这一对值，
@@ -45,6 +46,7 @@ public class ConcurrencyGovernor {
      * 供系统设置运行时桥使用（无需重启即可调 model.max_concurrency）；
      * 非正值关闭默认值（自带 MaxConcurrency 的模型仍按自己的上限生效）。
      */
+    @Override
     public void setGlobalLimit(int limit) {
         State current = state;
         state = new State(current.limiter(), limit);

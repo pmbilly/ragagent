@@ -18,11 +18,12 @@ import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.modelruntime.api.Reranker;
 import com.ragagent.modelruntime.api.VlmConfig;
 import com.ragagent.modelruntime.api.VlmPredictor;
+import com.ragagent.modelruntime.api.provider.ProviderInfo;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import com.ragagent.modelruntime.embedding.EmbedderFactory;
 import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
 import com.ragagent.modelruntime.limiter.Release;
 import com.ragagent.modelruntime.ollama.OllamaService;
-import com.ragagent.modelruntime.provider.ProviderName;
 import com.ragagent.modelruntime.provider.ProviderRegistry;
 import com.ragagent.modelruntime.rerank.RerankerFactory;
 import com.ragagent.modelruntime.spi.ModelCatalogReader;
@@ -30,6 +31,7 @@ import com.ragagent.modelruntime.tracing.LangfuseChatClient;
 import com.ragagent.modelruntime.tracing.LangfuseEmbedder;
 import com.ragagent.modelruntime.tracing.LangfuseReranker;
 import com.ragagent.modelruntime.tracing.LangfuseVlm;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -225,6 +227,21 @@ public class ModelRuntimeAssembler implements ModelRuntime {
     }
 
     // ── 按行视图的工厂面（不做取数、不挂观测装饰）──────────────────────────
+
+    @Override
+    public List<ProviderInfo> providers() {
+        return ProviderRegistry.list();
+    }
+
+    @Override
+    public LlmChatClient decoratedChatClientFor(ModelRowView model) {
+        return LangfuseChatClient.wrap(chatClientFor(model));
+    }
+
+    @Override
+    public Reranker decoratedRerankerFor(ModelRowView model) {
+        return LangfuseReranker.wrap(rerankerFor(model));
+    }
 
     /** 按行视图造聊天客户端：密钥/基址/来源取自行参数，appSecret 在此解密。 */
     @Override

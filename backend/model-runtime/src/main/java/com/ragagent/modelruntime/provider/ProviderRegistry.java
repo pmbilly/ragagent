@@ -1,5 +1,9 @@
 package com.ragagent.modelruntime.provider;
 
+import com.ragagent.modelruntime.api.provider.ModelType;
+import com.ragagent.modelruntime.api.provider.ProviderInfo;
+import com.ragagent.modelruntime.api.provider.ProviderName;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

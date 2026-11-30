@@ -2,6 +2,7 @@ package com.ragagent.modelruntime.provider;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import java.util.Map;
 
 /**

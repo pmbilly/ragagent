@@ -13,7 +13,7 @@ import com.ragagent.modelruntime.api.ChatStream;
 import com.ragagent.modelruntime.api.ChatTool;
 import com.ragagent.modelruntime.api.StreamResponse;
 import com.ragagent.modelruntime.api.ToolCall;
-import com.ragagent.modelruntime.context.StreamDecoder;
+import com.ragagent.modelruntime.api.context.StreamDecoder;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;

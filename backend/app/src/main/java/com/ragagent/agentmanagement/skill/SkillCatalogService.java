@@ -1,8 +1,8 @@
 package com.ragagent.agentmanagement.skill;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillCatalogPort;
-import com.ragagent.agentengine.skills.Skill;
 import com.ragagent.agentmanagement.skill.mapper.SkillMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;

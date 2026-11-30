@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import java.util.ArrayList;
 import java.util.List;

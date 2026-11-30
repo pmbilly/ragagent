@@ -656,7 +656,7 @@ class ArchitectureRulesTest {
             "com.ragagent.framework.eventbus.EventJson",
             "com.ragagent.datasource.connector.gitlab.GitLabConnector",
             "com.ragagent.datasource.connector.notion.NotionJson",
-            "com.ragagent.modelruntime.context.ModelJsonValues");
+            "com.ragagent.modelruntime.api.context.ModelJsonValues");
 
     @Test
     @DisplayName("A15：JSON mapper 必须来自 JsonMappers 工厂（不得自建 ObjectMapper / JsonMapper.builder）")
@@ -930,7 +930,7 @@ class ArchitectureRulesTest {
     private static final Set<String> RUNTIME_PUBLIC_FIELD_BASELINE = Set.of(
             // skill 定义载体：带 loaded / frontmatterRepaired 运行标记——收编为不可变 model +
             // 独立状态容器的候选（阶段 6 消化）。其余命中都在内嵌 DTO（不在治理范围）。
-            "com.ragagent.agentengine.skills.Skill",
+            "com.ragagent.agentengine.api.Skill",
             // 2026-11-22 WP4：grep_chunks 结果行自 framework.content 迁入 agenttools.api——
             // 数据形状载体（检索打分→结果行的单写者回填路径），非运行态协作者。
             "com.ragagent.agenttools.api.GrepChunkHit",

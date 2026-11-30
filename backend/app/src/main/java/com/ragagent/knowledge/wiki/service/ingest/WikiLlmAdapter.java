@@ -18,7 +18,7 @@ import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.LlmChatClient;
-import com.ragagent.modelruntime.prompt.PromptFingerprints;
+import com.ragagent.modelruntime.api.prompt.PromptFingerprints;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;

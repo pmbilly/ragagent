@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.modelruntime.api.ToolCall;
 import com.ragagent.modelruntime.api.ToolDefinitions;
-import com.ragagent.modelruntime.context.Registry;
+import com.ragagent.modelruntime.api.context.Registry;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;

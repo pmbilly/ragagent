@@ -17,7 +17,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
+import com.ragagent.modelruntime.api.MaxConcurrencySettingPort;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -70,7 +70,7 @@ public class SystemSettingService implements SystemSettingGateway {
 
     /** 并发闸门（model-runtime）；设置面不可用时不阻断启动。 */
     private final org.springframework.beans.factory.ObjectProvider<
-            ConcurrencyGovernor> governorProvider;
+            MaxConcurrencySettingPort> governorProvider;
 
     public SystemSettingService(SystemSettingRepository repo,
                                 AuditWritePort auditWriter,
@@ -78,7 +78,7 @@ public class SystemSettingService implements SystemSettingGateway {
                                 Environment environment,
                                 AdminUserPort adminUserPort,
                                 org.springframework.beans.factory.ObjectProvider<
-                                        ConcurrencyGovernor> governorProvider) {
+                                        MaxConcurrencySettingPort> governorProvider) {
         this.adminUserPort = adminUserPort;
         this.repo = repo;
         this.auditWriter = auditWriter;

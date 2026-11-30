@@ -16,7 +16,7 @@ import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.ToolCall;
 import com.ragagent.modelruntime.api.ToolResult;
-import com.ragagent.modelruntime.context.Registry;
+import com.ragagent.modelruntime.api.context.Registry;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

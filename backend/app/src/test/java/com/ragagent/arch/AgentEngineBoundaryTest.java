@@ -161,7 +161,7 @@ class AgentEngineBoundaryTest {
         assertThat(isDomainImport("import com.ragagent.mcp.domain.McpService;")).isTrue();
         assertThat(isDomainImport("import static com.ragagent.knowledge.wiki.service.WikiPrompts.GO_SHA256;")).isTrue();
         assertThat(isDomainImport("import com.ragagent.framework.jsonbind.JsonMappers;")).isFalse();
-        assertThat(isDomainImport("import com.ragagent.modelruntime.context.Registry;")).isFalse();
+        assertThat(isDomainImport("import com.ragagent.modelruntime.api.context.Registry;")).isFalse();
         assertThat(isDomainImport("import com.ragagent.framework.eventbus.EventBus;")).isFalse();
         assertThat(isDomainImport("import java.util.List;")).isFalse();
         assertThat(isDomainImport(" * 说明文字里的 com.ragagent.knowledge 不是 import")).isFalse();

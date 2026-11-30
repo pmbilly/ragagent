@@ -1,4 +1,5 @@
 package com.ragagent.agentengine.skills;
+import com.ragagent.agentengine.api.Skill;
 
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import java.util.ArrayList;

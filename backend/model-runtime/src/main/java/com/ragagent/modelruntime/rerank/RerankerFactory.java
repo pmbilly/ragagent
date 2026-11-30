@@ -1,7 +1,7 @@
 package com.ragagent.modelruntime.rerank;
 
 import com.ragagent.modelruntime.api.Reranker;
-import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import com.ragagent.modelruntime.provider.ProviderRegistry;
 import com.ragagent.modelruntime.rerank.provider.AliyunReranker;
 import com.ragagent.modelruntime.rerank.provider.JinaReranker;

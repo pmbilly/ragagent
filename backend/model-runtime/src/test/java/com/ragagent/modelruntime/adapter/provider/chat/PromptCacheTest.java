@@ -16,7 +16,7 @@ import com.ragagent.modelruntime.api.CacheRetention;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatTool;
-import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;

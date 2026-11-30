@@ -2,7 +2,7 @@ package com.ragagent.modelruntime.adapter.provider.chat;
 
 import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ProviderAdapter;
-import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;

@@ -7,6 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.framework.error.BizException;
 import com.ragagent.modelruntime.api.ModelRuntimeCode;
+import com.ragagent.modelruntime.api.provider.ExtraFieldConfig;
+import com.ragagent.modelruntime.api.provider.ModelType;
+import com.ragagent.modelruntime.api.provider.ProviderInfo;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import org.junit.jupiter.api.Test;
 
 /**

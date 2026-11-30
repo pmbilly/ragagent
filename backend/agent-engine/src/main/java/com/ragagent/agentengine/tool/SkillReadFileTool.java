@@ -2,10 +2,10 @@ package com.ragagent.agentengine.tool;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.BaseTool;
+import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
-import com.ragagent.agentengine.skills.Skill;
 import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.modelruntime.api.ToolDefinitions;

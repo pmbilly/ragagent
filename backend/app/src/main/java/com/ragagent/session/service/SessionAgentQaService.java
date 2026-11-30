@@ -23,7 +23,6 @@ import com.ragagent.session.MessageAttachmentsPrompt;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.dto.MemoryRecalledData;
 import com.ragagent.session.dto.PipelineUsedMemoryView;
-import com.ragagent.session.runtime.SessionModels;
 import com.ragagent.session.support.PipelineViews;
 import com.ragagent.storage.api.ResourceCatalogPort;
 import java.util.ArrayList;
@@ -317,12 +316,12 @@ public class SessionAgentQaService {
         // 取数口径留在此处（findModel 的状态闸门）；构造走 model-runtime 的工厂面
         // （并发闸门装饰在那边装配， 的 NPE 教训随之固化）。
         // langfuse generation 装饰（未启用时原样返回）
-        return SessionModels.chat(modelRuntime.chatClientFor(model));
+        return modelRuntime.decoratedChatClientFor(model);
     }
 
     private Reranker rerankModel(String modelId) {
         // langfuse generation 装饰（未启用时原样返回）
-        return SessionModels.rerank(modelRuntime.rerankerFor(modelCatalog.findModel(modelId)));
+        return modelRuntime.decoratedRerankerFor(modelCatalog.findModel(modelId));
     }
 
 }

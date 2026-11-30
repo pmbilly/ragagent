@@ -58,7 +58,6 @@ import com.ragagent.session.rag.plugin.PluginSearchEntity;
 import com.ragagent.session.rag.plugin.PluginSearchParallel;
 import com.ragagent.session.rag.plugin.PluginWebFetch;
 import com.ragagent.session.rag.plugin.PluginWikiBoost;
-import com.ragagent.session.runtime.SessionModels;
 import com.ragagent.session.support.PipelineViews;
 import com.ragagent.websearch.api.PipelinePageFetcher;
 import com.ragagent.websearch.api.WebSearchRunPort;
@@ -121,7 +120,7 @@ public class QaWiring {
                 }
                 // 取数口径留在此处（findModel 的状态闸门）；构造走 model-runtime 工厂面
                 // langfuse generation 装饰（未启用时原样返回）
-                return SessionModels.chat(modelRuntime.chatClientFor(model));
+                return modelRuntime.decoratedChatClientFor(model);
             }
 
             @Override
@@ -131,7 +130,7 @@ public class QaWiring {
                     return null;
                 }
                 // langfuse generation 装饰（未启用时原样返回）
-                return SessionModels.rerank(modelRuntime.rerankerFor(model));
+                return modelRuntime.decoratedRerankerFor(model);
             }
         };
     }

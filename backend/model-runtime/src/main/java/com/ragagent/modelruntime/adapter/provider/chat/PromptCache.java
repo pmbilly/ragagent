@@ -10,8 +10,8 @@ import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.modelruntime.api.CacheRetention;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
-import com.ragagent.modelruntime.prompt.PromptFingerprints;
-import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.api.prompt.PromptFingerprints;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
 
@@ -48,7 +48,7 @@ public final class PromptCache {
     // 指纹与 cache key
 
     /**
- * 短、不可逆的标识，用于日志与缓存路由（实现见 {@code platform.prompt.PromptFingerprints}，
+ * 短、不可逆的标识，用于日志与缓存路由（实现见 {@code modelruntime.api.prompt.PromptFingerprints}，
  * 拆出纯函数族后本类只做委托）。
  */
     public static String fingerprintPromptPrefix(String... parts) {

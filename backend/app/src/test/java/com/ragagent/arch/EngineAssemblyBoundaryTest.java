@@ -25,8 +25,7 @@ import org.junit.jupiter.api.Test;
  *   <li><b>enginesDoNotDependOnAppBusinessDomains</b>：三个引擎模块的主码不得 import
  *       app 业务域（knowledge/session/model/…）。</li>
  *   <li><b>enginesExposeOnlyApiAndSpi</b>：app 主码（除 {@code config} 装配层）只许依赖
- *       引擎 {@code api}/{@code spi}；迁移期共享类型（stream/context/support）显式登记，
- *       由 E2.4/E2.5 收口后删除。</li>
+ *       引擎 {@code api}/{@code spi}；无迁移期例外。</li>
  * </ol>
  */
 class EngineAssemblyBoundaryTest {
@@ -34,14 +33,8 @@ class EngineAssemblyBoundaryTest {
     private static final Path REPO = findRepoRoot();
     private static final String[] ENGINE_MODULES = {"model-runtime", "retrieval-engine", "agent-engine"};
 
-    /** 迁移期共享类型（E2.5 context/support → app 投影；provider/tracing 收窄并入后续 API 批）。 */
-    private static final Set<String> TRANSITIONAL_INTERNAL_PACKAGES = Set.of(
-            "com.ragagent.modelruntime.context",
-            "com.ragagent.modelruntime.limiter",
-            "com.ragagent.modelruntime.prompt",
-            "com.ragagent.modelruntime.provider",
-            "com.ragagent.modelruntime.tracing",
-            "com.ragagent.agentengine.skills");
+    /** 迁移期共享类型已全部收口：app 业务码只许引擎 api/spi。 */
+    private static final Set<String> TRANSITIONAL_INTERNAL_PACKAGES = Set.of();
 
     /** app 业务域顶层包（与 PackageRestructureBoundaryTest.DOMAINS 同源，读不到时用清单兜底）。 */
     private static final Set<String> APP_DOMAINS = Set.of(
@@ -117,7 +110,7 @@ class EngineAssemblyBoundaryTest {
     }
 
     @Test
-    @DisplayName("enginesExposeOnlyApiAndSpi：app 业务码只依赖引擎 api/spi（迁移期共享类型已登记）")
+    @DisplayName("enginesExposeOnlyApiAndSpi：app 业务码只依赖引擎 api/spi")
     void enginesExposeOnlyApiAndSpi() throws IOException {
         List<String> offenders = new ArrayList<>();
         Path appMain = REPO.resolve("backend/app/src/main/java");
@@ -146,7 +139,7 @@ class EngineAssemblyBoundaryTest {
             }
         }
         assertThat(offenders)
-                .as("app 业务码 import 了引擎内部实现；只许 api/spi（迁移期共享类型见登记）")
+                .as("app 业务码 import 了引擎内部实现；只许 api/spi")
                 .isEmpty();
     }
 

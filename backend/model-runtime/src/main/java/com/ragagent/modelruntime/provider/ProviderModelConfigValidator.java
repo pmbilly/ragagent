@@ -2,6 +2,7 @@ package com.ragagent.modelruntime.provider;
 
 import com.ragagent.modelruntime.api.ModelConfigDraft;
 import com.ragagent.modelruntime.api.ModelConfigValidator;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 
 /**
  * 用厂商自带的 {@link Provider#validateConfig(Provider.Config)} 做保存期结构校验。

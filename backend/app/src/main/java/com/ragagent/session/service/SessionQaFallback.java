@@ -20,7 +20,7 @@ import com.ragagent.modelruntime.api.ChatStream;
 import com.ragagent.modelruntime.api.LlmChatClient;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.StreamResponse;
-import com.ragagent.modelruntime.context.Registry;
+import com.ragagent.modelruntime.api.context.Registry;
 import com.ragagent.session.dto.AgentReferencesData;
 import com.ragagent.session.rag.ChatManage;
 import com.ragagent.session.rag.PipelineCommon;

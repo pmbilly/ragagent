@@ -7,7 +7,7 @@ import com.ragagent.modelruntime.api.CacheRetention;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ModelRuntimeCode;
-import com.ragagent.modelruntime.provider.ProviderName;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import java.io.IOException;
 import java.util.List;
 import org.slf4j.Logger;

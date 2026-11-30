@@ -2,6 +2,7 @@ package com.ragagent.modelruntime.provider;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;

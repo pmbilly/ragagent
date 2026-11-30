@@ -1,5 +1,7 @@
 package com.ragagent.modelruntime.provider;
 
+import com.ragagent.modelruntime.api.provider.ProviderInfo;
+
 
 /**
  * 服务商接口：元数据 + 配置校验。

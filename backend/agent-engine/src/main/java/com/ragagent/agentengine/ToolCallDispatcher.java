@@ -25,7 +25,7 @@ import com.ragagent.framework.tracing.langfuse.Span;
 import com.ragagent.modelruntime.api.FunctionCall;
 import com.ragagent.modelruntime.api.ToolCall;
 import com.ragagent.modelruntime.api.ToolResult;
-import com.ragagent.modelruntime.context.Registry;
+import com.ragagent.modelruntime.api.context.Registry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;

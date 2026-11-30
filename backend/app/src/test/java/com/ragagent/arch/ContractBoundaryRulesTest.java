@@ -104,7 +104,7 @@ class ContractBoundaryRulesTest {
             boolean commonSide = isCommonSide(pkg);
             boolean engineSide = pkg.startsWith("com.ragagent.llm")
                     || pkg.startsWith("com.ragagent.retrieval")
-                    || pkg.startsWith("com.ragagent.modelruntime.context")
+                    || pkg.startsWith("com.ragagent.modelruntime.api.context")
                     || pkg.startsWith("com.ragagent.modelruntime.rerank")
                     || pkg.startsWith("com.ragagent.webfetch")
                     || pkg.startsWith("com.ragagent.tracing");

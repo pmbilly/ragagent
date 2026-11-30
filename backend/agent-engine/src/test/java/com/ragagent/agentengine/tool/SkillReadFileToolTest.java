@@ -3,9 +3,9 @@ package com.ragagent.agentengine.tool;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ragagent.agentengine.api.Skill;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.api.ToolRequest;
-import com.ragagent.agentengine.skills.Skill;
 import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.agentengine.skills.SkillSource;
 import com.ragagent.framework.jsonbind.JsonMappers;

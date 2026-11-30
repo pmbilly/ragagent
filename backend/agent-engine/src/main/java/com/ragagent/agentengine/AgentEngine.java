@@ -30,7 +30,7 @@ import com.ragagent.modelruntime.api.ChatTool;
 import com.ragagent.modelruntime.api.FunctionDef;
 import com.ragagent.modelruntime.api.LlmChatClient;
 import com.ragagent.modelruntime.api.ToolCall;
-import com.ragagent.modelruntime.context.Registry;
+import com.ragagent.modelruntime.api.context.Registry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

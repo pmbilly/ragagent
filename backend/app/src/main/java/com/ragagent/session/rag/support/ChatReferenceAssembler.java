@@ -5,7 +5,7 @@ import com.ragagent.knowledge.api.ImageInfoEnricher;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.modelruntime.api.ToolResult;
-import com.ragagent.modelruntime.context.Registry;
+import com.ragagent.modelruntime.api.context.Registry;
 import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineState;

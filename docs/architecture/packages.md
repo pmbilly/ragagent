@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-387 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+389 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -291,8 +291,10 @@
 | `:backend` | `com.ragagent.modelruntime.adapter.provider.chat.common` | 跨 provider 共享的对话底座：装配（ProviderAdapter(s)）、并发客户端、思考策略与流式修正，（流句柄三件已迁 `platform.stream`——契约 ChatStream 的队列实现与追踪装饰器共用）。 |
 | `:backend` | `com.ragagent.modelruntime.adapter.provider.vlm` | 提供方 · 视觉：VlmHttpTransport / VlmClient。 |
 | `:backend` | `com.ragagent.modelruntime.api` | 模型运行时的对外契约：Ollama 本地模型管理端口与进度载荷。 |
+| `:backend` | `com.ragagent.modelruntime.api.context` | 模型上下文装配（库式域）：来源注册表（com.ragagent.modelruntime.api.context.SourceRegistry）与模型输出封装 （com.ragagent.modelr |
+| `:backend` | `com.ragagent.modelruntime.api.prompt` | 提示词缓存指纹契约：稳定前缀哈希与进程内协调 key。 |
+| `:backend` | `com.ragagent.modelruntime.api.provider` | 模型服务商元数据契约：厂商名、模型类型、展示名/默认 URL/额外字段。 |
 | `:backend` | `com.ragagent.modelruntime.application` | 模型运行时 · application：ModelRuntimeAssembler / ModelRuntimeConfigs / LlmChatClients…。 |
-| `:backend` | `com.ragagent.modelruntime.context` | 模型上下文装配（库式域）：来源注册表（com.ragagent.modelruntime.context.SourceRegistry）与模型输出封装 （com.ragagent.modelrunti |
 | `:backend` | `com.ragagent.modelruntime.domain` | LLM · 领域模型：ProviderMetadataMaps。 |
 | `:backend` | `com.ragagent.modelruntime.embedding` | 嵌入向量 provider 客户端（库式域，无 HTTP 面）：com.ragagent.modelruntime.embedding.EmbedderFactory 选择器、 EmbeddingHt |
 | `:backend` | `com.ragagent.modelruntime.embedding.provider` | 嵌入 provider 的**具体实现**（各家 HTTP 调用与响应解析）：OpenAI / AzureOpenAI / Gemini / Jina / Nvidia / Ollama / Aliy |

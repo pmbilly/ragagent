@@ -1,5 +1,8 @@
 package com.ragagent.modelruntime.api;
 
+import com.ragagent.modelruntime.api.provider.ProviderInfo;
+import java.util.List;
+
 
 /**
  * 模型运行时端口（契约面）：按模型 id 造出可直接调用的能力客户端。
@@ -12,14 +15,23 @@ package com.ragagent.modelruntime.api;
  */
 public interface ModelRuntime {
 
+    /** 服务商目录（展示名/默认 URL/支持类型；HTTP 目录层只做表示转换）。 */
+    List<ProviderInfo> providers();
+
     /** 聊天客户端（按 id 装配：密钥/基址/来源等取自模型行）。 */
     LlmChatClient getChatModel(String modelId);
+
+    /** 按行视图造聊天客户端并挂观测装饰（app 不再直接构造内部装饰器）。 */
+    LlmChatClient decoratedChatClientFor(ModelRowView model);
 
     /** 嵌入客户端（维度等能力从客户端读）。 */
     Embedder getEmbeddingModel(String modelId);
 
     /** 重排客户端。 */
     Reranker getRerankModel(String modelId);
+
+    /** 按行视图造重排客户端并挂观测装饰。 */
+    Reranker decoratedRerankerFor(ModelRowView model);
 
     /** VLM 模型行（调用方再取配置 / 拼请求；不再向消费方暴露模型实体）。 */
     ModelRowView getVlmModel(String modelId);

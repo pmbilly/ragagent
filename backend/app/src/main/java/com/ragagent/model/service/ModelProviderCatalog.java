@@ -1,9 +1,9 @@
 package com.ragagent.model.service;
 
 import com.ragagent.model.dto.ModelProviderDto;
-import com.ragagent.modelruntime.provider.ModelType;
-import com.ragagent.modelruntime.provider.ProviderInfo;
-import com.ragagent.modelruntime.provider.ProviderRegistry;
+import com.ragagent.modelruntime.api.ModelRuntime;
+import com.ragagent.modelruntime.api.provider.ModelType;
+import com.ragagent.modelruntime.api.provider.ProviderInfo;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * 模型厂商 HTTP 目录。
  *
  * <p><b>单一数据源</b>：厂商的展示名、描述、默认 URL 与模型类型只写在 {@code model-runtime}
- * 的 Provider 实现里，本类从 {@link ProviderRegistry#list()} 取元数据，只做表示层转换
+ * 的 Provider 实现里，本类从 {@link ModelRuntime#providers()} 取元数据，只做表示层转换
  * （枚举字面量 → 前端字符串）。新增厂商不再需要改这里。</p>
  *
  * <p>对外字节由金片 {@code contracts/model-providers.json} 钉住：顺序 = 注册表声明序，
@@ -51,9 +51,13 @@ public class ModelProviderCatalog {
                                  Map<String, String> defaultUrls, List<String> modelTypes,
                                  List<String> backendTypes) {}
 
-    private static final List<ProviderEntry> ENTRIES = ProviderRegistry.list().stream()
-            .map(ModelProviderCatalog::toEntry)
-            .toList();
+    private final List<ProviderEntry> entries;
+
+    public ModelProviderCatalog(ModelRuntime modelRuntime) {
+        this.entries = modelRuntime.providers().stream()
+                .map(ModelProviderCatalog::toEntry)
+                .toList();
+    }
 
     private static ProviderEntry toEntry(ProviderInfo info) {
         Map<String, String> urls = new LinkedHashMap<>();
@@ -69,12 +73,12 @@ public class ModelProviderCatalog {
 
     /** 全量（注册表顺序）。 */
     public List<ModelProviderDto> list() {
-        return ENTRIES.stream().map(ModelProviderCatalog::toDTO).toList();
+        return entries.stream().map(ModelProviderCatalog::toDTO).toList();
     }
 
     /** 按后端类型过滤，保持注册表顺序。 */
     public List<ModelProviderDto> listByModelType(String backendType) {
-        return ENTRIES.stream()
+        return entries.stream()
                 .filter(e -> e.backendTypes().contains(backendType))
                 .map(ModelProviderCatalog::toDTO)
                 .toList();

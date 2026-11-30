@@ -8,9 +8,9 @@ import com.ragagent.modelruntime.adapter.provider.chat.common.ConcurrencyChatCli
 import com.ragagent.modelruntime.api.ChatConfig;
 import com.ragagent.modelruntime.api.LlmChatClient;
 import com.ragagent.modelruntime.api.ModelRuntimeCode;
+import com.ragagent.modelruntime.api.provider.ProviderName;
 import com.ragagent.modelruntime.limiter.ConcurrencyGovernor;
 import com.ragagent.modelruntime.ollama.OllamaService;
-import com.ragagent.modelruntime.provider.ProviderName;
 import com.ragagent.modelruntime.provider.ProviderRegistry;
 
 /**
