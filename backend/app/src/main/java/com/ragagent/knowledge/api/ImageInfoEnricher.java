@@ -1,4 +1,4 @@
-package com.ragagent.retrieval.support;
+package com.ragagent.knowledge.api;
 
 
 import com.ragagent.retrieval.api.ChunkFacts;

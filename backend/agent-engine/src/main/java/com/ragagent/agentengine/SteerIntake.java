@@ -1,5 +1,6 @@
 package com.ragagent.agentengine;
 
+import com.ragagent.agentengine.api.SteerMessage;
 import com.ragagent.agentengine.api.SteerSink;
 import com.ragagent.agentengine.api.UserMessageInjectedData;
 import com.ragagent.agentengine.domain.AgentState;
@@ -49,7 +50,7 @@ final class SteerIntake {
         if (steerSink == null) {
             return 0;
         }
-        List<Map<String, Object>> events;
+        List<SteerMessage> events;
         try {
             events = steerSink.pollSteer(sessionId, messageId, 0);
         } catch (RuntimeException e) {
@@ -61,14 +62,14 @@ final class SteerIntake {
         }
 
         int injected = 0;
-        for (Map<String, Object> evt : events) {
-            String content = sanitizeSteerContent(mapString(evt, "content"));
+        for (SteerMessage evt : events) {
+            String content = sanitizeSteerContent(evt.content());
             if (content.isEmpty()) {
                 continue;
             }
-            String steerId = mapString(evt, "id");
-            String userMessageId = steerSink.persistSteerMessage(sessionId, messageId, steerId,
-                    content, evt.get("mentionedItems"), mapString(evt, "channel"));
+            String steerId = evt.id() == null ? "" : evt.id();
+            String userMessageId = steerSink.persistSteerMessage(sessionId, messageId,
+                    new SteerMessage(steerId, content, evt.mentionedItems(), evt.channel()));
             if (userMessageId == null || userMessageId.isEmpty()) {
                 log.warn("[Agent] Steer persist failed for {}, leaving event pending", steerId);
                 continue;

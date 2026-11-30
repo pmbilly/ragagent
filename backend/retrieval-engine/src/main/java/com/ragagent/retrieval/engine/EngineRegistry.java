@@ -12,8 +12,6 @@ import java.util.Map;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * 检索引擎注册表——两张表 + 按需重建。
@@ -52,7 +50,6 @@ import org.slf4j.LoggerFactory;
  */
 public class EngineRegistry implements RetrieveEngineRegistry, StoreEngineLoader.Publisher {
 
-    private static final Logger log = LoggerFactory.getLogger(EngineRegistry.class);
 
     /** 单次按需构建的上界。 */
     public static final Duration ENGINE_BUILD_TIMEOUT = Duration.ofSeconds(10);

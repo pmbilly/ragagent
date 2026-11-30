@@ -2,9 +2,8 @@ package com.ragagent.agentengine;
 
 import com.ragagent.agentengine.api.AgentEngineHandle;
 import com.ragagent.agentengine.api.AgentExecutionException;
+import com.ragagent.agentengine.api.AgentTurn;
 import com.ragagent.agentengine.api.SteerSink;
-import com.ragagent.modelruntime.api.ChatMessage;
-import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -38,10 +37,10 @@ public final class AgentEngineHandleAdapter implements AgentEngineHandle {
     }
 
     @Override
-    public void execute(String sessionId, String messageId, String query, List<ChatMessage> llmContext,
-                        List<String> imageUrls) {
+    public void execute(AgentTurn turn) {
         try {
-            engine.execute(sessionId, messageId, query, llmContext, imageUrls);
+            engine.execute(turn.sessionId(), turn.messageId(), turn.query(), turn.llmContext(),
+                    turn.imageUrls());
         } catch (AgentEngineException e) {
             // message 逐字保留（引擎的 message 即契约：error 事件的 error 字段与日志原文）
             throw new AgentExecutionException(e.getMessage(), e);

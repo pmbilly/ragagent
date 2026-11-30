@@ -10,16 +10,16 @@
 |---|---|---:|---:|---:|
 | `:contract` |  | 0 | 0 | 0 |
 | `:framework` | `framework` | 23 | 207 | 1 |
-| `:model-runtime` | `modelruntime` | 25 | 222 | 0 |
+| `:model-runtime` | `modelruntime` | 25 | 232 | 0 |
 | `:retrieval-engine` | `retrieval` | 17 | 143 | 0 |
-| `:agent-engine` | `agentengine` | 11 | 132 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 310 | 2175 | 66 |
+| `:agent-engine` | `agentengine` | 10 | 131 | 0 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 312 | 2182 | 66 |
 
 ## 18 个业务域（domains）
 
 | 域 | 主码包 | 文件 | 控制器 |
 |---|---|---:|---:|
-| `agentmanagement` | `com.ragagent.agentmanagement` | 37 | 2 |
+| `agentmanagement` | `com.ragagent.agentmanagement` | 42 | 2 |
 | `agenttools` | `com.ragagent.agenttools` | 68 | 0 |
 | `audit` | `com.ragagent.audit` | 34 | 1 |
 | `auth` | `com.ragagent.auth` | 199 | 13 |
@@ -29,7 +29,7 @@
 | `datasource` | `com.ragagent.datasource` | 160 | 2 |
 | `favorite` | `com.ragagent.favorite` | 20 | 1 |
 | `initialization` | `com.ragagent.initialization` | 22 | 1 |
-| `knowledge` | `com.ragagent.knowledge` | 576 | 15 |
+| `knowledge` | `com.ragagent.knowledge` | 578 | 15 |
 | `mcp` | `com.ragagent.mcp` | 181 | 5 |
 | `memory` | `com.ragagent.memory` | 115 | 1 |
 | `model` | `com.ragagent.model` | 60 | 4 |
@@ -62,5 +62,5 @@
 
 ## 相关
 
-- [`packages.md`](packages.md)：386 份 `package-info` 的包级职责索引。
+- [`packages.md`](packages.md)：387 份 `package-info` 的包级职责索引。
 - [`overview.md`](overview.md)：模块依赖图、设计原则、代码在哪。

@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-386 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+387 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -14,7 +14,6 @@
 | `:backend` | `com.ragagent.agentengine.json` | Agent 面契约载荷的 Jackson 装配（mixin 与注册表）。 |
 | `:backend` | `com.ragagent.agentengine.prompt` | agent 侧提示词构件：AgentPromptTemplates（系统提示词模板按 mode 选取，经 platform.prompt.PromptSource 装载）、GroundingPrompt（按当前工具清单生成 内容接地指引）。 |
 | `:backend` | `com.ragagent.agentengine.skills` | 指令型技能：SKILL.md 解析（Skill/Frontmatter）、宿主目录加载与技能管理器（提示词注入路径）。 |
-| `:backend` | `com.ragagent.agentengine.skills.mapper` | 技能 · 映射：SkillMapper。 |
 | `:backend` | `com.ragagent.agentengine.tool` | Agent 运行面的**工具框架**（`agent.tool/`）：工具契约与基类、定义与 schema、注册表、 参数校验与投射、执行上下文与预算、输出持久化、取消与能力标记、通用单件工具。 |
 | `:backend` | `com.ragagent.agentengine.tool.runtime` | 工具运行时横切件（不放具体工具）：ToolResultPersist（工具结果的客户端 / 存储投影）、 MessageSanitizer 与 ThinkBlocks / ThinkStreamSpl |
 | `:backend` | `com.ragagent.agentmanagement` | 智能体管理面：内建智能体注册表与类型预设、自定义智能体 CRUD（custom_agents）、 技能目录、推荐问题流与 agent config jsonb。 |
@@ -30,6 +29,8 @@
 | `:backend` | `com.ragagent.agentmanagement.service` | 智能体管理用例实现：自定义智能体 CRUD（com.ragagent.agentmanagement.service.CustomAgentService）。 |
 | `:backend` | `com.ragagent.agentmanagement.service.builtin` | 内置智能体面（从 agentmanagement.service 切出，对齐方案）： BuiltinAgentRegistry——内置智能体定义、类型与提示词的注册表。 |
 | `:backend` | `com.ragagent.agentmanagement.service.config` | 智能体配置面（从 agentmanagement.service 切出）： 占位符（AgentPlaceholders）、类型预设（AgentTypePresets）。 |
+| `:backend` | `com.ragagent.agentmanagement.skill` | 技能管理面（app 侧）：skills 表 CRUD、frontmatter 组装与 SkillCatalogPort 持久化实现。 |
+| `:backend` | `com.ragagent.agentmanagement.skill.mapper` | 技能 · 映射：SkillMapper。 |
 | `:backend` | `com.ragagent.agenttools` | Agent 工具实现面：把工具调用翻译为业务域公开用例，并把结果格式化为模型可读输出。 |
 | `:backend` | `com.ragagent.agenttools.api` | Agent 工具域对外契约。 |
 | `:backend` | `com.ragagent.agenttools.datasource` | agent 数据分析工具族：data_analysis / data_schema 两工具 + DuckDB 生产实现 （AnalysisDuckDbJdbc）与数据分析会话桥（DataAnalysisSessionBridge）。 |

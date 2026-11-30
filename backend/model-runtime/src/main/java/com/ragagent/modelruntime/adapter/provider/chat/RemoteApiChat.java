@@ -6,12 +6,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.LlmTransport;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ProviderAdapter;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ProviderAdapters;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ThinkingStrategies;
 import com.ragagent.modelruntime.adapter.provider.chat.common.ThinkingStrategy;
-import com.ragagent.modelruntime.api.CacheRetention;
 import com.ragagent.modelruntime.api.ChatConfig;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
@@ -32,7 +30,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -84,11 +81,6 @@ public class RemoteApiChat implements LlmChatClient {
     static final String DEFAULT_AZURE_API_VERSION = "2023-05-15";
 
     /** 日志里 data URL 的预览长度与整行上限。 */
-    private static final int MAX_DATA_URL_PREVIEW = 128;
-    private static final int MAX_LOG_CHARS = 2000;
-    private static final Pattern DATA_URL_PATTERN =
-            Pattern.compile("data:([^;\"\\s]*);base64,[A-Za-z0-9+/=]+");
-
     final String modelName;
     private final String modelId;
     private final String baseUrl;
@@ -104,6 +96,7 @@ public class RemoteApiChat implements LlmChatClient {
     private ProviderAdapter adapter;
     /** 来自 extra_config.thinking_control，非 null 时覆盖 adapter.thinking()。 */
     private final ThinkingStrategy thinkingOverride;
+    private final RemoteApiOutbound outbound;
 
     /** 响应解析协作者。 */
     final RemoteApiResponseParser responseParser;
@@ -174,7 +167,7 @@ public class RemoteApiChat implements LlmChatClient {
         this.thinkingOverride = ThinkingStrategies.parseThinkingOverride(extraConfig);
         String apiVersion = extraConfig == null ? null : extraConfig.get(EXTRA_API_VERSION);
         this.azureApiVersion = providerName == ProviderName.AZURE_OPEN_AI
-                ? (isBlank(apiVersion) ? DEFAULT_AZURE_API_VERSION : apiVersion)
+                ? (RemoteApiLog.isBlank(apiVersion) ? DEFAULT_AZURE_API_VERSION : apiVersion)
                 : null;
         this.context = new RemoteApiClientContext(() -> adapter,
                 providerName, this.modelName, this.apiKey, this.customHeaders);
@@ -182,6 +175,8 @@ public class RemoteApiChat implements LlmChatClient {
         this.httpClient = new RemoteApiHttpClient(context);
         this.streamParser = new RemoteApiStreamParser(context);
         this.responseParser = new RemoteApiResponseParser(context);
+        this.outbound = new RemoteApiOutbound(context, requestFactory, provider, baseUrl, modelId, azureApiVersion,
+                thinkingOverride);
     }
 
     /**
@@ -201,90 +196,25 @@ public class RemoteApiChat implements LlmChatClient {
         return requestFactory.shapedRequest(messages, opts, isStream);
     }
 
-    // 出站流水线
-
-    /**
-     * 组装最终出站请求（body + endpoint + 缓存策略）。
-     * 这是适配器与 thinking 的唯一交汇点。
-     */
-    Outbound buildOutbound(List<ChatMessage> messages, ChatOptions opts, boolean isStream, String sessionId) {
-        ObjectNode body = shapedRequest(messages, opts, isStream);
-
-        ThinkingStrategy thinking = thinkingOverride != null ? thinkingOverride : adapter.thinking();
-        boolean thinkingEmitted = thinking.apply(body, opts, isStream);
-
-        CacheRetention retention = PromptCache.resolveCacheRetention(opts);
-        PromptCache.Policy policy = PromptCache.promptCachePolicyFor(provider, baseUrl);
-        boolean cacheRewritten = PromptCache.applyPromptCacheToJSONBody(
-                body, policy, PromptCache.promptCacheSessionId(sessionId, opts), retention);
-
-        // rawPath=true 时流终态事件不带 finish_reason（沿用既有裸 HTTP 路径口径），
-        // false 时带上最近一次观察到的 finish_reason。
-        String adapterEndpoint = adapter.endpoint(baseUrl, modelId, isStream);
-        boolean rawPath = thinkingEmitted || cacheRewritten
-                || (adapterEndpoint != null && !adapterEndpoint.isEmpty());
-        String endpoint = resolveEndpoint(adapterEndpoint);
-        return new Outbound(body, endpoint, policy, sessionId, rawPath, cacheRewritten);
-    }
-
-    /**
-     * 最终 URL：适配器覆写优先，否则 {@code <baseUrl>/chat/completions}。
-     *
-     * <p>Azure 特例：URL 拼成
-     * {@code <base>/openai/deployments/<deployment>/chat/completions?api-version=...}
-     * （deployment 名 = modelId）。</p>
-     */
-    private String resolveEndpoint(String adapterEndpoint) {
-        if (adapterEndpoint != null && !adapterEndpoint.isEmpty()) {
-            return adapterEndpoint;
-        }
-        if (provider == ProviderName.AZURE_OPEN_AI) {
-            return baseUrl + "/openai/deployments/" + modelId
-                    + "/chat/completions?api-version=" + azureApiVersion;
-        }
-        return baseUrl + "/chat/completions";
-    }
-
-    /** 出站请求（body + endpoint + 缓存策略 + 会话 + 路径标记）。 */
-    record Outbound(ObjectNode body, String endpoint, PromptCache.Policy policy, String sessionId,
-                    boolean rawPath, boolean cacheRewritten) {
-
-        byte[] bodyBytes() {
-            try {
-                // 序列化分路径：
-                // ① prompt-cache 改写路径：每层对象按键字节序
-                //    （byteOrderSorted）；
-                // ② 其余（SDK 结构体直出 / thinking 包装结构体）：openai-go 结构体字段序
-                //    （structSorted），未知键（包装字段如 enable_thinking）尾随。
-                // ③ 两路径同样做 HTML 转义（< > & 转小写十六进制反斜杠 u 形式）。
-                return RemoteApiBodyCodec.REQUEST_BODY_JSON.writeValueAsBytes(
-                        cacheRewritten ? RemoteApiBodyCodec.byteOrderSorted(body) : RemoteApiBodyCodec.structSorted(body));
-            } catch (IOException e) {
-                log.warn("Failed to marshal model request", e);
-                throw BizException.of(ModelRuntimeCode.REQUEST_MARSHAL_FAILED, 500);
-            }
-        }
-    }
-
     /** 薄委托：键序归一路线见 {@link RemoteApiBodyCodec}。 */
     static JsonNode byteOrderSorted(JsonNode node) {
         return RemoteApiBodyCodec.byteOrderSorted(node);
     }
 
     /** 薄委托：传输细节见 {@link RemoteApiHttpClient}。 */
-    private HttpResponse<InputStream> sendRequest(Outbound out, Duration timeout, boolean isStream) {
+    private HttpResponse<InputStream> sendRequest(RemoteApiOutbound.Outbound out, Duration timeout, boolean isStream) {
         return httpClient.sendRequest(out, timeout, isStream);
     }
 
-    /** 薄委托：见 {@link RemoteApiHttpClient#readAll}。 */
-    private static String readAll(InputStream in) {
-        return RemoteApiHttpClient.readAll(in);
+
+
+
+    /** 薄委托：出站装配见 {@link RemoteApiOutbound#build}。 */
+    RemoteApiOutbound.Outbound buildOutbound(List<ChatMessage> messages, ChatOptions opts,
+                                             boolean isStream, String sessionId) {
+        return outbound.build(messages, opts, isStream, sessionId);
     }
 
-    /** 薄委托：见 {@link RemoteApiHttpClient#statusError}。 */
-    private static String statusError(HttpResponse<?> resp, String body) {
-        return RemoteApiHttpClient.statusError(resp, body);
-    }
     // 非流式
 
     @Override
@@ -304,12 +234,12 @@ public class RemoteApiChat implements LlmChatClient {
                              Instant callerDeadline, String sessionId) {
         Duration timeout = LlmTransport.withLlmTimeout(callerDeadline, LlmTransport.DEFAULT_CHAT_TIMEOUT);
 
-        Outbound out = buildOutbound(messages, opts, false, sessionId);
+        RemoteApiOutbound.Outbound out = buildOutbound(messages, opts, false, sessionId);
         HttpResponse<InputStream> resp = sendRequest(out, timeout, false);
         int status = resp.statusCode();
-        String raw = readAll(resp.body());
+        String raw = RemoteApiHttpClient.readAll(resp.body());
         if (status != 200) {
-            String message = statusError(resp, raw);
+            String message = RemoteApiHttpClient.statusError(resp, raw);
             // 模型不支持多模态时重试：剥掉图片再发一次
             if (ImageResolver.isMultimodalNotSupportedMessage(message)) {
                 log.warn("[LLM Request] Model {} does not support multimodal, retrying without images",
@@ -317,9 +247,9 @@ public class RemoteApiChat implements LlmChatClient {
                 out = buildOutbound(ImageResolver.stripImagesFromMessages(messages), opts, false, sessionId);
                 resp = sendRequest(out, timeout, false);
                 status = resp.statusCode();
-                raw = readAll(resp.body());
+                raw = RemoteApiHttpClient.readAll(resp.body());
                 if (status != 200) {
-                    log.warn("Model provider request failed: {}", statusError(resp, raw));
+                    log.warn("Model provider request failed: {}", RemoteApiHttpClient.statusError(resp, raw));
                     throw BizException.of(ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500);
                 }
             } else {
@@ -338,7 +268,7 @@ public class RemoteApiChat implements LlmChatClient {
         ChatResponse result = parseCompletionResponse(body);
         applyCompletionToolCallMetadata(body, result);
         PromptCache.applyRawPromptCacheUsage(raw, result.getUsage());
-        logUsage(result.getUsage());
+        context.logUsage(result.getUsage());
         return result;
     }
 
@@ -359,11 +289,11 @@ public class RemoteApiChat implements LlmChatClient {
                                  Instant callerDeadline, String sessionId) {
         Duration timeout = LlmTransport.withLlmTimeout(callerDeadline, LlmTransport.DEFAULT_STREAM_TIMEOUT);
 
-        Outbound out = buildOutbound(messages, opts, true, sessionId);
+        RemoteApiOutbound.Outbound out = buildOutbound(messages, opts, true, sessionId);
         HttpResponse<InputStream> resp = sendRequest(out, timeout, true);
         int status = resp.statusCode();
         if (status != 200) {
-            String message = statusError(resp, readAll(resp.body()));
+            String message = RemoteApiHttpClient.statusError(resp, RemoteApiHttpClient.readAll(resp.body()));
             if (ImageResolver.isMultimodalNotSupportedMessage(message)) {
                 log.warn("[LLM Stream] Model {} does not support multimodal, retrying without images",
                         modelName);
@@ -371,7 +301,7 @@ public class RemoteApiChat implements LlmChatClient {
                 resp = sendRequest(out, timeout, true);
                 status = resp.statusCode();
                 if (status != 200) {
-                    log.warn("Model provider stream failed: {}", statusError(resp, readAll(resp.body())));
+                    log.warn("Model provider stream failed: {}", RemoteApiHttpClient.statusError(resp, RemoteApiHttpClient.readAll(resp.body())));
                     throw BizException.of(ModelRuntimeCode.PROVIDER_REQUEST_FAILED, 500);
                 }
             } else {
@@ -432,30 +362,7 @@ public class RemoteApiChat implements LlmChatClient {
     }
     // 日志与访问器
 
-    /** null 安全的标准用量日志行。 */
-    void logUsage(TokenUsage usage) {
-        context.logUsage(usage);
-    }
 
-    /** 截断 data URL 与整行长度后再落日志。 */
-    static String compactForLog(String raw) {
-        if (raw == null) {
-            return "";
-        }
-        String masked = DATA_URL_PATTERN.matcher(raw).replaceAll(match -> {
-            String value = match.group();
-            if (value.length() <= MAX_DATA_URL_PREVIEW) {
-                return value;
-            }
-            return value.substring(0, MAX_DATA_URL_PREVIEW)
-                    + "...<omitted " + (value.length() - MAX_DATA_URL_PREVIEW) + " chars>";
-        });
-        if (masked.length() <= MAX_LOG_CHARS) {
-            return masked;
-        }
-        return masked.substring(0, MAX_LOG_CHARS)
-                + "... (truncated, total " + masked.length() + " chars)";
-    }
 
     @Override
     public String getModelName() {
@@ -467,37 +374,27 @@ public class RemoteApiChat implements LlmChatClient {
         return modelId;
     }
 
-    /** 未知厂商为 null。 */
-    public ProviderName getProvider() {
-        return provider;
+
+
+
+
+
+
+    /** 薄委托：日志整形见 {@link RemoteApiLog#compact}。 */
+    static String compactForLog(String raw) {
+        return RemoteApiLog.compact(raw);
     }
 
-    public String getBaseUrl() {
-        return baseUrl;
-    }
 
-    public String getApiKey() {
-        return apiKey;
-    }
 
-    /** 当前适配器（测试用）。 */
-    ProviderAdapter adapter() {
-        return adapter;
-    }
+
 
     /** 测试用：替换适配器。 */
     void setAdapter(ProviderAdapter adapter) {
         this.adapter = adapter;
     }
 
-    static String textOrEmpty(JsonNode node) {
-        if (node == null || !node.isTextual()) {
-            return "";
-        }
-        return node.textValue();
-    }
 
-    private static boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
-    }
+
+
 }

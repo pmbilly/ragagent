@@ -1,7 +1,8 @@
-package com.ragagent.agentengine.skills.mapper;
+package com.ragagent.agentmanagement.skill.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.ragagent.agentengine.skills.SkillEntity;
+import com.ragagent.agentmanagement.skill.SkillEntity;
+
 import org.apache.ibatis.annotations.Mapper;
 
 /**

@@ -318,7 +318,7 @@ public final class Registry {
 
     /** 顶层对象的单字段改写；其余值原字节保留。 */
     static String rewriteMCPField(String raw, String key, java.util.function.UnaryOperator<String> rewrite) {
-        String result = ToolPolicy.RawJson.rewriteRawObject(raw, key, rawValue -> {
+        String result = RawJson.rewriteRawObject(raw, key, rawValue -> {
             JsonNode value = ModelJsonValues.parse(rawValue);
             if (value == null || !value.isTextual()) {
                 return null;
@@ -327,7 +327,7 @@ public final class Registry {
             if (rewritten.equals(value.asText())) {
                 return null;
             }
-            return new ToolPolicy.RawJson.Raw(ToolJson.write(TextNode.valueOf(rewritten)));
+            return new RawJson.Raw(ToolJson.write(TextNode.valueOf(rewritten)));
         });
         return result != null ? result : raw;
     }
@@ -384,7 +384,7 @@ public final class Registry {
                 value -> registerMCPIdentity(mcpServers, value));
         java.util.function.UnaryOperator<String> encodeRowBoth = raw -> rewriteMCPField(encodeRow.apply(raw), "toolRef",
                 value -> registerMCPIdentity(mcpTools, value));
-        Map<String, String> object = ToolPolicy.RawJson.scanTopLevelObject(output);
+        Map<String, String> object = RawJson.scanTopLevelObject(output);
         if (object == null || object.isEmpty()) {
             // 校验失败文本以 prose 形式含已知持久标识
             return mcpTools.encodeKnownText(mcpServers.encodeKnownText(output));
@@ -395,7 +395,7 @@ public final class Registry {
             if (raw == null) {
                 continue;
             }
-            List<String> rows = ToolPolicy.RawJson.scanTopLevelArray(raw);
+            List<String> rows = RawJson.scanTopLevelArray(raw);
             if (rows == null) {
                 continue;
             }
@@ -406,7 +406,7 @@ public final class Registry {
             rebuilt.put(key, marshalRawArray(encodedRows));
         }
         // 重组后整体编码，再走一遍行编码
-        String encoded = ToolPolicy.RawJson.marshalObject(rebuilt);
+        String encoded = RawJson.marshalObject(rebuilt);
         return encodeRowBoth.apply(encoded);
     }
 
@@ -443,15 +443,15 @@ public final class Registry {
             }
             JsonNode defParameters = JsonMappers.toJsonNode(def.getParameters());
             String parametersText = defParameters == null ? null : ToolJson.write(defParameters);
-            Map<String, String> schema = ToolPolicy.RawJson.scanTopLevelObject(parametersText);
+            Map<String, String> schema = RawJson.scanTopLevelObject(parametersText);
             if (schema == null || !schema.containsKey("properties")) {
                 continue;
             }
-            Map<String, String> properties = ToolPolicy.RawJson.scanTopLevelObject(schema.get("properties"));
+            Map<String, String> properties = RawJson.scanTopLevelObject(schema.get("properties"));
             if (properties == null || !properties.containsKey(entry.key())) {
                 continue;
             }
-            Map<String, String> field = ToolPolicy.RawJson.scanTopLevelObject(properties.get(entry.key()));
+            Map<String, String> field = RawJson.scanTopLevelObject(properties.get(entry.key()));
             if (field == null || !field.containsKey("enum")) {
                 continue;
             }
@@ -466,10 +466,10 @@ public final class Registry {
             Map<String, String> fieldRewritten = new java.util.LinkedHashMap<>(field);
             fieldRewritten.put("enum", ToolJson.write(ModelJsonValues.MAPPER.valueToTree(ids)));
             Map<String, String> propertiesRewritten = new java.util.LinkedHashMap<>(properties);
-            propertiesRewritten.put(entry.key(), ToolPolicy.RawJson.marshalObject(fieldRewritten));
+            propertiesRewritten.put(entry.key(), RawJson.marshalObject(fieldRewritten));
             Map<String, String> schemaRewritten = new java.util.LinkedHashMap<>(schema);
-            schemaRewritten.put("properties", ToolPolicy.RawJson.marshalObject(propertiesRewritten));
-            String marshaled = ToolPolicy.RawJson.marshalObject(schemaRewritten);
+            schemaRewritten.put("properties", RawJson.marshalObject(propertiesRewritten));
+            String marshaled = RawJson.marshalObject(schemaRewritten);
             // FunctionDef.parameters 是 JsonNode：把编出文本保序解析回树，
             // 后续序列化保持同样的键序与数字形态
             def.setParameters(ModelJsonValues.parse(marshaled));

@@ -1,7 +1,6 @@
 package com.ragagent.agentengine.api;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 运行中轮次的 steer 注入通道——引擎侧的半边；HTTP 面已由
@@ -33,15 +32,14 @@ public interface SteerSink {
     /**
      * 拉取待注入的 steer 事件。
      *
-     * @return 事件 map 列表（可能为空）；每个 map 至少含 {@code id}/{@code content}
+     * @return 事件列表（可能为空）
      */
-    List<Map<String, Object>> pollSteer(String sessionId, String messageId, int lastOffset);
+    List<SteerMessage> pollSteer(String sessionId, String messageId, int lastOffset);
 
     /**
      * 持久化接受的 steer 消息。
      *
      * @return 新 user 行的 ID；空串 = 持久化失败（事件保持待处理，下次 drain 重试）
      */
-    String persistSteerMessage(String sessionId, String messageId, String steerId,
-            String content, Object mentionedItems, String channel);
+    String persistSteerMessage(String sessionId, String messageId, SteerMessage message);
 }

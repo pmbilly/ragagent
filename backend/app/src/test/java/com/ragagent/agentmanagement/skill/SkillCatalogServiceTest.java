@@ -1,10 +1,11 @@
-package com.ragagent.agentengine.skills;
+package com.ragagent.agentmanagement.skill;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.agentengine.skills.Skill;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

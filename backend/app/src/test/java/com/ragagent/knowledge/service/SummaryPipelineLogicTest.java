@@ -2,14 +2,14 @@ package com.ragagent.knowledge.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ragagent.knowledge.api.ImageInfoEnricher;
+import com.ragagent.knowledge.api.ImageInfoMatchUtil;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.support.KnowledgeIndexContent;
 import com.ragagent.retrieval.api.ChunkFacts;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
 import com.ragagent.retrieval.api.ImageInfo;
-import com.ragagent.retrieval.support.ImageInfoEnricher;
-import com.ragagent.retrieval.support.ImageInfoMatchUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

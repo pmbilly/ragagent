@@ -3,8 +3,6 @@ package com.ragagent.config;
 import com.ragagent.agentengine.AgentEngineFactoryImpl;
 import com.ragagent.agentengine.api.McpToolRegistrationPort;
 import com.ragagent.agentengine.api.SkillCatalogPort;
-import com.ragagent.agentengine.skills.SkillCatalogService;
-import com.ragagent.agentengine.skills.mapper.SkillMapper;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.event.EventBusFactory;
@@ -155,12 +153,6 @@ public class EngineAssemblyConfig {
     }
 
     // ── agent-engine ───────────────────────────────────────────────────────
-
-    @Bean
-    public SkillCatalogService skillCatalogService(
-            SkillMapper mapper, JdbcTemplate jdbc) {
-        return new SkillCatalogService(mapper, jdbc);
-    }
 
     @Bean
     public AgentEngineFactoryImpl agentEngineFactory(SkillCatalogPort skillCatalog,

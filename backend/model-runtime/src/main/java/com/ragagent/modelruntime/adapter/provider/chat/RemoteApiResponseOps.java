@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 响应解析协作者（自 {@link RemoteApiChat} 拆出）：choices[0] 解析、<think> 标签剥离与厂商工具调用元数据回填。
- * 持门面回引用 adapter（可变，测试可替换）与 provider，共享 static {@code textOrEmpty}
+ * 持门面回引用 adapter（可变，测试可替换）与 provider，共享 static {@code RemoteApiLog.textOrEmpty}
  * 经门面类名访问。
  */
 final class RemoteApiResponseParser {
@@ -34,8 +34,8 @@ final class RemoteApiResponseParser {
         JsonNode message = choice.path("message");
 
         ChatResponse response = new ChatResponse();
-        response.setContent(removeThinkingContent(RemoteApiChat.textOrEmpty(message.get("content"))));
-        response.setFinishReason(RemoteApiChat.textOrEmpty(choice.get("finish_reason")));
+        response.setContent(removeThinkingContent(RemoteApiLog.textOrEmpty(message.get("content"))));
+        response.setFinishReason(RemoteApiLog.textOrEmpty(choice.get("finish_reason")));
         response.setUsage(PromptCache.tokenUsageFromOpenAI(resp.get("usage"), ctx.provider));
 
         JsonNode toolCalls = message.get("tool_calls");
@@ -43,11 +43,11 @@ final class RemoteApiResponseParser {
             List<ToolCall> out = new ArrayList<>(toolCalls.size());
             for (JsonNode tc : toolCalls) {
                 ToolCall call = new ToolCall();
-                call.setId(RemoteApiChat.textOrEmpty(tc.get("id")));
-                call.setType(RemoteApiChat.textOrEmpty(tc.get("type")));
+                call.setId(RemoteApiLog.textOrEmpty(tc.get("id")));
+                call.setType(RemoteApiLog.textOrEmpty(tc.get("type")));
                 JsonNode fn = tc.path("function");
-                call.getFunction().setName(RemoteApiChat.textOrEmpty(fn.get("name")));
-                call.getFunction().setArguments(RemoteApiChat.textOrEmpty(fn.get("arguments")));
+                call.getFunction().setName(RemoteApiLog.textOrEmpty(fn.get("name")));
+                call.getFunction().setArguments(RemoteApiLog.textOrEmpty(fn.get("arguments")));
                 out.add(call);
             }
             response.setToolCalls(out);

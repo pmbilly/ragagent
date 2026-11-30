@@ -38,7 +38,7 @@ final class RemoteApiHttpClient {
             "content-length", "accept-encoding", "host", "connection", "transfer-encoding");
 
     /** 组请求头（标准头 → 鉴权 → 流式 Accept → 自定义头 → 缓存亲和头）。 */
-    private HttpHeaders buildHeaders(RemoteApiChat.Outbound out, byte[] bodyBytes, boolean isStream) {
+    private HttpHeaders buildHeaders(RemoteApiOutbound.Outbound out, byte[] bodyBytes, boolean isStream) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("Content-Type", "application/json");
         ctx.adapter().auth(headers, authCreds(), bodyBytes);
@@ -70,7 +70,7 @@ final class RemoteApiHttpClient {
     }
 
     /** 发一次请求（先过 SSRF 校验）。 */
-    HttpResponse<InputStream> sendRequest(RemoteApiChat.Outbound out, Duration timeout, boolean isStream) {
+    HttpResponse<InputStream> sendRequest(RemoteApiOutbound.Outbound out, Duration timeout, boolean isStream) {
         byte[] bodyBytes = out.bodyBytes();
         try {
             LlmTransport.validateUrlForSsrf(out.endpoint());

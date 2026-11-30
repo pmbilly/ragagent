@@ -1,6 +1,7 @@
 package com.ragagent.session.service;
 
 import com.ragagent.agentengine.api.MentionedItem;
+import com.ragagent.agentengine.api.SteerMessage;
 import com.ragagent.agentengine.api.SteerSink;
 import com.ragagent.framework.stream.StreamBatch;
 import com.ragagent.framework.stream.StreamEvent;
@@ -57,7 +58,7 @@ public final class SteerSinkBridge implements SteerSink {
     // ── pollSteer：drain 待注入的 steer 事件 ────────────────────────────────
 
     @Override
-    public List<Map<String, Object>> pollSteer(String sid, String messageId, int lastOffset) {
+    public List<SteerMessage> pollSteer(String sid, String messageId, int lastOffset) {
         // 借用快照上下文执行：调用方可能是**引擎执行线程本身**（轮首 drainSteerMessages，
         // 该线程已有租户/身份上下文）——必须保存-恢复，不能 clear，否则引擎后续
         // 轮次的模型/KB/工具解析全部丢租户（knowledge_search 检索恒空即此因）。
@@ -65,12 +66,12 @@ public final class SteerSinkBridge implements SteerSink {
         return TenantScope.supply(tenant, () -> pollSteerInner(messageId, lastOffset));
     }
 
-    private List<Map<String, Object>> pollSteerInner(String messageId, int lastOffset) {
+    private List<SteerMessage> pollSteerInner(String messageId, int lastOffset) {
         // Always read from the start so an after→inject promote of an already
         // skipped event is visible on the next drain. Consumed injects are
         // filtered by injectedIDs rather than offset.
         StreamBatch batch = streamManager.getSteerEvents(sessionId, messageId, 0);
-        List<Map<String, Object>> out = new java.util.ArrayList<>();
+        List<SteerMessage> out = new java.util.ArrayList<>();
         for (StreamEvent evt : batch.events()) {
             if (QaRequestAssembler.STEER_DELIVERY_AFTER.equals(QaRequestAssembler.steerDeliveryOfEvent(evt))) {
                 continue;
@@ -82,7 +83,7 @@ public final class SteerSinkBridge implements SteerSink {
                 break;
             }
             markInjected(evt.getId());
-            out.add(steerEventToRaw(evt));
+            out.add(steerEventToMessage(evt));
         }
         synchronized (mu) {
             if (batch.nextOffset() > drainedOffset) {
@@ -92,27 +93,22 @@ public final class SteerSinkBridge implements SteerSink {
         return out;
     }
 
-    /** 事件 → 引擎侧 raw map（id/content/mentionedItems/channel/delivery）。 */
-    private static Map<String, Object> steerEventToRaw(StreamEvent evt) {
-        Map<String, Object> raw = new LinkedHashMap<>();
-        raw.put("id", evt.getId());
-        raw.put("content", evt.getContent());
+    /** 事件 → 引擎侧 SteerMessage（id/content/mentionedItems/channel）。 */
+    private static SteerMessage steerEventToMessage(StreamEvent evt) {
+        Object mentioned = null;
+        String channel = "";
         Map<String, Object> data = evt.getData();
         if (data != null) {
             Object m = data.get("mentionedItems");
             if (m instanceof List<?> l) {
-                raw.put("mentionedItems", l);
+                mentioned = l;
             }
             Object ch = data.get("channel");
             if (ch instanceof String s) {
-                raw.put("channel", s);
-            }
-            Object d = data.get("delivery");
-            if (d instanceof String s) {
-                raw.put("delivery", s);
+                channel = s;
             }
         }
-        return raw;
+        return new SteerMessage(evt.getId(), evt.getContent(), mentioned, channel);
     }
 
     private boolean hasInjected(String id) {
@@ -159,15 +155,16 @@ public final class SteerSinkBridge implements SteerSink {
     // ── persistSteerMessage：接受的 steer 消息落成 user 行 ───────────────────
 
     @Override
-    public String persistSteerMessage(String sid, String messageId, String steerId,
-            String content, Object mentionedItems, String channel) {
+    public String persistSteerMessage(String sid, String messageId, SteerMessage message) {
         // 同 pollSteer：保存-恢复调用方上下文（引擎线程调用时不得清空租户）。
-        return TenantScope.supply(tenant,
-                () -> persistSteerInner(messageId, steerId, content, mentionedItems, channel));
+        return TenantScope.supply(tenant, () -> persistSteerInner(messageId, message));
     }
 
-    private String persistSteerInner(String messageId, String steerId,
-            String content, Object mentionedItemsRaw, String channel) {
+    private String persistSteerInner(String messageId, SteerMessage message) {
+        String steerId = message.id();
+        String content = message.content();
+        Object mentionedItemsRaw = message.mentionedItems();
+        String channel = message.channel();
         if (messageService == null) {
             unmarkInjected(steerId);
             return "";

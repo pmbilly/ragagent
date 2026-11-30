@@ -70,7 +70,7 @@
 | `ProviderFileStorePort` | `ProviderFileStoreAdapter` | backend/app | knowledge | 域间（解耦） |
 | `ResourceCatalogPort` | `ResourceCatalogAdapter` | backend/app | knowledge、session | 域间（解耦） |
 | `SessionQaPort` | `SessionQaAdapter` | backend/app | channel | 域间（解耦） |
-| `SkillCatalogPort` | `SkillCatalogService` | backend/agent-engine | agentmanagement、backend/agent-engine、config | 跨模块（必要） |
+| `SkillCatalogPort` | `SkillCatalogService` | backend/app | agentmanagement、backend/agent-engine、config | 跨模块（必要） |
 | `StorageBackendPort` | `StorageBackendPortAdapter` | backend/app | initialization、knowledge、storage | 域间（解耦） |
 | `StorageConnectivityPort` | `StorageConnectivityService` | backend/app | auth、storage | 域间（解耦） |
 | `TenantStorageQuotaPort` | `TenantStorageQuotaAdapter` | backend/app | auth、knowledge | 域间（解耦） |

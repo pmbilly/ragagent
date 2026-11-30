@@ -1,7 +1,5 @@
 package com.ragagent.agentengine.api;
 
-import com.ragagent.modelruntime.api.ChatMessage;
-import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -25,7 +23,6 @@ public interface AgentEngineHandle {
     /** 取消探针（返回取消原因；null = 未取消）。 */
     void setCancellationSource(Supplier<String> source);
 
-    /** 执行本轮：会话/消息标识 + 查询文本 + LLM 上下文 + 图片 URL。 */
-    void execute(String sessionId, String messageId, String query, List<ChatMessage> llmContext,
-                 List<String> imageUrls);
+    /** 执行本轮（入参收拢为 {@link AgentTurn}）。 */
+    void execute(AgentTurn turn);
 }

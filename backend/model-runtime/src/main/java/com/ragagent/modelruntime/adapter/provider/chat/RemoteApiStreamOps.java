@@ -96,9 +96,9 @@ final class RemoteApiStreamParser {
                     JsonNode choice = choices.get(0);
                     JsonNode delta = choice.path("delta");
                     // 统一获取逻辑（兼容标准 reasoning_content 与 vLLM 的 reasoning）
-                    String reasoning = RemoteApiChat.textOrEmpty(delta.get("reasoning"));
+                    String reasoning = RemoteApiLog.textOrEmpty(delta.get("reasoning"));
                     if (reasoning.isEmpty()) {
-                        reasoning = RemoteApiChat.textOrEmpty(delta.get("reasoning_content"));
+                        reasoning = RemoteApiLog.textOrEmpty(delta.get("reasoning_content"));
                     }
                     applyStreamToolCallMetadata(chunk, state);
                     processStreamDelta(choice, state, streamChan, reasoning);
@@ -145,7 +145,7 @@ final class RemoteApiStreamParser {
                             BlockingQueue<StreamResponse> streamChan, String reasoningContent)
             throws InterruptedException {
         JsonNode delta = choice.path("delta");
-        String finishReason = RemoteApiChat.textOrEmpty(choice.get("finish_reason"));
+        String finishReason = RemoteApiLog.textOrEmpty(choice.get("finish_reason"));
         boolean isDone = !finishReason.isEmpty();
         if (isDone) {
             state.lastFinishReason = finishReason;
@@ -173,7 +173,7 @@ final class RemoteApiStreamParser {
             state.thinking.emit(streamChan, reasoningContent);
         }
 
-        String content = RemoteApiChat.textOrEmpty(delta.get("content"));
+        String content = RemoteApiLog.textOrEmpty(delta.get("content"));
         if (!content.isEmpty()) {
             if (!state.firstContentSeen) {
                 state.firstContentSeen = true;
@@ -230,10 +230,10 @@ final class RemoteApiStreamParser {
             String firstName = "";
             for (JsonNode tc : toolCalls) {
                 if (firstId.isEmpty()) {
-                    firstId = RemoteApiChat.textOrEmpty(tc.get("id"));
+                    firstId = RemoteApiLog.textOrEmpty(tc.get("id"));
                 }
                 if (firstName.isEmpty()) {
-                    firstName = RemoteApiChat.textOrEmpty(tc.path("function").get("name"));
+                    firstName = RemoteApiLog.textOrEmpty(tc.path("function").get("name"));
                 }
                 if (!firstId.isEmpty() || !firstName.isEmpty()) {
                     break;
@@ -250,22 +250,22 @@ final class RemoteApiStreamParser {
             ToolCall entry = state.toolCallMap.get(toolCallIndex);
             if (entry == null) {
                 entry = new ToolCall();
-                entry.setType(RemoteApiChat.textOrEmpty(tc.get("type")));
+                entry.setType(RemoteApiLog.textOrEmpty(tc.get("type")));
                 entry.getFunction().setName("");
                 entry.getFunction().setArguments("");
                 state.toolCallMap.put(toolCallIndex, entry);
             }
 
-            String id = RemoteApiChat.textOrEmpty(tc.get("id"));
+            String id = RemoteApiLog.textOrEmpty(tc.get("id"));
             if (!id.isEmpty()) {
                 entry.setId(id);
             }
-            String type = RemoteApiChat.textOrEmpty(tc.get("type"));
+            String type = RemoteApiLog.textOrEmpty(tc.get("type"));
             if (!type.isEmpty()) {
                 entry.setType(type);
             }
 
-            String incomingName = RemoteApiChat.textOrEmpty(tc.path("function").get("name"));
+            String incomingName = RemoteApiLog.textOrEmpty(tc.path("function").get("name"));
             if (!incomingName.isEmpty()) {
                 // 防御性校验：部分供应商（如 vLLM Ascend）每个流 chunk 重复发送完整工具名，
                 // 名字与已存一致时视为冗余重复，不叠加。
@@ -275,7 +275,7 @@ final class RemoteApiStreamParser {
                 }
             }
 
-            String argsDelta = RemoteApiChat.textOrEmpty(tc.path("function").get("arguments"));
+            String argsDelta = RemoteApiLog.textOrEmpty(tc.path("function").get("arguments"));
             boolean argsUpdated = false;
             if (!argsDelta.isEmpty()) {
                 entry.getFunction().setArguments(entry.getFunction().getArguments() + argsDelta);

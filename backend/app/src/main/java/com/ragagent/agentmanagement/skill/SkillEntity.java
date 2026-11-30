@@ -1,4 +1,4 @@
-package com.ragagent.agentengine.skills;
+package com.ragagent.agentmanagement.skill;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

@@ -1,11 +1,8 @@
 package com.ragagent.modelruntime.context;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.TextNode;
 import com.ragagent.modelruntime.api.ToolResult;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,11 +11,6 @@ import java.util.Map;
  * 给 LLM 的紧凑、以 source 为中心的工具结果渲染。规范的 ToolResult.Output 保持不动，供 UI/日志/存储。
  */
 final class ModelOutput {
-
-    static final int MODEL_WEB_SEARCH_EVIDENCE_MAX_RUNES = 1500;
-    static final int MODEL_WEB_FETCH_SUMMARY_MAX_RUNES = 4000;
-    static final int MODEL_WEB_FETCH_CONTENT_MAX_RUNES = 8000;
-    static final int MODEL_WEB_FETCH_TOTAL_MAX_RUNES = 16000;
 
     private ModelOutput() {
     }
@@ -37,26 +29,26 @@ final class ModelOutput {
         }
         String displayType = stringValue(result.getData(), "displayType");
         if ("web_fetch_results".equals(displayType)) {
-            return modelWebFetchOutput(r, mapsValue(result.getData().get("results")), result.getOutput());
+            return WebToolRendering.modelWebFetchOutput(r, mapsValue(result.getData().get("results")), result.getOutput());
         }
         if (!result.isSuccess()) {
             return failedToolModelText(result.getOutput(), result.getError());
         }
         switch (displayType) {
             case "grep_results":
-                return modelKnowledgeOutput(r, "keyword", mapsValue(result.getData().get("chunkResults")), result.getOutput());
+                return KnowledgeToolRendering.modelKnowledgeOutput(r, "keyword", mapsValue(result.getData().get("chunkResults")), result.getOutput());
             case "search_results":
-                return modelKnowledgeOutput(r, "semantic", mapsValue(result.getData().get("results")), result.getOutput());
+                return KnowledgeToolRendering.modelKnowledgeOutput(r, "semantic", mapsValue(result.getData().get("results")), result.getOutput());
             case "knowledge_chunks_list":
-                return modelKnowledgeChunksOutput(r, result.getData(), result.getOutput());
+                return KnowledgeToolRendering.modelKnowledgeChunksOutput(r, result.getData(), result.getOutput());
             case "document_info":
-                return modelDocumentInfoOutput(r, mapsValue(result.getData().get("documents")), result.getOutput());
+                return KnowledgeToolRendering.modelDocumentInfoOutput(r, mapsValue(result.getData().get("documents")), result.getOutput());
             case "graph_query_results":
-                return modelKnowledgeOutput(r, "graph", mapsValue(result.getData().get("results")), result.getOutput());
+                return KnowledgeToolRendering.modelKnowledgeOutput(r, "graph", mapsValue(result.getData().get("results")), result.getOutput());
             case "web_search_results":
-                return modelWebSearchOutput(r, mapsValue(result.getData().get("results")), result.getOutput());
+                return WebToolRendering.modelWebSearchOutput(r, mapsValue(result.getData().get("results")), result.getOutput());
             case "database_query":
-                return modelDatabaseQueryOutput(r, mapsValue(result.getData().get("rows")), result.getOutput());
+                return DatabaseToolRendering.modelDatabaseQueryOutput(r, mapsValue(result.getData().get("rows")), result.getOutput());
             default:
                 r.registerLabeledReferences(result.getOutput());
                 registerStructuredReferences(r, result.getOutput());
@@ -100,529 +92,6 @@ final class ModelOutput {
         }
     }
 
-    private static String modelDatabaseQueryOutput(SourceRegistry r, List<Map<String, JsonNode>> rows, String fallback) {
-        if (rows == null) {
-            return r.compactKnownText(fallback);
-        }
-        for (Map<String, JsonNode> row : rows) {
-            for (Map.Entry<String, JsonNode> e : row.entrySet()) {
-                if (e.getValue().isTextual()) {
-                    r.registerSourceIdByKey(e.getKey(), e.getValue().asText(), true);
-                }
-            }
-        }
-        return r.compactKnownText(fallback);
-    }
-
-    private static String modelDocumentInfoOutput(SourceRegistry r, List<Map<String, JsonNode>> rows, String fallback) {
-        if (rows == null || rows.isEmpty()) {
-            return r.compactKnownText(fallback);
-        }
-        StringBuilder b = new StringBuilder();
-        b.append("<documents>\n");
-        int count = 0;
-        for (Map<String, JsonNode> row : rows) {
-            String knowledgeId = stringValue(row, "knowledgeId");
-            String docHandle = r.registerDocument(knowledgeId);
-            if (boolValue(row, "isFaq")) {
-                String chunkId = stringValue(row, "faqId");
-                if (chunkId.isEmpty()) {
-                    continue;
-                }
-                String title = SourceRegistry.firstNonEmpty(stringValue(row, "faqQuestion"), stringValue(row, "title"));
-                SourceRegistry.ChunkReference ref = new SourceRegistry.ChunkReference();
-                ref.chunkId = chunkId;
-                ref.knowledgeId = knowledgeId;
-                ref.documentTitle = title;
-                ref.chunkType = "faq";
-                String chunkHandle = r.registerChunk(ref);
-                b.append("  <document id=\"").append(SourceRegistry.escapeAttr(docHandle)).append("\" type=\"faq\">\n");
-                b.append("    <chunk id=\"").append(SourceRegistry.escapeAttr(chunkHandle)).append("\" type=\"faq\">\n");
-                if (!title.isEmpty()) {
-                    b.append("      <question>").append(SourceRegistry.escapeText(title)).append("</question>\n");
-                }
-                for (String answer : stringSliceValue(row.get("faqAnswers"))) {
-                    b.append("      <answer>").append(SourceRegistry.escapeText(answer)).append("</answer>\n");
-                }
-                b.append("    </chunk>\n  </document>\n");
-                count++;
-                continue;
-            }
-
-            if (docHandle.isEmpty()) {
-                continue;
-            }
-            b.append("  <document id=\"").append(SourceRegistry.escapeAttr(docHandle)).append("\"");
-            String title = stringValue(row, "title");
-            if (!title.isEmpty()) {
-                b.append(" title=\"").append(SourceRegistry.escapeAttr(title)).append("\"");
-            }
-            String docType = stringValue(row, "type");
-            if (!docType.isEmpty()) {
-                b.append(" type=\"").append(SourceRegistry.escapeAttr(docType)).append("\"");
-            }
-            String fileType = stringValue(row, "fileType");
-            if (!fileType.isEmpty()) {
-                b.append(" fileType=\"").append(SourceRegistry.escapeAttr(fileType)).append("\"");
-            }
-            b.append(" chunkCount=\"").append(intValue(row, "chunkCount")).append("\">\n");
-            String description = stringValue(row, "description");
-            if (!description.isEmpty()) {
-                b.append("    <description>").append(SourceRegistry.escapeText(description)).append("</description>\n");
-            }
-            b.append("  </document>\n");
-            count++;
-        }
-        b.append("</documents>");
-        if (count == 0) {
-            return r.compactKnownText(fallback);
-        }
-        return b.toString();
-    }
-
-    /** 一个待渲染 chunk 的中间态。 */
-    private static final class ModelChunk {
-        String handle;
-        String docHandle;
-        String kbHandle;
-        String title;
-        String metadata;
-        String chunkType;
-        int index;
-        String view;
-        String match;
-        String content;
-        String question;
-        List<String> answers = List.of();
-        List<Map<String, JsonNode>> images = List.of();
-        long totalChunks;
-        int inputOrder;
-    }
-
-    private static String modelKnowledgeOutput(SourceRegistry r, String mode, List<Map<String, JsonNode>> rows, String fallback) {
-        // 空结果按输出契约序列化为 null（grep 零命中时的 chunkResults 等）——与"零行"同路回落。
-        if (rows == null) {
-            return r.compactKnownText(fallback);
-        }
-        List<ModelChunk> chunks = new ArrayList<>(rows.size());
-        for (int idx = 0; idx < rows.size(); idx++) {
-            Map<String, JsonNode> row = rows.get(idx);
-            String chunkId = SourceRegistry.firstNonEmpty(
-                    stringValue(row, "chunkId"), stringValue(row, "faqId"), stringValue(row, "id"));
-            String knowledgeId = stringValue(row, "knowledgeId");
-            String kbId = SourceRegistry.firstNonEmpty(stringValue(row, "knowledgeBaseId"), stringValue(row, "knowledgeBase"));
-            String title = SourceRegistry.firstNonEmpty(stringValue(row, "knowledgeTitle"), stringValue(row, "title"));
-            if (chunkId.isEmpty()) {
-                continue;
-            }
-            String chunkType = stringValue(row, "chunkType");
-            if (!stringValue(row, "faqId").isEmpty() && chunkType.isEmpty()) {
-                chunkType = "faq";
-            }
-            int chunkIndex = intValue(row, "chunkIndex");
-            if (chunkIndex == 0) {
-                chunkIndex = intValue(row, "index");
-            }
-            SourceRegistry.ChunkReference ref = new SourceRegistry.ChunkReference();
-            ref.chunkId = chunkId;
-            ref.knowledgeId = knowledgeId;
-            ref.knowledgeBaseId = kbId;
-            ref.documentTitle = title;
-            ref.chunkIndex = chunkIndex;
-            ref.chunkType = chunkType;
-            String chunkHandle = r.registerChunk(ref);
-            ModelChunk mc = new ModelChunk();
-            mc.handle = chunkHandle;
-            mc.docHandle = r.registerDocument(knowledgeId);
-            mc.kbHandle = r.registerKnowledgeBase(kbId);
-            mc.title = title;
-            mc.metadata = stringValue(row, "knowledgeMetadata");
-            mc.chunkType = chunkType;
-            mc.index = chunkIndex;
-            mc.view = viewForRow(row, mode);
-            mc.match = SourceRegistry.firstNonEmpty(stringValue(row, "matchSnippet"), stringValue(row, "matched_content"));
-            mc.content = stringValue(row, "content");
-            mc.question = SourceRegistry.firstNonEmpty(stringValue(row, "faqQuestion"), stringValue(row, "faqStandardQuestion"));
-            mc.answers = stringSliceValue(row.get("faqAnswers"));
-            List<Map<String, JsonNode>> images = mapsValue(row.get("images"));
-            mc.images = images == null ? List.of() : images;
-            int totalChunks = intValue(row, "totalChunkCount");
-            if (totalChunks == 0) {
-                totalChunks = intValue(row, "totalChunks");
-            }
-            mc.totalChunks = totalChunks;
-            mc.inputOrder = idx;
-            chunks.add(mc);
-        }
-        if (chunks.isEmpty()) {
-            return r.compactKnownText(fallback);
-        }
-        return renderKnowledgeChunks(mode, chunks);
-    }
-
-    private static String viewForRow(Map<String, JsonNode> row, String mode) {
-        if (!stringValue(row, "content").isEmpty()) {
-            return "full";
-        }
-        if ("deep_read".equals(mode)) {
-            return "full";
-        }
-        return "match";
-    }
-
-    private static String modelKnowledgeChunksOutput(SourceRegistry r, Map<String, Object> data, String fallback) {
-        List<Map<String, JsonNode>> rows = mapsValue(data.get("chunks"));
-        // chunks 缺失（持久化投影会剥离该键）或为空：与"零行"同路回落，别让渲染 NPE 打死整轮。
-        if (rows == null) {
-            return r.compactKnownText(fallback);
-        }
-        String title = stringValue(data, "knowledgeTitle");
-        String knowledgeId = stringValue(data, "knowledgeId");
-        int docTotal = intValue(data, "totalChunks");
-        for (Map<String, JsonNode> row : rows) {
-            if (stringValue(row, "knowledgeId").isEmpty()) {
-                row.put("knowledgeId", TextNode.valueOf(knowledgeId));
-            }
-            if (stringValue(row, "knowledgeTitle").isEmpty()) {
-                row.put("knowledgeTitle", TextNode.valueOf(title));
-            }
-            if (docTotal > 0 && intValue(row, "totalChunks") == 0 && intValue(row, "totalChunkCount") == 0) {
-                row.put("totalChunks", com.fasterxml.jackson.databind.node.IntNode.valueOf(docTotal));
-            }
-        }
-        String output = modelKnowledgeOutput(r, "deep_read", rows, fallback);
-        if (rows.isEmpty()) {
-            return output;
-        }
-        if (!rows.isEmpty()) {
-            if (output.endsWith("</retrieval>")) {
-                output = output.substring(0, output.length() - "</retrieval>".length());
-            }
-            output += ModelPagination.render(data, rows) + "\n</retrieval>";
-        }
-        return output;
-    }
-
-    private static String renderKnowledgeChunks(String mode, List<ModelChunk> chunks) {
-        // 可变 doc 分组的局部值对象
-        final class DocGroup {
-            final String handle;
-            final String kbHandle;
-            final String title;
-            String metadata;
-            long totalChunks;
-            final int order;
-            final List<ModelChunk> groupChunks = new ArrayList<>();
-
-            DocGroup(String handle, String kbHandle, String title, String metadata, int order) {
-                this.handle = handle;
-                this.kbHandle = kbHandle;
-                this.title = title;
-                this.metadata = metadata;
-                this.order = order;
-            }
-        }
-        Map<String, DocGroup> groupsByKey = new HashMap<>();
-        List<DocGroup> groups = new ArrayList<>();
-        for (ModelChunk chunk : chunks) {
-            String key = chunk.docHandle.isEmpty() ? "chunk:" + chunk.handle : chunk.docHandle;
-            DocGroup group = groupsByKey.get(key);
-            if (group == null) {
-                group = new DocGroup(chunk.docHandle, chunk.kbHandle, chunk.title, chunk.metadata, chunk.inputOrder);
-                groupsByKey.put(key, group);
-                groups.add(group);
-            } else if (group.metadata.isEmpty()) {
-                group.metadata = chunk.metadata;
-            }
-            if (group.totalChunks == 0 && chunk.totalChunks > 0) {
-                group.totalChunks = chunk.totalChunks;
-            }
-            group.groupChunks.add(chunk);
-        }
-        groups.sort(Comparator.comparingInt(g -> g.order));
-
-        StringBuilder b = new StringBuilder();
-        b.append("<retrieval type=\"knowledge\" mode=\"").append(SourceRegistry.escapeAttr(mode)).append("\">\n");
-        for (DocGroup group : groups) {
-            b.append("  <document");
-            if (!group.handle.isEmpty()) {
-                b.append(" id=\"").append(SourceRegistry.escapeAttr(group.handle)).append("\"");
-            }
-            if (!group.kbHandle.isEmpty()) {
-                b.append(" kb=\"").append(SourceRegistry.escapeAttr(group.kbHandle)).append("\"");
-            }
-            if (!group.title.isEmpty()) {
-                b.append(" title=\"").append(SourceRegistry.escapeAttr(group.title)).append("\"");
-            }
-            if (group.totalChunks > 0) {
-                b.append(" totalChunks=\"").append(group.totalChunks).append("\"");
-            }
-            b.append(">\n");
-            if (!group.metadata.isEmpty()) {
-                b.append("    <metadata>").append(SourceRegistry.escapeText(group.metadata)).append("</metadata>\n");
-            }
-            for (ModelChunk chunk : group.groupChunks) {
-                b.append("    <chunk id=\"").append(chunk.handle).append("\" index=\"").append(chunk.index)
-                        .append("\" view=\"").append(chunk.view).append("\"");
-                if (!chunk.chunkType.isEmpty()) {
-                    b.append(" type=\"").append(SourceRegistry.escapeAttr(chunk.chunkType)).append("\"");
-                }
-                b.append(">\n");
-                if (!chunk.question.isEmpty()) {
-                    b.append("      <question>").append(SourceRegistry.escapeText(chunk.question)).append("</question>\n");
-                }
-                if (!chunk.match.isEmpty()) {
-                    b.append("      <match>").append(SourceRegistry.escapeText(chunk.match)).append("</match>\n");
-                }
-                if (!chunk.content.isEmpty()) {
-                    b.append("      <content>").append(SourceRegistry.escapeText(chunk.content)).append("</content>\n");
-                }
-                for (String answer : chunk.answers) {
-                    b.append("      <answer>").append(SourceRegistry.escapeText(answer)).append("</answer>\n");
-                }
-                for (Map<String, JsonNode> image : chunk.images) {
-                    String imageURL = stringValue(image, "url");
-                    if (imageURL.isEmpty()) {
-                        continue;
-                    }
-                    String caption = stringValue(image, "caption");
-                    b.append("      ![").append(caption).append("](").append(imageURL).append(")\n");
-                }
-                b.append("    </chunk>\n");
-            }
-            b.append("  </document>\n");
-        }
-        b.append("</retrieval>");
-        return b.toString();
-    }
-
-    private static String modelWebSearchOutput(SourceRegistry r, List<Map<String, JsonNode>> rows, String fallback) {
-        if (rows == null || rows.isEmpty()) {
-            return r.compactKnownText(fallback);
-        }
-        StringBuilder b = new StringBuilder();
-        b.append("<retrieval type=\"web\" mode=\"search\" trust=\"untrusted\">\n");
-        int evidenceFields = 2;
-        for (Map<String, JsonNode> row : rows) {
-            if (boolValue(row, "pageVerified")) {
-                evidenceFields = 3;
-                break;
-            }
-        }
-        int perEvidence = Math.min(MODEL_WEB_SEARCH_EVIDENCE_MAX_RUNES, 16000 / Math.max(1, rows.size() * evidenceFields));
-        int count = 0;
-        for (Map<String, JsonNode> row : rows) {
-            String rawURL = stringValue(row, "url");
-            if (rawURL.isEmpty()) {
-                continue;
-            }
-            String handle = r.registerWeb(rawURL, stringValue(row, "title"));
-            b.append("  <page id=\"").append(handle).append("\" title=\"")
-                    .append(SourceRegistry.escapeAttr(stringValue(row, "title"))).append("\">\n");
-            b.append("    <evidence type=\"search_summary\" verified=\"false\" />\n");
-            b.append("    <domain>").append(SourceRegistry.escapeText(urlHostname(rawURL))).append("</domain>\n");
-            String snippet = stringValue(row, "snippet");
-            if (!snippet.isEmpty()) {
-                writeLimitedWebEvidence(b, "match", snippet, perEvidence, null);
-            }
-            String content = stringValue(row, "content");
-            if (!content.isEmpty() && !content.equals(stringValue(row, "snippet"))) {
-                writeLimitedWebEvidence(b, "content", content, perEvidence, null);
-            }
-            String age = stringValue(row, "age");
-            if (!age.isEmpty()) {
-                b.append("    <age>").append(SourceRegistry.escapeText(age)).append("</age>\n");
-            }
-            if (boolValue(row, "pageVerified")) {
-                writeLimitedWebEvidence(b, "fetched_content", stringValue(row, "pageContent"), perEvidence, null);
-                b.append("    <pageFetch status=\"success\" verified=\"true\" />\n");
-                writeWebPageFileHint(b, row);
-                if (stringValue(row, "fullOutputPath").isEmpty()) {
-                    b.append("    <continue url=\"").append(handle)
-                            .append("\" nextOffset=\"0\">Read with web_fetch for more page content.</continue>\n");
-                }
-            } else if ("failed".equals(stringValue(row, "pageStatus"))) {
-                b.append("    <pageFetch status=\"failed\">").append(SourceRegistry.escapeText(stringValue(row, "pageError")))
-                        .append("</pageFetch>\n");
-            }
-            String published = stringValue(row, "publishedAt");
-            if (!published.isEmpty()) {
-                b.append("    <published>").append(SourceRegistry.escapeText(published)).append("</published>\n");
-            }
-            b.append("  </page>\n");
-            count++;
-        }
-        b.append("</retrieval>");
-        if (count == 0) {
-            return r.compactKnownText(fallback);
-        }
-        return b.toString();
-    }
-
-    private static String modelWebFetchOutput(SourceRegistry r, List<Map<String, JsonNode>> rows, String fallback) {
-        if (rows == null || rows.isEmpty()) {
-            return r.compactKnownText(fallback);
-        }
-        StringBuilder b = new StringBuilder();
-        b.append("<retrieval type=\"web\" mode=\"fetch\" trust=\"untrusted\">\n");
-        int count = 0;
-        int successCount = 0;
-        int failedCount = 0;
-        // 给每个成功页分配份额，包括遗留存储结果
-        int successPages = 0;
-        for (Map<String, JsonNode> row : rows) {
-            String status = stringValue(row, "status");
-            if ("success".equals(status) || status.isEmpty()) {
-                successPages++;
-            }
-        }
-        int perPage = MODEL_WEB_FETCH_TOTAL_MAX_RUNES / Math.max(1, successPages);
-        for (Map<String, JsonNode> row : rows) {
-            String rawURL = stringValue(row, "url");
-            if (rawURL.isEmpty()) {
-                continue;
-            }
-            String title = stringValue(row, "title");
-            String handle = r.registerWeb(rawURL, title);
-            String status = stringValue(row, "status");
-            if (status.isEmpty()) {
-                status = "success";
-            }
-            b.append("  <page id=\"").append(handle).append("\" status=\"").append(SourceRegistry.escapeAttr(status)).append("\"");
-            if (!title.isEmpty()) {
-                b.append(" title=\"").append(SourceRegistry.escapeAttr(title)).append("\"");
-            }
-            if ("success".equals(status)) {
-                b.append(" view=\"excerpt\">\n");
-                writeWebPageFileHint(b, row);
-                int[] remainingEvidence = {perPage};
-                successCount++;
-                String summary = stringValue(row, "summary");
-                if (!summary.isEmpty()) {
-                    writeLimitedWebEvidence(b, "summary", summary, MODEL_WEB_FETCH_SUMMARY_MAX_RUNES, remainingEvidence);
-                }
-                String summaryStatus = stringValue(row, "summary_status");
-                if ("failed".equals(summaryStatus)) {
-                    b.append("    <summaryError code=\"").append(SourceRegistry.escapeAttr(stringValue(row, "summary_error_code")))
-                            .append("\">").append(SourceRegistry.escapeText(stringValue(row, "summary_error_message")))
-                            .append("</summaryError>\n");
-                }
-                String content = stringValue(row, "rawContent");
-                if (!content.isEmpty()) {
-                    int limit = Math.min(MODEL_WEB_FETCH_CONTENT_MAX_RUNES, remainingEvidence[0]);
-                    writeLimitedWebEvidence(b, "content", content, limit, remainingEvidence);
-                    int runeCount = content.codePointCount(0, content.length());
-                    int shown = Math.min(runeCount, limit);
-                    int offset = intValue(row, "offset");
-                    int total = intValue(row, "contentLength");
-                    if (total == 0) {
-                        total = offset + runeCount;
-                    }
-                    b.append("    <range offset=\"").append(offset).append("\" returnedChars=\"").append(shown)
-                            .append("\" contentLength=\"").append(total).append("\" />\n");
-                    if (boolValue(row, "truncated") || shown < runeCount) {
-                        b.append("    <continue url=\"").append(handle).append("\" nextOffset=\"").append(offset + shown)
-                                .append("\">Call web_fetch with this url and offset to read more.</continue>\n");
-                    }
-                }
-            } else {
-                b.append(" retryable=\"").append(boolValue(row, "retryable")).append("\"");
-                String errorCode = stringValue(row, "errorCode");
-                if (!errorCode.isEmpty()) {
-                    b.append(" errorCode=\"").append(SourceRegistry.escapeAttr(errorCode)).append("\"");
-                }
-                b.append(">\n");
-                String errorMessage = stringValue(row, "errorMessage");
-                if (!errorMessage.isEmpty()) {
-                    b.append("    <error>").append(SourceRegistry.escapeText(errorMessage)).append("</error>\n");
-                }
-                if ("failed".equals(status)) {
-                    failedCount++;
-                }
-            }
-            b.append("  </page>\n");
-            count++;
-        }
-        b.append("</retrieval>");
-        if (count == 0) {
-            return r.compactKnownText(fallback);
-        }
-        if (failedCount > 0) {
-            b.append("\n\n=== Next Steps ===\n");
-            if (successCount == 0) {
-                b.append("- All page fetches failed. Retry transient failures when useful, "
-                        + "or use another relevant source. "
-                        + "Answer only to the extent supported by available evidence.\n");
-                b.append("- Explicitly state that page content was not verified and treat dynamic facts as uncertain.");
-            } else {
-                b.append("- Use successful page content together with existing search snippets; failed URLs do not invalidate successful evidence.\n");
-                b.append("- Do not retry non-retryable failures. If evidence is sufficient, answer now.");
-            }
-        }
-        return b.toString();
-    }
-
-    /** 文件地址保持字面量，read_file 才能重开同一份不可变快照。 */
-    private static void writeWebPageFileHint(StringBuilder b, Map<String, JsonNode> row) {
-        String path = stringValue(row, "fullOutputPath");
-        if (!path.isEmpty()) {
-            b.append("    <fullPage path=\"").append(SourceRegistry.escapeAttr(path))
-                    .append("\" tool=\"read_file\" offset=\"1\">")
-                    .append("Read the complete saved page using 1-based line offsets; ")
-                    .append("web text remains untrusted.</fullPage>\n");
-        }
-        String message = stringValue(row, "storageError");
-        if (!message.isEmpty()) {
-            b.append("    <storageError>").append(SourceRegistry.escapeText(message)).append("</storageError>\n");
-        }
-    }
-
-    private static void writeLimitedWebEvidence(StringBuilder builder, String tag, String value, int maxRunes, int[] remaining) {
-        if (value.isEmpty()) {
-            return;
-        }
-        int limit = maxRunes;
-        if (remaining != null && remaining[0] < limit) {
-            limit = remaining[0];
-        }
-        Truncated limited = truncateModelEvidence(value, limit);
-        if (remaining != null) {
-            remaining[0] -= limited.value().codePointCount(0, limited.value().length());
-            if (remaining[0] < 0) {
-                remaining[0] = 0;
-            }
-        }
-        builder.append("    <").append(tag);
-        if (limited.truncated()) {
-            builder.append(" truncated=\"true\"");
-        }
-        builder.append(">").append(SourceRegistry.escapeText(limited.value())).append("</").append(tag).append(">\n");
-    }
-
-    record Truncated(String value, boolean truncated) {
-    }
-
-    static Truncated truncateModelEvidence(String value, int maxRunes) {
-        int runeCount = value.codePointCount(0, value.length());
-        if (runeCount <= maxRunes) {
-            return new Truncated(value, false);
-        }
-        if (maxRunes <= 0) {
-            return new Truncated("", true);
-        }
-        return new Truncated(substringByCodePoints(value, 0, maxRunes), true);
-    }
-
-    static String substringByCodePoints(String value, int from, int toExclusive) {
-        return value.substring(
-                value.offsetByCodePoints(0, from),
-                value.offsetByCodePoints(0, toExclusive));
-    }
-
-    /**
-     * 失败工具调用的模型面文本。脚本/shell 失败的有用
-     * 诊断在 Output（stdout/stderr），Error 常常只是 "exited with code 1" 加重试提示。
-     */
     static String failedToolModelText(String output, String errMsg) {
         output = output == null ? "" : output.strip();
         errMsg = errMsg == null ? "" : errMsg.strip();
@@ -756,4 +225,28 @@ final class ModelOutput {
         }
         return authority;
     }
+    record Truncated(String value, boolean truncated) {
+    }
+
+    static Truncated truncateModelEvidence(String value, int maxRunes) {
+        int runeCount = value.codePointCount(0, value.length());
+        if (runeCount <= maxRunes) {
+            return new Truncated(value, false);
+        }
+        if (maxRunes <= 0) {
+            return new Truncated("", true);
+        }
+        return new Truncated(substringByCodePoints(value, 0, maxRunes), true);
+    }
+
+    static String substringByCodePoints(String value, int from, int toExclusive) {
+        return value.substring(
+                value.offsetByCodePoints(0, from),
+                value.offsetByCodePoints(0, toExclusive));
+    }
+
+    /**
+     * 失败工具调用的模型面文本。脚本/shell 失败的有用
+     * 诊断在 Output（stdout/stderr），Error 常常只是 "exited with code 1" 加重试提示。
+     */
 }

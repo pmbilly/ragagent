@@ -54,8 +54,8 @@ class ManagerTest {
         };
     }
 
-    private static Manager manager(List<SkillSource> sources, List<String> allowed) {
-        Manager manager = new Manager(new Manager.ManagerConfig(sources, allowed, true));
+    private static SkillDisclosureLevels manager(List<SkillSource> sources, List<String> allowed) {
+        SkillDisclosureLevels manager = new SkillDisclosureLevels(new SkillDisclosureLevels.ManagerConfig(sources, allowed, true));
         manager.initialize();
         return manager;
     }
@@ -71,7 +71,7 @@ class ManagerTest {
 
     @Test
     void allowedSkillsFiltersMetadataAndGuardsLoads() throws Exception {
-        Manager manager = manager(List.of(fakeSource("a"), fakeSource("b")), List.of("a"));
+        SkillDisclosureLevels manager = manager(List.of(fakeSource("a"), fakeSource("b")), List.of("a"));
         assertEquals(1, manager.getAllMetadata().size());
         assertEquals("a", manager.getAllMetadata().get(0).name());
         assertEquals("a 的正文", manager.loadSkill("a").instructions);
@@ -107,14 +107,14 @@ class ManagerTest {
                 return "db:second";
             }
         };
-        Manager manager = manager(List.of(first, second), List.of());
+        SkillDisclosureLevels manager = manager(List.of(first, second), List.of());
         assertEquals(1, manager.getAllMetadata().size());
         assertEquals("dup 的说明", manager.getAllMetadata().get(0).description());
     }
 
     @Test
     void unknownSkillReportsNotFound() {
-        Manager manager = manager(List.of(fakeSource("a")), List.of());
+        SkillDisclosureLevels manager = manager(List.of(fakeSource("a")), List.of());
         SkillCatalogPort.SkillValidationException e = assertThrows(SkillCatalogPort.SkillValidationException.class,
                 () -> manager.loadSkill("missing"));
         assertTrue(e.getMessage().contains("not found"), e.getMessage());
@@ -122,7 +122,7 @@ class ManagerTest {
 
     @Test
     void disabledManagerHasNoMetadataAndRejectsLoads() {
-        Manager manager = new Manager(new Manager.ManagerConfig(List.of(fakeSource("a")), List.of(), false));
+        SkillDisclosureLevels manager = new SkillDisclosureLevels(new SkillDisclosureLevels.ManagerConfig(List.of(fakeSource("a")), List.of(), false));
         manager.initialize();
         assertNull(manager.getAllMetadata());
         assertThrows(SkillCatalogPort.SkillValidationException.class, () -> manager.loadSkill("a"));

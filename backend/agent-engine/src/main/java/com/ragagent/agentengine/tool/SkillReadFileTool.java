@@ -5,8 +5,8 @@ import com.ragagent.agentengine.api.BaseTool;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
-import com.ragagent.agentengine.skills.Manager;
 import com.ragagent.agentengine.skills.Skill;
+import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.modelruntime.api.ToolDefinitions;
 import com.ragagent.modelruntime.api.ToolResult;
@@ -22,7 +22,7 @@ import java.util.Map;
  * <p><b>为什么需要它</b>：技能三级注入里，Level 1（名称+描述）进系统提示词，
  * Level 2/3（正文与附随文件）按需读取——而按需读取的唯一通道就是本工具
  * （提示词里给模型的路径是 {@code skill://<name>/SKILL.md}）。技能入库时
- * {@link Manager} 的读面已就绪，但工具侧一度缺位——模型看得到技能清单、却读不到正文，
+ * {@link SkillDisclosureLevels} 的读面已就绪，但工具侧一度缺位——模型看得到技能清单、却读不到正文，
  * 本工具即为此而设。</p>
  *
  * <p><b>契约以回归录像为准</b>（{@code ToolContractGoldenC} 的 {@code read_file/*} 31 条记录）：
@@ -62,9 +62,9 @@ public class SkillReadFileTool extends BaseTool {
     static final String ERR_TRAVERSAL =
             "skill resource must have a canonical relative file path without traversal";
 
-    private final Manager skills;
+    private final SkillDisclosureLevels skills;
 
-    public SkillReadFileTool(Manager skills) {
+    public SkillReadFileTool(SkillDisclosureLevels skills) {
         super(ToolDefinitions.TOOL_READ_FILE, TOOL_DESCRIPTION, ToolSchemas.parse(SCHEMA_JSON));
         this.skills = skills;
     }
@@ -234,7 +234,7 @@ public class SkillReadFileTool extends BaseTool {
     }
 
     /** 该 agent 可见的技能名（选择器/装配已按 allowedSkills 过滤，此处只做名单判定）。 */
-    private static java.util.Set<String> allowedSkillNames(Manager skills) {
+    private static java.util.Set<String> allowedSkillNames(SkillDisclosureLevels skills) {
         java.util.Set<String> names = new java.util.HashSet<>();
         List<Skill.SkillMetadata> metadata = skills.getAllMetadata();
         if (metadata != null) {

@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.prompt.PinnedSkillInfo;
 import com.ragagent.agentengine.prompt.PinnedSkillInstructions;
-import com.ragagent.agentengine.skills.Manager;
 import com.ragagent.agentengine.skills.Skill;
+import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.agentengine.skills.SkillSource;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,8 +65,8 @@ class SkillPinnedInstructionsTest {
         }
     }
 
-    private static Manager manager(boolean enabled, boolean broken) {
-        Manager manager = new Manager(new Manager.ManagerConfig(
+    private static SkillDisclosureLevels manager(boolean enabled, boolean broken) {
+        SkillDisclosureLevels manager = new SkillDisclosureLevels(new SkillDisclosureLevels.ManagerConfig(
                 List.of(new FakeSource(broken)), List.of(), enabled));
         manager.initialize();
         return manager;

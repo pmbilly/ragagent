@@ -13,8 +13,10 @@ import org.junit.jupiter.api.Test;
 class DbSkillSourceTest {
 
     private static SkillCatalogPort.SkillRow row(String slug, String name, String desc, String body) {
+        String content = "---\nname: '" + name + "'\nslug: '" + slug + "'\ndescription: '"
+                + desc + "'\n---\n\n" + body + "\n";
         return new SkillCatalogPort.SkillRow("id-" + slug, 1L, slug, name, desc,
-                SkillCatalogService.assembleSkillFile(name, slug, desc, body), 1, "tester",
+                content, 1, "tester",
                 OffsetDateTime.now(), OffsetDateTime.now());
     }
 

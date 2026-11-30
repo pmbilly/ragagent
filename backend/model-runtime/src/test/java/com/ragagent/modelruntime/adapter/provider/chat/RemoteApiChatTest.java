@@ -865,7 +865,7 @@ class RemoteApiChatTest {
         config.setExtraConfig(extra);
 
         RemoteApiChat chat = new RemoteApiChat(config);
-        RemoteApiChat.Outbound out = chat.buildOutbound(userMessage("hi"), new ChatOptions(), false, null);
+        RemoteApiOutbound.Outbound out = chat.buildOutbound(userMessage("hi"), new ChatOptions(), false, null);
         assertEquals("https://example.openai.azure.com/openai/deployments/my-deployment"
                 + "/chat/completions?api-version=2025-04-01-preview", out.endpoint());
     }

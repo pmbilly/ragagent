@@ -2,6 +2,7 @@ package com.ragagent.agentengine;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.BaseTool;
+import com.ragagent.agentengine.api.SteerMessage;
 import com.ragagent.agentengine.api.SteerSink;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
@@ -245,7 +246,7 @@ final class Engine46bStubSupport {
 
     /** steer sink 替身：队列由测试喂；持久化调用被记录。 */
     static final class FakeSteerSink implements SteerSink {
-        final List<Map<String, Object>> queued = new ArrayList<>();
+        final List<SteerMessage> queued = new ArrayList<>();
         final List<String> persisted = new ArrayList<>();
         final List<String> userIDs = new ArrayList<>();
         final List<Object> mentions = new ArrayList<>();
@@ -253,15 +254,15 @@ final class Engine46bStubSupport {
         final Map<String, Boolean> consumed = new java.util.HashMap<>();
 
         @SafeVarargs
-        FakeSteerSink(Map<String, Object>... entries) {
+        FakeSteerSink(SteerMessage... entries) {
             queued.addAll(List.of(entries));
         }
 
         @Override
-        public List<Map<String, Object>> pollSteer(String sessionId, String messageId, int lastOffset) {
-            List<Map<String, Object>> out = new ArrayList<>();
-            for (Map<String, Object> evt : queued) {
-                String id = evt.get("id") instanceof String s ? s : "";
+        public List<SteerMessage> pollSteer(String sessionId, String messageId, int lastOffset) {
+            List<SteerMessage> out = new ArrayList<>();
+            for (SteerMessage evt : queued) {
+                String id = evt.id() == null ? "" : evt.id();
                 if (consumed.containsKey(id)) {
                     continue;
                 }
@@ -271,27 +272,23 @@ final class Engine46bStubSupport {
         }
 
         @Override
-        public String persistSteerMessage(String sessionId, String messageId, String steerId,
-                String content, Object mentionedItems, String channel) {
+        public String persistSteerMessage(String sessionId, String messageId, SteerMessage message) {
             if (failPersist) {
                 return "";
             }
-            persisted.add(content);
-            String id = "user-row-for-" + content;
+            persisted.add(message.content());
+            String id = "user-row-for-" + message.content();
             userIDs.add(id);
-            mentions.add(mentionedItems);
-            if (steerId != null && !steerId.isEmpty()) {
-                consumed.put(steerId, Boolean.TRUE);
+            mentions.add(message.mentionedItems());
+            if (message.id() != null && !message.id().isEmpty()) {
+                consumed.put(message.id(), Boolean.TRUE);
             }
             return id;
         }
     }
 
-    static Map<String, Object> steerEntry(String id, String content) {
-        Map<String, Object> m = new java.util.LinkedHashMap<>();
-        m.put("id", id);
-        m.put("content", content);
-        return m;
+    static SteerMessage steerEntry(String id, String content) {
+        return new SteerMessage(id, content, null, "");
     }
 
     // ------------------------------------------------------------------

@@ -316,7 +316,7 @@ class ArchitectureRulesTest {
             Map.entry("com.ragagent.config.TenantDataSourceWiring",
                     "启动期角色断言（pg_roles / pg_class 元数据查询）"),
             Map.entry("com.ragagent.knowledge.recovery.KnowledgeStartupRecovery", "启动恢复（知识/摘要复位，自 boot 下沉）"),
-            Map.entry("com.ragagent.agentengine.skills.SkillCatalogService", "PG 专有 SQL（技能目录）"),
+            Map.entry("com.ragagent.agentmanagement.skill.SkillCatalogService", "PG 专有 SQL（技能目录）"),
             Map.entry("com.ragagent.agenttools.datasource.AnalysisDuckDbJdbc", "非业务库引擎（DuckDB）"),
             Map.entry("com.ragagent.knowledge.repository.KnowledgeSpanRepository", "PG 专有 SQL（span 批量写）"),
             Map.entry("com.ragagent.knowledge.service.HousekeepingService", "PG 专有 SQL（超时清理）"),

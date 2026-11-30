@@ -24,9 +24,9 @@ import org.slf4j.LoggerFactory;
  * <p>实例是「每次装配一份」（见 {@code AgentEngineAssembler}），因此元数据缓存的生命周期
  * 就是一次问答装配——每轮重读数据库，无需缓存失效机制。</p>
  */
-public final class Manager {
+public final class SkillDisclosureLevels {
 
-    private static final Logger log = LoggerFactory.getLogger(Manager.class);
+    private static final Logger log = LoggerFactory.getLogger(SkillDisclosureLevels.class);
 
     private final List<SkillSource> sources;
     private final List<String> allowedSkills;
@@ -35,11 +35,11 @@ public final class Manager {
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
     private List<Skill.SkillMetadata> metadataCache = new ArrayList<>();
 
-    /** Manager 的配置。 */
+    /** SkillDisclosureLevels 的配置。 */
     public record ManagerConfig(List<SkillSource> sources, List<String> allowedSkills, boolean enabled) {
     }
 
-    public Manager(ManagerConfig config) {
+    public SkillDisclosureLevels(ManagerConfig config) {
         ManagerConfig cfg = config != null ? config : new ManagerConfig(List.of(), List.of(), false);
         this.sources = cfg.sources() == null ? List.of() : List.copyOf(cfg.sources());
         this.allowedSkills = cfg.allowedSkills() == null ? List.of() : cfg.allowedSkills();

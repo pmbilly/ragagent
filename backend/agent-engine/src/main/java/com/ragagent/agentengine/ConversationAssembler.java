@@ -7,8 +7,8 @@ import com.ragagent.agentengine.prompt.PinnedMCPServiceInfo;
 import com.ragagent.agentengine.prompt.PinnedSkillInfo;
 import com.ragagent.agentengine.prompt.PinnedSkillInstructions;
 import com.ragagent.agentengine.prompt.SystemPromptSection;
-import com.ragagent.agentengine.skills.Manager;
 import com.ragagent.agentengine.skills.Skill;
+import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ToolDefinitions;
@@ -81,7 +81,7 @@ final class ConversationAssembler {
      * （该技能改走 read_file 按需读取），不让技能读取失败拖垮整轮对话。
      */
     static List<PinnedSkillInstructions> resolvePinnedSkillInstructions(
-            Manager manager, List<PinnedSkillInfo> pinned) {
+            SkillDisclosureLevels manager, List<PinnedSkillInfo> pinned) {
         List<PinnedSkillInstructions> out = new ArrayList<>();
         if (manager == null || !manager.isEnabled() || pinned == null) {
             return out;

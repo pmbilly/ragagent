@@ -10,8 +10,8 @@ import com.ragagent.agentengine.prompt.AgentPromptTemplates;
 import com.ragagent.agentengine.prompt.PinnedMCPServiceInfo;
 import com.ragagent.agentengine.prompt.PinnedSkillInfo;
 import com.ragagent.agentengine.skills.DbSkillSource;
-import com.ragagent.agentengine.skills.Manager;
 import com.ragagent.agentengine.skills.Skill;
+import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.agentengine.tool.SequentialThinkingTool;
 import com.ragagent.agentengine.tool.SkillReadFileTool;
 import com.ragagent.agentengine.tool.TodoWriteTool;
@@ -32,7 +32,7 @@ import org.springframework.beans.factory.ObjectProvider;
  *
  * <p>负责：工具注册表（含输出上限）、域侧传入的外部工具、内置工具（思考/待办/技能读取，
  * 按 {@code allowedToolNames} 门控）、MCP 编排端口与按需目录、技能目录装载
- * （{@code DbSkillSource} + {@code Manager}，失败降级不阻断本轮）、提示词模板装载、
+ * （{@code DbSkillSource} + {@code SkillDisclosureLevels}，失败降级不阻断本轮）、提示词模板装载、
  * pinned mentions 组装、引擎构造与图片描述器接线。</p>
  *
  * <p>语义与迁移前 {@code AgentEngineAssembler.createAgentEngine} 的对应段逐条一致
@@ -100,14 +100,14 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
                     toolRegistry.port(), mcpTooling, request.mcpAuthWaitTimeoutSeconds());
         }
 
-        // 4) 指令型技能：Manager 只做三级注入；内容来自 skills 表（每轮新建 DbSkillSource）
-        Manager skillsManager = null;
+        // 4) 指令型技能：SkillDisclosureLevels 只做三级注入；内容来自 skills 表（每轮新建 DbSkillSource）
+        SkillDisclosureLevels skillsManager = null;
         if (request.skillsEnabled()) {
             try {
                 DbSkillSource skillSource =
                         new DbSkillSource(skillCatalog.listVisible(request.tenantId()));
-                skillsManager = new Manager(
-                        new Manager.ManagerConfig(List.of(skillSource), request.allowedSkills(), true));
+                skillsManager = new SkillDisclosureLevels(
+                        new SkillDisclosureLevels.ManagerConfig(List.of(skillSource), request.allowedSkills(), true));
                 skillsManager.initialize();
                 log.info("Instructional skills enabled: {} skill(s) from DB catalog",
                         skillsManager.getAllMetadata() == null ? 0 : skillsManager.getAllMetadata().size());

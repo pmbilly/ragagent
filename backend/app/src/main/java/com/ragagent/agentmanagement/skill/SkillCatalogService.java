@@ -1,8 +1,10 @@
-package com.ragagent.agentengine.skills;
+package com.ragagent.agentmanagement.skill;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ragagent.agentengine.api.SkillCatalogPort;
-import com.ragagent.agentengine.skills.mapper.SkillMapper;
+import com.ragagent.agentengine.skills.Skill;
+import com.ragagent.agentmanagement.skill.mapper.SkillMapper;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +13,7 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
 
 /**
  * 技能目录（技能已入库；**租户级 + 平台内置层**）。
@@ -28,6 +31,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 因此**可见范围内必须唯一**（平台层 + 本空间），否则「勾了甲技能、注入了乙技能」；
  * {@code slug} 只在同一命名空间内唯一（DB 部分唯一索引兜底）。</p>
  */
+@Service
 public class SkillCatalogService implements SkillCatalogPort {
 
     private static final Logger log = LoggerFactory.getLogger(SkillCatalogService.class);
@@ -340,7 +344,7 @@ public class SkillCatalogService implements SkillCatalogPort {
         if (v.isEmpty()) {
             throw new SkillCatalogPort.SkillValidationException("content: 不能为空（技能正文即注入给模型的指令）");
         }
-        if (v.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_CONTENT_BYTES) {
+        if (v.getBytes(StandardCharsets.UTF_8).length > MAX_CONTENT_BYTES) {
             throw new SkillCatalogPort.SkillValidationException("content: 超过 " + MAX_CONTENT_BYTES + " 字节上限");
         }
         return v;

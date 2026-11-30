@@ -3,6 +3,7 @@ package com.ragagent.agentengine;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ragagent.agentengine.api.SteerMessage;
 import com.ragagent.agentengine.api.SteerSink;
 import com.ragagent.agentengine.api.UserMessageInjectedData;
 import com.ragagent.agentengine.domain.AgentState;
@@ -45,7 +46,7 @@ class SteerIntakeCharacterizationTest {
         final Map<String, String> persistResults = new LinkedHashMap<>();
         RuntimeException pollFailure;
         RuntimeException persistFailure;
-        List<Map<String, Object>> queue = new ArrayList<>();
+        List<SteerMessage> queue = new ArrayList<>();
         boolean returnNullFromPoll;
         final List<Object> sharedOrder;
 
@@ -58,7 +59,7 @@ class SteerIntakeCharacterizationTest {
         }
 
         @Override
-        public List<Map<String, Object>> pollSteer(String sessionId, String messageId, int lastOffset) {
+        public List<SteerMessage> pollSteer(String sessionId, String messageId, int lastOffset) {
             pollCalls.add(sessionId + "|" + messageId + "|" + lastOffset);
             if (sharedOrder != null) {
                 sharedOrder.add("poll");
@@ -73,10 +74,11 @@ class SteerIntakeCharacterizationTest {
         }
 
         @Override
-        public String persistSteerMessage(String sessionId, String messageId, String steerId,
-                String content, Object mentionedItems, String channel) {
-            persistCalls.add(sessionId + "|" + messageId + "|" + steerId + "|" + content + "|" + channel);
-            mentionedItemsSeen.add(mentionedItems);
+        public String persistSteerMessage(String sessionId, String messageId, SteerMessage message) {
+            String steerId = message.id();
+            persistCalls.add(sessionId + "|" + messageId + "|" + steerId + "|"
+                    + message.content() + "|" + message.channel());
+            mentionedItemsSeen.add(message.mentionedItems());
             if (sharedOrder != null) {
                 sharedOrder.add("persist:" + steerId);
             }
@@ -149,11 +151,8 @@ class SteerIntakeCharacterizationTest {
         }
     }
 
-    private static Map<String, Object> event(String id, String content) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("id", id);
-        m.put("content", content);
-        return m;
+    private static SteerMessage event(String id, String content) {
+        return new SteerMessage(id, content, null, "");
     }
 
     private static Engine46bStubSupport.StubChat noopChat() {
@@ -267,15 +266,10 @@ class SteerIntakeCharacterizationTest {
         RecordingEventBus bus = new RecordingEventBus();
         AgentEngine engine = engine(bus);
         RecordingSteerSink sink = new RecordingSteerSink();
-        Map<String, Object> blank = event("s-blank", "  \r\n ");
-        Map<String, Object> missingKey = new LinkedHashMap<>();
-        missingKey.put("id", "s-missing");
-        Map<String, Object> nonString = new LinkedHashMap<>();
-        nonString.put("id", "s-nonstring");
-        nonString.put("content", 42);
+        SteerMessage blank = event("s-blank", "  \r\n ");
         sink.queue = List.of(
                 event("s-1", "  \r\n  hello \r world \r\n "),
-                blank, missingKey, nonString);
+                blank);
         engine.setSteerSink(sink);
         AgentState state = new AgentState();
         AgentEngine.MsgRef messagesRef = new AgentEngine.MsgRef(new ArrayList<>());
@@ -296,9 +290,7 @@ class SteerIntakeCharacterizationTest {
         AgentEngine engine = engine(bus);
         RecordingSteerSink sink = new RecordingSteerSink();
         List<Object> mentions = List.of(Map.of("id", "m-1"));
-        Map<String, Object> evt = event("s-1", "需要  \r\n 追加");
-        evt.put("mentionedItems", mentions);
-        evt.put("channel", "im");
+        SteerMessage evt = new SteerMessage("s-1", "需要  \r\n 追加", mentions, "im");
         sink.queue = List.of(evt);
         engine.setSteerSink(sink);
         AgentState state = new AgentState();

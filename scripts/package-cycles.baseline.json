@@ -3,10 +3,6 @@
   "sccs": [],
   "package_sccs": [
     [
-      "com.ragagent.agentengine.skills",
-      "com.ragagent.agentengine.skills.mapper"
-    ],
-    [
       "com.ragagent.modelruntime.embedding",
       "com.ragagent.modelruntime.embedding.provider"
     ],

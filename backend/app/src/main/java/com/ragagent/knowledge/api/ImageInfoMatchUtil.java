@@ -1,15 +1,17 @@
-package com.ragagent.retrieval.support;
+package com.ragagent.knowledge.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ProviderJson;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
 import com.ragagent.retrieval.api.ImageInfo;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 
 /**
  * 检索窗口与 image_info 的互相裁剪（{@code ImageURLsInContent / ImageURLsFromInfo} 已在
@@ -86,7 +88,7 @@ public final class ImageInfoMatchUtil {
         Set<String> allowed = ChunkSearchUtil.imageURLsFromInfo(
                 imageInfoJson == null ? "" : imageInfoJson);
         String src = content == null ? "" : content;
-        java.util.regex.Matcher m =
+        Matcher m =
                 ChunkSearchUtil.MARKDOWN_IMAGE_REGEX.matcher(src);
         StringBuilder out = new StringBuilder();
         int last = 0;
@@ -143,7 +145,7 @@ public final class ImageInfoMatchUtil {
         record Loc(int start, int end) {
         }
         List<Loc> locs = new ArrayList<>();
-        java.util.regex.Matcher m = ChunkSearchUtil.MARKDOWN_IMAGE_REGEX.matcher(content);
+        Matcher m = ChunkSearchUtil.MARKDOWN_IMAGE_REGEX.matcher(content);
         while (m.find()) {
             locs.add(new Loc(m.start(), m.end()));
         }
@@ -197,7 +199,7 @@ public final class ImageInfoMatchUtil {
         node.put("end_pos", info.getEndPos());
         node.put("caption", info.getCaption());
         node.put("ocrText", info.getOcrText());
-        return new String(ProviderJson.marshal(node), java.nio.charset.StandardCharsets.UTF_8);
+        return new String(ProviderJson.marshal(node), StandardCharsets.UTF_8);
     }
 
     /**

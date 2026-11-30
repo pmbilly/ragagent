@@ -1,12 +1,12 @@
 package com.ragagent.session.rag.plugin;
 
 import com.ragagent.knowledge.api.ChunkQueryPort;
+import com.ragagent.knowledge.api.ImageInfoEnricher;
+import com.ragagent.knowledge.api.ImageInfoMatchUtil;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkFacts;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
 import com.ragagent.retrieval.api.ChunkTypes;
-import com.ragagent.retrieval.support.ImageInfoEnricher;
-import com.ragagent.retrieval.support.ImageInfoMatchUtil;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineState;
 import com.ragagent.session.rag.support.ImageInfoCollector;

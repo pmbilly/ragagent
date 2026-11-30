@@ -1,12 +1,12 @@
 package com.ragagent.knowledge.adapter;
 
+import com.ragagent.knowledge.api.ImageInfoEnricher;
 import com.ragagent.knowledge.api.chunk.ChunkPort;
 import com.ragagent.knowledge.api.projection.ChunkProjectionAdapter;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.support.ChunkRowViews;
 import com.ragagent.modelruntime.api.ChunkView;
-import com.ragagent.retrieval.support.ImageInfoEnricher;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

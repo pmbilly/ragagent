@@ -591,14 +591,6 @@
       "lines": 89,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/ModelOutput.java#modelWebFetchOutput": {
-      "lines": 102,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/ModelOutput.java#renderKnowledgeChunks": {
-      "lines": 92,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/OllamaChat.java#chatStream": {
       "lines": 94,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
@@ -609,14 +601,6 @@
     },
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/RemoteApiStreamOps.java#processToolCallsDelta": {
       "lines": 92,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicChat.java#parseAnthropicSse": {
-      "lines": 83,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
-    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicChat.java#processAnthropicStream": {
-      "lines": 85,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/tracing/LangfuseChatClient.java#chatStream": {
@@ -649,6 +633,22 @@
     },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/support/KeywordScoreNormalizer.java#normalizeKeywordScores": {
       "lines": 88,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicStreamReader.java#parseSse": {
+      "lines": 83,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/adapter/provider/chat/anthropic/AnthropicStreamReader.java#process": {
+      "lines": 85,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/WebToolRendering.java#modelWebFetchOutput": {
+      "lines": 102,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
+    },
+    "backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/KnowledgeToolRendering.java#renderKnowledgeChunks": {
+      "lines": 92,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     }
   }

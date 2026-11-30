@@ -41,7 +41,7 @@ class EngineAssemblyBoundaryTest {
             "com.ragagent.modelruntime.prompt",
             "com.ragagent.modelruntime.provider",
             "com.ragagent.modelruntime.tracing",
-            "com.ragagent.retrieval.support");
+            "com.ragagent.agentengine.skills");
 
     /** app 业务域顶层包（与 PackageRestructureBoundaryTest.DOMAINS 同源，读不到时用清单兜底）。 */
     private static final Set<String> APP_DOMAINS = Set.of(
@@ -73,6 +73,27 @@ class EngineAssemblyBoundaryTest {
         assertThat(Files.readString(REPO.resolve(
                         "backend/app/src/main/java/com/ragagent/config/EngineAssemblyConfig.java")))
                 .contains("@Configuration");
+    }
+
+    @Test
+    @DisplayName("agentEngineHasNoPersistenceDependencies：agent-engine 主码不碰 MyBatis/JDBC")
+    void agentEngineHasNoPersistenceDependencies() throws IOException {
+        String[] forbidden = {"com.baomidou.", "org.apache.ibatis.", "org.springframework.jdbc.",
+                "javax.sql.", "java.sql."};
+        List<String> offenders = new ArrayList<>();
+        Path root = REPO.resolve("backend/agent-engine/src/main/java");
+        for (Path file : javaFiles(root)) {
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            Matcher m = IMPORT.matcher(text);
+            while (m.find()) {
+                for (String prefix : forbidden) {
+                    if (m.group(1).startsWith(prefix)) {
+                        offenders.add(REPO.relativize(file) + " -> " + m.group(1));
+                    }
+                }
+            }
+        }
+        assertThat(offenders).as("agent-engine 不得再带持久化依赖").isEmpty();
     }
 
     @Test

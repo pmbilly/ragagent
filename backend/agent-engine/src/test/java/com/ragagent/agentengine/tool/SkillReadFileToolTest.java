@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.api.ToolRequest;
-import com.ragagent.agentengine.skills.Manager;
 import com.ragagent.agentengine.skills.Skill;
+import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.agentengine.skills.SkillSource;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.modelruntime.api.ToolResult;
@@ -97,8 +97,8 @@ class SkillReadFileToolTest {
         return files;
     }
 
-    private static Manager manager(List<String> allowedSkills, boolean enabled) {
-        Manager manager = new Manager(new Manager.ManagerConfig(
+    private static SkillDisclosureLevels manager(List<String> allowedSkills, boolean enabled) {
+        SkillDisclosureLevels manager = new SkillDisclosureLevels(new SkillDisclosureLevels.ManagerConfig(
                 List.of(new FakeSource("allowed", allowedFiles())), allowedSkills, enabled));
         manager.initialize();
         return manager;

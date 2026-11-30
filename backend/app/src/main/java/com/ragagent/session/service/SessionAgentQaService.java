@@ -4,6 +4,7 @@ import com.ragagent.agentengine.api.AgentBudgets;
 import com.ragagent.agentengine.api.AgentEngineFactory;
 import com.ragagent.agentengine.api.AgentEngineHandle;
 import com.ragagent.agentengine.api.AgentExecutionException;
+import com.ragagent.agentengine.api.AgentTurn;
 import com.ragagent.agentengine.api.ErrorData;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.Event;
@@ -286,7 +287,8 @@ public class SessionAgentQaService {
     boolean executeAgent(AgentEngineHandle engine, QaRequestAssembler.QaRequest req, String sessionId,
             AgentQuery query, List<ChatMessage> llmContext, EventBusInterface eventBus) {
         try {
-            engine.execute(sessionId, req.assistantMessageId, query.text(), llmContext, query.imageUrls());
+            engine.execute(new AgentTurn(
+                    sessionId, req.assistantMessageId, query.text(), llmContext, query.imageUrls()));
             return true;
         } catch (AgentExecutionException e) {
             // 引擎已上报过 error 事件：这里不重复发，只把失败结果回传给调用方判终态

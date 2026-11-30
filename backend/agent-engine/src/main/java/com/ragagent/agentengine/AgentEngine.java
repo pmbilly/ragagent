@@ -17,7 +17,7 @@ import com.ragagent.agentengine.domain.AgentState;
 import com.ragagent.agentengine.prompt.AgentPromptTemplates;
 import com.ragagent.agentengine.prompt.PinnedMCPServiceInfo;
 import com.ragagent.agentengine.prompt.PinnedSkillInfo;
-import com.ragagent.agentengine.skills.Manager;
+import com.ragagent.agentengine.skills.SkillDisclosureLevels;
 import com.ragagent.agentengine.tool.ErrorTexts;
 import com.ragagent.agentengine.tool.ToolRegistry;
 import com.ragagent.framework.error.ErrorMessageRenderer;
@@ -142,7 +142,7 @@ public class AgentEngine {
     String memoryPrompt = "";
 
     /** 本轮技能管理器；null = 不挂技能（未启用，或目录读取失败降级）。 */
-    Manager skillsManager;
+    SkillDisclosureLevels skillsManager;
 
     /** 提示词模板解析配置；null = 默认 base。 */
     AgentPromptTemplates.TemplatesConfig appConfig;
@@ -233,7 +233,7 @@ public class AgentEngine {
             ToolRegistry toolRegistry, EventBusInterface eventBus,
             List<KnowledgeBaseInfo> knowledgeBasesInfo,
             List<SelectedDocumentInfo> selectedDocs, String sessionId,
-            String systemPromptTemplate, Manager skillsManager) {
+            String systemPromptTemplate, SkillDisclosureLevels skillsManager) {
         AgentEngine engine = new AgentEngine(config, chatModel, toolRegistry, eventBus,
                 knowledgeBasesInfo, selectedDocs, sessionId, systemPromptTemplate);
         engine.skillsManager = skillsManager;
@@ -274,11 +274,11 @@ public class AgentEngine {
         this.imageDescriber = fn;
     }
 
-    public void setSkillsManager(Manager manager) {
+    public void setSkillsManager(SkillDisclosureLevels manager) {
         this.skillsManager = manager;
     }
 
-    public Manager getSkillsManager() {
+    public SkillDisclosureLevels getSkillsManager() {
         return skillsManager;
     }
 

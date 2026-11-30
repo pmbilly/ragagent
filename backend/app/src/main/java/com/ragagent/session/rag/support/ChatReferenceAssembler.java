@@ -1,12 +1,12 @@
 package com.ragagent.session.rag.support;
 
 import com.ragagent.agentengine.api.PromptComposer;
+import com.ragagent.knowledge.api.ImageInfoEnricher;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.modelruntime.api.ToolResult;
 import com.ragagent.modelruntime.context.Registry;
 import com.ragagent.retrieval.api.ChunkTypes;
-import com.ragagent.retrieval.support.ImageInfoEnricher;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineState;
 import java.util.ArrayList;
