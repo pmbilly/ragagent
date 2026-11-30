@@ -1,13 +1,12 @@
 package com.ragagent.retrieval.engine.elasticsearch;
 
 import com.fasterxml.jackson.databind.JsonNode;
-
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.retrieval.engine.EngineTypes.IndexInfo;
 import com.ragagent.retrieval.engine.EngineTypes.RetrieveParams;
-import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8RetrieveRepository.HttpResult;
 import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8RetrieveRepository.VectorEmbedding;
+import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8Transport.HttpResult;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,10 +24,13 @@ final class ElasticsearchV8IndexWriter {
 
     private static final Logger log = LoggerFactory.getLogger(ElasticsearchV8IndexWriter.class);
 
-    private final ElasticsearchV8RetrieveRepository service;
+    private final ElasticsearchV8Transport transport;
+    private final ElasticsearchV8SearchClient searchOps;
 
-    ElasticsearchV8IndexWriter(ElasticsearchV8RetrieveRepository service) {
-        this.service = service;
+    ElasticsearchV8IndexWriter(ElasticsearchV8Transport transport,
+                               ElasticsearchV8SearchClient searchOps) {
+        this.transport = transport;
+        this.searchOps = searchOps;
     }
 
     // ── 写入 ────────────────────────────────────────────────────────────────
@@ -39,7 +41,7 @@ final class ElasticsearchV8IndexWriter {
             throw new IllegalStateException(
                     "empty embedding vector for chunk ID: " + embedding.chunkId);
         }
-        HttpResult resp = service.request("POST", "/" + service.index + "/_doc", ElasticsearchV8RetrieveRepository.docJson(doc));
+        HttpResult resp = transport.request("POST", "/" + transport.index() + "/_doc", ElasticsearchV8RetrieveRepository.docJson(doc));
         if (resp.status() < 200 || resp.status() >= 300) {
             throw new IllegalStateException("elasticsearch index document returned "
                     + resp.status() + ": " + resp.body());
@@ -57,10 +59,10 @@ final class ElasticsearchV8IndexWriter {
         for (IndexInfo embedding : embeddingList) {
             VectorEmbedding doc = ElasticsearchV8RetrieveRepository.toDbVectorEmbedding(embedding, additionalParams);
             ObjectNode action = ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode();
-            action.set("create", ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode().put("_index", service.index));
+            action.set("create", ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode().put("_index", transport.index()));
             ndjson.append(action).append('\n').append(ElasticsearchV8RetrieveRepository.docJson(doc)).append('\n');
         }
-        HttpResult resp = service.requestRaw("POST", "/" + service.index + "/_bulk", ndjson.toString(),
+        HttpResult resp = transport.requestRaw("POST", "/" + transport.index() + "/_bulk", ndjson.toString(),
                 "application/x-ndjson");
         if (resp.status() < 200 || resp.status() >= 300) {
             throw new IllegalStateException("failed to do bulk: elasticsearch returned "
@@ -140,10 +142,10 @@ final class ElasticsearchV8IndexWriter {
             log.debug("[Elasticsearch] Empty {} list provided for deletion, skipping", field);
             return;
         }
-        ObjectNode query = ElasticsearchV8RetrieveRepository.termsQuery(service.idField(field), ids);
+        ObjectNode query = ElasticsearchV8RetrieveRepository.termsQuery(transport.idField(field), ids);
         ObjectNode body = ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode();
         body.set("query", query);
-        HttpResult resp = service.request("POST", "/" + service.index + "/_delete_by_query", body.toString());
+        HttpResult resp = transport.request("POST", "/" + transport.index() + "/_delete_by_query", body.toString());
         if (resp.status() < 200 || resp.status() >= 300) {
             throw new IllegalStateException("failed to delete by query: elasticsearch returned "
                     + resp.status() + ": " + resp.body());
@@ -162,7 +164,7 @@ final class ElasticsearchV8IndexWriter {
         }
         RetrieveParams params = new RetrieveParams();
         params.knowledgeBaseIds = List.of(sourceKnowledgeBaseId);
-        List<ObjectNode> filter = service.getBaseConds(params);
+        List<ObjectNode> filter = searchOps.getBaseConds(params);
 
         int from = 0;
         int totalCopied = 0;
@@ -178,7 +180,7 @@ final class ElasticsearchV8IndexWriter {
             body.put("from", from);
             body.put("size", ElasticsearchV8RetrieveRepository.COPY_BATCH_SIZE);
 
-            HttpResult resp = service.request("POST", "/" + service.index + "/_search", body.toString());
+            HttpResult resp = transport.request("POST", "/" + transport.index() + "/_search", body.toString());
             if (resp.status() < 200 || resp.status() >= 300) {
                 throw new IllegalStateException("elasticsearch search returned " + resp.status()
                         + ": " + resp.body());
@@ -293,7 +295,7 @@ final class ElasticsearchV8IndexWriter {
             throws Exception {
         ObjectNode boolBody = ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode();
         ArrayNode mustArray = boolBody.putArray("must");
-        mustArray.add(ElasticsearchV8RetrieveRepository.termsQuery(service.idField("chunk_id"), chunkIds));
+        mustArray.add(ElasticsearchV8RetrieveRepository.termsQuery(transport.idField("chunk_id"), chunkIds));
         ObjectNode bool = ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode();
         bool.set("bool", boolBody);
 
@@ -308,7 +310,7 @@ final class ElasticsearchV8IndexWriter {
         body.set("query", bool);
         body.set("script", script);
 
-        HttpResult resp = service.request("POST", "/" + service.index + "/_update_by_query", body.toString());
+        HttpResult resp = transport.request("POST", "/" + transport.index() + "/_update_by_query", body.toString());
         if (resp.status() < 200 || resp.status() >= 300) {
             throw new IllegalStateException("elasticsearch update_by_query returned "
                     + resp.status() + ": " + resp.body());

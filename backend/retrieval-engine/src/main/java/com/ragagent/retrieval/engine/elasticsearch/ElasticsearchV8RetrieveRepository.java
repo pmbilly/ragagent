@@ -12,13 +12,10 @@ import com.ragagent.retrieval.engine.EngineTypes.IndexWithScore;
 import com.ragagent.retrieval.engine.EngineTypes.RetrieveParams;
 import com.ragagent.retrieval.engine.EngineTypes.RetrieveResult;
 import com.ragagent.retrieval.engine.RetrieveEngineRepository;
-import java.net.URI;
+import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8Transport.HttpResult;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -99,14 +96,10 @@ public class ElasticsearchV8RetrieveRepository
         public double score;
     }
 
-    private final String addr;
     final String index;
     private final int numberOfShards;
     private final int numberOfReplicas;
-    private final String username;
-    private final String password;
-    private final HttpClient http;
-    private volatile boolean useKeywordSuffix;
+    private final ElasticsearchV8Transport transport;
 
     final ElasticsearchV8SearchClient searchOps;
     final ElasticsearchV8IndexWriter writeOps;
@@ -123,24 +116,11 @@ public class ElasticsearchV8RetrieveRepository
                                              int numberOfReplicas, String username,
                                              String password, SsrfGuard ssrfGuard,
                                              HttpClient http) {
-        String address = addr == null ? "" : addr.trim();
-        while (address.endsWith("/")) {
-            address = address.substring(0, address.length() - 1);
-        }
-        if (address.isEmpty()) {
-            throw new IllegalArgumentException("elasticsearch address is required");
-        }
-        // 地址先过 SSRF 校验（guard 为空 = 测试口，跳过）
-        if (ssrfGuard != null) {
-            ssrfGuard.validateURLForSSRF(address);
-        }
-        this.addr = address;
         this.index = resolveIndexName(indexName);
         this.numberOfShards = numberOfShards;
         this.numberOfReplicas = numberOfReplicas;
-        this.username = username == null ? "" : username;
-        this.password = password == null ? "" : password;
-        this.http = http;
+        this.transport = new ElasticsearchV8Transport(addr, this.index, username, password,
+                ssrfGuard, http);
 
         // 建索引（失败只记日志）+ 探测字段类型
         try {
@@ -149,8 +129,8 @@ public class ElasticsearchV8RetrieveRepository
             log.error("[Elasticsearch] Failed to create index", e);
         }
         detectFieldTypes();
-        this.searchOps = new ElasticsearchV8SearchClient(this);
-        this.writeOps = new ElasticsearchV8IndexWriter(this);
+        this.searchOps = new ElasticsearchV8SearchClient(transport);
+        this.writeOps = new ElasticsearchV8IndexWriter(transport, searchOps);
     }
 
     /** 索引名解析：indexName > env > default（共享助手）。 */
@@ -160,12 +140,12 @@ public class ElasticsearchV8RetrieveRepository
 
     /** ID 字段名：text 映射时要带 .keyword 后缀。 */
     String idField(String name) {
-        return useKeywordSuffix ? name + ".keyword" : name;
+        return transport.idField(name);
     }
 
     /** 供测试观察。 */
     boolean useKeywordSuffix() {
-        return useKeywordSuffix;
+        return transport.useKeywordSuffix();
     }
 
     /** 引擎类型常量。 */
@@ -182,7 +162,7 @@ public class ElasticsearchV8RetrieveRepository
 
     /** 索引不存在则按缺省 settings 建。 */
     void createIndexIfNotExists() throws Exception {
-        HttpResult exists = request("HEAD", "/" + index, null);
+        HttpResult exists = transport.request("HEAD", "/" + index, null);
         if (exists.status() == 200) {
             log.debug("[Elasticsearch] Index already exists: {}", index);
             return;
@@ -202,7 +182,7 @@ public class ElasticsearchV8RetrieveRepository
             }
             body.set("settings", settings);
         }
-        HttpResult created = request("PUT", "/" + index, body.toString());
+        HttpResult created = transport.request("PUT", "/" + index, body.toString());
         if (created.status() < 200 || created.status() >= 300) {
             throw new IllegalStateException("elasticsearch create index returned "
                     + created.status() + ": " + created.body());
@@ -213,11 +193,11 @@ public class ElasticsearchV8RetrieveRepository
     /** 字段类型探测：chunk_id 是 keyword → 不加后缀，否则加（含出错）。 */
     void detectFieldTypes() {
         try {
-            HttpResult resp = request("GET", "/" + index + "/_mapping", null);
+            HttpResult resp = transport.request("GET", "/" + index + "/_mapping", null);
             if (resp.status() != 200) {
                 log.warn("[Elasticsearch] Failed to get index mapping, defaulting to .keyword"
                         + " suffix: status={}", resp.status());
-                useKeywordSuffix = true;
+                transport.useKeywordSuffix(true);
                 return;
             }
             JsonNode root = MAPPER.readTree(resp.body());
@@ -225,28 +205,28 @@ public class ElasticsearchV8RetrieveRepository
             if (indexNode.isMissingNode()) {
                 log.debug("[Elasticsearch] Index {} not found in mapping response, defaulting to"
                         + " .keyword suffix", index);
-                useKeywordSuffix = true;
+                transport.useKeywordSuffix(true);
                 return;
             }
             JsonNode chunkId = indexNode.path("mappings").path("properties").path("chunk_id");
             if (!chunkId.isMissingNode() && "keyword".equals(chunkId.path("type").asText())) {
-                useKeywordSuffix = false;
+                transport.useKeywordSuffix(false);
                 log.info("[Elasticsearch] Detected keyword type for ID fields, querying without"
                         + " .keyword suffix");
                 return;
             }
             if (!chunkId.isMissingNode()) {
-                useKeywordSuffix = true;
+                transport.useKeywordSuffix(true);
                 log.info("[Elasticsearch] ID fields are not keyword type, querying with .keyword"
                         + " suffix");
                 return;
             }
-            useKeywordSuffix = true;
+            transport.useKeywordSuffix(true);
             log.info("[Elasticsearch] No mapping detected for chunk_id (empty index?),"
                     + " defaulting to .keyword suffix");
         } catch (Exception e) {
             log.warn("[Elasticsearch] Failed to get index mapping, defaulting to .keyword suffix", e);
-            useKeywordSuffix = true;
+            transport.useKeywordSuffix(true);
         }
     }
 
@@ -479,7 +459,7 @@ public class ElasticsearchV8RetrieveRepository
         body.set("query", bool);
         body.set("script", script);
 
-        HttpResult resp = request("POST",
+        HttpResult resp = transport.request("POST",
                 "/" + index + "/_update_by_query?refresh=true", body.toString());
         if (resp.status() < 200 || resp.status() >= 300) {
             throw new IllegalStateException("move indices: elasticsearch returned "
@@ -498,39 +478,5 @@ public class ElasticsearchV8RetrieveRepository
         }
     }
 
-
-    // ── HTTP ────────────────────────────────────────────────────────────────
-
-    /** 一次 HTTP 往返（状态 + 正文）。 */
-    record HttpResult(int status, String body) {
-    }
-
-    HttpResult request(String method, String path, String jsonBody) throws Exception {
-        return requestRaw(method, path, jsonBody,
-                jsonBody == null ? null : "application/json");
-    }
-
-    HttpResult requestRaw(String method, String path, String body, String contentType)
-            throws Exception {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(addr + path))
-                .timeout(Duration.ofSeconds(60));
-        if (!username.isEmpty() || !password.isEmpty()) {
-            builder.header("Authorization", "Basic " + Base64.getEncoder()
-                    .encodeToString((username + ":" + password).getBytes(StandardCharsets.UTF_8)));
-        }
-        if (contentType != null) {
-            builder.header("Content-Type", contentType);
-        }
-        if (body == null) {
-            builder.method(method, HttpRequest.BodyPublishers.noBody());
-        } else {
-            builder.method(method, HttpRequest.BodyPublishers.ofString(body,
-                    StandardCharsets.UTF_8));
-        }
-        HttpResponse<byte[]> resp = http.send(builder.build(),
-                HttpResponse.BodyHandlers.ofByteArray());
-        byte[] bytes = resp.body() == null ? new byte[0] : resp.body();
-        return new HttpResult(resp.statusCode(), new String(bytes, StandardCharsets.UTF_8));
-    }
 
 }

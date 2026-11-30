@@ -7,8 +7,8 @@ import com.ragagent.retrieval.engine.EngineTypes;
 import com.ragagent.retrieval.engine.EngineTypes.IndexWithScore;
 import com.ragagent.retrieval.engine.EngineTypes.RetrieveParams;
 import com.ragagent.retrieval.engine.EngineTypes.RetrieveResult;
-import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8RetrieveRepository.HttpResult;
 import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8RetrieveRepository.VectorEmbedding;
+import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8Transport.HttpResult;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,10 +19,10 @@ import java.util.List;
  */
 final class ElasticsearchV8SearchClient {
 
-    private final ElasticsearchV8RetrieveRepository service;
+    private final ElasticsearchV8Transport transport;
 
-    ElasticsearchV8SearchClient(ElasticsearchV8RetrieveRepository service) {
-        this.service = service;
+    ElasticsearchV8SearchClient(ElasticsearchV8Transport transport) {
+        this.transport = transport;
     }
 
     /**
@@ -32,13 +32,13 @@ final class ElasticsearchV8SearchClient {
     List<ObjectNode> getBaseConds(RetrieveParams params) {
         ArrayNode must = ElasticsearchV8RetrieveRepository.MAPPER.createArrayNode();
         if (params.knowledgeBaseIds != null && !params.knowledgeBaseIds.isEmpty()) {
-            must.add(ElasticsearchV8RetrieveRepository.termsQuery(service.idField("knowledge_base_id"), params.knowledgeBaseIds));
+            must.add(ElasticsearchV8RetrieveRepository.termsQuery(transport.idField("knowledge_base_id"), params.knowledgeBaseIds));
         }
         if (params.knowledgeIds != null && !params.knowledgeIds.isEmpty()) {
-            must.add(ElasticsearchV8RetrieveRepository.termsQuery(service.idField("knowledge_id"), params.knowledgeIds));
+            must.add(ElasticsearchV8RetrieveRepository.termsQuery(transport.idField("knowledge_id"), params.knowledgeIds));
         }
         if (params.tagIds != null && !params.tagIds.isEmpty()) {
-            must.add(ElasticsearchV8RetrieveRepository.termsQuery(service.idField("tag_id"), params.tagIds));
+            must.add(ElasticsearchV8RetrieveRepository.termsQuery(transport.idField("tag_id"), params.tagIds));
         }
 
         ArrayNode mustNot = ElasticsearchV8RetrieveRepository.MAPPER.createArrayNode();
@@ -48,10 +48,10 @@ final class ElasticsearchV8SearchClient {
                 ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode().put("value", false)));
         mustNot.add(term);
         if (params.excludeKnowledgeIds != null && !params.excludeKnowledgeIds.isEmpty()) {
-            mustNot.add(ElasticsearchV8RetrieveRepository.termsQuery(service.idField("knowledge_id"), params.excludeKnowledgeIds));
+            mustNot.add(ElasticsearchV8RetrieveRepository.termsQuery(transport.idField("knowledge_id"), params.excludeKnowledgeIds));
         }
         if (params.excludeChunkIds != null && !params.excludeChunkIds.isEmpty()) {
-            mustNot.add(ElasticsearchV8RetrieveRepository.termsQuery(service.idField("chunk_id"), params.excludeChunkIds));
+            mustNot.add(ElasticsearchV8RetrieveRepository.termsQuery(transport.idField("chunk_id"), params.excludeChunkIds));
         }
 
         ObjectNode bool = ElasticsearchV8RetrieveRepository.MAPPER.createObjectNode();
@@ -107,7 +107,7 @@ final class ElasticsearchV8SearchClient {
         body.put("size", params.topK);
         body.putObject("_source").putArray("excludes").add("embedding");
 
-        HttpResult resp = service.request("POST", "/" + service.index + "/_search", body.toString());
+        HttpResult resp = transport.request("POST", "/" + transport.index() + "/_search", body.toString());
         return List.of(parseSearchResponse(resp, "vector"));
     }
 
@@ -132,7 +132,7 @@ final class ElasticsearchV8SearchClient {
         body.put("size", params.topK);
         body.putObject("_source").putArray("excludes").add("embedding");
 
-        HttpResult resp = service.request("POST", "/" + service.index + "/_search", body.toString());
+        HttpResult resp = transport.request("POST", "/" + transport.index() + "/_search", body.toString());
         return List.of(parseSearchResponse(resp, "keywords"));
     }
 
