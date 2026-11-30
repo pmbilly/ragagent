@@ -146,7 +146,7 @@ jobs:
         run: npm run build
 
   integration:
-    name: 真实驱动集成（Milvus，*IT）
+    name: 三引擎 Testcontainers 集成（Milvus/Elasticsearch，*IT）
     runs-on: ubuntu-24.04
     steps:
       # spotless 的 ratchetFrom('seed') 需要基线 tag 可达；浅克隆会报 No such reference 'seed'
@@ -158,32 +158,14 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: 起 Milvus（standalone）
-        run: |
-          docker run -d --name it-milvus --security-opt seccomp=unconfined \
-            -p 19530:19530 -p 9091:9091 \
-            -e ETCD_USE_EMBED=true -e ETCD_DATA_DIR=/var/lib/milvus/etcd \
-            -e COMMON_STORAGETYPE=local -e DEPLOY_MODE=STANDALONE \
-            milvusdb/milvus:v2.6.11 milvus run standalone
-      - name: 等端口就绪（超时即失败，不允许伪装成 skip）
-        run: |
-          for i in $(seq 1 60); do
-            if nc -z 127.0.0.1 19530; then echo ready; exit 0; fi
-            sleep 2
-          done
-          echo "::error::Milvus 未在 120s 内就绪"
-          docker logs it-milvus | tail -50 || true
-          exit 1
       - name: 发现 IT 类（改名导致 0 发现必须红）
         run: |
           n=$(grep -rl 'class .*IT' retrieval-engine/src/test/java --include='*IT.java' | wc -l)
           echo "discovered $n IT classes"
-          test "$n" -ge 1
+          test "$n" -ge 2
       - name: 安装依赖（跳过测试）
         run: mvn -B -q -DskipTests install
-      - name: 真实驱动集成（-Pit + env）
-        env:
-          RAGAGENT_MILVUS_IT: "true"
+      - name: 真实驱动集成（-Pit；Testcontainers 自起 Milvus/Elasticsearch）
         run: mvn -B -Pit -pl retrieval-engine verify
       - name: failsafe 汇总（ok/failed/skipped）
         if: always()

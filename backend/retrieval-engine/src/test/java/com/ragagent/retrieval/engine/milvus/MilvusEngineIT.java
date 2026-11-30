@@ -23,7 +23,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.utility.DockerImageName;
 
 /**
  * Milvus 驱动对<b>真实服务端</b>的端到端验证（env 门控，默认跳过）：起 compose 口径的
@@ -42,12 +44,19 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  * BM25 中文关键词检索 → tag/enabled 的"查整行→回写"（向量必须仍在）→ 拷贝（offset 分页）→
  * move → 删除。Milvus 默认 Bounded 一致性有可见性延迟 → 断言用轮询等待（照真实部署语义）。
  */
-@EnabledIfEnvironmentVariable(named = "RAGAGENT_MILVUS_IT", matches = "true")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class MilvusDriverLocalIT {
+class MilvusEngineIT {
 
-    private static final String ADDR = System.getenv().getOrDefault("RAGAGENT_MILVUS_ADDRESS",
-            "localhost:19530");
+    private static final GenericContainer<?> MILVUS = new GenericContainer<>(
+            DockerImageName.parse("milvusdb/milvus:v2.6.11"))
+            .withExposedPorts(19530)
+            .withEnv("ETCD_USE_EMBED", "true")
+            .withEnv("ETCD_DATA_DIR", "/var/lib/milvus/etcd")
+            .withEnv("COMMON_STORAGETYPE", "local")
+            .withEnv("DEPLOY_MODE", "STANDALONE")
+            .withCommand("milvus run standalone")
+            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withSecurityOpts(List.of("seccomp=unconfined")))
+            .waitingFor(Wait.forListeningPort());
     private static final long AWAIT_TIMEOUT_MS = 30_000;
 
     private final String base = "ragagent_it_" + UUID.randomUUID().toString().substring(0, 8);
@@ -55,19 +64,25 @@ class MilvusDriverLocalIT {
 
     @BeforeAll
     void setUp() {
+        MILVUS.start();
         IndexConfig idx = new IndexConfig();
         idx.collectionPrefix = base;
-        repo = MilvusRetrieveRepository.create(ADDR, "", "", "", idx, null);
+        repo = MilvusRetrieveRepository.create(addr(), "", "", "", idx, null);
+    }
+
+    private static String addr() {
+        return MILVUS.getHost() + ":" + MILVUS.getMappedPort(19530);
     }
 
     @AfterAll
     void tearDown() throws IOException, InterruptedException {
         HttpClient http = HttpClient.newHttpClient();
         String body = "{\"collectionName\":\"" + base + "_3\"}";
-        http.send(HttpRequest.newBuilder(URI.create("http://" + ADDR + "/v2/vectordb/collections/drop"))
+        http.send(HttpRequest.newBuilder(URI.create("http://" + addr() + "/v2/vectordb/collections/drop"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build(),
                 HttpResponse.BodyHandlers.ofString());
+        MILVUS.stop();
     }
 
     private static IndexInfo info(String chunkId, String kb, String knowledgeId) {
