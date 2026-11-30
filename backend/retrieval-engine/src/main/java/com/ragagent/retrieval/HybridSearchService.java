@@ -4,15 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.framework.tenant.TenantContextSnapshot;
-import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.tracing.langfuse.LangfuseManager;
 import com.ragagent.framework.tracing.langfuse.Span;
 import com.ragagent.modelruntime.api.EmbeddingPort;
-import com.ragagent.modelruntime.api.ModelFacts;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.modelruntime.spi.ModelFactsReader;
 import com.ragagent.retrieval.api.ChunkSearchGateway;
@@ -20,7 +16,6 @@ import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
 import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
-import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
 import com.ragagent.retrieval.engine.CompositeRetrieveEngine;
@@ -30,7 +25,6 @@ import com.ragagent.retrieval.engine.EngineTypes.RetrieveParams;
 import com.ragagent.retrieval.engine.RetrieveEngineRegistry;
 import com.ragagent.retrieval.telemetry.RetrievalObs;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,10 +82,10 @@ public class HybridSearchService implements HybridSearchPort {
     private final KnowledgeBaseSearchGateway kbGateway;
     final KnowledgeDocumentGateway documentGateway;
     final ChunkSearchGateway chunkGateway;
-    private final ModelFactsReader modelFactsPort;
     private final TenantConfigLookup tenantConfigLookup;
-    private final EmbeddingPort embeddingPort;
     final RetrieveEngineRegistry engineRegistry;
+    private final EmbeddingModelResolver embeddingModelResolver;
+    private final RetrievalParamsAssembler paramsAssembler;
 
     final HybridFusionService fusionService;
     final HybridResultAssembler resultAssembler;
@@ -105,13 +99,15 @@ public class HybridSearchService implements HybridSearchPort {
         this.kbGateway = kbGateway;
         this.documentGateway = documentGateway;
         this.chunkGateway = chunkGateway;
-        this.modelFactsPort = modelFactsPort;
         this.tenantConfigLookup = tenantConfigLookup;
-        this.embeddingPort = embeddingPort;
         this.engineRegistry = engineRegistry;
+        this.embeddingModelResolver = new EmbeddingModelResolver(kbGateway, modelFactsPort,
+                embeddingPort);
+        this.paramsAssembler = new RetrievalParamsAssembler(
+                embeddingModelResolver::getQueryEmbedding);
         this.storeGroupRouter = new HybridStoreGroupRouter(engineRegistry, storeOwnership,
                 driverProperties.driver(), this::currentRetrieverEngines,
-                this::buildRetrievalParams);
+                paramsAssembler::build);
         this.fusionService = new HybridFusionService(chunkGateway, storeGroupRouter);
         this.resultAssembler = new HybridResultAssembler(chunkGateway, documentGateway);
     }
@@ -186,7 +182,7 @@ public class HybridSearchService implements HybridSearchPort {
         }
 
         // 多 KB 检索的嵌入模型一致性闸门（wiki/graph-only KB 的空键豁免）。
-        validateSameEmbeddingModel(kbs);
+        embeddingModelResolver.validateSameEmbeddingModel(kbs);
 
         KnowledgeBaseSearchFacts primary = pickPrimary(kbs, id);
         if (primary == null) {
@@ -209,7 +205,7 @@ public class HybridSearchService implements HybridSearchPort {
 
         // 按 (storeID, 属主租户) 分组并解析各组引擎。
         List<StoreGroup> groups = resolveStoreGroups(primary, kbs, params, overMatchCount);
-        if (groups.isEmpty() || allBaseParamsEmpty(groups)) {
+        if (groups.isEmpty() || RetrievalParamsAssembler.allBaseParamsEmpty(groups)) {
             // Wiki-only / graph-only 扇出：全部 KB 不可检索 → 空而非错（agent 工具
             // 的多 KB 作用域优雅降级）。
             log.info("No retrievable indexing pipelines across {} KBs", kbs.size());
@@ -293,109 +289,12 @@ public class HybridSearchService implements HybridSearchPort {
     /** 为查询文本现算一条嵌入向量（用 KB 绑定的嵌入模型）。 */
     @Override
     public float[] getQueryEmbedding(String kbId, String queryText) {
-        KnowledgeBaseSearchFacts kb = kbGateway.findSearchFacts(kbId);
-        if (kb == null) {
-            throw new RetrievalException("knowledge base not found");
-        }
-        ModelFacts model = modelFactsPort.findFacts(kb.embeddingModelId());
-        if (model == null) {
-            throw new RetrievalException("model not found: " + kb.embeddingModelId());
-        }
-        try {
-            List<float[]> vectors = embeddingPort.embed(model, List.of(queryText));
-            if (vectors.isEmpty() || vectors.get(0) == null || vectors.get(0).length == 0) {
-                throw new RetrievalException("no embedding returned");
-            }
-            return vectors.get(0);
-        } catch (RetrievalException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new RetrievalException("embed query text: " + e.getMessage(), e);
-        }
+        return embeddingModelResolver.getQueryEmbedding(kbId, queryText);
     }
 
-    /** 去重键：模型 ID + KB 属主租户。 */
-    private record ModelRef(String modelId, Long tenantId) {
-    }
-
-    /**
-     * 按 (modelID, KB 属主租户) 去重后逐个解析身份键（name + base URL）——
-     * 跨租户的模型解析在<b>属主租户</b>上下文里做，同一个
-     * 底层模型跨租户共享时键相同，多库分组才最优。解析失败回落 modelID。
-     */
     @Override
     public Map<String, String> resolveEmbeddingModelKeys(List<String> kbIds) {
-        List<KnowledgeBaseSearchFacts> kbs = new ArrayList<>();
-        for (String kbId : kbIds) {
-            KnowledgeBaseSearchFacts kb = kbGateway.findSearchFacts(kbId);
-            if (kb != null) {
-                kbs.add(kb);
-            }
-        }
-        return embeddingModelKeys(kbs);
-    }
-
-    /** 身份键解析核心（事实已在手时不重复查库，如多 KB 一致性闸门）。 */
-    private Map<String, String> embeddingModelKeys(List<KnowledgeBaseSearchFacts> kbs) {
-        Map<ModelRef, String> resolved = new LinkedHashMap<>();
-        Map<String, ModelRef> kbRefs = new HashMap<>();
-        for (KnowledgeBaseSearchFacts kb : kbs) {
-            ModelRef ref = new ModelRef(kb.embeddingModelId(), kb.tenantId());
-            kbRefs.put(kb.id(), ref);
-            if (!resolved.containsKey(ref)) {
-                resolved.put(ref, resolveModelIdentity(ref));
-            }
-        }
-        Map<String, String> result = new HashMap<>();
-        for (KnowledgeBaseSearchFacts kb : kbs) {
-            result.put(kb.id(), resolved.get(kbRefs.get(kb.id())));
-        }
-        return result;
-    }
-
-    /** 单个 (modelID, tenantId) 的身份键解析（属主租户上下文；失败回落 modelID）。 */
-    private String resolveModelIdentity(ModelRef ref) {
-        TenantContextSnapshot prev = TenantContextSnapshot.capture();
-        TenantContextSnapshot target = ref.tenantId() != null ? prev.withTenantId(ref.tenantId()) : prev;
-        return TenantScope.supply(target, () -> {
-            try {
-                ModelFacts model = modelFactsPort.findFacts(ref.modelId());
-                String baseUrl = model == null ? "" : model.baseUrl();
-                return model == null ? ref.modelId() : model.name() + "|" + baseUrl;
-            } catch (Exception e) {
-                log.warn("ResolveEmbeddingModelKeys: cannot resolve model {} for tenant {}",
-                        ref.modelId(), ref.tenantId(), e);
-                return ref.modelId();
-            }
-        });
-    }
-
-    /**
-     * 多 KB 检索若跨多个嵌入模型身份键则 400——不同嵌入空间的分数没有可比性。
-     * 单 KB no-op；解析键为空（wiki-only / graph-only KB 无嵌入模型）豁免。
-     */
-    private void validateSameEmbeddingModel(List<KnowledgeBaseSearchFacts> kbs) {
-        if (kbs.size() <= 1) {
-            return;
-        }
-        Map<String, String> keys = embeddingModelKeys(kbs);
-        String seen = null;
-        for (KnowledgeBaseSearchFacts kb : kbs) {
-            String k = keys.get(kb.id());
-            if (k == null || k.isEmpty()) {
-                // wiki-only / graph-only 豁免：KB 没有嵌入模型。
-                continue;
-            }
-            if (seen == null) {
-                seen = k;
-                continue;
-            }
-            if (!k.equals(seen)) {
-                log.warn("multi-KB search rejected: embedding models differ, kb_id={}",
-                        LogSanitizer.sanitize(kb.id()));
-                throw BizException.of(RetrievalCode.EMBEDDING_MODEL_MISMATCH, 400);
-            }
-        }
+        return embeddingModelResolver.resolveEmbeddingModelKeys(kbIds);
     }
 
 
@@ -405,92 +304,6 @@ public class HybridSearchService implements HybridSearchPort {
     }
 
     // ── 检索参数构建 ───────────────────────────────────────────────────────
-
-    /**
-     * 构建一个 store 组的基础检索参数。FAQ/文档分流是<b>逐 KB</b> 属性（kb.Type），
-     * 不看主 KB；引擎的 {@code SupportRetriever} 决定该组要不要发对应类型。
-     */
-    List<RetrieveParams> buildRetrievalParams(CompositeRetrieveEngine engine,
-                                                      KnowledgeBaseSearchFacts primary,
-                                                      List<KnowledgeBaseSearchFacts> groupKbs,
-                                                      SearchParams params, int matchCount) {
-        List<RetrieveParams> retrieveParams = new ArrayList<>();
-
-        List<String> faqVectorKbIds = new ArrayList<>();
-        List<String> docVectorKbIds = new ArrayList<>();
-        List<String> docKeywordKbIds = new ArrayList<>();
-        for (KnowledgeBaseSearchFacts kb : groupKbs) {
-            boolean kbVector = kb.vectorEnabled();
-            boolean kbKeyword = kb.keywordEnabled();
-            if (kbVector && !kb.embeddingModelId().isEmpty()) {
-                if ("faq".equals(kb.type())) {
-                    faqVectorKbIds.add(kb.id());
-                } else {
-                    docVectorKbIds.add(kb.id());
-                }
-            }
-            // FAQ KB 只走 FAQ 向量索引、没有关键词索引；仅文档型 KB 参与关键词检索。
-            if (kbKeyword && !"faq".equals(kb.type())) {
-                docKeywordKbIds.add(kb.id());
-            }
-        }
-
-        if (engine.supportRetriever(EngineTypes.RETRIEVER_VECTOR) && !params.isDisableVectorMatch()
-                && (!faqVectorKbIds.isEmpty() || !docVectorKbIds.isEmpty())) {
-            float[] embedding = params.getQueryEmbedding() != null
-                    && params.getQueryEmbedding().length > 0
-                            ? params.getQueryEmbedding()
-                            : getQueryEmbedding(primary.id(), params.getQueryText());
-            // 文档 KB 用默认向量索引；FAQ KB 用 FAQ 索引——各组一份参数，各查各的索引。
-            if (!docVectorKbIds.isEmpty()) {
-                retrieveParams.add(vectorParams(params, docVectorKbIds, embedding, matchCount, ""));
-            }
-            if (!faqVectorKbIds.isEmpty()) {
-                retrieveParams.add(vectorParams(params, faqVectorKbIds, embedding, matchCount,
-                        "faq"));
-            }
-        }
-
-        if (engine.supportRetriever(EngineTypes.RETRIEVER_KEYWORDS) && !params.isDisableKeywordsMatch()
-                && !docKeywordKbIds.isEmpty()) {
-            RetrieveParams p = new RetrieveParams();
-            p.query = params.getQueryText();
-            p.knowledgeBaseIds = docKeywordKbIds;
-            p.topK = matchCount;
-            p.threshold = params.getKeywordThreshold();
-            p.retrieverType = EngineTypes.RETRIEVER_KEYWORDS;
-            p.knowledgeIds = params.getKnowledgeIds();
-            p.tagIds = params.getTagIds();
-            retrieveParams.add(p);
-        }
-        return retrieveParams;
-    }
-
-    private static RetrieveParams vectorParams(SearchParams params, List<String> kbIds,
-                                               float[] embedding, int matchCount,
-                                               String knowledgeType) {
-        RetrieveParams p = new RetrieveParams();
-        p.query = params.getQueryText();
-        p.embedding = embedding;
-        p.knowledgeBaseIds = kbIds;
-        p.topK = matchCount;
-        p.threshold = params.getVectorThreshold();
-        p.retrieverType = EngineTypes.RETRIEVER_VECTOR;
-        p.knowledgeIds = params.getKnowledgeIds();
-        p.tagIds = params.getTagIds();
-        p.knowledgeType = knowledgeType;
-        return p;
-    }
-
-    /** 所有组的基础检索参数都为空（无可检索管道）。 */
-    private static boolean allBaseParamsEmpty(List<StoreGroup> groups) {
-        for (StoreGroup g : groups) {
-            if (!g.baseParams.isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     // ── 扇出执行 ───────────────────────────────────────────────────────────
 

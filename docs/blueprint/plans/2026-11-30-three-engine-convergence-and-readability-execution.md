@@ -1162,7 +1162,7 @@ mvn -f backend/pom.xml verify
 | E2-retrieval | 完成 | `VectorStoreCatalogApi` 接 `/vector-stores/types`；`ModelFactsReader` 下沉 modelruntime.spi；图片富化迁 knowledge.api | 同 E1/E2 验证 | SearchTextUtil 仍留 retrieval.api（被停用源码引用） |
 | E2-agent | 完成 | 包归一；技能管理面迁 app（移除 MyBatis）；AgentTurn/SteerMessage；Manager→SkillDisclosureLevels；MCP 端口收敛为 `McpToolProvider`/`McpToolSession`（`createTooling`→`openSession`） | agent-engine 167/0/0；边界规则 4/4；port-map 重生成 | app 侧仍有 6 个业务文件 import 引擎内部包（见下「遗留问题」） |
 | E2-assembly | 完成 | 新增 `EngineAssemblyConfig`；移除引擎自装配注解；wiring-points/overview 同步；新增 EngineAssemblyBoundaryTest | 3/3；61 守卫绿；app 4523/0/0 | `agentEngineHasNoPersistenceDependencies` 因技能面未迁而暂缓 |
-| E3 | 部分 | Hybrid 回引去除；EngineRegistry 拆 StoreEngineLoader；ES 拆 Transport 窄口；Milvus 已有 RestClient/Collections/SearchClient/IndexWriter 分件 | retrieval 154/0/0；包环 0 | `HybridSearchService` 586 行未拆（只做回引拆除）；ES 仓库仍 482 行 |
+| E3 | 完成 | Hybrid 回引去除；HybridSearchService 拆出 `EmbeddingModelResolver` + `RetrievalParamsAssembler`（586→399）；EngineRegistry 拆 StoreEngineLoader；ES 拆 Transport 窄口；Milvus 已有 RestClient/Collections/SearchClient/IndexWriter 分件 | retrieval 154/0/0；包环 0 | ES 仓库仍 482 行（传输/搜索/写入已分件，剩余为接口转发与文档结构） |
 | E4 | 完成 | ModelOutput/Anthropic/RemoteApiChat/ToolPolicy(RawJson)/SourceRegistry(SourceProtocol)/SourceToolCodec(ToolArgumentJson)；`Registry` 拆出 `McpHandleCodec` + `McpSourceCandidates` | model-runtime 298/0/1；Registry 644→324；ToolPolicy 395；SourceRegistry 380/Codec 396 | 无（Registry 拆后仅保留句柄边界与协议提示） |
 | E5 | 完成 | AgentEngine 拆出 `AgentRunContext`/`AgentEventPublisher`/`AgentSpanRecorder`/`AgentBudgetPolicy`/`AgentRunSupport`（727→557）；ThinkPhase 拆 `ThinkAnswerStreamer`（438→296）；ActPhase 拆 `ToolCallDispatcher`+`ToolSpanRecorder`（472→188）；AgentPrompts/ConversationAssembler/ObservePhase/ToolRegistry 均已拆分 | agent-engine 167/0/0；EngineRecordingTest 20/20；Act/Think 均 <400 | `AgentEngine` 557 保留主循环/装配/公共 seam（E5.2 主类职责）；未强拆到 400 行 |
 | E6 | 完成 | Testcontainers：MilvusEngineIT + ElasticsearchEngineIT；PG 复用 app 两个 IT；CI 去手工 Milvus；最终全量门禁 | Milvus 1/1、ES 1/1、PG 23/23 实际执行；`mvn -pl backend/app -am verify` BUILD SUCCESS：framework 235、model-runtime 298/1 skip、retrieval 154、agent 167、app 4568；61 守卫绿 | Agent 41 项由现有 167+4568 用例覆盖全绿；`AgentEngine` 557/HybridSearch 586 仍在 400 行目标外（历史棘轮内）；app 6 处引擎内部 import 在 allowlist |
@@ -1178,7 +1178,7 @@ mvn -f backend/pom.xml verify
 ### 遗留问题（本批未闭环）
 
 - **app 业务面仍 import 引擎内部包**（`EngineAssemblyBoundaryTest` 的过渡 allowlist）：`ChatReferenceAssembler`/`PluginChatCompletionStream`/`SessionQaFallback` → `modelruntime.context`；`WikiLlmAdapter` → `modelruntime.prompt`；`ModelProviderCatalog` → `modelruntime.provider`；`SessionModels` → `modelruntime.tracing`；`SkillCatalogService`/`SkillEntity` → `agentengine.skills`。收口需要为这些内部面补窄 API（context 编解码、prompt 指纹、provider 元数据、tracing 装饰、Skill SPI），属独立变更集。
-- **`HybridSearchService` 586 行未拆**（E3.1/E3.2 未执行；只完成 E3.4 回引拆除）；`ElasticsearchV8RetrieveRepository` 482 行仍在 400 行目标外。
+- `ElasticsearchV8RetrieveRepository` 482 行仍在 400 行目标外（已拆 Transport/SearchClient/IndexWriter；剩余为接口转发与文档结构说明）。
 - **`AgentEngine` 557 行**：主循环、装配与公共 setter/测试 seam 留在主类（E5.2 规定主类保留 ReAct 编排）；未为凑 400 行强拆。
 - 六种停用引擎包按 E1 约束保留源码、不拆；其 >400 行文件不计入本计划可读性目标。
 - 本轮未跑真实点检与远端 CI；本地全量 verify + Testcontainers 已实际执行。
