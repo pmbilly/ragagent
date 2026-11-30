@@ -300,6 +300,9 @@ export function useStream(options: { onClosed?: (reason: StreamCloseReason) => v
     disarmIdle()
     intentionalStop = true
     streamGeneration++
+    // 换掉控制器引用：这条请求已结束，后续 stopStream（例如发送下一条前的兜底）
+    // 不能再回头 abort 它，否则调试脚本读响应体会抛 AbortError。
+    controller = new AbortController()
     isStreaming.value = false;
     isLoading.value = false;
   }

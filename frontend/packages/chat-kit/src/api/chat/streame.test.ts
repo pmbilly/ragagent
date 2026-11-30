@@ -128,6 +128,11 @@ test('正常关流只复位状态，不再 abort 已结束的请求', async () =
       '正常关流不得 abort：调试脚本读响应体会抛 AbortError')
     assert.equal(stream.isStreaming.value, false, '收尾后不再显示生成中')
     assert.equal(stream.isLoading.value, false)
+
+    // 追问前 sendMsg 会先 stopStream()：不能回头 abort 上一轮已结束的请求
+    stream.stopStream()
+    assert.equal(request.options.signal.aborted, false,
+      '新一轮的 stopStream 不应 abort 上一轮已结束的请求')
   } finally { stream.stopStream() }
 })
 
