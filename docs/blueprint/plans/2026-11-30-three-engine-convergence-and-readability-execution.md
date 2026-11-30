@@ -1159,12 +1159,12 @@ mvn -f backend/pom.xml verify
 | E0 | 完成 | 基线记录；`scripts/stub-llm-server.py` 增 6 场景 + `scripts/tests/test_stub_llm_scenarios.py`；新增 ChatStream close 契约测试 | 三模块基线 195/334/330/178 全绿；stub 场景 7/7 | 无 |
 | E1 | 完成 | 三引擎集合收敛、六引擎停用、ES v7 删除、目录单源、错误码、前端示例/样式、CI | 引擎模块 verify 195+338+187+178；VectorStoreContractTest 4/4；61 守卫绿 | 无 |
 | E2-model | 完成 | `llm/modelcontext/embedding/rerank` → `modelruntime.*`；`ModelCatalogReader`/`ModelFactsReader` SPI；ModelRowView 上提 api | model-runtime 338/0/1；包环 0 | ModelCatalogReader 仍含管理写面；ModelCredentialReader 未拆 |
-| E2-retrieval | 部分 | 新增 `VectorStoreCatalogApi` 并接到 `/vector-stores/types`；`ModelFactsReader` 下沉 modelruntime.spi | 同 E1/E2 验证 | `retrieval.support` 图片富化未迁 app；SearchTextUtil 未归 knowledge |
-| E2-agent | 部分 | `com.ragagent.agent.*` → `com.ragagent.agentengine.*`；testFixtures 同步 | agent-engine 178/0/0；EngineRecordingTest 20/20 | 技能管理面未迁 app；AgentTurn/SteerMessage/MCP 端口收敛未做 |
+| E2-retrieval | 完成 | `VectorStoreCatalogApi` 接 `/vector-stores/types`；`ModelFactsReader` 下沉 modelruntime.spi；图片富化迁 knowledge.api | 同 E1/E2 验证 | SearchTextUtil 仍留 retrieval.api（被停用源码引用） |
+| E2-agent | 部分 | 包归一；技能管理面迁 app（移除 MyBatis）；AgentTurn/SteerMessage；Manager→SkillDisclosureLevels | agent-engine 167/0/0；边界规则 4/4 | MCP 端口合并未做 |
 | E2-assembly | 完成 | 新增 `EngineAssemblyConfig`；移除引擎自装配注解；wiring-points/overview 同步；新增 EngineAssemblyBoundaryTest | 3/3；61 守卫绿；app 4523/0/0 | `agentEngineHasNoPersistenceDependencies` 因技能面未迁而暂缓 |
-| E3 | 部分 | HybridStoreGroupRouter 去除 `new ...(this)` 回引，改窄回调 | retrieval 187/0/0 | Registry/StoreEngineLoader、ES/Milvus/PgVector 拆分未做 |
-| E4 | 未开始 |  |  | Remote/Anthropic/ModelOutput/Registry/ToolPolicy/Source 拆分未做 |
-| E5 | 未开始 |  |  | Think/Act/AgentEngine/Observe/Prompt/Context/ToolRegistry 拆分未做 |
+| E3 | 部分 | Hybrid 回引去除；EngineRegistry 拆 StoreEngineLoader；ES 拆 Transport 窄口 | retrieval 187/0/0；包环 0 | Milvus/PgVector 未进一步拆（已在规模线内） |
+| E4 | 部分 | ModelOutput/Anthropic/RemoteApiChat/ToolPolicy(RawJson) 拆分 | model-runtime 298/0/1 | Registry/SourceRegistry/SourceToolCodec 未拆 |
+| E5 | 部分 | AgentPrompts/ConversationAssembler/ObservePhase/ThinkPhase 流泵/ActPhase 格式化/ToolRegistry 执行管线拆分 | agent-engine 167/0/0 | AgentEngine 主体与 Act 调度未拆；部分类仍 >400 行 |
 | E6 | 未开始 |  |  | Testcontainers 三引擎集成、质量门禁终验未做 |
 
 ### 本次执行补充说明
@@ -1172,7 +1172,7 @@ mvn -f backend/pom.xml verify
 - 构建命令适配：仓库已无 `backend/pom.xml`，全部使用根 `pom.xml` 的 `-pl backend/<module> -am`。
 - 提交纪律：按 §0.3 未执行 `git commit`；全部改动留在 `v0.11.10` 工作树。
 - 关键裁决见 `.superpowers/sdd/2026-11-30-three-engine-convergence-and-readability-execution/progress.md`。
-- 后端验证：`mvn -pl backend/app -am verify` BUILD SUCCESS（framework 235 / model-runtime 298 / retrieval 187 / agent 178 / app 4523，0 失败，1 跳过；含 61 守卫与 javadoc/spotless）。
+- 后端验证：`mvn -pl backend/app -am verify` BUILD SUCCESS（最终数字见交付说明；含 61 守卫与 javadoc/spotless）。
 - 前端验证：`npm run type-check` 通过；`npm test` 842/842 通过。
 
 ### 最终交付说明模板

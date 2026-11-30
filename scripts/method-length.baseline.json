@@ -31,10 +31,6 @@
       "lines": 95,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/agent-engine/src/main/java/com/ragagent/agentengine/tool/ToolRegistry.java#execute": {
-      "lines": 92,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/app/src/main/java/com/ragagent/agentmanagement/service/AgentSuggestedQuestions.java#getSuggestedQuestions": {
       "lines": 131,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
@@ -650,6 +646,10 @@
     "backend/agent-engine/src/main/java/com/ragagent/agentengine/ModelStreamPump.java#pump": {
       "lines": 151,
       "reason": "存量基线（M1 首次登记，2026-10-20）"
+    },
+    "backend/agent-engine/src/main/java/com/ragagent/agentengine/tool/ToolExecutionPipeline.java#execute": {
+      "lines": 92,
+      "reason": "2026-11-23 阈值 150→80 收紧批收编"
     }
   }
 }

@@ -56,7 +56,7 @@ import org.slf4j.LoggerFactory;
  * <ol>
  *   <li>Azure OpenAI 的 URL 拼成
  *       {@code <base>/openai/deployments/<model>/chat/completions?api-version=...}
- *       （见 {@link #resolveEndpoint}），api-version 取
+ *       （见 {@link RemoteApiOutbound}），api-version 取
  *       {@code extra_config.api_version}，缺省 {@value #DEFAULT_AZURE_API_VERSION}
  *       （与 openai-go DefaultAzureConfig 的默认值一致）。</li>
  *   <li>流结束（EOF / {@code data: [DONE]}）的终态 answer 带上 {@code finish_reason}

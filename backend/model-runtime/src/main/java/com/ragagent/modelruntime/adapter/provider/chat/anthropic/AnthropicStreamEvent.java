@@ -10,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *
  * <p>usage 会在 <b>两处</b>出现：{@code message_start.message.usage}（输入侧）与
  * {@code message_delta.usage}（输出侧），两处都要按 max() 合并——见
- * {@link AnthropicChat#mergeAnthropicUsage}。</p>
+ * {@link AnthropicUsage#mergeUsage}。</p>
  */
 public class AnthropicStreamEvent {
 
