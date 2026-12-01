@@ -129,7 +129,9 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
         IngestJob job = IngestJob.start(knowledgeId, attempt);
         try {
             Knowledge k = knowledgeRepository.findByIdAny(knowledgeId);
-            if (stateMachine.isAborted(knowledgeId)) {
+            // 同一快照上先判空再判中止：删除/重建竞争下 null 快照不得继续派生阶段
+            // （abort 二次读保留——取消/删除在此窗口内仍立即生效）
+            if (k == null || stateMachine.isAborted(knowledgeId)) {
                 return;
             }
             KnowledgeBase kb = kbRepository.findByIdAny(k.getKnowledgeBaseId());
