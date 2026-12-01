@@ -23,8 +23,9 @@ import java.util.Set;
  * （即 {@code session ⇄ storage} 环）。URL 重写内核仍在 {@link Rewriter}，本类只做"消息 → 字段级重写"的编排：
  * 因此依赖方向是"会话 → 存储"，单向。</p>
  *
- * <p>生产调用方：{@code MessageController} 的消息列表端点（{@code rewriter.rewriteMessagesResponse}）。
- * 行为有 {@code MessageReferenceRewriterTest} 覆盖。</p>
+ * <p>生产调用方：{@code MessageController} 的消息列表端点（{@code rewriter.rewriteMessagesResponse}），
+ * 以及实时流收尾（{@code AgentStreamBridge}/{@code QaTurnFinalizer} 用同一套规则校正
+ * complete 下发与落库正文）。行为有 {@code MessageReferenceRewriterTest} 覆盖。</p>
  */
 public class MessageReferenceRewriter {
 
@@ -144,11 +145,11 @@ public class MessageReferenceRewriter {
     private static final java.util.regex.Pattern PLAY_TAG =
             java.util.regex.Pattern.compile("(?is)<play>([^<]+)</play>");
 
-    /** 媒体分块的元信息行：{@code - poster: local://… (internal ref)}。 */
+    /** 媒体分块的元信息行：{@code - poster: local://…} */
     private static final java.util.regex.Pattern POSTER_LINE =
             java.util.regex.Pattern.compile("(?mi)^\\s*[-*]\\s*poster:\\s*(\\S+)");
 
-    /** 媒体分块的元信息行：{@code - media: local://… (internal ref)}。 */
+    /** 媒体分块的元信息行：{@code - media: local://…} */
     private static final java.util.regex.Pattern MEDIA_LINE =
             java.util.regex.Pattern.compile("(?mi)^\\s*[-*]\\s*media:\\s*(\\S+)");
 
@@ -168,15 +169,30 @@ public class MessageReferenceRewriter {
      * 后者仍然保留。正文里同类型引用按尾部签名匹配；匹配不到且文件名不同族时保持原样，
      * 宁可不改也不猜错。</p>
      */
-    static String correctMediaRefs(Message message) {
-        String content = message == null ? null : message.getContent();
+    public static String correctMediaRefs(Message message) {
+        if (message == null) {
+            return "";
+        }
+        return correctMediaRefs(message.getContent(), message);
+    }
+
+    /**
+     * 用 {@code candidateSource} 的工具结果 / 引用元数据校正一段正文。
+     *
+     * <p>实时流收尾把同一份候选应用到 complete 事件的 finalAnswer；历史读路径
+     * 仍走 {@link #correctMediaRefs(Message)}。</p>
+     */
+    public static String correctMediaRefs(String content, Message candidateSource) {
         if (content == null || content.isEmpty()) {
             return content == null ? "" : content;
         }
+        if (candidateSource == null) {
+            return content;
+        }
         java.util.Set<String> mediaRefs = new java.util.LinkedHashSet<>();
         java.util.Set<String> posterRefs = new java.util.LinkedHashSet<>();
-        if (message.getAgentSteps() != null) {
-            for (AgentStep step : message.getAgentSteps()) {
+        if (candidateSource.getAgentSteps() != null) {
+            for (AgentStep step : candidateSource.getAgentSteps()) {
                 if (step == null || step.getToolCalls() == null) {
                     continue;
                 }
@@ -194,7 +210,7 @@ public class MessageReferenceRewriter {
                 }
             }
         }
-        collectReferenceMediaRefs(message, posterRefs, mediaRefs);
+        collectReferenceMediaRefs(candidateSource, posterRefs, mediaRefs);
         if (mediaRefs.isEmpty() && posterRefs.isEmpty()) {
             return content;
         }

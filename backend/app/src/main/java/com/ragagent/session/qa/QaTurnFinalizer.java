@@ -15,6 +15,7 @@ import com.ragagent.session.service.QaRequestAssembler.QaMode;
 import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
 import com.ragagent.session.service.SessionKnowledgeQaService;
 import com.ragagent.session.service.suggestion.MessageSuggestionService;
+import com.ragagent.session.support.MessageReferenceRewriter;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -154,6 +155,11 @@ public final class QaTurnFinalizer {
      */
     public void completeAssistantMessage(Message assistantMessage, String userQuery,
             String userMessageId, Long tenantId) {
+        // 落库前校正模型拼错的媒体/封面引用（与历史读路径同一套规则）。
+        // 否则库里的错路径让实时流 complete 后的前端水合 404，刷新才被读路径修好。
+        if (assistantMessage.getContent() != null) {
+            assistantMessage.setContent(MessageReferenceRewriter.correctMediaRefs(assistantMessage));
+        }
         assistantMessage.setUpdatedAt(OffsetDateTime.now());
         assistantMessage.setCompleted(true);
         final boolean won;

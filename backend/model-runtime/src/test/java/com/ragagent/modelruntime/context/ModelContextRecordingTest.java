@@ -504,6 +504,29 @@ class ModelContextRecordingTest {
     }
 
     @Test
+    void compactKnownTextKeepsStorageRefsIntact() {
+        Registry r = new Registry(true);
+        String docId = "a9dab9c1-89a3-49cc-9324-538f8bf68a8a";
+        String poster = "local://2/exports/cover-" + docId + "_86674981054750.jpg";
+        String video = "local://2/exports/AION-i60_86674994130458.mp4";
+
+        ToolResult result = new ToolResult();
+        result.setSuccess(true);
+        result.setOutput("fallback");
+        result.setData(Map.of(
+                "displayType", "search_results",
+                "results", List.of(Map.of(
+                        "chunkId", "c-1", "knowledgeId", docId, "knowledgeBaseId", "b-1",
+                        "knowledgeTitle", "AION", "chunkIndex", 1,
+                        "content", "[play video](" + video + " \"poster=" + poster + "\")"))));
+
+        String decoded = r.decodeOutputText(r.modelToolResultForTool("knowledge_search", result));
+
+        assertThat(decoded).contains(poster).contains(video);
+        assertThat(decoded).doesNotContain("cover-d1");
+    }
+
+    @Test
     void modelOutputDbQuery() {
         SourceRegistry rdb = new SourceRegistry(true);
         ToolResult db = new ToolResult();

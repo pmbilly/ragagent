@@ -66,6 +66,18 @@ final class SourceProtocol {
     static final Pattern SHORT_SOURCE_HANDLE = Pattern.compile("^[cdbw][1-9][0-9]*$", CASE_INSENSITIVE);
     static final Pattern SHORT_SOURCE_HANDLE_IN_TEXT = Pattern.compile("\\b[cdbw][1-9][0-9]*\\b", CASE_INSENSITIVE);
 
+    /**
+     * 存储引用整 token：压缩已知 source ID 时必须跳过这些片段。
+     *
+     * <p>文件名/路径里可能嵌着 knowledgeId 等真实标识（如
+     * {@code cover-<knowledgeId>_<seq>.jpg}）；无差别替换会把地址改成
+     * {@code cover-d4_…}，资源句柄随后固化错值，模型复述出来必然 404。</p>
+     */
+    static final Pattern STORAGE_REF_IN_TEXT = Pattern.compile(
+            "(?:storage://[0-9A-Za-z_-]+/)?"
+                    + "(?:local|resource|minio|s3|cos|tos|oss|obs|ks3)://"
+                    + "[^\\t\\n\\u000c\\r )\\]>\"']+");
+
     static String publicAttr(Pattern expression, String tag) {
         Matcher m = expression.matcher(tag);
         if (!m.find()) {

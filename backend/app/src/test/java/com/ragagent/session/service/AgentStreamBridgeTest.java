@@ -10,7 +10,9 @@ import static org.mockito.Mockito.verify;
 
 import com.ragagent.agentengine.api.AgentCompleteData;
 import com.ragagent.agentengine.api.AgentFinalAnswerData;
+import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.AgentThoughtData;
+import com.ragagent.agentengine.api.AgentToolCall;
 import com.ragagent.agentengine.api.AgentToolCallData;
 import com.ragagent.agentengine.api.AgentToolResultData;
 import com.ragagent.framework.event.Event;
@@ -21,6 +23,7 @@ import com.ragagent.framework.stream.StreamEvent;
 import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.modelruntime.api.SearchResult;
+import com.ragagent.modelruntime.api.ToolResult;
 import com.ragagent.session.conversation.AgentStreamBridge;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.dto.AgentReferencesData;
@@ -227,6 +230,30 @@ class AgentStreamBridgeTest {
         assertThat(appendedOfType(ResponseType.ANSWER)).hasSize(1);
         assertThat(appendedOfType(ResponseType.COMPLETE)).hasSize(1);
         assertThat(assistantMessage.getContent()).isEqualTo("真答案");
+    }
+
+    @Test
+    void completeCorrectsMangledPosterRefsFromToolResults() {
+        String poster = "local://2/exports/cover-a9dab9c1-89a3-49cc-9324-538f8bf68a8a_86674981054750.jpg";
+        String video = "local://2/exports/AION-i60_86674994130458.mp4";
+        ToolResult result = new ToolResult();
+        result.setOutput("- poster: " + poster + " (internal ref)\n"
+                + "- media: " + video + " (internal ref)\n");
+        AgentToolCall call = new AgentToolCall();
+        call.setResult(result);
+        AgentStep step = new AgentStep();
+        step.setToolCalls(List.of(call));
+
+        // 模型把封面文件名拼坏（文档句柄 d4 顶掉 uuid 前缀），真值在工具结果里
+        String streamed = "[play video](" + video
+                + " \"poster=local://2/exports/cover-d4_86674981054750.jpg\")";
+        emit(EventType.EVENT_AGENT_COMPLETE, "e-done",
+                new AgentCompleteData(SESSION, 1, streamed, null, List.of(step), null, 10L,
+                        MESSAGE, "req-1", null));
+
+        assertThat(assistantMessage.getContent()).contains(poster).doesNotContain("cover-d4_");
+        assertThat(appendedOfType(ResponseType.COMPLETE).get(0).getData())
+                .containsEntry("finalContent", assistantMessage.getContent());
     }
 
     @Test

@@ -390,7 +390,7 @@ final class SourceToolCodec {
         return "";
     }
 
-    /** 只压缩已从结构化运行时/工具数据注册过的标识。 */
+    /** 只压缩已从结构化运行时/工具数据注册过的标识；存储引用 token 内的标识不压缩。 */
     String compactKnownText(String text) {
         if (text == null || text.isEmpty()) {
             return text;
@@ -403,6 +403,30 @@ final class SourceToolCodec {
         pairs.addAll(reg.kbs().pairs());
         pairs.addAll(reg.webs().pairs());
         pairs.sort(Comparator.comparingInt((HandleStore.Pair<?> p) -> p.value.length()).reversed());
+
+        // 存储引用整 token 必须原样保留：文件名里可能嵌着 knowledgeId（封面就是
+        // cover-<knowledgeId>_<seq>.jpg）。无差别替换会先把它改成 cover-dN_…，
+        // 之后 ResourceRegistry 的 res:// 句柄固化的就是错值，模型再原样复述 → 404。
+        Matcher storage = SourceProtocol.STORAGE_REF_IN_TEXT.matcher(text);
+        if (!storage.find()) {
+            return replaceRegisteredIds(text, pairs);
+        }
+        StringBuilder out = new StringBuilder();
+        int last = 0;
+        do {
+            out.append(replaceRegisteredIds(text.substring(last, storage.start()), pairs));
+            out.append(storage.group());
+            last = storage.end();
+        } while (storage.find());
+        out.append(replaceRegisteredIds(text.substring(last), pairs));
+        return out.toString();
+    }
+
+    /** 对一段非存储引用文本做已注册 ID 替换（长值优先，减少子串误伤）。 */
+    private static String replaceRegisteredIds(String text, List<HandleStore.Pair<?>> pairs) {
+        if (text.isEmpty()) {
+            return text;
+        }
         for (HandleStore.Pair<?> item : pairs) {
             if (!item.value.isEmpty()) {
                 text = text.replace(item.value, item.handle);

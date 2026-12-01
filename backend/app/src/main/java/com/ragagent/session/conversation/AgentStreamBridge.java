@@ -31,6 +31,7 @@ import com.ragagent.session.dto.PipelineUsedMemoryView;
 import com.ragagent.session.dto.SessionTitleData;
 import com.ragagent.session.service.TurnMessageGate;
 import com.ragagent.session.service.TurnMessageHandle;
+import com.ragagent.session.support.MessageReferenceRewriter;
 import com.ragagent.session.support.PipelineViews;
 import com.ragagent.session.support.ToolResultPersist;
 import java.time.OffsetDateTime;
@@ -544,6 +545,13 @@ public final class AgentStreamBridge {
                     assistantMessage.setAgentSteps(ToolResultPersist.sanitizeAgentStepsForStorage(steps));
                 }
 
+                // 模型常把文档句柄拼进封面/媒体文件名（cover-d4_… 而真名是
+                // cover-<uuid>_…）：历史接口读路径会用工具结果校正，实时流收尾
+                // 也要用同一份候选校正，否则 complete 下发的 finalContent 与落库
+                // 内容都停在错路径上，前端水合必然 404（刷新走历史接口才恢复）。
+                assistantMessage.setContent(
+                        MessageReferenceRewriter.correctMediaRefs(assistantMessage));
+
                 // Persist the turn's aggregated LLM usage（NullNode/空 = 无用量）
                 if (data.getUsage() instanceof TokenUsage usage) {
                     assistantMessage.setUsage(usage);
@@ -561,7 +569,8 @@ public final class AgentStreamBridge {
                 StreamEvent first = new StreamEvent();
                 first.setId(fallbackId);
                 first.setType(ResponseType.ANSWER);
-                first.setContent(data.getFinalAnswer());
+                first.setContent(MessageReferenceRewriter.correctMediaRefs(
+                        data.getFinalAnswer(), assistantMessage));
                 first.setDone(false);
                 first.setTimestamp(OffsetDateTime.now());
                 Map<String, Object> d1 = new LinkedHashMap<>();

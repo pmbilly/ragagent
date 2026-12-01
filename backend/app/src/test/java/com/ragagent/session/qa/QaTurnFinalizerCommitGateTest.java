@@ -14,17 +14,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.ragagent.agentengine.api.AgentStep;
+import com.ragagent.agentengine.api.AgentToolCall;
 import com.ragagent.memory.api.MemoryAccess;
+import com.ragagent.modelruntime.api.ToolResult;
 import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.service.suggestion.MessageSuggestionService;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 /**
  * A2：全轮一次性提交门（完成收尾幂等 + 更新失败短路）。
@@ -87,5 +92,30 @@ class QaTurnFinalizerCommitGateTest {
         verify(messageService, never()).indexMessageToKb(anyString(), anyString(), anyString(), anyString());
         verify(suggestionService, never()).ensureFollowUps(anyString(), anyString(), anyBoolean());
         verifyNoInteractions(memoryExtraction);
+    }
+
+    @Test
+    @DisplayName("收尾落库前校正模型拼错的媒体/封面引用")
+    void completePersistsCorrectedMediaRefs() {
+        when(messageService.completeMessageOnce(any())).thenReturn(true);
+        String poster = "local://2/exports/cover-a9dab9c1-89a3-49cc-9324-538f8bf68a8a_86674981054750.jpg";
+        ToolResult result = new ToolResult();
+        result.setOutput("- poster: " + poster + " (internal ref)\n");
+        AgentToolCall call = new AgentToolCall();
+        call.setResult(result);
+        AgentStep step = new AgentStep();
+        step.setToolCalls(List.of(call));
+
+        // 模型把封面文件名拼坏（文档句柄 d4 顶掉 uuid 前缀），真值在工具结果里
+        Message message = assistantMessage();
+        message.setContent("[play video](local://2/exports/a.mp4 "
+                + "\"poster=local://2/exports/cover-d4_86674981054750.jpg\")");
+        message.setAgentSteps(List.of(step));
+
+        finalizer.completeAssistantMessage(message, "q", "um-1", 1L);
+
+        ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
+        verify(messageService).completeMessageOnce(captor.capture());
+        assertThat(captor.getValue().getContent()).contains(poster).doesNotContain("cover-d4_");
     }
 }
