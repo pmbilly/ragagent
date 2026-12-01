@@ -2,9 +2,9 @@ package com.ragagent.channel.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ragagent.agentengine.api.AttachmentUpload;
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
-import com.ragagent.agentengine.api.ImageAttachment;
+import com.ragagent.channel.api.AttachmentUpload;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
+import com.ragagent.channel.api.ImageAttachment;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import java.util.ArrayList;
 import java.util.List;

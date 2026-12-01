@@ -39,7 +39,6 @@ import com.ragagent.knowledge.support.KnowledgePaths;
 import com.ragagent.knowledge.support.KnowledgeRowViews;
 import com.ragagent.knowledge.support.TagViews;
 import com.ragagent.retrieval.api.KnowledgeDocumentFacts;
-import com.ragagent.retrieval.api.KnowledgeDocumentGateway;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -64,7 +63,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code task_id} + 文案。</p>
  */
 @Service
-public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGateway {
+public class KnowledgeService implements KnowledgeReadPort {
 
     // 文档主链路的门面与共享工具（常量/静态助手/直创建路径）；
     // 专项能力已拆出 ProcessWorker/Summary/File/Parse/BatchOps 等协作者，本类保持聚合面。
@@ -418,10 +417,9 @@ public class KnowledgeService implements KnowledgeReadPort, KnowledgeDocumentGat
     }
 
     /**
-     * 跨域只读端口的实现（{@link KnowledgeDocumentGateway}）：检索结果装配按 id 批量取
+     * 跨域只读端口的实现（{@link com.ragagent.retrieval.spi.KnowledgeSearchSource}）：检索结果装配按 id 批量取
      * 文档元数据，语义与 {@link #getKnowledgeBatchWithSharedAccess} 一致。
      */
-    @Override
     public List<KnowledgeDocumentFacts> findAccessibleDocuments(long tenantId, List<String> knowledgeIds) {
         List<KnowledgeDocumentFacts> out = new ArrayList<>();
         for (Knowledge k : getKnowledgeBatchWithSharedAccess(tenantId, knowledgeIds)) {

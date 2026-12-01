@@ -309,7 +309,7 @@ class PipelineLifecycleRecordingTest {
         c1.setKnowledgeTitle("标题一");
         cm.getMerged().setResults(new ArrayList<>(List.of(c1)));
         cm.getAnswer().setUserContent("Q");
-        var out1 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm);
+        var out1 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm, com.ragagent.session.ModelContextTestSupport.factory());
         Map<String, Object> s1 = new LinkedHashMap<>();
         s1.put("messages", msgsJSON(out1.messages()));
         s1.put("prompt_len", out1.registry().protocolPrompt().length());
@@ -339,7 +339,7 @@ class PipelineLifecycleRecordingTest {
         w2.setKnowledgeSource("web_search");
         cm2.getMerged().setResults(new ArrayList<>(List.of(k1, w1, k2, w2)));
         cm2.getAnswer().setUserContent("Q");
-        var out2 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm2);
+        var out2 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm2, com.ragagent.session.ModelContextTestSupport.factory());
         assertRec("references", "citations_on", mask(json(msgsJSON(out2.messages()))));
 
         // 3) RenderedContexts 替换
@@ -356,7 +356,7 @@ class PipelineLifecycleRecordingTest {
         k3.setKnowledgeTitle("T");
         k3.setChunkType("text");
         cm3.getMerged().setResults(new ArrayList<>(List.of(k3)));
-        var out3 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm3);
+        var out3 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm3, com.ragagent.session.ModelContextTestSupport.factory());
         assertRec("references", "rendered_replacement", mask(json(msgsJSON(out3.messages()))));
 
         // 4) FAQ order
@@ -379,13 +379,13 @@ class PipelineLifecycleRecordingTest {
         f2.setChunkType("faq");
         f2.setChunkIndex(1);
         cm4.getMerged().setResults(new ArrayList<>(List.of(d1, f1, f2)));
-        var out4 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm4);
+        var out4 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm4, com.ragagent.session.ModelContextTestSupport.factory());
         assertRec("references", "faq_order", mask(json(msgsJSON(out4.messages()))));
 
         // 5) empty
         ChatManage cm5 = new ChatManage();
         cm5.setQuery("x");
-        var out5 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm5);
+        var out5 = ChatReferenceAssembler.prepareMessagesWithModelContext(cm5, com.ragagent.session.ModelContextTestSupport.factory());
         assertRec("references", "empty", json(msgsJSON(out5.messages())));
     }
 
@@ -396,7 +396,7 @@ class PipelineLifecycleRecordingTest {
         Rec46cSupport.StubChat c = new Rec46cSupport.StubChat(List.of("这是模型回答"), null);
         Rec46cSupport.StubModelService ms = new Rec46cSupport.StubModelService();
         ms.chatModels.put("cm-1", c);
-        PluginChatCompletion p = new PluginChatCompletion(ms);
+        PluginChatCompletion p = new PluginChatCompletion(ms, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm = new ChatManage();
         cm.setSessionId("sc");
         cm.setQuery("问题原文");
@@ -431,7 +431,7 @@ class PipelineLifecycleRecordingTest {
 
         Rec46cSupport.StubModelService ms2 = new Rec46cSupport.StubModelService();
         ms2.chatErr.put("gone", new RuntimeException("no model"));
-        PluginChatCompletion p2 = new PluginChatCompletion(ms2);
+        PluginChatCompletion p2 = new PluginChatCompletion(ms2, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm2 = new ChatManage();
         cm2.setChatModelId("gone");
         PluginError err2 = p2.onEvent(PipelineEventType.CHAT_COMPLETION, cm2, () -> null);
@@ -440,7 +440,7 @@ class PipelineLifecycleRecordingTest {
         Rec46cSupport.StubChat c3 = new Rec46cSupport.StubChat(null, List.of(new RuntimeException("provider 500")));
         Rec46cSupport.StubModelService ms3 = new Rec46cSupport.StubModelService();
         ms3.chatModels.put("cm-3", c3);
-        PluginChatCompletion p3 = new PluginChatCompletion(ms3);
+        PluginChatCompletion p3 = new PluginChatCompletion(ms3, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm3 = new ChatManage();
         cm3.setSessionId("sc3");
         cm3.setChatModelId("cm-3");
@@ -461,7 +461,7 @@ class PipelineLifecycleRecordingTest {
         Rec46cSupport.RecBus bus = new Rec46cSupport.RecBus();
         Rec46cSupport.StubModelService ms = new Rec46cSupport.StubModelService();
         ms.chatModels.put("cm", c);
-        PluginChatCompletionStream p = new PluginChatCompletionStream(ms);
+        PluginChatCompletionStream p = new PluginChatCompletionStream(ms, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm = new ChatManage();
         cm.setSessionId("ss");
         cm.setQuery("q");
@@ -495,7 +495,7 @@ class PipelineLifecycleRecordingTest {
         Rec46cSupport.RecBus bus2 = new Rec46cSupport.RecBus();
         Rec46cSupport.StubModelService ms2 = new Rec46cSupport.StubModelService();
         ms2.chatModels.put("cm", c2);
-        PluginChatCompletionStream p2 = new PluginChatCompletionStream(ms2);
+        PluginChatCompletionStream p2 = new PluginChatCompletionStream(ms2, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm2 = new ChatManage();
         cm2.setSessionId("ss2");
         cm2.setChatModelId("cm");
@@ -516,7 +516,7 @@ class PipelineLifecycleRecordingTest {
         Rec46cSupport.RecBus bus3 = new Rec46cSupport.RecBus();
         Rec46cSupport.StubModelService ms3 = new Rec46cSupport.StubModelService();
         ms3.chatModels.put("cm", c3);
-        PluginChatCompletionStream p3 = new PluginChatCompletionStream(ms3);
+        PluginChatCompletionStream p3 = new PluginChatCompletionStream(ms3, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm3 = new ChatManage();
         cm3.setSessionId("ss3");
         cm3.setChatModelId("cm");
@@ -537,7 +537,7 @@ class PipelineLifecycleRecordingTest {
         Rec46cSupport.RecBus bus4 = new Rec46cSupport.RecBus();
         Rec46cSupport.StubModelService ms4 = new Rec46cSupport.StubModelService();
         ms4.chatModels.put("cm", c4);
-        PluginChatCompletionStream p4 = new PluginChatCompletionStream(ms4);
+        PluginChatCompletionStream p4 = new PluginChatCompletionStream(ms4, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm4 = new ChatManage();
         cm4.setSessionId("ss4");
         cm4.setChatModelId("cm");
@@ -554,7 +554,7 @@ class PipelineLifecycleRecordingTest {
         // 5) no EventBus
         Rec46cSupport.StubModelService ms5b = new Rec46cSupport.StubModelService();
         ms5b.chatModels.put("cm", new Rec46cSupport.StubChat(List.of()));
-        PluginChatCompletionStream p5 = new PluginChatCompletionStream(ms5b);
+        PluginChatCompletionStream p5 = new PluginChatCompletionStream(ms5b, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm5 = new ChatManage();
         cm5.setSessionId("ss5");
         cm5.setChatModelId("cm");
@@ -569,7 +569,7 @@ class PipelineLifecycleRecordingTest {
         // 6) model missing
         Rec46cSupport.StubModelService ms6 = new Rec46cSupport.StubModelService();
         ms6.chatErr.put("gone", new RuntimeException("no"));
-        PluginChatCompletionStream p6 = new PluginChatCompletionStream(ms6);
+        PluginChatCompletionStream p6 = new PluginChatCompletionStream(ms6, com.ragagent.session.ModelContextTestSupport.factory());
         ChatManage cm6 = new ChatManage();
         cm6.setChatModelId("gone");
         PluginError err6 = p6.onEvent(PipelineEventType.CHAT_COMPLETION_STREAM, cm6, () -> null);

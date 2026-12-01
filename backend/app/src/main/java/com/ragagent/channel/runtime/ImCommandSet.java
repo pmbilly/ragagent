@@ -1,8 +1,8 @@
 package com.ragagent.channel.runtime;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.agentengine.api.ToolCapabilities;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.runtime.Commands.CommandContext;
 import com.ragagent.channel.runtime.Commands.CommandRegistry;
 import com.ragagent.channel.runtime.Commands.CommandResult;

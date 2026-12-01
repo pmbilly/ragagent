@@ -3,9 +3,10 @@ package com.ragagent.session.rag.support;
 import com.ragagent.agentengine.api.PromptComposer;
 import com.ragagent.knowledge.api.ImageInfoEnricher;
 import com.ragagent.modelruntime.api.ChatMessage;
+import com.ragagent.modelruntime.api.ModelContext;
+import com.ragagent.modelruntime.api.ModelContextFactory;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.modelruntime.api.ToolResult;
-import com.ragagent.modelruntime.api.context.Registry;
 import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineState;
@@ -34,9 +35,9 @@ public final class ChatReferenceAssembler {
      * 返回消息与 Registry 的组装结果。
      * citationsEnabled 为 null 视为开启（Registry 的构造参数语义）。
      */
-    public static Assembly prepareMessagesWithModelContext(PipelineState chatManage) {
+    public static Assembly prepareMessagesWithModelContext(PipelineState chatManage, ModelContextFactory modelContextFactory) {
         boolean citationsEnabled = chatManage == null || chatManage.citationsEnabled();
-        Registry registry = new Registry(citationsEnabled);
+        ModelContext registry = modelContextFactory.create(citationsEnabled);
         if (chatManage == null) {
             return new Assembly(new ArrayList<>(), registry);
         }
@@ -128,7 +129,7 @@ public final class ChatReferenceAssembler {
     }
 
     /** (messages, registry) 组装结果。 */
-    public record Assembly(List<ChatMessage> messages, Registry registry) {}
+    public record Assembly(List<ChatMessage> messages, ModelContext registry) {}
 
     static boolean isPipelineWebReference(SearchResult result) {
         if (result == null) {

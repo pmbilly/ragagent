@@ -6,13 +6,13 @@ import static com.ragagent.session.rag.Rec46cSupport.json;
 import static com.ragagent.session.rag.Rec46cSupport.resultIDs;
 import static com.ragagent.session.rag.Rec46cSupport.searchResultsShape;
 
+import com.ragagent.framework.text.SearchTextUtil;
 import com.ragagent.knowledge.api.SearchTarget;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.modelruntime.api.GraphNode;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.GraphData;
-import com.ragagent.retrieval.api.SearchTextUtil;
 import com.ragagent.retrieval.api.WebSearchResult;
 import com.ragagent.session.rag.plugin.PluginError;
 import com.ragagent.session.rag.plugin.PluginFilterTopK;

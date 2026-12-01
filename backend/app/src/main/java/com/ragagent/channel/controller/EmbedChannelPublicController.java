@@ -1,7 +1,7 @@
 package com.ragagent.channel.controller;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedSessionLifecyclePort;
 import com.ragagent.channel.dto.EmbedExchangeRequest;

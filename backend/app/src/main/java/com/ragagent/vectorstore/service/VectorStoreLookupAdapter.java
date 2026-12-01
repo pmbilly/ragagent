@@ -2,20 +2,20 @@ package com.ragagent.vectorstore.service;
 
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
-import com.ragagent.retrieval.api.VectorStoreLookup;
 import com.ragagent.retrieval.api.VectorStoreView;
+import com.ragagent.retrieval.spi.VectorStoreCatalog;
 import com.ragagent.vectorstore.domain.VectorStore;
 import com.ragagent.vectorstore.repository.VectorStoreRepository;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link VectorStoreLookup} 的 vectorstore 侧实现。
+ * {@link VectorStoreCatalog} 的 vectorstore 侧实现。
  *
  * <p>直接委托既有仓储的 {@code getById(tenantId, storeId)}（含其租户过滤与解密的
  * 类型处理器），不复制任何查询逻辑。</p>
  */
 @Component
-public class VectorStoreLookupAdapter implements VectorStoreLookup {
+public class VectorStoreLookupAdapter implements VectorStoreCatalog {
 
     private final VectorStoreRepository repository;
 

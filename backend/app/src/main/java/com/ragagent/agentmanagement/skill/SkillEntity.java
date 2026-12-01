@@ -9,7 +9,7 @@ import java.time.OffsetDateTime;
  * 技能行（指令型技能入库；**租户级 + 平台内置层**）。
  *
  * <p>{@code content} 是**组装好的 SKILL.md 原文**（frontmatter + 正文），
- * 运行期由 {@link com.ragagent.agentengine.skills.DbSkillSource} 交给 {@link com.ragagent.agentengine.api.Skill#parseSkillFile(String)} 解析——
+ * 运行期由 {@link com.ragagent.agentengine.skill.DbSkillSource} 交给 {@link com.ragagent.agentengine.api.Skill#parseSkillFile(String)} 解析——
  * 与宿主目录时代的文件内容逐字同形，因此解析/校验逻辑零新增。</p>
  *
  * <p>可见性：{@code tenantId == null} 是**平台内置层**（官方预置，全员可见、只读），

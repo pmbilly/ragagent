@@ -1,7 +1,7 @@
 package com.ragagent.session.controller;
 
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
-import com.ragagent.agentengine.api.SearchKnowledgeRequest;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
+import com.ragagent.channel.api.SearchKnowledgeRequest;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;

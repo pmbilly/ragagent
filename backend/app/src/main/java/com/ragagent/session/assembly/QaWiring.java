@@ -25,6 +25,7 @@ import com.ragagent.knowledge.api.projection.KnowledgeProjectionAdapter;
 import com.ragagent.memory.api.MemoryQueryPort;
 import com.ragagent.modelruntime.api.EntityExtractionPort;
 import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelContextFactory;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.ModelRowView;
 import com.ragagent.modelruntime.api.ModelRuntime;
@@ -96,7 +97,10 @@ public class QaWiring {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    public QaWiring() {
+    private final ModelContextFactory modelContextFactory;
+
+    public QaWiring(ModelContextFactory modelContextFactory) {
+        this.modelContextFactory = modelContextFactory;
     }
 
     // ── conversation 配置 ────────────
@@ -382,8 +386,8 @@ public class QaWiring {
         mgr.register(new PluginDataAnalysis(modelService, knowledgeService,
                 new DataAnalysisSessionFactoryAdapter()));
         mgr.register(new PluginIntoChatMessage(messageService));
-        mgr.register(new PluginChatCompletion(modelService));
-        mgr.register(new PluginChatCompletionStream(modelService));
+        mgr.register(new PluginChatCompletion(modelService, modelContextFactory));
+        mgr.register(new PluginChatCompletionStream(modelService, modelContextFactory));
         mgr.register(new PluginFilterTopK());
         mgr.register(new PluginQueryUnderstand(modelService, messageService, memoryService, config));
         mgr.register(new PluginLoadHistory(messageService));

@@ -1,10 +1,10 @@
 package com.ragagent.agenttools.knowledge;
 
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.text.SearchTextUtil;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.retrieval.api.ChunkFacts;
-import com.ragagent.retrieval.api.SearchTextUtil;
 import java.util.List;
 import java.util.Set;
 import java.util.StringJoiner;

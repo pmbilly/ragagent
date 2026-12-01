@@ -41,7 +41,7 @@ class PluginChatCompletionStreamIdentityTest {
         Rec46cSupport.StubModelService ms = new Rec46cSupport.StubModelService();
         IdentityProbeChat probe = new IdentityProbeChat();
         ms.chatModels.put("cm", probe);
-        PluginChatCompletionStream p = new PluginChatCompletionStream(ms);
+        PluginChatCompletionStream p = new PluginChatCompletionStream(ms, com.ragagent.session.ModelContextTestSupport.factory());
 
         // 请求线程身份（真实链路由拦截器设置）
         TenantContext.set(10002L, TenantContext.webUserPrincipal("u-777"), "user", false, "u-777", false);

@@ -2,6 +2,7 @@ package com.ragagent.retrieval.engine;
 
 import com.ragagent.retrieval.api.VectorEngineTypes;
 import com.ragagent.retrieval.config.RetrievalEnvLookup;
+import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
 import java.util.List;
 import java.util.Map;
 

@@ -3,15 +3,18 @@ package com.ragagent.agentengine;
 import com.ragagent.agentengine.api.AgentEngineFactory;
 import com.ragagent.agentengine.api.AgentEngineHandle;
 import com.ragagent.agentengine.api.AgentEngineRequest;
-import com.ragagent.agentengine.api.McpToolProvider;
-import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.Skill;
-import com.ragagent.agentengine.api.SkillCatalogPort;
 import com.ragagent.agentengine.prompt.AgentPromptTemplates;
 import com.ragagent.agentengine.prompt.PinnedMCPServiceInfo;
-import com.ragagent.agentengine.prompt.PinnedSkillInfo;
-import com.ragagent.agentengine.skills.DbSkillSource;
-import com.ragagent.agentengine.skills.SkillDisclosureLevels;
+import com.ragagent.agentengine.react.AgentEngine;
+import com.ragagent.agentengine.react.AgentEngineHandleAdapter;
+import com.ragagent.agentengine.react.AgentRunInputs;
+import com.ragagent.agentengine.skill.DbSkillSource;
+import com.ragagent.agentengine.skill.PinnedSkillInfo;
+import com.ragagent.agentengine.skill.SkillDisclosureLevels;
+import com.ragagent.agentengine.spi.McpToolProvider;
+import com.ragagent.agentengine.spi.McpToolSession;
+import com.ragagent.agentengine.spi.SkillCatalog;
 import com.ragagent.agentengine.tool.SequentialThinkingTool;
 import com.ragagent.agentengine.tool.SkillReadFileTool;
 import com.ragagent.agentengine.tool.TodoWriteTool;
@@ -20,9 +23,12 @@ import com.ragagent.framework.error.ErrorMessageRenderer;
 import com.ragagent.framework.event.EventBusFactory;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelContextFactory;
 import com.ragagent.modelruntime.api.ToolDefinitions;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -42,14 +48,17 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
 
     private static final Logger log = LoggerFactory.getLogger(AgentEngineFactoryImpl.class);
 
-    private final SkillCatalogPort skillCatalog;
+    private final SkillCatalog skillCatalog;
     private final McpToolProvider mcpTools;
     private final EventBusFactory eventBusFactory;
     private final ErrorMessageRenderer errorRenderer;
+    private final ModelContextFactory modelContextFactory;
 
-    public AgentEngineFactoryImpl(SkillCatalogPort skillCatalog, McpToolProvider mcpTools,
+    public AgentEngineFactoryImpl(SkillCatalog skillCatalog, McpToolProvider mcpTools,
             EventBusFactory eventBusFactory,
-            ObjectProvider<ErrorMessageRenderer> errorRendererProvider) {
+            ObjectProvider<ErrorMessageRenderer> errorRendererProvider,
+            ModelContextFactory modelContextFactory) {
+        this.modelContextFactory = modelContextFactory;
         this.skillCatalog = skillCatalog;
         this.mcpTools = mcpTools;
         this.eventBusFactory = eventBusFactory;
@@ -121,8 +130,8 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
 
         // 5) 构造引擎 + 提示词模板
         AgentEngine engine = new AgentEngine(request.spec(), chatModel, toolRegistry, eventBus,
-                request.knowledgeBases(), request.selectedDocuments(), request.sessionId(),
-                request.systemPromptTemplate());
+                new AgentRunInputs(request.knowledgeBases(), request.selectedDocuments()),
+                request.sessionId(), request.systemPromptTemplate(), modelContextFactory);
         engine.setErrorRenderer(errorRenderer);
         engine.setAppConfig(new AgentPromptTemplates.TemplatesConfig(
                 AgentPromptTemplates.loadAgentSystemPromptTemplates()));
@@ -138,7 +147,7 @@ public class AgentEngineFactoryImpl implements AgentEngineFactory {
         }
         List<PinnedSkillInfo> pinnedSkills = new ArrayList<>();
         if (request.pinnedSkillNames() != null) {
-            java.util.Map<String, String> descByName = new java.util.HashMap<>();
+            Map<String, String> descByName = new HashMap<>();
             if (skillsManager != null && skillsManager.getAllMetadata() != null) {
                 for (Skill.SkillMetadata m : skillsManager.getAllMetadata()) {
                     if (m != null && m.name() != null) {

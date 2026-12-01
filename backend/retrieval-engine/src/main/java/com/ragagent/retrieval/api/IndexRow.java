@@ -1,5 +1,6 @@
 package com.ragagent.retrieval.api;
 
+
 /**
  * 向量索引行的领域级形状（原嵌在 {@code retrieval-engine} 的 {@code VectorStoreService} 内，
  * 上提：业务域组装它、引擎写它）。

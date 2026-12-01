@@ -9,28 +9,28 @@
 | 模块 | 主码包根 | 包数 | Java 文件 | 控制器 |
 |---|---|---:|---:|---:|
 | `:contract` |  | 0 | 0 | 0 |
-| `:framework` | `framework` | 23 | 207 | 1 |
-| `:model-runtime` | `modelruntime` | 27 | 239 | 0 |
-| `:retrieval-engine` | `retrieval` | 17 | 145 | 0 |
-| `:agent-engine` | `agentengine` | 10 | 146 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 312 | 2181 | 66 |
+| `:framework` | `framework` | 23 | 208 | 1 |
+| `:model-runtime` | `modelruntime` | 24 | 239 | 0 |
+| `:retrieval-engine` | `retrieval` | 20 | 148 | 0 |
+| `:agent-engine` | `agentengine` | 13 | 142 | 0 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 312 | 2194 | 66 |
 
 ## 18 个业务域（domains）
 
 | 域 | 主码包 | 文件 | 控制器 |
 |---|---|---:|---:|
-| `agentmanagement` | `com.ragagent.agentmanagement` | 42 | 2 |
+| `agentmanagement` | `com.ragagent.agentmanagement` | 47 | 2 |
 | `agenttools` | `com.ragagent.agenttools` | 68 | 0 |
 | `audit` | `com.ragagent.audit` | 34 | 1 |
 | `auth` | `com.ragagent.auth` | 199 | 13 |
-| `channel` | `com.ragagent.channel` | 174 | 5 |
-| `config` | `com.ragagent.config` | 41 | 0 |
+| `channel` | `com.ragagent.channel` | 179 | 5 |
+| `config` | `com.ragagent.config` | 42 | 0 |
 | `customer` | `com.ragagent.customer` | 24 | 1 |
 | `datasource` | `com.ragagent.datasource` | 160 | 2 |
 | `favorite` | `com.ragagent.favorite` | 20 | 1 |
 | `initialization` | `com.ragagent.initialization` | 22 | 1 |
-| `knowledge` | `com.ragagent.knowledge` | 578 | 15 |
-| `mcp` | `com.ragagent.mcp` | 181 | 5 |
+| `knowledge` | `com.ragagent.knowledge` | 579 | 15 |
+| `mcp` | `com.ragagent.mcp` | 182 | 5 |
 | `memory` | `com.ragagent.memory` | 115 | 1 |
 | `model` | `com.ragagent.model` | 60 | 4 |
 | `session` | `com.ragagent.session` | 247 | 8 |
@@ -62,5 +62,5 @@
 
 ## 相关
 
-- [`packages.md`](packages.md)：389 份 `package-info` 的包级职责索引。
+- [`packages.md`](packages.md)：392 份 `package-info` 的包级职责索引。
 - [`overview.md`](overview.md)：模块依赖图、设计原则、代码在哪。

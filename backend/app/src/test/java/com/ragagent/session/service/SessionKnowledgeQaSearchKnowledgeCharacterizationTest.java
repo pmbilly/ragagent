@@ -73,6 +73,7 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
         service = new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, knowledgeCatalog,
                 mock(ModelFactoryPort.class), tenantService,
                 mock(WebSearchProviderPort.class), mock(AgentResolver.class));
+        service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
         KnowledgeBaseRowView kb = new KnowledgeBaseRowView();
         kb.setId("kb-1");
         kb.setTenantId(TENANT);

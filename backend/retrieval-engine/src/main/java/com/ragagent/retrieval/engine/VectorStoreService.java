@@ -3,6 +3,7 @@ package com.ragagent.retrieval.engine;
 import com.ragagent.framework.persistence.DatabaseDialects;
 import com.ragagent.retrieval.api.IndexRow;
 import com.ragagent.retrieval.api.VectorIndexStore;
+import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;

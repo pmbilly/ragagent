@@ -1,20 +1,23 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-389 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+392 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
 | `:backend` | `com.ragagent` | com · ragagent：RagAgentApplication。 |
-| `:backend` | `com.ragagent.agentengine` | ReAct 引擎域：AgentEngine 门面与段协作者（think/act/observe/prompt/finalize/steer/context-debug/ReAct 迭代）、 提示词装配、token 预算与取消探测。 |
+| `:backend` | `com.ragagent.agentengine` | Agent 引擎模块入口（根包）只保留 AgentEngineFactoryImpl 装配入口。 |
 | `:backend` | `com.ragagent.agentengine.api` | Agent 引擎的对外契约：执行请求/句柄/工厂、工具能力、技能目录、预算与流式信号。 |
-| `:backend` | `com.ragagent.agentengine.budget` | token 预算与上下文占用：TokenEstimator（token 估算，压缩与裁剪共用）、 AgentBudgets（轮次 / completion / 上下文预留等预算常量与换算）、 Cont |
+| `:backend` | `com.ragagent.agentengine.budget` | token 预算与上下文占用：TokenEstimator（估算）、AgentBudgetPolicy （迭代/补全/预留/usage 基线）、ContextBudget（工具结果裁剪兜底）、 Con |
 | `:backend` | `com.ragagent.agentengine.compaction` | 上下文压缩：Compactor、溢出判定、截断点选择与压缩结果/原因类型。 |
-| `:backend` | `com.ragagent.agentengine.domain` | 引擎状态类型：AgentState/AgentStep/AgentToolCall/ToolResult 等，落库 jsonb 与消息响应共用（键名改动须连带前端）。 |
+| `:backend` | `com.ragagent.agentengine.consts` | Agent 运行常量与无状态判定（迭代/重试上限、超时、瞬态错误识别、窗口预留）。 |
+| `:backend` | `com.ragagent.agentengine.context` | 会话上下文纯装配：runtime_context / must_use 块、历史检索结果脱敏与时间渲染。 |
 | `:backend` | `com.ragagent.agentengine.json` | Agent 面契约载荷的 Jackson 装配（mixin 与注册表）。 |
-| `:backend` | `com.ragagent.agentengine.prompt` | agent 侧提示词构件：AgentPromptTemplates（系统提示词模板按 mode 选取，经 platform.prompt.PromptSource 装载）、GroundingPrompt（按当前工具清单生成 内容接地指引）。 |
-| `:backend` | `com.ragagent.agentengine.skills` | 指令型技能：SKILL.md 解析（Skill/Frontmatter）、宿主目录加载与技能管理器（提示词注入路径）。 |
-| `:backend` | `com.ragagent.agentengine.tool` | Agent 运行面的**工具框架**（`agent.tool/`）：工具契约与基类、定义与 schema、注册表、 参数校验与投射、执行上下文与预算、输出持久化、取消与能力标记、通用单件工具。 |
+| `:backend` | `com.ragagent.agentengine.prompt` | agent 提示词模板、段表与接地指引（AgentPrompts/AgentPromptSections/ AgentPromptTemplates/GroundingPrompt）。 |
+| `:backend` | `com.ragagent.agentengine.react` | ReAct 运行面：主循环、Think/Act/Observe/Finalize 阶段、流泵、工具分发与运行状态/事件发布。 |
+| `:backend` | `com.ragagent.agentengine.skill` | 指令型技能：Skill/SkillFrontmatter 解析、DbSkillSource 装配与三级披露管理器。 |
+| `:backend` | `com.ragagent.agentengine.spi` | Agent 引擎反向端口：由 app／外部实现的只读技能目录与 MCP 工具会话。 |
+| `:backend` | `com.ragagent.agentengine.tool` | Agent 工具框架：契约/基类、schema、注册表、校验、执行上下文与预算、输出持久化、 通用单件工具；runtime/ 放 JSON 修复/消息净化/think 切分/ID 归一化等运行时修正。 |
 | `:backend` | `com.ragagent.agentengine.tool.runtime` | 工具运行时横切件（不放具体工具）：ToolResultPersist（工具结果的客户端 / 存储投影）、 MessageSanitizer 与 ThinkBlocks / ThinkStreamSpl |
 | `:backend` | `com.ragagent.agentmanagement` | 智能体管理面：内建智能体注册表与类型预设、自定义智能体 CRUD（custom_agents）、 技能目录、推荐问题流与 agent config jsonb。 |
 | `:backend` | `com.ragagent.agentmanagement.adapter` | Agent 管理 · 端口实现：AgentLookupAdapter。 |
@@ -29,7 +32,7 @@
 | `:backend` | `com.ragagent.agentmanagement.service` | 智能体管理用例实现：自定义智能体 CRUD（com.ragagent.agentmanagement.service.CustomAgentService）。 |
 | `:backend` | `com.ragagent.agentmanagement.service.builtin` | 内置智能体面（从 agentmanagement.service 切出，对齐方案）： BuiltinAgentRegistry——内置智能体定义、类型与提示词的注册表。 |
 | `:backend` | `com.ragagent.agentmanagement.service.config` | 智能体配置面（从 agentmanagement.service 切出）： 占位符（AgentPlaceholders）、类型预设（AgentTypePresets）。 |
-| `:backend` | `com.ragagent.agentmanagement.skill` | 技能管理面（app 侧）：skills 表 CRUD、frontmatter 组装与 SkillCatalogPort 持久化实现。 |
+| `:backend` | `com.ragagent.agentmanagement.skill` | 技能管理面（app 侧）：skills 表 CRUD、frontmatter 组装与 SkillCatalog 持久化实现。 |
 | `:backend` | `com.ragagent.agentmanagement.skill.mapper` | 技能 · 映射：SkillMapper。 |
 | `:backend` | `com.ragagent.agenttools` | Agent 工具实现面：把工具调用翻译为业务域公开用例，并把结果格式化为模型可读输出。 |
 | `:backend` | `com.ragagent.agenttools.api` | Agent 工具域对外契约。 |
@@ -283,19 +286,11 @@
 | `:backend` | `com.ragagent.model.repository` | 模型仓储门面：可见性查询、写入、软删与内置模型对账；另有使用关系只读仓储。 |
 | `:backend` | `com.ragagent.model.service` | 模型 · 服务：ModelService / BuiltinModelsReconciler / ModelProviderCatalog…。 |
 | `:backend` | `com.ragagent.modelruntime` | 模型运行时：模型调用与 provider 适配、流生命周期与限流。 |
-| `:backend` | `com.ragagent.modelruntime.adapter` | 模型运行时的适配面：按协议家族归类的 provider 实现与访问/凭据适配。 |
-| `:backend` | `com.ragagent.modelruntime.adapter.provider` | provider 适配实现（chat/embedding/asr 等按能力分面）。 |
-| `:backend` | `com.ragagent.modelruntime.adapter.provider.asr` | ASR（语音转写）适配：AsrTranscriber。 |
-| `:backend` | `com.ragagent.modelruntime.adapter.provider.chat` | 对话通道：远端 API 家族（RemoteApi* / RemoteHttpOps / SSE 与流状态 / 缓存 / 预算 / 图片解析）与本地 Ollama。 |
-| `:backend` | `com.ragagent.modelruntime.adapter.provider.chat.anthropic` | Anthropic 协议家族：请求/响应/内容块/工具与工具流事件（由 `llm.chat` 归位）。 |
-| `:backend` | `com.ragagent.modelruntime.adapter.provider.chat.common` | 跨 provider 共享的对话底座：装配（ProviderAdapter(s)）、并发客户端、思考策略与流式修正，（流句柄三件已迁 `platform.stream`——契约 ChatStream 的队列实现与追踪装饰器共用）。 |
-| `:backend` | `com.ragagent.modelruntime.adapter.provider.vlm` | 提供方 · 视觉：VlmHttpTransport / VlmClient。 |
-| `:backend` | `com.ragagent.modelruntime.api` | 模型运行时的对外契约：Ollama 本地模型管理端口与进度载荷。 |
-| `:backend` | `com.ragagent.modelruntime.api.context` | 模型上下文装配（库式域）：来源注册表（com.ragagent.modelruntime.api.context.SourceRegistry）与模型输出封装 （com.ragagent.modelr |
+| `:backend` | `com.ragagent.modelruntime.api` | 模型运行时对外契约：聊天/嵌入/重排/VLM/ASR 客户端、模型行视图、运行时端口、 模型上下文（ModelContext/ModelContextFactory/ModelContextStream）。 |
 | `:backend` | `com.ragagent.modelruntime.api.prompt` | 提示词缓存指纹契约：稳定前缀哈希与进程内协调 key。 |
 | `:backend` | `com.ragagent.modelruntime.api.provider` | 模型服务商元数据契约：厂商名、模型类型、展示名/默认 URL/额外字段。 |
-| `:backend` | `com.ragagent.modelruntime.application` | 模型运行时 · application：ModelRuntimeAssembler / ModelRuntimeConfigs / LlmChatClients…。 |
-| `:backend` | `com.ragagent.modelruntime.domain` | LLM · 领域模型：ProviderMetadataMaps。 |
+| `:backend` | `com.ragagent.modelruntime.assembly` | 模型运行时装配：ModelRuntimeAssembler 与配置/客户端工厂；不做取数与观测装饰策略。 |
+| `:backend` | `com.ragagent.modelruntime.context` | 模型上下文实现：来源/资源句柄表、引用协议、工具结果渲染、MCP 编解码与流式解码。 |
 | `:backend` | `com.ragagent.modelruntime.embedding` | 嵌入向量 provider 客户端（库式域，无 HTTP 面）：com.ragagent.modelruntime.embedding.EmbedderFactory 选择器、 EmbeddingHt |
 | `:backend` | `com.ragagent.modelruntime.embedding.provider` | 嵌入 provider 的**具体实现**（各家 HTTP 调用与响应解析）：OpenAI / AzureOpenAI / Gemini / Jina / Nvidia / Ollama / Aliy |
 | `:backend` | `com.ragagent.modelruntime.extract` | LLM · extract：EntityExtractionAdapter / EntityExtraction。 |
@@ -303,29 +298,37 @@
 | `:backend` | `com.ragagent.modelruntime.limiter` | LLM · limiter：ModelConcurrencyLimiter / BackgroundTaskContext / ConcurrencyGovernor…。 |
 | `:backend` | `com.ragagent.modelruntime.ollama` | LLM · ollama：OllamaService / OllamaChatResponse / OllamaChatRequest…。 |
 | `:backend` | `com.ragagent.modelruntime.prompt` | 提示词指纹与缓存键计算。 |
-| `:backend` | `com.ragagent.modelruntime.provider` | LLM · 提供方：AzureOpenAIProvider / SiliconFlowProvider / OpenRouterProvider…。 |
+| `:backend` | `com.ragagent.modelruntime.provider` | 模型厂商目录与协议实现：注册表/厂商元数据，chat/anthropic/asr/vlm 子包。 |
+| `:backend` | `com.ragagent.modelruntime.provider.anthropic` | 模型厂商协议实现：anthropic 能力族的请求/响应与传输适配。 |
+| `:backend` | `com.ragagent.modelruntime.provider.asr` | 模型厂商协议实现：asr 能力族的请求/响应与传输适配。 |
+| `:backend` | `com.ragagent.modelruntime.provider.chat` | 模型厂商协议实现：chat 能力族的请求/响应与传输适配。 |
+| `:backend` | `com.ragagent.modelruntime.provider.chat.common` | chat provider 公共件：适配解析、并发客户端与 thinking 策略。 |
+| `:backend` | `com.ragagent.modelruntime.provider.vlm` | 模型厂商协议实现：vlm 能力族的请求/响应与传输适配。 |
 | `:backend` | `com.ragagent.modelruntime.rerank` | 重排 provider 客户端（库式域，无 HTTP 面）：RerankerFactory 选择器、RerankHttp/ProviderJson 传输与 RankResult 形态，只做"候选 → 重排分"。 |
 | `:backend` | `com.ragagent.modelruntime.rerank.provider` | 重排 provider 的**具体实现**：OpenAI / Jina / Nvidia / Aliyun / Volcengine / Zhipu / Lkeap / 各家 HTTP 调用与响应解析。 |
 | `:backend` | `com.ragagent.modelruntime.spi` | 模型运行时 SPI：由外部（app 模型域 / 装配层）实现、引擎反向调用的只读端口。 |
 | `:backend` | `com.ragagent.modelruntime.stream` | 模型调用专用的流句柄：QueuedChatStream/SyncChatStream（ChatStream 的队列实现）。 |
 | `:backend` | `com.ragagent.modelruntime.tracing` | Langfuse 追踪装饰器：聊天 / 嵌入 / 重排 / VLM 的观测包装。 |
-| `:backend` | `com.ragagent.retrieval` | 检索引擎域（库式域，**无 HTTP 面**）：多引擎仓储（engine/：OpenSearch/Doris/Milvus/Qdrant/Tencent…， 含 postgres 引擎的 embedd |
-| `:backend` | `com.ragagent.retrieval.api` | 检索引擎的对外契约：向量库查找端口、视图、必填字段与引擎类型。 |
+| `:backend` | `com.ragagent.retrieval` | 检索引擎域（库式，无 HTTP 面）：engine/ 驱动与注册，hybrid/ 混合检索编排， spi/ 外部实现端口（store 目录/知识来源/租户设置），api/ 对外契约。 |
+| `:backend` | `com.ragagent.retrieval.api` | 检索对外契约：搜索/索引端口、DTO 与配置形状；api.support 放可被 app 依赖的纯文本工具。 |
 | `:backend` | `com.ragagent.retrieval.artifact` | 检索 · artifact：ArtifactReferenceRewriter。 |
 | `:backend` | `com.ragagent.retrieval.config` | 检索 · 配置：RetrievalEnvLookup。 |
-| `:backend` | `com.ragagent.retrieval.engine` | 检索 · 引擎：KeywordsVectorHybridRetrieveEngineService / PgVectorRetrieveRepository / RetrieveEngineRepository…。 |
+| `:backend` | `com.ragagent.retrieval.engine` | 检索引擎驱动层： EngineRegistry/EngineFactory/RetrieveEngineFactories：注册表与工厂； |
 | `:backend` | `com.ragagent.retrieval.engine.doris` | 引擎 · doris：DorisRetrieveRepository / DorisStreamLoadClient / DorisVectorEmbedding…。 |
 | `:backend` | `com.ragagent.retrieval.engine.elasticsearch` | 引擎 · elasticsearch：ElasticsearchV8RetrieveRepository / ElasticsearchV8SearchClient / ElasticsearchV8IndexWriter…。 |
 | `:backend` | `com.ragagent.retrieval.engine.milvus` | 引擎 · milvus：MilvusRetrieveRepository / MilvusVectorEmbedding / MilvusRestClient…。 |
 | `:backend` | `com.ragagent.retrieval.engine.opensearch` | 引擎 · opensearch：OpenSearchRetrieveRepository / OpenSearchSearchOps / OpenSearchWriteOps…。 |
+| `:backend` | `com.ragagent.retrieval.engine.pgvector` | PostgreSQL/pgvector/pgvector+PGroonga 驱动实现（keywords/vector 读写面）。 |
 | `:backend` | `com.ragagent.retrieval.engine.qdrant` | 引擎 · qdrant：QdrantRetrieveRepository / QdrantVectorEmbedding / QdrantRestClient…。 |
 | `:backend` | `com.ragagent.retrieval.engine.sqlite` | 引擎 · sqlite：SqliteRetrieveRepository / SqliteCjkBigram / SqliteSearchOps…。 |
 | `:backend` | `com.ragagent.retrieval.engine.tencentvectordb` | 引擎 · tencentvectordb：TencentVectorDbRetrieveRepository / TencentVectorDbRestClient / TencentVectorDbSearchOps…。 |
 | `:backend` | `com.ragagent.retrieval.engine.weaviate` | 引擎 · weaviate：WeaviateRetrieveRepository / WeaviateVectorEmbedding / WeaviateRestClient…。 |
-| `:backend` | `com.ragagent.retrieval.graph` | 检索 · 图谱：Neo4jGraphRepository / Neo4jGraphConfig / Neo4jProperties。 |
+| `:backend` | `com.ragagent.retrieval.graph` | Neo4j 图谱仓储与配置。 |
+| `:backend` | `com.ragagent.retrieval.hybrid` | 混合检索编排：多 KB/store 分组、扇出、RRF 融合、FAQ 后处理与结果装配。 |
 | `:backend` | `com.ragagent.retrieval.json` | 检索与向量库面载荷的 Jackson 装配（mixin 与注册表）。 |
-| `:backend` | `com.ragagent.retrieval.support` | 检索引擎的支撑层：检索文本归一/分词/哈希、chunk 内容拼接、grep 结果打分等无状态算法 （原顶层包 searchutil， 并入）。 |
-| `:backend` | `com.ragagent.retrieval.telemetry` | 检索 · telemetry：RetrievalObs。 |
+| `:backend` | `com.ragagent.retrieval.spi` | 检索域反向端口：store 目录、知识来源与租户检索设置，由 app adapter 实现。 |
+| `:backend` | `com.ragagent.retrieval.support` | 检索支撑小件（当前 KeywordScoreNormalizer）；文本工具已归 api.support。 |
+| `:backend` | `com.ragagent.retrieval.telemetry` | 检索观测载荷装配（Langfuse span 输出摘要）。 |
 | `:backend` | `com.ragagent.session` | 会话域：会话与消息读写（conversation/）、两条问答入口（知识库问答 / Agent 问答）、 SSE 流桥、附件（attachment/）与会话侧管线（rag/ + assembly/）。 |
 | `:backend` | `com.ragagent.session.adapter` | 会话 · 端口实现：SessionQaAdapter / EmbedSessionAdapter / EmbedSessionCatalogAdapter / KnowledgeQaEventAdap |
 | `:backend` | `com.ragagent.session.api` | 种类：产品能力（编排域） 入口：会话域跨域形状（com.ragagent.session.api.StopData） 对外契约面：会话编排对外暴露的事件载荷（continue-stream 的停止请求 |

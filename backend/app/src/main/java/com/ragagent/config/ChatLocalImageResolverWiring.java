@@ -2,7 +2,7 @@ package com.ragagent.config;
 
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
-import com.ragagent.modelruntime.adapter.provider.chat.ImageResolver;
+import com.ragagent.modelruntime.provider.chat.ImageResolver;
 import com.ragagent.storage.domain.StoredResource;
 import com.ragagent.storage.fileserve.OpenedFile;
 import com.ragagent.storage.fileserve.StorageFileResolver;

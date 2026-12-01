@@ -1,6 +1,6 @@
 package com.ragagent.channel.runtime;
 
-import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.domain.ChannelSessionEntity;
 import java.util.ArrayList;
 import java.util.List;

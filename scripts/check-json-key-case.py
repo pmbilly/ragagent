@@ -75,7 +75,7 @@ FROZEN_PREFIXES = (
     # 键名沿用既有 wire 契约（query_text / match_count 等），不属自有 JSON 面。
     # 2026-11-21：域面 mixin（tenant 配置 / 网页搜索 / 记忆 / 会话 / 认证 / wiki）迁入
     # app/config/json，键名沿用既有 wire 契约（mineru_* / paddleocr_* / api_key 等）。
-    'config/json/', 'auth/api/ParserEngineConfig',
+    'config/json/', 'auth/api/ParserEngineConfig', 'config/RetrievalTenantSettingsAdapter',
     'retrieval/json/',
     'knowledge/wiki/',
     'datasource/connector/feishu/core/DocxBlocks',
@@ -115,11 +115,11 @@ FROZEN_PREFIXES = (
     # 键名仍是既有 API/jsonb 契约（snake 键是设计，不是漂移）。
     'framework/web/ContractJsonMixins',   # 剩余面（error/event/json/text 等）
     'llm/json/',                          # 模型面 mixin（从 platform.web 整体迁入）
-    'framework/vocabulary/wiki/ExtractedItem', 'session/rag/plugin', 'agentengine/AgentEngine',
+    'framework/vocabulary/wiki/ExtractedItem', 'session/rag/plugin', 'agentengine/react/AgentEngine',
     # E5 拆类：AgentEngine 的 Langfuse span 载荷键随 span 装配/工具 span 外移；键名是
     # Langfuse 观测面（第三方 metadata），与 framework/tracing/langfuse 同族，不属自有 JSON 面。
-    'agentengine/AgentSpanRecorder', 'agentengine/ToolSpanRecorder',
-    'agentengine/ReActIteration', 'retrieval/HybridSearchService', 'retrieval/vlm/VlmClient',
+    'agentengine/react/AgentSpanRecorder', 'agentengine/tool/ToolSpanRecorder',
+    'agentengine/react/ReActIteration', 'retrieval/hybrid/HybridSearchService', 'retrieval/vlm/VlmClient',
     'knowledge/service/chunk/ChunkExtractService', 'knowledge/task/KnowledgeProcessWorker',
     # C11b 阶段拆分：worker 内的 span 键随代码外移到取文本/分块协作者，冻结前缀同步换锚
     'knowledge/task/KnowledgeTextExtractor', 'knowledge/task/KnowledgeChunkWriter',  # B263㉟ 换锚：ChunkExtractService 迁 service/chunk
@@ -180,10 +180,10 @@ BASELINE: dict[str, set[str]] = {
     # Langfuse span/trace 观测面（B135 复核改标：原写「agent_steps 落库列 + 历史回放」，实测站点是 toolSpanInput/toolSpanMeta 与 traceArgumentValue 构造 ⇒ 观测面，非 JSON 契约）
     'knowledge/api/ImageInfoMatchUtil.java': {'start_pos', 'end_pos'},
     'framework/stream/StreamJsonModule.java': {'prompt_tokens', 'completion_tokens', 'total_tokens', 'cached_tokens', 'cache_read_tokens', 'cache_write_tokens', 'cache_miss_tokens', 'cache_reported', 'cache_status'},
-    'agentengine/ToolCallFormatting.java': {'args_redacted', 'argument_resolution', 'model_arg_keys', 'model_arguments', 'resolved_arg_keys', 'resolved_arguments', 'unresolved_handle_count', 'unresolved_handles'},
+    'agentengine/tool/ToolCallFormatting.java': {'args_redacted', 'argument_resolution', 'model_arg_keys', 'model_arguments', 'resolved_arg_keys', 'resolved_arguments', 'unresolved_handle_count', 'unresolved_handles'},
     'agentengine/ActPhase.java': {'args_redacted', 'argument_resolution', 'data_keys', 'image_count', 'mcp_service', 'mcp_tool', 'model_arg_keys', 'model_arguments', 'output_len', 'resolved_arg_keys', 'resolved_arguments', 'tool_index', 'unresolved_handle_count', 'unresolved_handles'},
     # 模板令牌（数据值，非 JSON 键）
-    'agentengine/AgentPrompts.java': {'current_time', 'web_search_status'},
+    'agentengine/prompt/AgentPrompts.java': {'current_time', 'web_search_status'},
     # 工具名（模型可见的函数名；§2.4 只管字段名，B88 决策：工具名与 enum 值保留 snake）
     # A③-⑨ 自 agent/tool/ 迁入 contract/tool/（按路径换锚）
     # MyBatis 列名/参数（非 JSON 键）

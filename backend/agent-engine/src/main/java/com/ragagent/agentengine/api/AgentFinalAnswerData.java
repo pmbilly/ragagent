@@ -1,6 +1,7 @@
 package com.ragagent.agentengine.api;
 
 
+
 /**
  * 最终答案流式数据。
  * 7 个 emit 点（ThinkPhase / ObservePhase / FinalizePhase）——

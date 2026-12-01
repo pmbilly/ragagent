@@ -1,8 +1,8 @@
 package com.ragagent.retrieval.engine;
 
 import com.ragagent.retrieval.api.RetrieveEngineException;
-import com.ragagent.retrieval.api.VectorStoreLookup;
 import com.ragagent.retrieval.api.VectorStoreView;
+import com.ragagent.retrieval.spi.VectorStoreCatalog;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
@@ -51,7 +51,7 @@ final class StoreEngineLoader {
                                              RetrieveEngineService service);
     }
 
-    private final VectorStoreLookup storeLookup;
+    private final VectorStoreCatalog storeLookup;
     private final StoreEngineFactory factory;
     private final Duration buildTimeout;
     private final Duration rebuildCooldown;
@@ -60,7 +60,7 @@ final class StoreEngineLoader {
     private final Object cooldownLock = new Object();
     private final SingleFlight sf = new SingleFlight();
 
-    StoreEngineLoader(VectorStoreLookup storeLookup, StoreEngineFactory factory,
+    StoreEngineLoader(VectorStoreCatalog storeLookup, StoreEngineFactory factory,
                       Duration buildTimeout, Duration rebuildCooldown) {
         this.storeLookup = storeLookup;
         this.factory = factory;

@@ -2,8 +2,8 @@ package com.ragagent.session.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.agentengine.api.AgentLookup;
-import com.ragagent.agentengine.api.AgentLookup.AgentView;
+import com.ragagent.agentmanagement.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentLookup.AgentView;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import org.slf4j.Logger;

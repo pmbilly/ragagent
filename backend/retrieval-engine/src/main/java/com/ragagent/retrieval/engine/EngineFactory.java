@@ -1,6 +1,5 @@
 package com.ragagent.retrieval.engine;
 
-
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
@@ -63,11 +62,11 @@ public final class EngineFactory {
     }
 
     /** 地址策略的一条：{@code label} 逐字进错误文案；取值返回空串＝未配置（放行）。 */
-    record AddressField(String label, Function<ConnectionConfig, String> value) {
+    public record AddressField(String label, Function<ConnectionConfig, String> value) {
     }
 
     /** 控制面必填规则：{@code satisfied} 为 false 时抛 {@code message}。 */
-    record RequiredField(String field, String engine, Predicate<ConnectionConfig> satisfied) {
+    public record RequiredField(String field, String engine, Predicate<ConnectionConfig> satisfied) {
     }
 
     /**
@@ -77,11 +76,11 @@ public final class EngineFactory {
      * （无远端地址 / 不走本工厂）。空字段 + 非免检＝登记错误，类初始化即失败。
      * 控制面规则可以为空，未知引擎由 {@link #findSpec(String)} 返回 null。</p>
      */
-    record EngineSpec(EngineBuilder builder, List<AddressField> runtimeAddressFields,
+    public record EngineSpec(EngineBuilder builder, List<AddressField> runtimeAddressFields,
                       List<AddressField> controlAddressFields, List<RequiredField> requiredFields,
                       boolean addressExempt) {
 
-        EngineSpec {
+        public EngineSpec {
             if (runtimeAddressFields.isEmpty() && !addressExempt) {
                 throw new IllegalArgumentException(
                         "engine spec needs address fields or addressExempt");
@@ -123,7 +122,7 @@ public final class EngineFactory {
     }
 
     /** 未登记引擎返回 null（控制面据此决定放行或 fail-closed）。 */
-    static EngineSpec findSpec(String engineType) {
+    public static EngineSpec findSpec(String engineType) {
         return SPECS.get(engineType == null ? "" : engineType);
     }
 

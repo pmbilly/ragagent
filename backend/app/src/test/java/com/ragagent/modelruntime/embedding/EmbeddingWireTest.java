@@ -8,7 +8,7 @@ import com.ragagent.model.domain.Model;
 import com.ragagent.model.service.ModelRowViews;
 import com.ragagent.modelruntime.api.Embedder;
 import com.ragagent.modelruntime.api.ModelParameters;
-import com.ragagent.modelruntime.application.ModelRuntimeConfigs;
+import com.ragagent.modelruntime.assembly.ModelRuntimeConfigs;
 import com.ragagent.modelruntime.embedding.provider.AliyunEmbedder;
 import com.ragagent.modelruntime.embedding.provider.AzureOpenAiEmbedder;
 import com.ragagent.modelruntime.embedding.provider.GeminiEmbedder;

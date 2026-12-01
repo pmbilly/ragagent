@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.ragagent.PgClusterLock;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.retrieval.api.SearchParams;
-import com.ragagent.retrieval.engine.PgVectorRetrieveRepository;
+import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;

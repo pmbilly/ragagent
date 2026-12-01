@@ -13,10 +13,11 @@ import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatStream;
 import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelContext;
+import com.ragagent.modelruntime.api.ModelContextFactory;
+import com.ragagent.modelruntime.api.ModelContextStream;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.StreamResponse;
-import com.ragagent.modelruntime.api.context.Registry;
-import com.ragagent.modelruntime.api.context.StreamDecoder;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
@@ -51,9 +52,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class PluginChatCompletionStream implements Plugin {
 
     private final ModelFactoryPort modelService;
+    private final ModelContextFactory modelContextFactory;
 
-    public PluginChatCompletionStream(ModelFactoryPort modelService) {
+    public PluginChatCompletionStream(ModelFactoryPort modelService, ModelContextFactory modelContextFactory) {
         this.modelService = modelService;
+        this.modelContextFactory = modelContextFactory;
     }
 
     @Override
@@ -79,7 +82,7 @@ public final class PluginChatCompletionStream implements Plugin {
         LlmChatClient chatModel = prepared.chatModel();
         ChatOptions opt = prepared.options();
 
-        var assembly = ChatReferenceAssembler.prepareMessagesWithModelContext(chatManage);
+        var assembly = ChatReferenceAssembler.prepareMessagesWithModelContext(chatManage, modelContextFactory);
         var chatMessages = assembly.registry().encodeMessages(assembly.messages());
         Map<String, Object> mr = new LinkedHashMap<>();
         mr.put("message_count", chatMessages.size());
@@ -133,7 +136,7 @@ public final class PluginChatCompletionStream implements Plugin {
         // 否则消费线程看到空身份（owner 推导成 ""、下游索引/建议/记忆全部 SessionNotFound）。
         final PipelineState cm = chatManage;
         final ChatStream queue = responseQueue;
-        final Registry modelContext = assembly.registry();
+        final ModelContext modelContext = assembly.registry();
         final TenantContextSnapshot identity = TenantContextSnapshot.capture();
         Thread.ofVirtual().start(() -> TenantScope.run(identity,
                 () -> consumeStream(cm, eventBus, modelContext, queue)));
@@ -143,10 +146,10 @@ public final class PluginChatCompletionStream implements Plugin {
 
     /** 流消费循环（独立虚拟线程上执行）。 */
     private static void consumeStream(PipelineState chatManage, EventBusInterface eventBus,
-                                      Registry modelContext,
+                                      ModelContext modelContext,
                                       ChatStream responseQueue) {
-        StreamDecoder answerDecoder = modelContext.streamDecoder();
-        StreamDecoder thinkingDecoder = modelContext.streamDecoder();
+        ModelContextStream answerDecoder = modelContext.streamDecoder();
+        ModelContextStream thinkingDecoder = modelContext.streamDecoder();
         String thinkingId = String.format("%s-thinking", UUID.randomUUID().toString().substring(0, 8));
         String answerId = String.format("%s-answer", UUID.randomUUID().toString().substring(0, 8));
         AtomicBoolean thinkingOpen = new AtomicBoolean(false);
@@ -266,7 +269,7 @@ public final class PluginChatCompletionStream implements Plugin {
      */
     static void endStream(EventBusInterface eventBus, PipelineState chatManage,
                                   String thinkingId, String answerId,
-                                  StreamDecoder thinkingDecoder, StreamDecoder answerDecoder,
+                                  ModelContextStream thinkingDecoder, ModelContextStream answerDecoder,
                                   AtomicBoolean thinkingOpen, AtomicBoolean answerCompleted,
                                   boolean failed) {
         flushDecoders(eventBus, chatManage, thinkingId, answerId, thinkingDecoder, answerDecoder);
@@ -334,7 +337,7 @@ public final class PluginChatCompletionStream implements Plugin {
      */
     private static void flushDecoders(EventBusInterface eventBus, PipelineState chatManage,
                                       String thinkingId, String answerId,
-                                      StreamDecoder thinkingDecoder, StreamDecoder answerDecoder) {
+                                      ModelContextStream thinkingDecoder, ModelContextStream answerDecoder) {
         String thinkingTail = thinkingDecoder.flush();
         if (!thinkingTail.isEmpty()) {
             Event evt = new Event();

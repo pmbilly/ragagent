@@ -1,8 +1,8 @@
 package com.ragagent.mcp.adapter;
 
-import com.ragagent.agentengine.api.McpToolProvider;
-import com.ragagent.agentengine.api.McpToolSession;
 import com.ragagent.agentengine.api.ToolRegistryPort;
+import com.ragagent.agentengine.spi.McpToolProvider;
+import com.ragagent.agentengine.spi.McpToolSession;
 import com.ragagent.mcp.approval.ToolApprovalGate;
 import com.ragagent.mcp.domain.McpService;
 import com.ragagent.mcp.protocol.McpClientManager;

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.domain.ImChannelEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

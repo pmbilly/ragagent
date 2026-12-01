@@ -1,6 +1,6 @@
 package com.ragagent.session.rag.support;
 
-import com.ragagent.retrieval.api.SearchTextUtil;
+import com.ragagent.framework.text.SearchTextUtil;
 import java.util.List;
 
 /**

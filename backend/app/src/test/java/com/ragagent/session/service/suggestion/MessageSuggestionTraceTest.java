@@ -9,7 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ragagent.agentengine.api.AgentSuggestionPort;
+import com.ragagent.agentmanagement.api.AgentSuggestionPort;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tracing.langfuse.LangfuseAttributes;
 import com.ragagent.framework.tracing.langfuse.LangfuseConfig;

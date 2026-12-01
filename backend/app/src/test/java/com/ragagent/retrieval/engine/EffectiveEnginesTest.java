@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.auth.domain.Tenant;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.retrieval.spi.RetrievalDriverRef;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,7 +68,7 @@ class EffectiveEnginesTest {
     @Test
     @DisplayName("tenant 为 null / 无 retriever_engines → 同样回落默认")
     void missingTenantFallsBackToDefaults() {
-        assertEquals(EffectiveEngines.defaults(DRIVER), EffectiveEngines.of(null, DRIVER));
+        assertEquals(EffectiveEngines.defaults(DRIVER), EffectiveEngines.of((JsonNode) null, DRIVER));
         assertEquals(EffectiveEngines.defaults(DRIVER), EffectiveEngines.of(new Tenant().getRetrieverEngines(), DRIVER));
     }
 
@@ -97,5 +99,27 @@ class EffectiveEnginesTest {
         engine.put("retriever_engine_type", "qdrant");
 
         assertThrows(BizException.class, () -> EffectiveEngines.of(root, "postgres"));
+    }
+
+    @Test
+    @DisplayName("强类型租户引擎：非空列表逐项校验并优先于部署驱动")
+    void typedTenantEnginesWinAndAreValidated() {
+        List<RetrieverEngineParams> got = EffectiveEngines.of(List.of(
+                new RetrievalDriverRef("vector", "milvus"),
+                new RetrievalDriverRef("keywords", "postgres")), "elasticsearch");
+        assertTrue(got.stream().anyMatch(p -> p.retrieverType().equals("vector")
+                && p.retrieverEngineType().equals("milvus")));
+        assertTrue(got.stream().anyMatch(p -> p.retrieverType().equals("keywords")
+                && p.retrieverEngineType().equals("postgres")));
+
+        assertThrows(BizException.class, () -> EffectiveEngines.of(
+                List.of(new RetrievalDriverRef("vector", "qdrant")), "postgres"));
+    }
+
+    @Test
+    @DisplayName("强类型空列表仍按 RETRIEVE_DRIVER 回落")
+    void typedEmptyFallsBackToDriver() {
+        assertEquals(EffectiveEngines.defaults(DRIVER),
+                EffectiveEngines.of(List.<RetrievalDriverRef>of(), DRIVER));
     }
 }

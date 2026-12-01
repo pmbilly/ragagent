@@ -1,6 +1,7 @@
 package com.ragagent.agentengine.api;
 
 
+
 /**
  * 上下文压缩报告。
  * emit 点：ObservePhase（{@code generateEventId("compaction")}）。

@@ -1,7 +1,7 @@
 package com.ragagent.retrieval.engine;
 
 import com.ragagent.retrieval.api.TenantStoreOwnership;
-import com.ragagent.retrieval.api.VectorStoreLookup;
+import com.ragagent.retrieval.spi.VectorStoreCatalog;
 
 /**
  * {@link TenantStoreOwnership} 的生产实现。
@@ -11,9 +11,9 @@ import com.ragagent.retrieval.api.VectorStoreLookup;
  */
 public class VectorStoreRepoOwnership implements TenantStoreOwnership {
 
-    private final VectorStoreLookup storeLookup;
+    private final VectorStoreCatalog storeLookup;
 
-    public VectorStoreRepoOwnership(VectorStoreLookup storeLookup) {
+    public VectorStoreRepoOwnership(VectorStoreCatalog storeLookup) {
         this.storeLookup = storeLookup;
     }
 

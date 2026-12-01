@@ -1,9 +1,9 @@
 package com.ragagent.session.rag.support;
 
+import com.ragagent.framework.text.SearchTextUtil;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.RetrievalObsRows;
 import com.ragagent.retrieval.api.SearchChunkMerge;
-import com.ragagent.retrieval.api.SearchTextUtil;
 import com.ragagent.session.rag.History;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineState;

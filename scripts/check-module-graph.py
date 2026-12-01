@@ -79,7 +79,7 @@ PKG_RE = re.compile(r"^package\s+([\w.]+);", re.M)
 
 # ── 判据 E 的存量登记（路径 → 理由；只许减）────────────────────────────────
 MISPLACED_TEST_ALLOW: dict[str, str] = {
-    "backend/app/src/test/java/com/ragagent/agentengine/EngineRecordingTest.java":
+    "backend/app/src/test/java/com/ragagent/agentengine/react/EngineRecordingTest.java":
         "录制夹具集成测试：需要 app 侧装配与 agent-engine testFixtures，迁回 agent-engine 会形成反向依赖",
     "backend/app/src/test/java/com/ragagent/framework/web/ContractTest.java":
         "HTTP 契约金片驱动：需要 app 的 Spring 上下文与真 PG，platform 模块内无此装配",

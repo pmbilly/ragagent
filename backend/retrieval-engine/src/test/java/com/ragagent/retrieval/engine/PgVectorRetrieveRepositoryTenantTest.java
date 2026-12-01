@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.retrieval.api.SearchParams;
+import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

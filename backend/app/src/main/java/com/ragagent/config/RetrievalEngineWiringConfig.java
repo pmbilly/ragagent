@@ -5,20 +5,20 @@ package com.ragagent.config;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
-import com.ragagent.retrieval.api.VectorStoreLookup;
 import com.ragagent.retrieval.api.VectorStoreView;
 import com.ragagent.retrieval.config.RetrievalEnvLookup;
 import com.ragagent.retrieval.engine.EngineFactory;
 import com.ragagent.retrieval.engine.EngineRegistry;
 import com.ragagent.retrieval.engine.EngineTypes;
 import com.ragagent.retrieval.engine.KeywordsVectorHybridRetrieveEngineService;
-import com.ragagent.retrieval.engine.PgVectorEngineRepository;
-import com.ragagent.retrieval.engine.PgVectorRetrieveRepository;
 import com.ragagent.retrieval.engine.RetrieveEngineService;
 import com.ragagent.retrieval.engine.VectorStoreRepoOwnership;
 import com.ragagent.retrieval.engine.VectorStoreService;
 import com.ragagent.retrieval.engine.elasticsearch.ElasticsearchV8RetrieveRepository;
 import com.ragagent.retrieval.engine.milvus.MilvusRetrieveRepository;
+import com.ragagent.retrieval.engine.pgvector.PgVectorEngineRepository;
+import com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository;
+import com.ragagent.retrieval.spi.VectorStoreCatalog;
 import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,7 +70,7 @@ public class RetrievalEngineWiringConfig {
     }
 
     @Bean
-    public EngineRegistry retrievalEngineRegistry(VectorStoreLookup storeLookup, SsrfGuard guard,
+    public EngineRegistry retrievalEngineRegistry(VectorStoreCatalog storeLookup, SsrfGuard guard,
                                                   PgVectorEngineRepository pgAdapter,
                                                   RetrievalDriverProperties driverProperties) {
         EngineRegistry registry = new EngineRegistry(storeLookup, store ->
@@ -143,7 +143,7 @@ public class RetrievalEngineWiringConfig {
     }
 
     @Bean
-    public TenantStoreOwnership tenantStoreOwnership(VectorStoreLookup storeLookup) {
+    public TenantStoreOwnership tenantStoreOwnership(VectorStoreCatalog storeLookup) {
         return new VectorStoreRepoOwnership(storeLookup);
     }
 

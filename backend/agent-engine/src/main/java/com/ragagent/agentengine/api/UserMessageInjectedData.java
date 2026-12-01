@@ -1,6 +1,7 @@
 package com.ragagent.agentengine.api;
 
 
+
 /**
  * 运行中用户消息注入报告。
  * emit 点：SteerIntake（{@code generateEventId("injected")}）。

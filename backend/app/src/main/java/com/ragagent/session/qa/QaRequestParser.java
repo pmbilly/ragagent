@@ -3,9 +3,9 @@ package com.ragagent.session.qa;
 import static com.ragagent.session.service.QaRequestAssembler.KnowledgeTargets;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.agentengine.api.AgentLookup;
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.agentmanagement.api.AgentConfigJson;
+import com.ragagent.agentmanagement.api.AgentLookup;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageExecutionContext;
 import com.ragagent.channel.api.SuggestionAttribution;

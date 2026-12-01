@@ -2,11 +2,11 @@ package com.ragagent.channel.service;
 
 import com.ragagent.agentengine.api.AgentCompleteData;
 import com.ragagent.agentengine.api.AgentFinalAnswerData;
-import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.agentengine.api.AgentThoughtData;
 import com.ragagent.agentengine.api.AgentToolCallData;
 import com.ragagent.agentengine.api.AgentToolResultData;
 import com.ragagent.agentengine.api.ErrorData;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.api.MessageView;
 import com.ragagent.channel.api.QaRequestPayload;
 import com.ragagent.channel.api.SessionView;

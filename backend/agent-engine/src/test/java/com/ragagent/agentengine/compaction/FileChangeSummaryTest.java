@@ -1,10 +1,10 @@
 package com.ragagent.agentengine.compaction;
 
-import static com.ragagent.agentengine.AgentPromptGolden.STR_RESOLVE1_FORMAT;
-import static com.ragagent.agentengine.AgentPromptGolden.STR_RESOLVE2_FORMAT;
-import static com.ragagent.agentengine.AgentPromptGolden.STR_RESOLVE3_FORMAT;
-import static com.ragagent.agentengine.AgentPromptGolden.STR_RESOLVE4_FORMAT;
-import static com.ragagent.agentengine.AgentPromptGolden.STR_RESOLVE5_FORMAT;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_RESOLVE1_FORMAT;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_RESOLVE2_FORMAT;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_RESOLVE3_FORMAT;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_RESOLVE4_FORMAT;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_RESOLVE5_FORMAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.modelruntime.api.ChatMessage;

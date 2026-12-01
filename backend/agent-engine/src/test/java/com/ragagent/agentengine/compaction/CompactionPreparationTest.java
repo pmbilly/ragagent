@@ -1,6 +1,6 @@
 package com.ragagent.agentengine.compaction;
 
-import static com.ragagent.agentengine.AgentPromptGolden.STR_SUMMARY_CONTENT;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_SUMMARY_CONTENT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.agentengine.budget.TokenEstimator;

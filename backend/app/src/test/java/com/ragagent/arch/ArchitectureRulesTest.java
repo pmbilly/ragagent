@@ -1,8 +1,5 @@
 package com.ragagent.arch;
 
-
-
-
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -323,8 +320,8 @@ class ArchitectureRulesTest {
             Map.entry("com.ragagent.auth.adapter.TenantStorageQuotaAdapter", "PG 专有 SQL（存储用量；A③ 自 knowledge 收回租户域；P2-4 随 api→adapter 迁移）"),
             Map.entry("com.ragagent.retrieval.engine.VectorStoreEngineCatalog",
                     "连接探测（驱动级：postgres JDBC liveness；R3d 自 VectorStoreConfigService 随探测体迁入）"),
-            Map.entry("com.ragagent.retrieval.engine.PgVectorEngineRepository", "非业务库引擎（pgvector 管理）"),
-            Map.entry("com.ragagent.retrieval.engine.PgVectorRetrieveRepository", "非业务库引擎（pgvector 检索）"),
+            Map.entry("com.ragagent.retrieval.engine.pgvector.PgVectorEngineRepository", "非业务库引擎（pgvector 管理）"),
+            Map.entry("com.ragagent.retrieval.engine.pgvector.PgVectorRetrieveRepository", "非业务库引擎（pgvector 检索）"),
             Map.entry("com.ragagent.retrieval.engine.VectorStoreService", "非业务库引擎（pgvector 读写）"),
             Map.entry("com.ragagent.retrieval.engine.doris.DorisRetrieveRepository", "非业务库引擎（Doris）"),
             Map.entry("com.ragagent.retrieval.engine.doris.JdbcDorisSqlExecutor", "非业务库引擎（Doris 连接池）"),
@@ -656,7 +653,7 @@ class ArchitectureRulesTest {
             "com.ragagent.framework.eventbus.EventJson",
             "com.ragagent.datasource.connector.gitlab.GitLabConnector",
             "com.ragagent.datasource.connector.notion.NotionJson",
-            "com.ragagent.modelruntime.api.context.ModelJsonValues");
+            "com.ragagent.modelruntime.context.ModelJsonValues");
 
     @Test
     @DisplayName("A15：JSON mapper 必须来自 JsonMappers 工厂（不得自建 ObjectMapper / JsonMapper.builder）")
@@ -875,7 +872,7 @@ class ArchitectureRulesTest {
     // ── A18 状态所有权：协作者不回引引擎 / 运行态无公共可变字段 ──────────────────
 
     /** {@code AgentEngine} 全限定名（判据用字符串，测试不直接依赖引擎类型）。 */
-    private static final String AGENT_ENGINE_NAME = "com.ragagent.agentengine.AgentEngine";
+    private static final String AGENT_ENGINE_NAME = "com.ragagent.agentengine.react.AgentEngine";
 
     /**
      * A18a 棘轮基线（状态所有权）：{@code com.ragagent.agent} 包内**回引 {@code AgentEngine}**
@@ -905,18 +902,18 @@ class ArchitectureRulesTest {
      * 基线条目过期，ratchet 的 stale 断言会强制收紧。</p>
      */
     private static final Set<String> AGENT_ENGINE_BACKREF_BASELINE = Set.of(
-            "com.ragagent.agentengine.ActPhase",
-            "com.ragagent.agentengine.ContextDebugEmitter",
-            "com.ragagent.agentengine.ConversationAssembler",
-            "com.ragagent.agentengine.FinalizePhase",
-            "com.ragagent.agentengine.ObservePhase",
-            "com.ragagent.agentengine.ReActIteration",
-            "com.ragagent.agentengine.ThinkPhase",
+            "com.ragagent.agentengine.react.ActPhase",
+            "com.ragagent.agentengine.react.ContextDebugEmitter",
+            "com.ragagent.agentengine.react.ConversationAssembler",
+            "com.ragagent.agentengine.react.FinalizePhase",
+            "com.ragagent.agentengine.react.ObservePhase",
+            "com.ragagent.agentengine.react.ReActIteration",
+            "com.ragagent.agentengine.react.ThinkPhase",
             // R5c（2026-10-16）登记：`AgentEngineHandleAdapter` 是**契约句柄的唯一适配器**——
             // 它的职责正是在边界上把 AgentEngine 的宽面收窄成域侧需要的 4 个方法
             // （setMemoryPrompt/setSteerSink/setCancellationSource/execute，且 execute 归 void）。
             // 属"合法的单一回引点"：若把它算违例，等于禁止句柄模式本身。
-            "com.ragagent.agentengine.AgentEngineHandleAdapter");
+            "com.ragagent.agentengine.react.AgentEngineHandleAdapter");
 
     /**
      * A18b 棘轮基线：运行态包（agent / chatpipeline / session.controller）里仍带
@@ -933,14 +930,7 @@ class ArchitectureRulesTest {
             "com.ragagent.agentengine.api.Skill",
             // 2026-11-22 WP4：grep_chunks 结果行自 framework.content 迁入 agenttools.api——
             // 数据形状载体（检索打分→结果行的单写者回填路径），非运行态协作者。
-            "com.ragagent.agenttools.api.GrepChunkHit",
-            // 2026-11-30 WP8：QA 请求绑定 DTO 上移 agent-engine api（channel/session 共用契约）。
-            // Spring/Jackson 需要可变公共字段承载请求体，属 HTTP 入参载体，非运行态协作者。
-            "com.ragagent.agentengine.api.CreateKnowledgeQARequest",
-            "com.ragagent.agentengine.api.SearchKnowledgeRequest",
-            "com.ragagent.agentengine.api.MentionedItemRequest",
-            "com.ragagent.agentengine.api.ImageAttachment",
-            "com.ragagent.agentengine.api.AttachmentUpload");
+            "com.ragagent.agenttools.api.GrepChunkHit");
 
     /** A18b 作用域：运行态与编排协作者所在包。 */
     private static boolean isRuntimePackage(String packageName) {

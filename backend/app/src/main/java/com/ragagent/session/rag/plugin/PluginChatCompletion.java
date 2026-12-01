@@ -3,6 +3,7 @@ package com.ragagent.session.rag.plugin;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelContextFactory;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineEventType;
@@ -22,9 +23,11 @@ import java.util.Map;
 public final class PluginChatCompletion implements Plugin {
 
     private final ModelFactoryPort modelService;
+    private final ModelContextFactory modelContextFactory;
 
-    public PluginChatCompletion(ModelFactoryPort modelService) {
+    public PluginChatCompletion(ModelFactoryPort modelService, ModelContextFactory modelContextFactory) {
         this.modelService = modelService;
+        this.modelContextFactory = modelContextFactory;
     }
 
     @Override
@@ -56,7 +59,7 @@ public final class PluginChatCompletion implements Plugin {
         PipelineLog.info("Completion", "messages_ready", mr);
 
         LlmChatClient chatModel = prepared.chatModel();
-        var assembly = ChatReferenceAssembler.prepareMessagesWithModelContext(chatManage);
+        var assembly = ChatReferenceAssembler.prepareMessagesWithModelContext(chatManage, modelContextFactory);
         var chatMessages = assembly.registry().encodeMessages(assembly.messages());
 
         Map<String, Object> mc = new LinkedHashMap<>();

@@ -9,7 +9,7 @@
 - 域间（解耦）：**35**
 - 复合面（随复合端口）：**7**
 - 装配点实现（不参与内联判定）：**6**
-- 跨模块（必要）：**8**
+- 跨模块（必要）：**7**
 
 ## 明细
 
@@ -70,7 +70,6 @@
 | `ProviderFileStorePort` | `ProviderFileStoreAdapter` | backend/app | knowledge | 域间（解耦） |
 | `ResourceCatalogPort` | `ResourceCatalogAdapter` | backend/app | knowledge、session | 域间（解耦） |
 | `SessionQaPort` | `SessionQaAdapter` | backend/app | channel | 域间（解耦） |
-| `SkillCatalogPort` | `SkillCatalogService` | backend/app | agentmanagement、backend/agent-engine、config | 跨模块（必要） |
 | `StorageBackendPort` | `StorageBackendPortAdapter` | backend/app | initialization、knowledge、storage | 域间（解耦） |
 | `StorageConnectivityPort` | `StorageConnectivityService` | backend/app | auth、storage | 域间（解耦） |
 | `TenantStorageQuotaPort` | `TenantStorageQuotaAdapter` | backend/app | auth、knowledge | 域间（解耦） |

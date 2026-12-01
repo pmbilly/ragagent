@@ -35,7 +35,7 @@ class PluginChatCompletionStreamTerminalTest {
         Rec46cSupport.RecBus bus = new Rec46cSupport.RecBus();
         Rec46cSupport.StubModelService ms = new Rec46cSupport.StubModelService();
         ms.chatModels.put("cm", new NullQueueChat());
-        PluginChatCompletionStream p = new PluginChatCompletionStream(ms);
+        PluginChatCompletionStream p = new PluginChatCompletionStream(ms, com.ragagent.session.ModelContextTestSupport.factory());
 
         p.onEvent(PipelineEventType.CHAT_COMPLETION_STREAM, chatManage("ss-terminal", bus), () -> null);
         Thread.sleep(200);
@@ -56,7 +56,7 @@ class PluginChatCompletionStreamTerminalTest {
         Rec46cSupport.StubModelService ms = new Rec46cSupport.StubModelService();
         ms.chatModels.put("cm", new Rec46cSupport.StubChat(List.of(
                 Rec46cSupport.streamResponse(ResponseType.ERROR, "上游 500", true))));
-        PluginChatCompletionStream p = new PluginChatCompletionStream(ms);
+        PluginChatCompletionStream p = new PluginChatCompletionStream(ms, com.ragagent.session.ModelContextTestSupport.factory());
 
         p.onEvent(PipelineEventType.CHAT_COMPLETION_STREAM, chatManage("ss-err", bus), () -> null);
         Thread.sleep(200);
@@ -77,7 +77,7 @@ class PluginChatCompletionStreamTerminalTest {
         Rec46cSupport.StubModelService ms = new Rec46cSupport.StubModelService();
         ms.chatModels.put("cm", new Rec46cSupport.StubChat(List.of(
                 Rec46cSupport.streamResponse(ResponseType.ANSWER, "完整答案", true))));
-        PluginChatCompletionStream p = new PluginChatCompletionStream(ms);
+        PluginChatCompletionStream p = new PluginChatCompletionStream(ms, com.ragagent.session.ModelContextTestSupport.factory());
 
         p.onEvent(PipelineEventType.CHAT_COMPLETION_STREAM, chatManage("ss-ok", bus), () -> null);
         Thread.sleep(200);

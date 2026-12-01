@@ -1,10 +1,10 @@
 package com.ragagent.mcp.service;
 
-import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.mcp.api.McpApprovalPort;
 import com.ragagent.mcp.api.McpCode;
 import com.ragagent.mcp.approval.Decision;
 import com.ragagent.mcp.approval.ToolApprovalException;

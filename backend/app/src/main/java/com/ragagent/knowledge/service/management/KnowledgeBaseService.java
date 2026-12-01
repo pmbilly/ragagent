@@ -31,7 +31,6 @@ import com.ragagent.knowledge.support.KnowledgeBaseConfigCodec;
 import com.ragagent.knowledge.support.KnowledgeBaseConfigMaps;
 import com.ragagent.retrieval.api.IndexEngineResolver;
 import com.ragagent.retrieval.api.KnowledgeBaseSearchFacts;
-import com.ragagent.retrieval.api.KnowledgeBaseSearchGateway;
 import com.ragagent.retrieval.api.RetrieveEngineException;
 import com.ragagent.storage.api.StorageBackendPort;
 import com.ragagent.storage.api.StorageBackendView;
@@ -53,7 +52,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class KnowledgeBaseService
-        implements KnowledgeBaseGateway, KnowledgeBaseProvisioner, KnowledgeBaseSearchGateway {
+        implements KnowledgeBaseGateway, KnowledgeBaseProvisioner {
 
     private static final Logger log = LoggerFactory.getLogger(KnowledgeBaseService.class);
 
@@ -313,13 +312,12 @@ public class KnowledgeBaseService
     }
 
     /**
-     * 跨域只读端口的实现（{@link KnowledgeBaseSearchGateway}）：检索引擎编排按 id 取
+     * 跨域只读端口的实现（{@link com.ragagent.retrieval.spi.KnowledgeSearchSource}）：检索引擎编排按 id 取
      * KB 的检索配置。
      *
      * <p>走 {@link #getAllTenantById}（含 {@code ensureDefaults} 的字段回填），
      * 保证"索引策略零值 → vector+keyword 默认"的既有检索行为不变。</p>
      */
-    @Override
     public KnowledgeBaseSearchFacts findSearchFacts(String knowledgeBaseId) {
         KnowledgeBase kb = getAllTenantById(knowledgeBaseId);
         if (kb == null) {

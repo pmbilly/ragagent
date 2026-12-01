@@ -2,11 +2,11 @@ package com.ragagent.retrieval.engine;
 
 import com.ragagent.modelruntime.api.Embedder;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
-import com.ragagent.retrieval.api.VectorStoreLookup;
 import com.ragagent.retrieval.api.VectorStoreView;
 import com.ragagent.retrieval.engine.EngineTypes.IndexInfo;
 import com.ragagent.retrieval.engine.EngineTypes.RetrieveParams;
 import com.ragagent.retrieval.engine.EngineTypes.RetrieveResult;
+import com.ragagent.retrieval.spi.VectorStoreCatalog;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -177,7 +177,7 @@ final class RetrievalEngineTestSupport {
     }
 
     /** 只服务一个 store 的假仓库；其余方法大声报错。 */
-    static class FakeStoreRepo implements VectorStoreLookup {
+    static class FakeStoreRepo implements VectorStoreCatalog {
 
         VectorStoreView store;
         RuntimeException error;

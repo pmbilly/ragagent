@@ -1,10 +1,10 @@
 package com.ragagent.session.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agentengine.api.AgentLookup;
 import com.ragagent.agentengine.api.MentionedItem;
-import com.ragagent.agentengine.api.MentionedItemRequest;
 import com.ragagent.agentengine.api.SteerSink;
+import com.ragagent.agentmanagement.api.AgentLookup;
+import com.ragagent.channel.api.MentionedItemRequest;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.SuggestionAttribution;
 import com.ragagent.framework.event.EventBusInterface;

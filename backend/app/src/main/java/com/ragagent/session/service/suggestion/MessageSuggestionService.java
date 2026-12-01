@@ -1,8 +1,8 @@
 package com.ragagent.session.service.suggestion;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agentengine.api.AgentSuggestionPort;
-import com.ragagent.agentengine.api.TagScope;
+import com.ragagent.agentmanagement.api.AgentSuggestionPort;
+import com.ragagent.agentmanagement.api.TagScope;
 import com.ragagent.channel.api.MessageExecutionContext;
 import com.ragagent.channel.api.SuggestionItem;
 import com.ragagent.framework.error.BizException;

@@ -1,9 +1,9 @@
 package com.ragagent.mcp.controller;
 
-import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
+import com.ragagent.mcp.api.McpApprovalPort;
 import com.ragagent.mcp.oauth.OAuthManager;
 import com.ragagent.mcp.oauth.error.OAuthCallbackException;
 import com.ragagent.mcp.protocol.McpClientManager;

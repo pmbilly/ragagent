@@ -70,6 +70,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
                 modelCatalog, mock(KnowledgeCatalogPort.class),
                 mock(ModelFactoryPort.class), mock(TenantConfigLookup.class),
                 mock(WebSearchProviderPort.class), mock(AgentResolver.class));
+        service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
         langfuse.install();
     }
 
@@ -287,6 +288,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
                 modelCatalog, mock(KnowledgeCatalogPort.class), mock(ModelFactoryPort.class),
                 mock(TenantConfigLookup.class), mock(WebSearchProviderPort.class),
                 mock(AgentResolver.class));
+        svc.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
         QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         Session session = new Session();
         session.setId("s-1");

@@ -1,6 +1,6 @@
 package com.ragagent.session.adapter;
 
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
 import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageSuggestionView;

@@ -1,5 +1,6 @@
 package com.ragagent.retrieval.engine;
 
+
 /**
  * 租户有效引擎的一条「检索类型 → 引擎类型」映射。
  *

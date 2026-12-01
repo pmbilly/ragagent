@@ -1,6 +1,6 @@
 package com.ragagent.session.qa;
 
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;

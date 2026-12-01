@@ -2,7 +2,7 @@ package com.ragagent.channel.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.channel.api.ChannelCode;

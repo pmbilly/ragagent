@@ -3,10 +3,11 @@ package com.ragagent.agentengine.tool;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.BaseTool;
 import com.ragagent.agentengine.api.Skill;
-import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.agentengine.api.SkillValidationException;
 import com.ragagent.agentengine.api.ToolRequest;
 import com.ragagent.agentengine.api.ToolSchemas;
-import com.ragagent.agentengine.skills.SkillDisclosureLevels;
+import com.ragagent.agentengine.skill.SkillDisclosureLevels;
+import com.ragagent.agentengine.spi.SkillCatalog;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.modelruntime.api.ToolDefinitions;
 import com.ragagent.modelruntime.api.ToolResult;
@@ -103,10 +104,10 @@ public class SkillReadFileTool extends BaseTool {
 
         String content;
         try {
-            content = relative.equals(SkillCatalogPort.SKILL_FILE_NAME) || relative.endsWith("/" + SkillCatalogPort.SKILL_FILE_NAME)
+            content = relative.equals(SkillCatalog.SKILL_FILE_NAME) || relative.endsWith("/" + SkillCatalog.SKILL_FILE_NAME)
                     ? skills.loadSkill(skillName).instructions
                     : skills.readSkillFile(skillName, relative);
-        } catch (SkillCatalogPort.SkillValidationException e) {
+        } catch (SkillValidationException e) {
             return fail(e.getMessage() == null ? "failed to read " + path : e.getMessage());
         } catch (Exception e) {
             return fail("failed to read " + path + ": " + e.getMessage());

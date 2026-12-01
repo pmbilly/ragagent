@@ -2,8 +2,8 @@ package com.ragagent.channel.service;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agentengine.api.AgentChannelCleaner;
-import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentChannelCleaner;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.api.SessionQaPort;
 import com.ragagent.channel.api.SessionView;
 import com.ragagent.channel.domain.ChannelSessionEntity;

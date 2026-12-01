@@ -2,8 +2,10 @@ package com.ragagent.agentmanagement.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.agentengine.api.SkillValidationException;
+import com.ragagent.agentengine.spi.SkillCatalog;
 import com.ragagent.agentmanagement.api.AgentManagementCode;
+import com.ragagent.agentmanagement.skill.SkillCatalogService;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.api.AuditWritePort;
@@ -31,7 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 技能 HTTP 面：选择器（{@code GET /skills}）与管理面（{@code /skills/catalog/**}）。
  *
- * <p>两个投影同源（{@link SkillCatalogPort}）：选择器只给 name/description，
+ * <p>两个投影同源（{@link SkillCatalogService}）：选择器只给 name/description，
  * 管理面给版本、引用者与只读标记；同一控制器内按路径前缀区分。</p>
  *
  * <p><b>技能归属空间</b>（此前为平台级）：列出与编辑的对象是
@@ -41,7 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 语义为「指令型技能入库」——技能 = SKILL.md（frontmatter + 正文），运行期注入提示词，
  * 无安装、无执行面（原 {@code POST /{id}/install} 不实现）。</p>
  *
- * <p>写入约束：frontmatter 由服务端组装并自校验（见 {@link SkillCatalogPort#create}——服务端自校验 frontmatter），
+ * <p>写入约束：frontmatter 由服务端组装并自校验（见 {@link SkillCatalogService#create}——服务端自校验 frontmatter），
  * 调用方只提供 slug/name/description/正文。删除是软删；被**本空间**智能体引用时拒绝，
  * {@code force=true} 才强删（引用清单进 details 与审计）。</p>
  *
@@ -55,10 +57,10 @@ public class SkillController {
 
     private static final ObjectMapper AUDIT_MAPPER = JsonMappers.lenient();
 
-    private final SkillCatalogPort catalog;
+    private final SkillCatalogService catalog;
     private final AuditWritePort auditWriter;
 
-    public SkillController(SkillCatalogPort catalog, AuditWritePort auditWriter) {
+    public SkillController(SkillCatalogService catalog, AuditWritePort auditWriter) {
         this.catalog = catalog;
         this.auditWriter = auditWriter;
     }
@@ -85,7 +87,7 @@ public class SkillController {
             String createdBy,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
-            List<SkillCatalogPort.SkillReference> referencedBy) {
+            List<SkillCatalogService.SkillReference> referencedBy) {
     }
 
     /**
@@ -103,7 +105,7 @@ public class SkillController {
             String createdBy,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
-            List<SkillCatalogPort.SkillReference> referencedBy) {
+            List<SkillCatalogService.SkillReference> referencedBy) {
     }
 
     /** 技能文件条目（入库技能只有 SKILL.md）。 */
@@ -118,7 +120,7 @@ public class SkillController {
     public ResponseEntity<SkillCatalogResponse> listCatalog() {
         Long tenant = TenantContext.currentTenantId();
         List<SkillSummary> skills = new ArrayList<>();
-        for (SkillCatalogPort.SkillRow row : catalog.listVisible(tenant)) {
+        for (SkillCatalogService.SkillRow row : catalog.listVisible(tenant)) {
             skills.add(summary(row, catalog.listReferences(row.slug(), row.name(), tenant)));
         }
         return ResponseEntity.ok(new SkillCatalogResponse(skills));
@@ -141,7 +143,7 @@ public class SkillController {
     @GetMapping("/api/admin/v1/skills")
     public ResponseEntity<SkillListResponse> listSkills() {
         List<SkillInfoResponse> response = new ArrayList<>();
-        for (SkillCatalogPort.SkillRow row : catalog.listVisible(TenantContext.currentTenantId())) {
+        for (SkillCatalogService.SkillRow row : catalog.listVisible(TenantContext.currentTenantId())) {
             response.add(new SkillInfoResponse(row.name(), row.description()));
         }
         return ResponseEntity.ok(new SkillListResponse(response, true));
@@ -153,17 +155,17 @@ public class SkillController {
             throw BizException.of(AgentManagementCode.REQUEST_BODY_REQUIRED, 400);
         }
         Long tenant = requireTenant();
-        SkillCatalogPort.SkillRow row;
+        SkillCatalogService.SkillRow row;
         try {
             row = catalog.create(req.slug(), req.name(), req.description(), req.content(),
                     TenantContext.currentUserId(), tenant);
-        } catch (SkillCatalogPort.SkillValidationException e) {
+        } catch (SkillValidationException e) {
             throw new BizException(AppError.of(AgentManagementCode.SKILL_INVALID, 400)
                     .withDetails(e.getMessage()));
-        } catch (SkillCatalogPort.DuplicateSlugException e) {
+        } catch (SkillCatalogService.DuplicateSlugException e) {
             throw new BizException(AppError.of(AgentManagementCode.SKILL_SLUG_CONFLICT, 409)
                     .withDetails(e.getMessage()));
-        } catch (SkillCatalogPort.SkillNameConflictException e) {
+        } catch (SkillCatalogService.SkillNameConflictException e) {
             throw new BizException(AppError.of(AgentManagementCode.SKILL_NAME_CONFLICT, 409)
                     .withDetails(e.getMessage()));
         }
@@ -175,7 +177,7 @@ public class SkillController {
     @GetMapping("/api/admin/v1/skills/catalog/{id}")
     public ResponseEntity<SkillDetail> getCatalogItem(@PathVariable("id") String id) {
         Long tenant = TenantContext.currentTenantId();
-        SkillCatalogPort.SkillRow row = requireRow(id, tenant);
+        SkillCatalogService.SkillRow row = requireRow(id, tenant);
         return ResponseEntity.ok(new SkillDetail(
                 row.id(), row.slug(), row.name(), row.description(), skillBody(row),
                 row.version() == null ? 1 : row.version(), row.createdBy(),
@@ -192,24 +194,24 @@ public class SkillController {
             throw BizException.of(AgentManagementCode.REQUEST_BODY_REQUIRED, 400);
         }
         Long tenant = TenantContext.currentTenantId();
-        SkillCatalogPort.SkillRow current = requireRow(id, tenant);
-        SkillCatalogPort.SkillRow updated;
+        SkillCatalogService.SkillRow current = requireRow(id, tenant);
+        SkillCatalogService.SkillRow updated;
         try {
             updated = catalog.update(current, req.name(), req.description(), req.content(), tenant);
-        } catch (SkillCatalogPort.SkillValidationException e) {
+        } catch (SkillValidationException e) {
             throw new BizException(AppError.of(AgentManagementCode.SKILL_INVALID, 400)
                     .withDetails(e.getMessage()));
-        } catch (SkillCatalogPort.PlatformSkillReadOnlyException e) {
+        } catch (SkillCatalogService.PlatformSkillReadOnlyException e) {
             throw BizException.of(AgentManagementCode.SKILL_PLATFORM_READ_ONLY, 403);
-        } catch (SkillCatalogPort.SkillNameConflictException e) {
+        } catch (SkillCatalogService.SkillNameConflictException e) {
             throw new BizException(AppError.of(AgentManagementCode.SKILL_NAME_CONFLICT, 409)
                     .withDetails(e.getMessage()));
-        } catch (SkillCatalogPort.RenameWhileReferencedException e) {
+        } catch (SkillCatalogService.RenameWhileReferencedException e) {
             throw new BizException(AppError.of(AgentManagementCode.SKILL_RENAME_REFERENCED, 409,
                             String.valueOf(e.references().size()))
                     .withDetails(referenceDetails(e.references())));
         }
-        List<SkillCatalogPort.SkillReference> refs =
+        List<SkillCatalogService.SkillReference> refs =
                 catalog.listReferences(updated.slug(), updated.name(), tenant);
         audit(AuditAction.SKILL_UPDATED, updated, refs);
         return ResponseEntity.ok(summary(updated, refs));
@@ -220,11 +222,11 @@ public class SkillController {
             @PathVariable("id") String id,
             @RequestParam(value = "force", required = false) Boolean force) {
         Long tenant = TenantContext.currentTenantId();
-        SkillCatalogPort.SkillRow row = requireRow(id, tenant);
+        SkillCatalogService.SkillRow row = requireRow(id, tenant);
         if (row.platform()) {
             throw BizException.of(AgentManagementCode.SKILL_PLATFORM_READ_ONLY, 403);
         }
-        List<SkillCatalogPort.SkillReference> refs =
+        List<SkillCatalogService.SkillReference> refs =
                 catalog.listReferences(row.slug(), row.name(), tenant);
         if (!refs.isEmpty() && !Boolean.TRUE.equals(force)) {
             throw new BizException(AppError.of(AgentManagementCode.SKILL_DELETE_REFERENCED, 409,
@@ -246,7 +248,7 @@ public class SkillController {
         requireRow(id, TenantContext.currentTenantId());
         // 入库技能只有 SKILL.md（附随文件未支持）；保持裁剪前的数组形状。
         return ResponseEntity.ok(new SkillFilesResponse(
-                List.of(new SkillFileEntry(SkillCatalogPort.SKILL_FILE_NAME, SkillCatalogPort.SKILL_FILE_NAME))));
+                List.of(new SkillFileEntry(SkillCatalog.SKILL_FILE_NAME, SkillCatalog.SKILL_FILE_NAME))));
     }
 
     /** {@code GET /skills/catalog/{id}/files/content} 的载荷。 */
@@ -257,15 +259,15 @@ public class SkillController {
     public ResponseEntity<SkillFileContentResponse> getCatalogFile(
             @PathVariable("id") String id,
             @RequestParam(value = "path", required = false) String path) {
-        SkillCatalogPort.SkillRow row = requireRow(id, TenantContext.currentTenantId());
+        SkillCatalogService.SkillRow row = requireRow(id, TenantContext.currentTenantId());
         if (path != null && !path.isBlank()
-                && !path.equals(SkillCatalogPort.SKILL_FILE_NAME)
-                && !path.endsWith("/" + SkillCatalogPort.SKILL_FILE_NAME)) {
+                && !path.equals(SkillCatalog.SKILL_FILE_NAME)
+                && !path.endsWith("/" + SkillCatalog.SKILL_FILE_NAME)) {
             throw BizException.of(AgentManagementCode.SKILL_FILE_NOT_FOUND, 404, path);
         }
         return ResponseEntity.ok(new SkillFileContentResponse(
-                SkillCatalogPort.SKILL_FILE_NAME,
-                SkillCatalogPort.SKILL_FILE_NAME,
+                SkillCatalog.SKILL_FILE_NAME,
+                SkillCatalog.SKILL_FILE_NAME,
                 row.content()));
     }
 
@@ -279,8 +281,8 @@ public class SkillController {
     }
 
     /** 可见范围内的行（平台内置 + 当前空间）；他空间的 id 等同不存在 → 404。 */
-    private SkillCatalogPort.SkillRow requireRow(String id, Long tenant) {
-        Optional<SkillCatalogPort.SkillRow> row = catalog.findVisibleById(id, tenant);
+    private SkillCatalogService.SkillRow requireRow(String id, Long tenant) {
+        Optional<SkillCatalogService.SkillRow> row = catalog.findVisibleById(id, tenant);
         if (row.isEmpty()) {
             throw BizException.of(AgentManagementCode.SKILL_NOT_FOUND, 404);
         }
@@ -288,26 +290,26 @@ public class SkillController {
     }
 
     /** 从落库的 SKILL.md 还原正文（与组装严格可逆：assembled body 与 instructions 都 strip）。 */
-    private String skillBody(SkillCatalogPort.SkillRow row) {
+    private String skillBody(SkillCatalogService.SkillRow row) {
         return catalog.skillInstructions(row.content());
     }
 
-    private static SkillSummary summary(SkillCatalogPort.SkillRow row, List<SkillCatalogPort.SkillReference> refs) {
+    private static SkillSummary summary(SkillCatalogService.SkillRow row, List<SkillCatalogService.SkillReference> refs) {
         return new SkillSummary(row.id(), row.slug(), row.name(), row.description(),
                 row.version() == null ? 1 : row.version(), row.platform(),
                 row.createdBy(), row.createdAt(), row.updatedAt(), refs);
     }
 
-    private static String referenceDetails(List<SkillCatalogPort.SkillReference> refs) {
+    private static String referenceDetails(List<SkillCatalogService.SkillReference> refs) {
         List<String> parts = new ArrayList<>(refs.size());
-        for (SkillCatalogPort.SkillReference ref : refs) {
+        for (SkillCatalogService.SkillReference ref : refs) {
             parts.add(ref.agentName() + (ref.allMode() ? "(全部技能)" : ""));
         }
         return "引用它的智能体：" + String.join("、", parts);
     }
 
-    private void audit(String action, SkillCatalogPort.SkillRow row,
-            List<SkillCatalogPort.SkillReference> refs) {
+    private void audit(String action, SkillCatalogService.SkillRow row,
+            List<SkillCatalogService.SkillReference> refs) {
         ObjectNode details = AUDIT_MAPPER.createObjectNode();
         details.put("id", row.id());
         details.put("slug", row.slug());
@@ -317,7 +319,7 @@ public class SkillController {
         }
         if (!refs.isEmpty()) {
             List<String> names = new ArrayList<>(refs.size());
-            for (SkillCatalogPort.SkillReference ref : refs) {
+            for (SkillCatalogService.SkillReference ref : refs) {
                 names.add(ref.agentName());
             }
             details.put("referencedBy", String.join(",", names));

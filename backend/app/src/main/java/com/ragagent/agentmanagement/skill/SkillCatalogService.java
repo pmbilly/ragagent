@@ -2,7 +2,7 @@ package com.ragagent.agentmanagement.skill;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ragagent.agentengine.api.Skill;
-import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.agentengine.api.SkillValidationException;
 import com.ragagent.agentmanagement.skill.mapper.SkillMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -32,7 +32,59 @@ import org.springframework.stereotype.Service;
  * {@code slug} 只在同一命名空间内唯一（DB 部分唯一索引兜底）。</p>
  */
 @Service
-public class SkillCatalogService implements SkillCatalogPort {
+public class SkillCatalogService {
+
+public record SkillRow(
+            String id,
+            Long tenantId,
+            String slug,
+            String name,
+            String description,
+            String content,
+            Integer version,
+            String createdBy,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt) {
+
+        /** 平台内置层：全员可见、只读。 */
+        public boolean platform() {
+            return tenantId == null;
+        }
+    }
+    public record SkillReference(String agentId, String agentName, boolean allMode) {
+    }
+    public static final class DuplicateSlugException extends RuntimeException {
+        public DuplicateSlugException(String slug) {
+            super("skill slug already exists in this workspace: " + slug);
+        }
+    }
+    public static final class SkillNameConflictException extends RuntimeException {
+        public SkillNameConflictException(String name, boolean platformHit) {
+            super(platformHit
+                    ? "skill name is taken by a platform builtin: " + name
+                    : "skill name already exists in this workspace: " + name);
+        }
+    }
+    public static final class PlatformSkillReadOnlyException extends RuntimeException {
+        public PlatformSkillReadOnlyException() {
+            super("platform builtin skills are read-only for workspace admins");
+        }
+    }
+    public static final class RenameWhileReferencedException extends RuntimeException {
+
+        private final transient List<SkillReference> references;
+
+        public RenameWhileReferencedException(List<SkillReference> references) {
+            super("skill is referenced by " + (references == null ? 0 : references.size())
+                    + " agent(s); rename would orphan them");
+            this.references = references == null ? List.of() : List.copyOf(references);
+        }
+
+        public List<SkillReference> references() {
+            return references;
+        }
+    }
+
 
     private static final Logger log = LoggerFactory.getLogger(SkillCatalogService.class);
 
@@ -97,7 +149,7 @@ public class SkillCatalogService implements SkillCatalogPort {
 
     /**
      * 新建技能（归属当前空间）。frontmatter 由本类组装后再自校验，
-     * 任何校验失败都抛 {@link SkillCatalogPort.SkillValidationException}（API 层映射 400）。
+     * 任何校验失败都抛 {@link SkillValidationException}（API 层映射 400）。
      */
     public SkillRow create(String slug, String name, String description, String body,
             String createdBy, Long tenantId) {
@@ -192,7 +244,6 @@ public class SkillCatalogService implements SkillCatalogPort {
      * （实测为别的空间）——只按 {@code tenant_id = ?} 过滤会漏掉它，导致
      * 「改名/删除时提示不到真正会被影响的 agent」。</p>
      */
-    @Override
     public String skillInstructions(String skillFileContent) {
         return Skill.parseSkillFile(skillFileContent).instructions;
     }
@@ -295,7 +346,7 @@ public class SkillCatalogService implements SkillCatalogPort {
      */
     static void requireRuntimeIdentity(String requestedName, Skill parsed) {
         if (!parsed.name.equals(requestedName)) {
-            throw new SkillCatalogPort.SkillValidationException(
+            throw new SkillValidationException(
                     "name must be a runtime-legal skill name (letters/numbers/hyphens/underscores only); '"
                             + requestedName + "' would be normalized to '" + parsed.name + "'");
         }
@@ -309,7 +360,7 @@ public class SkillCatalogService implements SkillCatalogPort {
     static String requireSlug(String slug) {
         String v = slug == null ? "" : slug.strip();
         if (!SLUG_PATTERN.matcher(v).matches()) {
-            throw new SkillCatalogPort.SkillValidationException(
+            throw new SkillValidationException(
                     "slug must match ^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$ (lowercase letters, digits, hyphens)");
         }
         return v;
@@ -318,10 +369,10 @@ public class SkillCatalogService implements SkillCatalogPort {
     static String requireName(String name) {
         String v = name == null ? "" : name.strip();
         if (v.isEmpty()) {
-            throw new SkillCatalogPort.SkillValidationException("name: 不能为空");
+            throw new SkillValidationException("name: 不能为空");
         }
         if (v.length() > Skill.MAX_NAME_LENGTH) {
-            throw new SkillCatalogPort.SkillValidationException("name: 超过 " + Skill.MAX_NAME_LENGTH + " 字符上限");
+            throw new SkillValidationException("name: 超过 " + Skill.MAX_NAME_LENGTH + " 字符上限");
         }
         return v;
     }
@@ -330,10 +381,10 @@ public class SkillCatalogService implements SkillCatalogPort {
         String v = description == null ? "" : description.strip();
         if (v.isEmpty()) {
             // 运行期 Skill.validate 也要求非空（描述会展示在技能选择器里）。
-            throw new SkillCatalogPort.SkillValidationException("description: 不能为空");
+            throw new SkillValidationException("description: 不能为空");
         }
         if (v.length() > Skill.MAX_DESCRIPTION_LENGTH) {
-            throw new SkillCatalogPort.SkillValidationException(
+            throw new SkillValidationException(
                     "description: 超过 " + Skill.MAX_DESCRIPTION_LENGTH + " 字符上限");
         }
         return v;
@@ -342,10 +393,10 @@ public class SkillCatalogService implements SkillCatalogPort {
     static String requireBody(String body) {
         String v = body == null ? "" : body.strip();
         if (v.isEmpty()) {
-            throw new SkillCatalogPort.SkillValidationException("content: 不能为空（技能正文即注入给模型的指令）");
+            throw new SkillValidationException("content: 不能为空（技能正文即注入给模型的指令）");
         }
         if (v.getBytes(StandardCharsets.UTF_8).length > MAX_CONTENT_BYTES) {
-            throw new SkillCatalogPort.SkillValidationException("content: 超过 " + MAX_CONTENT_BYTES + " 字节上限");
+            throw new SkillValidationException("content: 超过 " + MAX_CONTENT_BYTES + " 字节上限");
         }
         return v;
     }

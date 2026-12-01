@@ -1,6 +1,2 @@
-/**
- * 检索 · telemetry：RetrievalObs。
- *
- * <p>依赖 {@code contract}、{@code retrieval}。</p>
- */
+/** 检索观测载荷装配（Langfuse span 输出摘要）。 */
 package com.ragagent.retrieval.telemetry;

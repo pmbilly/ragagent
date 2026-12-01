@@ -1,7 +1,7 @@
 package com.ragagent.agentengine.budget;
 
-import static com.ragagent.agentengine.AgentPromptGolden.STR_BD0_STRING;
-import static com.ragagent.agentengine.AgentPromptGolden.STR_BD_STRING;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_BD0_STRING;
+import static com.ragagent.agentengine.react.AgentPromptGolden.STR_BD_STRING;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;

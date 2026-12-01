@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.Event;
@@ -132,9 +132,11 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         eventManager = new EventManager();
         recorder = new RecorderPlugin();
         eventManager.register(recorder);
-        return new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, knowledgeCatalog,
+        SessionKnowledgeQaService service = new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, knowledgeCatalog,
                 mock(ModelFactoryPort.class), tenantService,
                 mock(WebSearchProviderPort.class), agentResolver);
+        service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
+        return service;
     }
 
     private static Session session(long tenantId) {

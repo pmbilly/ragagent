@@ -1,9 +1,9 @@
 package com.ragagent.session.qa;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agentengine.api.AttachmentUpload;
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
-import com.ragagent.agentengine.api.SearchKnowledgeRequest;
+import com.ragagent.channel.api.AttachmentUpload;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
+import com.ragagent.channel.api.SearchKnowledgeRequest;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.jsonbind.JsonMappers;

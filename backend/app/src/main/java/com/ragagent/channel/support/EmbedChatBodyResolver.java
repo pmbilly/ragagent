@@ -2,8 +2,8 @@ package com.ragagent.channel.support;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.channel.api.ChannelCode;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import jakarta.servlet.http.HttpServletRequest;

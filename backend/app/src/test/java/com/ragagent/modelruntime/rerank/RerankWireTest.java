@@ -10,7 +10,7 @@ import com.ragagent.model.service.ModelRowViews;
 import com.ragagent.modelruntime.api.ModelParameters;
 import com.ragagent.modelruntime.api.RankResult;
 import com.ragagent.modelruntime.api.Reranker;
-import com.ragagent.modelruntime.application.ModelRuntimeConfigs;
+import com.ragagent.modelruntime.assembly.ModelRuntimeConfigs;
 import com.ragagent.modelruntime.rerank.provider.AliyunReranker;
 import com.ragagent.modelruntime.rerank.provider.JinaReranker;
 import com.ragagent.modelruntime.rerank.provider.LkeapReranker;

@@ -1,6 +1,6 @@
 package com.ragagent.mcp.adapter;
 
-import com.ragagent.agentengine.api.McpApprovalPort;
+import com.ragagent.mcp.api.McpApprovalPort;
 import com.ragagent.mcp.dto.ResolveToolApprovalRequest;
 import com.ragagent.mcp.service.AgentToolApprovalService;
 import com.ragagent.mcp.service.McpOAuthFlowService;

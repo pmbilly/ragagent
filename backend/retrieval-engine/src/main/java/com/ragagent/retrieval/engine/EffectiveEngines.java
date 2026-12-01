@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.retrieval.api.RetrievalCode;
 import com.ragagent.retrieval.api.VectorEngineTypes;
+import com.ragagent.retrieval.spi.RetrievalDriverRef;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -63,6 +64,19 @@ public final class EffectiveEngines {
                 requireSupported(engineType);
                 out.add(new RetrieverEngineParams(
                         n.path("retriever_type").asText(""), engineType));
+            }
+            return out;
+        }
+        return defaults(retrieveDriver);
+    }
+
+    /** 强类型租户配置入口：非空逐项校验；空列表回落 RETRIEVE_DRIVER。 */
+    public static List<RetrieverEngineParams> of(List<RetrievalDriverRef> refs, String retrieveDriver) {
+        if (refs != null && !refs.isEmpty()) {
+            List<RetrieverEngineParams> out = new ArrayList<>();
+            for (RetrievalDriverRef ref : refs) {
+                requireSupported(ref.engineType());
+                out.add(new RetrieverEngineParams(ref.retrieverType(), ref.engineType()));
             }
             return out;
         }

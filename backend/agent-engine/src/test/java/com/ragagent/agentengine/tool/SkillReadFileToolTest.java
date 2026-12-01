@@ -4,10 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.api.Skill;
-import com.ragagent.agentengine.api.SkillCatalogPort;
+import com.ragagent.agentengine.api.SkillValidationException;
 import com.ragagent.agentengine.api.ToolRequest;
-import com.ragagent.agentengine.skills.SkillDisclosureLevels;
-import com.ragagent.agentengine.skills.SkillSource;
+import com.ragagent.agentengine.skill.SkillDisclosureLevels;
+import com.ragagent.agentengine.skill.SkillSource;
+import com.ragagent.agentengine.spi.SkillCatalog;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.modelruntime.api.ToolResult;
 import java.util.ArrayList;
@@ -47,7 +48,7 @@ class SkillReadFileToolTest {
         @Override
         public Skill loadSkillInstructions(String skillName) {
             require(skillName);
-            return Skill.parseSkillFile(files.get(SkillCatalogPort.SKILL_FILE_NAME));
+            return Skill.parseSkillFile(files.get(SkillCatalog.SKILL_FILE_NAME));
         }
 
         @Override
@@ -55,7 +56,7 @@ class SkillReadFileToolTest {
             require(skillName);
             String content = files.get(relativePath);
             if (content == null) {
-                throw new SkillCatalogPort.SkillValidationException("file not found in skill: " + relativePath);
+                throw new SkillValidationException("file not found in skill: " + relativePath);
             }
             return new Skill.SkillFile(skillName, relativePath, content, false);
         }
@@ -74,14 +75,14 @@ class SkillReadFileToolTest {
 
         private void require(String skillName) {
             if (!name.equals(skillName)) {
-                throw new SkillCatalogPort.SkillValidationException("skill not found: " + skillName);
+                throw new SkillValidationException("skill not found: " + skillName);
             }
         }
     }
 
     private static Map<String, String> allowedFiles() {
         Map<String, String> files = new LinkedHashMap<>();
-        files.put(SkillCatalogPort.SKILL_FILE_NAME, """
+        files.put(SkillCatalog.SKILL_FILE_NAME, """
                 ---
                 name: 'allowed'
                 slug: 'allowed'

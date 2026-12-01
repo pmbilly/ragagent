@@ -18,9 +18,10 @@ import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.ChatStream;
 import com.ragagent.modelruntime.api.LlmChatClient;
+import com.ragagent.modelruntime.api.ModelContext;
+import com.ragagent.modelruntime.api.ModelContextFactory;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.StreamResponse;
-import com.ragagent.modelruntime.api.context.Registry;
 import com.ragagent.session.dto.AgentReferencesData;
 import com.ragagent.session.rag.ChatManage;
 import com.ragagent.session.rag.PipelineCommon;
@@ -29,6 +30,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,11 +46,14 @@ final class SessionQaFallback {
 
     private final KnowledgeCatalogPort knowledgeCatalog;
     private final ModelFactoryPort pipelineModelService;
+    private final Supplier<ModelContextFactory> contextFactory;
 
     SessionQaFallback(KnowledgeCatalogPort knowledgeCatalog,
-                      ModelFactoryPort pipelineModelService) {
+                      ModelFactoryPort pipelineModelService,
+                      Supplier<ModelContextFactory> contextFactory) {
         this.knowledgeCatalog = knowledgeCatalog;
         this.pipelineModelService = pipelineModelService;
+        this.contextFactory = contextFactory;
     }
 
     void handleFallbackResponse(ChatManage chatManage) {
@@ -113,7 +118,7 @@ final class SessionQaFallback {
                 () -> consumeFallbackStream(chatManage, responseQueue, prepared.registry())));
     }
 
-    record FallbackPrepared(List<ChatMessage> messages, Registry registry) {}
+    record FallbackPrepared(List<ChatMessage> messages, ModelContext registry) {}
 
     /** 组装 fallback 消息（prepare + build 两步）。 */
     FallbackPrepared prepareFallbackMessages(ChatManage chatManage, String promptContent) {
@@ -138,7 +143,7 @@ final class SessionQaFallback {
         }
         messages.add(userMsg);
         boolean citationsEnabled = chatManage.citationsEnabled();
-        Registry registry = new Registry(citationsEnabled);
+        ModelContext registry = contextFactory.get().create(citationsEnabled);
         if (!messages.isEmpty() && "system".equals(messages.get(0).getRole())) {
             ChatMessage first = messages.get(0);
             first.setContent(PromptComposer.appendProtocol(first.getContent(), registry.protocolPrompt()));
@@ -242,7 +247,7 @@ final class SessionQaFallback {
 
     /** 消费 fallback 流。 */
     void consumeFallbackStream(ChatManage chatManage,
-            ChatStream responseChan, Registry modelContext) {
+            ChatStream responseChan, ModelContext modelContext) {
         String fallbackId = EventIds.generateEventId("fallback");
         EventBusInterface eventBus = chatManage.getRuntime().getEventBus();
         StringBuilder finalContent = new StringBuilder();
@@ -331,7 +336,7 @@ final class SessionQaFallback {
             return;
         }
         if (!chatManage.citationsEnabled()) {
-            Registry registry = new Registry(false);
+            ModelContext registry = contextFactory.get().create(false);
             content = registry.decodeOutputText(content);
         }
         String fallbackId = EventIds.generateEventId("fallback");

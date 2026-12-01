@@ -1,6 +1,6 @@
 package com.ragagent.agentengine.api;
 
-import com.ragagent.agentengine.api.SkillCatalogPort.SkillValidationException;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

@@ -2,7 +2,7 @@ package com.ragagent.retrieval.engine;
 
 
 import com.ragagent.retrieval.api.RetrieveEngineException;
-import com.ragagent.retrieval.api.VectorStoreLookup;
+import com.ragagent.retrieval.spi.VectorStoreCatalog;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -79,12 +79,12 @@ public class EngineRegistry implements RetrieveEngineRegistry, StoreEngineLoader
      */
     volatile Consumer<Boolean> flightObserver;
 
-    public EngineRegistry(VectorStoreLookup storeLookup, StoreEngineFactory factory) {
+    public EngineRegistry(VectorStoreCatalog storeLookup, StoreEngineFactory factory) {
         this(storeLookup, factory, ENGINE_BUILD_TIMEOUT, REBUILD_COOLDOWN);
     }
 
     /** 供测试注入超时/冷却（默认值同生产常量）。 */
-    EngineRegistry(VectorStoreLookup storeLookup, StoreEngineFactory factory, Duration buildTimeout,
+    EngineRegistry(VectorStoreCatalog storeLookup, StoreEngineFactory factory, Duration buildTimeout,
                    Duration rebuildCooldown) {
         this.loader = new StoreEngineLoader(storeLookup, factory, buildTimeout, rebuildCooldown);
     }

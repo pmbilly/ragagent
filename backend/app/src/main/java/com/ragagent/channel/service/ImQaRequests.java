@@ -1,7 +1,7 @@
 package com.ragagent.channel.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ragagent.agentengine.api.AgentLookup;
+import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageView;
 import com.ragagent.channel.api.QaRequestPayload;

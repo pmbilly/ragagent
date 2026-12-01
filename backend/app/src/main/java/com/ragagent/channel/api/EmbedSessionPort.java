@@ -1,6 +1,5 @@
 package com.ragagent.channel.api;
 
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
 import com.ragagent.framework.web.SseSink;
 import java.io.IOException;
 import java.util.List;

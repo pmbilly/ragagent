@@ -2,6 +2,7 @@ package com.ragagent.knowledge.support;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.ragagent.framework.text.SearchTextUtil;
 import com.ragagent.knowledge.api.ImageInfoEnricher;
 import com.ragagent.knowledge.api.ImageInfoMatchUtil;
 import com.ragagent.modelruntime.api.ChunkView;
@@ -9,7 +10,6 @@ import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
 import com.ragagent.retrieval.api.ImageInfo;
 import com.ragagent.retrieval.api.SearchChunkMerge;
-import com.ragagent.retrieval.api.SearchTextUtil;
 import com.ragagent.retrieval.api.WebResultConverter;
 import com.ragagent.retrieval.api.WebSearchResult;
 import com.ragagent.retrieval.support.KeywordScoreNormalizer;

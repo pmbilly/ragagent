@@ -13,7 +13,7 @@ import com.ragagent.model.service.ModelRowViews;
 import com.ragagent.modelruntime.api.provider.ModelType;
 import com.ragagent.modelruntime.api.provider.ProviderInfo;
 import com.ragagent.modelruntime.api.provider.ProviderName;
-import com.ragagent.modelruntime.application.ModelRuntimeConfigs;
+import com.ragagent.modelruntime.assembly.ModelRuntimeConfigs;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

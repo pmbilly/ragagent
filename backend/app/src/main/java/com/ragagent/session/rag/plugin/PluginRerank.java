@@ -2,6 +2,7 @@ package com.ragagent.session.rag.plugin;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.text.SearchTextUtil;
 import com.ragagent.knowledge.api.DocumentChunkMetadata;
 import com.ragagent.knowledge.api.GeneratedQuestion;
 import com.ragagent.knowledge.api.ImageInfoMatchUtil;
@@ -13,7 +14,6 @@ import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.retrieval.api.ImageInfo;
 import com.ragagent.retrieval.api.RetrievalObsRows;
-import com.ragagent.retrieval.api.SearchTextUtil;
 import com.ragagent.session.rag.PipelineCommon;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;

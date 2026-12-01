@@ -13,7 +13,8 @@
     [
       "com.ragagent.retrieval.engine",
       "com.ragagent.retrieval.engine.elasticsearch",
-      "com.ragagent.retrieval.engine.milvus"
+      "com.ragagent.retrieval.engine.milvus",
+      "com.ragagent.retrieval.engine.pgvector"
     ],
     [
       "com.ragagent.storage.api",

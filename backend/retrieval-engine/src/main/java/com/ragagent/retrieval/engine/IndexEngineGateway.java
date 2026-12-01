@@ -7,6 +7,7 @@ import com.ragagent.retrieval.api.IndexEngine;
 import com.ragagent.retrieval.api.IndexEngineResolver;
 import com.ragagent.retrieval.api.TenantRetrievalDefault;
 import com.ragagent.retrieval.api.TenantStoreOwnership;
+import com.ragagent.retrieval.engine.pgvector.PgVectorEngineRepository;
 import java.util.List;
 import java.util.Map;
 

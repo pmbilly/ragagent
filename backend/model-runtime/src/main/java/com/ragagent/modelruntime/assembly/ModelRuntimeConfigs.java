@@ -1,0 +1,84 @@
+package com.ragagent.modelruntime.assembly;
+
+import com.ragagent.framework.error.BizException;
+import com.ragagent.modelruntime.api.ChatConfig;
+import com.ragagent.modelruntime.api.ModelRowView;
+import com.ragagent.modelruntime.api.ModelRuntimeCode;
+import com.ragagent.modelruntime.api.VlmConfig;
+import com.ragagent.modelruntime.api.provider.ProviderName;
+import com.ragagent.modelruntime.embedding.EmbedderConfig;
+import com.ragagent.modelruntime.embedding.EmbedderConfigs;
+import com.ragagent.modelruntime.provider.Config;
+import com.ragagent.modelruntime.provider.ProviderRegistry;
+import com.ragagent.modelruntime.rerank.RerankerConfig;
+import com.ragagent.modelruntime.rerank.RerankerConfigs;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * 「模型行 → 各能力运行时配置」的映射（原散在 5 个能力层配置类里的 {@code fromModel} 静态工厂）。
+ *
+ * <p><b>为什么集中到本域</b>：映射的输入是模型行载荷（{@code ModelRowView}），输出才是能力层配置。
+ * 原先工厂写在配置类上，等于让 embedding/rerank/llm/retrieval 反向 import {@code model.domain}
+ * （{@code embedding ⇄ model}、{@code llm ⇄ model}、{@code model ⇄ rerank}、{@code model ⇄ retrieval} 四条环的成因）。
+ * 配置类字段本就是普通值，不带实体；映射搬到这里后，依赖方向回到"调用方（本域或上层）→ 能力层配置"。
+ * 映射体逐字搬移，行为不变。</p>
+ */
+public final class ModelRuntimeConfigs {
+
+    private ModelRuntimeConfigs() {
+    }
+
+    /**
+     * embedding 运行时配置：实现在 L2 {@code embedding.EmbedderConfigs}
+     * （本域只做委托——该映射只依赖 L1 载荷与 embedding 配置类型）。
+     */
+    public static EmbedderConfig embedderConfig(ModelRowView m, String appId, String appSecret) {
+        return EmbedderConfigs.embedderConfig(m, appId, appSecret);
+    }
+
+    public static RerankerConfig rerankerConfig(ModelRowView m, String appId, String appSecret) {
+        return RerankerConfigs.rerankerConfig(m, appId, appSecret);
+    }
+
+    public static Config providerConfig(ModelRowView model) {
+        if (model == null) {
+            throw BizException.of(ModelRuntimeCode.MODEL_NIL, 400);
+        }
+        ProviderName providerName = ProviderName.fromValue(model.parameters().getProvider());
+        if (providerName == null) {
+            // provider 未配置时按 base URL 探测回落
+            providerName = ProviderRegistry.detectProvider(model.parameters().getBaseUrl());
+        }
+        return new Config(
+                providerName,
+                model.parameters().getBaseUrl(),
+                model.parameters().getApiKey(),
+                model.name(),
+                model.id(),
+                null);
+    }
+
+    /**
+     * chat 运行时配置：实现在 L2 门面 {@code modelruntime.application.ChatConfigs}
+     * （本域只做委托——chat 映射不依赖模型域，无需经本域中转）。
+     */
+    public static ChatConfig chatConfig(ModelRowView m, String appId, String appSecret) {
+        return ChatConfigs.chatConfig(m, appId, appSecret);
+    }
+
+    public static VlmConfig vlmConfig(ModelRowView m) {
+        if (m == null) {
+            return null;
+        }
+        var p = m.parameters();
+        String ifType = p == null ? "" : p.getInterfaceType();
+        if (ifType == null || ifType.isEmpty()) {
+            ifType = "local".equals(m.source()) ? "ollama" : "openai";
+        }
+        Map<String, String> extra = p == null ? Map.of()
+                : new LinkedHashMap<>(p.getExtraConfig() == null ? Map.of() : p.getExtraConfig());
+        return new VlmConfig(m.source(), p == null ? "" : p.getBaseUrl(),
+                m.name(), p == null ? "" : p.getApiKey(), m.id(), ifType,
+                p == null ? "" : p.getProvider(), extra);
+    }}

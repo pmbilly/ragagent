@@ -3,8 +3,8 @@ package com.ragagent.session.qa;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
-import com.ragagent.agentengine.api.SearchKnowledgeRequest;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
+import com.ragagent.channel.api.SearchKnowledgeRequest;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.session.api.SessionCode;

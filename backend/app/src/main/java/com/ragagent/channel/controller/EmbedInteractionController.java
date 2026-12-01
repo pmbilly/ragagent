@@ -1,8 +1,7 @@
 package com.ragagent.channel.controller;
 
-import com.ragagent.agentengine.api.CreateKnowledgeQARequest;
-import com.ragagent.agentengine.api.McpApprovalPort;
 import com.ragagent.channel.api.ChannelCode;
+import com.ragagent.channel.api.CreateKnowledgeQARequest;
 import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.api.EmbedSessionPort;
@@ -25,6 +24,7 @@ import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.EmitterSseSink;
 import com.ragagent.framework.web.SseEndpoints;
+import com.ragagent.mcp.api.McpApprovalPort;
 import com.ragagent.storage.fileserve.FileProxyPort;
 import com.ragagent.storage.support.StorageUrlContext;
 import io.swagger.v3.oas.annotations.tags.Tag;

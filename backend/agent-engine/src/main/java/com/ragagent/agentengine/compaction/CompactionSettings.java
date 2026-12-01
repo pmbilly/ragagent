@@ -1,5 +1,7 @@
 package com.ragagent.agentengine.compaction;
 
+import com.ragagent.agentengine.consts.AgentConsts;
+
 /**
  * 压缩设置。
  *
@@ -13,7 +15,8 @@ public record CompactionSettings(
         int maxSummaryTokens) {
 
     /** 为下一次响应保留的空间下限。 */
-    public static final int DEFAULT_RESERVE_TOKENS = 16384;
+    public static final int DEFAULT_RESERVE_TOKENS =
+            AgentConsts.DEFAULT_RESERVE_TOKENS;
 
     /**
      * 压缩后原样保留的近期对话预算。正是它让压缩

@@ -17,7 +17,6 @@ import com.ragagent.knowledge.support.ChunkNotFoundException;
 import com.ragagent.knowledge.support.ChunkRevisionConflictException;
 import com.ragagent.knowledge.support.ChunkRowViews;
 import com.ragagent.retrieval.api.ChunkFacts;
-import com.ragagent.retrieval.api.ChunkSearchGateway;
 import com.ragagent.retrieval.api.ChunkTypes;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -58,7 +57,7 @@ import org.springframework.stereotype.Component;
  * 位运算的分支依据），与 VectorStoreService/MessageRepository 同款。</p>
  */
 @Component
-public class ChunkRepository implements ChunkSearchGateway {
+public class ChunkRepository {
 
     /** 三条 json 列共用的类型处理器（3 参 set 的 mapping 串）。 */
     private static final String PG_JSON = "com.ragagent.framework.persistence.PgJsonTypeHandler";
@@ -229,10 +228,9 @@ public class ChunkRepository implements ChunkSearchGateway {
     }
 
     /**
-     * 跨域只读端口的实现（{@link ChunkSearchGateway}）：检索编排按 id 批量取 chunk 事实，
+     * 跨域只读端口的实现（{@link com.ragagent.retrieval.spi.KnowledgeSearchSource}）：检索编排按 id 批量取 chunk 事实，
      * 语义与 {@link #listChunksById} 一致（租户内、软删不可见）。
      */
-    @Override
     public List<ChunkFacts> findChunks(long tenantId, List<String> chunkIds) {
         return ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(listChunksById(chunkIds)));
     }
