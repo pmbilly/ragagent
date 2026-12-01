@@ -113,6 +113,11 @@ final class ThinkPhase {
         try {
             response = streamThinkingToEventBus(messages, tools, iteration, sessionId);
         } catch (AgentEngineException e) {
+            // 用户停止导致的取消不是模型失败：让 ReAct 迭代按取消收束，不进入重试/报错路径。
+            if (engine.pollCancellation() != null) {
+                log.info("[Agent][Round-{}] LLM call canceled by user; stopping iteration", round);
+                return null;
+            }
             error = e;
         }
 

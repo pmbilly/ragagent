@@ -51,12 +51,9 @@ final class ModelStreamPump {
 
         // Model-context 编码独占 codec 顺序与临时句柄生命周期。
         List<ChatMessage> encoded = runtime.encode(messages);
-        ChatStream stream;
-        try {
-            stream = runtime.openStream(encoded, opts);
-        } catch (RuntimeException e) {
-            log.error("[Agent][Stream] Failed to start LLM stream", e);
-            throw new AgentEngineException(e.getMessage() == null ? e.toString() : e.getMessage(), e);
+        ChatStream stream = openStreamOrNull(runtime, encoded, opts);
+        if (stream == null) {
+            return new ThinkPhase.StreamLLMResult();
         }
 
         ThinkPhase.StreamLLMResult result = new ThinkPhase.StreamLLMResult();
@@ -78,7 +75,7 @@ final class ModelStreamPump {
                 stream.close();
                 break;
             }
-            StreamResponse chunk = pollChunk(stream, stallTimeout, lastChunkAt, stalled);
+            StreamResponse chunk = nextChunk(stream, stallTimeout, lastChunkAt, stalled, runtime);
             if (chunk == null) {
                 // 停顿看门狗触发：提前离开消费循环 ⇒ 关流（正常读到 done 时不关，
                 // 那时生产者已自己收尾）。
@@ -195,6 +192,36 @@ final class ModelStreamPump {
             throw new AgentEngineException("LLM stream error: " + result.streamError);
         }
         return result;
+    }
+
+    /** 建立模型流；用户停止打断发送时返回 null（取消，不是失败）。 */
+    private static ChatStream openStreamOrNull(Runtime runtime, List<ChatMessage> encoded,
+            ChatOptions opts) {
+        try {
+            return runtime.openStream(encoded, opts);
+        } catch (RuntimeException e) {
+            // 用户停止会打断发送中的 HTTP 请求（模型层映射为 request-interrupted）。
+            if (runtime.cancellation() != null) {
+                log.info("[Agent][Stream] canceled while opening model stream");
+                return null;
+            }
+            log.error("[Agent][Stream] Failed to start LLM stream", e);
+            throw new AgentEngineException(e.getMessage() == null ? e.toString() : e.getMessage(), e);
+        }
+    }
+
+    /** 取下一片；停止打断等待时返回 null（已累计内容按取消收束）。 */
+    private static StreamResponse nextChunk(ChatStream stream, Duration stallTimeout,
+            AtomicLong lastChunkAt, AtomicBoolean stalled, Runtime runtime) {
+        try {
+            return pollChunk(stream, stallTimeout, lastChunkAt, stalled);
+        } catch (AgentEngineException e) {
+            if (runtime.cancellation() != null) {
+                log.info("[Agent][Stream] canceled while waiting for chunk");
+                return null;
+            }
+            throw e;
+        }
     }
 
     /**

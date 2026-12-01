@@ -301,6 +301,9 @@ public final class QaTurnExecutor {
                     // 流已终止
                 }
             } finally {
+                // 停止按钮会 interrupt 执行线程；收尾要写库，先清中断位
+                //（Hikari/JDBC 拒绝在已中断线程上取连接，会导致消息永久未完成）。
+                Thread.interrupted();
                 if (mode == QaMode.AGENT) {
                     TurnLifecycle.State terminal = streamCtx.cancelled
                             ? TurnLifecycle.State.CANCELLED

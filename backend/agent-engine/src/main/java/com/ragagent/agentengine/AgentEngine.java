@@ -480,7 +480,9 @@ public class AgentEngine {
                         finalize.streamFinalAnswerToEventBus(query, state, ctx.sessionId, messagesRef.items);
                         state.setComplete(true);
                     }
-                    throw new AgentEngineException(cancelErr, state);
+                    // 用户停止是正常取消：跳出循环按取消收束（终态由 stop 收尾负责），
+                    // 不再抛错——否则错误帧会把"已停止"显示成模型失败。
+                    break;
                 }
 
                 // 上一轮结束后可能产生了新工具定义；只在轮首发布并重建 wire 列表。
