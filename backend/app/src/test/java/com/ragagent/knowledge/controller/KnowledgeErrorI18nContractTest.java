@@ -26,8 +26,6 @@ import com.ragagent.knowledge.service.base.KnowledgeBaseCommandService;
 import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
 import com.ragagent.knowledge.service.document.DocumentImportService;
 import com.ragagent.knowledge.service.document.DocumentQueryService;
-import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
-import com.ragagent.knowledge.service.enrichment.KnowledgeSummaryService;
 import com.ragagent.knowledge.service.faq.FaqEntryCommandService;
 import com.ragagent.knowledge.service.faq.FaqEntryQueryService;
 import com.ragagent.knowledge.service.faq.FaqImportService;
@@ -35,8 +33,6 @@ import com.ragagent.knowledge.service.management.KnowledgeBatchOpsService;
 import com.ragagent.knowledge.service.management.KnowledgeCloneService;
 import com.ragagent.knowledge.service.management.KnowledgeFileService;
 import com.ragagent.knowledge.service.management.KnowledgeFolderService;
-import com.ragagent.knowledge.service.management.KnowledgeParseService;
-import com.ragagent.knowledge.service.query.KnowledgeSpanService;
 import com.ragagent.knowledge.support.access.KnowledgeRouteGuards;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import java.nio.charset.StandardCharsets;
@@ -114,11 +110,8 @@ class KnowledgeErrorI18nContractTest {
     void pageValidationKeepsGenericBadRequestCode() throws Exception {
         KnowledgeController controller = new KnowledgeController(
                 mock(DocumentImportService.class), mock(DocumentQueryService.class),
-                mock(KnowledgeFolderService.class), mock(KnowledgeSpanService.class),
-                mock(KnowledgeSummaryService.class), mock(KnowledgeFileService.class),
-                mock(KnowledgeParseService.class), mock(KnowledgeRecycleService.class),
-                mock(KnowledgeBatchOpsService.class), mock(KnowledgeRouteGuards.class),
-                mock(SsrfGuard.class));
+                mock(KnowledgeFolderService.class), mock(KnowledgeFileService.class),
+                mock(KnowledgeRouteGuards.class), mock(SsrfGuard.class));
         MockMvc mockMvc = mvc(controller);
 
         assertEquals("{\"code\":1001010038,\"message\":\"page must be at least 1\",\"data\":null}",

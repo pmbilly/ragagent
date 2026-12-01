@@ -27,8 +27,8 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * <p>只暴露矩阵登记的开放能力：文档上传（file/url/manual）、列表、单条读取/删除、
  * 手工文档更新。其余知识域端点全部 admin（知识库与文档管理属后台功能）。
- * 两端直接委托 {@link KnowledgeController} 同名方法——同一控制器方法、同一 Service，
- * 不复制装配逻辑。</p>
+ * 两端直接委托 {@link KnowledgeController} / {@link KnowledgeMaintenanceController}
+ * 同名方法——同一控制器方法、同一 Service，不复制装配逻辑。</p>
  */
 @RestController
 @RequestMapping("/api/open/v1")
@@ -36,9 +36,12 @@ import org.springframework.web.multipart.MultipartFile;
 public class KnowledgeOpenController {
 
     private final KnowledgeController delegate;
+    private final KnowledgeMaintenanceController maintenance;
 
-    public KnowledgeOpenController(KnowledgeController delegate) {
+    public KnowledgeOpenController(KnowledgeController delegate,
+                                   KnowledgeMaintenanceController maintenance) {
         this.delegate = delegate;
+        this.maintenance = maintenance;
     }
 
     @PostMapping("/knowledge-bases/{id}/knowledge/file")
@@ -90,7 +93,7 @@ public class KnowledgeOpenController {
     @DeleteMapping("/knowledge/{id}")
     public ResponseEntity<TaskIdRespVo> deleteKnowledge(
             @PathVariable("id") String id) {
-        return delegate.deleteKnowledge(id);
+        return maintenance.deleteKnowledge(id);
     }
 
     @PutMapping("/knowledge/manual/{id}")
