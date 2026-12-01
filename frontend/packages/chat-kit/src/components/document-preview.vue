@@ -1103,6 +1103,20 @@ onUnmounted(() => {
     max-width: 100%;
   }
 
+  /* 加载/失败态占满预览容器：未拿到元数据时 video 只有默认 300×150，
+     fit-content 会让播放器缩成小块；用 16:9 占位与分块视图保持同一观感。 */
+  .chunk-video-shell[data-media-state='loading'],
+  .chunk-video-shell[data-media-state='failed'] {
+    width: 100%;
+  }
+
+  .chunk-video-shell[data-media-state='loading'] .video-element,
+  .chunk-video-shell[data-media-state='failed'] .video-element {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
   .video-element {
     display: block;
     max-width: 100%;

@@ -157,6 +157,13 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      // 资源句柄的 capability URL（/r/{token}）：APP_EXTERNAL_URL 指向 5173 时，
+      // KB 文档页的音视频/图片直接走这里；生产由 nginx /r/ 代理。
+      '/r': {
+        target: DEV_PROXY_TARGET,
+        changeOrigin: true,
+        secure: false,
+      },
     }
   },
   // `vite preview` 用生产构建产物(dist)本地起服务，是最接近 release 镜像的环境：
@@ -173,6 +180,11 @@ export default defineConfig({
         ws: true,
       },
       '/files': {
+        target: DEV_PROXY_TARGET,
+        changeOrigin: true,
+        secure: false,
+      },
+      '/r': {
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,

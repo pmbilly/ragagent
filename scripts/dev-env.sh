@@ -66,6 +66,10 @@ export JWT_SECRET="${JWT_SECRET:-java-e2e-jwt-secret-key-0123456789abcdef}"
 export LOCAL_STORAGE_BASE_DIR="${LOCAL_STORAGE_BASE_DIR:-$(env_value LOCAL_STORAGE_BASE_DIR)}"
 export LOCAL_STORAGE_BASE_DIR="${LOCAL_STORAGE_BASE_DIR:-${HOME}/ragagent-data/files}"
 
+# 外链 URL（可选）：设置后 local:// 引用可签成 http(s) 播放 URL（KB 文档页/IM 直链，支持 Range）。
+# dev 指向前端 5173（借 vite 的 /api 代理）；不设则 /files/signed-url 返回 400，前端回落 blob。
+export APP_EXTERNAL_URL="${APP_EXTERNAL_URL:-$(env_value APP_EXTERNAL_URL)}"
+
 # 页面「应用版本」：手动维护在 .env；未配置时由 java-server-up.sh 回落到 git 短 sha。
 export APP_VERSION="${APP_VERSION:-$(env_value APP_VERSION)}"
 

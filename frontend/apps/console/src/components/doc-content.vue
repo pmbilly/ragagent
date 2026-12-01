@@ -725,9 +725,12 @@ renderer.image = function ({ href, title, text }) {
   }
 
   const safeImage = createSafeImage(href, text || '', title || '');
+  // 图片文档的 alt 就是文件名（如 1-1.jpg）；正文下方已有 - file: 信息块，
+  // 再渲染 figcaption 会重复显示文件名。
+  const caption = isImageFile(props.details?.fileType) ? '' : (text || '');
   return `<figure>
                 ${safeImage}
-                <figcaption style="text-align: left;">${text || ''}</figcaption>
+                ${caption ? `<figcaption style="text-align: left;">${caption}</figcaption>` : ''}
             </figure>`;
 };
 
@@ -834,6 +837,12 @@ const audioExtensions = new Set(['mp3', 'wav', 'm4a', 'flac', 'ogg']);
 const isAudioFile = (fileType?: string): boolean => {
   if (!fileType) return false;
   return audioExtensions.has(fileType.toLowerCase());
+};
+// 图片文档判断：图片文档的 alt 是文件名，图下方信息块已展示，不再重复 figcaption
+const imageExtensions = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'ico', 'svg']);
+const isImageFile = (fileType?: string): boolean => {
+  if (!fileType) return false;
+  return imageExtensions.has(fileType.toLowerCase());
 };
 const audioBlobUrl = ref('');
 const audioLoading = ref(false);
@@ -2266,6 +2275,20 @@ const handleChunkPageChange = (pageInfo: { current: number }) => {
   display: block;
   margin: 0;
   max-width: 100%;
+}
+
+/* 元数据未到时 video 只有默认 300×150，fit-content 会把播放器缩成小块；
+   加载/失败态统一占满容器并给 16:9 占位，避免比预览小一圈、也避免加载完成的宽度跳变。 */
+:deep(.chunk-video-shell[data-media-state='loading']),
+:deep(.chunk-video-shell[data-media-state='failed']) {
+  width: 100%;
+}
+
+:deep(.chunk-video-shell[data-media-state='loading'] video.chunk-video),
+:deep(.chunk-video-shell[data-media-state='failed'] video.chunk-video) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 :deep(.chunk-video-overlay) {

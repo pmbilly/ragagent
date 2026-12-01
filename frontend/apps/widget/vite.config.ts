@@ -79,6 +79,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false, ws: true },
       '/files': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
+      '/r': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
     },
   },
   preview: {
@@ -87,6 +88,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false, ws: true },
       '/files': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
+      '/r': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
     },
   },
 })
