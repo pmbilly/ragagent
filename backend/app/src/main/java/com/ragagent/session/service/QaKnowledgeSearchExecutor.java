@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * 无 LLM 的<b>知识搜索执行</b>：search_knowledge 流的装配与四阶段事件循环——
@@ -32,6 +33,7 @@ import org.slf4j.LoggerFactory;
  * {@code SessionCode.QA_PIPELINE_FAILED}/500。RetrievalConfig 读取、Rerank 选择与
  * 结果形状与外提前逐字一致。</p>
  */
+@Component
 final class QaKnowledgeSearchExecutor {
 
     private static final Logger log = LoggerFactory.getLogger(QaKnowledgeSearchExecutor.class);

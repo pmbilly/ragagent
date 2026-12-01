@@ -15,6 +15,7 @@ import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.rag.ChatManage;
 import java.io.InputStream;
 import java.util.List;
+import org.springframework.stereotype.Component;
 
 /**
  * 知识库/模型/租户解析协作者:mention 与 tag 范围收敛到 agent 授权面、chat 模型选择、
@@ -23,6 +24,7 @@ import java.util.List;
  * <p>只持有已装配的簇协作者（簇内依赖窄端口），不持有宿主
  * {@code SessionKnowledgeQaService}（架构规则防宿主回引）；可独立实例化做窄装配测试。</p>
  */
+@Component
 final class SessionQaResolution {
 
 

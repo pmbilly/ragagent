@@ -536,10 +536,10 @@
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
     "backend/app/src/main/java/com/ragagent/session/service/AgentEngineAssembler.java#planTools": {
-      "lines": 112,
+      "lines": 93,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/session/service/AgentToolWikiBackends.java#wikiPages": {
+    "backend/app/src/main/java/com/ragagent/session/service/tool/AgentToolWikiBackends.java#wikiPages": {
       "lines": 113,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },

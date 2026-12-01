@@ -1,19 +1,14 @@
 package com.ragagent.session.service;
 
 import com.ragagent.agentengine.api.AgentBudgets;
-import com.ragagent.agentengine.api.AgentEngineFactory;
 import com.ragagent.agentengine.api.AgentEngineHandle;
 import com.ragagent.agentengine.api.AgentExecutionException;
 import com.ragagent.agentengine.api.AgentTurn;
 import com.ragagent.agentengine.api.ErrorData;
-import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
-import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
-import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
-import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.LlmChatClient;
@@ -21,11 +16,9 @@ import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.modelruntime.api.Reranker;
 import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.MessageAttachmentsPrompt;
-import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.dto.MemoryRecalledData;
 import com.ragagent.session.dto.PipelineUsedMemoryView;
 import com.ragagent.session.support.PipelineViews;
-import com.ragagent.storage.api.ResourceCatalogPort;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -72,41 +65,22 @@ public class SessionAgentQaService {
     /** agent 解析（im 面请求只带 agentId：入口按需补 agentRow）。 */
     private final AgentResolver agentResolver;
 
-    public SessionAgentQaService(MessageService messageService,
-            ModelCatalogReader modelCatalog,
+    public SessionAgentQaService(ModelCatalogReader modelCatalog,
             MemoryAccess memoryService,
             SessionKnowledgeQaService knowledgeQa,
-            AgentToolBackends toolBackends,
-            ResourceCatalogPort resourceCatalog,
-            javax.sql.DataSource dataSource,
-            ArtifactCollectorWiring artifactCollectorWiring,
-            KnowledgeEntryReadPort entryRead,
-            ChunkFaqReadPort chunkFaqRead,
             ModelRuntime modelRuntime,
-            AgentEngineFactory engineFactory,
-            VlmDescriberWiring vlmDescriberWiring,
             AgentResolver agentResolver,
-            ConversationProperties conversation,
-            TenantConfigLookup tenantService) {
+            AgentHistoryAssembler historyAssembler,
+            AgentConfigAssembler configAssembler,
+            AgentEngineAssembler engineAssembler) {
         this.agentResolver = agentResolver;
         this.modelRuntime = modelRuntime;
         this.modelCatalog = modelCatalog;
         this.memoryService = memoryService;
         this.knowledgeQa = knowledgeQa;
-        this.historyAssembler = new AgentHistoryAssembler(messageService);
-        this.configAssembler = new AgentConfigAssembler(knowledgeQa, conversation, tenantService);
-        this.engineAssembler =
-                new AgentEngineAssembler(
-                        memoryService,
-                        knowledgeQa,
-                        toolBackends,
-                        artifactCollectorWiring,
-                        entryRead,
-                        chunkFaqRead,
-                        engineFactory,
-                        resourceCatalog,
-                        dataSource,
-                        vlmDescriberWiring);
+        this.historyAssembler = historyAssembler;
+        this.configAssembler = configAssembler;
+        this.engineAssembler = engineAssembler;
     }
 
     // AgentQA

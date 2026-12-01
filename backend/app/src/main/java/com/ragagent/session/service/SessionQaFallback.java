@@ -33,6 +33,9 @@ import java.util.Set;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 /**
  * 知识问答降级协作者:固定文案兜底与模型兜底的消息准备与响应。
@@ -40,6 +43,7 @@ import org.slf4j.LoggerFactory;
  * <p>依赖两个窄端口（知识目录 + 模型工厂）与 {@code QaScopeSupport} 纯 helper；
  * 不持有宿主 {@code SessionKnowledgeQaService}（架构规则防宿主回引）。</p>
  */
+@Component
 final class SessionQaFallback {
 
     private static final Logger log = LoggerFactory.getLogger(SessionQaFallback.class);
@@ -48,6 +52,15 @@ final class SessionQaFallback {
     private final ModelFactoryPort pipelineModelService;
     private final Supplier<ModelContextFactory> contextFactory;
 
+    /** 组合根注入：模型上下文工厂可缺省（{@code getIfAvailable()} → null 即无工厂语义）。 */
+    @Autowired
+    SessionQaFallback(KnowledgeEntryReadPort knowledgeCatalog,
+                      ModelFactoryPort pipelineModelService,
+                      ObjectProvider<ModelContextFactory> contextFactoryProvider) {
+        this(knowledgeCatalog, pipelineModelService, contextFactoryProvider::getIfAvailable);
+    }
+
+    /** 显式工厂注入（测试用等价形态）。 */
     SessionQaFallback(KnowledgeEntryReadPort knowledgeCatalog,
                       ModelFactoryPort pipelineModelService,
                       Supplier<ModelContextFactory> contextFactory) {

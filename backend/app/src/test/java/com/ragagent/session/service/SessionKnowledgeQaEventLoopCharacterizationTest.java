@@ -67,12 +67,11 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         ModelCatalogReader modelCatalog = mock(ModelCatalogReader.class);
         org.mockito.Mockito.when(modelCatalog.listModels()).thenReturn(List.of(chatModel));
         org.mockito.Mockito.when(modelCatalog.findModel("chat-model")).thenReturn(chatModel);
-        service = new SessionKnowledgeQaService(eventManager, new ConversationProperties(),
+        service = QaServiceFixture.service(eventManager, new ConversationProperties(),
                 modelCatalog, mock(KnowledgeEntryReadPort.class),
                 mock(KnowledgeBaseReadPort.class),
                 mock(ModelFactoryPort.class), mock(TenantConfigLookup.class),
                 mock(WebSearchProviderPort.class), mock(AgentResolver.class));
-        service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
         langfuse.install();
     }
 
@@ -286,12 +285,11 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         ModelCatalogReader modelCatalog = mock(ModelCatalogReader.class);
         when(modelCatalog.listModels()).thenReturn(List.of(chatModel));
         when(modelCatalog.findModel("chat-model")).thenReturn(chatModel);
-        SessionKnowledgeQaService svc = new SessionKnowledgeQaService(localEvents, localCfg,
+        SessionKnowledgeQaService svc = QaServiceFixture.service(localEvents, localCfg,
                 modelCatalog, mock(KnowledgeEntryReadPort.class),
                 mock(KnowledgeBaseReadPort.class), mock(ModelFactoryPort.class),
                 mock(TenantConfigLookup.class), mock(WebSearchProviderPort.class),
                 mock(AgentResolver.class));
-        svc.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
         QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         Session session = new Session();
         session.setId("s-1");

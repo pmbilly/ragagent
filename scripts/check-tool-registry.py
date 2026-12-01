@@ -38,7 +38,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFINITIONS = ROOT / "backend/model-runtime/src/main/java/com/ragagent/modelruntime/api/ToolDefinitions.java"
 AGENTTOOLS = ROOT / "backend/app/src/main/java/com/ragagent/agenttools"
-DISPATCH = ROOT / "backend/app/src/main/java/com/ragagent/session/service/AgentToolBackends.java"
+DISPATCH_DIR = ROOT / "backend/app/src/main/java/com/ragagent/session/service/tool"
+# 分发 switch 按工具族拆在 AgentToolBackends + AgentTool*Backends 协作者中
+DISPATCH_FILES = sorted(DISPATCH_DIR.glob("AgentTool*Backends.java"))
 
 CONSTANT = re.compile(r"public static final String (TOOL_\w+)\s*=\s*\"([^\"]+)\"")
 DECLARED = re.compile(r"static\s+final\s+String\s+(?:(?:LEGACY_)?TOOL_\w+)\s*=\s*\"([^\"]*)\"")
@@ -66,7 +68,10 @@ def implemented() -> dict[str, list[str]]:
 
 
 def dispatched() -> set[str]:
-    return set(DISPATCHED.findall(DISPATCH.read_text(encoding="utf-8")))
+    found: set[str] = set()
+    for path in DISPATCH_FILES:
+        found |= set(DISPATCHED.findall(path.read_text(encoding="utf-8")))
+    return found
 
 
 def assembler_covered() -> set[str]:
@@ -133,7 +138,7 @@ def main() -> int:
     covered = assembler_covered()
     for name in sorted(dispatch - covered):
         problems.append(
-            f"T4 {name} 在 AgentToolBackends 有 case，但 AgentEngineAssembler.buildTools 未覆盖"
+            f"T4 {name} 在分发 switch 有 case，但 AgentEngineAssembler.buildTools 未覆盖"
             "（运行期会落到 default 被静默丢弃）")
     for duplicate in duplicate_declarations():
         problems.append(f"T5 第二份工具名清单：{duplicate}；改为引用 ToolDefinitions")

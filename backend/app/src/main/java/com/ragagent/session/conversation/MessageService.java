@@ -9,9 +9,6 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.RequestLanguages;
-import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
-import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
-import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.modelruntime.api.ModelRuntime;
@@ -78,9 +75,8 @@ public class MessageService {
     private final SessionRepository sessionRepository;
     private final MessageRepository messageRepository;
     private final MessageSuggestionRepository suggestionRepository;
-    private final KnowledgeDeletePort deletePort;
-    private final KnowledgeBaseReadPort kbRead;
-    private final KnowledgeContentWritePort contentWrite;
+    /** 聊天历史知识面（索引/尽力清理/统计取数），持有 knowledge 三窄端口。 */
+    private final ChatHistoryKnowledgeService chatHistoryKnowledge;
     private final TenantConfigLookup tenantService;
     /** 聊天历史检索子模块（关键词/向量/混合 + RRF + 归属过滤 + 分组）。 */
     private final MessageSearch messageSearch;
@@ -88,18 +84,14 @@ public class MessageService {
     public MessageService(SessionRepository sessionRepository,
                           MessageRepository messageRepository,
                           MessageSuggestionRepository suggestionRepository,
-                          KnowledgeDeletePort deletePort,
-                          KnowledgeBaseReadPort kbRead,
-                          KnowledgeContentWritePort contentWrite,
+                          ChatHistoryKnowledgeService chatHistoryKnowledge,
                           TenantConfigLookup tenantService,
                           HybridSearchPort hybridSearchService,
                           ModelRuntime modelRuntimeAssembler) {
         this.sessionRepository = sessionRepository;
         this.messageRepository = messageRepository;
         this.suggestionRepository = suggestionRepository;
-        this.deletePort = deletePort;
-        this.kbRead = kbRead;
-        this.contentWrite = contentWrite;
+        this.chatHistoryKnowledge = chatHistoryKnowledge;
         this.tenantService = tenantService;
         this.messageSearch = new MessageSearch(messageRepository, tenantService,
                 hybridSearchService, modelRuntimeAssembler);
@@ -243,11 +235,7 @@ public class MessageService {
 
         String knowledgeId = msg.getKnowledgeId();
         if (knowledgeId != null && !knowledgeId.isEmpty()) {
-            try {
-                deletePort.deleteKnowledge(knowledgeId);
-            } catch (RuntimeException e) {
-                log.warn("Failed to delete chat history knowledge {}", knowledgeId, e);
-            }
+            chatHistoryKnowledge.deleteKnowledgeQuietly(knowledgeId);
         }
     }
 
@@ -262,13 +250,7 @@ public class MessageService {
 
         try {
             List<String> knowledgeIds = messageRepository.getKnowledgeIdsBySessionId(sessionId);
-            for (String knowledgeId : knowledgeIds) {
-                try {
-                    deletePort.deleteKnowledge(knowledgeId);
-                } catch (RuntimeException e) {
-                    log.warn("Failed to delete chat history knowledge for session {}", sessionId, e);
-                }
-            }
+            chatHistoryKnowledge.deleteSessionKnowledgeQuietly(sessionId, knowledgeIds);
         } catch (RuntimeException e) {
             log.warn("Failed to get knowledge IDs for session {}", sessionId, e);
         }
@@ -349,7 +331,8 @@ public class MessageService {
      * 未配置/未启用/缺 embedding 模型时
      * 静默跳过——尽力而为，失败只记日志。
      *
-     * <p><b>实现形态</b>：passage 走 {@link KnowledgeContentWritePort#createFromPassageSync}，
+     * <p><b>实现形态</b>：passage 走 {@link ChatHistoryKnowledgeService#indexQaPassage}
+     * （内部 {@code KnowledgeContentWritePort#createFromPassageSync}），
      * 落库与索引语义同步完成，异步性由调用方的后台线程承接——HTTP 响应不受影响。</p>
      */
     public void indexMessageToKb(String userQuery, String assistantAnswer, String messageId,
@@ -374,15 +357,9 @@ public class MessageService {
         log.info("Indexing message to chat history KB {}, message ID: {}, session ID: {}",
                 cfg.getKnowledgeBaseId(), messageId, sessionId);
 
-        // Q&A 合成一条 passage：同段对语义搜索更友好
-        String passage = "[Session: " + sessionId + "]\nQ: " + query + "\nA: " + answer;
-
-        KnowledgeRowView knowledge;
-        try {
-            knowledge = contentWrite.createFromPassageSync(
-                    cfg.getKnowledgeBaseId(), List.of(passage), "");
-        } catch (RuntimeException e) {
-            log.warn("Failed to index message to chat history KB", e);
+        KnowledgeRowView knowledge = chatHistoryKnowledge.indexQaPassage(
+                cfg.getKnowledgeBaseId(), sessionId, query, answer);
+        if (knowledge == null) {
             return;
         }
 
@@ -468,15 +445,12 @@ public class MessageService {
             return stats;
         }
 
-        try {
-            KnowledgeBaseRowView kb =
-                    kbRead.getKnowledgeBase(kbId);
+        KnowledgeBaseRowView kb = chatHistoryKnowledge.getKbForStats(kbId);
+        if (kb != null) {
             stats.setKnowledgeBaseName(kb.getName() == null ? "" : kb.getName());
             long count = kb.getKnowledgeCount();
             stats.setIndexedMessageCount(count);
             stats.setHasIndexedMessages(count > 0);
-        } catch (RuntimeException e) {
-            log.warn("Failed to load chat history KB {}", kbId, e);
         }
         return stats;
     }

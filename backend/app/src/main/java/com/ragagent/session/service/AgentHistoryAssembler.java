@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /**
  * {@code SessionAgentQaService} 的**历史/消息装配簇**：把落库的 {@code Message}
@@ -25,6 +26,7 @@ import java.util.Map;
  * 配置构造三簇无交集；门面 {@code agentQA} 改调本类。共享项：{@code stringListOf} 归门面的
  * 配置簇使用，本簇不引用。</p>
  */
+@Component
 final class AgentHistoryAssembler {
 
     private final MessageService messageService;

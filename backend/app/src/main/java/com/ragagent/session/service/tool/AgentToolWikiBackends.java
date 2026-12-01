@@ -1,4 +1,4 @@
-package com.ragagent.session.service;
+package com.ragagent.session.service.tool;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agenttools.wiki.IndexEntryView;
@@ -17,8 +17,12 @@ import com.ragagent.knowledge.wiki.api.WikiPageIssueView;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
 import com.ragagent.knowledge.wiki.api.WikiPagePort;
 import com.ragagent.knowledge.wiki.api.WikiPageView;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Component;
 
 /**
  * {@code AgentToolBackends} 的**wiki 工具簇**：WikiPages 工具端口的实现与
@@ -29,6 +33,7 @@ import java.util.List;
  * {@code wikiPages()} 薄委托（契约测试直调面）。共享项：{@code wikiPagePort}
  * 门面装配也在用 → 经构造参数传入。</p>
  */
+@Component
 final class AgentToolWikiBackends {
 
     private final WikiPagePort wikiPagePort;
@@ -249,12 +254,12 @@ final class AgentToolWikiBackends {
      * 去掉**（Java 的 ISO_OFFSET_DATE_TIME 会补齐到 3/6/9 位）；零值写
      * {@code 0001-01-01T00:00:00Z}。
      */
-    static String timeText(java.time.OffsetDateTime value) {
+    static String timeText(OffsetDateTime value) {
         if (ZeroTimeSerializer.isZeroValue(value)) {
             return ZeroTimeSerializer.ZERO_TIME_LITERAL;
         }
-        String s = value.atZoneSameInstant(java.time.ZoneOffset.UTC).toOffsetDateTime()
-                .format(java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        String s = value.atZoneSameInstant(ZoneOffset.UTC).toOffsetDateTime()
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
         int dot = s.indexOf('.');
         if (dot < 0) {
             return s;

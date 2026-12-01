@@ -9,6 +9,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.websearch.api.WebSearchProviderPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * WebSearch / WebFetch 的**有效参数解析**：provider 选择、开关、fetch topN 与结果条数上限。
@@ -18,6 +19,7 @@ import org.slf4j.LoggerFactory;
  * 不碰会话/消息/事件——与本域既有的 {@code QaKbScope}/{@code QaModelSelection} 同形
  * （持门面引用，便于取共享依赖）。</p>
  */
+@Component
 final class QaWebSearchParams {
 
     private static final Logger log = LoggerFactory.getLogger(QaWebSearchParams.class);

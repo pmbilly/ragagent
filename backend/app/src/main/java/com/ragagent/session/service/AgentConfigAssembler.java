@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * {@code SessionAgentQaService} 的**配置装配簇**：从请求 + 知识库/文档信息构造
@@ -26,6 +27,7 @@ import org.slf4j.LoggerFactory;
  * {@code stringListOf} 与 {@code YAML_JSON} 虽在文件尾部，调用点全在
  * {@code buildAgentConfig}，故随本簇走。</p>
  */
+@Component
 final class AgentConfigAssembler {
 
     private static final Logger log = LoggerFactory.getLogger(AgentConfigAssembler.class);

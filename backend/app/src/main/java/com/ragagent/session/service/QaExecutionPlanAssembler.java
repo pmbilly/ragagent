@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * KnowledgeQA <b>执行计划装配</b>：KB/模型/租户解析、ChatManage 装配（含 agent 覆盖与
@@ -29,6 +30,7 @@ import org.slf4j.LoggerFactory;
  * 收尾于装配完成）；不拥有请求级上下文（{@code SessionLookupScope} 标记与取消探针
  * ThreadLocal 的属主是门面入口）。装配顺序与外提前逐字一致。</p>
  */
+@Component
 final class QaExecutionPlanAssembler {
 
     private static final Logger log = LoggerFactory.getLogger(QaExecutionPlanAssembler.class);

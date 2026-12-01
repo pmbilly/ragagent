@@ -28,6 +28,7 @@ import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.RetrieveEngineException;
 import com.ragagent.retrieval.api.SearchParams;
+import com.ragagent.session.conversation.ChatHistoryKnowledgeService;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.domain.message.MessageWithSession;
@@ -72,9 +73,9 @@ class MessageServiceVectorSearchTest {
                 mock(SessionRepository.class),
                 messageRepository,
                 mock(MessageSuggestionRepository.class),
-                mock(KnowledgeDeletePort.class),
-                mock(KnowledgeBaseReadPort.class),
-                mock(KnowledgeContentWritePort.class),
+                new ChatHistoryKnowledgeService(mock(KnowledgeDeletePort.class),
+                        mock(KnowledgeBaseReadPort.class),
+                        mock(KnowledgeContentWritePort.class)),
                 tenantService,
                 hybridSearchService,
                 modelRuntimeAssembler);

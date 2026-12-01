@@ -4,29 +4,19 @@ import static com.ragagent.session.service.QaRequestAssembler.TagScope;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.AgentLookup;
-import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.EventBusInterface;
-import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
-import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
-import com.ragagent.modelruntime.api.ModelContextFactory;
-import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.SearchResult;
-import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.conversation.SessionLookupScope;
 import com.ragagent.session.rag.ChatManage;
-import com.ragagent.session.rag.EventManager;
 import com.ragagent.session.rag.PipelineEventType;
-import com.ragagent.websearch.api.WebSearchProviderPort;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -60,30 +50,14 @@ public class SessionKnowledgeQaService {
     /** 无 LLM 搜索流执行。 */
     final QaKnowledgeSearchExecutor searchExecutor;
 
-    /** 模型上下文工厂（组合根 bean；测试可显式 set）。 */
-    private ModelContextFactory modelContextFactory;
-
-    public SessionKnowledgeQaService(EventManager eventManager,
-            ConversationProperties cfg,
-            ModelCatalogReader modelCatalog,
-            KnowledgeEntryReadPort entryRead,
-            KnowledgeBaseReadPort kbRead,
-            ModelFactoryPort pipelineModelService,
-            TenantConfigLookup tenantService,
-            WebSearchProviderPort webSearchProviders,
-            AgentResolver agentResolver) {
-        this.resolution = new SessionQaResolution(modelCatalog, entryRead, kbRead);
-        this.planAssembler = new QaExecutionPlanAssembler(cfg, modelCatalog, agentResolver,
-                resolution, new QaWebSearchParams(tenantService, webSearchProviders), tenantService);
-        this.runner = new QaPipelineRunner(eventManager,
-                new SessionQaFallback(entryRead, pipelineModelService, () -> modelContextFactory));
-        this.searchExecutor = new QaKnowledgeSearchExecutor(cfg, eventManager, modelCatalog,
-                tenantService, resolution);
-    }
-
-    @Autowired(required = false)
-    void setModelContextFactory(ModelContextFactory factory) {
-        this.modelContextFactory = factory;
+    public SessionKnowledgeQaService(SessionQaResolution resolution,
+            QaExecutionPlanAssembler planAssembler,
+            QaPipelineRunner runner,
+            QaKnowledgeSearchExecutor searchExecutor) {
+        this.resolution = resolution;
+        this.planAssembler = planAssembler;
+        this.runner = runner;
+        this.searchExecutor = searchExecutor;
     }
 
     // ── seam 委托:实现随 Resolution 协作者(外部消费面不变) ──

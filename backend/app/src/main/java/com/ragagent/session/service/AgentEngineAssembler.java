@@ -7,7 +7,6 @@ import com.ragagent.agentengine.api.AgentRunSpec;
 import com.ragagent.agentengine.api.AgentTool;
 import com.ragagent.agentengine.api.ImageDescriberFunc;
 import com.ragagent.agentengine.api.KnowledgeBaseInfo;
-import com.ragagent.agentengine.api.RecentDocInfo;
 import com.ragagent.agentengine.api.SelectedDocumentInfo;
 import com.ragagent.agenttools.knowledge.KnowledgeSearchTool;
 import com.ragagent.agenttools.web.WebFetchTool;
@@ -17,55 +16,45 @@ import com.ragagent.agenttools.wiki.WikiScope;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
-import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
-import com.ragagent.knowledge.api.chunk.FaqEntryPageView;
-import com.ragagent.knowledge.api.chunk.FaqEntryView;
-import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
-import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.modelruntime.api.LlmChatClient;
 import com.ragagent.modelruntime.api.Reranker;
 import com.ragagent.modelruntime.api.ToolDefinitions;
+import com.ragagent.session.service.tool.AgentToolBackends;
 import com.ragagent.session.support.SessionOwnerIds;
-import com.ragagent.storage.api.ResourceCatalogPort;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /**
  * {@code SessionAgentQaService} 的**引擎/工具装配簇**（c 刀 3）：创建 agent 引擎（LLM/记忆/审批门/
- * 工件收集器接线），把 MCP 工具、知识库/文档信息、网页文件、内建工具注册进 {@code ToolRegistry}，
- * 以及知识库检索能力的探测与提示词段落拼装。
+ * 工件收集器接线），把 MCP 工具、知识库/文档信息、网页文件、内建工具注册进 {@code ToolRegistry}。
  *
- * <p>边界按调用点定：{@code chatModel}/{@code rerankModel}（{@code agentQA} 解析后作参数传入）与
- * {@code parseHostSkillDirs}（构造器在用）不随本簇走（口径）。</p>
+ * <p>知识元数据（KB 信息/最近文档/提及文档/能力探测）在 {@link AgentPromptKnowledge}，
+ * 网页文件请求级构造在 {@link AgentWebPagesFactory}。边界按调用点定：
+ * {@code chatModel}/{@code rerankModel}（{@code agentQA} 解析后作参数传入）不随本簇走（口径）。</p>
  */
+@Component
 final class AgentEngineAssembler {
 
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(AgentEngineAssembler.class);
 
     private final MemoryAccess memoryService;
-    private final SessionKnowledgeQaService knowledgeQa;
     private final AgentToolBackends toolBackends;
-    private final ArtifactCollectorWiring artifactCollectorWiring;
-    private final KnowledgeEntryReadPort entryRead;
-    private final ChunkFaqReadPort chunkFaqRead;
+    private final AgentPromptKnowledge promptKnowledge;
+    private final AgentWebPagesFactory webPagesFactory;
     private final AgentEngineFactory engineFactory;
-    private final ResourceCatalogPort resourceCatalog;
-    private final javax.sql.DataSource dataSource;
     private final VlmDescriberWiring vlmDescriberWiring;
-    AgentEngineAssembler(MemoryAccess memoryService, SessionKnowledgeQaService knowledgeQa, AgentToolBackends toolBackends, ArtifactCollectorWiring artifactCollectorWiring, KnowledgeEntryReadPort entryRead, ChunkFaqReadPort chunkFaqRead, AgentEngineFactory engineFactory, ResourceCatalogPort resourceCatalog, javax.sql.DataSource dataSource, VlmDescriberWiring vlmDescriberWiring) {
+
+    AgentEngineAssembler(MemoryAccess memoryService, AgentToolBackends toolBackends,
+            AgentPromptKnowledge promptKnowledge, AgentWebPagesFactory webPagesFactory,
+            AgentEngineFactory engineFactory, VlmDescriberWiring vlmDescriberWiring) {
         this.memoryService = memoryService;
-        this.knowledgeQa = knowledgeQa;
         this.toolBackends = toolBackends;
-        this.artifactCollectorWiring = artifactCollectorWiring;
-        this.entryRead = entryRead;
-        this.chunkFaqRead = chunkFaqRead;
+        this.promptKnowledge = promptKnowledge;
+        this.webPagesFactory = webPagesFactory;
         this.engineFactory = engineFactory;
-        this.resourceCatalog = resourceCatalog;
-        this.dataSource = dataSource;
         this.vlmDescriberWiring = vlmDescriberWiring;
     }
 
@@ -92,8 +81,8 @@ final class AgentEngineAssembler {
         wireWebPageFiles(tools, config, sessionId, assistantMessageId);
 
         // 3. Resolve KB / selected doc metadata（resolveKBAndDocInfos；失败回落 IDs-only）
-        List<KnowledgeBaseInfo> kbInfos = getKnowledgeBaseInfos(config);
-        List<SelectedDocumentInfo> selectedDocs = getSelectedDocumentInfos(config);
+        List<KnowledgeBaseInfo> kbInfos = promptKnowledge.getKnowledgeBaseInfos(config);
+        List<SelectedDocumentInfo> selectedDocs = promptKnowledge.getSelectedDocumentInfos(config);
 
         // 4. System prompt template
         String systemPromptTemplate = "";
@@ -124,141 +113,6 @@ final class AgentEngineAssembler {
         return engineFactory.create(request, chatModel, eventBus);
     }
 
-    private record KbScopes(List<String> kbIds, Map<String, Long> kbTenantMap) {
-    }
-    private static KbScopes knowledgeBaseScopesForPrompt(QaAgentConfig config) {
-        Map<String, Long> tenantMap = config.getSearchTargets() == null
-                ? Map.of() : config.getSearchTargets().getKbTenantMap();
-        if (config.getKnowledgeBases() != null && !config.getKnowledgeBases().isEmpty()) {
-            return new KbScopes(config.getKnowledgeBases(), tenantMap);
-        }
-        return new KbScopes(config.getSearchTargets() == null
-                ? List.of() : config.getSearchTargets().getAllKnowledgeBaseIds(), tenantMap);
-    }
-    /**
-     * 真实 KB 元数据（名称/描述/类型/文档数/最近文档/
-     * capabilities）进 system prompt 与 runtime_context。单库失败回落 ID-only 占位；
-     * 临时库（__chat_history__ 等）跳过。
-     */
-    private List<KnowledgeBaseInfo> getKnowledgeBaseInfos(QaAgentConfig config) {
-        KbScopes scopes = knowledgeBaseScopesForPrompt(config);
-        if (scopes.kbIds().isEmpty()) {
-            return new ArrayList<>();
-        }
-        List<KnowledgeBaseInfo> kbInfos = new ArrayList<>();
-        for (String kbId : scopes.kbIds()) {
-            KnowledgeBaseRowView kb;
-            try {
-                kb = knowledgeQa.findKnowledgeBase(kbId);
-            } catch (RuntimeException e) {
-                kb = null;
-            }
-            if (kb == null) {
-                log.warn("Failed to get knowledge base {}, using IDs only for prompt", kbId);
-                kbInfos.add(new KnowledgeBaseInfo(kbId, kbId, "document", "", 0,
-                        List.of(), List.of()));
-                continue;
-            }
-            // 跳过隐藏/系统托管的知识库（__chat_history__ 等）
-            if (kb.isIsTemporary()) {
-                log.debug("Skipping temporary knowledge base {} ({}) from prompt", kb.getId(), kb.getName());
-                continue;
-            }
-            int docCount = 0;
-            List<RecentDocInfo> recentDocs = new ArrayList<>();
-            // FAQ 库：条目列表；否则/失败回落通用 knowledge 列表（completed 过滤，top 10）
-            if ("faq".equals(kb.getType())) {
-                try {
-                    FaqEntryPageView page = chunkFaqRead.listFaqEntries(kbId, 1, 10, null, 0, "", "", "", null);
-                    docCount = page.total() > Integer.MAX_VALUE ? Integer.MAX_VALUE
-                            : (int) page.total();
-                    List<FaqEntryView> entries = page.items();
-                    if (entries != null) {
-                        for (var entry : entries) {
-                            if (recentDocs.size() >= 10) {
-                                break;
-                            }
-                            recentDocs.add(new RecentDocInfo(
-                                    entry.chunkId(), entry.knowledgeBaseId(), entry.knowledgeId(),
-                                    entry.standardQuestion(), "", "", 0, "faq",
-                                    entry.createdAt() == null ? ""
-                                            : entry.createdAt().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE),
-                                    entry.standardQuestion(), entry.similarQuestions(), entry.answers()));
-                        }
-                    }
-                } catch (RuntimeException e) {
-                    log.warn("Failed to list FAQ entries for {}", kbId, e);
-                }
-            }
-            // 非 FAQ 或 FAQ 列表为空/失败 → 回落通用 knowledge 列表
-            if (!"faq".equals(kb.getType()) || recentDocs.isEmpty()) {
-                try {
-                    var page = entryRead.listKnowledge(kbId, 1, 10, null, "completed",
-                            null, null, false);
-                    docCount = (int) Math.max(page.total(), 0);
-                    if (page.items() != null) {
-                        for (KnowledgeRowView k : page.items()) {
-                            if (k == null || recentDocs.size() >= 10) {
-                                break;
-                            }
-                            recentDocs.add(new RecentDocInfo(
-                                    "", kb.getId(), nz(k.getId()), nz(k.getTitle()), nz(k.getDescription()),
-                                    nz(k.getFileName()), k.getFileSize() == null ? 0 : k.getFileSize(),
-                                    nz(k.getFileType()),
-                                    k.getCreatedAt() == null ? ""
-                                            : k.getCreatedAt().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE),
-                                    "", null, null));
-                        }
-                    }
-                } catch (RuntimeException e) {
-                    log.warn("Failed to list knowledge for {}", kbId, e);
-                }
-            }
-            String kbType = kb.getType() == null || kb.getType().isEmpty() ? "document" : kb.getType();
-            kbInfos.add(new KnowledgeBaseInfo(kb.getId(), nz(kb.getName()), kbType,
-                    nz(kb.getDescription()), docCount, kbRetrievalCapabilities(kb), recentDocs));
-        }
-        return kbInfos;
-    }
-    /** wiki / chunks（vector 或 keyword 开启）。 */
-    private static List<String> kbRetrievalCapabilities(KnowledgeBaseRowView kb) {
-        List<String> caps = new ArrayList<>(2);
-        if (kb.getIndexingStrategy() != null) {
-            if (kb.getIndexingStrategy().wikiEnabled()) {
-                caps.add("wiki");
-            }
-            if (kb.getIndexingStrategy().vectorEnabled() || kb.getIndexingStrategy().keywordEnabled()) {
-                caps.add("chunks");
-            }
-        }
-        return caps;
-    }
-    /** @ 提及文档的元数据（缺失逐条跳过）。 */
-    private List<SelectedDocumentInfo> getSelectedDocumentInfos(QaAgentConfig config) {
-        List<String> ids = config.getKnowledgeIds();
-        if (ids == null || ids.isEmpty()) {
-            return new ArrayList<>();
-        }
-        List<SelectedDocumentInfo> selectedDocs = new ArrayList<>();
-        for (String kid : ids) {
-            KnowledgeRowView k;
-            try {
-                k = entryRead.getKnowledgeByIdOnly(kid);
-            } catch (RuntimeException e) {
-                k = null;
-            }
-            if (k == null) {
-                log.debug("Selected knowledge {} not found", kid);
-                continue;
-            }
-            selectedDocs.add(new SelectedDocumentInfo(nz(k.getId()),
-                    nz(k.getKnowledgeBaseId()), nz(k.getTitle()), nz(k.getFileName()), nz(k.getFileType())));
-        }
-        return selectedDocs;
-    }
-    private static String nz(String v) {
-        return v == null ? "" : v;
-    }
     private void wireWebPageFiles(List<AgentTool> tools, QaAgentConfig config,
             String sessionId, String assistantMessageId) {
         if (config == null || !config.isWebSearchEnabled()) {
@@ -288,10 +142,8 @@ final class AgentEngineAssembler {
             return;
         }
         // 生产存储接缝（web 抓取页快照的存取 + 资源目录绑定）
-        AgentWebPages pages = new AgentWebPages(dataSource, resourceCatalog,
-                artifactCollectorWiring.webPageStore(), artifactCollectorWiring.webPageBinding(),
-                tenantId, SessionOwnerIds.currentSessionOwnerId(),
-                sessionId, assistantMessageId);
+        AgentWebPages pages = webPagesFactory.create(tenantId,
+                SessionOwnerIds.currentSessionOwnerId(), sessionId, assistantMessageId);
         fetch.withPageSource(pages);
     }
 
@@ -307,29 +159,10 @@ final class AgentEngineAssembler {
                 : config.getAllowedTools());
 
         // Capability detection from SearchTargets
-        boolean hasVectorKb = false;
-        List<String> detectedWikiKbIds = new ArrayList<>();
-        if (config.getSearchTargets() != null) {
-            for (var target : config.getSearchTargets().list()) {
-                String kbId = target.knowledgeBaseId();
-                if (kbId == null || kbId.isEmpty()) {
-                    continue;
-                }
-                try {
-                    var kb = knowledgeQa.findKnowledgeBase(kbId);
-                    if (kb != null && kb.getIndexingStrategy() != null) {
-                        if (kb.getIndexingStrategy().vectorEnabled() || kb.getIndexingStrategy().keywordEnabled()) {
-                            hasVectorKb = true;
-                        }
-                        if (kb.getIndexingStrategy().wikiEnabled()) {
-                            detectedWikiKbIds.add(kb.getId());
-                        }
-                    }
-                } catch (RuntimeException ignored) {
-                    // 该 KB 不可达时跳过
-                }
-            }
-        }
+        AgentPromptKnowledge.KbCapabilities caps =
+                promptKnowledge.detectCapabilities(config.getSearchTargets());
+        boolean hasVectorKb = caps.hasVectorKb();
+        List<String> detectedWikiKbIds = caps.wikiKbIds();
         // dedup → 由 SearchTargets 解析出带 doc/tag 窄化的 scope → **再用 scope
         // 重建 KB 清单**。hasWikiKb 必须看窄化后的结果：畸形空 target 不会变成整库授权，
         // 因而该 KB 也不该挂 wiki 工具。

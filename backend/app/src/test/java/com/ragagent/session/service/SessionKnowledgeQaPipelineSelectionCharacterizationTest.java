@@ -133,11 +133,10 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         eventManager = new EventManager();
         recorder = new RecorderPlugin();
         eventManager.register(recorder);
-        SessionKnowledgeQaService service = new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, mock(KnowledgeEntryReadPort.class), knowledgeCatalog,
+        return QaServiceFixture.service(eventManager, cfg, modelCatalog,
+                mock(KnowledgeEntryReadPort.class), knowledgeCatalog,
                 mock(ModelFactoryPort.class), tenantService,
                 mock(WebSearchProviderPort.class), agentResolver);
-        service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
-        return service;
     }
 
     private static Session session(long tenantId) {

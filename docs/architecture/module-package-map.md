@@ -13,7 +13,7 @@
 | `:model-runtime` | `modelruntime` | 24 | 239 | 0 |
 | `:retrieval-engine` | `retrieval` | 20 | 148 | 0 |
 | `:agent-engine` | `agentengine` | 13 | 142 | 0 |
-| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 315 | 2220 | 69 |
+| `:app` | `(根包)`、`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`config`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch` | 316 | 2226 | 69 |
 
 ## 18 个业务域（domains）
 
@@ -33,7 +33,7 @@
 | `mcp` | `com.ragagent.mcp` | 182 | 5 |
 | `memory` | `com.ragagent.memory` | 115 | 1 |
 | `model` | `com.ragagent.model` | 60 | 4 |
-| `session` | `com.ragagent.session` | 247 | 8 |
+| `session` | `com.ragagent.session` | 253 | 8 |
 | `storage` | `com.ragagent.storage` | 107 | 3 |
 | `vectorstore` | `com.ragagent.vectorstore` | 30 | 1 |
 | `websearch` | `com.ragagent.websearch` | 77 | 3 |
@@ -62,5 +62,5 @@
 
 ## 相关
 
-- [`packages.md`](packages.md)：395 份 `package-info` 的包级职责索引。
+- [`packages.md`](packages.md)：396 份 `package-info` 的包级职责索引。
 - [`overview.md`](overview.md)：模块依赖图、设计原则、代码在哪。

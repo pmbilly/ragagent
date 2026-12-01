@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * KnowledgeQA <b>Pipeline 事件执行</b>：事件顺序、PluginError 分派、降级、进度窗口与
@@ -26,6 +27,7 @@ import org.slf4j.LoggerFactory;
  * Runner 不新增一份清理逻辑。执行顺序（引用事件先于回答流、SEARCH_NOTHING 提前返回、
  * 取消先于检索无结果判定）与外提前逐字一致。</p>
  */
+@Component
 final class QaPipelineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(QaPipelineRunner.class);

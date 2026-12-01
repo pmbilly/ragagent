@@ -21,6 +21,7 @@ import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.retrieval.api.HybridSearchPort;
+import com.ragagent.session.conversation.ChatHistoryKnowledgeService;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.repository.MessageRepository;
 import com.ragagent.session.repository.MessageSuggestionRepository;
@@ -54,9 +55,8 @@ class MessageServiceChatHistoryIndexTest {
                 mock(SessionRepository.class),
                 messageRepository,
                 mock(MessageSuggestionRepository.class),
-                mock(KnowledgeDeletePort.class),
-                mock(KnowledgeBaseReadPort.class),
-                contentWrite,
+                new ChatHistoryKnowledgeService(mock(KnowledgeDeletePort.class),
+                        mock(KnowledgeBaseReadPort.class), contentWrite),
                 tenantService,
                 mock(HybridSearchPort.class),
                 mock(ModelRuntime.class));

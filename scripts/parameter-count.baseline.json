@@ -255,25 +255,13 @@
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/session/service/AgentEngineAssembler.java#AgentEngineAssembler": {
-      "count": 10,
-      "reason": "K5 窄端口迁移：知识条目读与分块/FAQ 读分别注入（+1），替代复合端口"
-    },
-    "backend/app/src/main/java/com/ragagent/session/service/AgentToolBackends.java#AgentToolBackends": {
-      "count": 13,
-      "reason": "K5 窄端口迁移：知识条目读/分块读/内容写/KB 读分别注入（+3），替代复合端口；K6+ 可再按工具族拆分"
-    },
     "backend/app/src/main/java/com/ragagent/session/service/AgentWebPages.java#AgentWebPages": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java#SessionKnowledgeQaService": {
-      "count": 9,
-      "reason": "K5 窄端口迁移：知识条目读与 KB 读分别注入（+1），替代复合端口"
-    },
-    "backend/app/src/main/java/com/ragagent/session/conversation/MessageService.java#MessageService": {
-      "count": 9,
-      "reason": "K5 窄端口迁移：删除/知识库读/内容写分别注入（+2），替代复合端口"
+    "backend/app/src/main/java/com/ragagent/session/service/SessionAgentQaService.java#SessionAgentQaService": {
+      "count": 8,
+      "reason": "N3-C 后引擎/工具/提示词/网页装配下沉为协作者 bean，门面 16→8 参：模型/记忆/解析/装配簇注入；历史与配置装配簇亦 bean 化"
     },
     "backend/app/src/main/java/com/ragagent/storage/provider/OssFileService.java#OssFileService": {
       "count": 9,

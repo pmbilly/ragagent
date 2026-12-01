@@ -8,20 +8,20 @@
       "reason": "MCP 协议消息族集中；按协议方向/消息族可再分，暂不拆",
       "target": 25
     },
-    "backend/app/src/main/java/com/ragagent/agenttools/wiki": {
-      "files": 31,
-      "reason": "wiki 工具按能力分组；工具类短小、共用视图，暂不拆",
-      "target": 25
+    "backend/app/src/main/java/com/ragagent/session/service": {
+      "files": 33,
+      "reason": "2026-11-29 第二批 QA 拆分：执行计划/装配器/Runner/搜索执行器/共享 helper 五个内聚协作者落包内（门面 680 行收窄为兼容入口）；本批不允许跨包搬迁，后续拆分专项可移 qa/ 子包",
+      "target": 30
     },
     "backend/app/src/main/java/com/ragagent/auth/dto": {
       "files": 32,
       "reason": "租户目录类型化样板新增 TenantListResponse/TenantSearchResponse 两个响应记录（WP3）；",
       "target": 30
     },
-    "backend/app/src/main/java/com/ragagent/session/service": {
-      "files": 34,
-      "reason": "2026-11-29 第二批 QA 拆分：执行计划/装配器/Runner/搜索执行器/共享 helper 五个内聚协作者落包内（门面 680 行收窄为兼容入口）；本批不允许跨包搬迁，后续拆分专项可移 qa/ 子包",
-      "target": 30
+    "backend/app/src/main/java/com/ragagent/agenttools/wiki": {
+      "files": 31,
+      "reason": "wiki 工具按能力分组；工具类短小、共用视图，暂不拆",
+      "target": 25
     }
   }
 }

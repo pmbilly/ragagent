@@ -1,4 +1,4 @@
-package com.ragagent.session.service;
+package com.ragagent.session.service.tool;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,20 +56,21 @@ class AgentToolBackendsKbToolTest {
     void setUp() {
         messageService = mock(MessageService.class);
         memorySearch = mock(MemoryAccess.class);
+        KnowledgeEntryReadPort entryRead = mock(KnowledgeEntryReadPort.class);
+        ChunkFaqReadPort chunkFaqRead = mock(ChunkFaqReadPort.class);
+        AgentToolKbBackends kbBackends = new AgentToolKbBackends(entryRead, chunkFaqRead,
+                mock(KnowledgeBaseReadPort.class), mock(HybridSearchPort.class),
+                mock(ConversationProperties.class), mock(DataSource.class));
+        AgentToolDataBackends dataBackends = new AgentToolDataBackends(entryRead, chunkFaqRead,
+                mock(KnowledgeContentWritePort.class), kbBackends, mock(DataSource.class));
         backends = new AgentToolBackends(
-                mock(KnowledgeEntryReadPort.class),
-                mock(ChunkFaqReadPort.class),
-                mock(KnowledgeContentWritePort.class),
-                mock(KnowledgeBaseReadPort.class),
-                mock(HybridSearchPort.class),
-                mock(ConversationProperties.class),
+                kbBackends,
+                new AgentToolWikiBackends(mock(WikiPagePort.class)),
+                dataBackends,
+                new AgentToolWebBackends(mock(WebSearchExecutor.class),
+                        mock(TenantService.class), STUB_FETCHER),
                 messageService,
-                memorySearch,
-                mock(WikiPagePort.class),
-                mock(WebSearchExecutor.class),
-                mock(TenantService.class),
-                mock(DataSource.class),
-                STUB_FETCHER);
+                memorySearch);
     }
 
     @Test

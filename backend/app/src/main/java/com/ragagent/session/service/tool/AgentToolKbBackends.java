@@ -1,5 +1,6 @@
-package com.ragagent.session.service;
+package com.ragagent.session.service.tool;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agenttools.api.DocChunkAssembler;
 import com.ragagent.agenttools.api.GrepChunkHit;
@@ -26,11 +27,16 @@ import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import com.ragagent.retrieval.api.SearchParams;
 import com.ragagent.session.qa.EffectiveRetrievalConfig;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
 
 /**
  * {@code AgentToolBackends} 的**知识库检索簇**：知识库检索 / chunk 列举 /
@@ -41,6 +47,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * （装配点 {@code createTool} 与契约测试直调面）。共享项按类名引用：
  * {@code AgentToolBackends.readJson}/{@code JSON}（wiki 簇也在用），故门面放宽为包内可见。</p>
  */
+@Component
 final class AgentToolKbBackends {
 
     /** chunk 列举的 text+faq 类型过滤。 */
@@ -52,7 +59,7 @@ final class AgentToolKbBackends {
     private final HybridSearchPort hybridSearchService;
     /** 检索阈值配置（与门面共用同一份租户配置对象）。 */
     private final ConversationProperties conversation;
-    /** 门面的 JdbcTemplate（grep/图谱/回填都走它）。 */
+    /** grep/图谱/回填用的模板（主 DataSource 上自建）；受控 SQL 不走它。 */
     private final JdbcTemplate jdbc;
 
     AgentToolKbBackends(KnowledgeEntryReadPort entryRead,
@@ -60,13 +67,13 @@ final class AgentToolKbBackends {
                         KnowledgeBaseReadPort kbRead,
                         HybridSearchPort hybridSearchService,
                         ConversationProperties conversation,
-                        JdbcTemplate jdbc) {
+                        DataSource dataSource) {
         this.entryRead = entryRead;
         this.chunkFaqRead = chunkFaqRead;
         this.kbRead = kbRead;
         this.hybridSearchService = hybridSearchService;
         this.conversation = conversation;
-        this.jdbc = jdbc;
+        this.jdbc = new JdbcTemplate(dataSource);
     }
 
     /** 旧装配入口的应用级配置；请求级 Agent 链路由有效配置 overload 传入。 */
@@ -343,7 +350,7 @@ final class AgentToolKbBackends {
      * H2（仅测试内存库）用 {@code REGEXP_LIKE(...,'i')} 等价表达大小写不敏感。
      */
     private RegexDialect regexDialect() {
-        try (java.sql.Connection conn = jdbc.getDataSource().getConnection()) {
+        try (Connection conn = jdbc.getDataSource().getConnection()) {
             String name = conn.getMetaData().getDatabaseProductName();
             String lower = name == null ? "" : name.toLowerCase();
             if (lower.contains("postgres")) {
@@ -353,7 +360,7 @@ final class AgentToolKbBackends {
                 return RegexDialect.H2_FUNCTION;
             }
             return RegexDialect.GENERIC_OPERATOR;
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             return RegexDialect.GENERIC_OPERATOR;
         }
     }
@@ -394,7 +401,7 @@ final class AgentToolKbBackends {
         }
         try {
             return AgentToolBackends.JSON.convertValue(node,
-                    new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+                    new TypeReference<Map<String, Object>>() {});
         } catch (RuntimeException e) {
             return null;
         }
@@ -435,7 +442,7 @@ final class AgentToolKbBackends {
         };
     }
     /** 工具侧的 chunkById 回调（域内实体 → L1 载荷）。 */
-    public java.util.function.Function<String, ChunkFacts> chunkById() {
+    public Function<String, ChunkFacts> chunkById() {
         return id -> ChunkProjectionAdapter.factsOf(chunkFaqRead.getChunkByIdOnly(id));
     }
     public DocChunkAssembler.PagedChunks pagedChunks() {
