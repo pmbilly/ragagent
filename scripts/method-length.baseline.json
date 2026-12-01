@@ -287,10 +287,6 @@
       "lines": 118,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportValidator.java#validateReplaceMode": {
-      "lines": 128,
-      "reason": "2026-11-23 阈值 150→80 收紧批收编"
-    },
     "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeFileService.java#updateImageInfo": {
       "lines": 105,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
