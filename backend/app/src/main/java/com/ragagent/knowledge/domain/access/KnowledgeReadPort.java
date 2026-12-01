@@ -8,7 +8,7 @@ import java.util.List;
  * 访问守卫所需的**最小知识读取面**。
  *
  * <p>访问守卫只经本端口读知识（4 个方法，契约形状预算内）；实现方为
- * {@code com.ragagent.knowledge.service.management.KnowledgeService}
+ * {@code com.ragagent.knowledge.service.document.DocumentQueryService}
  * （依赖方向 {@code service → domain.access}，Spring 按类型注入，端口只有这一个实现）。</p>
  */
 public interface KnowledgeReadPort {

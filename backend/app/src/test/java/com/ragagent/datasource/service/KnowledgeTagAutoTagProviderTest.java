@@ -9,7 +9,8 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseWritePort;
 import com.ragagent.knowledge.api.chunk.KnowledgeTagView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,13 +22,15 @@ import org.junit.jupiter.api.Test;
  */
 class KnowledgeTagAutoTagProviderTest {
 
-    private KnowledgeCatalogPort catalog;
+    private KnowledgeBaseReadPort kbRead;
+    private KnowledgeBaseWritePort kbWrite;
     private KnowledgeTagAutoTagProvider provider;
 
     @BeforeEach
     void setUp() {
-        catalog = mock(KnowledgeCatalogPort.class);
-        provider = new KnowledgeTagAutoTagProvider(catalog);
+        kbRead = mock(KnowledgeBaseReadPort.class);
+        kbWrite = mock(KnowledgeBaseWritePort.class);
+        provider = new KnowledgeTagAutoTagProvider(kbRead, kbWrite);
     }
 
     @Test
@@ -42,7 +45,7 @@ class KnowledgeTagAutoTagProviderTest {
 
     @Test
     void missingKbThrowsNotFound() {
-        when(catalog.getAllTenantById("kb-1")).thenReturn(null);
+        when(kbRead.getAllTenantById("kb-1")).thenReturn(null);
         assertThatThrownBy(() -> provider.findOrCreateTagId("kb-1", "tag"))
                 .isInstanceOf(BizException.class)
                 .extracting(e -> ((BizException) e).appError().businessCode())
@@ -54,12 +57,12 @@ class KnowledgeTagAutoTagProviderTest {
         KnowledgeBaseRowView kb = new KnowledgeBaseRowView();
         kb.setId("kb-1");
         kb.setTenantId(10002L);
-        when(catalog.getAllTenantById("kb-1")).thenReturn(kb);
+        when(kbRead.getAllTenantById("kb-1")).thenReturn(kb);
         KnowledgeTagView existing = new KnowledgeTagView("tag-1", "kb-1", 10002L, "tag", null, 0);
-        when(catalog.findKnowledgeTagByName(10002L, "kb-1", "tag")).thenReturn(existing);
+        when(kbWrite.findKnowledgeTagByName(10002L, "kb-1", "tag")).thenReturn(existing);
 
         assertThat(provider.findOrCreateTagId("kb-1", " tag ")).isEqualTo("tag-1");
-        verify(catalog, never()).createKnowledgeTag(org.mockito.ArgumentMatchers.anyString(),
+        verify(kbWrite, never()).createKnowledgeTag(org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt());
     }
@@ -69,10 +72,10 @@ class KnowledgeTagAutoTagProviderTest {
         KnowledgeBaseRowView kb = new KnowledgeBaseRowView();
         kb.setId("kb-1");
         kb.setTenantId(10002L);
-        when(catalog.getAllTenantById("kb-1")).thenReturn(kb);
-        when(catalog.findKnowledgeTagByName(10002L, "kb-1", "tag")).thenReturn(null);
+        when(kbRead.getAllTenantById("kb-1")).thenReturn(kb);
+        when(kbWrite.findKnowledgeTagByName(10002L, "kb-1", "tag")).thenReturn(null);
         KnowledgeTagView created = new KnowledgeTagView("tag-new", "kb-1", 10002L, "tag", null, 0);
-        when(catalog.createKnowledgeTag("kb-1", "tag", null, 0)).thenReturn(created);
+        when(kbWrite.createKnowledgeTag("kb-1", "tag", null, 0)).thenReturn(created);
 
         assertThat(provider.findOrCreateTagId("kb-1", "tag")).isEqualTo("tag-new");
     }

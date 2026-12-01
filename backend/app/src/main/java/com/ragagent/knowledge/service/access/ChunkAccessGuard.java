@@ -88,7 +88,7 @@ public class ChunkAccessGuard {
 
     /**
      * <ol>
-     *   <li>API-Key KB 白名单（数据面收口点，与 KnowledgeService.requireKb 同源）；</li>
+     *   <li>API-Key KB 白名单（数据面收口点，与 KnowledgeAccessService.requireKb 同源）；</li>
      *   <li>跨租户 → 403 信封 {@code "Permission denied to access this knowledge base"}。</li>
      * </ol>
      * 成功返回 KB 行（handler/后续守卫复用，免二次查询）。

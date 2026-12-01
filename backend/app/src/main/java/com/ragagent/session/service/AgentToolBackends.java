@@ -37,7 +37,10 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkPageView;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
@@ -84,7 +87,10 @@ public class AgentToolBackends {
 
     private final ToolPageFetcher toolPageFetcher;
 
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final KnowledgeEntryReadPort entryRead;
+    private final ChunkFaqReadPort chunkFaqRead;
+    private final KnowledgeContentWritePort contentWrite;
+    private final KnowledgeBaseReadPort kbRead;
 
     /** 知识库检索簇：KB 检索/grep/图谱/chunk 列举等工具后端。 */
     private final AgentToolKbBackends kbBackends;
@@ -102,24 +108,24 @@ public class AgentToolBackends {
     @Qualifier("ragagentToolJdbc")
     private JdbcTemplate toolJdbc;
 
-    public AgentToolBackends(KnowledgeCatalogPort knowledgeCatalog,
-                             HybridSearchPort hybridSearchService,
-                             ConversationProperties conversation,
-                             MessageService messageService,
-                             MemoryAccess memorySearch,
-                             WikiPagePort wikiPagePort,
-                             WebSearchExecutor webSearchExecutor,
-                             TenantConfigLookup tenantService,
-                             DataSource dataSource,
+    public AgentToolBackends(KnowledgeEntryReadPort entryRead, ChunkFaqReadPort chunkFaqRead,
+                             KnowledgeContentWritePort contentWrite, KnowledgeBaseReadPort kbRead,
+                             HybridSearchPort hybridSearchService, ConversationProperties conversation,
+                             MessageService messageService, MemoryAccess memorySearch,
+                             WikiPagePort wikiPagePort, WebSearchExecutor webSearchExecutor,
+                             TenantConfigLookup tenantService, DataSource dataSource,
                              ToolPageFetcher toolPageFetcher) {
-        this.knowledgeCatalog = knowledgeCatalog;
+        this.entryRead = entryRead;
+        this.chunkFaqRead = chunkFaqRead;
+        this.contentWrite = contentWrite;
+        this.kbRead = kbRead;
         this.messageService = messageService;
         this.memorySearch = memorySearch;
         this.webSearchExecutor = webSearchExecutor;
         this.toolPageFetcher = toolPageFetcher;
         this.tenantService = tenantService;
         this.jdbc = new JdbcTemplate(dataSource);
-        this.kbBackends = new AgentToolKbBackends(knowledgeCatalog,
+        this.kbBackends = new AgentToolKbBackends(entryRead, chunkFaqRead, kbRead,
                 hybridSearchService, conversation, jdbc);
         this.wikiBackends = new AgentToolWikiBackends(wikiPagePort);
     }
@@ -192,7 +198,7 @@ public class AgentToolBackends {
         DataAnalysisTool tool =
                 new DataAnalysisTool(
                         knowledgeId -> {
-                            KnowledgeRowView k = knowledgeCatalog.getKnowledgeByIdOnly(knowledgeId);
+                            KnowledgeRowView k = entryRead.getKnowledgeByIdOnly(knowledgeId);
                             if (k == null) {
                                 return null;
                             }
@@ -216,7 +222,7 @@ public class AgentToolBackends {
         if (knowledge == null || knowledge.filePath() == null || knowledge.filePath().isEmpty()) {
             throw new IllegalArgumentException("knowledge file path is empty");
         }
-        byte[] content = knowledgeCatalog.readKnowledgeFile(knowledge.tenantId(), knowledge.filePath());
+        byte[] content = contentWrite.readKnowledgeFile(knowledge.tenantId(), knowledge.filePath());
         String path = knowledge.filePath();
         int dot = path.lastIndexOf('.');
         String ext = dot >= 0 ? path.substring(dot) : "";
@@ -444,7 +450,7 @@ public class AgentToolBackends {
     /** data_schema 按 id 取 knowledge（拿 tenant 用）。 */
     public DataSchemaTool.KnowledgeLookup dataSchemaKnowledgeLookup() {
         return knowledgeId -> {
-            KnowledgeRowView k = knowledgeCatalog.getKnowledgeByIdOnly(knowledgeId);
+            KnowledgeRowView k = entryRead.getKnowledgeByIdOnly(knowledgeId);
             if (k == null) {
                 return null;
             }
@@ -456,10 +462,10 @@ public class AgentToolBackends {
     /** 分页取 chunk（先按租户取 knowledge 行）。 */
     public DataSchemaTool.ChunkLister dataSchemaChunkLister() {
         return (knowledgeId, page, pageSize, chunkTypes, enabled) -> {
-            KnowledgeRowView k = knowledgeCatalog.getKnowledgeByIdOnly(knowledgeId);
+            KnowledgeRowView k = entryRead.getKnowledgeByIdOnly(knowledgeId);
             long tenant = k == null || k.getTenantId() == null ? 0L : k.getTenantId();
             int offset = Math.max(page - 1, 0) * Math.max(pageSize, 0);
-            ChunkPageView p = knowledgeCatalog.listPagedChunksByKnowledgeId(
+            ChunkPageView p = chunkFaqRead.listPagedChunksByKnowledgeId(
                     tenant, knowledgeId, offset, pageSize, chunkTypes, null,
                     "", "", "", "", enabled);
             List<DataSchemaTool.ChunkView> out = new ArrayList<>();
@@ -476,7 +482,7 @@ public class AgentToolBackends {
         return knowledgeId -> {
             SearchAuth.KnowledgeView scoped = SearchAuth.authorizeKnowledgeInSearchTargets(
                     targets, knowledgeId, DocChunkAssembler.asScopeReader(knowledgeInfoReader()));
-            KnowledgeRowView k = knowledgeCatalog.getKnowledgeByIdOnly(scoped.id());
+            KnowledgeRowView k = entryRead.getKnowledgeByIdOnly(scoped.id());
             return new DataSchemaTool.KnowledgeView(scoped.id(),
                     k == null || k.getTenantId() == null ? 0L : k.getTenantId());
         };

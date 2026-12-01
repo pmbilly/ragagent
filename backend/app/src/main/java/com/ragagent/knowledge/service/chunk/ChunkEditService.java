@@ -10,7 +10,7 @@ import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.access.ChunkAccessGuard;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.enrichment.KnowledgeSummaryService;
 import com.ragagent.knowledge.support.ChunkRevisionConflictException;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
 import java.nio.charset.StandardCharsets;
@@ -42,18 +42,18 @@ public class ChunkEditService {
     private final ChunkRepository chunkRepository;
     private final KnowledgeRepository knowledgeRepository;
     private final ChunkVectorIndexer chunkVectorIndexer;
-    private final KnowledgeService knowledgeService;
+    private final KnowledgeSummaryService summaryService;
     private final ChunkAccessGuard guard;
 
     public ChunkEditService(ChunkRepository chunkRepository,
                             KnowledgeRepository knowledgeRepository,
                             ChunkVectorIndexer chunkVectorIndexer,
-                            KnowledgeService knowledgeService,
+                            KnowledgeSummaryService summaryService,
                             ChunkAccessGuard guard) {
         this.chunkRepository = chunkRepository;
         this.knowledgeRepository = knowledgeRepository;
         this.chunkVectorIndexer = chunkVectorIndexer;
-        this.knowledgeService = knowledgeService;
+        this.summaryService = summaryService;
         this.guard = guard;
     }
 
@@ -433,6 +433,6 @@ public class ChunkEditService {
         if (status == null || status.isEmpty() || SUMMARY_STATUS_NONE.equals(status)) {
             return;
         }
-        knowledgeService.requestKnowledgeSummaryRefresh(knowledge.getId());
+        summaryService.requestKnowledgeSummaryRefresh(knowledge.getId());
     }
 }

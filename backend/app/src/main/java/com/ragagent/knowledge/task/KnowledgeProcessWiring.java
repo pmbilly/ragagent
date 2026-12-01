@@ -4,11 +4,10 @@ import com.ragagent.knowledge.api.WikiIngestPort;
 import com.ragagent.knowledge.api.WikiKnowledgeFinalizer;
 import com.ragagent.knowledge.client.DocReaderClient;
 import com.ragagent.knowledge.config.KnowledgeOcrProperties;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
-import com.ragagent.knowledge.repository.IngestStateRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
@@ -35,7 +34,7 @@ public class KnowledgeProcessWiring {
     @Bean
     public KnowledgeIngestPipeline knowledgeIngestPipeline(
             KnowledgeRepository knowledgeRepository,
-            IngestStateRepository ingestStateRepository,
+            IngestStateMachine stateMachine,
             KnowledgeBaseRepository kbRepository,
             ChunkRepository chunkRepository,
             TenantFileStorage fileStorage,
@@ -48,7 +47,7 @@ public class KnowledgeProcessWiring {
             ChunkVectorIndexer chunkVectorIndexer,
             ModelRuntime modelRuntimeAssembler,
             ApplicationEventPublisher eventPublisher,
-            SpanTracker spanTracker,
+            SpanRecorder spanTracker,
             RetrieveGraphRepository graphRepository,
             ObjectProvider<WikiIngestPort> wikiIngestService,
             ObjectProvider<WikiKnowledgeFinalizer> wikiKnowledgeFinalizer,
@@ -71,7 +70,7 @@ public class KnowledgeProcessWiring {
                 chunkRepository, extractedImageStore, vectorStore, modelCatalog, vectorWrites,
                 chunkVectorIndexer, modelRuntimeAssembler, graphRepository, spanTracker);
         KnowledgeFinalizingStage finalizingStage = new KnowledgeFinalizingStage(
-                knowledgeRepository, ingestStateRepository, kbRepository, chunkRepository,
+                knowledgeRepository, stateMachine, kbRepository, chunkRepository,
                 eventPublisher, spanTracker,
                 wikiIngestService, wikiKnowledgeFinalizer, chunkExtractQueue, questionGenerationQueue);
         return new KnowledgeIngestPipeline(textExtractor, chunkWriter, indexStage, finalizingStage);

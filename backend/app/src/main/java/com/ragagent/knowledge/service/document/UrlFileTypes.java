@@ -1,4 +1,4 @@
-package com.ragagent.knowledge.service.management;
+package com.ragagent.knowledge.service.document;
 
 import java.util.Locale;
 

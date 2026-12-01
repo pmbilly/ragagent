@@ -7,7 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import com.ragagent.knowledge.recovery.KnowledgeStartupRecovery;
-import com.ragagent.knowledge.service.management.KnowledgeRecycleService;
+import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

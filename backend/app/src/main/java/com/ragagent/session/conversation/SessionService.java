@@ -13,7 +13,7 @@ import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.text.RequestLanguages;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatResponse;
@@ -63,7 +63,7 @@ public class SessionService {
     private final SessionRepository sessionRepository;
     private final MessageRepository messageRepository;
     private final MessageSuggestionRepository suggestionRepository;
-    private final KnowledgeCatalogPort knowledgeService;
+    private final KnowledgeDeletePort deletePort;
     private final ModelCatalogReader modelCatalog;
     private final ModelRuntime modelRuntimeAssembler;
     private final ConversationProperties conversationProps;
@@ -72,7 +72,7 @@ public class SessionService {
     public SessionService(SessionRepository sessionRepository,
                           MessageRepository messageRepository,
                           MessageSuggestionRepository suggestionRepository,
-                          KnowledgeCatalogPort knowledgeService,
+                          KnowledgeDeletePort deletePort,
                           ModelCatalogReader modelCatalog,
                           ModelRuntime modelRuntimeAssembler,
                           ConversationProperties conversationProps,
@@ -80,7 +80,7 @@ public class SessionService {
         this.sessionRepository = sessionRepository;
         this.messageRepository = messageRepository;
         this.suggestionRepository = suggestionRepository;
-        this.knowledgeService = knowledgeService;
+        this.deletePort = deletePort;
         this.modelCatalog = modelCatalog;
         this.modelRuntimeAssembler = modelRuntimeAssembler;
         this.conversationProps = conversationProps;
@@ -450,7 +450,7 @@ public class SessionService {
             List<String> knowledgeIds = messageRepository.getKnowledgeIdsBySessionId(sessionId);
             for (String knowledgeId : knowledgeIds) {
                 try {
-                    knowledgeService.deleteKnowledge(knowledgeId);
+                    deletePort.deleteKnowledge(knowledgeId);
                 } catch (RuntimeException e) {
                     log.warn("Failed to delete chat history knowledge for session {}", sessionId, e);
                 }

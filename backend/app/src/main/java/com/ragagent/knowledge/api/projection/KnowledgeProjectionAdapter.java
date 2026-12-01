@@ -9,9 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * knowledge 实体 → L1/线格式载荷的**域内公用投影**（由 {@code service.KnowledgeService}
- * 的静态助手抽出；与 的 {@link ChunkProjectionAdapter} 同一条思路——"实体 → 载荷"的
- * 映射只留一份，跨面复用不漂移）。
+ * knowledge 实体 → L1/线格式载荷的**域内公用投影**。与 {@link ChunkProjectionAdapter}
+ * 同一条思路——"实体 → 载荷"的映射只留一份，跨面复用不漂移。
  *
  * <p>含：{@code factsOf(List<KnowledgeRowView>)} / {@code factsOf(KnowledgeRowView)}（→ {@link KnowledgeDocumentFacts}）、
  * {@code timeString(OffsetDateTime)}（线格式时间）。

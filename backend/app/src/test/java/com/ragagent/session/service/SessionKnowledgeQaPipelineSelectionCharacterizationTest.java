@@ -15,7 +15,8 @@ import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventHandler;
 import com.ragagent.framework.tenant.TenantConfigLookup;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.ModelParameters;
@@ -54,7 +55,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
 
     private ConversationProperties cfg;
     private ModelCatalogReader modelCatalog;
-    private KnowledgeCatalogPort knowledgeCatalog;
+    private KnowledgeBaseReadPort knowledgeCatalog;
     private AgentResolver agentResolver;
     private TenantConfigLookup tenantService;
     private EventManager eventManager;
@@ -113,7 +114,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
     private SessionKnowledgeQaService newService() {
         cfg = new ConversationProperties();
         modelCatalog = mock(ModelCatalogReader.class);
-        knowledgeCatalog = mock(KnowledgeCatalogPort.class);
+        knowledgeCatalog = mock(KnowledgeBaseReadPort.class);
         agentResolver = mock(AgentResolver.class);
         tenantService = mock(TenantConfigLookup.class);
         ModelParameters params = new ModelParameters();
@@ -132,7 +133,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
         eventManager = new EventManager();
         recorder = new RecorderPlugin();
         eventManager.register(recorder);
-        SessionKnowledgeQaService service = new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, knowledgeCatalog,
+        SessionKnowledgeQaService service = new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, mock(KnowledgeEntryReadPort.class), knowledgeCatalog,
                 mock(ModelFactoryPort.class), tenantService,
                 mock(WebSearchProviderPort.class), agentResolver);
         service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());

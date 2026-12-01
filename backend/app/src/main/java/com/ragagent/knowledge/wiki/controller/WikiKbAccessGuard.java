@@ -51,7 +51,7 @@ final class WikiKbAccessGuard {
         }
 
         // API-Key 数据面 KB 白名单（在 KB 查找之前）：
-        // KB 受限 Key 指向白名单外 → 403；其余主体恒放行（与 KnowledgeService.requireKb 同源收口）。
+        // KB 受限 Key 指向白名单外 → 403；其余主体恒放行（与 KnowledgeAccessService.requireKb 同源收口）。
         TenantAPIKeyScope.authorizeKnowledgeBases(List.of(kbId));
 
         Long tenantId = TenantContext.currentTenantId();

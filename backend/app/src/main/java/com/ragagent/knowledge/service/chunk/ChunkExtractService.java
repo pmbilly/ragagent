@@ -12,7 +12,8 @@ import com.ragagent.knowledge.domain.ExtractChunkPayload;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
@@ -72,7 +73,7 @@ public class ChunkExtractService implements ChunkExtractConsumer {
     private final ChunkRepository chunkRepository;
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeBaseRepository kbRepository;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
     private final RetrieveGraphRepository graphRepository;
     private final WikiKnowledgeFinalizer finalizer;
     private final ExtractPrompts extractPrompts;
@@ -84,7 +85,7 @@ public class ChunkExtractService implements ChunkExtractConsumer {
                                ChunkRepository chunkRepository,
                                KnowledgeRepository knowledgeRepository,
                                KnowledgeBaseRepository kbRepository,
-                               SpanTracker spanTracker,
+                               SpanRecorder spanTracker,
                                RetrieveGraphRepository graphRepository,
                                WikiKnowledgeFinalizer finalizer,
             EntityExtractionPort entityExtraction) {
@@ -97,7 +98,7 @@ public class ChunkExtractService implements ChunkExtractConsumer {
                         ChunkRepository chunkRepository,
                         KnowledgeRepository knowledgeRepository,
                         KnowledgeBaseRepository kbRepository,
-                        SpanTracker spanTracker,
+                        SpanRecorder spanTracker,
                         RetrieveGraphRepository graphRepository,
                         WikiKnowledgeFinalizer finalizer,
                         ExtractPrompts extractPrompts,
@@ -149,9 +150,9 @@ public class ChunkExtractService implements ChunkExtractConsumer {
         }
 
         // 2) postprocess.graph.chunk[i] 子 span
-        SpanTracker.SpanHandle gSpan = null;
+        SpanRef gSpan = null;
         if (!p.knowledgeId().isEmpty() && p.attempt() > 0) {
-            SpanTracker.SpanHandle parent = spanTracker.lookupStage(p.knowledgeId(), p.attempt(),
+            SpanRef parent = spanTracker.lookupStage(p.knowledgeId(), p.attempt(),
                     KnowledgeProcessingSpan.STAGE_POST_PROCESS);
             if (parent != null) {
                 Map<String, Object> input = new LinkedHashMap<>();

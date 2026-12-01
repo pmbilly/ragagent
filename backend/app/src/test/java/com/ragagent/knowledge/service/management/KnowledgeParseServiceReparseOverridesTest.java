@@ -13,7 +13,7 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.repository.DocumentParser;
 import com.ragagent.knowledge.service.KnowledgeAccessService;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ class KnowledgeParseServiceReparseOverridesTest {
     private final KnowledgeFolderService folderService = mock(KnowledgeFolderService.class);
     private final KnowledgeFileService fileService = mock(KnowledgeFileService.class);
     private final DocumentParser documentParser = mock(DocumentParser.class);
-    private final SpanTracker spanTracker = mock(SpanTracker.class);
+    private final SpanRecorder spanTracker = mock(SpanRecorder.class);
     private final KnowledgeIngest knowledgeIngest = mock(KnowledgeIngest.class);
 
     private final KnowledgeParseService service = new KnowledgeParseService(

@@ -19,8 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 知识库标签批量更新：一次授权范围校验、一次标签读取、逐条删旧插新。
  *
- * <p>从 {@link KnowledgeService} 抽出；事务边界留在本方法（门面委托不再叠一层）。
- * {@code authorizedKBID} 为空表示未显式给 kb_id，由首条 knowledge 推导授权范围。</p>
+ * <p>事务边界在本方法；{@code authorizedKBID} 为空表示未显式给 kb_id，由首条 knowledge
+ * 推导授权范围。</p>
  */
 @Service
 public class KnowledgeTagBatchService {

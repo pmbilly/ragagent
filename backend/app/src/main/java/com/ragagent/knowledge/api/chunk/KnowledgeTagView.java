@@ -2,7 +2,7 @@ package com.ragagent.knowledge.api.chunk;
 
 /**
  * 知识标签**不可变视图**（契约面载荷）：跨域消费者与
- * {@code KnowledgeCatalogPort} 的标签面读写都以此为口径。
+ * {@code KnowledgeBaseWritePort} 的标签面读写都以此为口径。
  *
  * <p>落点在 `:contract`（与 {@code ChunkView}/{@code KnowledgeView} 同处）——**视图/事实/端口接口属契约面**；
  * 持久化实体回各域（HANDOFF 判据 1）。</p>

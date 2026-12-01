@@ -17,7 +17,8 @@ import com.ragagent.agenttools.wiki.WikiScope;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.chunk.FaqEntryPageView;
 import com.ragagent.knowledge.api.chunk.FaqEntryView;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
@@ -49,17 +50,19 @@ final class AgentEngineAssembler {
     private final SessionKnowledgeQaService knowledgeQa;
     private final AgentToolBackends toolBackends;
     private final ArtifactCollectorWiring artifactCollectorWiring;
-    private final KnowledgeCatalogPort knowledgeService;
+    private final KnowledgeEntryReadPort entryRead;
+    private final ChunkFaqReadPort chunkFaqRead;
     private final AgentEngineFactory engineFactory;
     private final ResourceCatalogPort resourceCatalog;
     private final javax.sql.DataSource dataSource;
     private final VlmDescriberWiring vlmDescriberWiring;
-    AgentEngineAssembler(MemoryAccess memoryService, SessionKnowledgeQaService knowledgeQa, AgentToolBackends toolBackends, ArtifactCollectorWiring artifactCollectorWiring, KnowledgeCatalogPort knowledgeService, AgentEngineFactory engineFactory, ResourceCatalogPort resourceCatalog, javax.sql.DataSource dataSource, VlmDescriberWiring vlmDescriberWiring) {
+    AgentEngineAssembler(MemoryAccess memoryService, SessionKnowledgeQaService knowledgeQa, AgentToolBackends toolBackends, ArtifactCollectorWiring artifactCollectorWiring, KnowledgeEntryReadPort entryRead, ChunkFaqReadPort chunkFaqRead, AgentEngineFactory engineFactory, ResourceCatalogPort resourceCatalog, javax.sql.DataSource dataSource, VlmDescriberWiring vlmDescriberWiring) {
         this.memoryService = memoryService;
         this.knowledgeQa = knowledgeQa;
         this.toolBackends = toolBackends;
         this.artifactCollectorWiring = artifactCollectorWiring;
-        this.knowledgeService = knowledgeService;
+        this.entryRead = entryRead;
+        this.chunkFaqRead = chunkFaqRead;
         this.engineFactory = engineFactory;
         this.resourceCatalog = resourceCatalog;
         this.dataSource = dataSource;
@@ -166,7 +169,7 @@ final class AgentEngineAssembler {
             // FAQ 库：条目列表；否则/失败回落通用 knowledge 列表（completed 过滤，top 10）
             if ("faq".equals(kb.getType())) {
                 try {
-                    FaqEntryPageView page = knowledgeService.listFaqEntries(kbId, 1, 10, null, 0, "", "", "", null);
+                    FaqEntryPageView page = chunkFaqRead.listFaqEntries(kbId, 1, 10, null, 0, "", "", "", null);
                     docCount = page.total() > Integer.MAX_VALUE ? Integer.MAX_VALUE
                             : (int) page.total();
                     List<FaqEntryView> entries = page.items();
@@ -190,7 +193,7 @@ final class AgentEngineAssembler {
             // 非 FAQ 或 FAQ 列表为空/失败 → 回落通用 knowledge 列表
             if (!"faq".equals(kb.getType()) || recentDocs.isEmpty()) {
                 try {
-                    var page = knowledgeService.listKnowledge(kbId, 1, 10, null, "completed",
+                    var page = entryRead.listKnowledge(kbId, 1, 10, null, "completed",
                             null, null, false);
                     docCount = (int) Math.max(page.total(), 0);
                     if (page.items() != null) {
@@ -240,7 +243,7 @@ final class AgentEngineAssembler {
         for (String kid : ids) {
             KnowledgeRowView k;
             try {
-                k = knowledgeService.getKnowledgeByIdOnly(kid);
+                k = entryRead.getKnowledgeByIdOnly(kid);
             } catch (RuntimeException e) {
                 k = null;
             }

@@ -152,7 +152,7 @@ class AgentEngineBoundaryTest {
     @Test
     @DisplayName("B3（红态探针）：判定函数对业务域必红、对底座不误报")
     void predicateTurnsRedOnDomainImports() {
-        assertThat(isDomainImport("import com.ragagent.knowledge.service.management.KnowledgeService;")).isTrue();
+        assertThat(isDomainImport("import com.ragagent.knowledge.service.document.DocumentImportService;")).isTrue();
         // C 批起：持久化实体已**回归各域**（`knowledge.domain.Chunk` 属业务域 ⇒ 必红）；
         // 底座对应面改由 L1 视图承接（`common.knowledge.ChunkRowView` ⇒ 不误报）
         assertThat(isDomainImport("import com.ragagent.knowledge.domain.Chunk;")).isTrue();

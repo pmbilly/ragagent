@@ -4,9 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.TestSchema;
 import com.ragagent.knowledge.domain.Knowledge;
-import com.ragagent.knowledge.repository.IngestStateRepository;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import com.ragagent.knowledge.task.IngestStateMachine;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,9 +23,8 @@ class IngestStateGenerationTest {
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
-    private IngestStateRepository states;
+    private IngestStateMachine states;
 
-    private final OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
 
     @BeforeEach
     void seed() {
@@ -58,10 +55,10 @@ class IngestStateGenerationTest {
     void staleAttemptCannotClaimPending() {
         String id = knowledge(Knowledge.PARSE_PENDING, 2L);
 
-        assertThat(states.casPendingToProcessing(id, 1L, now)).isZero();
+        assertThat(states.claimPending(id, 1L)).isFalse();
         assertThat(status(id)).isEqualTo(Knowledge.PARSE_PENDING);
 
-        assertThat(states.casPendingToProcessing(id, 2L, now)).isOne();
+        assertThat(states.claimPending(id, 2L)).isTrue();
         assertThat(status(id)).isEqualTo(Knowledge.PARSE_PROCESSING);
     }
 
@@ -70,11 +67,11 @@ class IngestStateGenerationTest {
     void staleAttemptCannotWriteTerminalState() {
         String id = knowledge(Knowledge.PARSE_PROCESSING, 2L);
 
-        assertThat(states.completeIfOwned(id, 1L, false, now)).isZero();
-        assertThat(states.failIfProcessing(id, 1L, "stale", now)).isZero();
+        assertThat(states.completeIfOwned(id, 1L, false)).isFalse();
+        assertThat(states.failIfProcessing(id, 1L, "stale")).isFalse();
         assertThat(status(id)).isEqualTo(Knowledge.PARSE_PROCESSING);
 
-        assertThat(states.failIfProcessing(id, 2L, "boom", now)).isOne();
+        assertThat(states.failIfProcessing(id, 2L, "boom")).isTrue();
         assertThat(status(id)).isEqualTo(Knowledge.PARSE_FAILED);
     }
 
@@ -83,7 +80,7 @@ class IngestStateGenerationTest {
     void cancelledRowIsNotMarkedEnabled() {
         String id = knowledge(Knowledge.PARSE_CANCELLED, 2L);
 
-        assertThat(states.markIndexedEnabledIfOwned(id, 2L, now)).isZero();
+        assertThat(states.markIndexedIfOwned(id, 2L)).isFalse();
         assertThat(enableStatus(id)).isNotEqualTo("enabled");
     }
 
@@ -92,8 +89,8 @@ class IngestStateGenerationTest {
     void finalizingOwnedRowCanBeMarkedEnabled() {
         String id = knowledge(Knowledge.PARSE_FINALIZING, 2L);
 
-        assertThat(states.markIndexedEnabledIfOwned(id, 1L, now)).isZero();
-        assertThat(states.markIndexedEnabledIfOwned(id, 2L, now)).isOne();
+        assertThat(states.markIndexedIfOwned(id, 1L)).isFalse();
+        assertThat(states.markIndexedIfOwned(id, 2L)).isTrue();
         assertThat(enableStatus(id)).isEqualTo("enabled");
     }
 }

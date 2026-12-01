@@ -38,7 +38,7 @@ public class DocIngestResult {
 
     /**
      * {@code mapOneDocument} 开头打开的 postprocess.wiki
-     * 子 span（已接 {@link com.ragagent.knowledge.service.SpanTracker}）。
+     * 子 span（已接 {@link com.ragagent.knowledge.task.span.IngestSpanRecorder}）。
      * 可能为 null（没找到父 attempt）——为 null 时所有 tracker 辅助方法均为 no-op。
      */
     private KnowledgeSpanPort.SpanHandle wikiSpan;

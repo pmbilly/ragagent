@@ -2,8 +2,7 @@ package com.ragagent.knowledge.adapter;
 
 import com.ragagent.knowledge.api.FinalizeResult;
 import com.ragagent.knowledge.api.KnowledgeFinalizePort;
-import com.ragagent.knowledge.repository.IngestStateRepository;
-import com.ragagent.knowledge.repository.KnowledgeRepository;
+import com.ragagent.knowledge.task.IngestStateMachine;
 import java.time.OffsetDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,13 +19,10 @@ public class KnowledgeFinalizeAdapter implements KnowledgeFinalizePort {
 
     private static final Logger log = LoggerFactory.getLogger(KnowledgeFinalizeAdapter.class);
 
-    private final KnowledgeRepository knowledgeRepository;
-    private final IngestStateRepository ingestStateRepository;
+    private final IngestStateMachine stateMachine;
 
-    public KnowledgeFinalizeAdapter(KnowledgeRepository knowledgeRepository,
-                                    IngestStateRepository ingestStateRepository) {
-        this.knowledgeRepository = knowledgeRepository;
-        this.ingestStateRepository = ingestStateRepository;
+    public KnowledgeFinalizeAdapter(IngestStateMachine stateMachine) {
+        this.stateMachine = stateMachine;
     }
 
     public FinalizeResult finalizeSubtask(String knowledgeId, OffsetDateTime now) {
@@ -37,8 +33,7 @@ public class KnowledgeFinalizeAdapter implements KnowledgeFinalizePort {
         // 1) 原子递减、钳在零
         boolean decremented;
         try {
-            int rows = knowledgeRepository.decrementPendingSubtasks(knowledgeId, now);
-            decremented = rows > 0;
+            decremented = stateMachine.decrementPendingSubtasks(knowledgeId, now);
         } catch (RuntimeException e) {
             log.warn("finalize subtask decrement failed source=wiki knowledge={}", knowledgeId, e);
             return new FinalizeResult(false, false);
@@ -47,8 +42,7 @@ public class KnowledgeFinalizeAdapter implements KnowledgeFinalizePort {
         // 2) 带守卫的晋升（无条件尝试，见端口注释）
         boolean promoted;
         try {
-            int rows = ingestStateRepository.promoteFinalizingToCompleted(knowledgeId, now);
-            promoted = rows > 0;
+            promoted = stateMachine.promoteFinalizingToCompleted(knowledgeId, now);
         } catch (RuntimeException e) {
             log.warn("finalize subtask promote failed source=wiki knowledge={}", knowledgeId, e);
             return new FinalizeResult(decremented, false);

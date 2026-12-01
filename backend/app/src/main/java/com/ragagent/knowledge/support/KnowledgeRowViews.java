@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 知识行实体 → 行视图的**域内单一映射**（供端口适配器、投影器调用点共用）。
  *
- * <p>实体已归位 knowledge/domain；L1 的 KnowledgeCatalogPort 知识行面与
+ * <p>实体已归位 knowledge/domain；L1 的 KnowledgeEntryReadPort 知识行面与
  * KnowledgeProjectionAdapter 都改吃视图 ⇒ 域内"喂实体"的点统一经本类
  * （避免映射逻辑多处漂移，同 ChunkRowViews / KnowledgeBaseRowViews 先例）。</p>
  */

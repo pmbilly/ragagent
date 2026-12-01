@@ -9,7 +9,8 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeBaseChunkingConfig;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
 import com.ragagent.knowledge.storage.TenantFileStorage;
@@ -39,7 +40,7 @@ final class KnowledgeTextExtractor {
     private final KnowledgeImageOcr imageOcr;
     /** 音视频分支：DocReader 不认视频，这两类走抽音轨 + ASR。 */
     private final KnowledgeMediaTranscriber mediaTranscriber;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
 
     KnowledgeTextExtractor(TenantFileStorage fileStorage,
             ExtractedImageStore extractedImageStore,
@@ -47,7 +48,7 @@ final class KnowledgeTextExtractor {
             KnowledgeBaseRepository kbRepository,
             KnowledgeImageOcr imageOcr,
             KnowledgeMediaTranscriber mediaTranscriber,
-            SpanTracker spanTracker) {
+            SpanRecorder spanTracker) {
         this.fileStorage = fileStorage;
         this.extractedImageStore = extractedImageStore;
         this.docReader = docReader;
@@ -66,7 +67,7 @@ final class KnowledgeTextExtractor {
         if (mediaTranscriber != null && mediaTranscriber.supports(k)) {
             byte[] mediaBytes = fileStorage.read(
                     k.getTenantId() == null ? 0L : k.getTenantId(), k.getFilePath());
-            SpanTracker.SpanHandle mediaSpan = beginStageSpan(attempt, knowledgeId,
+            SpanRef mediaSpan = beginStageSpan(attempt, knowledgeId,
                     KnowledgeProcessingSpan.STAGE_DOC_READER,
                     Map.of(
                             "file_type", k.getFileType() == null ? "" : k.getFileType(),
@@ -83,7 +84,7 @@ final class KnowledgeTextExtractor {
             endStageSpan(mediaSpan, Map.of("chars", mediaMarkdown.length()));
             return mediaMarkdown;
         }
-        SpanTracker.SpanHandle docSpan = beginStageSpan(attempt, knowledgeId,
+        SpanRef docSpan = beginStageSpan(attempt, knowledgeId,
                 KnowledgeProcessingSpan.STAGE_DOC_READER,
                 Map.of(
                         "file_type", k.getFileType() == null ? "" : k.getFileType(),
@@ -262,7 +263,7 @@ final class KnowledgeTextExtractor {
         }
     }
 
-    private SpanTracker.SpanHandle beginStageSpan(int attempt, String knowledgeId,
+    private SpanRef beginStageSpan(int attempt, String knowledgeId,
             String stage, Map<String, Object> input) {
         if (attempt <= 0) {
             return null;
@@ -270,13 +271,13 @@ final class KnowledgeTextExtractor {
         return spanTracker.beginStage(knowledgeId, attempt, stage, input);
     }
 
-    private void endStageSpan(SpanTracker.SpanHandle span, Map<String, Object> output) {
+    private void endStageSpan(SpanRef span, Map<String, Object> output) {
         if (span != null) {
             spanTracker.endSpan(span, output);
         }
     }
 
-    private void failStageSpan(SpanTracker.SpanHandle span, String code, String message,
+    private void failStageSpan(SpanRef span, String code, String message,
             Throwable error) {
         if (span != null) {
             spanTracker.failSpan(span, code, message, error);

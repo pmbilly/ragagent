@@ -12,7 +12,8 @@ import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.LlmChatClient;
@@ -79,7 +80,8 @@ public class SessionAgentQaService {
             ResourceCatalogPort resourceCatalog,
             javax.sql.DataSource dataSource,
             ArtifactCollectorWiring artifactCollectorWiring,
-            KnowledgeCatalogPort knowledgeService,
+            KnowledgeEntryReadPort entryRead,
+            ChunkFaqReadPort chunkFaqRead,
             ModelRuntime modelRuntime,
             AgentEngineFactory engineFactory,
             VlmDescriberWiring vlmDescriberWiring,
@@ -99,7 +101,8 @@ public class SessionAgentQaService {
                         knowledgeQa,
                         toolBackends,
                         artifactCollectorWiring,
-                        knowledgeService,
+                        entryRead,
+                        chunkFaqRead,
                         engineFactory,
                         resourceCatalog,
                         dataSource,

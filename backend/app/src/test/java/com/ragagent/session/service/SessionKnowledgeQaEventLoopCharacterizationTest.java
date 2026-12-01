@@ -14,7 +14,8 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tracing.langfuse.LangfuseAttributes;
 import com.ragagent.framework.tracing.langfuse.QaLangfuseRecorder;
 import com.ragagent.framework.tracing.langfuse.RecordedSpan;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.ModelParameters;
 import com.ragagent.modelruntime.api.ModelRowView;
@@ -67,7 +68,8 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         org.mockito.Mockito.when(modelCatalog.listModels()).thenReturn(List.of(chatModel));
         org.mockito.Mockito.when(modelCatalog.findModel("chat-model")).thenReturn(chatModel);
         service = new SessionKnowledgeQaService(eventManager, new ConversationProperties(),
-                modelCatalog, mock(KnowledgeCatalogPort.class),
+                modelCatalog, mock(KnowledgeEntryReadPort.class),
+                mock(KnowledgeBaseReadPort.class),
                 mock(ModelFactoryPort.class), mock(TenantConfigLookup.class),
                 mock(WebSearchProviderPort.class), mock(AgentResolver.class));
         service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
@@ -285,7 +287,8 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         when(modelCatalog.listModels()).thenReturn(List.of(chatModel));
         when(modelCatalog.findModel("chat-model")).thenReturn(chatModel);
         SessionKnowledgeQaService svc = new SessionKnowledgeQaService(localEvents, localCfg,
-                modelCatalog, mock(KnowledgeCatalogPort.class), mock(ModelFactoryPort.class),
+                modelCatalog, mock(KnowledgeEntryReadPort.class),
+                mock(KnowledgeBaseReadPort.class), mock(ModelFactoryPort.class),
                 mock(TenantConfigLookup.class), mock(WebSearchProviderPort.class),
                 mock(AgentResolver.class));
         svc.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());

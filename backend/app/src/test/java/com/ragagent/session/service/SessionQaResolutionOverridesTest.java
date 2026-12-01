@@ -5,6 +5,8 @@ import static org.mockito.Mockito.mock;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.session.rag.ChatManage;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +22,7 @@ class SessionQaResolutionOverridesTest {
     private SessionQaResolution newResolution() {
         // WP5 后解析协作者只依赖端口，不再接收整个宿主
         return new SessionQaResolution(mock(com.ragagent.modelruntime.spi.ModelCatalogReader.class),
-                mock(com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort.class));
+                mock(KnowledgeEntryReadPort.class), mock(KnowledgeBaseReadPort.class));
     }
 
     @Test

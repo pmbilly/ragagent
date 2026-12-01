@@ -1,7 +1,7 @@
 package com.ragagent.knowledge.adapter;
 
 import com.ragagent.knowledge.api.ChunkQueryPort;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
 import com.ragagent.knowledge.api.projection.ChunkProjectionAdapter;
 import com.ragagent.retrieval.api.ChunkFacts;
@@ -17,9 +17,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class KnowledgeChunkPipelineAdapter implements ChunkQueryPort {
 
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final ChunkFaqReadPort knowledgeCatalog;
 
-    public KnowledgeChunkPipelineAdapter(KnowledgeCatalogPort knowledgeCatalog) {
+    public KnowledgeChunkPipelineAdapter(ChunkFaqReadPort knowledgeCatalog) {
         this.knowledgeCatalog = knowledgeCatalog;
     }
 

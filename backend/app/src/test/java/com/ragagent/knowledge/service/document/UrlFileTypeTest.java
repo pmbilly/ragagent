@@ -1,4 +1,4 @@
-package com.ragagent.knowledge.service.management;
+package com.ragagent.knowledge.service.document;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -3,13 +3,9 @@ package com.ragagent.knowledge.domain;
 import com.ragagent.framework.tenant.TenantContext;
 
 /**
- * 知识域的租户取值助手：调用线程无租户时退化为 {@code 0}（与原 {@code service.KnowledgeService#tenantId}
- * 逐字同义）。
+ * 知识域的租户取值助手：调用线程无租户时退化为 {@code 0}。
  *
- * <p><b>为什么单列</b>：该方法原先只是 {@code KnowledgeService} 的**包内可见静态**，
- * 却被 17 处子服务当作工具复用 ⇒ 任何"把 {@code KnowledgeService} 挪到子面"的尝试都会立刻产生
- * {@code service → service.management} 反向边（实测的 SCC 扩大）。上移到中立面后，
- * 这些调用点不再依赖门面。</p>
+ * <p>放在 domain 中立面，供各子服务与用例服务共用，避免子服务为取租户而依赖任何门面。</p>
  */
 public final class KnowledgeTenants {
 

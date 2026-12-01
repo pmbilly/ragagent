@@ -18,7 +18,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.modelruntime.api.RankResult;
 import com.ragagent.modelruntime.api.Reranker;
@@ -70,7 +72,9 @@ class MessageServiceVectorSearchTest {
                 mock(SessionRepository.class),
                 messageRepository,
                 mock(MessageSuggestionRepository.class),
-                mock(KnowledgeCatalogPort.class),
+                mock(KnowledgeDeletePort.class),
+                mock(KnowledgeBaseReadPort.class),
+                mock(KnowledgeContentWritePort.class),
                 tenantService,
                 hybridSearchService,
                 modelRuntimeAssembler);

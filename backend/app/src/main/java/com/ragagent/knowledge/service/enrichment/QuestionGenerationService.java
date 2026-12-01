@@ -10,7 +10,7 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.QuestionBatchPayload;
 import com.ragagent.knowledge.domain.QuestionGenerationConsumer;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
@@ -40,7 +40,7 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
     private final ChunkRepository chunkRepository;
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeBaseRepository kbRepository;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
     private final WikiKnowledgeFinalizer finalizer;
     private final ChunkQuestionPort chunkService;
 
@@ -48,7 +48,7 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
     public QuestionGenerationService(ChunkRepository chunkRepository,
                                      KnowledgeRepository knowledgeRepository,
                                      KnowledgeBaseRepository kbRepository,
-                                     SpanTracker spanTracker,
+                                     SpanRecorder spanTracker,
                                      WikiKnowledgeFinalizer finalizer,
                                      ChunkQuestionPort chunkService) {
         this.chunkRepository = chunkRepository;

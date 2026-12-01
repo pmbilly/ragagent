@@ -13,6 +13,7 @@ import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTenants;
+import com.ragagent.knowledge.dto.doc.UpdateKnowledgeRequest;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
@@ -153,6 +154,28 @@ public class KnowledgeFileService {
         return existing;
     }
 
+
+    /** title/description(指针)/custom_metadata 部分更新 */
+    public Knowledge updateKnowledge(String id, UpdateKnowledgeRequest req) {
+        Knowledge k = access.getKnowledge(id);
+        if (req != null) {
+            if (req.title() != null) {
+                k.setTitle(req.title());
+            }
+            if (req.description() != null) {
+                k.setDescription(req.description().isNull() ? "" : req.description().asText());
+                // description 显式更新联动 summary_status
+                k.setSummaryStatus(k.getDescription().isEmpty() ? "none" : "completed");
+            }
+            JsonNode cm = req.customMetadata();
+            if (cm != null) {
+                k.setCustomMetadata(cm.isObject() ? cm : MAPPER.createObjectNode());
+            }
+        }
+        k.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        knowledgeRepository.updateById(k);
+        return access.getKnowledge(id);
+    }
 
     /**
      * 全列写（DeletedAt/PendingSubtasksCount 除外）：

@@ -7,6 +7,7 @@ import com.ragagent.knowledge.domain.KnowledgeTenants;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.service.access.ChunkAccessGuard;
+import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;

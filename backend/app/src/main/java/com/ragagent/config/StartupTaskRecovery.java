@@ -2,7 +2,7 @@ package com.ragagent.config;
 
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.recovery.KnowledgeStartupRecovery;
-import com.ragagent.knowledge.service.management.KnowledgeRecycleService;
+import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.slf4j.Logger;
@@ -50,7 +50,7 @@ import org.springframework.stereotype.Component;
  * 孤儿与积压——那是 HousekeepingService 的职责（检查 span 活动与真队列）。</p>
  *
  * <p>失败只 WARN 不阻塞启动。此处写下的
- * "Task interrupted due to application restart" 文案即 {@code KnowledgeService}
+ * "Task interrupted due to application restart" 文案即 {@code KnowledgeRecycleService}
  * 重启文案映射的消费对象——此前该映射只读不写、错误码永不可产生。</p>
  */
 @Component
@@ -103,7 +103,7 @@ public class StartupTaskRecovery {
         resetPendingTasks(distributed, distributed);
     }
 
-    /**
+/**
  * 三种复位各自按**自己守护的任务基础设施**决定是否跳过（口径必须与装配一致）。
  *
  * @param knowledgeDistributed 知识 Redis 面已装配（{@code knowledge.redis-enabled}）——

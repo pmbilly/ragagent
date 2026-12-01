@@ -12,7 +12,8 @@ import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventHandler;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.ModelParameters;
@@ -51,7 +52,8 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
 
     private ConversationProperties cfg;
     private ModelCatalogReader modelCatalog;
-    private KnowledgeCatalogPort knowledgeCatalog;
+    private KnowledgeEntryReadPort entryRead;
+    private KnowledgeBaseReadPort knowledgeCatalog;
     private TenantConfigLookup tenantService;
     private EventManager eventManager;
     private RecorderPlugin recorder;
@@ -64,13 +66,14 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
     void setUp() {
         cfg = new ConversationProperties();
         modelCatalog = mock(ModelCatalogReader.class);
-        knowledgeCatalog = mock(KnowledgeCatalogPort.class);
+        knowledgeCatalog = mock(KnowledgeBaseReadPort.class);
+        entryRead = mock(KnowledgeEntryReadPort.class);
         tenantService = mock(TenantConfigLookup.class);
         eventManager = new EventManager();
         recorder = new RecorderPlugin();
         eventManager.register(recorder);
         bus = new SearchBus();
-        service = new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, knowledgeCatalog,
+        service = new SessionKnowledgeQaService(eventManager, cfg, modelCatalog, entryRead, knowledgeCatalog,
                 mock(ModelFactoryPort.class), tenantService,
                 mock(WebSearchProviderPort.class), mock(AgentResolver.class));
         service.setModelContextFactory(com.ragagent.session.ModelContextTestSupport.factory());
@@ -79,7 +82,7 @@ class SessionKnowledgeQaSearchKnowledgeCharacterizationTest {
         kb.setTenantId(TENANT);
         kb.setType("text");
         when(knowledgeCatalog.getAllTenantById("kb-1")).thenReturn(kb);
-        when(knowledgeCatalog.getKnowledgeBatchWithSharedAccess(TENANT, List.of("k-1")))
+        when(entryRead.getKnowledgeBatchWithSharedAccess(TENANT, List.of("k-1")))
                 .thenReturn(List.of());
     }
 

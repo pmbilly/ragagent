@@ -217,10 +217,10 @@ BASELINE: dict[str, set[str]] = {
     # MyBatis 列名/参数（非 JSON 键）
     # MyBatis 列名/参数（非 JSON 键）
     # MyBatis 列名/参数（非 JSON 键）
-    'knowledge/service/management/KnowledgeService.java': {'updated_at'},  # B263㊳ 换锚：门面迁 management/
+    'knowledge/service/document/DocumentImportService.java': {'updated_at'},  # manual 知识行 metadata 的既有存储键（非 API 响应面）；随创建路径迁 document/
     # MyBatis 列名/参数（非 JSON 键）
     # langfuse 面
-    'knowledge/domain/span/SpanTracker.java': {'langfuse_trace_id'},  # B263㉜ 由 service/ 搬到 domain/span/（换锚，键与理由不变）
+    'knowledge/task/span/IngestSpanRecorder.java': {'langfuse_trace_id'},  # SpanTracker 拆分后记录器承接 root metadata 的 langfuse 追踪键（换锚）
     # 提示词模板变量（数据值，模板里是 {{server_name}} 等）
     'mcp/controller/McpUsageInstructionsGenerator.java': {'omitted_tools', 'server_description', 'server_instructions', 'server_name'},
     # 8 MiB 门禁的体积度量形态（B135 复核改标：镜像 metadata 表列，属 §15.3 ③ DDL 面）

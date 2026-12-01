@@ -5,7 +5,8 @@ import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
@@ -41,7 +42,7 @@ final class KnowledgeIndexStage {
     private final ChunkVectorIndexer chunkVectorIndexer;
     private final ModelRuntime modelRuntimeAssembler;
     private final RetrieveGraphRepository graphRepository;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
 
     KnowledgeIndexStage(
             ChunkRepository chunkRepository,
@@ -52,7 +53,7 @@ final class KnowledgeIndexStage {
             ChunkVectorIndexer chunkVectorIndexer,
             ModelRuntime modelRuntimeAssembler,
             RetrieveGraphRepository graphRepository,
-            SpanTracker spanTracker) {
+            SpanRecorder spanTracker) {
         this.chunkRepository = chunkRepository;
         this.extractedImageStore = extractedImageStore;
         this.vectorStore = vectorStore;
@@ -101,7 +102,7 @@ final class KnowledgeIndexStage {
             skipStageSpan(attempt, knowledgeId, KnowledgeProcessingSpan.STAGE_EMBEDDING, "skipped");
             return;
         }
-        SpanTracker.SpanHandle embedSpan = beginStageSpan(attempt, knowledgeId,
+        SpanRef embedSpan = beginStageSpan(attempt, knowledgeId,
                 KnowledgeProcessingSpan.STAGE_EMBEDDING,
                 Map.of(
                         "chunks_to_embed", chunks.size(),
@@ -169,7 +170,7 @@ final class KnowledgeIndexStage {
         return modelId;
     }
 
-    private SpanTracker.SpanHandle beginStageSpan(int attempt, String knowledgeId,
+    private SpanRef beginStageSpan(int attempt, String knowledgeId,
             String stage, Map<String, Object> input) {
         if (attempt <= 0) {
             return null;
@@ -177,7 +178,7 @@ final class KnowledgeIndexStage {
         return spanTracker.beginStage(knowledgeId, attempt, stage, input);
     }
 
-    private void endStageSpan(SpanTracker.SpanHandle span, Map<String, Object> output) {
+    private void endStageSpan(SpanRef span, Map<String, Object> output) {
         if (span != null) {
             spanTracker.endSpan(span, output);
         }
@@ -188,7 +189,7 @@ final class KnowledgeIndexStage {
         if (attempt <= 0) {
             return;
         }
-        SpanTracker.SpanHandle span = spanTracker.lookupStage(knowledgeId, attempt, stage);
+        SpanRef span = spanTracker.lookupStage(knowledgeId, attempt, stage);
         if (span == null) {
             span = spanTracker.beginStage(knowledgeId, attempt, stage, null);
         }

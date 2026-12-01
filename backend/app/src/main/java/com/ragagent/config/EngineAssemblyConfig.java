@@ -18,8 +18,8 @@ import com.ragagent.framework.tracing.langfuse.LangfuseEnvProperties;
 import com.ragagent.knowledge.adapter.KnowledgeSearchSourceAdapter;
 import com.ragagent.knowledge.api.ExtractPrompts;
 import com.ragagent.knowledge.repository.ChunkRepository;
-import com.ragagent.knowledge.service.management.KnowledgeBaseService;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
+import com.ragagent.knowledge.service.document.DocumentQueryService;
 import com.ragagent.modelruntime.api.EmbeddingPort;
 import com.ragagent.modelruntime.api.ModelContextFactory;
 import com.ragagent.modelruntime.api.ModelRuntime;
@@ -155,8 +155,8 @@ public class EngineAssemblyConfig {
 
     @Bean
     public KnowledgeSearchSource knowledgeSearchSource(
-            ObjectProvider<KnowledgeBaseService> kb,
-            ObjectProvider<KnowledgeService> docs,
+            ObjectProvider<KnowledgeBaseQueryService> kb,
+            ObjectProvider<DocumentQueryService> docs,
             ObjectProvider<ChunkRepository> chunks) {
         return new KnowledgeSearchSourceAdapter(kb.getObject(), docs.getObject(), chunks.getObject());
     }

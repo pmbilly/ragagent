@@ -350,7 +350,7 @@ class TenantCatalogContractTest {
                 "{\"enabled\":false,\"embeddingModelId\":\"\"}"),
                 200, "ct-kv-chat-put-off.json");
         // enable：自动建隐藏 KB，knowledgeBaseId 是随机 uuid（掩码）；
-        // Java KnowledgeBaseService 对无后端租户容忍（backend null 直接返回）
+        // Java KnowledgeBaseQueryService 对无后端租户容忍（backend null 直接返回）
         assertMasked(kvPut("chat-history-config", alpha,
                 "{\"enabled\":true,\"embeddingModelId\":\"" + EMBEDDING_MODEL + "\"}"),
                 200, "ct-kv-chat-put-enable.json");

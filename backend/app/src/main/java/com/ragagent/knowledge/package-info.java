@@ -5,7 +5,8 @@
  *
  * <p><b>种类</b>：产品能力<br>
  * <b>入口</b>：{@code KnowledgeBaseController}、{@code KnowledgeController}、{@code ChunkController}<br>
- * <b>对外契约面</b>：{@code KnowledgeCatalogPort}、{@code KnowledgeBaseCatalogPort}、
+ * <b>对外契约面</b>：{@code api.catalog} 窄端口（EntryRead / ChunkFaqRead / BaseRead /
+ * BaseWrite / IngestLookup / ContentWrite / Delete）、{@code KnowledgeBaseCatalogPort}、
  * {@code KnowledgeMaintenancePort}、{@code KnowledgeSpanPort}、{@code KnowledgeBaseGateway} 等<br>
  * <b>依赖</b>：{@code contract}、{@code platform}；检索与模型经契约端口。</p>
  */

@@ -5,7 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.config.ConversationProperties;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatResponse;
@@ -35,7 +35,7 @@ class SessionServiceTitleTraceTest {
         when(models.getChatModel("model-1")).thenReturn(chat);
         when(properties.getGenerateSessionTitlePrompt()).thenReturn("Generate a title");
         SessionService service = new SessionService(sessions, mock(MessageRepository.class),
-                mock(MessageSuggestionRepository.class), mock(KnowledgeCatalogPort.class),
+                mock(MessageSuggestionRepository.class), mock(KnowledgeDeletePort.class),
                 mock(ModelCatalogReader.class), models, properties, mock(WebSearchTempStatePort.class));
         Session session = new Session();
         session.setId("session-1");

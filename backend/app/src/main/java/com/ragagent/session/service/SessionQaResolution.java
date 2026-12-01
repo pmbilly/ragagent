@@ -6,7 +6,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentengine.api.PromptSource;
 import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.modelruntime.api.ModelRowView;
 import com.ragagent.modelruntime.spi.ModelCatalogReader;
@@ -112,12 +113,13 @@ final class SessionQaResolution {
     /** mention 解析结果(agent 授权面收敛后)。 */
     public record MentionScope(List<String> kbIds, List<String> knowledgeIds) {}
 
-    SessionQaResolution(ModelCatalogReader modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
-        this.modelSelection = new QaModelSelection(modelCatalog, knowledgeCatalog);
-        this.kbScope = new QaKbScope(knowledgeCatalog);
-        this.mentionTagScope = new QaMentionTagScope(knowledgeCatalog, this.kbScope);
+    SessionQaResolution(ModelCatalogReader modelCatalog, KnowledgeEntryReadPort entryRead,
+                        KnowledgeBaseReadPort kbRead) {
+        this.modelSelection = new QaModelSelection(modelCatalog, entryRead, kbRead);
+        this.kbScope = new QaKbScope(kbRead);
+        this.mentionTagScope = new QaMentionTagScope(entryRead, this.kbScope);
         this.chatOverrides = new QaChatManageOverrides();
-        this.searchTargets = new QaSearchTargets(knowledgeCatalog, this.kbScope);
+        this.searchTargets = new QaSearchTargets(entryRead, kbRead, this.kbScope);
     }
 
     /** {@link #resolveCustomAgentPrompts} 的返回：system / context 两段提示词。 */

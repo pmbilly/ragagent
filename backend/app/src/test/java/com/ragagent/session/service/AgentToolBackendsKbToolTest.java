@@ -10,7 +10,10 @@ import static org.mockito.Mockito.when;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.wiki.api.WikiPagePort;
 import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.memory.api.MemorySearchHit;
@@ -54,7 +57,10 @@ class AgentToolBackendsKbToolTest {
         messageService = mock(MessageService.class);
         memorySearch = mock(MemoryAccess.class);
         backends = new AgentToolBackends(
-                mock(KnowledgeCatalogPort.class),
+                mock(KnowledgeEntryReadPort.class),
+                mock(ChunkFaqReadPort.class),
+                mock(KnowledgeContentWritePort.class),
+                mock(KnowledgeBaseReadPort.class),
                 mock(HybridSearchPort.class),
                 mock(ConversationProperties.class),
                 messageService,

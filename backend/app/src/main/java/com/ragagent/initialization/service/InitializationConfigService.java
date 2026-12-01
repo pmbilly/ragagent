@@ -10,7 +10,8 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.JsonBodies;
 import com.ragagent.initialization.api.InitializationCode;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseWritePort;
 import com.ragagent.knowledge.api.config.AsrConfigView;
 import com.ragagent.knowledge.api.config.ChunkingConfigView;
 import com.ragagent.knowledge.api.config.IndexingStrategyView;
@@ -36,14 +37,17 @@ public final class InitializationConfigService {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final KnowledgeBaseReadPort kbRead;
+    private final KnowledgeBaseWritePort kbWrite;
     private final ModelCatalogReader modelCatalog;
     private final StorageBackendPort storageBackendPort;
 
-    public InitializationConfigService(KnowledgeCatalogPort knowledgeCatalog,
+    public InitializationConfigService(KnowledgeBaseReadPort kbRead,
+            KnowledgeBaseWritePort kbWrite,
             ModelCatalogReader modelCatalog,
             StorageBackendPort storageBackendPort) {
-        this.knowledgeCatalog = knowledgeCatalog;
+        this.kbRead = kbRead;
+        this.kbWrite = kbWrite;
         this.modelCatalog = modelCatalog;
         this.storageBackendPort = storageBackendPort;
     }
@@ -51,8 +55,8 @@ public final class InitializationConfigService {
     // ── GET /initialization/config/:kbId ──
 
     public Map<String, Object> getConfig(String kbId) {
-        knowledgeCatalog.requireKbAccess(kbId);
-        KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
+        kbRead.requireKbAccess(kbId);
+        KnowledgeBaseRowView kb = kbRead.getAllTenantById(kbId);
         if (kb == null) {
             throw BizException.of(InitializationCode.KB_NOT_FOUND, 404);
         }
@@ -79,9 +83,9 @@ public final class InitializationConfigService {
     public Map<String, Object> updateConfig(String kbId,
             JsonNode body) {
         InitializationRequests.KBModelConfigRequest req = InitializationRequests.bindKBModelConfigRequest(body);
-        knowledgeCatalog.requireKbAccess(kbId);
+        kbRead.requireKbAccess(kbId);
         requireOwned(kbId);
-        KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
+        KnowledgeBaseRowView kb = kbRead.getAllTenantById(kbId);
         if (kb == null) {
             throw BizException.of(InitializationCode.KB_NOT_FOUND, 404);
         }
@@ -242,7 +246,7 @@ public final class InitializationConfigService {
     // ── 守卫与校验 ──
 
     private void requireOwned(String kbId) {
-        KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
+        KnowledgeBaseRowView kb = kbRead.getAllTenantById(kbId);
         if (kb == null) {
             throw BizException.of(InitializationCode.KB_NOT_FOUND, 404);
         }
@@ -309,7 +313,7 @@ public final class InitializationConfigService {
     }
 
     private void saveKb(KnowledgeBaseRowView kb) {
-        knowledgeCatalog.updateKnowledgeBase(kb);
+        kbWrite.updateKnowledgeBase(kb);
     }
 
     // ── GET config 响应（全 map 字母序） ──
@@ -476,7 +480,7 @@ public final class InitializationConfigService {
     // ── 小工具 ──
 
     private boolean hasFiles(String kbId) {
-        return knowledgeCatalog.hasFiles(kbId);
+        return kbRead.hasFiles(kbId);
     }
 
     private void requireModel(String id, InitializationCode code) {

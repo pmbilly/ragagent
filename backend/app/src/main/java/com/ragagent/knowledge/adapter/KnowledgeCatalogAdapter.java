@@ -1,15 +1,18 @@
 package com.ragagent.knowledge.adapter;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
-import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseWritePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeIngestLookupPort;
 import com.ragagent.knowledge.api.chunk.ChunkPageView;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
 import com.ragagent.knowledge.api.chunk.FaqEntryPageView;
@@ -18,19 +21,18 @@ import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.chunk.KnowledgeTagView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.knowledge.api.kb.KnowledgePageView;
-import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import com.ragagent.knowledge.dto.faq.FaqEntry;
-import com.ragagent.knowledge.mapper.KnowledgeBaseMapper;
-import com.ragagent.knowledge.mapper.KnowledgeMapper;
 import com.ragagent.knowledge.repository.ChunkRepository;
+import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.knowledge.service.access.KnowledgeAccessGuard;
+import com.ragagent.knowledge.service.base.KnowledgeBaseCommandService;
+import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
+import com.ragagent.knowledge.service.document.DocumentImportService;
+import com.ragagent.knowledge.service.document.DocumentQueryService;
+import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
 import com.ragagent.knowledge.service.faq.FaqEntryQueryService;
-import com.ragagent.knowledge.service.management.KnowledgeBaseService;
-import com.ragagent.knowledge.service.management.KnowledgeRecycleService;
-import com.ragagent.knowledge.service.management.KnowledgeService;
 import com.ragagent.knowledge.service.management.KnowledgeTagService;
 import com.ragagent.knowledge.storage.TenantFileStorage;
 import com.ragagent.knowledge.support.ChunkRowViews;
@@ -43,20 +45,22 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link KnowledgeCatalogPort} 的知识域实现：读写逐字转发两个门面服务，
+ * knowledge 目录窄端口的域侧实现：读写逐字转发域内用例服务与仓储，
  * 不新增缓冲、不改异常口径（409 重复冲突等由服务原样抛出）。
  */
 @Component
-public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
+public class KnowledgeCatalogAdapter implements KnowledgeEntryReadPort, ChunkFaqReadPort,
+        KnowledgeBaseReadPort, KnowledgeBaseWritePort, KnowledgeIngestLookupPort,
+        KnowledgeContentWritePort, KnowledgeDeletePort {
 
     private static final ObjectMapper METADATA_MAPPER = JsonMappers.lenient();
 
 
-    private final KnowledgeService knowledgeService;
-    private final KnowledgeBaseService knowledgeBaseService;
-    private final KnowledgeAccessGuard accessGuard;
-    private final KnowledgeBaseMapper knowledgeBaseMapper;
-    private final KnowledgeMapper knowledgeMapper;
+    private final DocumentQueryService documentQuery;
+    private final DocumentImportService documentImport;
+    private final KnowledgeBaseQueryService kbQueryService;
+    private final KnowledgeBaseCommandService kbCommandService;
+    private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeTagService knowledgeTagService;
     private final KnowledgeTagRepository knowledgeTagRepository;
     private final TenantFileStorage tenantFileStorage;
@@ -64,22 +68,22 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
     private final FaqEntryQueryService faqEntryQueryService;
     private final KnowledgeRecycleService recycleService;
 
-    public KnowledgeCatalogAdapter(KnowledgeService knowledgeService,
-                                   KnowledgeBaseService knowledgeBaseService,
-                                   KnowledgeAccessGuard accessGuard,
-                                   KnowledgeBaseMapper knowledgeBaseMapper,
-                                   KnowledgeMapper knowledgeMapper,
+    public KnowledgeCatalogAdapter(DocumentQueryService documentQuery,
+                                   DocumentImportService documentImport,
+                                   KnowledgeBaseQueryService kbQueryService,
+                                   KnowledgeBaseCommandService kbCommandService,
+                                   KnowledgeRepository knowledgeRepository,
                                    KnowledgeTagService knowledgeTagService,
                                    KnowledgeTagRepository knowledgeTagRepository,
                                    TenantFileStorage tenantFileStorage,
                                    ChunkRepository chunkRepository,
                                    FaqEntryQueryService faqEntryQueryService,
                                    KnowledgeRecycleService recycleService) {
-        this.knowledgeService = knowledgeService;
-        this.knowledgeBaseService = knowledgeBaseService;
-        this.accessGuard = accessGuard;
-        this.knowledgeBaseMapper = knowledgeBaseMapper;
-        this.knowledgeMapper = knowledgeMapper;
+        this.documentQuery = documentQuery;
+        this.documentImport = documentImport;
+        this.kbQueryService = kbQueryService;
+        this.kbCommandService = kbCommandService;
+        this.knowledgeRepository = knowledgeRepository;
         this.knowledgeTagService = knowledgeTagService;
         this.knowledgeTagRepository = knowledgeTagRepository;
         this.tenantFileStorage = tenantFileStorage;
@@ -90,22 +94,22 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
 
     @Override
     public KnowledgeRowView getKnowledgeByIdOnly(String id) {
-        return KnowledgeRowViews.rowView(knowledgeService.getKnowledgeByIdOnly(id));
+        return KnowledgeRowViews.rowView(documentQuery.getKnowledgeByIdOnly(id));
     }
 
     @Override
     public List<KnowledgeRowView> getKnowledgeBatch(long tenantId, List<String> ids) {
-        return KnowledgeRowViews.rowViews(knowledgeService.getKnowledgeBatch(tenantId, ids));
+        return KnowledgeRowViews.rowViews(documentQuery.getKnowledgeBatch(tenantId, ids));
     }
 
     @Override
     public List<KnowledgeRowView> getKnowledgeBatchWithSharedAccess(long tenantId, List<String> ids) {
-        return KnowledgeRowViews.rowViews(knowledgeService.getKnowledgeBatchWithSharedAccess(tenantId, ids));
+        return KnowledgeRowViews.rowViews(documentQuery.getKnowledgeBatchWithSharedAccess(tenantId, ids));
     }
 
     @Override
     public KnowledgeRowView getKnowledgeInTenant(long tenantId, String id) {
-        return KnowledgeRowViews.rowView(knowledgeService.getKnowledgeInTenant(tenantId, id));
+        return KnowledgeRowViews.rowView(documentQuery.getKnowledgeInTenant(tenantId, id));
     }
 
     @Override
@@ -120,24 +124,24 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
     public KnowledgePageView listKnowledge(String kbId, long page, long pageSize,
             String keyword, String parseStatus, String fileType,
             String folderPath, boolean folderPresent) {
-        return KnowledgeRowViews.pageView(knowledgeService.listKnowledge(kbId, page, pageSize, keyword, parseStatus,
+        return KnowledgeRowViews.pageView(documentQuery.listKnowledge(kbId, page, pageSize, keyword, parseStatus,
                 fileType, folderPath, folderPresent));
     }
 
     @Override
     public String deleteKnowledge(String id) {
-        return knowledgeService.deleteKnowledge(id);
+        return recycleService.recycleOne(id);
     }
 
     @Override
     public KnowledgeRowView createFromPassageSync(String kbId, List<String> passages, String channel) {
-        return KnowledgeRowViews.rowView(knowledgeService.createFromPassageSync(kbId, passages, channel));
+        return KnowledgeRowViews.rowView(documentImport.createFromPassageSync(kbId, passages, channel));
     }
 
     @Override
     public KnowledgeRowView createFromFile(String kbId, byte[] fileContent, String fileName,
             String displayName, Object customMetadata, String channel) {
-        return KnowledgeRowViews.rowView(knowledgeService.createFromFile(kbId, fileContent, fileName,
+        return KnowledgeRowViews.rowView(documentImport.createFromFile(kbId, fileContent, fileName,
                 displayName, JsonMappers.toJsonNode(customMetadata), channel));
     }
 
@@ -201,120 +205,84 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
 
     @Override
     public KnowledgeBaseRowView getKnowledgeBase(String id) {
-        return KnowledgeBaseRowViews.rowView(knowledgeBaseService.getKnowledgeBase(id));
+        return KnowledgeBaseRowViews.rowView(kbQueryService.getKnowledgeBase(id));
     }
 
     @Override
     public KnowledgeBaseRowView createKnowledgeBase(KnowledgeBaseRowView kb) {
-        KnowledgeBase saved = knowledgeBaseService.createKnowledgeBase(KnowledgeBaseRowViews.toEntity(kb));
+        KnowledgeBase saved = kbCommandService.createKnowledgeBase(KnowledgeBaseRowViews.toEntity(kb));
         KnowledgeBaseRowViews.copyInto(kb, saved);
         return KnowledgeBaseRowViews.rowView(saved);
     }
 
     @Override
     public List<KnowledgeBaseRowView> listKnowledgeBases(String creator) {
-        return KnowledgeBaseRowViews.rowViews(knowledgeBaseService.listKnowledgeBases(creator));
+        return KnowledgeBaseRowViews.rowViews(kbQueryService.listKnowledgeBases(creator));
     }
 
     @Override
     public KnowledgeBaseRowView getAllTenantById(String id) {
-        return KnowledgeBaseRowViews.rowView(knowledgeBaseService.getAllTenantById(id));
+        return KnowledgeBaseRowViews.rowView(kbQueryService.getAllTenantById(id));
     }
 
     @Override
     public void deleteKnowledgeBase(String id) {
-        knowledgeBaseService.deleteKnowledgeBase(id);
+        kbCommandService.deleteKnowledgeBase(id);
     }
 
     @Override
     public KnowledgeBaseRowView requireKbAccess(String kbId) {
-        return KnowledgeBaseRowViews.rowView(accessGuard.requireKbAccess(kbId));
+        return KnowledgeBaseRowViews.rowView(kbQueryService.requireKbAccess(kbId));
     }
 
     @Override
     public String retrieveDriver() {
-        return knowledgeBaseService.retrieveDriver();
+        return kbQueryService.retrieveDriver();
     }
 
     @Override
     public void updateKnowledgeBase(KnowledgeBaseRowView kb) {
-        KnowledgeBase entity = KnowledgeBaseRowViews.toEntity(kb);
-        // VLM 凭据只进不出（视图不含 apiKey）⇒ 写回前与库中现值合并，避免覆盖清空
-        KnowledgeBase current = knowledgeBaseMapper.selectById(entity.getId());
-        if (current != null && entity.getVlmConfig() != null && current.getVlmConfig() != null) {
-            entity.getVlmConfig().setApiKey(current.getVlmConfig().getApiKey());
-        }
-        knowledgeBaseMapper.updateById(entity);
+        kbCommandService.updateKnowledgeBaseEntity(KnowledgeBaseRowViews.toEntity(kb));
     }
 
     @Override
     public boolean hasFiles(String kbId) {
-        Long tid = TenantContext.currentTenantId();
-        Long count = knowledgeMapper.selectCount(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getKnowledgeBaseId, kbId)
-                .eq(tid != null, Knowledge::getTenantId, tid)
-                .isNull(Knowledge::getDeletedAt));
-        return count != null && count > 0;
+        return knowledgeRepository.hasActiveByKnowledgeBaseId(kbId, TenantContext.currentTenantId());
     }
 
     // ── 摄取写面（SQL 与查询口径自 datasource 侧 verbatim 搬入） ──
 
     @Override
     public KnowledgeBaseRowView findKnowledgeBaseRow(String kbId) {
-        return KnowledgeBaseRowViews.rowView(knowledgeBaseMapper.selectOne(new LambdaQueryWrapper<KnowledgeBase>()
-                .eq(KnowledgeBase::getId, kbId)
-                .isNull(KnowledgeBase::getDeletedAt)
-                .last("LIMIT 1")));
+        return KnowledgeBaseRowViews.rowView(kbQueryService.findByIdOnly(kbId));
     }
 
     @Override
     public KnowledgeRowView findKnowledgeByExternalId(long tenantId, String kbId, String dataSourceId, String externalId) {
-        List<Knowledge> rows = knowledgeMapper.selectList(
-                new LambdaQueryWrapper<Knowledge>()
-                        .eq(Knowledge::getTenantId, tenantId)
-                        .eq(Knowledge::getKnowledgeBaseId, kbId)
-                        .apply("deleted_at IS NULL")
-                        .apply("metadata->>'datasourceId' = {0}", dataSourceId)
-                        .apply("metadata->>'externalId' = {0}", externalId)
-                        .last("LIMIT 1"));
-        return rows == null || rows.isEmpty() ? null : KnowledgeRowViews.rowView(rows.get(0));
+        return KnowledgeRowViews.rowView(
+                knowledgeRepository.findByExternalId(tenantId, kbId, dataSourceId, externalId));
     }
 
     @Override
     public List<KnowledgeRowView> listKnowledgeByMetadataPrefix(long tenantId, String kbId,
             String metadataKey, String rawPrefix) {
-        List<Knowledge> rows = knowledgeMapper.selectList(
-                new LambdaQueryWrapper<Knowledge>()
-                        .eq(Knowledge::getTenantId, tenantId)
-                        .eq(Knowledge::getKnowledgeBaseId, kbId)
-                        .apply("deleted_at IS NULL")
-                        .apply("metadata->>'" + metadataKey.replace("'", "''") + "' LIKE {0} ESCAPE '\\\\'",
-                                escapeLike(rawPrefix) + "%"));
-        return rows == null ? List.of() : KnowledgeRowViews.rowViews(rows);
+        return KnowledgeRowViews.rowViews(
+                knowledgeRepository.listByMetadataPrefix(tenantId, kbId, metadataKey, rawPrefix));
     }
 
     @Override
     public List<KnowledgeRowView> listKnowledgeLive(long tenantId, String kbId) {
-        List<Knowledge> rows = knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getTenantId, tenantId)
-                .eq(Knowledge::getKnowledgeBaseId, kbId)
-                .isNull(Knowledge::getDeletedAt));
-        return rows == null ? List.of() : KnowledgeRowViews.rowViews(rows);
+        return KnowledgeRowViews.rowViews(knowledgeRepository.listLive(tenantId, kbId));
     }
 
     @Override
     public KnowledgeRowView findKnowledgeByHash(String kbId, String fileHash, String fileType) {
-        return KnowledgeRowViews.rowView(knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getKnowledgeBaseId, kbId)
-                .eq(Knowledge::getFileHash, fileHash)
-                .eq(Knowledge::getFileType, fileType)
-                .isNull(Knowledge::getDeletedAt)
-                .last("LIMIT 1")));
+        return KnowledgeRowViews.rowView(knowledgeRepository.findByHash(kbId, fileHash, fileType));
     }
 
     @Override
     public void insertKnowledge(KnowledgeRowView knowledge) {
-        knowledgeMapper.insert(KnowledgeRowViews.toEntity(knowledge));
+        knowledgeRepository.insert(KnowledgeRowViews.toEntity(knowledge));
     }
 
     @Override
@@ -329,13 +297,8 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
 
     @Override
     public void updateKnowledgeMetadataRow(KnowledgeRowView knowledge, Map<String, String> metadata) {
-        LambdaUpdateWrapper<Knowledge> uw = new LambdaUpdateWrapper<Knowledge>()
-                .eq(Knowledge::getId, knowledge.getId())
-                .eq(Knowledge::getTenantId, knowledge.getTenantId())
-                .set(Knowledge::getMetadata, metadataNode(metadata), "typeHandler="
-                        + PgJsonTypeHandler.class.getName())
-                .set(Knowledge::getUpdatedAt, OffsetDateTime.now(ZoneOffset.UTC));
-        knowledgeMapper.update(null, uw);
+        knowledgeRepository.updateMetadataRow(knowledge.getId(), knowledge.getTenantId(),
+                metadataNode(metadata));
     }
 
     @Override
@@ -347,9 +310,7 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
     @Override
     public void hardDeleteKnowledge(String knowledgeId, long tenantId) {
         recycleService.recycleForTenant(tenantId, knowledgeId, OffsetDateTime.now(ZoneOffset.UTC));
-        knowledgeMapper.delete(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getId, knowledgeId)
-                .eq(Knowledge::getTenantId, tenantId));
+        knowledgeRepository.hardDelete(knowledgeId, tenantId);
     }
 
     @Override
@@ -360,9 +321,7 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
                 recycleService.recycleForTenant(tenantId, id, now);
             }
         }
-        knowledgeMapper.delete(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getTenantId, tenantId)
-                .in(Knowledge::getId, knowledgeIds));
+        knowledgeRepository.hardDeleteBatch(tenantId, knowledgeIds);
     }
 
     @Override
@@ -395,9 +354,5 @@ public class KnowledgeCatalogAdapter implements KnowledgeCatalogPort {
         return node;
     }
 
-    /** SQL LIKE 转义（自 datasource 侧 verbatim 搬入）。 */
-    static String escapeLike(String v) {
-        return v.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-    }
 
 }

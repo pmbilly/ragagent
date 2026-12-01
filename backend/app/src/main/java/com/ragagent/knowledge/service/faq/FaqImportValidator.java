@@ -15,11 +15,13 @@ import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
- * FaqImportService 的校验簇：append/replace 两种模式的逐条校验（重复检测、
+ * FAQ 导入校验面：append/replace 两种模式的逐条校验（重复检测、
  * question 冲突、tag 校验）与基础 payload 校验、失败条目工厂。
  */
+@Component
 final class FaqImportValidator {
 
     private static final Logger log = LoggerFactory.getLogger(FaqImportValidator.class);
@@ -74,7 +76,7 @@ final class FaqImportValidator {
                 mergeIndices.add(i);
             }
         }
-        progress = FaqImportService.withValidationResults(progress, failedEntries, failedCount, partialFailedCount,
+        progress = FaqImportProgresses.withValidationResults(progress, failedEntries, failedCount, partialFailedCount,
                 mergeIndices, null);
         taskStore.saveProgress(progress);
         log.info("Append mode validation completed: total={}, valid={}, merge_candidates={}, failed={}, partial_failed={}",
@@ -458,7 +460,7 @@ final class FaqImportValidator {
                 partialFailedCount++;
             }
         }
-        progress = FaqImportService.withValidationResults(progress, failedEntries, failedCount, partialFailedCount,
+        progress = FaqImportProgresses.withValidationResults(progress, failedEntries, failedCount, partialFailedCount,
                 null, null);
         taskStore.saveProgress(progress);
         return validIndicesAfterStdQ;

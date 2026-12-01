@@ -4,7 +4,7 @@ import java.time.OffsetDateTime;
 
 
 /**
- * 知识分块**行视图**（L1）：{@code KnowledgeCatalogPort} 分块面与 embed 公开分块响应（{@code /chunk}）的载荷。
+ * 知识分块**行视图**（L1）：{@code ChunkFaqReadPort} 分块面与 embed 公开分块响应（{@code /chunk}）的载荷。
  *
  * <p><b>为什么有它</b>：实体 {@code Chunk} 已归位 `knowledge/domain`（HANDOFF 判据 1）；
  * 跨域方（embedchannel 的公开读、会话的 agent 工具面、chatpipeline 的投影）只应经本视图。</p>

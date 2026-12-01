@@ -2,7 +2,8 @@ package com.ragagent.datasource.service;
 
 import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.framework.error.BizException;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseWritePort;
 import com.ragagent.knowledge.api.chunk.KnowledgeTagView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import org.springframework.stereotype.Component;
@@ -17,10 +18,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class KnowledgeTagAutoTagProvider implements AutoTagProvider {
 
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final KnowledgeBaseReadPort kbRead;
+    private final KnowledgeBaseWritePort kbWrite;
 
-    public KnowledgeTagAutoTagProvider(KnowledgeCatalogPort knowledgeCatalog) {
-        this.knowledgeCatalog = knowledgeCatalog;
+    public KnowledgeTagAutoTagProvider(KnowledgeBaseReadPort kbRead,
+                                       KnowledgeBaseWritePort kbWrite) {
+        this.kbRead = kbRead;
+        this.kbWrite = kbWrite;
     }
 
     @Override
@@ -31,17 +35,17 @@ public class KnowledgeTagAutoTagProvider implements AutoTagProvider {
             throw BizException.of(DataSourceCode.TAG_TARGET_REQUIRED, 400);
         }
         // 先按 id 读 KB（无租户过滤）
-        KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
+        KnowledgeBaseRowView kb = kbRead.getAllTenantById(kbId);
         if (kb == null) {
             throw BizException.of(DataSourceCode.KB_NOT_FOUND, 404);
         }
         // 先查现有标签（tenant + kb + name）
-        KnowledgeTagView existing = knowledgeCatalog.findKnowledgeTagByName(kb.getTenantId(), kbId, trimmed);
+        KnowledgeTagView existing = kbWrite.findKnowledgeTagByName(kb.getTenantId(), kbId, trimmed);
         if (existing != null) {
             return existing.id();
         }
         // 建标签；校验链（写权限/重名）在 createTag 内
-        KnowledgeTagView created = knowledgeCatalog.createKnowledgeTag(kbId, trimmed, null, 0);
+        KnowledgeTagView created = kbWrite.createKnowledgeTag(kbId, trimmed, null, 0);
         return created.id();
     }
 }

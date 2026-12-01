@@ -4,11 +4,10 @@ import com.ragagent.knowledge.api.WikiIngestPort;
 import com.ragagent.knowledge.api.WikiKnowledgeFinalizer;
 import com.ragagent.knowledge.client.DocReaderClient;
 import com.ragagent.knowledge.config.KnowledgeOcrProperties;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
-import com.ragagent.knowledge.repository.IngestStateRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
@@ -29,7 +28,7 @@ final class KnowledgeProcessWorkerFixture {
     }
 
     static KnowledgeProcessWorker worker(KnowledgeRepository knowledgeRepository,
-            IngestStateRepository ingestStateRepository,
+            IngestStateMachine stateMachine,
             KnowledgeBaseRepository kbRepository,
             ChunkRepository chunkRepository,
             TenantFileStorage fileStorage,
@@ -42,7 +41,7 @@ final class KnowledgeProcessWorkerFixture {
             ChunkVectorIndexer chunkVectorIndexer,
             ModelRuntime modelRuntime,
             ApplicationEventPublisher eventPublisher,
-            SpanTracker spanTracker,
+            SpanRecorder spanTracker,
             RetrieveGraphRepository graphRepository,
             ObjectProvider<WikiIngestPort> wikiIngestService,
             ObjectProvider<WikiKnowledgeFinalizer> wikiFinalizer,
@@ -57,10 +56,10 @@ final class KnowledgeProcessWorkerFixture {
                 new KnowledgeIndexStage(chunkRepository, extractedImageStore, vectorStore,
                         modelCatalog, vectorWrites, chunkVectorIndexer, modelRuntime,
                         graphRepository, spanTracker),
-                new KnowledgeFinalizingStage(knowledgeRepository, ingestStateRepository,
+                new KnowledgeFinalizingStage(knowledgeRepository, stateMachine,
                         kbRepository, chunkRepository, eventPublisher, spanTracker,
                         wikiIngestService, wikiFinalizer, chunkQueue, questionQueue));
-        return new KnowledgeProcessWorker(knowledgeRepository, ingestStateRepository,
+        return new KnowledgeProcessWorker(knowledgeRepository, stateMachine,
                 kbRepository, spanTracker, pipeline);
     }
 }

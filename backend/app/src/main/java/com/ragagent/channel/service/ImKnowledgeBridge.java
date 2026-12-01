@@ -4,7 +4,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.ImCommandSet;
 import com.ragagent.channel.runtime.ImFormat;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
 import com.ragagent.knowledge.api.error.DuplicateKnowledgeException;
 import java.util.List;
 import org.slf4j.Logger;
@@ -15,11 +15,11 @@ import org.springframework.beans.factory.ObjectProvider;
  * IM 与知识库域的全部接面：命令面的 KB 清单/检索读取，以及附件异步入库。
  *
  * <p>自 {@link ImTurnOrchestrator} 原样外提（逐字搬迁，仅改依赖取用方式）。四件事共用
- * 同一个依赖（{@code ObjectProvider<KnowledgeCatalogPort>}，组件缺席时静默跳过），
+ * 同一个依赖（{@code ObjectProvider<KnowledgeContentWritePort>}，组件缺席时静默跳过），
  * 且都属「IM 怎么够到知识域」这一个关注点——与渠道生命周期、消息入口闸门无关。</p>
  *
  * <p><b>待办登记（外提时核对发现，当时只搬不修）</b>：{@link #kbLister()} 与
- * {@link #knowledgeSearcher()} 目前是**返回空列表的桩**，而 {@code KnowledgeCatalogPort}
+ * {@link #knowledgeSearcher()} 目前是**返回空列表的桩**，而 {@code KnowledgeContentWritePort}
  * 明明已注入——{@link ImCommandSet.InfoCommand}/{@code SearchCommand} 会读到它们，
  * 因此生产上 {@code /info} 与 {@code /search} 的 KB/检索面**恒为空**。这是功能缺口
  * （疑似未接线，见 {@code HANDOFF 11.1} 第 17 条），不是重构问题；搬到一个类里正是为了让这处显眼。</p>
@@ -33,9 +33,9 @@ final class ImKnowledgeBridge {
             "pdf", "txt", "docx", "doc", "md", "markdown",
             "png", "jpg", "jpeg", "gif", "csv", "xlsx", "xls", "pptx", "ppt");
 
-    private final ObjectProvider<KnowledgeCatalogPort> knowledgeServices;
+    private final ObjectProvider<KnowledgeContentWritePort> knowledgeServices;
 
-    ImKnowledgeBridge(ObjectProvider<KnowledgeCatalogPort> knowledgeServices) {
+    ImKnowledgeBridge(ObjectProvider<KnowledgeContentWritePort> knowledgeServices) {
         this.knowledgeServices = knowledgeServices;
     }
 
@@ -96,7 +96,7 @@ final class ImKnowledgeBridge {
             log.info("[IM] Unsupported file type after download: {} (file={})", ext, raw.fileName());
             return;
         }
-        KnowledgeCatalogPort service = knowledgeServices.getIfAvailable();
+        KnowledgeContentWritePort service = knowledgeServices.getIfAvailable();
         if (service == null) {
             return;
         }

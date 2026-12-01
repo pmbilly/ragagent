@@ -1,5 +1,7 @@
 package com.ragagent.knowledge.service.management;
 
+import com.ragagent.knowledge.service.base.KnowledgeBaseCommandService;
+import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
 import com.ragagent.websearch.api.KnowledgeMaintenancePort;
 import org.springframework.stereotype.Component;
 
@@ -10,22 +12,22 @@ import org.springframework.stereotype.Component;
 @Component
 public class KnowledgeMaintenanceAdapter implements KnowledgeMaintenancePort {
 
-    private final KnowledgeService knowledgeService;
-    private final KnowledgeBaseService knowledgeBaseService;
+    private final KnowledgeRecycleService recycleService;
+    private final KnowledgeBaseCommandService kbCommandService;
 
-    public KnowledgeMaintenanceAdapter(KnowledgeService knowledgeService,
-                                       KnowledgeBaseService knowledgeBaseService) {
-        this.knowledgeService = knowledgeService;
-        this.knowledgeBaseService = knowledgeBaseService;
+    public KnowledgeMaintenanceAdapter(KnowledgeRecycleService recycleService,
+                                       KnowledgeBaseCommandService kbCommandService) {
+        this.recycleService = recycleService;
+        this.kbCommandService = kbCommandService;
     }
 
     @Override
     public void deleteKnowledge(String knowledgeId) {
-        knowledgeService.deleteKnowledge(knowledgeId);
+        recycleService.recycleOne(knowledgeId);
     }
 
     @Override
     public void deleteKnowledgeBase(String knowledgeBaseId) {
-        knowledgeBaseService.deleteKnowledgeBase(knowledgeBaseId);
+        kbCommandService.deleteKnowledgeBase(knowledgeBaseId);
     }
 }

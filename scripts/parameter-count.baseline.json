@@ -93,7 +93,7 @@
     },
     "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeCatalogAdapter.java#KnowledgeCatalogAdapter": {
       "count": 11,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+      "reason": "K4/K5 后按能力注入文档查询/创建与 KB 读/写服务；访问闸门并入 KB 查询服务后维持原 11 参"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeCatalogAdapter.java#listFaqEntries": {
       "count": 9,
@@ -167,16 +167,12 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportService.java#FaqImportService": {
-      "count": 10,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportBatchService.java#FaqImportBatchService": {
+      "count": 9,
+      "reason": "K8 消除父服务 this 回引：原经 FaqImportService 取用的 9 个协作者改为构造器注入（原 FaqImportService 10 参条目已失效）"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqIndexWriter.java#FaqIndexWriter": {
       "count": 9,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeBaseService.java#KnowledgeBaseService": {
-      "count": 10,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeCloneService.java#KnowledgeCloneService": {
@@ -187,13 +183,13 @@
       "count": 12,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeService.java#listKnowledge": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeController.java#KnowledgeController": {
+      "count": 11,
+      "reason": "文档主面多资源用例编排：创建/查询/文件/解析/摘要/回收/批量/文件夹/span 分别注入，按计划不使用聚合门面"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java#KnowledgeTagService": {
-      "count": 10,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    "backend/app/src/main/java/com/ragagent/knowledge/service/document/DocumentQueryService.java#listKnowledge": {
+      "count": 8,
+      "reason": "既有 8 参分页查询签名迁入文档查询服务（K3 换锚，参数数与语义不变）"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/query/KnowledgeSpanService.java#spanNode": {
       "count": 8,
@@ -268,20 +264,24 @@
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/session/service/AgentEngineAssembler.java#AgentEngineAssembler": {
-      "count": 9,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+      "count": 10,
+      "reason": "K5 窄端口迁移：知识条目读与分块/FAQ 读分别注入（+1），替代复合端口"
     },
     "backend/app/src/main/java/com/ragagent/session/service/AgentToolBackends.java#AgentToolBackends": {
-      "count": 10,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+      "count": 13,
+      "reason": "K5 窄端口迁移：知识条目读/分块读/内容写/KB 读分别注入（+3），替代复合端口；K6+ 可再按工具族拆分"
     },
     "backend/app/src/main/java/com/ragagent/session/service/AgentWebPages.java#AgentWebPages": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/session/service/SessionKnowledgeQaService.java#SessionKnowledgeQaService": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+      "count": 9,
+      "reason": "K5 窄端口迁移：知识条目读与 KB 读分别注入（+1），替代复合端口"
+    },
+    "backend/app/src/main/java/com/ragagent/session/conversation/MessageService.java#MessageService": {
+      "count": 9,
+      "reason": "K5 窄端口迁移：删除/知识库读/内容写分别注入（+2），替代复合端口"
     },
     "backend/app/src/main/java/com/ragagent/storage/provider/OssFileService.java#OssFileService": {
       "count": 9,
@@ -317,6 +317,10 @@
     },
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/opensearch/OpenSearchRetrieveRepository.java#OpenSearchRetrieveRepository": {
       "count": 8,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java#KnowledgeTagService": {
+      "count": 10,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     }
   }

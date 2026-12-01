@@ -1,12 +1,13 @@
 /**
- * FAQ 面（从 {@code service} 整簇切出的第一个子面）。
+ * FAQ 面：导入受理/执行/校验/批次、条目读写、索引与形态。
  *
- * <p>成员：导入编排（{@code FaqImportService} + 其批次/校验协作者 {@code FaqImportBatchService}/{@code FaqImportValidator}）、
- * 条目读写（{@code FaqEntryCommandService}/{@code FaqEntryQueryService}）、索引与形态（{@code FaqIndexWriter}/
- * {@code FaqIndexRows}/{@code FaqChunkCodec}）。</p>
+ * <p>成员：{@code FaqImportService}（受理与 running 互斥）、{@code FaqImportExecutionService}
+ * （异步执行与终态收口）、{@code FaqImportValidator}（append/replace 校验）、
+ * {@code FaqImportBatchService}（批次写入与结果落库）、{@code FaqEntryCommandService} /
+ * {@code FaqEntryQueryService}、{@code FaqIndexWriter} / {@code FaqIndexRows} /
+ * {@code FaqChunkCodec}。</p>
  *
- * <p><b>为什么能整簇切出</b>：先按图算过闭包——本集**对外零依赖**（{@code FAQ → 外部} = 0），
- * 外部对它的**代码边**也为零（唯一命中是 {@code service/package-info} 的 javadoc）⇒ 切出后
- * {@code service} 与 {@code service.faq} 之间不产生任何包间边，SCC 不扩大。</p>
+ * <p><b>依赖方向</b>：受理 → 执行 → 校验/批次；批次与校验不反向依赖受理，
+ * 全部协作者构造器注入。</p>
  */
 package com.ragagent.knowledge.service.faq;

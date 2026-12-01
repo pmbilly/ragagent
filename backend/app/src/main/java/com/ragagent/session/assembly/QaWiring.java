@@ -17,7 +17,8 @@ import com.ragagent.knowledge.api.KnowledgeBaseBatchQueryPort;
 import com.ragagent.knowledge.api.KnowledgeBaseQueryPort;
 import com.ragagent.knowledge.api.KnowledgeBatchQueryPort;
 import com.ragagent.knowledge.api.KnowledgeDocumentQueryPort;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseViews;
@@ -169,7 +170,7 @@ public class QaWiring {
     /** {@link KnowledgeBaseQueryPort} 的 chat_pipeline 子集。 */
     @Bean
     public KnowledgeBaseQueryPort qaPipelineKnowledgeBaseService(
-            KnowledgeCatalogPort kbService, HybridSearchPort hybridSearchService) {
+            KnowledgeBaseReadPort kbService, HybridSearchPort hybridSearchService) {
         return new KnowledgeBaseQueryPort() {
             @Override
             public KnowledgeBaseView getKnowledgeBaseByIdUnscoped(String id) {
@@ -228,7 +229,7 @@ public class QaWiring {
 
     /** {@link KnowledgeDocumentQueryPort} 的 chat_pipeline 子集。 */
     @Bean
-    public KnowledgeDocumentQueryPort qaPipelineKnowledgeService(KnowledgeCatalogPort knowledgeService) {
+    public KnowledgeDocumentQueryPort qaPipelineKnowledgeService(KnowledgeEntryReadPort knowledgeService) {
         return new KnowledgeDocumentQueryPort() {
             @Override
             public KnowledgeDocumentFacts getKnowledgeById(String id) {
@@ -255,7 +256,7 @@ public class QaWiring {
 
     /** {@link KnowledgeBatchQueryPort}（getKnowledgeBatch）。 */
     @Bean
-    public KnowledgeBatchQueryPort qaPipelineKnowledgeRepository(KnowledgeCatalogPort knowledgeService) {
+    public KnowledgeBatchQueryPort qaPipelineKnowledgeRepository(KnowledgeEntryReadPort knowledgeService) {
         return new KnowledgeBatchQueryPort() {
             @Override
             public List<KnowledgeDocumentFacts> getKnowledgeBatch(long tenantId, List<String> ids) {
@@ -267,7 +268,7 @@ public class QaWiring {
     /** {@link KnowledgeBaseBatchQueryPort}（getKnowledgeBaseByIds）。 */
     @Bean
     public KnowledgeBaseBatchQueryPort qaPipelineKnowledgeBaseRepository(
-            KnowledgeCatalogPort kbService) {
+            KnowledgeBaseReadPort kbService) {
         return new KnowledgeBaseBatchQueryPort() {
             @Override
             public List<KnowledgeBaseView> getKnowledgeBaseByIds(List<String> ids) {

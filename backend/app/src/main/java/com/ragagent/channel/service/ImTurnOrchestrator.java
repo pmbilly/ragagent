@@ -32,7 +32,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.knowledge.api.DocReaderParsePort;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
 import com.ragagent.storage.support.Resolver;
 import jakarta.annotation.PreDestroy;
 import java.time.OffsetDateTime;
@@ -124,7 +124,7 @@ public class ImTurnOrchestrator implements AgentChannelCleaner {
             ObjectProvider<Resolver> storageResolver,
             ImRedisRuntime redisRuntime,
             ObjectProvider<DocReaderParsePort> docReaders,
-            ObjectProvider<KnowledgeCatalogPort> knowledgeServices,
+            ObjectProvider<KnowledgeContentWritePort> knowledgeServices,
             @Value("${im.workers:5}") int workers,
             @Value("${im.max-queue:50}") int maxQueue,
             @Value("${im.max-per-user:3}") int maxPerUser,

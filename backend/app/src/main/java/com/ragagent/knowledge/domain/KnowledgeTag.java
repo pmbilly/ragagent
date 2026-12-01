@@ -10,7 +10,7 @@ import java.time.OffsetDateTime;
 /**
  * knowledge_tags 行。
  * <p><b>刻意不作响应体</b>：知识详情里的 tags 数组由 service 组装成 ObjectNode
- * sort_order/created_at/updated_at），见 KnowledgeService.attachTags。
+ * sort_order/created_at/updated_at），见 KnowledgeAccessService#getKnowledge。
  * 因此本实体不挂 @JsonProperty——若后续要直接序列化，必须补 @JsonPropertyOrder
  * 并加 JsonContractRoundTripTest 条目（本仓约定）。</p>
  * 仓储行为契约：

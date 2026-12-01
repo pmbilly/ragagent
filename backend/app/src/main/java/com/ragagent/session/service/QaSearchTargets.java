@@ -1,6 +1,7 @@
 package com.ragagent.session.service;
 
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import java.util.ArrayList;
@@ -24,11 +25,14 @@ final class QaSearchTargets {
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(QaSearchTargets.class);
 
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final KnowledgeEntryReadPort entryRead;
+    private final KnowledgeBaseReadPort kbRead;
     private final QaKbScope kbScope;
 
-    QaSearchTargets(KnowledgeCatalogPort knowledgeCatalog, QaKbScope kbScope) {
-        this.knowledgeCatalog = knowledgeCatalog;
+    QaSearchTargets(KnowledgeEntryReadPort entryRead, KnowledgeBaseReadPort kbRead,
+                    QaKbScope kbScope) {
+        this.entryRead = entryRead;
+        this.kbRead = kbRead;
         this.kbScope = kbScope;
     }
 
@@ -45,7 +49,7 @@ final class QaSearchTargets {
         if (!kbIdsToFetch.isEmpty()) {
             List<KnowledgeBaseRowView> kbs = new ArrayList<>();
             for (String id : kbIdsToFetch) {
-                KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(id);
+                KnowledgeBaseRowView kb = kbRead.getAllTenantById(id);
                 if (kb != null) {
                     kbs.add(kb);
                 }
@@ -99,7 +103,7 @@ final class QaSearchTargets {
         if (!knowledgeIds.isEmpty()) {
             List<KnowledgeRowView> knowledgeList;
             try {
-                knowledgeList = knowledgeCatalog.getKnowledgeBatchWithSharedAccess(tenantId, knowledgeIds);
+                knowledgeList = entryRead.getKnowledgeBatchWithSharedAccess(tenantId, knowledgeIds);
             } catch (RuntimeException e) {
                 log.warn("Failed to get knowledge batch for search targets", e);
                 return targets; // Return what we have, don't fail
@@ -153,7 +157,7 @@ final class QaSearchTargets {
             }
             if (useDocumentTagResolution) {
                 List<String> tagKnowledgeIds;
-                tagKnowledgeIds = knowledgeCatalog
+                tagKnowledgeIds = entryRead
                         .listKnowledgeIdsByTagIds(kbTenant, kbId, tagIds);
                 if (!explicitKnowledgeIds.isEmpty()) {
                     tagKnowledgeIds = QaScopeSupport.intersectStrings(tagKnowledgeIds, explicitKnowledgeIds);

@@ -19,7 +19,7 @@ import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.config.DeploymentProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ public class EmbedChannelService {
 
     private final EmbedChannelRepository repo;
     private final AgentLookup agentLookup;
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final ChunkFaqReadPort knowledgeCatalog;
     private final EmbedTokenStore tokenStore;
     /** 渠道密钥列的加解密收口（webhook 密钥写入加密；SSO 密钥验签视图）。 */
     private final EmbedSecretCodec secretCodec;
@@ -69,7 +69,7 @@ public class EmbedChannelService {
 
     public EmbedChannelService(EmbedChannelRepository repo,
                                AgentLookup agentLookup,
-                               KnowledgeCatalogPort knowledgeCatalog,
+                               ChunkFaqReadPort knowledgeCatalog,
                                EmbedTokenStore tokenStore,
                                EmbedSecretCodec secretCodec,
                                AuditWritePort auditWritePort,

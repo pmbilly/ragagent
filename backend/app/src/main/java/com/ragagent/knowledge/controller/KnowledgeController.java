@@ -29,8 +29,15 @@ import com.ragagent.knowledge.dto.doc.KnowledgeResponse;
 import com.ragagent.knowledge.dto.doc.ReparseKnowledgeRequest;
 import com.ragagent.knowledge.dto.doc.UpdateKnowledgeRequest;
 import com.ragagent.knowledge.dto.doc.UpdateManualRequest;
+import com.ragagent.knowledge.service.document.DocumentImportService;
+import com.ragagent.knowledge.service.document.DocumentQueryService;
+import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
+import com.ragagent.knowledge.service.enrichment.KnowledgeSummaryService;
+import com.ragagent.knowledge.service.management.KnowledgeBatchOpsService;
 import com.ragagent.knowledge.service.management.KnowledgeFileService;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.management.KnowledgeFolderService;
+import com.ragagent.knowledge.service.management.KnowledgeParseService;
+import com.ragagent.knowledge.service.query.KnowledgeSpanService;
 import com.ragagent.knowledge.storage.LocalStorageService;
 import com.ragagent.knowledge.support.access.KnowledgeRouteGuards;
 import com.ragagent.storage.fileserve.FileTransport;
@@ -73,14 +80,38 @@ public class KnowledgeController {
     private static final Logger log = LoggerFactory.getLogger(KnowledgeController.class);
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private final KnowledgeService knowledgeService;
+    private final DocumentImportService documentImport;
+    private final DocumentQueryService documentQuery;
+    private final KnowledgeFolderService folderService;
+    private final KnowledgeSpanService spanService;
+    private final KnowledgeSummaryService summaryService;
+    private final KnowledgeFileService fileService;
+    private final KnowledgeParseService parseService;
+    private final KnowledgeRecycleService recycleService;
+    private final KnowledgeBatchOpsService batchOpsService;
     private final KnowledgeRouteGuards guards;
     private final SsrfGuard ssrfGuard;
 
-    public KnowledgeController(KnowledgeService knowledgeService,
+    public KnowledgeController(DocumentImportService documentImport,
+                               DocumentQueryService documentQuery,
+                               KnowledgeFolderService folderService,
+                               KnowledgeSpanService spanService,
+                               KnowledgeSummaryService summaryService,
+                               KnowledgeFileService fileService,
+                               KnowledgeParseService parseService,
+                               KnowledgeRecycleService recycleService,
+                               KnowledgeBatchOpsService batchOpsService,
                                KnowledgeRouteGuards guards,
                                SsrfGuard ssrfGuard) {
-        this.knowledgeService = knowledgeService;
+        this.documentImport = documentImport;
+        this.documentQuery = documentQuery;
+        this.folderService = folderService;
+        this.spanService = spanService;
+        this.summaryService = summaryService;
+        this.fileService = fileService;
+        this.parseService = parseService;
+        this.recycleService = recycleService;
+        this.batchOpsService = batchOpsService;
         this.guards = guards;
         this.ssrfGuard = ssrfGuard;
     }
@@ -111,7 +142,7 @@ public class KnowledgeController {
         // 解析失败按「未传」处理，不阻断上传。
         JsonNode processConfig = KnowledgeRouteGuards.parseJsonParam(MAPPER, processConfigJson, "processConfig");
         byte[] content = LocalStorageService.readAll(file.getInputStream());
-        var k = knowledgeService.createFromFile(
+        var k = documentImport.createFromFile(
                 kbId, content,
                 fileName != null && !fileName.isEmpty() ? fileName : file.getOriginalFilename(),
                 fileName, customMetadata, processConfig, channel);
@@ -130,7 +161,7 @@ public class KnowledgeController {
             throw BizException.of(KnowledgeCode.URL_SSRF_BLOCKED, 400,
                     "URL " + req.url());
         }
-        var k = knowledgeService.createFromUrl(kbId, req.url(),
+        var k = documentImport.createFromUrl(kbId, req.url(),
                 req.fileName(), req.fileType(), req.title(), req.channel());
         return ResponseEntity.status(HttpStatus.CREATED).body(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
     }
@@ -141,7 +172,7 @@ public class KnowledgeController {
             @PathVariable("id") String kbId,
             @Valid @NonNullBody @RequestBody CreateManualRequest req) {
         log.info("Start creating manual knowledge, KB: {}", kbId);
-        var k = knowledgeService.createManual(kbId, req.title(),
+        var k = documentImport.createManual(kbId, req.title(),
                 req.content() == null ? "" : req.content(),
                 req.status() == null ? "" : req.status(),
                 req.channel());
@@ -166,7 +197,7 @@ public class KnowledgeController {
             throw BizException.of(KnowledgeCode.PAGE_SIZE_RANGE, 400);
         }
         boolean folderPresent = folderPath != null;
-        var result = knowledgeService.listKnowledge(
+        var result = documentQuery.listKnowledge(
                         kbId, page, pageSize, keyword, parseStatus, fileType, folderPath, folderPresent);
         List<KnowledgeResponse> items = result.items().stream()
                 .map(KnowledgeResponse::from)
@@ -180,7 +211,7 @@ public class KnowledgeController {
     @GetMapping("/knowledge-bases/{id}/knowledge/folders")
     public ResponseEntity<DynamicJsonBody> listFolders(
             @PathVariable("id") String kbId) {
-        return ResponseEntity.ok(DynamicJsonBody.of(knowledgeService.folderTree(kbId)));
+        return ResponseEntity.ok(DynamicJsonBody.of(folderService.folderTree(kbId)));
     }
 
     @GetMapping("/knowledge/{id}")
@@ -188,7 +219,7 @@ public class KnowledgeController {
         log.info("Start retrieving knowledge, ID: {}", id);
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, false);
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(knowledgeService.getKnowledge(safeId))));
+        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(documentQuery.getKnowledge(safeId))));
     }
 
     /**
@@ -210,7 +241,7 @@ public class KnowledgeController {
                     .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "ids")));
         }
         var knowledges = LogSanitizer.sanitize(kbId == null ? "" : kbId).isEmpty()
-                ? knowledgeService.getKnowledgeBatchWithSharedAccess(callerTenant, ids).stream()
+                ? documentQuery.getKnowledgeBatchWithSharedAccess(callerTenant, ids).stream()
                         .map(KnowledgeResponse::from)
                         .map(KnowledgeAssembler::toVo).toList()
                 : filteredKnowledgeBatch(callerTenant, ids, kbId);
@@ -224,7 +255,7 @@ public class KnowledgeController {
             @RequestParam(value = "attempt", required = false) String attempt) {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, false);
-        var knowledge = knowledgeService.getKnowledge(safeId);
+        var knowledge = documentQuery.getKnowledge(safeId);
         int requestedAttempt = 0;
         if (attempt != null && !attempt.trim().isEmpty()) {
             try {
@@ -236,7 +267,7 @@ public class KnowledgeController {
                 // 非法 attempt 保持 0（取最新）
             }
         }
-        return ResponseEntity.ok(DynamicJsonBody.of(knowledgeService.knowledgeSpans(knowledge, requestedAttempt)));
+        return ResponseEntity.ok(DynamicJsonBody.of(spanService.knowledgeSpans(knowledge, requestedAttempt)));
     }
 
     /** 无既有摘要 → 同步重生；有 → 入队刷新并回读 pending 态。 */
@@ -247,7 +278,7 @@ public class KnowledgeController {
         var knowledge = guards.resolveKnowledgeByGuard(safeId, true);
         var result = knowledge.getSummaryStatus() == null || knowledge.getSummaryStatus().isEmpty()
                 || "none".equals(knowledge.getSummaryStatus())
-                ? KnowledgeAssembler.toVo(KnowledgeResponse.from(knowledgeService.regenerateKnowledgeSummary(safeId)))
+                ? KnowledgeAssembler.toVo(KnowledgeResponse.from(summaryService.regenerateKnowledgeSummary(safeId)))
                 : refreshAndReload(safeId);
         return ResponseEntity.ok(result);
     }
@@ -258,7 +289,7 @@ public class KnowledgeController {
             @Valid @NonNullBody @RequestBody UpdateManualRequest req) {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
-        var k = knowledgeService.updateManualKnowledge(safeId,
+        var k = fileService.updateManualKnowledge(safeId,
                 req.title(), req.content(), req.status(), req.channel());
         return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
     }
@@ -276,7 +307,7 @@ public class KnowledgeController {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
         JsonNode processConfig = request == null ? null : request.processConfig();
-        var k = knowledgeService.reparseKnowledge(safeId, processConfig);
+        var k = parseService.reparseKnowledge(safeId, processConfig);
         return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
     }
 
@@ -286,7 +317,7 @@ public class KnowledgeController {
             @PathVariable("id") String id) {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
-        var k = knowledgeService.cancelKnowledgeParse(safeId);
+        var k = parseService.cancelKnowledgeParse(safeId);
         return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
     }
 
@@ -297,7 +328,7 @@ public class KnowledgeController {
             throws IOException {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, false, true);
-        KnowledgeFileService.KnowledgeFileStream file = knowledgeService.openKnowledgeFile(safeId);
+        KnowledgeFileService.KnowledgeFileStream file = fileService.openKnowledgeFile(safeId);
         response.setHeader("Content-Description", "File Transfer");
         response.setHeader("Content-Transfer-Encoding", "binary");
         response.setHeader("Expires", "0");
@@ -315,7 +346,7 @@ public class KnowledgeController {
             throws IOException {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, false);
-        KnowledgeFileService.KnowledgeFileStream file = knowledgeService.openKnowledgeFile(safeId);
+        KnowledgeFileService.KnowledgeFileStream file = fileService.openKnowledgeFile(safeId);
         ContentTypeByFilename.Record safe = ContentTypeByFilename.safe(file.filename());
         FileTransport.serve(response, request, file.opened(), new FileTransport.Options(
                 file.filename(), !safe.inline(), safe.contentType(),
@@ -337,7 +368,7 @@ public class KnowledgeController {
         }
         guards.resolveKnowledgeByGuard(safeId, true);
         String imageInfo = req.imageInfo() == null ? "" : req.imageInfo();
-        knowledgeService.updateImageInfo(safeId, safeChunkId, imageInfo);
+        fileService.updateImageInfo(safeId, safeChunkId, imageInfo);
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 
@@ -350,7 +381,7 @@ public class KnowledgeController {
         log.info("Start updating knowledge, ID: {}", id);
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
-        var k = knowledgeService.updateKnowledge(safeId, request);
+        var k = fileService.updateKnowledge(safeId, request);
         return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(k)));
     }
 
@@ -366,7 +397,7 @@ public class KnowledgeController {
         log.info("Start deleting knowledge, ID: {}", id);
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, true);
-        String taskId = knowledgeService.deleteKnowledge(safeId);
+        String taskId = recycleService.recycleOne(safeId);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(new TaskIdRespVo(taskId));
     }
 
@@ -385,7 +416,7 @@ public class KnowledgeController {
         if (kb.getTenantId() == null || !kb.getTenantId().equals(callerTenant) || !admin) {
             throw BizException.of(KnowledgeCode.KB_CLEAR_FORBIDDEN, 403);
         }
-        int count = knowledgeService.clearKnowledgeBaseContents(kbId);
+        int count = batchOpsService.clearKnowledgeBaseContents(kbId);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(new ClearContentsRespVo(count));
     }
 
@@ -393,7 +424,7 @@ public class KnowledgeController {
             String kbId) {
         String safeKbId = LogSanitizer.sanitize(kbId);
         guards.batchAccessChecks(safeKbId);
-        return knowledgeService.getKnowledgeBatch(tenant, ids).stream()
+        return documentQuery.getKnowledgeBatch(tenant, ids).stream()
                 .filter(k -> safeKbId.equals(k.getKnowledgeBaseId()))
                 .map(KnowledgeResponse::from)
                 .map(KnowledgeAssembler::toVo)
@@ -401,8 +432,8 @@ public class KnowledgeController {
     }
 
     private KnowledgeRespVo refreshAndReload(String safeId) {
-        knowledgeService.requestKnowledgeSummaryRefresh(safeId);
-        return KnowledgeAssembler.toVo(KnowledgeResponse.from(knowledgeService.getKnowledge(safeId)));
+        summaryService.requestKnowledgeSummaryRefresh(safeId);
+        return KnowledgeAssembler.toVo(KnowledgeResponse.from(documentQuery.getKnowledge(safeId)));
     }
 
     private String requireKnowledgeId(String id) {

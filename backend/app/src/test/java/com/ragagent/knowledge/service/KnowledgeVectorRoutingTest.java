@@ -8,7 +8,8 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.mapper.KnowledgeBaseMapper;
 import com.ragagent.knowledge.mapper.KnowledgeMapper;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.management.KnowledgeCloneService;
+import com.ragagent.knowledge.service.management.KnowledgeMoveService;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,7 +35,9 @@ class KnowledgeVectorRoutingTest {
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
-    private KnowledgeService knowledgeService;
+    private KnowledgeMoveService moveService;
+    @Autowired
+    private KnowledgeCloneService cloneService;
     @Autowired
     private KnowledgeBaseMapper kbMapper;
     @Autowired
@@ -91,7 +94,7 @@ class KnowledgeVectorRoutingTest {
         insertEmbedding(kId, "c1", kId, srcKb, "old-tag");
         insertEmbedding(kId + "-q1", "c1", kId, srcKb, "");
 
-        knowledgeService.startKnowledgeMove(TENANT, "mv-1", List.of(kId), srcKb, dstKb,
+        moveService.startKnowledgeMove(TENANT, "mv-1", List.of(kId), srcKb, dstKb,
                 "reuse_vectors");
         awaitProgress("mv-1", () -> {
             Integer count = jdbc.queryForObject(
@@ -132,7 +135,7 @@ class KnowledgeVectorRoutingTest {
         // 常规 chunk 的 source_id == chunk_id（copyIndices 三态改写的"本块"分支）
         insertEmbedding("c1", "c1", kId, srcKb, "");
 
-        knowledgeService.startKBClone(TENANT, "clone-1", srcKb, dstKb, false, "user-1");
+        cloneService.startKBClone(TENANT, "clone-1", srcKb, dstKb, false, "user-1");
         awaitProgress("clone-1", () -> {
             Integer count = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM embeddings WHERE knowledge_base_id = ?", Integer.class, dstKb);
@@ -173,8 +176,8 @@ class KnowledgeVectorRoutingTest {
                 throw new IllegalStateException(e);
             }
         }
-        Object move = knowledgeService.getKnowledgeMoveProgress(taskId);
-        Object clone = knowledgeService.getKBCloneProgress(taskId);
+        Object move = moveService.getKnowledgeMoveProgress(taskId);
+        Object clone = cloneService.getKBCloneProgress(taskId);
         throw new IllegalStateException("async vector routing did not settle in time; move=" + move
                 + " clone=" + clone);
     }

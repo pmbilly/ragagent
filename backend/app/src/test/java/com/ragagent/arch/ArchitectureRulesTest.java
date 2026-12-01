@@ -979,16 +979,17 @@ class ArchitectureRulesTest {
     // ── A19 分层方向（domain 不碰技术栈 / repository 不回引 service）──────
 
     /**
-     * 棘轮基线：{@code domain} 面里仍依赖 Spring 构造型 / {@code ..mapper..} 包 的 **6 个类**
-     * （A19 立规时 10 个 —— 其中 4 个实体的那条已于 A③-⑩ 收口）。
+     * 棘轮基线：{@code domain} 面里仍依赖 Spring 构造型 / {@code ..mapper..} 包 的 **2 个类**
+     * （A19 立规时 10 个 —— 4 个实体已于 A③-⑩ 收口，其余 guard 与 {@code SpanTracker}
+     * 已随后续重构收敛或删除）。
      *
      * <p>两类登记理由：① ~~4 个实体直接 import 其他域 {@code mapper} 里的
      * {@code JsonbRawStringTypeHandler}（{@code CustomAgentEntity} / {@code EmbedChannelEntity} /
      * {@code ChannelSessionEntity} / {@code ImChannelEntity}）~~ —— **2026-10-14 A③-⑩ 已收口**：
      * 该处理器归位 L1 {@code com.ragagent.framework.persistence}（三方共用），实体只留
-     * {@code @TableField} 注解引用 ⇒ 基线相应收紧 4 条；② **6 个 {@code @Component} 的领域
-     * 守卫 / 接线类**（knowledge 的 4 个 guard + {@code SpanTracker} + {@code ConnectorHttpWiring}）
-     * ——收敛方向＝改由装配层注入，或搬去域外的接线面。**基线只许减不许增**。</p>
+     * {@code @TableField} 注解引用 ⇒ 基线相应收紧 4 条；② {@code @Component} 的领域守卫 /
+     * 接线类（{@code FaqGuard} + {@code ConnectorHttpWiring}）——收敛方向＝改由装配层注入，
+     * 或搬去域外的接线面。**基线只许减不许增**。</p>
      *
      * <p><b>有意偏离（判据边界）</b>：{@code org.apache.ibatis.type.*}（实体的
      * {@code @TableField(jdbcType=…, typeHandler=…)} 注解参数）**未纳入判据**——它覆盖 49 个实体，
@@ -997,8 +998,7 @@ class ArchitectureRulesTest {
      */
     private static final Set<String> DOMAIN_TECH_DEPENDENCY_BASELINE = Set.of(
             "com.ragagent.datasource.domain.connector.ConnectorHttpWiring",
-            "com.ragagent.knowledge.domain.access.FaqGuard",
-            "com.ragagent.knowledge.domain.span.SpanTracker");
+            "com.ragagent.knowledge.domain.access.FaqGuard");
 
     @Test
     @DisplayName("A19：domain 不得依赖 Spring 构造型 / mapper 包；repository 不得依赖 service")

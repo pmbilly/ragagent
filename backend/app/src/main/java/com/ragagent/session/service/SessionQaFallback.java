@@ -11,7 +11,7 @@ import com.ragagent.framework.eventbus.EventIds;
 import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
@@ -44,11 +44,11 @@ final class SessionQaFallback {
 
     private static final Logger log = LoggerFactory.getLogger(SessionQaFallback.class);
 
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final KnowledgeEntryReadPort knowledgeCatalog;
     private final ModelFactoryPort pipelineModelService;
     private final Supplier<ModelContextFactory> contextFactory;
 
-    SessionQaFallback(KnowledgeCatalogPort knowledgeCatalog,
+    SessionQaFallback(KnowledgeEntryReadPort knowledgeCatalog,
                       ModelFactoryPort pipelineModelService,
                       Supplier<ModelContextFactory> contextFactory) {
         this.knowledgeCatalog = knowledgeCatalog;

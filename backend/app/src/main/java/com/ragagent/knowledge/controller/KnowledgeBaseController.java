@@ -24,8 +24,10 @@ import com.ragagent.knowledge.dto.kb.CreateKnowledgeBaseRequest;
 import com.ragagent.knowledge.dto.kb.KBCloneProgress;
 import com.ragagent.knowledge.dto.kb.UpdateKnowledgeBaseRequest;
 import com.ragagent.knowledge.service.access.KnowledgeAccessGuard;
-import com.ragagent.knowledge.service.management.KnowledgeBaseService;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.base.KnowledgeBaseCommandService;
+import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
+import com.ragagent.knowledge.service.management.KnowledgeBatchOpsService;
+import com.ragagent.knowledge.service.management.KnowledgeCloneService;
 import com.ragagent.knowledge.support.KnowledgeBaseRowViews;
 import com.ragagent.knowledge.support.KnowledgeTaskIdCodec;
 import com.ragagent.modelruntime.api.SearchResult;
@@ -59,7 +61,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p><b>守卫顺序</b>（契约样例依赖，不能重排）：hybrid-search/duplicate 的路由带
  * KBAccessRead（{@code guard.requireKbAccess}）；copy 的源/目标在 body，handler 内
- * {@code kbService.resolveAccess}——跨租户 403 文案与 move 的 handler 检查刻意不同。</p>
+ * {@code kbQueryService.resolveAccess}——跨租户 403 文案与 move 的 handler 检查刻意不同。</p>
  *
  * <p><b>响应契约</b>（见 {@code docs/knowledge-api-contract-v1.md}）：知识库对象统一由
  * {@link KnowledgeBaseResponse} 输出（camelCase、可空字段显式 null、内部字段不下发）；
@@ -77,17 +79,23 @@ public class KnowledgeBaseController {
 
     private static final Logger log = LoggerFactory.getLogger(KnowledgeBaseController.class);
 
-    private final KnowledgeBaseService kbService;
-    private final KnowledgeService knowledgeService;
+    private final KnowledgeBaseQueryService kbQueryService;
+    private final KnowledgeBaseCommandService kbCommandService;
+    private final KnowledgeCloneService cloneService;
+    private final KnowledgeBatchOpsService batchOpsService;
     private final KnowledgeAccessGuard guard;
     private final HybridSearchPort hybridSearchService;
 
-    public KnowledgeBaseController(KnowledgeBaseService kbService,
-                                   KnowledgeService knowledgeService,
+    public KnowledgeBaseController(KnowledgeBaseQueryService kbQueryService,
+                                   KnowledgeBaseCommandService kbCommandService,
+                                   KnowledgeCloneService cloneService,
+                                   KnowledgeBatchOpsService batchOpsService,
                                    KnowledgeAccessGuard guard,
                                    HybridSearchPort hybridSearchService) {
-        this.kbService = kbService;
-        this.knowledgeService = knowledgeService;
+        this.kbQueryService = kbQueryService;
+        this.kbCommandService = kbCommandService;
+        this.cloneService = cloneService;
+        this.batchOpsService = batchOpsService;
         this.guard = guard;
         this.hybridSearchService = hybridSearchService;
     }
@@ -97,10 +105,10 @@ public class KnowledgeBaseController {
     public ResponseEntity<KnowledgeBaseResponse> createKnowledgeBase(
             @RequestBody(required = false) CreateKnowledgeBaseRequest request) {
         log.info("Start creating knowledge base");
-        var kb = kbService.createKnowledgeBase(
+        var kb = kbCommandService.createKnowledgeBase(
                 request == null ? CreateKnowledgeBaseRequest.empty().toEntity() : request.toEntity());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), kbService.retrieveDriver()));
+                .body(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), kbQueryService.retrieveDriver()));
     }
 
     /** 列表；KB 受限的 API Key 只看得到白名单内的库（数据面收口）。 */
@@ -108,20 +116,20 @@ public class KnowledgeBaseController {
     public ResponseEntity<List<KnowledgeBaseResponse>> listKnowledgeBases(
             @RequestParam(value = "creator", required = false) String creator) {
         log.info("Start listing knowledge bases");
-        var kbs = kbService.listKnowledgeBases(creator);
+        var kbs = kbQueryService.listKnowledgeBases(creator);
         var scope = APIKeyScopeContext.current();
         if (scope != null && scope.isKnowledgeBaseRestricted()) {
             kbs = kbs.stream().filter(kb -> scope.allowsKnowledgeBase(kb.getId())).toList();
         }
-        String driver = kbService.retrieveDriver();
+        String driver = kbQueryService.retrieveDriver();
         return ResponseEntity.ok(kbs.stream().map(kb -> KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), driver)).toList());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<KnowledgeBaseResponse> getKnowledgeBase(@PathVariable("id") String id) {
         log.info("Start retrieving knowledge base, ID: {}", id);
-        var kb = kbService.getKnowledgeBase(id);
-        return ResponseEntity.ok(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), kbService.retrieveDriver()));
+        var kb = kbQueryService.getKnowledgeBase(id);
+        return ResponseEntity.ok(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), kbQueryService.retrieveDriver()));
     }
 
     @PutMapping("/{id}")
@@ -129,41 +137,41 @@ public class KnowledgeBaseController {
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody UpdateKnowledgeBaseRequest req) {
         log.info("Start updating knowledge base, ID: {}", id);
-        var existing = kbService.getKnowledgeBase(id);
-        kbService.checkOwnership(existing.getId());
+        var existing = kbQueryService.getKnowledgeBase(id);
+        kbQueryService.checkOwnership(existing.getId());
         if (req.name() != null && req.name().isEmpty()) {
             throw new BizException(AppError.of(FrameworkCode.VALIDATION, 400)
                     .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "name")));
         }
-        existing = kbService.updateKnowledgeBase(existing, req.name(), req.description(), req.config());
-        return ResponseEntity.ok(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(existing), kbService.retrieveDriver()));
+        existing = kbCommandService.updateKnowledgeBase(existing, req.name(), req.description(), req.config());
+        return ResponseEntity.ok(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(existing), kbQueryService.retrieveDriver()));
     }
 
     /** 删除知识库；成功返回 204（无响应体，见契约文档）。 */
     @DeleteMapping("/{id}")
     public ApiResponse<Void> deleteKnowledgeBase(@PathVariable("id") String id) {
         log.info("Start deleting knowledge base, ID: {}", id);
-        var existing = kbService.getKnowledgeBase(id);
-        kbService.checkOwnership(existing.getId());
+        var existing = kbQueryService.getKnowledgeBase(id);
+        kbQueryService.checkOwnership(existing.getId());
         if (!TenantRole.fromString(TenantContext.currentRole()).hasPermission(TenantRole.ADMIN)) {
             throw BizException.of(KnowledgeCode.KB_DELETE_FORBIDDEN, 403);
         }
-        kbService.deleteKnowledgeBase(id);
+        kbCommandService.deleteKnowledgeBase(id);
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 
     @PutMapping("/{id}/pin")
     public ResponseEntity<KnowledgeBaseResponse> togglePin(@PathVariable("id") String id) {
         log.info("Start toggling pin for knowledge base, ID: {}", id);
-        var kb = kbService.togglePin(id);
-        return ResponseEntity.ok(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), kbService.retrieveDriver()));
+        var kb = kbCommandService.togglePin(id);
+        return ResponseEntity.ok(KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), kbQueryService.retrieveDriver()));
     }
 
     @GetMapping("/{id}/move-targets")
     public ResponseEntity<List<KnowledgeBaseResponse>> listMoveTargets(@PathVariable("id") String id) {
         log.info("Start listing move targets, ID: {}", id);
-        var targets = kbService.listMoveTargets(id);
-        String driver = kbService.retrieveDriver();
+        var targets = kbQueryService.listMoveTargets(id);
+        String driver = kbQueryService.retrieveDriver();
         return ResponseEntity.ok(targets.stream().map(kb -> KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(kb), driver)).toList());
     }
 
@@ -213,7 +221,7 @@ public class KnowledgeBaseController {
                 ? new ArrayList<>(req.knowledgeBaseIds())
                 : List.of(kb.getId());
         TenantAPIKeyScope.authorizeKnowledgeBases(searchKbIds);
-        kbService.validatedSearchKbIds(kb.getId(), req.knowledgeBaseIds());
+        kbQueryService.validatedSearchKbIds(kb.getId(), req.knowledgeBaseIds());
 
         // 检索执行：pgvector + PGroonga + RRF + FAQ 后处理 + 富化装配
         SearchParams params = new SearchParams();
@@ -248,7 +256,7 @@ public class KnowledgeBaseController {
         if (caller == 0) {
             throw BizException.of(FrameworkCode.UNAUTHORIZED, 401);
         }
-        var source = kbService.resolveAccess(sourceId);
+        var source = kbQueryService.resolveAccess(sourceId);
         if (source.tenantId() == null || source.tenantId() != caller) {
             throw BizException.of(KnowledgeCode.KB_COPY_SOURCE_FORBIDDEN, 403);
         }
@@ -267,9 +275,9 @@ public class KnowledgeBaseController {
                 creatorId = uid;
             }
             reservedTargetId = UUID.randomUUID().toString();
-            kbService.newTarget(reservedTargetId, caller, creatorId);
+            kbCommandService.newTarget(reservedTargetId, caller, creatorId);
         } else {
-            var existing = kbService.resolveAccess(targetId);
+            var existing = kbQueryService.resolveAccess(targetId);
             if (existing.tenantId() == null || existing.tenantId() != caller) {
                 throw BizException.of(KnowledgeCode.KB_COPY_TARGET_FORBIDDEN, 403);
             }
@@ -279,10 +287,10 @@ public class KnowledgeBaseController {
                     || !existing.creatorId().equals(TenantContext.currentUserId()))) {
                 throw BizException.of(KnowledgeCode.KB_REPLACE_FORBIDDEN, 403);
             }
-            kbService.validateCloneCompatibilityByIds(sourceId, targetId);
+            kbQueryService.validateCloneCompatibilityByIds(sourceId, targetId);
             reservedTargetId = targetId;
         }
-        knowledgeService.startKBClone(caller, taskId, sourceId, reservedTargetId, create, creatorId);
+        cloneService.startKBClone(caller, taskId, sourceId, reservedTargetId, create, creatorId);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(new CopyKnowledgeBaseRespVo(taskId, sourceId, reservedTargetId));
     }
@@ -294,7 +302,7 @@ public class KnowledgeBaseController {
             throw BizException.of(KnowledgeCode.TASK_ID_REQUIRED, 400);
         }
         requireTaskProgressTenant(taskId);
-        KBCloneProgress progress = knowledgeService.getKBCloneProgress(taskId);
+        KBCloneProgress progress = cloneService.getKBCloneProgress(taskId);
         if (progress == null) {
             throw BizException.of(KnowledgeCode.CLONE_TASK_NOT_FOUND, 404);
         }
@@ -326,7 +334,7 @@ public class KnowledgeBaseController {
         }
         guard.requireKbAccess(kbId);
         long callerTenant = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
-        var sourceKb = kbService.getAllTenantById(kbId);
+        var sourceKb = kbQueryService.getAllTenantById(kbId);
         if (sourceKb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
@@ -334,7 +342,7 @@ public class KnowledgeBaseController {
             log.warn("Knowledge base rebuild rejected: belongs to another tenant");
             throw BizException.of(KnowledgeCode.KB_REBUILD_FORBIDDEN, 403);
         }
-        int count = knowledgeService.rebuildKnowledgeBaseIndex(kbId);
+        int count = batchOpsService.rebuildKnowledgeBaseIndex(kbId);
         return ResponseEntity.ok(new RebuildIndexRespVo(count));
     }
 
@@ -348,7 +356,7 @@ public class KnowledgeBaseController {
         }
         guard.requireKbAccess(sourceId);
         long callerTenant = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
-        var sourceKb = kbService.getAllTenantById(sourceId);
+        var sourceKb = kbQueryService.getAllTenantById(sourceId);
         if (sourceKb == null) {
             // 路由守卫已兜住缺失；此分支保留 handler 的 NotFound 文案
             throw BizException.of(KnowledgeCode.SOURCE_KB_NOT_FOUND, 404);
@@ -357,9 +365,9 @@ public class KnowledgeBaseController {
             log.warn("Knowledge base duplicate rejected: source belongs to another tenant");
             throw BizException.of(KnowledgeCode.KB_DUPLICATE_FORBIDDEN, 403);
         }
-        var targetKb = knowledgeService.duplicateKnowledgeBase(sourceId);
+        var targetKb = cloneService.duplicateKnowledgeBase(sourceId);
         return ResponseEntity.status(HttpStatus.CREATED).body(new DuplicateKnowledgeBaseRespVo(
                 sourceId, targetKb.getId(),
-                KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(targetKb), kbService.retrieveDriver())));
+                KnowledgeBaseResponse.from(KnowledgeBaseRowViews.rowView(targetKb), kbQueryService.retrieveDriver())));
     }
 }

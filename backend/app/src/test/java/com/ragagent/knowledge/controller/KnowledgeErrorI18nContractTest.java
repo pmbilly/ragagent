@@ -22,11 +22,21 @@ import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.service.access.ChunkAccessGuard;
 import com.ragagent.knowledge.service.access.KnowledgeAccessGuard;
+import com.ragagent.knowledge.service.base.KnowledgeBaseCommandService;
+import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
+import com.ragagent.knowledge.service.document.DocumentImportService;
+import com.ragagent.knowledge.service.document.DocumentQueryService;
+import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
+import com.ragagent.knowledge.service.enrichment.KnowledgeSummaryService;
 import com.ragagent.knowledge.service.faq.FaqEntryCommandService;
 import com.ragagent.knowledge.service.faq.FaqEntryQueryService;
 import com.ragagent.knowledge.service.faq.FaqImportService;
-import com.ragagent.knowledge.service.management.KnowledgeBaseService;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.management.KnowledgeBatchOpsService;
+import com.ragagent.knowledge.service.management.KnowledgeCloneService;
+import com.ragagent.knowledge.service.management.KnowledgeFileService;
+import com.ragagent.knowledge.service.management.KnowledgeFolderService;
+import com.ragagent.knowledge.service.management.KnowledgeParseService;
+import com.ragagent.knowledge.service.query.KnowledgeSpanService;
 import com.ragagent.knowledge.support.access.KnowledgeRouteGuards;
 import com.ragagent.retrieval.api.HybridSearchPort;
 import java.nio.charset.StandardCharsets;
@@ -103,7 +113,12 @@ class KnowledgeErrorI18nContractTest {
     @Test
     void pageValidationKeepsGenericBadRequestCode() throws Exception {
         KnowledgeController controller = new KnowledgeController(
-                mock(KnowledgeService.class), mock(KnowledgeRouteGuards.class), mock(SsrfGuard.class));
+                mock(DocumentImportService.class), mock(DocumentQueryService.class),
+                mock(KnowledgeFolderService.class), mock(KnowledgeSpanService.class),
+                mock(KnowledgeSummaryService.class), mock(KnowledgeFileService.class),
+                mock(KnowledgeParseService.class), mock(KnowledgeRecycleService.class),
+                mock(KnowledgeBatchOpsService.class), mock(KnowledgeRouteGuards.class),
+                mock(SsrfGuard.class));
         MockMvc mockMvc = mvc(controller);
 
         assertEquals("{\"code\":1001010038,\"message\":\"page must be at least 1\",\"data\":null}",
@@ -116,12 +131,13 @@ class KnowledgeErrorI18nContractTest {
 
     @Test
     void vectorStoreBindingKeepsDedicatedLegacyCode() throws Exception {
-        KnowledgeBaseService service = mock(KnowledgeBaseService.class);
-        when(service.createKnowledgeBase(any(KnowledgeBase.class)))
+        KnowledgeBaseCommandService commandService = mock(KnowledgeBaseCommandService.class);
+        when(commandService.createKnowledgeBase(any(KnowledgeBase.class)))
                 .thenThrow(BizException.of(KnowledgeCode.VECTOR_STORE_BINDING_INVALID, 400));
-        KnowledgeBaseController controller = new KnowledgeBaseController(service,
-                mock(KnowledgeService.class), mock(KnowledgeAccessGuard.class),
-                mock(HybridSearchPort.class));
+        KnowledgeBaseController controller = new KnowledgeBaseController(
+                mock(KnowledgeBaseQueryService.class), commandService,
+                mock(KnowledgeCloneService.class), mock(KnowledgeBatchOpsService.class),
+                mock(KnowledgeAccessGuard.class), mock(HybridSearchPort.class));
         MockMvc mockMvc = mvc(controller);
 
         assertEquals("{\"code\":1001010018,\"message\":\"vector store not found\",\"data\":null}",

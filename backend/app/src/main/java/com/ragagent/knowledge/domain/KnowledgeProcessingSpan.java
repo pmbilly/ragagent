@@ -37,9 +37,8 @@ public class KnowledgeProcessingSpan {
     /**
  * 5 个 canonical 阶段名（顺序即展示顺序）。
  *
- * <p> 由 {@code service.KnowledgeService} 上移至此——{@code domain.span.SpanTracker} 也要用它，
- * 而 {@code domain → service} 是不能有的反向边；{@code KnowledgeProcessingSpan.ALL_STAGES} 现委任本常量
- * （对外公共常量不变）。</p>
+ * <p>定义在 domain 供 {@code task.span.IngestSpanRecorder} 与用例面共用，保持
+ * {@code domain → service} 的反向边不存在。</p>
  */
     public static final List<String> ALL_STAGES = IngestStage.codes();
 

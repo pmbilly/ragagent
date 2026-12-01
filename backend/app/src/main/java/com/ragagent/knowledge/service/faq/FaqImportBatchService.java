@@ -6,15 +6,18 @@ import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
+import com.ragagent.knowledge.domain.access.FaqGuard;
 import com.ragagent.knowledge.dto.faq.FaqEntryPayload;
 import com.ragagent.knowledge.dto.faq.FaqFailedEntry;
 import com.ragagent.knowledge.dto.faq.FaqImportProgress;
 import com.ragagent.knowledge.dto.faq.FaqImportResult;
 import com.ragagent.knowledge.dto.faq.FaqSuccessEntry;
+import com.ragagent.knowledge.repository.FaqChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.knowledge.service.faq.FaqImportService.ImportJob;
+import com.ragagent.knowledge.storage.LocalStorageService;
 import com.ragagent.knowledge.storage.TenantFileStorage;
+import com.ragagent.knowledge.support.FaqImportTaskStore;
 import com.ragagent.modelruntime.api.ModelRowView;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -27,23 +30,47 @@ import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
- * FaqImportService 的批量导入簇：分批写入+进度回报、CSV 生成、结果落库与消息组装。
+ * FAQ 导入批次写入簇：分批校验+建 chunk+索引+进度回报、CSV 生成、结果落库与消息组装。
+ *
+ * <p>所有协作者构造器注入；失败经 {@link FaqImportBatchFailure} 向上交还最新进度，
+ * 终态由 {@link FaqImportExecutionService} 统一收口。</p>
  */
+@Component
 final class FaqImportBatchService {
 
     private static final Logger log = LoggerFactory.getLogger(FaqImportBatchService.class);
 
     static final int FAQ_IMPORT_BATCH_SIZE = 50;
 
-    private final FaqImportService service;
+    private final FaqChunkCodec faqChunkCodec;
+    private final FaqChunkRepository faqChunkRepository;
+    private final FaqGuard faqGuard;
+    private final FaqIndexWriter faqIndexWriter;
+    private final FaqImportTaskStore taskStore;
+    private final LocalStorageService storage;
+    private final TenantFileStorage fileStorage;
     private final KnowledgeRepository knowledgeRepository;
     private final KnowledgeTagRepository tagRepository;
 
-    FaqImportBatchService(FaqImportService service, KnowledgeRepository knowledgeRepository,
-                KnowledgeTagRepository tagRepository) {
-        this.service = service;
+    FaqImportBatchService(FaqChunkCodec faqChunkCodec,
+                          FaqChunkRepository faqChunkRepository,
+                          FaqGuard faqGuard,
+                          FaqIndexWriter faqIndexWriter,
+                          FaqImportTaskStore taskStore,
+                          LocalStorageService storage,
+                          TenantFileStorage fileStorage,
+                          KnowledgeRepository knowledgeRepository,
+                          KnowledgeTagRepository tagRepository) {
+        this.faqChunkCodec = faqChunkCodec;
+        this.faqChunkRepository = faqChunkRepository;
+        this.faqGuard = faqGuard;
+        this.faqIndexWriter = faqIndexWriter;
+        this.taskStore = taskStore;
+        this.storage = storage;
+        this.fileStorage = fileStorage;
         this.knowledgeRepository = knowledgeRepository;
         this.tagRepository = tagRepository;
     }
@@ -52,42 +79,39 @@ final class FaqImportBatchService {
      * 导入执行循环：按 faqImportBatchSize(50) 分批 → 逐条 sanitize/resolveTagId/建 chunk →
      * {@code faqIndexWriter.createChunks} → {@code faqIndexWriter.indexFAQChunks}
      * （adjustStorage=true）→ status=2 → 收集成功条目 → 进度落库；
-     * 末尾 finalizeImport（completed 终态 + 结果落库 + replace 清未引用标签）。
-     * 失败直落 failed 终态（残留行由重导/replace 清理），与 processImport 同一取舍。
+     * 返回最终进度，终态收口由执行服务完成。
      */
-    void executeImportBatches(ImportJob job, KnowledgeBase kb, Knowledge faqKnowledge,
-                                      ModelRowView embeddingModel, FaqImportProgress progress) {
+    FaqImportProgress executeImportBatches(FaqImportJob job, KnowledgeBase kb, Knowledge faqKnowledge,
+                                           ModelRowView embeddingModel, FaqImportProgress progress) {
         List<Integer> valid = progress.validEntryIndices();
         int totalEntries = progress.total();
         int skippedCount = progress.skippedCount();
         int actualProcessed = skippedCount + progress.mergedCount();
-        String indexMode = service.faqChunkCodec.faqIndexMode(kb);
+        String indexMode = faqChunkCodec.faqIndexMode(kb);
         List<FaqSuccessEntry> successEntries = progress.successEntries() == null
                 ? new ArrayList<>() : new ArrayList<>(progress.successEntries());
 
-        for (int i = 0; i < valid.size(); i += FaqImportBatchService.FAQ_IMPORT_BATCH_SIZE) {
-            int end = Math.min(i + FaqImportBatchService.FAQ_IMPORT_BATCH_SIZE, valid.size());
+        for (int i = 0; i < valid.size(); i += FAQ_IMPORT_BATCH_SIZE) {
+            int end = Math.min(i + FAQ_IMPORT_BATCH_SIZE, valid.size());
             List<Chunk> chunks = new ArrayList<>(end - i);
             for (int k = i; k < end; k++) {
                 int entryIdx = valid.get(k); // dry-run 校验给出的原始条目下标
                 FaqEntryPayload entry = job.entries().get(entryIdx);
                 FaqChunkMetadata meta;
                 try {
-                    meta = service.faqGuard.sanitizeFAQEntryPayload(entry);
+                    meta = faqGuard.sanitizeFAQEntryPayload(entry);
                 } catch (RuntimeException e) {
-                    service.markImportFailed(job, progress,
+                    throw new FaqImportBatchFailure(progress,
                             "FAQ import failed: failed to sanitize entry at index " + entryIdx
                                     + ": " + e.getMessage());
-                    return;
                 }
                 String tagId;
                 try {
-                    tagId = service.faqGuard.resolveTagId(job.kbId(), entry);
+                    tagId = faqGuard.resolveTagId(job.kbId(), entry);
                 } catch (RuntimeException e) {
-                    service.markImportFailed(job, progress,
+                    throw new FaqImportBatchFailure(progress,
                             "FAQ import failed: failed to resolve tag for entry at index " + entryIdx
                                     + ": " + e.getMessage());
-                    return;
                 }
                 boolean isEnabled = entry.enabled() == null || entry.enabled();
                 Chunk chunk = new Chunk();
@@ -95,7 +119,7 @@ final class FaqImportBatchService {
                 chunk.setTenantId(job.tenantId());
                 chunk.setKnowledgeId(faqKnowledge.getId());
                 chunk.setKnowledgeBaseId(kb.getId());
-                chunk.setContent(service.faqChunkCodec.buildFAQChunkContent(meta, indexMode));
+                chunk.setContent(faqChunkCodec.buildFAQChunkContent(meta, indexMode));
                 chunk.setIsEnabled(isEnabled);
                 chunk.setChunkType("faq");
                 chunk.setTagId(tagId);
@@ -103,45 +127,38 @@ final class FaqImportBatchService {
                 if (entry.id() != null && entry.id() > 0) {
                     chunk.setSeqId(entry.id());
                 }
-                service.faqChunkCodec.setFaqMetadata(chunk, meta);
+                faqChunkCodec.setFaqMetadata(chunk, meta);
                 // 导入建的 chunk 不设 Flags（推荐位零值）
                 chunk.setCreatedAt(OffsetDateTime.now());
                 chunk.setUpdatedAt(chunk.getCreatedAt());
                 chunks.add(chunk);
             }
-            List<String> chunkIds = new ArrayList<>(chunks.size());
-            for (Chunk chunk : chunks) {
-                chunkIds.add(chunk.getId());
-            }
             try {
-                service.faqIndexWriter.createChunks(chunks);
+                faqIndexWriter.createChunks(chunks);
             } catch (RuntimeException e) {
-                service.markImportFailed(job, progress,
+                throw new FaqImportBatchFailure(progress,
                         "FAQ import failed: failed to create chunks: " + e.getMessage());
-                return;
             }
             try {
-                service.faqIndexWriter.indexFAQChunks(kb, faqKnowledge, chunks, embeddingModel, true);
+                faqIndexWriter.indexFAQChunks(kb, faqKnowledge, chunks, embeddingModel, true);
             } catch (RuntimeException e) {
-                service.markImportFailed(job, progress,
+                throw new FaqImportBatchFailure(progress,
                         "FAQ import failed: failed to index chunks: " + e.getMessage());
-                return;
             }
             for (Chunk chunk : chunks) {
                 chunk.setStatus(2); // indexed
             }
             try {
-                service.faqChunkRepository.updateChunks(chunks);
+                faqChunkRepository.updateChunks(chunks);
             } catch (RuntimeException e) {
-                service.markImportFailed(job, progress,
+                throw new FaqImportBatchFailure(progress,
                         "FAQ import failed: failed to update chunks status: " + e.getMessage());
-                return;
             }
 
             // 收集成功条目
             for (int k = 0; k < chunks.size(); k++) {
                 Chunk chunk = chunks.get(k);
-                FaqChunkMetadata meta = service.faqChunkCodec.sanitizedFaqMetadata(chunk);
+                FaqChunkMetadata meta = faqChunkCodec.sanitizedFaqMetadata(chunk);
                 String standardQ = meta == null || meta.standardQuestion == null
                         ? "" : meta.standardQuestion;
                 long tagId = 0;
@@ -161,22 +178,23 @@ final class FaqImportBatchService {
 
             actualProcessed += end - i;
             int prog = totalEntries == 0 ? 0 : (int) ((double) actualProcessed / totalEntries * 100);
-            progress = FaqImportService.withStatus(progress, "processing", prog, actualProcessed);
-            progress = FaqImportService.withMessage(progress,
+            progress = FaqImportProgresses.withStatus(progress, "processing", prog, actualProcessed);
+            progress = FaqImportProgresses.withMessage(progress,
                     "正在处理第 " + actualProcessed + "/" + totalEntries + " 条");
-            progress = FaqImportService.withSuccessEntries(progress, successEntries);
-            service.taskStore.saveProgress(progress);
+            progress = FaqImportProgresses.withSuccessEntries(progress, successEntries);
+            taskStore.saveProgress(progress);
         }
 
-        progress = FaqImportService.withSuccessEntries(progress, successEntries);
-        service.taskStore.saveProgress(progress);
+        progress = FaqImportProgresses.withSuccessEntries(progress, successEntries);
+        taskStore.saveProgress(progress);
         log.info("FAQ import task {}: all batches completed, processed: {}", job.taskId(), actualProcessed);
-        service.finalizeImport(job, progress, totalEntries);
+        return progress;
     }
 
-
-    /** ：BOM + 8 列，
-     *  落 {base}/{tenant}/exports/{name}_{UnixNano}.csv，返回 local:// URL。 */
+    /**
+     * ：BOM + 8 列，
+     *  落 {base}/{tenant}/exports/{name}_{UnixNano}.csv，返回 local:// URL。
+     */
     String generateFailedEntriesCsv(long tenantId, String taskId, List<FaqFailedEntry> failedEntries) {
         StringBuilder buf = new StringBuilder();
         buf.append('\uFEFF');
@@ -198,14 +216,14 @@ final class FaqImportBatchService {
                     .append(answerAll).append(',')
                     .append(isDisabled).append('\n');
         }
-        String base = service.storage.baseDir().toString();
+        String base = storage.baseDir().toString();
         Path dir = Path.of(base, String.valueOf(tenantId), "exports");
         String unique = "faq_dryrun_failed_" + taskId + "_" + System.nanoTime() + ".csv";
         byte[] csv = buf.toString().getBytes(StandardCharsets.UTF_8);
-        if (service.fileStorage != null) {
+        if (fileStorage != null) {
             // fileSvc.SaveBytes(..., temp=true) + GetFileURL → 云上落临时桶、回预签名 URL
             TenantFileStorage.Exported exported =
-                    service.fileStorage.saveExportedBytesToUrl(tenantId, unique, csv, true);
+                    fileStorage.saveExportedBytesToUrl(tenantId, unique, csv, true);
             if (exported.handled()) {
                 if (exported.url() == null) {
                     log.warn("FAQ import task {}: failed to generate failed entries CSV", taskId);
@@ -225,8 +243,6 @@ final class FaqImportBatchService {
         }
     }
 
-
-
     static String csvEscape(String s) {
         if (s == null) {
             s = "";
@@ -237,8 +253,7 @@ final class FaqImportBatchService {
         return s;
     }
 
-
-    void saveImportResultToDatabase(ImportJob job, FaqImportProgress progress, int originalTotalEntries) {
+    void saveImportResultToDatabase(FaqImportJob job, FaqImportProgress progress, int originalTotalEntries) {
         Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
         if (knowledge == null) {
             log.debug("FAQ import task {}: knowledge not found for result save", job.taskId());
@@ -265,7 +280,6 @@ final class FaqImportBatchService {
                 progress.failedCount());
     }
 
-
     static String buildImportResultMessage(String prefix, FaqImportProgress p) {
         List<String> parts = new ArrayList<>();
         parts.add(prefix);
@@ -284,6 +298,4 @@ final class FaqImportBatchService {
         }
         return String.join(" / ", parts);
     }
-
-
 }

@@ -21,7 +21,8 @@ import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.ExtractChunkPayload;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
@@ -105,7 +106,7 @@ class ChunkExtractServiceTest {
     private ChunkRepository chunkRepository;
     private KnowledgeRepository knowledgeRepository;
     private KnowledgeBaseRepository kbRepository;
-    private SpanTracker spanTracker;
+    private SpanRecorder spanTracker;
     private WikiKnowledgeFinalizer finalizer;
     private RecordingGraphRepo graphRepo;
     private ChunkExtractService service;
@@ -118,7 +119,7 @@ class ChunkExtractServiceTest {
         chunkRepository = mock(ChunkRepository.class);
         knowledgeRepository = mock(KnowledgeRepository.class);
         kbRepository = mock(KnowledgeBaseRepository.class);
-        spanTracker = mock(SpanTracker.class);
+        spanTracker = mock(SpanRecorder.class);
         finalizer = mock(WikiKnowledgeFinalizer.class);
         graphRepo = new RecordingGraphRepo();
 
@@ -293,7 +294,7 @@ class ChunkExtractServiceTest {
     void graphOutAccounting() throws Exception {
         when(kbRepository.findByIdAny("kb-1")).thenReturn(kbWithExtractConfig("{\"enabled\":true}"));
         // 捕获 endSpan 的输出（子 span 存在时才会调用 → 让 lookupStage 返回非空）
-        SpanTracker.SpanHandle parent = new SpanTracker.SpanHandle();
+        SpanRef parent = new SpanRef();
         when(spanTracker.lookupStage("kn-1", 3, "postprocess")).thenReturn(parent);
         List<Map<String, Object>> outputs = new ArrayList<>();
         org.mockito.Mockito.doAnswer(inv -> {
@@ -301,7 +302,7 @@ class ChunkExtractServiceTest {
             return null;
         }).when(spanTracker).endSpan(any(), any());
         when(spanTracker.beginSubSpan(any(), anyString(), anyString(), any()))
-                .thenReturn(new SpanTracker.SpanHandle());
+                .thenReturn(new SpanRef());
 
         service.handle(payload());
 

@@ -6,7 +6,7 @@ import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.repository.DocumentParser;
 import com.ragagent.knowledge.service.KnowledgeAccessService;
 import com.ragagent.knowledge.support.KnowledgeMetadataOverrides;
@@ -25,7 +25,7 @@ public class KnowledgeParseService {
     private final KnowledgeFolderService folderService;
     private final KnowledgeFileService fileService;
     private final DocumentParser documentParser;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
     private final KnowledgeIngest knowledgeIngest;
 
     public KnowledgeParseService(
@@ -33,7 +33,7 @@ public class KnowledgeParseService {
                             KnowledgeFolderService folderService,
                             KnowledgeFileService fileService,
                             DocumentParser documentParser,
-                            SpanTracker spanTracker,
+                            SpanRecorder spanTracker,
                             KnowledgeIngest knowledgeIngest) {
         this.access = access;
         this.folderService = folderService;

@@ -27,7 +27,12 @@ import com.ragagent.knowledge.dto.doc.MoveKnowledgeRequest;
 import com.ragagent.knowledge.dto.doc.MoveToFolderRequest;
 import com.ragagent.knowledge.dto.doc.RenameFolderRequest;
 import com.ragagent.knowledge.dto.tag.KnowledgeTagBatchRequest;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.document.DocumentQueryService;
+import com.ragagent.knowledge.service.management.KnowledgeBatchOpsService;
+import com.ragagent.knowledge.service.management.KnowledgeCloneService;
+import com.ragagent.knowledge.service.management.KnowledgeFolderService;
+import com.ragagent.knowledge.service.management.KnowledgeMoveService;
+import com.ragagent.knowledge.service.management.KnowledgeTagBatchService;
 import com.ragagent.knowledge.service.query.KnowledgeSearchService;
 import com.ragagent.knowledge.support.KnowledgePaths;
 import com.ragagent.knowledge.support.KnowledgeTaskIdCodec;
@@ -62,12 +67,27 @@ import org.springframework.web.bind.annotation.RestController;
 public class KnowledgeOperationsController {
 
 
-    private final KnowledgeService knowledgeService;
+    private final KnowledgeSearchService searchService;
+    private final KnowledgeTagBatchService tagBatchService;
+    private final DocumentQueryService documentQuery;
+    private final KnowledgeBatchOpsService batchOpsService;
+    private final KnowledgeFolderService folderService;
+    private final KnowledgeMoveService moveService;
     private final KnowledgeRouteGuards guards;
 
-    public KnowledgeOperationsController(KnowledgeService knowledgeService,
+    public KnowledgeOperationsController(KnowledgeSearchService searchService,
+                                  KnowledgeTagBatchService tagBatchService,
+                                  DocumentQueryService documentQuery,
+                                  KnowledgeBatchOpsService batchOpsService,
+                                  KnowledgeFolderService folderService,
+                                  KnowledgeMoveService moveService,
                                   KnowledgeRouteGuards guards) {
-        this.knowledgeService = knowledgeService;
+        this.searchService = searchService;
+        this.tagBatchService = tagBatchService;
+        this.documentQuery = documentQuery;
+        this.batchOpsService = batchOpsService;
+        this.folderService = folderService;
+        this.moveService = moveService;
         this.guards = guards;
     }
 
@@ -130,9 +150,9 @@ public class KnowledgeOperationsController {
             for (String kbId : scope.knowledgeBaseIds()) {
                 scopes.add(new KnowledgeSearchScope(tid, kbId));
             }
-            outcome = knowledgeService.searchKnowledgeInScopes(scopes, keyword, offset, limit, fileTypes);
+            outcome = searchService.searchKnowledgeInScopes(scopes, keyword, offset, limit, fileTypes);
         } else {
-            outcome = knowledgeService.searchKnowledge(keyword, offset, limit, fileTypes);
+            outcome = searchService.searchKnowledge(keyword, offset, limit, fileTypes);
         }
         return ResponseEntity.ok(new KnowledgeSearchRespVo(
                 KnowledgeAssembler.toVoList(
@@ -169,7 +189,7 @@ public class KnowledgeOperationsController {
             authorizedKbId = k.getKnowledgeBaseId();
         }
         guards.batchAccessChecks(authorizedKbId);
-        knowledgeService.updateKnowledgeTagBatch(authorizedKbId, req.updates());
+        tagBatchService.updateTagBatch(authorizedKbId, req.updates());
         return ApiResponse.ok();   // 204 退役（空体与「外壳恒存在」冲突）
     }
 
@@ -186,7 +206,7 @@ public class KnowledgeOperationsController {
         }
         List<String> ids = guards.requireBatchIds(req.ids(), "ids");
         guards.batchAccessChecks(kbId);
-        var rows = knowledgeService.getKnowledgeBatch(KnowledgeRouteGuards.tenantId(), ids);
+        var rows = documentQuery.getKnowledgeBatch(KnowledgeRouteGuards.tenantId(), ids);
         if (rows.size() != ids.size()) {
             throw BizException.of(KnowledgeCode.ENTRIES_NOT_FOUND, 400);
         }
@@ -196,7 +216,7 @@ public class KnowledgeOperationsController {
                 throw BizException.of(KnowledgeCode.ENTRY_OUTSIDE_KB, 400, k.getId(), kbId);
             }
         }
-        String taskId = knowledgeService.batchDeleteKnowledge(kbId, ids);
+        String taskId = batchOpsService.batchDeleteKnowledge(kbId, ids);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(new BatchTaskRespVo(ids.size(), taskId));
     }
@@ -212,7 +232,7 @@ public class KnowledgeOperationsController {
         String kbId = LogSanitizer.sanitize(parsed.kbId());
         List<String> ids = parsed.ids();
         guards.batchAccessChecks(kbId);
-        var rows = knowledgeService.getKnowledgeBatch(KnowledgeRouteGuards.tenantId(), ids);
+        var rows = documentQuery.getKnowledgeBatch(KnowledgeRouteGuards.tenantId(), ids);
         if (rows.size() != ids.size()) {
             throw BizException.of(KnowledgeCode.REPARSE_ENTRIES_NOT_FOUND, 400);
         }
@@ -222,7 +242,7 @@ public class KnowledgeOperationsController {
                 throw BizException.of(KnowledgeCode.ENTRY_OUTSIDE_KB, 400, k.getId(), kbId);
             }
         }
-        String taskId = knowledgeService.batchReparseKnowledge(kbId, ids);
+        String taskId = batchOpsService.batchReparseKnowledge(kbId, ids);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(new ReparseTaskDataRespVo(ids.size(), taskId));
     }
@@ -257,7 +277,7 @@ public class KnowledgeOperationsController {
         String folderPath = req.folderPath() == null ? "" : req.folderPath();
         String kbId = guards.batchAccessChecks(LogSanitizer.sanitize(req.kbId()));
         guards.requireKnowledgeInKb(kbId, ids);
-        long affected = knowledgeService.moveKnowledgeToFolder(kbId, ids, folderPath);
+        long affected = folderService.moveKnowledgeToFolder(kbId, ids, folderPath);
         return ResponseEntity.ok(new FolderMoveRespVo(
                 KnowledgePaths.normalizeKnowledgeFolderPath(folderPath), affected));
     }
@@ -268,12 +288,12 @@ public class KnowledgeOperationsController {
             @PathVariable("id") String id,
             @Valid @NonNullBody @RequestBody RenameFolderRequest req) {
         String kbId = LogSanitizer.sanitize(id);
-        var routeKb = knowledgeService.findKb(kbId);
+        var routeKb = documentQuery.findKb(kbId);
         if (routeKb != null) {
             guards.requireOwnedKb(routeKb);
         }
         guards.batchAccessChecks(kbId);
-        long affected = knowledgeService.renameKnowledgeFolder(kbId, req.from(), req.to());
+        long affected = folderService.renameKnowledgeFolder(kbId, req.from(), req.to());
         return ResponseEntity.ok(new FolderMoveRespVo(
                 KnowledgePaths.normalizeKnowledgeFolderPath(req.to()), affected));
     }
@@ -297,7 +317,7 @@ public class KnowledgeOperationsController {
         TenantAPIKeyScope.authorizeKnowledgeBases(
                 List.of(sourceKbId, targetKbId));
         // 源库：存在性（404 大写 S）→ 租户（403）→ ownership（信封）；目标库同链
-        var sourceKb = knowledgeService.findKb(sourceKbId);
+        var sourceKb = documentQuery.findKb(sourceKbId);
         if (sourceKb == null) {
             throw BizException.of(KnowledgeCode.SOURCE_KB_NOT_FOUND, 404);
         }
@@ -305,7 +325,7 @@ public class KnowledgeOperationsController {
             throw BizException.of(KnowledgeCode.SOURCE_KB_ACCESS_DENIED, 403);
         }
         guards.batchAccessChecks(sourceKb.getId());
-        var targetKb = knowledgeService.findKb(targetKbId);
+        var targetKb = documentQuery.findKb(targetKbId);
         if (targetKb == null) {
             throw BizException.of(KnowledgeCode.TARGET_KB_NOT_FOUND, 404);
         }
@@ -313,7 +333,7 @@ public class KnowledgeOperationsController {
             throw BizException.of(KnowledgeCode.TARGET_KB_ACCESS_DENIED, 403);
         }
         guards.batchAccessChecks(targetKb.getId());
-        KnowledgeService.validateKBTransferCompatibility(sourceKb, targetKb, mode);
+        KnowledgeCloneService.validateKBTransferCompatibility(sourceKb, targetKb, mode);
         // dedupe + 空白拒绝 + 归属/状态校验（两句话前后依赖，不能合并）
         Set<String> seen = new LinkedHashSet<>();
         for (String id : req.knowledgeIds()) {
@@ -324,7 +344,7 @@ public class KnowledgeOperationsController {
         }
         List<String> uniqueIds = new ArrayList<>(seen);
         for (String kId : uniqueIds) {
-            var k = knowledgeService.getKnowledgeInTenant(callerTenant, kId);
+            var k = documentQuery.getKnowledgeInTenant(callerTenant, kId);
             if (k == null) {
                 throw BizException.of(KnowledgeCode.MOVE_ITEM_NOT_FOUND, 400, kId);
             }
@@ -337,7 +357,7 @@ public class KnowledgeOperationsController {
             }
         }
         String taskId = KnowledgeTaskIdCodec.generateTaskId("kg_move", callerTenant, sourceKbId);
-        knowledgeService.startKnowledgeMove(callerTenant, taskId, uniqueIds, sourceKbId, targetKbId, mode);
+        moveService.startKnowledgeMove(callerTenant, taskId, uniqueIds, sourceKbId, targetKbId, mode);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(new MoveKnowledgeRespVo(
                 taskId, sourceKbId, targetKbId, uniqueIds.size()));
     }
@@ -349,7 +369,7 @@ public class KnowledgeOperationsController {
             throw BizException.of(KnowledgeCode.TASK_ID_REQUIRED, 400);
         }
         guards.requireTaskProgressTenant(taskId);
-        var progress = knowledgeService.getKnowledgeMoveProgress(taskId);
+        var progress = moveService.getKnowledgeMoveProgress(taskId);
         if (progress == null) {
             throw BizException.of(KnowledgeCode.MOVE_TASK_NOT_FOUND, 404);
         }

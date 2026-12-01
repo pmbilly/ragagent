@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.TestSchema;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.service.management.KnowledgeService;
+import com.ragagent.knowledge.service.management.KnowledgeMoveService;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -40,7 +40,7 @@ class KnowledgeMoveReparseTest {
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
-    private KnowledgeService knowledgeService;
+    private KnowledgeMoveService moveService;
 
     @BeforeEach
     void seed() {
@@ -108,7 +108,7 @@ class KnowledgeMoveReparseTest {
         jdbc.update("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id) VALUES (?, ?)",
                 kId, "tag-1");
 
-        knowledgeService.startKnowledgeMove(TENANT, "mv-rep", List.of(kId), srcKb, dstKb, "reparse");
+        moveService.startKnowledgeMove(TENANT, "mv-rep", List.of(kId), srcKb, dstKb, "reparse");
         awaitMoveSettled("mv-rep", kId, dstKb);
 
         Map<String, Object> row = jdbc.queryForMap(
@@ -130,7 +130,7 @@ class KnowledgeMoveReparseTest {
         // 3) 租户存储用量按 delta 扣减（UpdateKnowledgeForTransfer 的 storage_used += after-before）
         assertThat(count("SELECT storage_used FROM tenants WHERE id = ?", TENANT)).isZero();
         // 4) 进度终态
-        var progress = knowledgeService.getKnowledgeMoveProgress("mv-rep");
+        var progress = moveService.getKnowledgeMoveProgress("mv-rep");
         assertThat(progress).isNotNull();
         assertThat(progress.status()).isEqualTo("completed");
     }
@@ -144,7 +144,7 @@ class KnowledgeMoveReparseTest {
         String kId = knowledge(srcKb);
         jdbc.update("UPDATE knowledges SET storage_size = 0 WHERE id = ?", kId);
 
-        knowledgeService.startKnowledgeMove(TENANT, "mv-rep2", List.of(kId), srcKb, dstKb, "reparse");
+        moveService.startKnowledgeMove(TENANT, "mv-rep2", List.of(kId), srcKb, dstKb, "reparse");
         awaitMoveSettled("mv-rep2", kId, dstKb);
 
         assertThat(count("SELECT storage_used FROM tenants WHERE id = ?", TENANT))
@@ -175,6 +175,6 @@ class KnowledgeMoveReparseTest {
             }
         }
         throw new IllegalStateException("move did not settle in time; kb_id=" + currentKb
-                + " move=" + knowledgeService.getKnowledgeMoveProgress(taskId));
+                + " move=" + moveService.getKnowledgeMoveProgress(taskId));
     }
 }

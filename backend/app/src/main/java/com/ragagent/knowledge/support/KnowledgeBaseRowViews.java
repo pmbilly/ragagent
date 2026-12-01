@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 知识库实体 → 行视图的**域内单一映射**（供端口适配器、KB 控制器与 L1 dto 调用点共用）。
  *
- * <p>实体已归位 `knowledge/domain`；L1 的 {@code KnowledgeCatalogPort} 知识库面、
+ * <p>实体已归位 `knowledge/domain`；L1 的 {@code KnowledgeBaseReadPort} 知识库面、
  * {@code KnowledgeBaseResponse} 线格式与 {@code KnowledgeBaseViews} 投影都改吃视图 ⇒
  * 域内所有"喂实体"的点统一经本类（避免映射逻辑多处漂移，同 {@code ChunkRowViews}/{@code TagViews} 先例）。</p>
  */

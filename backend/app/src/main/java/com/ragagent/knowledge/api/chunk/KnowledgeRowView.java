@@ -5,7 +5,7 @@ import java.util.List;
 
 
 /**
- * 知识行（文档）**行视图**（L1）：KnowledgeCatalogPort 知识行面（读 / 建 / 批 / 写）的载荷。
+ * 知识行（文档）**行视图**（L1）：{@code KnowledgeEntryReadPort} 知识行面（读 / 建 / 批 / 写）的载荷。
  *
  * <p><b>为什么有它</b>：实体 Knowledge 已归位 knowledge/domain（HANDOFF 判据 1）；
  * 跨域方（会话 10 文件、数据源 4 文件、初始化 / 评估 / wiki / config）与 L1 的

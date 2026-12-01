@@ -14,7 +14,9 @@ import static org.mockito.Mockito.when;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.knowledge.api.KnowledgeIngest;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeIngestLookupPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeParseStatus;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
@@ -69,18 +71,20 @@ class MapperKnowledgeBridgeUrlIngestTest {
         int port = startServer("/doc.md", body);
         String url = "http://127.0.0.1:" + port + "/doc.md";
 
-        KnowledgeCatalogPort catalog = mock(KnowledgeCatalogPort.class);
-        when(catalog.findKnowledgeBaseRow(anyString()))
+        KnowledgeIngestLookupPort lookup = mock(KnowledgeIngestLookupPort.class);
+        KnowledgeContentWritePort contentWrite = mock(KnowledgeContentWritePort.class);
+        KnowledgeDeletePort deletePort = mock(KnowledgeDeletePort.class);
+        when(lookup.findKnowledgeBaseRow(anyString()))
                 .thenReturn(kb(42L, "kb-1"));
-        when(catalog.saveKnowledgeFile(anyLong(), anyString(), anyString(), any(byte[].class)))
+        when(contentWrite.saveKnowledgeFile(anyLong(), anyString(), anyString(), any(byte[].class)))
                 .thenReturn("kb-1/doc.md");
         KnowledgeIngest ingest = ingestMock();
 
-        KnowledgeRowView created = bridge(catalog, ingest)
+        KnowledgeRowView created = bridge(lookup, contentWrite, deletePort, ingest)
                 .createFromUrl(42L, "kb-1", url, null, "标题", List.of(), "ima");
 
         ArgumentCaptor<KnowledgeRowView> captor = ArgumentCaptor.forClass(KnowledgeRowView.class);
-        verify(catalog).insertKnowledge(captor.capture());
+        verify(contentWrite).insertKnowledge(captor.capture());
         KnowledgeRowView row = captor.getValue();
         assertThat(row.getFilePath()).as("URL 行必须与文件行同形（关键断言）").isEqualTo("kb-1/doc.md");
         assertThat(row.getFileHash()).isEqualTo(LocalStorageService.md5Hex(body));
@@ -99,37 +103,41 @@ class MapperKnowledgeBridgeUrlIngestTest {
     @DisplayName("SSRF：受限主机在抓取前被拒，不落行、不入队")
     void ssrfRestrictedHostRejectedBeforeInsert() throws Exception {
         SsrfGuard.installWhitelist("", "");
-        KnowledgeCatalogPort catalog = mock(KnowledgeCatalogPort.class);
-        when(catalog.findKnowledgeBaseRow(anyString()))
+        KnowledgeIngestLookupPort lookup = mock(KnowledgeIngestLookupPort.class);
+        KnowledgeContentWritePort contentWrite = mock(KnowledgeContentWritePort.class);
+        KnowledgeDeletePort deletePort = mock(KnowledgeDeletePort.class);
+        when(lookup.findKnowledgeBaseRow(anyString()))
                 .thenReturn(kb(42L, "kb-1"));
         KnowledgeIngest ingest = ingestMock();
 
-        MapperKnowledgeBridge bridge = bridge(catalog, ingest);
+        MapperKnowledgeBridge bridge = bridge(lookup, contentWrite, deletePort, ingest);
 
         assertThatThrownBy(() -> bridge.createFromUrl(42L, "kb-1", "http://localhost/doc.md", null,
                 null, List.of(), "ima"))
                 .isInstanceOf(SsrfGuard.SsrfException.class);
 
-        verify(catalog, never()).insertKnowledge(any(KnowledgeRowView.class));
+        verify(contentWrite, never()).insertKnowledge(any(KnowledgeRowView.class));
         verifyNoInteractions(ingest);
     }
 
     @Test
     @DisplayName("回归：createFromFile 行为不变（不写 source、metadata 落行）")
     void fileIngestUnchanged() throws Exception {
-        KnowledgeCatalogPort catalog = mock(KnowledgeCatalogPort.class);
-        when(catalog.findKnowledgeBaseRow(anyString()))
+        KnowledgeIngestLookupPort lookup = mock(KnowledgeIngestLookupPort.class);
+        KnowledgeContentWritePort contentWrite = mock(KnowledgeContentWritePort.class);
+        KnowledgeDeletePort deletePort = mock(KnowledgeDeletePort.class);
+        when(lookup.findKnowledgeBaseRow(anyString()))
                 .thenReturn(kb(42L, "kb-1"));
-        when(catalog.saveKnowledgeFile(anyLong(), anyString(), anyString(), any(byte[].class)))
+        when(contentWrite.saveKnowledgeFile(anyLong(), anyString(), anyString(), any(byte[].class)))
                 .thenReturn("kb-1/a.txt");
         KnowledgeIngest ingest = ingestMock();
 
-        bridge(catalog, ingest).createFromFile(42L, "kb-1",
+        bridge(lookup, contentWrite, deletePort, ingest).createFromFile(42L, "kb-1",
                 "abc".getBytes(StandardCharsets.UTF_8), "a.txt", Map.of("externalId", "e1"),
                 List.of(), "rss");
 
         ArgumentCaptor<KnowledgeRowView> captor = ArgumentCaptor.forClass(KnowledgeRowView.class);
-        verify(catalog).insertKnowledge(captor.capture());
+        verify(contentWrite).insertKnowledge(captor.capture());
         KnowledgeRowView row = captor.getValue();
         assertThat(row.getSource()).isEmpty();
         assertThat(row.getFileName()).isEqualTo("a.txt");
@@ -139,7 +147,9 @@ class MapperKnowledgeBridgeUrlIngestTest {
 
     // ── 夹具 ────────────────────────────────────────────────────────────────
 
-    private MapperKnowledgeBridge bridge(KnowledgeCatalogPort catalog,
+    private MapperKnowledgeBridge bridge(KnowledgeIngestLookupPort lookup,
+                                         KnowledgeContentWritePort contentWrite,
+                                         KnowledgeDeletePort deletePort,
                                          KnowledgeIngest ingest) throws Exception {
         Connection connection = mock(Connection.class);
         DatabaseMetaData meta = mock(DatabaseMetaData.class);
@@ -147,7 +157,8 @@ class MapperKnowledgeBridgeUrlIngestTest {
         when(connection.getMetaData()).thenReturn(meta);
         DataSource dataSource = mock(DataSource.class);
         when(dataSource.getConnection()).thenReturn(connection);
-        return new MapperKnowledgeBridge(catalog, ingest, new SsrfGuard(), dataSource);
+        return new MapperKnowledgeBridge(lookup, contentWrite, deletePort, ingest,
+                new SsrfGuard(), dataSource);
     }
 
     private int startServer(String path, byte[] body) throws IOException {

@@ -16,6 +16,7 @@ import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
+import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
 import com.ragagent.knowledge.support.KnowledgeTaskRunner;
 import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.retrieval.api.IndexEngine;
@@ -62,7 +63,7 @@ public class KnowledgeTagService {
 
     private static final String SCOPE_KNOWLEDGE_BASE = "knowledge_base";
 
-    private final KnowledgeBaseService kbService;
+    private final KnowledgeBaseQueryService kbService;
     private final KnowledgeTagRepository tagRepo;
     private final FaqChunkRepository faqChunkRepository;
     private final ChunkRepository chunkRepo;
@@ -73,14 +74,7 @@ public class KnowledgeTagService {
     private final KnowledgeVectorWrites vectorWrites;
     /** 引擎路径删除需要的维度解析（照 deleteKnowledgeVectors 的取数口径）。 */
     private final ModelRuntime modelRuntimeAssembler;
-    /**
- * 标签下文档的批量删除：直接依赖**真正的实现者**{@code KnowledgeBatchOpsService}。
- *
- * <p> 原为 {@code ObjectProvider<KnowledgeService>}（注释自称"延迟解析规避潜在装配环"），
- * 实测是**残留的绕环手法**——它只用门面一个方法 {@code batchDeleteKnowledge}，而门面里那方法是
- * **纯转派**给 {@code KnowledgeBatchOpsService}，且门面**并不依赖本类**（无环可绕）。
- * 去掉 Provider 后本类对门面的代码边消失，门面归位（`service.management`）才不再被钉住。</p>
- */
+    /** 标签下文档的批量删除：直接依赖 {@code KnowledgeBatchOpsService}。 */
     private final KnowledgeBatchOpsService batchOpsService;
 
     private static final int INDEX_DELETE_BATCH_SIZE = 100;
@@ -89,7 +83,7 @@ public class KnowledgeTagService {
 
 
     public KnowledgeTagService(FaqChunkRepository faqChunkRepository,
-                               KnowledgeTaskRunner taskExecutor, KnowledgeBaseService kbService,
+                               KnowledgeTaskRunner taskExecutor, KnowledgeBaseQueryService kbService,
                                KnowledgeTagRepository tagRepo,
                                ChunkRepository chunkRepo,
                                AuditWritePort auditWriter,

@@ -10,12 +10,9 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.ingest.IngestJob;
 import com.ragagent.knowledge.domain.ingest.IngestStage;
-import com.ragagent.knowledge.domain.span.SpanTracker;
-import com.ragagent.knowledge.repository.IngestStateRepository;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -63,18 +60,18 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
             Executors.newVirtualThreadPerTaskExecutor();
 
     private final KnowledgeRepository knowledgeRepository;
-    private final IngestStateRepository ingestStateRepository;
+    private final IngestStateMachine stateMachine;
     private final KnowledgeBaseRepository kbRepository;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
     private final KnowledgeIngestPipeline pipeline;
 
     public KnowledgeProcessWorker(KnowledgeRepository knowledgeRepository,
-                                  IngestStateRepository ingestStateRepository,
+                                  IngestStateMachine stateMachine,
                                   KnowledgeBaseRepository kbRepository,
-                                  SpanTracker spanTracker,
+                                  SpanRecorder spanTracker,
                                   KnowledgeIngestPipeline pipeline) {
         this.knowledgeRepository = knowledgeRepository;
-        this.ingestStateRepository = ingestStateRepository;
+        this.stateMachine = stateMachine;
         this.kbRepository = kbRepository;
         this.spanTracker = spanTracker;
         this.pipeline = pipeline;
@@ -115,28 +112,24 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
     private void processInner(String knowledgeId,
                               LangfuseTaskScope scope) {
         // 先读代次再 CAS：重解析后旧 attempt 的 CAS 会因代次不匹配而 0 行退出
-        Knowledge current = knowledgeRepository.findByIdAny(knowledgeId);
-        if (current == null) {
+        IngestStateMachine.StartGate gate = stateMachine.startProcessing(knowledgeId);
+        if (gate == null) {
             return;
         }
-        long parseAttempt = current.getParseAttempt();
-        int updated = ingestStateRepository.casPendingToProcessing(knowledgeId, parseAttempt,
-                OffsetDateTime.now(ZoneOffset.UTC));
-        if (updated == 0) {
-            return;
-        }
+        Knowledge current = gate.knowledge();
+        long parseAttempt = gate.parseAttempt();
         // 分配本 attempt 的 span 树（best-effort——追踪器绝不阻断处理）
         int attempt = 0;
         try {
             attempt = spanTracker.openAttempt(knowledgeId, current.getTenantId(),
                     LangfuseTracing.currentTraceId()).attempt();
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] openAttempt failed kid={}", knowledgeId, e);
+            log.warn("[SpanRecorder] openAttempt failed kid={}", knowledgeId, e);
         }
         IngestJob job = IngestJob.start(knowledgeId, attempt);
         try {
             Knowledge k = knowledgeRepository.findByIdAny(knowledgeId);
-            if (k == null || k.isAborted()) {
+            if (stateMachine.isAborted(knowledgeId)) {
                 return;
             }
             KnowledgeBase kb = kbRepository.findByIdAny(k.getKnowledgeBaseId());
@@ -150,7 +143,7 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
             try {
                 job = job.progress(IngestStage.DOC_READER);
                 String markdown = pipeline.textExtractor().extract(k, attempt, knowledgeId);
-                if (knowledgeRepository.findByIdAny(knowledgeId).isAborted()) {
+                if (stateMachine.isAborted(knowledgeId)) {
                     return; // 中途取消检查点
                 }
                 job = job.progress(IngestStage.CHUNKING);
@@ -165,8 +158,7 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
                 log.debug("process knowledge {} completed at {}", knowledgeId, job.stage());
             } catch (Exception inner) {
                 // 代次已变（被重解析接管）时只删本次清单里的 chunks，不按知识粒度动向量
-                Knowledge latest = knowledgeRepository.findByIdAny(knowledgeId);
-                boolean stillOwner = latest != null && latest.getParseAttempt() == parseAttempt;
+                boolean stillOwner = stateMachine.stillOwns(knowledgeId, parseAttempt);
                 pipeline.indexStage().cleanupFailedAttempt(
                         knowledgeId, attemptChunkIds, k, kb, embeddingModelId, stillOwner);
                 throw inner;

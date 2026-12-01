@@ -6,8 +6,7 @@
 ## 统计
 
 - 域内（可评估内联）：**13**
-- 域间（解耦）：**35**
-- 复合面（随复合端口）：**7**
+- 域间（解耦）：**41**
 - 装配点实现（不参与内联判定）：**6**
 - 跨模块（必要）：**7**
 
@@ -19,7 +18,7 @@
 | `AdminUserPort` | `AdminUserAdapter` | backend/app | auth | 域内（可评估内联） |
 | `AgentSuggestionPort` | `CustomAgentService` | backend/app | session | 域间（解耦） |
 | `AuditWritePort` | `AuditWriteAdapter` | backend/app | agentmanagement、auth、channel、customer、datasource、knowledge | 域间（解耦） |
-| `ChunkFaqReadPort` | — | ? | — | 复合面（随复合端口） |
+| `ChunkFaqReadPort` | `KnowledgeCatalogAdapter` | backend/app | channel、knowledge、session | 域间（解耦） |
 | `ChunkPort` | `ChunkPortAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `ChunkQueryPort` | `KnowledgeChunkPipelineAdapter` | backend/app | session | 域间（解耦） |
 | `ChunkQuestionPort` | `ChunkQuestionService` | backend/app | knowledge | 域内（可评估内联） |
@@ -45,19 +44,18 @@
 | `KnowledgeBaseBatchQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
 | `KnowledgeBaseCatalogPort` | `KnowledgeBaseCatalogAdapter` | backend/app | agentmanagement | 域间（解耦） |
 | `KnowledgeBaseQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
-| `KnowledgeBaseReadPort` | — | ? | — | 复合面（随复合端口） |
-| `KnowledgeBaseWritePort` | — | ? | — | 复合面（随复合端口） |
+| `KnowledgeBaseReadPort` | `KnowledgeCatalogAdapter` | backend/app | datasource、initialization、session | 域间（解耦） |
+| `KnowledgeBaseWritePort` | `KnowledgeCatalogAdapter` | backend/app | datasource、initialization | 域间（解耦） |
 | `KnowledgeBatchQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
-| `KnowledgeCatalogPort` | `KnowledgeCatalogAdapter` | backend/app | channel、datasource、initialization、knowledge、session | 域间（解耦） |
-| `KnowledgeContentWritePort` | — | ? | — | 复合面（随复合端口） |
-| `KnowledgeDeletePort` | — | ? | — | 复合面（随复合端口） |
+| `KnowledgeContentWritePort` | `KnowledgeCatalogAdapter` | backend/app | channel、datasource、session | 域间（解耦） |
+| `KnowledgeDeletePort` | `KnowledgeCatalogAdapter` | backend/app | datasource、session | 域间（解耦） |
 | `KnowledgeDocumentQueryPort` | `QaWiring` | backend/app | session | 装配点实现（不参与内联判定） |
-| `KnowledgeEntryReadPort` | — | ? | — | 复合面（随复合端口） |
+| `KnowledgeEntryReadPort` | `KnowledgeCatalogAdapter` | backend/app | session | 域间（解耦） |
 | `KnowledgeFinalizePort` | `KnowledgeFinalizeAdapter` | backend/app | knowledge | 域内（可评估内联） |
-| `KnowledgeIngestLookupPort` | — | ? | — | 复合面（随复合端口） |
+| `KnowledgeIngestLookupPort` | `KnowledgeCatalogAdapter` | backend/app | datasource | 域间（解耦） |
 | `KnowledgeMaintenancePort` | `KnowledgeMaintenanceAdapter` | backend/app | websearch | 域间（解耦） |
 | `KnowledgeQaEventPort` | `KnowledgeQaEventAdapter` | backend/app | — | 域内（可评估内联） |
-| `KnowledgeReadPort` | `KnowledgeService` | backend/app | knowledge | 域内（可评估内联） |
+| `KnowledgeReadPort` | `DocumentQueryService` | backend/app | knowledge | 域内（可评估内联） |
 | `KnowledgeSpanPort` | `KnowledgeSpanAdapter` | backend/app | knowledge | 域内（可评估内联） |
 | `MaxConcurrencySettingPort` | `ConcurrencyGovernor` | backend/model-runtime | auth | 跨模块（必要） |
 | `McpApprovalPort` | `McpApprovalAdapter` | backend/app | channel、mcp | 域间（解耦） |

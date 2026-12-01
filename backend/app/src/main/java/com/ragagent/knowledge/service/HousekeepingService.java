@@ -42,7 +42,7 @@ import org.springframework.stereotype.Component;
  * <p><b>两级判定</b>：{@code knowledges.updated_at} 只在 parse_status 迁移时推进，
  * 长阶段（大 PDF 解析、分块嵌入）可以跑一小时且状态不变，只看 updated_at 会误杀
  * 正在跑的活；因此与 {@code knowledge_processing_spans} 的最新心跳做<b>或</b>组合
- * （SpanTracker 每次 Begin/End/Fail/Skip 都推进 span 行，真在推进的流水线即使父行
+ * （IngestSpanRecorder 每次 Begin/End/Fail/Skip 都推进 span 行，真在推进的流水线即使父行
  * 「冻结」也总有新鲜心跳）。心跳查询按「存在 {@code updated_at > cutoff} 的 span 行
  * 即活」的语义写、不做聚合——SQLite 对聚合返回值不做类型转换。完全没有 span 的
  * 知识行回落到单纯 updated_at 判定。查库失败一律失败安全：心跳查不出按「无心跳」、

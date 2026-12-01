@@ -5,7 +5,7 @@ import com.ragagent.agentmanagement.api.AgentLookup;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -25,8 +25,8 @@ final class QaKbScope {
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(QaKbScope.class);
 
-    private final KnowledgeCatalogPort knowledgeCatalog;
-    QaKbScope(KnowledgeCatalogPort knowledgeCatalog) {
+    private final KnowledgeBaseReadPort knowledgeCatalog;
+    QaKbScope(KnowledgeBaseReadPort knowledgeCatalog) {
         this.knowledgeCatalog = knowledgeCatalog;
     }
 

@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.knowledge.config.KnowledgeOcrProperties;
 import com.ragagent.knowledge.domain.Knowledge;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.storage.TenantFileStorage;
 import com.sun.net.httpserver.HttpServer;
 import java.io.OutputStream;
@@ -39,7 +39,7 @@ class KnowledgeImageOcrTest {
                 .thenReturn("jpeg-bytes".getBytes(StandardCharsets.UTF_8));
 
         String markdown = "![page](local://11/exports/page-1.jpg)\n\n正文";
-        String result = new KnowledgeImageOcr(fileStorage, properties(serverUrl()), mock(SpanTracker.class))
+        String result = new KnowledgeImageOcr(fileStorage, properties(serverUrl()), mock(SpanRecorder.class))
                 .enrich(knowledge(), markdown, 0, "kid");
 
         assertThat(result).contains("第一行\n第二行");
@@ -56,7 +56,7 @@ class KnowledgeImageOcrTest {
                 .thenReturn("jpeg-bytes".getBytes(StandardCharsets.UTF_8));
 
         String markdown = "![page](local://11/exports/page-1.jpg)";
-        String result = new KnowledgeImageOcr(fileStorage, properties(serverUrl()), mock(SpanTracker.class))
+        String result = new KnowledgeImageOcr(fileStorage, properties(serverUrl()), mock(SpanRecorder.class))
                 .enrich(knowledge(), markdown, 0, "kid");
 
         assertThat(result).isEqualTo(markdown);
@@ -69,7 +69,7 @@ class KnowledgeImageOcrTest {
         String markdown = "![page](local://11/exports/page-1.jpg)";
 
         // 开关关闭时在发请求前就返回，所以不需要真起 OCR 服务
-        String result = new KnowledgeImageOcr(fileStorage, properties("http://127.0.0.1:9"), mock(SpanTracker.class))
+        String result = new KnowledgeImageOcr(fileStorage, properties("http://127.0.0.1:9"), mock(SpanRecorder.class))
                 .enrich(knowledge(), markdown, 0, "kid", false);
 
         assertThat(result).isEqualTo(markdown);
@@ -81,7 +81,7 @@ class KnowledgeImageOcrTest {
         TenantFileStorage fileStorage = mock(TenantFileStorage.class);
         String markdown = "![page](local://11/exports/page-1.jpg)";
 
-        String result = new KnowledgeImageOcr(fileStorage, properties(""), mock(SpanTracker.class))
+        String result = new KnowledgeImageOcr(fileStorage, properties(""), mock(SpanRecorder.class))
                 .enrich(knowledge(), markdown, 0, "kid");
 
         assertThat(result).isEqualTo(markdown);

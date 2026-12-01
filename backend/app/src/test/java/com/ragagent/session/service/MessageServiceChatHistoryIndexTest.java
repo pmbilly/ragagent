@@ -15,7 +15,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.auth.service.TenantService;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
+import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.retrieval.api.HybridSearchPort;
@@ -40,19 +42,21 @@ class MessageServiceChatHistoryIndexTest {
 
     private MessageRepository messageRepository;
     private TenantService tenantService;
-    private KnowledgeCatalogPort knowledgeCatalog;
+    private KnowledgeContentWritePort contentWrite;
     private MessageService service;
 
     @BeforeEach
     void setUp() {
         messageRepository = mock(MessageRepository.class);
         tenantService = mock(TenantService.class);
-        knowledgeCatalog = mock(KnowledgeCatalogPort.class);
+        contentWrite = mock(KnowledgeContentWritePort.class);
         service = new MessageService(
                 mock(SessionRepository.class),
                 messageRepository,
                 mock(MessageSuggestionRepository.class),
-                knowledgeCatalog,
+                mock(KnowledgeDeletePort.class),
+                mock(KnowledgeBaseReadPort.class),
+                contentWrite,
                 tenantService,
                 mock(HybridSearchPort.class),
                 mock(ModelRuntime.class));
@@ -86,13 +90,13 @@ class MessageServiceChatHistoryIndexTest {
     @Test
     void indexesPairWithThinkStrippedAndLinksMessage() {
         tenantWith(configured("emb-1", "kb-1"));
-        when(knowledgeCatalog.createFromPassageSync(eq("kb-1"), anyList(), eq("")))
+        when(contentWrite.createFromPassageSync(eq("kb-1"), anyList(), eq("")))
                 .thenReturn(knowledge("k-1"));
 
         service.indexMessageToKb("问题", "先想一下<think>中间推理</think>最终答案", "m-1", "s-1");
 
         // passage 文案：剥 think 后去除首尾空白，userQuery 保持原样
-        verify(knowledgeCatalog).createFromPassageSync("kb-1",
+        verify(contentWrite).createFromPassageSync("kb-1",
                 List.of("[Session: s-1]\nQ: 问题\nA: 先想一下最终答案"), "");
         verify(messageRepository).updateKnowledgeId("m-1", "k-1");
     }
@@ -103,7 +107,7 @@ class MessageServiceChatHistoryIndexTest {
 
         service.indexMessageToKb("   ", "<think>只剥到这里</think>", "m-1", "s-1");
 
-        verifyNoInteractions(knowledgeCatalog);
+        verifyNoInteractions(contentWrite);
         verifyNoInteractions(messageRepository);
     }
 
@@ -118,13 +122,13 @@ class MessageServiceChatHistoryIndexTest {
 
         service.indexMessageToKb("q", "a", "m-1", "s-1");
 
-        verifyNoInteractions(knowledgeCatalog);
+        verifyNoInteractions(contentWrite);
     }
 
     @Test
     void creationFailureOnlyWarns() {
         tenantWith(configured("emb-1", "kb-1"));
-        when(knowledgeCatalog.createFromPassageSync(anyString(), anyList(), anyString()))
+        when(contentWrite.createFromPassageSync(anyString(), anyList(), anyString()))
                 .thenThrow(new RuntimeException("段落 1 包含非法内容"));
 
         assertThatCode(() -> service.indexMessageToKb("q", "a", "m-1", "s-1"))
@@ -135,7 +139,7 @@ class MessageServiceChatHistoryIndexTest {
     @Test
     void knowledgeIdWritebackFailureOnlyWarns() {
         tenantWith(configured("emb-1", "kb-1"));
-        when(knowledgeCatalog.createFromPassageSync(anyString(), anyList(), anyString()))
+        when(contentWrite.createFromPassageSync(anyString(), anyList(), anyString()))
                 .thenReturn(knowledge("k-1"));
         doThrow(new RuntimeException("db down"))
                 .when(messageRepository).updateKnowledgeId("m-1", "k-1");

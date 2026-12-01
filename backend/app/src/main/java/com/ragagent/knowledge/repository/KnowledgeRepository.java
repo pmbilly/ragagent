@@ -20,8 +20,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * knowledge 行级读写（由 {@code service.KnowledgeService} 的直连 mapper 抽出；对应方案
- * 的 {@code repository/KnowledgeRepository}）。
+ * knowledge 行级读写。
  *
  * <p>契约（避免复活已断的环）：本层**只做数据访问**——不抛业务异常（重复冲突由 service 侧判定并
  * 抛 {@code DuplicateKnowledgeException}）、不依赖任何 service 类型；方向恒为 repository ← service。</p>
@@ -355,7 +354,7 @@ public class KnowledgeRepository {
     }
 
     /**
-     * 心跳：只把 updated_at 推到 now（**不按租户、不看软删**——与原直连语句逐字一致，供 domain.span.SpanTracker 用）。
+     * 心跳：只把 updated_at 推到 now（**不按租户、不看软删**——与原直连语句逐字一致，供 task.span.SpanHeartbeat 用）。
      */
     public int touchUpdatedAt(String id, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
@@ -487,5 +486,86 @@ public class KnowledgeRepository {
     /** 按主键整行更新。 */
     public void updateById(Knowledge k) {
         knowledgeMapper.updateById(k);
+    }
+
+    // ── 摄取查重与内容写面（显式租户；供跨域目录端口调用） ─────────────
+
+    /** KB 是否有未删行（{@code tenantId} 为空时不做租户条件）。 */
+    public boolean hasActiveByKnowledgeBaseId(String kbId, Long tenantId) {
+        Long count = knowledgeMapper.selectCount(new LambdaQueryWrapper<Knowledge>()
+                .eq(Knowledge::getKnowledgeBaseId, kbId)
+                .eq(tenantId != null, Knowledge::getTenantId, tenantId)
+                .isNull(Knowledge::getDeletedAt));
+        return count != null && count > 0;
+    }
+
+    /** 按外部 id 查未删行（数据源增量同步去重）。 */
+    public Knowledge findByExternalId(long tenantId, String kbId, String dataSourceId, String externalId) {
+        List<Knowledge> rows = knowledgeMapper.selectList(
+                new LambdaQueryWrapper<Knowledge>()
+                        .eq(Knowledge::getTenantId, tenantId)
+                        .eq(Knowledge::getKnowledgeBaseId, kbId)
+                        .apply("deleted_at IS NULL")
+                        .apply("metadata->>'datasourceId' = {0}", dataSourceId)
+                        .apply("metadata->>'externalId' = {0}", externalId)
+                        .last("LIMIT 1"));
+        return rows == null || rows.isEmpty() ? null : rows.get(0);
+    }
+
+    /** 按 metadata 键前缀取未删行（前缀按 LIKE 转义）。 */
+    public List<Knowledge> listByMetadataPrefix(long tenantId, String kbId,
+                                                String metadataKey, String rawPrefix) {
+        List<Knowledge> rows = knowledgeMapper.selectList(
+                new LambdaQueryWrapper<Knowledge>()
+                        .eq(Knowledge::getTenantId, tenantId)
+                        .eq(Knowledge::getKnowledgeBaseId, kbId)
+                        .apply("deleted_at IS NULL")
+                        .apply("metadata->>'" + metadataKey.replace("'", "''") + "' LIKE {0} ESCAPE '\\\\'",
+                                LikeEscapes.escape(rawPrefix) + "%"));
+        return rows == null ? List.of() : rows;
+    }
+
+    /** 租户 + KB 范围内未删行。 */
+    public List<Knowledge> listLive(long tenantId, String kbId) {
+        List<Knowledge> rows = knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
+                .eq(Knowledge::getTenantId, tenantId)
+                .eq(Knowledge::getKnowledgeBaseId, kbId)
+                .isNull(Knowledge::getDeletedAt));
+        return rows == null ? List.of() : rows;
+    }
+
+    /** 按文件哈希 + 类型查未删行（数据源/导入去重）。 */
+    public Knowledge findByHash(String kbId, String fileHash, String fileType) {
+        return knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
+                .eq(Knowledge::getKnowledgeBaseId, kbId)
+                .eq(Knowledge::getFileHash, fileHash)
+                .eq(Knowledge::getFileType, fileType)
+                .isNull(Knowledge::getDeletedAt)
+                .last("LIMIT 1"));
+    }
+
+    /** 只写 metadata（显式租户；摄取侧同步）。 */
+    public void updateMetadataRow(String id, long tenantId, JsonNode metadata) {
+        knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
+                .eq(Knowledge::getId, id)
+                .eq(Knowledge::getTenantId, tenantId)
+                .set(Knowledge::getMetadata, metadata == null
+                                ? JsonNodeFactory.instance.objectNode() : metadata,
+                        "typeHandler=com.ragagent.framework.persistence.PgJsonTypeHandler")
+                .set(Knowledge::getUpdatedAt, OffsetDateTime.now(ZoneOffset.UTC)));
+    }
+
+    /** 物理删除单行（显式租户；物理资源清理由调用方先做）。 */
+    public void hardDelete(String id, long tenantId) {
+        knowledgeMapper.delete(new LambdaQueryWrapper<Knowledge>()
+                .eq(Knowledge::getId, id)
+                .eq(Knowledge::getTenantId, tenantId));
+    }
+
+    /** 物理删除一批行（显式租户）。 */
+    public void hardDeleteBatch(long tenantId, List<String> ids) {
+        knowledgeMapper.delete(new LambdaQueryWrapper<Knowledge>()
+                .eq(Knowledge::getTenantId, tenantId)
+                .in(Knowledge::getId, ids));
     }
 }

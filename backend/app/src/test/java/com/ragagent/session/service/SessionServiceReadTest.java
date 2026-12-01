@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.tenant.TenantContext;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.modelruntime.spi.ModelCatalogReader;
 import com.ragagent.session.conversation.SessionLookupScope;
@@ -47,7 +47,7 @@ class SessionServiceReadTest {
         service = new SessionService(repo,
                 org.mockito.Mockito.mock(MessageRepository.class),
                 org.mockito.Mockito.mock(MessageSuggestionRepository.class),
-                org.mockito.Mockito.mock(KnowledgeCatalogPort.class),
+                org.mockito.Mockito.mock(KnowledgeDeletePort.class),
                 org.mockito.Mockito.mock(ModelCatalogReader.class),
                 org.mockito.Mockito.mock(ModelRuntime.class),
                 org.mockito.Mockito.mock(ConversationProperties.class),

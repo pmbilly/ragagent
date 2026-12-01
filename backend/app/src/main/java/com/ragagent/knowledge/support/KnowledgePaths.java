@@ -5,9 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * knowledge 的**文件名/下载名规则**（由 {@code service.KnowledgeService} 抽出，
- * 与 {@code datasource.MapperKnowledgeBridge} 的同名私有实现**逐字比对等价**后合并为单一实现
- * ——"同一规则只允许一份实现"）。
+ * knowledge 的**文件名/下载名规则**。与 {@code datasource.MapperKnowledgeBridge} 的同名
+ * 私有实现等价，保持"同一规则只允许一份实现"。
  *
  * <p>方向：support ← 任意面（本类不依赖任何 service）。</p>
  */

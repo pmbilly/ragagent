@@ -8,7 +8,8 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeBaseChunkingConfig;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.support.ProcessOverridesResolver;
 import java.time.OffsetDateTime;
@@ -26,9 +27,9 @@ import java.util.UUID;
 final class KnowledgeChunkWriter {
 
     private final ChunkRepository chunkRepository;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
 
-    KnowledgeChunkWriter(ChunkRepository chunkRepository, SpanTracker spanTracker) {
+    KnowledgeChunkWriter(ChunkRepository chunkRepository, SpanRecorder spanTracker) {
         this.chunkRepository = chunkRepository;
         this.spanTracker = spanTracker;
     }
@@ -37,7 +38,7 @@ final class KnowledgeChunkWriter {
             String markdown, int attempt) {
         List<String> inactiveKeys = kb.getChunkingConfig() == null ? List.of()
                 : kb.getChunkingConfig().ingestionInactiveKeys();
-        SpanTracker.SpanHandle chunkSpan = beginStageSpan(attempt, knowledgeId,
+        SpanRef chunkSpan = beginStageSpan(attempt, knowledgeId,
                 KnowledgeProcessingSpan.STAGE_CHUNKING,
                 inactiveKeys.isEmpty() ? null
                         : Map.of("inactive_config_keys", String.join(",", inactiveKeys)));
@@ -100,7 +101,7 @@ final class KnowledgeChunkWriter {
         return cfg;
     }
 
-    private SpanTracker.SpanHandle beginStageSpan(int attempt, String knowledgeId,
+    private SpanRef beginStageSpan(int attempt, String knowledgeId,
             String stage, Map<String, Object> input) {
         if (attempt <= 0) {
             return null;
@@ -108,7 +109,7 @@ final class KnowledgeChunkWriter {
         return spanTracker.beginStage(knowledgeId, attempt, stage, input);
     }
 
-    private void endStageSpan(SpanTracker.SpanHandle span, Map<String, Object> output) {
+    private void endStageSpan(SpanRef span, Map<String, Object> output) {
         if (span != null) {
             spanTracker.endSpan(span, output);
         }

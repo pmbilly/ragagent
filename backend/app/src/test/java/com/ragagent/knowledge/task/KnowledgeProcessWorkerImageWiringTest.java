@@ -17,7 +17,7 @@ import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeBaseIndexingStrategy;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
@@ -51,6 +51,8 @@ class KnowledgeProcessWorkerImageWiringTest {
 
     private final KnowledgeRepository knowledgeRepository = mock(KnowledgeRepository.class);
     private final IngestStateRepository ingestStateRepository = mock(IngestStateRepository.class);
+    private final IngestStateMachine stateMachine =
+            new IngestStateMachine(knowledgeRepository, ingestStateRepository);
     private final KnowledgeBaseRepository kbRepository = mock(KnowledgeBaseRepository.class);
     private final ChunkRepository chunkRepository = mock(ChunkRepository.class);
     private final TenantFileStorage fileStorage = mock(TenantFileStorage.class);
@@ -61,7 +63,7 @@ class KnowledgeProcessWorkerImageWiringTest {
     @SuppressWarnings("unchecked")
     private final KnowledgeProcessWorker worker = KnowledgeProcessWorkerFixture.worker(
             knowledgeRepository,
-            ingestStateRepository,
+            stateMachine,
             kbRepository,
             chunkRepository,
             fileStorage,
@@ -74,7 +76,7 @@ class KnowledgeProcessWorkerImageWiringTest {
             mock(ChunkVectorIndexer.class),
             mock(ModelRuntime.class),
             mock(ApplicationEventPublisher.class),
-            mock(SpanTracker.class),
+            mock(SpanRecorder.class),
             mock(RetrieveGraphRepository.class),
             mock(ObjectProvider.class),
             mock(ObjectProvider.class),

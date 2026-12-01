@@ -1,17 +1,16 @@
-package com.ragagent.knowledge.domain.span;
+package com.ragagent.knowledge.task.span;
 
 import com.ragagent.framework.security.Hashes;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
-import com.ragagent.knowledge.repository.KnowledgeRepository;
+import com.ragagent.knowledge.domain.span.AttemptHandle;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.repository.KnowledgeSpanRepository;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
@@ -19,62 +18,34 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 处理管道面向的
- * per-attempt 进度树记录门面（root / stage / subspan / generation，Langfuse 词汇）。
+ * 处理管道面向的 per-attempt 进度树记录门面（root / stage / subspan / generation，Langfuse 词汇）。
+ *
  * <p><b>生命周期</b>：{@link #openAttempt} 建 root → {@link #beginStage}（每 attempt 的
  * 5 个 canonical 阶段）→ {@link #endSpan}/{@link #failSpan}/{@link #skipSpan}；
  * {@link #finalizeAttempt}/{@link #abortAttempt} 收口 root。</p>
+ *
  * <p><b>全部操作 best-effort</b>：DB 错误只记日志并吞掉（追踪器抖动绝不破坏处理管道）；
  * knowledge.parse_status 始终是完成状态的权威来源。</p>
- * （跨进程调用回退 StartedAt 差值）；{@link #failSpan} 级联取消下游（子 span 用
- * CancelDescendants，依赖 STAGE 用 {@code StageDependencies} 传递闭包），MAIN 阶段
- * 失败时把 root 收口为 failed；{@link #touchKnowledgeHeartbeat} 只对 root/stage
- * 推进 knowledge.updated_at（housekeeping 心跳，fan-out 子 span 靠 spans 表自身的
- * updated_at 观察）。</p>
+ *
+ * <p>失败级联：{@link #failSpan} 级联取消下游（子 span 用 CancelDescendants，依赖 STAGE 用
+ * {@link IngestSpanTree} 的传递闭包），MAIN 阶段失败时把 root 收口为 failed；
+ * 心跳经 {@link SpanHeartbeat} 只对 root/stage 推进 knowledge.updated_at。</p>
  */
 @Component
-public class SpanTracker {
+public class IngestSpanRecorder implements SpanRecorder {
 
-    private static final Logger log = LoggerFactory.getLogger(SpanTracker.class);
+    private static final Logger log = LoggerFactory.getLogger(IngestSpanRecorder.class);
     static final int MAX_SPAN_NAME_LEN = 255;
-    private static final Map<String, List<String>> STAGE_DEPENDENCIES = Map.of(
-            KnowledgeProcessingSpan.STAGE_DOC_READER, List.of(),
-            KnowledgeProcessingSpan.STAGE_CHUNKING,
-            List.of(KnowledgeProcessingSpan.STAGE_DOC_READER),
-            KnowledgeProcessingSpan.STAGE_EMBEDDING,
-            List.of(KnowledgeProcessingSpan.STAGE_CHUNKING),
-            KnowledgeProcessingSpan.STAGE_MULTIMODAL,
-            List.of(KnowledgeProcessingSpan.STAGE_CHUNKING),
-            KnowledgeProcessingSpan.STAGE_POST_PROCESS,
-            List.of(KnowledgeProcessingSpan.STAGE_EMBEDDING,
-                    KnowledgeProcessingSpan.STAGE_MULTIMODAL));
-
-    /** 一个处理进度 span 的内存句柄（公共字段，直接读写）。 */
-    public static final class SpanHandle {
-        public String knowledgeId = "";
-        public long tenantId;
-        public int attempt;
-        public String spanId = "";
-        public String parentSpanId = "";
-        public String name = "";
-        public String kind = "";
-        public String status = "";
-        public OffsetDateTime startedAt;
-    }
-
-    /** 一次解析尝试的句柄：根 span 与 attempt 序号。 */
-    public record AttemptHandle(SpanHandle root, int attempt) {
-    }
 
     private final KnowledgeSpanRepository repo;
-    private final KnowledgeRepository knowledgeRepository;
+    private final SpanHeartbeat heartbeat;
 
     /** span_id → started_at（进程内 duration 缓存）。 */
     private final Map<String, OffsetDateTime> starts = new ConcurrentHashMap<>();
 
-    public SpanTracker(KnowledgeSpanRepository repo, KnowledgeRepository knowledgeRepository) {
+    public IngestSpanRecorder(KnowledgeSpanRepository repo, SpanHeartbeat heartbeat) {
         this.repo = repo;
-        this.knowledgeRepository = knowledgeRepository;
+        this.heartbeat = heartbeat;
     }
 
     /**
@@ -98,61 +69,8 @@ public class SpanTracker {
         return name.substring(0, name.offsetByCodePoints(0, keep)) + suffix;
     }
 
-    /**
-     * 反查 StageDependencies 的传递闭包
-     * （哪些阶段的（直接/间接）上游是 {@code stage}）。
-     */
-    static List<String> stagesDependingOn(String stage) {
-        List<String> out = new ArrayList<>();
-        Set<String> seen = new LinkedHashSet<>();
-        List<String> frontier = new ArrayList<>(List.of(stage));
-        while (!frontier.isEmpty()) {
-            List<String> next = new ArrayList<>();
-            for (String candidate : KnowledgeProcessingSpan.ALL_STAGES) {
-                if (seen.contains(candidate)) {
-                    continue;
-                }
-                List<String> deps = STAGE_DEPENDENCIES.getOrDefault(candidate, List.of());
-                for (String d : deps) {
-                    if (frontier.contains(d)) {
-                        seen.add(candidate);
-                        out.add(candidate);
-                        next.add(candidate);
-                        break;
-                    }
-                }
-            }
-            frontier = next;
-        }
-        return out;
-    }
-
-    /** 5 个 canonical 阶段之一。 */
-    static boolean isMainPipelineStage(String name) {
-        return KnowledgeProcessingSpan.ALL_STAGES.contains(name);
-    }
-
     private static String newSpanId() {
         return UUID.randomUUID().toString().replace("-", "");
-    }
-
-    /**
-     * 只对 root/stage 推进
-     * knowledge.updated_at（housekeeping 判活），best-effort。
-     */
-    private void touchKnowledgeHeartbeat(String knowledgeId, String kind) {
-        if (knowledgeId == null || knowledgeId.isEmpty()) {
-            return;
-        }
-        if (!KnowledgeProcessingSpan.KIND_ROOT.equals(kind)
-                && !KnowledgeProcessingSpan.KIND_STAGE.equals(kind)) {
-            return;
-        }
-        try {
-            knowledgeRepository.touchUpdatedAt(knowledgeId, OffsetDateTime.now(ZoneOffset.UTC));
-        } catch (RuntimeException e) {
-            log.warn("[SpanTracker] heartbeat update failed kid={}", knowledgeId, e);
-        }
     }
 
     private void recordStart(String spanId, OffsetDateTime at) {
@@ -185,12 +103,12 @@ public class SpanTracker {
         try {
             repo.upsert(row);
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] OpenAttempt failed kid={}", knowledgeId, e);
+            log.warn("[SpanRecorder] OpenAttempt failed kid={}", knowledgeId, e);
             throw e;
         }
         recordStart(rootId, now);
-        touchKnowledgeHeartbeat(knowledgeId, KnowledgeProcessingSpan.KIND_ROOT);
-        SpanHandle handle = new SpanHandle();
+        heartbeat.touch(knowledgeId, KnowledgeProcessingSpan.KIND_ROOT);
+        SpanRef handle = new SpanRef();
         handle.knowledgeId = knowledgeId;
         handle.tenantId = tenantId;
         handle.attempt = attempt;
@@ -218,7 +136,7 @@ public class SpanTracker {
         try {
             return repo.latestAttempt(knowledgeId);
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] LatestAttempt failed kid={}", knowledgeId, e);
+            log.warn("[SpanRecorder] LatestAttempt failed kid={}", knowledgeId, e);
             return 0;
         }
     }
@@ -227,7 +145,7 @@ public class SpanTracker {
      * 找 root 作父 + 检测同名 stage 行（重入必须复用
      * 原 span_id，重置为 running 并清终态字段）；无 root 时记录 rootless stage。
      */
-    public SpanHandle beginStage(String knowledgeId, int attempt, String stage,
+    public SpanRef beginStage(String knowledgeId, int attempt, String stage,
                                  Map<String, Object> input) {
         if (knowledgeId == null || knowledgeId.isEmpty() || stage == null || stage.isEmpty()) {
             return null;
@@ -236,7 +154,7 @@ public class SpanTracker {
         try {
             rows = repo.listByAttempt(knowledgeId, attempt);
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] BeginStage list failed kid={} attempt={}", knowledgeId, attempt, e);
+            log.warn("[SpanRecorder] BeginStage list failed kid={} attempt={}", knowledgeId, attempt, e);
             return null;
         }
         String rootId = "";
@@ -253,7 +171,7 @@ public class SpanTracker {
             }
         }
         if (rootId.isEmpty()) {
-            log.warn("[SpanTracker] BeginStage: no root for kid={} attempt={}, recording rootless",
+            log.warn("[SpanRecorder] BeginStage: no root for kid={} attempt={}, recording rootless",
                     knowledgeId, attempt);
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
@@ -274,8 +192,8 @@ public class SpanTracker {
                 return null;
             }
             recordStart(existing.getSpanId(), now);
-            touchKnowledgeHeartbeat(knowledgeId, KnowledgeProcessingSpan.KIND_STAGE);
-            SpanHandle handle = new SpanHandle();
+            heartbeat.touch(knowledgeId, KnowledgeProcessingSpan.KIND_STAGE);
+            SpanRef handle = new SpanRef();
             handle.knowledgeId = existing.getKnowledgeId();
             handle.tenantId = row.getTenantId();
             handle.attempt = existing.getAttempt();
@@ -303,8 +221,8 @@ public class SpanTracker {
             return null;
         }
         recordStart(id, now);
-        touchKnowledgeHeartbeat(knowledgeId, KnowledgeProcessingSpan.KIND_STAGE);
-        SpanHandle handle = new SpanHandle();
+        heartbeat.touch(knowledgeId, KnowledgeProcessingSpan.KIND_STAGE);
+        SpanRef handle = new SpanRef();
         handle.knowledgeId = knowledgeId;
         handle.tenantId = tenantId;
         handle.attempt = attempt;
@@ -321,7 +239,7 @@ public class SpanTracker {
      * fitSpanName（kind 收敛为 subspan/generation）→
      * 先按名 supersede 残留 open 行（任务队列 重试/重启不产生重复条纹）→ 建 running 子 span。
      */
-    public SpanHandle beginSubSpan(SpanHandle parent, String name, String kind,
+    public SpanRef beginSubSpan(SpanRef parent, String name, String kind,
                                    Map<String, Object> input) {
         if (parent == null || name == null || name.isEmpty()) {
             return null;
@@ -335,7 +253,7 @@ public class SpanTracker {
             repo.cancelOpenSpansByName(parent.knowledgeId, parent.attempt, fitted,
                     "TASK_SUPERSEDED", "superseded by a new run of the same subtask");
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] supersede {} before BeginSubSpan failed", fitted, e);
+            log.warn("[SpanRecorder] supersede {} before BeginSubSpan failed", fitted, e);
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         String id = newSpanId();
@@ -354,8 +272,8 @@ public class SpanTracker {
             return null;
         }
         recordStart(id, now);
-        touchKnowledgeHeartbeat(parent.knowledgeId, kind);
-        SpanHandle handle = new SpanHandle();
+        heartbeat.touch(parent.knowledgeId, kind);
+        SpanRef handle = new SpanRef();
         handle.knowledgeId = parent.knowledgeId;
         handle.tenantId = parent.tenantId;
         handle.attempt = parent.attempt;
@@ -369,7 +287,7 @@ public class SpanTracker {
     }
 
     /** status=done + output + duration。 */
-    public void endSpan(SpanHandle span, Map<String, Object> output) {
+    public void endSpan(SpanRef span, Map<String, Object> output) {
         if (span == null) {
             return;
         }
@@ -389,14 +307,14 @@ public class SpanTracker {
         row.setFinishedAt(now);
         row.setDurationMs(dur);
         upsertQuiet(row, "EndSpan", span.spanId, null);
-        touchKnowledgeHeartbeat(span.knowledgeId, span.kind);
+        heartbeat.touch(span.knowledgeId, span.kind);
     }
 
     /**
      * failed + 截断（detail 8192 / message 1024）→
      * CancelDescendants → STAGE 失败时级联依赖阶段（传递闭包）+ MAIN 阶段失败收口 root。
      */
-    public void failSpan(SpanHandle span, String errorCode, String errorMessage,
+    public void failSpan(SpanRef span, String errorCode, String errorMessage,
                          Throwable errorDetail) {
         if (span == null) {
             return;
@@ -439,20 +357,20 @@ public class SpanTracker {
         try {
             repo.cancelDescendants(span.knowledgeId, span.attempt, span.spanId, reason);
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] cancel descendants failed span={}", span.spanId, e);
+            log.warn("[SpanRecorder] cancel descendants failed span={}", span.spanId, e);
         }
         if (KnowledgeProcessingSpan.KIND_STAGE.equals(span.kind)) {
             cascadeDependentStages(span, reason);
-            if (isMainPipelineStage(span.name)) {
+            if (IngestSpanTree.isMainPipelineStage(span.name)) {
                 finalizeAttempt(span.knowledgeId, span.attempt,
                         KnowledgeProcessingSpan.STATUS_FAILED, null, errorCode, errorMessage);
             }
         }
-        touchKnowledgeHeartbeat(span.knowledgeId, span.kind);
+        heartbeat.touch(span.knowledgeId, span.kind);
     }
 
     /** skipped + reason（无 duration）。 */
-    public void skipSpan(SpanHandle span, String reason) {
+    public void skipSpan(SpanRef span, String reason) {
         if (span == null) {
             return;
         }
@@ -470,16 +388,16 @@ public class SpanTracker {
         row.setStartedAt(span.startedAt);
         row.setFinishedAt(now);
         upsertQuiet(row, "SkipSpan", span.spanId, null);
-        touchKnowledgeHeartbeat(span.knowledgeId, span.kind);
+        heartbeat.touch(span.knowledgeId, span.kind);
     }
 
     /** 首个同名 stage 行 → handle。 */
-    public SpanHandle lookupStage(String knowledgeId, int attempt, String stage) {
+    public SpanRef lookupStage(String knowledgeId, int attempt, String stage) {
         List<KnowledgeProcessingSpan> rows;
         try {
             rows = repo.listByAttempt(knowledgeId, attempt);
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] LookupStage list failed kid={} attempt={}", knowledgeId, attempt, e);
+            log.warn("[SpanRecorder] LookupStage list failed kid={} attempt={}", knowledgeId, attempt, e);
             return null;
         }
         for (KnowledgeProcessingSpan r : rows) {
@@ -493,7 +411,7 @@ public class SpanTracker {
     }
 
     /** 首个同名行（任意 kind）→ handle；空参守卫。 */
-    public SpanHandle lookupSpanByName(String knowledgeId, int attempt, String name) {
+    public SpanRef lookupSpanByName(String knowledgeId, int attempt, String name) {
         if (name == null || name.isEmpty() || knowledgeId == null || knowledgeId.isEmpty()
                 || attempt <= 0) {
             return null;
@@ -503,7 +421,7 @@ public class SpanTracker {
         try {
             rows = repo.listByAttempt(knowledgeId, attempt);
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] LookupSpanByName list failed kid={} attempt={}", knowledgeId, attempt, e);
+            log.warn("[SpanRecorder] LookupSpanByName list failed kid={} attempt={}", knowledgeId, attempt, e);
             return null;
         }
         for (KnowledgeProcessingSpan r : rows) {
@@ -520,14 +438,14 @@ public class SpanTracker {
      * STAGE 行翻 cancelled（UPSTREAM_FAILED + reason），并对其子树再走
      * CancelDescendants（清掉已挂上的 in-flight 子 span）。
      */
-    private void cascadeDependentStages(SpanHandle failedStage, String reason) {
+    private void cascadeDependentStages(SpanRef failedStage, String reason) {
         List<KnowledgeProcessingSpan> rows;
         try {
             rows = repo.listByAttempt(failedStage.knowledgeId, failedStage.attempt);
         } catch (RuntimeException e) {
             return;
         }
-        List<String> dependents = stagesDependingOn(failedStage.name);
+        List<String> dependents = IngestSpanTree.stagesDependingOn(failedStage.name);
         if (dependents.isEmpty()) {
             return;
         }
@@ -554,7 +472,7 @@ public class SpanTracker {
             try {
                 repo.cancelDescendants(row.getKnowledgeId(), row.getAttempt(), row.getSpanId(), reason);
             } catch (RuntimeException e) {
-                log.warn("[SpanTracker] cascade descendants of dependent {}", row.getName(), e);
+                log.warn("[SpanRecorder] cascade descendants of dependent {}", row.getName(), e);
             }
         }
     }
@@ -576,7 +494,7 @@ public class SpanTracker {
         try {
             rows = repo.listByAttempt(knowledgeId, attempt);
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] FinalizeAttempt list failed kid={} attempt={}", knowledgeId, attempt, e);
+            log.warn("[SpanRecorder] FinalizeAttempt list failed kid={} attempt={}", knowledgeId, attempt, e);
             return;
         }
         KnowledgeProcessingSpan root = null;
@@ -624,7 +542,7 @@ public class SpanTracker {
         if (!upsertQuiet(row, "FinalizeAttempt", knowledgeId, null)) {
             return;
         }
-        touchKnowledgeHeartbeat(knowledgeId, KnowledgeProcessingSpan.KIND_ROOT);
+        heartbeat.touch(knowledgeId, KnowledgeProcessingSpan.KIND_ROOT);
     }
 
     /**
@@ -645,18 +563,18 @@ public class SpanTracker {
         try {
             long n = repo.cancelAllOpenSpans(knowledgeId, attempt, errorCode, reason);
             if (n > 0) {
-                log.info("[SpanTracker] AbortAttempt swept {} open span(s) for kid={} attempt={}",
+                log.info("[SpanRecorder] AbortAttempt swept {} open span(s) for kid={} attempt={}",
                         n, knowledgeId, attempt);
             }
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] AbortAttempt sweep failed kid={} attempt={}", knowledgeId, attempt, e);
+            log.warn("[SpanRecorder] AbortAttempt sweep failed kid={} attempt={}", knowledgeId, attempt, e);
         }
         finalizeAttempt(knowledgeId, attempt, KnowledgeProcessingSpan.STATUS_CANCELLED,
                 null, errorCode, errorMessage);
     }
 
     /** duration 计算：优先进程内 starts 缓存，回退 handle 的 startedAt（跨进程调用）。 */
-    private long durationSince(SpanHandle span, OffsetDateTime now) {
+    private long durationSince(SpanRef span, OffsetDateTime now) {
         OffsetDateTime start = takeStart(span.spanId);
         if (start != null) {
             return now.toInstant().toEpochMilli() - start.toInstant().toEpochMilli();
@@ -667,8 +585,8 @@ public class SpanTracker {
         return 0;
     }
 
-    private static SpanHandle toHandle(KnowledgeProcessingSpan r) {
-        SpanHandle handle = new SpanHandle();
+    private static SpanRef toHandle(KnowledgeProcessingSpan r) {
+        SpanRef handle = new SpanRef();
         handle.knowledgeId = r.getKnowledgeId();
         handle.tenantId = r.getTenantId();
         handle.attempt = r.getAttempt();
@@ -687,7 +605,7 @@ public class SpanTracker {
             repo.upsert(row);
             return true;
         } catch (RuntimeException e) {
-            log.warn("[SpanTracker] {} failed a={} b={}", op, a, b, e);
+            log.warn("[SpanRecorder] {} failed a={} b={}", op, a, b, e);
             return false;
         }
     }

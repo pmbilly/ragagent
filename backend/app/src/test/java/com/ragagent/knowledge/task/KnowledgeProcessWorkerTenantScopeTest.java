@@ -11,7 +11,7 @@ import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.client.DocReaderClient;
 import com.ragagent.knowledge.config.KnowledgeOcrProperties;
 import com.ragagent.knowledge.domain.Knowledge;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
@@ -49,11 +49,13 @@ class KnowledgeProcessWorkerTenantScopeTest {
 
     private final KnowledgeRepository knowledgeRepository = mock(KnowledgeRepository.class);
     private final IngestStateRepository ingestStateRepository = mock(IngestStateRepository.class);
+    private final IngestStateMachine stateMachine =
+            new IngestStateMachine(knowledgeRepository, ingestStateRepository);
     @SuppressWarnings("unchecked")
 
     private final KnowledgeProcessWorker worker = KnowledgeProcessWorkerFixture.worker(
             knowledgeRepository,
-            ingestStateRepository,
+            stateMachine,
             mock(KnowledgeBaseRepository.class),
             mock(ChunkRepository.class),
             mock(TenantFileStorage.class),
@@ -66,7 +68,7 @@ class KnowledgeProcessWorkerTenantScopeTest {
             mock(ChunkVectorIndexer.class),
             mock(ModelRuntime.class),
             mock(ApplicationEventPublisher.class),
-            mock(SpanTracker.class),
+            mock(SpanRecorder.class),
             mock(RetrieveGraphRepository.class),
             mock(ObjectProvider.class),
             mock(ObjectProvider.class),

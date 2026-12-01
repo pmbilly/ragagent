@@ -7,7 +7,8 @@ import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.knowledge.config.KnowledgeOcrProperties;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.storage.TenantFileStorage;
 import com.ragagent.knowledge.support.ImageOcrImage;
 import com.ragagent.retrieval.api.ChunkSearchUtil;
@@ -51,14 +52,14 @@ final class KnowledgeImageOcr {
 
     private final TenantFileStorage fileStorage;
     private final KnowledgeOcrProperties properties;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
     private final ObjectMapper mapper = JsonMappers.lenient();
     private final HttpClient http;
     /** 全局并发门：跨文档共享，避免批量上传时 N 篇文档同时打爆 OCR 服务。 */
     private final Semaphore ocrGate;
 
     KnowledgeImageOcr(TenantFileStorage fileStorage, KnowledgeOcrProperties properties,
-            SpanTracker spanTracker) {
+            SpanRecorder spanTracker) {
         this.fileStorage = fileStorage;
         this.properties = properties;
         this.spanTracker = spanTracker;
@@ -107,7 +108,7 @@ final class KnowledgeImageOcr {
                     knowledgeId, refs.size(), limit);
         }
 
-        SpanTracker.SpanHandle span = beginSpan(attempt, knowledgeId,
+        SpanRef span = beginSpan(attempt, knowledgeId,
                 Map.of("images", selected.size(), "endpoint", properties.baseUrl()));
         long startedAt = System.nanoTime();
         List<String> texts;
@@ -255,7 +256,7 @@ final class KnowledgeImageOcr {
         return dot < 0 ? "" : name.substring(dot);
     }
 
-    private SpanTracker.SpanHandle beginSpan(int attempt, String knowledgeId,
+    private SpanRef beginSpan(int attempt, String knowledgeId,
             Map<String, Object> input) {
         if (attempt <= 0) {
             return null;
@@ -264,7 +265,7 @@ final class KnowledgeImageOcr {
                 KnowledgeProcessingSpan.STAGE_MULTIMODAL, input);
     }
 
-    private void endSpan(SpanTracker.SpanHandle span, long startedAt) {
+    private void endSpan(SpanRef span, long startedAt) {
         if (span != null) {
             spanTracker.endSpan(span, Map.of("durationMs",
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)));
@@ -276,7 +277,7 @@ final class KnowledgeImageOcr {
         if (attempt <= 0) {
             return;
         }
-        SpanTracker.SpanHandle span = spanTracker.lookupStage(knowledgeId, attempt,
+        SpanRef span = spanTracker.lookupStage(knowledgeId, attempt,
                 KnowledgeProcessingSpan.STAGE_MULTIMODAL);
         if (span == null) {
             span = spanTracker.beginStage(knowledgeId, attempt,

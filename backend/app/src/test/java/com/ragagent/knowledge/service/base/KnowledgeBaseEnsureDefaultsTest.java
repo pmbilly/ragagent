@@ -1,4 +1,4 @@
-package com.ragagent.knowledge.service.management;
+package com.ragagent.knowledge.service.base;
 
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 覆盖 {@code KnowledgeBaseService.ensureDefaults}。
+ * 覆盖 {@link KnowledgeBaseBindingService#ensureDefaults}。
  *
  * <p>2026-09-25 线上抓回（用户报"导入文档后新建提问看不到推荐问题"）：DB 里**零值**的
  * `indexing_strategy`（四标志全 false，如 FAQ 型 `faq-golden-kb`）在 Java 读出
@@ -40,7 +40,7 @@ class KnowledgeBaseEnsureDefaultsTest {
         KnowledgeBase kb = kb("faq");
         kb.setIndexingStrategy(allFalse());
 
-        KnowledgeBaseService.ensureDefaults(kb);
+        KnowledgeBaseBindingService.ensureDefaults(kb);
 
         assertThat(kb.getIndexingStrategy().isVectorEnabled()).isTrue();
         assertThat(kb.getIndexingStrategy().isKeywordEnabled()).isTrue();
@@ -56,7 +56,7 @@ class KnowledgeBaseEnsureDefaultsTest {
         s.setWikiEnabled(true);
         kb.setIndexingStrategy(s);
 
-        KnowledgeBaseService.ensureDefaults(kb);
+        KnowledgeBaseBindingService.ensureDefaults(kb);
 
         assertThat(kb.getIndexingStrategy().isWikiEnabled()).isTrue();
         assertThat(kb.getIndexingStrategy().isVectorEnabled()).isFalse();
@@ -72,7 +72,7 @@ class KnowledgeBaseEnsureDefaultsTest {
         kb.setIndexingStrategy(s);
         kb.setExtractConfig(MAPPER.readTree("{\"enabled\": true}"));
 
-        KnowledgeBaseService.ensureDefaults(kb);
+        KnowledgeBaseBindingService.ensureDefaults(kb);
 
         assertThat(kb.getIndexingStrategy().isGraphEnabled()).isTrue();
     }
@@ -82,7 +82,7 @@ class KnowledgeBaseEnsureDefaultsTest {
     void typeAndTypeSpecificConfigDefaults() throws Exception {
         KnowledgeBase empty = kb("");
         empty.setIndexingStrategy(allFalse());
-        KnowledgeBaseService.ensureDefaults(empty);
+        KnowledgeBaseBindingService.ensureDefaults(empty);
         assertThat(empty.getType()).isEqualTo("document");
         assertThat(empty.getFaqConfig()).isNull();
 
@@ -90,7 +90,7 @@ class KnowledgeBaseEnsureDefaultsTest {
         doc.setIndexingStrategy(allFalse());
         doc.setFaqConfig(MAPPER.readTree("{\"indexMode\":\"question_only\"}"));
         doc.setAutoTagConfig(MAPPER.readTree("{\"enabled\":true}"));
-        KnowledgeBaseService.ensureDefaults(doc);
+        KnowledgeBaseBindingService.ensureDefaults(doc);
         assertThat(doc.getFaqConfig()).as("非 faq 类型清掉 faq_config").isNull();
         assertThat(doc.getAutoTagConfig()).as("document 保留 auto_tag_config").isNotNull();
     }

@@ -9,15 +9,15 @@ import java.util.Map;
  * 数据源同步往知识库里写东西时要用的那一小片能力（知识库服务 + 仓储
  * 在本模块被调用到的部分）。
  *
- * <h2>为什么是一个端口，而不是直接注入 {@code KnowledgeService}</h2>
+ * <h2>为什么是一个端口，而不是直接注入 {@code DocumentImportService}/{@code DocumentQueryService}</h2>
  * <p>三条理由，每一条都足以让它成立：</p>
  * <ol>
  *   <li><b>租户显式</b>：同步跑在后台虚拟线程上，<b>没有</b> {@code TenantContext}。
- *       {@code KnowledgeService} 一律从 {@code TenantContext} 取租户
+ *       {@code DocumentQueryService} 一律从 {@code TenantContext} 取租户
  *       （{@code getKnowledge}/{@code deleteKnowledge}/{@code requireKb} 都是），
  *       在 worker 里会拿到 0 → 查不到 → 同步整条路走不通。
  *       所以本端口的每个方法都显式收租户。</li>
- *   <li><b>能力缺口</b>：{@code KnowledgeService} 的创建入口不收
+ *   <li><b>能力缺口</b>：{@code DocumentImportService} 的创建入口不收
  *       {@code metadata} 与 {@code tagIDs}（尚未支持）。同步回来时按
  *       {@code metadata->>'externalId'} 找旧行，metadata 缺失就<b>永远</b>找不到
  *       ——增量同步会退化成"每次新建一份"。</li>
@@ -44,7 +44,7 @@ public interface KnowledgeBridge {
      * 按 id 查知识库：<b>不带租户过滤</b>
      * （调用方自己比 {@code tenantId}），查不到回 {@code null}。
      *
-     * <p>⚠️ <b>不能</b>换成 {@code KnowledgeBaseService.getKnowledgeBase(String)}——
+     * <p>⚠️ <b>不能</b>换成 {@code KnowledgeBaseQueryService.getKnowledgeBase(String)}——
      * 那个方法是租户作用域 + 抛 {@code BizException}。而 datasource 的授权判定
      * 需要区分 403（库存在但属于别人）与 404（库不存在），把两者都压成 404
      * 会让跨租户探测从"拒绝"变成"不存在"。</p>

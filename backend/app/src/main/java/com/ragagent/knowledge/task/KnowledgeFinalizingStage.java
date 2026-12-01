@@ -12,9 +12,9 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
 import com.ragagent.knowledge.domain.QuestionBatchPayload;
-import com.ragagent.knowledge.domain.span.SpanTracker;
+import com.ragagent.knowledge.domain.span.SpanRecorder;
+import com.ragagent.knowledge.domain.span.SpanRef;
 import com.ragagent.knowledge.repository.ChunkRepository;
-import com.ragagent.knowledge.repository.IngestStateRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.support.GraphChunkSelector;
@@ -42,11 +42,11 @@ final class KnowledgeFinalizingStage {
     private static final Logger log = LoggerFactory.getLogger(KnowledgeFinalizingStage.class);
 
     private final KnowledgeRepository knowledgeRepository;
-    private final IngestStateRepository ingestStateRepository;
+    private final IngestStateMachine stateMachine;
     private final KnowledgeBaseRepository kbRepository;
     private final ChunkRepository chunkRepository;
     private final ApplicationEventPublisher eventPublisher;
-    private final SpanTracker spanTracker;
+    private final SpanRecorder spanTracker;
     private final ObjectProvider<WikiIngestPort> wikiIngestService;
     private final ObjectProvider<WikiKnowledgeFinalizer> wikiKnowledgeFinalizer;
     private final ObjectProvider<ChunkExtractTaskQueue> chunkExtractQueue;
@@ -54,17 +54,17 @@ final class KnowledgeFinalizingStage {
 
     KnowledgeFinalizingStage(
             KnowledgeRepository knowledgeRepository,
-            IngestStateRepository ingestStateRepository,
+            IngestStateMachine stateMachine,
             KnowledgeBaseRepository kbRepository,
             ChunkRepository chunkRepository,
             ApplicationEventPublisher eventPublisher,
-            SpanTracker spanTracker,
+            SpanRecorder spanTracker,
             ObjectProvider<WikiIngestPort> wikiIngestService,
             ObjectProvider<WikiKnowledgeFinalizer> wikiKnowledgeFinalizer,
             ObjectProvider<ChunkExtractTaskQueue> chunkExtractQueue,
             ObjectProvider<QuestionGenerationTaskQueue> questionGenerationQueue) {
         this.knowledgeRepository = knowledgeRepository;
-        this.ingestStateRepository = ingestStateRepository;
+        this.stateMachine = stateMachine;
         this.kbRepository = kbRepository;
         this.chunkRepository = chunkRepository;
         this.eventPublisher = eventPublisher;
@@ -93,7 +93,7 @@ final class KnowledgeFinalizingStage {
             failOrComplete(knowledgeId, attempt, parseAttempt, null);
             return;
         }
-        SpanTracker.SpanHandle postSpan = beginStageSpan(attempt, knowledgeId,
+        SpanRef postSpan = beginStageSpan(attempt, knowledgeId,
                 KnowledgeProcessingSpan.STAGE_POST_PROCESS, null);
         int pendingSubtasks = (plan.wiki() ? 1 : 0) + plan.questionBatchCount()
                 + plan.graphChunks().size();
@@ -203,8 +203,7 @@ final class KnowledgeFinalizingStage {
      * + {@code processed_at}。{@code storage_size} 的 Java 侧计算未接线，保持既有形态。
      */
     private void markIndexedEnabled(String knowledgeId, long parseAttempt) {
-        ingestStateRepository.markIndexedEnabledIfOwned(knowledgeId, parseAttempt,
-                OffsetDateTime.now(ZoneOffset.UTC));
+        stateMachine.markIndexedIfOwned(knowledgeId, parseAttempt);
     }
 
     /**
@@ -215,13 +214,12 @@ final class KnowledgeFinalizingStage {
      * 富化且不得覆盖状态。</p>
      */
     private boolean promoteFinalizing(String knowledgeId, long parseAttempt, int pendingSubtasks) {
-        int promoted = ingestStateRepository.promoteToFinalizing(knowledgeId, parseAttempt, pendingSubtasks,
-                OffsetDateTime.now(ZoneOffset.UTC));
-        if (promoted > 0) {
+        boolean promoted = stateMachine.enterFinalizing(knowledgeId, parseAttempt, pendingSubtasks);
+        if (promoted) {
             log.info("[KnowledgePostProcess] Knowledge {} entered finalizing ({} subtask(s) pending)",
                     knowledgeId, pendingSubtasks);
         }
-        return promoted > 0;
+        return promoted;
     }
 
     /**
@@ -337,7 +335,7 @@ final class KnowledgeFinalizingStage {
 
     void failOrComplete(String knowledgeId, int attempt, long parseAttempt, String error) {
         if (error == null) {
-            SpanTracker.SpanHandle postSpan = beginStageSpan(attempt, knowledgeId,
+            SpanRef postSpan = beginStageSpan(attempt, knowledgeId,
                     KnowledgeProcessingSpan.STAGE_POST_PROCESS, null);
             // 索引完成即推进启用态（finalizing 前置）：
             // 索引完成 → summary_status=none（post-process fan-out 随后按需改 pending）。
@@ -348,9 +346,9 @@ final class KnowledgeFinalizingStage {
             KnowledgeBase rowKb = row == null ? null
                     : kbRepository.findByIdAny(row.getKnowledgeBaseId());
             boolean summaryModelConfigured = hasSummaryModel(rowKb);
-            int completedRows = ingestStateRepository.completeIfOwned(knowledgeId, parseAttempt,
-                    summaryModelConfigured, OffsetDateTime.now(ZoneOffset.UTC));
-            if (completedRows == 0) {
+            boolean completed = stateMachine.completeIfOwned(knowledgeId, parseAttempt,
+                    summaryModelConfigured);
+            if (!completed) {
                 log.info("[KnowledgeProcess] completion write skipped for {}: row not owned", knowledgeId);
             }
             if (summaryModelConfigured) {
@@ -363,9 +361,8 @@ final class KnowledgeFinalizingStage {
             }
         } else {
             // CAS：只有仍由本次处理占用的行（processing）才许翻 failed。
-            int failedRows = ingestStateRepository.failIfProcessing(knowledgeId, parseAttempt,
-                    abbreviate(error), OffsetDateTime.now(ZoneOffset.UTC));
-            if (failedRows == 0) {
+            boolean failed = stateMachine.failIfProcessing(knowledgeId, parseAttempt, abbreviate(error));
+            if (!failed) {
                 log.info("[KnowledgeProcess] failure write skipped for {}: row not processing", knowledgeId);
             }
             // 非阶段失败（模型解析/预清理等）没有 failSpan 收口 → 显式 finalize（幂等）
@@ -380,7 +377,7 @@ final class KnowledgeFinalizingStage {
         return s.length() > 2000 ? s.substring(0, 2000) : s;
     }
 
-    private SpanTracker.SpanHandle beginStageSpan(int attempt, String knowledgeId,
+    private SpanRef beginStageSpan(int attempt, String knowledgeId,
             String stage, Map<String, Object> input) {
         if (attempt <= 0) {
             return null;
@@ -388,7 +385,7 @@ final class KnowledgeFinalizingStage {
         return spanTracker.beginStage(knowledgeId, attempt, stage, input);
     }
 
-    private void endStageSpan(SpanTracker.SpanHandle span, Map<String, Object> output) {
+    private void endStageSpan(SpanRef span, Map<String, Object> output) {
         if (span != null) {
             spanTracker.endSpan(span, output);
         }

@@ -1,6 +1,7 @@
 package com.ragagent.session.service;
 
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.modelruntime.api.ModelRowView;
@@ -25,11 +26,14 @@ final class QaModelSelection {
             org.slf4j.LoggerFactory.getLogger(QaModelSelection.class);
 
     private final ModelCatalogReader modelCatalog;
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final KnowledgeEntryReadPort entryRead;
+    private final KnowledgeBaseReadPort kbRead;
 
-    QaModelSelection(ModelCatalogReader modelCatalog, KnowledgeCatalogPort knowledgeCatalog) {
+    QaModelSelection(ModelCatalogReader modelCatalog, KnowledgeEntryReadPort entryRead,
+                     KnowledgeBaseReadPort kbRead) {
         this.modelCatalog = modelCatalog;
-        this.knowledgeCatalog = knowledgeCatalog;
+        this.entryRead = entryRead;
+        this.kbRead = kbRead;
     }
 
     public String resolveChatModelId(QaRequestAssembler.QaRequest req, List<String> knowledgeBaseIds,
@@ -77,7 +81,7 @@ final class QaModelSelection {
         if (kbIds.isEmpty() && !knowledgeIds.isEmpty()) {
             long tenantId = QaScopeSupport.requireTenantId();
             try {
-                List<KnowledgeRowView> knowledgeList = knowledgeCatalog.getKnowledgeBatchWithSharedAccess(
+                List<KnowledgeRowView> knowledgeList = entryRead.getKnowledgeBatchWithSharedAccess(
                         tenantId, knowledgeIds);
                 Set<String> kbIdSet = new LinkedHashSet<>();
                 for (KnowledgeRowView k : knowledgeList) {
@@ -126,7 +130,7 @@ final class QaModelSelection {
     }
     KnowledgeBaseRowView findKb(String kbId) {
         try {
-            return knowledgeCatalog.getAllTenantById(kbId);
+            return kbRead.getAllTenantById(kbId);
         } catch (RuntimeException e) {
             return null;
         }

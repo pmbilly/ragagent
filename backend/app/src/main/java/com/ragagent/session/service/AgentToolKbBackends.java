@@ -11,7 +11,9 @@ import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.api.ImageInfoEnricher;
 import com.ragagent.knowledge.api.SearchAuth;
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.knowledge.api.catalog.KnowledgeCatalogPort;
+import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
+import com.ragagent.knowledge.api.catalog.KnowledgeEntryReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkPageView;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
@@ -44,18 +46,24 @@ final class AgentToolKbBackends {
     /** chunk 列举的 text+faq 类型过滤。 */
     private static final List<String> TEXT_FAQ_TYPES = List.of(
             ChunkTypes.TEXT, ChunkTypes.FAQ);
-    private final KnowledgeCatalogPort knowledgeCatalog;
+    private final KnowledgeEntryReadPort entryRead;
+    private final ChunkFaqReadPort chunkFaqRead;
+    private final KnowledgeBaseReadPort kbRead;
     private final HybridSearchPort hybridSearchService;
     /** 检索阈值配置（与门面共用同一份租户配置对象）。 */
     private final ConversationProperties conversation;
     /** 门面的 JdbcTemplate（grep/图谱/回填都走它）。 */
     private final JdbcTemplate jdbc;
 
-    AgentToolKbBackends(KnowledgeCatalogPort knowledgeCatalog,
+    AgentToolKbBackends(KnowledgeEntryReadPort entryRead,
+                        ChunkFaqReadPort chunkFaqRead,
+                        KnowledgeBaseReadPort kbRead,
                         HybridSearchPort hybridSearchService,
                         ConversationProperties conversation,
                         JdbcTemplate jdbc) {
-        this.knowledgeCatalog = knowledgeCatalog;
+        this.entryRead = entryRead;
+        this.chunkFaqRead = chunkFaqRead;
+        this.kbRead = kbRead;
         this.hybridSearchService = hybridSearchService;
         this.conversation = conversation;
         this.jdbc = jdbc;
@@ -69,7 +77,7 @@ final class AgentToolKbBackends {
         return new KnowledgeSearchTool.KnowledgeSearchBackend() {
             @Override
             public KnowledgeSearchTool.KBView getKnowledgeBaseById(String kbId) {
-                KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
+                KnowledgeBaseRowView kb = kbRead.getAllTenantById(kbId);
                 if (kb == null) {
                     throw new RuntimeException("knowledge base not found");
                 }
@@ -84,7 +92,7 @@ final class AgentToolKbBackends {
                 }
                 for (String id : ids) {
                     try {
-                        KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(id);
+                        KnowledgeBaseRowView kb = kbRead.getAllTenantById(id);
                         if (kb != null) {
                             out.add(toKbView(kb));
                         }
@@ -140,7 +148,7 @@ final class AgentToolKbBackends {
         return new KnowledgeSearchTool.ChunkInfoBackend() {
             @Override
             public ChunkFacts faqChunkById(String chunkId) {
-                return ChunkProjectionAdapter.factsOf(knowledgeCatalog.getChunkByIdOnly(chunkId));
+                return ChunkProjectionAdapter.factsOf(chunkFaqRead.getChunkByIdOnly(chunkId));
             }
 
             @Override
@@ -171,7 +179,7 @@ final class AgentToolKbBackends {
                 return;
             }
             Map<String, String> infoMap = ImageInfoEnricher.collectImageInfoByChunkIds(
-                    (tid, pids) -> ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksByParentIDs(pids)),
+                    (tid, pids) -> ChunkProjectionAdapter.factsAll(chunkFaqRead.listChunksByParentIDs(pids)),
                     tenantId, chunkIDs);
             if (infoMap == null || infoMap.isEmpty()) {
                 return;
@@ -395,7 +403,7 @@ final class AgentToolKbBackends {
         return new DocChunkAssembler.KnowledgeInfoReader() {
             @Override
             public DocChunkAssembler.KnowledgeInfoRow byIdOnly(String knowledgeId) {
-                KnowledgeRowView k = knowledgeCatalog.getKnowledgeByIdOnly(knowledgeId);
+                KnowledgeRowView k = entryRead.getKnowledgeByIdOnly(knowledgeId);
                 if (k == null) {
                     return null;
                 }
@@ -428,7 +436,7 @@ final class AgentToolKbBackends {
     }
     /** 工具侧的 chunkById 回调（域内实体 → L1 载荷）。 */
     public java.util.function.Function<String, ChunkFacts> chunkById() {
-        return id -> ChunkProjectionAdapter.factsOf(knowledgeCatalog.getChunkByIdOnly(id));
+        return id -> ChunkProjectionAdapter.factsOf(chunkFaqRead.getChunkByIdOnly(id));
     }
     public DocChunkAssembler.PagedChunks pagedChunks() {
         return new DocChunkAssembler.PagedChunks() {
@@ -440,7 +448,7 @@ final class AgentToolKbBackends {
 
             @Override
             public DocChunkAssembler.ChunkPage listRange(long tenantId, String knowledgeId, int offset, int limit) {
-                ChunkPageView page1 = knowledgeCatalog.listPagedChunksByKnowledgeId(
+                ChunkPageView page1 = chunkFaqRead.listPagedChunksByKnowledgeId(
                         tenantId, knowledgeId, Math.max(offset, 0), limit,
                         TEXT_FAQ_TYPES, null, "", "", "", "", Boolean.TRUE);
                 return new DocChunkAssembler.ChunkPage(ChunkProjectionAdapter.factsAll(page1.items()), page1.total());
@@ -449,20 +457,20 @@ final class AgentToolKbBackends {
     }
     /** text+faq + enabled 过滤的 count 段（{@code listPagedChunksByKnowledgeId}）。 */
     private long pagedChunkCount(long tenantId, String knowledgeId) {
-        return knowledgeCatalog.listPagedChunksByKnowledgeId(
+        return chunkFaqRead.listPagedChunksByKnowledgeId(
                 tenantId, knowledgeId, 0, 1, TEXT_FAQ_TYPES, null, "", "", "", "",
                 Boolean.TRUE).total();
     }
     public DocChunkAssembler.ImageInfoCollector imageInfoCollector() {
         return (tenantId, chunkIds) -> ImageInfoEnricher.collectImageInfoByChunkIds(
-                (tid, pids) -> ChunkProjectionAdapter.factsAll(knowledgeCatalog.listChunksByParentIDs(pids)),
+                (tid, pids) -> ChunkProjectionAdapter.factsAll(chunkFaqRead.listChunksByParentIDs(pids)),
                 tenantId, chunkIds);
     }
     public QueryKnowledgeGraphTool.GraphSearch graphSearch() {
         return new QueryKnowledgeGraphTool.GraphSearch() {
             @Override
             public QueryKnowledgeGraphTool.KnowledgeBaseView getKnowledgeBaseByIdUnscoped(String kbId) {
-                KnowledgeBaseRowView kb = knowledgeCatalog.getAllTenantById(kbId);
+                KnowledgeBaseRowView kb = kbRead.getAllTenantById(kbId);
                 if (kb == null) {
                     return null;
                 }

@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-392 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+395 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -193,7 +193,7 @@
 | `:backend` | `com.ragagent.knowledge.domain` | 知识库持久化实体与 JSON 结构（MyBatis-Plus 注解 + Jackson 序列化注解）。 |
 | `:backend` | `com.ragagent.knowledge.domain.access` | 知识库访问守卫：KnowledgeRouteGuards（路由级租户/成员校验）+ KnowledgeAccessGuard（知识库读写权限）+ ChunkAccessGuard（chunk 写守卫） |
 | `:backend` | `com.ragagent.knowledge.domain.ingest` | 知识 · 入库状态：5 个 canonical 阶段（IngestStage）与一次尝试的内存态 （IngestJob）。 |
-| `:backend` | `com.ragagent.knowledge.domain.span` | 处理轨迹（span）追踪：SpanTracker 维护 attempt/stage/sub-span 的开启与收口， 落库经 KnowledgeSpanRepository。 |
+| `:backend` | `com.ragagent.knowledge.domain.span` | 处理轨迹（span）的纯值对象 SpanRef/AttemptHandle 与记录契约 SpanRecorder。 |
 | `:backend` | `com.ragagent.knowledge.dto` | 知识库域的**请求/响应载荷**（HTTP 面 DTO，无逻辑）。 |
 | `:backend` | `com.ragagent.knowledge.dto.chunk` | chunk 面载荷：chunk 读写与修订、重解析、内容预览（Chunk* / *Reparse* / Preview*）。 |
 | `:backend` | `com.ragagent.knowledge.dto.doc` | 文档（Knowledge）面载荷：列表/详情/搜索/移动与文件夹、重新索引、清空内容、最后导入状态。 |
@@ -207,17 +207,20 @@
 | `:backend` | `com.ragagent.knowledge.runtime` | 知识库运行面：任务观测门面。 |
 | `:backend` | `com.ragagent.knowledge.service` | 知识库用例层（顶层残部）。 |
 | `:backend` | `com.ragagent.knowledge.service.access` | 知识 · 访问守卫：chunk 路由的 KB/所有权判定。 |
-| `:backend` | `com.ragagent.knowledge.service.chunk` | 分块面（从 service 切出的第二个子面）：分块的编辑、抽取与读取。 |
-| `:backend` | `com.ragagent.knowledge.service.enrichment` | 富化面（从 service 切出的子面）：处理管线完成后的 LLM 富化——摘要与问题生成。 |
-| `:backend` | `com.ragagent.knowledge.service.faq` | FAQ 面（从 service 整簇切出的第一个子面）。 |
+| `:backend` | `com.ragagent.knowledge.service.base` | 知识库（KB）用例面：命令、查询与模型/向量/存储绑定。 |
+| `:backend` | `com.ragagent.knowledge.service.chunk` | 分块面：分块的编辑、抽取与读取。 |
+| `:backend` | `com.ragagent.knowledge.service.document` | 文档用例面：文档删除回收，以及创建/查询主路径。 |
+| `:backend` | `com.ragagent.knowledge.service.enrichment` | 富化面：处理管线完成后的 LLM 富化——摘要与问题生成。 |
+| `:backend` | `com.ragagent.knowledge.service.faq` | FAQ 面：导入受理/执行/校验/批次、条目读写、索引与形态。 |
 | `:backend` | `com.ragagent.knowledge.service.image` | 服务 · 图片：ExtractedImageStore。 |
-| `:backend` | `com.ragagent.knowledge.service.management` | 知识域**应用/门面面**（起）：对外的门面 KnowledgeService，以及它向下编排的 用例服务（知识库/文件夹、文件与手工内容、解析生命周期、克隆/移动/标签/批处理）。 |
+| `:backend` | `com.ragagent.knowledge.service.management` | 知识域文档专项用例面：文件夹、文件、解析、标签、批量、克隆/移动与跨域删除适配。 |
 | `:backend` | `com.ragagent.knowledge.service.parser` | 解析引擎目录：本地静态注册表 + docreader 远端发现的合并（ParserEngineCatalog）。 |
 | `:backend` | `com.ragagent.knowledge.service.query` | 查询面（从 service 切出，按 命名）：检索与 span 读取。 |
 | `:backend` | `com.ragagent.knowledge.storage` | 知识库文件与对象存储：LocalStorageService（本地卷）+ TenantFileStorage（租户感知门面， 知识上传/读取/删除的唯一入口）。 |
 | `:backend` | `com.ragagent.knowledge.support` | 知识库任务面领域类型：任务提交端口、进度存储、导入任务存储与任务 id/事件。 |
 | `:backend` | `com.ragagent.knowledge.support.access` | 知识 · 路由守卫支撑：批量访问检查与任务 id 解析（非 service 层）。 |
 | `:backend` | `com.ragagent.knowledge.task` | 知识库异步任务：队列、进度与执行。 |
+| `:backend` | `com.ragagent.knowledge.task.span` | 处理轨迹（span）的技术实现：IngestSpanRecorder（记录与 duration 缓存）、 IngestSpanTree（阶段依赖闭包与级联取消计算）、SpanHeartbeat （ro |
 | `:backend` | `com.ragagent.knowledge.wiki` | wiki 域：知识库内联百科（页面/修订/文件夹树/链接图/摄取管线）。 |
 | `:backend` | `com.ragagent.knowledge.wiki.adapter` | Wiki · 端口实现：WikiPageAdapter。 |
 | `:backend` | `com.ragagent.knowledge.wiki.api` | Wiki 域对外契约。 |
