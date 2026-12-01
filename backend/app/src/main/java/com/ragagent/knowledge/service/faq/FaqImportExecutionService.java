@@ -34,6 +34,9 @@ public class FaqImportExecutionService {
 
     private static final Logger log = LoggerFactory.getLogger(FaqImportExecutionService.class);
 
+    /** 未预期异常兜底进度的稳定业务文案（原始异常只进日志，不写入进度）。 */
+    private static final String IMPORT_CRASH_ERROR = "导入执行异常，请稍后重试";
+
     private final FaqGuard faqGuard;
     private final KnowledgeRepository knowledgeRepository;
     private final FaqImportValidator validator;
@@ -61,82 +64,119 @@ public class FaqImportExecutionService {
     /**
      * 异步语义：
      * 无 retry/backoff 中间态——任何失败直接落 failed 终态（搜索与移动/复制批同款取舍）。
-     * dry_run 只做验证（无 embedding 依赖，确定性）；导入模式在
+     * 本方法统一持有租户上下文（外层收口仍在正确上下文执行）；未预期异常经
+     * {@link #failImportFromLatest} 兜底落 failed，不允许只记日志的出口。
      */
     public void processImport(FaqImportJob job) {
         TenantContext.set(job.tenantId(), null, null, false, null, false);
         try {
             processImportInner(job);
         } catch (RuntimeException e) {
-            // panic → 任务失败（直落终态，无重试）
+            // panic → 任务失败（直落终态，无重试）；原始异常只进日志，进度面给稳定业务文案
             log.error("FAQ import task {} crashed", job.taskId(), e);
+            try {
+                failImportFromLatest(job, IMPORT_CRASH_ERROR);
+            } catch (RuntimeException closeFailure) {
+                log.error("FAQ import task {} failed to record terminal state", job.taskId(), closeFailure);
+            }
+        } finally {
+            TenantContext.clear();
         }
     }
 
     private void processImportInner(FaqImportJob job) {
-        TenantContext.set(job.tenantId(), null, null, false, null, false);
+        KnowledgeBase kb;
         try {
-            KnowledgeBase kb;
-            try {
-                kb = faqGuard.validateFAQKnowledgeBase(job.kbId());
-            } catch (BizException e) {
-                log.warn("FAQ import task {} aborted: KB invalid", job.taskId(), e);
-                return;
-            }
-            Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
-            if (knowledge == null || knowledge.getTenantId() == null
-                    || knowledge.getTenantId() != job.tenantId()
-                    || !job.kbId().equals(knowledge.getKnowledgeBaseId())
-                    || !"faq".equals(knowledge.getType())) {
-                log.warn("FAQ import task {} aborted: document does not belong to its KB", job.taskId());
-                return;
-            }
+            kb = faqGuard.validateFAQKnowledgeBase(job.kbId());
+        } catch (BizException e) {
+            log.warn("FAQ import task {} aborted: KB invalid", job.taskId(), e);
+            failImportFromLatest(job, e.getMessage());
+            return;
+        }
+        Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
+        if (knowledge == null || knowledge.getTenantId() == null
+                || knowledge.getTenantId() != job.tenantId()
+                || !job.kbId().equals(knowledge.getKnowledgeBaseId())
+                || !"faq".equals(knowledge.getType())) {
+            log.warn("FAQ import task {} aborted: document does not belong to its KB", job.taskId());
+            failImportFromLatest(job, "FAQ 文档不存在或不属于当前知识库");
+            return;
+        }
 
-            FaqImportProgress progress = new FaqImportProgress(
-                    job.taskId(), job.kbId(), job.knowledgeId(), "processing", 0,
-                    job.entries().size(), 0, 0, 0, 0, 0,
-                    new ArrayList<>(), null, new ArrayList<>(), null, null, 0, 0, null,
-                    "正在验证条目...", "", Instant.now().getEpochSecond(),
-                    Instant.now().getEpochSecond(), job.dryRun(),
-                    null, null, null, 0);
-            try {
-                validateTagScope(kb, job.entries());
-            } catch (BizException e) {
-                markImportFailed(job, progress, e.getMessage());
-                return;
-            }
+        FaqImportProgress progress = newProgress(job);
+        try {
+            validateTagScope(kb, job.entries());
+        } catch (BizException e) {
+            markImportFailed(job, progress, e.getMessage());
+            return;
+        }
 
-            int originalTotalEntries = job.entries().size();
-            progress = executeFAQDryRunValidation(job, progress);
+        int originalTotalEntries = job.entries().size();
+        progress = executeFAQDryRunValidation(job, progress);
 
-            if (job.dryRun()) {
-                finalizeImport(job, progress, originalTotalEntries);
-                return;
-            }
-            if (progress.validEntryIndices() == null || progress.validEntryIndices().isEmpty()) {
-                finalizeImport(job, progress, originalTotalEntries);
-                return;
-            }
+        if (job.dryRun()) {
+            finalizeImport(job, progress, originalTotalEntries);
+            return;
+        }
+        if (progress.validEntryIndices() == null || progress.validEntryIndices().isEmpty()) {
+            finalizeImport(job, progress, originalTotalEntries);
+            return;
+        }
 
-            progress = FaqImportProgresses.withMessage(progress,
-                    "验证完成，开始导入 " + progress.validEntryIndices().size() + " 条有效数据...");
+        progress = FaqImportProgresses.withMessage(progress,
+                "验证完成，开始导入 " + progress.validEntryIndices().size() + " 条有效数据...");
 
-            ModelRowView embeddingModel;
-            try {
-                embeddingModel = faqIndexWriter.requireEmbeddingModel(kb);
-            } catch (IllegalStateException e) {
-                markImportFailed(job, progress, e.getMessage());
-                return;
-            }
-            try {
-                FaqImportProgress done = batchService.executeImportBatches(
-                        job, kb, knowledge, embeddingModel, progress);
-                finalizeImport(job, done, originalTotalEntries);
-            } catch (FaqImportBatchFailure e) {
-                markImportFailed(job, e.progress(), e.getMessage());
-            }
-        } finally {
-            TenantContext.clear();
+        ModelRowView embeddingModel;
+        try {
+            embeddingModel = faqIndexWriter.requireEmbeddingModel(kb);
+        } catch (IllegalStateException e) {
+            markImportFailed(job, progress, e.getMessage());
+            return;
+        }
+        try {
+            FaqImportProgress done = batchService.executeImportBatches(
+                    job, kb, knowledge, embeddingModel, progress);
+            finalizeImport(job, done, originalTotalEntries);
+        } catch (FaqImportBatchFailure e) {
+            markImportFailed(job, e.progress(), e.getMessage());
+        }
+    }
+
+    /**
+     * 异常兜底收口：以任务存储的**最新进度**为基底落 failed（不得用早先局部快照覆盖
+     * 校验/批次已写入的失败条目与计数）；存储无进度时按 {@code job} 构造身份齐全的
+     * 最小进度，不因 progress 为 null 再次崩溃。已发布 completed 的任务只补一次
+     * 条件清锁，不得改写成功终态。
+     */
+    private void failImportFromLatest(FaqImportJob job, String error) {
+        String safeError = error == null || error.isEmpty() ? IMPORT_CRASH_ERROR : error;
+        FaqImportProgress latest = taskStore.getProgress(job.taskId());
+        FaqImportProgress base = latest != null ? latest : newProgress(job);
+        if ("completed".equals(base.status())) {
+            log.warn("FAQ import task {} crashed after completion; completed kept", job.taskId());
+            releaseRunningLockQuietly(job);
+            return;
+        }
+        markImportFailed(job, base, safeError);
+    }
+
+    /** 执行初始进度（兼作存储缺失时的身份 fallback）：身份与 total 取自 job。 */
+    private static FaqImportProgress newProgress(FaqImportJob job) {
+        return new FaqImportProgress(
+                job.taskId(), job.kbId(), job.knowledgeId(), "processing", 0,
+                job.entries().size(), 0, 0, 0, 0, 0,
+                new ArrayList<>(), null, new ArrayList<>(), null, null, 0, 0, null,
+                "正在验证条目...", "", Instant.now().getEpochSecond(),
+                Instant.now().getEpochSecond(), job.dryRun(),
+                null, null, null, 0);
+    }
+
+    /** 条件清锁的 best-effort 出口：失败只记日志，不得引发二次异常改写已落终态。 */
+    private void releaseRunningLockQuietly(FaqImportJob job) {
+        try {
+            taskStore.clearRunningInfoIfMatches(job.kbId(), job.taskId(), job.instanceId(), job.enqueuedAt());
+        } catch (RuntimeException e) {
+            log.warn("FAQ import task {}: running lock release failed", job.taskId(), e);
         }
     }
 
@@ -159,6 +199,8 @@ public class FaqImportExecutionService {
      * 失败条目 CSV
      * （进度里 failed_entries 清空、failed_entries_url 接管、message 追加 CSV 提示）、
      * 计数归一、结果落库（非 dry）、replace 清理未引用标签、终态 completed。
+     * completed 只在收尾协作者（CSV/结果落库/标签清理）全部成功后发布一次——
+     * 收尾失败经外层兜底落 failed，不得提前暴露成功终态。
      */
     private void finalizeImport(FaqImportJob job, FaqImportProgress progress, int originalTotalEntries) {
         List<FaqFailedEntry> failedEntries = progress.failedEntries() == null
@@ -203,7 +245,6 @@ public class FaqImportExecutionService {
         progress = FaqImportProgresses.withMessage(progress, FaqImportBatchService.buildImportResultMessage(
                 job.dryRun() ? "验证完成" : "导入完成", progress));
         progress = FaqImportProgresses.withError(progress, "");
-        taskStore.saveProgress(progress);
 
         if (!job.dryRun()) {
             batchService.saveImportResultToDatabase(job, progress, originalTotalEntries);
@@ -220,7 +261,7 @@ public class FaqImportExecutionService {
         progress = FaqImportProgresses.withUpdatedNow(progress);
         progress = FaqImportProgresses.withError(progress, "");
         taskStore.saveProgress(progress);
-        taskStore.clearRunningInfoIfMatches(job.kbId(), job.taskId(), job.instanceId(), job.enqueuedAt());
+        releaseRunningLockQuietly(job);
         log.info("FAQ task completed: {}, dry_run={}, success: {}, added: {}, merged: {}, failed: {}, partial_failed: {}",
                 job.taskId(), job.dryRun(), progress.successCount(), progress.addedCount(),
                 progress.mergedCount(), progress.failedCount(), progress.partialFailedCount());
@@ -232,7 +273,7 @@ public class FaqImportExecutionService {
         progress = FaqImportProgresses.withError(progress, error);
         progress = FaqImportProgresses.withUpdatedNow(progress);
         taskStore.saveProgress(progress);
-        taskStore.clearRunningInfoIfMatches(job.kbId(), job.taskId(), job.instanceId(), job.enqueuedAt());
+        releaseRunningLockQuietly(job);
         log.warn("FAQ import task {} failed: {}", job.taskId(), error);
     }
 
