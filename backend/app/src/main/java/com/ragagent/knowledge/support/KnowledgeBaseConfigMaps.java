@@ -24,7 +24,7 @@ import java.util.List;
  *
  * <p><b>VLM 与凭据</b>：{@link VlmConfigView} 按"凭据只进不出"设计不含 {@code apiKey}
  * ⇒ {@link #toDomain(VlmConfigView)} 产出的领域形状 {@code apiKey == null}；
- * 写回数据库前由调用侧与库中现值合并（见 {@code KnowledgeCatalogAdapter.updateKnowledgeBase}）。</p>
+ * 写回数据库前由调用侧与库中现值合并（见 {@code KnowledgeBaseWriteAdapter.updateKnowledgeBase}）。</p>
  */
 public final class KnowledgeBaseConfigMaps {
 

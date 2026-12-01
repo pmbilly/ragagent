@@ -91,25 +91,25 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeCatalogAdapter.java#KnowledgeCatalogAdapter": {
-      "count": 11,
-      "reason": "K4/K5 后按能力注入文档查询/创建与 KB 读/写服务；访问闸门并入 KB 查询服务后维持原 11 参"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeCatalogAdapter.java#listFaqEntries": {
+    "backend/app/src/main/java/com/ragagent/knowledge/adapter/ChunkFaqReadAdapter.java#listFaqEntries": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeCatalogAdapter.java#listKnowledge": {
+    "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeEntryReadAdapter.java#listKnowledge": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeCatalogAdapter.java#listPagedChunksByKnowledgeId": {
+    "backend/app/src/main/java/com/ragagent/knowledge/adapter/ChunkFaqReadAdapter.java#listPagedChunksByKnowledgeId": {
       "count": 11,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java#listEntries": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeController.java#KnowledgeController": {
+      "count": 11,
+      "reason": "文档主面多资源用例编排：创建/查询/文件/解析/摘要/回收/批量/文件夹/span 分别注入，按计划不使用聚合门面"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/domain/QuestionBatchPayload.java#QuestionBatchPayload": {
       "count": 10,
@@ -182,10 +182,6 @@
     "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeMoveService.java#KnowledgeMoveService": {
       "count": 12,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/controller/KnowledgeController.java#KnowledgeController": {
-      "count": 11,
-      "reason": "文档主面多资源用例编排：创建/查询/文件/解析/摘要/回收/批量/文件夹/span 分别注入，按计划不使用聚合门面"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/service/document/DocumentQueryService.java#listKnowledge": {
       "count": 8,

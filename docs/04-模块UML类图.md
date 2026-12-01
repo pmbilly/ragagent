@@ -41,7 +41,7 @@ classDiagram
         +agentQa(QaRequestPayload p, EventBusInterface bus)
         +getSession(String sessionId) SessionView
     }
-    class KnowledgeCatalogPort {
+    class KnowledgeEntryReadPort {
         <<interface>>
     }
     class AuditWritePort {
@@ -54,7 +54,7 @@ classDiagram
     class ToolRegistryPortImpl["ToolRegistryPortImpl（:agent-engine）"]
     class McpToolRegistrationAdapter["McpToolRegistrationAdapter（:domains/mcp）"]
     class SessionQaAdapter["SessionQaAdapter（:domains/session）"]
-    class KnowledgeCatalogAdapter["KnowledgeCatalogAdapter（:domains/knowledge）"]
+    class KnowledgeEntryReadAdapter["KnowledgeEntryReadAdapter（:domains/knowledge）"]
     class AuditWriteAdapter["AuditWriteAdapter（:domains/audit）"]
     HybridSearchPort <|.. HybridSearchService
     EmbeddingPort <|.. ModelRuntimeEmbeddingAdapter
@@ -62,9 +62,9 @@ classDiagram
     ToolRegistryPort <|.. ToolRegistryPortImpl
     McpToolRegistrationPort <|.. McpToolRegistrationAdapter
     SessionQaPort <|.. SessionQaAdapter
-    KnowledgeCatalogPort <|.. KnowledgeCatalogAdapter
+    KnowledgeEntryReadPort <|.. KnowledgeEntryReadAdapter
     AuditWritePort <|.. AuditWriteAdapter
-    note for KnowledgeCatalogPort "复合端口：聚合 7 个子端口<br/>KnowledgeEntryReadPort / ChunkFaqReadPort / KnowledgeBaseReadPort<br/>KnowledgeBaseWritePort / KnowledgeIngestLookupPort<br/>KnowledgeContentWritePort / KnowledgeDeletePort"
+    note for KnowledgeEntryReadPort "另 6 个同构窄端口（各自独立适配器）：<br/>ChunkFaqReadPort→ChunkFaqReadAdapter / KnowledgeBaseReadPort→KnowledgeBaseReadAdapter<br/>KnowledgeBaseWritePort→KnowledgeBaseWriteAdapter / KnowledgeIngestLookupPort→KnowledgeIngestLookupAdapter<br/>KnowledgeContentWritePort→KnowledgeContentWriteAdapter / KnowledgeDeletePort→KnowledgeDeleteAdapter"
     note for AuditWritePort "AuditRecord：tenantId / actorUserId / action<br/>targetType / targetId / scopeType / outcome / detailsJson"
 ```
 
@@ -78,12 +78,18 @@ classDiagram
 | `ToolRegistryPort` | `ToolRegistryPortImpl`（agent-engine） | agent-engine、mcp |
 | `McpToolRegistrationPort` | `McpToolRegistrationAdapter`（domains/mcp） | agent-engine |
 | `SessionQaPort` | `SessionQaAdapter`（domains/session） | im |
-| `KnowledgeCatalogPort` | `KnowledgeCatalogAdapter`（domains/knowledge） | datasource、embedchannel、im、initialization、knowledge、session |
+| `KnowledgeEntryReadPort` | `KnowledgeEntryReadAdapter`（domains/knowledge） | session |
+| `ChunkFaqReadPort` | `ChunkFaqReadAdapter`（domains/knowledge） | channel、knowledge、session |
+| `KnowledgeBaseReadPort` | `KnowledgeBaseReadAdapter`（domains/knowledge） | datasource、initialization、session |
+| `KnowledgeBaseWritePort` | `KnowledgeBaseWriteAdapter`（domains/knowledge） | datasource、initialization |
+| `KnowledgeIngestLookupPort` | `KnowledgeIngestLookupAdapter`（domains/knowledge） | datasource |
+| `KnowledgeContentWritePort` | `KnowledgeContentWriteAdapter`（domains/knowledge） | channel、datasource、session |
+| `KnowledgeDeletePort` | `KnowledgeDeleteAdapter`（domains/knowledge） | datasource、session |
 | `AuditWritePort` | `AuditWriteAdapter`（domains/audit） | 多域审计写入 |
 | `DocReaderParsePort` | `DocReaderParseAdapter`（domains/knowledge） | im、initialization、session |
 | `StorageBackendPort` | `StorageBackendPortAdapter`（domains/storage） | initialization、knowledge、storage |
 
-> **原理要点**：域间不直接 import 对方 service，一律走端口——`:domains` 内 51 个控制器、19 个域通过 22 个"域间端口"解耦；跨模块边（domains ↔ 引擎层）只保留 12 个"必要端口"（如 `EmbeddingPort`、`ModelCatalogPort`、`ToolRegistryPort`）。**边界**：7 个"复合面"端口（`KnowledgeEntryReadPort` 等）没有独立实现，只作为 `KnowledgeCatalogPort` 的聚合面存在，由同一个 `KnowledgeCatalogAdapter` 落地。
+> **原理要点**：域间不直接 import 对方 service，一律走端口——`:domains` 内 51 个控制器、19 个域通过 22 个"域间端口"解耦；跨模块边（domains ↔ 引擎层）只保留 12 个"必要端口"（如 `EmbeddingPort`、`ModelCatalogPort`、`ToolRegistryPort`）。**边界**：7 个 knowledge 目录窄端口各自独立实现（`*ReadAdapter` / `*WriteAdapter` / `KnowledgeDeleteAdapter`），不存在复合端口或其聚合适配器。
 
 ---
 
