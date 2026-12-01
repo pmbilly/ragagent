@@ -40,8 +40,13 @@ public interface FileService {
     String saveFile(UploadFile file, long tenantId, String knowledgeId);
 
     /**
-     * 存字节数据，返回 {@code provider://} 路径。
-     * {@code temp=true} 表示临时区（可能过期；本地后端忽略该参数）。
+     * 存字节数据到 exports 区，返回 {@code provider://} 路径。
+     *
+     * <p>{@code fileName} 是基名：所有 provider 都必须保留它并追加数字序号
+     * （{@code <基名>_<序号><ext>}），不得用随机 UUID 覆盖——同一份媒体在
+     * local / 云后端必须得到同一形态的地址。</p>
+     *
+     * <p>{@code temp=true} 表示临时区（可能过期；本地后端忽略该参数）。</p>
      */
     String saveBytes(byte[] data, long tenantId, String fileName, boolean temp);
 

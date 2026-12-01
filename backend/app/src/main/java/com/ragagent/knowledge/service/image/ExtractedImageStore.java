@@ -77,8 +77,10 @@ public class ExtractedImageStore {
         // 来源文件本身是图片格式时保留原图（不做小图标过滤）
         boolean filterIcons = !ContentTypeByFilename.isImageExt(k.getFileType());
         ImageRefRewriter.Result result = ImageRefRewriter.rewrite(markdown, merged, filterIcons,
-                (data, fileName) -> storeOne(tenantId, k.getId(), data, fileName,
-                        mimeTypeOf(fileName)));
+                (data, fileName) -> storeOne(tenantId, k.getId(), data,
+                        MediaExportNames.base(MediaExportNames.IMAGE,
+                                MediaExportNames.extensionOf(fileName)),
+                        fileName, mimeTypeOf(fileName)));
         if (!result.stored().isEmpty()) {
             log.info("[ImageStore] stored {} extracted images for knowledge {}",
                     result.stored().size(), k.getId());
@@ -105,8 +107,11 @@ public class ExtractedImageStore {
             if (servingRef == null) {
                 try {
                     byte[] self = fileStorage.read(tenantId, k.getFilePath());
-                    servingRef = storeOne(tenantId, k.getId(), self, k.getFileName(),
-                            mimeTypeOf(k.getFileName()));
+                    String originalName = k.getFileName();
+                    servingRef = storeOne(tenantId, k.getId(), self,
+                            MediaExportNames.base(MediaExportNames.IMAGE,
+                                    MediaExportNames.extensionOf(originalName)),
+                            originalName, mimeTypeOf(originalName));
                 } catch (RuntimeException e) {
                     log.warn("failed to store source image for knowledge {}", k.getId(), e);
                 }
@@ -143,18 +148,20 @@ public class ExtractedImageStore {
                 continue;
             }
             String copied = copies.get(ref);
-            if (copied == null) {
-                try {
-                    byte[] data = fileStorage.read(sourceTenantId, ref);
-                    String fileName = fileNameOf(ref);
-                    copied = storeOne(targetTenantId, targetKnowledgeId, data, fileName,
-                            mimeTypeOf(fileName));
-                    copies.put(ref, copied);
-                } catch (RuntimeException e) {
-                    log.warn("copy extracted image {} failed", ref, e);
-                    continue;
+                if (copied == null) {
+                    try {
+                        byte[] data = fileStorage.read(sourceTenantId, ref);
+                        String originalName = fileNameOf(ref);
+                        copied = storeOne(targetTenantId, targetKnowledgeId, data,
+                                MediaExportNames.base(MediaExportNames.IMAGE,
+                                        MediaExportNames.extensionOf(originalName)),
+                                originalName, mimeTypeOf(originalName));
+                        copies.put(ref, copied);
+                    } catch (RuntimeException e) {
+                        log.warn("copy extracted image {} failed", ref, e);
+                        continue;
+                    }
                 }
-            }
             out = out.replace(ref, copied);
         }
         return out;
@@ -202,9 +209,12 @@ public class ExtractedImageStore {
     /**
      * 音视频管线复用同一套落点：写 exports → 登记资源 → 绑定本篇知识。
      *
-     * <p>不登记绑定的话，知识库文件代理的双条件只满足一半，取图/取视频会被拒。</p>
+     * <p>不登记绑定的话，知识库文件代理的双条件只满足一半，取图/取视频会被拒。
+     * {@code storageBaseName} 走统一媒体命名（{@link MediaExportNames}），
+     * {@code originalName} 只进资源元数据/下载名，不参与存储地址。</p>
      */
-    public String storeFor(Knowledge k, byte[] data, String fileName, String mimeType, String kind) {
+    public String storeFor(Knowledge k, byte[] data, String storageBaseName, String originalName,
+            String mimeType, String kind) {
         if (k == null || data == null || data.length == 0) {
             return "";
         }
@@ -212,18 +222,18 @@ public class ExtractedImageStore {
         if (tenantId == 0) {
             return "";
         }
-        String ref = fileStorage.saveExportBytes(tenantId, fileName, data);
+        String ref = fileStorage.saveExportBytes(tenantId, storageBaseName, data);
         String handle = resourceCatalog.register(tenantId, ref,
-                new ResourceCatalogPort.ResourceMeta(kind, mimeType, fileName, data.length, "", false));
+                new ResourceCatalogPort.ResourceMeta(kind, mimeType, originalName, data.length, "", false));
         resourceCatalog.bind(handle, "knowledge", k.getId(), "attachment");
         return ref;
     }
 
     private String storeOne(long tenantId, String knowledgeId, byte[] data,
-            String fileName, String mimeType) {
-        String ref = fileStorage.saveExportBytes(tenantId, fileName, data);
+            String storageBaseName, String originalName, String mimeType) {
+        String ref = fileStorage.saveExportBytes(tenantId, storageBaseName, data);
         String handle = resourceCatalog.register(tenantId, ref, new ResourceCatalogPort.ResourceMeta(
-                "image", mimeType, fileName, data.length, "", false));
+                "image", mimeType, originalName, data.length, "", false));
         resourceCatalog.bind(handle, "knowledge", knowledgeId, "attachment");
         return ref;
     }

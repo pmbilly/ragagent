@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 /**
  * 抽取图片：落 exports 区（按租户存储后端）→ 登记资源 → 绑定知识 → 正文改写成 provider 引用；
@@ -85,6 +86,20 @@ class ExtractedImageStoreTest {
         assertThat(markdown).isEqualTo("![a](local://1/exports/img1.jpg)\n![icon](images/icon.png)");
         assertThat(registered).anyMatch(v -> v.startsWith("1|local://1/exports/img1.jpg|image|image/jpeg"));
         assertThat(bound).containsExactly("knowledge:k1:attachment:resource://h1");
+    }
+
+    @Test
+    void storageNameUsesImageRoleAndNeverKnowledgeId() {
+        Knowledge k = knowledge("k1", "pdf");
+        ImageRefRewriter.RefRow image = new ImageRefRewriter.RefRow(
+                "images/p3_img1.jpg", "p3_img1.jpg", "image/jpeg", pngBytes(200, 150));
+
+        store.storeAndRewrite(k, List.of(image), "![a](images/p3_img1.jpg)");
+
+        ArgumentCaptor<String> names = ArgumentCaptor.forClass(String.class);
+        verify(fileStorage).saveExportBytes(eq(1L), names.capture(), any(byte[].class));
+        assertThat(names.getValue()).matches("image-[0-9a-z]{12}\\.jpg");
+        assertThat(names.getValue()).doesNotContain("k1");
     }
 
     @Test

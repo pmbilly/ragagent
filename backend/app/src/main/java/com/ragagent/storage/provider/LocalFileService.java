@@ -89,16 +89,13 @@ public class LocalFileService implements FileService {
 
     @Override
     public String saveBytes(byte[] data, long tenantId, String fileName, boolean temp) {
-        String safeName = safeFileName(fileName);
         Path dir = baseDir.resolve(String.valueOf(tenantId)).resolve("exports");
         try {
             Files.createDirectories(dir);
         } catch (IOException e) {
             throw new IllegalStateException("failed to create directory: " + e.getMessage(), e);
         }
-        String ext = extensionOf(safeName);
-        String base = safeName.substring(0, safeName.length() - ext.length());
-        Path target = dir.resolve(base + "_" + System.nanoTime() + ext);
+        Path target = dir.resolve(StorageObjects.uniqueExportName(fileName));
         try {
             Files.write(target, data);
         } catch (IOException e) {

@@ -25,8 +25,8 @@ import org.slf4j.LoggerFactory;
  * 其它 provider scheme 一律拒绝（{@code cos file service cannot resolve X path}）；
  * 对象名 {@code {pathPrefix}/{tenantId}/{knowledgeId}/{uuid}{ext}}（pathPrefix 默认
  * {@code ragagent}，<b>不</b>补斜杠）、SaveBytes 主桶
- * {@code {prefix}/{tenantId}/exports/{uuid}{ext}} / 临时桶
- * {@code exports/{tenantId}/{uuid}{ext}} 且返回<b>遗留桶 URL</b>（自动过期桶兼容旧格式）；
+ * {@code {prefix}/{tenantId}/exports/{基名}_{序号}{ext}} / 临时桶
+ * {@code exports/{tenantId}/{基名}_{序号}{ext}} 且返回<b>遗留桶 URL</b>（自动过期桶兼容旧格式）；
  * 服务端 CopyObject（源用无 scheme 的 host 形式）；预签名 24 小时。</p>
  */
 public class CosFileService implements FileService {
@@ -110,7 +110,8 @@ public class CosFileService implements FileService {
         metadata.setContentType(StorageObjects.contentTypeByExt(ext));
 
         if (temp && tempClient != null) {
-            String objectName = "exports/" + tenantId + "/" + UUID.randomUUID() + ext;
+            String objectName = "exports/" + tenantId + "/"
+                    + StorageObjects.uniqueExportName(safeName);
             try {
                 tempClient.putObject(new PutObjectRequest(tempBucketNameOf(), objectName,
                         new java.io.ByteArrayInputStream(data), metadata));
@@ -122,7 +123,8 @@ public class CosFileService implements FileService {
             return tempBucketUrl + objectName;
         }
 
-        String objectName = pathPrefix + "/" + tenantId + "/exports/" + UUID.randomUUID() + ext;
+        String objectName = pathPrefix + "/" + tenantId + "/exports/"
+                + StorageObjects.uniqueExportName(safeName);
         try {
             client.putObject(new PutObjectRequest(bucketName, objectName,
                     new java.io.ByteArrayInputStream(data), metadata));

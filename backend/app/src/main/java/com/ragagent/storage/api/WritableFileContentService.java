@@ -16,6 +16,9 @@ public interface WritableFileContentService extends FileContentService {
      * 落盘并返回
      * {@code local://…} 物理引用（装饰器返回 {@code resource://…}）。temp 对
      * local 存储无效果（无自动过期支持）。
+     *
+     * <p>{@code fileName} 是基名：provider 保留它并追加数字序号
+     * （{@code <基名>_<序号><ext>}），不得用随机 UUID 覆盖。</p>
      */
     String saveBytes(byte[] data, long tenantId, String fileName, boolean temp) throws IOException;
 

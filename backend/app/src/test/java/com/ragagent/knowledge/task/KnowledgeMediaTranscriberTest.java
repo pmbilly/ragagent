@@ -62,18 +62,6 @@ class KnowledgeMediaTranscriberTest {
     }
 
     @Test
-    void mediaFileNameDropsSpacesAndBrackets() {
-        Knowledge k = new Knowledge();
-        k.setId("k-1");
-        k.setFileName("aion i60蓝牙无钥匙进入教学 (1).mp4");
-
-        String name = KnowledgeMediaTranscriber.safeName(k);
-
-        // 空格与括号会让 markdown 链接解析失败，必须清洗掉；扩展名保留
-        assertThat(name).isEqualTo("aion-i60蓝牙无钥匙进入教学-1.mp4");
-    }
-
-    @Test
     void linkTargetWrapsUnsafeUrls() {
         assertThat(KnowledgeMediaTranscriber.linkTarget("local://1/exports/a-b.mp4"))
                 .isEqualTo("local://1/exports/a-b.mp4");
@@ -97,8 +85,8 @@ class KnowledgeMediaTranscriberTest {
                 "[play video](local://1/exports/aion.mp4 \"poster=local://1/exports/cover-1.jpg\")");
         assertThat(md).contains("- file: aion i60 教学.mp4");
         assertThat(md).contains("- duration: 03:12");
-        assertThat(md).contains("- poster: local://1/exports/cover-1.jpg (internal ref)");
-        assertThat(md).contains("- media: local://1/exports/aion.mp4 (internal ref)");
+        assertThat(md).contains("- poster: local://1/exports/cover-1.jpg");
+        assertThat(md).contains("- media: local://1/exports/aion.mp4");
         assertThat(md).contains("## transcript\n\n[00:03] 你好世界");
     }
 

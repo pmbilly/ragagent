@@ -7,6 +7,7 @@ import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeBaseAsrConfig;
 import com.ragagent.knowledge.service.image.ExtractedImageStore;
+import com.ragagent.knowledge.service.image.MediaExportNames;
 import com.ragagent.knowledge.support.FfmpegMedia;
 import com.ragagent.knowledge.support.MediaFileTypes;
 import com.ragagent.knowledge.support.MediaPipelineDeps;
@@ -109,10 +110,10 @@ public class KnowledgeMediaTranscriber {
                 .append('\n');
         sb.append("- duration: ").append(timestamp(durationSeconds)).append('\n');
         if (!coverRef.isEmpty()) {
-            sb.append("- poster: ").append(coverRef).append(" (internal ref)\n");
+            sb.append("- poster: ").append(coverRef).append('\n');
         }
         if (!mediaRef.isEmpty()) {
-            sb.append("- media: ").append(mediaRef).append(" (internal ref)\n");
+            sb.append("- media: ").append(mediaRef).append('\n');
         }
         sb.append("\n## transcript\n\n").append(transcript).append('\n');
         return sb.toString();
@@ -182,9 +183,15 @@ public class KnowledgeMediaTranscriber {
 
     // ── 媒体落盘 ────────────────────────────────────────────────────────
 
-    /** 图片文档的引用（正文里第一张 exports 图）记进 mediaRefs，供检索结果与提示词使用。 */
-    private static final Pattern IMAGE_REF =
-            Pattern.compile("!\\[[^\\]]*\\]\\((local://[^)\\s]+)");
+    /**
+     * 图片文档的引用（正文里第一张落盘图）记进 mediaRefs，供检索结果与提示词使用。
+     *
+     * <p>provider 形态都认：本地 {@code local://}，云 {@code minio://} / {@code s3://} 等；
+     * 图片文档的信息块也复用这套口径。</p>
+     */
+    static final Pattern IMAGE_REF = Pattern.compile(
+            "!\\[[^\\]]*\\]\\(((?:storage://[0-9A-Za-z_-]+/)?"
+                    + "(?:local|minio|s3|cos|tos|oss|obs|ks3|resource)://[^)\\s]+)");
 
     public void recordImageRefs(Knowledge k, String markdown) {
         if (k == null || markdown == null || markdown.isEmpty()) {
@@ -240,8 +247,9 @@ public class KnowledgeMediaTranscriber {
             if (cover.length == 0) {
                 return "";
             }
-            String ref = imageStore.storeFor(k, cover, "cover-" + k.getId() + ".jpg",
-                    "image/jpeg", KIND_IMAGE);
+            String ref = imageStore.storeFor(k, cover,
+                    MediaExportNames.base(MediaExportNames.COVER, "jpg"),
+                    "cover.jpg", "image/jpeg", KIND_IMAGE);
             if (ref == null || ref.isEmpty()) {
                 log.warn("store video cover returned empty ref for knowledge {}", k.getId());
             }
@@ -256,8 +264,12 @@ public class KnowledgeMediaTranscriber {
     private String storeMedia(Knowledge k, byte[] content) {
         try {
             String mime = ContentTypes.mimeOf(k.getFileType());
-            String fileName = safeName(k);
-            String ref = imageStore.storeFor(k, content, fileName, mime, KIND_FILE);
+            String ext = MediaExportNames.normalizeExtension(k.getFileType());
+            String role = MediaFileTypes.isVideo(k.getFileType())
+                    ? MediaExportNames.VIDEO : MediaExportNames.AUDIO;
+            String originalName = mediaOriginalName(k, role, ext);
+            String ref = imageStore.storeFor(k, content,
+                    MediaExportNames.base(role, ext), originalName, mime, KIND_FILE);
             if (ref == null || ref.isEmpty()) {
                 log.warn("store media returned empty ref for knowledge {}", k.getId());
             }
@@ -268,31 +280,13 @@ public class KnowledgeMediaTranscriber {
         }
     }
 
-    /**
-     * 落 exports 用的文件名：**不能带空格与括号**。
-     *
-     * <p>正文里它是 markdown 链接目标的最后一段，只要含空格，CommonMark 就不会把它解析成
-     * 链接（`[▶ 播放视频](local://…/aion i60….mp4)` 会原样显示成文本）——用户点不到、也
-     * 渲染不出播放器。这里把「非字母/数字/中文/点/下划线/横线」一律折叠成 "-"。</p>
-     */
-    static String safeName(Knowledge k) {
+    /** 原始文件名只做资源元数据；缺失时用角色名兜底，不把 knowledgeId 写进地址。 */
+    private static String mediaOriginalName(Knowledge k, String role, String ext) {
         String name = k.getFileName() == null ? "" : k.getFileName().trim();
-        if (name.isEmpty()) {
-            name = k.getId() + (k.getFileType() == null ? "" : "." + k.getFileType());
+        if (!name.isEmpty()) {
+            return name;
         }
-        String ext = "";
-        int dot = name.lastIndexOf('.');
-        if (dot > 0 && dot < name.length() - 1) {
-            ext = name.substring(dot);
-            name = name.substring(0, dot);
-            if (!ext.matches("\\.[A-Za-z0-9]{1,6}")) {
-                name = name + ext;
-                ext = "";
-            }
-        }
-        String cleaned = name.replaceAll("[^\\p{L}\\p{N}._-]+", "-").replaceAll("-{2,}", "-");
-        cleaned = cleaned.replaceAll("^-+|-+$", "");
-        return (cleaned.isEmpty() ? k.getId() : cleaned) + ext;
+        return role + (ext.isEmpty() ? "" : "." + ext);
     }
 
     /** 扩展名 → mime（只覆盖音视频这几类，其余按 octet-stream 兜底）。 */

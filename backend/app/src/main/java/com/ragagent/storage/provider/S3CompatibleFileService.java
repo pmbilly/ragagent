@@ -46,7 +46,7 @@ import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignReques
  *
  * <p>其余语义：对象名
  * {@code {pathPrefix}{tenantId}/{knowledgeId}/{uuid}{ext}}（SaveBytes 走
- * {@code {pathPrefix}{tenantId}/exports/{uuid}{ext}}）、路径形态
+ * {@code {pathPrefix}{tenantId}/exports/{基名}_{序号}{ext}}）、路径形态
  * {@code {scheme}{bucket}/{key}}、bucket 不匹配拒绝、{@code SafeObjectKey} 校验、
  * 服务端 CopyObject（数据不出云）、预签名下载 24 小时。</p>
  */
@@ -201,7 +201,8 @@ public class S3CompatibleFileService implements SeekableFileService {
     public String saveBytes(byte[] data, long tenantId, String fileName, boolean temp) {
         String safeName = safeFileNameOrThrow(fileName);
         String ext = StorageObjects.extensionOf(safeName);
-        String objectName = pathPrefix + tenantId + "/exports/" + UUID.randomUUID() + ext;
+        String objectName = pathPrefix + tenantId + "/exports/"
+                + StorageObjects.uniqueExportName(safeName);
         try {
             client.putObject(PutObjectRequest.builder()
                             .bucket(bucketName)

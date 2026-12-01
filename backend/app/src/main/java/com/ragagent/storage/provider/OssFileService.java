@@ -26,8 +26,8 @@ import org.slf4j.LoggerFactory;
  * 阿里云 OSS 后端。
  *
  * <p>语义：对象名 {@code {pathPrefix}{tenantId}/{knowledgeId}/{uuid}{ext}}
- * （pathPrefix 补尾斜杠）、SaveBytes 主桶 {@code {prefix}{tenantId}/exports/{uuid}{ext}} /
- * 临时桶 {@code exports/{tenantId}/{uuid}{ext}}、路径形态 {@code oss://{bucket}/{key}}、
+ * （pathPrefix 补尾斜杠）、SaveBytes 主桶 {@code {prefix}{tenantId}/exports/{基名}_{序号}{ext}} /
+ * 临时桶 {@code exports/{tenantId}/{基名}_{序号}{ext}}、路径形态 {@code oss://{bucket}/{key}}、
  * 构造期确保桶存在（不存在则建，409 视为已存在）、预签名 24 小时、服务端 CopyObject、
  * 跨后端复制拒绝、取/删/签名时**按路径里的 bucket 选主/临时客户端**。</p>
  *
@@ -279,11 +279,13 @@ public class OssFileService implements FileService {
 
         String targetBucket = bucketName;
         OSS targetClient = client;
-        String objectName = pathPrefix + tenantId + "/exports/" + UUID.randomUUID() + ext;
+        String objectName = pathPrefix + tenantId + "/exports/"
+                + StorageObjects.uniqueExportName(safeName);
         if (temp && tempClient != null) {
             targetBucket = tempBucketName;
             targetClient = tempClient;
-            objectName = "exports/" + tenantId + "/" + UUID.randomUUID() + ext;
+            objectName = "exports/" + tenantId + "/"
+                    + StorageObjects.uniqueExportName(safeName);
         }
 
         ObjectMetadata metadata = new ObjectMetadata();

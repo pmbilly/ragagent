@@ -28,8 +28,8 @@ import org.slf4j.LoggerFactory;
  * <p>语义：pathPrefix 去两端 {@code /}、对象名用
  * {@code joinTOSObjectKey}（各段 trim {@code /} 后跳过空段，再以 {@code /} 连接）——
  * 因此 {@code {prefix}/{tenantId}/{knowledgeId}/{uuid}{ext}}、SaveBytes 主桶
- * {@code {prefix}/{tenantId}/exports/{uuid}{ext}} / 临时桶
- * {@code exports/{tenantId}/{uuid}{ext}}、路径形态 {@code tos://{bucket}/{key}}、
+ * {@code {prefix}/{tenantId}/exports/{基名}_{序号}{ext}} / 临时桶
+ * {@code exports/{tenantId}/{基名}_{序号}{ext}}、路径形态 {@code tos://{bucket}/{key}}、
  * 构造期确保桶存在（HeadBucket 404 → CreateBucket，409 视为已存在；临时桶用短命客户端
  * 按 tempRegion 探测）、服务端 CopyObject、预签名 24 小时、跨后端拒绝。</p>
  */
@@ -158,11 +158,11 @@ public class TosFileService implements FileService {
 
         String targetBucket = bucketName;
         String objectName = joinObjectKey(pathPrefix, String.valueOf(tenantId), "exports",
-                UUID.randomUUID() + ext);
+                StorageObjects.uniqueExportName(safeName));
         if (temp && !tempBucketName.isEmpty()) {
             targetBucket = tempBucketName;
             objectName = joinObjectKey("exports", String.valueOf(tenantId),
-                    UUID.randomUUID() + ext);
+                    StorageObjects.uniqueExportName(safeName));
         }
 
         try {

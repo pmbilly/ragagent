@@ -2,6 +2,7 @@ package com.ragagent.storage.provider;
 
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 对象存储共用的小助手：
@@ -16,6 +17,9 @@ import java.util.Set;
  * </ul>
  */
 public final class StorageObjects {
+
+    /** 导出对象名的单调序号（毫秒内兜步进；跨进程靠毫秒段区分）。 */
+    private static final AtomicLong EXPORT_SEQ = new AtomicLong();
 
     /** 主动内容（可执行）扩展名表。 */
     private static final Set<String> ACTIVE_EXTS =
@@ -78,6 +82,23 @@ public final class StorageObjects {
         if (objectKey.contains("..")) {
             throw new IllegalArgumentException("object key contains path traversal");
         }
+    }
+
+    /**
+     * 导出对象名：保留调用方给的基名，追加一次性数字序号与扩展名。
+     *
+     * <p>所有 provider 共用同一口径：{@code <基名>_<序号><ext>}。基名由调用方负责
+     * （媒体走 {@code MediaExportNames}），provider 必须保留它，不能用随机 UUID 覆盖，
+     * 否则同一份媒体在 local / 云后端会得到两套地址形态。</p>
+     */
+    public static String uniqueExportName(String fileName) {
+        String safeName = safeFileName(fileName);
+        String ext = extensionOf(safeName);
+        String base = ext.isEmpty()
+                ? safeName : safeName.substring(0, safeName.length() - ext.length());
+        long seq = System.currentTimeMillis() * 1_000_000L
+                + Math.floorMod(EXPORT_SEQ.incrementAndGet(), 1_000_000L);
+        return base + "_" + seq + ext;
     }
 
     /** 主动内容扩展名判定（见 {@link #ACTIVE_EXTS}）。 */

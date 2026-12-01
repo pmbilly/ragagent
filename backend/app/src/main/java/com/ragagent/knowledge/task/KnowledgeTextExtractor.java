@@ -17,6 +17,7 @@ import com.ragagent.knowledge.support.HtmlMainContent;
 import com.ragagent.knowledge.support.ProcessOverridesResolver;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,7 +115,9 @@ final class KnowledgeTextExtractor {
             throw e;
         }
         endStageSpan(docSpan, Map.of("chars", markdown.length()));
-        return imageOcr.enrich(k, markdown, attempt, knowledgeId, resolveOcrEnabled(k));
+        // OCR 会先在图片引用后插 `## image text`；信息块最后插，才能紧贴图片下方。
+        markdown = imageOcr.enrich(k, markdown, attempt, knowledgeId, resolveOcrEnabled(k));
+        return withImageInfo(k, markdown);
     }
 
     /** 图片类文档：正文最前面补 `# {标题}`（已有标题则不动）。 */
@@ -130,6 +133,38 @@ final class KnowledgeTextExtractor {
                 ? (k.getFileName() == null ? "image" : k.getFileName())
                 : k.getTitle().trim();
         return "# " + title + "\n\n" + markdown;
+    }
+
+    /**
+     * 图片文档在图片行下方补 `- file:` / `- image:` 信息块（与音视频分块的信息结构对齐）。
+     *
+     * <p>调用点在 OCR 之后：OCR 先把 {@code ## image text} 插到图片引用后面，这里再把
+     * 信息块插到图片行末尾，位置就是“图片下方、图内文字上方”。</p>
+     */
+    static String withImageInfo(Knowledge k, String markdown) {
+        if (markdown == null || markdown.isBlank()
+                || !ContentTypeByFilename.isImageExt(k.getFileType())) {
+            return markdown;
+        }
+        Matcher m = KnowledgeMediaTranscriber.IMAGE_REF.matcher(markdown);
+        if (!m.find()) {
+            return markdown;
+        }
+        String ref = m.group(1);
+        if (markdown.contains("- image: " + ref)) {
+            return markdown;
+        }
+        String name = k.getFileName();
+        if (name == null || name.isBlank()) {
+            name = k.getTitle() == null || k.getTitle().isBlank() ? "image" : k.getTitle();
+        }
+        int lineEnd = markdown.indexOf('\n', m.end());
+        boolean atEnd = lineEnd < 0;
+        if (atEnd) {
+            lineEnd = markdown.length();
+        }
+        String info = "\n\n- file: " + name + "\n- image: " + ref + (atEnd ? "\n" : "");
+        return markdown.substring(0, lineEnd) + info + markdown.substring(lineEnd);
     }
 
     /**
