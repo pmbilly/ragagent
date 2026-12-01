@@ -47,6 +47,8 @@ class FaqImportExecutionServiceTest {
     private FaqImportTaskStore taskStore;
     private FaqIndexWriter faqIndexWriter;
     private KnowledgeTagRepository tagRepository;
+    private FaqImportFailureCsvExporter csvExporter;
+    private FaqImportResultWriter resultWriter;
     private FaqImportExecutionService execution;
 
     @BeforeEach
@@ -58,8 +60,12 @@ class FaqImportExecutionServiceTest {
         taskStore = mock(FaqImportTaskStore.class);
         faqIndexWriter = mock(FaqIndexWriter.class);
         tagRepository = mock(KnowledgeTagRepository.class);
+        csvExporter = mock(FaqImportFailureCsvExporter.class);
+        resultWriter = mock(FaqImportResultWriter.class);
+        FaqImportFinalizeService finalizeService = new FaqImportFinalizeService(
+                csvExporter, resultWriter, tagRepository, taskStore);
         execution = new FaqImportExecutionService(faqGuard, knowledgeRepository, validator,
-                batchService, taskStore, faqIndexWriter, tagRepository);
+                batchService, taskStore, faqIndexWriter, finalizeService);
     }
 
     @Test
@@ -74,7 +80,7 @@ class FaqImportExecutionServiceTest {
         execution.processImport(job(true));
 
         verify(batchService, never()).executeImportBatches(any(), any(), any(), any(), any());
-        verify(batchService, never()).saveImportResultToDatabase(any(), any(), anyInt());
+        verify(resultWriter, never()).saveImportResultToDatabase(any(), any(), anyInt());
         ArgumentCaptor<FaqImportProgress> saved = ArgumentCaptor.forClass(FaqImportProgress.class);
         verify(taskStore, org.mockito.Mockito.atLeastOnce()).saveProgress(saved.capture());
         assertThat(saved.getAllValues()).last()
@@ -103,7 +109,7 @@ class FaqImportExecutionServiceTest {
             assertThat(p.error()).isEqualTo("FAQ import failed: boom");
         });
         verify(taskStore, times(1)).clearRunningInfoIfMatches(KB, "task-1", "instance-1", 1L);
-        verify(batchService, never()).saveImportResultToDatabase(any(), any(), anyInt());
+        verify(resultWriter, never()).saveImportResultToDatabase(any(), any(), anyInt());
     }
 
     // ── N1：异常路径统一落 failed 终态 ────────────────────────────────
@@ -190,8 +196,8 @@ class FaqImportExecutionServiceTest {
         assertThat(lastSaved().status()).isEqualTo("failed");
         assertThat(lastSaved().error()).isNotBlank();
         verify(taskStore, times(1)).clearRunningInfoIfMatches(KB, "task-1", "instance-1", 1L);
-        verify(batchService, never()).saveImportResultToDatabase(any(), any(), anyInt());
-        verify(batchService, never()).generateFailedEntriesCsv(anyLong(), anyString(), any());
+        verify(resultWriter, never()).saveImportResultToDatabase(any(), any(), anyInt());
+        verify(csvExporter, never()).generateFailedEntriesCsv(anyLong(), anyString(), any());
         assertThat(TenantContext.currentTenantId()).isNull();
     }
 
@@ -248,7 +254,7 @@ class FaqImportExecutionServiceTest {
         when(faqIndexWriter.requireEmbeddingModel(any())).thenReturn(mock(ModelRowView.class));
         when(batchService.executeImportBatches(any(), any(), any(), any(), any()))
                 .thenReturn(importedProgress());
-        doThrow(new RuntimeException("db down")).when(batchService)
+        doThrow(new RuntimeException("db down")).when(resultWriter)
                 .saveImportResultToDatabase(any(), any(), anyInt());
 
         execution.processImport(job(false));
@@ -287,10 +293,56 @@ class FaqImportExecutionServiceTest {
         return all.get(all.size() - 1);
     }
 
+    @Test
+    @DisplayName("CSV 生成失败：落 failed 并清锁，不发布 completed")
+    void csvExportFailureMarksTaskFailed() {
+        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
+        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(validator.validateAppendMode(anyLong(), anyString(), any(), any()))
+                .thenReturn(List.of(0));
+        when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
+        when(faqIndexWriter.requireEmbeddingModel(any())).thenReturn(mock(ModelRowView.class));
+        when(batchService.executeImportBatches(any(), any(), any(), any(), any()))
+                .thenReturn(importedProgressWithFailures());
+        doThrow(new RuntimeException("csv boom")).when(csvExporter)
+                .generateFailedEntriesCsv(anyLong(), anyString(), any());
+
+        execution.processImport(job(false));
+
+        assertThat(lastSaved().status()).isEqualTo("failed");
+        assertThat(lastSaved().error()).isNotBlank();
+        verify(resultWriter, never()).saveImportResultToDatabase(any(), any(), anyInt());
+        verify(taskStore, times(1)).clearRunningInfoIfMatches(KB, "task-1", "instance-1", 1L);
+    }
+
+    @Test
+    @DisplayName("replace 标签清理失败：落 failed 并清锁，不发布 completed")
+    void replaceTagCleanupFailureMarksTaskFailed() {
+        when(faqGuard.validateFAQKnowledgeBase(KB)).thenReturn(kb());
+        when(knowledgeRepository.findById(KNOWLEDGE)).thenReturn(faqKnowledge());
+        when(validator.validateReplaceMode(any(), any())).thenReturn(List.of(0));
+        when(taskStore.getProgress("task-1")).thenReturn(pendingProgress());
+        when(faqIndexWriter.requireEmbeddingModel(any())).thenReturn(mock(ModelRowView.class));
+        when(batchService.executeImportBatches(any(), any(), any(), any(), any()))
+                .thenReturn(importedProgress());
+        doThrow(new RuntimeException("tag cleanup boom")).when(tagRepository)
+                .deleteUnusedTags(anyLong(), anyString());
+
+        execution.processImport(job("replace", false));
+
+        assertThat(lastSaved().status()).isEqualTo("failed");
+        assertThat(lastSaved().error()).isNotBlank();
+        verify(taskStore, times(1)).clearRunningInfoIfMatches(KB, "task-1", "instance-1", 1L);
+    }
+
     private static FaqImportJob job(boolean dryRun) {
+        return job("append", dryRun);
+    }
+
+    private static FaqImportJob job(String mode, boolean dryRun) {
         FaqEntryPayload entry = new FaqEntryPayload(0L, "q", List.of(), List.of(),
                 List.of("a"), null, 0, "", true, false);
-        return new FaqImportJob(TENANT, "task-1", KB, KNOWLEDGE, "append", dryRun,
+        return new FaqImportJob(TENANT, "task-1", KB, KNOWLEDGE, mode, dryRun,
                 1L, "instance-1", List.of(entry));
     }
 
@@ -330,6 +382,15 @@ class FaqImportExecutionServiceTest {
     private static FaqImportProgress importedProgress() {
         return new FaqImportProgress("task-1", KB, KNOWLEDGE, "processing", 100, 1, 1, 1, 0, 0, 0,
                 new ArrayList<>(), null, null, List.of(0), null, 0, 1, null,
+                "导入完成", "", 1L, 1L, false, "append", null, null, 0);
+    }
+
+    /** 批次完成且带失败条目的进度（触发 CSV 导出路径）。 */
+    private static FaqImportProgress importedProgressWithFailures() {
+        FaqFailedEntry failed = new FaqFailedEntry(1, "标准问重复", "duplicate", false,
+                null, "q2", List.of(), List.of(), List.of("a"), true, false, List.of(), List.of());
+        return new FaqImportProgress("task-1", KB, KNOWLEDGE, "processing", 100, 2, 2, 1, 1, 0, 0,
+                new ArrayList<>(List.of(failed)), null, null, List.of(0), null, 0, 1, null,
                 "导入完成", "", 1L, 1L, false, "append", null, null, 0);
     }
 

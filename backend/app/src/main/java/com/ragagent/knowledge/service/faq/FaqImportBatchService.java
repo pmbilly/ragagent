@@ -1,29 +1,18 @@
 package com.ragagent.knowledge.service.faq;
 
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
-import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import com.ragagent.knowledge.domain.access.FaqGuard;
 import com.ragagent.knowledge.dto.faq.FaqEntryPayload;
-import com.ragagent.knowledge.dto.faq.FaqFailedEntry;
 import com.ragagent.knowledge.dto.faq.FaqImportProgress;
-import com.ragagent.knowledge.dto.faq.FaqImportResult;
 import com.ragagent.knowledge.dto.faq.FaqSuccessEntry;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
-import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.knowledge.storage.LocalStorageService;
-import com.ragagent.knowledge.storage.TenantFileStorage;
 import com.ragagent.knowledge.support.FaqImportTaskStore;
 import com.ragagent.modelruntime.api.ModelRowView;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +22,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * FAQ 导入批次写入簇：分批校验+建 chunk+索引+进度回报、CSV 生成、结果落库与消息组装。
+ * FAQ 导入批次写入簇：分批 sanitize/tag resolve、建 chunk、索引、成功条目收集与进度回报。
  *
- * <p>所有协作者构造器注入；失败经 {@link FaqImportBatchFailure} 向上交还最新进度，
- * 终态由 {@link FaqImportExecutionService} 统一收口。</p>
+ * <p>失败条目 CSV 在 {@link FaqImportFailureCsvExporter}、结果落库在
+ * {@link FaqImportResultWriter}、终态收尾编排在 {@link FaqImportFinalizeService}；
+ * 批次内失败经 {@link FaqImportBatchFailure} 向上交还最新进度。</p>
  */
 @Component
 final class FaqImportBatchService {
@@ -50,9 +40,7 @@ final class FaqImportBatchService {
     private final FaqGuard faqGuard;
     private final FaqIndexWriter faqIndexWriter;
     private final FaqImportTaskStore taskStore;
-    private final LocalStorageService storage;
-    private final TenantFileStorage fileStorage;
-    private final KnowledgeRepository knowledgeRepository;
+    /** 成功条目的 tag seqId/name 查询（批量写入循环内）。 */
     private final KnowledgeTagRepository tagRepository;
 
     FaqImportBatchService(FaqChunkCodec faqChunkCodec,
@@ -60,18 +48,12 @@ final class FaqImportBatchService {
                           FaqGuard faqGuard,
                           FaqIndexWriter faqIndexWriter,
                           FaqImportTaskStore taskStore,
-                          LocalStorageService storage,
-                          TenantFileStorage fileStorage,
-                          KnowledgeRepository knowledgeRepository,
                           KnowledgeTagRepository tagRepository) {
         this.faqChunkCodec = faqChunkCodec;
         this.faqChunkRepository = faqChunkRepository;
         this.faqGuard = faqGuard;
         this.faqIndexWriter = faqIndexWriter;
         this.taskStore = taskStore;
-        this.storage = storage;
-        this.fileStorage = fileStorage;
-        this.knowledgeRepository = knowledgeRepository;
         this.tagRepository = tagRepository;
     }
 
@@ -191,111 +173,4 @@ final class FaqImportBatchService {
         return progress;
     }
 
-    /**
-     * ：BOM + 8 列，
-     *  落 {base}/{tenant}/exports/{name}_{UnixNano}.csv，返回 local:// URL。
-     */
-    String generateFailedEntriesCsv(long tenantId, String taskId, List<FaqFailedEntry> failedEntries) {
-        StringBuilder buf = new StringBuilder();
-        buf.append('\uFEFF');
-        buf.append("错误原因,分类(必填),问题(必填),相似问题(选填-多个用##分隔),反例问题(选填-多个用##分隔),")
-                .append("机器人回答(必填-多个用##分隔),是否全部回复(选填-默认FALSE),是否停用(选填-默认FALSE)")
-                .append('\n');
-        for (FaqFailedEntry entry : failedEntries) {
-            String answerAll = entry.answerAll() ? "true" : "false";
-            String isDisabled = entry.disabled() ? "true" : "false";
-            buf.append(csvEscape(entry.reason())).append(',')
-                    .append(csvEscape(entry.tagName())).append(',')
-                    .append(csvEscape(entry.standardQuestion())).append(',')
-                    .append(csvEscape(entry.similarQuestions() == null ? "" : String.join("##", entry.similarQuestions())))
-                    .append(',')
-                    .append(csvEscape(entry.negativeQuestions() == null ? "" : String.join("##", entry.negativeQuestions())))
-                    .append(',')
-                    .append(csvEscape(entry.answers() == null ? "" : String.join("##", entry.answers())))
-                    .append(',')
-                    .append(answerAll).append(',')
-                    .append(isDisabled).append('\n');
-        }
-        String base = storage.baseDir().toString();
-        Path dir = Path.of(base, String.valueOf(tenantId), "exports");
-        String unique = "faq_dryrun_failed_" + taskId + "_" + System.nanoTime() + ".csv";
-        byte[] csv = buf.toString().getBytes(StandardCharsets.UTF_8);
-        if (fileStorage != null) {
-            // fileSvc.SaveBytes(..., temp=true) + GetFileURL → 云上落临时桶、回预签名 URL
-            TenantFileStorage.Exported exported =
-                    fileStorage.saveExportedBytesToUrl(tenantId, unique, csv, true);
-            if (exported.handled()) {
-                if (exported.url() == null) {
-                    log.warn("FAQ import task {}: failed to generate failed entries CSV", taskId);
-                }
-                return exported.url();
-            }
-        }
-        try {
-            // 本地租户：既有落盘 + local:// 引用（契约样例 形态）
-            Files.createDirectories(dir);
-            Path target = dir.resolve(unique);
-            Files.write(target, csv);
-            return "local://" + tenantId + "/exports/" + unique;
-        } catch (IOException e) {
-            log.warn("FAQ import task {}: failed to generate failed entries CSV", taskId, e);
-            return null;
-        }
-    }
-
-    static String csvEscape(String s) {
-        if (s == null) {
-            s = "";
-        }
-        if (s.indexOf(',') >= 0 || s.indexOf('"') >= 0 || s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0) {
-            return "\"" + s.replace("\"", "\"\"") + "\"";
-        }
-        return s;
-    }
-
-    void saveImportResultToDatabase(FaqImportJob job, FaqImportProgress progress, int originalTotalEntries) {
-        Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
-        if (knowledge == null) {
-            log.debug("FAQ import task {}: knowledge not found for result save", job.taskId());
-            return;
-        }
-        int skippedCount = originalTotalEntries - progress.successCount()
-                - progress.partialFailedCount() - progress.failedCount();
-        if (skippedCount < 0) {
-            skippedCount = 0;
-        }
-        long processingTime = Instant.now().getEpochSecond() - progress.createdAt();
-        FaqImportResult result = new FaqImportResult(originalTotalEntries, progress.successCount(),
-                progress.failedCount(), progress.partialFailedCount(), skippedCount,
-                progress.mergedCount(), progress.addedCount(), job.mode(),
-                OffsetDateTime.now(), job.taskId(),
-                progress.failedEntriesUrl() == null || progress.failedEntriesUrl().isEmpty()
-                        ? null : progress.failedEntriesUrl(),
-                "open", processingTime);
-        knowledge.setLastFaqImportResult(FaqChunkMetadataCodec.JSON.valueToTree(result));
-        knowledge.setUpdatedAt(OffsetDateTime.now());
-        knowledgeRepository.updateById(knowledge);
-        log.info("Saved FAQ import result to database: knowledge_id={}, task={}, total={}, success={}, failed={}",
-                job.knowledgeId(), job.taskId(), originalTotalEntries, progress.successCount(),
-                progress.failedCount());
-    }
-
-    static String buildImportResultMessage(String prefix, FaqImportProgress p) {
-        List<String> parts = new ArrayList<>();
-        parts.add(prefix);
-        parts.add("上传 " + p.total() + " 条");
-        if (p.mergedCount() > 0) {
-            parts.add("新增 " + p.addedCount() + " 条");
-            parts.add("合并更新 " + p.mergedCount() + " 条");
-        } else {
-            parts.add("成功 " + p.successCount() + " 条");
-        }
-        if (p.failedCount() > 0) {
-            parts.add("失败 " + p.failedCount() + " 条");
-        }
-        if (p.partialFailedCount() > 0) {
-            parts.add("部分失败 " + p.partialFailedCount() + " 条");
-        }
-        return String.join(" / ", parts);
-    }
 }

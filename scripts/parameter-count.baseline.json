@@ -163,10 +163,6 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqImportBatchService.java#FaqImportBatchService": {
-      "count": 9,
-      "reason": "K8 消除父服务 this 回引：原经 FaqImportService 取用的 9 个协作者改为构造器注入（原 FaqImportService 10 参条目已失效）"
-    },
     "backend/app/src/main/java/com/ragagent/knowledge/service/faq/FaqIndexWriter.java#FaqIndexWriter": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
