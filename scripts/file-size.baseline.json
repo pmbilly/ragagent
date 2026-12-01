@@ -1,7 +1,7 @@
 {
-  "threshold": 600,
-  "growthSlack": 30,
+  "exempt": {},
   "exemptLine": 800,
+  "growthSlack": 30,
   "limits": {
     "backend/app/src/main/java/com/ragagent/agenttools/knowledge/GrepChunksTool.java": 636,
     "backend/app/src/main/java/com/ragagent/agenttools/web/WebFetchTool.java": 695,
@@ -22,7 +22,6 @@
     "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceService.java": 670,
     "backend/app/src/main/java/com/ragagent/knowledge/chunker/LegacySplitter.java": 615,
     "backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java": 656,
-    "backend/app/src/main/java/com/ragagent/knowledge/task/span/IngestSpanRecorder.java": 611,
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/mapper/WikiPageMapper.java": 636,
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/prompt/WikiPrompts.java": 644,
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/repository/WikiPageRepository.java": 708,
@@ -34,12 +33,12 @@
     "backend/app/src/main/java/com/ragagent/mcp/service/McpServiceManagement.java": 628,
     "backend/app/src/main/java/com/ragagent/memory/repository/MemoryIndexStore.java": 646,
     "backend/app/src/main/java/com/ragagent/memory/service/MemoryExtractionService.java": 732,
-    "backend/app/src/main/java/com/ragagent/session/conversation/AgentStreamBridge.java": 671,
+    "backend/app/src/main/java/com/ragagent/session/conversation/AgentStreamBridge.java": 680,
     "backend/app/src/main/java/com/ragagent/session/conversation/SessionService.java": 672,
     "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginMerge.java": 654,
     "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginRerank.java": 679,
     "backend/model-runtime/src/main/java/com/ragagent/modelruntime/ollama/OllamaService.java": 608,
     "backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/tencentvectordb/TencentVectorDbRetrieveRepository.java": 634
   },
-  "exempt": {}
+  "threshold": 600
 }

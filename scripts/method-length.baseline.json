@@ -247,10 +247,6 @@
       "lines": 105,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/task/span/IngestSpanRecorder.java#beginStage": {
-      "lines": 89,
-      "reason": "换锚：SpanTracker 拆分后记录器保留原 beginStage（83→89，+6 在成长余量内）"
-    },
     "backend/app/src/main/java/com/ragagent/knowledge/repository/KnowledgeSpanRepository.java#upsert": {
       "lines": 95,
       "reason": "2026-11-23 阈值 150→80 收紧批收编"
