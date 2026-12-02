@@ -17,7 +17,7 @@ import java.util.List;
  *
  * <h2>落库隐式行为清单</h2>
  * <ol>
- *   <li><b>插入前</b>：ID 为空时才生成 UUID（**不是**无条件覆盖），
+ *   <li><b>插入前</b>：ID 为空时才生成雪花 ID（**不是**无条件覆盖），
  *       并把 null 的 {@code Questions} 置为空列表。注意与 Session/Message 的
  *       "无条件覆盖"不同，这里保留调用方传入的 ID。</li>
  *   <li><b>无软删除列</b>：本表没有 {@code DeletedAt}，仓储的 Delete 是**硬删**。</li>

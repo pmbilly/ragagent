@@ -43,7 +43,7 @@ public interface ChannelSessionMapper {
             + "ORDER BY created_at ASC LIMIT 1")
     ChannelSessionEntity findBySessionId(@Param("sessionId") Long sessionId);
 
-    /** 入库前置字段由 service 层备齐（ID 空时 UUID、status 空兜底 active）。 */
+    /** 入库前置字段由 service 层备齐（ID 空时雪花 ID、status 空兜底 active）。 */
     @Insert("INSERT INTO im_channel_sessions (id, platform, user_id, chat_id, thread_id, "
             + "session_id, tenant_id, agent_id, im_channel_id, status, metadata, "
             + "created_at, updated_at, deleted_at) "

@@ -9,13 +9,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 import org.yaml.snakeyaml.Yaml;
 
@@ -25,7 +30,8 @@ import org.yaml.snakeyaml.Yaml;
  *
  * 生命周期契约：
  * - 只写 managed_by='yaml' 行；UI/API/SQL 创建的同名行（managed_by=''）保留不动
- * - 逐条 UPSERT（deleted_at 强制复位 NULL）；运行时覆盖（系统管理员编辑清空 managed_by）保留
+ * - 按 (tenant_id, code) 逐条 UPSERT（deleted_at 强制复位 NULL）；code 是稳定自然键（≤64），
+ *   同文件重复的 (tenant_id, code) 只应用第一条；运行时覆盖（系统管理员编辑清空 managed_by）保留
  * - 对账清扫：文件里消失且 managed_by='yaml' 的行软删除
  * - is_default 维持 (tenant_id, type) 桶内唯一
  * - 文件缺失/目录/解析失败 → no-op（清扫不跑）
@@ -73,62 +79,13 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
             entries = List.of();
         }
 
-        java.util.Set<String> yamlCodes = new java.util.HashSet<>();
+        Set<String> yamlCodes = new HashSet<>();
+        Set<String> seenKeys = new HashSet<>();
         int applied = 0;
         for (int i = 0; i < entries.size(); i++) {
-            Map<String, Object> e = entries.get(i);
-            // YAML 同时接受 code 与旧 id 键；两者都以稳定自然键语义参与对账。
-            String code = str(e.get("code"));
-            if (code.isEmpty()) {
-                code = str(e.get("id"));
+            if (applyEntry(entries.get(i), i, seenKeys, yamlCodes)) {
+                applied++;
             }
-            if (code.isEmpty() || code.length() > 64) {
-                log.debug("[builtin-models] WARN: entry {} has empty/oversized code; skipping", i);
-                continue;
-            }
-            String type = str(e.get("type"));
-            if (!List.of("KnowledgeQA", "Embedding", "Rerank", "VLLM", "ASR").contains(type)) {
-                log.warn("[builtin-models] WARN: entry {} ({}) has unknown type \"{}\"; skipping",
-                        i, code, type);
-                continue;
-            }
-            long tenantId = num(e.get("tenant_id")) == 0 ? DEFAULT_TENANT_ID : num(e.get("tenant_id"));
-            // 运行时覆盖保留（含软删除的手工行，查询不过滤 deleted_at）
-            Model existing = modelRepo.byCodeIncludingDeleted(tenantId, code);
-            if (existing != null && !MANAGED_BY_YAML.equals(str(existing.getManagedBy()))) {
-                log.info("[builtin-models] preserving runtime override: code={}", code);
-                continue;
-            }
-
-            Model m = new Model();
-            m.setCode(code);
-            m.setTenantId(tenantId);
-            if (existing != null) {
-                m.setId(existing.getId());
-            }
-            m.setName(str(e.get("name")));
-            m.setType(type);
-            m.setSource(str(e.get("source")).isEmpty() ? "remote" : str(e.get("source")));
-            m.setDescription(str(e.get("description")));
-            m.setParameters(parseParameters(e.get("parameters")));
-            m.setIsDefault(bool(e.get("is_default")));
-            m.setIsBuiltin(true);
-            m.setManagedBy(MANAGED_BY_YAML);
-            String status = str(e.get("status"));
-            m.setStatus(status.isEmpty() ? "active" : status);
-            OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-            m.setCreatedAt(now);
-            m.setUpdatedAt(now);
-
-            if (m.isIsDefault()) {
-                // 同 (tenant_id, type) 桶内清其他默认（排除自身）
-                modelRepo.clearDefaultForBucket(m.getTenantId(), m.getType(), m.getId());
-            }
-            upsert(m);
-            applied++;
-            yamlCodes.add(code);
-            log.info("[builtin-models] upserted: code={} id={} name={} type={}",
-                    code, m.getId(), m.getName(), type);
         }
 
         // 漂移清扫：YAML 托管且不在文件中的行软删除
@@ -141,6 +98,68 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
             }
         }
         log.info("[builtin-models] applied: {} upserted, {} pruned from {}", applied, pruned, path);
+    }
+
+    /** 单条声明：校验稳定键/类型/重复后 UPSERT；未应用返回 false。 */
+    private boolean applyEntry(Map<String, Object> e, int index, Set<String> seenKeys,
+            Set<String> yamlCodes) {
+        // YAML 同时接受 code 与旧 id 键；两者都以稳定自然键语义参与对账。
+        String code = str(e.get("code"));
+        if (code.isEmpty()) {
+            code = str(e.get("id"));
+        }
+        if (code.isEmpty() || code.length() > 64) {
+            log.debug("[builtin-models] entry {} has empty/oversized code; skipping", index);
+            return false;
+        }
+        String type = str(e.get("type"));
+        if (!List.of("KnowledgeQA", "Embedding", "Rerank", "VLLM", "ASR").contains(type)) {
+            log.warn("[builtin-models] WARN: entry {} ({}) has unknown type \"{}\"; skipping",
+                    index, code, type);
+            return false;
+        }
+        long tenantId = num(e.get("tenant_id")) == 0 ? DEFAULT_TENANT_ID : num(e.get("tenant_id"));
+        if (!seenKeys.add(tenantId + "\u0000" + code)) {
+            log.debug("[builtin-models] duplicate (tenant_id={}, code={}); skipping entry {}",
+                    tenantId, code, index);
+            return false;
+        }
+        // 运行时覆盖保留（含软删除的手工行，查询不过滤 deleted_at）
+        Model existing = modelRepo.byCodeIncludingDeleted(tenantId, code);
+        if (existing != null && !MANAGED_BY_YAML.equals(str(existing.getManagedBy()))) {
+            log.info("[builtin-models] preserving runtime override: code={}", code);
+            return false;
+        }
+
+        Model m = new Model();
+        m.setCode(code);
+        m.setTenantId(tenantId);
+        if (existing != null) {
+            m.setId(existing.getId());
+        }
+        m.setName(str(e.get("name")));
+        m.setType(type);
+        m.setSource(str(e.get("source")).isEmpty() ? "remote" : str(e.get("source")));
+        m.setDescription(str(e.get("description")));
+        m.setParameters(parseParameters(e.get("parameters")));
+        m.setIsDefault(bool(e.get("is_default")));
+        m.setIsBuiltin(true);
+        m.setManagedBy(MANAGED_BY_YAML);
+        String status = str(e.get("status"));
+        m.setStatus(status.isEmpty() ? "active" : status);
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        m.setCreatedAt(now);
+        m.setUpdatedAt(now);
+
+        if (m.isIsDefault()) {
+            // 同 (tenant_id, type) 桶内清其他默认（排除自身）
+            modelRepo.clearDefaultForBucket(m.getTenantId(), m.getType(), m.getId());
+        }
+        upsert(m);
+        yamlCodes.add(code);
+        log.info("[builtin-models] upserted: code={} id={} name={} type={}",
+                code, m.getId(), m.getName(), type);
+        return true;
     }
 
     /**
@@ -157,7 +176,7 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
                     m.setCreatedAt(createdAt);
                     modelRepo.insert(m);
                     return;
-                } catch (org.springframework.dao.DuplicateKeyException ex) {
+                } catch (DuplicateKeyException ex) {
                     // 另一副本先按同一个 (tenant_id, code) 插入了：回读它的 id 再更新。
                     Model row = modelRepo.byCodeIncludingDeleted(m.getTenantId(), m.getCode());
                     if (row == null) {
@@ -196,12 +215,12 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
         p.setParameterSize(str(map.get("parameterSize")));
         p.setProvider(str(map.get("provider")));
         if (map.get("extraConfig") instanceof Map<?, ?> ec) {
-            java.util.Map<String, String> extra = new java.util.TreeMap<>();
+            Map<String, String> extra = new TreeMap<>();
             ec.forEach((k, v) -> extra.put(String.valueOf(k), str(v)));
             p.setExtraConfig(extra);
         }
         if (map.get("customHeaders") instanceof Map<?, ?> ch) {
-            java.util.Map<String, String> headers = new java.util.TreeMap<>();
+            Map<String, String> headers = new TreeMap<>();
             ch.forEach((k, v) -> headers.put(String.valueOf(k), str(v)));
             p.setCustomHeaders(headers);
         }
@@ -216,11 +235,11 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
 
     /** ${NAME} 用 env 替换，未设置保留字面量 */
     static String interpolateEnv(String s) {
-        java.util.regex.Matcher m = ENV_PATTERN.matcher(s);
+        Matcher m = ENV_PATTERN.matcher(s);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
             String v = AppEnvLookup.get(m.group(1));
-            m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(v != null && !v.isEmpty() ? v : m.group()));
+            m.appendReplacement(sb, Matcher.quoteReplacement(v != null && !v.isEmpty() ? v : m.group()));
         }
         m.appendTail(sb);
         return sb.toString();

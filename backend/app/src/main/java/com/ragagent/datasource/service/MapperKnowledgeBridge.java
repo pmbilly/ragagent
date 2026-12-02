@@ -1,6 +1,7 @@
 package com.ragagent.datasource.service;
 
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.datasource.api.DataSourceCode;
@@ -9,6 +10,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.UrlBytesFetcher;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.DatabaseDialects;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
@@ -26,7 +28,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.stereotype.Component;
 
@@ -55,7 +56,7 @@ import org.springframework.stereotype.Component;
  *
  * <h2>落库语义清单</h2>
  * <ol>
- *   <li><b>插入钩子</b>：知识行的 UUID 与
+ *   <li><b>插入钩子</b>：知识行的雪花 ID（格式化为十进制字符串）与
  *       {@code custom_metadata='{}'}——这里显式赋值（与文档创建路径一致）。</li>
  *   <li><b>关联预加载</b>：无（{@code tags} 非表字段）。</li>
  *   <li><b>软删除</b>：所有查询显式带 {@code deleted_at IS NULL}；
@@ -300,7 +301,7 @@ public class MapperKnowledgeBridge implements KnowledgeBridge {
     private static KnowledgeRowView newKnowledge(long tenantId, KnowledgeBaseRowView kb, String title,
                                           String fileType, String channel) {
         KnowledgeRowView k = new KnowledgeRowView();
-        k.setId(UUID.randomUUID().toString());
+        k.setId(IdCodec.format(IdWorker.getId()));
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         k.setCreatedAt(now);
         k.setUpdatedAt(now);

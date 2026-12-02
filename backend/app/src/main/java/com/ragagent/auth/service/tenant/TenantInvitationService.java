@@ -459,7 +459,7 @@ public class TenantInvitationService {
     /** invitation_id / role 进 Details（map 字母序） */
     private void emitAudit(long tenantId, String action, String invId, String targetUserId, String role) {
         ObjectNode details = MAPPER.createObjectNode();
-        details.put("invitation_id", Long.parseLong(invId));
+        details.put("invitation_id", invId);
         details.put("role", role);
         auditWriter.logBestEffort(new AuditWritePort.AuditRecord(
                 tenantId,

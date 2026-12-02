@@ -2,6 +2,7 @@ package com.ragagent.memory.runtime;
 
 
 import com.ragagent.auth.api.MemoryKeys;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tracing.langfuse.LangfuseManager;
 import com.ragagent.framework.tracing.langfuse.LangfuseTracing;
 import com.ragagent.framework.tracing.langfuse.TracingContext;
@@ -123,7 +124,7 @@ public final class MemoryTrace {
                 continue;
             }
             Map<String, Object> row = new LinkedHashMap<>();
-            row.put("id", item.getId());
+            row.put("id", IdCodec.format(item.getId()));
             row.put("kind", item.getKind());
             row.put("topic", truncateRunes(item.getTopic(), 80));
             row.put("importance", item.getImportance());

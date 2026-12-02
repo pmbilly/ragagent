@@ -10,7 +10,8 @@
 # 变量插值：字符串里的 ${VAR} 在启动时按环境变量展开；**变量未设置时原样保留**（即凭据无效）。
 #
 # 字段（只读这些键，多写不会生效）：
-#   id          必填，≤64 字符；按 id 幂等 upsert（重复启动不会重复插入）
+#   code        必填，≤64 字符；稳定自然键，按 (tenant_id, code) 幂等 upsert
+#               （重复启动不会重复插入；对账后的行引用用 models.id 的十进制字符串）
 #   tenant_id   缺省 10000（系统租户）
 #   name        模型标识（发给供应商的 model 名，如 gpt-4o-mini / qwen2.5:7b）
 #   type        必填：KnowledgeQA（对话）/ Embedding（向量）/ Rerank / VLLM / ASR
@@ -31,7 +32,7 @@
 
 builtin_models:
   # ── 对话模型 ────────────────────────────────────────────────────────
-  - id: builtin-chat
+  - code: builtin-chat
     name: gpt-4o-mini          # ← 换成你的供应商支持的模型名
     type: KnowledgeQA
     source: remote
@@ -42,7 +43,7 @@ builtin_models:
       interfaceType: openai
 
   # ── 向量模型（知识库入库 / 检索必需，维度要与模型一致）──────────────
-  - id: builtin-embedding
+  - code: builtin-embedding
     name: text-embedding-3-small
     type: Embedding
     source: remote
@@ -55,7 +56,7 @@ builtin_models:
         dimension: 1536
 
   # ── 本地 Ollama（不需要 key；把上面两条注释掉再启用这两条）───────────
-  # - id: builtin-chat-ollama
+  # - code: builtin-chat-ollama
   #   name: qwen2.5:7b
   #   type: KnowledgeQA
   #   source: local
@@ -64,7 +65,7 @@ builtin_models:
   #     baseUrl: http://localhost:11434
   #     apiKey: ""
   #
-  # - id: builtin-embedding-ollama
+  # - code: builtin-embedding-ollama
   #   name: nomic-embed-text
   #   type: Embedding
   #   source: local

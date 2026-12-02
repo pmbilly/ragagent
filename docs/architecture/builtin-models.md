@@ -7,7 +7,7 @@
 
 系统本身不捆绑 LLM。默认 `config/builtin_models.yaml` **不存在就完全 no-op**，不会往 `models` 表写任何行。新环境如果既没有这个文件、也没有手工建模型，第一次提问会因为没有对话/向量模型失败。
 
-用这个文件声明“系统租户的默认模型”，启动时按 `id` 幂等写入。
+用这个文件声明“系统租户的默认模型”，启动时按 `(tenant_id, code)` 幂等写入：`code` 是运维手写的稳定自然键，对账后数据库行用 bigint `models.id`，外部引用一律是该 id 的十进制字符串。
 
 ## 快速开始
 
@@ -25,7 +25,7 @@ bash scripts/java-server-up.sh
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `id` | 是 | ≤64 字符；按 id 幂等 upsert，重复启动不会重复插入 |
+| `code` | 是 | ≤64 字符的稳定自然键；按 `(tenant_id, code)` 幂等 upsert，重复启动不会重复插入；同租户内不得重复 |
 | `tenant_id` | 否 | 缺省 `10000`（系统租户） |
 | `name` | 是 | 发给供应商的模型名，如 `gpt-4o-mini`、`qwen2.5:7b` |
 | `type` | 是 | `KnowledgeQA`（对话）/ `Embedding` / `Rerank` / `VLLM` / `ASR` |
@@ -44,7 +44,7 @@ bash scripts/java-server-up.sh
 
 ```yaml
 builtin_models:
-  - id: builtin-chat
+  - code: builtin-chat
     name: gpt-4o-mini
     type: KnowledgeQA
     source: remote
@@ -59,7 +59,7 @@ builtin_models:
 
 ```yaml
 builtin_models:
-  - id: builtin-chat-ollama
+  - code: builtin-chat-ollama
     name: qwen2.5:7b
     type: KnowledgeQA
     source: local
@@ -72,7 +72,7 @@ builtin_models:
 ## 生效规则
 
 - **文件不存在 = 完全跳过**，不会写表、不会删行。
-- **按 id 幂等**：重复启动不会重复插入。
+- **按 `(tenant_id, code)` 幂等**：重复启动不会重复插入；同租户内 `code` 重复时只应用第一条。
 - **删除即软删**：从文件里移除某条，下次启动会把它软删除。
 - **默认唯一**：同一 `(tenant_id, type)` 只能有一个 `is_default: true`。
 - **变量插值**：`${VAR}` 在启动时展开；**变量未设置时原样保留**（等于凭据无效，不会报“缺少变量”）。
@@ -91,5 +91,5 @@ builtin_models:
 | 设置页没有任何模型 | 文件是否复制、`type` 是否拼错、启动日志是否有 builtin models 相关行 |
 | 模型存在但调用 401/403 | `.env` 的 `LLM_BASE_URL` / `LLM_API_KEY` 是否真的注入；`${VAR}` 未展开会原样入库 |
 | 向量检索结果异常 | `embeddingParameters.dimension` 是否与模型一致 |
-| 启动后重复出现模型 | `id` 是否重复；同一 `(tenant_id, type)` 是否多个 `is_default` |
+| 启动后重复出现模型 | `code` 是否重复；同一 `(tenant_id, type)` 是否多个 `is_default` |
 | 改了文件没生效 | 文件路径是否被 `BUILTIN_MODELS_CONFIG` 覆盖；是否重启过后端 |

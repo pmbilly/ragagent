@@ -95,6 +95,7 @@ class MapperKnowledgeBridgeUrlIngestTest {
         assertThat(row.getTitle()).isEqualTo("标题");
         assertThat(row.getType()).isEqualTo("file");
         assertThat(row.getParseStatus()).isEqualTo(KnowledgeParseStatus.PARSE_PENDING);
+        assertThat(row.getId()).as("知识对象 ID 必须是十进制字符串").matches("[0-9]+");
         assertThat(created.getId()).isEqualTo(row.getId());
         verify(ingest).enqueueProcessing(row.getId());
     }

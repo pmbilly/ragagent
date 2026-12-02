@@ -159,7 +159,7 @@ public class StorageBackendService {
 
     /** 创建：校验 → endpoint → 连通性测试 → 时间戳 → 落库（唯一冲突 → 409） */
     public void create(StorageBackend b) {
-        // 落库前默认值：id 为空生成 UUID、source 缺省 user、status 缺省 active
+        // 落库前默认值：id 为空生成雪花 ID、source 缺省 user、status 缺省 active
         if (b.getId() == null) {
             b.setId(IdWorker.getId());
         }

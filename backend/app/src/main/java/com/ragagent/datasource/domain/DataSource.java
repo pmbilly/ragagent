@@ -94,7 +94,7 @@ import java.time.OffsetDateTime;
 @TableName(value = "data_sources", autoResultMap = true)
 public class DataSource {
 
-    /** 唯一标识。为空时由仓储生成 UUID。 */
+    /** 唯一标识。为空时由仓储生成雪花 ID。 */
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
     private Long id;

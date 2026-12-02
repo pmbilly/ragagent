@@ -71,7 +71,7 @@ public class DataSourceRepository {
      * 所以这里**直接插调用方的值**，少一次 UPDATE；这不是简化语义，
      * 而是把那段绕路的目的（"让用户选的 false 活下来"）用最直接的方式达成。</p>
      *
-     * <p>{@code id} 为空时在这里生成 UUID。</p>
+     * <p>{@code id} 为空时在这里生成雪花 ID。</p>
      */
     public void create(DataSource ds) {
         if (ds == null) {
