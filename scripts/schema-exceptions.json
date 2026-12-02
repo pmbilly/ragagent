@@ -1,0 +1,240 @@
+{
+  "note": "新 V1 基线的结构性例外清单（方案 docs/internal/plans/schema-baseline-v1-unification-2026-12-02.md §2.1/§3.4）。compositeKeyTables 保留原复合主键；softDeleteTables 统一 deleted_at；sequenceColumns 保留显示序列；publicReferenceColumns 是有意保留字符串的公共/外部/多态引用列（其余 *_id 引用一律 bigint）。新增或删除例外必须同时更新 SchemaBaselineContractTest。",
+  "compositeKeyTables": [
+    "knowledge_tag_relations",
+    "mcp_metadata",
+    "memory_extraction_sessions",
+    "memory_item_embeddings",
+    "user_kb_pins",
+    "user_resource_favorites"
+  ],
+  "softDeleteTables": [
+    "chunks",
+    "custom_agents",
+    "customers",
+    "data_sources",
+    "embed_channels",
+    "im_channel_sessions",
+    "im_channels",
+    "knowledge_bases",
+    "knowledge_tags",
+    "knowledges",
+    "mcp_services",
+    "messages",
+    "models",
+    "passports",
+    "resources",
+    "sessions",
+    "skills",
+    "storage_backends",
+    "temporary_documents",
+    "tenant_invitations",
+    "tenant_members",
+    "tenants",
+    "users",
+    "vector_stores",
+    "web_search_providers",
+    "wiki_folders",
+    "wiki_page_issues",
+    "wiki_pages"
+  ],
+  "sequenceColumns": [
+    {
+      "table": "chunks",
+      "column": "seq_id",
+      "reason": "知识库内展示序列，保留 bigint sequence；不是代理主键。"
+    },
+    {
+      "table": "knowledge_tags",
+      "column": "seq_id",
+      "reason": "知识库内标签展示序列，保留 bigint sequence；不是代理主键。"
+    }
+  ],
+  "publicReferenceColumns": [
+    {
+      "table": "audit_logs",
+      "column": "target_id",
+      "reason": "多态审计目标：target_type 决定指向对象，可能是内部对象、外部主体或平台级标识。"
+    },
+    {
+      "table": "audit_logs",
+      "column": "scope_id",
+      "reason": "多态审计范围：平台/租户/外部 scope，不是单一表主键。"
+    },
+    {
+      "table": "sessions",
+      "column": "user_id",
+      "reason": "公共主体键：web_user:/im_user:/embed_visitor: 等前缀键，不一定是 users.id。"
+    },
+    {
+      "table": "sessions",
+      "column": "embed_visitor_id",
+      "reason": "嵌入访客键由外部前端生成，不属于 users.id。"
+    },
+    {
+      "table": "sessions",
+      "column": "agent_id",
+      "reason": "可以是 builtin-quick-answer 等内建 Agent 键，或自定义 Agent 的数字字符串。"
+    },
+    {
+      "table": "messages",
+      "column": "agent_id",
+      "reason": "内建 Agent 键或自定义 Agent 数字字符串，与 sessions.agent_id 同语义。"
+    },
+    {
+      "table": "message_suggestion_sets",
+      "column": "agent_id",
+      "reason": "内建 Agent 键或自定义 Agent 数字字符串。"
+    },
+    {
+      "table": "embed_channels",
+      "column": "agent_id",
+      "reason": "内建 Agent 键或自定义 Agent 数字字符串。"
+    },
+    {
+      "table": "im_channels",
+      "column": "agent_id",
+      "reason": "内建 Agent 键或自定义 Agent 数字字符串。"
+    },
+    {
+      "table": "im_channel_sessions",
+      "column": "agent_id",
+      "reason": "内建 Agent 键或自定义 Agent 数字字符串。"
+    },
+    {
+      "table": "im_channel_sessions",
+      "column": "user_id",
+      "reason": "IM 平台用户键（如 im_user:{openid}），不是 users.id。"
+    },
+    {
+      "table": "im_channel_sessions",
+      "column": "chat_id",
+      "reason": "IM 平台会话键，由渠道协议定义。"
+    },
+    {
+      "table": "im_channel_sessions",
+      "column": "thread_id",
+      "reason": "IM 平台线程键，由渠道协议定义。"
+    },
+    {
+      "table": "user_kb_pins",
+      "column": "user_id",
+      "reason": "公共主体键，可能是 web_user:/im_user:/embed_visitor:，不一定是 users.id。"
+    },
+    {
+      "table": "user_resource_favorites",
+      "column": "user_id",
+      "reason": "公共主体键，可能是 web_user:/im_user:/embed_visitor:，不一定是 users.id。"
+    },
+    {
+      "table": "resource_bindings",
+      "column": "owner_id",
+      "reason": "多态归属：owner 可能是 user/customer/agent 等不同类型主体。"
+    },
+    {
+      "table": "mcp_oauth_clients",
+      "column": "client_id",
+      "reason": "外部 OAuth client_id，由授权服务器定义。"
+    },
+    {
+      "table": "mcp_oauth_tokens",
+      "column": "user_id",
+      "reason": "外部 OAuth 用户标识，由授权服务器定义。"
+    },
+    {
+      "table": "mcp_oauth_tokens",
+      "column": "principal_id",
+      "reason": "多态 OAuth 主体标识（用户/服务/客户端），不是单一表主键。"
+    },
+    {
+      "table": "mcp_oauth_tokens",
+      "column": "refresh_lease_id",
+      "reason": "刷新租约令牌，不是对象主键；用于抢占刷新权。"
+    },
+    {
+      "table": "memory_subjects",
+      "column": "subject_id",
+      "reason": "记忆主体键（外部主体命名空间），不是 users.id。"
+    },
+    {
+      "table": "memory_items",
+      "column": "subject_id",
+      "reason": "记忆主体键（外部主体命名空间），不是 users.id。"
+    },
+    {
+      "table": "memory_item_embeddings",
+      "column": "subject_id",
+      "reason": "记忆主体键（外部主体命名空间），不是 users.id。"
+    },
+    {
+      "table": "memory_doc_affinity",
+      "column": "subject_id",
+      "reason": "记忆主体键（外部主体命名空间），不是 users.id。"
+    },
+    {
+      "table": "memory_tombstones",
+      "column": "subject_id",
+      "reason": "记忆主体键（外部主体命名空间），不是 users.id。"
+    },
+    {
+      "table": "memory_topic_stats",
+      "column": "subject_id",
+      "reason": "记忆主体键（外部主体命名空间），不是 users.id。"
+    },
+    {
+      "table": "memory_extraction_sessions",
+      "column": "subject_id",
+      "reason": "记忆主体键（外部主体命名空间），不是 users.id。"
+    },
+    {
+      "table": "embeddings",
+      "column": "source_id",
+      "reason": "外部向量源标识（引擎写入的 source key），不是内部对象主键。"
+    },
+    {
+      "table": "knowledge_processing_spans",
+      "column": "span_id",
+      "reason": "处理链路 span 的外部标识，由追踪协议定义。"
+    },
+    {
+      "table": "knowledge_processing_spans",
+      "column": "parent_span_id",
+      "reason": "父 span 的外部标识，由追踪协议定义。"
+    },
+    {
+      "table": "message_suggestion_events",
+      "column": "question_id",
+      "reason": "建议集内的问题标识（由生成器产生），不是数据库对象主键。"
+    },
+    {
+      "table": "message_suggestion_events",
+      "column": "actor_id",
+      "reason": "点击/忽略建议的公共主体键，不是 users.id。"
+    },
+    {
+      "table": "task_pending_ops",
+      "column": "scope_id",
+      "reason": "任务范围多态键（文档/会话/知识库等），由任务类型决定。"
+    },
+    {
+      "table": "task_dead_letters",
+      "column": "scope_id",
+      "reason": "任务范围多态键（文档/会话/知识库等），由任务类型决定。"
+    },
+    {
+      "table": "task_dead_letters",
+      "column": "related_id",
+      "reason": "多态关联对象（失败记录/批次/外部 ID），不是单一表主键。"
+    },
+    {
+      "table": "messages",
+      "column": "request_id",
+      "reason": "请求关联 ID（外部生成的 UUID），用于链路追踪，不是任何表主键。"
+    },
+    {
+      "table": "wiki_page_issues",
+      "column": "reported_by",
+      "reason": "报告者自由标识（如 wiki-researcher-agent），不是 users.id。"
+    }
+  ]
+}
