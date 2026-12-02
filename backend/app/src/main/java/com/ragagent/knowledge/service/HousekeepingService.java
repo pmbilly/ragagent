@@ -4,7 +4,7 @@ package com.ragagent.knowledge.service;
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.knowledge.config.HousekeepingProperties;
 import com.ragagent.knowledge.domain.Knowledge;
-import com.ragagent.knowledge.support.KnowledgeTaskRunner;
+import com.ragagent.knowledge.service.dispatch.KnowledgeTaskRunner;
 import jakarta.annotation.PreDestroy;
 import java.time.Duration;
 import java.time.OffsetDateTime;

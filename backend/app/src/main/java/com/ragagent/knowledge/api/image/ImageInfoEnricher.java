@@ -1,0 +1,579 @@
+package com.ragagent.knowledge.api.image;
+
+
+import com.ragagent.retrieval.api.ChunkFacts;
+import com.ragagent.retrieval.api.ChunkSearchUtil;
+import com.ragagent.retrieval.api.ImageInfo;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
+
+/**
+ * 图片信息与正文的互相富化：解析 chunk 的 {@code image_info} JSON，合并为数组，
+ * 并把 caption / OCR 文本注入正文或聊天段落。
+ *
+ * <p>按 chunk 聚合的入口（{@link #collectImageInfoByChunkIds}）由调用方提供
+ * "parent_chunk_id 列表 → 子块列表"的查询回调，本类不依赖任何仓储。</p>
+ */
+public final class ImageInfoEnricher {
+
+    private ImageInfoEnricher() {
+    }
+
+    /**
+     * 把多 chunk 的 image_info JSON 合并成一个数组，
+     * 按 URL（空则 OriginalURL）去重；无有效内容返回 ""。
+     */
+    public static String mergeImageInfoJson(Map<String, String> perChunk) {
+        if (perChunk == null || perChunk.isEmpty()) {
+            return "";
+        }
+        // 用插入序保证确定性，
+        // 集合内容一致（顺序契约本就不存在）。
+        Set0 seen = new Set0();
+        List<ImageInfo> all = new ArrayList<>();
+        for (String raw : perChunk.values()) {
+            List<ImageInfo> infos = ImageInfoMatchUtil.parseInfos(raw);
+            if (infos == null) {
+                continue; // 解析失败 → 跳过该块
+            }
+            for (ImageInfo info : infos) {
+                String key = info.getUrl().isEmpty() ? info.getOriginalUrl() : info.getUrl();
+                if (!key.isEmpty() && !seen.contains(key)) {
+                    seen.add(key);
+                    all.add(info);
+                }
+            }
+        }
+        if (all.isEmpty()) {
+            return "";
+        }
+        return ImageInfoMatchUtil.marshalImageInfos(all);
+    }
+
+    /** 简单 set（避免与本类其它 Map 语义混淆的小别名）。 */
+    private static final class Set0 {
+        private final Map<String, Boolean> backing = new LinkedHashMap<>();
+
+        boolean contains(String k) {
+            return backing.containsKey(k);
+        }
+
+        void add(String k) {
+            backing.put(k, Boolean.TRUE);
+        }
+    }
+
+    /**
+     * 按 chunk 聚合子块 image_info（两级解析——文本块的直接子块是图片块；
+     * parent_text 块的孙辈图片折算到顶层文本 ID），禁用子块跳过；
+     * 返回 chunkId → 合并后数组 JSON。
+     *
+     * <p>仓储以 {@code lister} 回调注入（tenantId + parentIds → 子块列表），
+     * 聊天管线端口与知识库的具体仓储都走这里，避免两份实现漂移。</p>
+     *
+     * <p>{@code lister} 的元素类型由实体 {@code Chunk} 改为 L1 的
+     * {@link ChunkFacts}——本方法是 {@code chatpipeline} 唯一还需要 chunk 实体的入口
+     * （插件侧的 {@code ChunkRepository} 端口现在返回 facts），实体不再越层。
+     * 知识域内部调用方用 {@code ChunkProjectionAdapter.factsAll(...)} 投影后再传入。</p>
+     */
+    public static Map<String, String> collectImageInfoByChunkIds(
+            BiFunction<Long, List<String>, List<ChunkFacts>> lister,
+            long tenantId, List<String> chunkIds) {
+        if (chunkIds == null || chunkIds.isEmpty()) {
+            return null;
+        }
+        List<ChunkFacts> children;
+        try {
+            children = lister.apply(tenantId, chunkIds);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (children == null || children.isEmpty()) {
+            return null;
+        }
+
+        Map<String, Map<String, ImageInfo>> aggMap = new LinkedHashMap<>();
+        List<String> textChildIds = new ArrayList<>();
+        Map<String, String> textToParent = new LinkedHashMap<>();
+        for (ChunkFacts child : children) {
+            if (!child.enabled()) {
+                continue;
+            }
+            switch (child.chunkType()) {
+                case "image_ocr", "image_caption" -> addChildInfo(aggMap, child.parentChunkId(), child);
+                case "text" -> {
+                    textChildIds.add(child.id());
+                    textToParent.put(child.id(), child.parentChunkId());
+                }
+                default -> {
+                }
+            }
+        }
+        if (!textChildIds.isEmpty()) {
+            List<ChunkFacts> grandChildren;
+            try {
+                grandChildren = lister.apply(tenantId, textChildIds);
+            } catch (RuntimeException e) {
+                grandChildren = null;
+            }
+            if (grandChildren != null) {
+                for (ChunkFacts gc : grandChildren) {
+                    if (!gc.enabled()) {
+                        continue;
+                    }
+                    if (!"image_ocr".equals(gc.chunkType()) && !"image_caption".equals(gc.chunkType())) {
+                        continue;
+                    }
+                    String parentTextId = textToParent.get(gc.parentChunkId());
+                    if (parentTextId != null) {
+                        addChildInfo(aggMap, parentTextId, gc);
+                    }
+                }
+            }
+        }
+
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Map<String, ImageInfo>> e : aggMap.entrySet()) {
+            if (e.getValue().isEmpty()) {
+                continue;
+            }
+            out.put(e.getKey(), ImageInfoMatchUtil.marshalImageInfos(new ArrayList<>(e.getValue().values())));
+        }
+        return out;
+    }
+
+    /** URL（空则 OriginalURL）去重 + 非空 OCR/Caption 字段覆盖。 */
+    private static void addChildInfo(Map<String, Map<String, ImageInfo>> aggMap,
+                                     String targetId,
+                                     ChunkFacts child) {
+        if (child.imageInfo() == null || child.imageInfo().isEmpty()) {
+            return;
+        }
+        List<ImageInfo> infos = ImageInfoMatchUtil.parseInfos(child.imageInfo());
+        if (infos == null || infos.isEmpty()) {
+            return;
+        }
+        Map<String, ImageInfo> agg = aggMap.computeIfAbsent(targetId, k -> new LinkedHashMap<>());
+        for (ImageInfo info : infos) {
+            String key = info.getUrl().isEmpty() ? info.getOriginalUrl() : info.getUrl();
+            if (key.isEmpty()) {
+                continue;
+            }
+            ImageInfo existing = agg.get(key);
+            if (existing == null) {
+                agg.put(key, info);
+            } else {
+                if (!info.getOcrText().isEmpty()) {
+                    existing.setOcrText(info.getOcrText());
+                }
+                if (!info.getCaption().isEmpty()) {
+                    existing.setCaption(info.getCaption());
+                }
+            }
+        }
+    }
+
+    /**
+     * 从 image_info 中移除与 recognized 完全
+     * 相等的 OCR/caption 字段（merge 把该正文挂回 Content，富化不再重复注入）。
+     */
+    public static String clearImageInfoTextMatchingBody(String imageInfoJson,
+                                                        String recognized, String chunkType) {
+        if (imageInfoJson == null || imageInfoJson.isEmpty()
+                || recognized == null || recognized.isEmpty()) {
+            return imageInfoJson == null ? "" : imageInfoJson;
+        }
+        List<ImageInfo> infos = ImageInfoMatchUtil.parseInfos(imageInfoJson);
+        if (infos == null || infos.isEmpty()) {
+            return imageInfoJson;
+        }
+        boolean changed = false;
+        for (ImageInfo info : infos) {
+            switch (chunkType == null ? "" : chunkType) {
+                case "image_ocr" -> {
+                    if (info.getOcrText().equals(recognized)) {
+                        info.setOcrText("");
+                        changed = true;
+                    }
+                }
+                case "image_caption" -> {
+                    if (info.getCaption().equals(recognized)) {
+                        info.setCaption("");
+                        changed = true;
+                    }
+                }
+                default -> {
+                    // 其它 chunk 类型不动
+                }
+            }
+        }
+        if (!changed) {
+            return imageInfoJson;
+        }
+        return ImageInfoMatchUtil.marshalImageInfos(infos);
+    }
+
+    /**
+     * 内联 Markdown 图片包成 &lt;image&gt; XML
+     * （含 &lt;image_original&gt; 原文与 caption/ocr），content 里找不到的图片以
+     * &lt;image&gt; 块追加。
+     */
+    public static String enrichContentWithImageInfo(String content, String imageInfoJson) {
+        List<ImageInfo> infos = ImageInfoMatchUtil.parseInfos(imageInfoJson);
+        if (infos == null || infos.isEmpty()) {
+            return content;
+        }
+        Map<String, ImageInfo> infoMap = buildInfoMap(infos);
+
+        record Match(String whole, String url) {
+        }
+        List<Match> matches = new ArrayList<>();
+        var md = ChunkSearchUtil.MARKDOWN_IMAGE_REGEX.matcher(content);
+        while (md.find()) {
+            matches.add(new Match(md.group(), md.group(2)));
+        }
+
+        Map<String, Boolean> processedUrls = new LinkedHashMap<>();
+        for (Match match : matches) {
+            processedUrls.put(match.url(), Boolean.TRUE);
+            ImageInfo imgInfo = infoMap.get(match.url());
+            StringBuilder b = new StringBuilder();
+            b.append("<image url=\"").append(match.url()).append("\">\n");
+            b.append("<imageOriginal>").append(match.whole()).append("</imageOriginal>\n");
+            if (imgInfo != null) {
+                b.append(buildImageInfoXml(imgInfo));
+            }
+            b.append("</image>");
+            content = replaceFirst(content, match.whole(), b.toString());
+        }
+
+        List<String> extras = new ArrayList<>();
+        for (ImageInfo imgInfo : infos) {
+            if (processedUrls.containsKey(imgInfo.getUrl())
+                    || processedUrls.containsKey(imgInfo.getOriginalUrl())) {
+                continue;
+            }
+            String url = imgInfo.getUrl().isEmpty() ? imgInfo.getOriginalUrl() : imgInfo.getUrl();
+            String block = buildImageInfoXmlWithUrl(url, imgInfo);
+            if (!block.isEmpty()) {
+                extras.add(block);
+            }
+        }
+        if (!extras.isEmpty()) {
+            if (!content.isEmpty()) {
+                content += "\n";
+            }
+            content += String.join("\n", extras);
+        }
+        return content;
+    }
+
+    /** 只替换第一次出现。 */
+    private static String replaceFirst(String s, String oldStr, String newStr) {
+        int idx = s.indexOf(oldStr);
+        if (idx < 0) {
+            return s;
+        }
+        return s.substring(0, idx) + newStr + s.substring(idx + oldStr.length());
+    }
+
+    /**
+     * 保持图片本身是 Markdown，把
+     * caption/OCR 以引用块形式注入其后（答案可复制渲染）。只富化有 image_info
+     * 匹配的图片；HTML img 的 src 值先 trim（Markdown 目标按原文精确匹配）。
+     * 两种语法都对着<b>原始</b> content 定位，按位置倒序一次性拼接。
+     */
+    public static String enrichContentWithImageInfoForChat(String content, String imageInfoJson) {
+        List<ImageInfo> infos = ImageInfoMatchUtil.parseInfos(imageInfoJson);
+        if (infos == null || infos.isEmpty()) {
+            return content;
+        }
+        Map<String, ImageInfo> infoMap = buildInfoMap(infos);
+
+        List<Injection> injections = new ArrayList<>();
+
+        // Markdown：分组 2 是 URL；HTML：src 分组且 trim。注入点都在整个匹配的末尾。
+        var md = ChunkSearchUtil.MARKDOWN_IMAGE_REGEX.matcher(content);
+        while (md.find()) {
+            appendInjection(injections, infoMap, content, md.end(), md.start(2), md.end(2), false);
+        }
+        var html = ChunkSearchUtil.HTML_IMAGE_SRC_REGEX.matcher(content);
+        while (html.find()) {
+            appendInjection(injections, infoMap, content, html.end(),
+                    html.start(HTML_IMAGE_SRC_URL_GROUP), html.end(HTML_IMAGE_SRC_URL_GROUP), true);
+        }
+        injections.sort(Comparator.comparingInt(Injection::at).reversed());
+        for (Injection inj : injections) {
+            content = content.substring(0, inj.at()) + inj.text() + content.substring(inj.at());
+        }
+        return content;
+    }
+
+    /** HTML 图片 src 的捕获组下标（{@code <img src="…">} 的 URL 在第 2 组）。 */
+    static final int HTML_IMAGE_SRC_URL_GROUP = 2;
+
+    private static void appendInjection(List<Injection> injections,
+                                        Map<String, ImageInfo> infoMap, String content,
+                                        int matchEnd, int keyStart, int keyEnd, boolean trim) {
+        if (keyStart < 0) {
+            return;
+        }
+        String key = content.substring(keyStart, keyEnd);
+        if (trim) {
+            key = trimUnicodeWhitespace(key);
+        }
+        ImageInfo imgInfo = infoMap.get(key);
+        if (imgInfo == null) {
+            return;
+        }
+        String metadata = buildImageInfoMarkdownMetadata(imgInfo);
+        if (metadata.isEmpty()) {
+            return;
+        }
+        // 注入点 = 整个匹配的末尾
+        injections.add(new Injection(matchEnd, "\n\n" + metadata));
+    }
+
+    /** 一个注入点：在正文第 {@code at} 个字符前插入 {@code text}。 */
+    private record Injection(int at, String text) {
+    }
+
+    /** 引用块承载 caption/OCR（保多行缩进）。 */
+    static String buildImageInfoMarkdownMetadata(ImageInfo img) {
+        if (img == null) {
+            return "";
+        }
+        List<String> lines = new ArrayList<>();
+        String caption = trimUnicodeWhitespace(img.getCaption());
+        if (!caption.isEmpty()) {
+            lines.add("**Image caption:** " + caption);
+        }
+        String ocr = trimUnicodeWhitespace(img.getOcrText());
+        if (!ocr.isEmpty()) {
+            lines.add("**Image text (OCR):** " + ocr);
+        }
+        if (lines.isEmpty()) {
+            return "";
+        }
+        String joined = String.join("\n\n", lines);
+        return "> " + joined.replace("\n", "\n> ");
+    }
+
+    /**
+     * answer-ready Markdown（URL 原样保留）。
+     * alt 取 caption 的空白折叠并转义 {@code \ [ ]}；空 alt 回落 "image"。
+     */
+    public static String buildImageInfoMarkdownWithUrl(String url, ImageInfo img) {
+        if (img == null) {
+            return "";
+        }
+        url = trimUnicodeWhitespace(url == null ? "" : url);
+        String metadata = buildImageInfoMarkdownMetadata(img);
+        if (url.isEmpty()) {
+            return metadata;
+        }
+        String alt = String.join(" ", foldFields(img.getCaption()));
+        if (alt.isEmpty()) {
+            alt = "image";
+        }
+        alt = alt.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]");
+        String image = "![" + alt + "](" + url + ")";
+        if (metadata.isEmpty()) {
+            return image;
+        }
+        return image + "\n\n" + metadata;
+    }
+
+    /** caption / ocr 两行（无行省略）。 */
+    public static String buildImageInfoXml(ImageInfo img) {
+        StringBuilder b = new StringBuilder();
+        if (img != null && !img.getCaption().isEmpty()) {
+            b.append("<imageCaption>").append(img.getCaption()).append("</imageCaption>\n");
+        }
+        if (img != null && !img.getOcrText().isEmpty()) {
+            b.append("<imageOcr>").append(img.getOcrText()).append("</imageOcr>\n");
+        }
+        return b.toString();
+    }
+
+    /** 包一层 &lt;image url&gt;；内层空 → ""。 */
+    public static String buildImageInfoXmlWithUrl(String url, ImageInfo img) {
+        String inner = buildImageInfoXml(img);
+        if (inner.isEmpty()) {
+            return "";
+        }
+        return "<image url=\"" + url + "\">\n" + inner + "</image>";
+    }
+
+    /**
+     * 只注入 caption（摘要用，OCR 噪声大）。
+     * 内联图片在原文后接一行 caption；找不到的图片追加 caption 块。
+     */
+    public static String enrichContentCaptionOnly(String content, String imageInfoJson) {
+        List<ImageInfo> infos = ImageInfoMatchUtil.parseInfos(imageInfoJson);
+        if (infos == null || infos.isEmpty()) {
+            return content;
+        }
+        Map<String, ImageInfo> infoMap = buildInfoMap(infos);
+
+        record Match(String whole, String url) {
+        }
+        List<Match> matches = new ArrayList<>();
+        var md = ChunkSearchUtil.MARKDOWN_IMAGE_REGEX.matcher(content);
+        while (md.find()) {
+            matches.add(new Match(md.group(), md.group(2)));
+        }
+
+        Map<String, Boolean> processedUrls = new LinkedHashMap<>();
+        for (Match match : matches) {
+            processedUrls.put(match.url(), Boolean.TRUE);
+            ImageInfo imgInfo = infoMap.get(match.url());
+            if (imgInfo != null && !imgInfo.getCaption().isEmpty()) {
+                String replacement = match.whole() + "\n"
+                        + "<imageCaption>" + imgInfo.getCaption() + "</imageCaption>";
+                content = replaceFirst(content, match.whole(), replacement);
+            }
+        }
+        List<String> extras = new ArrayList<>();
+        for (ImageInfo imgInfo : infos) {
+            if (processedUrls.containsKey(imgInfo.getUrl())
+                    || processedUrls.containsKey(imgInfo.getOriginalUrl())) {
+                continue;
+            }
+            if (!imgInfo.getCaption().isEmpty()) {
+                extras.add("<imageCaption>" + imgInfo.getCaption() + "</imageCaption>");
+            }
+        }
+        if (!extras.isEmpty()) {
+            if (!content.isEmpty()) {
+                content += "\n";
+            }
+            content += String.join("\n", extras);
+        }
+        return content;
+    }
+
+    /**
+     * caption 之外也注入 OCR；刻意不带 URL 与
+     * &lt;image_original&gt; 包装（摘要 LLM 只要可读文本）。
+     */
+    public static String enrichContentCaptionAndOcr(String content, String imageInfoJson) {
+        List<ImageInfo> infos = ImageInfoMatchUtil.parseInfos(imageInfoJson);
+        if (infos == null || infos.isEmpty()) {
+            return content;
+        }
+        Map<String, ImageInfo> infoMap = buildInfoMap(infos);
+
+        record Match(String whole, String url) {
+        }
+        List<Match> matches = new ArrayList<>();
+        var md = ChunkSearchUtil.MARKDOWN_IMAGE_REGEX.matcher(content);
+        while (md.find()) {
+            matches.add(new Match(md.group(), md.group(2)));
+        }
+
+        Map<String, Boolean> processedUrls = new LinkedHashMap<>();
+        for (Match match : matches) {
+            processedUrls.put(match.url(), Boolean.TRUE);
+            ImageInfo imgInfo = infoMap.get(match.url());
+            if (imgInfo == null) {
+                continue;
+            }
+            String appended = buildCaptionOcrBlock(imgInfo);
+            if (appended.isEmpty()) {
+                continue;
+            }
+            content = replaceFirst(content, match.whole(), match.whole() + "\n" + appended);
+        }
+        List<String> extras = new ArrayList<>();
+        for (ImageInfo imgInfo : infos) {
+            if (processedUrls.containsKey(imgInfo.getUrl())
+                    || processedUrls.containsKey(imgInfo.getOriginalUrl())) {
+                continue;
+            }
+            String block = buildCaptionOcrBlock(imgInfo);
+            if (!block.isEmpty()) {
+                extras.add(block);
+            }
+        }
+        if (!extras.isEmpty()) {
+            if (!content.isEmpty()) {
+                content += "\n";
+            }
+            content += String.join("\n", extras);
+        }
+        return content;
+    }
+
+    /** 无 URL 包装的 caption + OCR 行块。 */
+    static String buildCaptionOcrBlock(ImageInfo img) {
+        List<String> parts = new ArrayList<>();
+        if (!img.getCaption().isEmpty()) {
+            parts.add("<imageCaption>" + img.getCaption() + "</imageCaption>");
+        }
+        if (!img.getOcrText().isEmpty()) {
+            parts.add("<imageOcr>" + img.getOcrText() + "</imageOcr>");
+        }
+        return String.join("\n", parts);
+    }
+
+    /** url 与 original_url 都进 map（非空才放；同键后者覆盖前者）。 */
+    private static Map<String, ImageInfo> buildInfoMap(List<ImageInfo> infos) {
+        Map<String, ImageInfo> map = new LinkedHashMap<>();
+        for (ImageInfo info : infos) {
+            if (!info.getUrl().isEmpty()) {
+                map.put(info.getUrl(), info);
+            }
+            if (!info.getOriginalUrl().isEmpty()) {
+                map.put(info.getOriginalUrl(), info);
+            }
+        }
+        return map;
+    }
+
+    /** 按空白切分（含 unicode 空白），空串输入返回空列表。 */
+    static List<String> foldFields(String s) {
+        List<String> out = new ArrayList<>();
+        if (s == null || s.isEmpty()) {
+            return out;
+        }
+        for (String f : s.split("\\p{IsWhite_Space}+")) {
+            if (!f.isEmpty()) {
+                out.add(f);
+            }
+        }
+        return out;
+    }
+
+    /** 去除首尾空白（Unicode 空白全集，与 ChunkSearchUtil.trimSpace 同表）。 */
+    static String trimUnicodeWhitespace(String s) {
+        if (s == null) {
+            return "";
+        }
+        int start = 0;
+        int end = s.length();
+        while (start < end && isUnicodeWhitespace(s.charAt(start))) {
+            start++;
+        }
+        while (end > start && isUnicodeWhitespace(s.charAt(end - 1))) {
+            end--;
+        }
+        return s.substring(start, end);
+    }
+
+    private static boolean isUnicodeWhitespace(char c) {
+        switch (c) {
+            case '\t': case '\n': case '\u000B': case '\f': case '\r':
+            case ' ': case '\u0085': case '\u00A0': case '\u1680':
+            case '\u2028': case '\u2029': case '\u202F': case '\u205F': case '\u3000':
+                return true;
+            default:
+                return c >= '\u2000' && c <= '\u200A';
+        }
+    }
+
+}

@@ -1,0 +1,241 @@
+package com.ragagent.auth.controller.tenant;
+
+import com.ragagent.auth.api.AuthCode;
+import com.ragagent.auth.assembler.AuthAssembler;
+import com.ragagent.auth.controller.vo.APIPrincipalConfigRespVo;
+import com.ragagent.auth.controller.vo.APIPrincipalTestTokenRespVo;
+import com.ragagent.auth.dto.tenant.APIPrincipalDtos.APIPrincipalConfigRequest;
+import com.ragagent.auth.dto.tenant.APIPrincipalDtos.APIPrincipalConfigResponse;
+import com.ragagent.auth.dto.tenant.APIPrincipalDtos.APIPrincipalTestTokenRequest;
+import com.ragagent.auth.dto.tenant.APIPrincipalDtos.APIPrincipalTestTokenResponse;
+import com.ragagent.auth.dto.tenant.TenantRowView;
+import com.ragagent.auth.service.tenant.TenantAPIPrincipalBinder;
+import com.ragagent.auth.service.tenant.TenantService;
+import com.ragagent.framework.error.AppError;
+import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.tenant.APIPrincipalConfig;
+import com.ragagent.framework.web.ApiResult;
+import io.jsonwebtoken.Jwts;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * api-principal 三条路由（Owner+）：
+ * GET/PUT /tenants/{id}/api-principal-config、POST /tenants/{id}/api-principal-test-token。
+ *
+ * <p><b>缺省归一</b>（apiPrincipalConfigForResponse）：cfg 为 null → mode=tenant +
+ * 两个默认头名；direct_header_name / signed_token_header_name **恒**输出
+ * 默认常量（不回显存储值）；hmac_secret 永不回显，只回 has_hmac_secret。</p>
+ *
+ * <p><b>*** 占位符</b>：GET 不再披露明文，客户端编辑配置时把打码值原样交回表示
+ * "保留存量密钥"——PUT 对 "***" 特判为 no-op（golden mb-apc-put-placeholder 钉住）。
+ * 显式 null / 缺省同义；显式空串 = 清空。</p>
+ *
+ * <p><b>实现边界</b>：test-token 的 HS256 签名走 jjwt——对 &lt;256bit 的 hmac_secret
+ * jjwt 抛 WeakKeyException → 500（契约原本接受任意长度密钥）。dev/生产
+ * 密钥均 ≥32 字节，golden 未触及该分叉。</p>
+ */
+@RestController
+@ApiResult
+@Tag(name = "Auth")
+public class TenantAPIPrincipalController {
+
+    static final String DEFAULT_DIRECT_HEADER = "X-External-User-ID";
+    static final String DEFAULT_TOKEN_HEADER = "X-External-User-Token";
+    static final Duration DEFAULT_TEST_TOKEN_TTL = Duration.ofMinutes(15);
+    static final Duration MAX_TEST_TOKEN_TTL = Duration.ofHours(1);
+    static final int MAX_EXTERNAL_USER_ID_LEN = 128;
+    /** 客户端回传的打码占位符——PUT 收到它表示"保留存量密钥" */
+    static final String SECRET_REDACTED = "***";
+
+    private final TenantService tenantService;
+
+    public TenantAPIPrincipalController(TenantService tenantService) {
+        this.tenantService = tenantService;
+    }
+
+    /** GET /tenants/{id}/api-principal-config（Owner+） */
+    @GetMapping({"/api/admin/v1/tenants/{id}/api-principal-config", "/api/open/v1/tenants/{id}/api-principal-config"})
+    public APIPrincipalConfigRespVo getAPIPrincipalConfig(@PathVariable String id) {
+        long tenantId = parseTenantId(id);
+        TenantRowView tenant = loadTenant(tenantId);
+        return AuthAssembler.toApiPrincipalConfigVo(configForResponse(tenant.apiPrincipalConfigValue()));
+    }
+
+    /** PUT /tenants/{id}/api-principal-config（Owner+；*** = 保留存量密钥） */
+    @PutMapping({"/api/admin/v1/tenants/{id}/api-principal-config", "/api/open/v1/tenants/{id}/api-principal-config"})
+    public APIPrincipalConfigRespVo updateAPIPrincipalConfig(@PathVariable String id, HttpServletRequest request) {
+        long tenantId = parseTenantId(id);
+        String rawBody = TenantMemberController.rawBody(request);
+        APIPrincipalConfigRequest req = TenantAPIPrincipalBinder.bindConfig(rawBody);
+
+        String mode = req.mode() == null || req.mode().isEmpty()
+                ? APIPrincipalConfig.MODE_TENANT
+                : req.mode();
+        switch (mode) {
+            case APIPrincipalConfig.MODE_TENANT:
+            case APIPrincipalConfig.MODE_DIRECT_HEADER:
+            case APIPrincipalConfig.MODE_SIGNED_TOKEN:
+                break;
+            default:
+                throw BizException.of(AuthCode.AUTH_PRINCIPAL_MODE_INVALID, 400);
+        }
+
+        TenantRowView tenant = loadTenant(tenantId);
+        APIPrincipalConfig existing = tenant.apiPrincipalConfigValue();
+        String existingSecret = existing == null ? "" : existing.hmacSecret;
+        String hmacSecret = existingSecret;
+        if (req.hasHmacSecret()) {
+            String provided = req.hmacSecretValue() == null ? "" : req.hmacSecretValue().trim();
+            // GET 不披露明文 → 客户端回传打码占位符 = "保留存量密钥"，视为 no-op
+            if (!SECRET_REDACTED.equals(provided)) {
+                hmacSecret = provided;
+            }
+        }
+        APIPrincipalConfig cfg = new APIPrincipalConfig();
+        cfg.mode = mode;
+        cfg.directHeaderName = DEFAULT_DIRECT_HEADER;
+        cfg.signedTokenHeaderName = DEFAULT_TOKEN_HEADER;
+        cfg.requireDirectHeader = req.requireDirectHeader();
+        cfg.hmacSecret = hmacSecret;
+        if (APIPrincipalConfig.MODE_SIGNED_TOKEN.equals(cfg.mode)
+                && (cfg.hmacSecret == null || cfg.hmacSecret.trim().isEmpty())) {
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400);
+        }
+        tenant.setApiPrincipalConfigValue(cfg);
+
+        TenantRowView updated = tenantService.updateTenant(tenant);
+        return AuthAssembler.toApiPrincipalConfigVo(configForResponse(updated.apiPrincipalConfigValue()));
+    }
+
+    /** POST /tenants/{id}/api-principal-test-token（Owner+；HS256，TTL 15min 缺省 / 1h 上限） */
+    @PostMapping({"/api/admin/v1/tenants/{id}/api-principal-test-token", "/api/open/v1/tenants/{id}/api-principal-test-token"})
+    public APIPrincipalTestTokenRespVo createAPIPrincipalTestToken(
+            @PathVariable String id, HttpServletRequest request) {
+        long tenantId = parseTenantId(id);
+        APIPrincipalTestTokenRequest req = TenantAPIPrincipalBinder.bindTestToken(
+                TenantMemberController.rawBody(request));
+
+        String externalUserId = req.externalUserId() == null ? "" : req.externalUserId().trim();
+        validateExternalUserId(externalUserId);
+
+        TenantRowView tenant = loadTenant(tenantId);
+        APIPrincipalConfig cfg = tenant.apiPrincipalConfigValue();
+        if (cfg == null || !APIPrincipalConfig.MODE_SIGNED_TOKEN.equals(cfg.mode)) {
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_MODE_REQUIRED, 400);
+        }
+        String secret = cfg.hmacSecret == null ? "" : cfg.hmacSecret.trim();
+        if (secret.isEmpty()) {
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_HMAC_REQUIRED, 400);
+        }
+
+        Duration ttl = DEFAULT_TEST_TOKEN_TTL;
+        if (req.expiresInSeconds() > 0) {
+            ttl = Duration.ofSeconds(req.expiresInSeconds());
+        }
+        if (ttl.isZero() || ttl.isNegative() || ttl.compareTo(MAX_TEST_TOKEN_TTL) > 0) {
+            throw BizException.of(AuthCode.AUTH_PRINCIPAL_EXPIRY_RANGE, 400);
+        }
+
+        Instant now = Instant.now();
+        Instant expiresAt = now.plus(ttl);
+        String token;
+        try {
+            // 令牌 claims 的输出按字母序：
+            // aud < exp < iat < sub < tenant_id（jjwt 按插入序，故按字母序插入）
+            token = Jwts.builder()
+                    .claim("aud", "ragagent")
+                    .expiration(Date.from(expiresAt))
+                    .issuedAt(Date.from(now))
+                    .claim("sub", externalUserId)
+                    .claim("tenant_id", String.valueOf(tenantId))
+                    .signWith(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),
+                            "HmacSHA256"))
+                    .compact();
+        } catch (RuntimeException e) {
+            // jjwt 对 <256bit 密钥抛 WeakKeyException——实现边界，见类注释
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_TEST_FAILED, 500)
+                    .withDetails(e.getMessage()));
+        }
+
+        return AuthAssembler.toApiPrincipalTestTokenVo(new APIPrincipalTestTokenResponse(
+                token,
+                DEFAULT_TOKEN_HEADER,
+                (int) ttl.getSeconds(),
+                expiresAt.getEpochSecond(),
+                externalUserId));
+    }
+
+    // ── 辅助 ───────────────────────────────────────────────────────────────
+
+    /** 缺省归一 + 密钥打码（只回 has_hmac_secret）。 */
+    static APIPrincipalConfigResponse configForResponse(APIPrincipalConfig cfg) {
+        if (cfg == null) {
+            cfg = new APIPrincipalConfig();
+        }
+        String mode = cfg.mode == null || cfg.mode.isEmpty() ? APIPrincipalConfig.MODE_TENANT : cfg.mode;
+        return new APIPrincipalConfigResponse(
+                mode,
+                DEFAULT_DIRECT_HEADER,
+                DEFAULT_TOKEN_HEADER,
+                cfg.requireDirectHeader,
+                cfg.hmacSecret != null && !cfg.hmacSecret.trim().isEmpty());
+    }
+
+    /** 校验 external_user_id：必填 / ≤128 / 无控制字符 */
+    private static void validateExternalUserId(String id) {
+        String problem = null;
+        if (id.isEmpty()) {
+            problem = "external_user_id is required";
+        } else if (id.length() > MAX_EXTERNAL_USER_ID_LEN) {
+            problem = "external_user_id is too long";
+        } else {
+            for (int i = 0; i < id.length(); i++) {
+                char c = id.charAt(i);
+                if (c < 0x20 || c == 0x7f) {
+                    problem = "external_user_id contains invalid characters";
+                    break;
+                }
+            }
+        }
+        if (problem != null) {
+            // details 塞完整异常消息，保留 "error code: 1010,
+            // error message: …" 双前缀原文（wire 契约形态）
+            String doublePrefixed = "error code: 1010, error message: " + problem;
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_EXT_USER_INVALID, 400).withDetails(doublePrefixed));
+        }
+    }
+
+    private TenantRowView loadTenant(long tenantId) {
+        TenantRowView tenant = tenantService.getTenantById(tenantId);
+        if (tenant == null) {
+            // 租户不存在（底层 record not found）非业务错误 → 500 + 原文 details
+            throw new BizException(AppError.of(AuthCode.AUTH_PRINCIPAL_WS_LOAD_FAILED, 500).withDetails("record not found"));
+        }
+        return tenant;
+    }
+
+    private static long parseTenantId(String raw) {
+        try {
+            long v = Long.parseLong(raw == null ? "" : raw.trim());
+            if (v > 0) {
+                return v;
+            }
+        } catch (NumberFormatException ignored) {
+            // fall through
+        }
+        // 不可达兜底：PathTenantMatch 在 handler 之前以同码 1010 拒绝
+        throw BizException.of(AuthCode.AUTH_KEY_INVALID_WORKSPACE, 400);
+    }
+
+}

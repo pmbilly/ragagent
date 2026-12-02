@@ -95,6 +95,7 @@ public class DefaultWikiPageService implements WikiPageService {
     final WikiFolderService folderSupport;
     final WikiPageLinkRepair linkRepair;
     final WikiPageViewService views;
+    final WikiPageStatsReader statsReader;
 
     public DefaultWikiPageService(WikiPageRepository repo,
                                WikiFolderRepository folderRepo,
@@ -109,11 +110,13 @@ public class DefaultWikiPageService implements WikiPageService {
         this.chunkCleaner = chunkCleaner;
         this.pendingOps = pendingOps;
         this.activeFlag = activeFlag;
-        this.revisionService = new WikiPageRevisionService(this);
+        this.revisionService = new WikiPageRevisionService(repo, this::updatePage);
         this.linkService = linkService;
         this.folderSupport = new WikiFolderService(folderRepo, repo);
         this.linkRepair = new WikiPageLinkRepair(repo);
-        this.views = new WikiPageViewService(this);
+        this.views = new WikiPageViewService(repo, this::getIndex);
+        this.statsReader = new WikiPageStatsReader(repo,
+                kbId -> revisionService.listIssues(kbId, "", "pending"), pendingOps, activeFlag);
     }
 
     @Override
@@ -654,7 +657,7 @@ public class DefaultWikiPageService implements WikiPageService {
 
     @Override
     public WikiStats getStats(String kbId) {
-        return views.getStats(kbId);
+        return statsReader.getStats(kbId);
     }
 
     // ── 修订历史 / 页面问题:实现随协作者(WikiPageRevisionService) ──

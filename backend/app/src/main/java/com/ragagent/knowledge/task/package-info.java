@@ -1,14 +1,12 @@
 /**
- * 知识库异步任务：队列、进度与执行。
+ * 知识库异步任务：队列与执行两个子包。
+ *
  * <ul>
- *   <li><b>队列</b>：ChunkExtractTaskQueue / QuestionGenerationTaskQueue（接口）+
- *       Redis 与 InProcess 两套实现；开启 Redis 队列时由 {@code KnowledgeRedisWiring}
- *       以 {@code @Primary} 选出 Redis 版，InProcess 版是单实例回退；</li>
- *   <li><b>进度</b>：KnowledgeTaskProgressStore / FaqImportTaskStore 同样是 Redis 与
- *       InProcess 两套实现，选用规则与队列一致；</li>
- *   <li><b>执行</b>：KnowledgeProcessWorker（解析主链路 worker，阶段集合由
- *       KnowledgeProcessWiring 装配）+ KnowledgeTaskExecutor（子任务调度）；任务 id 规则在
- *       {@code knowledge.support.KnowledgeTaskIdCodec}。</li>
+ *   <li>{@code queue/}：解析/问题生成队列、进度与导入任务存储（Redis 与 InProcess 双实现）；</li>
+ *   <li>{@code ingest/}：解析主链路（Pipeline/Worker/Stage/Writer/文本与媒体处理）；</li>
+ *   <li>{@code span/}：入库链路观测（保持不动）。</li>
  * </ul>
+ *
+ * <p>装配在 {@code knowledge.config}。</p>
  */
 package com.ragagent.knowledge.task;

@@ -14,7 +14,7 @@ import com.ragagent.initialization.dto.ModelAvailabilityResponse;
 import com.ragagent.initialization.dto.ModelTestRequest;
 import com.ragagent.initialization.dto.ModelViews;
 import com.ragagent.initialization.dto.MultimodalTestResponse;
-import com.ragagent.knowledge.api.DocReaderParsePort;
+import com.ragagent.knowledge.api.parser.DocReaderParsePort;
 import com.ragagent.modelruntime.api.AsrTranscriber;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;

@@ -1,7 +1,7 @@
 package com.ragagent.session.rag.support;
 
 import com.ragagent.agentengine.api.PromptComposer;
-import com.ragagent.knowledge.api.ImageInfoEnricher;
+import com.ragagent.knowledge.api.image.ImageInfoEnricher;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ModelContext;
 import com.ragagent.modelruntime.api.ModelContextFactory;

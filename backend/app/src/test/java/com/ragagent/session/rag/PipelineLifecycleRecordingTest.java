@@ -16,7 +16,7 @@ import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.modelruntime.api.StreamResponse;
 import com.ragagent.modelruntime.extract.EntityExtraction;
 import com.ragagent.retrieval.api.GraphData;
-import com.ragagent.session.PipelineMessageAttachmentView;
+import com.ragagent.session.attachment.PipelineMessageAttachmentView;
 import com.ragagent.session.rag.plugin.PluginChatCompletion;
 import com.ragagent.session.rag.plugin.PluginChatCompletionStream;
 import com.ragagent.session.rag.plugin.PluginError;

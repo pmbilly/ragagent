@@ -94,6 +94,7 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
     /** 摄取阶段协作者(构造期装配;只存 handler 引用,调用期才解引)。 */
     /** 阶段共享依赖上下文（map/reduce/finalize/run 读它，不再读 handler 自身）。 */
     final WikiIngestStageContext stageCtx;
+    final WikiIngestRunContext runCtx;
 
     final WikiIngestRunner run;
     final WikiIngestMapPhase map;
@@ -128,9 +129,14 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
         this.spans = spanTrackerPort;
         this.stageCtx = new WikiIngestStageContext(
                 ingestService, wikiService, citePipeline, dedupService, spans, chunkPort, kbLookup);
-        this.run = new WikiIngestRunner(this);
+        this.runCtx = new WikiIngestRunContext(stageCtx, taxonomy, modelResolver, pendingRepo,
+                finalizeLock);
         this.map = new WikiIngestMapPhase(stageCtx);
         this.reduce = new WikiIngestReducePhase(stageCtx);
+        WikiIngestFinalizePhase finalize = new WikiIngestFinalizePhase(runCtx);
+        WikiIngestFollowUpScheduler followUp =
+                new WikiIngestFollowUpScheduler(pendingRepo, taskQueueProvider);
+        this.run = new WikiIngestRunner(runCtx, map, reduce, finalize, auditProvider, followUp);
     }
 
     // 统计载体
@@ -447,7 +453,7 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
 
     @Override
     public void processWikiFinalize(WikiIngestPayload payload) {
-        run.finalize.processWikiFinalize(payload);
+        run.processWikiFinalize(payload);
     }
 
     // 小工具

@@ -1,8 +1,8 @@
 package com.ragagent.knowledge.wiki.service;
 
-import com.ragagent.knowledge.api.FinalizeResult;
 import com.ragagent.knowledge.api.KnowledgeFinalizePort;
 import com.ragagent.knowledge.api.WikiKnowledgeFinalizer;
+import com.ragagent.knowledge.domain.ingest.FinalizeResult;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.slf4j.Logger;

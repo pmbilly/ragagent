@@ -3,7 +3,7 @@ package com.ragagent.datasource.dto;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConfig;
-import com.ragagent.datasource.domain.SyncLog;
+import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.framework.json.ZeroTimes;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import java.time.OffsetDateTime;

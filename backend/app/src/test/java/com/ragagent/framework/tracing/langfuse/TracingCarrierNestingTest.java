@@ -4,13 +4,13 @@ package com.ragagent.framework.tracing.langfuse;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
-import com.ragagent.datasource.domain.TaskInitiator;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.TaskInitiator;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.knowledge.domain.ExtractChunkPayload;
 import com.ragagent.knowledge.domain.QuestionBatchPayload;
 import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestPayload;
-import com.ragagent.memory.domain.MemoryExtractPayload;
+import com.ragagent.memory.domain.extraction.MemoryExtractPayload;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;

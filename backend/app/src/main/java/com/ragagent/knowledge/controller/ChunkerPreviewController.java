@@ -5,7 +5,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.NonNullBody;
 import com.ragagent.knowledge.api.KnowledgeCode;
-import com.ragagent.knowledge.api.Tokens;
+import com.ragagent.knowledge.api.text.Tokens;
 import com.ragagent.knowledge.chunker.Chunker;
 import com.ragagent.knowledge.chunker.DocumentProfiler;
 import com.ragagent.knowledge.chunker.ParsedChunk;

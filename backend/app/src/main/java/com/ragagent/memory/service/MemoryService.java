@@ -7,7 +7,7 @@ import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.memory.api.MemoryRecall;
 import com.ragagent.memory.api.MemoryRetrievalContext;
 import com.ragagent.memory.config.MemorySettings;
-import com.ragagent.memory.domain.MemoryExtractPayload;
+import com.ragagent.memory.domain.extraction.MemoryExtractPayload;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.scope.MemoryScope;
 import com.ragagent.memory.dto.MemoryDocAffinity;
@@ -15,6 +15,16 @@ import com.ragagent.memory.dto.MemoryDocView;
 import com.ragagent.memory.dto.MemoryItemResponse;
 import com.ragagent.memory.dto.MemoryTopicView;
 import com.ragagent.memory.repository.MemoryRepository;
+import com.ragagent.memory.service.extraction.MemoryExtractionModelResolver;
+import com.ragagent.memory.service.extraction.MemoryModelResolver;
+import com.ragagent.memory.service.recall.MemoryRecallSelector;
+import com.ragagent.memory.service.recall.MemoryRecallService;
+import com.ragagent.memory.service.recall.MemorySearchResult;
+import com.ragagent.memory.service.recall.MemoryTopicResolver;
+import com.ragagent.memory.service.write.MemoryScopeExceptions;
+import com.ragagent.memory.service.write.MemoryScopeGate;
+import com.ragagent.memory.service.write.MemoryUsageWriter;
+import com.ragagent.memory.service.write.MemoryWritePipeline;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -32,7 +42,7 @@ import org.springframework.stereotype.Service;
  *   <li>向量运算 → {@link MemoryVectorService}</li>
  *   <li>排序与选取 → {@link MemoryRecallSelector}</li>
  *   <li>话题解析 → {@link MemoryTopicResolver}</li>
- *   <li>后台蒸馏与整仓回顾 → {@link MemoryExtractionService} /
+ *   <li>后台蒸馏与整仓回顾 → {@code MemoryExtractionService} /
  *       {@link MemoryConsolidationService}</li>
  *   <li>用量回写 → {@link MemoryUsageWriter}</li>
  * </ul>
@@ -57,7 +67,7 @@ public class MemoryService {
      * <p>要挡住的情形是：用户删掉了某条消息产出记忆之后几分钟，
      * 一次 debounce 的运行又读到同一条消息。过了这个窗口，用户说过的话就重新算数。</p>
      */
-    static final Duration REJECTED_MESSAGE_WINDOW = Duration.ofHours(1);
+    public static final Duration REJECTED_MESSAGE_WINDOW = Duration.ofHours(1);
 
     /** 到达改写器的背景上限。 */
     static final int RETRIEVAL_BACKGROUND_RUNE_BUDGET = 240;
@@ -107,7 +117,7 @@ public class MemoryService {
     }
 
     /** 实现随协作者。 */
-    List<String> observeTopics(MemoryScope scope, MemoryConfig cfg, String modelId, List<String> topics, MemoryRunBudget budget) {
+    public List<String> observeTopics(MemoryScope scope, MemoryConfig cfg, String modelId, List<String> topics, MemoryRunBudget budget) {
         return insightService.observeTopics(scope, cfg, modelId, topics, budget);
     }
 
@@ -246,7 +256,7 @@ public class MemoryService {
      * 且**不做 normalize**）——也就是"关着"。这个细节有后果：{@code write_mode}
      * 会是空串而不是 {@code explicit_only}，只有 {@link #getSettings} 会去补它。</p>
      */
-    MemoryConfig workspaceConfig(long tenantId) {
+    public MemoryConfig workspaceConfig(long tenantId) {
         return scopeGate.workspaceConfig(tenantId);
     }
 
@@ -256,13 +266,13 @@ public class MemoryService {
      * <p>第三个分量在"不许用记忆"时恒为 false，读路径把它当"没有记忆"而不是失败；
      * 第四个分量是禁用原因，与判定来自同一次求值（见 {@link MemoryScopeGate}）。</p>
      */
-    record ScopeState(MemoryScope scope, MemoryConfig cfg, boolean ok, String reason) {
-        ScopeState(MemoryScope scope, MemoryConfig cfg, boolean ok) {
+    public record ScopeState(MemoryScope scope, MemoryConfig cfg, boolean ok, String reason) {
+        public ScopeState(MemoryScope scope, MemoryConfig cfg, boolean ok) {
             this(scope, cfg, ok, "");
         }
     }
 
-    ScopeState enabledScope() {
+    public ScopeState enabledScope() {
         return scopeGate.evaluate();
     }
 
@@ -314,22 +324,22 @@ public class MemoryService {
     }
 
     /** 写入并可选替换；顺序语义见 {@link MemoryWritePipeline#writeReplacing}。 */
-    MemoryItem writeReplacing(MemoryScope scope, MemoryConfig cfg, MemoryItem item, String targetId) {
+    public MemoryItem writeReplacing(MemoryScope scope, MemoryConfig cfg, MemoryItem item, String targetId) {
         return writePipeline.writeReplacing(scope, cfg, item, targetId);
     }
 
     /** 立刻生效还是等确认；规则见 {@link MemoryWritePipeline#statusForWrite}。 */
-    static String statusForWrite(MemoryItem item) {
+    public static String statusForWrite(MemoryItem item) {
         return MemoryWritePipeline.statusForWrite(item);
     }
 
     /** 重建常驻块；实现见 {@link MemoryWritePipeline#rebuildBlock}。 */
-    void rebuildBlock(MemoryScope scope) {
+    public void rebuildBlock(MemoryScope scope) {
         writePipeline.rebuildBlock(scope);
     }
 
     /** 抽取模型解析；回落规则见 {@link MemoryExtractionModelResolver}。 */
-    String extractionModelId(MemoryConfig cfg, MemoryExtractPayload payload) {
+    public String extractionModelId(MemoryConfig cfg, MemoryExtractPayload payload) {
         return extractionModelResolver.extractionModelId(cfg, payload);
     }
 
@@ -348,7 +358,7 @@ public class MemoryService {
         return vectorService;
     }
 
-    MemoryModelResolver modelResolver() {
+    public MemoryModelResolver modelResolver() {
         return modelResolver;
     }
 

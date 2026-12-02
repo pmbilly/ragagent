@@ -105,6 +105,7 @@ graph TD
 | `DataSourceWiring` | 数据源连接器注册（`ConnectorRegistry`），连接器实现全在本域 |
 | `DataSourceTaskQueueWiring` | 本域任务队列的 Memory/Redis 实现选择 |
 | `EmbedWiring` | 嵌入渠道运行时装配（消费会话域端口） |
+| `ImRuntimeWiring` | IM 渠道运行时叶节点装配（入站闸门/出站格式化器） |
 | `KnowledgeRedisWiring` | 知识域进度/索引队列与锁的 Redis 实现选择 |
 | `KnowledgeProcessWiring` | 入库主链路阶段装配（取文本/分块/索引/收口） |
 | `McpWiring` | MCP 服务与工具发现装配（客户端与协议实现在本域） |

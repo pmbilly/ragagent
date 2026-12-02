@@ -1,9 +1,6 @@
 /**
- * 同步任务面（方案 的 {@code task/}）：同步任务队列（{@code DataSourceSyncTaskQueue} +
- * InProcess/Redis 双实现）、任务处理器（{@code DataSourceSyncHandler}）、装配
- * （{@code DataSourceTaskQueueWiring}）与调度器（{@code Scheduler}）。
+ * 同步任务面：任务队列的 InProcess/Redis 双实现、调度器与入队异常。
  *
- * <p>本面对 {@code domain.connector} 与根包（{@code DataSourceSyncEnqueueException}）单向引用，
- * 反向零 ⇒ 不成环。</p>
+ * <p>队列端口在 {@code domain.sync}，装配在 {@code config}；本包只保留实现与调度执行。</p>
  */
 package com.ragagent.datasource.task;

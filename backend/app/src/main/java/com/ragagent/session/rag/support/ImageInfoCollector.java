@@ -1,7 +1,7 @@
 package com.ragagent.session.rag.support;
 
 import com.ragagent.knowledge.api.ChunkQueryPort;
-import com.ragagent.knowledge.api.ImageInfoEnricher;
+import com.ragagent.knowledge.api.image.ImageInfoEnricher;
 import com.ragagent.modelruntime.api.SearchResult;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

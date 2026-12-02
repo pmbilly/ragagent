@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.CreateKnowledgeQARequest;
 import com.ragagent.channel.domain.EmbedChannelEntity;
-import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.CustomerIdentityToken;
 import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;

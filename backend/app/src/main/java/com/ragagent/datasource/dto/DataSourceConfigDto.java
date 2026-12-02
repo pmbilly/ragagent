@@ -1,7 +1,7 @@
 package com.ragagent.datasource.dto;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.ragagent.datasource.domain.DataSourceMapSerializer;
+import com.ragagent.datasource.domain.support.DataSourceMapSerializer;
 import java.util.List;
 import java.util.Map;
 

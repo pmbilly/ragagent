@@ -1,7 +1,7 @@
 package com.ragagent.datasource.domain.connector;
 
 import com.ragagent.datasource.domain.FetchedItem;
-import com.ragagent.datasource.domain.SyncCursor;
+import com.ragagent.datasource.domain.sync.SyncCursor;
 
 /**
  * 流式抓取过程中接收条目与进度检查点的回调。

@@ -12,22 +12,26 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * wiki 页面修订历史与页面问题协作者：快照构造、历史剪枝与查询、回滚，以及问题单的增查改。
  *
- * <p>持有 {@link DefaultWikiPageService} 回引以访问仓储与工具;本类不得独立实例化。</p>
+ * <p>显式依赖仓储与窄的 updatePage 能力（普通编辑语义不变），不持有页面服务回引。</p>
  */
 final class WikiPageRevisionService {
 
     private static final Logger log = LoggerFactory.getLogger(WikiPageRevisionService.class);
 
-    private final DefaultWikiPageService service;
+    private final WikiPageRepository repo;
+    private final UnaryOperator<WikiPage> updatePage;
 
-    WikiPageRevisionService(DefaultWikiPageService service) {
-        this.service = service;
+    WikiPageRevisionService(WikiPageRepository repo,
+            UnaryOperator<WikiPage> updatePage) {
+        this.repo = repo;
+        this.updatePage = updatePage;
     }
 
     /**
@@ -72,7 +76,7 @@ final class WikiPageRevisionService {
             return;
         }
         try {
-            service.repo.pruneRevisions(req);
+            repo.pruneRevisions(req);
         } catch (RuntimeException e) {
             log.warn("prune wiki page revisions for {} failed", pageId, e);
         }
@@ -86,10 +90,10 @@ final class WikiPageRevisionService {
      */
     public WikiPageRevisionListResponse listRevisions(String kbId, String slug, int limit,
                                                       int offset) {
-        WikiPage page = service.repo.getBySlug(kbId, slug);
+        WikiPage page = repo.getBySlug(kbId, slug);
         WikiPageRepository.RevisionList listed;
         try {
-            listed = service.repo.listRevisions(kbId, page.getId(), limit, offset);
+            listed = repo.listRevisions(kbId, page.getId(), limit, offset);
         } catch (RuntimeException e) {
             throw new WikiException("list wiki page revisions: " + e.getMessage(), e);
         }
@@ -102,8 +106,8 @@ final class WikiPageRevisionService {
 
     /** 单条历史快照，含 content */
     public WikiPageRevision getRevision(String kbId, String slug, int version) {
-        WikiPage page = service.repo.getBySlug(kbId, slug);
-        return service.repo.getRevision(kbId, page.getId(), version);
+        WikiPage page = repo.getBySlug(kbId, slug);
+        return repo.getRevision(kbId, page.getId(), version);
     }
 
     /**
@@ -114,11 +118,11 @@ final class WikiPageRevisionService {
      * 不是撤销目录移动。</p>
      */
     public WikiPage revertPageToVersion(String kbId, String slug, int version) {
-        WikiPage page = service.repo.getBySlug(kbId, slug);
+        WikiPage page = repo.getBySlug(kbId, slug);
         if (version == page.getVersion()) {
             throw new WikiRevertToCurrentVersionException();
         }
-        WikiPageRevision rev = service.repo.getRevision(kbId, page.getId(), version);
+        WikiPageRevision rev = repo.getRevision(kbId, page.getId(), version);
 
         WikiPage target = DefaultWikiPageService.copyPage(page);
         target.setTitle(rev.getTitle());
@@ -130,23 +134,23 @@ final class WikiPageRevisionService {
 
         // 以"回滚"编辑来源包裹这次 UpdatePage，让新版本署名可辨
         return WikiEditContext.callWith(WikiConstants.EDIT_SOURCE_REVERT,
-                () -> service.updatePage(target));
+                () -> updatePage.apply(target));
     }
 
     public WikiPageIssue createIssue(WikiPageIssue issue) {
         if (issue.getId() == null || issue.getId().isEmpty()) {
             issue.setId(UUID.randomUUID().toString());
         }
-        service.repo.createIssue(issue);
+        repo.createIssue(issue);
         return issue;
     }
 
     public List<WikiPageIssue> listIssues(String kbId, String slug, String status) {
-        return service.repo.listIssues(kbId, slug, status);
+        return repo.listIssues(kbId, slug, status);
     }
 
     public void updateIssueStatus(String issueId, String status) {
-        service.repo.updateIssueStatus(issueId, status);
+        repo.updateIssueStatus(issueId, status);
     }
 
     /**
@@ -155,7 +159,7 @@ final class WikiPageRevisionService {
      */
     void deletePageRevisions(WikiPage page) {
         try {
-            service.repo.deleteRevisionsByPage(page.getId());
+            repo.deleteRevisionsByPage(page.getId());
         } catch (RuntimeException e) {
             log.warn("delete wiki page revisions for {} failed", page.getId(), e);
         }

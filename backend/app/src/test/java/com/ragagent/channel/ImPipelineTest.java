@@ -9,7 +9,8 @@ import com.ragagent.channel.runtime.AdapterInterfaces.Adapter;
 import com.ragagent.channel.runtime.CallbackExchange;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.channel.runtime.ReplyMessage;
-import com.ragagent.channel.service.ImTurnOrchestrator;
+import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.channel.service.im.ImTurnOrchestrator;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -46,6 +47,8 @@ class ImPipelineTest {
     private JdbcTemplate jdbc;
     @Autowired
     private ImTurnOrchestrator imTurnOrchestrator;
+    @Autowired
+    private ImChannelLifecycleService lifecycleService;
 
     /** fake 适配器收到的回复（阻塞队列供测试等待）。 */
     static final BlockingQueue<ReplyMessage> REPLIES = new LinkedBlockingQueue<>();
@@ -73,7 +76,7 @@ class ImPipelineTest {
     }
 
     private void registerFakeFactory() {
-        imTurnOrchestrator.registerAdapterFactory("testplat", (channel, handler) -> {
+        lifecycleService.registerAdapterFactory("testplat", (channel, handler) -> {
             Adapter fake = new Adapter() {
                 @Override
                 public String platform() {
@@ -109,7 +112,7 @@ class ImPipelineTest {
                     return false;
                 }
             };
-            return new ImTurnOrchestrator.AdapterRegistration(fake, null);
+            return new ImChannelLifecycleService.AdapterRegistration(fake, null);
         });
     }
 

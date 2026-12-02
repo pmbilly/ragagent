@@ -2,12 +2,12 @@ package com.ragagent.datasource.task;
 
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConstants;
-import com.ragagent.datasource.domain.DataSourceException;
 import com.ragagent.datasource.domain.DataSourceSchedulePort;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
-import com.ragagent.datasource.domain.DataSourceSyncTaskQueue;
-import com.ragagent.datasource.domain.SyncLog;
 import com.ragagent.datasource.domain.connector.ConnectorException;
+import com.ragagent.datasource.domain.support.DataSourceException;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
+import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
 import java.time.Duration;

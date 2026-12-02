@@ -15,7 +15,7 @@ import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.runtime.KnowledgeTrace;
-import com.ragagent.knowledge.support.SubtaskDrain;
+import com.ragagent.knowledge.service.dispatch.SubtaskDrain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

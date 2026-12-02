@@ -10,13 +10,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ragagent.TestSchema;
-import com.ragagent.datasource.DataSourceSyncEnqueueException;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConstants;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
-import com.ragagent.datasource.domain.DataSourceSyncTaskQueue;
-import com.ragagent.datasource.domain.SyncLog;
 import com.ragagent.datasource.domain.connector.ConnectorException;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
+import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
 import java.time.Duration;

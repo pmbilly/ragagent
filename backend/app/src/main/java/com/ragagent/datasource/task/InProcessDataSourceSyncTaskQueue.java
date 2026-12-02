@@ -1,11 +1,10 @@
 package com.ragagent.datasource.task;
 
-import com.ragagent.datasource.DataSourceSyncEnqueueException;
-import com.ragagent.datasource.domain.DataSourceSyncHandler;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
-import com.ragagent.datasource.domain.DataSourceSyncTaskQueue;
 import com.ragagent.datasource.domain.connector.Connector;
 import com.ragagent.datasource.domain.connector.ConnectorException;
+import com.ragagent.datasource.domain.sync.DataSourceSyncHandler;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
 import com.ragagent.framework.task.RetryDelayOverride;
 import com.ragagent.framework.task.RetryPolicy;
 import com.ragagent.framework.tracing.langfuse.LangfuseTaskScope;

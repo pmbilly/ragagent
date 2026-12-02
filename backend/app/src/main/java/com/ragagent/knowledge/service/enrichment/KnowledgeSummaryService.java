@@ -6,23 +6,23 @@ import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.RequestLanguages;
-import com.ragagent.knowledge.api.ImageInfoEnricher;
 import com.ragagent.knowledge.api.KnowledgeCode;
-import com.ragagent.knowledge.api.WikiImageMarkup;
+import com.ragagent.knowledge.api.chunk.ChunkRowViews;
+import com.ragagent.knowledge.api.image.ImageInfoEnricher;
+import com.ragagent.knowledge.api.image.WikiImageMarkup;
 import com.ragagent.knowledge.api.projection.ChunkProjectionAdapter;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeBaseIndexingStrategy;
 import com.ragagent.knowledge.domain.KnowledgeTenants;
+import com.ragagent.knowledge.domain.ingest.KnowledgeProcessedEvent;
 import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.KnowledgeAccessService;
-import com.ragagent.knowledge.support.ChunkRowViews;
-import com.ragagent.knowledge.support.KnowledgeProcessedEvent;
-import com.ragagent.knowledge.support.KnowledgeTaskRunner;
+import com.ragagent.knowledge.service.dispatch.KnowledgeTaskRunner;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatResponse;
@@ -531,7 +531,7 @@ public class KnowledgeSummaryService {
 
     /**
      * post-process 的摘要 fan-out。
-     * <p>调用方 {@link com.ragagent.knowledge.task.KnowledgeProcessWorker} 在索引完成后调用（知识行此时已落
+     * <p>调用方 {@link com.ragagent.knowledge.task.ingest.KnowledgeProcessWorker} 在索引完成后调用（知识行此时已落
      * {@code summary_status=none}）。
      * 本方法完成三件事：cancelled/deleting → 跳过；无 summary model
      * → 落 failed 不抛；否则 pending 落库 + 异步生成（重试/吞错语义

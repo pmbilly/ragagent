@@ -12,7 +12,7 @@ import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageImage;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.PipelineConfig;
-import com.ragagent.session.PipelineMessageAttachmentView;
+import com.ragagent.session.attachment.PipelineMessageAttachmentView;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.rag.plugin.PluginError;
 import com.ragagent.session.rag.plugin.PluginQueryUnderstand;

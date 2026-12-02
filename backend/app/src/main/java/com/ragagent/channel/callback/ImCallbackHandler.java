@@ -4,8 +4,9 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.runtime.AdapterInterfaces.Adapter;
 import com.ragagent.channel.runtime.CallbackExchange;
 import com.ragagent.channel.runtime.IncomingMessage;
-import com.ragagent.channel.service.ImChannelService;
-import com.ragagent.channel.service.ImTurnOrchestrator;
+import com.ragagent.channel.service.im.ImChannelLifecycleService;
+import com.ragagent.channel.service.im.ImChannelService;
+import com.ragagent.channel.service.im.ImTurnOrchestrator;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.LinkedHashMap;
@@ -21,12 +22,14 @@ public class ImCallbackHandler {
     private static final Logger log = LoggerFactory.getLogger(ImCallbackHandler.class);
 
     private final ImChannelService imChannelService;
-    private final ImTurnOrchestrator imTurnOrchestrator;
+    private final ImTurnOrchestrator orchestrator;
+    private final ImChannelLifecycleService lifecycleService;
 
     public ImCallbackHandler(ImChannelService imChannelService,
-            ImTurnOrchestrator imTurnOrchestrator) {
+            ImTurnOrchestrator orchestrator, ImChannelLifecycleService lifecycleService) {
         this.imChannelService = imChannelService;
-        this.imTurnOrchestrator = imTurnOrchestrator;
+        this.orchestrator = orchestrator;
+        this.lifecycleService = lifecycleService;
     }
 
     public void handle(String channelId, HttpServletRequest request, HttpServletResponse response) {
@@ -48,7 +51,7 @@ public class ImCallbackHandler {
             return;
         }
 
-        Adapter adapter = imTurnOrchestrator.adapterFor(channel);
+        Adapter adapter = lifecycleService.adapterFor(channel);
         if (adapter == null) {
             log.info("[IM] Callback received platform={} path_channel_id={} — adapter not active",
                     channel.getPlatform(), channelId);
@@ -91,7 +94,7 @@ public class ImCallbackHandler {
         writeAck(response, channel.getPlatform());
         Thread.startVirtualThread(() -> {
             try {
-                imTurnOrchestrator.handleMessage(msg, channelId);
+                orchestrator.handleMessage(msg, channelId);
             } catch (Exception e) {
                 log.error("[IM] Handle message error for channel {}", channelId, e);
             }

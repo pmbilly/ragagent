@@ -11,9 +11,9 @@ import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.QaRequestAssembler;
-import com.ragagent.session.service.SessionAgentQaService;
-import com.ragagent.session.service.SessionKnowledgeQaService;
+import com.ragagent.session.qa.QaRequestAssembler;
+import com.ragagent.session.qa.agent.SessionAgentQaService;
+import com.ragagent.session.qa.knowledge.SessionKnowledgeQaService;
 import org.springframework.stereotype.Component;
 
 /**

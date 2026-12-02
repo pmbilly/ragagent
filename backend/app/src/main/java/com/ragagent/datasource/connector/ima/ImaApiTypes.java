@@ -16,7 +16,7 @@ import java.util.Map;
  * 「键序即契约」的那一类。真正的契约类型是
  * {@link com.ragagent.datasource.domain.Resource} /
  * {@link com.ragagent.datasource.domain.FetchedItem} /
- * {@link com.ragagent.datasource.domain.SyncCursor}。</p>
+ * {@link com.ragagent.datasource.domain.sync.SyncCursor}。</p>
  *
  * <h2>{@code knowledge_list} 是混合数组</h2>
  * <p>IMA 把文件夹与知识条目塞进同一个数组（见 {@code getKnowledgeListResp}），

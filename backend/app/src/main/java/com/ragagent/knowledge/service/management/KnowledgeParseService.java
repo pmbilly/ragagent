@@ -9,7 +9,7 @@ import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.span.SpanRecorder;
 import com.ragagent.knowledge.repository.DocumentParser;
 import com.ragagent.knowledge.service.KnowledgeAccessService;
-import com.ragagent.knowledge.support.KnowledgeMetadataOverrides;
+import com.ragagent.knowledge.service.document.KnowledgeMetadataOverrides;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import org.springframework.stereotype.Service;

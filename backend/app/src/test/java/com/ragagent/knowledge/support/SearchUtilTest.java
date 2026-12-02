@@ -3,8 +3,8 @@ package com.ragagent.knowledge.support;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.ragagent.framework.text.SearchTextUtil;
-import com.ragagent.knowledge.api.ImageInfoEnricher;
-import com.ragagent.knowledge.api.ImageInfoMatchUtil;
+import com.ragagent.knowledge.api.image.ImageInfoEnricher;
+import com.ragagent.knowledge.api.image.ImageInfoMatchUtil;
 import com.ragagent.modelruntime.api.ChunkView;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkSearchUtil;

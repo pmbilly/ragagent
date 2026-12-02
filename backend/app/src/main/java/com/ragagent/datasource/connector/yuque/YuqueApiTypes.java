@@ -16,7 +16,7 @@ import java.util.List;
  * <p>只用于**解码语雀的响应**：不作 HTTP 响应体、不落 jsonb。真正的契约类型是
  * {@link com.ragagent.datasource.domain.Resource} /
  * {@link com.ragagent.datasource.domain.FetchedItem} /
- * {@link com.ragagent.datasource.domain.SyncCursor}。</p>
+ * {@link com.ragagent.datasource.domain.sync.SyncCursor}。</p>
  *
  * <h2>{@code status} 既能是字符串也能是数字</h2>
  * <p>语雀的 OpenAPI 规范把 {@code status} 声明为 string，运行时却返回整数。

@@ -1,9 +1,9 @@
 package com.ragagent.memory.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.ragagent.memory.domain.MemoryExtractionState;
-import com.ragagent.memory.domain.MemoryExtractionStateTypeHandler;
 import com.ragagent.memory.domain.MemoryStringListTypeHandler;
+import com.ragagent.memory.domain.extraction.MemoryExtractionState;
+import com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler;
 import com.ragagent.memory.domain.scope.MemorySubject;
 import java.time.OffsetDateTime;
 import org.apache.ibatis.annotations.Delete;
@@ -84,7 +84,7 @@ public interface MemorySubjectMapper extends BaseMapper<MemorySubject> {
             + "(id, tenant_id, subject_id, enabled, block_text, item_count, "
             + " extraction_state, pending_sessions, created_at, updated_at) "
             + "VALUES (#{s.id}, #{s.tenantId}, #{s.subjectId}, #{s.enabled}, #{s.blockText}, #{s.itemCount}, "
-            + "        #{s.extractionState, typeHandler=com.ragagent.memory.domain.MemoryExtractionStateTypeHandler, "
+            + "        #{s.extractionState, typeHandler=com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler, "
             + "         jdbcType=OTHER}, "
             + "        #{s.pendingSessions, typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler, "
             + "         jdbcType=OTHER}, "
@@ -97,7 +97,7 @@ public interface MemorySubjectMapper extends BaseMapper<MemorySubject> {
             + "(id, tenant_id, subject_id, enabled, block_text, item_count, "
             + " extraction_state, pending_sessions, created_at, updated_at) "
             + "SELECT #{s.id}, #{s.tenantId}, #{s.subjectId}, #{s.enabled}, #{s.blockText}, #{s.itemCount}, "
-            + "       #{s.extractionState, typeHandler=com.ragagent.memory.domain.MemoryExtractionStateTypeHandler, "
+            + "       #{s.extractionState, typeHandler=com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler, "
             + "        jdbcType=OTHER}, "
             + "       #{s.pendingSessions, typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler, "
             + "        jdbcType=OTHER}, "
@@ -132,7 +132,7 @@ public interface MemorySubjectMapper extends BaseMapper<MemorySubject> {
  * （落库的永远是完整 JSON），{@code extract_scheduled_at} 则可以是 NULL。</p>
  */
     @Update("UPDATE memory_subjects SET "
-            + "extraction_state = #{state, typeHandler=com.ragagent.memory.domain.MemoryExtractionStateTypeHandler, "
+            + "extraction_state = #{state, typeHandler=com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler, "
             + "jdbcType=OTHER}, "
             + "pending_sessions = #{pending, typeHandler=com.ragagent.memory.domain.MemoryStringListTypeHandler, "
             + "jdbcType=OTHER}, "

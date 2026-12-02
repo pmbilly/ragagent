@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import com.ragagent.auth.apikey.controller.filter.APIKeyAuthChannel;
-import com.ragagent.auth.service.UserService;
+import com.ragagent.auth.service.account.UserService;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;

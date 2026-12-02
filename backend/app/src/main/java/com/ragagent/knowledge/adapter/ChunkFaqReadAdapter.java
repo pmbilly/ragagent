@@ -4,12 +4,12 @@ import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkPageView;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
+import com.ragagent.knowledge.api.chunk.ChunkRowViews;
 import com.ragagent.knowledge.api.chunk.FaqEntryPageView;
 import com.ragagent.knowledge.api.chunk.FaqEntryView;
 import com.ragagent.knowledge.dto.faq.FaqEntry;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.service.faq.FaqEntryQueryService;
-import com.ragagent.knowledge.support.ChunkRowViews;
 import java.util.List;
 import org.springframework.stereotype.Component;
 

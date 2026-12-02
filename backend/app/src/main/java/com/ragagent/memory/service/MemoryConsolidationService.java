@@ -4,14 +4,17 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.MemoryConfig;
 import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
-import com.ragagent.memory.domain.MemoryExtractPayload;
 import com.ragagent.memory.domain.MemoryText;
+import com.ragagent.memory.domain.extraction.MemoryExtractPayload;
 import com.ragagent.memory.domain.item.MemoryItem;
 import com.ragagent.memory.domain.scope.MemoryScope;
 import com.ragagent.memory.domain.scope.MemorySubject;
 import com.ragagent.memory.domain.vector.MemoryVectors;
 import com.ragagent.memory.dto.MemoryConsolidationResult;
 import com.ragagent.memory.repository.MemoryRepository;
+import com.ragagent.memory.service.extraction.MemoryModelResolver;
+import com.ragagent.memory.service.recall.MemoryTopicResolver;
+import com.ragagent.memory.service.write.MemoryScopeExceptions;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.ChatResponse;
@@ -135,7 +138,7 @@ public class MemoryConsolidationService {
      * 最多一天一次地回顾一个主体的整个仓库。
      * 它**从不**跑在请求路径上。
      */
-    void consolidateIfDue(MemoryScope scope, MemoryConfig cfg, String modelId, MemoryRunBudget budget) {
+    public void consolidateIfDue(MemoryScope scope, MemoryConfig cfg, String modelId, MemoryRunBudget budget) {
         reviewStore(scope, cfg, modelId, false, budget);
     }
 

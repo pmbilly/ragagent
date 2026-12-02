@@ -11,7 +11,6 @@ import com.ragagent.knowledge.index.ChunkVectorIndexer;
 import com.ragagent.knowledge.index.KnowledgeVectorWrites;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.knowledge.support.EmbeddingFacts;
 import com.ragagent.knowledge.support.SourceTypes;
 import com.ragagent.modelruntime.api.Embedder;
 import com.ragagent.modelruntime.api.EmbeddingPort;

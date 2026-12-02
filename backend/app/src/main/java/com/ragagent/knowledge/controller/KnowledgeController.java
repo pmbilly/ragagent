@@ -21,12 +21,12 @@ import com.ragagent.knowledge.dto.doc.CreateManualRequest;
 import com.ragagent.knowledge.dto.doc.KnowledgeResponse;
 import com.ragagent.knowledge.dto.doc.UpdateKnowledgeRequest;
 import com.ragagent.knowledge.dto.doc.UpdateManualRequest;
+import com.ragagent.knowledge.service.access.KnowledgeRouteGuards;
 import com.ragagent.knowledge.service.document.DocumentImportService;
 import com.ragagent.knowledge.service.document.DocumentQueryService;
 import com.ragagent.knowledge.service.management.KnowledgeFileService;
 import com.ragagent.knowledge.service.management.KnowledgeFolderService;
 import com.ragagent.knowledge.storage.LocalStorageService;
-import com.ragagent.knowledge.support.access.KnowledgeRouteGuards;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.io.IOException;
@@ -94,7 +94,7 @@ public class KnowledgeController {
      *
      * <p>{@code processConfig} 中的逐文档覆盖（分块/解析引擎/图谱抽取/图片 OCR/推荐问题）
      * 整体写入 {@code metadata.processOverrides}，解析与收尾时优先于 KB 级配置
-     * （消费点见 {@link com.ragagent.knowledge.support.ProcessOverridesResolver}）。</p>
+     * （消费点见 {@link com.ragagent.knowledge.service.document.ProcessOverridesResolver}）。</p>
      */
     @PostMapping("/knowledge-bases/{id}/knowledge/file")
     public ResponseEntity<KnowledgeRespVo> createFromFile(

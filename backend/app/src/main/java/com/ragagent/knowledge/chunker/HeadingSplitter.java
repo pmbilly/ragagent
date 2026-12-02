@@ -1,6 +1,6 @@
 package com.ragagent.knowledge.chunker;
 
-import com.ragagent.knowledge.api.CodePoints;
+import com.ragagent.knowledge.api.text.CodePoints;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;

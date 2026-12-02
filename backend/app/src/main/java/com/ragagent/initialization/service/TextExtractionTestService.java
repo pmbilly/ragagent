@@ -10,7 +10,7 @@ import com.ragagent.initialization.dto.FabriTextRequest;
 import com.ragagent.initialization.dto.FabriTextResponse;
 import com.ragagent.initialization.dto.TextRelationRequest;
 import com.ragagent.initialization.dto.TextRelationResponse;
-import com.ragagent.knowledge.api.ExtractPrompts;
+import com.ragagent.knowledge.api.prompt.ExtractPrompts;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.ChatOptions;
 import com.ragagent.modelruntime.api.EntityExtractionPort;

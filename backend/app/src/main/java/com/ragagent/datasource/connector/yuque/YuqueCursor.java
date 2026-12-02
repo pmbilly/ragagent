@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * 语雀的增量同步状态。装进
- * {@link com.ragagent.datasource.domain.SyncCursor#getConnectorCursor()}、
+ * {@link com.ragagent.datasource.domain.sync.SyncCursor#getConnectorCursor()}、
  * 最终落在 {@code data_sources.last_sync_cursor} 这个 jsonb 列里。
  *
  * <p>形状是 {@code lastSyncTime} + {@code bookDocTimes}：

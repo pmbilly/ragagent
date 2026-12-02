@@ -1,7 +1,7 @@
 package com.ragagent.session.rag;
 
 import com.ragagent.knowledge.api.SearchTarget;
-import com.ragagent.session.PipelineMessageAttachmentView;
+import com.ragagent.session.attachment.PipelineMessageAttachmentView;
 import java.util.List;
 import java.util.Map;
 

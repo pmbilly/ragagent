@@ -2,7 +2,7 @@ package com.ragagent.session.dto;
 
 
 import com.ragagent.modelruntime.api.SearchResult;
-import com.ragagent.session.PipelineMessageAttachmentView;
+import com.ragagent.session.attachment.PipelineMessageAttachmentView;
 import java.time.OffsetDateTime;
 import java.util.List;
 

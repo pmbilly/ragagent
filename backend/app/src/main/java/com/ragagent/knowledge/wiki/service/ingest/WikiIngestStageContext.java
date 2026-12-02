@@ -4,20 +4,15 @@ import com.ragagent.knowledge.api.KnowledgeView;
 import com.ragagent.knowledge.api.chunk.ChunkPort;
 import com.ragagent.knowledge.api.chunk.KnowledgeSpanPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
+import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
 import com.ragagent.knowledge.wiki.service.page.WikiPageService;
 import com.ragagent.modelruntime.api.ChunkView;
 import java.util.List;
 
 /**
- * 摄取各阶段共享的依赖上下文。
+ * 摄取各阶段共享的依赖上下文（map/reduce/finalize/run 共用）。
  *
- * <p><b>为什么单独成类</b>：{@code WikiIngestBatchHandler} 原先既当"处理器"又当"依赖容器"——
- * map / reduce / finalize / run 四个阶段通过 {@code handler.xxx} 取依赖，语义上把
- * "流程编排者"和"上下文"混成了一个角色。抽出本类后，阶段只依赖上下文，
- * 读代码时 {@code ctx.spans} 一眼就是"阶段共享的追踪面"。</p>
- *
- * <p>只放<b>依赖与薄查询</b>；带状态的业务方法（{@code newWikiBatchContext} /
- * {@code scheduleFollowUp}）仍留在 handler。</p>
+ * <p>只放依赖与薄查询；带状态的批次上下文构造在 {@link WikiIngestRunContext}。</p>
  */
 final class WikiIngestStageContext {
 
@@ -59,5 +54,13 @@ final class WikiIngestStageContext {
             return null;
         }
         return kbLookup.knowledgeById(knowledgeId);
+    }
+
+    /** 按 id 取知识库视图（薄委托，原在 handler）。 */
+    KnowledgeBaseView getKnowledgeBaseByIdOnly(String kbId) {
+        if (kbId == null || kbId.isEmpty()) {
+            return null;
+        }
+        return kbLookup.knowledgeBaseById(kbId);
     }
 }

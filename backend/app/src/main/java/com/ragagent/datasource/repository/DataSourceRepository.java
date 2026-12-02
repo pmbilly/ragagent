@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConstants;
-import com.ragagent.datasource.domain.DataSourceException;
+import com.ragagent.datasource.domain.support.DataSourceException;
 import com.ragagent.datasource.mapper.DataSourceMapper;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.framework.persistence.IgnoreTenant;

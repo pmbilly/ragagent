@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
 /**
  * wiki 批次摄取的 Finalize 阶段协作者:终稿落库与批次收尾(从 RunSupport 分解)。
  *
- * <p>持有 {@link WikiIngestRunner} 回引;本类不得独立实例化。</p>
+ * <p>显式依赖阶段上下文，不持有 Runner/Handler 回引。</p>
  */
 final class WikiIngestFinalizePhase {
 
@@ -33,10 +33,10 @@ final class WikiIngestFinalizePhase {
 
     private static final ObjectMapper MAPPER = JsonMappers.lenient();
 
-    private final WikiIngestBatchHandler handler;
+    private final WikiIngestRunContext ctx;
 
-    WikiIngestFinalizePhase(WikiIngestRunner run) {
-        this.handler = run.handler;
+    WikiIngestFinalizePhase(WikiIngestRunContext ctx) {
+        this.ctx = ctx;
     }
 
     /**
@@ -49,14 +49,14 @@ final class WikiIngestFinalizePhase {
     public void processWikiFinalize(WikiIngestPayload payload) {
         long startedAt = System.currentTimeMillis();
         String kbId = payload.knowledgeBaseId();
-        if (handler.pendingRepo == null) {
+        if (ctx.pendingRepo == null) {
             return;
         }
 
         // 按 KB 的 finalize 锁，与 ingest 的 active 锁分离，因此 finalize 与 ingest
         // 批次永不互相阻塞。稳定 TaskID 的合流已经保证每个 KB 最多一个 finalize 待执行；
         // 这道锁守护"重排重叠窗口"里与并发索引页写入的竞争。
-        WikiFinalizeLock.AcquireResult acquired = handler.finalizeLock.tryAcquire(kbId);
+        WikiFinalizeLock.AcquireResult acquired = ctx.finalizeLock.tryAcquire(kbId);
         if (acquired == WikiFinalizeLock.AcquireResult.FAILED) {
             // fail CLOSED：无锁执行会让两次 finalize 排空同一批待办行并重复重建
             // 索引页。返回错误让任务重试。
@@ -73,7 +73,7 @@ final class WikiIngestFinalizePhase {
                 runFinalize(payload, startedAt);
             }
         } finally {
-            handler.finalizeLock.release(kbId);
+            ctx.finalizeLock.release(kbId);
         }
     }
 
@@ -81,7 +81,7 @@ final class WikiIngestFinalizePhase {
         String kbId = payload.knowledgeBaseId();
         List<TaskPendingOp> rows;
         try {
-            rows = handler.pendingRepo.peekBatch(WikiIngestConstants.FINALIZE_TASK_TYPE,
+            rows = ctx.pendingRepo.peekBatch(WikiIngestConstants.FINALIZE_TASK_TYPE,
                     WikiIngestConstants.TASK_SCOPE, kbId, WikiIngestConstants.FINALIZE_MAX_ROWS);
         } catch (Exception e) {
             throw new IllegalStateException("wiki finalize: peek: " + e.getMessage(), e);
@@ -90,9 +90,9 @@ final class WikiIngestFinalizePhase {
             return;
         }
 
-        KnowledgeBaseView kb = handler.getKnowledgeBaseByIdOnly(kbId);
+        KnowledgeBaseView kb = ctx.getKnowledgeBaseByIdOnly(kbId);
         if (kb == null) {
-            handler.ingestService.clearDeletedKnowledgeBasePendingOps(kbId);
+            ctx.ingestService.clearDeletedKnowledgeBasePendingOps(kbId);
             return;
         }
 
@@ -133,15 +133,15 @@ final class WikiIngestFinalizePhase {
             if (row.change() != null) {
                 if (WikiIngestConstants.FINALIZE_REMOVED.equals(row.change().action())) {
                     changeDesc.append("<document_removed>\n<title>")
-                            .append(WikiIngestBatchHandler.nullToEmpty(row.change().docTitle()))
+                            .append(WikiIngestRunContext.nullToEmpty(row.change().docTitle()))
                             .append("</title>\n<summary>")
-                            .append(WikiIngestBatchHandler.nullToEmpty(row.change().docSummary()))
+                            .append(WikiIngestRunContext.nullToEmpty(row.change().docSummary()))
                             .append("</summary>\n</document_removed>\n\n");
                 } else {
                     changeDesc.append("<document_added>\n<title>")
-                            .append(WikiIngestBatchHandler.nullToEmpty(row.change().docTitle()))
+                            .append(WikiIngestRunContext.nullToEmpty(row.change().docTitle()))
                             .append("</title>\n<summary>")
-                            .append(WikiIngestBatchHandler.nullToEmpty(row.change().docSummary()))
+                            .append(WikiIngestRunContext.nullToEmpty(row.change().docSummary()))
                             .append("</summary>\n</document_added>\n\n");
                 }
                 continue;
@@ -160,14 +160,14 @@ final class WikiIngestFinalizePhase {
 
         // KB 已不再是 wiki（被删 / 改类型）——排空通道，避免行堆积，然后停下。
         if (!kb.isWikiEnabled()) {
-            handler.ingestService.trimPendingListDetached(ids);
+            ctx.ingestService.trimPendingListDetached(ids);
             return;
         }
 
-        WikiConfig wikiConfig = WikiIngestBatchHandler.wikiConfigOf(kb);
-        String synthesisModelId = wikiConfig == null ? "" : WikiIngestBatchHandler.nullToEmpty(wikiConfig.getSynthesisModelId());
+        WikiConfig wikiConfig = WikiIngestRunContext.wikiConfigOf(kb);
+        String synthesisModelId = wikiConfig == null ? "" : WikiIngestRunContext.nullToEmpty(wikiConfig.getSynthesisModelId());
         if (synthesisModelId.isEmpty()) {
-            synthesisModelId = WikiIngestBatchHandler.nullToEmpty(kb.getSummaryModelId());
+            synthesisModelId = WikiIngestRunContext.nullToEmpty(kb.getSummaryModelId());
         }
         if (synthesisModelId.isEmpty()) {
             // 没有模型可用于重建索引；仍跑纯文本遍历，然后排空。
@@ -175,20 +175,20 @@ final class WikiIngestFinalizePhase {
             log.debug("wiki finalize: no synthesis model for KB {}, skipping index rebuild", kbId);
         }
 
-        WikiBatchContext batchCtx = handler.newWikiBatchContext(kbId, wikiConfig);
+        WikiBatchContext batchCtx = ctx.newWikiBatchContext(kbId, wikiConfig);
         String lang = RequestLanguages.languageNameFromContext();
 
         boolean indexRebuilt = false;
         if (changeDesc.length() > 0 && !synthesisModelId.isEmpty()) {
             LlmChatClient chatModel = null;
             try {
-                chatModel = handler.modelResolver.getChatModel(synthesisModelId);
+                chatModel = ctx.modelResolver.getChatModel(synthesisModelId);
             } catch (RuntimeException e) {
                 log.warn("wiki finalize: get chat model failed", e);
             }
             if (chatModel != null) {
                 try {
-                    handler.ingestService.rebuildIndexPage(chatModel, payload, changeDesc.toString(), lang,
+                    ctx.ingestService.rebuildIndexPage(chatModel, payload, changeDesc.toString(), lang,
                             batchCtx.getContentInstructions());
                     indexRebuilt = true;
                 } catch (Exception e) {
@@ -198,12 +198,12 @@ final class WikiIngestFinalizePhase {
         }
 
         if (!affectedSlugs.isEmpty()) {
-            handler.ingestService.cleanDeadLinks(kbId, affectedSlugs, batchCtx);
-            handler.ingestService.injectCrossLinks(kbId, affectedSlugs, freshRefs, batchCtx);
+            ctx.ingestService.cleanDeadLinks(kbId, affectedSlugs, batchCtx);
+            ctx.ingestService.injectCrossLinks(kbId, affectedSlugs, freshRefs, batchCtx);
         }
 
         // 一次 retract 可能留下一个或多个变空的生成目录。在该 KB 还有任何 ingest 行排队
-        // 或已认领时<b>不要</b>剪枝：handler.taxonomy 规划会在 reduce 写页面<b>之前</b>创建目录，
+        // 或已认领时<b>不要</b>剪枝：ctx.taxonomy 规划会在 reduce 写页面<b>之前</b>创建目录，
         // 因此一个看似空的目录仍可能被在途批次拥有。持久化的 prune 行留在 finalize 通道
         // 里，等 ingest 通道排空后重试。
         boolean pruneDeferred = false;
@@ -211,7 +211,7 @@ final class WikiIngestFinalizePhase {
         if (!folderPruneIDs.isEmpty()) {
             Long pending = null;
             try {
-                pending = handler.pendingRepo.pendingCount(WikiIngestConstants.TASK_TYPE,
+                pending = ctx.pendingRepo.pendingCount(WikiIngestConstants.TASK_TYPE,
                         WikiIngestConstants.TASK_SCOPE, kbId);
             } catch (Exception e) {
                 log.warn("wiki finalize: cannot verify ingest drain before folder prune", e);
@@ -220,7 +220,7 @@ final class WikiIngestFinalizePhase {
                 pruneDeferred = true;
             } else {
                 try {
-                    List<String> deleted = handler.wikiService.pruneEmptyFolderChains(
+                    List<String> deleted = ctx.wikiService.pruneEmptyFolderChains(
                             kbId, WikiIngestService.uniqueWikiFolderIDs(folderPruneIDs));
                     deletedFolders = deleted == null ? 0 : deleted.size();
                 } catch (Exception pruneErr) {
@@ -242,24 +242,24 @@ final class WikiIngestFinalizePhase {
                 }
             }
         }
-        handler.ingestService.trimPendingListDetached(idsToTrim);
+        ctx.ingestService.trimPendingListDetached(idsToTrim);
 
         // 如果在我们干活期间又有 finalize 行落进来，就重排，让它们得到自己的收敛遍。
         boolean rescheduled = false;
         if (pruneDeferred) {
-            handler.ingestService.scheduleFinalizeRetry(payload);
+            ctx.ingestService.scheduleFinalizeRetry(payload);
             rescheduled = true;
         }
         long remaining;
         try {
-            remaining = handler.pendingRepo.pendingCount(WikiIngestConstants.FINALIZE_TASK_TYPE,
+            remaining = ctx.pendingRepo.pendingCount(WikiIngestConstants.FINALIZE_TASK_TYPE,
                     WikiIngestConstants.TASK_SCOPE, kbId);
         } catch (Exception e) {
             remaining = 0;
         }
         if (remaining > 0) {
             if (!pruneDeferred) {
-                handler.ingestService.scheduleFinalize(payload);
+                ctx.ingestService.scheduleFinalize(payload);
             }
             rescheduled = true;
         }

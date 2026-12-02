@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.controller.filter.EmbedAuthFilter;
 import com.ragagent.channel.domain.EmbedChannelEntity;
-import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.framework.error.BizException;
 import java.time.OffsetDateTime;

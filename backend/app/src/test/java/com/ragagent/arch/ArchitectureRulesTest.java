@@ -328,11 +328,11 @@ class ArchitectureRulesTest {
             Map.entry("com.ragagent.retrieval.engine.sqlite.SqliteRetrieveRepository", "非业务库引擎（SQLite）"),
             Map.entry("com.ragagent.retrieval.engine.sqlite.SqliteSearchOps", "非业务库引擎（SQLite）"),
             Map.entry("com.ragagent.retrieval.engine.sqlite.SqliteWriteOps", "非业务库引擎（SQLite）"),
-            Map.entry("com.ragagent.session.service.tool.AgentToolDataBackends",
+            Map.entry("com.ragagent.session.qa.tool.AgentToolDataBackends",
                     "PG 专有 SQL（受控查询/工具数据后端；自 AgentToolBackends 拆出）"),
-            Map.entry("com.ragagent.session.service.tool.AgentToolKbBackends",
+            Map.entry("com.ragagent.session.qa.tool.AgentToolKbBackends",
                     "PG 专有 SQL（grep/图谱工具知识库后端；换锚自 session.service）"),
-            Map.entry("com.ragagent.session.service.AgentWebPages", "PG 专有 SQL（网页缓存）"),
+            Map.entry("com.ragagent.session.qa.agent.AgentWebPages", "PG 专有 SQL（网页缓存）"),
             Map.entry("com.ragagent.auth.system.service.SystemInfoService", "PG 专有 SQL（系统元数据）"),
             Map.entry("com.ragagent.vectorstore.service.VectorStoreConfigService", "PG 专有 SQL（向量库配置）"),
             Map.entry("com.ragagent.memory.repository.MemoryVectorStore", "列存在性探测（JDBC 元数据）"),
@@ -820,7 +820,7 @@ class ArchitectureRulesTest {
 
     /** 渠道适配器技术层（channel 域的 channel.<vendor> 子包）——各厂商长连接/回调适配。 */
     private static final List<String> CHANNEL_ADAPTER =
-            List.of("com.ragagent.channel.channel.");
+            List.of("com.ragagent.channel.connector.");
 
     @Test
     @DisplayName("A16：service 不得直接依赖边界层（controller/mapper/task/client + 渠道适配器）")
@@ -1221,7 +1221,7 @@ class ArchitectureRulesTest {
             "QaScopeSupport", "QaExecutionPlan", "QaExecutionPlanAssembler", "QaPipelineRunner",
             "QaKnowledgeSearchExecutor");
 
-    private static final String QA_FACADE_PACKAGE = "com.ragagent.session.service";
+    private static final String QA_FACADE_PACKAGE = "com.ragagent.session.qa.knowledge";
 
     @Test
     @DisplayName("A22：QA 解析协作者不得持有/静态回引宿主 SessionKnowledgeQaService（零容忍）")

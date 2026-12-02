@@ -6,7 +6,7 @@ import com.ragagent.datasource.dto.DatasourceCredentialsRequest;
 import com.ragagent.datasource.dto.DatasourceCredentialsResponse;
 import com.ragagent.datasource.service.DataSourceReadService;
 import com.ragagent.datasource.service.DataSourceService;
-import com.ragagent.datasource.service.KnowledgeBridge;
+import com.ragagent.datasource.service.sync.KnowledgeBridge;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.tenant.TenantContext;

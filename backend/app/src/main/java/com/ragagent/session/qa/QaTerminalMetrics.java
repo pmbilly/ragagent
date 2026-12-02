@@ -1,7 +1,6 @@
 package com.ragagent.session.qa;
 
-import com.ragagent.session.service.QaRequestAssembler.QaMode;
-import com.ragagent.session.service.TurnLifecycle;
+import com.ragagent.session.qa.QaRequestAssembler.QaMode;
 import io.micrometer.core.instrument.Metrics;
 import java.util.Locale;
 

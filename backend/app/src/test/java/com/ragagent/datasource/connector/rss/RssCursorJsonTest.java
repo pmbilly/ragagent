@@ -2,7 +2,7 @@ package com.ragagent.datasource.connector.rss;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ragagent.datasource.domain.SyncCursor;
+import com.ragagent.datasource.domain.sync.SyncCursor;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;

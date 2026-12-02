@@ -5,11 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.ragagent.auth.service.TenantService;
+import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.channel.api.MessageAttachment;
-import com.ragagent.knowledge.api.DocReaderParsePort;
 import com.ragagent.knowledge.api.DocumentChunkingPort;
-import com.ragagent.knowledge.api.ImageRefRewriter;
+import com.ragagent.knowledge.api.image.ImageRefRewriter;
+import com.ragagent.knowledge.api.parser.DocReaderParsePort;
 import com.ragagent.modelruntime.api.AsrTranscriber;
 import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.modelruntime.provider.chat.ImageResolver;

@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.channel.api.ChannelCode;
-import com.ragagent.channel.channel.wechat.WechatQRCodeService;
-import com.ragagent.channel.channel.wechat.WechatQRCodeService.LoginResult;
-import com.ragagent.channel.channel.wechat.WechatQRCodeService.QRCodeResult;
+import com.ragagent.channel.connector.wechat.WechatQRCodeService;
+import com.ragagent.channel.connector.wechat.WechatQRCodeService.LoginResult;
+import com.ragagent.channel.connector.wechat.WechatQRCodeService.QRCodeResult;
 import com.ragagent.channel.dto.ImChannelQrcodeRequest;
 import com.ragagent.framework.error.BizException;
 import org.junit.jupiter.api.DisplayName;

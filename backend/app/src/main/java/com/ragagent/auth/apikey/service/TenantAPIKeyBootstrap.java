@@ -75,7 +75,7 @@ public final class TenantAPIKeyBootstrap {
      * 返回一个**递归按字母序排键**的 map，并嵌入 {@code apiKey}。
      *
      * <p>入参可以是任意会被 Jackson 序列化的租户投影（如
-     * {@code com.ragagent.auth.dto.TenantResponse}）。</p>
+     * {@code com.ragagent.auth.dto.tenant.TenantResponse}）。</p>
      *
      * <p>序列化失败抛 {@link IllegalStateException}，
      * 由调用方捕获后降级为"不带 Key 的租户"。</p>

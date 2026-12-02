@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.api;
 
+import com.ragagent.knowledge.domain.ingest.FinalizeResult;
 import java.time.OffsetDateTime;
 
 /**

@@ -1,0 +1,82 @@
+package com.ragagent.channel.service.im;
+
+import com.ragagent.agentmanagement.api.AgentChannelCleaner;
+import com.ragagent.channel.domain.ImChannelEntity;
+import com.ragagent.channel.runtime.AdapterInterfaces.Adapter;
+import com.ragagent.channel.runtime.IncomingMessage;
+import com.ragagent.framework.stream.StreamManager;
+import jakarta.annotation.PreDestroy;
+import java.util.function.BiConsumer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+
+/**
+ * IM 渠道生命周期入口：适配器工厂注册、渠道启动/变更/停止与按 agent 删除。
+ *
+ * <p>实现委托 {@link ImChannelRuntime}（运行态属主唯一）；本类只做 Spring 生命周期钩子
+ * 与对外入口，不承载消息处理与 QA 编排（那些在 {@link ImTurnOrchestrator}）。
+ * 钩子必须留在 Spring bean 上——历史上搬去非 bean 协作者曾静默失效。</p>
+ */
+@Service
+public class ImChannelLifecycleService implements AgentChannelCleaner {
+
+    private static final Logger log = LoggerFactory.getLogger(ImChannelLifecycleService.class);
+
+    private final ImTurnOrchestrator orchestrator;
+
+    public ImChannelLifecycleService(ImTurnOrchestrator orchestrator) {
+        this.orchestrator = orchestrator;
+    }
+
+    /** 渠道启动时必须注册的平台工厂。 */
+    public interface AdapterFactory {
+        /** 返回适配器与停止函数（长连接的拆除柄）。webhook 型适配器 stop 可为 null。 */
+        AdapterRegistration create(ImChannelEntity channel,
+                BiConsumer<IncomingMessage, String> msgHandler);
+    }
+
+    public record AdapterRegistration(Adapter adapter, Runnable stop) {
+    }
+
+    public void registerAdapterFactory(String platform, AdapterFactory factory) {
+        orchestrator.channelRuntime.registerAdapterFactory(platform, factory);
+    }
+
+    public Adapter adapterFor(ImChannelEntity channel) {
+        return orchestrator.channelRuntime.adapterFor(channel);
+    }
+
+    public void onChannelChanged(String channelId) {
+        orchestrator.channelRuntime.onChannelChanged(channelId);
+    }
+
+    /**
+     * 运行时就绪后启动渠道（唯一触发入口）。
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void startChannelsOnReady() {
+        orchestrator.channelRuntime.startChannelsOnReady();
+    }
+
+    /**
+     * 运行时停止（队列 + 全部渠道 + leader 线程）。唯一停机入口。
+     */
+    @PreDestroy
+    public void stop() {
+        orchestrator.channelRuntime.stop();
+    }
+
+    /** StreamManager 延迟接（与编排门面共享同一引用；装配层注入）。 */
+    public void setStreamManager(StreamManager streamManager) {
+        orchestrator.setStreamManager(streamManager);
+    }
+
+    @Override
+    public void deleteChannelsByAgent(String agentId, long tenantId) {
+        orchestrator.channelRuntime.deleteChannelsByAgent(agentId, tenantId);
+        log.info("[IM] Deleted channels for agent {} in tenant {}", agentId, tenantId);
+    }
+}

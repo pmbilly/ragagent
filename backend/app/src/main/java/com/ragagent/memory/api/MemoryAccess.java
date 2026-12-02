@@ -1,7 +1,7 @@
 package com.ragagent.memory.api;
 
-import com.ragagent.memory.service.MemoryExtractionService;
 import com.ragagent.memory.service.MemoryService;
+import com.ragagent.memory.service.extraction.MemoryExtractionService;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;

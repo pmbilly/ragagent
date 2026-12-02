@@ -7,24 +7,27 @@ import com.ragagent.datasource.api.DataSourceCode;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.DataSourceConstants;
-import com.ragagent.datasource.domain.DataSourceException;
 import com.ragagent.datasource.domain.DataSourceSchedulePort;
-import com.ragagent.datasource.domain.DataSourceSyncHandler;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
-import com.ragagent.datasource.domain.DataSourceSyncTaskQueue;
 import com.ragagent.datasource.domain.Resource;
-import com.ragagent.datasource.domain.SyncLog;
 import com.ragagent.datasource.domain.connector.Connector;
 import com.ragagent.datasource.domain.connector.ConnectorRegistry;
+import com.ragagent.datasource.domain.support.DataSourceException;
+import com.ragagent.datasource.domain.sync.DataSourceSyncHandler;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
+import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
+import com.ragagent.datasource.service.sync.DataSourceSyncAuditWriter;
+import com.ragagent.datasource.service.sync.DataSourceSyncErrors;
+import com.ragagent.datasource.service.sync.DataSourceSyncInitiatorResolver;
+import com.ragagent.datasource.service.sync.KnowledgeBridge;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tracing.TraceInjector;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +50,7 @@ import org.springframework.stereotype.Service;
  *
  * <h2>上下文与取消</h2>
  * <p>租户/主体走 {@code TenantContext}（ThreadLocal），取消走<b>线程中断</b>
- * （{@link #handle} 跑在队列的虚拟线程上，超时由 {@code Future.cancel(true)} 打断）。
+ * （{@code DataSourceSyncTaskHandler#handle} 跑在队列的虚拟线程上，超时由 {@code Future.cancel(true)} 打断）。
  * 因此跨层调用一律显式传参——尤其
  * {@link KnowledgeBridge}：它把租户当参数，因为同步线程上没有请求上下文。</p>
  *
@@ -60,15 +63,15 @@ import org.springframework.stereotype.Service;
  *   <tr><td>资源枚举 / 祖先解析</td><td>{@link #listAvailableResources} / {@link #resolveResourceAncestors}</td></tr>
  *   <tr><td>同步控制 / 日志</td><td>{@link #manualSync} / {@link #pauseDataSource} / {@link #resumeDataSource} /
  *       {@link #getSyncLogs} / {@link #getSyncLog}</td></tr>
- *   <tr><td>队列任务的执行入口</td><td>{@link #handle}</td></tr>
+ *   <tr><td>队列任务的执行入口</td><td>{@code DataSourceSyncTaskHandler#handle}</td></tr>
  * </table>
  *
  * <h2>错误语义：哨兵 message → 异常类型</h2>
  * <ul>
- *   <li>{@value #ERR_DATA_SOURCE_INVALID} → {@link com.ragagent.datasource.domain.DataSourceException}
+ *   <li>{@value #ERR_DATA_SOURCE_INVALID} → {@link com.ragagent.datasource.domain.support.DataSourceException}
  *       （handler 直接把 message 当响应体输出）；</li>
  *   <li>{@value #ERR_KNOWLEDGE_BASE_NOT_FOUND} 与
- *       {@value #ERR_DATA_SOURCE_NOT_ACTIVE} → {@link com.ragagent.datasource.domain.DataSourceException}；</li>
+ *       {@value #ERR_DATA_SOURCE_NOT_ACTIVE} → {@link com.ragagent.datasource.domain.support.DataSourceException}；</li>
  *   <li>{@link com.ragagent.datasource.domain.connector.ConnectorException.InvalidConfig}（{@value #ERR_INVALID_CONFIG}）；</li>
  *   <li>注册表未命中 → {@link com.ragagent.datasource.domain.connector.ConnectorException.NotFound}
  *       （{@code "connector type not found in registry"}）。</li>
@@ -87,7 +90,7 @@ import org.springframework.stereotype.Service;
  * </ol>
  */
 @Service
-public class DataSourceService implements DataSourceSyncHandler {
+public class DataSourceService {
 
     private static final Logger log = LoggerFactory.getLogger(DataSourceService.class);
 
@@ -101,16 +104,6 @@ public class DataSourceService implements DataSourceSyncHandler {
     public static final String ERR_DATA_SOURCE_NOT_ACTIVE = "data source is not active";
     /** 配置不合法（连接器侧）的哨兵 message。 */
     public static final String ERR_INVALID_CONFIG = "invalid configuration";
-    /** 禁止更换知识库的哨兵 message。 */
-    public static final String ERR_KB_CHANGE_FORBIDDEN = "changing knowledge base is not allowed";
-
-    /** per-item 错误样本的上限。 */
-    static final int MAX_SYNC_RESULT_ERRORS = 100;
-
-    /** RFC3339（UTC）时间戳格式，审计 details 用。 */
-    static final DateTimeFormatter RFC3339 =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'").withZone(ZoneOffset.UTC);
-
     final DataSourceRepository dsRepo;
     final SyncLogRepository syncLogRepo;
     final KnowledgeBridge knowledge;
@@ -118,22 +111,16 @@ public class DataSourceService implements DataSourceSyncHandler {
     final ConnectorRegistry connectorRegistry;
     final DataSourceSchedulePort scheduler;
     final TenantConfigLookup tenantService;
-    final AutoTagProvider autoTagProvider;
 
     /** 结果落库协作者（构造期装配）。 */
-    final DataSourceSyncResultService syncResultService;
 
     /** 审计与尽力而为落库协作者（构造期装配）。 */
     final DataSourceSyncAuditWriter auditWriter;
 
     /** 条目灌入协作者（构造期装配）。 */
-    final DataSourceItemWriter itemWriter;
 
     /** 配置解析与校验（构造期装配）。 */
     final DataSourceConfigCodec configCodec;
-
-    /** 同步执行协作者（构造期装配）。 */
-    final DataSourceSyncExecutor executor;
 
     public DataSourceService(DataSourceRepository dsRepo,
                              SyncLogRepository syncLogRepo,
@@ -142,8 +129,7 @@ public class DataSourceService implements DataSourceSyncHandler {
                              ConnectorRegistry connectorRegistry,
                              DataSourceSchedulePort scheduler,
                              TenantConfigLookup tenantService,
-                             DataSourceSyncAuditWriter auditWriter,
-                             AutoTagProvider autoTagProvider) {
+                             DataSourceSyncAuditWriter auditWriter) {
         this.dsRepo = dsRepo;
         this.syncLogRepo = syncLogRepo;
         this.knowledge = knowledge;
@@ -151,12 +137,8 @@ public class DataSourceService implements DataSourceSyncHandler {
         this.connectorRegistry = connectorRegistry;
         this.scheduler = scheduler;
         this.tenantService = tenantService;
-        this.autoTagProvider = autoTagProvider;
         this.auditWriter = auditWriter;
         this.configCodec = new DataSourceConfigCodec(connectorRegistry);
-        this.syncResultService = new DataSourceSyncResultService(dsRepo, syncLogRepo, auditWriter);
-        this.itemWriter = new DataSourceItemWriter(knowledge);
-        this.executor = new DataSourceSyncExecutor(this);
     }
 
     /**
@@ -283,7 +265,7 @@ public class DataSourceService implements DataSourceSyncHandler {
             ds.setKnowledgeBaseId(existing.getKnowledgeBaseId());
         }
         if (!Objects.equals(ds.getKnowledgeBaseId(), existing.getKnowledgeBaseId())) {
-            throw new DataSourceException(ERR_KB_CHANGE_FORBIDDEN, DataSourceCode.KB_CHANGE_FORBIDDEN);
+            throw new DataSourceException(DataSourceSyncErrors.ERR_KB_CHANGE_FORBIDDEN, DataSourceCode.KB_CHANGE_FORBIDDEN);
         }
 
         if (ds.getTenantId() == null || ds.getTenantId() == 0L) {
@@ -418,7 +400,7 @@ public class DataSourceService implements DataSourceSyncHandler {
      * 删除数据源：软删 + 摘定时任务 + 作废在途同步日志。
      *
      * <p>第三步让"已经排队但还没跑的同步任务"不再重试——它们醒来时会发现数据源
-     * 已删（{@link #handle} 的第一段），把同步日志置成 canceled 后安静返回。</p>
+     * 已删（{@code DataSourceSyncTaskHandler#handle} 的第一段），把同步日志置成 canceled 后安静返回。</p>
      */
     public void deleteDataSource(String id) {
         DataSource existing = dsRepo.findById(id);
@@ -658,13 +640,5 @@ public class DataSourceService implements DataSourceSyncHandler {
     /** 查询单条同步日志：未命中抛 NotFound（handler 映射成 404）。 */
     public SyncLog getSyncLog(String syncLogId) {
         return syncLogRepo.findById(syncLogId);
-    }
-
-    // ── 同步执行：实现随协作者（DataSourceSyncExecutor） ──
-
-    /** 同步任务入口：实现见 {@link DataSourceSyncExecutor}。 */
-    @Override
-    public void handle(DataSourceSyncPayload payload) {
-        executor.handle(payload);
     }
 }

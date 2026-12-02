@@ -13,7 +13,7 @@ import com.ragagent.channel.dto.EmbedStopSessionRequest;
 import com.ragagent.channel.dto.EmbedSuggestionEventRequest;
 import com.ragagent.channel.dto.EmbedSuggestionResult;
 import com.ragagent.channel.dto.EmbedSuppressedSuggestionsResponse;
-import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.EmbedChatBody;
 import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.error.BizException;

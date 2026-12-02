@@ -17,7 +17,7 @@ import com.ragagent.session.dto.suggestion.EnsureSuggestionsRequest;
 import com.ragagent.session.dto.suggestion.SuggestionEventRequest;
 import com.ragagent.session.qa.QaEntryRunner;
 import com.ragagent.session.qa.QaRequestBinder;
-import com.ragagent.session.service.suggestion.MessageSuggestionRequestService;
+import com.ragagent.session.qa.suggestion.MessageSuggestionRequestService;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.stereotype.Component;

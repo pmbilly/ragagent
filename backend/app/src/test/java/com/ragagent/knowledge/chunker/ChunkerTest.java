@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import com.ragagent.knowledge.api.CodePoints;
-import com.ragagent.knowledge.api.Tokens;
+import com.ragagent.knowledge.api.text.CodePoints;
+import com.ragagent.knowledge.api.text.Tokens;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

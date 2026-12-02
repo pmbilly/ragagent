@@ -124,15 +124,15 @@ EVENT_MAP_FILES = {
         'agentQuery/data 载荷生产侧（手工 put；B135b2 收尾 3 键）',
     'session/conversation/AgentStreamBridge.java':
         'SSE 事件桥（手工 put；B93b 已 camel 38 处键位，B135b2 收尾 finalContent）',
-    'session/service/sse/StreamResponseBuilder.java':
+    'session/qa/sse/StreamResponseBuilder.java':
         'SSE 响应构建 + Redis 回放的引用重建（读 SearchResult 形状）',
     'session/rag/PipelineProgress.java':
         '进度事件生产侧（B134 已 camel；棘轮自此覆盖）',
     'session/controller/SteerController.java':
         'steer 事件载荷生产侧（B135c 已 camel）',
-    'session/service/QaRequestAssembler.java':
+    'session/qa/QaRequestAssembler.java':
         'mention 载荷生产侧（B135c 已 camel）',
-    'session/service/SteerSinkBridge.java':
+    'session/qa/SteerSinkBridge.java':
         'mention 载荷读取/规范化侧（B135c 已 camel）',
     'channel/runtime/ToolDisplay.java':
         'IM 侧读取同一批事件载荷（step.arguments/step.data）',

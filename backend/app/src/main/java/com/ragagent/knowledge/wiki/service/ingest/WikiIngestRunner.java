@@ -28,24 +28,36 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * wiki 批次摄取的运行管道协作者:processWikiFinalize 的执行体、ingest 的
  * 声明/正文/分阶段执行、map retract 对账与未应用集合回收。
  *
- * <p>持有 {@link WikiIngestBatchHandler} 回引以访问其依赖字段;本类不得独立实例化。</p>
+ * <p>显式依赖阶段上下文与 map/reduce/finalize 协作者，不持有 handler 回引。</p>
  */
 final class WikiIngestRunner {
 
     private static final Logger log = LoggerFactory.getLogger(WikiIngestRunner.class);
 
 
-    final WikiIngestBatchHandler handler;
-    final WikiIngestFinalizePhase finalize;
+    private final WikiIngestRunContext ctx;
+    private final WikiIngestMapPhase map;
+    private final WikiIngestReducePhase reduce;
+    private final WikiIngestFinalizePhase finalize;
+    private final ObjectProvider<WikiActivityAudit> auditProvider;
+    private final WikiIngestFollowUpScheduler followUpScheduler;
 
-    WikiIngestRunner(WikiIngestBatchHandler handler) {
-        this.handler = handler;
-        this.finalize = new WikiIngestFinalizePhase(this);
+    WikiIngestRunner(WikiIngestRunContext ctx, WikiIngestMapPhase map,
+            WikiIngestReducePhase reduce, WikiIngestFinalizePhase finalize,
+            ObjectProvider<WikiActivityAudit> auditProvider,
+            WikiIngestFollowUpScheduler followUpScheduler) {
+        this.ctx = ctx;
+        this.map = map;
+        this.reduce = reduce;
+        this.finalize = finalize;
+        this.auditProvider = auditProvider;
+        this.followUpScheduler = followUpScheduler;
     }
 
     /**
@@ -53,9 +65,9 @@ final class WikiIngestRunner {
      * Standard 模式不取任何按 KB 的独占锁（并发安全靠认领与 slug 锁）。
      */
     void runIngest(WikiIngestPayload payload, WikiIngestBatchHandler.Stats stats) {
-        if (handler.ingestService.isLiteMode()) {
+        if (ctx.ingestService.isLiteMode()) {
             stats.mode = "lite";
-            if (!handler.ingestService.tryAcquireLiteLock(payload.knowledgeBaseId())) {
+            if (!ctx.ingestService.tryAcquireLiteLock(payload.knowledgeBaseId())) {
                 stats.exitStatus = "active_lock_conflict";
                 log.info("wiki ingest: another batch active for KB {} (lite lock), deferring to retry",
                         payload.knowledgeBaseId());
@@ -64,7 +76,7 @@ final class WikiIngestRunner {
             try {
                 runIngestBody(payload, stats);
             } finally {
-                handler.ingestService.releaseLiteLock(payload.knowledgeBaseId());
+                ctx.ingestService.releaseLiteLock(payload.knowledgeBaseId());
             }
             return;
         }
@@ -75,10 +87,10 @@ final class WikiIngestRunner {
     void runIngestBody(WikiIngestPayload payload, WikiIngestBatchHandler.Stats stats) {
         String kbId = payload.knowledgeBaseId();
 
-        KnowledgeBaseView kb = handler.getKnowledgeBaseByIdOnly(kbId);
+        KnowledgeBaseView kb = ctx.getKnowledgeBaseByIdOnly(kbId);
         if (kb == null) {
             stats.exitStatus = "kb_deleted";
-            handler.ingestService.clearDeletedKnowledgeBasePendingOps(kbId);
+            ctx.ingestService.clearDeletedKnowledgeBasePendingOps(kbId);
             return;
         }
         if (!kb.isWikiEnabled()) {
@@ -86,10 +98,10 @@ final class WikiIngestRunner {
             throw new IllegalStateException("wiki ingest: KB " + kb.getId() + " is not wiki type");
         }
 
-        WikiConfig wikiConfig = WikiIngestBatchHandler.wikiConfigOf(kb);
-        String synthesisModelId = wikiConfig == null ? "" : WikiIngestBatchHandler.nullToEmpty(wikiConfig.getSynthesisModelId());
+        WikiConfig wikiConfig = WikiIngestRunContext.wikiConfigOf(kb);
+        String synthesisModelId = wikiConfig == null ? "" : WikiIngestRunContext.nullToEmpty(wikiConfig.getSynthesisModelId());
         if (synthesisModelId.isEmpty()) {
-            synthesisModelId = WikiIngestBatchHandler.nullToEmpty(kb.getSummaryModelId());
+            synthesisModelId = WikiIngestRunContext.nullToEmpty(kb.getSummaryModelId());
         }
         if (synthesisModelId.isEmpty()) {
             stats.exitStatus = "missing_synthesis_model";
@@ -98,7 +110,7 @@ final class WikiIngestRunner {
         }
         LlmChatClient chatModel;
         try {
-            chatModel = handler.modelResolver.getChatModel(synthesisModelId);
+            chatModel = ctx.modelResolver.getChatModel(synthesisModelId);
         } catch (RuntimeException e) {
             stats.exitStatus = "get_chat_model_failed";
             throw new IllegalStateException("wiki ingest: get chat model: " + e.getMessage(), e);
@@ -117,12 +129,12 @@ final class WikiIngestRunner {
         stats.maxInflight = WikiConfig.ingestMaxInflightOrDefault(
                 wikiConfig, WikiIngestConstants.INFLIGHT_DEFAULT);
         WikiInflightLimiter.Reservation reservation =
-                handler.ingestService.reserveInflightSlot(kbId, stats.maxInflight);
+                ctx.ingestService.reserveInflightSlot(kbId, stats.maxInflight);
         if (!reservation.granted()) {
             stats.exitStatus = "inflight_cap";
             log.info("wiki ingest: KB {} at in-flight cap ({}), rescheduling",
                     kbId, stats.maxInflight);
-            handler.ingestService.scheduleCappedRetry(payload);
+            ctx.ingestService.scheduleCappedRetry(payload);
             return;
         }
         try {
@@ -142,10 +154,10 @@ final class WikiIngestRunner {
 
         // standard 模式认领行（盖 claimed_at，并发批次之间互不相交）；
         // Lite 模式在进程内锁下窥视。
-        boolean standardMode = !handler.ingestService.isLiteMode();
+        boolean standardMode = !ctx.ingestService.isLiteMode();
         WikiIngestService.PendingBatch claimed = standardMode
-                ? handler.ingestService.claimPendingList(kbId, stats.batchSize)
-                : handler.ingestService.peekPendingList(kbId, stats.batchSize);
+                ? ctx.ingestService.claimPendingList(kbId, stats.batchSize)
+                : ctx.ingestService.peekPendingList(kbId, stats.batchSize);
         List<WikiPendingOp> pendingOps = claimed.ops();
         List<Long> peekedIds = claimed.peekedIds();
 
@@ -158,7 +170,7 @@ final class WikiIngestRunner {
             // 崩溃批次的行会一直无法认领直到 CLAIM_STALE_AFTER，而且此后也永远不会被
             // 重新触发——把 KB 无限期搁浅。因此布一张跨过陈旧阈值的合并重检网，
             // 让那些行一旦合格就被自动回收。
-            stats.followUpScheduled = handler.ingestService.scheduleStaleClaimRecheck(payload);
+            stats.followUpScheduled = ctx.ingestService.scheduleStaleClaimRecheck(payload);
             return;
         }
 
@@ -174,8 +186,8 @@ final class WikiIngestRunner {
             } finally {
                 if (!claimsSettled[0]) {
                     // 用有界的<b>脱钩</b>清理路径：执行线程可能已因超时被中断。
-                    try (WikiCleanupScope scope = handler.ingestService.cleanupScope()) {
-                        scope.run(() -> handler.pendingRepo.releaseByIds(peekedIds));
+                    try (WikiCleanupScope scope = ctx.ingestService.cleanupScope()) {
+                        scope.run(() -> ctx.pendingRepo.releaseByIds(peekedIds));
                         log.warn("wiki ingest: released {} claimed rows on abnormal exit for KB {} "
                                 + "(re-claimable immediately)", peekedIds.size(), kbId);
                     } catch (Exception e) {
@@ -199,7 +211,7 @@ final class WikiIngestRunner {
         String kbId = payload.knowledgeBaseId();
         String lang = RequestLanguages.languageNameFromContext();
 
-        WikiBatchContext batchCtx = handler.newWikiBatchContext(kbId, wikiConfig);
+        WikiBatchContext batchCtx = ctx.newWikiBatchContext(kbId, wikiConfig);
 
         // ── 1. MAP 阶段（并行抽取与生成更新） ──
         final Object mapMu = new Object();
@@ -233,7 +245,7 @@ final class WikiIngestRunner {
                 List<SlugUpdate> updates = null;
                 RuntimeException failure = null;
                 try {
-                    WikiIngestBatchHandler.MapResult mr = handler.map.mapOneDocument(chatModel, payload, op, batchCtx);
+                    WikiIngestBatchHandler.MapResult mr = map.mapOneDocument(chatModel, payload, op, batchCtx);
                     result = mr.result();
                     updates = mr.updates();
                 } catch (RuntimeException e) {
@@ -278,7 +290,7 @@ final class WikiIngestRunner {
                     // 在这里释放 finalizing 槽位，免得该行一直挂在 "finalizing" 直到
                     // housekeeping 扫描把它标成失败。对应的 +1 由
                     // KnowledgePostProcess.SetFinalizing 播种。
-                    handler.ingestService.finalizeWikiSubtask(op.getKnowledgeId());
+                    ctx.ingestService.finalizeWikiSubtask(op.getKnowledgeId());
                 }
             });
         }
@@ -287,14 +299,14 @@ final class WikiIngestRunner {
         // 每个 map worker 都选完 slug 之后重读身份认领，让同一标题的并发罗马化在目录规划
         // 与 Reduce 按 slug 加锁之前收敛。
         Map<String, List<SlugUpdate>> remappedSlugUpdates =
-                handler.dedupService.remapSlugUpdatesByIdentity(kbId, slugUpdates, batchCtx);
+                ctx.dedupService.remapSlugUpdatesByIdentity(kbId, slugUpdates, batchCtx);
 
         // 在 reduce 之前为整批规划一次目录。Reduce 并行写页，自己无法在共享目录上收敛；
         // 这一遍给每个新的 entity/concept slug 分配一个连贯的 category_path，并复用既有
         // 目录。Reduce 随后只把计划应用到<b>尚未归档</b>的页面上（用户策展过的页面永远
         // 不被搅动）。
-        batchCtx.setPlannedFolderId(handler.taxonomy.resolvePlannedFolders(kb,
-                handler.taxonomy.planBatchTaxonomy(chatModel, kb, remappedSlugUpdates, lang, handler.ingestService)));
+        batchCtx.setPlannedFolderId(ctx.taxonomy.resolvePlannedFolders(kb,
+                ctx.taxonomy.planBatchTaxonomy(chatModel, kb, remappedSlugUpdates, lang, ctx.ingestService)));
 
         // ── 2. REDUCE 阶段（按 Slug 并行 upsert） ──
         final Object reduceMu = new Object();
@@ -325,8 +337,8 @@ final class WikiIngestRunner {
                 Reduced[] outcome = { Reduced.NONE };
                 boolean acquired;
                 try {
-                    acquired = handler.ingestService.withSlugLock(kbId, slug, () -> {
-                        WikiIngestBatchHandler.ReduceOutcome r = handler.reduce.reduceSlugUpdates(chatModel, kbId, slug, updates,
+                    acquired = ctx.ingestService.withSlugLock(kbId, slug, () -> {
+                        WikiIngestBatchHandler.ReduceOutcome r = reduce.reduceSlugUpdates(chatModel, kbId, slug, updates,
                                 payload.tenantId(), batchCtx, kidToWikiMap);
                         outcome[0] = new Reduced(r);
                     });
@@ -376,7 +388,7 @@ final class WikiIngestRunner {
         // 它看到的每个 slug 的 [[entity/foo|name]] 链接，但 reduce 可能没能把其中一些 slug
         // 物化成真实页面。把这些死链改写成纯文本，让摘要不再含无法解析的引用。
         if (!failedAdditionSlugs.isEmpty() && !docResults.isEmpty()) {
-            handler.ingestService.sanitizeDeadSummaryLinks(kbId, docResults, failedAdditionSlugs, batchCtx);
+            ctx.ingestService.sanitizeDeadSummaryLinks(kbId, docResults, failedAdditionSlugs, batchCtx);
         }
 
         stats.totalPagesAffected = allPagesAffected.size();
@@ -394,9 +406,9 @@ final class WikiIngestRunner {
                 wikiActivityActions.merge("ingest", 1, Integer::sum);
             }
         }
-        WikiActivityAudit audit = handler.auditProvider.getIfAvailable();
+        WikiActivityAudit audit = auditProvider.getIfAvailable();
         if (audit != null) {
-            try (WikiCleanupScope scope = handler.ingestService.cleanupScope()) {
+            try (WikiCleanupScope scope = ctx.ingestService.cleanupScope()) {
                 scope.run(() -> audit.wikiContentChanged(payload.tenantId(), kbId, wikiActivityActions));
             } catch (Exception e) {
                 log.warn("wiki ingest: record content activity failed", e);
@@ -407,7 +419,7 @@ final class WikiIngestRunner {
         // 时间看到它的 wiki 页面，而不是等到防抖窗口之后。这是一次便宜的状态翻转。
         if (!allPagesAffected.isEmpty()) {
             log.info("wiki ingest: publishing draft pages");
-            handler.ingestService.publishDraftPages(kbId, allPagesAffected);
+            ctx.ingestService.publishDraftPages(kbId, allPagesAffected);
         }
 
         // 把 KB 级收敛（索引导语重建 + 死链清理 + 交叉链接注入）推迟到一个防抖的 per-KB
@@ -442,7 +454,7 @@ final class WikiIngestRunner {
                     changes.add(WikiFinalizeChange.removed(op.getDocTitle(), op.getDocSummary()));
                 }
             }
-            handler.ingestService.enqueueFinalize(payload, allPagesAffected, freshTitleBySlug,
+            ctx.ingestService.enqueueFinalize(payload, allPagesAffected, freshTitleBySlug,
                     changes, retractFolderIDs);
         }
 
@@ -465,7 +477,7 @@ final class WikiIngestRunner {
             // 被重新排队，因此保持 finalizing 槽位不放；重试（或 requeueFailedOps 里的
             // 死信排空）会在 op 真正到达终态时释放它。
             if (!unappliedSlugKIDs.contains(r.getKnowledgeId())) {
-                handler.ingestService.finalizeWikiSubtask(r.getKnowledgeId());
+                ctx.ingestService.finalizeWikiSubtask(r.getKnowledgeId());
             }
             if (r.getWikiSpan() == null) {
                 continue;
@@ -494,7 +506,7 @@ final class WikiIngestRunner {
             if (r.getMapStats() != null) {
                 output.putAll(r.getMapStats());
             }
-            handler.spans.endSpan(r.getWikiSpan(), output);
+            ctx.spans.endSpan(r.getWikiSpan(), output);
         }
         // 失败映射的文档在 mapOneDocument 内部已经调过 FailSpan
         // （failedOps 路径在到达 docResults 之前就返回了）。这里无需额外处理。
@@ -535,12 +547,12 @@ final class WikiIngestRunner {
             }
             trimIds.add(id);
         }
-        handler.ingestService.trimPendingListDetached(trimIds);
+        ctx.ingestService.trimPendingListDetached(trimIds);
 
         // 处理失败的 op：fail_count 加一，达到上限就进死信。<b>必须</b>在 trim 之后跑，
         // 这样成功的兄弟行已经从队列里消失——否则后续批次可能重新拾起它们。
         if (!failedOps.isEmpty()) {
-            List<Exception> settleErrors = handler.ingestService.requeueFailedOpsDetached(payload, failedOps);
+            List<Exception> settleErrors = ctx.ingestService.requeueFailedOpsDetached(payload, failedOps);
             if (!settleErrors.isEmpty()) {
                 stats.exitStatus = "settle_failed";
                 throw new IllegalStateException("wiki ingest: settle claimed rows: "
@@ -559,7 +571,7 @@ final class WikiIngestRunner {
             log.warn("wiki ingest: KB {} hit upstream rate limiting, backing off follow-up to {}",
                     kbId, followUpDelay);
         }
-        stats.followUpScheduled = handler.scheduleFollowUp(payload, followUpDelay);
+        stats.followUpScheduled = followUpScheduler.schedule(payload, followUpDelay);
     }
 
     /** 让 reduce 的闭包能把"可能被 catch 掉的结果"带出来（Java 的 lambda 捕获限制） */
@@ -602,7 +614,7 @@ final class WikiIngestRunner {
         if (!op.getKnowledgeId().isEmpty()) {
             List<WikiPage> livePages = null;
             try {
-                livePages = handler.wikiService.listPagesBySourceRef(
+                livePages = ctx.wikiService.listPagesBySourceRef(
                         payload.knowledgeBaseId(), op.getKnowledgeId());
             } catch (Exception e) {
                 log.warn("wiki ingest: retract lookup failed for {}", op.getKnowledgeId(), e);
@@ -657,4 +669,9 @@ final class WikiIngestRunner {
     }
 
 
+
+    /** finalize 入口（保持 handler 的任务入口形态）。 */
+    void processWikiFinalize(WikiIngestPayload payload) {
+        finalize.processWikiFinalize(payload);
+    }
 }

@@ -1,6 +1,6 @@
 package com.ragagent.knowledge.support;
 
-import com.ragagent.knowledge.api.WikiImageMarkup;
+import com.ragagent.knowledge.api.image.WikiImageMarkup;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.retrieval.api.ChunkTypes;
 import java.util.ArrayList;

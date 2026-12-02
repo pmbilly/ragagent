@@ -10,9 +10,9 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.stream.EmbeddedRedis;
-import com.ragagent.memory.domain.MemoryExtractHandler;
-import com.ragagent.memory.domain.MemoryExtractPayload;
-import com.ragagent.memory.service.MemoryExtractionService;
+import com.ragagent.memory.domain.extraction.MemoryExtractHandler;
+import com.ragagent.memory.domain.extraction.MemoryExtractPayload;
+import com.ragagent.memory.service.extraction.MemoryExtractionService;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;

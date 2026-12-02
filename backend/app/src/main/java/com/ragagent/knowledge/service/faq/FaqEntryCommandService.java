@@ -22,7 +22,6 @@ import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.knowledge.support.FaqImportTaskStore;
 import com.ragagent.modelruntime.api.ModelRowView;
 import com.ragagent.retrieval.api.VectorIndexStore;
 import java.time.OffsetDateTime;

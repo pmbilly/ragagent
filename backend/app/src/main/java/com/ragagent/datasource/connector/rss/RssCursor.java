@@ -14,7 +14,7 @@ import java.util.Map;
  *
  * <h2>⚠️ 这是跨数据的存储契约</h2>
  * <p>它被序列化成一张 map 塞进
- * {@link com.ragagent.datasource.domain.SyncCursor#getConnectorCursor()}，最终落
+ * {@link com.ragagent.datasource.domain.sync.SyncCursor#getConnectorCursor()}，最终落
  * {@code data_sources.last_sync_cursor} 这个 jsonb 列。JSON 键名
  * （{@code lastSyncTime} / {@code feedItems} / {@code feedSignals}）
  * 必须与既有数据逐字一致，新旧数据要能互读。</p>

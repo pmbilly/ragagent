@@ -1,7 +1,7 @@
 package com.ragagent.datasource.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.ragagent.datasource.domain.SyncLog;
+import com.ragagent.datasource.domain.sync.SyncLog;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import java.time.OffsetDateTime;
 import java.util.List;

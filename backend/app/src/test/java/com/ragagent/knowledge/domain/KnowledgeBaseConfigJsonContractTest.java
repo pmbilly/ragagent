@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
-import com.ragagent.knowledge.support.KnowledgeBaseConfigCodec;
+import com.ragagent.knowledge.service.base.KnowledgeBaseConfigCodec;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;

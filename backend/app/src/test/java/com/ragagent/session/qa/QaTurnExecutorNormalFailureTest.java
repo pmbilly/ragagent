@@ -6,21 +6,14 @@ import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import com.ragagent.framework.stream.StreamManager;
-import com.ragagent.framework.tenant.TenantConfigLookup;
-import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
-import com.ragagent.session.service.QaRequestAssembler.SseStreamContext;
-import com.ragagent.session.service.SessionAgentQaService;
-import com.ragagent.session.service.SessionKnowledgeQaService;
-import com.ragagent.session.service.SteerRunCoordinator;
+import com.ragagent.session.qa.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.qa.QaRequestAssembler.SseStreamContext;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * NORMAL 早段失败的收尾不变量：assistant 消息必须被提交为完成态。
@@ -42,20 +35,12 @@ class QaTurnExecutorNormalFailureTest {
             return null;
         }).when(finalizer).runWithTenant(any(), any());
 
-        @SuppressWarnings("unchecked")
-        ObjectProvider<TenantConfigLookup> tenantProvider = mock(ObjectProvider.class);
-        when(tenantProvider.getIfAvailable()).thenReturn(null);
-
         QaTurnExecutor executor = new QaTurnExecutor(
-                mock(MessageService.class),
+                mock(QaTurnMessageWriter.class),
                 mock(StreamManager.class),
-                mock(SessionKnowledgeQaService.class),
-                mock(SessionAgentQaService.class),
-                mock(SteerRunCoordinator.class),
                 mock(QaSseOrchestrator.class),
                 finalizer,
-                mock(QaAttachmentResolver.class),
-                tenantProvider);
+                mock(QaAsyncTurnRunner.class));
 
         Session session = new Session();
         session.setTenantId(10002L);

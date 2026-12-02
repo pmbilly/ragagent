@@ -11,7 +11,7 @@ import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.DataSourceConstants;
 import com.ragagent.datasource.domain.FetchedItem;
 import com.ragagent.datasource.domain.Resource;
-import com.ragagent.datasource.domain.SyncCursor;
+import com.ragagent.datasource.domain.sync.SyncCursor;
 import com.ragagent.fixtures.JsonRoundTrip;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import java.util.ArrayList;

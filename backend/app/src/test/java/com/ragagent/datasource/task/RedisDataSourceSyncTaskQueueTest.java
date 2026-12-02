@@ -9,10 +9,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ragagent.datasource.domain.DataSourceSyncHandler;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
-import com.ragagent.datasource.domain.DataSourceSyncTaskQueue;
-import com.ragagent.datasource.domain.TaskInitiator;
+import com.ragagent.datasource.domain.sync.DataSourceSyncHandler;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
+import com.ragagent.datasource.domain.sync.TaskInitiator;
 import com.ragagent.framework.stream.EmbeddedRedis;
 import com.ragagent.framework.task.RedisRetryingTaskQueue;
 import java.time.Duration;

@@ -1,7 +1,7 @@
 package com.ragagent.datasource.domain.connector;
 
 import com.ragagent.datasource.domain.DataSourceConfig;
-import com.ragagent.datasource.domain.SyncCursor;
+import com.ragagent.datasource.domain.sync.SyncCursor;
 
 /**
  * 可选的连接器能力接口。

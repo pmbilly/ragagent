@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.domain.EmbedChannelEntity;
 import com.ragagent.channel.domain.EmbedTokenStore;
-import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.ChannelAuthModes;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedRateLimiter;

@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * IMA 连接器的游标载荷。它装进
- * {@link com.ragagent.datasource.domain.SyncCursor#getConnectorCursor()}，
+ * {@link com.ragagent.datasource.domain.sync.SyncCursor#getConnectorCursor()}，
  * 最终落在 {@code data_sources.last_sync_cursor} 这个 jsonb 列里。
  *
  * <h2>KBLogical 是删除检测与"替换检测"的唯一权威来源</h2>

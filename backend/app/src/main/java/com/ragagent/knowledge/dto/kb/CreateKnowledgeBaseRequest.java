@@ -7,7 +7,7 @@ import com.ragagent.knowledge.api.config.ImageProcessingConfigView;
 import com.ragagent.knowledge.api.config.IndexingStrategyView;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeBaseVlmConfig;
-import com.ragagent.knowledge.support.KnowledgeBaseConfigMaps;
+import com.ragagent.knowledge.service.base.KnowledgeBaseConfigMaps;
 
 public record CreateKnowledgeBaseRequest(
         String name,

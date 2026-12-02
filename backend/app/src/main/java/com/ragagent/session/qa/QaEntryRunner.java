@@ -7,10 +7,10 @@ import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.SseSink;
 import com.ragagent.session.api.SessionCode;
-import com.ragagent.session.service.AgentResolver;
-import com.ragagent.session.service.QaRequestAssembler.QaMode;
-import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
-import com.ragagent.session.service.SessionKnowledgeQaService;
+import com.ragagent.session.qa.QaRequestAssembler.QaMode;
+import com.ragagent.session.qa.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.qa.agent.AgentResolver;
+import com.ragagent.session.qa.knowledge.SessionQaResolution;
 import java.io.IOException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
@@ -69,7 +69,7 @@ public final class QaEntryRunner {
         // agent 模式判定：customAgent.agent_mode > request.agent_enabled
         boolean agentModeEnabled = request.agentEnabled;
         if (reqCtx.agentConfig != null) {
-            agentModeEnabled = SessionKnowledgeQaService.isAgentMode(reqCtx.agentConfig);
+            agentModeEnabled = SessionQaResolution.isAgentMode(reqCtx.agentConfig);
         }
         if (agentModeEnabled && reqCtx.agentConfig == null) {
             throw BizException.of(SessionCode.QA_AGENT_ID_REQUIRED, 400);

@@ -45,10 +45,10 @@ import java.util.concurrent.TimeoutException;
  * <p>后两条由调用方 {@code catch (RunExpiredException)} 表达——所以它是
  * {@code public} 的嵌套类型，而不是"只有这里知道"的实现细节。</p>
  */
-final class MemoryRunBudget {
+public final class MemoryRunBudget {
 
     /** 没有预算上限（后台手动触发的整合任务走这个）。 */
-    static final MemoryRunBudget UNBOUNDED = new MemoryRunBudget(null);
+    public static final MemoryRunBudget UNBOUNDED = new MemoryRunBudget(null);
 
     /** 单次模型调用的兜底上限，仅在无上限预算下用。 */
     private static final Duration UNBOUNDED_CALL_CEILING = Duration.ofMinutes(5);
@@ -63,7 +63,7 @@ final class MemoryRunBudget {
     }
 
     /** {@code null} / 非正数 → 无上限。 */
-    static MemoryRunBudget of(Duration budget) {
+    public static MemoryRunBudget of(Duration budget) {
         if (budget == null || budget.isZero() || budget.isNegative()) {
             return UNBOUNDED;
         }
@@ -71,12 +71,12 @@ final class MemoryRunBudget {
     }
 
     /** 预算是否已耗尽。 */
-    boolean expired() {
+    public boolean expired() {
         return deadline != null && !Instant.now().isBefore(deadline);
     }
 
     /** 还剩多少时间；无上限时回 {@link #UNBOUNDED_CALL_CEILING}。 */
-    Duration remaining() {
+    public Duration remaining() {
         if (deadline == null) {
             return UNBOUNDED_CALL_CEILING;
         }
@@ -89,7 +89,7 @@ final class MemoryRunBudget {
      *
      * @throws RunExpiredException 预算已耗尽
      */
-    ChatResponse chat(LlmChatClient client, List<ChatMessage> messages, ChatOptions options) {
+    public ChatResponse chat(LlmChatClient client, List<ChatMessage> messages, ChatOptions options) {
         if (expired()) {
             throw new RunExpiredException();
         }
@@ -113,7 +113,7 @@ final class MemoryRunBudget {
     }
 
     /** 预算耗尽异常。 */
-    static final class RunExpiredException extends RuntimeException {
+    public static final class RunExpiredException extends RuntimeException {
         RunExpiredException() {
             super("memory: run deadline exceeded");
         }

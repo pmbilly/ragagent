@@ -14,7 +14,7 @@ import com.ragagent.datasource.dto.ValidateCredentialsRequest;
 import com.ragagent.datasource.service.DataSourceErrors;
 import com.ragagent.datasource.service.DataSourceReadService;
 import com.ragagent.datasource.service.DataSourceService;
-import com.ragagent.datasource.service.KnowledgeBridge;
+import com.ragagent.datasource.service.sync.KnowledgeBridge;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;

@@ -11,7 +11,7 @@ import com.ragagent.modelruntime.api.ChatResponse;
 import com.ragagent.modelruntime.api.LlmChatClient;
 import com.ragagent.modelruntime.api.ModelFactoryPort;
 import com.ragagent.modelruntime.api.PipelineConfig;
-import com.ragagent.session.MessageAttachmentsPrompt;
+import com.ragagent.session.attachment.MessageAttachmentsPrompt;
 import com.ragagent.session.dto.PipelineMessageImageView;
 import com.ragagent.session.dto.PipelineMessageView;
 import com.ragagent.session.rag.History;

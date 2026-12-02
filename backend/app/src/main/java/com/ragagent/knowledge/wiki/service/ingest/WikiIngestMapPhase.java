@@ -2,8 +2,8 @@ package com.ragagent.knowledge.wiki.service.ingest;
 
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.KnowledgeView;
-import com.ragagent.knowledge.api.WikiImageMarkup;
 import com.ragagent.knowledge.api.chunk.KnowledgeSpanPort;
+import com.ragagent.knowledge.api.image.WikiImageMarkup;
 import com.ragagent.knowledge.api.wiki.ExtractedItem;
 import com.ragagent.knowledge.api.wiki.SlugUpdate;
 import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestConstants;

@@ -3,7 +3,7 @@
 
 ## 为什么
 
-`session/service/AgentToolBackends` 用三个 switch 按工具名构造实例，工具实现按业务族分在
+`session/qa/tool/AgentToolBackends` 用三个 switch 按工具名构造实例，工具实现按业务族分在
 `agenttools` 的 5 个包里，工具名常量又集中在 `contract.tool.ToolDefinitions`。
 三处靠人工同步：新增一个工具类但忘了加 case（或删了 case 留死实现）都不会编译失败，
 只会在运行期表现为"Unknown tool"或死代码。
@@ -38,7 +38,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFINITIONS = ROOT / "backend/model-runtime/src/main/java/com/ragagent/modelruntime/api/ToolDefinitions.java"
 AGENTTOOLS = ROOT / "backend/app/src/main/java/com/ragagent/agenttools"
-DISPATCH_DIR = ROOT / "backend/app/src/main/java/com/ragagent/session/service/tool"
+DISPATCH_DIR = ROOT / "backend/app/src/main/java/com/ragagent/session/qa/tool"
 # 分发 switch 按工具族拆在 AgentToolBackends + AgentTool*Backends 协作者中
 DISPATCH_FILES = sorted(DISPATCH_DIR.glob("AgentTool*Backends.java"))
 
@@ -46,7 +46,7 @@ CONSTANT = re.compile(r"public static final String (TOOL_\w+)\s*=\s*\"([^\"]+)\"
 DECLARED = re.compile(r"static\s+final\s+String\s+(?:(?:LEGACY_)?TOOL_\w+)\s*=\s*\"([^\"]*)\"")
 IMPLEMENTED = re.compile(r"super\(\s*ToolDefinitions\.(TOOL_\w+)")
 DISPATCHED = re.compile(r"case ToolDefinitions\.(TOOL_\w+)")
-ASSEMBLER = ROOT / "backend/app/src/main/java/com/ragagent/session/service/AgentEngineAssembler.java"
+ASSEMBLER = ROOT / "backend/app/src/main/java/com/ragagent/session/qa/agent/AgentEngineAssembler.java"
 FRONTEND_CAPS_CANDIDATES = [
     ROOT / "frontend/packages/shared-chat/src/utils/tool-capabilities.ts",
     ROOT / "frontend/apps/console/src/utils/tool-capabilities.ts",

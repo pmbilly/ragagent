@@ -1,0 +1,79 @@
+package com.ragagent.knowledge.service.dispatch;
+
+import java.util.UUID;
+
+/**
+ * 由 {@code task/} 迁到环外的 {@code support/}：它是**纯值编解码**（任务 id 的
+ * 类型/租户/时间戳/随机段），却被访问守卫（{@code domain.access.KnowledgeRouteGuards}）
+ * 用于任务路由鉴权——留在 task 包会构成 `service → domain.access → task → service` 环。
+ *
+ * 任务 ID 编解码：生成与反解 {@code <type>_<tenant>_<millis>_<8hex>[_<biz>]}。纯静态、零依赖。
+ */
+public final class KnowledgeTaskIdCodec {
+
+    private KnowledgeTaskIdCodec() {
+    }
+
+    /**
+     * {@code <type>_<tenant>_<millis>_<8hex>_<business12>}，
+     * business 段取前 12 字符并剔除 - _ :。进度路由按嵌入的租户段做隔离校验。
+     */
+    public static String generateTaskId(String taskType, long tenantId, String businessId) {
+        String type = taskType == null ? "" : taskType;
+        type = type.replace(":", "_").replace("-", "_").replace(" ", "_").toLowerCase();
+        String biz = businessId == null ? "" : businessId;
+        if (biz.length() > 12) {
+            biz = biz.substring(0, 12);
+        }
+        biz = biz.replace("-", "").replace("_", "").replace(":", "");
+        String shortUuid = UUID.randomUUID().toString().substring(0, 8).replace("-", "");
+        String id = type + "_" + tenantId + "_" + System.currentTimeMillis() + "_" + shortUuid;
+        if (!biz.isEmpty()) {
+            id += "_" + biz;
+        }
+        return id;
+    }
+
+    /**
+     * 从 {@code <type>_<tenant>_<ts>_<uuid>[_<biz>]}
+     * 里定位 (tenant, timestamp) 对（type 段可含下划线）。解析失败返回 null → 调用方出
+     * 400 "invalid task ID"。
+     */
+    public static Long taskTenantId(String taskId) {
+        if (taskId == null) {
+            return null;
+        }
+        String[] parts = taskId.split("_");
+        if (parts.length < 4) {
+            return null;
+        }
+        for (int i = 1; i < parts.length - 2; i++) {
+            Long tenant = parseUint(parts[i]);
+            if (tenant == null || tenant == 0) {
+                continue;
+            }
+            Long ts = parseLong(parts[i + 1]);
+            if (ts == null || ts < 1_000_000_000_000L) {
+                continue;
+            }
+            return tenant;
+        }
+        return null;
+    }
+
+    private static Long parseUint(String s) {
+        try {
+            return Long.parseUnsignedLong(s);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Long parseLong(String s) {
+        try {
+            return Long.parseLong(s);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+}

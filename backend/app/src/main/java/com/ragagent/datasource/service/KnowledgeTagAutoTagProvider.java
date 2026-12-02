@@ -1,6 +1,7 @@
 package com.ragagent.datasource.service;
 
 import com.ragagent.datasource.api.DataSourceCode;
+import com.ragagent.datasource.service.sync.AutoTagProvider;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
 import com.ragagent.knowledge.api.catalog.KnowledgeBaseWritePort;

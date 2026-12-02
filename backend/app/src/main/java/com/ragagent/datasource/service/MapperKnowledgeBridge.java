@@ -4,6 +4,7 @@ package com.ragagent.datasource.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.datasource.api.DataSourceCode;
+import com.ragagent.datasource.service.sync.KnowledgeBridge;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.UrlBytesFetcher;
 import com.ragagent.framework.jsonbind.JsonMappers;

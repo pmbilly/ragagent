@@ -102,8 +102,8 @@ FROZEN_PREFIXES = (
     'framework/vocabulary/model/ResponseType', 'framework/vocabulary/model/TokenUsage', 'framework/vocabulary/model/PromptCacheStatus',
     'framework/vocabulary/tool/ToolResult',
     'llm/', 'modelruntime/', 'framework/tenant', 'framework/vocabulary/tenant/ParserEngineConfig',
-    'framework/vocabulary/retrieval/SearchParams', 'mcp/oauth', 'memory/service/MemoryExtractionLlm',
-    'memory/domain/MemoryExtractPayload', 'docreader', 'rerank/RankResult',
+    'framework/vocabulary/retrieval/SearchParams', 'mcp/oauth', 'memory/service/extraction/MemoryExtractionLlm',
+    'memory/domain/extraction/MemoryExtractPayload', 'docreader', 'rerank/RankResult',
     'framework/tracing/langfuse', 'modelruntime/tracing', 'retrieval/engine/doris', 'websearch/ImageInfo',
     # R4a 换锚：6 个 Langfuse 装饰器（tracing/decorators → framework/tracing/decorators）——包名带上了
     # platform 前缀，模块相对路径随之变化（与上一行同族；三件流句柄迁 framework/stream 无蛇键，不入册）。
@@ -120,9 +120,9 @@ FROZEN_PREFIXES = (
     # Langfuse 观测面（第三方 metadata），与 framework/tracing/langfuse 同族，不属自有 JSON 面。
     'agentengine/react/AgentSpanRecorder', 'agentengine/tool/ToolSpanRecorder',
     'agentengine/react/ReActIteration', 'retrieval/hybrid/HybridSearchService', 'retrieval/vlm/VlmClient',
-    'knowledge/service/chunk/ChunkExtractService', 'knowledge/task/KnowledgeProcessWorker',
+    'knowledge/service/chunk/ChunkExtractService', 'knowledge/task/ingest/KnowledgeProcessWorker',
     # C11b 阶段拆分：worker 内的 span 键随代码外移到取文本/分块协作者，冻结前缀同步换锚
-    'knowledge/task/KnowledgeTextExtractor', 'knowledge/task/KnowledgeChunkWriter',  # B263㉟ 换锚：ChunkExtractService 迁 service/chunk
+    'knowledge/task/ingest/KnowledgeTextExtractor', 'knowledge/task/ingest/KnowledgeChunkWriter',  # B263㉟ 换锚：ChunkExtractService 迁 service/chunk
     'memory/mapper', 'knowledge/domain/KnowledgeBase', 'mcp/domain/McpService',
     # 上游 API 载荷的适配器族（embedding/im/websearch/rerank/asr/vlm 的 provider 与客户端：
     # 键名由对方 API 定，冻结）
@@ -139,46 +139,46 @@ FROZEN_PREFIXES = (
 
 # 基线：已逐条复核的例外（文件相对路径 → 允许的键集合）。新增即失败。
 BASELINE: dict[str, set[str]] = {
-    'channel/channel/feishu/FeishuMediaClient.java': {'image_key'},
-    'channel/channel/feishu/FeishuMessageSender.java': {'msg_type', 'receive_id'},
-    'channel/channel/feishu/FeishuTokenProvider.java': {'app_id', 'tenant_access_token'},
-    'channel/channel/feishu/LarkEventConverter.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'sender_id'},
-    'channel/channel/mattermost/MattermostAdapter.java': {'channel_id', 'file_ids', 'post_id', 'root_id', 'user_id', 'user_name'},
-    'channel/channel/mattermost/MattermostClient.java': {'channel_id', 'root_id'},
-    'channel/channel/qqbot/QqBotAdapter.java': {'group_openid', 'member_openid', 'user_openid'},
-    'channel/channel/qqbot/QqBotClient.java': {'access_token', 'expires_in', 'msg_id', 'msg_seq', 'msg_type'},
-    'channel/channel/qqbot/QqBotGatewayClient.java': {'heartbeat_interval'},
-    'channel/channel/slack/SlackAdapter.java': {'thread_ts', 'url_private_download'},
-    'channel/channel/slack/SlackSocketModeClient.java': {'envelope_id'},
-    'channel/channel/telegram/TelegramAdapter.java': {'chat_id', 'file_id', 'file_name', 'file_path', 'file_size', 'first_name', 'last_name', 'message_id', 'message_thread_id', 'parse_mode'},
-    'channel/channel/telegram/TelegramLongPollingClient.java': {'allowed_updates', 'update_id'},
-    'channel/channel/wechat/WechatAdapter.java': {'base_info', 'channel_version', 'client_id', 'context_token', 'from_user_id', 'ilink_user_id', 'item_list', 'message_state', 'message_type', 'text_item', 'to_user_id'},
-    'channel/channel/wechat/WechatLongPollClient.java': {'aes_key', 'base_info', 'context_token', 'encrypt_query_param', 'file_item', 'file_name', 'from_user_id', 'get_updates_buf', 'image_item', 'item_list', 'message_id', 'message_type', 'text_item', 'voice_item'},
-    'channel/channel/wechat/WechatQRCodeService.java': {'bot_token', 'ilink_bot_id', 'ilink_user_id', 'qrcode_img_content'},
-    'channel/channel/wecom/WecomAdapterFactory.java': {'corp_agent_id'},
-    'channel/channel/wecom/WecomLongConnClient.java': {'aes_key', 'bot_id', 'msg_item', 'req_id'},
-    'channel/channel/wecom/WecomWebhookAdapter.java': {'access_token', 'expires_in'},
-    'channel/channel/yunzhijia/YunzhijiaAdapter.java': {'group_id', 'group_type', 'operator_name', 'robot_id', 'robot_name', 'yunzhijia_format_type', 'yunzhijia_image_height', 'yunzhijia_image_width'},
+    'channel/connector/feishu/FeishuMediaClient.java': {'image_key'},
+    'channel/connector/feishu/FeishuMessageSender.java': {'msg_type', 'receive_id'},
+    'channel/connector/feishu/FeishuTokenProvider.java': {'app_id', 'tenant_access_token'},
+    'channel/connector/feishu/LarkEventConverter.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'sender_id'},
+    'channel/connector/mattermost/MattermostAdapter.java': {'channel_id', 'file_ids', 'post_id', 'root_id', 'user_id', 'user_name'},
+    'channel/connector/mattermost/MattermostClient.java': {'channel_id', 'root_id'},
+    'channel/connector/qqbot/QqBotAdapter.java': {'group_openid', 'member_openid', 'user_openid'},
+    'channel/connector/qqbot/QqBotClient.java': {'access_token', 'expires_in', 'msg_id', 'msg_seq', 'msg_type'},
+    'channel/connector/qqbot/QqBotGatewayClient.java': {'heartbeat_interval'},
+    'channel/connector/slack/SlackAdapter.java': {'thread_ts', 'url_private_download'},
+    'channel/connector/slack/SlackSocketModeClient.java': {'envelope_id'},
+    'channel/connector/telegram/TelegramAdapter.java': {'chat_id', 'file_id', 'file_name', 'file_path', 'file_size', 'first_name', 'last_name', 'message_id', 'message_thread_id', 'parse_mode'},
+    'channel/connector/telegram/TelegramLongPollingClient.java': {'allowed_updates', 'update_id'},
+    'channel/connector/wechat/WechatAdapter.java': {'base_info', 'channel_version', 'client_id', 'context_token', 'from_user_id', 'ilink_user_id', 'item_list', 'message_state', 'message_type', 'text_item', 'to_user_id'},
+    'channel/connector/wechat/WechatLongPollClient.java': {'aes_key', 'base_info', 'context_token', 'encrypt_query_param', 'file_item', 'file_name', 'from_user_id', 'get_updates_buf', 'image_item', 'item_list', 'message_id', 'message_type', 'text_item', 'voice_item'},
+    'channel/connector/wechat/WechatQRCodeService.java': {'bot_token', 'ilink_bot_id', 'ilink_user_id', 'qrcode_img_content'},
+    'channel/connector/wecom/WecomAdapterFactory.java': {'corp_agent_id'},
+    'channel/connector/wecom/WecomLongConnClient.java': {'aes_key', 'bot_id', 'msg_item', 'req_id'},
+    'channel/connector/wecom/WecomWebhookAdapter.java': {'access_token', 'expires_in'},
+    'channel/connector/yunzhijia/YunzhijiaAdapter.java': {'group_id', 'group_type', 'operator_name', 'robot_id', 'robot_name', 'yunzhijia_format_type', 'yunzhijia_image_height', 'yunzhijia_image_width'},
     'channel/controller/ImChannelController.java': {'agent_id', 'agent_name', 'bot_identity', 'created_at', 'output_mode', 'session_mode', 'tenant_id', 'updated_at'},
     'channel/runtime/SlackAdapterCore.java': {'bot_id', 'channel_type', 'thread_ts'},
     'channel/runtime/ToolDisplay.java': {'data_analysis', 'data_schema', 'database_query', 'edit_sandbox_file', 'execute_skill_script', 'get_document_content', 'get_document_info', 'get_related_documents', 'grep_chunks', 'image_analysis', 'knowledge_graph_extract', 'knowledge_search', 'list_knowledge_chunks', 'list_sandbox_files', 'query_knowledge_graph', 'query_understand', 'read_sandbox_file', 'read_skill', 'search_knowledge', 'shell_exec', 'todo_write', 'web_fetch', 'web_search', 'wiki_read_page', 'wiki_read_source_doc', 'wiki_search', 'write_sandbox_file'},
-    'channel/service/ImChannelRuntime.java': {'channel_id', 'source_instance'},
-    'channel/service/ImTurnStopService.java': {'message_id', 'session_id'},
-    'channel/service/ImTurnOrchestrator.java': {'raw_msgtype'},
+    'channel/service/im/ImChannelRuntime.java': {'channel_id', 'source_instance'},
+    'channel/service/im/ImTurnStopService.java': {'message_id', 'session_id'},
+    'channel/service/im/ImTurnOrchestrator.java': {'raw_msgtype'},
     # 2026-11-22 WP2a 域合并换锚：IM 渠道适配器的第三方协议键（钉钉/飞书/企微等回调与流式协议），外部契约不改名。
-    'channel/channel/dingtalk/DingtalkCallbackParser.java': {'raw_msgtype', 'rich_text_picture_count', 'robot_code', 'session_webhook'},
-    'channel/channel/dingtalk/DingtalkStreamClient.java': {'robot_code'},
-    'channel/channel/feishu/FeishuCallbackHandler.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'root_id', 'sender_id'},
-    'channel/channel/feishu/FeishuCardStreamer.java': {'card_id', 'element_id', 'msg_type', 'receive_id', 'streaming_mode', 'text_size'},
+    'channel/connector/dingtalk/DingtalkCallbackParser.java': {'raw_msgtype', 'rich_text_picture_count', 'robot_code', 'session_webhook'},
+    'channel/connector/dingtalk/DingtalkStreamClient.java': {'robot_code'},
+    'channel/connector/feishu/FeishuCallbackHandler.java': {'chat_id', 'chat_type', 'event_type', 'file_key', 'file_name', 'image_key', 'message_id', 'message_type', 'open_id', 'root_id', 'sender_id'},
+    'channel/connector/feishu/FeishuCardStreamer.java': {'card_id', 'element_id', 'msg_type', 'receive_id', 'streaming_mode', 'text_size'},
     # 2026-11-22 WP4 随类迁移换锚：两文件自 framework.prompt 迁 app（auth/knowledge），键为存量线格式——
     # has_knowledge_base/has_web_search 是模板目录接口的既有响应键（前端消费，约束不动前端）；
     # extract_entity/extract_graph/fabri_text/with_no_tag/with_tag 是 extract_config.yaml 的既有模板 id/段名（模型提示词资产）。
-    'auth/PromptTemplateCatalog.java': {'has_knowledge_base', 'has_web_search'},
-    'knowledge/api/ExtractPrompts.java': {'extract_entity', 'extract_graph', 'fabri_text', 'with_no_tag', 'with_tag'},
+    'auth/service/prompt/PromptTemplateCatalog.java': {'has_knowledge_base', 'has_web_search'},
+    'knowledge/api/prompt/ExtractPrompts.java': {'extract_entity', 'extract_graph', 'fabri_text', 'with_no_tag', 'with_tag'},
     # 会话配置读取面（A③-㊶ 知识支持面上提 L1 时随类换锚，旧路径条目已清）：`file_types` 是存量 DB
     # 配置键（parser_engine_rules 的既有形态），改键会破坏存量数据——非新增契约。
     # Langfuse span/trace 观测面（B135 复核改标：原写「agent_steps 落库列 + 历史回放」，实测站点是 toolSpanInput/toolSpanMeta 与 traceArgumentValue 构造 ⇒ 观测面，非 JSON 契约）
-    'knowledge/api/ImageInfoMatchUtil.java': {'start_pos', 'end_pos'},
+    'knowledge/api/image/ImageInfoMatchUtil.java': {'start_pos', 'end_pos'},
     'framework/stream/StreamJsonModule.java': {'prompt_tokens', 'completion_tokens', 'total_tokens', 'cached_tokens', 'cache_read_tokens', 'cache_write_tokens', 'cache_miss_tokens', 'cache_reported', 'cache_status'},
     'agentengine/tool/ToolCallFormatting.java': {'args_redacted', 'argument_resolution', 'model_arg_keys', 'model_arguments', 'resolved_arg_keys', 'resolved_arguments', 'unresolved_handle_count', 'unresolved_handles'},
     'agentengine/ActPhase.java': {'args_redacted', 'argument_resolution', 'data_keys', 'image_count', 'mcp_service', 'mcp_tool', 'model_arg_keys', 'model_arguments', 'output_len', 'resolved_arg_keys', 'resolved_arguments', 'tool_index', 'unresolved_handle_count', 'unresolved_handles'},
@@ -187,9 +187,9 @@ BASELINE: dict[str, set[str]] = {
     # 工具名（模型可见的函数名；§2.4 只管字段名，B88 决策：工具名与 enum 值保留 snake）
     # A③-⑨ 自 agent/tool/ 迁入 contract/tool/（按路径换锚）
     # MyBatis 列名/参数（非 JSON 键）
-    'auth/service/TenantInvitationService.java': {'invitation_id'},
+    'auth/service/tenant/TenantInvitationService.java': {'invitation_id'},
     # MyBatis 列名/参数（非 JSON 键）
-    'auth/service/TenantMemberService.java': {'new_role', 'old_role'},
+    'auth/service/tenant/TenantMemberService.java': {'new_role', 'old_role'},
     # 外部耦合（B133 逐键复核）：docreader config_overrides 的 map 键名由对方服务定义
     # （docreader/docreader.proto 里 config_overrides 是泛型 map，服务本体不在本仓）；
     # 租户 KV 复用同一词汇，改名须先加边界翻译层——属独立决策，故登记冻结。
@@ -226,7 +226,7 @@ BASELINE: dict[str, set[str]] = {
     # 8 MiB 门禁的体积度量形态（B135 复核改标：镜像 metadata 表列，属 §15.3 ③ DDL 面）
     'mcp/service/McpMetadataService.java': {'server_description', 'server_name', 'server_version', 'service_id', 'synced_at'},
     # memory 观测/追踪载荷（非契约）
-    'memory/service/MemoryRecallSelector.java': {'outside_pool', 'skip_reason'},
+    'memory/service/recall/MemoryRecallSelector.java': {'outside_pool', 'skip_reason'},
     # memory 观测/追踪载荷（非契约）
     'memory/runtime/MemoryTrace.java': {'conditioned_items', 'document_count', 'interest_count', 'recalled_items', 'recalled_items_truncated'},
     # WeKnora Cloud 第三方 API
@@ -287,13 +287,13 @@ BASELINE: dict[str, set[str]] = {
     # OAuth 响应字段（IdP 契约）
     'auth/controller/AuthSessionController.java': {'refresh_token'},
     # JWT claim 名（IdP 契约）
-    'auth/service/JwtService.java': {'tenant_id'},
+    'auth/service/account/JwtService.java': {'tenant_id'},
     # OIDC 标准参数名（协议契约）
-    'auth/service/OidcStateCodec.java': {'redirect_uri'},
+    'auth/service/account/OidcStateCodec.java': {'redirect_uri'},
     # JWT claim 名（IdP 契约）
-    'auth/service/UserService.java': {'user_id'},
+    'auth/service/account/UserService.java': {'user_id'},
     # JWT claim 名（IdP 契约）
-    'auth/service/UserSessionService.java': {'user_id'},
+    'auth/service/account/UserSessionService.java': {'user_id'},
     # websearch metadata（§15.3 ① 外部决定）
     'session/rag/support/ChatReferenceAssembler.java': {'published_at'},
     # 提示词模板变量（数据值，非 JSON 键）
@@ -301,14 +301,14 @@ BASELINE: dict[str, set[str]] = {
     'embedding/EmbedderFactory.java': {'api_version'},
     # agent 侧解析规则族（同 chat_parser_engine_rules，§14.9 ②）——该件已上提 L1，条目随之换锚（见上方 common/ 条目）
     # memory 抽取 payload 键（模型输出契约族）
-    'memory/service/MemoryTopicResolver.java': {'same_as'},
+    'memory/service/recall/MemoryTopicResolver.java': {'same_as'},
     # ── 第 6 种形态族（B144 加 SQL JSON 路径扫描时逐条复核；全是列名/表名/外部部署配置）──
     # 数据库表名（SqlGuard 的 {"knowledge_bases","knowledges","chunks"} 表名单，SQL 注入分析的词表）
     'agenttools/sql/SqlInjectionAnalyzer.java': {'knowledge_bases'},
     # 冻结写侧的透传（写侧在 FROZEN_PREFIXES 里的 FeishuErrors；读侧必须与冻结面一致 ⇒ 保留 snake）
-    'datasource/service/DataSourceSyncResultService.java': {'error_reason', 'error_reason_code', 'error_reason_code_value'},
+    'datasource/service/sync/DataSourceSyncResultService.java': {'error_reason', 'error_reason_code', 'error_reason_code_value'},
     # 注释里的历史说明（描述该面 SQL 的口径；正文 SQL 已随 B144 改 camel）
-    'datasource/service/KnowledgeBridge.java': {'datasource_id'},
+    'datasource/service/sync/KnowledgeBridge.java': {'datasource_id'},
     # 外部部署配置（./config/builtin_models.yaml，env BUILTIN_MODELS_CONFIG；文档 §4.4 记为可选、默认 no-op ⇒ 键名是对外契约，同 docreader 的 config_overrides）
     'model/service/BuiltinModelsReconciler.java': {'builtin_models', 'is_default', 'tenant_id'},
     # MyBatis 列名（ModelUsageMapper.listKnowledgeBaseRows 的 @Select 直接选这些列：knowledge_bases 表的 embedding_model_id/summary_model_id/image_processing_config/vlm_config/asr_config/wiki_config ⇒ 非我们的 JSON 面）
@@ -327,18 +327,18 @@ BASELINE: dict[str, set[str]] = {
     # span 观测面（同本文件既有条目）
     'memory/service/MemoryInsightService.java': {'candidate_count', 'lexical_hits', 'matched_count', 'ranking_mode', 'subject_id', 'tenant_id', 'vector_hits', 'vector_outside', 'vector_skip'},
     # span 观测面（同本文件既有条目）
-    'memory/service/MemoryRecallService.java': {'block_runes', 'candidate_count', 'fused_candidates', 'interest_injected', 'interest_relevant', 'interest_total', 'lexical_hits', 'matched_count', 'prompt_runes', 'ranking_mode', 'resident_count', 'subject_id', 'tenant_id', 'used_count', 'vector_hits', 'vector_outside', 'vector_skip'},
+    'memory/service/recall/MemoryRecallService.java': {'block_runes', 'candidate_count', 'fused_candidates', 'interest_injected', 'interest_relevant', 'interest_total', 'lexical_hits', 'matched_count', 'prompt_runes', 'ranking_mode', 'resident_count', 'subject_id', 'tenant_id', 'used_count', 'vector_hits', 'vector_outside', 'vector_skip'},
     # Langfuse 任务 span 载荷（同上，观测面）
 
     # 工具名（模型可见的函数名；§2.4 只管字段名，B88 决策：工具名与 enum 值保留 snake。同族见 contract/tool/ToolCapabilities.java 的登记（B257 改名自 agent/tools/，B260 迁入 agent/tool/，A③-⑨ 迁入 contract/tool/））
     # span 观测面（followUpSpan.finish 的 metadata）
-    'session/service/suggestion/MessageSuggestionService.java': {'question_count'},
+    'session/qa/suggestion/MessageSuggestionService.java': {'question_count'},
     # span 观测面（同本文件既有条目）
     # 2026-11-29 第二批：三入口拆分搬迁——观测/日志 snake 键随实现移入新协作者
     # （qa.setup span 输出与 PipelineLog 字段，语义冻结不可改 camel，WP4 表征钉住）。
-    'session/service/QaExecutionPlanAssembler.java': {'knowledge_base_ids', 'search_targets'},
-    'session/service/QaKnowledgeSearchExecutor.java': {'event_type'},
-    'session/service/QaPipelineRunner.java': {'error_type', 'event_type', 'total_stages'},
+    'session/qa/knowledge/QaExecutionPlanAssembler.java': {'knowledge_base_ids', 'search_targets'},
+    'session/qa/knowledge/QaKnowledgeSearchExecutor.java': {'event_type'},
+    'session/qa/knowledge/QaPipelineRunner.java': {'error_type', 'event_type', 'total_stages'},
     # 队列任务 span 载荷（观测面；同名键在别处是 DB 列名，此处不是）
     'wiki/repository/ingest/WikiIngestTaskRunner.java': {'knowledge_base_id'},
     'wiki/service/page/NewSlugFromCitation.java': {'source_chunks'},

@@ -9,7 +9,7 @@ import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
-import com.ragagent.session.service.suggestion.MessageSuggestionService;
+import com.ragagent.session.qa.suggestion.MessageSuggestionService;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;

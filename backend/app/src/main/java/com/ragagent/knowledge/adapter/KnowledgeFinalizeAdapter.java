@@ -1,8 +1,8 @@
 package com.ragagent.knowledge.adapter;
 
-import com.ragagent.knowledge.api.FinalizeResult;
 import com.ragagent.knowledge.api.KnowledgeFinalizePort;
-import com.ragagent.knowledge.task.IngestStateMachine;
+import com.ragagent.knowledge.domain.ingest.FinalizeResult;
+import com.ragagent.knowledge.task.ingest.IngestStateMachine;
 import java.time.OffsetDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

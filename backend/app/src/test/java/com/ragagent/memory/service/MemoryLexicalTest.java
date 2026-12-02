@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.memory.domain.item.MemoryItem;
+import com.ragagent.memory.service.recall.MemoryRecallSelector;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;

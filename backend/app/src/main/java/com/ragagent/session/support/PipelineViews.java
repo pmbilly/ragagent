@@ -3,7 +3,7 @@ package com.ragagent.session.support;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageImage;
 import com.ragagent.channel.api.UsedMemory;
-import com.ragagent.session.PipelineMessageAttachmentView;
+import com.ragagent.session.attachment.PipelineMessageAttachmentView;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.dto.PipelineMessageImageView;
 import com.ragagent.session.dto.PipelineMessageView;

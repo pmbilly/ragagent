@@ -7,8 +7,8 @@ import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
 import com.ragagent.knowledge.service.base.KnowledgeBaseCommandService;
+import com.ragagent.knowledge.service.base.KnowledgeBaseRowViews;
 import com.ragagent.knowledge.service.management.KnowledgeTagService;
-import com.ragagent.knowledge.support.KnowledgeBaseRowViews;
 import org.springframework.stereotype.Component;
 
 /** {@link KnowledgeBaseWritePort} 的域侧实现：知识库建/删/改与标签建/查。 */

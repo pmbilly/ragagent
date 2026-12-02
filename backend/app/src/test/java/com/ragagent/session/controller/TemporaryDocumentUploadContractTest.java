@@ -17,7 +17,7 @@ import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.document.TemporaryDocument;
-import com.ragagent.session.service.AgentResolver;
+import com.ragagent.session.qa.agent.AgentResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

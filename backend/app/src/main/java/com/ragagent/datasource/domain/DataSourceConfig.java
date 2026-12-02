@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.ragagent.datasource.domain.support.DataSourceMapSerializer;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.security.CryptoService;
 import java.util.LinkedHashMap;

@@ -6,33 +6,28 @@ import com.ragagent.knowledge.wiki.api.WikiIndexEntry;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageListRequest;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageListResponse;
-import com.ragagent.knowledge.wiki.domain.page.WikiStats;
 import com.ragagent.knowledge.wiki.repository.WikiPageRepository;
-import com.ragagent.knowledge.wiki.service.ingest.support.WikiPendingOpsCounter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import java.util.function.Function;
 /**
  * wiki 视图协作者:分页列表、索引视图与统计聚合。
  *
- * <p>持有 {@link DefaultWikiPageService} 回引以访问仓储与工具;本类不得独立实例化。</p>
+ * <p>显式依赖仓储、索引页查询与 issue 查询的窄能力，以及可选 Provider；不持有页面服务回引。</p>
  */
 final class WikiPageViewService {
 
-    private static final Logger log = LoggerFactory.getLogger(WikiPageViewService.class);
+    private final WikiPageRepository repo;
+    private final Function<String, WikiPage> indexPageLoader;
 
-    private final DefaultWikiPageService service;
-
-    WikiPageViewService(DefaultWikiPageService service) {
-        this.service = service;
+    WikiPageViewService(WikiPageRepository repo, Function<String, WikiPage> indexPageLoader) {
+        this.repo = repo;
+        this.indexPageLoader = indexPageLoader;
     }
 
     /** 分页列出页面（过滤 / 排序语义见请求对象）。 */
     public WikiPageListResponse listPages(WikiPageListRequest req) {
-        WikiPageRepository.PageList result = service.repo.list(req);
+        WikiPageRepository.PageList result = repo.list(req);
         List<WikiPage> pages = result.pages();
         for (WikiPage page : pages) {
             WikiPageLinkService.stripWikiPageInlineChunkCitations(page);
@@ -70,7 +65,7 @@ final class WikiPageViewService {
                                            String cursor) {
         WikiPage indexPage;
         try {
-            indexPage = service.getIndex(kbId);
+            indexPage = indexPageLoader.apply(kbId);
         } catch (RuntimeException e) {
             throw new WikiException("load index page: " + e.getMessage(), e);
         }
@@ -104,7 +99,7 @@ final class WikiPageViewService {
         for (String pt : selected) {
             WikiPageRepository.LightList listed;
             try {
-                listed = service.repo.listByTypeLight(kbId, pt, lim, offset);
+                listed = repo.listByTypeLight(kbId, pt, lim, offset);
             } catch (RuntimeException e) {
                 throw new WikiException("list " + pt + " pages: " + e.getMessage(), e);
             }
@@ -139,67 +134,5 @@ final class WikiPageViewService {
         return resp;
     }
 
-    /** KB 级统计：各类型页面计数、孤儿页、总链接数、最近更新与待处理任务数。 */
-    public WikiStats getStats(String kbId) {
-        Map<String, Long> counts = service.repo.countByType(kbId);
-        long total = 0;
-        for (Long c : counts.values()) {
-            total += c;
-        }
-        long orphans = service.repo.countOrphans(kbId);
-        // 统计总链接数
-        List<WikiPage> pages = service.repo.listAll(kbId);
-        long totalLinks = 0;
-        for (WikiPage p : pages) {
-            totalLinks += p.getOutLinks().size();
-        }
-        // 最近更新（前 10 条）
-        WikiPageListRequest listReq = new WikiPageListRequest();
-        listReq.setKnowledgeBaseId(kbId);
-        listReq.setPage(1);
-        listReq.setPageSize(10);
-        listReq.setSortBy("updated_at");
-        listReq.setSortOrder("desc");
-        List<WikiPage> recentPages = service.repo.list(listReq).pages();
-        long pendingTasks = 0;
-        boolean isActive = false;
-        WikiPendingOpsCounter pending = service.pendingOps.getIfAvailable();
-        if (pending != null) {
-            // 待处理的 wiki 摄取任务在 task_pending_ops 里，键为
-            // (task_type="wiki:ingest", scope="knowledge_base", scope_id=kbID)。
-            // 查询失败不致命（pendingTasks 保持 0）。
-            try {
-                pendingTasks = pending.pendingCount(WikiPendingOpsCounter.TASK_TYPE_WIKI_INGEST,
-                        WikiPendingOpsCounter.SCOPE_KNOWLEDGE_BASE, kbId);
-            } catch (RuntimeException e) {
-                log.warn("wiki stats: pending count for KB {} failed", kbId, e);
-            }
-        }
-        WikiActiveFlag flag = service.activeFlag.getIfAvailable();
-        if (flag != null) {
-            // "批次进行中"标志仍是 Redis 独有的短命信号（带 TTL 续期的进程锁）；
-            // 它不承载持久状态，不值得迁移。
-            try {
-                isActive = flag.isActive(kbId);
-            } catch (RuntimeException e) {
-                log.warn("wiki stats: active flag for KB {} failed", kbId, e);
-            }
-        }
-        long pendingIssues = 0;
-        try {
-            pendingIssues = service.listIssues(kbId, "", "pending").size();
-        } catch (RuntimeException e) {
-            log.warn("wiki stats: list pending issues for KB {} failed", kbId, e);
-        }
-        WikiStats stats = new WikiStats();
-        stats.setTotalPages(total);
-        stats.setPagesByType(counts);
-        stats.setTotalLinks(totalLinks);
-        stats.setOrphanCount(orphans);
-        stats.setRecentUpdates(recentPages);
-        stats.setPendingTasks(pendingTasks);
-        stats.setPendingIssues(pendingIssues);
-        stats.setActive(isActive);
-        return stats;
-    }
+
 }

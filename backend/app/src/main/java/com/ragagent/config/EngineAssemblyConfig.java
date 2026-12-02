@@ -16,7 +16,7 @@ import com.ragagent.framework.stream.StreamProperties;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tracing.langfuse.LangfuseEnvProperties;
 import com.ragagent.knowledge.adapter.KnowledgeSearchSourceAdapter;
-import com.ragagent.knowledge.api.ExtractPrompts;
+import com.ragagent.knowledge.api.prompt.ExtractPrompts;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
 import com.ragagent.knowledge.service.document.DocumentQueryService;

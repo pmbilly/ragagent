@@ -7,7 +7,7 @@ import com.ragagent.framework.security.InputSanitizer;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.ChunkTypes;
 import com.ragagent.retrieval.api.RetrievalObsRows;
-import com.ragagent.session.MessageAttachmentsPrompt;
+import com.ragagent.session.attachment.MessageAttachmentsPrompt;
 import com.ragagent.session.rag.PipelineEventType;
 import com.ragagent.session.rag.PipelineLog;
 import com.ragagent.session.rag.PipelineMessageStore;

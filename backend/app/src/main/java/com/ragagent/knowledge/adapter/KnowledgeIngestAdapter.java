@@ -1,10 +1,10 @@
 package com.ragagent.knowledge.adapter;
 
 import com.ragagent.knowledge.api.KnowledgeIngest;
+import com.ragagent.knowledge.service.dispatch.KnowledgeTaskIdCodec;
 import com.ragagent.knowledge.support.KnowledgeHashes;
 import com.ragagent.knowledge.support.KnowledgePaths;
-import com.ragagent.knowledge.support.KnowledgeTaskIdCodec;
-import com.ragagent.knowledge.task.KnowledgeProcessingQueue;
+import com.ragagent.knowledge.task.queue.KnowledgeProcessingQueue;
 import org.springframework.stereotype.Component;
 
 /**

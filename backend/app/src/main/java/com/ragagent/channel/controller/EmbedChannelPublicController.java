@@ -6,7 +6,7 @@ import com.ragagent.channel.api.ChannelCode;
 import com.ragagent.channel.api.EmbedSessionLifecyclePort;
 import com.ragagent.channel.dto.EmbedExchangeRequest;
 import com.ragagent.channel.dto.EmbedPublicConfig;
-import com.ragagent.channel.service.EmbedChannelService;
+import com.ragagent.channel.service.embed.EmbedChannelService;
 import com.ragagent.channel.support.EmbedAccessPolicy;
 import com.ragagent.channel.support.EmbedError;
 import com.ragagent.channel.support.EmbedTokens;

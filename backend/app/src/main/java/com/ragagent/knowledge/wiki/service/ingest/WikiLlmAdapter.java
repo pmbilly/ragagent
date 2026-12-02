@@ -7,7 +7,7 @@ import com.ragagent.framework.concurrent.SingleFlight;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.Whitespace;
-import com.ragagent.knowledge.api.WikiImageMarkup;
+import com.ragagent.knowledge.api.image.WikiImageMarkup;
 import com.ragagent.knowledge.wiki.domain.ingest.WikiIngestConstants;
 import com.ragagent.knowledge.wiki.prompt.WikiPromptTemplate;
 import com.ragagent.knowledge.wiki.prompt.WikiPrompts;

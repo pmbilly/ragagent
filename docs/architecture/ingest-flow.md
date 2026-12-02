@@ -31,7 +31,7 @@ flowchart LR
 | 手工 | `POST /api/admin/v1/knowledge-bases/{id}/knowledge/manual` | 正文在 `metadata.content` |
 | 数据源 | `DataSourceService` / `DataSourceSyncHandler` | 只负责“取回并转成仓内文档”，入库仍归本链路 |
 
-入口最终都调用 {@link com.ragagent.knowledge.task.KnowledgeProcessWorker#enqueue(String)}。
+入口最终都调用 {@link com.ragagent.knowledge.task.ingest.KnowledgeProcessWorker#enqueue(String)}。
 入队时捕获 `traceparent` 与租户 ID：worker 线程查不到自建模型，租户必须随任务带过去。
 
 ## 主阶段
@@ -55,12 +55,12 @@ flowchart LR
 
 | 阶段 | 类 |
 |---|---|
-| 取文本 | {@link com.ragagent.knowledge.task.KnowledgeTextExtractor} |
-| 分块落库 | {@link com.ragagent.knowledge.task.KnowledgeChunkWriter} |
-| 预清理 / 向量化 / 清场 | {@link com.ragagent.knowledge.task.KnowledgeIndexStage} |
-| 富化计划 / 晋升 / fan-out / 收口 | {@link com.ragagent.knowledge.task.KnowledgeFinalizingStage} |
+| 取文本 | {@link com.ragagent.knowledge.task.ingest.KnowledgeTextExtractor} |
+| 分块落库 | {@link com.ragagent.knowledge.task.ingest.KnowledgeChunkWriter} |
+| 预清理 / 向量化 / 清场 | {@link com.ragagent.knowledge.task.ingest.KnowledgeIndexStage} |
+| 富化计划 / 晋升 / fan-out / 收口 | {@link com.ragagent.knowledge.task.ingest.KnowledgeFinalizingStage} |
 
-{@link com.ragagent.knowledge.task.KnowledgeProcessWorker} 只保留接管、租户作用域、阶段排序与异常转发。
+{@link com.ragagent.knowledge.task.ingest.KnowledgeProcessWorker} 只保留接管、租户作用域、阶段排序与异常转发。
 
 ## 状态机
 
@@ -87,13 +87,13 @@ flowchart LR
 ## 读代码顺序
 
 1. {@link com.ragagent.knowledge.controller.KnowledgeController} — 入口与查询面
-2. {@link com.ragagent.knowledge.task.KnowledgeProcessWorker} — 主状态机
+2. {@link com.ragagent.knowledge.task.ingest.KnowledgeProcessWorker} — 主状态机
 3. {@link com.ragagent.knowledge.repository.KnowledgeRepository} /
    {@link com.ragagent.knowledge.repository.KnowledgeBaseRepository} /
    {@link com.ragagent.knowledge.repository.ChunkRepository} — 行与 chunk 的读写
 4. {@link com.ragagent.modelruntime.embedding.EmbeddingVectors} — 向量化响应校验（客户端由 ModelRuntime 按模型 id 装配）
-5. {@link com.ragagent.knowledge.task.ChunkExtractTaskQueue} /
-   {@link com.ragagent.knowledge.task.QuestionGenerationTaskQueue} — 异步子任务
+5. {@link com.ragagent.knowledge.task.queue.ChunkExtractTaskQueue} /
+   {@link com.ragagent.knowledge.task.queue.QuestionGenerationTaskQueue} — 异步子任务
 6. {@link com.ragagent.knowledge.wiki.service.ingest.WikiIngestService} — wiki 交接
 
 ## 已知边界

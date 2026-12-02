@@ -29,6 +29,8 @@ import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.dto.AgentReferencesData;
 import com.ragagent.session.dto.MemoryRecalledData;
 import com.ragagent.session.dto.PipelineUsedMemoryView;
+import com.ragagent.session.qa.TurnMessageGate;
+import com.ragagent.session.qa.TurnMessageHandle;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;

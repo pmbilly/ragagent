@@ -8,15 +8,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConfig;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
 import com.ragagent.datasource.domain.FetchedItem;
 import com.ragagent.datasource.domain.Resource;
 import com.ragagent.datasource.domain.SubtreeChildIds;
-import com.ragagent.datasource.domain.SyncCursor;
-import com.ragagent.datasource.domain.SyncItemError;
-import com.ragagent.datasource.domain.SyncLog;
-import com.ragagent.datasource.domain.SyncResult;
-import com.ragagent.datasource.domain.TaskInitiator;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.SyncCursor;
+import com.ragagent.datasource.domain.sync.SyncItemError;
+import com.ragagent.datasource.domain.sync.SyncLog;
+import com.ragagent.datasource.domain.sync.SyncResult;
+import com.ragagent.datasource.domain.sync.TaskInitiator;
 import com.ragagent.fixtures.JsonRoundTrip;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import java.time.OffsetDateTime;
@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
  *   <li><b>{@code DataSourceSyncPayload.initiator} 恒输出</b>——空发起人是
  *       {@code {"userId":"","role":""}}，不是 {@code {}}。</li>
  *   <li><b>map 里的数字走专用编码器</b>（{@code 1.0 → 1}、{@code 1e21 → 1e+21}）
- *       ——{@link com.ragagent.datasource.domain.DataSourceMapSerializer} 的存在理由。</li>
+ *       ——{@link com.ragagent.datasource.domain.support.DataSourceMapSerializer} 的存在理由。</li>
  * </ol>
  *
  * <h2>为什么往返断言写在这里而不是 {@code JsonContractRoundTripTest}</h2>
@@ -535,7 +535,7 @@ class DataSourceJsonTest {
      * map 里的数字（{@code Double}）走**专用编码器**：整数值不补 {@code .0}、
      * 大数走指数且带 {@code +}。Jackson 默认的 {@code Double.toString} 与之
      * 系统性不同——这是
-     * {@link com.ragagent.datasource.domain.DataSourceMapSerializer} 的存在理由。
+     * {@link com.ragagent.datasource.domain.support.DataSourceMapSerializer} 的存在理由。
      *
      * <p>语料：{@code {"a":1e21,"nested":{"a":[3,1e-7],"b":2},"s":"x","z":1}}。</p>
      */

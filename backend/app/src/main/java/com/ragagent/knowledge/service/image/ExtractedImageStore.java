@@ -1,7 +1,7 @@
 package com.ragagent.knowledge.service.image;
 
 import com.ragagent.framework.text.ContentTypeByFilename;
-import com.ragagent.knowledge.api.ImageRefRewriter;
+import com.ragagent.knowledge.api.image.ImageRefRewriter;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.repository.ChunkRepository;

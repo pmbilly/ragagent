@@ -19,8 +19,6 @@ import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.repository.UserKbPinRepository;
 import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
-import com.ragagent.knowledge.support.KnowledgeBaseConfigCodec;
-import com.ragagent.knowledge.support.KnowledgeBaseConfigMaps;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;

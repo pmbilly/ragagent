@@ -1,7 +1,7 @@
 package com.ragagent.auth.assembler;
 
-import com.ragagent.auth.dto.TenantInvitationResponse;
-import com.ragagent.auth.dto.TenantMemberResponse;
+import com.ragagent.auth.dto.tenant.TenantInvitationResponse;
+import com.ragagent.auth.dto.tenant.TenantMemberResponse;
 import java.time.OffsetDateTime;
 import java.util.List;
 

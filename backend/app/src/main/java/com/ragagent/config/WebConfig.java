@@ -10,7 +10,7 @@ import com.ragagent.auth.apikey.controller.filter.DenyAPIKeyPrincipalInterceptor
 import com.ragagent.auth.apikey.service.TenantAPIKeyService;
 import com.ragagent.auth.controller.filter.AuthFilter;
 import com.ragagent.auth.controller.filter.WsAuthService;
-import com.ragagent.auth.service.UserService;
+import com.ragagent.auth.service.account.UserService;
 import com.ragagent.auth.system.service.DeploymentCapabilitiesHolder;
 import com.ragagent.channel.support.EmbedChatBodyResolver;
 import com.ragagent.config.route.RoutePolicyInterceptor;

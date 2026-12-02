@@ -16,7 +16,6 @@ import com.ragagent.knowledge.domain.KnowledgeBaseIndexingStrategy;
 import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeBaseRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
-import com.ragagent.knowledge.support.KnowledgeIndexContent;
 import com.ragagent.knowledge.support.SourceTypes;
 import com.ragagent.modelruntime.api.Embedder;
 import com.ragagent.modelruntime.api.ModelRowView;

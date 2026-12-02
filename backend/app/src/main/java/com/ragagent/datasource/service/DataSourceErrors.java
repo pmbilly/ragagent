@@ -1,8 +1,8 @@
 package com.ragagent.datasource.service;
 
 import com.ragagent.datasource.api.DataSourceCode;
-import com.ragagent.datasource.domain.DataSourceException;
 import com.ragagent.datasource.domain.connector.ConnectorException;
+import com.ragagent.datasource.domain.support.DataSourceException;
 import com.ragagent.framework.error.BizException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

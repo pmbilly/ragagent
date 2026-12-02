@@ -5,7 +5,7 @@ import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
-import com.ragagent.knowledge.support.KnowledgeBaseRowViews;
+import com.ragagent.knowledge.service.base.KnowledgeBaseRowViews;
 import com.ragagent.knowledge.support.KnowledgeRowViews;
 import java.util.List;
 import org.springframework.stereotype.Component;

@@ -13,6 +13,7 @@ import com.ragagent.memory.domain.vector.MemoryVectorHit;
 import com.ragagent.memory.domain.vector.MemoryVectorQuery;
 import com.ragagent.memory.domain.vector.MemoryVectors;
 import com.ragagent.memory.repository.MemoryRepository;
+import com.ragagent.memory.service.extraction.MemoryModelResolver;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;

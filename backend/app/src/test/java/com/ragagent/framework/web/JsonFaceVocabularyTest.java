@@ -9,7 +9,7 @@ import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.framework.tenant.APIPrincipalConfig;
 import com.ragagent.knowledge.wiki.domain.WikiConfig;
 import com.ragagent.mcp.domain.McpAuthConfig;
-import com.ragagent.memory.domain.MemoryExtractionState;
+import com.ragagent.memory.domain.extraction.MemoryExtractionState;
 import com.ragagent.modelruntime.api.ModelParameters;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;

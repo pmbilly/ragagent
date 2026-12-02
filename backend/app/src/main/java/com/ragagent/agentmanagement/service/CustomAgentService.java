@@ -1,6 +1,5 @@
 package com.ragagent.agentmanagement.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.AgentChannelCleaner;
@@ -10,7 +9,6 @@ import com.ragagent.agentmanagement.api.AgentSuggestionPort;
 import com.ragagent.agentmanagement.api.TagScope;
 import com.ragagent.agentmanagement.domain.CustomAgentEntity;
 import com.ragagent.agentmanagement.dto.CustomAgentResult;
-import com.ragagent.agentmanagement.repository.AgentQuestionRepository;
 import com.ragagent.agentmanagement.repository.CustomAgentRepository;
 import com.ragagent.agentmanagement.service.builtin.BuiltinAgentRegistry;
 import com.ragagent.auth.api.AuthUserView;
@@ -18,7 +16,6 @@ import com.ragagent.auth.api.UserLookupPort;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
-import com.ragagent.knowledge.api.kb.KnowledgeBaseCatalogPort;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -45,6 +42,8 @@ public class CustomAgentService implements AgentSuggestionPort {
     private final CustomAgentRepository agentRepo;
     private final UserLookupPort userLookup;
     private final BuiltinAgentRegistry registry;
+    private final AgentReadService agentRead;
+    private final AgentSuggestedQuestions suggestedQuestions;
     /**
      * IM 渠道清理。ObjectProvider 延迟解析：实现方（{@code ImTurnOrchestrator}）直接依赖本类
      * （其字段 agentService），构造期硬注入会成环。
@@ -55,21 +54,19 @@ public class CustomAgentService implements AgentSuggestionPort {
     private final org.springframework.beans.factory.ObjectProvider<
             AgentChannelCleaner> agentChannelCleanerProvider;
 
-    /** 推荐问题流协作者。 */
-    private final AgentSuggestedQuestions suggestedQuestions;
-
     public CustomAgentService(CustomAgentRepository agentRepo,
-            AgentQuestionRepository questionRepo,
             UserLookupPort userLookup,
-            KnowledgeBaseCatalogPort kbCatalog,
             BuiltinAgentRegistry registry,
+            AgentReadService agentRead,
+            AgentSuggestedQuestions suggestedQuestions,
             org.springframework.beans.factory.ObjectProvider<
                     AgentChannelCleaner> agentChannelCleanerProvider) {
         this.agentRepo = agentRepo;
         this.userLookup = userLookup;
         this.registry = registry;
+        this.agentRead = agentRead;
+        this.suggestedQuestions = suggestedQuestions;
         this.agentChannelCleanerProvider = agentChannelCleanerProvider;
-        this.suggestedQuestions = new AgentSuggestedQuestions(this, questionRepo, kbCatalog);
     }
 
     static long tenantId() {
@@ -102,45 +99,7 @@ public class CustomAgentService implements AgentSuggestionPort {
 
     /** 查询单个 agent（内建优先 DB，回落注册表）。config 树已补默认。 */
     public CustomAgentResult getAgentById(String id, String locale) {
-        if (id == null || id.isEmpty()) {
-            throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400);
-        }
-        long tenant = tenantId();
-        CustomAgentEntity row = agentRepo.getByIdAndTenant(id, tenant);
-        if (row != null) {
-            ObjectNode cfg = AgentConfigJson.ensureDefaults(AgentSuggestedQuestions.parse(row.getConfig()));
-            if (BuiltinAgentRegistry.isBuiltinAgentId(id)) {
-                applyLocalization(id, row, locale);
-            }
-            return new CustomAgentResult(row, cfg);
-        }
-        if (BuiltinAgentRegistry.isBuiltinAgentId(id)) {
-            ObjectNode built = registry.builtinAgentConfig(id, locale);
-            if (built != null) {
-                return virtualAgent(built, id, tenant, true);
-            }
-        }
-        throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
-    }
-
-    /** 响应层组合：row + 已 defaults 的 config 树。 */
-    private CustomAgentResult virtualAgent(ObjectNode built, String id, long tenant, boolean builtin) {
-        CustomAgentEntity virtual = new CustomAgentEntity();
-        virtual.setId(id);
-        virtual.setName(built.path("name").asText(""));
-        virtual.setDescription(built.path("description").asText(""));
-        virtual.setAvatar(built.path("avatar").asText(""));
-        virtual.setBuiltin(builtin);
-        virtual.setTenantId(tenant);
-        // ⚠️ 修复：合成行必须带上 config 字符串——运行时消费面
-        // （KnowledgeQaController.resolveAgent / SandboxTerminalController）只取 row
-        // 并重新 parse row.getConfig()，不落 config 会让无 DB 行的租户拿到空配置
-        //（agent_mode/allowed_tools/kb_selection_mode 等全丢）。
-        JsonNode cfgNode = built.get("config");
-        if (cfgNode != null && !cfgNode.isNull()) {
-            virtual.setConfig(cfgNode.toString());
-        }
-        return new CustomAgentResult(virtual, (ObjectNode) built.get("config"));
+        return agentRead.getAgentById(id, locale);
     }
 
     /**
@@ -156,7 +115,7 @@ public class CustomAgentService implements AgentSuggestionPort {
             ObjectNode cfg = AgentConfigJson.ensureDefaults(AgentSuggestedQuestions.parse(row.getConfig()));
             if (BuiltinAgentRegistry.isBuiltinAgentId(row.getId())) {
                 builtinInDb.add(row.getId());
-                applyLocalization(row.getId(), row, locale);
+                agentRead.applyLocalization(row.getId(), row, locale);
             }
             prepared.add(new CustomAgentResult(row, cfg));
         }
@@ -168,7 +127,7 @@ public class CustomAgentService implements AgentSuggestionPort {
             } else {
                 ObjectNode built = registry.builtinAgentConfig(builtinId, locale);
                 if (built != null) {
-                    result.add(virtualAgent(built, builtinId, tenant, true));
+                    result.add(agentRead.virtualAgent(built, builtinId, tenant, true));
                 }
             }
         }
@@ -206,21 +165,6 @@ public class CustomAgentService implements AgentSuggestionPort {
     }
 
     public record ListResult(List<CustomAgentResult> agents, List<String> disabledOwnIds) {}
-
-    /** 内建 agent 本地化：YAML 的 locale name/description + avatar 无条件覆盖。 */
-    private void applyLocalization(String id, CustomAgentEntity row, String locale) {
-        ObjectNode built = registry.builtinAgentConfig(id, locale);
-        if (built == null) {
-            return;
-        }
-        if (!built.path("name").asText("").isEmpty()) {
-            row.setName(built.path("name").asText());
-        }
-        if (!built.path("description").asText("").isEmpty()) {
-            row.setDescription(built.path("description").asText());
-        }
-        row.setAvatar(built.path("avatar").asText());
-    }
 
     /** 批量回填 creator_name：内建/空 created_by 跳过，命中用户则 username（回落 email）。 */
     private void enrichCreatorNames(List<CustomAgentResult> agents) {
@@ -328,7 +272,7 @@ public class CustomAgentService implements AgentSuggestionPort {
         if (existing != null) {
             existing.setUpdatedAt(OffsetDateTime.now());
             CustomAgentResult r = persistWithDefaults(existing, config, false);
-            applyLocalization(id, existing, AgentSuggestedQuestions.currentLocale());
+            agentRead.applyLocalization(id, existing, AgentSuggestedQuestions.currentLocale());
             return r;
         }
         // 无 DB 行 → 创建（基础信息取 YAML default locale，config 来自请求）
@@ -344,7 +288,7 @@ public class CustomAgentService implements AgentSuggestionPort {
         created.setCreatedAt(OffsetDateTime.now());
         created.setUpdatedAt(OffsetDateTime.now());
         CustomAgentResult r = persistWithDefaults(created, config, true);
-        applyLocalization(id, created, AgentSuggestedQuestions.currentLocale());
+        agentRead.applyLocalization(id, created, AgentSuggestedQuestions.currentLocale());
         return r;
     }
 

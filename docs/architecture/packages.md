@@ -1,7 +1,7 @@
 <!-- 由 scripts/gen-arch-index.py 生成；不要手改。 -->
 # 包索引
 
-396 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
+422 份 `package-info.java` 的首句摘要，按模块分组。找代码时先按模块，再按包名。
 
 | 模块 | 包 | 职责 |
 |---|---|---|
@@ -66,13 +66,20 @@
 | `:backend` | `com.ragagent.auth.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:backend` | `com.ragagent.auth.config` | 认证 · 配置：JwtProperties。 |
 | `:backend` | `com.ragagent.auth.controller` | auth 域控制器的 HTTP 端点与协作类。 |
+| `:backend` | `com.ragagent.auth.controller.account` | 账户/登录/会话控制器：注册、登录、OIDC、会话刷新。 |
 | `:backend` | `com.ragagent.auth.controller.filter` | 认证过滤器面（由 auth.filter 迁入 controller.filter，对齐方案）： AuthFilter（请求鉴权入口）与 WsAuthService（WebSocket 握手鉴权）。 |
+| `:backend` | `com.ragagent.auth.controller.tenant` | 租户管理控制器：成员、邀请、目录、KV、开放接口与 API 主体。 |
 | `:backend` | `com.ragagent.auth.controller.vo` | 认证与租户模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
 | `:backend` | `com.ragagent.auth.domain` | 认证 · 领域模型：TenantConfigRedaction / TenantInvitation / TenantMember…。 |
 | `:backend` | `com.ragagent.auth.dto` | 认证 · 数据传输：UpdatePreferencesRequest / TenantInvitationResponse / InvitationLookupResponse…。 |
+| `:backend` | `com.ragagent.auth.dto.account` | 账户/认证 DTO。 |
+| `:backend` | `com.ragagent.auth.dto.tenant` | 租户管理 DTO。 |
 | `:backend` | `com.ragagent.auth.mapper` | 认证 · 映射：TenantInvitationMapper / TenantMemberMapper / AuthTokenMapper…。 |
 | `:backend` | `com.ragagent.auth.repository` | 认证域仓储门面：会话令牌的查询、签发落库与吊销。 |
 | `:backend` | `com.ragagent.auth.service` | 认证 · 服务：TenantInvitationService / TenantMemberService / TenantService…； |
+| `:backend` | `com.ragagent.auth.service.account` | 账户服务：登录认证、JWT/OIDC、用户注册与会话。 |
+| `:backend` | `com.ragagent.auth.service.prompt` | 提示词目录服务：模板目录读取。 |
+| `:backend` | `com.ragagent.auth.service.tenant` | 租户服务：成员、邀请、配置与租户管理。 |
 | `:backend` | `com.ragagent.auth.system` | 系统设置与管理员面：系统设置读写（/api/v1/system）与管理员操作 （/api/v1/system/admin）。 |
 | `:backend` | `com.ragagent.auth.system.controller` | 系统 · HTTP 层：SystemAdminController / SystemController。 |
 | `:backend` | `com.ragagent.auth.system.domain` | 系统 · 领域模型：SystemSetting。 |
@@ -80,19 +87,22 @@
 | `:backend` | `com.ragagent.auth.system.mapper` | 系统 · 映射：SystemSettingMapper。 |
 | `:backend` | `com.ragagent.auth.system.repository` | 系统设置仓储门面：全量读取、按键读写与删除。 |
 | `:backend` | `com.ragagent.auth.system.service` | 系统 · 服务：SystemAdminUserService / SystemSettingService / SystemInfoService…。 |
+| `:backend` | `com.ragagent.auth.task` | 启动期/迁移任务。 |
 | `:backend` | `com.ragagent.channel` | 种类：集成适配 入口：渠道回调适配与挂件会话端口（channel. |
 | `:backend` | `com.ragagent.channel.api` | embedchannel 域对外契约。 |
 | `:backend` | `com.ragagent.channel.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:backend` | `com.ragagent.channel.callback` | IM · 平台回调处理：渠道校验、适配器验签/解析与 ACK 直写。 |
-| `:backend` | `com.ragagent.channel.channel.dingtalk` | 渠道 · dingtalk：DingtalkAdapter / DingtalkAdapterFactory / DingtalkStreamClient。 |
-| `:backend` | `com.ragagent.channel.channel.feishu` | 渠道 · feishu：FeishuAdapter / FeishuLongConnClient / FeishuAdapterFactory…。 |
-| `:backend` | `com.ragagent.channel.channel.mattermost` | 渠道 · mattermost：MattermostAdapter / MattermostAdapterFactory / MattermostClient。 |
-| `:backend` | `com.ragagent.channel.channel.qqbot` | 渠道 · qqbot：QqBotAdapter / QqBotAdapterFactory / QqBotGatewayClient…。 |
-| `:backend` | `com.ragagent.channel.channel.slack` | 渠道 · slack：SlackAdapter / SlackSocketModeClient / SlackAdapterFactory。 |
-| `:backend` | `com.ragagent.channel.channel.telegram` | 渠道 · telegram：TelegramAdapter / TelegramLongPollingClient / TelegramAdapterFactory。 |
-| `:backend` | `com.ragagent.channel.channel.wechat` | 渠道 · wechat：WechatQRCodeService / WechatAdapter / WechatAdapterFactory…。 |
-| `:backend` | `com.ragagent.channel.channel.wecom` | 渠道 · wecom：WecomWebhookAdapter / WecomWSAdapter / WecomLongConnClient…。 |
-| `:backend` | `com.ragagent.channel.channel.yunzhijia` | 渠道 · yunzhijia：YunzhijiaAdapter / YunzhijiaLongConnClient / YunzhijiaAdapterFactory…。 |
+| `:backend` | `com.ragagent.channel.config` | 渠道装配：嵌入渠道运行时 wiring。 |
+| `:backend` | `com.ragagent.channel.connector` | IM 渠道连接器：钉钉/飞书/企微/微信/Slack/Telegram 等厂商协议客户端与适配器。 |
+| `:backend` | `com.ragagent.channel.connector.dingtalk` | 渠道 · dingtalk：DingtalkAdapter / DingtalkAdapterFactory / DingtalkStreamClient。 |
+| `:backend` | `com.ragagent.channel.connector.feishu` | 渠道 · feishu：FeishuAdapter / FeishuLongConnClient / FeishuAdapterFactory…。 |
+| `:backend` | `com.ragagent.channel.connector.mattermost` | 渠道 · mattermost：MattermostAdapter / MattermostAdapterFactory / MattermostClient。 |
+| `:backend` | `com.ragagent.channel.connector.qqbot` | 渠道 · qqbot：QqBotAdapter / QqBotAdapterFactory / QqBotGatewayClient…。 |
+| `:backend` | `com.ragagent.channel.connector.slack` | 渠道 · slack：SlackAdapter / SlackSocketModeClient / SlackAdapterFactory。 |
+| `:backend` | `com.ragagent.channel.connector.telegram` | 渠道 · telegram：TelegramAdapter / TelegramLongPollingClient / TelegramAdapterFactory。 |
+| `:backend` | `com.ragagent.channel.connector.wechat` | 渠道 · wechat：WechatQRCodeService / WechatAdapter / WechatAdapterFactory…。 |
+| `:backend` | `com.ragagent.channel.connector.wecom` | 渠道 · wecom：WecomWebhookAdapter / WecomWSAdapter / WecomLongConnClient…。 |
+| `:backend` | `com.ragagent.channel.connector.yunzhijia` | 渠道 · yunzhijia：YunzhijiaAdapter / YunzhijiaLongConnClient / YunzhijiaAdapterFactory…。 |
 | `:backend` | `com.ragagent.channel.controller` | IM · HTTP 层：ImCallbackController / ImChannelController。 |
 | `:backend` | `com.ragagent.channel.controller.filter` | 渠道域过滤器：挂件令牌交换与 API-Key 作用域清理（EmbedAuthFilter）。 |
 | `:backend` | `com.ragagent.channel.controller.vo` | 渠道模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
@@ -102,6 +112,8 @@
 | `:backend` | `com.ragagent.channel.repository` | IM 仓储门面：渠道配置行与渠道会话映射的读写。 |
 | `:backend` | `com.ragagent.channel.runtime` | IM · 运行时：AdapterInterfaces / FeishuWecomCrypt / SlackAdapterCore…。 |
 | `:backend` | `com.ragagent.channel.service` | IM · 服务：ImChannelService / ImAttachmentPreparer / ImKnowledgeBridge…。 |
+| `:backend` | `com.ragagent.channel.service.embed` | 嵌入渠道服务：渠道生命周期、密钥编解码与 SSO 密钥管理。 |
+| `:backend` | `com.ragagent.channel.service.im` | IM 渠道服务：入站守卫、会话/附件解析、流式管线、QA 执行与轮次编排。 |
 | `:backend` | `com.ragagent.channel.support` | Embed · 支撑类型：错误、令牌与限流。 |
 | `:backend` | `com.ragagent.config` | Spring 装配层：Web/MyBatis/检索引擎/会话/IM 等的 Bean 定义与 @ConfigurationProperties 属性绑定， 不含业务逻辑。 |
 | `:backend` | `com.ragagent.config.api` | config 装配面的对外契约：错误业务码（模块 004，与 system 共用）。 |
@@ -118,7 +130,7 @@
 | `:backend` | `com.ragagent.datasource` | 数据源连接器域：外部知识源（Notion/Feishu/Yuque/RSS/IMA/GitLab 等）的抓取、游标推进、 同步编排与数据源配置面。 |
 | `:backend` | `com.ragagent.datasource.api` | datasource 域的对外契约：错误业务码。 |
 | `:backend` | `com.ragagent.datasource.catalog` | 数据源 · 连接器目录：类型元数据与可用连接器清单（不参与持久化）。 |
-| `:backend` | `com.ragagent.datasource.config` | 数据源装配：连接器注册表、调度器与生命周期 Bean。 |
+| `:backend` | `com.ragagent.datasource.config` | 数据源装配：连接器注册表、调度器、任务队列与生命周期 Bean。 |
 | `:backend` | `com.ragagent.datasource.connector.feishu.core` | feishu · core：FeishuCursorCodec / FeishuWikiTreeClient / FeishuTransport…。 |
 | `:backend` | `com.ragagent.datasource.connector.feishu.drive` | feishu · drive：DriveConnector。 |
 | `:backend` | `com.ragagent.datasource.connector.feishu.wiki` | feishu · Wiki：WikiConnector。 |
@@ -128,13 +140,16 @@
 | `:backend` | `com.ragagent.datasource.connector.rss` | 连接器 · rss：UnavailableArticleExtractor / ArticleExtractor / JdkXmlFeedParser…。 |
 | `:backend` | `com.ragagent.datasource.connector.yuque` | 连接器 · yuque：YuqueRetryPolicy / YuqueConnector / YuqueApiTypes…。 |
 | `:backend` | `com.ragagent.datasource.controller` | 数据源 · HTTP 层：DataSourceCredentialsController / DataSourceController。 |
-| `:backend` | `com.ragagent.datasource.domain` | 数据源 · 领域模型：DataSourceMapSerializer / DataSourceSyncPayload / DataSourceConstants…。 |
+| `:backend` | `com.ragagent.datasource.domain` | 数据源 · 领域模型：DataSource / DataSourceConfig / FetchedItem / 调度端口与 JSON 序列化辅助。 |
 | `:backend` | `com.ragagent.datasource.domain.connector` | 连接器契约面（方案 的 domain.connector/）：连接器 SPI（Connector / StreamingConnector）、流式回调（StreamHandler）、目录与注册表 （C |
+| `:backend` | `com.ragagent.datasource.domain.support` | 数据源 · 领域共享底座：领域异常与 JSON map 序列化器（root 与 sync 之外的叶子包）。 |
+| `:backend` | `com.ragagent.datasource.domain.sync` | 数据源 · 同步领域类型：同步载荷、游标、结果、日志、条目错误与任务队列/处理器端口。 |
 | `:backend` | `com.ragagent.datasource.dto` | 数据源 · 数据传输：DatasourceCredentialFieldMetadata / DatasourceCredentialsResponse / DataSourceConfigDto…。 |
 | `:backend` | `com.ragagent.datasource.mapper` | 数据源 · 映射：DataSourceRepository / SyncLogRepository / DataSourceMapper…。 |
 | `:backend` | `com.ragagent.datasource.repository` | 数据源与同步日志仓储门面：对 datasource.mapper 的读写封装。 |
-| `:backend` | `com.ragagent.datasource.service` | 数据源 · 服务：DataSourceService / KnowledgeTagAutoTagProvider / DataSourceSyncResultService…。 |
-| `:backend` | `com.ragagent.datasource.task` | 同步任务面（方案 的 task/）：同步任务队列（DataSourceSyncTaskQueue + InProcess/Redis 双实现）、任务处理器（DataSourceSyncHandler） |
+| `:backend` | `com.ragagent.datasource.service` | 数据源 · 服务：DataSourceService / KnowledgeTagAutoTagProvider / 知识桥等非同步协作面。 |
+| `:backend` | `com.ragagent.datasource.service.sync` | 数据源同步执行面：任务执行（DataSourceSyncExecutor）、结果落库 （DataSourceSyncResultService）、审计写入（DataSourceSyncAuditWriter）、 发起人解析与条目写入。 |
+| `:backend` | `com.ragagent.datasource.task` | 同步任务面：任务队列的 InProcess/Redis 双实现、调度器与入队异常。 |
 | `:backend` | `com.ragagent.favorite` | 收藏域：用户对资源的收藏闭环（controller/service/mapper/domain 各一，最小完整域）。 |
 | `:backend` | `com.ragagent.favorite.api` | favorite 域的对外契约：错误业务码。 |
 | `:backend` | `com.ragagent.favorite.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
@@ -181,13 +196,17 @@
 | `:backend` | `com.ragagent.knowledge.api.config` | 知识库配置形状（入库 / 解析 / 存储 / VLM 的 jsonb 配置列）。 |
 | `:backend` | `com.ragagent.knowledge.api.error` | 知识域错误载荷。 |
 | `:backend` | `com.ragagent.knowledge.api.faq` | FAQ 条目在 chunks.metadata（jsonb）中的结构与其 Jackson 读写（映射面）。 |
+| `:backend` | `com.ragagent.knowledge.api.image` | 图片处理契约：图片信息匹配/富化、引用重写与 wiki 图片标记。 |
 | `:backend` | `com.ragagent.knowledge.api.kb` | 知识库视图、批量取与行投影。 |
+| `:backend` | `com.ragagent.knowledge.api.parser` | 解析引擎契约：解析规则与 DocReader 解析端口。 |
 | `:backend` | `com.ragagent.knowledge.api.projection` | 实体 → 视图的投影助手。 |
+| `:backend` | `com.ragagent.knowledge.api.prompt` | 提示词契约：抽取提示词与提示词指令渲染。 |
+| `:backend` | `com.ragagent.knowledge.api.text` | 文本工具契约：Unicode 码点截断与分词器。 |
 | `:backend` | `com.ragagent.knowledge.api.wiki` | wiki 词汇（页面、抽取项、语言）。 |
 | `:backend` | `com.ragagent.knowledge.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
 | `:backend` | `com.ragagent.knowledge.chunker` | 知识库 · 分块：HeuristicSplitter / DocumentProfiler / HeadingHierarchy…。 |
 | `:backend` | `com.ragagent.knowledge.client` | 知识库出站客户端：DocReaderClient（文档解析服务）。 |
-| `:backend` | `com.ragagent.knowledge.config` | 知识库 · 配置：HousekeepingProperties / BatchEmbedProperties / DocReaderProperties。 |
+| `:backend` | `com.ragagent.knowledge.config` | 知识库 · 配置与装配：属性绑定（Housekeeping/BatchEmbed/DocReader/Ocr）与 处理链路/Redis 任务队列的 wiring。 |
 | `:backend` | `com.ragagent.knowledge.controller` | 知识库 HTTP 面：薄绑定层（@Valid DTO → service → 裸资源视图），线格式 camelCase、无信封； 无手搓解析与信封拼装。 |
 | `:backend` | `com.ragagent.knowledge.controller.vo` | FAQ 模块的 HTTP 出入参：只承载传输形状，不参与业务判断。 |
 | `:backend` | `com.ragagent.knowledge.domain` | 知识库持久化实体与 JSON 结构（MyBatis-Plus 注解 + Jackson 序列化注解）。 |
@@ -209,6 +228,7 @@
 | `:backend` | `com.ragagent.knowledge.service.access` | 知识 · 访问守卫：chunk 路由的 KB/所有权判定。 |
 | `:backend` | `com.ragagent.knowledge.service.base` | 知识库（KB）用例面：命令、查询与模型/向量/存储绑定。 |
 | `:backend` | `com.ragagent.knowledge.service.chunk` | 分块面：分块的编辑、抽取与读取。 |
+| `:backend` | `com.ragagent.knowledge.service.dispatch` | service 侧的任务派发支持：任务运行器、进度存储端口、任务 id 编码与子任务排空。 |
 | `:backend` | `com.ragagent.knowledge.service.document` | 文档用例面：文档删除回收，以及创建/查询主路径。 |
 | `:backend` | `com.ragagent.knowledge.service.enrichment` | 富化面：处理管线完成后的 LLM 富化——摘要与问题生成。 |
 | `:backend` | `com.ragagent.knowledge.service.faq` | FAQ 面：导入受理/执行/校验/批次、条目读写、索引与形态。 |
@@ -217,9 +237,10 @@
 | `:backend` | `com.ragagent.knowledge.service.parser` | 解析引擎目录：本地静态注册表 + docreader 远端发现的合并（ParserEngineCatalog）。 |
 | `:backend` | `com.ragagent.knowledge.service.query` | 查询面（从 service 切出，按 命名）：检索与 span 读取。 |
 | `:backend` | `com.ragagent.knowledge.storage` | 知识库文件与对象存储：LocalStorageService（本地卷）+ TenantFileStorage（租户感知门面， 知识上传/读取/删除的唯一入口）。 |
-| `:backend` | `com.ragagent.knowledge.support` | 知识库任务面领域类型：任务提交端口、进度存储、导入任务存储与任务 id/事件。 |
-| `:backend` | `com.ragagent.knowledge.support.access` | 知识 · 路由守卫支撑：批量访问检查与任务 id 解析（非 service 层）。 |
-| `:backend` | `com.ragagent.knowledge.task` | 知识库异步任务：队列、进度与执行。 |
+| `:backend` | `com.ragagent.knowledge.support` | knowledge 的跨切共享小工具：文件名/下载名规则（KnowledgePaths）、内容摘要、 实体→行视图映射与源类型常量。 |
+| `:backend` | `com.ragagent.knowledge.task` | 知识库异步任务：队列与执行两个子包。 |
+| `:backend` | `com.ragagent.knowledge.task.ingest` | 知识解析主链路：入库 Pipeline/Worker/状态机/阶段/写入器，以及文本、图片与媒体处理支持。 |
+| `:backend` | `com.ragagent.knowledge.task.queue` | 知识任务队列与状态存储：ChunkExtract/QuestionGeneration 队列、进度存储、 FAQ 导入任务存储与任务 id/运行器辅助。 |
 | `:backend` | `com.ragagent.knowledge.task.span` | 处理轨迹（span）的技术实现：IngestSpanRecorder（记录与 duration 缓存）、 IngestSpanTree（阶段依赖闭包与级联取消计算）、SpanHeartbeat （ro |
 | `:backend` | `com.ragagent.knowledge.wiki` | wiki 域：知识库内联百科（页面/修订/文件夹树/链接图/摄取管线）。 |
 | `:backend` | `com.ragagent.knowledge.wiki.adapter` | Wiki · 端口实现：WikiPageAdapter。 |
@@ -268,6 +289,7 @@
 | `:backend` | `com.ragagent.memory.controller` | 记忆 · HTTP 层：MemoryController。 |
 | `:backend` | `com.ragagent.memory.controller.vo` | 记忆模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
 | `:backend` | `com.ragagent.memory.domain` | 记忆域实体（留存面）：抽取会话/批次/失败/状态（MemoryExtraction*）、 渲染与投影（MemoryRender / MemoryDocView / MemoryTopicView / |
+| `:backend` | `com.ragagent.memory.domain.extraction` | 记忆抽取领域类型：任务、批次、会话、状态与失败。 |
 | `:backend` | `com.ragagent.memory.domain.item` | 记忆条目面（拆自 memory.domain，对齐方案 的 domain.item/）： MemoryItem（可检索的条目）、MemoryItemEmbedding（其向量）、 MemoryTombstone（删除墓碑）。 |
 | `:backend` | `com.ragagent.memory.domain.scope` | 记忆范围面（拆自 memory.domain，对齐方案 的 domain.scope/）： MemoryScope（作用域）、MemorySettings（开关与阈值）、 MemorySubject 与缺失异常。 |
 | `:backend` | `com.ragagent.memory.domain.vector` | 记忆向量检索面（拆自 memory.domain，对齐方案 的 domain.vector/）： MemoryVectors（向量读写）、MemoryVectorQuery（检索请求）、 MemoryVectorHit（命中行）。 |
@@ -276,6 +298,9 @@
 | `:backend` | `com.ragagent.memory.repository` | 仓储门面层：记忆域的持久化门面与其协作者。 |
 | `:backend` | `com.ragagent.memory.runtime` | 长期记忆运行面：langfuse 观测门面、蒸馏队列的进程内/Redis 实现与装配。 |
 | `:backend` | `com.ragagent.memory.service` | 记忆 · 服务：MemoryConsolidationService / MemoryExtractionService / MemoryVectorService…。 |
+| `:backend` | `com.ragagent.memory.service.extraction` | 记忆抽取：抽取服务、LLM 调用、模型解析与转写读取。 |
+| `:backend` | `com.ragagent.memory.service.recall` | 记忆召回：召回服务、选择器、主题解析与结果形状。 |
+| `:backend` | `com.ragagent.memory.service.write` | 记忆写入：写管线、写入门、用量写入与作用域判定。 |
 | `:backend` | `com.ragagent.memory.support` | 记忆 · 支撑类型：冲突异常等跨层共享但不属于实体的词汇。 |
 | `:backend` | `com.ragagent.model` | 模型配置域：模型条目 CRUD、凭据子资源、Ollama 管理与调试面（embedding 原始响应等）。 |
 | `:backend` | `com.ragagent.model.adapter` | 模型 · 端口实现：ModelCatalogAdapter。 |
@@ -332,12 +357,11 @@
 | `:backend` | `com.ragagent.retrieval.spi` | 检索域反向端口：store 目录、知识来源与租户检索设置，由 app adapter 实现。 |
 | `:backend` | `com.ragagent.retrieval.support` | 检索支撑小件（当前 KeywordScoreNormalizer）；文本工具已归 api.support。 |
 | `:backend` | `com.ragagent.retrieval.telemetry` | 检索观测载荷装配（Langfuse span 输出摘要）。 |
-| `:backend` | `com.ragagent.session` | 会话域：会话与消息读写（conversation/）、两条问答入口（知识库问答 / Agent 问答）、 SSE 流桥、附件（attachment/）与会话侧管线（rag/ + assembly/）。 |
+| `:backend` | `com.ragagent.session` | 会话域：会话与消息读写（conversation/）、两条问答入口（知识库问答 / Agent 问答）、 SSE 流桥、附件（attachment/）与会话侧管线（rag/）。 |
 | `:backend` | `com.ragagent.session.adapter` | 会话 · 端口实现：SessionQaAdapter / EmbedSessionAdapter / EmbedSessionCatalogAdapter / KnowledgeQaEventAdap |
 | `:backend` | `com.ragagent.session.api` | 种类：产品能力（编排域） 入口：会话域跨域形状（com.ragagent.session.api.StopData） 对外契约面：会话编排对外暴露的事件载荷（continue-stream 的停止请求 |
 | `:backend` | `com.ragagent.session.assembler` | 领域对象与 HTTP 出入参之间的装配：只做字段搬运与空值处理，不含业务判断。 |
-| `:backend` | `com.ragagent.session.assembly` | 会话侧装配：问答管线注册（QaWiring）与跨域协作件的接线点。 |
-| `:backend` | `com.ragagent.session.attachment` | 会话附件：临时文档的落盘、解析、提示词渲染与生命周期。 |
+| `:backend` | `com.ragagent.session.attachment` | 会话附件：临时文档的落盘、解析、提示词渲染与生命周期，以及附件提示词/管线视图形状。 |
 | `:backend` | `com.ragagent.session.controller` | session 域控制器的 HTTP 端点（协议适配层）。 |
 | `:backend` | `com.ragagent.session.controller.sse` | SSE 控制器辅助（探针 EmitterFrameBytesTest 所在包）：帧出口实现与契约 已迁 framework.web（SseSink/EmitterSseSink/SseEndpoint |
 | `:backend` | `com.ragagent.session.controller.vo` | 会话模块的 HTTP 出参：只承载传输形状，不参与业务判断。 |
@@ -350,16 +374,18 @@
 | `:backend` | `com.ragagent.session.dto.suggestion` | 追问建议 HTTP 请求 DTO。 |
 | `:backend` | `com.ragagent.session.mapper` | 会话 · 映射：TemporaryDocumentMapper / MessageSuggestionMapper / MessageMapper…。 |
 | `:backend` | `com.ragagent.session.qa` | QA 轮的编排簇。 |
+| `:backend` | `com.ragagent.session.qa.agent` | Agent 问答（AGENT 模式）簇。 |
+| `:backend` | `com.ragagent.session.qa.config` | QA 面的装配：QaWiring 把 chat 管线、租户配置、检索面与模型工厂接到运行端口。 |
+| `:backend` | `com.ragagent.session.qa.knowledge` | 知识库问答（NORMAL 模式）簇。 |
+| `:backend` | `com.ragagent.session.qa.sse` | 会话 · SSE 组装（传输无关）：事件 → 响应体（StreamResponseBuilder）、 重写与写出（StreamEventEmitter）、帧写出端口（SseFrameSink）。 |
+| `:backend` | `com.ragagent.session.qa.suggestion` | 消息建议面：MessageSuggestionService（建议生成的编排与落库）、 MessageSuggestionPipeline（候选收集、证据与排序管线）与请求入口。 |
+| `:backend` | `com.ragagent.session.qa.tool` | agent 工具族后端：按族拆分的 seam 桥接与工具构造（KB 检索 / wiki / data_* / web）。 |
 | `:backend` | `com.ragagent.session.rag` | 聊天管线（库式域，无 HTTP 面）：可插拔的 Plugin 链——检索、合并、重排、实体抽取、数据分析、历史装载等， 由会话域按顺序驱动。 |
 | `:backend` | `com.ragagent.session.rag.plugin` | chat 管线的**插件实现**：Plugin 接口 + 18 个步骤实现 （query_understand → search → merge → rerank → into_chat_messag |
 | `:backend` | `com.ragagent.session.rag.spi` | 管线 · spi：KnowledgeQaEventPort。 |
 | `:backend` | `com.ragagent.session.rag.support` | chat 管线的**纯逻辑辅助**：检索结果去重/去包含（com.ragagent.session.rag.support.SearchResultNormalizer）、 查询分词与关键词抽取（co |
 | `:backend` | `com.ragagent.session.repository` | 仓储门面层：把 mapper 的原子操作组合成领域可用的读写契约，并集中承载软删、全字段 UPDATE 与 PG/H2 方言分支。 |
 | `:backend` | `com.ragagent.session.runtime` | 会话运行面：模型观测装饰入口与 span 门面。 |
-| `:backend` | `com.ragagent.session.service` | 会话 · 编排核心：知识/Agent 两条问答服务、QA 上下文解析（ChatManageFactory / QaRequestAssembler）、Agent 工具后端与编排协作件。 |
-| `:backend` | `com.ragagent.session.service.sse` | 会话 · SSE 组装（传输无关）：事件 → 响应体（StreamResponseBuilder）、 重写与写出（StreamEventEmitter）、帧写出端口（SseFrameSink）。 |
-| `:backend` | `com.ragagent.session.service.suggestion` | 消息建议面（由 session.service 切出，对齐方案 的 service.suggestion/）： MessageSuggestionService（建议生成的编排与落库）与 Messag |
-| `:backend` | `com.ragagent.session.service.tool` | agent 工具族后端：按族拆分的 seam 桥接与工具构造（KB 检索 / wiki / data_* / web）。 |
 | `:backend` | `com.ragagent.session.support` | 会话 · 支撑：MessageReferenceRewriter / PipelineViews。 |
 | `:backend` | `com.ragagent.storage` | 存储后端域：存储后端配置与凭据（对外 /api/v1/storage-backends）与文件服务 （传输、解析、文件解析器）。 |
 | `:backend` | `com.ragagent.storage.adapter` | 存储 · 端口实现：StorageBackendPortAdapter / ProviderFileStoreAdapter / GlobalFileServiceAdapter / ResourceCatalogAdapter。 |

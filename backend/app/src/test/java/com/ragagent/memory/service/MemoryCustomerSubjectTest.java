@@ -3,6 +3,8 @@ package com.ragagent.memory.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.framework.tenant.TenantContext;
+import com.ragagent.memory.service.write.MemoryScopeExceptions;
+import com.ragagent.memory.service.write.MemoryScopes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

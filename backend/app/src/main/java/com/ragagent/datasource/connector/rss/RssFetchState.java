@@ -1,7 +1,7 @@
 package com.ragagent.datasource.connector.rss;
 
 import com.ragagent.datasource.domain.FetchedItem;
-import com.ragagent.datasource.domain.SyncCursor;
+import com.ragagent.datasource.domain.sync.SyncCursor;
 import java.util.List;
 
 /**

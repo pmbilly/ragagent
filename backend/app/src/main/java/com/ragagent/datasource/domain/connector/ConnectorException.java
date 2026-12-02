@@ -9,7 +9,7 @@ import java.util.List;
  * <p>判型靠类型（{@code instanceof} / {@link #find}），文本由构造函数拼成
  * <b>{@code "哨兵原文: 细节"}</b>。子类集中在一个文件里，是为了让全部哨兵
  * 一眼可见——分散成十几个文件反而看不出这层分类。这与
- * {@link com.ragagent.datasource.domain.DataSourceException} 的嵌套
+ * {@link com.ragagent.datasource.domain.support.DataSourceException} 的嵌套
  * {@code NotFoundException} 是同一处置。</p>
  *
  * <h2>message 即哨兵原文</h2>

@@ -55,36 +55,12 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/channel/channel/wecom/WecomLongConnClient.java#fileMessage": {
-      "count": 9,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/channel/wecom/WecomWebhookAdapter.java#WecomWebhookAdapter": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/channel/channel/yunzhijia/YunzhijiaAdapter.java#YunzhijiaAdapter": {
-      "count": 10,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
     "backend/app/src/main/java/com/ragagent/config/RuntimeSnapshotWiring.java#RuntimeSnapshotWiring": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/datasource/domain/DataSourceSyncPayload.java#withTracing": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceService.java#DataSourceService": {
       "count": 9,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceSyncAuditWriter.java#recordKbActivity": {
-      "count": 9,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/datasource/service/DataSourceSyncResultService.java#updateSyncRunResult": {
-      "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/datasource/service/MapperKnowledgeBridge.java#insertFileRow": {
@@ -95,12 +71,12 @@
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeEntryReadAdapter.java#listKnowledge": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
     "backend/app/src/main/java/com/ragagent/knowledge/adapter/ChunkFaqReadAdapter.java#listPagedChunksByKnowledgeId": {
       "count": 11,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/adapter/KnowledgeEntryReadAdapter.java#listKnowledge": {
+      "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/controller/FaqController.java#listEntries": {
@@ -139,6 +115,10 @@
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
+    "backend/app/src/main/java/com/ragagent/knowledge/service/document/DocumentQueryService.java#listKnowledge": {
+      "count": 8,
+      "reason": "既有 8 参分页查询签名迁入文档查询服务（K3 换锚，参数数与语义不变）"
+    },
     "backend/app/src/main/java/com/ragagent/knowledge/service/enrichment/KnowledgeSummaryService.java#KnowledgeSummaryService": {
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
@@ -175,20 +155,12 @@
       "count": 12,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/document/DocumentQueryService.java#listKnowledge": {
-      "count": 8,
-      "reason": "既有 8 参分页查询签名迁入文档查询服务（K3 换锚，参数数与语义不变）"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/query/KnowledgeSpanService.java#spanNode": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/knowledge/task/KnowledgeFinalizingStage.java#KnowledgeFinalizingStage": {
+    "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java#KnowledgeTagService": {
       "count": 10,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/task/KnowledgeIndexStage.java#KnowledgeIndexStage": {
-      "count": 9,
+    "backend/app/src/main/java/com/ragagent/knowledge/service/query/KnowledgeSpanService.java#spanNode": {
+      "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
     "backend/app/src/main/java/com/ragagent/knowledge/wiki/service/ingest/WikiIngestMapPhase.java#buildUpdates": {
@@ -235,9 +207,13 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/session/qa/QaTurnExecutor.java#QaTurnExecutor": {
-      "count": 9,
+    "backend/app/src/main/java/com/ragagent/session/qa/agent/AgentWebPages.java#AgentWebPages": {
+      "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/session/qa/agent/SessionAgentQaService.java#SessionAgentQaService": {
+      "count": 8,
+      "reason": "N3-C 后引擎/工具/提示词/网页装配下沉为协作者 bean，门面 16→8 参：模型/记忆/解析/装配簇注入；历史与配置装配簇亦 bean 化"
     },
     "backend/app/src/main/java/com/ragagent/session/rag/plugin/PluginChatCompletionStream.java#endStream": {
       "count": 9,
@@ -250,14 +226,6 @@
     "backend/app/src/main/java/com/ragagent/session/repository/TemporaryDocumentRepository.java#markReady": {
       "count": 9,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/session/service/AgentWebPages.java#AgentWebPages": {
-      "count": 8,
-      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
-    },
-    "backend/app/src/main/java/com/ragagent/session/service/SessionAgentQaService.java#SessionAgentQaService": {
-      "count": 8,
-      "reason": "N3-C 后引擎/工具/提示词/网页装配下沉为协作者 bean，门面 16→8 参：模型/记忆/解析/装配簇注入；历史与配置装配簇亦 bean 化"
     },
     "backend/app/src/main/java/com/ragagent/storage/provider/OssFileService.java#OssFileService": {
       "count": 9,
@@ -295,7 +263,35 @@
       "count": 8,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     },
-    "backend/app/src/main/java/com/ragagent/knowledge/service/management/KnowledgeTagService.java#KnowledgeTagService": {
+    "backend/app/src/main/java/com/ragagent/datasource/domain/sync/DataSourceSyncPayload.java#withTracing": {
+      "count": 8,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/datasource/service/sync/DataSourceSyncAuditWriter.java#recordKbActivity": {
+      "count": 9,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/datasource/service/sync/DataSourceSyncResultService.java#updateSyncRunResult": {
+      "count": 8,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/task/ingest/KnowledgeFinalizingStage.java#KnowledgeFinalizingStage": {
+      "count": 10,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/knowledge/task/ingest/KnowledgeIndexStage.java#KnowledgeIndexStage": {
+      "count": 9,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/channel/connector/wecom/WecomLongConnClient.java#fileMessage": {
+      "count": 9,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/channel/connector/wecom/WecomWebhookAdapter.java#WecomWebhookAdapter": {
+      "count": 8,
+      "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
+    },
+    "backend/app/src/main/java/com/ragagent/channel/connector/yunzhijia/YunzhijiaAdapter.java#YunzhijiaAdapter": {
       "count": 10,
       "reason": "存量基线（WPQ2c 首次登记，2026-11-23）"
     }

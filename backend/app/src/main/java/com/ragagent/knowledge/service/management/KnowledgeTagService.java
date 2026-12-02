@@ -17,7 +17,7 @@ import com.ragagent.knowledge.repository.ChunkRepository;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
 import com.ragagent.knowledge.service.base.KnowledgeBaseQueryService;
-import com.ragagent.knowledge.support.KnowledgeTaskRunner;
+import com.ragagent.knowledge.service.dispatch.KnowledgeTaskRunner;
 import com.ragagent.modelruntime.api.ModelRuntime;
 import com.ragagent.retrieval.api.IndexEngine;
 import com.ragagent.retrieval.api.VectorIndexStore;

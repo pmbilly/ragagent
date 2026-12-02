@@ -2,10 +2,10 @@ package com.ragagent.datasource.connector.feishu.core;
 
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.FetchedItem;
-import com.ragagent.datasource.domain.SyncCursor;
 import com.ragagent.datasource.domain.connector.Connector;
 import com.ragagent.datasource.domain.connector.ConnectorException;
 import com.ragagent.datasource.domain.connector.StreamHandler;
+import com.ragagent.datasource.domain.sync.SyncCursor;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;

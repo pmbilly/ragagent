@@ -1,6 +1,6 @@
 package com.ragagent.knowledge.chunker;
 
-import com.ragagent.knowledge.api.Tokens;
+import com.ragagent.knowledge.api.text.Tokens;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;

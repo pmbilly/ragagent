@@ -1,17 +1,17 @@
 package com.ragagent.config;
 
-import com.ragagent.channel.channel.dingtalk.DingtalkAdapterFactory;
-import com.ragagent.channel.channel.feishu.FeishuAdapterFactory;
-import com.ragagent.channel.channel.feishu.FeishuRegion;
-import com.ragagent.channel.channel.mattermost.MattermostAdapterFactory;
-import com.ragagent.channel.channel.qqbot.QqBotAdapterFactory;
-import com.ragagent.channel.channel.slack.SlackAdapterFactory;
-import com.ragagent.channel.channel.telegram.TelegramAdapterFactory;
-import com.ragagent.channel.channel.wechat.WechatAdapterFactory;
-import com.ragagent.channel.channel.wecom.WecomAdapterFactory;
-import com.ragagent.channel.channel.yunzhijia.YunzhijiaAdapterFactory;
+import com.ragagent.channel.connector.dingtalk.DingtalkAdapterFactory;
+import com.ragagent.channel.connector.feishu.FeishuAdapterFactory;
+import com.ragagent.channel.connector.feishu.FeishuRegion;
+import com.ragagent.channel.connector.mattermost.MattermostAdapterFactory;
+import com.ragagent.channel.connector.qqbot.QqBotAdapterFactory;
+import com.ragagent.channel.connector.slack.SlackAdapterFactory;
+import com.ragagent.channel.connector.telegram.TelegramAdapterFactory;
+import com.ragagent.channel.connector.wechat.WechatAdapterFactory;
+import com.ragagent.channel.connector.wecom.WecomAdapterFactory;
+import com.ragagent.channel.connector.yunzhijia.YunzhijiaAdapterFactory;
 import com.ragagent.channel.runtime.ImTypes;
-import com.ragagent.channel.service.ImTurnOrchestrator;
+import com.ragagent.channel.service.im.ImChannelLifecycleService;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.stream.StreamManager;
 import org.springframework.context.annotation.Configuration;
@@ -30,7 +30,7 @@ public class ImAdapterWiringConfig {
      * 构造器里注册（工厂是 {@code @Component}，不由本类定义——否则
      * "配置类的构造器依赖自己 @Bean 方法定义的 bean"会触发 BeanCurrentlyInCreation）。
      */
-    public ImAdapterWiringConfig(ImTurnOrchestrator imTurnOrchestrator,
+    public ImAdapterWiringConfig(ImChannelLifecycleService lifecycleService,
                                  TelegramAdapterFactory telegramAdapterFactory,
                                  SlackAdapterFactory slackAdapterFactory,
                                  QqBotAdapterFactory qqBotAdapterFactory,
@@ -39,26 +39,26 @@ public class ImAdapterWiringConfig {
                                          SsrfGuard> ssrfGuard,
                                  StreamManager streamManager) {
         // IM 的跨实例 /stop 要写 stop 事件到 StreamManager（延迟接：装配层注入）
-        imTurnOrchestrator.setStreamManager(streamManager);
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_TELEGRAM, telegramAdapterFactory);
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_SLACK, slackAdapterFactory);
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_QQBOT, qqBotAdapterFactory);
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_WECOM, wecomAdapterFactory);
+        lifecycleService.setStreamManager(streamManager);
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_TELEGRAM, telegramAdapterFactory);
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_SLACK, slackAdapterFactory);
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_QQBOT, qqBotAdapterFactory);
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_WECOM, wecomAdapterFactory);
         // 飞书与 Lark 是同一产品两朵隔离云：同一实现、两个平台名
         SsrfGuard guard = ssrfGuard.getIfAvailable();
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_FEISHU,
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_FEISHU,
                 new FeishuAdapterFactory(
                         FeishuRegion.FEISHU, guard));
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_LARK,
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_LARK,
                 new FeishuAdapterFactory(
                         FeishuRegion.LARK, guard));
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_DINGTALK,
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_DINGTALK,
                 new DingtalkAdapterFactory(guard));
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_WECHAT,
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_WECHAT,
                 new WechatAdapterFactory(guard));
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_MATTERMOST,
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_MATTERMOST,
                 new MattermostAdapterFactory(guard));
-        imTurnOrchestrator.registerAdapterFactory(ImTypes.PLATFORM_YUNZHIJIA,
+        lifecycleService.registerAdapterFactory(ImTypes.PLATFORM_YUNZHIJIA,
                 new YunzhijiaAdapterFactory(guard));
     }
 }

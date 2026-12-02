@@ -10,25 +10,37 @@ import com.ragagent.TestSchema;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.auth.domain.Tenant;
 import com.ragagent.auth.mapper.TenantMapper;
-import com.ragagent.auth.service.TenantService;
-import com.ragagent.datasource.DataSourceSyncEnqueueException;
+import com.ragagent.auth.service.tenant.TenantService;
 import com.ragagent.datasource.domain.DataSource;
 import com.ragagent.datasource.domain.DataSourceConfig;
 import com.ragagent.datasource.domain.DataSourceConstants;
-import com.ragagent.datasource.domain.DataSourceException;
-import com.ragagent.datasource.domain.DataSourceSyncPayload;
-import com.ragagent.datasource.domain.DataSourceSyncTaskQueue;
 import com.ragagent.datasource.domain.FetchedItem;
 import com.ragagent.datasource.domain.Resource;
-import com.ragagent.datasource.domain.SyncCursor;
-import com.ragagent.datasource.domain.SyncItemError;
-import com.ragagent.datasource.domain.SyncLog;
-import com.ragagent.datasource.domain.SyncResult;
 import com.ragagent.datasource.domain.connector.Connector;
 import com.ragagent.datasource.domain.connector.ConnectorException;
 import com.ragagent.datasource.domain.connector.ConnectorRegistry;
+import com.ragagent.datasource.domain.support.DataSourceException;
+import com.ragagent.datasource.domain.sync.DataSourceSyncPayload;
+import com.ragagent.datasource.domain.sync.DataSourceSyncTaskQueue;
+import com.ragagent.datasource.domain.sync.SyncCursor;
+import com.ragagent.datasource.domain.sync.SyncItemError;
+import com.ragagent.datasource.domain.sync.SyncLog;
+import com.ragagent.datasource.domain.sync.SyncResult;
 import com.ragagent.datasource.repository.DataSourceRepository;
 import com.ragagent.datasource.repository.SyncLogRepository;
+import com.ragagent.datasource.service.sync.AutoTagProvider;
+import com.ragagent.datasource.service.sync.BatchDataSourceSyncRunner;
+import com.ragagent.datasource.service.sync.DataSourceItemWriter;
+import com.ragagent.datasource.service.sync.DataSourceSyncAuditWriter;
+import com.ragagent.datasource.service.sync.DataSourceSyncContextLoader;
+import com.ragagent.datasource.service.sync.DataSourceSyncExecutor;
+import com.ragagent.datasource.service.sync.DataSourceSyncInitiatorResolver;
+import com.ragagent.datasource.service.sync.DataSourceSyncResultService;
+import com.ragagent.datasource.service.sync.KnowledgeBridge;
+import com.ragagent.datasource.service.sync.StreamingDataSourceSyncRunner;
+import com.ragagent.datasource.service.sync.SyncCursorSupport;
+import com.ragagent.datasource.task.DataSourceSyncEnqueueException;
+import com.ragagent.datasource.task.DataSourceSyncTaskHandler;
 import com.ragagent.datasource.task.Scheduler;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
@@ -256,6 +268,7 @@ class DataSourceServiceTest {
     private final List<DataSourceSyncPayload> enqueued = new ArrayList<>();
     private RuntimeException enqueueFailure;
     private DataSourceService service;
+    private DataSourceSyncTaskHandler handler;
 
     @BeforeEach
     void setUp() {
@@ -303,7 +316,21 @@ class DataSourceServiceTest {
         DataSourceSyncAuditWriter syncAuditWriter =
                 new DataSourceSyncAuditWriter(dsRepo, syncLogRepo, auditWriter);
         service = new DataSourceService(dsRepo, syncLogRepo, bridge, queue, registry, scheduler,
-                tenantService, syncAuditWriter, (kbId, name) -> null);
+                tenantService, syncAuditWriter);
+        DataSourceItemWriter itemWriter = new DataSourceItemWriter(bridge);
+        AutoTagProvider autoTagProvider = (kbId, name) -> null;
+        DataSourceSyncResultService resultService =
+                new DataSourceSyncResultService(dsRepo, syncLogRepo, syncAuditWriter);
+        DataSourceSyncContextLoader contextLoader =
+                new DataSourceSyncContextLoader(dsRepo, syncLogRepo, bridge, registry, syncAuditWriter);
+        BatchDataSourceSyncRunner batchRunner =
+                new BatchDataSourceSyncRunner(itemWriter, autoTagProvider, dsRepo);
+        StreamingDataSourceSyncRunner streamingRunner = new StreamingDataSourceSyncRunner(
+                tenantService, itemWriter, dsRepo, syncLogRepo, resultService, syncAuditWriter,
+                autoTagProvider);
+        DataSourceSyncExecutor executor = new DataSourceSyncExecutor(contextLoader, batchRunner,
+                streamingRunner, resultService, syncAuditWriter, tenantService);
+        handler = new DataSourceSyncTaskHandler(executor);
     }
 
     private KnowledgeBaseRowView newKnowledgeBase() {
@@ -715,7 +742,7 @@ class DataSourceServiceTest {
     void handleCancelsWhenDataSourceIsGone() {
         SyncLog log = runningLog("ghost-ds");
 
-        service.handle(payload("ghost-ds", log.getId(), false));
+        handler.handle(payload("ghost-ds", log.getId(), false));
 
         SyncLog after = syncLogRepo.findById(log.getId());
         assertThat(after.getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_CANCELED);
@@ -728,7 +755,7 @@ class DataSourceServiceTest {
         SyncLog log = runningLog(ds.getId());
         bridge.kb = null;
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         SyncLog after = syncLogRepo.findById(log.getId());
         assertThat(after.getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_CANCELED);
@@ -740,7 +767,7 @@ class DataSourceServiceTest {
         DataSource ds = newDataSource("no-such-connector", null, null);
         SyncLog log = runningLog(ds.getId());
 
-        assertThatThrownBy(() -> service.handle(payload(ds.getId(), log.getId(), false)))
+        assertThatThrownBy(() -> handler.handle(payload(ds.getId(), log.getId(), false)))
                 .isInstanceOf(ConnectorException.NotFound.class);
 
         SyncLog after = syncLogRepo.findById(log.getId());
@@ -757,7 +784,7 @@ class DataSourceServiceTest {
         SyncLog log = runningLog(ds.getId());
         connector.fetchFailure = new ConnectorException.FetchFailed("boom");
 
-        assertThatThrownBy(() -> service.handle(payload(ds.getId(), log.getId(), false)))
+        assertThatThrownBy(() -> handler.handle(payload(ds.getId(), log.getId(), false)))
                 .hasMessageContaining("boom");
 
         SyncLog after = syncLogRepo.findById(log.getId());
@@ -779,7 +806,7 @@ class DataSourceServiceTest {
         connector.nextCursor = new SyncCursor();
         connector.nextCursor.setLastSyncTime(OffsetDateTime.now(ZoneOffset.UTC));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         SyncLog after = syncLogRepo.findById(log.getId());
         assertThat(after.getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_SUCCESS);
@@ -803,7 +830,7 @@ class DataSourceServiceTest {
         bridge.createOutcomes.add(new ConnectorException("ingest blew up"));
         connector.incrementalItems = List.of(item("e1", "a", "x".getBytes(), ""));
 
-        assertThatThrownBy(() -> service.handle(payload(ds.getId(), log.getId(), false)))
+        assertThatThrownBy(() -> handler.handle(payload(ds.getId(), log.getId(), false)))
                 .hasMessageContaining("all fetched items failed during sync (1/1)");
 
         SyncLog after = syncLogRepo.findById(log.getId());
@@ -829,7 +856,7 @@ class DataSourceServiceTest {
                 item("e1", "bad", "x".getBytes(), ""),
                 item("e2", "ok", "body".getBytes(), ""));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         SyncLog after = syncLogRepo.findById(log.getId());
         assertThat(after.getStatus()).isEqualTo(DataSourceConstants.SYNC_LOG_STATUS_PARTIAL);
@@ -854,7 +881,7 @@ class DataSourceServiceTest {
         bridge.existingByExternalId = existing;
         connector.incrementalItems = List.of(deletedItem("e1"));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         assertThat(bridge.softDeleted).containsExactly("k-1");
         assertThat(bridge.hardDeleted).containsExactly("k-1");
@@ -871,7 +898,7 @@ class DataSourceServiceTest {
         bridge.existingByExternalId = new KnowledgeRowView();
         connector.incrementalItems = List.of(deletedItem("e1"));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         assertThat(bridge.softDeleted).isEmpty();
         SyncLog after = syncLogRepo.findById(log.getId());
@@ -889,7 +916,7 @@ class DataSourceServiceTest {
         bridge.existingByExternalId = null;
         connector.incrementalItems = List.of(deletedItem("e1"));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         assertThat(syncLogRepo.findById(log.getId()).getItemsSkipped()).isEqualTo(1);
     }
@@ -903,7 +930,7 @@ class DataSourceServiceTest {
         SyncLog log = runningLog(ds.getId());
         connector.incrementalItems = List.of(deletedItem(""));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         assertThat(syncLogRepo.findById(log.getId()).getItemsSkipped()).isEqualTo(1);
     }
@@ -921,7 +948,7 @@ class DataSourceServiceTest {
         errItem.setMetadata(meta);
         connector.incrementalItems = List.of(errItem);
 
-        assertThatThrownBy(() -> service.handle(payload(ds.getId(), log.getId(), false)));
+        assertThatThrownBy(() -> handler.handle(payload(ds.getId(), log.getId(), false)));
 
         SyncLog after = syncLogRepo.findById(log.getId());
         assertThat(after.getItemsFailed()).isEqualTo(1);
@@ -1018,9 +1045,9 @@ class DataSourceServiceTest {
         stored.setLastSyncTime(OffsetDateTime.now(ZoneOffset.UTC));
         ds.setLastSyncCursor(stored.toJSON());
 
-        assertThat(DataSourceSyncExecutor.streamStartCursor(ds, true, 0)).isNull();
-        assertThat(DataSourceSyncExecutor.streamStartCursor(ds, true, 1)).isNotNull();
-        assertThat(DataSourceSyncExecutor.streamStartCursor(ds, false, 0)).isNotNull();
+        assertThat(SyncCursorSupport.streamStartCursor(ds, true, 0)).isNull();
+        assertThat(SyncCursorSupport.streamStartCursor(ds, true, 1)).isNotNull();
+        assertThat(SyncCursorSupport.streamStartCursor(ds, false, 0)).isNotNull();
     }
 
     @Test
@@ -1041,7 +1068,7 @@ class DataSourceServiceTest {
         SyncLog log = runningLog(ds.getId());
         connector.incrementalItems = List.of(item("e1", "a", "x".getBytes(), ""));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         assertThat(dsRepo.findById(ds.getId()).getStatus())
                 .isEqualTo(DataSourceConstants.DATA_SOURCE_STATUS_PAUSED);
@@ -1056,7 +1083,7 @@ class DataSourceServiceTest {
         connector.allItems = List.of(item("e1", "a", "x".getBytes(), ""));
         connector.incrementalItems = List.of(item("e2", "b", "y".getBytes(), ""));
 
-        service.handle(payload(ds.getId(), log.getId(), false));
+        handler.handle(payload(ds.getId(), log.getId(), false));
 
         assertThat(syncLogRepo.findById(log.getId()).getItemsCreated()).isEqualTo(1);
         assertThat(bridge.created).hasSize(1);

@@ -1,6 +1,6 @@
 package com.ragagent.session.qa;
 
-import static com.ragagent.session.service.QaRequestAssembler.KnowledgeTargets;
+import static com.ragagent.session.qa.QaRequestAssembler.KnowledgeTargets;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.AgentConfigJson;
@@ -20,9 +20,8 @@ import com.ragagent.session.attachment.TemporaryDocumentService;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.domain.message.Message;
-import com.ragagent.session.service.AgentResolver;
-import com.ragagent.session.service.QaRequestAssembler;
-import com.ragagent.session.service.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.qa.QaRequestAssembler.QaRequestContext;
+import com.ragagent.session.qa.agent.AgentResolver;
 import com.ragagent.session.support.AgentConfigSnapshot;
 import com.ragagent.session.support.SessionNotFoundException;
 import com.ragagent.storage.support.FileResolverFactory;

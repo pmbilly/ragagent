@@ -11,7 +11,6 @@ import com.ragagent.knowledge.dto.faq.FaqImportProgress;
 import com.ragagent.knowledge.dto.faq.FaqSuccessEntry;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
-import com.ragagent.knowledge.support.FaqImportTaskStore;
 import com.ragagent.modelruntime.api.ModelRowView;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;

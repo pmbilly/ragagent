@@ -7,7 +7,7 @@ import com.ragagent.session.controller.vo.MessageSuggestionRespVo;
 import com.ragagent.session.dto.MessageSuggestionResponse;
 import com.ragagent.session.dto.suggestion.EnsureSuggestionsRequest;
 import com.ragagent.session.dto.suggestion.SuggestionEventRequest;
-import com.ragagent.session.service.suggestion.MessageSuggestionRequestService;
+import com.ragagent.session.qa.suggestion.MessageSuggestionRequestService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
