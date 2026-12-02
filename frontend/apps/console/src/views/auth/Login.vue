@@ -475,7 +475,7 @@ const persistLoginResponse = async (response: any, skipRedirect = false) => {
   await authStore.refreshFromAuthMe()
   await nextTick()
   if (skipRedirect) return
-  router.replace(authStore.hasValidTenant ? '/platform/knowledge-bases' : '/onboarding/workspace')
+  router.replace(authStore.hasValidTenant ? '/console/knowledge-bases' : '/onboarding/workspace')
 }
 
 const getBackendOIDCRedirectURI = () => `${window.location.origin}/api/admin/v1/auth/oidc/callback`
@@ -550,7 +550,7 @@ const acceptAndEnter = async (token: string) => {
   } finally {
     loading.value = false
     await nextTick()
-    router.replace('/platform/knowledge-bases')
+    router.replace('/console/knowledge-bases')
   }
 }
 
@@ -655,7 +655,7 @@ onMounted(async () => {
   // surfaces inline; the user can still log in normally if they
   // already have an account. We check this BEFORE the isLoggedIn
   // redirect so an existing session doesn't bounce the user to
-  // /platform (and possibly back to /login if the session is stale),
+  // /console (and possibly back to /login if the session is stale),
   // dropping the invite token along the way.
   const tokenFromQuery = String(route.query.token || '').trim()
   if (tokenFromQuery) {
@@ -699,7 +699,7 @@ onMounted(async () => {
   }
 
   if (authStore.isLoggedIn) {
-    router.replace('/platform/knowledge-bases')
+    router.replace('/console/knowledge-bases')
     return
   }
 

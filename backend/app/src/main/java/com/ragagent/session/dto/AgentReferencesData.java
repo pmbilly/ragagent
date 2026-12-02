@@ -5,7 +5,7 @@ package com.ragagent.session.dto;
  * 知识引用数据。
  *
  * <p>{@code references} 恒输出——null 输出 {@code "references":null}。
- * 元素以不透明 JSON 承载（运行时是 {@code contract.retrieval.SearchResult} 的列表）。</p>
+ * 元素以不透明 JSON 承载（运行时是 {@code modelruntime.api.SearchResult} 的列表）。</p>
  */
 
 public class AgentReferencesData {

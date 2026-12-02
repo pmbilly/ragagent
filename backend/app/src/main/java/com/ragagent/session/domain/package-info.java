@@ -1,6 +1,6 @@
 /**
- * 会话域实体（留存面；已切出三簇：{@code conversation/}（会话与分页）、
- * {@code document/}（临时文档）、{@code message/}（消息族 + artifact 版本化））。
+ * 会话域实体（留存面）：{@code conversation/}（会话与分页）、
+ * {@code document/}（临时文档）、{@code message/}（消息族 + artifact 版本化）三簇之外共享的实体。
  *
  * <p>留存成员：{@code AbstractJsonListTypeHandler} / {@code AgentStepListTypeHandler} /
  * {@code SearchResultListTypeHandler}（JSONB 列表类型处理器基类与实现）、

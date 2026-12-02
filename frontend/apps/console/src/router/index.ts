@@ -28,14 +28,14 @@ function isLiteEdition(authStore: ReturnType<typeof useAuthStore>) {
 function isLiteSpaDefaultEntry(to: RouteLocationNormalized) {
   return (
     to.path === '/' ||
-    to.path === '/platform' ||
-    to.path === '/platform/knowledge-bases' ||
+    to.path === '/console' ||
+    to.path === '/console/knowledge-bases' ||
     to.name === 'knowledgeBaseList'
   )
 }
 
 function isSafeLiteRestoreTarget(path: string) {
-  return path.startsWith('/platform/')
+  return path.startsWith('/console/')
 }
 
 function hasPendingOIDCCallback() {
@@ -49,7 +49,7 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      redirect: "/platform/knowledge-bases",
+      redirect: "/console/knowledge-bases",
     },
     {
       path: "/login",
@@ -79,7 +79,7 @@ const router = createRouter({
       // /join 组织邀请落地页随空间分享裁撤；保留路径兜底重定向到知识库列表
       path: "/join",
       name: "joinOrganization",
-      redirect: { path: '/platform/knowledge-bases' }
+      redirect: { path: '/console/knowledge-bases' }
     },
     {
       path: "/knowledgeBase",
@@ -88,15 +88,15 @@ const router = createRouter({
       meta: { requiresInit: true, requiresAuth: true }
     },
     {
-      path: "/platform",
-      name: "Platform",
-      redirect: "/platform/knowledge-bases",
+      path: "/console",
+      name: "Console",
+      redirect: "/console/knowledge-bases",
       component: () => import("../views/layout/index.vue"),
       meta: { requiresInit: true, requiresAuth: true },
       children: [
         {
           path: "tenant",
-          redirect: "/platform/settings"
+          redirect: "/console/settings"
         },
         {
           path: "settings",
@@ -122,7 +122,7 @@ const router = createRouter({
           redirect: (to) => {
             const q = to.query.q
             return {
-              path: '/platform/knowledge-bases',
+              path: '/console/knowledge-bases',
               query: typeof q === 'string' ? { cmdk: q } : { cmdk: '' },
             }
           },
@@ -141,7 +141,7 @@ const router = createRouter({
             const rest = { ...to.query }
             delete rest.tab
             return {
-              path: '/platform/settings',
+              path: '/console/settings',
               query: {
                 ...rest,
                 section: normalizeSettingsSection(incoming, tab),
@@ -168,38 +168,11 @@ const router = createRouter({
           component: () => import("../views/chat/index.vue"),
           meta: { requiresInit: true, requiresAuth: true }
         },
-        // Compatibility redirects for /platform/system/* URLs. System
-        // administration surfaces live as dedicated sections inside the
-        // standard Settings modal; keep stable URLs for bookmarks and
-        // external links.
-        {
-          path: "system",
-          redirect: { path: "/platform/settings", query: { section: "system-global" } },
-          meta: { requiresInit: true, requiresAuth: true, requiresSystemAdmin: true },
-        },
-        {
-          path: "system/settings",
-          name: "systemSettings",
-          redirect: { path: "/platform/settings", query: { section: "system-global" } },
-          meta: { requiresInit: true, requiresAuth: true, requiresSystemAdmin: true },
-        },
-        {
-          path: "system/admins",
-          name: "systemAdmins",
-          redirect: { path: "/platform/settings", query: { section: "system-global" } },
-          meta: { requiresInit: true, requiresAuth: true, requiresSystemAdmin: true },
-        },
-        {
-          path: "system/queues",
-          name: "systemQueues",
-          redirect: { path: "/platform/settings", query: { section: "runtime-queues" } },
-          meta: { requiresInit: true, requiresAuth: true, requiresSystemAdmin: true },
-        },
       ],
     },
     // Dev-only markdown rendering test page
     ...(import.meta.env.DEV ? [{
-      path: '/platform/dev/markdown',
+      path: '/console/dev/markdown',
       name: 'markdownTest',
       component: () => import('../views/dev/MarkdownTestPage.vue'),
       meta: { requiresAuth: false, requiresInit: false }
@@ -304,7 +277,7 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
-  // Lite：硬刷新后若落在默认首页，恢复本次会话中最后访问的 /platform 子路径
+  // Lite：硬刷新后若落在默认首页，恢复本次会话中最后访问的 /console 子路径
   if (!liteDeepLinkRestoreDone) {
     liteDeepLinkRestoreDone = true
     if (isLiteEdition(authStore)) {
@@ -329,7 +302,7 @@ router.beforeEach(async (to, from, next) => {
       }
     }
     if (authStore.hasValidTenant) {
-      next('/platform/knowledge-bases')
+      next('/console/knowledge-bases')
     } else {
       next()
     }
@@ -340,7 +313,7 @@ router.beforeEach(async (to, from, next) => {
   if (to.meta.requiresAuth === false || to.meta.requiresInit === false) {
     // 如果已登录用户访问登录页面，重定向到知识库列表页面
     if (to.path === '/login' && authStore.isLoggedIn) {
-      next(authStore.hasValidTenant ? '/platform/knowledge-bases' : '/onboarding/workspace')
+      next(authStore.hasValidTenant ? '/console/knowledge-bases' : '/onboarding/workspace')
       return
     }
     next()
@@ -393,19 +366,8 @@ router.beforeEach(async (to, from, next) => {
   const requiredCapability = to.meta.requiredCapability as DeploymentCapabilityKey | undefined
   if (requiredCapability && !deploymentCapabilities.isSupported(requiredCapability)) {
     MessagePlugin.warning(i18n.global.t('settings.capabilityUnavailable'))
-    next('/platform/knowledge-bases')
+    next('/console/knowledge-bases')
     return
-  }
-
-  // SystemAdmin gate — checked AFTER auth so a non-admin who's logged
-  // out gets redirected to /login first (consistent with how the rest
-  // of the auth flow works), and only an authenticated non-admin sees
-  // the bounce. This is UI-only; the server enforces the real check.
-  if (to.meta.requiresSystemAdmin === true) {
-    if (!authStore.isSystemAdmin) {
-      next('/platform/knowledge-bases')
-      return
-    }
   }
 
   next()
@@ -414,7 +376,7 @@ router.beforeEach(async (to, from, next) => {
 router.afterEach((to) => {
   if (!isLiteEdition(useAuthStore())) return
   if (to.path === '/login') return
-  if (!to.path.startsWith('/platform')) return
+  if (!to.path.startsWith('/console')) return
   sessionStorage.setItem(LITE_LAST_PATH_KEY, to.fullPath)
 })
 

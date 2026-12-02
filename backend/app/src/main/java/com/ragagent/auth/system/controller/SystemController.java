@@ -40,9 +40,9 @@ import org.springframework.web.bind.annotation.RestController;
  * parser 配置请求保持 snake 键（与租户配置 jsonb 同形），以 {@code JsonNode}
  * 接收任意引擎键；storage 检测请求外层已 typed。</p>
  *
- * <p><b>POST /system/sandbox-check 未实现</b>（依赖 sandbox 能力）——
- * Java 侧不映射 → Spring 404。RBAC 与 API-Key 策略表的同名死登记已删除
- * （落地 handler 时一并恢复）。</p>
+ * <p><b>POST /system/sandbox-check 当前未映射</b>（依赖 sandbox 能力）——
+ * Java 侧不映射 → Spring 404；RBAC 与 API-Key 策略表也不登记该端点。
+ * 缺口登记见 HANDOFF 11.1 第 4 条。</p>
  */
 @RestController
 @ApiResult

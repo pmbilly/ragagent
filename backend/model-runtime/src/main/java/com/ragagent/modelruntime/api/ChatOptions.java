@@ -7,7 +7,7 @@ import java.util.List;
  *
  * <p>JSON 字段序 = 声明序。恒输出键包括 thinking——Boolean 为 null 时输出
  * "thinking":null，故用 ALWAYS 包含。线格式注解由
- * {@code platform.web.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。</p>
+ * {@code com.ragagent.modelruntime.json.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。</p>
  */
 public class ChatOptions {
 

@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | [`../README.md`](../README.md) | 项目是什么、四条命令跑起来 |
 | 2 | [`architecture/getting-started.md`](architecture/getting-started.md) | 30 / 60 / 120 分钟上手与常见失败对照 |
-| 3 | [`architecture/overview.md`](architecture/overview.md) | 6 个模块、依赖矩阵、代码在哪 |
+| 3 | [`architecture/overview.md`](architecture/overview.md) | 5 个模块、依赖矩阵、代码在哪 |
 | 4 | [`architecture/request-path.md`](architecture/request-path.md) | 一次问答经过哪些模块与类、日志关键字 |
 | 5 | [`architecture/rag-pipeline.md`](architecture/rag-pipeline.md) | 14 个管线阶段与插件装配表 |
 | 6 | [`architecture/ingest-flow.md`](architecture/ingest-flow.md) | 一份文档从入口到入库、富化与收口的一页纸 |
@@ -30,17 +30,17 @@
 - Port 对照表：[`architecture/port-map.md`](architecture/port-map.md) —— 域端口 ↔ 实现 ↔ 调用方
 - 问答链路：[`architecture/qa-flow.md`](architecture/qa-flow.md) —— 一次问答的类级调用链
 
-查表：[`architecture/packages.md`](architecture/packages.md) —— 357 份 `package-info` 的包索引（由脚本生成，勿手改）。
+查表：[`architecture/packages.md`](architecture/packages.md) —— 422 份 `package-info` 的包索引（由脚本生成，勿手改）。
 
 按业务链路查：[`architecture/business-capability-map.md`](architecture/business-capability-map.md) —— 六条链路（知识生产 / 问答 / Agent / 渠道 / 配置 / 初始化）→ 入口、编排、落点。
 
-先看模块：[`architecture/module-package-map.md`](architecture/module-package-map.md) —— 6 个模块的包根、19 个业务域的包/控制器数量（由脚本生成，勿手改）。
+先看模块：[`architecture/module-package-map.md`](architecture/module-package-map.md) —— 5 个模块的包根、17 个业务域的包/控制器数量（由脚本生成，勿手改）。
 
-先看业务分类：[`architecture/domain-index.md`](architecture/domain-index.md) —— 19 个域按 5 类能力组织，含入口、契约面与前端页面（由脚本生成，勿手改）。
+先看业务分类：[`architecture/domain-index.md`](architecture/domain-index.md) —— 17 个域按 5 类能力组织，含入口、契约面与前端页面（由脚本生成，勿手改）。
 
-查权限：[`architecture/route-policy-map.md`](architecture/route-policy-map.md) —— 384 条路由 → RBAC 角色下限/公开自服务登记（由脚本生成，勿手改）。
+查权限：[`architecture/route-policy-map.md`](architecture/route-policy-map.md) —— 573 条路由 → RBAC 角色下限/公开自服务登记（由脚本生成，勿手改）。
 
-> 代码注释里的「HANDOFF §x」指 [`internal/HANDOFF.md`](internal/HANDOFF.md)。
+> 代码注释里的「HANDOFF 11.1 第 N 条」指 [`internal/HANDOFF.md`](internal/HANDOFF.md) 的已知缺口登记。
 
 ## 维护者路径
 

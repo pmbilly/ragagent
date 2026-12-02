@@ -38,8 +38,7 @@ import org.junit.jupiter.api.Test;
  */
 class AgentEngineBoundaryTest {
 
-    /** 仓库根（Gradle 测试工作目录 = 模块目录）。 */
-    /** 仓库根：从当前工作目录向上找同时含 contract/ 与 app/ 的那一级。
+    /** 仓库根：从当前工作目录向上找同时含 backend/framework 与 backend/app 的那一级。
      *  构建时 cwd 是仓库根（surefire 钉过），IDE 里可能是模块目录，两者都要成立。 */
     private static final Path REPO = findRepoRoot();
 
@@ -51,7 +50,7 @@ class AgentEngineBoundaryTest {
             }
             p = p.getParent();
         }
-        throw new IllegalStateException("找不到仓库根（缺 contract/ 或 app/）");
+        throw new IllegalStateException("找不到仓库根（缺 backend/framework 或 backend/app）");
     }
 
     /** 引擎侧源码根。 */
@@ -132,7 +131,7 @@ class AgentEngineBoundaryTest {
     @DisplayName("B2：management/ 例外仍必要（不再依赖业务域时应转红、把管理面纳入 B1）")
     void managementExceptionStillJustified() throws IOException {
         List<String> domainImports = new ArrayList<>();
-        Path management = REPO.resolve("backend/app/src/main/java/com/ragagent/agentmanagement"); // 已迁出 agent/ 子树（现属 domains）
+        Path management = REPO.resolve("backend/app/src/main/java/com/ragagent/agentmanagement"); // 现属 app
         if (Files.isDirectory(management)) {
             try (Stream<Path> walk = Files.walk(management)) {
                 for (Path file : walk.filter(p -> p.toString().endsWith(".java")).toList()) {

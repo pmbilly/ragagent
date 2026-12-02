@@ -112,18 +112,30 @@ def sql_tables() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
                 all_tables[name] = list(dict.fromkeys(all_tables.get(name, []) + cols))
                 if path.name.startswith("V1__"):
                     v1[name] = cols
-    # 后续迁移的 ALTER TABLE ... ADD COLUMN 也算"迁移里存在的列"
+    # 后续迁移的 ALTER TABLE ... ADD/DROP COLUMN 按文件内出现顺序应用：
+    # 只看 ADD 会把「加过又删」的列误报成测试库缺列。
     for path in MIGRATIONS:
         if path.name.startswith("V1__"):
             continue
         text = re.sub(r"--[^\n]*", "", path.read_text(encoding="utf-8"))
+        events = []
         for m in re.finditer(
             r"ALTER\s+TABLE\s+(?:\w+\.)?[\"`]?(\w+)[\"`]?[^;]*?ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?[\"`]?(\w+)",
             text,
             re.IGNORECASE,
         ):
-            table, col = m.group(1).lower(), m.group(2).lower()
-            all_tables.setdefault(table, []).append(col)
+            events.append((m.start(), "add", m.group(1).lower(), m.group(2).lower()))
+        for m in re.finditer(
+            r"ALTER\s+TABLE\s+(?:\w+\.)?[\"`]?(\w+)[\"`]?[^;]*?DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?[\"`]?(\w+)",
+            text,
+            re.IGNORECASE,
+        ):
+            events.append((m.start(), "drop", m.group(1).lower(), m.group(2).lower()))
+        for _, op, table, col in sorted(events):
+            if op == "add":
+                all_tables.setdefault(table, []).append(col)
+            elif table in all_tables:
+                all_tables[table] = [c for c in all_tables[table] if c != col]
     return v1, all_tables
 
 

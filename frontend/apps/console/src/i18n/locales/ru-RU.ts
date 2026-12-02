@@ -4815,6 +4815,19 @@ export default {
       duplicateName: 'Векторная база данных с таким именем уже существует',
       errorGeneric: 'Произошла ошибка. Попробуйте снова.'
     },
+    fields: {
+      use_default_connection: 'Использовать подключение по умолчанию',
+      addr: 'Адрес',
+      username: 'Имя пользователя',
+      password: 'Пароль',
+      database: 'Имя базы данных',
+      indexName: 'Имя индекса',
+      number_of_shards: 'Сегменты',
+      number_of_replicas: 'Реплики',
+      collectionName: 'Имя коллекции',
+      shards_num: 'Сегменты (параллельная запись)',
+      replica_number: 'Реплики (отказоустойчивое чтение)',
+    },
     validation: {
       nameRequired: 'Название обязательно',
       engineTypeRequired: 'Тип движка обязателен',
@@ -4858,6 +4871,18 @@ export default {
       providerDeleted: 'Поисковый провайдер удалён',
       testSuccess: 'Подключение успешно',
       testFailed: 'Подключение не удалось'
+    },
+    configFields: {
+      searchEngine: 'Поисковая система',
+      searchEngineDesc: 'Выберите поисковую систему Zhipu и тариф за один запрос.',
+      contentSize: 'Объём контента',
+      contentSizeDesc: '«Средний» возвращает краткие резюме; «высокий» — больше контекста.',
+      searchStd: 'Стандарт · ¥0,01/запрос',
+      searchPro: 'Pro · ¥0,03/запрос',
+      searchSogou: 'Sogou · ¥0,05/запрос',
+      searchQuark: 'Quark · ¥0,05/запрос',
+      contentMedium: 'Средний',
+      contentHigh: 'Высокий'
     }
   },
   settings: {

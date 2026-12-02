@@ -9,7 +9,7 @@ package com.ragagent.framework.storage.config;
  * 语义与改前逐字一致。</p>
  *
  * <p><b>归属</b>：读点跨 storage（路径/类型/模式解析）与 llm（图片解析的本地根目录兜底），
- * 故落在最低层 {@code common.storage}——留在 {@code storage.config} 会让 llm（能力层）
+ * 故落在最低层 {@code framework.storage.config}——留在域内 {@code storage.config} 会让 llm（能力层）
  * 反向依赖 storage（业务域），包结构守卫红灯。与同包 {@code UploadLimits} 同族：
  * 都是「跨域共享的存储层配置值」。</p>
  */

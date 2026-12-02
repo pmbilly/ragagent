@@ -26,13 +26,12 @@ import org.slf4j.LoggerFactory;
  * 渠道运行时：adapter 工厂注册表、渠道生命周期（起停 / 重载 / 按库重建 / 配置广播），
  * 以及 WS 长连接选主（leader 续期、抢锁重试、释放）。
  *
- * <p>自 {@link ImTurnOrchestrator} 整块外提（逐字搬迁）。这 17 个方法是一条
- * 完整链路：**选主决定哪台实例跑哪些渠道**，渠道起停又要读写 leader 锁——本就是同一关注点，
- * 与消息入口、停止链路、知识桥无关。整块在门面里本来就是连续的，故搬迁几乎零文本改动。</p>
+ * <p>这组方法是一条完整链路：**选主决定哪台实例跑哪些渠道**，渠道起停又要读写 leader 锁——
+ * 与消息入口、停止链路、知识桥分开。</p>
  *
  * <p>依赖面：门面的 {@code channels}（mapper）/ {@code channelStates}（运行中渠道表，消息路径也在读）
- * / {@code qaQueue} 三项**共享引用**注入（同名，故块内代码无需改写）；{@code instanceId}、
- * {@code adapterFactories}、leader 线程表、{@code shuttingDown} 与三个 LEADER_* 常量**随迁**
+ * / {@code qaQueue} 三项**共享引用**注入（同名，块内代码无需改写）；{@code instanceId}、
+ * {@code adapterFactories}、leader 线程表、{@code shuttingDown} 与三个 LEADER_* 常量由本类持有
  * （门面不再持有）。消息回流走构造期注入的回调（门面传 {@code this::handleMessage}）——
  * 这是本簇唯一的出向依赖，且它是适配器工厂本来就需要的 msgHandler 语义。</p>
  */
@@ -55,7 +54,7 @@ final class ImChannelRuntime {
     /** 消息回流：适配器工厂拿到的 msgHandler 即门面的消息入口。 */
     private final BiConsumer<IncomingMessage, String> msgHandler;
 
-    // ── 随迁字段（自门面外提；门面不再持有） ───────────────────────────────
+    // ── 本类独占的运行时字段（门面不持有） ─────────────────────────────────
     /** 渠道启动时必须注册的平台工厂。 */
     private final Map<String, ImChannelLifecycleService.AdapterFactory> adapterFactories = new ConcurrentHashMap<>();
     /** 实例标识：leader 锁的值 + 广播事件源过滤（随机 UUID）。 */
@@ -184,10 +183,9 @@ final class ImChannelRuntime {
     /**
  * 应用就绪后从库拉起全部 enabled 渠道（否则重启后渠道全部沉默）。失败只 WARN，不阻塞启动。
  *
- * <p><b>本类不是 Spring bean</b>（由门面 `new` 出来）⇒ 触发入口（{@code @EventListener} /
- * {@code @PreDestroy}）**必须挂在门面** {@link ImTurnOrchestrator} 上，这里只保留实现。外提时
- * 曾把注解一起搬进来 ⇒ 注解静默失效（渠道不再自动启动、停机不再清理），已修回并加
- * ArchUnit 守卫这类问题。</p>
+ * <p><b>本类不是 Spring bean</b>（由门面 {@code new} 出来）⇒ 触发入口（{@code @EventListener} /
+ * {@code @PreDestroy}）**必须挂在门面** {@link ImTurnOrchestrator} 上，这里只保留实现；
+ * 注解放到本类会静默失效（渠道不自动启动、停机不清理），由 ArchUnit 守卫。</p>
  */
     public void startChannelsOnReady() {
         try {

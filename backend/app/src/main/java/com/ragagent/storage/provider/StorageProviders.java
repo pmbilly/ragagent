@@ -23,7 +23,7 @@ import java.util.function.Function;
  *
  * <p>各 provider 的差异（minio 的 docker 模式、cos 的探测域名、S3 兼容族的默认
  * pathPrefix）逐项保留在各自条目里；调用方只按 provider 查表，不再维护 switch。
- * 展示白名单仍由 {@code platform.storage.config.StorageAllowList} 持有（platform 不能
+ * 展示白名单仍由 {@code storage.config.StorageAllowList} 持有form 不能
  * 反向依赖业务域），两处顺序需一致。</p>
  */
 public final class StorageProviders {

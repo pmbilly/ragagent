@@ -1,5 +1,7 @@
 # knowledge 可读性重构实施评估与进一步优化方案
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > 日期：2026-12-01  
 > 评估对象：当前工作区中的完整实现（包括已暂存、未暂存和未跟踪文件）  
 > 前序方案：`docs/blueprint/plans/knowledge-readability-refactor-2026-12-01.md`  

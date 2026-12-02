@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 会话实体 ↔ 聊天管线载荷（{@code common.session.Pipeline*}）的映射。
+ * 会话实体 ↔ 聊天管线载荷（{@code session.dto} 的 {@code Pipeline*} 视图）的映射。
  *
  * <p>跨域端口两端只认载荷：出域（实体 → 载荷）在端口实现与调用点做，回写
  * （载荷 → 实体）也在会话侧收敛到本类，避免同一份字段映射散落多处。</p>

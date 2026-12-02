@@ -10,7 +10,7 @@ package com.ragagent.auth.api;
  *
  * last_active_tenant_id 的特殊值：0 = 清除偏好的哨兵；N = 偏好空间 id。
  *
- * <p>线格式注解由 {@code platform.web.ContractJsonMixinsAuth} 的 mixin 承载（契约面纯 JDK）。</p>
+ * <p>线格式注解由 {@code com.ragagent.config.json.AuthJsonMixins} 的 mixin 承载（契约面纯 JDK）。</p>
  */
 public class UserPreferences {
 

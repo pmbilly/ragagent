@@ -44,7 +44,7 @@ public final class AppJsonModule extends SimpleModule {
         setMixInAnnotation(ImageInfo.class, WebSearchJsonMixins.ImageInfoMixin.class);
         setMixInAnnotation(MemoryMessageCursor.class, MemoryJsonMixins.MemoryMessageCursorMixin.class);
         setMixInAnnotation(MessageView.class, SessionJsonMixins.MessageViewMixin.class);
-        // Stop/MCP 审批事件 payload 随载荷归位 session.api 与 mcp.api，mixin 随迁（只追加）
+        // Stop/MCP 审批事件 payload 随载荷落在 session.api 与 mcp.api，mixin 同包（只追加）
         setMixInAnnotation(StopData.class, EventJsonMixins.StopDataMixin.class);
         setMixInAnnotation(ToolApprovalRequiredData.class, EventJsonMixins.ToolApprovalRequiredDataMixin.class);
         setMixInAnnotation(ToolApprovalResolvedData.class, EventJsonMixins.ToolApprovalResolvedDataMixin.class);

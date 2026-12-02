@@ -6,7 +6,7 @@ import com.ragagent.framework.fixtures.GoldenResources;
 /**
  * 4.6c 录制常量（chat_pipeline 检索管线 26 文件），由 Go 录制 JSONL 生成——<b>禁止手改</b>。
  *
- * <p>JSON 已外置到 {@code platform/src/testFixtures/resources/golden/chat-pipeline-46c.json}；
+ * <p>JSON 已外置到 {@code backend/framework/src/testFixtures/resources/golden/chat-pipeline-46c.json}；
  * 掩码约定见原录制（UUID/日期/端口/durationMs）。</p>
  */
 public final class ChatPipelineGolden {

@@ -24,14 +24,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * MCP 工具编排（原 {@code com.ragagent.agentengine.tool.ToolRegistry} 的 MCP 目录方法与状态，逐行搬出）。
+ * MCP 工具编排：管理 MCP 目录状态，并把调用接到引擎的工具注册表。
  *
  * <p>存在意义：这些逻辑必须依赖 {@code com.ragagent.mcp.*} 与审批栈（业务域类型），
- * 留在引擎里会让 agent 无法独立成模块。抽到本类后，引擎只通过
+ * 留在引擎里会让 agent 无法独立成模块。本类在业务域侧，引擎只通过
  * {@link McpToolSession} / {@link ToolRegistryPort} 两个端口与之交互，
  * 方向恒为「业务域 → 引擎」。</p>
- *
- * <p>本类随 MCP 适配层一起搬往业务域包（见 F 波计划 A-3），届时可见性与 import 同步调整。</p>
  */
 public final class McpTooling implements McpToolSession {
 

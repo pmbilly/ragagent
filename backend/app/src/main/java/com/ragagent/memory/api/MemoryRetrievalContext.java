@@ -5,8 +5,7 @@ import java.util.List;
 /**
  * 记忆检索上下文：给查询改写器用的背景/兴趣/文档词汇 + 背后条目视图。
  *
- * <p>原在 {@code memory.service}，因 L2 {@code chatpipeline} 的端口签名要用它而下沉到 common；
- * 条目改为 {@link MemoryItemView}。</p>
+ * <p>定义在 {@code memory/api}，供跨域端口签名使用；条目改为 {@link MemoryItemView}。</p>
  *
  * @param background 这个人的一段紧凑描述，给查询改写器用
  * @param interests  他反复回来的那些主题

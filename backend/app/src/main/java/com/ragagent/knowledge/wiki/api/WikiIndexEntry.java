@@ -11,7 +11,7 @@ import java.util.List;
  * <p><b>去 Jackson/MyBatis 注解（wiki 收尾）</b>：列映射与 {@code category_path} 的
  * {@code WikiStringListTypeHandler} **由 mapper 的 {@code @Results("wikiIndexEntryResult")}
  * 显式声明**（见 {@code wiki/mapper/WikiPageMapper}）⇒ 本类型不再需要 {@code @TableField}，
- * 因而可入零依赖的 {@code :contract}。</p>
+ * 因而可入零依赖的契约面。</p>
  *
  * <p>只携带渲染一条可点击目录项所需的列——后端投影 {@code SELECT slug, title, summary}，
  * 这样 4 万页的知识库每次打开索引都不必为 TEXT 正文付出传输代价。</p>

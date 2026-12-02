@@ -212,6 +212,10 @@
     {
       "method": "com.ragagent.storage.repository.ResourceRepository#getValidGrantResourceId",
       "purpose": "capability token 按 hash 定位资源"
+    },
+    {
+      "method": "com.ragagent.audit.repository.AuditLogRepository#deleteOlderThan",
+      "purpose": "审计保留期全局清理"
     }
   ]
 }

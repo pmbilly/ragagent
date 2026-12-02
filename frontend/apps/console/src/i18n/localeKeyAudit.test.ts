@@ -56,6 +56,14 @@ test('referenced i18n keys used in app code exist in every locale', () => {
   assert.deepEqual(failures, [], failures.slice(0, 20).join('\n'))
 })
 
+test('integrations.api referenced keys exist in every locale', () => {
+  const usage = collectI18nUsageFromSources()
+  const prefix = 'integrations.api.'
+  const keys = [...usage.staticKeys].filter((key) => key.startsWith(prefix))
+  const failures = findUsedKeysMissingInLocales(keys, localeKeysByName)
+  assert.deepEqual(failures, [], failures.slice(0, 20).join('\n'))
+})
+
 const PARSER_ENGINE_NAMES = [
   'builtin',
   'simple',

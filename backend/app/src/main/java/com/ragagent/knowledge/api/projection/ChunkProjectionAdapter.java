@@ -10,11 +10,11 @@ import java.util.List;
 /**
  * chunk 实体 → L1 载荷（{@link ChunkFacts} / {@link ChunkView}）的**域内公用投影**。
  *
- * <p> 由 {@code com.ragagent.knowledge.api.ChunkPort} 的静态助手抽到本层（`support/`）：它被
- * `repository`（{@code ChunkRepository}）、`service`、`session`、`chatpipeline`、`agenttools`
+ * <p>由 {@code com.ragagent.knowledge.api.chunk.ChunkPort} 的静态助手抽到本层：它被
+ * `repository`（{@code ChunkRepository}）、`service`、`session`、`session.rag`、`agenttools`
  * 与测试夹具共用；留在适配器类里会让 **repository 反向依赖 service**（knowledge 四节点 SCC
  * 的一条真实成环边），落 `service.process` 则会把 `service.process` 也拖进环。放环外的
- * `support/` 后映射逻辑仍只有一份（不漂移），依赖方向回到 repository → support。</p>
+ * `api/projection` 后映射逻辑仍只有一份（不漂移），依赖方向回到 repository → projection。</p>
  */
 public final class ChunkProjectionAdapter {
 

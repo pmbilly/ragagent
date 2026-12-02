@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
  * → RBAC viewer 规则（RoutePolicyInterceptor）→ handler。</p>
  *
  * <p><b>已知收紧</b>：跨租户消息文件的 shared-agent / org-shared KB 两条授予路径
- * 未实现——owner ≠ caller 恒 403，方向偏保守。</p>
+ * 未实现（见 HANDOFF 11.1 第 2 条）——owner ≠ caller 恒 403，方向偏保守。</p>
  *
  * <p><b>跨域口径</b>：直出与授权匹配经 L1 端口 {@link FileProxyPort}（消息事实由本类的
  * {@code lookup} 现取——存储侧不依赖会话实体）；响应小件经 {@link FileServeHttp}。</p>

@@ -15,9 +15,9 @@ import java.util.Map;
  * wiki_read_source_doc / get_document_info / list_knowledge_chunks 三工具共享的
  * 接缝与图片富化（chunk 内容富化、图片 markdown 组装、批量图片信息收集的消费侧）。
  *
- * <p>自 {@code agent-engine} 的 {@code agent.tool} 迁入——
+ * <p>放在 agenttools 的 api 面——
  * 它与 {@code ImageInfoMatchUtil}/{@code ChunkSearchUtil} 同族：**对契约形状做技术性组装**
- * （markdown 片段、metadata 映射、图片信息解析），不含业务判定，故归 platform.knowledge。</p>
+ * （markdown 片段、metadata 映射、图片信息解析），不含业务判定，故归 {@code knowledge.api}。</p>
  *
  * <p>原嵌套 record {@code ImageInfoRow}/{@code KnowledgeInfoRow} 随之改名 *Row（platform 面
  * 不得出现 View/Port/Request/Response/Payload/Facts 这类业务形状命名—— 红旗口径）。</p>
@@ -46,7 +46,7 @@ public final class DocChunkAssembler {
     /**
      * 知识读取接缝（按 ID 取知识 / 取标签）。
      * 返回 null = empty result（记入失败文案）。
-     * 不继承 {@code contract.agent.SearchAuth.KnowledgeScopeReader}（record 无子类型关系），
+     * 不继承 {@code com.ragagent.knowledge.api.SearchAuth.KnowledgeScopeReader}（record 无子类型关系），
      * 传给 SearchAuth 时用 {@link #asScopeReader} 适配。
      */
     public interface KnowledgeInfoReader {

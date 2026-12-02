@@ -55,7 +55,8 @@ def build() -> str:
     rows = []
     for path in package_files():
         rel = path.relative_to(ROOT)
-        module = rel.parts[0]
+        # 模块统一在 backend/<module>/ 下；取 artifact 名而不是 backend 目录本身
+        module = rel.parts[1] if rel.parts[0] == "backend" else rel.parts[0]
         text = path.read_text(encoding="utf-8")
         package_match = PACKAGE_RE.search(text)
         package = package_match.group(1) if package_match else str(rel.parent)

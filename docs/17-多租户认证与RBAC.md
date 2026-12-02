@@ -2,7 +2,7 @@
 
 ## 17.1 认证通道总表
 
-全局认证入口是 `AuthFilter`（`domains/.../auth/controller/filter/`，非 Spring bean，由 `boot/.../config/WebConfig` 以 `FilterRegistrationBean` 注册，order=`HIGHEST_PRECEDENCE+20`，覆盖 `/*`）。通道顺序严格固定：OPTIONS 预检 → 路径穿越守卫（解码后出现 `..` 段一律 400）→ noAuthAPI 精确白名单 → API 文档（默认关）→ `/api/v1/embed/`（让路给 `EmbedAuthFilter`）→ `/api/v1/im/callback/`（平台签名在 handler 内做）→ `/r/` 能力 URL（短时令牌自证）→ 沙箱终端 WS（ticket 自鉴权）→ Bearer JWT → `X-API-Key` → 401。未匹配 controller 的放行请求由 DispatcherServlet 返回 404。
+全局认证入口是 `AuthFilter`（`backend/app/src/main/java/com/ragagent/auth/controller/filter/`，非 Spring bean，由 `backend/app/src/main/java/com/ragagent/config/WebConfig` 以 `FilterRegistrationBean` 注册，order=`HIGHEST_PRECEDENCE+20`，覆盖 `/*`）。通道顺序严格固定：OPTIONS 预检 → 路径穿越守卫（解码后出现 `..` 段一律 400）→ noAuthAPI 精确白名单 → API 文档（默认关）→ `/api/v1/embed/`（让路给 `EmbedAuthFilter`）→ `/api/v1/im/callback/`（平台签名在 handler 内做）→ `/r/` 能力 URL（短时令牌自证）→ 沙箱终端 WS（ticket 自鉴权）→ Bearer JWT → `X-API-Key` → 401。未匹配 controller 的放行请求由 DispatcherServlet 返回 404。
 
 | 通道 | 机制 | 凭据来源 | 校验点（真实类名） | 失败表现 |
 |---|---|---|---|---|
@@ -47,11 +47,11 @@ flowchart TD
     LF --> CTRL["Controller"]
 ```
 
-拦截器语义：`APIKeyGateInterceptor` 必须先于 `RbacInterceptor`（能力判定先于角色判定；RBAC 对 API-Key 主体短路放行，`sysAdminOnly` 规则只放行平台 Key）。`RbacInterceptor` 的规则矩阵集中在 `boot/.../config/RbacRoutePolicies.java` 的 `registerAll`（登记顺序即语义：静态段规则先于 `/{id}` 通配，首个命中生效）。
+拦截器语义：`APIKeyGateInterceptor` 必须先于 `RbacInterceptor`（能力判定先于角色判定；RBAC 对 API-Key 主体短路放行，`sysAdminOnly` 规则只放行平台 Key）。`RbacInterceptor` 的规则矩阵集中在 `backend/app/src/main/java/com/ragagent/config/route/RbacRoutePolicies.java` 的 `registerAll`（登记顺序即语义：静态段规则先于 `/{id}` 通配，首个命中生效）。
 
 ## 17.3 租户上下文：TenantContext 与跨线程快照
 
-`TenantContext`（`platform/.../access/`）是纯静态 `ThreadLocal` 容器，8 个字段：`tenantId`（null = tenantless 会话）、`principal`（type + id，8 种：`web_user` / `api_tenant` / `api_platform` / `api_external_user` / `im_user` / `embed_channel` / `embed_session` / `embed_visitor`）、`role`（null 时读取方 fail-closed 按 viewer）、`systemAdmin`、`canAccessAllTenants`、`userId`、`embedVisitorId`、`requestId`。
+`TenantContext`（`com.ragagent.framework.tenant` 包（`backend/framework/src/main/java/com/ragagent/framework/tenant/`））是纯静态 `ThreadLocal` 容器，8 个字段：`tenantId`（null = tenantless 会话）、`principal`（type + id，8 种：`web_user` / `api_tenant` / `api_platform` / `api_external_user` / `im_user` / `embed_channel` / `embed_session` / `embed_visitor`）、`role`（null 时读取方 fail-closed 按 viewer）、`systemAdmin`、`canAccessAllTenants`、`userId`、`embedVisitorId`、`requestId`。
 
 本仓库以虚拟线程承载请求（`application.yml`：`spring.threads.virtual.enabled: true`），而**虚拟线程不继承 ThreadLocal**——问答一轮要跨到新的虚拟线程/任务里跑管线、检索与工具调用，身份必须显式传递。这对操作的规范形态是：
 
@@ -82,7 +82,7 @@ sequenceDiagram
 
 ## 17.4 持久层租户隔离：探测而非改写
 
-`boot/.../config/MybatisPlusConfig` 装配一条 `MybatisPlusInterceptor` 插件链，顺序按 MyBatis-Plus 官方建议——改造 SQL 的在前、只探测的放最后：
+`backend/app/src/main/java/com/ragagent/config/MybatisPlusConfig` 装配一条 `MybatisPlusInterceptor` 插件链，顺序按 MyBatis-Plus 官方建议——改造 SQL 的在前、只探测的放最后：
 
 | 插件 | 作用 | 模式/配置键 |
 |---|---|---|
@@ -91,11 +91,11 @@ sequenceDiagram
 | `TenantFilterGuard` | **探测**：注册表的表在 SELECT 主 from-item 上缺 `tenant_id` 谓词即报 | `weknora.persistence.tenant-filter-guard`：`off/alert/enforce`，默认 `enforce` |
 | `SoftDeleteFilterGuard` | **探测**：带 `deleted_at` 的表缺软删谓词即报 | `weknora.persistence.soft-delete-guard`，默认 `enforce` |
 
-`TenantFilterGuard` 是**探测/拦截器，不是 SQL 自动改写**：它解析 SELECT 语句检查谓词存在性，缺失时按模式处置（`enforce` 抛 `MybatisPlusException`，执行期直接红）。它刻意不采用 `TenantLineInnerInterceptor` 那类 SQL 级自动改写，理由记录在其 javadoc：与"`tenant_id IS NULL` = 平台内置行"的语义冲突、方言 SQL 解析失败即炸、ignore 表清单难维护。表注册表由 `V1__baseline.sql` 推导（带 `tenant_id` 的 46 张表 + `skills`）。租户过滤的**执行**仍由各仓储手写条件；这层守卫保证"漏写一处"在默认配置下活不过一次执行。
+`TenantFilterGuard` 是**探测/拦截器，不是 SQL 自动改写**：它解析 SELECT 语句检查谓词存在性，缺失时按模式处置（`enforce` 抛 `MybatisPlusException`，执行期直接红）。它刻意不采用 `TenantLineInnerInterceptor` 那类 SQL 级自动改写，理由记录在其 javadoc：与"`tenant_id IS NULL` = 平台内置行"的语义冲突、方言 SQL 解析失败即炸、ignore 表清单难维护。表注册表由 `V1__baseline.sql` 推导（带 `tenant_id` 的 48 张表 + `skills`）。租户过滤的**执行**仍由各仓储手写条件；这层守卫保证"漏写一处"在默认配置下活不过一次执行。
 
 ## 17.5 RBAC：角色下限 + 第二层判定
 
-四级角色（`contract/.../tenant/TenantRole.java`，level 间距 10 留扩展位）：
+四级角色（`backend/framework/src/main/java/com/ragagent/framework/tenant/TenantRole.java`，level 间距 10 留扩展位）：
 
 | 角色 | level | 语义 |
 |---|---|---|
@@ -107,7 +107,7 @@ sequenceDiagram
 
 唯一判定式：`TenantRole.hasPermission(required)` ⇔ 当前角色 level ≥ 路由下限 level。
 
-- **规则矩阵**：`RbacRoutePolicies` 登记 `addRule` 299 条、`addPublicRule` 55 条、`addSystemAdminRule` 18 条（grep 统计）。全量路由对照见 `docs/architecture/route-policy-map.md`（`scripts/check-route-policy.py --map` 生成，勿手改）：384 条路由，其中 VIEWER 197 / ADMIN 76 / PUBLIC 55 / CONTRIBUTOR 20 / SYSTEM_ADMIN 18 / OWNER 11 / OWNER（或 system_admin）4 / ADMIN（或 system_admin）3。守卫 `scripts/check-route-policy.py` 保证每条控制器路由命中规则或登记基线，并清理"幽灵规则"。
+- **规则矩阵**：规则矩阵集中在 `RbacRoutePolicies`。全量路由对照见 `docs/architecture/route-policy-map.md`（`scripts/check-route-policy.py --map` 生成，勿手改）：573 条路由 / 381 条规则；受保护 337，公开或自服务 157，open 默认拒绝 79；另有 API-Key 规则 98 条。守卫 `scripts/check-route-policy.py` 保证每条控制器路由命中规则或登记基线，并清理"幽灵规则"。
 - **`RbacInterceptor` 判定顺序**（`preHandle`）：① `/api/v1/tenants/{id}/**` 的 URL 租户必须等于活动租户（空/非正整数 400、上下文无租户 401 fail-closed、不匹配 403；先于 API-Key 短路，防止换 URL id 跨空间读写）；② API-Key 主体短路（角色阶梯不适用于机器主体）；③ 命中规则按 level 判定，`orSystemAdmin` 规则系统管理员可绕过、`sysAdminOnly` 规则只认 `isSystemAdmin`；④ 真实控制器方法未命中任何规则 → 403 `Forbidden: no route policy`（默认拒绝只对 `/api/v1/**`）；⑤ `weknora.tenant.enable-rbac=false`（滚动窗口）只打 `[rbac]` WARN 放行；⑥ HEAD 未命中按 GET 规则兜底，防绕过。拒绝写一条 durable 审计 `rbac.access_denied`（服务内 1 分钟滑动窗口去重，审计失败不把 403 变 500）。
 - **角色只是下限**——路由通过后控制器/服务里还有第二层：
   1. **所有权**：只能改自己创建的 Agent/知识库/会话，同空间 `owner`/`admin` 例外；

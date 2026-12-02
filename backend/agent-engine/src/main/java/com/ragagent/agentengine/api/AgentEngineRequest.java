@@ -11,7 +11,7 @@ import java.util.List;
  * @param spec 引擎消费字段的读面（域侧的 QaAgentConfig 实现之）
  * @param sessionId 会话 id
  * @param assistantMessageId 本轮助手消息 id（网页快照存储用）
- * @param knowledgeBases KB 元数据（{@code contract.agent.KnowledgeBaseInfo}）
+ * @param knowledgeBases KB 元数据（{@code com.ragagent.agentengine.api.KnowledgeBaseInfo}）
  * @param selectedDocuments 显式选中的文档
  * @param systemPromptTemplate 自定义系统提示词模板（空串 = 用内置）
  * @param allowedToolNames 域侧裁剪后的允许工具名（KB/wiki/沙箱门控在此之上已生效）

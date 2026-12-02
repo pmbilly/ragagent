@@ -14,8 +14,7 @@ import java.util.Map;
 /**
  * 文件服务路由共用的响应小件（L1）：参数校验、错误信封、空体状态、NoRoute 形态。
  *
- * <p><b>归属</b>：这些方法原为存储域 {@code FileProxyService} / {@code FileProxyController} 的
- * 静态辅助，被知识库与消息/embed 三条文件路由共用（跨域复用底层件）⇒ 上移 L1，
+ * <p><b>归属</b>：这些方法被知识库与消息/embed 三条文件路由共用（跨域复用底层件）⇒ 放在 L1，
  * 原静态方法保留为**同名委托**以免逐一改调用方。</p>
  *
  * <p><b>语义逐字不变</b>：错误信封 {@code {"error": msg}}、空体 4xx（

@@ -30,8 +30,7 @@ import org.slf4j.LoggerFactory;
  *   <li><b>export</b>（默认）：导出的 .docx 交给 docreader 内联解析，图片经
  *       parent_chunk_id 绑在父文档上（与普通 docx 上传一致）。</li>
  * </ul>
- * <p>这是<b>临时方案</b>：以后有更好的解析方案时这个环境变量会被移除。
- * 默认（未设 / {@code "export"}）走 export。</p>
+ * <p>默认（未设 / {@code "export"}）走 export；该开关只用于选择解析路径。</p>
  *
  * <h2>Java 侧对 env 的处置</h2>
  * <p>{@code System.getenv} 在进程内改不了，所以取值抽成可覆盖的

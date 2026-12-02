@@ -1,5 +1,7 @@
 # RagAgent 架构重建设计
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 **日期**：2026-11-09
 **状态**：待审批
 **来源**：与用户的需求讨论（本次会话），参考工程 furnace-framework、infra-aia-customer、bff-aia-cms、furnace-framework-doc/standards/three-layer-arch.md

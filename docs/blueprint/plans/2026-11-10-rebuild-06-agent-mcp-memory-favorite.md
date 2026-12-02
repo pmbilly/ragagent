@@ -1,5 +1,7 @@
 # RagAgent 重建：agent、mcp、memory、favorite 迁入 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把旧 `agentmanagement`、`mcp`、`memory`、`favorite` 四个域按新规范重写进 `backend/app`，并交付技能子系统的管理面、MCP 协议客户端与审批持久化，使四域相关页面在新栈上与旧系统一致。

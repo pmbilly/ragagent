@@ -179,7 +179,7 @@ class SessionHttpContractTest {
         GoldenContract.check("session-create-no-body.json", raw(r));
     }
 
-    /** 历史 JSON 解析措辞，由 {@link com.ragagent.common.web.GoJsonBindError} 仿真。 */
+    /** 历史 JSON 解析措辞，由 Spring MVC 的不可读请求体映射产出，金片钉死。 */
     @Test
     void createWithInvalidJsonMatchesGoMessage() throws Exception {
         MvcResult r = perform(jsonBody(post("/api/admin/v1/sessions"), "not-json")

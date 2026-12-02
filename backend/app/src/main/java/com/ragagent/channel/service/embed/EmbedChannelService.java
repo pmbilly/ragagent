@@ -613,7 +613,7 @@ public class EmbedChannelService {
         };
     }
 
-    /** 推荐问题：委托 agent.management 的同语义实现。 */
+    /** 推荐问题：委托 agentmanagement 的同语义实现。 */
     public java.util.List<AgentLookup.SuggestedQuestion> suggestedQuestions(EmbedChannelEntity ch, int limit) {
         if (ch == null || !ch.isShowSuggestedQuestions()) {
             return null;

@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 /**
  * 检索面契约载荷的 Jackson mixin（{@code SearchResult} 等）。
  *
- * <p>为什么独立成文件：契约面（{@code contract.*}）要求<b>纯 JDK</b>——载荷类的线格式由
+ * <p>为什么独立成文件：契约面（各模块 {@code api/}）要求<b>纯 JDK</b>——载荷类的线格式由
  * 这里的 mixin 承载（Jackson 只在读写时把注解套上去），契约类本身零框架引用。</p>
  */
 public final class RetrievalJsonMixins {
@@ -15,7 +15,7 @@ public final class RetrievalJsonMixins {
     private RetrievalJsonMixins() {
     }
 
-    /** SearchResult 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** SearchResult 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class SearchResultMixin {
 
         @JsonInclude(JsonInclude.Include.NON_NULL)

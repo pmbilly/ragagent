@@ -15,7 +15,7 @@ import java.util.List;
  * 知识库**行视图**（L1）：{@code KnowledgeBaseReadPort} 知识库面（读 / 建 / 改 / 授权）+ KB API 线格式
  * （{@code KnowledgeBaseResponse.from}）的载荷。
  *
- * <p><b>为什么有它</b>：实体 {@code KnowledgeBase} 已归位 `knowledge/domain`（HANDOFF 判据 1）；
+ * <p><b>为什么有它</b>：实体 {@code KnowledgeBase} 在 `knowledge/domain`；
  * 跨域方（数据源 7 处、初始化 1 处、评估 1 处、会话 7 处）与 L1 的 {@code KnowledgeBaseResponse}/
  * {@code KnowledgeBaseViews} 只应经本视图。</p>
  *

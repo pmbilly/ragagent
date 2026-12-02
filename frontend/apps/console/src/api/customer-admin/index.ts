@@ -4,10 +4,10 @@ import type { components } from '@ragagent/api-client'
 /**
  * C 端客户管理面（租户管理员）。
  *
- * 只到账号维度：列表/详情/启停/配额/删除，**没有**记忆或会话内容读取——
+ * 只到账号维度：列表/详情/启停/删除，**没有**记忆或会话内容读取——
  * 宿主能管客户账号，读不到客户私人记忆（后端有源码守卫钉着）。
  */
-export type CustomerRow = components['schemas']['CustomerRow'] & Required<Pick<components['schemas']['CustomerRow'], 'createdAt' | 'displayName' | 'id' | 'identifierMasked' | 'lastActiveAt' | 'memoryCount' | 'messageCount' | 'quota' | 'sessionCount' | 'status' | 'updatedAt'>>
+export type CustomerRow = components['schemas']['CustomerRow'] & Required<Pick<components['schemas']['CustomerRow'], 'createdAt' | 'displayName' | 'id' | 'identifierMasked' | 'lastActiveAt' | 'memoryCount' | 'messageCount' | 'sessionCount' | 'status' | 'updatedAt'>>
 
 export type CustomerPage = Omit<components['schemas']['CustomerPage'], 'items'> & { items: CustomerRow[] } & Required<Pick<components['schemas']['CustomerPage'], 'page' | 'size' | 'total'>>
 

@@ -44,7 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
  *       Admin+ → 403 纯字符串）→ KBAccessWrite → handler。</li>
  * </ol>
  *
- * <p>降级路径：PUT 的 storageBackendId 解析分支（StorageBackendResolver）未实现——
+ * <p>降级路径：PUT 的 storageBackendId 解析分支（StorageBackendResolver）未实现（见 HANDOFF 11.1 第 3 条）——
  * 现场景全走 provider 兼容投影。</p>
  */
 @RestController

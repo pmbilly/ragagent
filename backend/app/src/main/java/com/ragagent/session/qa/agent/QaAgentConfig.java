@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 装配期 AgentConfig 扩展。
  *
- * <p>{@code contract.agent.AgentRunSpec} 只收引擎消费字段；本子类携带
+ * <p>{@code agentengine.api.AgentRunSpec} 只收引擎消费字段；本子类携带
  * 装配路径的其余消费字段——引擎经父类 getter 读取，不受影响；
  * 本类只新增字段与存取器，零行为覆盖。</p>
  */

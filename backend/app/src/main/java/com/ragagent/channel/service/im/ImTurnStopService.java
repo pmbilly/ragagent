@@ -23,15 +23,14 @@ import org.slf4j.LoggerFactory;
  * 跨实例 /stop 全链路：本地出队/在途取消、stop 事件写入 StreamManager、标记兜底、
  * 在途（inflight）映射的绑定与退场。
  *
- * <p>自 {@link ImTurnOrchestrator} 原样外提（逐字搬迁，仅改依赖取用方式）。
- * 这段是一条**完整的请求取消链路**（用户在一次问答的不同阶段按 /stop，会分别命中
- * 出队、在途、标记三条路径），与渠道生命周期、消息处理主管道同处一类只是历史堆积。</p>
+ * <p>这段是一条**完整的请求取消链路**（用户在一次问答的不同阶段按 /stop，会分别命中
+ * 出队、在途、标记三条路径），与渠道生命周期、消息处理主管道分开。</p>
  *
  * <p>依赖面刻意只收**显式四项**：Redis 面（可为 {@code null} = 单实例形态）、队列、
  * 在途表（与门面**共享同一引用**，{@code ImQaRunner} 仍在读写它）、以及 StreamManager
  * 的**延迟供应**——后者由门面 {@code setStreamManager} 在装配后注入（避免与 stream 包的
  * 装配环），故用 {@link Supplier} 而非直接引用；每次读到的都是当时的 volatile 值，
- * 与搬迁前语义一致。</p>
+ * 语义保持不变。</p>
  */
 final class ImTurnStopService {
 

@@ -796,11 +796,9 @@ class ArchitectureRulesTest {
     /**
      * L1 底座顶层包：它们不是业务域/适配包，其内的 `task` 之类段名不算"边界层"。
      *
-     * <p><b>2026-11-29（WP1）换锚</b>：底座随多模块化收进 {@code com.ragagent.framework}
-     * （framework.task = 任务队列基建，非业务边界层），旧顶层名 platform/error/event/json/
-     * text/pagination/tracing/stream 均已不存在（Gradle 时代残留）；{@code config} 是
-     * app 组合根装配层。名单里多留无害（只用于排除），但失真会掩盖"底座"语义——
-     * 实际假阳性案例：framework.task 曾在旧锚下被误判成业务边界层（B268② 的同款问题换了地址）。</p>
+     * <p>底座在 {@code com.ragagent.framework}（framework.task = 任务队列基建，非业务边界层）；
+     * {@code config} 是 app 组合根装配层。名单里多留无害（只用于排除），但失真会掩盖"底座"语义——
+     * 实际假阳性案例：framework.task 曾被误判成业务边界层。</p>
      */
     private static final Set<String> BASE_TOP_LEVEL = Set.of("framework", "config");
 
@@ -835,9 +833,9 @@ class ArchitectureRulesTest {
                 if (target.equals(clazz.getPackageName())) {
                     continue;
                 }
-                // 边界层匹配：排除 L1 底座（platform/common/contract/event/tracing/stream/config）后，
+                // 边界层匹配：排除 L1 底座（framework 的 event/tracing/stream/config 等子包）后，
                 // 任意 `com.ragagent.<段>.<边界层>` 都算 —— 既覆盖各业务域，也覆盖 agentmanagement/
-                // agenttools 这类适配包；裸段名匹配会把底座面 `platform.task` 误判成边界层（B268② 实测假阳性）。
+                // agenttools 这类适配包；裸段名匹配会把底座面 `framework.task` 误判成边界层。
                 String rest = target.startsWith("com.ragagent.")
                         ? target.substring("com.ragagent.".length()) : "";
                 String head = rest.isEmpty() ? "" : rest.split("\\.", 2)[0];

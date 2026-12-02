@@ -80,7 +80,7 @@ public class Message {
     /** {@code user} / {@code assistant} / {@code system}。 */
     private String role = "";
 
-    /** 检索引用。恒输出（空列表写 {@code []}）。跨模块类型见类注释（元素键名随该域，不在本批范围）。 */
+    /** 检索引用。恒输出（空列表写 {@code []}）。跨模块类型见类注释（元素键名由所属域定义）。 */
     @TableField(value = "knowledge_references", typeHandler = SearchResultListTypeHandler.class)
     private List<SearchResult> knowledgeReferences = new ArrayList<>();
 

@@ -43,12 +43,12 @@ final class WikiIngestStageContext {
         this.kbLookup = kbLookup;
     }
 
-    /** 按知识文档读取文本 chunk（薄委托，原在 handler）。 */
+    /** 按知识文档读取文本 chunk（薄委托）。 */
     List<ChunkView> listTextChunksByKnowledgeId(long tenantId, String knowledgeId) {
         return chunkPort.textChunks(tenantId, knowledgeId);
     }
 
-    /** 按 id 取知识视图（薄委托，原在 handler）。 */
+    /** 按 id 取知识视图（薄委托）。 */
     KnowledgeView getKnowledgeByIdOnly(String knowledgeId) {
         if (knowledgeId == null || knowledgeId.isEmpty()) {
             return null;
@@ -56,7 +56,7 @@ final class WikiIngestStageContext {
         return kbLookup.knowledgeById(knowledgeId);
     }
 
-    /** 按 id 取知识库视图（薄委托，原在 handler）。 */
+    /** 按 id 取知识库视图（薄委托）。 */
     KnowledgeBaseView getKnowledgeBaseByIdOnly(String kbId) {
         if (kbId == null || kbId.isEmpty()) {
             return null;

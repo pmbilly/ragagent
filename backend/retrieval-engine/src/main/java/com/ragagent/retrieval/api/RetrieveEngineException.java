@@ -19,7 +19,7 @@ package com.ragagent.retrieval.api;
  *       每调用新建异常"同样成立。</li>
  *   <li>取消/超时对应
  *       {@code CancellationException / TimeoutException / InterruptedException}（沿 cause 链），
- *       与 {@code com.ragagent.im.runtime.ImFormat.isCanceledOrDeadline} 的既有约定一致。</li>
+ *       与 {@code com.ragagent.channel.runtime.ImFormat.isCanceledOrDeadline} 的既有约定一致。</li>
  * </ul>
  */
 public class RetrieveEngineException extends RuntimeException {

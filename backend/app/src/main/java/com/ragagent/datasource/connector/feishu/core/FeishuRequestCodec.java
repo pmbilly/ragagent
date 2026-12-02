@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 飞书请求编码：URL 路径/查询转义、字符串切分与截断。
- * 全部静态；自 FeishuSupport 按簇归位。
+ * 全部静态。
  */
 public final class FeishuRequestCodec {
 

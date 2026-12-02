@@ -11,7 +11,7 @@ import java.util.Map;
  *
  * <p><b>为什么有它</b>：去 Jackson 后，载荷里的 jsonb 字段是纯 JDK 值
  * （对象→{@code Map}、数组→{@code List}、标量→包装类型，见
- * {@code platform.web.JsonMappers#toJavaValue}）。这些字段若在**消费侧被读取**
+ * {@code framework.jsonbind.JsonMappers#toJavaValue}）。这些字段若在**消费侧被读取**
  * （而非透传），就需要一套不依赖 Jackson 的读面——本类即该读面。</p>
  *
  * <h2>与 {@code JsonNode} 读面的语义对齐（逐条）</h2>

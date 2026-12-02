@@ -179,10 +179,10 @@ export function modelUsageResourceRoute(
   bindings: readonly string[] = [],
 ) {
   if (kind === 'knowledge_base') {
-    return { path: `/platform/knowledge-bases/${encodeURIComponent(id)}` }
+    return { path: `/console/knowledge-bases/${encodeURIComponent(id)}` }
   }
   return {
-    path: '/platform/agents',
+    path: '/console/agents',
     query: { edit: id, section: modelUsageAgentSection(bindings) },
   }
 }

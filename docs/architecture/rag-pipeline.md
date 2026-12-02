@@ -19,7 +19,7 @@
 
 ## 14 个阶段
 
-注册位置：`domains/.../session/assembly/QaWiring.java`。
+注册位置：`backend/app/src/main/java/com/ragagent/session/qa/config/QaWiring.java`。
 
 | 阶段 | 执行的插件（按序） | 说明 |
 |---|---|---|
@@ -72,8 +72,8 @@
 
 ## 相关文件
 
-- `domains/.../session/rag/PipelineEventType.java`
-- `domains/.../session/rag/EventManager.java`
-- `domains/.../session/rag/PipelineBuilder.java`
-- `domains/.../session/rag/plugin/`
-- `domains/.../session/assembly/QaWiring.java`
+- `backend/app/src/main/java/com/ragagent/session/rag/PipelineEventType.java`
+- `backend/app/src/main/java/com/ragagent/session/rag/EventManager.java`
+- `backend/app/src/main/java/com/ragagent/session/rag/PipelineBuilder.java`
+- `backend/app/src/main/java/com/ragagent/session/rag/plugin/`
+- `backend/app/src/main/java/com/ragagent/session/qa/config/QaWiring.java`

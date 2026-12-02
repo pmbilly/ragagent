@@ -30,9 +30,9 @@ import org.springframework.stereotype.Service;
  *
  * <p>降级路径（均不在 golden 场景内，报告与测试注释均有声明）：</p>
  * <ul>
- *   <li>suggested-questions 的 wiki fallback 未实现。</li>
+ *   <li>suggested-questions 的 wiki fallback 未实现（见 HANDOFF 11.1 第 6 条）。</li>
  *   <li>kb_selection_mode=all 的能力过滤只实现 quick-answer 的 vector/keyword any-of
- *       基础面，allowed_tools→capability 派生表未实现。</li>
+ *       基础面，allowed_tools→capability 派生表未实现（见 HANDOFF 11.1 第 7 条）。</li>
  * </ul>
  */
 @Service

@@ -38,7 +38,7 @@ import java.time.format.DateTimeFormatter;
  */
 public class ZeroTimeSerializer extends JsonSerializer<OffsetDateTime> {
 
-    /** 零值时间的瞬时（year 1 元旦 UTC）——实现上提至 {@link ZeroTimes}，此处保留别名。 */
+    /** 零值时间的瞬时（year 1 元旦 UTC）——实现委托 {@link ZeroTimes}，此处保留别名。 */
     public static final Instant ZERO_TIME_INSTANT = ZeroTimes.ZERO_INSTANT;
 
     /** 零值的字面输出（别名，见 {@link ZeroTimes}）。 */

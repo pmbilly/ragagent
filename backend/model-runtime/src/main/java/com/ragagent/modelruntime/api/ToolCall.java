@@ -7,7 +7,7 @@ import java.util.Map;
  * 工具调用。
  *
  * <p>JSON 字段序 = 声明序。provider_metadata 为空时省略——
- * 线格式注解由 {@code platform.web.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。</p>
+ * 线格式注解由 {@code com.ragagent.modelruntime.json.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。</p>
  */
 public class ToolCall {
 

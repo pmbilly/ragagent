@@ -2,7 +2,7 @@ package com.ragagent.agentengine.api;
 
 
 /**
- * 图片描述函数（原为 {@code AgentEngine.ImageDescriberFunc} 嵌套接口，上提契约面）。
+ * 图片描述函数。
  *
  * <p>工具结果里的图片经它交给 VLM 描述；实现由会话侧的装配面提供（VLM 客户端）。
  * 失败抛异常，由引擎按"图片描述不可用"处理。</p>

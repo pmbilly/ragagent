@@ -6,7 +6,7 @@ package com.ragagent.storage.api;
  *
  * <p><b>为什么是端口</b>：会话域的 agent 抓取页装配（{@code ArtifactCollectorWiring}）需要进程级字节落盘面，
  * 但它的构造属存储域实现（依赖 provider 解析与本地根配置）。本端口只暴露<b>结果服务</b>
- * （{@link WritableFileContentService} 已上提 L1），调用方不 import 存储域类型。</p>
+ * （{@link WritableFileContentService} 在 L1），调用方不 import 存储域类型。</p>
  */
 public interface GlobalFileServicePort {
 

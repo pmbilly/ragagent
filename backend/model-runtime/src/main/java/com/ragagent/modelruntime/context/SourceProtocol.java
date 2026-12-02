@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Source 协议常量、正则与纯函数（从 SourceRegistry 外提；字节契约不变）。
+ * Source 协议常量、正则与纯函数（字节契约不变）。
  */
 final class SourceProtocol {
 

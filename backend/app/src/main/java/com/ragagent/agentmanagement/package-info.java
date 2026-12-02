@@ -5,7 +5,7 @@
  *
  * <p><b>种类</b>：产品能力<br>
  * <b>入口</b>：{@code AgentController}、{@code SkillController}<br>
- * <b>对外契约面</b>：无（配置经 {@code contract.agent} 载荷消费）<br>
+ * <b>对外契约面</b>：无（配置经 {@code agentengine.api} 载荷消费）<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  *
  * <p>agent config jsonb 的内层键（{@code agent_mode}/{@code system_prompt} 族）由管理面、

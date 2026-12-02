@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 
 /**
  * 契约载荷的 Jackson 装配：把线格式（键名/省略策略/枚举字面量）从契约类里剥离到 mixin 与
- * 显式 ser/deser，使 {@code contract.*} 保持纯 JDK。**所有**读写这些载荷的 mapper 都必须注册本模块，
+ * 显式 ser/deser，使 各模块 {@code api/} 保持纯 JDK。**所有**读写这些载荷的 mapper 都必须注册本模块，
  * 否则键名与省略策略会回退成 Jackson 默认（= 线格式静默变化）。
  *
- * <p>注册点：{@link JsonMappers#lenient()}（jsonb 读路径）、{@code platform.event.EventJson}（事件）、
- * {@code platform.stream.StreamJson}（SSE 流）、{@code modelcontext.JsonValues}（上下文预算）、
+ * <p>注册点：{@link JsonMappers#lenient()}（jsonb 读路径）、{@code framework.event.EventJson}（事件）、
+ * {@code framework.stream.StreamJson}（SSE 流）、{@code modelruntime.json.JsonValues}（上下文预算）、
  * boot 的 Spring MVC mapper、Langfuse 上报 mapper。</p>
  */
 public final class ContractJsonModule extends SimpleModule {

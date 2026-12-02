@@ -4,7 +4,7 @@
  *
  * <p><b>种类</b>：产品能力<br>
  * <b>入口</b>：无 HTTP 面；由 Agent 工具注册表装配<br>
- * <b>对外契约面</b>：无（实现 {@code contract.tool.AgentTool}）<br>
+ * <b>对外契约面</b>：无（实现 {@code agentengine.api.AgentTool}）<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  *
  * <p>方向固定为“实现面 → 运行面”：工具契约、注册表、schema 校验与执行预算在

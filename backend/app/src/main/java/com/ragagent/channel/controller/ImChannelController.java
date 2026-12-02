@@ -36,11 +36,11 @@ import org.springframework.web.bind.annotation.RestController;
  * success 键）；删除是 {@code {"success": true}}；渠道行按实体字段声明序输出；
  * 列表行按 IMChannelSummary / ChannelWithAgent 各自的字段序输出（三套键序并存）。</p>
  *
- * <p><b>接缝（不实现）</b>：{@code POST /wechat/qrcode} 的真实 iLink 出站（GetLoginQRCode）
+ * <p><b>接缝</b>：{@code POST /wechat/qrcode} 的真实 iLink 出站（GetLoginQRCode）由外部服务承担，
  * 与 {@code /wechat/qrcode/status} 的轮询出站（PollQRCodeStatus）是外部微信集成，
- * 本仓不实现外呼。Java 侧保留绑定分支（qrcode 必填 → 400 "qrcode is required"）
+ * 本仓不做外呼；Java 侧保留绑定分支（qrcode 必填 → 400 "qrcode is required"）
  * 与错误形态（500 固定文案），外呼本身抛接缝异常；
- * {@code /im/callback/:channel_id} 两条回调路由同样不实现。</p>
+ * {@code /im/callback/:channel_id} 两条回调路由同样不在本仓。</p>
  */
 @RestController
 @ApiResult

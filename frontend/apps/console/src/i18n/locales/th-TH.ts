@@ -1291,6 +1291,18 @@ export default {
       providerDeleted: 'ลบผู้ให้บริการค้นหาแล้ว',
       testSuccess: 'ทดสอบการเชื่อมต่อสำเร็จ',
       testFailed: 'ทดสอบการเชื่อมต่อล้มเหลว'
+    },
+    configFields: {
+      searchEngine: 'เครื่องมือค้นหา',
+      searchEngineDesc: 'เลือกเครื่องมือค้นหาของ Zhipu และระดับราคาต่อคำขอ',
+      contentSize: 'ขนาดเนื้อหา',
+      contentSizeDesc: 'ปานกลางส่งคืนสรุปสั้น สูงส่งคืนบริบทเพิ่มเติม',
+      searchStd: 'มาตรฐาน · ¥0.01/คำขอ',
+      searchPro: 'Pro · ¥0.03/คำขอ',
+      searchSogou: 'Sogou · ¥0.05/คำขอ',
+      searchQuark: 'Quark · ¥0.05/คำขอ',
+      contentMedium: 'ปานกลาง',
+      contentHigh: 'สูง'
     }
   },
   vectorStoreSettings: {
@@ -1312,6 +1324,19 @@ export default {
     testing: 'กำลังทดสอบ...',
     immutableNotice: 'ประเภทเอนจิน การเชื่อมต่อ และการตั้งค่าดัชนีไม่สามารถเปลี่ยนแปลงได้หลังสร้าง\nหากต้องการเปลี่ยน ให้ลบและสร้างใหม่',
     insecureSkipVerifyWarning: 'การปิดการตรวจสอบใบรับรอง TLS ทำให้การเชื่อมต่อเสี่ยงต่อการโจมตีแบบ man-in-the-middle ใช้เฉพาะสำหรับคลัสเตอร์พัฒนาที่เซลฟ์เซ็นต์ — ห้ามใช้ในการผลิต',
+    fields: {
+      use_default_connection: 'ใช้การเชื่อมต่อเริ่มต้น',
+      addr: 'ที่อยู่',
+      username: 'ชื่อผู้ใช้',
+      password: 'รหัสผ่าน',
+      database: 'ชื่อฐานข้อมูล',
+      indexName: 'ชื่อดัชนี',
+      number_of_shards: 'จำนวนชาร์ด',
+      number_of_replicas: 'จำนวนรีพลิกา',
+      collectionName: 'ชื่อคอลเลกชัน',
+      shards_num: 'จำนวนชาร์ด (เขียนแบบขนาน)',
+      replica_number: 'จำนวนรีพลิกา (อ่านแบบ HA)',
+    },
     validation: {
       nameRequired: 'ต้องระบุชื่อ',
       engineTypeRequired: 'ต้องระบุประเภทเอนจิน',

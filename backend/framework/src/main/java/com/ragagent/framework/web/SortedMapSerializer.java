@@ -43,7 +43,7 @@ import java.util.TreeMap;
 public class SortedMapSerializer extends JsonSerializer<Map<String, Object>> {
 
     /**
-     * 字符串序：逐 UTF-8 字节比较，短者在前（实现上提至 {@link ByteKeyOrder}，此处保留别名）。
+     * 字符串序：逐 UTF-8 字节比较，短者在前（实现委托 {@link ByteKeyOrder}，此处保留别名）。
      */
     public static final Comparator<String> KEY_BYTE_ORDER = ByteKeyOrder.COMPARATOR;
 

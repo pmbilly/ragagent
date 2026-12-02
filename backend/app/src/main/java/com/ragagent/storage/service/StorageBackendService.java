@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
  *
  * <p><b>连通性测试的形态</b>：远端 provider（minio/cos/tos/s3/oss/ks3/obs）以 TCP 拨号到
  * endpoint 替代云 SDK 探测——拒连的**清洗后文案**一致（SanitizeStorageConnectivityError
- * 的中文映射），拨通后的鉴权/桶存在性检查不实现；本地 provider 完整对齐
+ * 的中文映射），拨通后的鉴权/桶存在性检查不在探测范围；本地 provider 完整对齐
  * （SafeJoin + mkdir + 目录可访问检查）。docker 模式的 env 回填（MINIO_*）保留。</p>
  */
 @Service

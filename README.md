@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="RagAgent" src="https://github.com/pmbilly/ragagent/blob/main/frontend/src/assets/img/RagAgent.webp?raw=true" width="40%">
+  <img alt="RagAgent" src="https://github.com/pmbilly/ragagent/blob/main/frontend/apps/console/src/assets/img/RagAgent.webp?raw=true" width="40%">
 </p>
 
 <p align="center">
@@ -84,7 +84,7 @@
 五个 Maven 模块，**依赖单向、边界在编译期强制**：越界依赖无法编译，模块之间只认契约。
 
 ```
-:app               ──►  全部模块（组合根：启动类 + 17 个装配类 + 17 个业务域）
+:app               ──►  全部模块（组合根：启动类 + 12 个装配类 + 17 个业务域）
 :agent-engine      ──►  :framework  :model-runtime（模型上下文词汇）
 :retrieval-engine  ──►  :framework
 :model-runtime     ──►  :framework
@@ -97,7 +97,7 @@
 | `:model-runtime` | **模型运行时**：26 家 LLM provider 的传输与出站请求体拼装、Embedding / 重排客户端族、模型上下文协议（工具调用与思考块解析）、抽取、Ollama 本地模型管理、SSE 流泵与 langfuse 装饰 | framework |
 | `:retrieval-engine` | **检索引擎**：三种启用向量/检索后端的适配与注册、混合检索融合、重排管线、索引写入与向量店连通性探测 | framework |
 | `:agent-engine` | **Agent 引擎**：ReAct 执行循环与阶段（think/act/observe/finalize）、工具注册表与工具框架、技能目录与装载、上下文压缩、预算与转向 | framework · model-runtime |
-| `:app` | **应用（组合根 + 业务域）**：17 个业务域（知识库、会话、Wiki、Agent 管理、MCP（含工具审批）、IM、数据源、认证（含租户）、审计、记忆、收藏、系统设置……）含 51 个控制器与持久层，外加应用入口与 17 个全局装配类。只出不进（无任何模块依赖它） | 全部 |
+| `:app` | **应用（组合根 + 业务域）**：17 个业务域（知识库、会话、Wiki、Agent 管理、MCP（含工具审批）、IM、数据源、认证（含租户）、审计、记忆、收藏、系统设置……）含 69 个控制器与持久层，外加应用入口与 12 个全局装配类。只出不进（无任何模块依赖它） | 全部 |
 
 全部模块合计 **69 个业务控制器**（另有 1 个 `/health` 基础设施探针）。
 
@@ -111,12 +111,12 @@
 
 ```
 POST（SSE）                                     ← 前端 / 任意 HTTP 客户端
-  → :domains 会话域（鉴权 · 租户作用域 · 消息落库 · SSE 事件）
+  → :app 会话域（鉴权 · 租户作用域 · 消息落库 · SSE 事件）
     → :agent-engine 执行循环
       ├─ :retrieval-engine  混合检索（向量 + 关键词）→ 重排
       ├─ :model-runtime     LLM 调用（流式）· 工具调用解析 · 用量统计
       └─ 内置/外部工具     知识检索 · Wiki · 数据查询 · 网页抓取 · MCP
-  → 事件经 :platform 事件总线与流管理器推送（统一外壳 · camelCase 键）
+  → 事件经 :framework 事件总线与流管理器推送（统一外壳 · camelCase 键）
 ```
 
 ## 技术栈
@@ -245,12 +245,13 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 
 ```
 .
-├── framework/           # :framework  技术底座 + 通用面 + 跨域词汇
-├── model-runtime/       # :model-runtime  模型运行时
-├── retrieval-engine/    # :retrieval-engine  检索引擎
-├── agent-engine/        # :agent-engine  Agent 引擎
-├── app/                 # :app  组合根 + 17 个业务域
-├── frontend/            # Vue 3 + Vite 控制台
+├── backend/             # 五个 Maven 模块的父目录
+│   ├── framework/       # :framework  技术底座 + 通用面 + 跨域词汇
+│   ├── model-runtime/   # :model-runtime  模型运行时
+│   ├── retrieval-engine/ # :retrieval-engine  检索引擎
+│   ├── agent-engine/    # :agent-engine  Agent 引擎
+│   └── app/             # :app  组合根 + 17 个业务域
+├── frontend/            # Vue 3 + Vite：apps/{console,widget} + packages/*
 ├── docreader/           # 文档解析 gRPC proto
 ├── otlp-proto/          # OTLP 追踪 proto
 ├── mcp-server/          # MCP 参考服务（独立交付物，不参与 Java 构建）
@@ -270,7 +271,7 @@ docker run --rm -p 8080:8080 --env-file .env ragagent-server
 mvn -B verify
 
 # 定向测试（迭代用；单模块构建前需先 `mvn -B -DskipTests install`，否则跨模块夹具解析不到）
-mvn -B -pl domains test -Dtest='com.ragagent.session.*'
+mvn -B -pl app test -Dtest='com.ragagent.session.*'
 
 # 仅跑架构守卫（包循环、契约纯度、模块依赖矩阵、命名口径……只许减不许增的棘轮）
 bash scripts/run-guards.sh
@@ -283,9 +284,9 @@ cd frontend && npm run type-check && npm test
 
 - **契约金片**：1,366 份逐字节钉死的 JSON 响应样本，另有 5 份下载/导出类样本（`.body` + `.headers` 成对）—— 改动响应形状必须显式重录，杜绝"接口悄悄变了"
 - **架构规则**：模块依赖矩阵、契约层纯度、禁止裸读环境变量、禁止双装配与分层倒挂等，均由 ArchUnit + 脚本守卫在 CI 强制
-- **测试**：约 5,000 条用例；Redis / 外部驱动等环境相关用例可跳过，但跳过项需登记理由（覆盖的消失是累积性的）
+- **测试**：5,500+ 条用例；Redis / 外部驱动等环境相关用例可跳过，但跳过项需登记理由（覆盖的消失是累积性的）
 - **集成测试**：Milvus / Weaviate 驱动的 `*IT` 由 CI 常驻 job 跑真实容器；本地需自备容器并经 `-Pit` + 环境变量触发
-- **CI**：五个 job —— 架构守卫 · 后端（真实 PostgreSQL + Redis + 全量测试）· 镜像构建与迁移自检 · 前端 · 真实驱动集成（Milvus / Weaviate）
+- **CI**：六个 job —— 架构守卫 · 后端（真实 PostgreSQL + Redis + 全量测试）· 镜像构建与迁移自检 · 前端 · 真实驱动集成（Milvus / Weaviate）· PG 租户隔离 IT
 
 **参与贡献**
 

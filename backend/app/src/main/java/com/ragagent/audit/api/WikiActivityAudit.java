@@ -3,7 +3,7 @@ package com.ragagent.audit.api;
 import java.util.Map;
 
 /**
- * 知识库活动流的 wiki 变更投影接缝（**端口**：定义在中性包 `common.audit`，
+ * 知识库活动流的 wiki 变更投影接缝（**端口**：定义在 `audit.api`，
  * 实现由审计模块提供；本接口从 `wiki.domain` 搬来，使 `audit` 不再依赖 `wiki`）。
  *
  * <p>HTTP 层把人工页面变更写成一条 {@code wiki.content_changed} 审计事件。

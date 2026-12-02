@@ -1,65 +1,53 @@
 # 架构总览
 
-七个 Maven 模块，依赖单向、边界在编译期强制。读代码前先记住一句话：**业务在 `:domains`，能力在三个 runtime，技术底座在 `:platform`，形状在 `:contract`，装配在 `:boot`。**
+五个 Maven 模块，依赖单向、边界在编译期强制。读代码前先记住一句话：**业务在 `:app`，能力在三个 runtime，技术底座在 `:framework`，装配在 `:app/config`。**
 
 ## 模块与依赖
 
 ```mermaid
 graph TD
-  boot[:boot 组合根] --> domains[:domains 业务域]
-  boot --> agent[:agent-engine]
-  boot --> retrieval[:retrieval-engine]
-  boot --> model[:model-runtime]
-  boot --> platform[:platform]
-  boot --> contract[:contract]
+  app[:app 组合根 + 业务域] --> agent[:agent-engine]
+  app --> retrieval[:retrieval-engine]
+  app --> model[:model-runtime]
+  app --> framework[:framework]
 
-  domains --> platform
-  domains --> contract
-  domains --> model
-
-  agent --> platform
-  agent --> contract
+  agent --> framework
   agent --> model
 
-  retrieval --> platform
-  retrieval --> contract
+  retrieval --> framework
+  retrieval --> model
 
-  model --> platform
-  model --> contract
-
-  platform --> contract
+  model --> framework
 ```
 
 | 模块 | 职责 | 依赖 | 源码根 |
 |---|---|---|---|
-| `:contract` | 公开 API、SPI、不可变载荷；**纯 JDK，零生产依赖** | 无 | `com.ragagent.contract.*`（24 个子包） |
-| `:platform` | Web 外壳、错误形态、SSRF、事件总线、SSE 流、追踪、提示词与配置装载 | contract | `com.ragagent.platform.*`（19 个子包） |
-| `:model-runtime` | 26 家 LLM provider、Embedding / Rerank 客户端、模型上下文装配、抽取、Ollama | platform · contract | `com.ragagent.{embedding,llm,modelcontext,modelruntime,rerank}` |
-| `:retrieval-engine` | 三种启用向量/检索后端、混合检索融合、重排管线、索引写入 | platform · contract | `com.ragagent.retrieval.*` |
-| `:agent-engine` | ReAct 循环、工具注册表、技能、上下文压缩、预算与转向 | platform · contract · model-runtime | `com.ragagent.agent.*` |
-| `:domains` | 19 个业务域；51 个 HTTP 控制器；持久层 | platform · contract · model-runtime | `com.ragagent.<domain>.*` |
-| `:boot` | 应用入口、全局装配、跨模块 Bean、扫描与打包；只出不进 | 全部 | `com.ragagent` + `com.ragagent.config` |
+| `:framework` | Web 外壳、错误形态、SSRF、事件总线、SSE 流、追踪、提示词、持久化支撑，以及纯 JDK 通用面（`error` / `event` / `json` / `text` / `pagination` / `vocabulary` / `tenant`） | 无 | `com.ragagent.framework.*`（23 个子包） |
+| `:model-runtime` | 26 家 LLM provider、Embedding / Rerank 客户端、模型上下文装配、抽取、Ollama | framework | `com.ragagent.{embedding,llm,modelcontext,modelruntime,rerank}`（24 个子包） |
+| `:retrieval-engine` | 三种启用向量/检索后端、混合检索融合、重排管线、索引写入 | framework · model-runtime | `com.ragagent.retrieval.*`（20 个子包） |
+| `:agent-engine` | ReAct 循环、工具注册表、技能、上下文压缩、预算与转向 | framework · model-runtime | `com.ragagent.agentengine.*`（13 个子包） |
+| `:app` | 17 个业务域；69 个业务控制器；持久层；应用入口与全局装配；只出不进 | 全部 | `com.ragagent` 根包、`config` 与 17 个业务域包根（342 个子包） |
 
 三条设计原则：
 
-1. **契约纯 JDK**：跨模块公开类型只在 `:contract`，不出现框架依赖；由 `scripts/check-contract-purity.py` 硬零守卫。
-2. **端口下沉，实现在下**：业务域通过 contract 端口消费能力，实现由 `:boot` 装配；例外是 `agent-engine`——它的 Bean 由根包组件扫描发现（`boot` 对其主码 0 引用），见下方「装配点」的已知机制。
+1. **契约面纯 JDK**：跨模块公开类型在各模块 `api/`，共享通用面在 `:framework` 的 `error`/`event`/`json`/`text`/`pagination`；由 `scripts/check-contract-purity.py` 硬零守卫。
+2. **端口下沉，实现在下**：业务域通过 `api/` 端口消费能力，实现由 `:app/config` 装配；例外是 `agent-engine` 等能力模块——它们的 Bean 由根包组件扫描发现，见下方「装配点」的已知机制。
 3. **服务端分层**：Controller 只编排 → Service 承载用例 → Repository/Mapper 封装持久化；每个包有 `package-info.java`。
 
 ## 代码在哪
 
 | 想改什么 | 先去 |
 |---|---|
-| HTTP 路由 / 参数绑定 | `domains/src/main/java/com/ragagent/<域>/controller/` |
+| HTTP 路由 / 参数绑定 | `backend/app/src/main/java/com/ragagent/<域>/controller/` |
 | 业务用例 / 事务边界 | `<域>/service/` |
 | SQL / 软删 / 方言 | `<域>/repository/` 或 `<域>/mapper/` |
 | 检索融合、重排、引擎注册 | `backend/retrieval-engine/src/main/java/com/ragagent/retrieval/` |
 | LLM provider / embedding / rerank 客户端 | `backend/model-runtime/src/main/java/com/ragagent/modelruntime/{api,spi,embedding,rerank}/` |
 | Agent 循环 / 工具 / 技能 / 压缩 | `backend/agent-engine/src/main/java/com/ragagent/agentengine/` |
-| 管线阶段与插件 | `domains/.../session/rag/`，装配在 `session/assembly/QaWiring` |
+| 管线阶段与插件 | `backend/app/src/main/java/com/ragagent/session/rag/`，装配在 `session/qa/config/QaWiring` |
 | 跨模块 Bean / 端口实现 | `backend/app/src/main/java/com/ragagent/config/`；域内装配点见下方「装配点」 |
-| 跨模块公开类型 | `backend/contract/src/main/java/com/ragagent/contract/` |
-| 域对外的端口实现 | `<域>/api/`：实现 `contract` 端口（Adapter），供其他域或装配层依赖；不要反向依赖 controller |
+| 跨模块公开类型 | 各模块 `api/`；共享词汇在 `backend/framework/src/main/java/com/ragagent/framework/{error,event,json,text,pagination,vocabulary,tenant}/` |
+| 域对外的端口实现 | `<域>/api/`：实现各模块 `api/` 端口（Adapter），供其他域或装配层依赖；不要反向依赖 controller |
 
 ## 协作者命名（M7 判据）
 
@@ -68,20 +56,20 @@ graph TD
 | `*Service` | 有状态、依赖协作的用例编排；可能开事务 | Spring bean |
 | `*Ops` | 同一门面的运行面/通道面切片，必须由门面构造并共享其状态 | 包级类，不单独成 bean（避免循环依赖） |
 | `*Support` | 无状态或轻量协作器，不持有运行时状态、不依赖 Spring 代理 | 包级类/静态方法 |
-| `*Adapter` | 实现 `contract` 端口，放在 `<域>/api/` | Spring bean |
+| `*Adapter` | 实现 `api/` 端口，放在 `<域>/api/` | Spring bean |
 | `*Resolver` / `*Locator` / `*Codec` / `*Projector` | 单一职责的技术协作者（解析/查找/编解码/投影） | 包级类，不起门面 |
 
 不新增 `Default*Service`、`*Manager`、`*Helper` 这类无判据命名；已有类不强制改名（改名单独评估调用面）。
 
-## 响应信封（待会签）
+## 响应信封
 
-新接口统一用 `platform.web.ApiResponse`；`DataSourceController` / `EmbedChannelController` 的 `{"error": ...}` 是既有线格式，前端与金片依赖，**不夹在代码质量批里统一**，待产品/前端会签后单独立项（M8）。
+新接口统一用 `framework.web.ApiResponse`；`DataSourceController` / `EmbedChannelController` 的 `{"error": ...}` 是既有线格式，前端与金片依赖，作为**显式例外**保留，待契约统一时再改。
 
 ## 装配点（`@Configuration`）
 
-全仓 25 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
+全仓 26 个装配类，由 `scripts/check-wiring-points.py` 守卫：新增/删除必须同时改本表与 `scripts/wiring-points.baseline.json`。分类判据是**装配的东西属于谁**。
 
-**组合根（`:boot/config`，12 个）**——跨模块 Bean 的唯一集中地：
+**组合根（`:app/config`，12 个）**——跨模块 Bean 的唯一集中地：
 
 | 装配点 | 负责什么 |
 |---|---|
@@ -95,10 +83,10 @@ graph TD
 | `RetrievalEngineWiringConfig` | 检索引擎注册表与环境店注册（`RETRIEVE_DRIVER` 按段注册） |
 | `RuntimeSnapshotWiring` | 启动期只读快照（语言默认值、上传限额、AES 密钥、SSRF 白名单等） |
 | `ConcurrentWiring` | 并发原语装配：分布式锁与去重标记的统一端口（DistributedLock） |
-| `RoutePolicyWiring` | 统一路由策略装配：375 条角色下限 + 291 条 API-Key 策略灌进同一个 RoutePolicyInterceptor（原 RbacInterceptor 与 APIKeyGateInterceptor 合一） |
+| `RoutePolicyWiring` | 统一路由策略装配：381 条角色下限 + 98 条 API-Key 策略灌进同一个 RoutePolicyInterceptor |
 | `WebConfig` | Web 壳：Jackson / CORS / 请求 ID 过滤器与拦截器链（API Key 闸门、信封、RBAC、追踪） |
 
-**域内装配（`domains`，11 个）**——装配的是本域实现或本域数据，因此留在域内；上移会把域内类型拉进组合根：
+**域内装配（`:app`，12 个）**——装配的是本域实现或本域数据，因此留在域内；上移会把域内类型拉进组合根：
 
 | 装配点 | 负责什么 |
 |---|---|
@@ -115,7 +103,7 @@ graph TD
 | `StorageUrlWiringConfig` | 存储 URL 签名策略（策略与 provider 面都在本域） |
 | `WikiRedisWiring` | wiki 队列与分布式锁的 Redis 实现选择 |
 
-**能力模块内装配（`framework` / `platform`，2 个）**——模块自己的基建装配：
+**能力模块内装配（`:framework` / `:model-runtime`，2 个）**——模块自己的基建装配：
 
 | 装配点 | 负责什么 |
 |---|---|
@@ -124,34 +112,34 @@ graph TD
 
 **装配纪律**：三个引擎模块的实现类不再使用 `@Component/@Service/@Configuration` 自装配；公开 API Bean 与 app 侧 SPI 实现统一在 `EngineAssemblyConfig` 创建，业务代码只按 `api`/`spi` 类型取用。
 
-## 19 个业务域
+## 17 个业务域
 
 控制器数量只是"有没有 HTTP 面"的指标，不代表复杂度：
 
 | 域 | 控制器 | 说明 |
 |---|---|---|
+| `knowledge` | 18 | 知识库、文档、分块、标签、FAQ、索引、Wiki |
+| `auth` | 13 | 登录、注册、OIDC、API Key、成员、系统设置 |
 | `session` | 8 | 会话、消息、问答、SSE 续流、附件 |
-| `knowledge` | 8 | 知识库、文档、分块、标签、FAQ、索引 |
-| `auth` | 6 | 登录、注册、OIDC、API Key、成员 |
-| `mcp` | 4 | MCP 服务、工具发现、OAuth、工具审批 |
+| `channel` | 5 | IM 与挂件渠道回调、管理、委托 |
+| `mcp` | 5 | MCP 服务、工具发现、OAuth、工具审批 |
 | `model` | 4 | 模型配置、Ollama 本地模型管理 |
-| `websearch` / `storage` | 各 3 | 搜索提供商、存储后端 |
-| `agentmanagement` / `system` / `datasource` | 各 2 | Agent 管理、系统信息与指标、数据源 |
-| `channel` | 3 | IM 与挂件渠道回调、管理、委托（im 与 embedchannel 合并域） |
-| `wiki` / `vectorstore` / `memory` / `initialization` / `favorite` / `audit` | 各 1 | 各自单面 |
+| `websearch` / `storage` | 各 3 | 搜索提供商、存储后端与文件服务 |
+| `agentmanagement` / `datasource` | 各 2 | Agent 管理、数据源同步 |
+| `audit` / `customer` / `favorite` / `initialization` / `memory` / `vectorstore` | 各 1 | 各自单面 |
 | `agenttools` | 0 | 无独立 HTTP 面（内部工具能力） |
 
-合计 51 个控制器。域的完整清单：`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`（im 与 embedchannel 合并）、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`system`、`vectorstore`、`websearch`、`wiki`。
+合计 69 个业务控制器。域的完整清单：`agentmanagement`、`agenttools`、`audit`、`auth`、`channel`、`customer`、`datasource`、`favorite`、`initialization`、`knowledge`、`mcp`、`memory`、`model`、`session`、`storage`、`vectorstore`、`websearch`。
 
 ## 模块名与包名不完全对应（刻意）
 
 - `model-runtime` 有 5 个源码根：`embedding` / `llm` / `modelcontext` / `modelruntime` / `rerank`，只有 1 个与模块同名。拆模块时按能力族分，不按模块名分。
-- `boot` 主代码只有入口 + `config/`，但测试树有 23 个业务包（另根包 1 个测试类）：集成测试必须从 HTTP 面进，只能住在组合根。
-- 全仓仍有 9 个跨模块错位测试（domains 测试树 8：platform 5、model-runtime 3；platform 测试树 1：contract 规则测试）：它们依赖 domains 载荷，迁走会形成 `test → domains` 反向边。已逐个登记在 `scripts/check-module-graph.py` 的 `MISPLACED_TEST_ALLOW`（带理由，只许减）；新增错位即红。
-- 这**不是**待修的错位；改包名会产生 1600+ 文件的 diff，换不来行为收益。判据与理由见 `docs/internal/HANDOFF.md` 的模块/包映射说明。
-- 测试夹具包已从 `com.ragagent.common` / `com.ragagent.support` 改为 `com.ragagent.fixtures`；守卫会拦这两个已解散包回流。
+- `app` 主代码含入口 + `config/` + 17 个业务域，测试树覆盖 16 个业务包根：集成测试必须从 HTTP 面进，只能住在组合根。
+- 全仓仍有 14 个跨模块错位测试：它们依赖 app 载荷，迁走会形成 `test → app` 反向边。已逐个登记在 `scripts/check-module-graph.py` 的 `MISPLACED_TEST_ALLOW`（带理由，只许减）；新增错位即红。
+- 这**不是**待修的错位；改包名会产生 3000 个主码文件的 diff，换不来行为收益。判据与理由见 `docs/internal/HANDOFF.md` 的模块/包映射说明。
+- 测试夹具包为 `com.ragagent.fixtures`；旧包名 `common` / `support` 已解散，守卫禁止回流。
 
-按模块名找代码失败时，先看 [`domain-index.md`](domain-index.md)（19 个业务域按 5 类能力组织：种类、入口、契约面、前端页面，由 `scripts/gen-domain-index.py` 生成），再看 [`module-package-map.md`](module-package-map.md)（7 个模块的包根 + 19 个业务域的包/控制器数量，由 `scripts/gen-module-map.py` 生成），最后看 [`packages.md`](packages.md)（由 `scripts/gen-arch-index.py` 从 357 份 `package-info.java` 生成）。
+按模块名找代码失败时，先看 [`domain-index.md`](domain-index.md)（17 个业务域按 5 类能力组织：种类、入口、契约面、前端页面，由 `scripts/gen-domain-index.py` 生成），再看 [`module-package-map.md`](module-package-map.md)（5 个模块的包根 + 17 个业务域的包/控制器数量，由 `scripts/gen-module-map.py` 生成），最后看 [`packages.md`](packages.md)（由 `scripts/gen-arch-index.py` 从 422 份 `package-info.java` 生成）。
 
 ## 构建约定
 
@@ -161,12 +149,12 @@ graph TD
 
 ## 推荐阅读顺序
 
-1. `contract`：先看 `AgentRunSpec`、`ToolResult`、`SearchResult`，知道跨模块传什么；
-2. `platform`：看 `platform/access/TenantContext`、`platform/stream/StreamManager`、`platform/event/EventBus`；
+1. 各模块 `api/`：先看 `AgentRunSpec`、`ToolResult`、`SearchResult`，知道跨模块传什么；
+2. `framework`：看 `framework/tenant/TenantContext`、`framework/stream/StreamManager`、`framework/event/EventBus`；
 3. `retrieval-engine`：看 `HybridSearchService` 与 `EngineRegistry`；
 4. `agent-engine`：看 `AgentEngine` 的 `execute` 与 `ContextBudget`；
-5. `domains/session`：看 `KnowledgeQaController` → `QaEntryRunner` → `QaTurnExecutor`；
-6. `boot/config`：最后看装配，知道端口实现从哪来。
+5. `app/session`：看 `KnowledgeQaController` → `QaEntryRunner` → `QaTurnExecutor`；
+6. `app/config`：最后看装配，知道端口实现从哪来。
 
 下一步读 [`request-path.md`](request-path.md)（一次问答怎么走）与 [`mechanisms.md`](mechanisms.md)（哪些地方反直觉）。
 按业务链路找落点：`business-capability-map.md`（六条链路 → 入口/编排/落点）。

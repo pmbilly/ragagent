@@ -8,8 +8,8 @@
 
 **原因**：服务自己就是消费者：
 
-- `KnowledgeProcessWorker implements KnowledgeProcessingQueue`（`domains/.../knowledge/task/KnowledgeProcessWorker.java:55`）；
-- `DataSourceService implements DataSourceSyncHandler`（`domains/.../datasource/service/DataSourceService.java:90`）。
+- `KnowledgeProcessWorker implements KnowledgeProcessingQueue`（`backend/app/src/main/java/com/ragagent/knowledge/task/ingest/KnowledgeProcessWorker.java`）；
+- `DataSourceService implements DataSourceSyncHandler`（`backend/app/src/main/java/com/ragagent/datasource/service/DataSourceService.java`）。
 
 队列接口是给**跨域调用方**用的端口；实现类同时提供入队与执行，"方法即处理器"。
 
@@ -31,7 +31,7 @@
 
 ## 3. embedding 的取径不止一条
 
-**现象**：索引侧与查询侧的嵌入入口不同：`domains/.../knowledge/index/ChunkVectorIndexer`、`retrieval-engine/.../HybridSearchService`、`model-runtime/.../embedding/`（`EmbedderFactory` / `BatchEmbedder` / `ConcurrencyEmbedder` / `EmbedderPooler`）各有一段。
+**现象**：索引侧与查询侧的嵌入入口不同：`backend/app/src/main/java/com/ragagent/knowledge/index/ChunkVectorIndexer`、`backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/HybridSearchService`、`backend/model-runtime/src/main/java/com/ragagent/modelruntime/embedding/`（`EmbedderFactory` / `BatchEmbedder` / `ConcurrencyEmbedder` / `EmbedderPooler`）各有一段。
 
 **分叉点**在 `ChunkVectorIndexer.indexAndStore`：
 
@@ -50,9 +50,9 @@
 
 **原因**：定时/周期行为是自建调度或队列驱动：
 
-- `domains/.../datasource/task/Scheduler.java`：数据源同步的计划触发；
+- `backend/app/src/main/java/com/ragagent/datasource/task/Scheduler.java`：数据源同步的计划触发；
 - knowledge / wiki / memory 的 worker：队列驱动 + 租约/重试；
-- `boot/.../StartupTaskRecovery.java`：启动时回收未完成任务。
+- `backend/app/src/main/java/com/ragagent/config/StartupTaskRecovery.java`：启动时回收未完成任务。
 
 **原因**：多实例下 `@Scheduled` 会在每个副本各触发一次；自建调度要配合 Redis 锁/选主/去重。
 
@@ -60,7 +60,7 @@
 
 ## 5. 事务边界：整轮问答不开事务，多表写才开
 
-**现象**：`domains/.../session` 没有 `@Transactional`；knowledge 的 `service/management/`（含统一删除回收的 `KnowledgeRecycleService`）与 wiki 的仓储层有；`auth` 只有 `UserRegistrationService.register` 一处（租户→用户→Owner 成员行，`UserService.register` 是它的纯委托门面）；另有少量 `TransactionTemplate`（`StorageBackendService`、`VectorStoreConfigService`）。
+**现象**：`:app/session` 没有 `@Transactional`；knowledge 的 `service/document/`（含统一删除回收的 `KnowledgeRecycleService`）与 wiki 的仓储层有；`auth` 只有 `UserRegistrationService.register` 一处（租户→用户→Owner 成员行，`UserService.register` 是它的纯委托门面）；另有少量 `TransactionTemplate`（`StorageBackendService`、`VectorStoreConfigService`）。
 
 **原因**：一轮问答横跨 LLM 流式输出（数秒到数分钟）、外部调用与 SSE。把整轮包进一个事务会长时间持锁，且外部副作用无法回滚。因此：
 
@@ -92,7 +92,7 @@ Thread.ofVirtual().start(() -> TenantScope.run(snap, () -> {
 
 全仓 28 个 `capture()` 站点已统一收口到 `TenantScope`（`run` / `supply` / `callable` / `runnable`），覆盖 domains / agent-engine / retrieval-engine / model-runtime / platform / boot，包括 `QaSseOrchestrator`、`QaTurnFinalizer`、`QaTurnExecutor`、`SteerSinkBridge`、`MessageSuggestionService`、`ActPhase`、`EventBus`、`HybridSearchService` 等。
 
-**去哪改**：`platform/.../access/TenantScope.java`；守卫 `scripts/check-tenant-scope.py` 拦裸 `.replay()` 与未走 TenantScope 的 `capture()`。
+**去哪改**：`backend/framework/src/main/java/com/ragagent/framework/tenant/TenantScope.java`；守卫 `scripts/check-tenant-scope.py` 拦裸 `.replay()` 与未走 TenantScope 的 `capture()`。
 
 ## 7. StreamManager 是 append-only，SSE 靠 100ms 轮询
 
@@ -108,7 +108,7 @@ Thread.ofVirtual().start(() -> TenantScope.run(snap, () -> {
 
 **排障规则**：以 `messageId + event id/offset` 为唯一事实，不要用日志顺序推断帧顺序；断流检测靠写失败（`IOException`），不是连接回调。
 
-**去哪改**：`platform/.../stream/StreamManager.java`、`AgentStreamBridge`、`TurnStreamPump`、`SessionStreamController`。
+**去哪改**：`backend/framework/src/main/java/com/ragagent/framework/stream/StreamManager.java`、`AgentStreamBridge`、`TurnStreamPump`、`SessionStreamController`。
 
 ## 8. 新增 `@ConfigurationProperties` 可能"静默不生效"
 
@@ -117,19 +117,19 @@ Thread.ofVirtual().start(() -> TenantScope.run(snap, () -> {
 **原因**：`RagAgentApplication` 用的是**白名单扫描**，不是 `com.ragagent` 根包：
 
 ```java
-@ConfigurationPropertiesScan({"com.ragagent.config", "com.ragagent.platform.settings", ...})
+@ConfigurationPropertiesScan({"com.ragagent.config", "com.ragagent.framework.config", ...})
 ```
 
 类不在列表里就不会被绑定。
 
-**去哪改**：`boot/.../RagAgentApplication.java` 的注解；新增属性类时把包加进去。不要改成根包扫描——会把一批未注册的配置类一并绑定，属行为变化。
+**去哪改**：`backend/app/src/main/java/com/ragagent/RagAgentApplication.java` 的注解；新增属性类时把包加进去。不要改成根包扫描——会把一批未注册的配置类一并绑定，属行为变化。
 
 ## 9. 数据访问有两套写法，选择规则是确定的
 
 | 写法 | 数量 | 适用 |
 |---|---|---|
-| MyBatis-Plus `Mapper`（`*/mapper/*Mapper.java`） | 48 | 单表 CRUD、条件查询 |
-| `Repository`（`*/repository/*Repository.java`） | 43 | 跨表、方言差异（PostgreSQL/SQLite）、事务模板、复杂聚合 |
+| MyBatis-Plus `Mapper`（`*/mapper/*Mapper.java`） | 54 | 单表 CRUD、条件查询 |
+| `Repository`（`*/repository/*Repository.java`） | 46 | 跨表、方言差异（PostgreSQL/SQLite）、事务模板、复杂聚合 |
 
 **选择规则**：单表且无方言分支 → `Mapper`；出现跨表、方言判断或需要事务模板 → `Repository`。
 
@@ -152,7 +152,7 @@ Thread.ofVirtual().start(() -> TenantScope.run(snap, () -> {
 | knowledge 四个 Redis 队列 | 开关关闭 = 用 InProcess（单实例语义）；开关打开但连不上 = **启动失败**（不静默退化） | 启动日志 | `KnowledgeRedisWiring` 类注释 |
 | 队列 handler（`DataSourceSyncHandler` 等） | 任务被丢弃，记 **ERROR**（非静默） | ✅ ERROR | `RedisDataSourceSyncTaskQueue` |
 | 富化服务（`WikiImageEnricher` 等） | `getIfAvailable(WikiImageEnricher::identity)` 回退空实现，走"端口缺席"退化分支 | 部分 | `WikiIngestService`（`ObjectProvider` 注入） |
-| `WikiActivityAudit` | 审计写入退化为一条 debug 日志 | ✅ debug | `contract/audit/WikiActivityAudit` |
+| `WikiActivityAudit` | 审计写入退化为一条 debug 日志 | ✅ debug | `audit/api` 的 `WikiActivityAudit` |
 
 **读代码时的判断顺序**：看到 `getIfAvailable()` → 查本表 → 表里没有 → 看该行 3 行内有没有 `null` 判断与日志。
 
@@ -165,12 +165,12 @@ Thread.ofVirtual().start(() -> TenantScope.run(snap, () -> {
 | **观测门面** | `knowledge/runtime/KnowledgeTrace`、`memory/runtime/MemoryTrace`、`session/runtime/SessionTrace` | 只把 trace 载体注入任务载荷 / 开 Span；不含业务逻辑 |
 | **技术实现外提** | `memory/runtime` 的队列 + wiring、`websearch/runtime/WebSearchTempKbStateService` | 把技术实现从用例层移出，避免 service ↔ 实现成环 |
 | **域共享内核** | `session/runtime/SessionModels` | 域内多个 service 共用的模型装饰器集合 |
-| **业务运行时** | `im/runtime`（命令集 / 格式化 / 工具展示） | 承载真正的渠道业务逻辑 |
+| **业务运行时** | `channel/runtime`（命令集 / 格式化 / 工具展示） | 承载真正的渠道业务逻辑 |
 
 **规则**：
 
 1. 新增 `runtime` 包必须在 `package-info` 首句写明属于上表哪一义；
-2. 只需"注入 trace 载体"时用 `platform.tracing.TraceInjector`，不要新建 16 行门面（datasource / wiki 的两个已合并）；
+2. 只需"注入 trace 载体"时用 `framework.tracing.TraceInjector`，不要新建 16 行门面（datasource / wiki 的两个已合并）；
 3. 需要自有 Span 生命周期（start / attachTraceparent）才建域门面（`SessionTrace` / `KnowledgeTrace` / `MemoryTrace`）。
 
 ## 相关文档

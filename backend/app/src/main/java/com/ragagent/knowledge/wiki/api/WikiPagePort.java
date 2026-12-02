@@ -8,7 +8,7 @@ import java.util.List;
  *
  * <p><b>为什么是端口</b>：会话域的 wiki 工具后端只做"页 CRUD、issue 登记、
  * 索引概览"，不持有 wiki 域的门面服务与编辑来源上下文；实现（含
- * editSource 归因、409 冲突等）在 wiki 域。实体已上提 L1，端口直接搬运。</p>
+ * editSource 归因、409 冲突等）在 wiki 域。端口直接使用 L1 视图。</p>
  *
  * <p><b>失败语义</b>与 wiki 域一致：页不存在 ⇒ {@link WikiPageNotFoundException}
  * （工具接缝把它转 null）；其余异常原样上抛。</p>

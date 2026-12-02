@@ -10,6 +10,6 @@
  * <p>问答编排按入口形态分组在 {@code qa/}：{@code knowledge/}（知识库问答）、
  * {@code agent/}（Agent 问答）、{@code sse/}（流式组装）、{@code suggestion/}（消息建议）、
  * {@code tool/}（Agent 工具后端）与 {@code config/}（QA 装配）。对外只暴露 controller 的 HTTP 面
- * 与 contract.session 的载荷端口；memory 蒸馏、问答管线往返都用载荷而非本域实体。</p>
+ * 与 session.api 的载荷端口；memory 蒸馏、问答管线往返都用载荷而非本域实体。</p>
  */
 package com.ragagent.session;

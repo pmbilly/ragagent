@@ -21,13 +21,13 @@ import java.util.Map;
  * <ul>
  *   <li>{@code questionSuggestions} 的**内层**键属 agent 域配置
  *       （{@code enabled}/{@code allow_regenerate}/…，见 {@code MessageSuggestionService}），
- *       不在本批范围；</li>
+ *       由 agent 域配置自身维护，本类不展开；</li>
  *   <li>{@code tagScopes} 的内层键同理（跨模块 {@code TagScope}）；</li>
  *   <li>{@code locale} 单词键本来就无映射。</li>
  * </ul>
  *
  * <p><b>读路径必须宽容</b>（{@code ignoreUnknown=true}）：历史行里可能有已删键，
- * 且换锚前写的是下划线键——**旧键会被静默吞成空值**，存量行必须跑迁移。</p>
+ * 且历史行可能写下划线键——这些键会被静默吞成空值，读侧按缺省处理。</p>
  */
 public class MessageExecutionContext {
 

@@ -177,7 +177,7 @@ const getDocumentHref = (group) => {
         query.knowledge_id = group.knowledgeId;
     }
     return router.resolve({
-        path: `/platform/knowledge-bases/${group.knowledgeBaseId}`,
+        path: `/console/knowledge-bases/${group.knowledgeBaseId}`,
         query
     }).href;
 };

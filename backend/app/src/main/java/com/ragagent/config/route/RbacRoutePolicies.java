@@ -224,7 +224,7 @@ final class RbacRoutePolicies {
         // reconnect/storage-check Admin+（会拿租户凭据发起网络扇出）。/system/admin 组
         // 全部**仅系统管理员**（逐条 addSystemAdminRule；
         // 静态段先于通配段登记，AntPathMatcher 取首个命中）。
-        // POST /system/sandbox-check 未实现：不登记规则（Spring 404，落地 handler 时随批恢复）。
+        // POST /system/sandbox-check 当前未映射（Spring 404），不登记规则；缺口见 HANDOFF 11.1 第 4 条。
         rbac.addRule("GET", "/api/admin/v1/system/capabilities", TenantRole.VIEWER, false);
         rbac.addRule("GET", "/api/admin/v1/system/info", TenantRole.VIEWER, false);
         rbac.addRule("GET", "/api/admin/v1/system/parser-engines", TenantRole.VIEWER, false);

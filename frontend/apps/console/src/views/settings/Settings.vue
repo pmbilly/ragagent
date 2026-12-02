@@ -313,11 +313,11 @@ const normalizeSettingsSection = (section: string) => {
 }
 
 const syncSettingsRoute = (sectionKey: string) => {
-  if (route.path !== '/platform/settings') return
+  if (route.path !== '/console/settings') return
   const query = buildSettingsRouteQuery(sectionKey, route.query)
   if (settingsQueryUnchanged(route.query, query)) return
   void router.replace({
-    path: '/platform/settings',
+    path: '/console/settings',
     query: query as LocationQueryRaw,
   })
 }
@@ -487,7 +487,7 @@ const handleSubMenuClick = (parentKey: string, childKey: string) => {
 
 // 控制弹窗显示
 const visible = computed(() => {
-  return route.path === '/platform/settings' || uiStore.showSettingsModal
+  return route.path === '/console/settings' || uiStore.showSettingsModal
 })
 
 // 关闭弹窗
@@ -498,10 +498,10 @@ const handleClose = () => {
   }
   uiStore.closeSettings()
   // 如果当前路由是设置页，返回上一页
-  if (route.path === '/platform/settings') {
+  if (route.path === '/console/settings') {
     const sec = route.query.section
     if (sec === 'system-global' || sec === 'runtime-queues' || sec === 'platform-api-keys' || sec === 'system-audit-log') {
-      router.push('/platform/knowledge-bases')
+      router.push('/console/knowledge-bases')
     } else {
       router.back()
     }
@@ -543,7 +543,7 @@ watch(() => uiStore.settingsInitialSection, (section) => {
 watch(
   () => [visible.value, route.path, route.query.section, deploymentCapabilities.loaded] as const,
   ([isVisible, path, section, capabilitiesLoaded]) => {
-    if (!isVisible || path !== '/platform/settings') return
+    if (!isVisible || path !== '/console/settings') return
     if (typeof section !== 'string') {
       syncSettingsRoute(currentSection.value || 'general')
       return

@@ -6,7 +6,7 @@ import com.ragagent.framework.fixtures.GoldenResources;
 /**
  * 4.6a 录制常量（由 Go 录制输出生成，<b>禁止手改</b>）。
  *
- * <p>JSONL 已外置到 {@code platform/src/testFixtures/resources/golden/modelcontext-46a.json}；
+ * <p>JSONL 已外置到 {@code backend/framework/src/testFixtures/resources/golden/modelcontext-46a.json}；
  * 常量名保持原 API（常量值由 {@link GoldenResources} 按 SHA-256 校验后加载），
  * 重生成需重跑 Go 录制程序。</p>
  */

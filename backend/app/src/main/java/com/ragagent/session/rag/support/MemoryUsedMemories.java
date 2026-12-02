@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * {@code memory_items} → 客户端可见形态的投影（条目投影 + 已展示记忆合并）。
  *
- * <p>放在 chatpipeline 包：消费方（session 的 agent QA、memory_recall 插件）是它们的调用者。
- * 投影产物是跨域载荷 {@link PipelineUsedMemoryView}（common），
+ * <p>放在 session.rag 包：消费方（session 的 agent QA、memory_recall 插件）是它们的调用者。
+ * 投影产物是跨域载荷 {@link PipelineUsedMemoryView}，
  * 会话侧落库时自行映射回 {@code session.domain.UsedMemory}。</p>
  */
 public final class MemoryUsedMemories {

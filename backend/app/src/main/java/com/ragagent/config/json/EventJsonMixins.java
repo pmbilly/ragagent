@@ -3,7 +3,7 @@ package com.ragagent.config.json;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * 会话停止与 MCP 审批事件 payload 的 Jackson mixin（SSE 前端协议面，随载荷自 framework.jsonbind 迁入）。
+ * 会话停止与 MCP 审批事件 payload 的 Jackson mixin（SSE 前端协议面）。
  *
  * <p>载荷类在 {@code session.api.StopData} 与 {@code mcp.api}（审批/OAuth 4 类）；
  * 线格式由本文件承载，经 {@link AppJsonModule} 注册。</p>
@@ -13,14 +13,14 @@ public final class EventJsonMixins {
     private EventJsonMixins() {
     }
 
-    /** StopData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** StopData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class StopDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String reason;
 
     }
 
-    /** ToolApprovalRequiredData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ToolApprovalRequiredData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ToolApprovalRequiredDataMixin {
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         private Object args;
@@ -33,7 +33,7 @@ public final class EventJsonMixins {
 
     }
 
-    /** ToolApprovalResolvedData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ToolApprovalResolvedData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ToolApprovalResolvedDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String reason;
@@ -46,14 +46,14 @@ public final class EventJsonMixins {
 
     }
 
-    /** MCPOAuthRequiredData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** MCPOAuthRequiredData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class MCPOAuthRequiredDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String requestId;
 
     }
 
-    /** MCPOAuthResolvedData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** MCPOAuthResolvedData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class MCPOAuthResolvedDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String reason;

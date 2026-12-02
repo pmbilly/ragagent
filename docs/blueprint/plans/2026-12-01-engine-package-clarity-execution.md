@@ -1,5 +1,7 @@
 # 三引擎子包职责与导航清晰度收敛执行方案
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > 日期：2026-12-01  
 > 工作区：仓库根目录 `/Users/billy/ragagent`  
 > 适用模块：`backend/agent-engine`、`backend/model-runtime`、`backend/retrieval-engine`、`backend/app`  

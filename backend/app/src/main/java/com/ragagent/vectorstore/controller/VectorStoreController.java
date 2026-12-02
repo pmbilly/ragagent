@@ -157,12 +157,12 @@ public class VectorStoreController {
         return tenantId;
     }
 
-    /** env store 只读 → 400（原为私有 ReadonlyEnvStore + 纯字符串体）。 */
+    /** env store 只读 → 400。 */
     private static BizException readonlyEnv() {
         return BizException.of(VectorStoreCode.ENV_READONLY, 400);
     }
 
-    /** 404 → BizException(VectorStoreCode.NOT_FOUND)（原为私有 PureNotFound + 纯字符串体）。 */
+    /** 404 → BizException(VectorStoreCode.NOT_FOUND)。 */
     private static BizException notFoundPure() {
         return BizException.of(VectorStoreCode.NOT_FOUND, 404);
     }

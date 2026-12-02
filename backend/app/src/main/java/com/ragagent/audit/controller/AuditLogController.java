@@ -10,6 +10,7 @@ import com.ragagent.audit.dto.AuditLogQuery;
 import com.ragagent.audit.service.AuditLogService;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.TenantSystemScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.web.ApiResult;
@@ -87,6 +88,14 @@ public class AuditLogController {
                 action, outcome, actor,
                 "", "", true);
 
+        Long callerTenant = TenantContext.currentTenantId();
+        long caller = callerTenant == null ? 0L : callerTenant;
+        if (caller != tenantId) {
+            // 平台 Key 允许 path tenant ≠ header tenant；TenantLine 会按 header 注入，
+            // 与显式 path tenant 相与后恒空。路由已做 path-tenant 授权，可在 system 通道读。
+            return ResponseEntity.ok(TenantSystemScope.call("平台 Key 跨租户审计流",
+                    () -> listOrInternalError(tenantId, q)));
+        }
         return ResponseEntity.ok(listOrInternalError(tenantId, q));
     }
 
@@ -175,7 +184,10 @@ public class AuditLogController {
                 action, outcome, actor,
                 "", "", false);
 
-        return ResponseEntity.ok(listOrInternalError(0L, q));
+        // tenant_id=0 是系统作用域行；TenantLine 默认会把当前租户谓词注入进来，
+        // 与显式 tenant_id=0 相与后恒空，故走受控系统通道（显式 0 过滤仍在仓储层）。
+        return ResponseEntity.ok(TenantSystemScope.call("平台审计流（tenant_id=0）",
+                () -> listOrInternalError(0L, q)));
     }
 
     // ── 工具方法 ─────────────────────────────────────────────────────────

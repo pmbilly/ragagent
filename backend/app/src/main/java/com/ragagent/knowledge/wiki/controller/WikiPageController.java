@@ -81,7 +81,7 @@ import org.springframework.web.bind.annotation.RestController;
  * </pre>
  * <p>Java 的 {@code RoutePolicyInterceptor} 只能表达"角色下限"，无法表达 KB 访问的
  * "own / org-shared / via shared agent" 解析，故 <b>KB 访问与所有权判定由 {@link WikiKbAccessGuard} 承接</b>，
- * 角色下限仍由 WebConfig 注册的规则负责。跨空间授予路径本仓不实现——非本租户一律拒绝。</p>
+ * 角色下限仍由 WebConfig 注册的规则负责。跨空间授予路径不实现（见 HANDOFF 11.1 第 1 条）——非本租户一律拒绝。</p>
  *
  * <p><b>⚠️ 通配 slug</b>：catch-all 路径参数捕获值<b>带前导 "/"</b>，
  * 取用前要先剥掉再去首尾空白清洗，见 {@code getSlugParam}。</p>

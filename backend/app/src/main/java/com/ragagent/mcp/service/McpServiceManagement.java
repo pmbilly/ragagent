@@ -55,7 +55,7 @@ import org.springframework.stereotype.Service;
  *
  * <p>协议客户端（{@code com.ragagent.mcp.protocol}）由协议模块提供；
  * 本层只通过 {@link McpClientFactory} / {@link McpClientManager} 使用它。
- * 两者都可缺省装配（{@code ObjectProvider}）：协议模块未接线时服务仍能启动，
+ * 两者都可缺省装配（{@code ObjectProvider}）：协议模块缺席时服务仍能启动，
  * 只有真的去连 MCP 服务时才会报"not available"。</p>
  */
 @Service
@@ -68,9 +68,9 @@ public class McpServiceManagement {
 
     private final McpServiceRepository mcpServiceRepo;
     private final McpMetadataService metadataService;
-    /** 协议模块未接线时为 null（接线期降级，见 closeClientQuietly / clients）。 */
+    /** 协议模块缺席时为 null（降级路径，见 closeClientQuietly / clients）。 */
     private final McpClientManager clientManager;
-    /** 可缺省装配：协议模块未接线时为 null。 */
+    /** 可缺省装配：协议模块缺席时为 null。 */
     private final McpOAuthPort oauthSupport;
 
     public McpServiceManagement(McpServiceRepository mcpServiceRepo,
@@ -583,7 +583,7 @@ public class McpServiceManagement {
     }
 
     /**
-     * 关连接：管理器缺失（协议模块尚未接线）时静默跳过——
+     * 关连接：管理器缺失（协议模块未装配）时静默跳过——
      * 这是**接线期的降级**，不是可选的优化；管理器一旦就位必须真的关。
      */
     private void closeClientQuietly(String serviceId) {

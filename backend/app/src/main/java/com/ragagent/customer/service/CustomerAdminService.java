@@ -61,7 +61,7 @@ public class CustomerAdminService {
 
     /** 列表/详情行：敏感标识已脱敏。 */
     public record CustomerRow(String id, String displayName, String status, String identifierMasked,
-                              String quota, int memoryCount, int sessionCount, long messageCount,
+                              int memoryCount, int sessionCount, long messageCount,
                               OffsetDateTime lastActiveAt,
                               OffsetDateTime createdAt, OffsetDateTime updatedAt) {
     }
@@ -103,11 +103,10 @@ public class CustomerAdminService {
     }
 
     /** 改展示名与配额（null 表示不改）。 */
-    public CustomerRow updateProfile(long tenantId, String id, String displayName, String quota) {
+    public CustomerRow updateProfile(long tenantId, String id, String displayName) {
         Customer current = requireOwned(tenantId, id);
         String nextName = displayName == null ? current.getDisplayName() : displayName;
-        String nextQuota = quota == null ? current.getQuota() : quota;
-        customerRepository.updateProfile(tenantId, id, nextName, nextQuota, OffsetDateTime.now());
+        customerRepository.updateProfile(tenantId, id, nextName, OffsetDateTime.now());
         return detail(tenantId, id);
     }
 
@@ -164,7 +163,6 @@ public class CustomerAdminService {
                 customer.getDisplayName() == null ? "" : customer.getDisplayName(),
                 customer.getStatus(),
                 mask(identifier),
-                customer.getQuota(),
                 memoryCount,
                 activity.sessionCount(),
                 activity.messageCount(),

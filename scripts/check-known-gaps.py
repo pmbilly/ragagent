@@ -36,7 +36,8 @@ def main() -> int:
                 if not TYPE.match(line):
                     continue
                 j = i - 1
-                while j >= 0 and lines[j].strip() == "":
+                # 跳过类型声明与 Javadoc 之间的注解（@RestController / @Component 等）
+                while j >= 0 and (lines[j].strip() == "" or lines[j].lstrip().startswith("@")):
                     j -= 1
                 if j < 0 or not lines[j].strip().endswith("*/"):
                     continue

@@ -34,7 +34,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * "connection test failed: ..."）→ 落库 → 注册（进程内注册表当前 no-op）。</p>
  *
  * <p><b>TestConnection 的引擎覆盖</b>：规则与探测体都在 retrieval-engine 的
- * {@code VectorStoreEngineCatalog}（各引擎的差异与"错误文案逐字一致"的约定随迁，
+ * {@code VectorStoreEngineCatalog}（各引擎的差异与"错误文案逐字一致"的约定由它承载，
  * 见那边的类说明）。本类只剩执行规则（必填 + 地址 SSRF）与对外错误包装。</p>
  */
 @Service

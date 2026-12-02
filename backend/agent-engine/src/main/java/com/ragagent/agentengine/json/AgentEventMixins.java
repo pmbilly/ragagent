@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Agent 事件 payload 的 Jackson mixin（SSE 前端协议面，随载荷自 framework.jsonbind 迁入）。
+ * Agent 事件 payload 的 Jackson mixin（SSE 前端协议面）。
  *
  * <p>载荷类在 {@code agentengine.api}（AgentCompleteData 等 9 类）；线格式由本文件承载，
  * 经 {@link AgentJsonModule} 注册，由所有读写契约载荷的 mapper 共用。</p>
@@ -16,14 +16,14 @@ public final class AgentEventMixins {
     private AgentEventMixins() {
     }
 
-    /** AgentActionData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** AgentActionData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class AgentActionDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String error;
 
     }
 
-    /** AgentCompleteData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** AgentCompleteData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class AgentCompleteDataMixin {
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         private List<Object> knowledgeRefs;
@@ -45,7 +45,7 @@ public final class AgentEventMixins {
 
     }
 
-    /** AgentFinalAnswerData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** AgentFinalAnswerData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class AgentFinalAnswerDataMixin {
         @JsonProperty("isFallback")
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
@@ -63,7 +63,7 @@ public final class AgentEventMixins {
 
     }
 
-    /** AgentToolCallData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** AgentToolCallData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class AgentToolCallDataMixin {
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         private Map<String, Object> arguments;
@@ -73,7 +73,7 @@ public final class AgentEventMixins {
 
     }
 
-    /** AgentToolResultData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** AgentToolResultData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class AgentToolResultDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String error;
@@ -86,7 +86,7 @@ public final class AgentEventMixins {
 
     }
 
-    /** ContextCompactedData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ContextCompactedData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ContextCompactedDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private boolean degraded;
@@ -96,7 +96,7 @@ public final class AgentEventMixins {
 
     }
 
-    /** ErrorData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ErrorData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ErrorDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String errorCode;
@@ -109,7 +109,7 @@ public final class AgentEventMixins {
 
     }
 
-    /** UserMessageInjectedData 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** UserMessageInjectedData 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class UserMessageInjectedDataMixin {
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         private String userMessageId;

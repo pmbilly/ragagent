@@ -164,7 +164,7 @@ final class HybridStoreGroupRouter {
         return BizException.of(RetrievalCode.INTERNAL, 500);
     }
 
-    // ── 组检索扇出（自 HybridSearchService 迁入：实现只依赖 StoreGroup 与静态工具） ──
+    // ── 组检索扇出（实现只依赖 StoreGroup 与静态工具） ──
 
     /**
      * 单组直接 Retrieve（快速路径，现行主形态）；

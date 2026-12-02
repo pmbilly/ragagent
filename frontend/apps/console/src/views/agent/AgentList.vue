@@ -704,7 +704,7 @@ const checkAndOpenEditModal = async () => {
   if (editId && (section === 'im' || section === 'embed' || section === 'integrations' || section === 'integration-im' || section === 'integration-embed')) {
     const tab = section === 'embed' || section === 'integration-embed' ? 'embed' : 'im'
     router.replace({
-      path: '/platform/settings',
+      path: '/console/settings',
       query: { section: integrationSectionKey(tab), agentId: editId },
     })
     return

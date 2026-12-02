@@ -86,7 +86,7 @@ curl -s -H "Authorization: Bearer ${TOKEN}" http://localhost:8083/api/v1/system/
 
 按顺序读三篇，不要跳：
 
-1. [`architecture/overview.md`](architecture/overview.md) —— 7 个模块与依赖方向；
+1. [`architecture/overview.md`](architecture/overview.md) —— 5 个模块与依赖方向；
 2. [`architecture/request-path.md`](architecture/request-path.md) —— 一次问答的完整链路；
 3. [`glossary.md`](glossary.md) —— 术语与历史代号。
 
@@ -94,8 +94,8 @@ curl -s -H "Authorization: Bearer ${TOKEN}" http://localhost:8083/api/v1/system/
 
 | 练习 | 目标文件 |
 |---|---|
-| 找到 `/api/admin/v1/knowledge-chat/{sessionId}` 的入口 | `domains/.../session/controller/KnowledgeQaController.java` |
-| 找到 14 个管线阶段 | `domains/.../session/rag/PipelineEventType.java` |
+| 找到 `/api/admin/v1/knowledge-chat/{sessionId}` 的入口 | `backend/app/src/main/java/com/ragagent/session/controller/KnowledgeQaController.java` |
+| 找到 14 个管线阶段 | `backend/app/src/main/java/com/ragagent/session/rag/PipelineEventType.java` |
 | 找到 `keyword-threshold` 这类检索参数的落点 | `backend/app/src/main/resources/application.yml` 的 `conversation:` 段，再反查属性类 |
 
 能在 IDE 里从 URL 一路跳到 `EventManager.trigger(...)`，就算过关。
@@ -110,7 +110,7 @@ curl -s -H "Authorization: Bearer ${TOKEN}" http://localhost:8083/api/v1/system/
 
 ```bash
 # 定向测试（迭代期；单模块构建前先 `mvn -B -DskipTests install`）
-mvn -B -pl domains test -Dtest='com.ragagent.session.*'
+mvn -B -pl app test -Dtest='com.ragagent.session.*'
 
 # 批末全量闸门（必跑：格式 + javadoc + 48 守卫 + 全量测试）
 mvn -B verify
@@ -125,7 +125,7 @@ cd frontend && npm run type-check && npm test
 提交前确认：
 
 - 测试条数没有减少（`python3 scripts/test-summary.py`）；
-- 没有改 `domains/src/testFixtures/resources/contracts/` 下的金片；
+- 没有改 `backend/app/src/testFixtures/resources/contracts/` 下的金片；
 - 新增/修改的注释不写批次号（历史代号只属于 `docs/internal/`）。
 
 ---
@@ -157,9 +157,9 @@ cd frontend && npm run type-check && npm test
 | `bash scripts/dev-up.sh` | 基础设施 + 后端；`--with-frontend` 连前端一起起 |
 | `bash scripts/java-server-up.sh` / `-down.sh` | 起/停后端（日志 `/tmp/ragagent-java-server.log`） |
 | `bash scripts/token.sh 8083` | 取测试账号 JWT |
-| `mvn -B -pl domains test -Dtest='com.ragagent.session.*'` | 定向测试 |
+| `mvn -B -pl app test -Dtest='com.ragagent.session.*'` | 定向测试 |
 | `mvn -B verify` | 全量闸门（格式 + javadoc + 守卫 + 全量测试） |
-| `bash scripts/run-guards.sh` | 48 条架构/契约守卫 |
+| `bash scripts/run-guards.sh` | 61 条架构/契约守卫 |
 | `python3 scripts/test-summary.py` | 测试条数、失败与跳过清单 |
 | `python3 scripts/gen-arch-index.py` | 重新生成 `docs/architecture/packages.md` |
 | `SPRINGDOC_ENABLED=true bash scripts/java-server-up.sh` | 本地打开 Scalar API 文档（`:8083/scalar`） |

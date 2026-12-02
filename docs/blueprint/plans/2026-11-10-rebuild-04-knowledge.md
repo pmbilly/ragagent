@@ -1,5 +1,7 @@
 # RagAgent 重建：knowledge 域迁入 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把旧 `domains/.../knowledge`（283 文件、30590 行）按新规范重写进 `backend/app`，同时落地三件首次出现的基础设施：JobRunr 开源版队列、`ragagent.role` 部署角色开关、Spring Modulith 事件发布登记表，并交付路线图第 6 节里 knowledge 作为实现方的四个 ReferenceProvider 与 retrieval-engine 的 `spi.KnowledgeSearchSource`。

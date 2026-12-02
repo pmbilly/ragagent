@@ -5,7 +5,7 @@
  * 持久化助手、文本与解析、存储与安全、追踪等；**不含业务状态机**，也不依赖任何业务域或
  * 三个 runtime 的实现。依赖方向：{@code platform → contracts}，跨模块协作经契约面。</p>
  *
- * <p>收纳进度：首个簇 {@code platform.stream} 已落位；{@code common.*} / {@code event.*} /
+ * <p>收纳进度：首个簇 {@code framework.stream} 已落位；{@code event.*} /
  * {@code tracing.*} 待按簇继续收拢。</p>
  */
 package com.ragagent.framework;

@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * 文档**分块**契约端口：把纯文本按策略切分为带序号/偏移的分块。
  *
- * <p><b>为什么有它</b>：分块实现（{@code knowledge/chunker}）已归位知识域（方案 落点），
+ * <p><b>为什么有它</b>：分块实现在知识域（{@code knowledge/chunker}），
  * 而会话的临时文档处理（{@code TemporaryDocumentProcessor}）需要同一能力 ⇒ 按跨域只经契约的规则，
  * 把能力提到本端口（HANDOFF 判据 2：跨域能力/配置/数据读取）。</p>
  *

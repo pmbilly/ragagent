@@ -132,7 +132,7 @@ IM 渠道 / Embed / 数据源 / 记忆 / Wiki / 收藏：
 | GET | `/health` | 无需认证 | 存活探针，固定 `{"status":"ok"}` |
 | GET | `/actuator/health` · `/actuator/info` · `/actuator/metrics` | 走认证链 | 匿名 401、登录态 200；暴露面仅这三个端点 |
 
-> **前端拆包约定**：`frontend/src/utils/request.ts` 对 2xx 取 `data`、非 2xx 取 `message`（见 [§23.3](23-前端控制台.md)），业务代码不读 `data.error.message`。错误码分段定义在 `contract.error.ErrorCode`，通用段 `1000+`。
+> **前端拆包约定**：`frontend/packages/request/src/http.ts` 对 2xx 取 `data`、非 2xx 取 `message`（见 [§23.3](23-前端控制台.md)），业务代码不读 `data.error.message`。错误码按域定义在各域 `api/<Domain>Code` 枚举，通用段 `1000+`；注册点在 `ErrorCodeWiring`。
 
 
 ---

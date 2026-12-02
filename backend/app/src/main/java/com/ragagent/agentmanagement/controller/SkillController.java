@@ -41,7 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p><b>路径沿用裁剪前的 {@code /api/v1/skills/catalog}</b>（当年是沙箱期技能目录），
  * 语义为「指令型技能入库」——技能 = SKILL.md（frontmatter + 正文），运行期注入提示词，
- * 无安装、无执行面（原 {@code POST /{id}/install} 不实现）。</p>
+ * 无安装、无执行面。</p>
  *
  * <p>写入约束：frontmatter 由服务端组装并自校验（见 {@link SkillCatalogService#create}——服务端自校验 frontmatter），
  * 调用方只提供 slug/name/description/正文。删除是软删；被**本空间**智能体引用时拒绝，

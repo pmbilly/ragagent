@@ -46,9 +46,9 @@
   try {
     if (localStorage.getItem('ragagent_lite_mode') !== 'true') return;
     var saved = sessionStorage.getItem('ragagent_lite_last_path');
-    if (!saved || saved.indexOf('/platform/') !== 0 || saved.indexOf('/platform/organizations') === 0) return;
+    if (!saved || saved.indexOf('/console/') !== 0) return;
     var path = window.location.pathname;
-    if (path !== '/' && path !== '/platform' && path !== '/platform/knowledge-bases') return;
+    if (path !== '/' && path !== '/console' && path !== '/console/knowledge-bases') return;
     var target = saved.indexOf('#') >= 0 ? saved.slice(0, saved.indexOf('#')) : saved;
     if (!target) return;
     var current = window.location.pathname + window.location.search;

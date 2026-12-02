@@ -114,7 +114,7 @@ public class CustomerAccountService {
         }
         String mergedName = nameChanged ? nextName : customer.getDisplayName();
         String mergedAvatar = avatarChanged ? nextAvatar : customer.getAvatar();
-        customerRepository.updateProfile(tenantId, customer.getId(), mergedName, customer.getQuota(),
+        customerRepository.updateProfile(tenantId, customer.getId(), mergedName,
                 OffsetDateTime.now());
         customer.setDisplayName(mergedName);
         customer.setAvatar(mergedAvatar);
@@ -129,7 +129,6 @@ public class CustomerAccountService {
         customer.setDisplayName(displayName);
         customer.setAvatar(avatar);
         customer.setStatus(Customer.STATUS_ACTIVE);
-        customer.setQuota("{}");
         customer.setCreatedAt(OffsetDateTime.now());
         customer.setUpdatedAt(customer.getCreatedAt());
         try {

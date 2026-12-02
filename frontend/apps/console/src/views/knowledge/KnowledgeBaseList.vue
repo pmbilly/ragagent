@@ -1122,7 +1122,7 @@ const toggleFavoriteKb = (kbId: string, evt?: Event) => {
 const isKbFavorited = (kbId: string) => pins.isFavorite('kb', kbId)
 
 const goDetail = (id: string) => {
-  router.push(`/platform/knowledge-bases/${id}`)
+  router.push(`/console/knowledge-bases/${id}`)
 }
 
 const goSettings = (id: string) => {

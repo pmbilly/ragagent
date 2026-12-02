@@ -13,11 +13,11 @@ import java.util.List;
 /**
  * 消息行**线格式视图**（embed 公开面 messages/load 响应形状与会话 QA 面载荷）。
  *
- * <p><b>为什么有它</b>：实体 Message 属会话域内部（HANDOFF 判据 1），而
+ * <p><b>为什么有它</b>：实体 Message 属会话域内部，而
  * EmbedSessionPort#loadMessages 需把它作为响应体、SessionQaPort 需经它落库。
  * 本视图**逐一镜像实体的 26 个字段与默认值**，并在同样的三个字段上标 @JsonIgnore
  * （renderedContent / agentTenantId / executionContext；注解由
- * {@code platform.web.ContractJsonMixinsSession} 的 mixin 承载，契约面纯 JDK）⇒ **JSON 逐字节等价**
+ * {@code com.ragagent.config.json.SessionJsonMixins} 的 mixin 承载，契约面纯 JDK）⇒ **JSON 逐字节等价**
  * （由 emb-pub-messages-load*.json 金片钉住）。</p>
  *
  * <p><b>可写说明</b>：DTO——适配器填充、装配面构造；访问器名与实体一致（消费方零改动）。</p>

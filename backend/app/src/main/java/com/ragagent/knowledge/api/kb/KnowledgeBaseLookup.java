@@ -6,9 +6,9 @@ import com.ragagent.knowledge.api.KnowledgeView;
 /**
  * 知识库 / 知识条目的**只读端口**。
  *
- * <p>{@code wiki} 域需要「按 id 取知识库」「按 id 取知识条目」「判断知识条目是否已不可用」，
- * 但不应依赖 {@code knowledge} 的领域模型与 mapper。端口定义在中性包 {@code common.knowledge}，
- * 由 {@code knowledge} 侧实现（与本项目其他端口同法：接口进 common、实现留业务域）。</p>
+ * <p>knowledge 内 Wiki 子链路需要「按 id 取知识库」「按 id 取知识条目」「判断知识条目是否已不可用」，
+ * 但不应依赖 knowledge 的领域模型与 mapper。端口定义在 {@code knowledge.api.kb}，
+ * 由 knowledge 侧实现（与本项目其他端口同法：接口进 api、实现留业务域）。</p>
  *
  * <p><b>本端口只覆盖读侧</b>；chunk 读写与知识行收尾属知识族内部调用（不经契约端口），
  * span 与嵌入仍见 {@link com.ragagent.knowledge.api.chunk.KnowledgeSpanPort} /

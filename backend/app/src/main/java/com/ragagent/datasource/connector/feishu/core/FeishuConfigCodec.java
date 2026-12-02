@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * 飞书配置与域值编码：配置解析、受支持文档类型、时间戳解析与零值归一。
- * 全部静态；自 FeishuSupport 按簇归位。
+ * 全部静态。
  */
 public final class FeishuConfigCodec {
 

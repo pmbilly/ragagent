@@ -1291,6 +1291,18 @@ export default {
       providerDeleted: 'Search provider deleted',
       testSuccess: 'Connection test succeeded',
       testFailed: 'Connection test failed'
+    },
+    configFields: {
+      searchEngine: 'Search engine',
+      searchEngineDesc: 'Select the Zhipu search engine and per-request price tier.',
+      contentSize: 'Content size',
+      contentSizeDesc: 'Medium returns concise summaries; high returns more context.',
+      searchStd: 'Standard · ¥0.01/request',
+      searchPro: 'Pro · ¥0.03/request',
+      searchSogou: 'Sogou · ¥0.05/request',
+      searchQuark: 'Quark · ¥0.05/request',
+      contentMedium: 'Medium',
+      contentHigh: 'High'
     }
   },
   vectorStoreSettings: {
@@ -1312,6 +1324,19 @@ export default {
     testing: 'Testing...',
     immutableNotice: 'Engine type, connection, and index settings cannot be changed after creation.\nTo change these, delete and recreate.',
     insecureSkipVerifyWarning: 'Disabling TLS certificate verification exposes the connection to man-in-the-middle attacks. Use only for self-signed development clusters — never in production.',
+    fields: {
+      use_default_connection: 'Use default connection',
+      addr: 'Address',
+      username: 'Username',
+      password: 'Password',
+      database: 'Database name',
+      indexName: 'Index name',
+      number_of_shards: 'Shards',
+      number_of_replicas: 'Replicas',
+      collectionName: 'Collection name',
+      shards_num: 'Shards (write parallelism)',
+      replica_number: 'Replicas (read HA)',
+    },
     validation: {
       nameRequired: 'Name is required',
       engineTypeRequired: 'Engine type is required',

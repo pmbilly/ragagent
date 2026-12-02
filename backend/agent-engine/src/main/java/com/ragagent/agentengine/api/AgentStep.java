@@ -27,7 +27,7 @@ import java.util.List;
  * </pre>
  *
  * <p>{@code @JsonInclude}/{@code @JsonIgnore} 线格式注解由
- * {@code platform.web.ContractJsonMixinsAgent} 的 mixin 承载（契约面纯 JDK）。</p>
+ * {@code com.ragagent.agentengine.json.AgentJsonMixins} 的 mixin 承载（契约面纯 JDK）。</p>
  */
 public class AgentStep {
 

@@ -10,7 +10,7 @@ export const useKnowledgeBaseCreationNavigation = () => {
   const navigateToKnowledgeBaseList = (kbId: string) => {
     if (!kbId) return
     router.push({
-      path: '/platform/knowledge-bases',
+      path: '/console/knowledge-bases',
       query: { highlightKbId: kbId },
     })
   }

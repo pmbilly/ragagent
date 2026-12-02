@@ -1,5 +1,7 @@
 # RagAgent 重建：wiki、datasource 迁入 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把旧 `domains/.../wiki`（165 文件、23545 行）与 `domains/.../datasource`（147 文件、26356 行）按新规范重写进 `backend/app`。wiki 侧迁入页面、修订、文件夹、问题、图谱、lint 与三阶段摄取管线；datasource 侧迁入六类外部系统的连接器、凭据管理、同步调度与同步日志。两域的自研队列全部换成 JobRunr，slug 互斥改用 framework 的 `@DistributedLock`，凭据字段用 `@Encrypted`，连接器改为窄接口加 Spring 登记表。

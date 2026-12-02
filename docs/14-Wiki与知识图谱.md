@@ -4,14 +4,14 @@
 
 ## 14.1 Wiki
 
-Wiki 域（`domains/src/main/java/com/ragagent/wiki/`）是**知识库内联百科**：文档入库后由 LLM 摄取成互相链接的百科页面，人在页面上继续编辑。
+Wiki 域（`backend/app/src/main/java/com/ragagent/knowledge/wiki/`）是**知识库内联百科**：文档入库后由 LLM 摄取成互相链接的百科页面，人在页面上继续编辑。
 
 | 面包（`wiki/domain/*`） | 对象 | 说明 |
 |---|---|---|
 | `page/` | `WikiPage`（`wiki_pages`）、`WikiPageRevision`（`wiki_page_revisions`） | 页面含 `slug`/`title`/`content`/`parentSlug`/`folderId`/`categoryPath`/`inLinks`/`outLinks`/`sourceRefs`/`chunkRefs`/`version`；修订是全量快照（`version` + `editSource`） |
 | `folder/` | `WikiFolder`（`wiki_folders`） | 文件夹树 |
 | `graph/` | `WikiGraph` | 页面入链/出链视图，`overview` / `ego`（BFS 中心子图）两模式 |
-| `index/` | `WikiIndex` / `WikiIndexEntry`（契约面 `contract/wiki`） | 目录树条目与分类路径规范化 |
+| `index/` | `WikiIndex` / `WikiIndexEntry`（契约面 `knowledge/wiki/api`） | 目录树条目与分类路径规范化 |
 | `issue/` | `WikiLintIssue` / `WikiLintReport`；实体 `WikiPageIssue`（`wiki_page_issues`） | 巡检问题与 lint 报告 |
 | `ingest/` | `WikiIngestTask` / `WikiIngestPayload` | 任务载荷与 finalize 变更行、超时常量 |
 
@@ -41,7 +41,7 @@ flowchart TB
 
 知识图谱是从文本**抽取的实体-关系图**，与 Wiki 页面链接图是两回事：前者按知识库/文档命名空间写入 Neo4j，后者只是 Wiki 页面间的 `[[slug]]` 引用关系。
 
-**抽取（入库路径）**：分块图抽取任务 `ChunkExtractService`（`knowledge/service/chunk/`）对每个文本/OCR 分块调一次模型抽取，经契约端口 `EntityExtractionPort`（`contract/model/`，模型运行时侧实现 `EntityExtractionAdapter`）产出实体与关系。配置闸门是知识库的 `extractConfig`（jsonb 列）——`enabled=false` 直接 `skipped=extract_disabled`；上传/重解析弹窗可按文档覆盖（`ProcessOverridesResolver.extractConfig`），口径是**覆盖只减不增**：KB 未开图时单文档不能打开，KB 开图时允许单文档关闭。
+**抽取（入库路径）**：分块图抽取任务 `ChunkExtractService`（`knowledge/service/chunk/`）对每个文本/OCR 分块调一次模型抽取，经契约端口 `EntityExtractionPort`（`:model-runtime` 的 `com.ragagent.modelruntime.api`，模型运行时侧实现 `EntityExtractionAdapter`）产出实体与关系。配置闸门是知识库的 `extractConfig`（jsonb 列）——`enabled=false` 直接 `skipped=extract_disabled`；上传/重解析弹窗可按文档覆盖（`ProcessOverridesResolver.extractConfig`），口径是**覆盖只减不增**：KB 未开图时单文档不能打开，KB 开图时允许单文档关闭。
 
 **落库与隔离**：`Neo4jGraphRepository`（`backend/retrieval-engine/src/main/java/com/ragagent/retrieval/graph/`）写 `AddGraph` / 删 `DelGraph` / 读 `SearchNode`。节点标签 = `ENTITY` 前缀 + 命名空间各段（`-` 换 `_`），形如 `ENTITYkbId:ENTITYknowledgeId`——同一知识库的图谱天然按租户/知识库隔离；节点键 `{name, kg: knowledge_id}`，同名实体在同知识内合并；写入走 APOC（`apoc.merge.node` / `apoc.merge.relationship` / chunks 并集），删除走 `apoc.periodic.iterate`（batchSize 1000）。
 

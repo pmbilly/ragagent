@@ -46,9 +46,8 @@ public class CustomerRepository {
     }
 
     /** 改展示名与配额。 */
-    public int updateProfile(Long tenantId, String id, String displayName, String quota,
-                             OffsetDateTime now) {
-        return mapper.updateProfile(tenantId, id, displayName, quota, now);
+    public int updateProfile(Long tenantId, String id, String displayName, OffsetDateTime now) {
+        return mapper.updateProfile(tenantId, id, displayName, now);
     }
 
     /** 软删客户（管理面删除；记忆由记忆域端口另行擦除）。 */

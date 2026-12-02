@@ -6,7 +6,7 @@ import com.ragagent.framework.fixtures.GoldenResources;
 /**
  * Go 录制常量（由录制输出生成，<b>禁止手改</b>）。
  *
- * <p>JSON 已外置到 {@code platform/src/testFixtures/resources/golden/agent-45b.json}；
+ * <p>JSON 已外置到 {@code backend/framework/src/testFixtures/resources/golden/agent-45b.json}；
  * 字段名保持原 API，值由 {@link GoldenResources} 按 SHA-256 校验后加载。</p>
  */
 public final class ToolContractGoldenB {

@@ -4,7 +4,7 @@
  *
  * <p><b>种类</b>：产品能力<br>
  * <b>入口</b>：{@code MemoryController}<br>
- * <b>对外契约面</b>：无（跨域读写经 {@code contract.memory} 载荷）<br>
+ * <b>对外契约面</b>：无（跨域读写经 {@code memory.api} 载荷）<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
 package com.ragagent.memory;

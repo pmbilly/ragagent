@@ -51,7 +51,7 @@ import org.springframework.stereotype.Service;
  *       （TypeKnowledgeListDelete / TypeIndexDelete）：Java 侧索引删除 no-op
  *       （向量索引随检索引擎批），document 型 KB 的 knowledge 文件异步删除同样
  *       不落地——HTTP 契约（{"success":true}）与 FAQ 型 chunk 的同步删除路径一致。</li>
- *   <li>org-share / shared-agent 授予路径未实现（同 wiki/chunk 的已知收紧）。</li>
+ *   <li>org-share / shared-agent 授予路径未实现（见 HANDOFF 11.1 第 1 条）。</li>
  * </ul>
  */
 @Service

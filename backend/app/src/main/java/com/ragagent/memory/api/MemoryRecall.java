@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * 记忆召回结果：{@code prompt}（注入用的记忆文本）+ 命中的条目视图。
  *
- * <p>原在 {@code memory.service}，因 L2 {@code chatpipeline} 的端口签名要用它而<b>下沉到 common</b>
+ * <p>定义在 {@code memory/api}，供跨域端口签名使用
  * （消费域 → 端口 ← 记忆域）；条目改为 {@link MemoryItemView}，实体不再越层。</p>
  */
 public record MemoryRecall(String prompt, List<MemoryItemView> items) {

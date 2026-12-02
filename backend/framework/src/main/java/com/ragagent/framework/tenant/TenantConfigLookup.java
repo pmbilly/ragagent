@@ -6,7 +6,7 @@ package com.ragagent.framework.tenant;
  * 租户配置的**只读端口**。
  *
  * <p>检索域（{@code retrieval}）与模型域（{@code model}）只需要租户行里的三个 jsonb 配置，
- * 不需要认识 {@code auth} 的领域模型。端口定义在中性包 {@code common.tenant}，
+ * 不需要认识 {@code auth} 的领域模型。端口定义在 {@code framework.tenant}，
  * 由 {@code auth.service.TenantService} 实现（它已有 {@code getTenantById}）——
  * 因此<b>没有新增 wiring</b>，Spring 照旧注入同一个 bean。</p>
  *

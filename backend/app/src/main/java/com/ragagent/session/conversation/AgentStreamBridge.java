@@ -367,7 +367,7 @@ public final class AgentStreamBridge {
             return null;
         }
         synchronized (messageGate.monitor()) {
-            // 事件载荷是跨域视图（chatpipeline 侧产生），落库前映射回实体
+            // 事件载荷是跨域视图（session.rag 侧产生），落库前映射回实体
             List<PipelineUsedMemoryView> views = new ArrayList<>();
             for (Object item : used) {
                 if (item instanceof PipelineUsedMemoryView v) {

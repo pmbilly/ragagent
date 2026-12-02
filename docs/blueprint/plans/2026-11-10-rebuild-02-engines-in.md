@@ -1,5 +1,7 @@
 # RagAgent 重建：三个引擎迁入与内部整理 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把旧 `model-runtime`、`retrieval-engine`、`agent-engine` 改包名搬进 `backend/` 同名三模块，contract 类型按 spec 5.2 归位，补出 `api` 与 `spi` 两个对外包；再按 spec 5.5、3.11、5.11 整理内部，停用 6 种检索引擎（源码迁入保留、不注册、不进下拉、不整理），PGroonga 替换 ParadeDB pg_search，agent-engine 用 5.10.4 三组用例守住 5.10.1 的 41 项能力。

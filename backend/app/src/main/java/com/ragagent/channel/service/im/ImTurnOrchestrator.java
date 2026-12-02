@@ -76,13 +76,13 @@ public class ImTurnOrchestrator {
     final ImSessionResolver sessionResolver;
     final ImQaRequests qaRequests;
     final ImAttachmentPreparer attachmentPreparer;
-    /** 跨实例 /stop 全链路（自本类外提；与门面共享 inflight 表）。 */
+    /** 跨实例 /stop 全链路（与门面共享 inflight 表）。 */
     final ImTurnStopService stopService;
-    /** 消息入口闸门：去重与限流（自本类外提；两张进程内回落表随之搬家）。 */
+    /** 消息入口闸门：去重与限流（两张进程内回落表由本类独占）。 */
     final ImInboundGuard inboundGuard;
-    /** IM ↔ 知识库域接面：命令的 KB/检索读取 + 附件异步入库（自本类外提）。 */
+    /** IM ↔ 知识库域接面：命令的 KB/检索读取 + 附件异步入库。 */
     final ImKnowledgeBridge knowledgeBridge;
-    /** 渠道运行时：adapter 注册表 + 生命周期 + 选主/配置广播（自本类外提）。 */
+    /** 渠道运行时：adapter 注册表 + 生命周期 + 选主/配置广播。 */
     final ImChannelRuntime channelRuntime;
 
     private final CommandRegistry cmdRegistry = new CommandRegistry();

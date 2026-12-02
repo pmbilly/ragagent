@@ -11,7 +11,7 @@ import java.util.List;
  *
  * <p>模板文件由 {@link PromptSource} 装载
  * （{@code agent_system_prompt.yaml}，classpath {@code prompts/}）。
- * yaml 解析沿用 agent.management BuiltinAgentRegistry 的
+ * yaml 解析沿用 agentmanagement BuiltinAgentRegistry 的
  * snakeyaml → ObjectNode 组合（classpath 无 jackson-dataformat-yaml）。</p>
  */
 public final class AgentPromptTemplates {

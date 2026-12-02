@@ -444,7 +444,7 @@
       <!-- 格式检查：ratchet 从 seed 起只检查后续触碰的文件。
            根模块无 java 源码 ⇒ 自动跳过；子模块继承本配置。 -->
       <!-- 嵌套深度硬门（蓝图 3.11）：validate 阶段拦截，零抑制——超标先拆，不加例外。
-           configLocation 经 multiModuleProjectDirectory 指根 config/，子模块继承生效。 -->
+           configLocation 经 multiModuleProjectDirectory 指向 backend/config/，子模块继承生效。 -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-checkstyle-plugin</artifactId>

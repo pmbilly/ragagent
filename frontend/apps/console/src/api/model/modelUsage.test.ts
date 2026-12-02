@@ -106,19 +106,19 @@ test('tolerates the legacy nested error shape (defensive branch kept)', () => {
 test('keeps navigation and localization stable for all resource kinds', () => {
   assert.deepEqual(
     modelUsageResourceRoute('knowledge_base', 'kb/with slash'),
-    { path: '/platform/knowledge-bases/kb%2Fwith%20slash' },
+    { path: '/console/knowledge-bases/kb%2Fwith%20slash' },
   )
   assert.deepEqual(
     modelUsageResourceRoute('agent', 'agent-1'),
-    { path: '/platform/agents', query: { edit: 'agent-1', section: 'model' } },
+    { path: '/console/agents', query: { edit: 'agent-1', section: 'model' } },
   )
   assert.deepEqual(
     modelUsageResourceRoute('agent', 'agent-1', ['vlm_model']),
-    { path: '/platform/agents', query: { edit: 'agent-1', section: 'multimodal' } },
+    { path: '/console/agents', query: { edit: 'agent-1', section: 'multimodal' } },
   )
   assert.deepEqual(
     modelUsageResourceRoute('agent', 'agent-1', ['follow_up_model']),
-    { path: '/platform/agents', query: { edit: 'agent-1', section: 'suggestions' } },
+    { path: '/console/agents', query: { edit: 'agent-1', section: 'suggestions' } },
   )
   assert.equal(modelUsageBindingI18nKey('vlm_model'), 'modelSettings.usage.bindings.vlm_model')
   assert.equal(modelUsageBindingI18nKey('future_binding'), 'modelSettings.usage.bindings.unknown')

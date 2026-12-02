@@ -12,7 +12,7 @@ import java.util.Map;
  * <p>字段序 = JSON 键序。仅 mineru_endpoint / mineru_api_key 恒输出
  * （零值 ""），其余空值省略。布尔三态用 {@link Boolean}。</p>
  *
- * <p>线格式注解（键名/省略策略）由 {@code platform.web.ContractJsonMixinsCore.ParserEngineConfigMixin}
+ * <p>线格式注解（键名/省略策略）由 {@code framework.jsonbind.ContractJsonMixinsCore.ParserEngineConfigMixin}
  * 承载（契约面纯 JDK）；chat_parser_engine_rules 的元素类型不建强类型——
  * 规则由 agent 侧配置，租户级只是透传保留（合并的 legacy 分支），
  * 用 JsonNode 带过，键序与原文一致。</p>

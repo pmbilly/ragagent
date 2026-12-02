@@ -1916,18 +1916,18 @@ const handleOpenKBSettings = () => {
 };
 
 const handleNavigateToKbList = () => {
-  router.push('/platform/knowledge-bases');
+  router.push('/console/knowledge-bases');
 };
 
 const handleNavigateToCurrentKB = () => {
   if (!kbId.value) return;
-  router.push(`/platform/knowledge-bases/${kbId.value}`);
+  router.push(`/console/knowledge-bases/${kbId.value}`);
 };
 
 const handleKnowledgeDropdownSelect = (data: { value: string }) => {
   if (!data?.value) return;
   if (data.value === kbId.value) return;
-  router.push(`/platform/knowledge-bases/${data.value}`);
+  router.push(`/console/knowledge-bases/${data.value}`);
 };
 
 const handleManualEdit = (index: number, item: KnowledgeCard) => {

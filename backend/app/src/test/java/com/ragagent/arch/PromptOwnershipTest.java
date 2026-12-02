@@ -17,11 +17,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * 提示词单源守门（F 波，配套 {@code platform.prompt.PromptSource}）：
+ * 提示词单源守门（配套 {@code agentengine.api.PromptSource}）：
  *
  * <ol>
  *   <li><b>A1 归属</b>：11 个模板文件名的字符串字面量只允许出现在
- *       {@code platform/prompt}（唯一权威包）——别的域再写一份就是"第二份清单"回潮；</li>
+ *       agent-engine 的 {@code prompt} 包（唯一权威包）——别的域再写一份就是"第二份清单"回潮；</li>
  *   <li><b>A2 残迹</b>：已废弃的旧模板目录 {@code agent/management/prompt_templates} 零残留；</li>
  *   <li><b>A3 装载方式</b>：模板资源只能经 {@code PromptSource} 打开，
  *       禁止任何地方自拼 {@code getResourceAsStream("prompts/…")} 之类的路径。</li>
@@ -84,12 +84,12 @@ class PromptOwnershipTest {
     }
 
     @Test
-    @DisplayName("A2：旧模板目录（已下沉 :common/prompts）零残留")
+    @DisplayName("A2：旧模板目录（模板已在 agent-engine 的 prompts/）零残留")
     void legacyTemplateDirectoryGone() throws IOException {
         List<String> hits = scan(codeRoots("main", "test", "testFixtures"),
                 (file, line) -> !isSelf(file) && line.contains("agent/management/prompt_templates"));
         assertThat(hits)
-                .as("旧模板目录字符串回潮——模板已下沉 :common 的 prompts/（A2）")
+                .as("旧模板目录字符串回潮——模板在 agent-engine 的 prompts/（A2）")
                 .isEmpty();
     }
 

@@ -4,7 +4,7 @@
 约定：`«P»` 标注实现该端口的适配器；箭头方向 = 依赖方向。
 ## 4.1 契约层与端口
 
-跨模块调用的统一形状是"`:contract` 端口 + 各侧适配器"：调用方只 import 端口，实现由组合根或模块内 `@Component` 提供。挑 8 个最关键的端口（签名已按源码简写）：
+跨模块调用的统一形状是"各模块 `api/` 端口 + 各侧适配器"：调用方只 import 端口，实现由组合根或模块内 `@Component` 提供。挑 8 个最关键的端口（签名已按源码简写）：
 
 ```mermaid
 classDiagram
@@ -50,12 +50,12 @@ classDiagram
     }
     class HybridSearchService["HybridSearchService（:retrieval-engine）"]
     class ModelRuntimeEmbeddingAdapter["ModelRuntimeEmbeddingAdapter（:model-runtime）"]
-    class ModelCatalogAdapter["ModelCatalogAdapter（:domains/model）"]
+    class ModelCatalogAdapter["ModelCatalogAdapter（:app/model）"]
     class ToolRegistryPortImpl["ToolRegistryPortImpl（:agent-engine）"]
-    class McpToolRegistrationAdapter["McpToolRegistrationAdapter（:domains/mcp）"]
-    class SessionQaAdapter["SessionQaAdapter（:domains/session）"]
-    class KnowledgeEntryReadAdapter["KnowledgeEntryReadAdapter（:domains/knowledge）"]
-    class AuditWriteAdapter["AuditWriteAdapter（:domains/audit）"]
+    class McpToolRegistrationAdapter["McpToolRegistrationAdapter（:app/mcp）"]
+    class SessionQaAdapter["SessionQaAdapter（:app/session）"]
+    class KnowledgeEntryReadAdapter["KnowledgeEntryReadAdapter（:app/knowledge）"]
+    class AuditWriteAdapter["AuditWriteAdapter（:app/audit）"]
     HybridSearchPort <|.. HybridSearchService
     EmbeddingPort <|.. ModelRuntimeEmbeddingAdapter
     ModelCatalogPort <|.. ModelCatalogAdapter
@@ -74,28 +74,28 @@ classDiagram
 |---|---|---|
 | `HybridSearchPort` | `HybridSearchService`（retrieval-engine） | knowledge、session |
 | `EmbeddingPort` | `ModelRuntimeEmbeddingAdapter`（model-runtime） | knowledge、memory、retrieval-engine |
-| `ModelCatalogPort` | `ModelCatalogAdapter`（domains/model） | initialization、knowledge、mcp、memory、model-runtime、session、wiki |
+| `ModelCatalogPort` | `ModelCatalogAdapter`（app/model） | initialization、knowledge、mcp、memory、model-runtime、session、wiki |
 | `ToolRegistryPort` | `ToolRegistryPortImpl`（agent-engine） | agent-engine、mcp |
-| `McpToolRegistrationPort` | `McpToolRegistrationAdapter`（domains/mcp） | agent-engine |
-| `SessionQaPort` | `SessionQaAdapter`（domains/session） | im |
-| `KnowledgeEntryReadPort` | `KnowledgeEntryReadAdapter`（domains/knowledge） | session |
-| `ChunkFaqReadPort` | `ChunkFaqReadAdapter`（domains/knowledge） | channel、knowledge、session |
-| `KnowledgeBaseReadPort` | `KnowledgeBaseReadAdapter`（domains/knowledge） | datasource、initialization、session |
-| `KnowledgeBaseWritePort` | `KnowledgeBaseWriteAdapter`（domains/knowledge） | datasource、initialization |
-| `KnowledgeIngestLookupPort` | `KnowledgeIngestLookupAdapter`（domains/knowledge） | datasource |
-| `KnowledgeContentWritePort` | `KnowledgeContentWriteAdapter`（domains/knowledge） | channel、datasource、session |
-| `KnowledgeDeletePort` | `KnowledgeDeleteAdapter`（domains/knowledge） | datasource、session |
-| `AuditWritePort` | `AuditWriteAdapter`（domains/audit） | 多域审计写入 |
-| `DocReaderParsePort` | `DocReaderParseAdapter`（domains/knowledge） | im、initialization、session |
-| `StorageBackendPort` | `StorageBackendPortAdapter`（domains/storage） | initialization、knowledge、storage |
+| `McpToolRegistrationPort` | `McpToolRegistrationAdapter`（app/mcp） | agent-engine |
+| `SessionQaPort` | `SessionQaAdapter`（app/session） | im |
+| `KnowledgeEntryReadPort` | `KnowledgeEntryReadAdapter`（app/knowledge） | session |
+| `ChunkFaqReadPort` | `ChunkFaqReadAdapter`（app/knowledge） | channel、knowledge、session |
+| `KnowledgeBaseReadPort` | `KnowledgeBaseReadAdapter`（app/knowledge） | datasource、initialization、session |
+| `KnowledgeBaseWritePort` | `KnowledgeBaseWriteAdapter`（app/knowledge） | datasource、initialization |
+| `KnowledgeIngestLookupPort` | `KnowledgeIngestLookupAdapter`（app/knowledge） | datasource |
+| `KnowledgeContentWritePort` | `KnowledgeContentWriteAdapter`（app/knowledge） | channel、datasource、session |
+| `KnowledgeDeletePort` | `KnowledgeDeleteAdapter`（app/knowledge） | datasource、session |
+| `AuditWritePort` | `AuditWriteAdapter`（app/audit） | 多域审计写入 |
+| `DocReaderParsePort` | `DocReaderParseAdapter`（app/knowledge） | im、initialization、session |
+| `StorageBackendPort` | `StorageBackendPortAdapter`（app/storage） | initialization、knowledge、storage |
 
-> **原理要点**：域间不直接 import 对方 service，一律走端口——`:domains` 内 51 个控制器、19 个域通过 22 个"域间端口"解耦；跨模块边（domains ↔ 引擎层）只保留 12 个"必要端口"（如 `EmbeddingPort`、`ModelCatalogPort`、`ToolRegistryPort`）。**边界**：7 个 knowledge 目录窄端口各自独立实现（`*ReadAdapter` / `*WriteAdapter` / `KnowledgeDeleteAdapter`），不存在复合端口或其聚合适配器。
+> **原理要点**：域间不直接 import 对方 service，一律走端口——`:app` 内 69 个控制器、17 个域通过 41 个"域间端口"解耦；跨模块边（app ↔ 引擎层）保留 7 个"必要端口"（如 `EmbeddingPort`、`ModelCatalogPort`、`ToolRegistryPort`）。**边界**：knowledge 的目录窄端口各自独立实现（`*ReadAdapter` / `*WriteAdapter` / `KnowledgeDeleteAdapter`），不存在复合端口或其聚合适配器。
 
 ---
 
 ## 4.2 问答编排
 
-问答编排类群分布在 `session` 域的 `controller/`、`qa/`、`service/`、`conversation/`、`rag/` 包与 `platform` 的 `stream/` 包。三个 HTTP 入口（`knowledge-chat` / `agent-chat` / `knowledge-search`）收敛在同一个 `KnowledgeQaController`，两个 SSE 入口经 `QaEntryRunner` 走同一条"绑定 → 解析 → 执行"路径（embed 面也复用它）。
+问答编排类群分布在 `session` 域的 `controller/`、`qa/`、`service/`、`conversation/`、`rag/` 包与 `:framework` 的 `stream/` 包。三个 HTTP 入口（`knowledge-chat` / `agent-chat` / `knowledge-search`）收敛在同一个 `KnowledgeQaController`，两个 SSE 入口经 `QaEntryRunner` 走同一条"绑定 → 解析 → 执行"路径（embed 面也复用它）。
 
 ```mermaid
 classDiagram
@@ -151,13 +151,13 @@ classDiagram
 ```
 
 > **其余签名**（图外补充）：`KnowledgeQaController.agentQA` / `.searchKnowledge(rawBody)`；`QaEntryRunner.runAgentQA`（agent 模式判定：`customAgent.agent_mode > request.agent_enabled`）；`QaRequestBinder.bindSearchRequest`；`QaSseOrchestrator.handleAgentEventsForSSE` / `.startHeadlessPump`；`QaTurnFinalizer.runWithTenant`；`SessionKnowledgeQaService.knowledgeQAByEvent / .searchKnowledge`；`EventManager.register`；`Plugin.activationEvents`；`PipelineBuilder.presets()`；`ChatManage.fork()` / `.needsRetrieval()`；`StreamManager` 的 `appendEvent` / `appendSteerEvents` / `setLiveRun` / `clearLiveRun`。
-> **边界**：`EventManager`、`Plugin`、`PipelineBuilder`、`ChatManage` 只有 `SessionKnowledgeQaService` 这条 RAG/纯聊天路径使用；`SessionAgentQaService` 走 agent 引擎并返回 `TurnLifecycle.State`（`DONE/FAILED/CANCELLED`）。`StreamManager` 是 `platform` 层接口，内存/Redis 双实现见 [§12](12-会话流式输出与SSE.md)。
+> **边界**：`EventManager`、`Plugin`、`PipelineBuilder`、`ChatManage` 只有 `SessionKnowledgeQaService` 这条 RAG/纯聊天路径使用；`SessionAgentQaService` 走 agent 引擎并返回 `TurnLifecycle.State`（`DONE/FAILED/CANCELLED`）。`StreamManager` 是 `:framework` 层接口，内存/Redis 双实现见 [§12](12-会话流式输出与SSE.md)。
 
 ---
 
 ## 4.3 模型层
 
-`model-runtime` 的核心契约全部在 `contract` 的 `contract.model` 包：对话走 `LlmChatClient`（非流式 `chat` / 流式 `chatStream` 返回 `ChatStream` 句柄），向量走 `Embedder`，重排走 `Reranker`，五类能力的"按模型 id 装配"归口 `ModelRuntime` 端口，由 `ModelRuntimeAssembler` 实现。选择逻辑两级：先按模型行的 `source`（`local` → Ollama 通道 / `remote` → 远端厂商），远端再按 `ProviderName`（为空则按 BaseURL 子串 `ProviderRegistry.detectProvider`）分流到 `AnthropicChat`（Anthropic Messages 协议）或 `RemoteApiChat`（OpenAI 兼容协议，厂商差异由 12 个 `ProviderAdapter` 吸收）。
+`model-runtime` 的核心契约在各模块 `api/` 包（模型面在 `:model-runtime` 的 `com.ragagent.modelruntime.api`）：对话走 `LlmChatClient`（非流式 `chat` / 流式 `chatStream` 返回 `ChatStream` 句柄），向量走 `Embedder`，重排走 `Reranker`，五类能力的"按模型 id 装配"归口 `ModelRuntime` 端口，由 `ModelRuntimeAssembler` 实现。选择逻辑两级：先按模型行的 `source`（`local` → Ollama 通道 / `remote` → 远端厂商），远端再按 `ProviderName`（为空则按 BaseURL 子串 `ProviderRegistry.detectProvider`）分流到 `AnthropicChat`（Anthropic Messages 协议）或 `RemoteApiChat`（OpenAI 兼容协议，厂商差异由 12 个 `ProviderAdapter` 吸收）。
 
 ```mermaid
 classDiagram
@@ -269,7 +269,7 @@ classDiagram
 
 ## 4.5 Agent 引擎
 
-`agent-engine` 的门面 `AgentEngine`（入口 `execute`）驱动 `executeLoop`，单轮编排在 `ReActIteration`；八个段协作者——think/act/observe/finalize/`SteerIntake`/`ConversationAssembler`/`ReActIteration`/`ContextDebugEmitter`——与引擎共享包内可见状态。预算与压缩在 `budget/`（`TokenEstimator`）与 `compaction/`（`Compactor`），工具框架在 `tool/`（含运行时修正子包 `tool/runtime/`），技能装载在 `skills/`。契约面 `contract.agent`：`AgentEngineFactory`（装配下沉到引擎侧）→ 实现 `AgentEngineFactoryImpl`，域侧只拿 `AgentEngineHandle` 4 方法句柄；`AgentRunSpec` 是 agent 配置 jsonb 的引擎只读面（`UNLIMITED_MAX_ITERATIONS=-1`）。
+`agent-engine` 的门面 `AgentEngine`（入口 `execute`）驱动 `executeLoop`，单轮编排在 `ReActIteration`；八个段协作者——think/act/observe/finalize/`SteerIntake`/`ConversationAssembler`/`ReActIteration`/`ContextDebugEmitter`——与引擎共享包内可见状态。预算与压缩在 `budget/`（`TokenEstimator`）与 `compaction/`（`Compactor`），工具框架在 `tool/`（含运行时修正子包 `tool/runtime/`），技能装载在 `skill/`。契约面在 `:agent-engine` 的 `com.ragagent.agentengine.api`：`AgentEngineFactory`（装配下沉到引擎侧）→ 实现 `AgentEngineFactoryImpl`，域侧只拿 `AgentEngineHandle` 4 方法句柄；`AgentRunSpec` 是 agent 配置 jsonb 的引擎只读面（`UNLIMITED_MAX_ITERATIONS=-1`）。
 
 ```mermaid
 classDiagram
@@ -333,7 +333,7 @@ classDiagram
 
 ## 4.6 入库管线
 
-入库主链路是一个**单 worker + 阶段对象**的编排：`KnowledgeProcessWorker` 只负责"接管、租户作用域、阶段排序、异常转发"，四个阶段类由 `KnowledgeProcessWiring` 装配进 `KnowledgeIngestPipeline` record 传入。对外只暴露一个入队口 `KnowledgeProcessingQueue.enqueue(String knowledgeId)`，生产方（controller/service、`contract.knowledge.KnowledgeIngest` 端口、datasource 桥）都不反向依赖 worker 实现。
+入库主链路是一个**单 worker + 阶段对象**的编排：`KnowledgeProcessWorker` 只负责"接管、租户作用域、阶段排序、异常转发"，四个阶段类由 `KnowledgeProcessWiring` 装配进 `KnowledgeIngestPipeline` record 传入。对外只暴露一个入队口 `KnowledgeProcessingQueue.enqueue(String knowledgeId)`，生产方（controller/service、`knowledge/api` 的 `KnowledgeIngest` 端口、datasource 桥）都不反向依赖 worker 实现。
 
 ```mermaid
 classDiagram

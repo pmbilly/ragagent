@@ -350,7 +350,7 @@ public class QaWiring {
     }
 
     /**
-     * Bean 注册序（与 chatpipeline 事件管理器的装配顺序一致）。
+     * Bean 注册序（与 session.rag 事件管理器的装配顺序一致）。
      * RetrieveGraphRepository 在 neo4j 未启用时由实现返回 null（见类注释的取舍）。
      * DataAnalysisSessionFactory：dev 无分析面，工厂恒返回不可用会话——
      * DATA_ANALYSIS 阶段只在 MergeResult 出现 CSV/Excel 命中时进入。

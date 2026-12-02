@@ -41,7 +41,7 @@ import org.springframework.stereotype.Component;
  *   <li>by-id 写路由：ownership（chunk 缺失/跨租户→放行）→ KB 访问（chunk 缺失→404
  *       "Chunk not found"）→ handler。</li>
  * </ul>
- * org-share 与 shared-agent 两条路径未实现（kb_shares / agent shares 未接入）。
+ * org-share 与 shared-agent 两条路径未实现（见 HANDOFF 11.1 第 1 条；kb_shares / agent shares 未接入）。
  */
 @Component
 public class ChunkAccessGuard {

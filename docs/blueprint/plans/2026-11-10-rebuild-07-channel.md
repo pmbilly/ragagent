@@ -1,5 +1,7 @@
 # RagAgent 重建：channel 域迁入 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把旧 `im` 与 `embedchannel` 两域合并重写为 `backend/app` 的 `channel` 域，交付十个 IM 平台适配器、渠道回调、渠道生命周期与长连接、嵌入渠道管理面与挂件访客面，并在 `channel.api` 声明由计划 08 实现的对话入口 Provider。渠道相关页面在新栈上与旧系统一致。

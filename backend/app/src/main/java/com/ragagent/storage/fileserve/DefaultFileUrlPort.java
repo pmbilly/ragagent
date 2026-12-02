@@ -9,7 +9,7 @@ import java.io.IOException;
  * 适配成"只有 {@code GetFileURL}"的窄口；失败按端口契约转 {@link RuntimeException}。
  *
  * <p><b>为何是顶层类</b>： 守卫要求 L1 契约端口在域内有且仅有一个可检出的顶层实现
- * （此前它是 {@code StorageUrlWiringConfig} 的私有 record，端口上移 L1 后会显示"契约悬空"）。</p>
+ * （端口实现持有自己的 record；不要把它暴露成跨域契约，否则守卫会报"契约悬空"）。</p>
  */
 public record DefaultFileUrlPort(FileContentService inner) implements FileUrlPort {
 

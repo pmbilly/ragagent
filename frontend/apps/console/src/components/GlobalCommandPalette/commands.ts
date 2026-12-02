@@ -40,7 +40,7 @@ export function buildCommands(ctx: CommandContext): CmdkCommand[] {
       keywords: ['new', 'chat', 'conversation', '新建', '对话', 'создать'],
       run: () => {
         close()
-        router.push('/platform/creatChat')
+        router.push('/console/creatChat')
       },
     },
     {
@@ -50,7 +50,7 @@ export function buildCommands(ctx: CommandContext): CmdkCommand[] {
       keywords: ['kb', 'knowledge', 'base', '知识库', '文档'],
       run: () => {
         close()
-        router.push('/platform/knowledge-bases')
+        router.push('/console/knowledge-bases')
       },
     },
     {
@@ -60,7 +60,7 @@ export function buildCommands(ctx: CommandContext): CmdkCommand[] {
       keywords: ['agent', 'bot', '智能体', '助手'],
       run: () => {
         close()
-        router.push('/platform/agents')
+        router.push('/console/agents')
       },
     },
     {
@@ -70,7 +70,7 @@ export function buildCommands(ctx: CommandContext): CmdkCommand[] {
       keywords: ['settings', 'preferences', 'config', '设置', '配置'],
       run: () => {
         close()
-        router.push('/platform/settings')
+        router.push('/console/settings')
       },
     },
     {

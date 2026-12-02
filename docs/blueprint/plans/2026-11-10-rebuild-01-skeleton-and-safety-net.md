@@ -1,5 +1,7 @@
 # RagAgent 重建：骨架与安全网 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 建出五模块新骨架（framework 的响应体、错误码、多租户与行级安全、多语言、序列化、Web、安全、租户客户端注册表与 OSS、Redis 锁，加 app 组合根、运行配置与架构规则测试）、自建 PostgreSQL 17 + pgvector + PGroonga 镜像，并在冻结点的旧系统上录出三类迁移安全网（按页面清单覆盖的界面端到端、检索回归基线、API 冒烟骨架），另完成 MCP SDK 与 Nimbus 两项开工前验证。

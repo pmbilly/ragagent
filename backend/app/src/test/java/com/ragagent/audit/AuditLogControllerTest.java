@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ragagent.audit.api.AuditAction;
+import com.ragagent.audit.api.AuditCode;
 import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.api.KnowledgeBaseFacts;
 import com.ragagent.audit.api.KnowledgeBaseGateway;
@@ -19,12 +20,15 @@ import com.ragagent.audit.dto.AuditLogListResponse;
 import com.ragagent.audit.dto.AuditLogQuery;
 import com.ragagent.audit.service.AuditLogService;
 import com.ragagent.fixtures.ErrorHandlerTestFixtures;
+import com.ragagent.framework.error.CodeCache;
+import com.ragagent.framework.persistence.TenantDatabaseScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.error.GlobalExceptionHandler;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -47,6 +51,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
  * </ul>
  */
 class AuditLogControllerTest {
+
+    @BeforeAll
+    static void registerCodes() {
+        CodeCache.register(AuditCode.class, AuditCode.values());
+    }
 
     private AuditLogService svc;
     private final KnowledgeBaseGateway kbGateway = mock(KnowledgeBaseGateway.class);
@@ -326,8 +335,10 @@ class AuditLogControllerTest {
     @Test
     void systemAuditAlwaysQueriesTenantZero() throws Exception {
         AtomicReference<Long> seenTenant = new AtomicReference<>();
+        AtomicReference<Boolean> systemScope = new AtomicReference<>();
         harness((tenantId, q) -> {
             seenTenant.set(tenantId);
+            systemScope.set(TenantDatabaseScope.isSystem());
             return List.of(
                     entry(50, 0, AuditAction.SYSTEM_SETTING_CHANGED, AuditOutcome.SUCCESS),
                     entry(42, 0, AuditAction.SYSTEM_ADMIN_PROMOTED, AuditOutcome.SUCCESS));
@@ -336,8 +347,28 @@ class AuditLogControllerTest {
         String body = perform("/api/admin/v1/system/admin/audit-log");
 
         assertThat(seenTenant.get()).isZero();
+        assertThat(systemScope.get()).isTrue();
         assertThat(body).startsWith("{\"items\":[");
         assertThat(body).endsWith(",\"nextCursor\":42}");
+    }
+
+    @Test
+    void tenantAuditCrossTenantUsesSystemScope() throws Exception {
+        AtomicReference<Long> seenTenant = new AtomicReference<>();
+        AtomicReference<Boolean> systemScope = new AtomicReference<>();
+        harness((tenantId, q) -> {
+            seenTenant.set(tenantId);
+            systemScope.set(TenantDatabaseScope.isSystem());
+            return List.of();
+        });
+        TenantContext.set(7L, new TenantContext.Principal("api_platform", "key-1"),
+                "owner", false, "", false);
+
+        mvc.perform(get("/api/admin/v1/tenants/8/audit-log"))
+                .andExpect(status().isOk());
+
+        assertThat(seenTenant.get()).isEqualTo(8L);
+        assertThat(systemScope.get()).isTrue();
     }
 
     @Test

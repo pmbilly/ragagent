@@ -3,7 +3,7 @@ package com.ragagent.agentengine.api;
 import java.util.List;
 
 /**
- * agent 运行时配置的**读面**（原为 {@code agent.AgentConfig} 的字段读接口）。
+ * agent 运行时配置的**读面**。
  *
  * <p>为什么是接口而不是 record：该配置在域侧是<b>从 agent 配置 jsonb 反序列化并逐项填充</b>的
  * （{@code QaAgentConfig} 带 Jackson 注解并继承/自持全部字段），而契约面零依赖、不能带 Jackson；
@@ -11,7 +11,7 @@ import java.util.List;
  * 两侧各自持有可变实现：agent-engine 的 {@code AgentConfig}（JSON 绑定用）与域侧的
  * {@code QaAgentConfig}（会话参数 + 引擎字段）。</p>
  *
- * <p>{@code UNLIMITED_MAX_ITERATIONS} 原为 {@code AgentConfig} 的常量，随读面上提。</p>
+ * <p>{@code UNLIMITED_MAX_ITERATIONS} 是读面的哨兵常量。</p>
  */
 public interface AgentRunSpec {
 

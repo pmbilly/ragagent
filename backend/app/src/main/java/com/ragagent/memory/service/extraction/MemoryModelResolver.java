@@ -8,12 +8,12 @@ import java.util.List;
  * memory 管线按模型 ID 取运行时模型实例的端口。
  *
  * <h2>为什么是端口</h2>
- * <p>与 {@code wiki.service.WikiModelResolver} 同一个理由：模型配置 CRUD 只实现了配置面，
- * 运行时工厂方法收在这里，将来若把工厂并回模型域，换掉实现 bean 即可。</p>
+ * <p>与 {@code wiki.service.WikiModelResolver} 同一个理由：模型配置 CRUD 只实现配置面，
+ * 运行时工厂方法收在解析器里；替换实现只需换 bean。</p>
  *
  * <h2>跨域口径</h2>
  * <p>本端口只出现 L1 载荷（{@link ModelRowView}）与 L2 客户端类型（{@link LlmChatClient}），
- * 不出现模型域实体——目录读取由实现类经 {@code common.model.ModelCatalogReader} 完成。</p>
+ * 不出现模型域实体——目录读取由实现类经 {@code modelruntime.spi.ModelCatalogReader} 完成。</p>
  *
  * <h2>失败语义</h2>
  * <p>取模型失败**抛异常**；调用方按各自语义降级：</p>

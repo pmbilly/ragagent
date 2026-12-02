@@ -2,7 +2,7 @@
     <div class="aside_box" :class="{ 'aside_box--collapsed': uiStore.sidebarCollapsed }">
         <!-- 展开时：Logo + 搜索/折叠按钮同行 -->
         <div class="logo_row" v-if="!uiStore.sidebarCollapsed">
-            <div class="logo_box" @click="router.push('/platform/knowledge-bases')" style="cursor: pointer;">
+            <div class="logo_box" @click="router.push('/console/knowledge-bases')" style="cursor: pointer;">
                 <img class="logo" src="@/assets/img/RagAgent.webp" alt="RagAgent">
                 <sup v-if="isLiteEdition" class="lite-badge">Lite</sup>
             </div>
@@ -564,7 +564,7 @@ const handleInlineBatchDelete = () => {
                 }
                 const currentChatId = route.params.chatid as string;
                 if (currentChatId && (isDeleteAll || batchSelectedIds.value.includes(currentChatId))) {
-                    router.push('/platform/creatChat');
+                    router.push('/console/creatChat');
                 }
                 batchSelectedIds.value = []
                 MessagePlugin.success(t('batchManage.deleteSuccess'))
@@ -956,7 +956,7 @@ const handleSessionMutation = (event: Event) => {
         sessionBuckets.value = removeSessionFromBuckets(sessionBuckets.value, detail.sessionId);
         syncMenuStoreFromBuckets();
         if (detail.sessionId === route.params.chatid) {
-            router.push('/platform/creatChat');
+            router.push('/console/creatChat');
         }
     }
 };
@@ -1055,16 +1055,16 @@ const handleMenuClick = async (path: string) => {
         // 知识库菜单项：如果在知识库内部，跳转到当前知识库文件页；否则跳转到知识库列表
         const kbId = await getCurrentKbId()
         if (kbId) {
-            router.push(`/platform/knowledge-bases/${kbId}`)
+            router.push(`/console/knowledge-bases/${kbId}`)
         } else {
-            router.push('/platform/knowledge-bases')
+            router.push('/console/knowledge-bases')
         }
     } else if (path === 'agents') {
-        router.push('/platform/agents')
+        router.push('/console/agents')
     } else if (path === 'settings') {
         // 设置菜单项：打开设置弹窗并跳转路由
         uiStore.openSettings()
-        router.push('/platform/settings')
+        router.push('/console/settings')
     } else {
         gotopage(path)
     }
@@ -1103,13 +1103,13 @@ const gotopage = async (path: string) => {
         if (path === 'creatChat') {
             // 如果在知识库详情页，跳转到全局对话创建页
             if (isInKnowledgeBase.value) {
-                router.push('/platform/creatChat')
+                router.push('/console/creatChat')
             } else {
                 // 如果不在知识库内，进入对话创建页
-                router.push(`/platform/creatChat`)
+                router.push(`/console/creatChat`)
             }
         } else {
-            router.push(`/platform/${path}`);
+            router.push(`/console/${path}`);
         }
     }
     getIcon(path)

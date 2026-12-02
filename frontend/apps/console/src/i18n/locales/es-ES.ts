@@ -1291,6 +1291,18 @@ export default {
       providerDeleted: 'Proveedor de búsqueda eliminado',
       testSuccess: 'Prueba de conexión correcta',
       testFailed: 'Prueba de conexión fallida'
+    },
+    configFields: {
+      searchEngine: 'Motor de búsqueda',
+      searchEngineDesc: 'Selecciona el motor de búsqueda de Zhipu y el nivel de precio por solicitud.',
+      contentSize: 'Tamaño del contenido',
+      contentSizeDesc: 'Medio devuelve resúmenes concisos; alto devuelve más contexto.',
+      searchStd: 'Estándar · ¥0,01/solicitud',
+      searchPro: 'Pro · ¥0,03/solicitud',
+      searchSogou: 'Sogou · ¥0,05/solicitud',
+      searchQuark: 'Quark · ¥0,05/solicitud',
+      contentMedium: 'Medio',
+      contentHigh: 'Alto'
     }
   },
   vectorStoreSettings: {
@@ -1312,6 +1324,19 @@ export default {
     testing: 'Probando...',
     immutableNotice: 'El tipo de motor, la conexión y los ajustes de índice no se pueden cambiar tras la creación.\\nPara cambiarlos, elimina y recrea.',
     insecureSkipVerifyWarning: 'Desactivar la verificación del certificado TLS expone la conexión a ataques man-in-the-middle. Usar solo para clústeres de desarrollo autofirmados: nunca en producción.',
+    fields: {
+      use_default_connection: 'Usar conexión predeterminada',
+      addr: 'Dirección',
+      username: 'Nombre de usuario',
+      password: 'Contraseña',
+      database: 'Nombre de la base de datos',
+      indexName: 'Nombre del índice',
+      number_of_shards: 'Fragmentos',
+      number_of_replicas: 'Réplicas',
+      collectionName: 'Nombre de la colección',
+      shards_num: 'Fragmentos (paralelismo de escritura)',
+      replica_number: 'Réplicas (alta disponibilidad de lectura)',
+    },
     validation: {
       nameRequired: 'El nombre es obligatorio',
       engineTypeRequired: 'El tipo de motor es obligatorio',

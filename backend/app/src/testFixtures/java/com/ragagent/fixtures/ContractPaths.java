@@ -8,12 +8,11 @@ import java.util.List;
 /**
  * 契约金片的**唯一解析入口**。
  *
- * <p>为什么需要它：金片历史上用「模块相对路径 + {@code server/…} 兜底」两候选读**文件路径**
- * （{@code Path.of("src/test/resources/contracts/x.json")}），而集成测试从 {@code :server}
- * 迁到 {@code :boot} 后工作目录变成 {@code boot/} ⇒ 两个候选同时落空（迁移当时实测 97 处失败）。
- * 另有一大批调用点走**类路径**读（{@code ClassPathResource("contracts/…")}）。两套读法并存
- * 本身就是脆弱源 ✗，故统一到本类：从工作目录向上找构建根标记（{@code settings.gradle.kts}
- * 或 {@code pom.xml}）定位仓库根，再按候选目录顺序解析 —— 与模块、与 CWD 都无关。
+ * <p>为什么需要它：金片有**文件路径**读（{@code Path.of("src/test/resources/contracts/x.json")}）
+ * 与**类路径**读（{@code ClassPathResource("contracts/…")}）两套写法；模块相对路径依赖测试
+ * 工作目录，换模块或换 CWD 就会落空。故统一到本类：从工作目录向上找构建根标记
+ * （{@code pom.xml} 的 {@code <modules>} 段）定位仓库根，再按候选目录顺序解析——
+ * 与模块、与 CWD 都无关。
  */
 public final class ContractPaths {
 
@@ -41,8 +40,8 @@ public final class ContractPaths {
     /**
      * 构建根判定：Gradle 用 {@code settings.gradle.kts}；Maven 用**父 pom**。
      *
-     * <p>不能只看 {@code pom.xml} 是否存在 —— 每个子模块都有 pom，从 {@code domains/} 起就会误判成根
-     * （实测：金片目录解析成 {@code domains/app/src/testFixtures/…}）。父 pom 的判据是
+     * <p>不能只看 {@code pom.xml} 是否存在 —— 每个子模块都有 pom，从子模块目录起就会误判成根
+     * （金片目录会解析成 {@code <module>/src/testFixtures/…}）。父 pom 的判据是
      * {@code <modules>} 段，子模块 pom 没有。</p>
      */
     private static boolean isBuildRoot(Path dir) {

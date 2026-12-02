@@ -21,7 +21,7 @@ public final class EngineTypes {
     }
 
     // ── 引擎与检索类型常量 ──────────────────────────────────────────────────
-    // 引擎类型字面量的唯一来源是 contract.vectorstore.VectorEngineTypes；本类别名仅为
+    // 引擎类型字面量的唯一来源是 retrieval.api.VectorEngineTypes；本类别名仅为
     // 既有调用点稳定（switch case 仍要求编译期常量，别名满足）。
 
     public static final String ENGINE_ELASTICSEARCH = VectorEngineTypes.ELASTICSEARCH;

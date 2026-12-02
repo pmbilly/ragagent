@@ -11,7 +11,7 @@ import java.util.Map;
  *
  * JSON 字段序 = 声明序。
  * id/response_type/content/done 恒输出；其余为空时省略（NON_EMPTY）——
- * 省略注解由 {@code platform.web.ContractJsonMixinsModel} 承载（契约面纯 JDK）。
+ * 省略注解由 {@code com.ragagent.modelruntime.json.ContractJsonMixinsModel} 承载（契约面纯 JDK）。
  *
  * 线上契约：这是 SSE 事件体的核心结构，`response_type` 取值见 {@link ResponseType}。
  */

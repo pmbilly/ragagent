@@ -15,7 +15,7 @@ import java.util.TreeMap;
  * <h2>字段序</h2>
  * <p>响应按字段声明序输出（Jackson 默认），必须与下方字段声明一致；
  * {@code @JsonInclude}/{@code @JsonIgnore} 线格式注解由
- * {@code platform.web.ContractJsonMixinsRetrieval} 的 mixin 承载（契约面纯 JDK）。</p>
+ * {@code com.ragagent.retrieval.json.RetrievalJsonMixins} 的 mixin 承载（契约面纯 JDK）。</p>
  *
  * <h2>零值语义（逐字段）</h2>
  * <ul>

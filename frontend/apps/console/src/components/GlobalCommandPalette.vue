@@ -409,7 +409,7 @@ const openChunk = (item: FlatChunkItem) => {
     return
   }
   router.push({
-    path: `/platform/knowledge-bases/${item.file.kbId}`,
+    path: `/console/knowledge-bases/${item.file.kbId}`,
     query: { knowledge_id: item.file.knowledgeId },
   })
 }
@@ -425,14 +425,14 @@ const openMessage = (item: FlatMsgItem) => {
   commandPaletteStore.pushRecent(query.value)
   commandPaletteStore.closePalette()
   if (item.group.sessionId) {
-    router.push(`/platform/chat/${item.group.sessionId}`)
+    router.push(`/console/chat/${item.group.sessionId}`)
   }
 }
 
 const openKb = (kbId: string) => {
   commandPaletteStore.pushRecent(query.value)
   commandPaletteStore.closePalette()
-  router.push(`/platform/knowledge-bases/${kbId}`)
+  router.push(`/console/knowledge-bases/${kbId}`)
 }
 
 // Agents have no standalone detail route; the natural "jump" is opening a new
@@ -441,14 +441,14 @@ const openKb = (kbId: string) => {
 const openAgent = (agentId: string) => {
   commandPaletteStore.pushRecent(query.value)
   commandPaletteStore.closePalette()
-  router.push({ path: '/platform/creatChat', query: { agent_id: agentId } })
+  router.push({ path: '/console/creatChat', query: { agent_id: agentId } })
 }
 
 const openSession = (sessionId: string) => {
   if (!sessionId) return
   commandPaletteStore.pushRecent(query.value)
   commandPaletteStore.closePalette()
-  router.push(`/platform/chat/${sessionId}`)
+  router.push(`/console/chat/${sessionId}`)
 }
 
 const askAi = () => {

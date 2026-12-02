@@ -177,9 +177,12 @@ async function remove(row: CustomerRow) {
   }
 }
 
+/** 固定 24 小时制（YYYY-MM-DD HH:mm:ss），不受浏览器 locale 的 AM/PM 影响。 */
 function formatTime(value: string): string {
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString()
+  if (Number.isNaN(date.getTime())) return '-'
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
 // 页码 / 页大小 / 状态筛选是唯一触发源：任一变化取一次，挂载即取。

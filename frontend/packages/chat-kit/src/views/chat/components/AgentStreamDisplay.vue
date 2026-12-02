@@ -796,7 +796,7 @@ const openWikiDrawer = async (kbId: string, slug: string) => {
 const wikiGraphHref = computed(() => {
   if (!currentWikiKbId.value || !wikiDrawerPage.value?.slug) return '';
   return router.resolve({
-    path: `/platform/knowledge-bases/${currentWikiKbId.value}`,
+    path: `/console/knowledge-bases/${currentWikiKbId.value}`,
     query: { tab: 'graph', slug: wikiDrawerPage.value.slug },
   }).href;
 });
@@ -2264,7 +2264,7 @@ const onRootClick = (e: Event) => {
     }
     if (kbId) {
       try {
-        openRouteInNewTab(`/platform/knowledge-bases/${kbId}`);
+        openRouteInNewTab(`/console/knowledge-bases/${kbId}`);
       } catch (error) {
         console.error('Failed to navigate to knowledge base:', error);
       }
@@ -2349,7 +2349,7 @@ const onRootKeydown = (e: KeyboardEvent) => {
       }
       if (kbId) {
         try {
-          openRouteInNewTab(`/platform/knowledge-bases/${kbId}`);
+          openRouteInNewTab(`/console/knowledge-bases/${kbId}`);
         } catch (error) {
           console.error('Failed to navigate to knowledge base:', error);
         }

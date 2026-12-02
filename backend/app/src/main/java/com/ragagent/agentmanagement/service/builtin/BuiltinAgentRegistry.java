@@ -245,7 +245,7 @@ public class BuiltinAgentRegistry {
 
     /**
      * env → Accept-Language 首个 tag → zh-CN。
-     * 实现上移 L1（{@link RequestLanguages#localeFromRequest}），此处保留薄委托
+     * 实现在 L1（{@link RequestLanguages#localeFromRequest}），此处保留薄委托
      * 以避免 {@code AgentController} 的 6 处调用点无谓改写。
      */
     public static String localeFromRequest(String acceptLanguage) {

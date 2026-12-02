@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * 系统提示词的组装原语（L1 唯一实现）。
  *
- * <p>三条链路（agent / chatpipeline 快答 / session fallback）各自决定"选哪些段"，
+ * <p>三条链路（agent / session 快答 / session fallback）各自决定"选哪些段"，
  * 但"怎么拼"只在这里定义：分节连接规则、源数据段尾巴、协议段接入、右侧裁剪。
  * 此前这四条规则在四处各写一份（{@code AgentPrompts.renderSystemPromptSections}、
  * {@code PipelineCommon}、{@code ReferencesSupport}、{@code SessionQaFallback}），

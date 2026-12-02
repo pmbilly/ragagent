@@ -4,7 +4,7 @@
  *
  * <p><b>种类</b>：集成适配<br>
  * <b>入口</b>：{@code DataSourceController}、{@code DataSourceCredentialsController}<br>
- * <b>对外契约面</b>：无（写入知识库走 {@code contract.knowledge} 端口）<br>
+ * <b>对外契约面</b>：无（写入知识库走 {@code knowledge.api} 端口）<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  */
 package com.ragagent.datasource;

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 分块实体 → 行视图的**域内单一映射**（供知识域的三个端口适配器与仓储共用）。
  *
- * <p>实体已归位 `knowledge/domain`；L1 的 {@code ChunkProjectionAdapter} 已改吃 {@code ChunkRowView}
+ * <p>实体在 `knowledge/domain`；L1 的 {@code ChunkProjectionAdapter} 已改吃 {@code ChunkRowView}
  * ⇒ 域内需要"喂实体给投影器"的点，先经本类映射（避免映射逻辑多处漂移，同 {@code TagViews} 先例）。</p>
  */
 public final class ChunkRowViews {

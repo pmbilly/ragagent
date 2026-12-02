@@ -264,7 +264,7 @@ function getDocumentHref(item: ReferenceListItem) {
   const query: Record<string, string> = {}
   if (item.knowledgeId) query.knowledge_id = item.knowledgeId
   return router.resolve({
-    path: `/platform/knowledge-bases/${item.knowledgeBaseId}`,
+    path: `/console/knowledge-bases/${item.knowledgeBaseId}`,
     query,
   }).href
 }

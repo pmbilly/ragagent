@@ -2,7 +2,7 @@ package com.ragagent.modelruntime.api;
 
 /**
  * 函数定义。JSON 字段序 = 声明序，三者均恒输出——
- * 线格式注解由 {@code platform.web.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。
+ * 线格式注解由 {@code com.ragagent.modelruntime.json.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。
  */
 public class FunctionDef {
 

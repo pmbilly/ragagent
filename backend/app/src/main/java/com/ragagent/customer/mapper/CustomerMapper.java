@@ -20,7 +20,7 @@ import org.apache.ibatis.annotations.Update;
 public interface CustomerMapper extends BaseMapper<Customer> {
 
     /** 按 (租户, 身份) 查有效客户档案；不存在返回 {@code null}。 */
-    @Select("SELECT id, tenant_id, passport_id, display_name, avatar, status, quota,"
+    @Select("SELECT id, tenant_id, passport_id, display_name, avatar, status,"
             + " created_at, updated_at, deleted_at"
             + " FROM customers"
             + " WHERE tenant_id = #{tenantId} AND passport_id = #{passportId} AND deleted_at IS NULL"
@@ -28,7 +28,7 @@ public interface CustomerMapper extends BaseMapper<Customer> {
     Customer findActive(@Param("tenantId") Long tenantId, @Param("passportId") String passportId);
 
     /** 按主键查有效客户（带租户限定）。 */
-    @Select("SELECT id, tenant_id, passport_id, display_name, avatar, status, quota,"
+    @Select("SELECT id, tenant_id, passport_id, display_name, avatar, status,"
             + " created_at, updated_at, deleted_at"
             + " FROM customers"
             + " WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL"
@@ -36,7 +36,7 @@ public interface CustomerMapper extends BaseMapper<Customer> {
     Customer findActiveById(@Param("tenantId") Long tenantId, @Param("id") String id);
 
     /** 管理面分页：状态为空表示不过滤，最近创建在前。 */
-    @Select("<script>SELECT id, tenant_id, passport_id, display_name, avatar, status, quota,"
+    @Select("<script>SELECT id, tenant_id, passport_id, display_name, avatar, status,"
             + " created_at, updated_at, deleted_at FROM customers"
             + " WHERE tenant_id = #{tenantId} AND deleted_at IS NULL"
             + "<if test='status != null and status != \"\"'> AND status = #{status}</if>"
@@ -57,11 +57,10 @@ public interface CustomerMapper extends BaseMapper<Customer> {
                      @Param("status") String status, @Param("now") OffsetDateTime now);
 
     /** 改展示名与配额。 */
-    @Update("UPDATE customers SET display_name = #{displayName}, quota = #{quota}, updated_at = #{now}"
+    @Update("UPDATE customers SET display_name = #{displayName}, updated_at = #{now}"
             + " WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL")
     int updateProfile(@Param("tenantId") Long tenantId, @Param("id") String id,
-                      @Param("displayName") String displayName, @Param("quota") String quota,
-                      @Param("now") OffsetDateTime now);
+                      @Param("displayName") String displayName, @Param("now") OffsetDateTime now);
 
     /** 软删客户（管理面删除；记忆由记忆域端口另行擦除）。 */
     @Update("UPDATE customers SET deleted_at = #{now}, updated_at = #{now}"

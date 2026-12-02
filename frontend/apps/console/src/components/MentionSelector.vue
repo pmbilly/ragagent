@@ -448,7 +448,7 @@ async function fetchFileDetail(item: { id: string }) {
 
 function handleKbClick(kbId: string | undefined) {
   if (!kbId) return;
-  router.push(`/platform/knowledge-bases/${kbId}`);
+  router.push(`/console/knowledge-bases/${kbId}`);
 }
 
 const onScroll = (e: Event) => {

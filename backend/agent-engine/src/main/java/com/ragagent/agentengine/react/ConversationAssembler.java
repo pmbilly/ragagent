@@ -29,8 +29,8 @@ import org.slf4j.LoggerFactory;
  * <p>持有 {@link AgentEngine} 回引以访问引擎绑定面（知识库/文档/MCP/技能）；
  * 本类不得独立实例化。</p>
  *
- * <p>更名理由：本类的主要职责是 messages 数组的装配，系统提示词文本的"选段"已经
- * 归段表（F5b-1），"怎么拼"归 L1 {@code PromptComposer}（F5a）。</p>
+ * <p>职责边界：本类装配 messages 数组；系统提示词的"选段"归段表，
+ * "怎么拼"归 L1 {@code PromptComposer}。</p>
  */
 final class ConversationAssembler {
 

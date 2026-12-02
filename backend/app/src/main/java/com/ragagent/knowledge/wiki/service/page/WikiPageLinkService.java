@@ -254,8 +254,7 @@ public class WikiPageLinkService {
     /**
      * 保存自动链接内容：重算出链并同步入链（版本号不变——维护性写入）。
      *
-     * <p>原在 {@code DefaultWikiPageService}，实现内会回调本类的入链维护；搬到本类后
-     * 双向回转变为单向，页面服务仅保留接口方法做委托。</p>
+     * <p>本类负责双向回转变为单向；页面服务仅保留接口方法做委托。</p>
      */
     public void updateAutoLinkedContent(WikiPage page) {
         WikiPage existing = repo.getBySlug(page.getKnowledgeBaseId(), page.getSlug());

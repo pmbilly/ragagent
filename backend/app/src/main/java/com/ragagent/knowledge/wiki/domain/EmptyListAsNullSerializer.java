@@ -14,7 +14,7 @@ import java.util.List;
  * 于是默认会序列化成 {@code []}；而出口契约要求空列表是 {@code null}，
  * 故在这一层把空列表映射回 {@code null}。</p>
  *
- * @see {@code WikiStringListTypeHandler}（已随实体回域 {@code domains/wiki/domain}）
+ * @see WikiStringListTypeHandler
  */
 public class EmptyListAsNullSerializer extends JsonSerializer<List<String>> {
 

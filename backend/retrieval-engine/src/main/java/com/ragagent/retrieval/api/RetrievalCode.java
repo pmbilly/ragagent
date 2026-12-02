@@ -5,7 +5,7 @@ import com.ragagent.framework.error.DomainCode;
 /**
  * retrieval-engine 业务码（模块号 021）：多库检索前置校验、向量库解析与连接测试。
  *
- * <p>2200/2201 是前端已消费的旧对外码，本批继续按旧值输出；检索引擎的连接失败与
+ * <p>2200/2201 是前端已消费的旧对外码，当前继续按旧值输出；检索引擎的连接失败与
  * SSRF 指引保持专用文案，不被通用内部错误覆盖。</p>
  */
 public enum RetrievalCode implements DomainCode {

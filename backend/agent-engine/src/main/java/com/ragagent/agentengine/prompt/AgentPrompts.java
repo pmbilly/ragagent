@@ -98,7 +98,7 @@ public final class AgentPrompts {
     // 提示词数据类型
 
     // 值类型（RecentDocInfo / SelectedDocumentInfo / Pinned*Info / KnowledgeBaseInfo /
-    // PlaceholderDefinition）已外提至 com.ragagent.agentengine.prompt（F5b-2）。
+    // PlaceholderDefinition）与提示词代码同包。
 
     /** UI 提示用：列出的全部提示词占位符（agent 模式子集）。 */
     public static List<PlaceholderDefinition> availablePlaceholders() {

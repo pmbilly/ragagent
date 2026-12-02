@@ -534,11 +534,11 @@ public final class APIKeyRoutePolicies {
         a.registerGin("DELETE", "/api/open/v1/mcp-services/:id/oauth/token", mcp);
     }
 
-    // ── 尚未实现端点的策略随各自模块落地时补登记；以下端点刻意 default deny ──
+    // ── 未映射端点的策略刻意 default deny；端点落地时在本表补登记 ──
     // /agent/tool-approvals、/web-search/providers、favorites、
     // /tenants/{id}/leave、/me/invitations**
 
-    // ── 供测试/后续模块复用的策略样例 ──
+    // ── 可复用的策略样例 ──
 
     /** 平台控制面（system/admin 组同款策略）。 */
     public static APIKeyRoutePolicy platformTenantsReadPolicy() {

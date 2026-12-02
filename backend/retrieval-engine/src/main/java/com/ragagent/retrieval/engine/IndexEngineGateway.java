@@ -19,7 +19,7 @@ import java.util.Map;
  * <p><b>为什么需要适配层</b>：内部形状（含公有可变字段的 {@code EngineTypes.IndexInfo}）是各引擎适配器共用的
  * 实现细节，按 载体红线不上提契约；域侧只认领域级载体，映射收在本层一处。</p>
  *
- * <p>解析口径与迁出前的 domain 侧网关逐字一致：{@code createForKb(registry, ownership, tenantId,
+ * <p>解析口径与域侧网关逐字一致：{@code createForKb(registry, ownership, tenantId,
  * storeId, fallbackEngineType=null)}（内含跨租户归属校验 + 失败分类）。</p>
  */
 public class IndexEngineGateway implements IndexEngineResolver {

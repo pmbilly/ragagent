@@ -11,7 +11,7 @@ import java.time.OffsetDateTime;
  * {@code failed_to_} 的 {@code embeddedPrefix} 展开成平列。</p>
  *
  * <p>{@code @JsonIgnoreProperties(ignoreUnknown = true)} 线格式注解由
- * {@code platform.web.ContractJsonMixinsMemory} 的 mixin 承载（契约面纯 JDK）。</p>
+ * {@code com.ragagent.config.json.MemoryJsonMixins} 的 mixin 承载（契约面纯 JDK）。</p>
  */
 public class MemoryMessageCursor {
 

@@ -368,7 +368,7 @@ import { useAuthStore } from '@/stores/auth.ts'
 import { providerLogo } from './providerLogos'
 import SettingDrawer from '@/components/settings/SettingDrawer.vue'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const authStore = useAuthStore()
 
 // ===== State =====
@@ -493,9 +493,8 @@ const indexNamePattern = /^[a-zA-Z][a-zA-Z0-9_-]{0,127}$/
 // ===== Methods =====
 const fieldLabel = (name: string): string => {
   const key = `vectorStoreSettings.fields.${name}`
-  const translated = t(key)
-  // If i18n key not found, vue-i18n returns the key itself — fall back to field name
-  return translated === key ? name : translated
+  // Unknown/custom fields fall back to the backend field name without an i18n warning.
+  return te(key) ? t(key) : name
 }
 
 // Distinguish replica fields (max 10) from shard fields (max 64) for input bounds

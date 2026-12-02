@@ -232,7 +232,7 @@ const navigateToSession = async (sessionId: string, value: string, modelId: stri
     usemenuStore.updataMenuChildren(obj);
     usemenuStore.changeIsFirstSession(true);
     usemenuStore.changeFirstQuery(value, mentionedItems, modelId, imageFiles, attachmentFiles);
-    router.push(`/platform/chat/${sessionId}`);
+    router.push(`/console/chat/${sessionId}`);
 }
 
 const handleKBEditorSuccess = (kbId: string) => {

@@ -4817,6 +4817,19 @@ export default {
       duplicateName: '同名向量数据库已存在',
       errorGeneric: '发生错误，请重试。'
     },
+    fields: {
+      use_default_connection: '使用默认连接',
+      addr: '地址',
+      username: '用户名',
+      password: '密码',
+      database: '数据库名',
+      indexName: '索引名',
+      number_of_shards: '分片数',
+      number_of_replicas: '副本数',
+      collectionName: '集合名',
+      shards_num: '分片数（写并行）',
+      replica_number: '副本数（读高可用）',
+    },
     validation: {
       nameRequired: '名称为必填项',
       engineTypeRequired: '引擎类型为必填项',
@@ -4860,6 +4873,18 @@ export default {
       providerDeleted: '搜索引擎配置已删除',
       testSuccess: '连接测试成功',
       testFailed: '连接测试失败'
+    },
+    configFields: {
+      searchEngine: '搜索引擎',
+      searchEngineDesc: '选择智谱搜索引擎及对应的单次请求价格档位。',
+      contentSize: '内容篇幅',
+      contentSizeDesc: '中等返回精简摘要，高返回更多上下文。',
+      searchStd: '标准版 · ¥0.01/次',
+      searchPro: '专业版 · ¥0.03/次',
+      searchSogou: '搜狗版 · ¥0.05/次',
+      searchQuark: '夸克版 · ¥0.05/次',
+      contentMedium: '中等',
+      contentHigh: '高'
     }
   },
   settings: {
@@ -6113,7 +6138,7 @@ export default {
     search: '搜索',
     collapseSidebar: '收起侧边栏',
     expandSidebar: '展开侧边栏',
-    logoutSuccess: '已退出登录',
+    logoutSuccess: '退出成功',
     myChats: '我的对话',
     apiChats: 'API 会话',
     noSessions: '暂无对话'

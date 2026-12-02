@@ -8122,7 +8122,6 @@ export interface components {
         };
         UpdateCustomerRequest: {
             displayName?: string;
-            quota?: string;
             enabled?: boolean;
         };
         CustomerRow: {
@@ -8130,7 +8129,6 @@ export interface components {
             displayName?: string;
             status?: string;
             identifierMasked?: string;
-            quota?: string;
             /** Format: int32 */
             memoryCount?: number;
             /** Format: int32 */

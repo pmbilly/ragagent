@@ -19,13 +19,13 @@ import org.springframework.stereotype.Component;
 
 /**
  * KnowledgeQA <b>Pipeline 事件执行</b>：事件顺序、PluginError 分派、降级、进度窗口与
- * 阶段观测——自 {@code SessionKnowledgeQaService#knowledgeQAByEvent} 外提。
+ * 阶段观测。
  *
  * <p>职责边界：Runner 不拥有 HTTP 请求/响应与请求级上下文——取消判据以
  * {@code cancelProbe} 参数显式传入（ThreadLocal 的设置/移除留在门面入口，
  * 本类不读不改 ThreadLocal）；{@code SessionLookupScope} 的标记/清理由原有属主负责，
  * Runner 不新增一份清理逻辑。执行顺序（引用事件先于回答流、SEARCH_NOTHING 提前返回、
- * 取消先于检索无结果判定）与外提前逐字一致。</p>
+ * 取消先于检索无结果判定）。</p>
  */
 @Component
 final class QaPipelineRunner {

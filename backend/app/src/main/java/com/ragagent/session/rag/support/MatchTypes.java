@@ -16,6 +16,7 @@ public final class MatchTypes {
     public static final int RELATION_CHUNK = 5;
     public static final int GRAPH = 6;
     public static final int WEB_SEARCH = 7;
-    public static final int DIRECT_LOAD = 8; // Deprecated: 保留序列化枚举值
+    /** 仅为兼容历史序列化取值保留，新逻辑不再产生。 */
+    public static final int DIRECT_LOAD = 8;
     public static final int DATA_ANALYSIS = 9;
 }

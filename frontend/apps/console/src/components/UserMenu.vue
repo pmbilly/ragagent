@@ -296,14 +296,14 @@ const toggleMenu = () => {
 const handleQuickNav = (section: string) => {
   menuVisible.value = false
   uiStore.openSettings()
-  router.push({ path: '/platform/settings', query: { section } })
+  router.push({ path: '/console/settings', query: { section } })
 }
 
 // 打开设置
 const handleSettings = () => {
   menuVisible.value = false
   uiStore.openSettings()
-  router.push('/platform/settings')
+  router.push('/console/settings')
 }
 
 // Open the platform administration group inside the standard Settings
@@ -312,7 +312,7 @@ const handleSettings = () => {
 const handleSystemAdmin = () => {
   menuVisible.value = false
   uiStore.openSettings('system-global')
-  router.push({ path: '/platform/settings', query: { section: 'system-global' } })
+  router.push({ path: '/console/settings', query: { section: 'system-global' } })
 }
 
 // Hover-driven submenu controls. A small hide delay tolerates the pointer
@@ -526,7 +526,7 @@ const handleLogout = async () => {
   // 清理所有状态和本地存储
   authStore.logout()
 
-  MessagePlugin.success(t('auth.logout'))
+  MessagePlugin.success(t('menu.logoutSuccess'))
 
   // 跳转到登录页
   router.push('/login')

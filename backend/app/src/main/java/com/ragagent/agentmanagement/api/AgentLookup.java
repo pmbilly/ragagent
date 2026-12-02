@@ -8,16 +8,15 @@ import java.util.List;
 /**
  * agent 目录读面（L1）：跨域消费方读 agent 元信息 / 配置 / 推荐问题，不 import agentmanagement 实现。
  *
- * <p><b>为什么是端口</b>：embedchannel 与 im 的渠道流程此前直连 agentmanagement 的
+ * <p><b>为什么是端口</b>：channel 的嵌入与 IM 子域若直连 agentmanagement 的
  * {@code CustomAgentMapper}（持久层 ✗）、{@code CustomAgentService}（域服务 ✗）与
- * {@code BuiltinAgentRegistry}，并把 {@code CustomAgentEntity} 当跨域视图传递（实体出域 ✗）。
- * 本端口把读路径收回属主域实现（{@code agentmanagement/api/AgentLookupAdapter}），
+ * {@code BuiltinAgentRegistry}，会把 {@code CustomAgentEntity} 当跨域视图传递（实体出域 ✗）。
+ * 本端口把读路径收回属主域实现（{@code agentmanagement/adapter/AgentLookupAdapter}），
  * 调用方只 import 本端口与 {@code AgentView}。</p>
  *
- * <p><b>归属说明</b>：方案 的 {@code contract.agent/AgentCatalog} 目标形态是纯 JDK（typed records）；
- * 本面已去 Jackson 并**入 {@code :contract}**——{@code configJson} 串保持字符串、
- * 配置/推荐问题改为**纯 JDK 值**（对象→{@code Map}、数组→{@code List}），读面用
- * {@code contract.json.JsonValues}（零依赖；语义与 {@code JsonNode} 读面逐条对齐）。</p>
+ * <p><b>形状</b>：{@code configJson} 串保持字符串，配置/推荐问题用**纯 JDK 值**
+ * （对象→{@code Map}、数组→{@code List}）；本面在 {@code agentmanagement.api}，
+ * 跨域调用方不 import 实现类。</p>
  */
 public interface AgentLookup {
 

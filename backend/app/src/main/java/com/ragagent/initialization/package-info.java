@@ -10,7 +10,7 @@
  *
  * <p><b>种类</b>：初始化向导<br>
  * <b>入口</b>：{@code InitializationController}<br>
- * <b>对外契约面</b>：无（编排 {@code contract.model} / {@code contract.knowledge} 端口）<br>
+ * <b>对外契约面</b>：无（编排 {@code modelruntime.api} / {@code knowledge.api} 端口）<br>
  * <b>依赖</b>：{@code contract}、{@code platform}。</p>
  *
  * <p>响应中的内层 snake 键（agent config jsonb 族）是跨包登记冻结边界，保持 snake。</p>

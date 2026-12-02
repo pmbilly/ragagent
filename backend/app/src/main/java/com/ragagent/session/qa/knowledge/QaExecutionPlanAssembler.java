@@ -26,11 +26,11 @@ import org.springframework.stereotype.Component;
 
 /**
  * KnowledgeQA <b>执行计划装配</b>：KB/模型/租户解析、ChatManage 装配（含 agent 覆盖与
- * freeze）与 Pipeline 选择——自 {@code SessionKnowledgeQaService#knowledgeQA} 外提。
+ * freeze）与 Pipeline 选择。
  *
  * <p>职责边界：本类拥有 {@code qa.setup} span 的完整生命周期（开始于解析前、
  * 收尾于装配完成）；不拥有请求级上下文（{@code SessionLookupScope} 标记与取消探针
- * ThreadLocal 的属主是门面入口）。装配顺序与外提前逐字一致。</p>
+ * ThreadLocal 的属主是门面入口）。装配顺序固定：KB/模型解析 → ChatManage 装配 → Pipeline 选择。</p>
  */
 @Component
 final class QaExecutionPlanAssembler {
@@ -160,7 +160,7 @@ final class QaExecutionPlanAssembler {
         return chatManage;
     }
 
-    /** Pipeline 选择：纯聊天（含 userContent 拼接）/ RAG 动态组装，顺序与外提前一致。 */
+    /** Pipeline 选择：纯聊天（含 userContent 拼接）/ RAG 动态组装。 */
     private List<PipelineEventType> selectPipeline(QaRequestAssembler.QaRequest req,
             ChatManage chatManage, boolean hasKb, boolean chatModelSupportsVision) {
         boolean needsRag = hasKb || req.webSearchEnabled;

@@ -1421,12 +1421,12 @@ const handleEntryTagChange = async (entryId: number, value?: string) => {
 }
 
 const handleNavigateToKbList = () => {
-  router.push('/platform/knowledge-bases')
+  router.push('/console/knowledge-bases')
 }
 
 const handleNavigateToCurrentKB = () => {
   if (!props.kbId) return
-  router.push(`/platform/knowledge-bases/${props.kbId}`)
+  router.push(`/console/knowledge-bases/${props.kbId}`)
 }
 
 const handleOpenKBSettings = () => {
@@ -1439,7 +1439,7 @@ const handleOpenKBSettings = () => {
 
 const handleKnowledgeDropdownSelect = (data: { value: string }) => {
   if (!data?.value || data.value === props.kbId) return
-  router.push(`/platform/knowledge-bases/${data.value}`)
+  router.push(`/console/knowledge-bases/${data.value}`)
 }
 
 const handleEntryStatusChange = async (entry: FAQEntry, value: boolean) => {

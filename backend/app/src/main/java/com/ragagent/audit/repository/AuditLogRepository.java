@@ -5,6 +5,7 @@ import com.ragagent.audit.api.AuditOutcome;
 import com.ragagent.audit.domain.AuditLog;
 import com.ragagent.audit.dto.AuditLogQuery;
 import com.ragagent.audit.mapper.AuditLogMapper;
+import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PageRequests;
 import java.time.OffsetDateTime;
 import java.util.Collections;
@@ -143,6 +144,7 @@ public class AuditLogRepository {
      * <p>返回受影响行数，调用方（每日清扫）据此打 INFO 日志。
      * 错误原样向上抛——由调用方决定是终止还是重试。</p>
      */
+    @IgnoreTenant(purpose = "审计保留期全局清理")
     public long deleteOlderThan(OffsetDateTime cutoff) {
         return mapper.delete(new LambdaQueryWrapper<AuditLog>()
                 .lt(AuditLog::getCreatedAt, cutoff));

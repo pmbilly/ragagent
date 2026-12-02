@@ -26,13 +26,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 无 LLM 的<b>知识搜索执行</b>：search_knowledge 流的装配与四阶段事件循环——
- * 自 {@code SessionKnowledgeQaService#searchKnowledge} 外提。
+ * 无 LLM 的<b>知识搜索执行</b>：search_knowledge 流的装配与四阶段事件循环。
  *
  * <p>与 {@link QaPipelineRunner} 的语义差异刻意保留，不强行统一：本流没有进度窗口与
  * 取消探针；阶段 span 恒开（含 SEARCH_NOTHING）；管线错误走
  * {@code SessionCode.QA_PIPELINE_FAILED}/500。RetrievalConfig 读取、Rerank 选择与
- * 结果形状与外提前逐字一致。</p>
+ * 结果形状由表征测试钉住。</p>
  */
 @Component
 final class QaKnowledgeSearchExecutor {

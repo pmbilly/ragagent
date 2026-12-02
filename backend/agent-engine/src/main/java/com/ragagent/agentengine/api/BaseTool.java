@@ -4,7 +4,7 @@ package com.ragagent.agentengine.api;
  * 工具基类：name / description / schema 三件套与共享的输出格式化函数。
  *
  * <p>schema 必须是**纯 JDK JSON 值**（对象 → {@code Map}、数组 → {@code List}）；
- * 从 JSON 字符串构造时由 {@code platform.tool.ToolSchemas} 解析，本类不依赖 Jackson。</p>
+ * 从 JSON 字符串构造时由 {@code com.ragagent.agentengine.api.ToolSchemas} 解析，本类不依赖 Jackson。</p>
  */
 public abstract class BaseTool implements AgentTool {
 

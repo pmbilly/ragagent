@@ -116,7 +116,7 @@
                       <th>{{ $t('integrations.api.apiKeyValue') }}</th>
                       <th>{{ $t('integrations.api.apiKeyAccessMode') }}</th>
                       <th>{{ $t('integrations.api.apiKeyKnowledgeScope') }}</th>
-                      <th>{{ $t('integrations.api.created_at') }}</th>
+                      <th>{{ $t('integrations.api.createdAt') }}</th>
                       <th class="api-key-table__actions-heading">{{ $t('integrations.api.actions') }}</th>
                     </tr>
                   </thead>

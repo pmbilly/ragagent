@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 
 /**
- * source 句柄的<b>工具参数编解码</b>（自 {@code SourceRegistry} 的同名段外提）。
+ * source 句柄的<b>工具参数编解码</b>。
  *
  * <p>职责：把模型回显的短句柄还原成真实标识（decode）、把本轮注册过的真实标识
  * 压缩成句柄（encode/compact）、按工具契约键闸注册与报告未知句柄。

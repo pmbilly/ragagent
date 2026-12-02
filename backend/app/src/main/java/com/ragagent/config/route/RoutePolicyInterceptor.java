@@ -179,7 +179,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
             }
             // 只对"真实控制器方法"默认拒绝；未映射路径继续由 Spring 返回 404。
             // 三组（admin/visitor/open）内一律 default-deny：open 组的普通 JWT
-            // 不被当成 API-Key 或自动放行（REST 三组方案 WP2）。
+            // 不被当成 API-Key 或自动放行。
             if (ApiRouteGroups.inAnyGroup(request.getRequestURI())
                     && handler instanceof HandlerMethod) {
                 if (!tenantProperties.isRbacEnforced()) {
@@ -225,7 +225,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * 租户资源前缀：三组统一按 {@code <组>/tenants} 识别（REST 三组方案 WP2）；
+     * 租户资源前缀：三组统一按 {@code <组>/tenants} 识别；
      * 组外路径（/files、/r/{token} 等）不做 URL 租户匹配。
      */
     private static String tenantResourcePrefix(String uri) {
@@ -314,7 +314,7 @@ public class RoutePolicyInterceptor implements HandlerInterceptor {
     /**
      * 对租户资源路径（{@code .../tenants/{id}/**}，三组同语义）强制 URL 里的租户
      * == 调用方活动租户。admin／open 目标模板与原 /api/v1/tenants/ 逐字一致：
-     * 同错误码、平台 Key 例外、租户上下文要求（REST 三组方案 WP2）。
+     * 同错误码、平台 Key 例外、租户上下文要求。
      */
     private boolean checkPathTenantMatch(HttpServletRequest request, HttpServletResponse response)
             throws IOException {

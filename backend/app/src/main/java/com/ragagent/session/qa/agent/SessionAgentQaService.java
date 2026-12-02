@@ -208,7 +208,7 @@ public class SessionAgentQaService {
         List<PipelineUsedMemoryView> used = new ArrayList<>();
         if (recall.items() != null) {
             for (var item : recall.items()) {
-                // 与 chatpipeline 的投影一致：kind 缺省空串
+                // 与 session.rag 的投影一致：kind 缺省空串
                 used.add(new PipelineUsedMemoryView(item.getId(), null, item.getContent()));
             }
         }

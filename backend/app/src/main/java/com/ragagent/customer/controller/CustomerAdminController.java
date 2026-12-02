@@ -52,15 +52,19 @@ public class CustomerAdminController {
         }
     }
 
-    /** 更新：body 允许 {@code displayName} / {@code quota} / {@code enabled} 三键，未给的键不改。 */
+    /** 更新：body 允许 {@code displayName} / {@code enabled} 两键，未给的键不改。 */
     @PutMapping("/api/admin/v1/customers/{id}")
     public ResponseEntity<CustomerAdminService.CustomerRow> update(@PathVariable String id,
                                                                   @RequestBody(required = false) UpdateCustomerRequest request) {
-        UpdateCustomerRequest body = request == null ? new UpdateCustomerRequest(null, null, null) : request;
+        UpdateCustomerRequest body = request == null ? new UpdateCustomerRequest(null, null) : request;
         long tenantId = currentTenant();
         try {
-            CustomerAdminService.CustomerRow row = service.updateProfile(
-                    tenantId, id, body.displayName(), body.quota());
+            CustomerAdminService.CustomerRow row;
+            if (body.displayName() != null) {
+                row = service.updateProfile(tenantId, id, body.displayName());
+            } else {
+                row = service.detail(tenantId, id);
+            }
             if (body.enabled() != null) {
                 row = service.setStatus(tenantId, id, body.enabled());
             }
@@ -85,8 +89,8 @@ public class CustomerAdminController {
         }
     }
 
-    /** 请求体：三键都可选；缺省 / 空体 → 三项皆 null（no-op）。 */
-    public record UpdateCustomerRequest(String displayName, String quota, Boolean enabled) {
+    /** 请求体：两键都可选；缺省 / 空体 → 两项皆 null（no-op）。 */
+    public record UpdateCustomerRequest(String displayName, Boolean enabled) {
     }
 
     private static BizException notFound() {

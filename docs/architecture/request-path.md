@@ -38,7 +38,7 @@ sequenceDiagram
   W-->>C: SSE 帧（data: ...）
 ```
 
-量级：一条完整链路约 **22–25 个类、5–6 个模块、14 个包**；到第一个 SSE 帧就要跨约 18 个类。
+量级：一条完整链路约 **22–25 个类、4–5 个模块、14 个包**；到第一个 SSE 帧就要跨约 18 个类。
 
 这个数字本身不是缺陷：一次带鉴权、租户隔离、混合检索、流式生成与 SSE 的请求，跨 20+ 个类是常态。优化前的问题是**控制流不可见**——字符串事件键把"阶段"和"执行体"拆到两个文件、插件内部 `new` 插件、部分协作者是 Go struct/管线直译的副产物。优化方向是"把接缝类型化 + 补地图 + 消掉纯转发"，不是把类数压到个位数（O8 已把事件键换成 enum 并加了完整性测试）。
 
@@ -75,7 +75,7 @@ sequenceDiagram
 `EventManager` 只存两类映射：`eventType → List<Plugin>` 与 `eventType → 闭包链`。触发点（`SessionKnowledgeQaService`）只看到枚举常量，插件注册在另一个文件 `QaWiring`：
 
 ```
-domains/.../session/assembly/QaWiring.java
+backend/app/src/main/java/com/ragagent/session/qa/config/QaWiring.java
 ```
 
 `PluginSearchParallel` 的两个内部插件（`PluginSearch` / `PluginSearchEntity`）由 `QaWiring` 构造注入，且是**已注册的同一批实例**：既作为 `CHUNK_SEARCH` / `ENTITY_SEARCH` 的执行体注册到 manager，又作为并行 fan-out 的内部执行体传入。给这两个阶段换实现时，主链与并行分支会一起变——是同一实例，不是两套。

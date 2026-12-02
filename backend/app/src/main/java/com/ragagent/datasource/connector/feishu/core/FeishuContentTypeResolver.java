@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * 飞书附件内容类型判定：魔数签名识别、图片扩展名、文件名消毒与截断。
- * 全部静态；自 FeishuSupport 按簇归位。
+ * 全部静态。
  */
 public final class FeishuContentTypeResolver {
 

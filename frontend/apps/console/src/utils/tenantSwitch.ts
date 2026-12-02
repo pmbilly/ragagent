@@ -9,7 +9,7 @@
 import { updateMyPreferences } from '@/api/auth/index.ts'
 import { StorageKeys } from '@ragagent/shared-utils/storageKeys'
 
-const SAFE_FALLBACK_PATH = '/platform/knowledge-bases'
+const SAFE_FALLBACK_PATH = '/console/knowledge-bases'
 
 /**
  * Return the URL to navigate to after a tenant switch. 目前始终返回 KB 列表

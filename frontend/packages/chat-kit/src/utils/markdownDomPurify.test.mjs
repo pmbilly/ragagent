@@ -18,7 +18,7 @@ test('ALLOWED_URI_REGEXP allows s3:// and rejects javascript:', () => {
 });
 
 test('chat markdown links always open in a new tab', () => {
-  const attributes = new Map([['href', '/platform/knowledge-bases/kb-1']]);
+  const attributes = new Map([['href', '/console/knowledge-bases/kb-1']]);
   const anchor = {
     tagName: 'A',
     getAttribute: (name) => attributes.get(name) ?? null,

@@ -14,7 +14,7 @@ import java.nio.file.Path;
  * <li>{@code bytes}：已在内存的字节 → 流式支路。</li>
  * </ul>
  *
- * <p>自 起上提契约（原 {@code platform.storage.fileserve.FileTransport} 的嵌套 record）；
+ * <p>文件打开结果的契约形状（{@code FileTransport} 对外暴露）；
  * {@code FileTransport} 保留 HTTP 流式写出面并引用本类。</p>
  */
 public record OpenedFile(SeekableSource seekable, byte[] bytes, InputStream stream, long size) {

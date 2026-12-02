@@ -6,8 +6,8 @@ import java.util.Comparator;
 /**
  * JSON 对象键的字节序比较器：逐 UTF-8 字节比较，短者在前。
  *
- * <p>"map 键排序"政策的单一实现（原在 {@code platform.web.SortedMapSerializer#KEY_BYTE_ORDER}，
- * 上提至契约面以求契约/序列化器共用）：{@code SortedMapSerializer.KEY_BYTE_ORDER} 与
+ * <p>"map 键排序"政策的单一实现（{@code SortedMapSerializer#KEY_BYTE_ORDER}，
+ * 放在契约面以求契约/序列化器共用）：{@code SortedMapSerializer.KEY_BYTE_ORDER} 与
  * {@code SearchResult} 的 metadata 归一化都引用本常量。</p>
  */
 public final class ByteKeyOrder {

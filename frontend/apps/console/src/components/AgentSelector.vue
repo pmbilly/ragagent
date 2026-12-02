@@ -4,7 +4,7 @@
       <div class="agent-selector-dropdown" :style="dropdownStyle" @click.stop>
         <div class="agent-selector-header">
           <span>{{ $t('agent.selectAgent') }}</span>
-          <router-link to="/platform/agents" class="agent-selector-add" @click="$emit('close')">
+          <router-link to="/console/agents" class="agent-selector-add" @click="$emit('close')">
             <span class="add-icon">+</span>
             <span class="add-text">{{ $t('agent.manageAgents') }}</span>
           </router-link>
@@ -436,7 +436,7 @@ const goToSettings = (agent: CustomAgent) => {
   hideDetailPanel();
   emit('close');
   router.push({
-    path: '/platform/agents',
+    path: '/console/agents',
     query: {
       edit: agent.id,
       section,

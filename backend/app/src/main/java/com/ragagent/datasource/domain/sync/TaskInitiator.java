@@ -14,11 +14,11 @@ package com.ragagent.datasource.domain.sync;
  * </pre>
  * <p>键名＝组件名；两键**恒输出**。</p>
  *
- * <h2>⚠️ 放这个包是权宜，后续应提升</h2>
+ * <h2>⚠️ 当前落点与复用约束</h2>
  * <p>它是"跨模块公用类型"（与 {@code com.ragagent.framework.tenant.TenantRole} 同类），
- * 目前只有 datasource 用它，所以先落在本模块的 {@code domain} 下。
- * 等第二个模块需要它时，应提升到 framework 的 tenant 包
- * （与 {@code TenantContext} 同包），而不是各自复制一份。</p>
+ * 目前只有 datasource 使用，因此落在本域 {@code domain} 下。
+ * 第二个模块需要复用时，必须先提升到 framework 的 tenant 包
+ * （与 {@code TenantContext} 同包），不要各自复制一份。</p>
  *
  * <h2>为什么 {@code role} 是 {@code String} 而不是 {@code TenantRole} 枚举</h2>
  * <p>{@code role} 的取值就是字符串（{@code TenantRole} 的字面量）。

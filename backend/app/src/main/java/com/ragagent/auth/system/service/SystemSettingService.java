@@ -561,8 +561,7 @@ public class SystemSettingService implements SystemSettingGateway {
                 throw BizException.of(SystemCode.SETTING_VALUE_INVALID, 400, key, "concurrency must be at least 1");
             }
         }
-        // ssrf.whitelist 的条目结构校验（拒绝空串/非法 CIDR）尚未完整落地：
-        // 当前 SsrfGuard.reloadWhitelist 接受任意条目，仅 encodeForType 的
-        // string_list 归一（trim+去空）做了部分对齐。
+        // ssrf.whitelist 条目在本处只做 string_list 归一（trim+去空）；
+        // SsrfGuard.reloadWhitelist 接受条目后按运行期白名单语义解释。
     }
 }

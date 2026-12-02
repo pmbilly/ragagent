@@ -1,9 +1,9 @@
 <template>
   <!--
     SystemSettings — platform-wide tunables (system_settings table) for
-    SystemAdmin. Gated server-side by RequireSystemAdmin middleware;
-    the route also has meta.requiresSystemAdmin so non-admins never
-    reach this component (see frontend/src/router/index.ts).
+    SystemAdmin. Gated server-side by RequireSystemAdmin middleware; in
+    the UI the panel is only offered through SYSTEM_ADMIN_SETTINGS_SECTIONS
+    (see apps/console/src/config/settingsAccess.ts).
 
     Visual contract: matches the canonical Settings-modal pane skeleton
     (`.section-header` + `.settings-group` + `.setting-row` /

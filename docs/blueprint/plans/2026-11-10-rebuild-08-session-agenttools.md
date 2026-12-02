@@ -1,5 +1,7 @@
 # RagAgent 重建：session 与 agenttools 迁入 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把旧 `session`（31,716 行）与 `agenttools`（11,726 行）按新规范重写进 `backend/app`，用 Spring MVC `SseEmitter` 重建 SSE 通道，打通控制台问答、挂件对话、渠道问答、开放接口、Agent 工具五个入口的问答主链路，并让整链路的 SSE 对拍与检索回归通过。

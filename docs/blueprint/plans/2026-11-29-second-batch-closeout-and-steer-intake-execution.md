@@ -1,5 +1,7 @@
 # 第二批收尾与 AgentEngine SteerIntake 首切片实施方案
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > 日期：2026-11-29
 > 用途：交给执行 Agent 直接实施
 > 工作区：`/Users/billy/ragagent`

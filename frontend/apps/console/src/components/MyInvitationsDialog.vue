@@ -1,6 +1,5 @@
 <template>
-  <!-- "My invitations" inbox as a dialog. The previous version of
-       this was a full /platform/invitations route, but the inbox is
+  <!-- "My invitations" inbox as a dialog: the inbox is
        intrinsically transient — open it, act, dismiss — and a modal
        keeps the user in whatever context the bell icon was clicked
        from rather than yanking them to a separate page. The trigger

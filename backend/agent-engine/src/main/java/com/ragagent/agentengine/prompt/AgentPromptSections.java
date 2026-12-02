@@ -38,7 +38,7 @@ final class AgentPromptSections {
      *
      * <p>顺序即渲染顺序（{@link #renderSystemPromptSections} 只负责连接）。要加/删/换段，
      * 只改这张表——三条链路里 agent 这条"选哪些段"由此一处可见；快答与 fallback 的段选择在
-     * chatpipeline / session 侧，共用的是 L1 {@code PromptComposer} 的拼接原语。</p>
+     * session.rag 侧，共用的是 L1 {@code PromptComposer} 的拼接原语。</p>
      *
      * <p>{@code enabled} 语义与历史实现逐字对齐：条件不成立时该段**不产生**（不是产空段），
      * 这一点由实录逐字节钉住。</p>

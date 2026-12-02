@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * agent 面契约载荷的 Jackson mixin（AgentStep / AgentToolCall / ToolCallTarget）。
  *
- * <p>为什么独立成文件：契约面（{@code contract.*}）要求<b>纯 JDK</b>——载荷类的线格式由
+ * <p>为什么独立成文件：契约面（各模块 {@code api/}）要求<b>纯 JDK</b>——载荷类的线格式由
  * 这里的 mixin 承载（Jackson 只在读写时把注解套上去），契约类本身零框架引用。</p>
  */
 public final class AgentJsonMixins {
@@ -18,7 +18,7 @@ public final class AgentJsonMixins {
     private AgentJsonMixins() {
     }
 
-    /** AgentStep 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** AgentStep 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class AgentStepMixin {
 
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -35,7 +35,7 @@ public final class AgentJsonMixins {
 
     }
 
-    /** AgentToolCall 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** AgentToolCall 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class AgentToolCallMixin {
 
         @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -58,7 +58,7 @@ public final class AgentJsonMixins {
 
     }
 
-    /** ToolCallTarget 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ToolCallTarget 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ToolCallTargetMixin {
 
         @JsonInclude(JsonInclude.Include.ALWAYS)

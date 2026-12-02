@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * 模型面契约载荷的 Jackson mixin（{@code StreamResponse}）。
  *
- * <p>为什么独立成文件：契约面（{@code contract.*}）要求<b>纯 JDK</b>——载荷类的线格式由
+ * <p>为什么独立成文件：契约面（各模块 {@code api/}）要求<b>纯 JDK</b>——载荷类的线格式由
  * 这里的 mixin 承载（Jackson 只在读写时把注解套上去），契约类本身零框架引用。</p>
  *
  * <p>键序由 {@link SortedMapSerializer} 在序列化侧递归归一（map 按字母序），
@@ -45,7 +45,7 @@ public final class ContractJsonMixinsModel {
         }
     }
 
-    /** StreamResponse 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** StreamResponse 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class StreamResponseMixin {
 
         /** 为空时整键省略。 */

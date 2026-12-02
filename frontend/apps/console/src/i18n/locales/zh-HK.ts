@@ -1291,6 +1291,18 @@ export default {
       providerDeleted: '搜尋提供者已刪除',
       testSuccess: '連線測試成功',
       testFailed: '連線測試失敗'
+    },
+    configFields: {
+      searchEngine: '搜尋引擎',
+      searchEngineDesc: '選擇智譜搜尋引擎及對應的單次請求價格檔位。',
+      contentSize: '內容篇幅',
+      contentSizeDesc: '中等回傳精簡摘要，高回傳更多上下文。',
+      searchStd: '標準版 · ¥0.01/次',
+      searchPro: '專業版 · ¥0.03/次',
+      searchSogou: '搜狗版 · ¥0.05/次',
+      searchQuark: '夸克版 · ¥0.05/次',
+      contentMedium: '中等',
+      contentHigh: '高'
     }
   },
   vectorStoreSettings: {
@@ -1312,6 +1324,19 @@ export default {
     testing: '測試中…',
     immutableNotice: '引擎類型、連線與索引設定在建立後無法更改。\n如需變更，請刪除並重新建立。',
     insecureSkipVerifyWarning: '停用 TLS 憑證驗證會使連線暴露於中間人攻擊。僅限用於自簽憑證的開發叢集——切勿用於生產環境。',
+    fields: {
+      use_default_connection: '使用預設連線',
+      addr: '位址',
+      username: '使用者名稱',
+      password: '密碼',
+      database: '資料庫名稱',
+      indexName: '索引名稱',
+      number_of_shards: '分片數',
+      number_of_replicas: '副本數',
+      collectionName: '集合名稱',
+      shards_num: '分片數（寫入並行）',
+      replica_number: '副本數（讀取高可用）',
+    },
     validation: {
       nameRequired: '名稱為必填',
       engineTypeRequired: '引擎類型為必填',

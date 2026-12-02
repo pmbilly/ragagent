@@ -2,7 +2,7 @@ package com.ragagent.session.qa;
 
 import java.util.Base64;
 
-/** 附件 data URL 解码（原为 {@code KnowledgeQaController} 的内嵌类）。 */
+/** 附件 data URL 解码。 */
 public final class DataUrlDecoder {
 
     private DataUrlDecoder() {

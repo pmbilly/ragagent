@@ -1,7 +1,7 @@
 package com.ragagent.config.route;
 
 /**
- * REST 三组路由常量与组判定（REST 三组 API 实施方案 WP2）。
+ * REST 三组路由常量与组判定（admin / visitor / open）。
  *
  * <p>三组按调用主体拆分：</p>
  * <ul>
@@ -19,7 +19,7 @@ public final class ApiRouteGroups {
 
     /** 后台管理组：JWT 用户（平台端点再要求 system admin）。 */
     public static final String ADMIN = "/api/admin/v1";
-    /** 访客组：Embed／H5（现有混放面待逐域迁出）。 */
+    /** 访客组：Embed／H5。 */
     public static final String VISITOR = "/api/v1";
     /** 开放组：API-Key（平台回调等显式登记的匿名端点也落此组）。 */
     public static final String OPEN = "/api/open/v1";

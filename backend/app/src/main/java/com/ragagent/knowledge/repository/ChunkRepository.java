@@ -95,18 +95,18 @@ public class ChunkRepository {
         return c == null ? 0 : c;
     }
 
-    /** 级联软删：该 KB 下全部 chunk 行（删库路径归位）。 */
+    /** 级联软删：该 KB 下全部 chunk 行。 */
     public void softDeleteByKnowledgeBaseId(String knowledgeBaseId, OffsetDateTime now) {
         chunkMapper.update(null, new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeBaseId, knowledgeBaseId).set(Chunk::getDeletedAt, now));
     }
 
-    /** 插入新 chunk 行（由 service 直连 chunkMapper 归位）。 */
+    /** 插入新 chunk 行。 */
     public void insert(Chunk chunk) {
         chunkMapper.insert(chunk);
     }
 
-    /** 搬 KB：改 {@code knowledge_base_id} + 推 updated_at（由 service 直连归位）。 */
+    /** 搬 KB：改 {@code knowledge_base_id} + 推 updated_at。 */
     public int moveToKnowledgeBase(String knowledgeId, String targetKbId, OffsetDateTime now) {
         return chunkMapper.update(null, new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
@@ -114,7 +114,7 @@ public class ChunkRepository {
                 .set(Chunk::getUpdatedAt, now));
     }
 
-    /** 该 knowledge 下未软删的 chunk（租户 + knowledge_id + 未软删；由 service 直连归位）。 */
+    /** 该 knowledge 下未软删的 chunk（租户 + knowledge_id + 未软删）。 */
     public List<Chunk> listActiveByKnowledgeId(String knowledgeId) {
         return chunkMapper.selectList(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
@@ -126,13 +126,13 @@ public class ChunkRepository {
         return chunkMapper.selectById(id);
     }
 
-    /** 硬删该 knowledge 的全部 chunk 行（{@code delete} 语义；由 worker 直连搬入）。 */
+    /** 硬删该 knowledge 的全部 chunk 行（{@code delete} 语义）。 */
     public int deleteByKnowledgeId(String knowledgeId) {
         return chunkMapper.delete(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId));
     }
 
-    /** 按 id 集合硬删（用非废弃的 {@code deleteByIds}； 由 worker 直连 {@code deleteBatchIds} 归位）。 */
+    /** 按 id 集合硬删（用非废弃的 {@code deleteByIds}）。 */
     public int deleteByIds(List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
@@ -140,7 +140,7 @@ public class ChunkRepository {
         return chunkMapper.deleteByIds(ids);
     }
 
-    /** 计数：该 knowledge 下指定 chunk_type 的行数（由 worker 直连归位）。 */
+    /** 计数：该 knowledge 下指定 chunk_type 的行数。 */
     public long countByKnowledgeIdAndChunkType(String knowledgeId, String chunkType) {
         return chunkMapper.selectCount(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
@@ -163,7 +163,7 @@ public class ChunkRepository {
                 .eq(Chunk::getId, chunkId));
     }
 
-    /** 按主键整行更新（由 service 直连 chunkMapper 归位）。 */
+    /** 按主键整行更新。 */
     public void updateById(Chunk chunk) {
         chunkMapper.updateById(chunk);
     }

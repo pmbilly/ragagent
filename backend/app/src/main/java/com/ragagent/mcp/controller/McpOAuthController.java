@@ -51,7 +51,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 请仍把回调挂在 {@code /api/v1/mcp-oauth/callback} 下。</p>
  *
  * <p>两个依赖刻意用 {@link ObjectProvider} 而非直接注入：{@code ToolApprovalGate} 与
- * {@code McpClientManager} 的 bean 都可能缺失（未接线时），使用处各自做了
+ * {@code McpClientManager} 的 bean 都可能缺失（协议模块缺席时），使用处各自做了
  * 缺省判断。</p>
  */
 @RestController

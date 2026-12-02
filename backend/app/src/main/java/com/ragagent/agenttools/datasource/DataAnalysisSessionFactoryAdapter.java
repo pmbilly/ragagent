@@ -12,10 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@link DataAnalysisSessionFactory} 的 agent 侧实现（由 {@code chatpipeline} 搬入）。
+ * {@link DataAnalysisSessionFactory} 的 agenttools 实现。
  *
- * <p>原先这个适配器住在 L2 管线里 ⇒ 让 L2 直接依赖 {@code agent.tools.data.DataAnalysisTool}
- * 及其嵌套 record。现在：管线只认自己端口里的 {@code KnowledgeData}/{@code TableSchema}，
+ * <p>管线只认自己端口里的 {@code KnowledgeData}/{@code TableSchema}，
  * 转换（工具 record → 端口 record）发生在本适配器（L3 侧）。</p>
  *
  * <p>放本包内是为了触达包私有的 {@code DataAnalysisSessionBridge}（装载/执行/清理三步）。</p>

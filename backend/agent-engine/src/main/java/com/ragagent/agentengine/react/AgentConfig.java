@@ -8,15 +8,15 @@ import java.util.List;
 /**
  * agent 运行时配置。
  *
- * <h2>⚠️ 与 {@code agent.management.service.AgentConfigJson} 不是同一个类型</h2>
+ * <h2>⚠️ 与 {@code agentmanagement.api.AgentConfigJson} 不是同一个类型</h2>
  * <p>{@code AgentConfigJson} 是 <b>配置树校验件</b>（custom_agents.config jsonb 的
  * 默认值补全/校验），本类是 <b>运行时消费面</b>：引擎（engine/observe/act/think/
  * finalize）从这里读本轮执行的参数。存储面归 {@code AgentConfigJson}，
  * 本类只收引擎用到的字段。别把两者混为一谈，也别互相顶替。</p>
  *
  * <h2>只收引擎消费的字段</h2>
- * <p>其余字段（知识库/技能开关/MCP 选择模式等，由调用方服务消费）尚未收入，
- * 按需再补；新增字段时键名须与既有 jsonb 记录保持一致。</p>
+ * <p>其余字段（知识库/技能开关/MCP 选择模式等）由调用方服务消费，本类不持有；
+ * 新增字段时键名须与既有 jsonb 记录保持一致。</p>
  *
  * <h2>方法 vs 字段</h2>
  * <ul>
@@ -32,7 +32,7 @@ public class AgentConfig implements AgentRunSpec {
     /**
      * ReAct 轮次上限。0 = 未设置（用默认）；负数 = 无上限。
      *
-     * <p>哨兵常量已随读面上提 {@link AgentRunSpec#UNLIMITED_MAX_ITERATIONS}（此处保留转发，
+     * <p>哨兵常量见 {@link AgentRunSpec#UNLIMITED_MAX_ITERATIONS}（此处保留转发，
      * 便于既有引用与 JSON 绑定代码原样）。</p>
      */
     public static final int UNLIMITED_MAX_ITERATIONS = AgentRunSpec.UNLIMITED_MAX_ITERATIONS;

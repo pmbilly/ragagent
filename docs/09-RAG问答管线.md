@@ -83,7 +83,7 @@ flowchart LR
 2. 写一个 `Plugin` 实现（声明 `activationEvents`，读写 `PipelineState` 字段）；
 3. 在 `QaWiring.chatPipelineEventManager` 里按目标顺序 `mgr.register(...)`；
 4. 跑 `python3 scripts/gen-pipeline-map.py` 重新生成 `docs/architecture/pipeline-map.md`（生成物是派生数据，不要手改）；
-5. 跑测试：`PipelineRegistryCompletenessTest`（boot 模块，`@SpringBootTest`，断言每个枚举值都有至少一个插件，漏注册直接红）；插件逻辑测试在 domains 模块（如 `PipelineCoreRecordingTest`）。
+5. 跑测试：`PipelineRegistryCompletenessTest`（`:app` 测试树，`@SpringBootTest`，断言每个枚举值都有至少一个插件，漏注册直接红）；插件逻辑测试也在 `:app`（如 `PipelineCoreRecordingTest`）。
 
 
 ---

@@ -1,5 +1,7 @@
 # RagAgent 重建：基础域（tenant、auth、system、storage、model、vectorstore、websearch、audit）迁入 实施计划
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把旧 `auth`、`system`、`initialization`、`storage`、`model`、`vectorstore`、`websearch`、`audit` 八个包重写进 `backend/app`，并把散落在 auth、system、storage 的租户代码归并为独立 `tenant` 域。完成后控制台登录、租户、模型、存储、向量库、网页搜索、系统设置各页在新栈上复现旧界面，API 冒烟里的登录一步转绿。

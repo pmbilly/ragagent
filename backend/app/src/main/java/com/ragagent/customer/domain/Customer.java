@@ -1,10 +1,8 @@
 package com.ragagent.customer.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.ragagent.framework.persistence.JsonbRawStringTypeHandler;
 import java.time.OffsetDateTime;
 
 /**
@@ -22,7 +20,6 @@ import java.time.OffsetDateTime;
  * <ul>
  *   <li>ID 由 DB 默认生成；应用侧 insert 前可留空。</li>
  *   <li>软删除走显式 {@code deleted_at IS NULL} 过滤，不挂 {@code @TableLogic}。</li>
- *   <li>{@code quota} 是 jsonb；Java 侧按原始文本直通，空对象兜底 {@code {}}。</li>
  * </ul>
  */
 @TableName(value = "customers", autoResultMap = true)
@@ -44,10 +41,6 @@ public class Customer {
     private String avatar;
 
     private String status;
-
-    /** 配额（会话数/消息数/存储），jsonb 原文；空对象表示不限。 */
-    @TableField(value = "quota", typeHandler = JsonbRawStringTypeHandler.class)
-    private String quota;
 
     private OffsetDateTime createdAt;
 
@@ -101,14 +94,6 @@ public class Customer {
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public String getQuota() {
-        return quota;
-    }
-
-    public void setQuota(String quota) {
-        this.quota = quota;
     }
 
     public OffsetDateTime getCreatedAt() {

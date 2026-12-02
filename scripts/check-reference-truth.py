@@ -33,10 +33,32 @@ DEAD_NAMES = (
     "common.approval",
     "common.prompt",
     "common.knowledge",
+    "common.model",
+    "common.storage",
+    "common.audit",
+    "common.web",
+    "common.text",
+    "common.deployment",
     "chatpipeline",
     "agent.management",
     "agentm",
     ":engine",
+    ":contract",
+    ":platform",
+    ":boot",
+    ":domains",
+    ":engines",
+    "`contract/",
+    "`platform/",
+    "`boot/",
+    "`domains/",
+    "contract/src/",
+    "platform/src/",
+    "boot/src/",
+    "domains/src/",
+    "com.ragagent.contract",
+    "com.ragagent.platform",
+    "com.ragagent.common",
     "ModelGateway",
     "EmbeddingGateway",
     "docs/superpowers/plans/",
@@ -56,6 +78,7 @@ PATH_EXTS = (".java", ".md", ".json", ".sh", ".py", ".kts", ".yml", ".yaml", ".s
 LINK_RE = re.compile(r"\{@link\s+([^}\s]+)")
 CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
 PKG_RE = re.compile(r"^package\s+([\w.]+);", re.M)
+COMMENT_LINE = re.compile(r"^\s*(//|/\*|\*)")
 
 
 def build_index():
@@ -152,6 +175,26 @@ def scan_file(path: pathlib.Path, index):
     return problems
 
 
+def scan_java_comments() -> list[str]:
+    """主码注释同样不许引用已解散包名/旧模块名；javadoc 的 {@link} 由 -Werror 兜底。"""
+    failures = []
+    files = 0
+    for module_root in sorted(ROOT.glob("backend/*/src/main/java")):
+        for path in module_root.rglob("*.java"):
+            files += 1
+            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if not COMMENT_LINE.match(line):
+                    continue
+                for name in DEAD_NAMES:
+                    if name == "agentm":
+                        hit = re.search(r"\bagentm\b", line)
+                    else:
+                        hit = name in line
+                    if hit:
+                        failures.append(f"{path.relative_to(ROOT)}:{lineno}: 旧包名 {name}")
+    return failures
+
+
 def main() -> int:
     index = build_index()
     failures = []
@@ -159,6 +202,7 @@ def main() -> int:
         problems = scan_file(path, index)
         for lineno, message in problems:
             failures.append(f"{path.relative_to(ROOT)}:{lineno}: {message}")
+    failures.extend(scan_java_comments())
 
     if failures:
         print(f"✗ 引用真实性：{len(failures)} 处")
@@ -167,7 +211,7 @@ def main() -> int:
         print("   处理：改类/包/文档后同步 package-info 与公开文档；过程记录放 docs/internal/。")
         return 1
 
-    print(f"✓ 引用真实性：{len(target_files())} 个文件无断链/旧包名/死路径")
+    print(f"✓ 引用真实性：{len(target_files())} 个文档/package-info + 全部主码注释无断链/旧包名/死路径")
     return 0
 
 

@@ -9,7 +9,7 @@ package com.ragagent.modelruntime.api;
  * 图形状。</p>
  *
  * <p><b>模板是不透明配置载体</b>：它的真实类型在平台面
- * （{@code platform.prompt.PipelineConfig.PromptTemplateStructured}，由 yaml 装载）；
+ * （{@code modelruntime.api.PipelineConfig.PromptTemplateStructured}，由 yaml 装载）；
  * 契约层不引平台类型，故按不透明载荷传入，实现侧按其结构解释（非该类型时按 JSON 映射）。</p>
  *
  * <p>失败以运行时异常表达（实现侧原有语义：模型调用/解析失败）。</p>

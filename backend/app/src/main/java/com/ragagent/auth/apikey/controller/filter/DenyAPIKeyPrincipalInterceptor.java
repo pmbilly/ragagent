@@ -20,8 +20,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
  * <p>JWT 会话（没有 API-Key scope）直通。</p>
  *
  * <p>当前已登记的路由：{@code GET /api/v1/files/presigned-preview}
- * （由 {@code WebConfig} 注册）。保留类型是为了让后续
- * 同类路由接入时不必重新推导这条规则——
+ * （由 {@code WebConfig} 注册）。保留类型使同类路由接入时无需重新推导规则——
  * API-Key 的 default-deny 语义由 {@link com.ragagent.config.route.RoutePolicyInterceptor} 的"未声明即拒绝"
  * 承担（例：{@code POST /api/v1/agent/tool-approvals/:pending_id}
  * 就没有声明策略，因此 API Key 一律 403）。</p>

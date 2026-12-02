@@ -9,7 +9,7 @@ import java.util.List;
  *
  * <p>JSON 字段序 = 声明序；usage 恒输出（对象/零值），
  * 其余为空时省略（NON_EMPTY）——线格式注解由
- * {@code platform.web.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。</p>
+ * {@code com.ragagent.modelruntime.json.ContractJsonMixinsModelChat} 的 mixin 承载（契约面纯 JDK）。</p>
  */
 public class ChatResponse {
 

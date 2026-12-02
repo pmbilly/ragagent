@@ -1,5 +1,7 @@
 # knowledge 包可读性与架构清晰度重构实施方案
 
+> **历史快照**：本文记录当时的设计/执行计划，其中的路径、数字与状态不保证与当前代码一致；当前事实以 README、`docs/architecture/` 与代码为准。
+
 - 日期：2026-12-01
 - 执行方式：交由独立实施 Agent 按任务顺序完成
 - 参考蓝图：`docs/blueprint/plans/2026-11-10-rebuild-04-knowledge.md`

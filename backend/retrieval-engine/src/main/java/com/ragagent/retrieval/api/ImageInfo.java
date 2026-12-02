@@ -3,9 +3,9 @@ package com.ragagent.retrieval.api;
 /**
  * 图片富化信息。
  *
- * <p>检索/富化链路的共享形状（上提契约面）。JSON 键为 snake_case，六个键恒输出
+ * <p>检索/富化链路的共享形状（契约面）。JSON 键为 snake_case，六个键恒输出
  * （不做空值省略）；会落 jsonb（image_info 列经各 TypeHandler 透传）——
- * 线格式注解由 {@code platform.web.ContractJsonMixinsWebSearch} 的 mixin 承载（契约面纯 JDK）。</p>
+ * 线格式注解由 {@code com.ragagent.config.json.WebSearchJsonMixins} 的 mixin 承载（契约面纯 JDK）。</p>
  */
 public class ImageInfo {
 

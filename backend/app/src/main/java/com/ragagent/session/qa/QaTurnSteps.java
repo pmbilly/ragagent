@@ -6,7 +6,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** QA 编排的共享小工具（阶段 5 从 {@code KnowledgeQaController} 的静态助手迁出）。 */
+/** QA 编排的共享小工具。 */
 public final class QaTurnSteps {
 
     private QaTurnSteps() {

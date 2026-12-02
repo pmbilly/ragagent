@@ -18,7 +18,7 @@ import java.util.Map;
  * 模型聊天面契约载荷的 Jackson mixin（ChatMessage / ChatOptions / ChatResponse /
  * ChatTool / FunctionDef / ImageUrl / MessageContentPart / ToolCall）。
  *
- * <p>为什么独立成文件：契约面（{@code contract.*}）要求<b>纯 JDK</b>——载荷类的线格式由
+ * <p>为什么独立成文件：契约面（各模块 {@code api/}）要求<b>纯 JDK</b>——载荷类的线格式由
  * 这里的 mixin 承载（Jackson 只在读写时把注解套上去），契约类本身零框架引用。</p>
  *
  * <p>无注解的三件（{@code CacheRetention} / {@code ChatConfig} / {@code FunctionCall}）
@@ -29,7 +29,7 @@ public final class ContractJsonMixinsModelChat {
     private ContractJsonMixinsModelChat() {
     }
 
-    /** ChatMessage 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ChatMessage 的 mixin（注解逐条对位，保持线格式稳定）。 */
     @JsonPropertyOrder({
             "role", "content", "multi_content", "name", "tool_call_id",
             "tool_calls", "images", "reasoning_content"
@@ -70,7 +70,7 @@ public final class ContractJsonMixinsModelChat {
 
     }
 
-    /** ChatOptions 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ChatOptions 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ChatOptionsMixin {
 
         @JsonProperty("temperature")
@@ -131,7 +131,7 @@ public final class ContractJsonMixinsModelChat {
 
     }
 
-    /** ChatResponse 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ChatResponse 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ChatResponseMixin {
 
         @JsonProperty("content")
@@ -170,7 +170,7 @@ public final class ContractJsonMixinsModelChat {
     public abstract static class FunctionDefMixin {
     }
 
-    /** ImageUrl 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ImageUrl 的 mixin（注解逐条对位，保持线格式稳定）。 */
     @JsonPropertyOrder({"url", "detail"})
     public abstract static class ImageUrlMixin {
 
@@ -179,7 +179,7 @@ public final class ContractJsonMixinsModelChat {
 
     }
 
-    /** MessageContentPart 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** MessageContentPart 的 mixin（注解逐条对位，保持线格式稳定）。 */
     @JsonPropertyOrder({"type", "text", "image_url"})
     public abstract static class MessageContentPartMixin {
 
@@ -194,7 +194,7 @@ public final class ContractJsonMixinsModelChat {
 
     }
 
-    /** ToolCall 的 mixin（注解逐条对位，行为与搬迁前一致）。 */
+    /** ToolCall 的 mixin（注解逐条对位，保持线格式稳定）。 */
     public abstract static class ToolCallMixin {
 
         @JsonProperty("id")

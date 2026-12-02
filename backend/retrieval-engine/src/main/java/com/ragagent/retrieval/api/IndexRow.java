@@ -3,7 +3,7 @@ package com.ragagent.retrieval.api;
 
 /**
  * 向量索引行的领域级形状（原嵌在 {@code retrieval-engine} 的 {@code VectorStoreService} 内，
- * 上提：业务域组装它、引擎写它）。
+ * 契约面：业务域组装它、引擎写它）。
  *
  * <p>{@code source_type} 恒 0（{@code types.ChunkSourceType}）；{@code content} 是调用方
  * 组装好的索引文本。</p>

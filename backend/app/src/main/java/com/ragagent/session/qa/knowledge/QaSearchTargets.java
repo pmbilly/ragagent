@@ -19,7 +19,7 @@ import java.util.Set;
  *
  * <p>依赖只有知识目录端口、{@link QaKbScope} 协作者与 {@code QaScopeSupport} 纯 helper；
  * 不持有宿主 {@code SessionKnowledgeQaService}（架构规则防宿主回引）。公共嵌套类型
- * {@code SessionKnowledgeQaService.SearchTargetView} 按本批拍板留门面（数据形状不迁移）。</p>
+ * {@code SessionKnowledgeQaService.SearchTargetView} 按既有设计留门面（数据形状不迁移）。</p>
  */
 final class QaSearchTargets {
 

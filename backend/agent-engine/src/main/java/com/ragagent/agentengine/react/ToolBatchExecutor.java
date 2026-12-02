@@ -134,7 +134,7 @@ final class ToolBatchExecutor {
      * "本轮收集 / 下一批启动 / 下一轮工具写"会与它们并发（跨越写屏障）。中断在这里
      * 必须等价于"取消 + 等齐"。</p>
      *
-     * @return true = 期间发生过中断（调用方据此按取消收束本批）
+     * @return true = 期间发生过中断（调用方据此按取消收束本轮）
      */
     static boolean joinAllCancellingOnInterrupt(List<Thread> threads) {
         boolean interrupted = false;

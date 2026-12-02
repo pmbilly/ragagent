@@ -4,6 +4,6 @@
  *
  * <p>管线阶段在 {@code com.ragagent.knowledge.wiki.service.ingest} 根包；队列/锁/限流的端口与实现
  * 在 {@code com.ragagent.knowledge.wiki.repository.ingest}。通用并发原语（{@code SingleFlight}）在
- * {@code platform.concurrent}。</p>
+ * {@code framework.concurrent}。</p>
  */
 package com.ragagent.knowledge.wiki.service.ingest.support;

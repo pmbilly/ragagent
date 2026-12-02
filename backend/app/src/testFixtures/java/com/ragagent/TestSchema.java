@@ -864,7 +864,6 @@ public final class TestSchema {
                 "display_name VARCHAR(255)," +
                 "avatar VARCHAR(500)," +
                 "status VARCHAR(16) NOT NULL DEFAULT 'active'," +
-                "quota VARCHAR DEFAULT '{}'," +
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");

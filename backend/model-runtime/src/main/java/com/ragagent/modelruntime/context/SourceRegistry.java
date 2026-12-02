@@ -237,7 +237,7 @@ final class SourceRegistry implements SourceToolCodec.Host {
         return webs.size();
     }
 
-    // ── 工具参数编解码（实现外提至 {@link SourceToolCodec}，门面保签名） ──
+    // ── 工具参数编解码（实现委托 {@link SourceToolCodec}，门面保签名） ──
 
     /** 只还原具名工具显式拥有的字段里的句柄。 */
     void decodeToolCallsWithPolicy(List<ToolCall> toolCalls, SourceToolCodec.KeyPolicy policy) {

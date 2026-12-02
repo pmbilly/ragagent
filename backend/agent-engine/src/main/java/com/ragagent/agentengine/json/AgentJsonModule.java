@@ -32,7 +32,7 @@ public final class AgentJsonModule extends SimpleModule {
         setMixInAnnotation(AgentToolCall.class, AgentJsonMixins.AgentToolCallMixin.class);
         setMixInAnnotation(ToolCallTarget.class, AgentJsonMixins.ToolCallTargetMixin.class);
         setMixInAnnotation(ToolResult.class, ToolResultMixin.class);
-        // Agent 事件 payload 随载荷归位 agentengine.api，mixin 随迁（只追加）
+        // Agent 事件 payload 随载荷落在 agentengine.api，mixin 同包（只追加）
         setMixInAnnotation(AgentActionData.class, AgentEventMixins.AgentActionDataMixin.class);
         setMixInAnnotation(AgentCompleteData.class, AgentEventMixins.AgentCompleteDataMixin.class);
         setMixInAnnotation(AgentFinalAnswerData.class, AgentEventMixins.AgentFinalAnswerDataMixin.class);

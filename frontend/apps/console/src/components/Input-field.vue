@@ -878,7 +878,7 @@ watch(
 
 const handleGoToConversationModels = () => {
   showModelSelector.value = false;
-  router.push('/platform/settings');
+  router.push('/console/settings');
   setTimeout(() => {
     const event = new CustomEvent('settings-nav', {
       detail: { section: 'models', subsection: 'chat' },
@@ -1653,7 +1653,7 @@ watch(() => uiStore.showSettingsModal, (visible, prevVisible) => {
 });
 
 watch(() => route.path, (path, prev) => {
-  if (prev === '/platform/settings' && path !== '/platform/settings') {
+  if (prev === '/console/settings' && path !== '/console/settings') {
     loadWebSearchConfig(true);
     loadChatModels(true);
   }
@@ -2108,8 +2108,8 @@ const onDragOver = (e: DragEvent) => {
 
 const handleGoToWebSearchSettings = () => {
   uiStore.openSettings('websearch');
-  if (route.path !== '/platform/settings') {
-    router.push('/platform/settings');
+  if (route.path !== '/console/settings') {
+    router.push('/console/settings');
   }
 };
 
@@ -2124,14 +2124,14 @@ const handleGoToWebSearchConfig = () => {
 const handleGoToAgentSettings = (section?: string) => {
   const agent = selectedAgent.value;
   if (!agent) {
-    router.push('/platform/agents');
+    router.push('/console/agents');
     return;
   }
   const query: Record<string, string> = { edit: agent.id };
   if (section) {
     query.section = section;
   }
-  router.push({ path: '/platform/agents', query });
+  router.push({ path: '/console/agents', query });
 };
 
 const formatAgentNotReadyReasons = (
@@ -2172,7 +2172,7 @@ const goToAgentEditor = (
   highlight?: AgentNotReadyReasonKey,
 ) => {
   router.push({
-    path: '/platform/agents',
+    path: '/console/agents',
     query: {
       edit: agent.id,
       section,

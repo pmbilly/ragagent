@@ -8,7 +8,7 @@ package com.ragagent.modelruntime.api;
  * 解析/序列化在实现侧的 {@code rerank.RankResultCodec}（本类持纯形状，不解 JSON）。</p>
  *
  * <p>序列化形如 {@code {"index":N,"document":{"text":"..."},"relevance_score":X}}
- * （按字段声明序，document 恒输出对象）——键名由 {@code platform.web.ContractJsonMixinsModel}
+ * （按字段声明序，document 恒输出对象）——键名由 {@code com.ragagent.modelruntime.json.ContractJsonMixinsModel}
  * 的 mixin 承载。</p>
  */
 public final class RankResult {

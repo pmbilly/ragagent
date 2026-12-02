@@ -61,7 +61,7 @@ public class KnowledgeRepository {
     }
 
     /**
- * 摘要列写（由 {@code service.KnowledgeFileService} 归位；调用方直连本方法）。
+ * 摘要列写。
  * <p>❌ 勿改走 {@link #updateRow}（**全列写**）：它会把<b>加载时</b>的旧
  * {@code parse_status} 一并写回。摘要是在导入后处理的 finalizing 交接**之后**才跑完 LLM
  * （数十秒），回写就把 `finalizing/completed` 打回加载时的 {@code processing} ✗
@@ -95,7 +95,7 @@ public class KnowledgeRepository {
                 .set(Knowledge::getUpdatedAt, OffsetDateTime.now(ZoneOffset.UTC)));
     }
 
-    /** 全列写（DeletedAt/PendingSubtasksCount 除外；零值也落库）—— 由 KnowledgeFileService 归位。 */
+    /** 全列写（DeletedAt/PendingSubtasksCount 除外；零值也落库）。 */
     public void updateRow(Knowledge k, JsonNode metadata) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, k.getId())
@@ -120,7 +120,7 @@ public class KnowledgeRepository {
                 .set(Knowledge::getErrorMessage, k.getErrorMessage()));
     }
 
-    /** 只刷 file_hash + updated_at（图片信息更新后的对照哈希）—— 归位。 */
+    /** 只刷 file_hash + updated_at（图片信息更新后的对照哈希）。 */
     public void updateFileHash(String id, String fileHash, OffsetDateTime now) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
@@ -145,7 +145,7 @@ public class KnowledgeRepository {
         return c == null ? 0 : c;
     }
 
-    /** 级联软删：该 KB 下全部 knowledge 行（删库路径归位）。 */
+    /** 级联软删：该 KB 下全部 knowledge 行。 */
     public void softDeleteByKnowledgeBaseId(String knowledgeBaseId, OffsetDateTime now) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, knowledgeBaseId).set(Knowledge::getDeletedAt, now));
@@ -372,7 +372,7 @@ public class KnowledgeRepository {
  * 软删（**仅当尚未软删**：带 {@code isNull(deleted_at)}，返回影响行数）。
  *
  * <p>与 {@link #softDelete(String, OffsetDateTime)} 的区别就在这个条件——批量删除路径
- * 逐条调用它（由 service 直连归位）。</p>
+ * 逐条调用它。</p>
  */
     public int softDeleteIfActive(String id, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
@@ -391,7 +391,7 @@ public class KnowledgeRepository {
 
     /**
  * 状态列更新（worker 用）：{@code errorMessage} / {@code enable} 为 {@code null} 表示**不更新该列**；
- * {@code enable} 非空时同时写 {@code enable_status} 与 {@code processed_at}（由 service 直连归位，条件语义逐字保留）。
+ * {@code enable} 非空时同时写 {@code enable_status} 与 {@code processed_at}（条件语义逐字保留）。
  */
     public int updateStatusColumns(String id, String parseStatus, String errorMessage, Boolean enable,
                                    OffsetDateTime now) {
@@ -425,7 +425,7 @@ public class KnowledgeRepository {
                 .toList();
     }
 
-    /** 只写 {@code summary_status}（pending/failed 等；由 service 直连归位）。 */
+    /** 只写 {@code summary_status}（pending/failed 等）。 */
     public int setSummaryStatus(String id, String summaryStatus) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)

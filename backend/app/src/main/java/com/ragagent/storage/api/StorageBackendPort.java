@@ -7,7 +7,7 @@ import java.util.List;
  *
  * <p><b>为什么是端口</b>：系统域的系统信息与"存储连通性检测"页需要这些能力，但探测逻辑
  * （各云 SDK）与元数据读取属存储域实现。端口只承载 {@link StorageBackendView}（行视图，
- * 实体已归位 `storage/domain`）。</p>
+ * 实体在 `storage/domain`）。</p>
  */
 public interface StorageBackendPort {
 

@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * QA 解析簇共用的纯集合/scope 辅助（自 {@code SessionKnowledgeQaService} 外提）。
+ * QA 解析簇共用的纯集合/scope 辅助。
  *
  * <p>解析协作者（{@code QaModelSelection}/{@code QaKbScope}/
  * {@code QaMentionTagScope}/{@code QaSearchTargets}）只依赖端口与协作者，
@@ -87,7 +87,7 @@ final class QaScopeSupport {
         return byKb;
     }
 
-    /** 是否有知识检索范围（以 target 视图判；原门面实现整体搬迁）。 */
+    /** 是否有知识检索范围（以 target 视图判）。 */
     static boolean hasKnowledgeRetrievalScope(List<SessionKnowledgeQaService.SearchTargetView> targets,
             List<String> kbIds, List<String> knowledgeIds) {
         if (!kbIds.isEmpty() || !knowledgeIds.isEmpty()) {
@@ -101,7 +101,7 @@ final class QaScopeSupport {
         return false;
     }
 
-    /** 按 Unicode 码点截断（原门面实现整体搬迁；门面保留同签名纯委托）。 */
+    /** 按 Unicode 码点截断（门面保留同签名纯委托）。 */
     static String substringByCodePoints(String s, int max) {
         int i = 0;
         int cp = 0;

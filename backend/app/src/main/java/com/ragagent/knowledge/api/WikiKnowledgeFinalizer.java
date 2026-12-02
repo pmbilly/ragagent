@@ -4,8 +4,8 @@ package com.ragagent.knowledge.api;
  * 知识文档的「wiki 子任务已终结」记账端口。
  *
  * <p><b>为什么是端口</b>：finalizing 计数归 knowledge 所有；wiki 在 ingest op 到达终态时通过它
- * 释放该文档在计数里的槽位，而不必依赖 knowledge 的内部实现。原在 {@code wiki.service}，
- * 随解环上提到契约层——knowledge 侧也要调用它，而契约不能反向依赖域内包。</p>
+ * 释放该文档在计数里的槽位，而不必依赖 knowledge 的内部实现。放在 api 面——
+ * knowledge 侧也要调用它，而契约不能反向依赖域内包。</p>
  *
  * <h2>业务语义</h2>
  * <p>对应的 +1 由知识处理链路在「即将生成 wiki」时播种。调用方<b>只能对 ingest op</b> 调用它——

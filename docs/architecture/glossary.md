@@ -6,55 +6,55 @@
 
 | 术语 | 含义 | 代码落点 |
 |---|---|---|
-| **知识库 / KB** | 一组文档、分块、索引配置的集合；检索与问答的作用域 | `domains/.../knowledge/domain/KnowledgeBase.java` |
-| **文档 / knowledge** | 上传到知识库的一份原始文件（PDF/Markdown/网页等） | `domains/.../knowledge/domain/Knowledge.java` |
-| **分块 / chunk** | 文档切分后的检索单元；`parent_text` 类型是给长上下文用的父块 | `domains/.../knowledge/domain/Chunk.java` |
-| **向量化 / embedding** | 把文本变成向量。注意：`EmbedChannel` **不是**它，见下 | `contract/.../model/Embedder.java`、`model-runtime/.../embedding/EmbeddingVectors.java` |
-| **检索引擎 / retrieve engine** | pgvector / ES / Milvus 等后端适配；由 `RETRIEVE_DRIVER` 或 KB 绑定选择 | `retrieval-engine/.../engine/EngineRegistry.java` |
-| **混合检索 / hybrid search** | 向量召回 + 关键词召回，融合后交重排 | `retrieval-engine/.../HybridSearchService.java` |
-| **重排 / rerank** | 对召回结果二次打分排序；可选模型 | `model-runtime/.../rerank/`、`PluginRerank` |
-| **金片 / golden** | 逐字节钉死的 HTTP 响应样本，共 1,339 份 JSON + 5 份下载/导出类（`.body`+`.headers` 成对）；改响应形状必须显式重录 | `domains/src/testFixtures/resources/contracts/` |
-| **图片 OCR** | 入库时对扫描件图片做 OCR：知识库级开关（默认开启）+ 应用级 `ragagent.ocr` 配置（endpoint 为空 = 关闭；并发/大图尺寸全局可调） | `boot/.../application.yml` 的 `ragagent.ocr` 段、`scripts/ocr-server.py` |
-| **逐文档覆盖 / process overrides** | 上传/重解析弹窗对单个文档覆盖分块、解析引擎、图片处理（processConfig）与图谱抽取（extractConfig）配置；载荷统一 camel，读侧保留历史 snake 兜底 | `domains/.../knowledge/support/ProcessOverridesResolver.java` |
-| **删除回收 / delete_failed** | 删除/清空知识库与数据源同步删除的统一回收用例；物理清理失败落 `delete_failed` 终态，启动时自愈重试 | `domains/.../knowledge/service/management/KnowledgeRecycleService.java` |
+| **知识库 / KB** | 一组文档、分块、索引配置的集合；检索与问答的作用域 | `backend/app/src/main/java/com/ragagent/knowledge/domain/KnowledgeBase.java` |
+| **文档 / knowledge** | 上传到知识库的一份原始文件（PDF/Markdown/网页等） | `backend/app/src/main/java/com/ragagent/knowledge/domain/Knowledge.java` |
+| **分块 / chunk** | 文档切分后的检索单元；`parent_text` 类型是给长上下文用的父块 | `backend/app/src/main/java/com/ragagent/knowledge/domain/Chunk.java` |
+| **向量化 / embedding** | 把文本变成向量。注意：`EmbedChannel` **不是**它，见下 | `backend/model-runtime/src/main/java/com/ragagent/modelruntime/api/Embedder.java`、`backend/model-runtime/src/main/java/com/ragagent/modelruntime/embedding/EmbeddingVectors.java` |
+| **检索引擎 / retrieve engine** | pgvector / ES / Milvus 等后端适配；由 `RETRIEVE_DRIVER` 或 KB 绑定选择 | `backend/retrieval-engine/src/main/java/com/ragagent/retrieval/engine/EngineRegistry.java` |
+| **混合检索 / hybrid search** | 向量召回 + 关键词召回，融合后交重排 | `backend/retrieval-engine/src/main/java/com/ragagent/retrieval/hybrid/HybridSearchService.java` |
+| **重排 / rerank** | 对召回结果二次打分排序；可选模型 | `backend/model-runtime/src/main/java/com/ragagent/modelruntime/rerank/`、`PluginRerank` |
+| **金片 / golden** | 逐字节钉死的 HTTP 响应样本，共 1,366 份 JSON + 5 份下载/导出类（`.body`+`.headers` 成对）；改响应形状必须显式重录 | `backend/app/src/testFixtures/resources/contracts/` |
+| **图片 OCR** | 入库时对扫描件图片做 OCR：知识库级开关（默认开启）+ 应用级 `ragagent.ocr` 配置（endpoint 为空 = 关闭；并发/大图尺寸全局可调） | `backend/app/src/main/resources/application.yml` 的 `ragagent.ocr` 段、`scripts/ocr-server.py` |
+| **逐文档覆盖 / process overrides** | 上传/重解析弹窗对单个文档覆盖分块、解析引擎、图片处理（processConfig）与图谱抽取（extractConfig）配置；载荷统一 camel，读侧保留历史 snake 兜底 | `backend/app/src/main/java/com/ragagent/knowledge/service/document/ProcessOverridesResolver.java` |
+| **删除回收 / delete_failed** | 删除/清空知识库与数据源同步删除的统一回收用例；物理清理失败落 `delete_failed` 终态，启动时自愈重试 | `backend/app/src/main/java/com/ragagent/knowledge/service/document/KnowledgeRecycleService.java` |
 
 ## 问答与 Agent
 
 | 术语 | 含义 | 代码落点 |
 |---|---|---|
-| **管线 / pipeline** | 一次问答按阶段推进的事件链（14 个阶段） | `domains/.../session/rag/PipelineEventType.java` |
+| **管线 / pipeline** | 一次问答按阶段推进的事件链（14 个阶段） | `backend/app/src/main/java/com/ragagent/session/rag/PipelineEventType.java` |
 | **阶段 / stage** | 管线上的一个事件，如 `chunk_search` / `chunk_rerank` / `chat_completion_stream` | 同上 |
-| **插件 / plugin** | 挂在某个阶段上的处理单元；按注册序串成链 | `domains/.../session/rag/plugin/Plugin.java` |
-| **装配 / wiring** | 把插件、端口实现、Bean 接起来的地方；读代码找不到执行体时先来这里 | `domains/.../session/assembly/QaWiring.java` |
-| **Agent / ReAct** | 思考 → 行动（工具）→ 观察的循环 | `agent-engine/.../agent/AgentEngine.java` |
-| **工具 / tool** | Agent 可调用的能力（检索、Wiki、SQL、网页等） | `contract/.../tool/`、`agent-engine/.../agent/tool/ToolRegistry.java` |
-| **技能 / skill** | 以 `SKILL.md` 为载体的指令包，按元数据/正文/资源三级注入 | `agent-engine/.../agent/skills/Manager.java` |
-| **MCP** | Model Context Protocol：接入外部工具服务的协议 | `domains/.../mcp/` |
-| **modelcontext** | 模型上下文装配（消息/工具编码）的包名，**与 MCP 无关** | `model-runtime/.../modelcontext/` |
-| **SSE** | Server-Sent Events；问答的流式输出协议 | `domains/.../session/controller/sse/帧写出实现（SseEmitter 化后的 `SseSink`）.java` |
-| **流管理器 / StreamManager** | append-only 事件流；内存 / Redis 双实现 | `platform/.../stream/StreamManager.java` |
+| **插件 / plugin** | 挂在某个阶段上的处理单元；按注册序串成链 | `backend/app/src/main/java/com/ragagent/session/rag/plugin/Plugin.java` |
+| **装配 / wiring** | 把插件、端口实现、Bean 接起来的地方；读代码找不到执行体时先来这里 | `backend/app/src/main/java/com/ragagent/session/qa/config/QaWiring.java` |
+| **Agent / ReAct** | 思考 → 行动（工具）→ 观察的循环 | `backend/agent-engine/src/main/java/com/ragagent/agentengine/react/AgentEngine.java` |
+| **工具 / tool** | Agent 可调用的能力（检索、Wiki、SQL、网页等） | 各模块 `api/`、`backend/agent-engine/src/main/java/com/ragagent/agentengine/tool/ToolRegistry.java` |
+| **技能 / skill** | 以 `SKILL.md` 为载体的指令包，按元数据/正文/资源三级注入 | `backend/agent-engine/src/main/java/com/ragagent/agentengine/skill/` |
+| **MCP** | Model Context Protocol：接入外部工具服务的协议 | `backend/app/src/main/java/com/ragagent/mcp/` |
+| **modelcontext** | 模型上下文装配（消息/工具编码）的包名，**与 MCP 无关** | `backend/model-runtime/src/main/java/com/ragagent/modelruntime/context/` |
+| **SSE** | Server-Sent Events；问答的流式输出协议 | `backend/framework/src/main/java/com/ragagent/framework/web/SseSink.java` |
+| **流管理器 / StreamManager** | append-only 事件流；内存 / Redis 双实现 | `backend/framework/src/main/java/com/ragagent/framework/stream/StreamManager.java` |
 | **steer** | 运行中转向：向正在生成的一轮追加用户指令，走独立控制面 | `StreamManager.appendSteerEvents`、`SteerSinkBridge` |
 
 ## 组织与接入
 
 | 术语 | 含义 | 代码落点 |
 |---|---|---|
-| **租户 / tenant** | 数据隔离边界；所有查询都带 tenantId | `platform/.../access/TenantContext.java` |
-| **owner** | 租户所有者；首位注册者自动成为 owner | `domains/.../auth/`、`tenant/` |
+| **租户 / tenant** | 数据隔离边界；所有查询都带 tenantId | `backend/framework/src/main/java/com/ragagent/framework/tenant/TenantContext.java` |
+| **owner** | 租户所有者；首位注册者自动成为 owner | `backend/app/src/main/java/com/ragagent/auth/` |
 | **principal** | 当前认证主体（用户或 API Key） | `TenantContext.currentPrincipal()` |
-| **Wiki** | 知识库内的协作页面树，与文档/分块是不同形态 | `domains/.../wiki/` |
-| **数据源 / datasource** | 飞书、GitLab、Notion 等外部连接器，按计划同步文档 | `domains/.../datasource/` |
-| **EmbedChannel** | embed 挂件渠道（把问答嵌到第三方网页），**不是 embedding** | `domains/.../embedchannel/` |
+| **Wiki** | 知识库内的协作页面树，与文档/分块是不同形态 | `backend/app/src/main/java/com/ragagent/knowledge/wiki/` |
+| **数据源 / datasource** | 飞书、GitLab、Notion 等外部连接器，按计划同步文档 | `backend/app/src/main/java/com/ragagent/datasource/` |
+| **EmbedChannel** | embed 挂件渠道（把问答嵌到第三方网页），**不是 embedding** | `backend/app/src/main/java/com/ragagent/channel/` |
 
 ## 工程设施
 
 | 术语 | 含义 | 代码落点 |
 |---|---|---|
-| **package-info** | 每个包的设计说明，共 357 份，是事实上的架构文档 | 各包 `package-info.java`；索引见 `architecture/packages.md` |
-| **守卫 / guard** | `scripts/run-guards.sh` 里的 48 条架构/契约检查 | `scripts/` |
+| **package-info** | 每个包的设计说明，共 422 份，是事实上的架构文档 | 各包 `package-info.java`；索引见 `architecture/packages.md` |
+| **守卫 / guard** | `scripts/run-guards.sh` 里的 61 条架构/契约检查 | `scripts/` |
 | **棘轮 / ratchet** | 只许减不许增的基线（大文件、域间边、命名口径等） | `scripts/*.baseline.json` |
-| **契约 / contract** | 跨模块公开 API、SPI 与不可变载荷；纯 JDK | `contract/` |
-| **端口 / port** | 业务域消费能力的接口；实现由组合根注入 | `contract/.../*Port.java` |
+| **契约 / contract** | 跨模块公开 API、SPI 与不可变载荷；纯 JDK | 各模块 `api/` 与 `framework.{error,event,json,text,pagination,vocabulary}` |
+| **端口 / port** | 业务域消费能力的接口；实现由组合根注入 | 各模块 `api/*Port.java` |
 
 ## 历史代号（读代码时可直接跳过）
 

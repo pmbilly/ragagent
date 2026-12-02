@@ -13,7 +13,7 @@ import com.ragagent.modelruntime.api.ModelRowView;
  * 的映射仍留在模型域的 {@code ModelRuntimeConfigs}（它们同样只依赖 L1 载荷与各能力层配置）。</p>
  *
  * <p><b>归属变更记录</b>：本方法体自 {@code model.service.ModelRuntimeConfigs#chatConfig} 原样搬移
- * （字段搬运与空值口径逐字不变）；搬迁一度尝试把整个 {@code ModelRuntimeConfigs} 移到 L2，
+ * （字段与空值口径逐字不变）；不把整个 {@code ModelRuntimeConfigs} 移到 L2，
  * 因它与 embedding / rerank / retrieval 形成包环（跨 L2 域的编排不属于任何单一 L2 域）而回退——
  * 只有 chat 这一支是内聚于 {@code llm} 的，故只下沉它。</p>
  */
