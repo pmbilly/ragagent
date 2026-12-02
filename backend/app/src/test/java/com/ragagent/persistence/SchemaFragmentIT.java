@@ -72,6 +72,48 @@ class SchemaFragmentIT {
         assertThat(tableNames()).isEmpty();
     }
 
+    @Test
+    @DisplayName("基础域：10 表、bigint 代理键、timestamptz、无 uuid/sequence 默认")
+    void foundationFragmentMatchesContract() {
+        applyFragments("10_foundation.sql");
+
+        assertThat(tableNames()).contains(
+                "tenants", "users", "auth_tokens", "tenant_members", "tenant_invitations",
+                "tenant_api_keys", "system_settings", "audit_logs", "passports", "customers");
+        for (String table : List.of("tenants", "users", "auth_tokens", "tenant_members",
+                "tenant_invitations", "tenant_api_keys", "system_settings", "audit_logs",
+                "passports", "customers")) {
+            Column id = column(table, "id");
+            assertThat(id).as(table + ".id").isNotNull();
+            assertThat(id.dataType()).as(table + ".id").isEqualTo("bigint");
+            assertThat(id.defaultValue()).as(table + ".id default").isNull();
+            assertThat(primaryKey(table)).as(table + " PK").containsExactly("id");
+            for (TableColumn column : columns(table)) {
+                assertThat(column.dataType())
+                        .as(table + "." + column.name())
+                        .isNotEqualTo("timestamp without time zone");
+                assertThat(column.defaultValue() == null ? "" : column.defaultValue())
+                        .as(table + "." + column.name() + " default")
+                        .doesNotContain("uuid_generate_v4")
+                        .doesNotContain("nextval(");
+            }
+        }
+        assertThat(column("users", "tenant_id").dataType()).isEqualTo("bigint");
+        assertThat(column("users", "tenant_id").nullable()).isTrue();
+        assertThat(column("tenant_invitations", "invitee_user_id").dataType()).isEqualTo("bigint");
+        assertThat(column("tenant_invitations", "invitee_user_id").nullable()).isTrue();
+        assertThat(column("system_settings", "last_modified_by").dataType()).isEqualTo("bigint");
+        assertThat(column("system_settings", "last_modified_by").nullable()).isTrue();
+        assertThat(column("customers", "passport_id").dataType()).isEqualTo("bigint");
+
+        assertThat(indexDefinitions("users"))
+                .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
+        assertThat(indexDefinitions("customers"))
+                .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
+        assertThat(indexDefinitions("passports"))
+                .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
+    }
+
     // ── 片段执行 ───────────────────────────────────────────────────────────
 
     /** 应用扩展片段 + 指定域片段；片段按入参顺序执行。 */
@@ -113,20 +155,30 @@ class SchemaFragmentIT {
 
     /** 列元数据；列不存在返回 {@code null}。 */
     static Column column(String table, String column) {
-        List<Map<String, Object>> rows = query("""
-                SELECT data_type, character_maximum_length, is_nullable, column_default
-                  FROM information_schema.columns
-                 WHERE table_schema = 'public' AND table_name = ? AND column_name = ?
-                """, table, column);
-        if (rows.isEmpty()) {
-            return null;
+        List<TableColumn> columns = columns(table);
+        for (TableColumn candidate : columns) {
+            if (candidate.name().equals(column)) {
+                return new Column(candidate.dataType(), candidate.maxLength(),
+                        candidate.nullable(), candidate.defaultValue());
+            }
         }
-        Map<String, Object> row = rows.get(0);
-        return new Column(
-                (String) row.get("data_type"),
-                (Integer) row.get("character_maximum_length"),
-                "YES".equals(row.get("is_nullable")),
-                (String) row.get("column_default"));
+        return null;
+    }
+
+    /** 一张表的全部列，按 ordinal_position 排序。 */
+    static List<TableColumn> columns(String table) {
+        return query("""
+                SELECT column_name, data_type, character_maximum_length,
+                       is_nullable, column_default
+                  FROM information_schema.columns
+                 WHERE table_schema = 'public' AND table_name = ?
+                 ORDER BY ordinal_position
+                """, table).stream().map(row -> new TableColumn(
+                        (String) row.get("column_name"),
+                        (String) row.get("data_type"),
+                        (Integer) row.get("character_maximum_length"),
+                        "YES".equals(row.get("is_nullable")),
+                        (String) row.get("column_default"))).toList();
     }
 
     static List<String> primaryKey(String table) {
@@ -183,5 +235,9 @@ class SchemaFragmentIT {
     }
 
     record Column(String dataType, Integer maxLength, boolean nullable, String defaultValue) {
+    }
+
+    record TableColumn(String name, String dataType, Integer maxLength, boolean nullable,
+                       String defaultValue) {
     }
 }
