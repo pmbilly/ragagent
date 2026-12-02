@@ -8,6 +8,7 @@ import com.ragagent.channel.api.MentionedItemRequest;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.SuggestionAttribution;
 import com.ragagent.framework.event.EventBusInterface;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.stream.StreamEvent;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
@@ -114,7 +115,7 @@ public final class QaRequestAssembler {
             QaRequest req = new QaRequest();
             req.session = session;
             req.query = query;
-            req.assistantMessageId = assistantMessage == null ? "" : assistantMessage.getId();
+            req.assistantMessageId = assistantMessageId();
             req.summaryModelId = summaryModelId;
             req.agentRow = agentRow;
             req.agentConfig = agentConfig;
@@ -130,6 +131,16 @@ public final class QaRequestAssembler {
             req.attachments = attachments;
             req.steerSink = steerSink;
             return req;
+        }
+
+        /** 会话 ID 的领域形态（外部 String 边界 → bigint）。 */
+        public long sessionIdLong() {
+            return IdCodec.required(sessionId, "session_id");
+        }
+
+        /** 助手消息 ID 的线格式（未落库时为空串，保持既有载荷语义）。 */
+        public String assistantMessageId() {
+            return assistantMessage == null ? "" : IdCodec.format(assistantMessage.getId());
         }
     }
 

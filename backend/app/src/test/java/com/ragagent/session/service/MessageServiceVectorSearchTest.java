@@ -17,6 +17,7 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.auth.service.tenant.TenantService;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
 import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
@@ -118,12 +119,12 @@ class MessageServiceVectorSearchTest {
     private static Message message(String id, String sessionId, String requestId, String role,
             String content, String knowledgeId) {
         Message m = new Message();
-        m.setId(id);
-        m.setSessionId(sessionId);
+        m.setId(IdCodec.required(id, "message_id"));
+        m.setSessionId(IdCodec.required(sessionId, "session_id"));
         m.setRequestId(requestId);
         m.setRole(role);
         m.setContent(content);
-        m.setKnowledgeId(knowledgeId);
+        m.setKnowledgeId(IdCodec.optional(knowledgeId, "knowledge_id"));
         return m;
     }
 
@@ -147,12 +148,12 @@ class MessageServiceVectorSearchTest {
         tenantWith(null, null);
         when(messageRepository.searchMessagesByKeyword(TENANT, "u-1", "spring boot", null, 60))
                 .thenReturn(List.of(
-                        mws(message("m1", "s1", "r1", "user", "spring boot tips", null), "S1")));
+                        mws(message("101", "1", "r1", "user", "spring boot tips", null), "S1")));
         when(messageRepository.getMessagesByRequestIds(List.of("r1")))
                 .thenReturn(List.of(
-                        mws(message("m2", "s1", "r1", "assistant", "just use search", null),
+                        mws(message("102", "1", "r1", "assistant", "just use search", null),
                                 "S1")));
-        ownedAll("s1");
+        ownedAll("1");
 
         MessageSearchResult result = service.searchMessages("spring boot", "hybrid", 20, null);
 
@@ -185,14 +186,14 @@ class MessageServiceVectorSearchTest {
 
         when(hybridSearchService.hybridSearch(eq("kb-chat-1"), any(SearchParams.class)))
                 .thenReturn(new ArrayList<>(List.of(
-                        kbHit("c1", "k1", 0.9, "doc one"),
-                        kbHit("c2", "k2", 0.7, "doc two"))));
+                        kbHit("c1", "1", 0.9, "doc one"),
+                        kbHit("c2", "2", 0.7, "doc two"))));
         // 库序故意与分数序相反——结果必须按 KB 分数降序重排
-        when(messageRepository.getMessagesByKnowledgeIds(List.of("k1", "k2")))
+        when(messageRepository.getMessagesByKnowledgeIds(List.of("1", "2")))
                 .thenReturn(List.of(
-                        mws(message("m-b", "s1", "", "assistant", "answer two", "k2"), "S1"),
-                        mws(message("m-a", "s1", "", "user", "question one", "k1"), "S1")));
-        ownedAll("s1");
+                        mws(message("202", "1", "", "assistant", "answer two", "2"), "S1"),
+                        mws(message("201", "1", "", "user", "question one", "1"), "S1")));
+        ownedAll("1");
 
         MessageSearchResult result = service.searchMessages("question", "vector", 20, null);
 
@@ -211,7 +212,7 @@ class MessageServiceVectorSearchTest {
         assertThat(result.getTotal()).isEqualTo(2);
         assertThat(result.getItems().get(0).getScore()).isEqualTo(0.9);
         assertThat(result.getItems().get(0).getMatchType()).isEqualTo("vector");
-        assertThat(result.getItems().get(0).getSessionId()).isEqualTo("s1");
+        assertThat(result.getItems().get(0).getSessionId()).isEqualTo("1");
         assertThat(result.getItems().get(0).getSessionTitle()).isEqualTo("S1");
         assertThat(result.getItems().get(0).getQueryContent()).isEqualTo("question one");
         assertThat(result.getItems().get(1).getScore()).isEqualTo(0.7);
@@ -245,9 +246,9 @@ class MessageServiceVectorSearchTest {
                         "kb engine offline"));
         when(messageRepository.searchMessagesByKeyword(TENANT, "u-1", "q", null, 60))
                 .thenReturn(List.of(
-                        mws(message("m1", "s1", "r1", "user", "q body", null), "S1")));
+                        mws(message("101", "1", "r1", "user", "q body", null), "S1")));
         when(messageRepository.getMessagesByRequestIds(List.of("r1"))).thenReturn(List.of());
-        ownedAll("s1");
+        ownedAll("1");
 
         MessageSearchResult result = service.searchMessages("q", "hybrid", 20, null);
 
@@ -264,21 +265,21 @@ class MessageServiceVectorSearchTest {
         tenantWith(chatHistoryConfig(true, "emb-1", "kb-chat-1"), null);
         when(hybridSearchService.hybridSearch(eq("kb-chat-1"), any(SearchParams.class)))
                 .thenReturn(new ArrayList<>(List.of(
-                        kbHit("c1", "k1", 0.9, "d1"),
-                        kbHit("c2", "k2", 0.7, "d2"))));
-        when(messageRepository.getMessagesByKnowledgeIds(List.of("k1", "k2")))
+                        kbHit("c1", "1", 0.9, "d1"),
+                        kbHit("c2", "2", 0.7, "d2"))));
+        when(messageRepository.getMessagesByKnowledgeIds(List.of("1", "2")))
                 .thenReturn(List.of(
-                        mws(message("m-a", "s1", "", "user", "a1", "k1"), "S1"),
-                        mws(message("m-b", "s2", "", "user", "b2", "k2"), "S2")));
-        ownedAll("s2");
+                        mws(message("201", "1", "", "user", "a1", "1"), "S1"),
+                        mws(message("202", "2", "", "user", "b2", "2"), "S2")));
+        ownedAll("2");
 
-        MessageSearchResult result = service.searchMessages("q", "vector", 20, List.of("s2"));
+        MessageSearchResult result = service.searchMessages("q", "vector", 20, List.of("2"));
 
         assertThat(result.getTotal()).isEqualTo(1);
-        assertThat(result.getItems().get(0).getSessionId()).isEqualTo("s2");
+        assertThat(result.getItems().get(0).getSessionId()).isEqualTo("2");
         assertThat(result.getItems().get(0).getScore()).isEqualTo(0.7);
         // 归属复核只查过滤后剩下的会话（sessionIDs 从过滤后的 items 里收集）
-        verify(messageRepository).ownedSessionIds(TENANT, "u-1", List.of("s2"));
+        verify(messageRepository).ownedSessionIds(TENANT, "u-1", List.of("2"));
     }
 
     // ── rerank：阈值过滤 + topK 截断 + 分值替换（值拷贝不改原命中） ──────────
@@ -294,9 +295,9 @@ class MessageServiceVectorSearchTest {
         rc.put("rerankThreshold", 0.5);
         tenantWith(chatHistoryConfig(true, "emb-1", "kb-chat-1"), rc);
 
-        SearchResult hit1 = kbHit("c1", "k1", 0.9, "doc one");
-        SearchResult hit2 = kbHit("c2", "k2", 0.8, "doc two");
-        SearchResult hit3 = kbHit("c3", "k3", 0.7, "doc three");
+        SearchResult hit1 = kbHit("c1", "1", 0.9, "doc one");
+        SearchResult hit2 = kbHit("c2", "2", 0.8, "doc two");
+        SearchResult hit3 = kbHit("c3", "3", 0.7, "doc three");
         when(hybridSearchService.hybridSearch(eq("kb-chat-1"), any(SearchParams.class)))
                 .thenReturn(new ArrayList<>(List.of(hit1, hit2, hit3)));
 
@@ -311,10 +312,10 @@ class MessageServiceVectorSearchTest {
         when(reranker.rerank("q", List.of("doc one", "doc two", "doc three")))
                 .thenReturn(List.of(rr1, rr2));
 
-        when(messageRepository.getMessagesByKnowledgeIds(List.of("k3")))
+        when(messageRepository.getMessagesByKnowledgeIds(List.of("3")))
                 .thenReturn(List.of(
-                        mws(message("m-c", "s1", "", "assistant", "c3 answer", "k3"), "S1")));
-        ownedAll("s1");
+                        mws(message("203", "1", "", "assistant", "c3 answer", "3"), "S1")));
+        ownedAll("1");
 
         MessageSearchResult result = service.searchMessages("q", "vector", 20, null);
 
@@ -342,18 +343,18 @@ class MessageServiceVectorSearchTest {
 
         when(hybridSearchService.hybridSearch(eq("kb-chat-1"), any(SearchParams.class)))
                 .thenReturn(new ArrayList<>(List.of(
-                        kbHit("c1", "k1", 0.9, "d1"),
-                        kbHit("c2", "k2", 0.7, "d2"))));
+                        kbHit("c1", "1", 0.9, "d1"),
+                        kbHit("c2", "2", 0.7, "d2"))));
         Reranker reranker = mock(Reranker.class);
         when(modelRuntimeAssembler.getRerankModel("rr-1")).thenReturn(reranker);
         when(reranker.rerank(anyString(), anyList()))
                 .thenThrow(new RuntimeException("rerank endpoint down"));
 
-        when(messageRepository.getMessagesByKnowledgeIds(List.of("k1", "k2")))
+        when(messageRepository.getMessagesByKnowledgeIds(List.of("1", "2")))
                 .thenReturn(List.of(
-                        mws(message("m-a", "s1", "", "user", "a1", "k1"), "S1"),
-                        mws(message("m-b", "s1", "", "assistant", "b2", "k2"), "S1")));
-        ownedAll("s1");
+                        mws(message("201", "1", "", "user", "a1", "1"), "S1"),
+                        mws(message("202", "1", "", "assistant", "b2", "2"), "S1")));
+        ownedAll("1");
 
         MessageSearchResult result = service.searchMessages("q", "vector", 20, null);
 

@@ -3,6 +3,7 @@ package com.ragagent.session.qa;
 import com.ragagent.agentengine.api.MentionedItem;
 import com.ragagent.agentengine.api.SteerMessage;
 import com.ragagent.agentengine.api.SteerSink;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.StreamBatch;
 import com.ragagent.framework.stream.StreamEvent;
 import com.ragagent.framework.stream.StreamManager;
@@ -178,7 +179,7 @@ public final class SteerSinkBridge implements SteerSink {
         }
         String ch = channel == null || channel.isBlank() ? "web" : channel;
         Message msg = new Message();
-        msg.setSessionId(sessionId);
+        msg.setSessionId(IdCodec.required(sessionId, "session_id"));
         msg.setRole("user");
         msg.setContent(content);
         msg.setRequestId(requestId);
@@ -196,7 +197,8 @@ public final class SteerSinkBridge implements SteerSink {
         }
         Map<String, Object> patch = new LinkedHashMap<>();
         patch.put(QaRequestAssembler.STEER_DATA_CONSUMED, true);
-        patch.put(QaRequestAssembler.STEER_DATA_USER_MESSAGE_ID, created.getId());
+        patch.put(QaRequestAssembler.STEER_DATA_USER_MESSAGE_ID,
+                IdCodec.format(created.getId()));
         boolean updated;
         try {
             updated = streamManager.updateSteerEventData(sessionId, messageId, steerId, patch);
@@ -208,9 +210,10 @@ public final class SteerSinkBridge implements SteerSink {
             // Deleted concurrently, or the CAS gave up. The user row must not
             // stay around for a retry to insert a second copy of the same steer.
             try {
-                messageService.deleteMessage(sessionId, created.getId());
+                messageService.deleteMessage(sessionId, IdCodec.format(created.getId()));
             } catch (RuntimeException e) {
-                log.warn("steer persist rollback failed for session {} message {}", sessionId, created.getId(), e);
+                log.warn("steer persist rollback failed for session {} message {}",
+                        sessionId, created.getId(), e);
             }
             unmarkInjected(steerId);
             String again = persistedUserMessageId(sessionId, messageId, steerId);
@@ -223,9 +226,9 @@ public final class SteerSinkBridge implements SteerSink {
             return "";
         }
         synchronized (mu) {
-            lastUserMessageId = created.getId();
+            lastUserMessageId = IdCodec.format(created.getId());
         }
-        return created.getId();
+        return IdCodec.format(created.getId());
     }
 
     /** 查该 steer 事件已落库的 user 消息 id（没有则空串）。 */

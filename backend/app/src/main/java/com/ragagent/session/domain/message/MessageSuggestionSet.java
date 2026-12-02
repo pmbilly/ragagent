@@ -5,8 +5,10 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.channel.api.SuggestionItem;
 import com.ragagent.session.domain.SuggestionItemListTypeHandler;
+import com.ragagent.session.support.SessionIdStringSerializer;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -34,14 +36,17 @@ public class MessageSuggestionSet {
     public static final String STATUS_SUPPRESSED = "suppressed";
     public static final String STATUS_FAILED = "failed";
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long id;
 
     private Long tenantId;
 
-    private String sessionId = "";
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long sessionId;
 
-    private String assistantMessageId = "";
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long assistantMessageId;
 
     private String agentId = "";
 
@@ -66,7 +71,8 @@ public class MessageSuggestionSet {
     @TableField(value = "questions", typeHandler = SuggestionItemListTypeHandler.class)
     private List<SuggestionItem> questions;
 
-    private String modelId = "";
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long modelId;
 
     private int promptTokens;
 
@@ -91,19 +97,19 @@ public class MessageSuggestionSet {
 
     /** 落库前兜底：ID **为空时**才生成（保留调用方传入的值）。 */
     public void normalizeForInsert() {
-        if (id == null || id.isEmpty()) {
-            id = java.util.UUID.randomUUID().toString();
+        if (id == null) {
+            id = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
         }
         if (questions == null) {
             questions = new java.util.ArrayList<>();
         }
     }
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String v) {
+    public void setId(Long v) {
         this.id = v;
     }
 
@@ -115,20 +121,20 @@ public class MessageSuggestionSet {
         this.tenantId = v;
     }
 
-    public String getSessionId() {
+    public Long getSessionId() {
         return sessionId;
     }
 
-    public void setSessionId(String v) {
-        this.sessionId = v == null ? "" : v;
+    public void setSessionId(Long v) {
+        this.sessionId = v;
     }
 
-    public String getAssistantMessageId() {
+    public Long getAssistantMessageId() {
         return assistantMessageId;
     }
 
-    public void setAssistantMessageId(String v) {
-        this.assistantMessageId = v == null ? "" : v;
+    public void setAssistantMessageId(Long v) {
+        this.assistantMessageId = v;
     }
 
     public String getAgentId() {
@@ -203,11 +209,11 @@ public class MessageSuggestionSet {
         this.questions = v;
     }
 
-    public String getModelId() {
+    public Long getModelId() {
         return modelId;
     }
 
-    public void setModelId(String v) {
+    public void setModelId(Long v) {
         this.modelId = v;
     }
 

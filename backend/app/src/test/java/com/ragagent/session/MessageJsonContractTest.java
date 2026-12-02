@@ -126,12 +126,21 @@ class MessageJsonContractTest {
         assertFalse(out.contains("\"is_truncated\""), "旧下划线键不该出现: " + out);
     }
 
+    @Test
+    void bigintIdsSerializeAsDecimalStrings() {
+        String out = json(fullMessage());
+        assertTrue(out.contains("\"id\":\"9001\""), out);
+        assertTrue(out.contains("\"sessionId\":\"9002\""), out);
+        assertTrue(out.contains("\"modelId\":\"9003\""), out);
+        assertTrue(out.contains("\"knowledgeId\":\"9004\""), out);
+    }
+
     // ── 构造 ────────────────────────────────────────────────────────────────
 
     private static Message fullMessage() {
         Message m = new Message();
-        m.setId("m1");
-        m.setSessionId("s1");
+        m.setId(9001L);
+        m.setSessionId(9002L);
         m.setRequestId("r1");
         m.setContent("hi");
         m.setRole(Message.ROLE_ASSISTANT);
@@ -182,8 +191,8 @@ class MessageJsonContractTest {
         m.setChannel("web");
         m.setAgentId("ag1");
         m.setAgentTenantId(7);
-        m.setModelId("md1");
-        m.setKnowledgeId("kn1");
+        m.setModelId(9003L);
+        m.setKnowledgeId(9004L);
 
         UsedMemory um = new UsedMemory();
         um.setId("u1");

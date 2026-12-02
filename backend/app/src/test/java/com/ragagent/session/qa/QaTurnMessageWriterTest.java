@@ -24,18 +24,22 @@ import org.junit.jupiter.api.Test;
  */
 class QaTurnMessageWriterTest {
 
+    private static final String SESSION_ID = "5001";
+    private static final long USER_MESSAGE_ID = 101L;
+    private static final long ASSISTANT_MESSAGE_ID = 201L;
+
     private final MessageService messageService = mock(MessageService.class);
     private final QaTurnMessageWriter writer = new QaTurnMessageWriter(messageService);
 
     private QaRequestContext reqCtx() {
         QaRequestContext ctx = new QaRequestContext();
-        ctx.sessionId = "s-1";
+        ctx.sessionId = SESSION_ID;
         ctx.query = "问题";
         ctx.requestId = "r-1";
         return ctx;
     }
 
-    private static Message message(String id) {
+    private static Message message(long id) {
         Message m = new Message();
         m.setId(id);
         m.setCreatedAt(OffsetDateTime.now());
@@ -48,20 +52,20 @@ class QaTurnMessageWriterTest {
         QaRequestContext ctx = reqCtx();
         ctx.userMessageId = "";
         Message assistant = new Message();
-        assistant.setId("");
+        assistant.setId(null);
         ctx.assistantMessage = assistant;
         when(messageService.createTurnMessages(any(Message.class), any(Message.class)))
                 .thenAnswer(inv -> {
                     Message assistantRow = inv.getArgument(1);
-                    assistantRow.setId("a-1");
-                    return new Message[] {message("u-1"), assistantRow};
+                    assistantRow.setId(ASSISTANT_MESSAGE_ID);
+                    return new Message[] {message(USER_MESSAGE_ID), assistantRow};
                 });
 
         writer.persistTurnOrFail(ctx);
 
-        assertThat(ctx.userMessageId).isEqualTo("u-1");
+        assertThat(ctx.userMessageId).isEqualTo(Long.toString(USER_MESSAGE_ID));
         assertThat(ctx.userCreatedAt).isNotNull();
-        assertThat(ctx.assistantMessage.getId()).isEqualTo("a-1");
+        assertThat(ctx.assistantMessage.getId()).isEqualTo(ASSISTANT_MESSAGE_ID);
         assertThat(ctx.assistantMessage.getExecutionContext()).isNotNull();
         assertThat(ctx.assistantMessage.getExecutionContext().getAgentConfigHash())
                 .isEqualTo(AgentConfigSnapshot.NO_CONFIG_HASH);
@@ -73,13 +77,14 @@ class QaTurnMessageWriterTest {
     void createsOnlyMissingUser() {
         QaRequestContext ctx = reqCtx();
         ctx.userMessageId = "";
-        Message assistant = message("a-1");
+        Message assistant = message(ASSISTANT_MESSAGE_ID);
         ctx.assistantMessage = assistant;
-        when(messageService.createMessage(any(Message.class))).thenAnswer(inv -> message("u-1"));
+        when(messageService.createMessage(any(Message.class)))
+                .thenAnswer(inv -> message(USER_MESSAGE_ID));
 
         writer.persistTurnOrFail(ctx);
 
-        assertThat(ctx.userMessageId).isEqualTo("u-1");
+        assertThat(ctx.userMessageId).isEqualTo(Long.toString(USER_MESSAGE_ID));
         assertThat(ctx.assistantMessage).isSameAs(assistant);
         verify(messageService).createMessage(any(Message.class));
     }
@@ -88,15 +93,16 @@ class QaTurnMessageWriterTest {
     @DisplayName("只缺 assistant：补 assistant 并带创建时间")
     void createsOnlyMissingAssistant() {
         QaRequestContext ctx = reqCtx();
-        ctx.userMessageId = "u-1";
+        ctx.userMessageId = Long.toString(USER_MESSAGE_ID);
         Message assistant = new Message();
-        assistant.setId("");
+        assistant.setId(null);
         ctx.assistantMessage = assistant;
-        when(messageService.createMessage(any(Message.class))).thenAnswer(inv -> message("a-1"));
+        when(messageService.createMessage(any(Message.class)))
+                .thenAnswer(inv -> message(ASSISTANT_MESSAGE_ID));
 
         writer.persistTurnOrFail(ctx);
 
-        assertThat(ctx.assistantMessage.getId()).isEqualTo("a-1");
+        assertThat(ctx.assistantMessage.getId()).isEqualTo(ASSISTANT_MESSAGE_ID);
         assertThat(ctx.assistantMessage.getCreatedAt()).isNotNull();
         verify(messageService).createMessage(any(Message.class));
     }
@@ -105,8 +111,8 @@ class QaTurnMessageWriterTest {
     @DisplayName("assistant 已有 executionContext：保留实例并写入快照")
     void keepsExistingExecutionContext() {
         QaRequestContext ctx = reqCtx();
-        ctx.userMessageId = "u-1";
-        Message assistant = message("a-1");
+        ctx.userMessageId = Long.toString(USER_MESSAGE_ID);
+        Message assistant = message(ASSISTANT_MESSAGE_ID);
         MessageExecutionContext existing = new MessageExecutionContext();
         assistant.setExecutionContext(existing);
         ctx.assistantMessage = assistant;
@@ -122,7 +128,7 @@ class QaTurnMessageWriterTest {
     void persistFailureMapsTurnPersistFailed() {
         QaRequestContext ctx = reqCtx();
         ctx.userMessageId = "";
-        ctx.assistantMessage = message("");
+        ctx.assistantMessage = new Message();
         when(messageService.createTurnMessages(any(Message.class), any(Message.class)))
                 .thenThrow(new IllegalStateException("db down"));
 
@@ -139,14 +145,15 @@ class QaTurnMessageWriterTest {
     @DisplayName("回滚尽力而为：单条删除失败不阻断另一条")
     void rollbackIsBestEffort() {
         QaRequestContext ctx = reqCtx();
-        ctx.userMessageId = "u-1";
-        ctx.assistantMessage = message("a-1");
+        ctx.userMessageId = Long.toString(USER_MESSAGE_ID);
+        ctx.assistantMessage = message(ASSISTANT_MESSAGE_ID);
         doThrow(new IllegalStateException("delete failed"))
-                .when(messageService).deleteMessage(eq("s-1"), eq("u-1"));
+                .when(messageService).deleteMessage(eq(SESSION_ID),
+                        eq(Long.toString(USER_MESSAGE_ID)));
 
         writer.rollbackTurnMessages(ctx, true, true);
 
-        verify(messageService).deleteMessage("s-1", "a-1");
-        assertThat(ctx.assistantMessage.getId()).isEmpty();
+        verify(messageService).deleteMessage(SESSION_ID, Long.toString(ASSISTANT_MESSAGE_ID));
+        assertThat(ctx.assistantMessage.getId()).isNull();
     }
 }

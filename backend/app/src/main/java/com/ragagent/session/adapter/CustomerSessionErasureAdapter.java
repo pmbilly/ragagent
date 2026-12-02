@@ -1,6 +1,7 @@
 package com.ragagent.session.adapter;
 
 import com.ragagent.customer.api.CustomerSessionErasurePort;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.mapper.SessionMapper;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -25,12 +26,13 @@ public class CustomerSessionErasureAdapter implements CustomerSessionErasurePort
     @Override
     @Transactional
     public int deleteSessions(long tenantId, String customerId) {
-        List<String> sessionIds = sessionMapper.selectIdsByCustomer(tenantId, customerId);
+        long cid = IdCodec.required(customerId, "customer_id");
+        List<Long> sessionIds = sessionMapper.selectIdsByCustomer(tenantId, cid);
         if (sessionIds.isEmpty()) {
             return 0;
         }
         OffsetDateTime now = OffsetDateTime.now();
         sessionMapper.softDeleteMessagesBySessions(sessionIds, now);
-        return sessionMapper.softDeleteByCustomer(tenantId, customerId, now);
+        return sessionMapper.softDeleteByCustomer(tenantId, cid, now);
     }
 }

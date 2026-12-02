@@ -139,7 +139,7 @@ public final class QaSseOrchestrator {
             streamCtx.steerSink = sink;
             reqCtx.steerSink = sink;
             try {
-                streamManager.setLiveRun(reqCtx.sessionId, reqCtx.assistantMessage.getId(), reqCtx.requestId);
+                streamManager.setLiveRun(reqCtx.sessionId, reqCtx.assistantMessageId(), reqCtx.requestId);
             } catch (RuntimeException e) {
                 log.error("SetLiveRun failed for session {}", reqCtx.sessionId, e);
                 streamCtx.liveRunFailed = true;
@@ -183,7 +183,7 @@ public final class QaSseOrchestrator {
         }));
 
         // AgentStreamBridge 订阅（16 种事件）
-        AgentStreamBridge bridge = new AgentStreamBridge(reqCtx.sessionId, reqCtx.assistantMessage.getId(),
+        AgentStreamBridge bridge = new AgentStreamBridge(reqCtx.sessionId, reqCtx.assistantMessageId(),
                 reqCtx.requestId, OffsetDateTime.now(),
                 new TurnMessageHandle(reqCtx.assistantMessage, streamCtx.messageGate),
                 streamManager, eventBus);
@@ -198,12 +198,12 @@ public final class QaSseOrchestrator {
             log.info("Session has no title, starting async title generation, session ID: {}, model: {}",
                     reqCtx.sessionId, modelId);
             sessionService.generateTitleAsync(reqCtx.session, reqCtx.query, modelId,
-                    reqCtx.assistantMessage.getId(), eventBus);
+                    reqCtx.assistantMessageId(), eventBus);
         }
         return streamCtx;
     }
     private void writeAgentQueryEvent(QaRequestContext reqCtx) {
-        String assistantMessageId = reqCtx.assistantMessage == null ? "" : reqCtx.assistantMessage.getId();
+        String assistantMessageId = reqCtx.assistantMessageId();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("sessionId", reqCtx.sessionId);
         data.put("assistantMessageId", assistantMessageId);

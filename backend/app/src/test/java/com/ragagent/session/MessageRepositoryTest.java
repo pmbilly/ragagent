@@ -46,7 +46,7 @@ class MessageRepositoryTest {
     @Autowired
     private SessionRepository sessionRepo;
 
-    private String sessionId;
+    private Long sessionId;
 
     @BeforeEach
     void seed() {
@@ -76,7 +76,7 @@ class MessageRepositoryTest {
     void createAssignsAFreshIdAndWritesEmptyJsonbArrays() {
         Message m = message(Message.ROLE_USER, "hi", "r1");
 
-        assertThat(m.getId()).isNotBlank();
+        assertThat(m.getId()).isNotNull().isPositive();
         // 钩子把 null 列表置空，各序列化出口也把 null 写成 []——所以库里是 [] 不是 NULL
         assertThat(jdbc.queryForObject(
                 "SELECT knowledge_references FROM messages WHERE id = ?", String.class, m.getId()))
@@ -96,14 +96,13 @@ class MessageRepositoryTest {
     }
 
     @Test
-    void createOverwritesAnyCallerSuppliedId() {
+    void createAssignsIdWhenCallerDoesNotSupplyOne() {
         Message m = new Message();
         m.setSessionId(sessionId);
         m.setTenantId(TENANT);
         m.setRole(Message.ROLE_USER);
         m.setContent("x");
-        m.setId("caller-id");
-        assertThat(repo.create(m).getId()).isNotEqualTo("caller-id");
+        assertThat(repo.create(m).getId()).isNotNull().isPositive();
     }
 
     // ── 更新：零值字段跳过 ──────────────────────────────────────────────────
@@ -139,14 +138,14 @@ class MessageRepositoryTest {
         patch.setContent("updated");
         patch.setCompleted(true);
         patch.setAgentDurationMs(123);
-        patch.setModelId("md1");
+        patch.setModelId(7001L);
         repo.update(patch);
 
         Message after = repo.getMessage(sessionId, m.getId());
         assertThat(after.getContent()).isEqualTo("updated");
         assertThat(after.isCompleted()).isTrue();
         assertThat(after.getAgentDurationMs()).isEqualTo(123);
-        assertThat(after.getModelId()).isEqualTo("md1");
+        assertThat(after.getModelId()).isEqualTo(7001L);
     }
 
     @Test
@@ -192,7 +191,7 @@ class MessageRepositoryTest {
     @Test
     void getMessageIsScopedToItsSession() {
         Message m = message(Message.ROLE_USER, "hi", "r1");
-        assertThatThrownBy(() -> repo.getMessage("other-session", m.getId()))
+        assertThatThrownBy(() -> repo.getMessage(sessionId + 1, m.getId()))
                 .isInstanceOf(MessageNotFoundException.class);
     }
 
@@ -271,10 +270,11 @@ class MessageRepositoryTest {
         mine.setTitle("mine");
         mine.setDescription("");
         mine.setUserId("u1");
-        String mineId = sessionRepo.create(mine).getId();
+        Long mineId = sessionRepo.create(mine).getId();
 
-        Map<String, Boolean> owned = repo.ownedSessionIds(TENANT, "u1", List.of(mineId, sessionId));
-        assertThat(owned).containsOnlyKeys(mineId, sessionId);
+        Map<String, Boolean> owned = repo.ownedSessionIds(TENANT, "u1",
+                List.of(Long.toString(mineId), Long.toString(sessionId)));
+        assertThat(owned).containsOnlyKeys(Long.toString(mineId), Long.toString(sessionId));
 
         // 换一个 owner：只认自己那份（以及历史空 owner 行）
         Session theirs = new Session();
@@ -282,9 +282,9 @@ class MessageRepositoryTest {
         theirs.setTitle("theirs");
         theirs.setDescription("");
         theirs.setUserId("u2");
-        String theirsId = sessionRepo.create(theirs).getId();
+        String theirsId = Long.toString(sessionRepo.create(theirs).getId());
 
-        assertThat(repo.ownedSessionIds(TENANT, "u2", List.of(mineId, theirsId)))
+        assertThat(repo.ownedSessionIds(TENANT, "u2", List.of(Long.toString(mineId), theirsId)))
                 .containsOnlyKeys(theirsId);
     }
 
@@ -344,25 +344,25 @@ class MessageRepositoryTest {
 
     // ── GetMessagesByKnowledgeIDs（向量搜索的 KB 命中回映射） ────────────────
 
-    private void markWithKnowledgeId(Message m, String knowledgeId) {
+    private void markWithKnowledgeId(Message m, long knowledgeId) {
         jdbc.update("UPDATE messages SET knowledge_id = ? WHERE id = ?", knowledgeId, m.getId());
     }
 
     @Test
     void getMessagesByKnowledgeIdsJoinsSessionTitleAndMapsColumns() {
         Message m = message(Message.ROLE_ASSISTANT, "indexed answer", "r9");
-        markWithKnowledgeId(m, "kn-1");
+        markWithKnowledgeId(m, 1001L);
         // 钉 @Results 的两个易漏点：is_completed 属性名不带 is 前缀、session_title 来自 JOIN
         jdbc.update("UPDATE messages SET is_completed = TRUE, agent_duration_ms = 42 "
                 + "WHERE id = ?", m.getId());
 
-        List<MessageWithSession> rows = repo.getMessagesByKnowledgeIds(List.of("kn-1"));
+        List<MessageWithSession> rows = repo.getMessagesByKnowledgeIds(List.of("1001"));
         assertThat(rows).hasSize(1);
         MessageWithSession row = rows.get(0);
         assertThat(row.getSessionTitle()).isEqualTo("t");                 // JOIN sessions.title
         assertThat(row.getMessage().getId()).isEqualTo(m.getId());
         assertThat(row.getMessage().getSessionId()).isEqualTo(sessionId);
-        assertThat(row.getMessage().getKnowledgeId()).isEqualTo("kn-1");
+        assertThat(row.getMessage().getKnowledgeId()).isEqualTo(1001L);
         assertThat(row.getMessage().isCompleted()).isTrue();              // is_completed → completed
         assertThat(row.getMessage().getAgentDurationMs()).isEqualTo(42);
 
@@ -373,15 +373,15 @@ class MessageRepositoryTest {
     @Test
     void getMessagesByKnowledgeIdsExcludesSoftDeletedMessagesAndSessions() {
         Message deleted = message(Message.ROLE_ASSISTANT, "deleted answer", "r9");
-        markWithKnowledgeId(deleted, "kn-1");
+        markWithKnowledgeId(deleted, 1001L);
         repo.delete(sessionId, deleted.getId());                          // 消息软删 → 排除
-        assertThat(repo.getMessagesByKnowledgeIds(List.of("kn-1"))).isEmpty();
+        assertThat(repo.getMessagesByKnowledgeIds(List.of("1001"))).isEmpty();
 
         Message live = message(Message.ROLE_ASSISTANT, "live answer", "r10");
-        markWithKnowledgeId(live, "kn-2");
+        markWithKnowledgeId(live, 1002L);
         jdbc.update("UPDATE sessions SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", sessionId);
         // 会话软删 → INNER JOIN sessions.deleted_at IS NULL 直接丢掉（两步化最容易被丢掉的语义）
-        assertThat(repo.getMessagesByKnowledgeIds(List.of("kn-2"))).isEmpty();
+        assertThat(repo.getMessagesByKnowledgeIds(List.of("1002"))).isEmpty();
     }
 
     @Test
@@ -394,9 +394,9 @@ class MessageRepositoryTest {
         ref.setContent("ref content");
         m.setKnowledgeReferences(new ArrayList<>(List.of(ref)));
         repo.update(m);
-        markWithKnowledgeId(m, "kn-3");
+        markWithKnowledgeId(m, 1003L);
 
-        List<MessageWithSession> rows = repo.getMessagesByKnowledgeIds(List.of("kn-3"));
+        List<MessageWithSession> rows = repo.getMessagesByKnowledgeIds(List.of("1003"));
         assertThat(rows.get(0).getMessage().getKnowledgeReferences()).hasSize(1);
         assertThat(rows.get(0).getMessage().getKnowledgeReferences().get(0).getId())
                 .isEqualTo("chunk-9");

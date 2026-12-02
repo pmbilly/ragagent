@@ -75,14 +75,14 @@ class QaAsyncTurnRunnerTest {
 
     private QaRequestContext reqCtx() {
         QaRequestContext ctx = new QaRequestContext();
-        ctx.sessionId = "s-1";
+        ctx.sessionId = "5001";
         ctx.query = "问题";
-        ctx.userMessageId = "u-1";
+        ctx.userMessageId = "101";
         Session session = new Session();
         session.setTenantId(10002L);
         ctx.session = session;
         Message assistant = new Message();
-        assistant.setId("a-1");
+        assistant.setId(201L);
         ctx.assistantMessage = assistant;
         return ctx;
     }
@@ -91,7 +91,7 @@ class QaAsyncTurnRunnerTest {
         SseStreamContext ctx = new SseStreamContext();
         ctx.eventBus = eventBus;
         ctx.assistantMessage = new Message();
-        ctx.assistantMessage.setId("a-1");
+        ctx.assistantMessage.setId(201L);
         return ctx;
     }
 
@@ -162,8 +162,8 @@ class QaAsyncTurnRunnerTest {
         done.get(5, TimeUnit.SECONDS);
         assertThat(stream.lifecycle.state()).isEqualTo(TurnLifecycle.State.FAILED);
         verify(finalizer).completeAssistantMessage(
-                eq(ctx.assistantMessage), eq("问题"), eq("u-1"), eq(10002L));
-        verify(streamManager).clearLiveRun("s-1", "a-1");
+                eq(ctx.assistantMessage), eq("问题"), eq("101"), eq(10002L));
+        verify(streamManager).clearLiveRun("5001", "201");
         verify(steer, times(2)).kickNextRunFromSteerBacklog(eq(ctx), eq(stream), eq(launcher));
         verify(normalFinalizer, never()).finalize(any(), any());
     }

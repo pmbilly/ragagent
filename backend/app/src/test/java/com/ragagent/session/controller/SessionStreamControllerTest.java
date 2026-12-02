@@ -67,6 +67,7 @@ class SessionStreamControllerTest {
 
     private static final String SESSION_ID = "sess-1";
     private static final String MESSAGE_ID = "msg-1";
+    private static final long MESSAGE_PK = 8001L;
     private static final String REQUEST_ID = "req-1";
 
     private SessionService sessionService;
@@ -145,7 +146,7 @@ class SessionStreamControllerTest {
 
     private void givenMessage(String requestId) {
         Message message = new Message();
-        message.setId(MESSAGE_ID);
+        message.setId(MESSAGE_PK);
         message.setRequestId(requestId);
         when(messageService.getMessage(anyString(), anyString())).thenReturn(message);
     }

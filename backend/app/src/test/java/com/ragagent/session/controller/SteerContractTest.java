@@ -106,7 +106,7 @@ class SteerContractTest {
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"")
+                "\"id\":\"((?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]+))\"")
                 .matcher(raw(r));
         assertThat(m.find()).isTrue();
         sid = m.group(1);

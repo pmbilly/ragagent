@@ -1,6 +1,7 @@
 package com.ragagent.session.qa.agent;
 
 import com.ragagent.agenttools.web.WebFetchTool;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.storage.api.ResourceCatalogPort;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -51,6 +52,8 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
     private final String ownerId;
     private final String sessionId;
     private final String messageId;
+    private final long sessionPk;
+    private final long messagePk;
 
     /** 全参装配（store/binding 为存储写字节面的接缝，dev 可空）。 */
     public AgentWebPages(DataSource dataSource, ResourceCatalogPort catalog,
@@ -64,6 +67,8 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         this.ownerId = ownerId;
         this.sessionId = sessionId;
         this.messageId = messageId;
+        this.sessionPk = IdCodec.required(sessionId, "session_id");
+        this.messagePk = IdCodec.required(messageId, "message_id");
     }
 
     /** assistant 消息在位检查。 */
@@ -74,7 +79,7 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
                         + "AND sessions.user_id = ? "
                         + "AND sessions.deleted_at IS NULL AND messages.role = 'assistant' "
                         + "AND messages.id = ?",
-                Long.class, sessionId, tenantId, ownerId, messageId);
+                Long.class, sessionPk, tenantId, ownerId, messagePk);
         return count != null && count == 1;
     }
 
@@ -144,7 +149,7 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
         Long count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM messages "
                         + "JOIN sessions ON sessions.id = messages.session_id "
-                        + "JOIN resource_bindings ON resource_bindings.owner_id = messages.id "
+                        + "JOIN resource_bindings ON resource_bindings.owner_id = CAST(messages.id AS VARCHAR) "
                         + "WHERE sessions.id = ? AND sessions.tenant_id = ? "
                         + "AND sessions.user_id = ? "
                         + "AND sessions.deleted_at IS NULL AND messages.role = 'assistant' "
@@ -152,7 +157,7 @@ public class AgentWebPages implements WebFetchTool.WebPageSource {
                         + "AND resource_bindings.resource_id = ? AND resource_bindings.tenant_id = ? "
                         + "AND resource_bindings.owner_type = 'message' "
                         + "AND resource_bindings.relation = ?",
-                Long.class, sessionId, tenantId, ownerId, messageId, resourceId, tenantId,
+                Long.class, sessionPk, tenantId, ownerId, messagePk, resourceId, tenantId,
                 WEB_PAGE_RELATION);
         return count != null && count > 0;
     }

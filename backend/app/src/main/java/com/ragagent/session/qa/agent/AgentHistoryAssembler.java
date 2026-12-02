@@ -3,6 +3,7 @@ package com.ragagent.session.qa.agent;
 import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.AgentToolCall;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.modelruntime.api.ChatMessage;
 import com.ragagent.modelruntime.api.FunctionCall;
 import com.ragagent.modelruntime.api.ToolCall;
@@ -88,7 +89,7 @@ final class AgentHistoryAssembler {
         List<ChatMessage> out = new ArrayList<>();
         Map<String, Message> usersById = new LinkedHashMap<>();
         for (Message user : midRunUsers) {
-            usersById.put(user.getId(), user);
+            usersById.put(IdCodec.format(user.getId()), user);
         }
         boolean hasBoundaries = false;
         if (assistant.getAgentSteps() != null) {
@@ -106,7 +107,7 @@ final class AgentHistoryAssembler {
                         Message user = usersById.get(id);
                         if (user != null) {
                             out.add(steeredUserMessage(user));
-                            usersById.remove(user.getId());
+                            usersById.remove(IdCodec.format(user.getId()));
                         }
                     }
                 }
@@ -115,16 +116,16 @@ final class AgentHistoryAssembler {
                         && pending.get(next[0]).getCreatedAt().isBefore(step.getTimestamp())) {
                     Message user = pending.get(next[0]);
                     out.add(steeredUserMessage(user));
-                    usersById.remove(user.getId());
+                    usersById.remove(IdCodec.format(user.getId()));
                     next[0]++;
                 }
                 out.addAll(buildAgentStepMessages(step));
             }
         }
         for (Message user : midRunUsers) {
-            if (usersById.containsKey(user.getId())) {
+            if (usersById.containsKey(IdCodec.format(user.getId()))) {
                 out.add(steeredUserMessage(user));
-                usersById.remove(user.getId());
+                usersById.remove(IdCodec.format(user.getId()));
             }
         }
         ChatMessage finalMsg = finalAnswerHistoryMessage(assistant);

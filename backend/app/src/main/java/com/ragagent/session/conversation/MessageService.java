@@ -6,6 +6,7 @@ import com.ragagent.auth.api.ChatHistoryConfig;
 import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageImage;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.RequestLanguages;
@@ -112,10 +113,12 @@ public class MessageService {
     }
 
     public Message getMessage(String sessionId, String messageId) {
+        long sid = IdCodec.required(sessionId, "session_id");
+        long mid = IdCodec.required(messageId, "message_id");
         long tenantId = requireTenantId();
         SessionService.loadSessionForRead(
-                sessionRepository, tenantId, SessionService.sessionUserIdForLookup(), sessionId);
-        return messageRepository.getMessage(sessionId, messageId);
+                sessionRepository, tenantId, SessionService.sessionUserIdForLookup(), sid);
+        return messageRepository.getMessage(sid, mid);
     }
 
     /**
@@ -123,11 +126,12 @@ public class MessageService {
      * {@code before_time} 时的路径。租户恒走 TenantContext。
      */
     public List<Message> getRecentMessages(String sessionId, int limit) {
+        long sid = IdCodec.required(sessionId, "session_id");
         long tenantId = requireTenantId();
         SessionService.loadSessionForRead(
-                sessionRepository, tenantId, SessionService.sessionUserIdForLookup(), sessionId);
-        return clarifyReadArtifactVersions(sessionId,
-                messageRepository.getRecentMessagesBySession(sessionId, limit));
+                sessionRepository, tenantId, SessionService.sessionUserIdForLookup(), sid);
+        return clarifyReadArtifactVersions(sid,
+                messageRepository.getRecentMessagesBySession(sid, limit));
     }
 
     /**
@@ -136,11 +140,12 @@ public class MessageService {
      */
     public List<Message> getMessagesBeforeTime(String sessionId, java.time.OffsetDateTime beforeTime,
             int limit) {
+        long sid = IdCodec.required(sessionId, "session_id");
         long tenantId = requireTenantId();
         SessionService.loadSessionForRead(
-                sessionRepository, tenantId, SessionService.sessionUserIdForLookup(), sessionId);
-        return clarifyReadArtifactVersions(sessionId,
-                messageRepository.getMessagesBySessionBeforeTime(sessionId, beforeTime, limit));
+                sessionRepository, tenantId, SessionService.sessionUserIdForLookup(), sid);
+        return clarifyReadArtifactVersions(sid,
+                messageRepository.getMessagesBySessionBeforeTime(sid, beforeTime, limit));
     }
 
     /**
@@ -149,7 +154,7 @@ public class MessageService {
      * 「历史版本 / 本轮生成」对照。存量会话与新生成轮获得同样的澄清——即使产生
      * 早期版本的消息不在本页。调用方已授权会话读取。
      */
-    private List<Message> clarifyReadArtifactVersions(String sessionId, List<Message> messages) {
+    private List<Message> clarifyReadArtifactVersions(long sessionId, List<Message> messages) {
         boolean needsHistory = false;
         for (Message message : messages) {
             if (message == null || message.getArtifacts() == null
@@ -207,7 +212,7 @@ public class MessageService {
             return List.of();
         }
         List<MessageArtifact> artifacts =
-                messageRepository.getSessionArtifacts(sessionId);
+                messageRepository.getSessionArtifacts(IdCodec.required(sessionId, "session_id"));
         return artifacts == null ? List.of() : artifacts;
     }
 
@@ -220,22 +225,24 @@ public class MessageService {
      * 尽力而为清聊天历史知识。
      */
     public void deleteMessage(String sessionId, String messageId) {
+        long sid = IdCodec.required(sessionId, "session_id");
+        long mid = IdCodec.required(messageId, "message_id");
         long tenantId = requireTenantId();
-        sessionRepository.get(SessionService.sessionUserIdForLookup(), sessionId);
+        sessionRepository.get(SessionService.sessionUserIdForLookup(), sid);
 
-        Message msg = messageRepository.getMessage(sessionId, messageId);
+        Message msg = messageRepository.getMessage(sid, mid);
 
-        messageRepository.delete(sessionId, messageId);
+        messageRepository.delete(sid, mid);
 
         try {
-            suggestionRepository.deleteByMessageId(tenantId, sessionId, messageId);
+            suggestionRepository.deleteByMessageId(tenantId, sid, mid);
         } catch (RuntimeException e) {
             log.warn("Failed to delete suggestions for message {}", messageId, e);
         }
 
-        String knowledgeId = msg.getKnowledgeId();
-        if (knowledgeId != null && !knowledgeId.isEmpty()) {
-            chatHistoryKnowledge.deleteKnowledgeQuietly(knowledgeId);
+        Long knowledgeId = msg.getKnowledgeId();
+        if (knowledgeId != null && knowledgeId > 0) {
+            chatHistoryKnowledge.deleteKnowledgeQuietly(IdCodec.format(knowledgeId));
         }
     }
 
@@ -245,20 +252,21 @@ public class MessageService {
      * 清理失败不影响 HTTP）。
      */
     public void clearSessionMessages(String sessionId) {
+        long sid = IdCodec.required(sessionId, "session_id");
         long tenantId = requireTenantId();
-        sessionRepository.get(SessionService.sessionUserIdForLookup(), sessionId);
+        sessionRepository.get(SessionService.sessionUserIdForLookup(), sid);
 
         try {
-            List<String> knowledgeIds = messageRepository.getKnowledgeIdsBySessionId(sessionId);
+            List<String> knowledgeIds = messageRepository.getKnowledgeIdsBySessionId(sid);
             chatHistoryKnowledge.deleteSessionKnowledgeQuietly(sessionId, knowledgeIds);
         } catch (RuntimeException e) {
             log.warn("Failed to get knowledge IDs for session {}", sessionId, e);
         }
 
-        messageRepository.deleteBySessionId(sessionId);
+        messageRepository.deleteBySessionId(sid);
 
         try {
-            suggestionRepository.deleteBySessionId(tenantId, sessionId);
+            suggestionRepository.deleteBySessionId(tenantId, sid);
         } catch (RuntimeException e) {
             log.warn("Failed to delete suggestions for session {}", sessionId, e);
         }
@@ -272,7 +280,8 @@ public class MessageService {
      */
     public Message createMessage(Message message) {
         long tenantId = requireTenantId();
-        var session = sessionRepository.get(SessionService.sessionUserIdForLookup(), message.getSessionId());
+        var session = sessionRepository.get(SessionService.sessionUserIdForLookup(),
+                message.getSessionId());
         message.setTenantId(session.getTenantId());
         return messageRepository.create(message);
     }
@@ -312,17 +321,22 @@ public class MessageService {
 
     /** 只写 images 列。 */
     public void updateMessageImages(String sessionId, String messageId, List<MessageImage> images) {
-        messageRepository.updateImages(sessionId, messageId, images);
+        messageRepository.updateImages(IdCodec.required(sessionId, "session_id"),
+                IdCodec.required(messageId, "message_id"), images);
     }
 
     /** 只写 rendered_content 列。 */
     public void updateMessageRenderedContent(String sessionId, String messageId, String renderedContent) {
-        messageRepository.updateRenderedContent(sessionId, messageId, renderedContent);
+        messageRepository.updateRenderedContent(IdCodec.required(sessionId, "session_id"),
+                IdCodec.required(messageId, "message_id"), renderedContent);
     }
 
     /** 仓储直查（sandbox staging 用）。 */
     public List<MessageAttachment> getSessionAttachments(String sessionId) {
-        return messageRepository.getSessionAttachments(sessionId);
+        if (sessionId == null || sessionId.isEmpty()) {
+            return null;
+        }
+        return messageRepository.getSessionAttachments(IdCodec.required(sessionId, "session_id"));
     }
 
     /**
@@ -364,7 +378,8 @@ public class MessageService {
         }
 
         try {
-            messageRepository.updateKnowledgeId(messageId, knowledge.getId());
+            messageRepository.updateKnowledgeId(IdCodec.required(messageId, "message_id"),
+                    IdCodec.required(knowledge.getId(), "knowledge_id"));
         } catch (RuntimeException e) {
             log.warn("Failed to update message knowledge_id", e);
             return;

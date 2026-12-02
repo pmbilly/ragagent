@@ -7,7 +7,7 @@ import java.time.OffsetDateTime;
  */
 public class CustomerActivityRow {
 
-    private String customerId;
+    private Long customerId;
 
     private int sessionCount;
 
@@ -15,11 +15,11 @@ public class CustomerActivityRow {
 
     private OffsetDateTime lastActiveAt;
 
-    public String getCustomerId() {
+    public Long getCustomerId() {
         return customerId;
     }
 
-    public void setCustomerId(String customerId) {
+    public void setCustomerId(Long customerId) {
         this.customerId = customerId;
     }
 

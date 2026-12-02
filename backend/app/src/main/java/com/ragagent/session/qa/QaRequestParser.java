@@ -331,14 +331,14 @@ throw BizException.of(SessionCode.QA_FILE_TYPE_UNSUPPORTED, 400, ext);
         modelId = rc.agentConfig.path("modelId").asText("");
     }
     Message assistant = new Message();
-    assistant.setSessionId(rc.sessionId);
+    assistant.setSessionId(rc.sessionIdLong());
     assistant.setRole("assistant");
     assistant.setRequestId(rc.requestId);
     assistant.setCompleted(false);
     assistant.setChannel(request.channel);
     assistant.setAgentId(agentId);
     assistant.setAgentTenantId(agentTenantId);
-    assistant.setModelId(modelId);
+    assistant.setModelId(IdCodec.optional(modelId, "model_id"));
     // 追问建议的执行上下文：主流程结束后异步发起时，只认这份快照
     AgentConfigSnapshot.Snapshot snapshot = AgentConfigSnapshot.of(rc.agentConfig);
     MessageExecutionContext ctx = new MessageExecutionContext();

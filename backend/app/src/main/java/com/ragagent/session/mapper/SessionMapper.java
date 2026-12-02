@@ -43,7 +43,7 @@ public interface SessionMapper extends BaseMapper<Session> {
     @Select("SELECT ics.platform FROM im_channel_sessions AS ics "
             + "JOIN sessions AS s ON s.id = ics.session_id "
             + "WHERE ics.session_id = #{sessionId} AND s.tenant_id = #{tenantId} LIMIT 1")
-    String selectImPlatform(@Param("tenantId") long tenantId, @Param("sessionId") String sessionId);
+    String selectImPlatform(@Param("tenantId") long tenantId, @Param("sessionId") long sessionId);
 
     /**
      * 会话存在性（沙箱绑定回收用，
@@ -52,7 +52,7 @@ public interface SessionMapper extends BaseMapper<Session> {
      */
     @Select("SELECT COUNT(1) FROM sessions "
             + "WHERE tenant_id = #{tenantId} AND id = #{sessionId} AND deleted_at IS NULL")
-    long countSessionExists(@Param("tenantId") long tenantId, @Param("sessionId") String sessionId);
+    long countSessionExists(@Param("tenantId") long tenantId, @Param("sessionId") long sessionId);
 
 
 
@@ -80,7 +80,7 @@ public interface SessionMapper extends BaseMapper<Session> {
             + "</if>"
             + "</script>")
     int updateLastRequestState(@Param("tenantId") long tenantId,
-                               @Param("id") String id,
+                               @Param("id") long id,
                                @Param("state") Object state,
                                @Param("updatedAt") java.time.OffsetDateTime updatedAt,
                                @Param("userScoped") boolean userScoped,
@@ -237,11 +237,11 @@ public interface SessionMapper extends BaseMapper<Session> {
             + "updated_at = NOW() "
             + "WHERE tenant_id = #{tenantId} AND deleted_at IS NULL "
             + "AND description = #{description} AND embed_visitor_id = #{visitorId} "
-            + "AND (customer_id = '' OR customer_id IS NULL)")
+            + "AND customer_id IS NULL")
     int claimVisitorSessions(@Param("tenantId") long tenantId,
                              @Param("description") String description,
                              @Param("visitorId") String visitorId,
-                             @Param("customerId") String customerId);
+                             @Param("customerId") long customerId);
 
     /**
      * 登录客户的历史会话：渠道（description 等值）+ customer_id，只列**有消息**的会话，
@@ -257,7 +257,7 @@ public interface SessionMapper extends BaseMapper<Session> {
     List<EmbedVisitorSessionRow> listEmbedCustomerSessions(
             @Param("tenantId") long tenantId,
             @Param("description") String description,
-            @Param("customerId") String customerId,
+            @Param("customerId") long customerId,
             @Param("limit") int limit);
 
     /**
@@ -274,25 +274,25 @@ public interface SessionMapper extends BaseMapper<Session> {
             + "AND s.customer_id IN <foreach collection='customerIds' item='cid' open='(' separator=',' close=')'>#{cid}</foreach> "
             + "GROUP BY s.customer_id</script>")
     List<CustomerActivityRow> selectActivityByCustomers(@Param("tenantId") long tenantId,
-                                                        @Param("customerIds") List<String> customerIds);
+                                                        @Param("customerIds") List<Long> customerIds);
 
     /** 该客户名下未删的会话 id（删除客户时用于级联软删消息）。 */
     @Select("SELECT id FROM sessions WHERE tenant_id = #{tenantId} AND customer_id = #{customerId} "
             + "AND deleted_at IS NULL")
-    List<String> selectIdsByCustomer(@Param("tenantId") long tenantId,
-                                     @Param("customerId") String customerId);
+    List<Long> selectIdsByCustomer(@Param("tenantId") long tenantId,
+                                   @Param("customerId") long customerId);
 
     /** 软删一批会话的消息（按 session_id 集合）。 */
     @Update("<script>UPDATE messages SET deleted_at = #{now} "
             + "WHERE session_id IN <foreach collection='sessionIds' item='sid' open='(' separator=',' close=')'>#{sid}</foreach> "
             + "AND deleted_at IS NULL</script>")
-    int softDeleteMessagesBySessions(@Param("sessionIds") List<String> sessionIds,
+    int softDeleteMessagesBySessions(@Param("sessionIds") List<Long> sessionIds,
                                      @Param("now") OffsetDateTime now);
 
     /** 软删该客户名下全部会话。 */
     @Update("UPDATE sessions SET deleted_at = #{now}, updated_at = #{now} "
             + "WHERE tenant_id = #{tenantId} AND customer_id = #{customerId} AND deleted_at IS NULL")
     int softDeleteByCustomer(@Param("tenantId") long tenantId,
-                             @Param("customerId") String customerId,
+                             @Param("customerId") long customerId,
                              @Param("now") OffsetDateTime now);
 }

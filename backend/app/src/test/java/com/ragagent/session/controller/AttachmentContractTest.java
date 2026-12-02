@@ -54,7 +54,7 @@ class AttachmentContractTest {
             "\"([A-Za-z_][A-Za-z0-9_]*)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
     /** 动态 id：两侧各自生成（对照 G1 的掩码口径，按键名掩 UUID）。 */
     private static final Pattern UUID_FIELDS = Pattern.compile(
-            "\"(id|sessionId|attachmentId)\":\"[0-9a-f-]{32,36}\"");
+            "\"(id|sessionId|attachmentId)\":\"(?:[0-9a-f-]{32,36}|[0-9]+)\"");
     private static final byte[] TXT_CONTENT =
             "第一行内容\n第二行内容\n第三行内容\n".getBytes(StandardCharsets.UTF_8);
 
@@ -108,7 +108,7 @@ class AttachmentContractTest {
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"")
+                "\"id\":\"(\\d+)\"")
                 .matcher(raw(r));
         assertThat(m.find()).isTrue();
         sid = m.group(1);
@@ -283,7 +283,7 @@ class AttachmentContractTest {
     // ════════ 工具 ════════
     private String extractId(String body) {
         Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"")
+                "\"id\":\"(\\d+)\"")
                 .matcher(body);
         assertThat(m.find()).isTrue();
         return m.group(1);

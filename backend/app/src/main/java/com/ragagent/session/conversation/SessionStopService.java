@@ -1,6 +1,7 @@
 package com.ragagent.session.conversation;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.stream.ResponseType;
 import com.ragagent.framework.stream.StreamEvent;
@@ -58,13 +59,14 @@ public class SessionStopService {
         }
 
         // 消息可见性走 GetMessage（读路径），会话走严格 owner 范围（写路径）
+        long sidPk = IdCodec.required(sid, "session_id");
         Message message;
         try {
             message = messageService.getMessage(sid, assistantMessageId);
         } catch (RuntimeException e) {
             throw BizException.of(SessionCode.MESSAGE_NOT_FOUND_UPPER, 404);
         }
-        if (message.getSessionId() == null || !message.getSessionId().equals(sid)) {
+        if (message.getSessionId() == null || message.getSessionId() != sidPk) {
             throw BizException.of(SessionCode.MESSAGE_NOT_IN_SESSION, 403);
         }
         Session session;

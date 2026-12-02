@@ -48,10 +48,10 @@ class QaTurnFinalizerCommitGateTest {
 
     private static Message assistantMessage() {
         Message m = new Message();
-        m.setId("am-1");
-        m.setSessionId("s-1");
+        m.setId(201L);
+        m.setSessionId(5001L);
         m.setContent("answer");
-        m.setModelId("model-1");
+        m.setModelId(301L);
         return m;
     }
 
@@ -68,8 +68,8 @@ class QaTurnFinalizerCommitGateTest {
             return null;
         }).when(messageService).indexMessageToKb(anyString(), anyString(), anyString(), anyString());
 
-        finalizer.completeAssistantMessage(assistantMessage(), "q", "um-1", 1L);
-        finalizer.completeAssistantMessage(assistantMessage(), "q", "um-1", 1L);
+        finalizer.completeAssistantMessage(assistantMessage(), "q", "101", 1L);
+        finalizer.completeAssistantMessage(assistantMessage(), "q", "101", 1L);
 
         assertThat(indexed.await(3, TimeUnit.SECONDS)).as("赢家已启动索引").isTrue();
         assertThat(indexCalls.get()).as("索引只跑一次（输家不得重复起）").isEqualTo(1);
@@ -86,7 +86,7 @@ class QaTurnFinalizerCommitGateTest {
     void updateFailureBlocksDownstream() {
         doThrow(new RuntimeException("db down")).when(messageService).completeMessageOnce(any());
 
-        finalizer.completeAssistantMessage(assistantMessage(), "q", "um-1", 1L);
+        finalizer.completeAssistantMessage(assistantMessage(), "q", "101", 1L);
 
         verify(messageService, never()).updateMessage(any());
         verify(messageService, never()).indexMessageToKb(anyString(), anyString(), anyString(), anyString());
@@ -112,7 +112,7 @@ class QaTurnFinalizerCommitGateTest {
                 + "\"poster=local://2/exports/cover-d4_86674981054750.jpg\")");
         message.setAgentSteps(List.of(step));
 
-        finalizer.completeAssistantMessage(message, "q", "um-1", 1L);
+        finalizer.completeAssistantMessage(message, "q", "101", 1L);
 
         ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
         verify(messageService).completeMessageOnce(captor.capture());

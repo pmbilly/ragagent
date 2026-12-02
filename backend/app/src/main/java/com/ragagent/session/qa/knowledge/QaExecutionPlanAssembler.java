@@ -2,6 +2,7 @@ package com.ragagent.session.qa.knowledge;
 
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.event.EventBusInterface;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.modelruntime.api.ModelRowView;
 import com.ragagent.modelruntime.spi.ModelCatalogReader;
@@ -58,7 +59,7 @@ final class QaExecutionPlanAssembler {
     /** 装配执行计划：解析 → ChatManage（freeze）→ Pipeline 选择 → setup span 收尾。 */
     QaExecutionPlan assemble(QaRequestAssembler.QaRequest req, EventBusInterface eventBus) {
         agentResolver.resolveInto(req);
-        String sessionId = req.session.getId();
+        String sessionId = IdCodec.format(req.session.getId());
         log.info("Knowledge base question answering parameters, session ID: {}, query: {}, webSearchEnabled: {}",
                 sessionId, req.query, req.webSearchEnabled);
 

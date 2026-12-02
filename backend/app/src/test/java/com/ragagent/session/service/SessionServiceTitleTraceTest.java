@@ -38,7 +38,7 @@ class SessionServiceTitleTraceTest {
                 mock(MessageSuggestionRepository.class), mock(KnowledgeDeletePort.class),
                 mock(ModelCatalogReader.class), models, properties, mock(WebSearchTempStatePort.class));
         Session session = new Session();
-        session.setId("session-1");
+        session.setId(5001L);
         session.setTitle("");
         Message user = new Message();
         user.setRole(Message.ROLE_USER);
@@ -48,7 +48,7 @@ class SessionServiceTitleTraceTest {
 
         assertEquals("短标题", title);
         assertEquals("session_title", chat.options.getCallPurpose());
-        assertEquals("session-1", chat.options.getTraceSessionId());
+        assertEquals("5001", chat.options.getTraceSessionId());
         assertEquals("assistant-1", chat.options.getTraceMessageId());
     }
 

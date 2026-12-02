@@ -7,6 +7,7 @@ import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageImage;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.framework.persistence.DatabaseDialects;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.persistence.LikeEscapes;
 import com.ragagent.framework.persistence.PageRequests;
 import com.ragagent.memory.api.MemoryMessageCursor;
@@ -24,7 +25,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
@@ -32,7 +35,7 @@ import org.springframework.stereotype.Component;
  *
  * <h2>落库隐式行为清单</h2>
  * <ol>
- *   <li><b>插入前</b>：无条件新 UUID + 六个 null 列表置空。
+ *   <li><b>插入前</b>：主键由 {@code ASSIGN_ID} 生成 + 六个 null 列表置空。
  *       → {@link #create} 里调 {@code normalizeListsForInsert()} 并覆盖 ID。</li>
  *   <li><b>⚠️ 实体式整行更新跳过零值</b>：只写非零字段——string "" / 数值 0 / bool false /
  *       指针 null / 集合 null 一律跳过。
@@ -77,13 +80,12 @@ public class MessageRepository {
 
     // ── 写 ──────────────────────────────────────────────────────────────────
 
-    /** 无条件生成新 ID；租户归属由调用方从已加载 session 复制，缺失即失败。 */
+    /** 主键由 {@code ASSIGN_ID} 生成；租户归属由调用方从已加载 session 复制，缺失即失败。 */
     public Message create(Message message) {
         if (message.getTenantId() <= 0) {
             throw new IllegalStateException(
                     "message 缺少租户归属（tenant_id）：session=" + message.getSessionId());
         }
-        message.setId(UUID.randomUUID().toString());
         message.normalizeListsForInsert();
         mapper.insert(message);
         return message;
@@ -179,12 +181,12 @@ public class MessageRepository {
             w.set("agent_tenant_id", m.getAgentTenantId());
             any = true;
         }
-        if (nonEmpty(m.getModelId())) {
+        if (m.getModelId() != null) {
             w.set("model_id", m.getModelId());
             any = true;
         }
         any |= setJson(w, "execution_context", m.getExecutionContext(), PG_JSON);
-        if (nonEmpty(m.getKnowledgeId())) {
+        if (m.getKnowledgeId() != null) {
             w.set("knowledge_id", m.getKnowledgeId());
             any = true;
         }
@@ -228,7 +230,7 @@ public class MessageRepository {
     }
 
     /** 软删。 */
-    public void delete(String sessionId, String messageId) {
+    public void delete(long sessionId, long messageId) {
         LambdaUpdateWrapper<Message> w = new LambdaUpdateWrapper<Message>()
                 .eq(Message::getId, messageId)
                 .eq(Message::getSessionId, sessionId)
@@ -238,7 +240,7 @@ public class MessageRepository {
     }
 
     /** 整会话软删。 */
-    public void deleteBySessionId(String sessionId) {
+    public void deleteBySessionId(long sessionId) {
         LambdaUpdateWrapper<Message> w = new LambdaUpdateWrapper<Message>()
                 .eq(Message::getSessionId, sessionId)
                 .isNull(Message::getDeletedAt)
@@ -251,23 +253,23 @@ public class MessageRepository {
      *
      * <p>单列 UPDATE 本就不受零值跳过规则影响；这里用显式 UPDATE 语句。</p>
      */
-    public void updateImages(String sessionId, String messageId, List<MessageImage> images) {
+    public void updateImages(long sessionId, long messageId, List<MessageImage> images) {
         mapper.updateImages(sessionId, messageId, images);
     }
 
-    public void updateRenderedContent(String sessionId, String messageId, String renderedContent) {
+    public void updateRenderedContent(long sessionId, long messageId, String renderedContent) {
         mapper.updateRenderedContent(sessionId, messageId, renderedContent);
     }
 
     /** **没有 session_id 条件**（只按主键）。 */
-    public void updateKnowledgeId(String messageId, String knowledgeId) {
+    public void updateKnowledgeId(long messageId, long knowledgeId) {
         mapper.updateKnowledgeId(messageId, knowledgeId);
     }
 
     // ── 读 ──────────────────────────────────────────────────────────────────
 
     /** id + session_id 定位；零行抛 404。 */
-    public Message getMessage(String sessionId, String messageId) {
+    public Message getMessage(long sessionId, long messageId) {
         LambdaQueryWrapper<Message> w = new LambdaQueryWrapper<Message>()
                 .eq(Message::getId, messageId)
                 .eq(Message::getSessionId, sessionId)
@@ -280,7 +282,7 @@ public class MessageRepository {
     }
 
     /** created_at ASC，page/size 翻页（LIMIT/OFFSET 由分页插件按方言生成）。 */
-    public List<Message> getMessagesBySession(String sessionId, int page, int pageSize) {
+    public List<Message> getMessagesBySession(long sessionId, int page, int pageSize) {
         return mapper.selectList(PageRequests.range(page, pageSize), new LambdaQueryWrapper<Message>()
                 .eq(Message::getSessionId, sessionId)
                 .isNull(Message::getDeletedAt)
@@ -294,7 +296,7 @@ public class MessageRepository {
      * 比较器对"同一时间戳、同一 role"的两条返回 {@code a > b}（自反不一致），
      * Java 用稳定排序，这种输入下会保留 SQL 顺序——只在"同微秒同角色"时可能不同序。</p>
      */
-    public List<Message> getRecentMessagesBySession(String sessionId, int limit) {
+    public List<Message> getRecentMessagesBySession(long sessionId, int limit) {
         List<Message> messages = new ArrayList<>(mapper.selectList(PageRequests.cap(limit),
                 new LambdaQueryWrapper<Message>()
                         .eq(Message::getSessionId, sessionId)
@@ -305,7 +307,7 @@ public class MessageRepository {
     }
 
     /** 同样的倒序取 + 正序重排（带 beforeTime 上界）。 */
-    public List<Message> getMessagesBySessionBeforeTime(String sessionId, OffsetDateTime beforeTime, int limit) {
+    public List<Message> getMessagesBySessionBeforeTime(long sessionId, OffsetDateTime beforeTime, int limit) {
         List<Message> messages = new ArrayList<>(mapper.selectList(PageRequests.cap(limit),
                 new LambdaQueryWrapper<Message>()
                         .eq(Message::getSessionId, sessionId)
@@ -322,7 +324,7 @@ public class MessageRepository {
      *
      * <p>afterTime 为 null 时**不加时间条件**。</p>
      */
-    public List<Message> listMessagesBySessionAfterTime(String sessionId, OffsetDateTime afterTime, int limit) {
+    public List<Message> listMessagesBySessionAfterTime(long sessionId, OffsetDateTime afterTime, int limit) {
         LambdaQueryWrapper<Message> w = new LambdaQueryWrapper<Message>()
                 .eq(Message::getSessionId, sessionId)
                 .isNull(Message::getDeletedAt);
@@ -336,7 +338,7 @@ public class MessageRepository {
     /**
      * <b>查不到返回 null 而不是抛错</b>——与同文件其它读方法不同。
      */
-    public Message getMessageByRequestId(String sessionId, String requestId) {
+    public Message getMessageByRequestId(long sessionId, String requestId) {
         return mapper.selectOne(new LambdaQueryWrapper<Message>()
                 .eq(Message::getSessionId, sessionId)
                 .eq(Message::getRequestId, requestId)
@@ -344,7 +346,7 @@ public class MessageRepository {
                 .last("LIMIT 1"));
     }
 
-    public Message getFirstMessageOfUser(String sessionId) {
+    public Message getFirstMessageOfUser(long sessionId) {
         return mapper.selectFirstBySessionAndRole(sessionId, Message.ROLE_USER);
     }
 
@@ -358,7 +360,7 @@ public class MessageRepository {
      * 生成的 SQL 形如 {@code ... AND (created_at > ? OR (created_at = ? AND id > ?)) AND deleted_at IS NULL ...}。</p>
      */
     public List<Message> listMessagesBySessionAfterCursor(
-            String sessionId, MemoryMessageCursor cursor, int limit) {
+            long sessionId, MemoryMessageCursor cursor, int limit) {
         LambdaQueryWrapper<Message> w = new LambdaQueryWrapper<Message>()
                 .eq(Message::getSessionId, sessionId)
                 .isNull(Message::getDeletedAt);
@@ -366,7 +368,7 @@ public class MessageRepository {
                 && (!ZeroTimeSerializer.isZeroValue(cursor.getAt()) || !cursor.getId().isEmpty());
         if (hasCursor) {
             OffsetDateTime at = cursor.getAt();
-            String id = cursor.getId();
+            Long id = cursor.getId().isEmpty() ? null : IdCodec.optional(cursor.getId(), "message_id");
             w.and(outer -> outer
                     .gt(Message::getCreatedAt, at)
                     .or(inner -> inner.eq(Message::getCreatedAt, at).gt(Message::getId, id)));
@@ -376,14 +378,11 @@ public class MessageRepository {
     }
 
     /** 只取非空 knowledge_id。 */
-    public List<String> getKnowledgeIdsBySessionId(String sessionId) {
+    public List<String> getKnowledgeIdsBySessionId(long sessionId) {
         return mapper.selectObjs(new LambdaQueryWrapper<Message>()
-                        .select(Message::getKnowledgeId)
-                        .eq(Message::getSessionId, sessionId)
-                        .ne(Message::getKnowledgeId, "")
-                        .isNotNull(Message::getKnowledgeId)
-                        .isNull(Message::getDeletedAt))
-                .stream().map(String::valueOf).toList();
+                        .select(Message::getKnowledgeId).eq(Message::getSessionId, sessionId)
+                        .isNotNull(Message::getKnowledgeId).isNull(Message::getDeletedAt))
+                .stream().map(id -> IdCodec.format((Long) id)).toList();
     }
 
     /**
@@ -397,11 +396,16 @@ public class MessageRepository {
         if (sessionIds == null || sessionIds.isEmpty()) {
             return owned;
         }
+        List<Long> ids = sessionIds.stream().map(raw -> IdCodec.optional(raw, "session_id"))
+                .filter(Objects::nonNull).toList();
+        if (ids.isEmpty()) {
+            return owned;
+        }
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
                         .select(Session::getId)
                         .eq(Session::getTenantId, tenantId)
                         .isNull(Session::getDeletedAt)
-                        .in(Session::getId, sessionIds);
+                        .in(Session::getId, ids);
         if (ownerId != null && !ownerId.isEmpty()) {
             w.and(q -> q.eq(Session::getUserId, ownerId)
                     .or().isNull(Session::getUserId)
@@ -417,10 +421,7 @@ public class MessageRepository {
     // ── 投影 ────────────────────────────────────────────────────────────────
 
     /** 按创建序把各行的 artifacts 展平。 */
-    public List<MessageArtifact> getSessionArtifacts(String sessionId) {
-        if (sessionId == null || sessionId.isEmpty()) {
-            return null;
-        }
+    public List<MessageArtifact> getSessionArtifacts(long sessionId) {
         List<MessageMapper.ArtifactRow> rows = mapper.selectArtifactRows(sessionId);
         List<MessageArtifact> result = new ArrayList<>();
         for (MessageMapper.ArtifactRow row : rows) {
@@ -434,10 +435,7 @@ public class MessageRepository {
     }
 
     /** **不跳过空列表**。 */
-    public List<MessageAttachment> getSessionAttachments(String sessionId) {
-        if (sessionId == null || sessionId.isEmpty()) {
-            return null;
-        }
+    public List<MessageAttachment> getSessionAttachments(long sessionId) {
         List<MessageMapper.AttachmentRow> rows = mapper.selectAttachmentRows(sessionId);
         List<MessageAttachment> result = new ArrayList<>();
         for (MessageMapper.AttachmentRow row : rows) {
@@ -490,7 +488,7 @@ public class MessageRepository {
                     .or().isNull(Session::getUserId)
                     .or().eq(Session::getUserId, ""));
         }
-        List<String> candidates = new ArrayList<>();
+        List<Long> candidates = new ArrayList<>();
         for (Session s : sessionMapper.selectList(sw)) {
             candidates.add(s.getId());
         }
@@ -503,7 +501,13 @@ public class MessageRepository {
                 .isNull(Message::getDeletedAt)
                 .orderByDesc(Message::getCreatedAt);
         if (sessionIds != null && !sessionIds.isEmpty()) {
-            mw.in(Message::getSessionId, sessionIds);
+            List<Long> filterIds = sessionIds.stream()
+                    .map(raw -> IdCodec.optional(raw, "session_id"))
+                    .filter(Objects::nonNull).toList();
+            if (filterIds.isEmpty()) {
+                return List.of();
+            }
+            mw.in(Message::getSessionId, filterIds);
         }
         mw.apply(postgres ? "content ILIKE {0}" : "LOWER(content) LIKE LOWER({0})",
                 "%" + LikeEscapes.escape(keyword) + "%");
@@ -539,8 +543,14 @@ public class MessageRepository {
         if (knowledgeIds == null || knowledgeIds.isEmpty()) {
             return List.of();
         }
+        List<Long> ids = knowledgeIds.stream()
+                .map(raw -> IdCodec.optional(raw, "knowledge_id"))
+                .filter(Objects::nonNull).toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
         List<MessageMapper.MessageWithSessionRow> rows =
-                mapper.selectMessagesByKnowledgeIds(knowledgeIds);
+                mapper.selectMessagesByKnowledgeIds(ids);
         List<MessageWithSession> out = new ArrayList<>(rows.size());
         for (MessageMapper.MessageWithSessionRow row : rows) {
             out.add(new MessageWithSession(row, row.getSessionTitle()));
@@ -553,11 +563,8 @@ public class MessageRepository {
         if (rows.isEmpty()) {
             return List.of();
         }
-        java.util.Set<String> ids = new java.util.HashSet<>();
-        for (Message m : rows) {
-            ids.add(m.getSessionId());
-        }
-        Map<String, String> titles = new HashMap<>();
+        Set<Long> ids = rows.stream().map(Message::getSessionId).collect(Collectors.toSet());
+        Map<Long, String> titles = new HashMap<>();
         for (Session s : sessionMapper.selectList(new LambdaQueryWrapper<Session>()
                 .in(Session::getId, ids)
                 .isNull(Session::getDeletedAt))) {
@@ -572,22 +579,22 @@ public class MessageRepository {
 
     // ── 记忆蒸馏读面（memory 域直接注入本类；复用既有查询后映射为视图）──
 
-        public List<SessionMessageView> listAfterCursor(
-            String sessionId, java.time.OffsetDateTime afterCreatedAt, String afterId, int limit) {
-        return listMessagesBySessionAfterCursor(
-                        sessionId, new MemoryMessageCursor(afterCreatedAt, afterId), limit)
+    public List<SessionMessageView> listAfterCursor(String sessionId,
+            java.time.OffsetDateTime afterCreatedAt, String afterId, int limit) {
+        return listMessagesBySessionAfterCursor(IdCodec.required(sessionId, "session_id"),
+                        new MemoryMessageCursor(afterCreatedAt, afterId), limit)
                 .stream().map(MessageRepository::toSessionMessageView).toList();
     }
 
-        public List<SessionMessageView> listBeforeTime(
-            String sessionId, java.time.OffsetDateTime beforeTime, int limit) {
-        return getMessagesBySessionBeforeTime(sessionId, beforeTime, limit)
+    public List<SessionMessageView> listBeforeTime(String sessionId,
+            java.time.OffsetDateTime beforeTime, int limit) {
+        return getMessagesBySessionBeforeTime(IdCodec.required(sessionId, "session_id"),
+                        beforeTime, limit)
                 .stream().map(MessageRepository::toSessionMessageView).toList();
     }
 
-    private static SessionMessageView toSessionMessageView(
-            Message message) {
-        return new SessionMessageView(
-                message.getId(), message.getRole(), message.getContent(), message.getCreatedAt());
+    private static SessionMessageView toSessionMessageView(Message message) {
+        return new SessionMessageView(IdCodec.format(message.getId()), message.getRole(),
+                message.getContent(), message.getCreatedAt());
     }
 }

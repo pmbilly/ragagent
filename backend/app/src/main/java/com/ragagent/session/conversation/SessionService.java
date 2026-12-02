@@ -9,7 +9,7 @@ import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
 import com.ragagent.framework.eventbus.EventIds;
 import com.ragagent.framework.pagination.PageResult;
-import com.ragagent.framework.security.LogSanitizer;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.framework.text.RequestLanguages;
@@ -137,7 +137,8 @@ public class SessionService {
      * 在调用方的按用户范围下加载会话，
      * 并带一条 Admin+ 回退——让管理员能从 Web 控制台读租户的渠道会话。
      */
-    static Session loadSessionForRead(SessionRepository repo, long tenantId, String ownerId, String sessionId) {
+    static Session loadSessionForRead(SessionRepository repo, long tenantId, String ownerId,
+            long sessionId) {
         boolean isAdmin = TenantRole.fromString(TenantContext.currentRole())
                 .hasPermission(TenantRole.ADMIN);
 
@@ -150,7 +151,7 @@ public class SessionService {
                 // （诊断留痕：owner 推导错/上下文丢失时这里是唯一线索，见
                 // embed follow-up 的 SessionNotFound 排查）
                 log.info("[session-read-miss] tenant={}, owner={}, session={}, principalType={}, principalId={}",
-                        tenantId, ownerId, LogSanitizer.sanitize(sessionId),
+                        tenantId, ownerId, IdCodec.format(sessionId),
                         TenantContext.currentPrincipal() == null ? "" : TenantContext.currentPrincipal().type(),
                         TenantContext.currentPrincipal() == null ? "" : TenantContext.currentPrincipal().id());
                 throw notFound;
@@ -180,7 +181,7 @@ public class SessionService {
             // 刻意复用"不存在"：未授权者不该能区分这两种情况
             // （诊断留痕：渠道托管会话的运行时放行判定失败时，打印实际上下文）
             log.info("[session-read-forbidden] tenant={}, owner={}, session={}, principalType={}, principalId={}, role={}",
-                    tenantId, ownerId, LogSanitizer.sanitize(sessionId),
+                    tenantId, ownerId, IdCodec.format(sessionId),
                     TenantContext.currentPrincipal() == null ? "" : TenantContext.currentPrincipal().type(),
                     TenantContext.currentPrincipal() == null ? "" : TenantContext.currentPrincipal().id(),
                     TenantContext.currentRole());
@@ -199,10 +200,11 @@ public class SessionService {
         if (id == null || id.isEmpty()) {
             throw new IllegalArgumentException("session id is required");
         }
+        long sessionId = IdCodec.required(id, "session_id");
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
 
-        Session session = loadSessionForRead(sessionRepository, tenantId, userId, id);
+        Session session = loadSessionForRead(sessionRepository, tenantId, userId, sessionId);
 
         // IM 来源尽力而为：控制台读会话详情时要据此归类，
         // 但查失败**不得**让详情请求失败。
@@ -225,7 +227,8 @@ public class SessionService {
         if (id == null || id.isEmpty()) {
             throw new IllegalArgumentException("session id is required");
         }
-        return sessionRepository.get(SessionOwnerIds.currentSessionOwnerId(), id);
+        return sessionRepository.get(SessionOwnerIds.currentSessionOwnerId(),
+                IdCodec.required(id, "session_id"));
     }
 
     /** 按租户 + id 加载，**不做 user 范围**。 */
@@ -236,7 +239,7 @@ public class SessionService {
         if (tenantId == 0) {
             throw new IllegalArgumentException("workspace id is required");
         }
-        return sessionRepository.getById(id);
+        return sessionRepository.getById(IdCodec.required(id, "session_id"));
     }
 
     // ── 写方法 ─────────────────────
@@ -289,13 +292,14 @@ public class SessionService {
         }
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
-        return sessionRepository.setPinned(userId, sessionId, pinned);
+        return sessionRepository.setPinned(userId, IdCodec.required(sessionId, "session_id"), pinned);
     }
 
     /** 更新输入条状态（KnowledgeQaController 的异步 UI memo 用）。 */
     public void updateSessionLastRequestState(String sessionId, SessionLastRequestState state) {
         long tenantId = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
-        sessionRepository.updateLastRequestState(tenantId, sessionUserIdForLookup(), sessionId, state);
+        sessionRepository.updateLastRequestState(tenantId, sessionUserIdForLookup(),
+                IdCodec.required(sessionId, "session_id"), state);
     }
 
     /**
@@ -304,7 +308,7 @@ public class SessionService {
      * sanitize description 后更新（只写 title/description/updated_at）。
      */
     public void updateSession(Session session) {
-        if (session.getId() == null || session.getId().isEmpty()) {
+        if (session.getId() == null) {
             throw BizException.of(SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500);
         }
         String userId = SessionOwnerIds.currentSessionOwnerId();
@@ -327,6 +331,22 @@ public class SessionService {
         return null;
     }
 
+    /** 批量删除的 id 解析：不可解析的脏 id 与不存在等价，静默跳过（保持旧语义）。 */
+    private static List<Long> parseSessionIdsQuietly(List<String> ids) {
+        List<Long> out = new ArrayList<>();
+        for (String raw : ids) {
+            try {
+                Long id = IdCodec.optional(raw, "session_id");
+                if (id != null) {
+                    out.add(id);
+                }
+            } catch (BizException ignored) {
+                // 脏 id 不可见，按"不存在"处理
+            }
+        }
+        return out;
+    }
+
     /**
      * 先按读路径的可见性加载（404 门槛，管理员可命中渠道托管行），
      * 再做「每会话清理」（知识 / 临时 KB）后软删；建议只在批量 / 全量路径清理，单删不动。
@@ -335,14 +355,15 @@ public class SessionService {
         if (id == null || id.isEmpty()) {
             throw BizException.of(SessionCode.SESSION_ID_REQUIRED_INTERNAL, 500);
         }
+        long sessionId = IdCodec.required(id, "session_id");
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
 
-        Session session = loadSessionForRead(sessionRepository, tenantId, userId, id);
+        Session session = loadSessionForRead(sessionRepository, tenantId, userId, sessionId);
 
-        cleanupSessionResources(tenantId, id);
+        cleanupSessionResources(tenantId, sessionId);
 
-        long rows = sessionRepository.delete(ownerScopeForDelete(session, userId), id);
+        long rows = sessionRepository.delete(ownerScopeForDelete(session, userId), sessionId);
         if (rows == 0) {
             throw new SessionNotFoundException();
         }
@@ -360,13 +381,14 @@ public class SessionService {
         long tenantId = requireTenantId();
         String userId = SessionOwnerIds.currentSessionOwnerId();
 
-        List<String> ownerScopedIds = new ArrayList<>(
-                sessionRepository.getByIds(userId, ids).stream().map(Session::getId).toList());
+        List<Long> requestedIds = parseSessionIdsQuietly(ids);
+        List<Long> ownerScopedIds = new ArrayList<>(
+                sessionRepository.getByIds(userId, requestedIds).stream().map(Session::getId).toList());
 
         // 列表 / 详情对管理员放开渠道托管行（embed / IM / API-Key）；删除必须对齐，
         // 否则控制台勾选它们必然 404。逐个补齐，不可见/已删的静默跳过。
-        List<String> consoleIds = new ArrayList<>();
-        for (String id : ids) {
+        List<Long> consoleIds = new ArrayList<>();
+        for (Long id : requestedIds) {
             if (ownerScopedIds.contains(id) || consoleIds.contains(id)) {
                 continue;
             }
@@ -385,9 +407,9 @@ public class SessionService {
             throw new SessionNotFoundException();
         }
 
-        List<String> deletableIds = new ArrayList<>(ownerScopedIds);
+        List<Long> deletableIds = new ArrayList<>(ownerScopedIds);
         deletableIds.addAll(consoleIds);
-        for (String id : deletableIds) {
+        for (Long id : deletableIds) {
             cleanupSessionResources(tenantId, id);
         }
 
@@ -428,7 +450,7 @@ public class SessionService {
         sessionRepository.deleteAllByTenantId(userId);
 
         if (sessions != null && !sessions.isEmpty()) {
-            List<String> sessionIds = sessions.stream().map(Session::getId).toList();
+            List<Long> sessionIds = sessions.stream().map(Session::getId).toList();
             try {
                 suggestionRepository.deleteBySessionIds(tenantId, sessionIds);
             } catch (RuntimeException e) {
@@ -445,7 +467,7 @@ public class SessionService {
      * 知识清完才返回，HTTP 契约不变。临时 KB 清理（{@code DeleteWebSearchTempKBState}）失败被吞，
      * 无 HTTP 可见差异。</p>
      */
-    private void cleanupSessionResources(long tenantId, String sessionId) {
+    private void cleanupSessionResources(long tenantId, long sessionId) {
         try {
             List<String> knowledgeIds = messageRepository.getKnowledgeIdsBySessionId(sessionId);
             for (String knowledgeId : knowledgeIds) {
@@ -459,7 +481,7 @@ public class SessionService {
             log.warn("Failed to get knowledge IDs for session {}", sessionId, e);
         }
         try {
-            webSearchTempState.deleteTempKbState(sessionId);
+            webSearchTempState.deleteTempKbState(IdCodec.format(sessionId));
         } catch (RuntimeException e) {
             log.warn("Failed to cleanup temporary KB for session {}", sessionId, e);
         }
@@ -537,9 +559,9 @@ public class SessionService {
         options.setTemperature(0.3); // 固定 0.3
         options.setThinking(Boolean.FALSE);
         options.setCallPurpose("session_title");
-        options.setTraceSessionId(session.getId());
+        options.setTraceSessionId(IdCodec.format(session.getId()));
         options.setTraceMessageId(traceMessageId == null || traceMessageId.isEmpty()
-                ? message.getId() : traceMessageId);
+                ? IdCodec.format(message.getId()) : traceMessageId);
         ChatResponse response;
         try {
             response = chatModel.chat(
@@ -646,8 +668,9 @@ public class SessionService {
                 if (bus != null) {
                     try {
                         bus.emit(new Event(EventIds.generateEventId("sessionTitle"),
-                                EventType.EVENT_SESSION_TITLE, session.getId(),
-                                new SessionTitleData(session.getId(), title), null, requestId));
+                                EventType.EVENT_SESSION_TITLE, IdCodec.format(session.getId()),
+                                new SessionTitleData(IdCodec.format(session.getId()), title),
+                                null, requestId));
                     } catch (RuntimeException e) {
                         log.error("Failed to emit title update event, session {}", session.getId(), e);
                     }

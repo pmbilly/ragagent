@@ -33,13 +33,13 @@ class W5dTerminalEmbedContractTest {
 
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
-    private static final String WU = "b0000000-0000-0000-0000-000000000801";
-    private static final String SES_A = "b5000000-0000-0000-0000-000000000801";
-    private static final String SES_B = "b5000000-0000-0000-0000-000000000802";
-    private static final String GHOST = "b5999999-0000-0000-0000-000000000801";
-    private static final String AG8 = "b1000000-0000-0000-0000-000000000801";
-    private static final String CID8 = "b4000000-0000-0000-0000-000000000801";
-    private static final String ESID8 = "b5000000-0000-0000-0000-000000000803";
+    private static final String WU = "8001";
+    private static final String SES_A = "8101";
+    private static final String SES_B = "8102";
+    private static final String GHOST = "8999";
+    private static final String AG8 = "8201";
+    private static final String CID8 = "8301";
+    private static final String ESID8 = "8103";
     private static final String PTOKEN = "w5dpublishtoken0000000001";
     private static final String AG8_CONFIG = "{\"kb_selection_mode\":\"all\","
             + "\"web_search_enabled\":false,\"image_upload_enabled\":false}";

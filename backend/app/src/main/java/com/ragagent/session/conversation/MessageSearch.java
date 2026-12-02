@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.auth.api.ChatHistoryConfig;
 import com.ragagent.auth.api.RetrievalConfig;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.modelruntime.api.ModelRuntime;
@@ -70,7 +71,7 @@ final class MessageSearch {
      */
     private record SearchItem(MessageWithSession mws, double score, String matchType) {
         String id() {
-            return mws.getMessage().getId();
+            return IdCodec.format(mws.getMessage().getId());
         }
 
         String requestId() {
@@ -78,7 +79,7 @@ final class MessageSearch {
         }
 
         String sessionId() {
-            return mws.getMessage().getSessionId();
+            return IdCodec.format(mws.getMessage().getSessionId());
         }
 
         String role() {
@@ -287,11 +288,12 @@ final class MessageSearch {
 
         List<SearchItem> results = new ArrayList<>();
         for (MessageWithSession msg : messages) {
-            String sid = msg.getMessage().getSessionId();
+            String sid = IdCodec.format(msg.getMessage().getSessionId());
             if (!sessionFilter.isEmpty() && !sessionFilter.contains(sid)) {
                 continue;
             }
-            double score = scoreByKnowledgeId.getOrDefault(msg.getMessage().getKnowledgeId(), 0.0);
+            double score = scoreByKnowledgeId.getOrDefault(
+                    IdCodec.format(msg.getMessage().getKnowledgeId()), 0.0);
             results.add(new SearchItem(msg, score, "vector"));
         }
 
@@ -517,10 +519,11 @@ final class MessageSearch {
         try {
             List<MessageWithSession> partners = messageRepository.getMessagesByRequestIds(needFetch);
             for (MessageWithSession p : partners) {
-                if (existingIds.contains(p.getMessage().getId())) {
+                String partnerId = IdCodec.format(p.getMessage().getId());
+                if (existingIds.contains(partnerId)) {
                     continue;
                 }
-                existingIds.add(p.getMessage().getId());
+                existingIds.add(partnerId);
                 out.add(new SearchItem(p, 0, ""));
             }
         } catch (RuntimeException e) {

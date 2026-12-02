@@ -143,7 +143,7 @@ class SessionKnowledgeQaPipelineSelectionCharacterizationTest {
 
     private static Session session(long tenantId) {
         Session session = new Session();
-        session.setId("s-1");
+        session.setId(5001L);
         session.setTenantId(tenantId);
         return session;
     }

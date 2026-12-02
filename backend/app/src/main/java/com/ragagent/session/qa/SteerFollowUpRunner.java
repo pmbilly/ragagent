@@ -1,5 +1,6 @@
 package com.ragagent.session.qa;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.session.qa.QaRequestAssembler.QaRequestContext;
 import java.io.IOException;
@@ -48,7 +49,8 @@ final class SteerFollowUpRunner {
     /** follow-up 启动失败的兜底：收尾半成品 assistant 行 + 清 live-run（尽力而为）。 */
     private void recoverFailedFollowUp(QaRequestContext followUp) {
         try {
-            String amId = followUp.assistantMessage == null ? "" : followUp.assistantMessage.getId();
+            String amId = followUp.assistantMessage == null ? ""
+                    : IdCodec.format(followUp.assistantMessage.getId());
             long sessionTenant = followUp.session == null ? 0 : followUp.session.getTenantId();
             if (followUp.assistantMessage != null && !amId.isEmpty() && sessionTenant != 0) {
                 turnFinalizer.runWithTenant(sessionTenant, () -> turnFinalizer.completeAssistantMessage(
@@ -58,7 +60,8 @@ final class SteerFollowUpRunner {
             log.warn("follow-up completion recovery failed", e);
         }
         try {
-            String amId = followUp.assistantMessage == null ? "" : followUp.assistantMessage.getId();
+            String amId = followUp.assistantMessage == null ? ""
+                    : IdCodec.format(followUp.assistantMessage.getId());
             if (!amId.isEmpty()) {
                 streamManager.clearLiveRun(followUp.sessionId, amId);
             }

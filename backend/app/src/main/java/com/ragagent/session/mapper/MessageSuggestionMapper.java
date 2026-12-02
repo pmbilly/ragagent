@@ -59,10 +59,11 @@ public interface MessageSuggestionMapper extends BaseMapper<MessageSuggestionSet
             + "  AND locale = #{s.locale})")
     int insertIfAbsentOther(@Param("s") MessageSuggestionSet set);
 
-    /** 分析事件表是另一张表，单独一个 BaseMapper 入口不方便，这里直接给插入语句。 */
+    /** 分析事件表是另一张表，单独一个 BaseMapper 入口不方便，这里直接给插入语句。
+     * 自定义 {@code @Insert} 不套 {@code ASSIGN_ID}：调用方必须显式给 {@code e.id}。 */
     @Insert("INSERT INTO message_suggestion_events "
-            + "(tenant_id, session_id, suggestion_set_id, question_id, event_type, actor_id, created_at) "
-            + "VALUES (#{e.tenantId}, #{e.sessionId}, #{e.suggestionSetId}, #{e.questionId}, "
+            + "(id, tenant_id, session_id, suggestion_set_id, question_id, event_type, actor_id, created_at) "
+            + "VALUES (#{e.id}, #{e.tenantId}, #{e.sessionId}, #{e.suggestionSetId}, #{e.questionId}, "
             + "        #{e.eventType}, #{e.actorId}, #{e.createdAt})")
     int insertEvent(@Param("e") MessageSuggestionEvent event);
 }

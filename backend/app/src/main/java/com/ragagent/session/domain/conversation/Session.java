@@ -5,8 +5,10 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.channel.api.SessionLastRequestState;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
+import com.ragagent.session.support.SessionIdStringSerializer;
 import com.ragagent.session.support.SessionOwnerIds;
 import java.time.OffsetDateTime;
 
@@ -48,8 +50,9 @@ public class Session {
     /** skill 维护会话在 description 里的隐藏标记前缀。 */
     public static final String SKILL_MAINTENANCE_SESSION_MARKER = "skill_maintenance:";
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long id;
 
     private String title = "";
 
@@ -82,7 +85,7 @@ public class Session {
      * 要么属于登录客户（customer 有值）。同样**任何响应都不输出**。</p>
      */
     @JsonIgnore
-    private String customerId;
+    private Long customerId;
 
     /**
  * <b>字段名不带 {@code is} 前缀是刻意的</b>，两个地方都依赖这一点：
@@ -194,11 +197,11 @@ public class Session {
 
     // ── 访问器 ──────────────────────────────────────────────────────────────
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String v) {
+    public void setId(Long v) {
         this.id = v;
     }
 
@@ -244,12 +247,12 @@ public class Session {
 
     /** 客户归属（无归属返回空串，避免上层到处判 null）。 */
     public String customerIdValue() {
-        return customerId == null ? "" : customerId;
+        return customerId == null ? "" : Long.toString(customerId);
     }
 
-    /** 写归属：空串归一成 null，与 embedVisitorId 同款。 */
-    public void setCustomerId(String v) {
-        this.customerId = v == null || v.isEmpty() ? null : v;
+    /** 写归属：null 表示无归属（与 embedVisitorId 同款）。 */
+    public void setCustomerId(Long v) {
+        this.customerId = v;
     }
 
     public boolean isPinned() {

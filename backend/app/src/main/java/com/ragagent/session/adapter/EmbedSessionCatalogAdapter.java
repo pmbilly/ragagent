@@ -3,6 +3,7 @@ package com.ragagent.session.adapter;
 import com.ragagent.channel.api.EmbedSessionGatePort;
 import com.ragagent.channel.api.EmbedSessionLifecyclePort;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.conversation.SessionService;
 import com.ragagent.session.domain.conversation.EmbedVisitorSessionRow;
 import com.ragagent.session.domain.conversation.Session;
@@ -59,8 +60,8 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
         session.setDescription(marker);
         session.setEmbedVisitorId(visitorId);
         Session created = sessionService.createSession(session);
-        attachOwner(tenantId, channelId, created.getId());
-        return created.getId();
+        attachOwner(tenantId, channelId, IdCodec.format(created.getId()));
+        return IdCodec.format(created.getId());
     }
 
     @Override
@@ -69,17 +70,17 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
         session.setTenantId(tenantId);
         session.setTitle("");
         session.setDescription(marker);
-        session.setCustomerId(customerId);
+        session.setCustomerId(IdCodec.required(customerId, "customer_id"));
         Session created = sessionService.createSession(session);
-        attachOwner(tenantId, channelId, created.getId());
-        return created.getId();
+        attachOwner(tenantId, channelId, IdCodec.format(created.getId()));
+        return IdCodec.format(created.getId());
     }
 
     @Override
     public void attachOwner(long tenantId, String channelId, String sessionId) {
         String owner = ownerOf(tenantId, channelId, sessionId);
         try {
-            sessionRepository.setOwnerId(sessionId, owner);
+            sessionRepository.setOwnerId(IdCodec.required(sessionId, "session_id"), owner);
         } catch (RuntimeException e) {
             // 失败仅记 warn 后继续（与迁移前 embedchannel 的内联 try/catch 同语义）
         }
@@ -98,7 +99,7 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
                 sessionRepository.listEmbedVisitorSessions(tenantId, marker, visitorId, limit);
         List<VisitorSessionRow> out = new ArrayList<>(rows.size());
         for (EmbedVisitorSessionRow row : rows) {
-            out.add(new VisitorSessionRow(row.getId(), row.getTitle(), row.getUpdatedAt()));
+            out.add(new VisitorSessionRow(IdCodec.format(row.getId()), row.getTitle(), row.getUpdatedAt()));
         }
         return out;
     }
@@ -106,10 +107,11 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
     @Override
     public List<VisitorSessionRow> customerSessions(long tenantId, String marker, String customerId, int limit) {
         List<EmbedVisitorSessionRow> rows =
-                sessionRepository.listEmbedCustomerSessions(tenantId, marker, customerId, limit);
+                sessionRepository.listEmbedCustomerSessions(tenantId, marker,
+                        IdCodec.required(customerId, "customer_id"), limit);
         List<VisitorSessionRow> out = new ArrayList<>(rows.size());
         for (EmbedVisitorSessionRow row : rows) {
-            out.add(new VisitorSessionRow(row.getId(), row.getTitle(), row.getUpdatedAt()));
+            out.add(new VisitorSessionRow(IdCodec.format(row.getId()), row.getTitle(), row.getUpdatedAt()));
         }
         return out;
     }
@@ -123,11 +125,11 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
         boolean owned = sessionRepository
                 .listEmbedVisitorSessions(tenantId, marker, visitorId, VISITOR_SESSION_SCAN_LIMIT)
                 .stream()
-                .anyMatch(row -> sessionId.equals(row.getId()));
+                .anyMatch(row -> sessionId.equals(IdCodec.format(row.getId())));
         if (!owned) {
             return false;
         }
-        return sessionRepository.delete(null, sessionId) > 0;
+        return sessionRepository.delete(null, IdCodec.required(sessionId, "session_id")) > 0;
     }
 
     @Override
@@ -136,13 +138,14 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
             return false;
         }
         boolean owned = sessionRepository
-                .listEmbedCustomerSessions(tenantId, marker, customerId, VISITOR_SESSION_SCAN_LIMIT)
+                .listEmbedCustomerSessions(tenantId, marker, IdCodec.required(customerId, "customer_id"),
+                        VISITOR_SESSION_SCAN_LIMIT)
                 .stream()
-                .anyMatch(row -> sessionId.equals(row.getId()));
+                .anyMatch(row -> sessionId.equals(IdCodec.format(row.getId())));
         if (!owned) {
             return false;
         }
-        return sessionRepository.delete(null, sessionId) > 0;
+        return sessionRepository.delete(null, IdCodec.required(sessionId, "session_id")) > 0;
     }
 
     /** owner 串规则（{@code EMBED_SESSION_PREFIX + tenantId:channelId:sessionId}）只在本域成形。 */
@@ -155,6 +158,7 @@ public class EmbedSessionCatalogAdapter implements EmbedSessionGatePort, EmbedSe
         if (customerId == null || customerId.isBlank() || visitorId == null || visitorId.isBlank()) {
             return 0;
         }
-        return sessionRepository.claimVisitorSessions(tenantId, marker, visitorId, customerId);
+        return sessionRepository.claimVisitorSessions(tenantId, marker, visitorId,
+                IdCodec.required(customerId, "customer_id"));
     }
 }

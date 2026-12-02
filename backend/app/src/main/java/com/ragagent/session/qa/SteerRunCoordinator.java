@@ -1,5 +1,6 @@
 package com.ragagent.session.qa;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.StreamEvent;
 import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.session.conversation.MessageService;
@@ -78,7 +79,7 @@ public class SteerRunCoordinator {
     /** 从 backlog 取下一条未注入的 steer 消息，组装成 follow-up 上下文。 */
     private QaRequestAssembler.QaRequestContext claimNextSteerFollowUp(QaRequestAssembler.QaRequestContext prevReqCtx,
             QaRequestAssembler.SseStreamContext prevStreamCtx) {
-        String prevMessageId = prevStreamCtx.assistantMessage.getId();
+        String prevMessageId = IdCodec.format(prevStreamCtx.assistantMessage.getId());
         List<StreamEvent> all;
         try {
             all = streamManager.getSteerEvents(prevReqCtx.sessionId, prevMessageId, 0).events();
@@ -116,7 +117,7 @@ public class SteerRunCoordinator {
             followUp.channel = "web";
         }
         followUp.assistantMessage = new Message();
-        followUp.assistantMessage.setSessionId(prevReqCtx.sessionId);
+        followUp.assistantMessage.setSessionId(prevReqCtx.sessionIdLong());
         followUp.assistantMessage.setRole("assistant");
         followUp.assistantMessage.setCompleted(false);
         followUp.assistantMessage.setRequestId(followUp.requestId);
@@ -134,7 +135,7 @@ public class SteerRunCoordinator {
         try {
             // persistTurnMessages 的 follow-up 形态（user 行 + assistant 行）
             Message userMsg = new Message();
-            userMsg.setSessionId(followUp.sessionId);
+            userMsg.setSessionId(followUp.sessionIdLong());
             userMsg.setRole("user");
             userMsg.setContent(followUp.query);
             userMsg.setRequestId(followUp.requestId);
@@ -143,7 +144,7 @@ public class SteerRunCoordinator {
             userMsg.setChannel(followUp.channel);
             userMsg.setMentionedItems(followUp.mentionedItems);
             Message createdUser = messageService.createMessage(userMsg);
-            followUp.userMessageId = createdUser.getId();
+            followUp.userMessageId = IdCodec.format(createdUser.getId());
             followUp.userCreatedAt = createdUser.getCreatedAt();
             Message createdAssistant = messageService.createMessage(followUp.assistantMessage);
             followUp.assistantMessage = createdAssistant;
@@ -152,12 +153,13 @@ public class SteerRunCoordinator {
             rollback(followUp);
             return null;
         }
-        if (followUp.assistantMessage == null || followUp.assistantMessage.getId().isEmpty()) {
+        if (followUp.assistantMessage == null || followUp.assistantMessage.getId() == null) {
             rollback(followUp);
             return null;
         }
         try {
-            streamManager.claimLiveRun(followUp.sessionId, followUp.assistantMessage.getId(), followUp.requestId);
+            streamManager.claimLiveRun(followUp.sessionId,
+                    IdCodec.format(followUp.assistantMessage.getId()), followUp.requestId);
         } catch (RuntimeException e) {
             log.error("follow-up ClaimLiveRun failed for session {}", followUp.sessionId, e);
             rollback(followUp);
@@ -182,7 +184,8 @@ public class SteerRunCoordinator {
         if (!followUp.steerCarryOver.isEmpty()) {
             try {
                 streamManager.appendSteerEvents(followUp.sessionId,
-                        followUp.assistantMessage.getId(), followUp.steerCarryOver);
+                        IdCodec.format(followUp.assistantMessage.getId()),
+                        followUp.steerCarryOver);
                 followUp.steerCarryOver = null;
             } catch (RuntimeException e) {
                 log.warn("steer carry-over append failed for session {}", followUp.sessionId, e);
@@ -207,8 +210,9 @@ public class SteerRunCoordinator {
             if (!followUp.userMessageId.isEmpty()) {
                 messageService.deleteMessage(followUp.sessionId, followUp.userMessageId);
             }
-            if (followUp.assistantMessage != null && !followUp.assistantMessage.getId().isEmpty()) {
-                messageService.deleteMessage(followUp.sessionId, followUp.assistantMessage.getId());
+            if (followUp.assistantMessage != null && followUp.assistantMessage.getId() != null) {
+                messageService.deleteMessage(followUp.sessionId,
+                        IdCodec.format(followUp.assistantMessage.getId()));
             }
         } catch (RuntimeException e) {
             log.warn("follow-up rollback failed", e);

@@ -94,13 +94,13 @@ class MessageSuggestionGenerateTest {
     void generationContextGroupsTurnsAndLocatesCurrent() {
         Message u1 = msg("user", "问题一", "req-1");
         Message a1 = msg("assistant", "回答一", "req-1");
-        u1.setId("m1");
-        a1.setId("m2");
+        u1.setId(1L);
+        a1.setId(2L);
         a1.setCompleted(true);
         Message u2 = msg("user", "问题二", "req-2");
         Message a2 = msg("assistant", "回答二", "req-2");
-        u2.setId("m3");
-        a2.setId("m4");
+        u2.setId(3L);
+        a2.setId(4L);
         a2.setCompleted(true);
 
         MessageSuggestionService.GenerationContext ctx =
@@ -117,8 +117,8 @@ class MessageSuggestionGenerateTest {
     void legacyRowsPairByProximity() {
         Message u1 = msg("user", "老问题", null);
         Message a1 = msg("assistant", "老回答", null);
-        u1.setId("n1");
-        a1.setId("n2");
+        u1.setId(5L);
+        a1.setId(6L);
         MessageSuggestionService.GenerationContext ctx =
                 MessageSuggestionPipeline.buildSuggestionGenerationContext(
                         List.of(u1, a1), a1, 2);

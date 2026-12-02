@@ -7,6 +7,7 @@ import com.ragagent.agentengine.api.AgentThoughtData;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventType;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.web.SseSink;
 import com.ragagent.session.api.SessionCode;
@@ -73,7 +74,7 @@ public final class QaTurnExecutor {
 
         boolean createdUser = reqCtx.userMessageId.isEmpty();
         boolean createdAssistant =
-                reqCtx.assistantMessage == null || reqCtx.assistantMessage.getId().isEmpty();
+                reqCtx.assistantMessage == null || reqCtx.assistantMessage.getId() == null;
         messageWriter.persistTurnOrFail(reqCtx);
         carryOverSteerEvents(reqCtx, sessionId);
 
@@ -87,12 +88,12 @@ public final class QaTurnExecutor {
 
         if (sink == null) {
             // 无 SSE 客户端（steer follow-up 等）：仍需盯 STOP/终态，否则取消无人接收
-            sseOrchestrator.startHeadlessPump(sessionId, reqCtx.assistantMessage.getId(), streamCtx);
+            sseOrchestrator.startHeadlessPump(sessionId, reqCtx.assistantMessageId(), streamCtx);
             return;
         }
         boolean shouldWaitForTitle = generateTitle && reqCtx.session.getTitle() != null
                 && reqCtx.session.getTitle().isEmpty();
-        sseOrchestrator.handleAgentEventsForSSE(sink, sessionId, reqCtx.assistantMessage.getId(),
+        sseOrchestrator.handleAgentEventsForSSE(sink, sessionId, reqCtx.assistantMessageId(),
                 reqCtx.requestId, streamCtx, shouldWaitForTitle, reqCtx.resourceRewriter);
     }
 
@@ -102,7 +103,8 @@ public final class QaTurnExecutor {
                 && reqCtx.assistantMessage != null) {
             try {
                 streamManager.appendSteerEvents(
-                        sessionId, reqCtx.assistantMessage.getId(), reqCtx.steerCarryOver);
+                        sessionId, IdCodec.format(reqCtx.assistantMessage.getId()),
+                        reqCtx.steerCarryOver);
             } catch (RuntimeException e) {
                 log.warn("steer carry-over append failed for session {}", sessionId, e);
             }
@@ -232,7 +234,7 @@ public final class QaTurnExecutor {
         if (liveId.isEmpty()) {
             return;
         }
-        String self = reqCtx.assistantMessage == null ? "" : reqCtx.assistantMessage.getId();
+        String self = reqCtx.assistantMessage == null ? "" : reqCtx.assistantMessageId();
         if (liveId.equals(self)) {
             return;
         }

@@ -4,6 +4,7 @@ import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.channel.api.MessageExecutionContext;
 import com.ragagent.channel.api.MessageImage;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.api.SessionCode;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.domain.message.Message;
@@ -46,7 +47,7 @@ public final class QaTurnMessageWriter {
     void persistTurnMessages(QaRequestContext reqCtx) {
         if (reqCtx.assistantMessage == null) {
             Message am = new Message();
-            am.setSessionId(reqCtx.sessionId);
+            am.setSessionId(reqCtx.sessionIdLong());
             am.setRole("assistant");
             am.setCompleted(false);
             am.setRequestId(reqCtx.requestId);
@@ -54,13 +55,13 @@ public final class QaTurnMessageWriter {
             reqCtx.assistantMessage = am;
         }
         applyAgentConfigSnapshot(reqCtx.assistantMessage, reqCtx);
-        if (reqCtx.userMessageId.isEmpty() && reqCtx.assistantMessage.getId().isEmpty()) {
+        if (reqCtx.userMessageId.isEmpty() && reqCtx.assistantMessage.getId() == null) {
             // 两条消息同事务写入：任一失败一起回滚，避免孤儿 user 行
             List<MessageAttachment> userMessageAttachments = new ArrayList<>(reqCtx.attachments);
             userMessageAttachments.addAll(reqCtx.attachmentMetas);
             Message[] created = messageService.createTurnMessages(
                     buildUserMessage(reqCtx, userMessageAttachments), reqCtx.assistantMessage);
-            reqCtx.userMessageId = created[0].getId();
+            reqCtx.userMessageId = IdCodec.format(created[0].getId());
             reqCtx.userCreatedAt = created[0].getCreatedAt();
             reqCtx.assistantMessage = created[1];
             return;
@@ -69,10 +70,10 @@ public final class QaTurnMessageWriter {
             List<MessageAttachment> userMessageAttachments = new ArrayList<>(reqCtx.attachments);
             userMessageAttachments.addAll(reqCtx.attachmentMetas);
             Message userMsg = messageService.createMessage(buildUserMessage(reqCtx, userMessageAttachments));
-            reqCtx.userMessageId = userMsg.getId();
+            reqCtx.userMessageId = IdCodec.format(userMsg.getId());
             reqCtx.userCreatedAt = userMsg.getCreatedAt();
         }
-        if (reqCtx.assistantMessage.getId().isEmpty()) {
+        if (reqCtx.assistantMessage.getId() == null) {
             reqCtx.assistantMessage.setCreatedAt(OffsetDateTime.now());
             Message created = messageService.createMessage(reqCtx.assistantMessage);
             reqCtx.assistantMessage = created;
@@ -99,7 +100,7 @@ public final class QaTurnMessageWriter {
 
     private Message buildUserMessage(QaRequestContext reqCtx, List<MessageAttachment> attachments) {
         Message m = new Message();
-        m.setSessionId(reqCtx.sessionId);
+        m.setSessionId(reqCtx.sessionIdLong());
         m.setRole("user");
         m.setContent(reqCtx.query);
         m.setRequestId(reqCtx.requestId);
@@ -135,10 +136,12 @@ public final class QaTurnMessageWriter {
                 log.warn("turn rollback failed for user message {}", reqCtx.userMessageId, e);
             }
         }
-        if (assistant && reqCtx.assistantMessage != null && !reqCtx.assistantMessage.getId().isEmpty()) {
+        if (assistant && reqCtx.assistantMessage != null
+                && reqCtx.assistantMessage.getId() != null) {
             try {
-                messageService.deleteMessage(sessionId, reqCtx.assistantMessage.getId());
-                reqCtx.assistantMessage.setId("");
+                messageService.deleteMessage(sessionId,
+                        IdCodec.format(reqCtx.assistantMessage.getId()));
+                reqCtx.assistantMessage.setId(null);
             } catch (RuntimeException e) {
                 log.warn("turn rollback failed for assistant message {}", reqCtx.assistantMessage.getId(), e);
             }

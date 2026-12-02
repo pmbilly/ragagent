@@ -45,7 +45,7 @@ public interface MessageMapper extends BaseMapper<Message> {
      */
     @Select("SELECT * FROM messages WHERE session_id = #{sessionId} AND role = #{role} "
             + "AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1")
-    Message selectFirstBySessionAndRole(@Param("sessionId") String sessionId,
+    Message selectFirstBySessionAndRole(@Param("sessionId") long sessionId,
                                         @Param("role") String role);
 
     /**
@@ -60,7 +60,7 @@ public interface MessageMapper extends BaseMapper<Message> {
             @Result(column = "artifacts", property = "artifacts",
                     typeHandler = MessageArtifactListTypeHandler.class)
     })
-    List<ArtifactRow> selectArtifactRows(@Param("sessionId") String sessionId);
+    List<ArtifactRow> selectArtifactRows(@Param("sessionId") long sessionId);
 
     /**
      * 取某会话里每条消息的 attachments。
@@ -73,22 +73,22 @@ public interface MessageMapper extends BaseMapper<Message> {
             @Result(column = "attachments", property = "attachments",
                     typeHandler = MessageAttachmentListTypeHandler.class)
     })
-    List<AttachmentRow> selectAttachmentRows(@Param("sessionId") String sessionId);
+    List<AttachmentRow> selectAttachmentRows(@Param("sessionId") long sessionId);
 
     /** 只写 {@code images} 列。 */
     @Update("UPDATE messages SET images = "
             + "#{images, typeHandler=com.ragagent.session.domain.message.MessageImageListTypeHandler, "
             + "jdbcType=OTHER} "
             + "WHERE id = #{messageId} AND session_id = #{sessionId}")
-    int updateImages(@Param("sessionId") String sessionId,
-                     @Param("messageId") String messageId,
+    int updateImages(@Param("sessionId") long sessionId,
+                     @Param("messageId") long messageId,
                      @Param("images") Object images);
 
     /** 只写 {@code rendered_content} 列。 */
     @Update("UPDATE messages SET rendered_content = #{renderedContent} "
             + "WHERE id = #{messageId} AND session_id = #{sessionId}")
-    int updateRenderedContent(@Param("sessionId") String sessionId,
-                              @Param("messageId") String messageId,
+    int updateRenderedContent(@Param("sessionId") long sessionId,
+                              @Param("messageId") long messageId,
                               @Param("renderedContent") String renderedContent);
 
     /**
@@ -97,8 +97,8 @@ public interface MessageMapper extends BaseMapper<Message> {
      * <p>注意这条**没有 session_id 条件**——只按主键。别顺手补上。</p>
      */
     @Update("UPDATE messages SET knowledge_id = #{knowledgeId} WHERE id = #{messageId}")
-    int updateKnowledgeId(@Param("messageId") String messageId,
-                          @Param("knowledgeId") String knowledgeId);
+    int updateKnowledgeId(@Param("messageId") long messageId,
+                          @Param("knowledgeId") long knowledgeId);
 
     /**
      * 按 {@code knowledge_id} 取回消息：向量搜索把 KB 命中映射回消息的查询。
@@ -158,7 +158,7 @@ public interface MessageMapper extends BaseMapper<Message> {
             @Result(column = "session_title", property = "sessionTitle")
     })
     List<MessageWithSessionRow> selectMessagesByKnowledgeIds(
-            @Param("knowledgeIds") List<String> knowledgeIds);
+            @Param("knowledgeIds") List<Long> knowledgeIds);
 
     /** artifacts 投影行。jsonb 列挂类型处理器只能靠方法级 {@code @Results}。 */
     class ArtifactRow {

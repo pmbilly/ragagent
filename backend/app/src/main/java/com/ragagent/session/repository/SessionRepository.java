@@ -17,7 +17,6 @@ import com.ragagent.session.support.SessionOwnerIds;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.stereotype.Component;
 
@@ -26,8 +25,8 @@ import org.springframework.stereotype.Component;
  *
  * <h2>落库隐式行为清单</h2>
  * <ol>
- *   <li><b>插入前</b>：无条件生成新 UUID。
- *       → {@link #create} 里无条件覆盖新 UUID（**不是**"为空才生成"）。</li>
+ *   <li><b>插入前</b>：主键由 {@code ASSIGN_ID} 生成。
+ *       → {@link #create} 不再手写 ID，也不覆盖调用方传入的值。</li>
  *   <li><b>软删除</b>：deleted_at 列。Java 不用 {@code @TableLogic}，每条查询显式加
  *       {@code deleted_at IS NULL}；
  *       删除走 UPDATE 置 {@code deleted_at}——**硬删会连带触发
@@ -84,12 +83,11 @@ public class SessionRepository {
     /** LIKE 关键词转义：反斜杠、百分号、下划线。 */
     // ── 写 ──────────────────────────────────────────────────────────────────
 
-    /** 显式写时间戳 + 无条件生成新 UUID。 */
+    /** 显式写时间戳；主键由 {@code ASSIGN_ID} 生成。 */
     public Session create(Session session) {
         OffsetDateTime now = OffsetDateTime.now();
         session.setCreatedAt(now);
         session.setUpdatedAt(now);
-        session.setId(UUID.randomUUID().toString());
         mapper.insert(session);
         return session;
     }
@@ -115,7 +113,7 @@ public class SessionRepository {
     }
 
     /** **不做 user 范围**，只按租户 + id。 */
-    public long setOwnerId(String id, String ownerId) {
+    public long setOwnerId(long id, String ownerId) {
         LambdaUpdateWrapper<Session> w = new LambdaUpdateWrapper<Session>()
                 .eq(Session::getId, id)
                 .isNull(Session::getDeletedAt)
@@ -130,7 +128,7 @@ public class SessionRepository {
      * <p>取消置顶时 {@code pinned_at} 显式写 **NULL**——
      * 这不是"省略该列"，是清空它。</p>
      */
-    public long setPinned(String userId, String id, boolean pinned) {
+    public long setPinned(String userId, long id, boolean pinned) {
         OffsetDateTime now = OffsetDateTime.now();
         LambdaUpdateWrapper<Session> w = new LambdaUpdateWrapper<Session>()
                 .eq(Session::getId, id)
@@ -146,7 +144,7 @@ public class SessionRepository {
      * 只写 agent_config + updated_at，
      * 不扰动 title/description。
      */
-    public long updateLastRequestState(long tenantId, String userId, String sessionId,
+    public long updateLastRequestState(long tenantId, String userId, long sessionId,
             SessionLastRequestState state) {
         // 走 mapper 的显式 UPDATE：jsonb 列必须挂类型处理器，UpdateWrapper.set 不生效。
         boolean userScoped = userId != null && !userId.isEmpty();
@@ -157,7 +155,7 @@ public class SessionRepository {
     // ── 读 ──────────────────────────────────────────────────────────────────
 
     /** 租户 + id + user 范围；零行抛 404。 */
-    public Session get(String userId, String id) {
+    public Session get(String userId, long id) {
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
                 .eq(Session::getId, id)
                 .isNull(Session::getDeletedAt);
@@ -173,7 +171,7 @@ public class SessionRepository {
      * 批量取可见会话（软删过滤 + user 范围）；缺失/不可见的 id 不在返回集中。
      * 批量删除用它替代逐条 {@link #get}。
      */
-    public List<Session> getByIds(String userId, List<String> ids) {
+    public List<Session> getByIds(String userId, List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
@@ -185,7 +183,7 @@ public class SessionRepository {
     }
 
     /** **不带 user 范围**（管理员越权读的第二跳）。 */
-    public Session getById(String id) {
+    public Session getById(long id) {
         LambdaQueryWrapper<Session> w = new LambdaQueryWrapper<Session>()
                 .eq(Session::getId, id)
                 .isNull(Session::getDeletedAt);
@@ -199,7 +197,7 @@ public class SessionRepository {
     /**
      * **查不到不是错误**——零行时归一为 ""。
      */
-    public String getImPlatform(long tenantId, String sessionId) {
+    public String getImPlatform(long tenantId, long sessionId) {
         String platform = mapper.selectImPlatform(tenantId, sessionId);
         return platform == null ? "" : platform;
     }
@@ -244,12 +242,12 @@ public class SessionRepository {
      * <p>这里用 UPDATE deleted_at 而不是 DELETE——硬删会连带触发
      * {@code im_channel_sessions_session_id_fkey} 的 ON DELETE CASCADE。</p>
      */
-    public long delete(String userId, String id) {
+    public long delete(String userId, long id) {
         return softDelete(List.of(id), userId);
     }
 
     /** 空 ids 直接返回 0。 */
-    public long batchDelete(String userId, List<String> ids) {
+    public long batchDelete(String userId, List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -262,7 +260,7 @@ public class SessionRepository {
     }
 
     /** 三条删除路径的公共实现；{@code userId} 为空时不加 owner 范围（对照 applySessionUserScope）。 */
-    private long softDelete(List<String> ids, String userId) {
+    private long softDelete(List<Long> ids, String userId) {
         OffsetDateTime now = OffsetDateTime.now();
         LambdaUpdateWrapper<Session> w = new LambdaUpdateWrapper<Session>()
                 .isNull(Session::getDeletedAt)
@@ -333,13 +331,13 @@ public class SessionRepository {
 
     /** 登录客户的历史会话（embed 渠道内）。 */
     public List<EmbedVisitorSessionRow> listEmbedCustomerSessions(long tenantId, String description,
-                                                                 String customerId, int limit) {
+                                                                 long customerId, int limit) {
         return mapper.listEmbedCustomerSessions(tenantId, description, customerId, limit);
     }
 
     /** 登录改归：该访客在本渠道名下的无主会话改到客户名下，返回改归行数。 */
     public int claimVisitorSessions(long tenantId, String description, String visitorId,
-                                    String customerId) {
+                                    long customerId) {
         return mapper.claimVisitorSessions(tenantId, description, visitorId, customerId);
     }
 

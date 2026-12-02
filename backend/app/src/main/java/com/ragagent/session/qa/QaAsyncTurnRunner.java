@@ -4,6 +4,7 @@ import com.ragagent.agentengine.api.ErrorData;
 import com.ragagent.channel.api.SessionLastRequestState;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventType;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
@@ -207,7 +208,8 @@ public final class QaAsyncTurnRunner {
             if (streamCtx.cancelled) {
                 Set<String> injected = streamCtx.steerSink != null
                         ? streamCtx.steerSink.injectedIds() : Set.of();
-                steerCoordinator.discardSteerBacklog(sessionId, am.getId(), injected);
+                steerCoordinator.discardSteerBacklog(sessionId,
+                        IdCodec.format(am.getId()), injected);
                 turnFinalizer.completeAssistantMessage(am, reqCtx.query, reqCtx.userMessageId, sessionTenant);
             } else {
                 boolean kicked = steerCoordinator.kickNextRunFromSteerBacklog(
@@ -218,7 +220,7 @@ public final class QaAsyncTurnRunner {
                 }
             }
             try {
-                streamManager.clearLiveRun(sessionId, am.getId());
+                streamManager.clearLiveRun(sessionId, IdCodec.format(am.getId()));
             } catch (RuntimeException e) {
                 log.warn("live run cleanup failed for session {}", sessionId, e);
             }

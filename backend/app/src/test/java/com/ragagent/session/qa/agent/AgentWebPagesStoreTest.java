@@ -24,8 +24,8 @@ class AgentWebPagesStoreTest {
 
     private static final long TENANT = 10002L;
     private static final String OWNER = "wp-owner-1";
-    private static final String SESSION = "wp-session-1";
-    private static final String MESSAGE = "wp-assistant-1";
+    private static final String SESSION = "9001";
+    private static final String MESSAGE = "9002";
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -87,7 +87,7 @@ class AgentWebPagesStoreTest {
 
         // 他租户上下文的 reader：租户不符 → 拒绝（fail-closed）
         jdbc.update("INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type, "
-                        + "owner_id, relation, created_at) VALUES ('wp-rb-1', ?, ?, 'message', ?, 'web_page', "
+                        + "owner_id, relation, created_at) VALUES ('9004', ?, ?, 'message', ?, 'web_page', "
                         + "CURRENT_TIMESTAMP)", resourceId, TENANT, MESSAGE);
         AgentWebPages foreign = new AgentWebPages(jdbc.getDataSource(), catalog,
                 wiring.webPageStore(), wiring.webPageBinding(),
@@ -101,7 +101,7 @@ class AgentWebPagesStoreTest {
     void saveFailsWhenAssistantMessageMissing() {
         AgentWebPages orphan = new AgentWebPages(jdbc.getDataSource(), catalog,
                 wiring.webPageStore(), wiring.webPageBinding(),
-                TENANT, OWNER, SESSION, "no-such-message");
+                TENANT, OWNER, SESSION, "9003");
         assertThatThrownBy(() -> orphan.save("x"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("web page message is unavailable");

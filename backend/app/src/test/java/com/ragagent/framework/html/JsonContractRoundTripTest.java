@@ -703,7 +703,7 @@ class JsonContractRoundTripTest {
     @Test
     void sessionContractsRoundTrip() {
         Session s = new Session();
-        s.setId("sess-1");
+        s.setId(700001L);
         s.setTitle("标题");
         s.setDescription("desc");
         s.setTenantId(10002L);
@@ -790,8 +790,8 @@ class JsonContractRoundTripTest {
     @Test
     void messageContractsRoundTrip() {
         Message m = new Message();
-        m.setId("m1");
-        m.setSessionId("s1");
+        m.setId(700002L);
+        m.setSessionId(700003L);
         m.setRequestId("r1");
         m.setContent("hi");
         m.setRole(Message.ROLE_ASSISTANT);
@@ -811,8 +811,8 @@ class JsonContractRoundTripTest {
         m.setChannel("web");
         m.setAgentId("ag1");
         m.setAgentTenantId(7);
-        m.setModelId("md1");
-        m.setKnowledgeId("kn1");
+        m.setModelId(700004L);
+        m.setKnowledgeId(700005L);
         m.setUsedMemories(List.of(new UsedMemory()));
         assertRoundTrips(m, Message.class,
                 "types.Message ← Message（跨模块列表字段先按不透明类型透传）");

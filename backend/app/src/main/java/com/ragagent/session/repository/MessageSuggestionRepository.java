@@ -2,6 +2,7 @@ package com.ragagent.session.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.persistence.DatabaseDialects;
 import com.ragagent.session.domain.message.MessageSuggestionEvent;
 import com.ragagent.session.domain.message.MessageSuggestionSet;
@@ -18,7 +19,7 @@ import org.springframework.stereotype.Component;
  *
  * <h2>落库隐式行为清单</h2>
  * <ol>
- *   <li><b>Create 钩子</b>：ID 为空时才生成 UUID、null 的 questions 置空列表
+ *   <li><b>Create 钩子</b>：ID 为空时才生成雪花 ID、null 的 questions 置空列表
  *       → {@link #acquireGeneration} 里调 {@code normalizeForInsert()}。</li>
  *   <li><b>失败/抑制收尾的落库</b>：逐列写（绕开零值跳过），保证
  *       {@code suppression_reason}/{@code error_code} 会被**写成空串**、
@@ -49,7 +50,7 @@ public class MessageSuggestionRepository {
     }
 
     /** 五元组命中；零行抛错。 */
-    public MessageSuggestionSet getByCacheKey(long tenantId, String assistantMessageId,
+    public MessageSuggestionSet getByCacheKey(long tenantId, long assistantMessageId,
             String placement, String configHash, String locale) {
         MessageSuggestionSet set = mapper.selectOne(new LambdaQueryWrapper<MessageSuggestionSet>()
                 .eq(MessageSuggestionSet::getTenantId, tenantId)
@@ -63,7 +64,7 @@ public class MessageSuggestionRepository {
         return set;
     }
 
-    public MessageSuggestionSet getById(long tenantId, String sessionId, String id) {
+    public MessageSuggestionSet getById(long tenantId, long sessionId, long id) {
         MessageSuggestionSet set = mapper.selectOne(new LambdaQueryWrapper<MessageSuggestionSet>()
                 .eq(MessageSuggestionSet::getId, id)
                 .eq(MessageSuggestionSet::getTenantId, tenantId)
@@ -174,12 +175,13 @@ public class MessageSuggestionRepository {
     }
 
     public void createEvent(MessageSuggestionEvent event) {
+        event.setId(IdWorker.getId());
         event.setCreatedAt(OffsetDateTime.now());
         mapper.insertEvent(event);
     }
 
     /** **硬删**（本表无软删列）。 */
-    public void deleteByMessageId(long tenantId, String sessionId, String messageId) {
+    public void deleteByMessageId(long tenantId, long sessionId, long messageId) {
         mapper.delete(new LambdaQueryWrapper<MessageSuggestionSet>()
                 .eq(MessageSuggestionSet::getTenantId, tenantId)
                 .eq(MessageSuggestionSet::getSessionId, sessionId)
@@ -187,14 +189,14 @@ public class MessageSuggestionRepository {
     }
 
     /** **硬删**。 */
-    public void deleteBySessionId(long tenantId, String sessionId) {
+    public void deleteBySessionId(long tenantId, long sessionId) {
         mapper.delete(new LambdaQueryWrapper<MessageSuggestionSet>()
                 .eq(MessageSuggestionSet::getTenantId, tenantId)
                 .eq(MessageSuggestionSet::getSessionId, sessionId));
     }
 
     /** **硬删**（批量）：批量删除会话时一条语句清完，避免逐会话往返。 */
-    public void deleteBySessionIds(long tenantId, List<String> sessionIds) {
+    public void deleteBySessionIds(long tenantId, List<Long> sessionIds) {
         if (sessionIds == null || sessionIds.isEmpty()) {
             return;
         }

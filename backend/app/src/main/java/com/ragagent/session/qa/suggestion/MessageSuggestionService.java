@@ -7,6 +7,7 @@ import com.ragagent.channel.api.MessageExecutionContext;
 import com.ragagent.channel.api.SuggestionItem;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.APIKeyScopeContext;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
@@ -151,9 +152,9 @@ public class MessageSuggestionService {
             long startedAt = System.currentTimeMillis();
             String modelId = strVal(followUps, "modelId");
             if (modelId == null || modelId.isEmpty()) {
-                modelId = message.getModelId() == null ? "" : message.getModelId();
+                modelId = IdCodec.format(message.getModelId());
             }
-            set.setModelId(modelId);
+            set.setModelId(IdCodec.optional(modelId, "model_id"));
 
             List<SuggestionItem> questions;
             try {
@@ -216,8 +217,8 @@ public class MessageSuggestionService {
             boolean allowRegenerate) {
         MessageSuggestionSet candidate = new MessageSuggestionSet();
         candidate.setTenantId(tenantId);
-        candidate.setSessionId(sessionId);
-        candidate.setAssistantMessageId(assistantMessageId);
+        candidate.setSessionId(IdCodec.required(sessionId, "session_id"));
+        candidate.setAssistantMessageId(IdCodec.required(assistantMessageId, "message_id"));
         candidate.setAgentId(message.getAgentId() == null ? "" : message.getAgentId());
         candidate.setAgentTenantId(0); // 不进 JSON；共享 agent 场景恒 0
         candidate.setPlacement(MessageSuggestionSet.PLACEMENT_AFTER_ANSWER);
@@ -248,7 +249,8 @@ public class MessageSuggestionService {
         String configHash = ec == null || ec.getAgentConfigHash() == null
                 || ec.getAgentConfigHash().isEmpty()
                 ? "no-agent-config" : ec.getAgentConfigHash();
-        return suggestionRepository.getByCacheKey(tenantId, assistantMessageId,
+        return suggestionRepository.getByCacheKey(tenantId,
+                IdCodec.required(assistantMessageId, "message_id"),
                 MessageSuggestionSet.PLACEMENT_AFTER_ANSWER, configHash, locale);
     }
 
@@ -260,7 +262,9 @@ public class MessageSuggestionService {
             throw BizException.of(SessionCode.SUGGESTION_EVENT_TYPE_INVALID, 400);
         }
         long tenantId = requireTenantId();
-        MessageSuggestionSet set = suggestionRepository.getById(tenantId, sessionId, setId);
+        MessageSuggestionSet set = suggestionRepository.getById(tenantId,
+                IdCodec.required(sessionId, "session_id"),
+                IdCodec.required(setId, "suggestion_set_id"));
         if (questionId != null && !questionId.isEmpty()
                 && !MessageSuggestionPipeline.containsSuggestionId(set.getQuestions(), questionId)) {
             throw BizException.of(SessionCode.SUGGESTION_QUESTION_MISMATCH, 400);
@@ -359,7 +363,7 @@ public class MessageSuggestionService {
             GenerationContext context, Map<String, Object> followUps, int count) {
         String modelId = strVal(followUps, "modelId");
         if (modelId.isEmpty()) {
-            modelId = message.getModelId() == null ? "" : message.getModelId();
+            modelId = IdCodec.format(message.getModelId());
         }
         if (modelId.isEmpty()) {
             throw new IllegalStateException("suggestion model is not configured");
@@ -554,8 +558,8 @@ public class MessageSuggestionService {
             maxTurns = 2;
         }
         // 取得宽裕一些：不完整的轮次/系统行/工具持久化会把完整的 user/assistant 对挤出窗口
-        List<Message> messages = messageService.getRecentMessages(current.getSessionId(),
-                maxTurns * 4 + 8);
+        List<Message> messages = messageService.getRecentMessages(
+                IdCodec.format(current.getSessionId()), maxTurns * 4 + 8);
         return MessageSuggestionPipeline.buildSuggestionGenerationContext(messages, current, maxTurns);
     }
 

@@ -6,6 +6,7 @@ import com.ragagent.channel.api.SessionQaPort;
 import com.ragagent.channel.api.SessionView;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.stream.TokenUsage;
 import com.ragagent.session.conversation.MessageService;
 import com.ragagent.session.conversation.SessionService;
@@ -104,8 +105,8 @@ public class SessionQaAdapter implements SessionQaPort {
             return null;
         }
         MessageView v = new MessageView();
-        v.setId(m.getId());
-        v.setSessionId(m.getSessionId());
+        v.setId(IdCodec.format(m.getId()));
+        v.setSessionId(IdCodec.format(m.getSessionId()));
         v.setRequestId(m.getRequestId());
         v.setContent(m.getContent());
         v.setRole(m.getRole());
@@ -123,9 +124,9 @@ public class SessionQaAdapter implements SessionQaPort {
         v.setChannel(m.getChannel());
         v.setAgentId(m.getAgentId());
         v.setAgentTenantId(m.getAgentTenantId());
-        v.setModelId(m.getModelId());
+        v.setModelId(IdCodec.format(m.getModelId()));
         v.setExecutionContext(m.getExecutionContext());
-        v.setKnowledgeId(m.getKnowledgeId());
+        v.setKnowledgeId(m.getKnowledgeId() == null ? null : IdCodec.format(m.getKnowledgeId()));
         v.setUsedMemories(m.getUsedMemories());
         v.setCreatedAt(m.getCreatedAt());
         v.setUpdatedAt(m.getUpdatedAt());
@@ -139,8 +140,8 @@ public class SessionQaAdapter implements SessionQaPort {
             return null;
         }
         Message m = new Message();
-        m.setId(v.getId());
-        m.setSessionId(v.getSessionId());
+        m.setId(IdCodec.optional(v.getId(), "message_id"));
+        m.setSessionId(IdCodec.optional(v.getSessionId(), "session_id"));
         m.setRequestId(v.getRequestId());
         m.setContent(v.getContent());
         m.setRole(v.getRole());
@@ -158,9 +159,9 @@ public class SessionQaAdapter implements SessionQaPort {
         m.setChannel(v.getChannel());
         m.setAgentId(v.getAgentId());
         m.setAgentTenantId(v.getAgentTenantId());
-        m.setModelId(v.getModelId());
+        m.setModelId(IdCodec.optional(v.getModelId(), "model_id"));
         m.setExecutionContext(v.getExecutionContext());
-        m.setKnowledgeId(v.getKnowledgeId());
+        m.setKnowledgeId(IdCodec.optional(v.getKnowledgeId(), "knowledge_id"));
         m.setUsedMemories(v.getUsedMemories());
         m.setCreatedAt(v.getCreatedAt());
         m.setUpdatedAt(v.getUpdatedAt());
@@ -208,7 +209,7 @@ public class SessionQaAdapter implements SessionQaPort {
             return null;
         }
         SessionView v = new SessionView();
-        v.setId(s.getId());
+        v.setId(IdCodec.format(s.getId()));
         v.setTitle(s.getTitle());
         v.setDescription(s.getDescription());
         v.setTenantId(s.getTenantId());
@@ -231,7 +232,7 @@ public class SessionQaAdapter implements SessionQaPort {
             return null;
         }
         Session e = new Session();
-        e.setId(v.getId());
+        e.setId(IdCodec.optional(v.getId(), "session_id"));
         e.setTitle(v.getTitle());
         e.setDescription(v.getDescription());
         e.setTenantId(v.getTenantId());

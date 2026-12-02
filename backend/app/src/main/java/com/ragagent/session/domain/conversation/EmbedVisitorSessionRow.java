@@ -8,15 +8,15 @@ import java.time.OffsetDateTime;
  */
 public class EmbedVisitorSessionRow {
 
-    private String id;
+    private Long id;
     private String title;
     private OffsetDateTime updatedAt;
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

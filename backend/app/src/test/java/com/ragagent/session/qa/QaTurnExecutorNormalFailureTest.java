@@ -45,20 +45,20 @@ class QaTurnExecutorNormalFailureTest {
         Session session = new Session();
         session.setTenantId(10002L);
         QaRequestContext reqCtx = new QaRequestContext();
-        reqCtx.sessionId = "s-1";
+        reqCtx.sessionId = "5001";
         reqCtx.query = "问题";
-        reqCtx.userMessageId = "um-1";
+        reqCtx.userMessageId = "101";
         reqCtx.session = session;
 
         Message assistant = new Message();
-        assistant.setId("am-1");
-        assistant.setSessionId("s-1");
+        assistant.setId(201L);
+        assistant.setSessionId(5001L);
         SseStreamContext streamCtx = new SseStreamContext();
         streamCtx.assistantMessage = assistant;
 
         executor.finalizeNormalOnTerminal(reqCtx, streamCtx);
 
         verify(finalizer).completeAssistantMessage(
-                same(assistant), eq("问题"), eq("um-1"), eq(10002L));
+                same(assistant), eq("问题"), eq("101"), eq(10002L));
     }
 }

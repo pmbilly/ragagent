@@ -1,6 +1,7 @@
 package com.ragagent.session.dto;
 
 import com.ragagent.channel.api.SuggestionItem;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.domain.message.MessageSuggestionSet;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -30,10 +31,10 @@ public record MessageSuggestionResponse(
 
     public static MessageSuggestionResponse from(MessageSuggestionSet set) {
         return new MessageSuggestionResponse(
-                set.getId(),
+                IdCodec.format(set.getId()),
                 set.getTenantId(),
-                set.getSessionId(),
-                set.getAssistantMessageId(),
+                IdCodec.format(set.getSessionId()),
+                IdCodec.format(set.getAssistantMessageId()),
                 set.getAgentId(),
                 set.getPlacement(),
                 set.getConfigHash(),
@@ -42,7 +43,7 @@ public record MessageSuggestionResponse(
                 set.isAllowRegenerate(),
                 set.getSuppressionReason(),
                 set.getQuestions(),
-                set.getModelId(),
+                IdCodec.format(set.getModelId()),
                 set.getPromptTokens(),
                 set.getCompletionTokens(),
                 set.getLatencyMs(),

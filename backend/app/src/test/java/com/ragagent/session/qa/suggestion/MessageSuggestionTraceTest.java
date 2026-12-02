@@ -51,7 +51,7 @@ class MessageSuggestionTraceTest {
         message.setRole(Message.ROLE_ASSISTANT);
         message.setCompleted(true);
         message.setContent("回答");
-        when(messages.getMessage("session-1", "assistant-1")).thenReturn(message);
+        when(messages.getMessage("5001", "101")).thenReturn(message);
 
         MessageSuggestionSet acquired = new MessageSuggestionSet();
         acquired.setQuestions(List.of());
@@ -64,8 +64,8 @@ class MessageSuggestionTraceTest {
         MessageSuggestionService service = new MessageSuggestionService(repository, messages,
                 mock(ModelRuntime.class), mock(AgentSuggestionPort.class));
 
-        MessageSuggestionSet first = service.ensureFollowUps("session-1", "assistant-1", false);
-        MessageSuggestionSet second = service.ensureFollowUps("session-1", "assistant-1", false);
+        MessageSuggestionSet first = service.ensureFollowUps("5001", "101", false);
+        MessageSuggestionSet second = service.ensureFollowUps("5001", "101", false);
 
         assertSame(acquired, first);
         assertSame(existing, second);
@@ -74,9 +74,9 @@ class MessageSuggestionTraceTest {
         LangfuseTestSupport.SpanView span = recording.spans().get(0);
         LangfuseTestSupport.SpanView root = recording.spans().get(1);
         assertEquals("follow_up.suggestions", span.name());
-        assertEquals("session-1", root.attributes().get(LangfuseAttributes.ATTR_SESSION_ID));
+        assertEquals("5001", root.attributes().get(LangfuseAttributes.ATTR_SESSION_ID));
         String rootMetadata = root.attributes().get(LangfuseAttributes.ATTR_TRACE_METADATA);
-        assertTrue(rootMetadata.contains("\"messageId\":\"assistant-1\""));
-        assertTrue(rootMetadata.contains("\"sessionId\":\"session-1\""));
+        assertTrue(rootMetadata.contains("\"messageId\":\"101\""));
+        assertTrue(rootMetadata.contains("\"sessionId\":\"5001\""));
     }
 }

@@ -1,6 +1,7 @@
 package com.ragagent.session.adapter;
 
 import com.ragagent.customer.api.CustomerActivityPort;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.mapper.CustomerActivityRow;
 import com.ragagent.session.mapper.SessionMapper;
 import java.util.HashMap;
@@ -26,8 +27,9 @@ public class CustomerActivityAdapter implements CustomerActivityPort {
         if (customerIds == null || customerIds.isEmpty()) {
             return out;
         }
-        for (CustomerActivityRow row : sessionMapper.selectActivityByCustomers(tenantId, customerIds)) {
-            out.put(row.getCustomerId(), new Activity(
+        for (CustomerActivityRow row : sessionMapper.selectActivityByCustomers(tenantId,
+                customerIds.stream().map(raw -> IdCodec.required(raw, "customer_id")).toList())) {
+            out.put(IdCodec.format(row.getCustomerId()), new Activity(
                     row.getSessionCount(), row.getMessageCount(), row.getLastActiveAt()));
         }
         return out;

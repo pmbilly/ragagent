@@ -13,7 +13,6 @@ import com.ragagent.framework.stream.StreamManager;
 import com.ragagent.framework.tenant.TenantContext;
 import java.time.Duration;
 import java.util.List;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
@@ -52,8 +51,8 @@ class KnowledgeQaLiveContractTest {
     private static final String BCRYPT =
             "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long TENANT = 10002L;
-    private static final String USER = "b0000000-0000-0000-0000-00000000c001";
-    private static final String AGENT = "b1000000-0000-0000-0000-00000000c001";
+    private static final String USER = "8001";
+    private static final String AGENT = "8201";
 
     @Autowired
     private MockMvc mockMvc;
@@ -83,7 +82,7 @@ class KnowledgeQaLiveContractTest {
         // TenantContext 快照供服务层租户过滤（AuthFilter 在真实请求里同样会设）
         TenantContext.set(TENANT, new TenantContext.Principal(
                 TenantContext.PrincipalTypes.WEB_USER, USER), "viewer", false, "qa-live", false);
-        sessionId = "b5000000-0000-0000-0000-" + UUID.randomUUID().toString().substring(24);
+        sessionId = "8101";
         // 直插 SQL：repository.create 会用随机 UUID 覆盖 id，live 断言需要确定 id
         jdbc.update("INSERT INTO sessions (id, tenant_id, user_id, title) "
                         + "VALUES (?, ?, ?, 'live contract')",

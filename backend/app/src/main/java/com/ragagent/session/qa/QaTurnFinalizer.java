@@ -1,6 +1,7 @@
 package com.ragagent.session.qa;
 
 import com.ragagent.channel.api.SessionLastRequestState;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.memory.api.MemoryAccess;
@@ -182,8 +183,8 @@ public final class QaTurnFinalizer {
             return;
         }
         final String content = assistantMessage.getContent();
-        final String amId = assistantMessage.getId();
-        final String sessionId = assistantMessage.getSessionId();
+        final String amId = IdCodec.format(assistantMessage.getId());
+        final String sessionId = IdCodec.format(assistantMessage.getSessionId());
         // 纪律 #1：新虚拟线程没有 ThreadLocal——必须捕获**完整身份**（不止 tenantId）
         // 再重放。历史上这里只带 tenantId，principal/userId 丢失后
         // sessionUserIDForLookup() 推导出 owner=""，embed（owner=embed_session:…）与
@@ -217,7 +218,7 @@ public final class QaTurnFinalizer {
         if (memoryExtraction != null) {
             try {
                 memoryExtraction.scheduleExtraction(sessionId, amId,
-                        assistantMessage.getModelId() == null ? "" : assistantMessage.getModelId());
+                        IdCodec.format(assistantMessage.getModelId()));
             } catch (RuntimeException e) {
                 log.warn("memory extraction scheduling failed for session {}", sessionId, e);
             }

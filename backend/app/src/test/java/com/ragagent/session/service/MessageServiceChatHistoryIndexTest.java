@@ -2,6 +2,7 @@ package com.ragagent.session.service;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -39,6 +40,10 @@ import org.junit.jupiter.api.Test;
 class MessageServiceChatHistoryIndexTest {
 
     private static final long TENANT = 10002L;
+    private static final String SESSION_ID = "5001";
+    private static final String MESSAGE_ID = "101";
+    private static final long MESSAGE_PK = 101L;
+    private static final long KNOWLEDGE_PK = 1001L;
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private MessageRepository messageRepository;
@@ -91,21 +96,21 @@ class MessageServiceChatHistoryIndexTest {
     void indexesPairWithThinkStrippedAndLinksMessage() {
         tenantWith(configured("emb-1", "kb-1"));
         when(contentWrite.createFromPassageSync(eq("kb-1"), anyList(), eq("")))
-                .thenReturn(knowledge("k-1"));
+                .thenReturn(knowledge("1001"));
 
-        service.indexMessageToKb("问题", "先想一下<think>中间推理</think>最终答案", "m-1", "s-1");
+        service.indexMessageToKb("问题", "先想一下<think>中间推理</think>最终答案", MESSAGE_ID, SESSION_ID);
 
         // passage 文案：剥 think 后去除首尾空白，userQuery 保持原样
         verify(contentWrite).createFromPassageSync("kb-1",
-                List.of("[Session: s-1]\nQ: 问题\nA: 先想一下最终答案"), "");
-        verify(messageRepository).updateKnowledgeId("m-1", "k-1");
+                List.of("[Session: 5001]\nQ: 问题\nA: 先想一下最终答案"), "");
+        verify(messageRepository).updateKnowledgeId(MESSAGE_PK, KNOWLEDGE_PK);
     }
 
     @Test
     void blankPairIsSkippedBeforeAnyLookup() {
         tenantWith(configured("emb-1", "kb-1"));
 
-        service.indexMessageToKb("   ", "<think>只剥到这里</think>", "m-1", "s-1");
+        service.indexMessageToKb("   ", "<think>只剥到这里</think>", MESSAGE_ID, SESSION_ID);
 
         verifyNoInteractions(contentWrite);
         verifyNoInteractions(messageRepository);
@@ -120,7 +125,7 @@ class MessageServiceChatHistoryIndexTest {
         n.put("knowledgeBaseId", "kb-1");
         tenantWith(n);
 
-        service.indexMessageToKb("q", "a", "m-1", "s-1");
+        service.indexMessageToKb("q", "a", MESSAGE_ID, SESSION_ID);
 
         verifyNoInteractions(contentWrite);
     }
@@ -131,20 +136,20 @@ class MessageServiceChatHistoryIndexTest {
         when(contentWrite.createFromPassageSync(anyString(), anyList(), anyString()))
                 .thenThrow(new RuntimeException("段落 1 包含非法内容"));
 
-        assertThatCode(() -> service.indexMessageToKb("q", "a", "m-1", "s-1"))
+        assertThatCode(() -> service.indexMessageToKb("q", "a", MESSAGE_ID, SESSION_ID))
                 .doesNotThrowAnyException();
-        verify(messageRepository, never()).updateKnowledgeId(anyString(), anyString());
+        verify(messageRepository, never()).updateKnowledgeId(anyLong(), anyLong());
     }
 
     @Test
     void knowledgeIdWritebackFailureOnlyWarns() {
         tenantWith(configured("emb-1", "kb-1"));
         when(contentWrite.createFromPassageSync(anyString(), anyList(), anyString()))
-                .thenReturn(knowledge("k-1"));
+                .thenReturn(knowledge("1001"));
         doThrow(new RuntimeException("db down"))
-                .when(messageRepository).updateKnowledgeId("m-1", "k-1");
+                .when(messageRepository).updateKnowledgeId(MESSAGE_PK, KNOWLEDGE_PK);
 
-        assertThatCode(() -> service.indexMessageToKb("q", "a", "m-1", "s-1"))
+        assertThatCode(() -> service.indexMessageToKb("q", "a", MESSAGE_ID, SESSION_ID))
                 .doesNotThrowAnyException();
     }
 }

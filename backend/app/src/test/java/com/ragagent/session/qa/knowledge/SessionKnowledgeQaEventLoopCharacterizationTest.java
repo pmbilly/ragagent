@@ -253,7 +253,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
     void knowledgeQaCancelProbeThrowsAndCleansUp() {
         QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         Session session = new Session();
-        session.setId("s-1");
+        session.setId(5001L);
         session.setTenantId(10001L);
         req.session = session;
         req.query = "问题";
@@ -294,7 +294,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
                 mock(AgentResolver.class));
         QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         Session session = new Session();
-        session.setId("s-1");
+        session.setId(5001L);
         session.setTenantId(10001L);
         req.session = session;
         req.query = "问题";
@@ -319,7 +319,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
     void threadInterruptProducesSameCancelError() {
         QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         Session session = new Session();
-        session.setId("s-1");
+        session.setId(5001L);
         session.setTenantId(10001L);
         req.session = session;
         req.query = "问题";
@@ -356,7 +356,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
     void setupSpanAndStageSpanRules() {
         QaRequestAssembler.QaRequest req = new QaRequestAssembler.QaRequest();
         Session session = new Session();
-        session.setId("s-1");
+        session.setId(5001L);
         session.setTenantId(10001L);
         req.session = session;
         req.query = "问题";
@@ -372,7 +372,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         RecordedSpan setup = langfuse.spans().stream()
                 .filter(s -> "qa.setup".equals(s.name)).findFirst().orElseThrow();
         assertThat(setup.attributes.get(LangfuseAttributes.ATTR_OBS_METADATA))
-                .contains("s-1");
+                .contains("5001");
         assertThat(setup.attributes.get(LangfuseAttributes.ATTR_OBS_OUTPUT))
                 .as("setup 收尾输出含 stages/KB 列表/检索目标数")
                 .contains("stages").contains("knowledge_base_ids").contains("search_targets");
@@ -381,7 +381,7 @@ class SessionKnowledgeQaEventLoopCharacterizationTest {
         RecordedSpan stage = langfuse.spans().stream()
                 .filter(s -> "pipeline.load_history".equals(s.name)).findFirst().orElseThrow();
         assertThat(stage.attributes.get(LangfuseAttributes.ATTR_OBS_METADATA))
-                .contains("load_history").contains("s-1");
+                .contains("load_history").contains("5001");
     }
 
     @Test

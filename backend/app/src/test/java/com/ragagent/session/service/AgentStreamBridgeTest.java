@@ -55,6 +55,7 @@ class AgentStreamBridgeTest {
 
     private static final String SESSION = "s-1";
     private static final String MESSAGE = "m-1";
+    private static final long MESSAGE_PK = 9001L;
 
     private StreamManager streamManager;
     private EventBus bus;
@@ -66,7 +67,7 @@ class AgentStreamBridgeTest {
         streamManager = mock(StreamManager.class);
         bus = new EventBus();
         assistantMessage = new Message();
-        assistantMessage.setId(MESSAGE);
+        assistantMessage.setId(MESSAGE_PK);
         bridge = new AgentStreamBridge(SESSION, MESSAGE, "req-1", OffsetDateTime.now(),
                 new TurnMessageHandle(assistantMessage, new TurnMessageGate()), streamManager, bus);
         bridge.subscribe();

@@ -1,6 +1,7 @@
 package com.ragagent.session.conversation;
 
 import com.ragagent.channel.api.SessionView;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.domain.conversation.Session;
 import com.ragagent.session.domain.message.Message;
 import com.ragagent.session.dto.SessionViewMapper;
@@ -35,7 +36,7 @@ public class SessionReadService {
 
     public SessionView update(String id, Long tenantId, String title, String description) {
         Session session = new Session();
-        session.setId(id);
+        session.setId(IdCodec.optional(id, "session_id"));
         session.setTenantId(tenantId);
         session.setTitle(title == null ? "" : title);
         session.setDescription(description == null ? "" : description);

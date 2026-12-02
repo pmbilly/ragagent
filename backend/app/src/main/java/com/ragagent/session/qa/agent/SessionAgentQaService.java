@@ -8,6 +8,7 @@ import com.ragagent.agentengine.api.ErrorData;
 import com.ragagent.framework.event.Event;
 import com.ragagent.framework.event.EventBusInterface;
 import com.ragagent.framework.event.EventType;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.web.error.StaticErrorRenderer;
 import com.ragagent.memory.api.MemoryAccess;
 import com.ragagent.modelruntime.api.ChatMessage;
@@ -95,7 +96,7 @@ public class SessionAgentQaService {
      */
     public TurnLifecycle.State agentQA(QaRequestAssembler.QaRequest req, EventBusInterface eventBus) {
         agentResolver.resolveInto(req);
-        String sessionId = req.session.getId();
+        String sessionId = IdCodec.format(req.session.getId());
         if (req.agentConfig == null) {
             log.warn("Custom agent not provided for session: {}", sessionId);
             throw new RuntimeException("custom agent configuration is required for agent QA");

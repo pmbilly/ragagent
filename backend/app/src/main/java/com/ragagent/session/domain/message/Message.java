@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.agentengine.api.AgentStep;
 import com.ragagent.agentengine.api.MentionedItem;
 import com.ragagent.channel.api.MessageAttachment;
@@ -19,6 +20,7 @@ import com.ragagent.session.domain.AgentStepListTypeHandler;
 import com.ragagent.session.domain.MentionedItemListTypeHandler;
 import com.ragagent.session.domain.SearchResultListTypeHandler;
 import com.ragagent.session.domain.UsedMemoryListTypeHandler;
+import com.ragagent.session.support.SessionIdStringSerializer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,10 +64,12 @@ public class Message {
     public static final String ROLE_ASSISTANT = "assistant";
     public static final String ROLE_SYSTEM = "system";
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id = "";
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long id;
 
-    private String sessionId = "";
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long sessionId;
 
     /** 本行归属租户：创建时从 session 复制，不随更新变化。**刻意不进 JSON**。 */
     @TableField("tenant_id")
@@ -141,7 +145,8 @@ public class Message {
     private long agentTenantId;
 
     /** 本轮请求/生效的对话模型。 */
-    private String modelId;
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long modelId;
 
     /** 本轮的机密无关作用域快照，供流结束后派生追问建议。**不进 JSON**。 */
     @TableField(value = "execution_context", typeHandler = PgJsonTypeHandler.class)
@@ -149,7 +154,8 @@ public class Message {
     private MessageExecutionContext executionContext;
 
     /** 指向聊天历史知识库里的 Knowledge 条目（用于向量检索）。 */
-    private String knowledgeId;
+    @JsonSerialize(using = SessionIdStringSerializer.class)
+    private Long knowledgeId;
 
     /** 注入到本回答的长期记忆，供 UI 展示与就地删除。 */
     @TableField(value = "used_memories", typeHandler = UsedMemoryListTypeHandler.class)
@@ -191,20 +197,20 @@ public class Message {
 
     // ── 访问器 ──────────────────────────────────────────────────────────────
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String v) {
+    public void setId(Long v) {
         this.id = v;
     }
 
-    public String getSessionId() {
+    public Long getSessionId() {
         return sessionId;
     }
 
-    public void setSessionId(String v) {
-        this.sessionId = v == null ? "" : v;
+    public void setSessionId(Long v) {
+        this.sessionId = v;
     }
 
     public long getTenantId() {
@@ -351,11 +357,11 @@ public class Message {
         this.agentTenantId = v;
     }
 
-    public String getModelId() {
+    public Long getModelId() {
         return modelId;
     }
 
-    public void setModelId(String v) {
+    public void setModelId(Long v) {
         this.modelId = v;
     }
 
@@ -367,11 +373,11 @@ public class Message {
         this.executionContext = v;
     }
 
-    public String getKnowledgeId() {
+    public Long getKnowledgeId() {
         return knowledgeId;
     }
 
-    public void setKnowledgeId(String v) {
+    public void setKnowledgeId(Long v) {
         this.knowledgeId = v;
     }
 

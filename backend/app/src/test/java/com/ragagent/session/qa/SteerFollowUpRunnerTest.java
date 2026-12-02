@@ -38,14 +38,14 @@ class SteerFollowUpRunnerTest {
 
     private static QaRequestContext followUp() {
         QaRequestContext ctx = new QaRequestContext();
-        ctx.sessionId = "s-1";
+        ctx.sessionId = "5001";
         ctx.query = "跟进";
-        ctx.userMessageId = "u-1";
+        ctx.userMessageId = "101";
         Session session = new Session();
         session.setTenantId(10002L);
         ctx.session = session;
         Message assistant = new Message();
-        assistant.setId("a-1");
+        assistant.setId(201L);
         ctx.assistantMessage = assistant;
         return ctx;
     }
@@ -79,8 +79,8 @@ class SteerFollowUpRunnerTest {
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
             verify(finalizer).runWithTenant(eq(10002L), any());
             verify(finalizer).completeAssistantMessage(
-                    eq(ctx.assistantMessage), eq("跟进"), eq("u-1"), eq(10002L));
-            verify(streamManager).clearLiveRun("s-1", "a-1");
+                    eq(ctx.assistantMessage), eq("跟进"), eq("101"), eq(10002L));
+            verify(streamManager).clearLiveRun("5001", "201");
         });
     }
 
@@ -89,7 +89,7 @@ class SteerFollowUpRunnerTest {
     void cleanupFailureIsBestEffort() {
         QaRequestContext ctx = followUp();
         doThrow(new IllegalStateException("redis down"))
-                .when(streamManager).clearLiveRun("s-1", "a-1");
+                .when(streamManager).clearLiveRun("5001", "201");
 
         runner.run(ctx, next -> {
             throw new IllegalStateException("boom");
@@ -97,6 +97,6 @@ class SteerFollowUpRunnerTest {
 
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
                 verify(finalizer).completeAssistantMessage(
-                        eq(ctx.assistantMessage), eq("跟进"), eq("u-1"), eq(10002L)));
+                        eq(ctx.assistantMessage), eq("跟进"), eq("101"), eq(10002L)));
     }
 }

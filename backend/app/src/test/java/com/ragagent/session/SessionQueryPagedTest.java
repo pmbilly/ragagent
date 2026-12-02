@@ -62,11 +62,12 @@ class SessionQueryPagedTest {
     /** IM 映射行的 id 是 VARCHAR(36)，用短自增串别用 UUID。 */
     private static int imSeq = 0;
 
-    private void bindIm(String sessionId, String platform, String agentId) {
+    private void bindIm(long sessionId, String platform, String agentId) {
         jdbc.update("INSERT INTO im_channel_sessions "
                         + "(id, platform, user_id, chat_id, session_id, tenant_id, agent_id, status) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                "ics-" + (++imSeq), platform, "im-user", "chat-1", sessionId, TENANT, agentId, "active");
+                "ics-" + (++imSeq), platform, "im-user", "chat-1",
+                Long.toString(sessionId), TENANT, agentId, "active");
     }
 
     private List<SessionListItem> query(String source, String keyword, String agentId) {
@@ -180,7 +181,7 @@ class SessionQueryPagedTest {
         Session im = create("im", "", "u1");
         bindIm(im.getId(), "feishu", "agent-1");
         jdbc.update("UPDATE im_channel_sessions SET deleted_at = CURRENT_TIMESTAMP WHERE session_id = ?",
-                im.getId());
+                Long.toString(im.getId()));
 
         assertThat(titles("feishu")).containsExactly("im");
         assertThat(titles("web")).isEmpty();
@@ -274,7 +275,7 @@ class SessionQueryPagedTest {
         Session im = create("im", "", "u1");
         bindIm(im.getId(), "feishu", "agent-1");
         jdbc.update("UPDATE im_channel_sessions SET thread_id = ?, im_channel_id = ? WHERE session_id = ?",
-                "thread-1", "chan-1", im.getId());
+                "thread-1", "chan-1", Long.toString(im.getId()));
 
         SessionListItem item = query("", null, null).get(0);
         assertThat(item.getImPlatform()).isEqualTo("feishu");

@@ -68,15 +68,13 @@ class SessionRepositoryTest {
     // ── 创建 ────────────────────────────────────────────────────────────────
 
     @Test
-    void createAlwaysAssignsAFreshId() {
-        // 创建时**无条件**重新生成 ID，不是"为空才生成"
+    void createAssignsIdWhenCallerDoesNotSupplyOne() {
+        // 主键由 ASSIGN_ID 生成（调用方未提供时）
         Session s = newSession("t", "u1");
-        s.setId("caller-supplied-id");
 
         Session created = repo.create(s);
 
-        assertThat(created.getId()).isNotEqualTo("caller-supplied-id");
-        assertThat(created.getId()).isNotBlank();
+        assertThat(created.getId()).isNotNull().isPositive();
         assertThat(created.getCreatedAt()).isNotNull();
         assertThat(created.getUpdatedAt()).isNotNull();
     }

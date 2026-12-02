@@ -5,6 +5,7 @@ import com.ragagent.channel.api.EmbedReply;
 import com.ragagent.channel.api.EmbedSessionPort;
 import com.ragagent.channel.api.MessageSuggestionView;
 import com.ragagent.channel.api.MessageView;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
 import com.ragagent.framework.tenant.TenantScope;
 import com.ragagent.framework.web.SseSink;
@@ -140,10 +141,10 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
             return null;
         }
         MessageSuggestionView v = new MessageSuggestionView();
-        v.setId(s.getId());
+        v.setId(IdCodec.format(s.getId()));
         v.setTenantId(s.getTenantId());
-        v.setSessionId(s.getSessionId());
-        v.setAssistantMessageId(s.getAssistantMessageId());
+        v.setSessionId(IdCodec.format(s.getSessionId()));
+        v.setAssistantMessageId(IdCodec.format(s.getAssistantMessageId()));
         v.setAgentId(s.getAgentId());
         v.setPlacement(s.getPlacement());
         v.setConfigHash(s.getConfigHash());
@@ -152,7 +153,7 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
         v.setAllowRegenerate(s.isAllowRegenerate());
         v.setSuppressionReason(s.getSuppressionReason());
         v.setQuestions(s.getQuestions());
-        v.setModelId(s.getModelId());
+        v.setModelId(s.getModelId() == null ? null : IdCodec.format(s.getModelId()));
         v.setPromptTokens(s.getPromptTokens());
         v.setCompletionTokens(s.getCompletionTokens());
         v.setLatencyMs(s.getLatencyMs());

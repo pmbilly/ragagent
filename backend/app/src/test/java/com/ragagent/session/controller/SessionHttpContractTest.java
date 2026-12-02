@@ -80,7 +80,7 @@ class SessionHttpContractTest {
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
     private static final Pattern UUID_VALUE = Pattern.compile(
-            "\"([A-Za-z_][A-Za-z0-9_]*)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+            "\"([A-Za-z_][A-Za-z0-9_]*)\":\"(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]+)\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([A-Za-z_][A-Za-z0-9_]*)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
 
@@ -552,7 +552,7 @@ class SessionHttpContractTest {
     void batchWithMixedIdsDeletesVisibleOnesOnly() throws Exception {
         seedListState();
         MvcResult r = perform(jsonBody(delete("/api/admin/v1/sessions/batch"),
-                "{\"ids\":[\"" + UNKNOWN_ID + "\",\"aaaaaaa1-0000-0000-0000-000000000001\"]}")
+                "{\"ids\":[\"" + UNKNOWN_ID + "\",\"2841997730\"]}")
                 .header("Authorization", bearer));
         assertEquals(200, r.getResponse().getStatus(), raw(r));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(r), "外壳恒存在");
@@ -644,7 +644,7 @@ class SessionHttpContractTest {
                 .header("Authorization", bearer));
         assertEquals(201, r.getResponse().getStatus(), raw(r));
         Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"")
+                "\"id\":\"(\\d+)\"")
                 .matcher(raw(r));
         org.assertj.core.api.Assertions.assertThat(m.find()).isTrue();
         return m.group(1);

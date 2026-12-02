@@ -35,7 +35,7 @@ class TemporaryDocumentResolveForPromptTest {
 
 
     private static final long TENANT = 1L;
-    private static final String SESSION = "s1";
+    private static final String SESSION = "101";
     private static final long SESSION_ID = 101L;
 
     @TempDir
@@ -118,11 +118,11 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "hello");
+                service().resolveForPrompt(TENANT, SESSION, List.of("1"), "hello");
 
         assertThat(result.attachments()).hasSize(1);
         MessageAttachment att = result.attachments().get(0);
-        assertThat(att.getId()).isEqualTo("d1");
+        assertThat(att.getId()).isEqualTo("1");
         assertThat(att.getFileName()).isEqualTo("notes.txt");
         assertThat(att.getContent()).isEqualTo("hello world");
         assertThat(att.getContentMode()).isEqualTo("full");
@@ -137,7 +137,7 @@ class TemporaryDocumentResolveForPromptTest {
                 "body", "[]", 99, "[]");
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
-        MessageAttachment att = service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "q")
+        MessageAttachment att = service().resolveForPrompt(TENANT, SESSION, List.of("1"), "q")
                 .attachments().get(0);
         assertThat(att.getContent()).isEqualTo("body");
         assertThat(att.getContentMode()).isEqualTo("full");
@@ -156,7 +156,7 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "deployment guide");
+                service().resolveForPrompt(TENANT, SESSION, List.of("1"), "deployment guide");
 
         MessageAttachment att = result.attachments().get(0);
         assertThat(att.getContent())
@@ -179,7 +179,7 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 2L)).thenReturn(d2);
 
         TemporaryDocumentService.PromptResult result =
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1", "d2"), "target");
+                service().resolveForPrompt(TENANT, SESSION, List.of("1", "2"), "target");
 
         assertThat(result.attachments()).hasSize(2);
         assertThat(result.attachments().get(0).getSelectedChunks()).isEqualTo(1);
@@ -193,7 +193,7 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1", "d1"), "q");
+                service().resolveForPrompt(TENANT, SESSION, List.of("1", "1"), "q");
         assertThat(result.attachments()).hasSize(1);
     }
 
@@ -208,7 +208,7 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         TemporaryDocumentService.PromptResult result =
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "这是什么");
+                service().resolveForPrompt(TENANT, SESSION, List.of("1"), "这是什么");
 
         assertThat(result.imageUrls()).containsExactly("local://1/exports/gac.png");
     }
@@ -222,13 +222,13 @@ class TemporaryDocumentResolveForPromptTest {
 
         // 非图片格式 + 视觉意图关键词（"表格"）→ 带上抽取图
         TemporaryDocumentService.PromptResult visual =
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "看一下表格");
+                service().resolveForPrompt(TENANT, SESSION, List.of("1"), "看一下表格");
         assertThat(visual.imageUrls())
                 .containsExactly("local://1/exports/a.png", "local://1/exports/b.png");
 
         // 无视觉意图 → 不带
         TemporaryDocumentService.PromptResult plain =
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "总结一下");
+                service().resolveForPrompt(TENANT, SESSION, List.of("1"), "总结一下");
         assertThat(plain.imageUrls()).isEmpty();
     }
 
@@ -239,7 +239,7 @@ class TemporaryDocumentResolveForPromptTest {
                 "[{\"url\":\"u1\"},{\"url\":\"u2\"},{\"url\":\"u3\"},{\"url\":\"u4\"},{\"url\":\"u5\"},{\"url\":\"u6\"}]");
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
-        assertThat(service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "看图").imageUrls())
+        assertThat(service().resolveForPrompt(TENANT, SESSION, List.of("1"), "看图").imageUrls())
                 .containsExactly("u1", "u2", "u3", "u4");
     }
 
@@ -250,9 +250,9 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 9L)).thenReturn(null);
 
         assertThatThrownBy(() ->
-                service().resolveForPrompt(TENANT, SESSION, List.of("d9"), "q"))
+                service().resolveForPrompt(TENANT, SESSION, List.of("9"), "q"))
                 .isInstanceOf(TemporaryDocumentService.AttachmentResolveException.class)
-                .hasMessage("attachment d9 was not found in this session");
+                .hasMessage("attachment 9 was not found in this session");
     }
 
     @Test
@@ -263,7 +263,7 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         assertThatThrownBy(() ->
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "q"))
+                service().resolveForPrompt(TENANT, SESSION, List.of("1"), "q"))
                 .isInstanceOf(TemporaryDocumentService.AttachmentResolveException.class)
                 .hasMessage("attachment bad.pdf failed to parse: parse document: boom");
     }
@@ -275,7 +275,7 @@ class TemporaryDocumentResolveForPromptTest {
         when(repo.getScoped(TENANT, SESSION_ID, 1L)).thenReturn(doc);
 
         assertThatThrownBy(() ->
-                service().resolveForPrompt(TENANT, SESSION, List.of("d1"), "q"))
+                service().resolveForPrompt(TENANT, SESSION, List.of("1"), "q"))
                 .isInstanceOf(TemporaryDocumentService.AttachmentResolveException.class)
                 .hasMessage("attachment slow.pdf is still being processed");
     }

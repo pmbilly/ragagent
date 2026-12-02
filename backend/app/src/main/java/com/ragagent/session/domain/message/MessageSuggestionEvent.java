@@ -20,14 +20,14 @@ public class MessageSuggestionEvent {
     public static final String EVENT_DISMISS = "dismiss";
     public static final String EVENT_REGENERATE = "regenerate";
 
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
     private Long tenantId;
 
-    private String sessionId = "";
+    private Long sessionId;
 
-    private String suggestionSetId = "";
+    private Long suggestionSetId;
 
     private String questionId;
 
@@ -59,20 +59,20 @@ public class MessageSuggestionEvent {
         this.tenantId = v;
     }
 
-    public String getSessionId() {
+    public Long getSessionId() {
         return sessionId;
     }
 
-    public void setSessionId(String v) {
-        this.sessionId = v == null ? "" : v;
+    public void setSessionId(Long v) {
+        this.sessionId = v;
     }
 
-    public String getSuggestionSetId() {
+    public Long getSuggestionSetId() {
         return suggestionSetId;
     }
 
-    public void setSuggestionSetId(String v) {
-        this.suggestionSetId = v == null ? "" : v;
+    public void setSuggestionSetId(Long v) {
+        this.suggestionSetId = v;
     }
 
     public String getQuestionId() {
