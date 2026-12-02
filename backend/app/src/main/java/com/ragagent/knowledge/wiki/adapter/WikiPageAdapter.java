@@ -159,6 +159,14 @@ public class WikiPageAdapter implements WikiPagePort {
         return e;
     }
 
+    /** 线格式用 0 表示"未归入文件夹"；解析时 0/空串都归一为 null。 */
+    private static Long noFolderAsNull(String raw) {
+        if (raw == null || raw.trim().isEmpty() || "0".equals(raw.trim())) {
+            return null;
+        }
+        return IdCodec.optional(raw, "folder_id");
+    }
+
     /** 把落库后的实体字段回填到传入视图（保持"同对象被填充"的旧语义；null 安全）。 */
     static void copyIssueInto(WikiPageIssueView v, WikiPageIssue e) {
         if (v == null || e == null) {
@@ -232,8 +240,8 @@ public class WikiPageAdapter implements WikiPagePort {
         e.setSummary(v.getSummary());
         e.setAliases(v.getAliases());
         e.setParentSlug(v.getParentSlug());
-        e.setFolderId(IdCodec.optional(v.getFolderId(), "folder_id") == null
-                ? 0L : IdCodec.optional(v.getFolderId(), "folder_id"));
+        Long folderId = noFolderAsNull(v.getFolderId());
+        e.setFolderId(folderId == null ? 0L : folderId);
         e.setCategoryPath(v.getCategoryPath());
         e.setWikiPath(v.getWikiPath());
         e.setDepth(v.getDepth());

@@ -88,6 +88,18 @@ final class Rec46cSupport {
         return id == null ? null : TOKEN_BY_ID.getOrDefault(id, Long.toString(id));
     }
 
+    /** 外部字符串 ID → 测试 token：数字且已登记映射时回 token，否则原样返回。 */
+    static String tokenFor(String id) {
+        if (id == null) {
+            return null;
+        }
+        try {
+            return tokenOf(Long.parseLong(id));
+        } catch (NumberFormatException e) {
+            return id;
+        }
+    }
+
     private Rec46cSupport() {}
 
     private static final Pattern UUID_FULL = Pattern.compile(
@@ -821,11 +833,14 @@ final class Rec46cSupport {
             if (kbErr != null) {
                 throw kbErr;
             }
-            var kb = kbs.get(id);
+            String token = tokenFor(id);
+            var kb = kbs.get(token);
             if (kb == null) {
                 throw new RuntimeException("kb " + id + " not found");
             }
-            return KnowledgeBaseLookupAdapter.view(kb);
+            var view = KnowledgeBaseLookupAdapter.view(kb);
+            view.setId(id);
+            return view;
         }
 
         @Override
@@ -835,9 +850,11 @@ final class Rec46cSupport {
             }
             List<KnowledgeBaseView> out = new ArrayList<>();
             for (String id : ids) {
-                var kb = kbs.get(id);
+                var kb = kbs.get(tokenFor(id));
                 if (kb != null) {
-                    out.add(KnowledgeBaseLookupAdapter.view(kb));
+                    var view = KnowledgeBaseLookupAdapter.view(kb);
+                    view.setId(id);
+                    out.add(view);
                 }
             }
             return out;
@@ -850,9 +867,13 @@ final class Rec46cSupport {
             }
             Map<String, String> out = new LinkedHashMap<>();
             for (String id : kbIds) {
-                var kb = kbs.get(id);
+                String token = tokenFor(id);
+                var kb = kbs.get(token);
                 if (kb != null) {
-                    out.put(id, "model|" + kb.getEmbeddingModelId());
+                    // 调用方（生产编排）用数值 ID 查；录制用例的 SearchTarget 仍用 token。
+                    String key = "model|" + kb.getEmbeddingModelId();
+                    out.put(id, key);
+                    out.put(token, key);
                 }
             }
             return out;
@@ -860,27 +881,29 @@ final class Rec46cSupport {
 
         @Override
         public float[] getQueryEmbedding(String kbId, String queryText) {
-            if (embedErr.containsKey(kbId)) {
-                throw embedErr.get(kbId);
+            String token = tokenFor(kbId);
+            if (embedErr.containsKey(token)) {
+                throw embedErr.get(token);
             }
-            float[] emb = embed.get(kbId);
+            float[] emb = embed.get(token);
             return emb != null ? emb : new float[] {0.1f, 0.2f};
         }
 
         @Override
         public List<SearchResult> hybridSearch(String id, SearchParams params) {
+            String token = tokenFor(id);
             synchronized (lock) {
                 hybridParams.add(params);
-                hybridIDs.add(id);
+                hybridIDs.add(token);
             }
-            if (hybridErr.containsKey(id)) {
-                throw hybridErr.get(id);
+            if (hybridErr.containsKey(token)) {
+                throw hybridErr.get(token);
             }
-            if (hybridNull.contains(id)) {
+            if (hybridNull.contains(token)) {
                 // 对照生产 HybridSearchService「无可用检索管道 → 返回 null（Go nil 切片）」
                 return null;
             }
-            List<SearchResult> res = hybrid.get(id);
+            List<SearchResult> res = hybrid.get(token);
             return res != null ? res : new ArrayList<>();
         }
 

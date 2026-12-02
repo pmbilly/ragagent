@@ -37,9 +37,9 @@ import org.springframework.test.web.servlet.MvcResult;
 class ImPipelineTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK";
-    private static final String EMU = "b0000000-0000-0000-0000-000000000701";
-    private static final String AG = "b1000000-0000-0000-0000-000000000701";
-    private static final String CH = "c1000000-0000-0000-0000-000000000701";
+    private static final String EMU = "5200000000000000701";
+    private static final String AG = "5210000000000000701";
+    private static final String CH = "5310000000000000701";
 
     @Autowired
     private MockMvc mockMvc;
@@ -69,7 +69,7 @@ class ImPipelineTest {
                 AG, EMU);
         jdbc.update("INSERT INTO im_channels (id, tenant_id, agent_id, platform, name, enabled, mode, "
                 + "output_mode, knowledge_base_id, bot_identity, session_mode, credentials) VALUES "
-                + "(?, 10008, ?, 'testplat', 'pipeline-bot', TRUE, 'webhook', 'full', '', '', 'user', '{}')",
+                + "(?, 10008, ?, 'testplat', 'pipeline-bot', TRUE, 'webhook', 'full', NULL, '', 'user', '{}')",
                 CH, AG);
         REPLIES.clear();
         registerFakeFactory();

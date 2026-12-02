@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
 import com.ragagent.knowledge.wiki.api.WikiPageUpdateResult;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,6 +55,7 @@ public class WikiPage implements WikiPageUpdateResult {
     @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private Long id;
 
     /** 工作空间 ID（多租户隔离） */
@@ -62,6 +64,7 @@ public class WikiPage implements WikiPageUpdateResult {
     /** 所属知识库 */
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private Long knowledgeBaseId;
 
     /** URL 友好标识，如 "entity/acme-corp"、"concept/rag"；库内唯一 */
@@ -99,6 +102,7 @@ public class WikiPage implements WikiPageUpdateResult {
     @TableField(value = "folder_id")
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private long folderId;
 
     /** 目录面包屑，如 ["AI", "LLM 应用", "RAG"]；FolderID 标识的文件夹链的派生缓存 */
@@ -169,6 +173,7 @@ public class WikiPage implements WikiPageUpdateResult {
     @TableField(value = "last_editor_id")
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private Long lastEditorId;
 
     /** 创建时间 */

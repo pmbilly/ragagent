@@ -119,7 +119,7 @@ public class ChunkVectorIndexer {
     }
 
     /**
-     * 摄取路径（worker）入口：与 {@link #updateChunkVector(String, List)} **同一实现**
+     * 摄取路径（worker）入口：与 {@link #updateChunkVector(long, List)} **同一实现**
      * （K10b 收敛），只是调用方已持有 KB 行、不必按 id 再查；模型仍按 KB 配置解析。
      */
     public void indexChunks(KnowledgeBase kb, List<Chunk> chunks) {

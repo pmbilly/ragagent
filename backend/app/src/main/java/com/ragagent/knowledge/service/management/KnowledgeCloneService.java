@@ -1,11 +1,11 @@
 package com.ragagent.knowledge.service.management;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
@@ -239,7 +239,7 @@ public class KnowledgeCloneService {
     /** 行级克隆：新 knowledge id + 新 chunk id（向量/文件对象不复制，见 startKBClone 差异）。 */
     private void cloneKnowledgeRow(Knowledge src, KnowledgeBase dst) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        long newId = IdWorker.getId();
+        long newId = Ids.next();
         Knowledge copy = new Knowledge();
         copy.setId(newId);
         copy.setTenantId(dst.getTenantId());

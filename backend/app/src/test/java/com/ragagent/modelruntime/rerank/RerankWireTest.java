@@ -612,7 +612,7 @@ class RerankWireTest {
         m.setParameters(p);
 
         RerankerConfig c = ModelRuntimeConfigs.rerankerConfig(ModelRowViews.of(m), "app", "secret");
-        assertEquals("rr-9", c.getModelId());
+        assertEquals("9001", c.getModelId());
         assertEquals("rerank-model", c.getModelName());
         assertEquals("https://api.example.com/v1", c.getBaseUrl());
         assertEquals("sk-xxx", c.getApiKey());

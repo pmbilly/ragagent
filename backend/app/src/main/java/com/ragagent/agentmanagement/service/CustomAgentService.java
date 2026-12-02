@@ -1,6 +1,5 @@
 package com.ragagent.agentmanagement.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.agentmanagement.api.AgentChannelCleaner;
@@ -16,6 +15,7 @@ import com.ragagent.auth.api.AuthUserView;
 import com.ragagent.auth.api.UserLookupPort;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import java.time.OffsetDateTime;
@@ -241,7 +241,7 @@ public class CustomAgentService implements AgentSuggestionPort {
             throw BizException.of(AgentManagementCode.AGENT_NAME_REQUIRED, 400);
         }
         CustomAgentEntity agent = new CustomAgentEntity();
-        agent.setId(IdWorker.getId());
+        agent.setId(Ids.next());
         agent.setName(name);
         agent.setDescription(description == null ? "" : description);
         agent.setAvatar(avatar == null ? "" : avatar);
@@ -370,7 +370,7 @@ public class CustomAgentService implements AgentSuggestionPort {
         }
         CustomAgentResult source = getAgentById(id, locale);
         CustomAgentEntity created = new CustomAgentEntity();
-        created.setId(IdWorker.getId());
+        created.setId(Ids.next());
         created.setName(source.row().getName() + " (副本)");
         created.setDescription(source.row().getDescription());
         created.setAvatar(source.row().getAvatar());

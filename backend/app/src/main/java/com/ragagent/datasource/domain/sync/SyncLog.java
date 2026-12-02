@@ -11,6 +11,7 @@ import com.ragagent.datasource.domain.support.DataSourceIdStringSerializer;
 import com.ragagent.datasource.domain.support.DataSourceNullIdStringSerializer;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -62,11 +63,13 @@ public class SyncLog {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    @Schema(type = "string")
     private Long id;
 
     /** 指向 {@code data_sources.id}（迁移里有 ON DELETE CASCADE 外键）。 */
     @TableField("data_source_id")
     @JsonSerialize(using = DataSourceIdStringSerializer.class, nullsUsing = DataSourceNullIdStringSerializer.class)
+    @Schema(type = "string")
     private Long dataSourceId;
 
     @TableField("tenant_id")

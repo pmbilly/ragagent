@@ -1,6 +1,5 @@
 package com.ragagent.channel.service.im;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.channel.api.SessionQaPort;
 import com.ragagent.channel.api.SessionView;
 import com.ragagent.channel.domain.ChannelSessionEntity;
@@ -9,6 +8,7 @@ import com.ragagent.channel.runtime.ImFormat;
 import com.ragagent.channel.runtime.ImTypes;
 import com.ragagent.channel.runtime.IncomingMessage;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import java.time.OffsetDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,7 +96,7 @@ final class ImSessionResolver {
     static ChannelSessionEntity newMapping(IncomingMessage msg, long tenantId,
             String agentId, String imChannelId, Long sessionId) {
         ChannelSessionEntity e = new ChannelSessionEntity();
-        e.setId(IdWorker.getId());
+        e.setId(Ids.next());
         e.setPlatform(msg.platform);
         // 缺省字段落空串而非 NULL（沿用既有落库语义）
         e.setUserId(msg.userId == null ? "" : msg.userId);

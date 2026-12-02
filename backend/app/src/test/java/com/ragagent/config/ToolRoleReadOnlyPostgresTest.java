@@ -84,7 +84,7 @@ class ToolRoleReadOnlyPostgresTest {
             assertThatThrownBy(() -> {
                 try (Statement statement = connection.createStatement()) {
                     statement.execute("INSERT INTO knowledge_bases (id, tenant_id, name)"
-                            + " VALUES ('kb-x', 910001, 'x')");
+                            + " VALUES (910999, 910001, 'x')");
                 }
             }).isInstanceOf(SQLException.class)
                     .hasMessageContaining("read-only");

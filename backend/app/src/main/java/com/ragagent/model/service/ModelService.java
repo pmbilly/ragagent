@@ -1,6 +1,5 @@
 package com.ragagent.model.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -9,6 +8,7 @@ import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.model.api.ModelCode;
@@ -115,7 +115,7 @@ public class ModelService implements ModelFactsReader  {
         if (model.getCode().isEmpty()) {
             // 新 V1 的 models.code 是 NOT NULL；UI/初始化创建的模型没有运维稳定键，
             // 生成一个唯一的自然键（雪花后缀保证同租户不冲突）。
-            model.setCode("model-" + IdWorker.getId());
+            model.setCode("model-" + Ids.next());
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         model.setCreatedAt(now);

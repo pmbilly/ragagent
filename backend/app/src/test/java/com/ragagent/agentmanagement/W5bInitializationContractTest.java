@@ -59,15 +59,17 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class W5bInitializationContractTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
-    private static final String AGU = "a0000000-0000-0000-0000-000000000001";
-    private static final String AGV = "a0000000-0000-0000-0000-000000000002";
+    private static final String AGU = "5100000000000000001";
+    private static final String AGV = "5100000000000000002";
     private static final String MD_STUB = "5300000402";
-    private static final String MISSING_TASK = "99999999-9999-9999-9999-999999999999";
+    private static final String MISSING_TASK = "9999999999999999999";
 
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
     private static final Pattern UUID_PATTERN = Pattern.compile(
             "\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+    /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）。 */
+    private static final Pattern NUMERIC_ID_PATTERN = Pattern.compile("\"\\d{15,}\"");
     /** ollama 不可用错误内文（底层 dial 文案两侧不同，掩到值）。 */
     private static final Pattern OLLAMA_ERR = Pattern.compile(
             "(ollama service unavailable: (?:[^\"\\\\]|\\\\.)*)");
@@ -100,15 +102,15 @@ class W5bInitializationContractTest {
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
                 + "(?, 'agbatch', 'ag-batch@ragagent.test', ?, 10005, true),"
                 + "(?, 'agviewer', 'ag-batch-viewer@ragagent.test', ?, 10005, true)",
-                AGU, BCRYPT, AGV, BCRYPT);
+                Long.parseLong(AGU), BCRYPT, Long.parseLong(AGV), BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
-                + "(?, 10005, 'owner', 'active'), (?, 10005, 'viewer', 'active')", AGU, AGV);
+                + "(?, 10005, 'owner', 'active'), (?, 10005, 'viewer', 'active')", Long.parseLong(AGU), Long.parseLong(AGV));
         // 抽取/测试连接用的模型行（baseUrl 在 upstream 用例里按 stub 端口回填）
         jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters, "
                 + "is_default, status, created_at, updated_at) VALUES "
                 + "(?, ?, 10005, 'KnowledgeQA', 'w5b-stub-llm', 'remote', 'W5B stub chat model', "
                 + "'{}', FALSE, 'active', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                MD_STUB, "w5b-" + MD_STUB);
+                Long.parseLong(MD_STUB), "w5b-" + MD_STUB);
         bearer = "Bearer " + login("ag-batch@ragagent.test");
     }
 
@@ -241,13 +243,13 @@ class W5bInitializationContractTest {
                 "w5b-asr-500text.json");
         // fillSecrets 探针：apiKey 留空 + modelId 指存量模型（parameters 里没有明文 key
         // 两侧 → 都发空 Bearer → stub 401 → 同文案）
-        jdbc.update("INSERT INTO models (id, tenant_id, type, name, source, description, parameters, "
+        jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters, "
                         + "is_default, status, created_at, updated_at) VALUES "
-                        + "('a0000000-0000-0000-0000-000000000403', 10005, 'ASR', 'w5b-asr-stored', "
+                        + "(5100000000000000403, 'w5b-asr-stored', 10005, 'ASR', 'w5b-asr-stored', "
                         + "'remote', 'W5B stored ASR', '{}', FALSE, 'active', "
                         + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')");
         assertGolden(post("/api/admin/v1/initialization/asr/check", bearer,
-                "{\"modelName\":\"stub-model\",\"modelId\":\"a0000000-0000-0000-0000-000000000403\","
+                "{\"modelName\":\"stub-model\",\"modelId\":\"5100000000000000403\","
                         + "\"baseUrl\":\"" + base + "\"}"), 200, "w5b-asr-storedkey.json");
 
         // ── extract ──
@@ -257,7 +259,7 @@ class W5bInitializationContractTest {
                 "{\"text\":\"" + "a".repeat(5001) + "\",\"tags\":[\"Author\"],\"modelId\":\""
                         + MD_STUB + "\"}"), 400, "w5b-extract-toolong.json");
         assertGolden(post("/api/admin/v1/initialization/extract/text-relation", bearer,
-                "{\"text\":\"x\",\"tags\":[\"Author\"],\"modelId\":\"nope\"}"), 400,
+                "{\"text\":\"x\",\"tags\":[\"Author\"],\"modelId\":\"5100000000000000499\"}"), 400,
                 "w5b-extract-model-missing.json");
         assertGolden(post("/api/admin/v1/initialization/extract/text-relation", bearer,
                 "{\"text\":\"" + GRAPH_TEXT + "\",\"tags\":[\"Author\"],\"modelId\":\""
@@ -266,7 +268,7 @@ class W5bInitializationContractTest {
                 "{\"tags\":[\"Author\",\"Alias\"],\"modelId\":\"" + MD_STUB + "\"}"), 200,
                 "w5b-fabritext.json");
         assertGolden(post("/api/admin/v1/initialization/extract/fabri-text", bearer,
-                "{\"tags\":[],\"modelId\":\"nope\"}"), 400, "w5b-fabritext-model-missing.json");
+                "{\"tags\":[],\"modelId\":\"5100000000000000499\"}"), 400, "w5b-fabritext-model-missing.json");
 
         // ── multimodal 校验族（不触 docreader） ──
         MockMultipartFile png = new MockMultipartFile(
@@ -314,6 +316,7 @@ class W5bInitializationContractTest {
                 .matcher(body).replaceAll("\"tags\":<tags>");
         masked = UUID_PATTERN.matcher(TS_PATTERN.matcher(masked).replaceAll("<ts>"))
                 .replaceAll("\"<uuid>\"");
+        masked = NUMERIC_ID_PATTERN.matcher(masked).replaceAll("\"<uuid>\"");
         String expected = new String(new ClassPathResource("contracts/w5b-fabritag.json")
                 .getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
         expected = Pattern.compile("\"tags\":\\[[^]]*\\]")
@@ -398,6 +401,7 @@ class W5bInitializationContractTest {
     private static String mask(String s) {
         s = TS_PATTERN.matcher(s).replaceAll("<ts>");
         s = UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
+        s = NUMERIC_ID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
         s = OLLAMA_ERR.matcher(s).replaceAll("<ollama-err>");
         return s;
     }

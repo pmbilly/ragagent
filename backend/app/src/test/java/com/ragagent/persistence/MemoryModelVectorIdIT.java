@@ -82,7 +82,7 @@ class MemoryModelVectorIdIT {
     static class ItConfig {
     }
 
-    private static final AtomicLong TENANT_SEQ = new AtomicLong(9700);
+    private static final AtomicLong TENANT_SEQ = new AtomicLong(9800);
 
     @Autowired
     private DataSource dataSource;

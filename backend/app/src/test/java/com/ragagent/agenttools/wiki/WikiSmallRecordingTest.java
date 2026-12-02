@@ -177,7 +177,7 @@ class WikiSmallRecordingTest {
         issue.setIssueType(typ);
         issue.setDescription(desc);
         issue.setStatus(status);
-        issue.setSuspectedKnowledgeIds(new ArrayList<>(List.of("d1", "d2")));
+        issue.setSuspectedKnowledgeIds(new ArrayList<>(List.of("101", "102")));
         issue.setReportedBy("wiki-researcher-agent");
         issue.setCreatedAt("2026-03-15T08:30:00Z");
         issue.setUpdatedAt("2026-03-15T08:30:00Z");
@@ -250,65 +250,65 @@ class WikiSmallRecordingTest {
         // resolve_unique_hit
         FakeWiki wiki = resolveWikiSeed();
         WikiRouteResolver routes = new WikiRouteResolver();
-        ResolvedPage hit = WikiRouteResolver.resolveUniqueWikiPage(wiki, "entity/a", List.of("kb1"), routes);
+        ResolvedPage hit = WikiRouteResolver.resolveUniqueWikiPage(wiki, "entity/a", List.of("201"), routes);
         JsonNode r = rec("wiki_support_resolve_unique_hit");
         assertThat(hit.kbId()).isEqualTo(r.get("kb").asText());
         assertThat(hit.page().title()).isEqualTo(r.get("title").asText());
 
         // ambiguous（录制在探针里以 Contains 断言记录语义：直接复演错误文案）
         assertThatThrownByWiki(() -> WikiRouteResolver.resolveUniqueWikiPage(
-                resolveWikiSeed(), "entity/a", List.of("kb1", "kb2"), new WikiRouteResolver()),
-                "wiki page exists in multiple knowledge bases: slug entity/a belongs to kb1, kb2");
+                resolveWikiSeed(), "entity/a", List.of("201", "202"), new WikiRouteResolver()),
+                "wiki page exists in multiple knowledge bases: slug entity/a belongs to 201, 202");
 
         JsonNode missing = rec("wiki_support_resolve_unique_missing");
         assertThatThrownByWiki(() -> WikiRouteResolver.resolveUniqueWikiPage(
-                resolveWikiSeed(), "missing/x", List.of("kb1"), new WikiRouteResolver()), missing.get("error").asText());
+                resolveWikiSeed(), "missing/x", List.of("201"), new WikiRouteResolver()), missing.get("error").asText());
 
         JsonNode mismatch = rec("wiki_support_resolve_unique_kb_mismatch");
         assertThatThrownByWiki(() -> WikiRouteResolver.resolveUniqueWikiPage(
-                resolveWikiSeed(), "bad/kb", List.of("kb3"), new WikiRouteResolver()), mismatch.get("error").asText());
+                resolveWikiSeed(), "bad/kb", List.of("203"), new WikiRouteResolver()), mismatch.get("error").asText());
 
         FakeWiki errWiki = resolveWikiSeed();
-        errWiki.getErr.put(FakeWiki.key("kb1", "missing/x"), new RuntimeException("db down"));
+        errWiki.getErr.put(FakeWiki.key("201", "missing/x"), new RuntimeException("db down"));
         JsonNode svcErr = rec("wiki_support_resolve_unique_service_err");
         assertThatThrownByWiki(() -> WikiRouteResolver.resolveUniqueWikiPage(
-                errWiki, "missing/x", List.of("kb1"), new WikiRouteResolver()), svcErr.get("error").asText());
+                errWiki, "missing/x", List.of("201"), new WikiRouteResolver()), svcErr.get("error").asText());
 
-        // create_kb_provenance：remember("new/page","kb2") → kb2
+        // create_kb_provenance：remember("new/page","202") → 202
         WikiRouteResolver r1 = new WikiRouteResolver();
-        r1.remember("new/page", "kb2");
+        r1.remember("new/page", "202");
         JsonNode prov = rec("wiki_support_create_kb_provenance");
-        assertThat(WikiRouteResolver.resolveWikiCreateKb("new/page", List.of("kb1", "kb2"), r1, null))
+        assertThat(WikiRouteResolver.resolveWikiCreateKb("new/page", List.of("201", "202"), r1, null))
                 .isEqualTo(prov.get("out").asText());
 
         WikiRouteResolver r2 = new WikiRouteResolver();
-        r2.remember("new/page", "kb1");
-        r2.remember("new/page", "kb2");
+        r2.remember("new/page", "201");
+        r2.remember("new/page", "202");
         JsonNode conflict = rec("wiki_support_create_kb_conflict");
-        assertThatThrownByWiki(() -> WikiRouteResolver.resolveWikiCreateKb("new/page", List.of("kb1", "kb2"), r2, null),
+        assertThatThrownByWiki(() -> WikiRouteResolver.resolveWikiCreateKb("new/page", List.of("201", "202"), r2, null),
                 conflict.get("error").asText());
 
         JsonNode single = rec("wiki_support_create_kb_single_scope");
-        assertThat(WikiRouteResolver.resolveWikiCreateKb("new/page", List.of("kb1"), new WikiRouteResolver(), null))
+        assertThat(WikiRouteResolver.resolveWikiCreateKb("new/page", List.of("201"), new WikiRouteResolver(), null))
                 .isEqualTo(single.get("out").asText());
 
         JsonNode multi = rec("wiki_support_create_kb_multi_scope");
         assertThatThrownByWiki(() -> WikiRouteResolver.resolveWikiCreateKb(
-                "new/page", List.of("kb1", "kb2"), new WikiRouteResolver(), null), multi.get("error").asText());
+                "new/page", List.of("201", "202"), new WikiRouteResolver(), null), multi.get("error").asText());
     }
 
     private static FakeWiki resolveWikiSeed() {
         FakeWiki wiki = new FakeWiki();
-        PageView a = page("kb1", "entity/a", "A", "正文 [[entity/b]] 结尾");
+        PageView a = page("201", "entity/a", "A", "正文 [[entity/b]] 结尾");
         a.setInLinks(new ArrayList<>(List.of("entity/b")));
         a.setOutLinks(new ArrayList<>(List.of("entity/b")));
-        wiki.pages.put(FakeWiki.key("kb1", "entity/a"), a);
-        wiki.pages.put(FakeWiki.key("kb2", "entity/a"), page("kb2", "entity/a", "A2", ""));
-        wiki.pages.put(FakeWiki.key("kb1", "entity/b"),
-                page("kb1", "entity/b", "B", "页B [[entity/a]] 与 [[entity/a|别名A]]"));
-        PageView bad = page("kb3", "bad/kb", "错", "");
-        bad.setKnowledgeBaseId("kb9"); // 服务返回的 KB 与 scope 不符
-        wiki.pages.put(FakeWiki.key("kb3", "bad/kb"), bad);
+        wiki.pages.put(FakeWiki.key("201", "entity/a"), a);
+        wiki.pages.put(FakeWiki.key("202", "entity/a"), page("202", "entity/a", "A2", ""));
+        wiki.pages.put(FakeWiki.key("201", "entity/b"),
+                page("201", "entity/b", "B", "页B [[entity/a]] 与 [[entity/a|别名A]]"));
+        PageView bad = page("203", "bad/kb", "错", "");
+        bad.setKnowledgeBaseId("209"); // 服务返回的 KB 与 scope 不符
+        wiki.pages.put(FakeWiki.key("203", "bad/kb"), bad);
         return wiki;
     }
 
@@ -321,21 +321,21 @@ class WikiSmallRecordingTest {
     @Test
     void resolveIssueAndNamespace() {
         FakeWiki wiki = new FakeWiki();
-        wiki.issues.put("kb1", new ArrayList<>(List.of(newIssue("i1", "kb1", "entity/a", "mixed_entities", "两个产品混在一起", "pending"))));
-        wiki.issues.put("kb2", new ArrayList<>(List.of(newIssue("i1", "kb2", "entity/a", "out_of_date", "内容过期", "pending"))));
-        wiki.issues.put("kb3", new ArrayList<>(List.of(newIssue("i2", "kb3", "entity/a", "other", "别的", "resolved"))));
+        wiki.issues.put("201", new ArrayList<>(List.of(newIssue("i1", "201", "entity/a", "mixed_entities", "两个产品混在一起", "pending"))));
+        wiki.issues.put("202", new ArrayList<>(List.of(newIssue("i1", "202", "entity/a", "out_of_date", "内容过期", "pending"))));
+        wiki.issues.put("203", new ArrayList<>(List.of(newIssue("i2", "203", "entity/a", "other", "别的", "resolved"))));
 
-        IssueView hit = WikiRouteResolver.resolveWikiIssue(wiki, "i2", List.of("kb1", "kb3"));
+        IssueView hit = WikiRouteResolver.resolveWikiIssue(wiki, "i2", List.of("201", "203"));
         JsonNode r = rec("wiki_support_resolve_issue_hit");
         assertThat(hit.id()).isEqualTo(r.get("issueId").asText());
         assertThat(hit.slug()).isEqualTo(r.get("slug").asText());
 
         JsonNode ambiguous = rec("wiki_support_resolve_issue_ambiguous");
-        assertThatThrownByWiki(() -> WikiRouteResolver.resolveWikiIssue(wiki, "i1", List.of("kb1", "kb2")),
+        assertThatThrownByWiki(() -> WikiRouteResolver.resolveWikiIssue(wiki, "i1", List.of("201", "202")),
                 ambiguous.get("error").asText());
 
         JsonNode miss = rec("wiki_support_resolve_issue_missing");
-        assertThatThrownByWiki(() -> WikiRouteResolver.resolveWikiIssue(wiki, "i9", List.of("kb1")),
+        assertThatThrownByWiki(() -> WikiRouteResolver.resolveWikiIssue(wiki, "i9", List.of("201")),
                 miss.get("error").asText());
 
         assertThat(WikiSlugs.isSummaryNamespace("summary/abc")).isTrue();
@@ -349,18 +349,18 @@ class WikiSmallRecordingTest {
         // create：repair 生效 + aliases
         FakeWiki wiki2 = new FakeWiki();
         wiki2.repair.put("正文 [[garbled-uuid]] 结尾", new RepairResult("正文 [[entity/a]] 结尾", true));
-        var write1 = new WikiWritePageTool(wiki2, List.of("kb1"), null, new WikiRouteResolver());
+        var write1 = new WikiWritePageTool(wiki2, List.of("201"), null, new WikiRouteResolver());
         JsonNode r = rec("wiki_write_page_create");
         ToolResult result = write1.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));
         assertToolResult("create", result, r);
 
         // update（页已存在；无 aliases/source_refs）
-        PageView exist = page("kb1", "entity/exist", "旧", "旧文");
+        PageView exist = page("201", "entity/exist", "旧", "旧文");
         exist.setSummary("旧摘要");
         exist.setPageType("entity");
         exist.setAliases(new ArrayList<>(List.of("keep")));
-        wiki2.pages.put(FakeWiki.key("kb1", "entity/exist"), exist);
-        var write2 = new WikiWritePageTool(wiki2, List.of("kb1", "kb2"), null, new WikiRouteResolver());
+        wiki2.pages.put(FakeWiki.key("201", "entity/exist"), exist);
+        var write2 = new WikiWritePageTool(wiki2, List.of("201", "202"), null, new WikiRouteResolver());
         r = rec("wiki_write_page_update");
         result = write2.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));
         assertToolResult("update", result, r);
@@ -376,14 +376,14 @@ class WikiSmallRecordingTest {
 
         // source_refs 富化 + 路由 + 悬空 ref
         StubKnowledge kn = new StubKnowledge();
-        kn.byId.put("d1", new SearchAuth.KnowledgeView("d1", "kb1", "源文档一", ""));
-        kn.byId.put("d2", new SearchAuth.KnowledgeView("d2", "kb1", "", ""));
-        var write3 = new WikiWritePageTool(wiki2, List.of("kb1", "kb2"), kn, new WikiRouteResolver());
+        kn.byId.put("101", new SearchAuth.KnowledgeView("101", "201", "源文档一", ""));
+        kn.byId.put("102", new SearchAuth.KnowledgeView("102", "201", "", ""));
+        var write3 = new WikiWritePageTool(wiki2, List.of("201", "202"), kn, new WikiRouteResolver());
         r = rec("wiki_write_page_source_refs_enrich");
         result = write3.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));
         assertToolResult("source_refs_enrich", result, r);
-        PageView persisted = wiki2.pages.get(FakeWiki.key("kb1", "entity/refed"));
-        assertThat(persisted.sourceRefs()).containsExactly("d1|源文档一", "d2", "d1|已有");
+        PageView persisted = wiki2.pages.get(FakeWiki.key("201", "entity/refed"));
+        assertThat(persisted.sourceRefs()).containsExactly("101|源文档一", "102", "101|已有");
 
         r = rec("wiki_write_page_source_refs_dangling");
         result = write3.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));
@@ -408,10 +408,10 @@ class WikiSmallRecordingTest {
     @Test
     void wikiReplaceText() {
         FakeWiki wiki3 = new FakeWiki();
-        wiki3.pages.put(FakeWiki.key("kb1", "entity/r"), page("kb1", "entity/r", "R", "甲说旧词，乙也说旧词。"));
-        PageView long_ = page("kb1", "entity/long", "L", "头" + "长".repeat(100) + "尾");
-        wiki3.pages.put(FakeWiki.key("kb1", "entity/long"), long_);
-        var tool = new WikiReplaceTextTool(wiki3, List.of("kb1"), null, new WikiRouteResolver());
+        wiki3.pages.put(FakeWiki.key("201", "entity/r"), page("201", "entity/r", "R", "甲说旧词，乙也说旧词。"));
+        PageView long_ = page("201", "entity/long", "L", "头" + "长".repeat(100) + "尾");
+        wiki3.pages.put(FakeWiki.key("201", "entity/long"), long_);
+        var tool = new WikiReplaceTextTool(wiki3, List.of("201"), null, new WikiRouteResolver());
 
         for (String name : new String[]{
                 "wiki_replace_text_multi_replace", "wiki_replace_text_not_found",
@@ -425,13 +425,13 @@ class WikiSmallRecordingTest {
     @Test
     void wikiDeletePage() {
         FakeWiki wiki4 = new FakeWiki();
-        PageView gone = page("kb1", "entity/gone", "将删", "");
+        PageView gone = page("201", "entity/gone", "将删", "");
         gone.setInLinks(new ArrayList<>(List.of("entity/in1", "entity/in2")));
-        wiki4.pages.put(FakeWiki.key("kb1", "entity/gone"), gone);
-        wiki4.pages.put(FakeWiki.key("kb1", "entity/in1"), page("kb1", "entity/in1", "入链1", "见 [[entity/gone]] 页"));
-        wiki4.pages.put(FakeWiki.key("kb1", "entity/in2"),
-                page("kb1", "entity/in2", "入链2", "见 [[entity/gone|被删页]] 与 [[entity/gone]]"));
-        var del = new WikiDeletePageTool(wiki4, List.of("kb1"), new WikiRouteResolver());
+        wiki4.pages.put(FakeWiki.key("201", "entity/gone"), gone);
+        wiki4.pages.put(FakeWiki.key("201", "entity/in1"), page("201", "entity/in1", "入链1", "见 [[entity/gone]] 页"));
+        wiki4.pages.put(FakeWiki.key("201", "entity/in2"),
+                page("201", "entity/in2", "入链2", "见 [[entity/gone|被删页]] 与 [[entity/gone]]"));
+        var del = new WikiDeletePageTool(wiki4, List.of("201"), new WikiRouteResolver());
 
         JsonNode r = rec("wiki_delete_page_with_inlinks");
         ToolResult result = del.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));
@@ -443,12 +443,12 @@ class WikiSmallRecordingTest {
 
         // 入链更新失败 → 回滚错误聚合
         FakeWiki wiki5 = new FakeWiki();
-        PageView gone5 = page("kb1", "entity/gone", "将删", "");
+        PageView gone5 = page("201", "entity/gone", "将删", "");
         gone5.setInLinks(new ArrayList<>(List.of("entity/in1")));
-        wiki5.pages.put(FakeWiki.key("kb1", "entity/gone"), gone5);
-        wiki5.pages.put(FakeWiki.key("kb1", "entity/in1"), page("kb1", "entity/in1", "入链1", "见 [[entity/gone]]"));
-        wiki5.updateErr.put(FakeWiki.key("kb1", "entity/in1"), new RuntimeException("write conflict"));
-        var del5 = new WikiDeletePageTool(wiki5, List.of("kb1"), new WikiRouteResolver());
+        wiki5.pages.put(FakeWiki.key("201", "entity/gone"), gone5);
+        wiki5.pages.put(FakeWiki.key("201", "entity/in1"), page("201", "entity/in1", "入链1", "见 [[entity/gone]]"));
+        wiki5.updateErr.put(FakeWiki.key("201", "entity/in1"), new RuntimeException("write conflict"));
+        var del5 = new WikiDeletePageTool(wiki5, List.of("201"), new WikiRouteResolver());
         r = rec("wiki_delete_page_inlink_update_fail");
         result = del5.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));
         assertToolResult("inlink_update_fail", result, r);
@@ -457,13 +457,13 @@ class WikiSmallRecordingTest {
     @Test
     void wikiRenamePage() {
         FakeWiki wiki6 = new FakeWiki();
-        PageView old = page("kb1", "entity/old", "旧名", "旧页正文");
+        PageView old = page("201", "entity/old", "旧名", "旧页正文");
         old.setPageType("entity");
         old.setInLinks(new ArrayList<>(List.of("entity/ref")));
-        wiki6.pages.put(FakeWiki.key("kb1", "entity/old"), old);
-        wiki6.pages.put(FakeWiki.key("kb1", "entity/ref"),
-                page("kb1", "entity/ref", "引用页", "链到 [[entity/old]] 与 [[entity/old|旧名]]"));
-        var ren = new WikiRenamePageTool(wiki6, List.of("kb1"), new WikiRouteResolver());
+        wiki6.pages.put(FakeWiki.key("201", "entity/old"), old);
+        wiki6.pages.put(FakeWiki.key("201", "entity/ref"),
+                page("201", "entity/ref", "引用页", "链到 [[entity/old]] 与 [[entity/old|旧名]]"));
+        var ren = new WikiRenamePageTool(wiki6, List.of("201"), new WikiRouteResolver());
 
         JsonNode r = rec("wiki_rename_page_cascade");
         ToolResult result = ren.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));
@@ -477,10 +477,10 @@ class WikiSmallRecordingTest {
     @Test
     void wikiFlagIssue() {
         FakeWiki wiki7 = new FakeWiki();
-        PageView polluted = page("kb1", "entity/polluted", "污染页", "");
+        PageView polluted = page("201", "entity/polluted", "污染页", "");
         polluted.setTenantId(10002);
-        wiki7.pages.put(FakeWiki.key("kb1", "entity/polluted"), polluted);
-        var flag = new WikiFlagIssueTool(wiki7, List.of("kb1"), new WikiRouteResolver());
+        wiki7.pages.put(FakeWiki.key("201", "entity/polluted"), polluted);
+        var flag = new WikiFlagIssueTool(wiki7, List.of("201"), new WikiRouteResolver());
 
         for (String name : new String[]{"wiki_flag_issue_plain", "wiki_flag_issue_bad_slug"}) {
             JsonNode r = rec(name);
@@ -492,8 +492,8 @@ class WikiSmallRecordingTest {
     @Test
     void wikiReadAndUpdateIssue() {
         FakeWiki wiki8 = new FakeWiki();
-        wiki8.issues.put("kb1", new ArrayList<>(List.of(newIssue("i1", "kb1", "entity/a", "mixed_entities", "描述文本", "pending"))));
-        var read = new WikiReadIssueTool(wiki8, List.of("kb1"));
+        wiki8.issues.put("201", new ArrayList<>(List.of(newIssue("i1", "201", "entity/a", "mixed_entities", "描述文本", "pending"))));
+        var read = new WikiReadIssueTool(wiki8, List.of("201"));
 
         for (String name : new String[]{
                 "wiki_read_issue_by_id", "wiki_read_issue_by_slug",
@@ -503,7 +503,7 @@ class WikiSmallRecordingTest {
             assertToolResult(name, result, r);
         }
 
-        var upd = new WikiUpdateIssueTool(wiki8, List.of("kb1"));
+        var upd = new WikiUpdateIssueTool(wiki8, List.of("201"));
         for (String name : new String[]{"wiki_update_issue_ok", "wiki_update_issue_out_of_scope", "wiki_update_issue_missing_status"}) {
             JsonNode r = rec(name);
             ToolResult result = upd.execute(ToolRequest.of(RecordingSupport.readTree(r.get("args").asText())));

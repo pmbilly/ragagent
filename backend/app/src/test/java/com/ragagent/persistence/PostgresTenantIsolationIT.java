@@ -747,7 +747,7 @@ class PostgresTenantIsolationIT {
     @Test
     @DisplayName("system-only 表（users）：租户上下文不可见，仅系统通道可达")
     void systemOnlyTablesReachableOnlyViaSystemScope() {
-        String userId = "it-user-" + tenantA;
+        long userId = 8000L + tenantA;
         adminJdbc.update("""
                 INSERT INTO users (id, username, email, password_hash, tenant_id)
                 VALUES (?, 'it-user', ?, 'it-hash', ?)

@@ -158,7 +158,7 @@ class WikiToolsRecordingTest {
     static KnowledgeTagsFetcher knTags = ids -> {
         Map<String, List<TagView>> out = new LinkedHashMap<>();
         for (String id : ids) {
-            if ("d1".equals(id)) {
+            if ("101".equals(id)) {
                 out.put(id, List.of(new TagView("t1")));
             } else {
                 out.put(id, List.of());
@@ -218,25 +218,25 @@ class WikiToolsRecordingTest {
     @Test
     void wikiReadPage() {
         FakeWiki2 wiki = new FakeWiki2();
-        PageView a = page("kb1", "entity/a", "甲公司", "entity", "甲公司的摘要", "甲公司正文，提到关键词。");
+        PageView a = page("201", "entity/a", "甲公司", "entity", "甲公司的摘要", "甲公司正文，提到关键词。");
         a.setAliases(listOf("别名甲"));
-        a.setSourceRefs(listOf("d1|文档一", "d2"));
+        a.setSourceRefs(listOf("101|文档一", "102"));
         a.setOutLinks(listOf("entity/b", "entity/ghost"));
         a.setInLinks(listOf("entity/b"));
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/a"), a);
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/a"), a);
 
-        PageView b = page("kb1", "entity/b", "乙产品", "entity",
+        PageView b = page("201", "entity/b", "乙产品", "entity",
                 "乙产品摘要" + "长".repeat(200), "乙正文 [[entity/a]]。");
-        b.setSourceRefs(listOf("d1"));
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/b"), b);
+        b.setSourceRefs(listOf("101"));
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/b"), b);
 
-        PageView a2 = page("kb2", "entity/a", "甲公司KB2", "entity", "kb2 摘要", "kb2 正文");
-        a2.setSourceRefs(listOf("d9"));
-        wiki.pages.put(FakeWiki2.pageKey("kb2", "entity/a"), a2);
+        PageView a2 = page("202", "entity/a", "甲公司KB2", "entity", "202 摘要", "202 正文");
+        a2.setSourceRefs(listOf("109"));
+        wiki.pages.put(FakeWiki2.pageKey("202", "entity/a"), a2);
 
         // 同一工具实例跨调用复用（对照探针 readTool 复用，seenLinks 会话级持久）
         WikiReadPageTool readTool = new WikiReadPageTool(wiki, null,
-                List.of(WikiScope.kb("kb1"), WikiScope.kb("kb2")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201"), WikiScope.kb("202")), new WikiRouteResolver());
 
         ToolResult res = readTool.execute(req("{\"slugs\":[\"entity/a\"]}"));
         assertToolResult("read_basic", res, rec("wiki_read_page_read_basic"));
@@ -258,20 +258,20 @@ class WikiToolsRecordingTest {
     void wikiReadPageErrors() {
         // read_kb_mismatch
         FakeWiki2 bad = new FakeWiki2();
-        PageView badPage = page("kb1", "bad/kb", "错", "", "", "");
-        badPage.setKnowledgeBaseId("kb9");
-        bad.pages.put(FakeWiki2.pageKey("kb1", "bad/kb"), badPage);
+        PageView badPage = page("201", "bad/kb", "错", "", "", "");
+        badPage.setKnowledgeBaseId("209");
+        bad.pages.put(FakeWiki2.pageKey("201", "bad/kb"), badPage);
         WikiReadPageTool badTool = new WikiReadPageTool(bad, null,
-                List.of(WikiScope.kb("kb1")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201")), new WikiRouteResolver());
         assertToolResult("read_kb_mismatch", badTool.execute(req("{\"slugs\":[\"bad/kb\"]}")),
                 rec("wiki_read_page_read_kb_mismatch"));
 
         // read_service_err
         FakeWiki2 errWiki = new FakeWiki2();
-        errWiki.getErr.put(FakeWiki2.pageKey("kb1", "entity/x"),
+        errWiki.getErr.put(FakeWiki2.pageKey("201", "entity/x"),
                 new RuntimeException("db exploded"));
         WikiReadPageTool errTool = new WikiReadPageTool(errWiki, null,
-                List.of(WikiScope.kb("kb1")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201")), new WikiRouteResolver());
         assertToolResult("read_service_err", errTool.execute(req("{\"slugs\":[\"entity/x\"]}")),
                 rec("wiki_read_page_read_service_err"));
     }
@@ -280,12 +280,12 @@ class WikiToolsRecordingTest {
     void wikiReadPageIndex() {
         // read_index
         FakeWiki2 wiki = new FakeWiki2();
-        PageView index = page("kb1", "index", "目录", "index", "",
+        PageView index = page("201", "index", "目录", "index", "",
                 "# 旧式目录\n## 应被裁剪的遗留目录\n- [[entity/a]]");
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "index"), index);
-        PageView a = page("kb1", "entity/a", "甲", "entity", "甲摘要", "");
-        a.setSourceRefs(listOf("d1"));
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/a"), a);
+        wiki.pages.put(FakeWiki2.pageKey("201", "index"), index);
+        PageView a = page("201", "entity/a", "甲", "entity", "甲摘要", "");
+        a.setSourceRefs(listOf("101"));
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/a"), a);
 
         IndexOverviewView overview = new IndexOverviewView(
                 "Wiki 导言\n## 旧目录\n[[entity/a]]",
@@ -294,20 +294,20 @@ class WikiToolsRecordingTest {
                                 new IndexEntryView("entity/a", "甲", "甲摘要"),
                                 new IndexEntryView("entity/b", "", ""))),
                         new IndexGroupView("concept", 0, List.of())));
-        wiki.indexViews.put("kb1", overview);
+        wiki.indexViews.put("201", overview);
 
         WikiReadPageTool idxTool = new WikiReadPageTool(wiki, null,
-                List.of(WikiScope.kb("kb1")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201")), new WikiRouteResolver());
         assertToolResult("read_index", idxTool.execute(req("{\"slugs\":[\"index\"]}")),
                 rec("wiki_read_page_read_index"));
 
         // read_empty_index
         FakeWiki2 emptyWiki = new FakeWiki2();
-        PageView emptyIndex = page("kb1", "index", "目录", "index", "", "intro only");
-        emptyWiki.pages.put(FakeWiki2.pageKey("kb1", "index"), emptyIndex);
-        emptyWiki.indexViews.put("kb1", new IndexOverviewView("  ", List.of()));
+        PageView emptyIndex = page("201", "index", "目录", "index", "", "intro only");
+        emptyWiki.pages.put(FakeWiki2.pageKey("201", "index"), emptyIndex);
+        emptyWiki.indexViews.put("201", new IndexOverviewView("  ", List.of()));
         WikiReadPageTool emptyTool = new WikiReadPageTool(emptyWiki, null,
-                List.of(WikiScope.kb("kb1")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201")), new WikiRouteResolver());
         assertToolResult("read_empty_index", emptyTool.execute(req("{\"slugs\":[\"index\"]}")),
                 rec("wiki_read_page_read_empty_index"));
     }
@@ -315,38 +315,38 @@ class WikiToolsRecordingTest {
     @Test
     void wikiReadPageScope() {
         FakeWiki2 wiki = new FakeWiki2();
-        PageView in = page("kb1", "entity/in", "在范围内", "entity", "s", "c");
-        in.setSourceRefs(listOf("d1"));
-        PageView out = page("kb1", "entity/out", "范围外", "entity", "s", "c");
-        out.setSourceRefs(listOf("d9"));
-        PageView uncited = page("kb1", "entity/uncited", "无出处", "entity", "s", "c");
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/in"), in);
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/out"), out);
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/uncited"), uncited);
+        PageView in = page("201", "entity/in", "在范围内", "entity", "s", "c");
+        in.setSourceRefs(listOf("101"));
+        PageView out = page("201", "entity/out", "范围外", "entity", "s", "c");
+        out.setSourceRefs(listOf("109"));
+        PageView uncited = page("201", "entity/uncited", "无出处", "entity", "s", "c");
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/in"), in);
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/out"), out);
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/uncited"), uncited);
 
         WikiReadPageTool tool = new WikiReadPageTool(wiki, null,
-                List.of(new WikiScope("kb1", listOf("d1"), null)), new WikiRouteResolver());
+                List.of(new WikiScope("201", listOf("101"), null)), new WikiRouteResolver());
         assertToolResult("read_scope_doc_filter",
                 tool.execute(req("{\"slugs\":[\"entity/in\",\"entity/out\",\"entity/uncited\"]}")),
                 rec("wiki_read_page_read_scope_doc_filter"));
 
         // read_scope_tag_pass
         FakeWiki2 tagWiki = new FakeWiki2();
-        PageView tagged = page("kb1", "entity/tagged", " tagged", "entity", "s", "c");
-        tagged.setSourceRefs(listOf("d1"));
-        tagWiki.pages.put(FakeWiki2.pageKey("kb1", "entity/tagged"), tagged);
+        PageView tagged = page("201", "entity/tagged", " tagged", "entity", "s", "c");
+        tagged.setSourceRefs(listOf("101"));
+        tagWiki.pages.put(FakeWiki2.pageKey("201", "entity/tagged"), tagged);
         WikiReadPageTool tagTool = new WikiReadPageTool(tagWiki, knTags,
-                List.of(new WikiScope("kb1", null, listOf("t1"))), new WikiRouteResolver());
+                List.of(new WikiScope("201", null, listOf("t1"))), new WikiRouteResolver());
         assertToolResult("read_scope_tag_pass",
                 tagTool.execute(req("{\"slugs\":[\"entity/tagged\"]}")),
                 rec("wiki_read_page_read_scope_tag_pass"));
 
         // read_scope_structural：doc scope 下 index 页被过滤
         FakeWiki2 structWiki = new FakeWiki2();
-        PageView structIndex = page("kb1", "index", "目录", "index", "", "c");
-        structWiki.pages.put(FakeWiki2.pageKey("kb1", "index"), structIndex);
+        PageView structIndex = page("201", "index", "目录", "index", "", "c");
+        structWiki.pages.put(FakeWiki2.pageKey("201", "index"), structIndex);
         WikiReadPageTool structTool = new WikiReadPageTool(structWiki, null,
-                List.of(new WikiScope("kb1", listOf("d1"), null)), new WikiRouteResolver());
+                List.of(new WikiScope("201", listOf("101"), null)), new WikiRouteResolver());
         assertToolResult("read_scope_structural",
                 structTool.execute(req("{\"slugs\":[\"index\"]}")),
                 rec("wiki_read_page_read_scope_structural"));
@@ -357,13 +357,13 @@ class WikiToolsRecordingTest {
         FakeWiki2 wiki = new FakeWiki2();
         String bigBody1 = "甲".repeat(900);
         String bigBody2 = "乙".repeat(900);
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/big1"),
-                page("kb1", "entity/big1", "大1", "entity", "s1", bigBody1));
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/big2"),
-                page("kb1", "entity/big2", "大2", "entity", "s2", bigBody2));
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/big1"),
+                page("201", "entity/big1", "大1", "entity", "s1", bigBody1));
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/big2"),
+                page("201", "entity/big2", "大2", "entity", "s2", bigBody2));
 
         WikiReadPageTool tool = new WikiReadPageTool(wiki, null,
-                List.of(WikiScope.kb("kb1")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201")), new WikiRouteResolver());
         assertToolResult("read_budget",
                 tool.execute(req("{\"slugs\":[\"entity/big1\",\"entity/big2\"]}", 1600)),
                 rec("wiki_read_page_read_budget"));
@@ -376,17 +376,17 @@ class WikiToolsRecordingTest {
 
     private static FakeWiki2 searchSeed() {
         FakeWiki2 wiki = new FakeWiki2();
-        PageView a = page("kb1", "entity/a", "甲公司", "entity", "甲摘要", "第一段讲甲公司。\n\n第二段讲别的。");
+        PageView a = page("201", "entity/a", "甲公司", "entity", "甲摘要", "第一段讲甲公司。\n\n第二段讲别的。");
         a.setAliases(listOf("别名甲", "AliasA"));
-        a.setSourceRefs(listOf("d1"));
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/a"), a);
+        a.setSourceRefs(listOf("101"));
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/a"), a);
 
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "concept/rag"),
-                page("kb1", "concept/rag", "RAG 概念", "concept", "RAG 摘要", "RAG 检索增强生成。"));
+        wiki.pages.put(FakeWiki2.pageKey("201", "concept/rag"),
+                page("201", "concept/rag", "RAG 概念", "concept", "RAG 摘要", "RAG 检索增强生成。"));
 
-        PageView a2 = page("kb2", "entity/a", "甲公司KB2", "entity", "kb2 摘要", "kb2 的甲公司内容。");
-        a2.setSourceRefs(listOf("d9"));
-        wiki.pages.put(FakeWiki2.pageKey("kb2", "entity/a"), a2);
+        PageView a2 = page("202", "entity/a", "甲公司KB2", "entity", "202 摘要", "202 的甲公司内容。");
+        a2.setSourceRefs(listOf("109"));
+        wiki.pages.put(FakeWiki2.pageKey("202", "entity/a"), a2);
         return wiki;
     }
 
@@ -395,7 +395,7 @@ class WikiToolsRecordingTest {
         FakeWiki2 wiki = searchSeed();
         // 同一实例跨调用复用（对照探针 searchTool 复用，seenSlugs 会话级持久）
         WikiSearchTool searchTool = new WikiSearchTool(wiki, null,
-                List.of(WikiScope.kb("kb1"), WikiScope.kb("kb2")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201"), WikiScope.kb("202")), new WikiRouteResolver());
 
         assertToolResult("search_basic", searchTool.execute(req("{\"queries\":[\"甲公司\"]}")),
                 rec("wiki_search_search_basic"));
@@ -406,10 +406,10 @@ class WikiToolsRecordingTest {
                 searchTool.execute(req("{\"queries\":[\"不存在的词xyz\"]}")),
                 rec("wiki_search_search_empty"));
         assertToolResult("search_kb_restrict",
-                searchTool.execute(req("{\"queries\":[\"甲公司\"],\"knowledgeBaseId\":\"kb2\"}")),
+                searchTool.execute(req("{\"queries\":[\"甲公司\"],\"knowledgeBaseId\":\"202\"}")),
                 rec("wiki_search_search_kb_restrict"));
         assertToolResult("search_kb_out_of_scope",
-                searchTool.execute(req("{\"queries\":[\"x\"],\"knowledgeBaseId\":\"kb9\"}")),
+                searchTool.execute(req("{\"queries\":[\"x\"],\"knowledgeBaseId\":\"209\"}")),
                 rec("wiki_search_search_kb_out_of_scope"));
         assertToolResult("search_missing", searchTool.execute(req("{}")),
                 rec("wiki_search_search_missing"));
@@ -421,32 +421,32 @@ class WikiToolsRecordingTest {
     void wikiSearchErrors() {
         // search_service_err
         FakeWiki2 errWiki = new FakeWiki2();
-        errWiki.searchErr.put(FakeWiki2.searchKey("kb1", "boom"),
+        errWiki.searchErr.put(FakeWiki2.searchKey("201", "boom"),
                 new RuntimeException("search backend down"));
         WikiSearchTool errTool = new WikiSearchTool(errWiki, null,
-                List.of(WikiScope.kb("kb1")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201")), new WikiRouteResolver());
         assertToolResult("search_service_err", errTool.execute(req("{\"queries\":[\"boom\"]}")),
                 rec("wiki_search_search_service_err"));
 
         // search_partial_err
         FakeWiki2 partialWiki = new FakeWiki2();
-        PageView a2 = page("kb2", "entity/a", "甲", "entity", "s", "c");
-        a2.setSourceRefs(listOf("d9"));
-        partialWiki.pages.put(FakeWiki2.pageKey("kb2", "entity/a"), a2);
-        partialWiki.searchErr.put(FakeWiki2.searchKey("kb1", "甲"),
-                new RuntimeException("kb1 down"));
+        PageView a2 = page("202", "entity/a", "甲", "entity", "s", "c");
+        a2.setSourceRefs(listOf("109"));
+        partialWiki.pages.put(FakeWiki2.pageKey("202", "entity/a"), a2);
+        partialWiki.searchErr.put(FakeWiki2.searchKey("201", "甲"),
+                new RuntimeException("201 down"));
         WikiSearchTool partialTool = new WikiSearchTool(partialWiki, null,
-                List.of(WikiScope.kb("kb1"), WikiScope.kb("kb2")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201"), WikiScope.kb("202")), new WikiRouteResolver());
         assertToolResult("search_partial_err", partialTool.execute(req("{\"queries\":[\"甲\"]}")),
                 rec("wiki_search_search_partial_err"));
 
         // search_kb_mismatch
         FakeWiki2 mismatchWiki = new FakeWiki2();
-        PageView bad = page("kb1", "bad/kb", "错", "entity", "s", "甲公司");
-        bad.setKnowledgeBaseId("kb9");
-        mismatchWiki.pages.put(FakeWiki2.pageKey("kb1", "bad/kb"), bad);
+        PageView bad = page("201", "bad/kb", "错", "entity", "s", "甲公司");
+        bad.setKnowledgeBaseId("209");
+        mismatchWiki.pages.put(FakeWiki2.pageKey("201", "bad/kb"), bad);
         WikiSearchTool mismatchTool = new WikiSearchTool(mismatchWiki, null,
-                List.of(WikiScope.kb("kb1")), new WikiRouteResolver());
+                List.of(WikiScope.kb("201")), new WikiRouteResolver());
         assertToolResult("search_kb_mismatch",
                 mismatchTool.execute(req("{\"queries\":[\"甲公司\"]}")),
                 rec("wiki_search_search_kb_mismatch"));
@@ -455,14 +455,14 @@ class WikiToolsRecordingTest {
     @Test
     void wikiSearchScope() {
         FakeWiki2 wiki = new FakeWiki2();
-        PageView tagged = page("kb1", "entity/tagged", "t", "entity", "s", "甲公司相关。");
-        tagged.setSourceRefs(listOf("d1"));
-        PageView bare = page("kb1", "entity/bare", "b", "entity", "s", "甲公司相关。");
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/tagged"), tagged);
-        wiki.pages.put(FakeWiki2.pageKey("kb1", "entity/bare"), bare);
+        PageView tagged = page("201", "entity/tagged", "t", "entity", "s", "甲公司相关。");
+        tagged.setSourceRefs(listOf("101"));
+        PageView bare = page("201", "entity/bare", "b", "entity", "s", "甲公司相关。");
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/tagged"), tagged);
+        wiki.pages.put(FakeWiki2.pageKey("201", "entity/bare"), bare);
 
         WikiSearchTool tool = new WikiSearchTool(wiki, knTags,
-                List.of(new WikiScope("kb1", null, listOf("t1"))), new WikiRouteResolver());
+                List.of(new WikiScope("201", null, listOf("t1"))), new WikiRouteResolver());
         assertToolResult("search_scope_filter", tool.execute(req("{\"queries\":[\"甲公司\"]}")),
                 rec("wiki_search_search_scope_filter"));
     }

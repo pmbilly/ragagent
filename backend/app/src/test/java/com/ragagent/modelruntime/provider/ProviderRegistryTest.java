@@ -265,7 +265,7 @@ class ProviderRegistryTest {
         assertEquals("https://api.openai.com/v1", detected.baseUrl());
         assertEquals("sk-test", detected.apiKey());
         assertEquals("gpt-4o", detected.modelName());
-        assertEquals("model-1", detected.modelId());
+        assertEquals("9001", detected.modelId());
 
         // provider 显式填写时以它为准（不做 URL 探测）
         model.getParameters().setProvider("deepseek");

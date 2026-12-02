@@ -49,25 +49,25 @@ class AgentToolBackendsDbTest {
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, description, "
                 + "creator_id, chunking_config, embedding_model_id, summary_model_id, "
                 + "created_at, updated_at) VALUES "
-                + "('atb-kb', 'atb kb', ?, 'document', '', 'u1', '{}', '', '', "
+                + "(107701, 'atb kb', ?, 'document', '', NULL, '{}', NULL, NULL, "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')", TENANT);
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                 + "description, source, parse_status, enable_status) VALUES "
-                + "('atb-k1', ?, 'atb-kb', 'document', '图片素材', '', 'file', 'completed', 'enabled'), "
-                + "('atb-k2', ?, 'atb-kb', 'document', '其他文档', '', 'file', 'completed', 'enabled')",
+                + "('107702', ?, '107701', 'document', '图片素材', '', 'file', 'completed', 'enabled'), "
+                + "('107703', ?, '107701', 'document', '其他文档', '', 'file', 'completed', 'enabled')",
                 TENANT, TENANT);
-        insertChunk("atb-c1", "atb-k1", "这里介绍图片素材的处理", true, 0);
-        insertChunk("atb-c2", "atb-k1", "另一个图片相关段落（禁用）", false, 1);
-        insertChunk("atb-c3", "atb-k2", "图片也出现在这里", true, 0);
+        insertChunk("107704", "107702", "这里介绍图片素材的处理", true, 0);
+        insertChunk("107705", "107702", "另一个图片相关段落（禁用）", false, 1);
+        insertChunk("107706", "107703", "图片也出现在这里", true, 0);
         jdbc.update("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id) VALUES "
-                + "('atb-k1', 'tag-a'), ('atb-k1', 'tag-b')");
+                + "('107702', '107707'), ('107702', '107708')");
     }
 
     private void insertChunk(String id, String knowledgeId, String content, boolean enabled, int index) {
         jdbc.update("INSERT INTO chunks (id, seq_id, tenant_id, knowledge_id, knowledge_base_id, "
                 + "content, chunk_type, is_enabled, flags, status, chunk_index, start_at, end_at, "
                 + "metadata, created_at, updated_at) VALUES "
-                + "(?, ?, ?, ?, 'atb-kb', ?, 'text', ?, 1, 2, ?, 0, 0, '{}', "
+                + "(?, ?, ?, ?, '107701', ?, 'text', ?, 1, 2, ?, 0, 0, '{}', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 id, System.nanoTime(), TENANT, knowledgeId, content, enabled, index);
     }
@@ -76,10 +76,10 @@ class AgentToolBackendsDbTest {
     @Test
     void grepSearchScopesByKnowledgeAndBackfillsCounts() {
         var rows = backends.grepChunkSearch().search(
-                List.of("图片"), List.of(), List.of("atb-k1"), List.of(), Map.of());
+                List.of("图片"), List.of(), List.of("107702"), List.of(), Map.of());
         assertThat(rows).hasSize(1);
-        assertThat(rows.get(0).id).isEqualTo("atb-c1");
-        assertThat(rows.get(0).knowledgeId).isEqualTo("atb-k1");
+        assertThat(rows.get(0).id).isEqualTo("107704");
+        assertThat(rows.get(0).knowledgeId).isEqualTo("107702");
         assertThat(rows.get(0).knowledgeTitle).isEqualTo("图片素材");
         // 计数回填是 enabled 口径（不含禁用的 atb-c2）
         assertThat(rows.get(0).totalChunkCount).isEqualTo(1);
@@ -89,9 +89,9 @@ class AgentToolBackendsDbTest {
     @Test
     void grepSearchScopesByKbTenantPair() {
         var rows = backends.grepChunkSearch().search(
-                List.of("图片"), List.of("atb-kb"), List.of(), List.of(),
-                Map.of("atb-kb", TENANT));
-        assertThat(rows).extracting(r -> r.id).containsExactlyInAnyOrder("atb-c1", "atb-c3");
+                List.of("图片"), List.of("107701"), List.of(), List.of(),
+                Map.of("107701", TENANT));
+        assertThat(rows).extracting(r -> r.id).containsExactlyInAnyOrder("107704", "107706");
         assertThat(rows).allSatisfy(r -> assertThat(r.totalChunkCount).isEqualTo(1));
     }
 
@@ -99,7 +99,7 @@ class AgentToolBackendsDbTest {
     @Test
     void grepSearchWithoutValidScopeReturnsEmpty() {
         assertThat(backends.grepChunkSearch().search(
-                List.of("图片"), List.of("atb-kb"), List.of(), List.of(), Map.of())).isEmpty();
+                List.of("图片"), List.of("107701"), List.of(), List.of(), Map.of())).isEmpty();
         assertThat(backends.grepChunkSearch().search(
                 List.of("图片"), List.of(), List.of(), List.of(), Map.of())).isEmpty();
     }
@@ -107,11 +107,11 @@ class AgentToolBackendsDbTest {
     /** 分页（text+faq + enabled）+ total。 */
     @Test
     void pagedChunksAndTotals() {
-        var page = backends.pagedChunks().listPaged(TENANT, "atb-k1", 1, 10);
+        var page = backends.pagedChunks().listPaged(TENANT, "107702", 1, 10);
         assertThat(page.total()).isEqualTo(1);
-        assertThat(page.chunks()).extracting(c -> c.id()).containsExactly("atb-c1");
-        assertThat(backends.chunkInfoBackend().totalChunks(TENANT, "atb-k1")).isEqualTo(1);
-        assertThat(backends.chunkInfoBackend().faqChunkById("atb-c1")).isNotNull();
+        assertThat(page.chunks()).extracting(c -> c.id()).containsExactly("107704");
+        assertThat(backends.chunkInfoBackend().totalChunks(TENANT, "107702")).isEqualTo(1);
+        assertThat(backends.chunkInfoBackend().faqChunkById("107704")).isNotNull();
     }
 
     /** 受控 SQL 执行器：只接受查询；非 SELECT 在 JDBC 层被拒（只读/查询入口）。 */
@@ -129,12 +129,12 @@ class AgentToolBackendsDbTest {
     @Test
     void sqlQueryExecutorScansColumnsAndRows() {
         var result = backends.sqlQueryExecutor().query(
-                "SELECT id, chunk_index, is_enabled FROM chunks WHERE id = 'atb-c1'");
+                "SELECT id, chunk_index, is_enabled FROM chunks WHERE id = 107704");
         // H2 未加引号的标识符返回大写列标签，PG（生产）返回小写——按大小写不敏感断言
         assertThat(result.columns()).map(String::toLowerCase)
                 .containsExactly("id", "chunk_index", "is_enabled");
         assertThat(result.rows()).hasSize(1);
-        assertThat(result.rows().get(0).get(0)).isEqualTo("atb-c1");
+        assertThat(result.rows().get(0).get(0)).isEqualTo(107704L);
         assertThat(result.rows().get(0).get(1)).isInstanceOf(Long.class);
         assertThat(result.rows().get(0).get(2)).isInstanceOf(Boolean.class);
     }
@@ -142,9 +142,9 @@ class AgentToolBackendsDbTest {
     /** 标签聚合（knowledge_tag_relations → Map<knowledgeID, List<TagView>>）。 */
     @Test
     void fetchTagsAggregates() {
-        var tags = backends.knowledgeInfoReader().fetchTags(List.of("atb-k1", "atb-k2"));
-        assertThat(tags.get("atb-k1")).extracting(t -> t.id())
-                .containsExactlyInAnyOrder("tag-a", "tag-b");
-        assertThat(tags).doesNotContainKey("atb-k2");
+        var tags = backends.knowledgeInfoReader().fetchTags(List.of("107702", "107703"));
+        assertThat(tags.get("107702")).extracting(t -> t.id())
+                .containsExactlyInAnyOrder("107707", "107708");
+        assertThat(tags).doesNotContainKey("107703");
     }
 }

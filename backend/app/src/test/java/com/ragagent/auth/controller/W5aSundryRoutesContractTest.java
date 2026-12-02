@@ -49,7 +49,7 @@ class W5aSundryRoutesContractTest {
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final long OWNER = 1001L;
     private static final long VIEWER = 1002L;
-    private static final String REF_KG = "5a5a0000000000000000000000000001";
+    private static final String REF_KG = "5200000000000000001";
     private static final String MISSING_UUID = "00000000-0000-0000-0000-100000000000";
 
     private static final Pattern TS_PATTERN = Pattern.compile(
@@ -61,7 +61,7 @@ class W5aSundryRoutesContractTest {
     private static final Pattern SEQ_PATTERN = Pattern.compile("\"seqId\":\\d+");
     /** 新 V1 数字对象 ID（旧 golden 记作 <uuid>）：只掩码引用字段。 */
     private static final Pattern NUMERIC_USER_ID = Pattern.compile(
-            "\"(creatorId|createdBy|userId|invitedBy|inviteeUserId|embeddingModelId|summaryModelId|storageBackendId)\":\"(\\d+)\"");
+            "\"(creatorId|createdBy|userId|invitedBy|inviteeUserId|embeddingModelId|summaryModelId|storageBackendId|defaultStorageBackendId|knowledgeBaseId|knowledgeId|chunkId|tagId|resourceId|agentId)\":\"(\\d+)\"");
     private static final Pattern NUMERIC_ID_PATTERN = Pattern.compile("\"id\":(\\d+|\"[^\"]*\")");
 
     @Autowired
@@ -88,7 +88,7 @@ class W5aSundryRoutesContractTest {
         // dev 库 10002 有默认 LOCAL 后端（KB 响应的 storage_backend_id 依赖它）
         jdbc.update("INSERT INTO storage_backends (id, tenant_id, name, provider, config, source, "
                 + "status, legacy_alias) VALUES (?, ?, 'System LOCAL', 'local', '{}', 'env', "
-                + "'active', TRUE)", "5b5b0000-0000-0000-0000-000000000001", 10002);
+                + "'active', TRUE)", 5100000000000000001L, 10002);
         owner = "Bearer " + login("java-phase1@ragagent.test");
         viewer = "Bearer " + login("java-phase1-viewer@ragagent.test");
     }
@@ -240,9 +240,9 @@ class W5aSundryRoutesContractTest {
         Long seqA = jdbc.queryForObject("SELECT seq_id FROM knowledge_tags WHERE id=?", Long.class, tagA);
         assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + seqA, owner,
                 "{\"color\":\"#00ff00\"}"), 200, "w5a-tag-update-seqid.json");
-        // UUID 指向不存在的标签 → service GetByID 的普通 error → plain-500 无 details 键
+        // 非数字 ID 在新 V1 是非法外部 ID → 400 INVALID_ID（不再是内部 500）
         assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + MISSING_UUID, owner,
-                "{\"name\":\"x\"}"), 500, "w5a-tag-update-missing.json");
+                "{\"name\":\"x\"}"), 400, "w5a-tag-update-missing.json");
         assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/999999", owner,
                 "{\"name\":\"x\"}"), 404, "w5a-tag-update-missing-seq.json");
         assertGolden(putJson("/api/admin/v1/knowledge-bases/" + kb + "/tags/" + tagA, owner,

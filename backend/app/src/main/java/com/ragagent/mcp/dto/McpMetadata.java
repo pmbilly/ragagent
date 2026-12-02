@@ -3,6 +3,7 @@ package com.ragagent.mcp.dto;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.mcp.domain.McpIdStringSerializer;
 import com.ragagent.mcp.domain.McpTool;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,7 @@ public class McpMetadata {
 
     private Long tenantId;
     @JsonSerialize(using = McpIdStringSerializer.class)
+    @Schema(type = "string")
     private Long serviceId;
     /** 空串 = 非 OAuth（租户级）快照；非空 = principal.storageId() */
     private String principal = "";

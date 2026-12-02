@@ -34,11 +34,11 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class ImContractTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
-    private static final String EMU = "b0000000-0000-0000-0000-000000000601";
-    private static final String EMV = "b0000000-0000-0000-0000-000000000602";
-    private static final String AG = "b1000000-0000-0000-0000-000000000601";
-    private static final String AGP = "b1000000-0000-0000-0000-000000000602";
-    private static final String KB_A = "b2000000-0000-0000-0000-000000000601";
+    private static final String EMU = "5200000000000000601";
+    private static final String EMV = "5200000000000000602";
+    private static final String AG = "5210000000000000601";
+    private static final String AGP = "5210000000000000602";
+    private static final String KB_A = "5220000000000000601";
 
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
@@ -46,6 +46,10 @@ class ImContractTest {
             "\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
     private static final Pattern BARE_UUID_PATTERN = Pattern.compile(
             "\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b");
+    /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）。 */
+    private static final Pattern NUMERIC_ID_PATTERN = Pattern.compile("\"\\d{15,}\"");
+    /** 文案里的裸数字对象 ID（无引号包裹）。 */
+    private static final Pattern BARE_NUMERIC_ID_PATTERN = Pattern.compile("(?<![0-9])[0-9]{15,}(?![0-9])");
 
     @Autowired
     private MockMvc mockMvc;
@@ -127,7 +131,7 @@ class ImContractTest {
                 "{\"name\":\"tg-bot-renamed\",\"knowledge_base_id\":\"" + KB_A + "\","
                         + "\"credentials\":{\"bot_token\":\"7654321:AAEmbtoken123\"},\"enabled\":false}"),
                 200, "imc-update.json");
-        assertGolden(putJson("/api/admin/v1/im-channels/b9999999-0000-0000-0000-000000000001", owner,
+        assertGolden(putJson("/api/admin/v1/im-channels/5299999999999999999", owner,
                 "{\"name\":\"x\"}"), 404, "imc-update-404.json");
         assertGolden(putJson("/api/admin/v1/im-channels/" + imc1, owner,
                 "{\"agentId\":\"ghost-agent\"}"), 400, "imc-update-badagent.json");
@@ -138,14 +142,14 @@ class ImContractTest {
         // ── toggle 家族 ──
         assertGolden(post("/api/admin/v1/im-channels/" + imc1 + "/toggle", owner), 200, "imc-toggle.json");
         assertGolden(post("/api/admin/v1/im-channels/" + imc1 + "/toggle", owner), 200, "imc-toggle-off.json");
-        assertGolden(post("/api/admin/v1/im-channels/b9999999-0000-0000-0000-000000000001/toggle", owner),
+        assertGolden(post("/api/admin/v1/im-channels/5299999999999999999/toggle", owner),
                 500, "imc-toggle-404.json");
 
         // ── delete 家族（脚本删的是 mattermost 渠道 IMC3）──
         // 204 退役 ⇒ 200 + 外壳（金片由 -Dcontract.refresh 重录）
         assertGolden(delete("/api/admin/v1/im-channels/" + imc3, owner), 200,
                 "imc-delete.json");
-        assertGolden(delete("/api/admin/v1/im-channels/b9999999-0000-0000-0000-000000000001", owner),
+        assertGolden(delete("/api/admin/v1/im-channels/5299999999999999999", owner),
                 500, "imc-delete-404.json");
 
         // ── 微信扫码（空体绑定分支；出站 iLink 是接缝不录）──
@@ -216,8 +220,11 @@ class ImContractTest {
     private static String mask(String s) {
         s = TS_PATTERN.matcher(s).replaceAll("<ts>");
         s = UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
+        s = NUMERIC_ID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
         // 错误文案里的裸 uuid（如 duplicate-bot 的渠道 id）没有引号包着
-        return BARE_UUID_PATTERN.matcher(s).replaceAll("<uuid>");
+        s = BARE_UUID_PATTERN.matcher(s).replaceAll("<uuid>");
+        // 新 V1 的数字对象 ID 同样可能出现在错误文案里（无引号）
+        return BARE_NUMERIC_ID_PATTERN.matcher(s).replaceAll("<uuid>");
     }
 
     private static String jsonPath(MvcResult r, String path) throws Exception {

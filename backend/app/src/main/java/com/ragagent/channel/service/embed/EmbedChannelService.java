@@ -1,6 +1,5 @@
 package com.ragagent.channel.service.embed;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentmanagement.api.AgentLookup;
@@ -20,6 +19,7 @@ import com.ragagent.channel.support.EmbedTokens;
 import com.ragagent.framework.config.DeploymentProperties;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
@@ -219,7 +219,7 @@ public class EmbedChannelService {
         if (!ch.isShowSuggestedQuestions()) {
             ch.setShowSuggestedQuestions(true);
         }
-        ch.setId(IdWorker.getId());
+        ch.setId(Ids.next());
         ch.setCreatedAt(OffsetDateTime.now());
         ch.setUpdatedAt(OffsetDateTime.now());
         repo.insertChannel(ch);

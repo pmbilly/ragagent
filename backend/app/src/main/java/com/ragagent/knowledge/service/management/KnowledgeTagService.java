@@ -418,13 +418,18 @@ public class KnowledgeTagService {
     }
 
     /**
-     * tag_id 是整数 → 按 seq_id 解析（查不到 → 404「标签不存在」）；否则当作 UUID 原样透传。
+     * tag_id 是整数 → 先按显示序列 seq_id 解析，再回落到对象主键；都查不到 → 404「标签不存在」。
+     * 非整数（历史 UUID 形态）原样透传，由下游按对象 ID 校验。
      */
     public String resolveTagId(String raw) {
         try {
-            long seqId = Long.parseLong(raw);
+            long numeric = Long.parseLong(raw);
             long tenantId = TenantContext.currentTenantId();
-            KnowledgeTag tag = tagRepo.getBySeqId(tenantId, seqId);
+            KnowledgeTag tag = tagRepo.getBySeqId(tenantId, numeric);
+            if (tag == null) {
+                // 对象主键也是数字：显示序列未命中时按 bigint id 再试一次。
+                tag = tagRepo.getById(tenantId, numeric);
+            }
             if (tag == null) {
                 throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
             }

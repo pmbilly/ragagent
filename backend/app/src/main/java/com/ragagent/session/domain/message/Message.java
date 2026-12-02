@@ -21,6 +21,7 @@ import com.ragagent.session.domain.MentionedItemListTypeHandler;
 import com.ragagent.session.domain.SearchResultListTypeHandler;
 import com.ragagent.session.domain.UsedMemoryListTypeHandler;
 import com.ragagent.session.support.SessionIdStringSerializer;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,9 +67,11 @@ public class Message {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     @JsonSerialize(using = SessionIdStringSerializer.class)
+    @Schema(type = "string")
     private Long id;
 
     @JsonSerialize(using = SessionIdStringSerializer.class)
+    @Schema(type = "string")
     private Long sessionId;
 
     /** 本行归属租户：创建时从 session 复制，不随更新变化。**刻意不进 JSON**。 */
@@ -146,6 +149,7 @@ public class Message {
 
     /** 本轮请求/生效的对话模型。 */
     @JsonSerialize(using = SessionIdStringSerializer.class)
+    @Schema(type = "string")
     private Long modelId;
 
     /** 本轮的机密无关作用域快照，供流结束后派生追问建议。**不进 JSON**。 */
@@ -155,6 +159,7 @@ public class Message {
 
     /** 指向聊天历史知识库里的 Knowledge 条目（用于向量检索）。 */
     @JsonSerialize(using = SessionIdStringSerializer.class)
+    @Schema(type = "string")
     private Long knowledgeId;
 
     /** 注入到本回答的长期记忆，供 UI 展示与就地删除。 */

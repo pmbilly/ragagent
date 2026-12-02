@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,12 +34,14 @@ public class WikiPageIssue {
     @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private Long id;
 
     private Long tenantId;
 
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private Long knowledgeBaseId;
 
     private String slug = "";

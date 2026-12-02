@@ -78,18 +78,18 @@ class TenantRlsPolicyPostgresTest {
         execute(adminUrl, """
                 INSERT INTO tenants (id, name, business) VALUES (910001, 'A', 'b'), (910002, 'B', 'b');
                 INSERT INTO knowledge_bases (id, name, tenant_id, embedding_model_id, summary_model_id)
-                VALUES ('kb-a', 'kb-a', 910001, 'm', 'm'), ('kb-b', 'kb-b', 910002, 'm', 'm');
+                VALUES (910101, 'kb-a', 910001, 910601, 910601), (910102, 'kb-b', 910002, 910601, 910601);
                 INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source)
-                VALUES ('kn-a', 910001, 'kb-a', 'document', 't', 's'),
-                       ('kn-b', 910002, 'kb-b', 'document', 't', 's');
+                VALUES (910201, 910001, 910101, 'document', 't', 's'),
+                       (910202, 910002, 910102, 'document', 't', 's');
                 INSERT INTO chunks (id, tenant_id, knowledge_base_id, knowledge_id, content, chunk_index,
                                     start_at, end_at)
-                VALUES ('ch-a', 910001, 'kb-a', 'kn-a', 'a', 0, 0, 1),
-                       ('ch-b', 910002, 'kb-b', 'kn-b', 'b', 0, 0, 1);
+                VALUES (910301, 910001, 910101, 910201, 'a', 0, 0, 1),
+                       (910302, 910002, 910102, 910202, 'b', 0, 0, 1);
                 INSERT INTO skills (id, slug, name, content, tenant_id)
-                VALUES ('sk-a', 'a', 'a', 'x', 910001), ('sk-builtin', 'bi', 'bi', 'x', NULL);
+                VALUES (910401, 'a', 'a', 'x', 910001), (910402, 'bi', 'bi', 'x', NULL);
                 INSERT INTO users (id, username, email, password_hash)
-                VALUES ('u-1', 'u', 'u@example.com', 'h');
+                VALUES (910501, 'u', 'u@example.com', 'h');
                 INSERT INTO tenant_api_keys (id, name, key_hash, scope_type, tenant_id, full_access)
                 VALUES (1, 'tenant-key', 'h1', 'tenant', 910001, true),
                        (2, 'platform-key', 'h2', 'platform', NULL, false);
@@ -138,16 +138,16 @@ class TenantRlsPolicyPostgresTest {
     void tenantIsolation() throws SQLException {
         assertThat(count("ragagent_app", "910001", "SELECT count(*) FROM knowledge_bases")).isEqualTo(1);
         assertThat(count("ragagent_app", "910001",
-                "SELECT count(*) FROM knowledge_bases WHERE id = 'kb-b'")).isZero();
+                "SELECT count(*) FROM knowledge_bases WHERE id = 910102")).isZero();
         assertThat(count("ragagent_app", "910001", "SELECT count(*) FROM chunks")).isEqualTo(1);
         assertThat(affected("ragagent_app", "910001",
-                "UPDATE knowledges SET title = 'x' WHERE id = 'kn-b'")).isZero();
+                "UPDATE knowledges SET title = 'x' WHERE id = 910202")).isZero();
         assertThat(affected("ragagent_app", "910001",
-                "DELETE FROM knowledges WHERE id = 'kn-b'")).isZero();
+                "DELETE FROM knowledges WHERE id = 910202")).isZero();
 
         assertThatThrownBy(() -> executeAs("ragagent_app", "910001",
                 "INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, source)"
-                        + " VALUES ('x', 910002, 'kb-b', 'document', 't', 's')"))
+                        + " VALUES (910299, 910002, 910102, 'document', 't', 's')"))
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining("row-level security");
     }
@@ -157,12 +157,12 @@ class TenantRlsPolicyPostgresTest {
     void sharedDirectory() throws SQLException {
         assertThat(count("ragagent_app", "910001", "SELECT count(*) FROM skills")).isEqualTo(2);
         assertThat(count("ragagent_app", "910001",
-                "SELECT count(*) FROM skills WHERE id = 'sk-a'")).isEqualTo(1);
+                "SELECT count(*) FROM skills WHERE id = 910401")).isEqualTo(1);
         assertThat(affected("ragagent_app", "910001",
-                "UPDATE skills SET name = 'x' WHERE id = 'sk-builtin'")).isZero();
+                "UPDATE skills SET name = 'x' WHERE id = 910402")).isZero();
         assertThatThrownBy(() -> executeAs("ragagent_app", "910001",
                 "INSERT INTO skills (id, slug, name, content, tenant_id)"
-                        + " VALUES ('sk-x', 'x', 'x', 'x', NULL)"))
+                        + " VALUES (910499, 'x', 'x', 'x', NULL)"))
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining("row-level security");
     }
@@ -193,7 +193,7 @@ class TenantRlsPolicyPostgresTest {
         assertThatThrownBy(() -> executeAs("ragagent_tool", "910001",
                 "INSERT INTO chunks (id, tenant_id, knowledge_base_id, knowledge_id, content,"
                         + " chunk_index, start_at, end_at)"
-                        + " VALUES ('x', 910001, 'kb-a', 'kn-a', 'x', 0, 0, 1)"))
+                        + " VALUES (910399, 910001, 910101, 910201, 'x', 0, 0, 1)"))
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining("permission denied");
     }
@@ -210,7 +210,7 @@ class TenantRlsPolicyPostgresTest {
     void tenantColumnsNotNull() {
         assertThatThrownBy(() -> executeAs("ragagent_app", "system",
                 "INSERT INTO embeddings (source_id, source_type, knowledge_base_id, dimension)"
-                        + " VALUES ('src-x', 0, 'kb-a', 2)"))
+                        + " VALUES ('src-x', 0, 910101, 2)"))
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining("null value in column");
 

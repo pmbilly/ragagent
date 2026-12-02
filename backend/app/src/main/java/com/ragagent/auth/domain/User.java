@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ragagent.auth.api.UserPreferences;
 import com.ragagent.framework.persistence.PgJsonTypeHandler;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -27,6 +28,7 @@ import java.time.OffsetDateTime;
 public class User {
 
     @TableId(type = IdType.ASSIGN_ID)
+    @Schema(type = "string")
     private Long id;
     private String username;
     private String email;

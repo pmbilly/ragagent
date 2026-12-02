@@ -78,7 +78,7 @@ class TenantCatalogContractTest {
 
     /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）：只掩码 ID 字段，不动 tenantId 等数字。 */
     private static final Pattern NUMERIC_USER_ID = Pattern.compile(
-            "\"(userId|invitedBy|inviteeUserId|createdBy|actorUserId|targetUserId|lastModifiedBy|creatorId|embeddingModelId|summaryModelId|vectorStoreId|storageBackendId|knowledgeBaseId|knowledgeId|chunkId|resourceId)\":\"(\\d+)\"");
+            "\"(userId|invitedBy|inviteeUserId|createdBy|actorUserId|targetUserId|lastModifiedBy|creatorId|embeddingModelId|summaryModelId|vectorStoreId|storageBackendId|defaultStorageBackendId|knowledgeBaseId|knowledgeId|chunkId|resourceId)\":\"(\\d+)\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"([a-zA-Z_]+)\":\"[2-9]\\d{3}-\\d{2}-\\d{2}T[0-9:.+\\-Z]+\"");
     private static final Pattern API_KEY = Pattern.compile("\"apiKey\":\"[^\"]*\"");

@@ -1,10 +1,10 @@
 package com.ragagent.storage.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.tenant.StorageEngineConfig;
 import com.ragagent.storage.api.StorageBackendProvisioner;
 import com.ragagent.storage.config.StorageProviderEnv;
@@ -62,7 +62,7 @@ public class DefaultStorageBackendProvisioner implements StorageBackendProvision
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         backend.setCreatedAt(now);
         backend.setUpdatedAt(now);
-        backend.setId(IdWorker.getId());
+        backend.setId(Ids.next());
         // 落库走唯一读写口：凭据在此加密（"私钥落库即密文"）
         repository.create(backend, backend.getConfig() == null
                 ? "{}" : codec.encode(backend.getConfig()));
@@ -97,7 +97,7 @@ public class DefaultStorageBackendProvisioner implements StorageBackendProvision
         }
 
         StorageBackend backend = new StorageBackend();
-        backend.setId(IdWorker.getId());
+        backend.setId(Ids.next());
         backend.setTenantId(tenantId);
         backend.setName("Legacy " + provider.toUpperCase(java.util.Locale.ROOT));
         backend.setProvider(provider);
@@ -151,7 +151,7 @@ public class DefaultStorageBackendProvisioner implements StorageBackendProvision
             return null;
         }
         StorageBackend b = new StorageBackend();
-        b.setId(IdWorker.getId());
+        b.setId(Ids.next());
         b.setTenantId(tenantId);
         b.setName("System " + provider.toUpperCase(java.util.Locale.ROOT));
         b.setProvider(provider);

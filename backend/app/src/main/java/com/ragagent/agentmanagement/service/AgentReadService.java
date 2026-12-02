@@ -34,6 +34,10 @@ public class AgentReadService {
         if (id == null || id.isEmpty()) {
             throw BizException.of(AgentManagementCode.AGENT_ID_REQUIRED_LOWER, 400);
         }
+        // builtin-* 是外部稳定键（非数字）；未知内建键与「按 ID 查不到」同语义 → 404。
+        if (id.startsWith("builtin-") && !BuiltinAgentRegistry.isBuiltinAgentId(id)) {
+            throw BizException.of(AgentManagementCode.AGENT_NOT_FOUND, 404);
+        }
         long tenant = currentTenantId();
         CustomAgentEntity row = agentRepo.getByIdAndTenant(CustomAgentService.internalAgentId(id), tenant);
         if (row != null) {

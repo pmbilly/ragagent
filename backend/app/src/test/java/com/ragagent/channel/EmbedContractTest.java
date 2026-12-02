@@ -53,31 +53,31 @@ class EmbedContractTest {
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
 
     // 固定种子 id（对照录制脚本，两侧同 id）
-    private static final String EMU = "b0000000-0000-0000-0000-000000000601";
-    private static final String EMV = "b0000000-0000-0000-0000-000000000602";
-    private static final String FMO = "b0000000-0000-0000-0000-000000000701";
-    private static final String AG = "b1000000-0000-0000-0000-000000000601";
-    private static final String AGP = "b1000000-0000-0000-0000-000000000602";
-    private static final String AGF = "b1000000-0000-0000-0000-000000000701";
-    private static final String KB_A = "b2000000-0000-0000-0000-000000000601";
-    private static final String KB_B = "b2000000-0000-0000-0000-000000000602";
-    private static final String KN_A = "b3000000-0000-0000-0000-000000000601";
-    private static final String KN_B = "b3000000-0000-0000-0000-000000000602";
-    private static final String KN_F = "b3000000-0000-0000-0000-000000000701";
-    private static final String CH_A = "b4000000-0000-0000-0000-000000000601";
-    private static final String CH_B = "b4000000-0000-0000-0000-000000000602";
-    private static final String CH_F = "b4000000-0000-0000-0000-000000000701";
-    private static final String SES_MAIN = "b5000000-0000-0000-0000-000000000601";
-    private static final String SES_OTHER = "b5000000-0000-0000-0000-000000000602";
-    private static final String SES_OFF = "b5000000-0000-0000-0000-000000000603";
-    private static final String MSG_DONE = "b6000000-0000-0000-0000-000000000601";
-    private static final String SSET = "b7000000-0000-0000-0000-000000000601";
+    private static final String EMU = "5200000000000000601";
+    private static final String EMV = "5200000000000000602";
+    private static final String FMO = "5200000000000000701";
+    private static final String AG = "5210000000000000601";
+    private static final String AGP = "5210000000000000602";
+    private static final String AGF = "5210000000000000701";
+    private static final String KB_A = "5220000000000000601";
+    private static final String KB_B = "5220000000000000602";
+    private static final String KN_A = "5230000000000000601";
+    private static final String KN_B = "5230000000000000602";
+    private static final String KN_F = "5230000000000000701";
+    private static final String CH_A = "5240000000000000601";
+    private static final String CH_B = "5240000000000000602";
+    private static final String CH_F = "5240000000000000701";
+    private static final String SES_MAIN = "5250000000000000601";
+    private static final String SES_OTHER = "5250000000000000602";
+    private static final String SES_OFF = "5250000000000000603";
+    private static final String MSG_DONE = "5260000000000000601";
+    private static final String SSET = "5270000000000000601";
     // 历史会话列表场景（第二/三条 embed 会话 + 访客 id）
-    private static final String SES_A2 = "b5000000-0000-0000-0000-000000000604";
-    private static final String SES_EMPTY = "b5000000-0000-0000-0000-000000000605";
-    private static final String SES_VB = "b5000000-0000-0000-0000-000000000606";
-    private static final String MSG_A2 = "b6000000-0000-0000-0000-000000000602";
-    private static final String MSG_VB = "b6000000-0000-0000-0000-000000000603";
+    private static final String SES_A2 = "5250000000000000604";
+    private static final String SES_EMPTY = "5250000000000000605";
+    private static final String SES_VB = "5250000000000000606";
+    private static final String MSG_A2 = "5260000000000000602";
+    private static final String MSG_VB = "5260000000000000603";
     private static final String VISITOR_A = "visitor-a-9f31";
     private static final String VISITOR_B = "visitor-b-4c72";
 
@@ -92,6 +92,8 @@ class EmbedContractTest {
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
     private static final Pattern UUID_PATTERN = Pattern.compile(
             "\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+    /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）。 */
+    private static final Pattern NUMERIC_ID_PATTERN = Pattern.compile("\"\\d{15,}\"");
     private static final Pattern PUBLISH_TOKEN_PATTERN = Pattern.compile("em_[A-Za-z0-9_-]{20,}");
     private static final Pattern SESSION_TOKEN_PATTERN = Pattern.compile("ems_[A-Za-z0-9_-]{20,}");
     private static final Pattern SSO_SECRET_PATTERN = Pattern.compile("es_[A-Za-z0-9_-]{20,}");
@@ -151,16 +153,16 @@ class EmbedContractTest {
                 AG, EMU, AG_CONFIG, AGP, EMU, AGP_CONFIG, AGF, FMO);
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, description, creator_id, "
                 + "chunking_config, embedding_model_id, summary_model_id, created_at, updated_at) VALUES "
-                + "(?, 'emb-kb-a', 10006, 'document', '', ?, '{}', '', '', "
+                + "(?, 'emb-kb-a', 10006, 'document', '', ?, '{}', NULL, NULL, "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00'), "
-                + "(?, 'emb-kb-b', 10006, 'document', '', ?, '{}', '', '', "
+                + "(?, 'emb-kb-b', 10006, 'document', '', ?, '{}', NULL, NULL, "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 KB_A, EMU, KB_B, EMU);
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                 + "description, source, parse_status, enable_status) VALUES "
                 + "(?, 10006, ?, 'document', 'kn-a', '', 'manual', 'completed', 'enabled'), "
                 + "(?, 10006, ?, 'document', 'kn-b', '', 'manual', 'completed', 'enabled'), "
-                + "(?, 10007, 'b2000000-0000-0000-0000-000000000701', 'document', 'kn-f', '', "
+                + "(?, 10007, '5220000000000000701', 'document', 'kn-f', '', "
                 + "'manual', 'completed', 'enabled')",
                 KN_A, KB_A, KN_B, KB_B, KN_F);
         jdbc.update("INSERT INTO chunks (id, seq_id, tenant_id, knowledge_id, knowledge_base_id, "
@@ -170,7 +172,7 @@ class EmbedContractTest {
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00'), "
                 + "(?, 990002, 10006, ?, ?, '未选中知识库的正文', 'text', TRUE, 1, 0, 0, 0, 9, '{}', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00'), "
-                + "(?, 990003, 10007, ?, 'b2000000-0000-0000-0000-000000000701', '隔壁租户的正文', "
+                + "(?, 990003, 10007, ?, '5220000000000000701', '隔壁租户的正文', "
                 + "'text', TRUE, 1, 0, 0, 0, 9, '{}', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 CH_A, KN_A, KB_A, CH_B, KN_B, KB_B, CH_F, KN_F);
         jdbc.update("INSERT INTO sessions (id, tenant_id, title, description, user_id, created_at, "
@@ -184,7 +186,7 @@ class EmbedContractTest {
                 + "execution_context, knowledge_references, mentioned_items, images, attachments, "
                 + "artifacts, created_at, updated_at) VALUES "
                 + "(?, 'b6f00000-0000-0000-0000-000000000601', ?, 'assistant', '已完成回答', TRUE, 0, "
-                + "'', '', '', 0, '', '{}', '[]', '[]', '[]', '[]', '[]', "
+                + "'', '', '', 0, NULL, '{}', '[]', '[]', '[]', '[]', '[]', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 MSG_DONE, SES_MAIN);
         owner = "Bearer " + login("emb-batch@ragagent.test");
@@ -284,7 +286,7 @@ class EmbedContractTest {
                 "emb-mgmt-list-by-agent.json");
         assertGolden(get("/api/admin/v1/embed-channels", viewer), 200, "emb-mgmt-list-all.json");
         assertGolden(get("/api/admin/v1/embed-channels/" + cid, viewer), 200, "emb-mgmt-get.json");
-        assertGolden(get("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001", viewer),
+        assertGolden(get("/api/admin/v1/embed-channels/5299999999999999999", viewer),
                 404, "emb-mgmt-get-404.json");
 
         // authMode 写入严格校验：未知值 400（不静默回落 anonymous）
@@ -300,7 +302,7 @@ class EmbedContractTest {
         assertGolden(putJson("/api/admin/v1/embed-channels/" + cid, owner,
                 "{\"webhookUrl\":\"ftp://hook.example.com/x\"}"), 400,
                 "emb-mgmt-update-bad-webhook.json");
-        assertGolden(putJson("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001", owner,
+        assertGolden(putJson("/api/admin/v1/embed-channels/5299999999999999999", owner,
                 "{\"name\":\"x\"}"), 404, "emb-mgmt-update-404.json");
 
         // rotate → 后续公开面用新 token
@@ -314,11 +316,11 @@ class EmbedContractTest {
                 200, "emb-mgmt-preview.json");
         assertGolden(post("/api/admin/v1/embed-channels/" + cidOff + "/preview-session", viewer, null),
                 403, "emb-mgmt-preview-disabled.json");
-        assertGolden(post("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001/preview-session",
+        assertGolden(post("/api/admin/v1/embed-channels/5299999999999999999/preview-session",
                 viewer, null), 404, "emb-mgmt-preview-404.json");
         assertGolden(get("/api/admin/v1/embed-channels/" + cid + "/stats", viewer), 200,
                 "emb-mgmt-stats.json");
-        assertGolden(get("/api/admin/v1/embed-channels/b9999999-0000-0000-0000-000000000001/stats", viewer),
+        assertGolden(get("/api/admin/v1/embed-channels/5299999999999999999/stats", viewer),
                 404, "emb-mgmt-stats-404.json");
 
         // SSO 密钥：未配置回显 404 → viewer 回显被 RBAC 拒（同 guard 形态）→
@@ -423,7 +425,7 @@ class EmbedContractTest {
         assertEquals("frame-ancestors 'self' https://a.example.com *.b.example.com https://c.example.com",
                 fp.getResponse().getHeader("Content-Security-Policy"), "CSP 头应派生自 allowedOrigins");
         assertGolden(get("/api/v1/embed-frame-policy/" + cid, null), 200, "emb-pub-frame-policy.json");
-        assertGolden(get("/api/v1/embed-frame-policy/b9999999-0000-0000-0000-000000000001", null),
+        assertGolden(get("/api/v1/embed-frame-policy/5299999999999999999", null),
                 200, "emb-pub-frame-policy-unknown.json");
         // 渠道切到 required 后，存量匿名票立即失效：降回 anonymous 换一张票，再切回 required
         assertGolden(putJson("/api/admin/v1/embed-channels/" + cidReq, owner,
@@ -556,7 +558,7 @@ class EmbedContractTest {
                 .param("limit", "99").header("Authorization", ea).header("Origin", origin), 200,
                 "emb-pub-suggested-limit.json");
 
-        assertGolden(get("/api/v1/embed/" + cid + "/chunks/b4999999-0000-0000-0000-000000000001",
+        assertGolden(get("/api/v1/embed/" + cid + "/chunks/5249999999999999901",
                 null).header("Authorization", ea).header("Origin", origin), 404, "emb-pub-chunk-404.json");
         assertGolden(get("/api/v1/embed/" + cid + "/chunks/" + CH_A, null)
                 .header("Authorization", ea).header("Origin", origin), 200, "emb-pub-chunk-ok.json");
@@ -583,10 +585,10 @@ class EmbedContractTest {
                 + "execution_context, knowledge_references, mentioned_items, images, attachments, "
                 + "artifacts, created_at, updated_at) VALUES "
                 + "(?, 'b6f00000-0000-0000-0000-000000000602', ?, 'user', '我要查订单', TRUE, 0, "
-                + "'', '', '', 0, '', '{}', '[]', '[]', '[]', '[]', '[]', "
+                + "'', '', '', 0, NULL, '{}', '[]', '[]', '[]', '[]', '[]', "
                 + "'2026-09-02 09:00:00+00', '2026-09-02 09:00:00+00'), "
                 + "(?, 'b6f00000-0000-0000-0000-000000000603', ?, 'assistant', '订单在运送中', TRUE, 0, "
-                + "'', '', '', 0, '', '{}', '[]', '[]', '[]', '[]', '[]', "
+                + "'', '', '', 0, NULL, '{}', '[]', '[]', '[]', '[]', '[]', "
                 + "'2026-09-03 09:00:00+00', '2026-09-03 09:00:00+00')",
                 MSG_A2, SES_A2, MSG_VB, SES_VB);
 
@@ -615,7 +617,7 @@ class EmbedContractTest {
         assertGolden(get("/api/v1/embed/" + cid + "/messages/" + SES_OTHER + "/load", null)
                 .header("Authorization", ea).header("Origin", origin)
                 .header("X-Embed-Session", sigOther), 403, "emb-pub-load-othersession.json");
-        assertGolden(get("/api/v1/embed/" + cid + "/messages/b5999999-0000-0000-0000-000000000001/load",
+        assertGolden(get("/api/v1/embed/" + cid + "/messages/5259999999999999999/load",
                 null).header("Authorization", ea).header("Origin", origin)
                 .header("X-Embed-Session", "x"), 404, "emb-pub-load-404.json");
         // （emb-pub-load-badvisitor：容器层畸形头拒绝，MockMvc 不重放，A/B 验证）
@@ -628,7 +630,7 @@ class EmbedContractTest {
         assertEquals(200, stopped.getResponse().getStatus(), raw(stopped));   // 委托 session ⇒ 200 + 外壳
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(stopped), "外壳恒存在（204 已退役）");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/stop", null,
-                "{\"messageId\":\"b6999999-0000-0000-0000-000000000001\"}")
+                "{\"messageId\":\"5269999999999999991\"}")
                 .header("Authorization", ea).header("Origin", origin)
                 .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 404, "emb-pub-stop-404.json");
         assertGolden(post("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/stop", null, null)
@@ -640,7 +642,7 @@ class EmbedContractTest {
                 .header("Authorization", "Embed " + ptokenMin).header("Origin", origin)
                 .header("X-Embed-Session", sigOther), 200, "emb-pub-suggestions-off.json");
         assertGolden(get("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/messages/"
-                + "b6999999-0000-0000-0000-000000000009/suggestions", null)
+                + "5269999999999999999/suggestions", null)
                 .header("Authorization", ea).header("Origin", origin)
                 .header("X-Embed-Session", sigMain).header("X-Embed-Visitor", VISITOR_A), 404, "emb-pub-suggestions-get-none.json");
         assertGolden(postJson("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/messages/"
@@ -654,7 +656,7 @@ class EmbedContractTest {
                 + "status, allow_regenerate, suppression_reason, questions, model_id, prompt_tokens, "
                 + "completion_tokens, latency_ms, error_code, created_at, updated_at) VALUES "
                 + "(?, 10006, ?, ?, ?, 10006, 'after_answer', 'no-agent-config', 'zh-CN', 'ready', "
-                + "TRUE, '', '[{\"id\":\"q1\",\"question\":\"还想了解什么？\"}]', '', 0, 0, 0, '', "
+                + "TRUE, '', '[{\"id\":\"q1\",\"question\":\"还想了解什么？\"}]', NULL, 0, 0, 0, '', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 SSET, SES_MAIN, MSG_DONE, AG);
 
@@ -688,7 +690,7 @@ class EmbedContractTest {
         assertEquals(200, evented.getResponse().getStatus(), raw(evented));
         assertEquals("{\"code\":0,\"data\":null,\"message\":\"ok\"}", raw(evented), "事件受理回执必须无响应体");   // 该路由自行构造 204 空体（未迁移 ✓）
 
-        String svcOauth = "b8000000-0000-0000-0000-000000000601";
+        String svcOauth = "5280000000000000601";
         assertGolden(post("/api/v1/embed/" + cid + "/sessions/" + SES_MAIN + "/mcp-services/"
                 + svcOauth + "/oauth/authorize-url", null, null)
                 .header("Authorization", ea).header("Origin", origin)
@@ -788,7 +790,8 @@ class EmbedContractTest {
         s = SSO_SECRET_PATTERN.matcher(s).replaceAll("es_<secret>");
         s = SIG_PATTERN.matcher(s).replaceAll("$1<sig>\"");
         s = TS_PATTERN.matcher(s).replaceAll("<ts>");
-        return UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
+        s = UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
+        return NUMERIC_ID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
     }
 
     private static String jsonPath(MvcResult r, String path) throws Exception {

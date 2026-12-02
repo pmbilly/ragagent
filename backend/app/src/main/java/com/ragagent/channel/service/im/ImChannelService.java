@@ -1,6 +1,5 @@
 package com.ragagent.channel.service.im;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.agentmanagement.api.AgentLookup;
@@ -9,6 +8,7 @@ import com.ragagent.channel.domain.ImChannelEntity;
 import com.ragagent.channel.repository.ImChannelRepository;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.security.Hashes;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -48,7 +48,7 @@ public class ImChannelService {
     /** 创建钩子：兜底 + session_mode 校验 + bot_identity。 */
     public void beforeCreate(ImChannelEntity ch) {
         if (ch.getId() == null) {
-            ch.setId(IdWorker.getId());
+            ch.setId(Ids.next());
         }
         if (ch.getMode() == null || ch.getMode().isEmpty()) {
             ch.setMode("mattermost".equals(ch.getPlatform()) || "yunzhijia".equals(ch.getPlatform())

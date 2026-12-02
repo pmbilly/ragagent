@@ -1,7 +1,7 @@
 package com.ragagent.websearch.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.websearch.api.WebSearchCode;
 import com.ragagent.websearch.config.WebSearchProviderParams;
@@ -67,7 +67,7 @@ public class WebSearchProviderService {
             String description, WebSearchProviderParams parameters, boolean isDefault,
             boolean canViewSecrets) {
         WebSearchProviderEntity entity = new WebSearchProviderEntity();
-        entity.setId(IdWorker.getId());
+        entity.setId(Ids.next());
         entity.setTenantId(tenantId);
         entity.setName(name);
         entity.setProvider(provider);

@@ -185,7 +185,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"owner\",\"fullAccess\":true,"
-                                + "\"knowledgeBaseIds\":[\"kb-1\"],\"capabilities\":[\"retrieve\"]}"))
+                                + "\"knowledgeBaseIds\":[\"90002\"],\"capabilities\":[\"retrieve\"]}"))
                 .andExpect(status().isCreated())
                 .andReturn();
 
@@ -263,7 +263,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"retrieve\"],"
-                                + "\"knowledgeBaseIds\":[\"kb-foreign\"]}"))
+                                + "\"knowledgeBaseIds\":[\"90003\"]}"))
                 .andExpect(status().isForbidden())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003059,\"message\":\"knowledgeBaseIds contains a knowledge base outside this workspace\",\"data\":null}"));
     }
@@ -274,7 +274,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"x\",\"fullAccess\":false,\"capabilities\":[\"retrieve\"],"
-                                + "\"knowledgeBaseIds\":[\"kb-nope\"]}"))
+                                + "\"knowledgeBaseIds\":[\"99999\"]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"code\":1001003058,\"message\":\"knowledgeBaseIds contains an unknown knowledge base\",\"data\":null}"));
     }
@@ -346,7 +346,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\" after \",\"fullAccess\":false,"
-                                + "\"capabilities\":[\"chat\",\"chat\"],\"knowledgeBaseIds\":[\"kb-1\"]}"))
+                                + "\"capabilities\":[\"chat\",\"chat\"],\"knowledgeBaseIds\":[\"90002\"]}"))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -356,7 +356,7 @@ class TenantAPIKeyControllerTest {
                 "knowledgeBaseIds", "capabilities", "lastUsedAt", "expiresAt", "createdAt");
         assertThat(data.get("name").asText()).isEqualTo("after"); // trim
         assertThat(toList(data.get("capabilities"))).containsExactly("chat");
-        assertThat(toList(data.get("knowledgeBaseIds"))).containsExactly("kb-1");
+        assertThat(toList(data.get("knowledgeBaseIds"))).containsExactly("90002");
     }
 
     @Test
@@ -366,7 +366,7 @@ class TenantAPIKeyControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType("application/json")
                         .content("{\"name\":\"full\",\"fullAccess\":true,"
-                                + "\"capabilities\":[\"retrieve\"],\"knowledgeBaseIds\":[\"kb-1\"]}"))
+                                + "\"capabilities\":[\"retrieve\"],\"knowledgeBaseIds\":[\"90002\"]}"))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode data = payload(result.getResponse().getContentAsString());

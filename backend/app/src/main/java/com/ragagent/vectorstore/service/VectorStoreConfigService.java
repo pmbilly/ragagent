@@ -1,9 +1,9 @@
 package com.ragagent.vectorstore.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
@@ -128,7 +128,7 @@ public class VectorStoreConfigService {
             String name, String engineType, ConnectionConfig connection,
             IndexConfig index) {
         VectorStore store = new VectorStore();
-        store.setId(IdWorker.getId());
+        store.setId(Ids.next());
         store.setTenantId(tenantId);
         store.setName(name);
         store.setEngineType(engineType);

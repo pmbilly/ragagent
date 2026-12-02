@@ -492,7 +492,7 @@ public final class TestSchema {
                 "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP)");
 
         // temporary_documents：会话附件。jsonb 列在 H2 用 VARCHAR 承载；
-        // 时间列在真库是 **TIMESTAMP WITHOUT TIME ZONE**（naive），H2 用 TIMESTAMP 对齐。
+        // 时间列与真库一致使用 timestamptz（H2: TIMESTAMP WITH TIME ZONE）。
         jdbc.execute("CREATE TABLE IF NOT EXISTS temporary_documents (" +
                 "id BIGINT PRIMARY KEY," +
                 "tenant_id BIGINT NOT NULL," +
@@ -511,12 +511,12 @@ public final class TestSchema {
                 "token_count INT NOT NULL DEFAULT 0," +
                 "chunk_count INT NOT NULL DEFAULT 0," +
                 "error_message TEXT NOT NULL DEFAULT ''," +
-                "expires_at TIMESTAMP NOT NULL," +
-                "started_at TIMESTAMP," +
-                "ready_at TIMESTAMP," +
-                "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
-                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
-                "deleted_at TIMESTAMP)");
+                "expires_at TIMESTAMP WITH TIME ZONE NOT NULL," +
+                "started_at TIMESTAMP WITH TIME ZONE," +
+                "ready_at TIMESTAMP WITH TIME ZONE," +
+                "created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
+                "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
+                "deleted_at TIMESTAMP WITH TIME ZONE)");
 
         // im_channel_sessions：会话的来源/归属信息。IM 模块本身还没翻，
         // 但 sessions 的两条查询要用到它（GetIMPlatform 的 JOIN、QueryPaged 的 LEFT JOIN），
@@ -849,7 +849,7 @@ public final class TestSchema {
                 "PRIMARY KEY (user_id, tenant_id, resource_type, resource_id))");
         // C 端客户域（迁移 V4 全列）
         jdbc.execute("CREATE TABLE IF NOT EXISTS passports (" +
-                "id VARCHAR(36) PRIMARY KEY," +
+                "id BIGINT PRIMARY KEY," +
                 "kind VARCHAR(16) NOT NULL," +
                 "identifier VARCHAR(255) NOT NULL," +
                 "credential_hash VARCHAR(255)," +
@@ -858,9 +858,9 @@ public final class TestSchema {
                 "updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP," +
                 "deleted_at TIMESTAMP WITH TIME ZONE)");
         jdbc.execute("CREATE TABLE IF NOT EXISTS customers (" +
-                "id VARCHAR(36) PRIMARY KEY," +
+                "id BIGINT PRIMARY KEY," +
                 "tenant_id BIGINT NOT NULL," +
-                "passport_id VARCHAR(36) NOT NULL," +
+                "passport_id BIGINT NOT NULL," +
                 "display_name VARCHAR(255)," +
                 "avatar VARCHAR(500)," +
                 "status VARCHAR(16) NOT NULL DEFAULT 'active'," +

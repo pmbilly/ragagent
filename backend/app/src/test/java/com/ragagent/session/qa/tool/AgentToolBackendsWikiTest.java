@@ -36,7 +36,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class AgentToolBackendsWikiTest {
 
     private static final long TENANT = 10078L;
-    private static final String KB = "wiki-bridge-kb";
+    private static final String KB = "1007801";
 
     @Autowired
     private AgentToolBackends backends;
@@ -174,15 +174,15 @@ class AgentToolBackendsWikiTest {
         jdbc.update("INSERT INTO wiki_page_issues (id, tenant_id, knowledge_base_id, slug, "
                 + "issue_type, description, suspected_knowledge_ids, status, reported_by, "
                 + "created_at, updated_at) VALUES "
-                + "('i1', ?, ?, 'entity/acme-corp', 'out_of_date', '过期了', '[]', "
+                + "(1007802, ?, ?, 'entity/acme-corp', 'out_of_date', '过期了', '[]', "
                 + "'pending', 'wiki-researcher-agent', "
                 + "'2026-09-01 08:00:00.100000+00', '2026-09-02 08:00:00+00')",
-                TENANT, KB);
+                TENANT, Long.parseLong(KB));
 
         List<IssueView> issues = pages.listIssues(KB, "entity/acme-corp", "pending");
         assertThat(issues).hasSize(1);
         IssueView issue = issues.get(0);
-        assertThat(issue.id()).isEqualTo("i1");
+        assertThat(issue.id()).isEqualTo("1007802");
         assertThat(issue.createdAt()).isEqualTo("2026-09-01T08:00:00.1Z");
         assertThat(issue.updatedAt()).isEqualTo("2026-09-02T08:00:00Z");
         assertThat(issue.deletedAtValid()).isFalse();
@@ -190,7 +190,7 @@ class AgentToolBackendsWikiTest {
         assertThat(AgentToolWikiBackends.timeText(null))
                 .isEqualTo("0001-01-01T00:00:00Z");
         // indentedJson 的字段序 = 历史线格式的固定声明序
-        assertThat(issue.indentedJson()).startsWith("{\n  \"id\": \"i1\",\n")
+        assertThat(issue.indentedJson()).startsWith("{\n  \"id\": \"1007802\",\n")
                 .contains("\"deletedAt\": null\n}");
     }
 
@@ -215,7 +215,7 @@ class AgentToolBackendsWikiTest {
         issue.setSlug("entity/acme-corp");
         issue.setIssueType("mixed_entities");
         issue.setDescription("混了两个产品");
-        issue.setSuspectedKnowledgeIds(List.of("k1"));
+        issue.setSuspectedKnowledgeIds(List.of("990001"));
         issue.setReportedBy("wiki-researcher-agent");
         issue.setStatus("pending");
         return pages.createIssue(issue).id();
@@ -238,7 +238,7 @@ class AgentToolBackendsWikiTest {
                 pages.getIndexView(KB, WikiIndexOverview.WIKI_INDEX_AGENT_TOP_K);
         // wiki_pages 里没有 index 行时 getIndex 会建默认页；两条路径都必须是可用视图
         assertThat(overview == null || overview.groups() != null).isTrue();
-        assertThat(pages.getIndexView("no-such-kb", WikiIndexOverview.WIKI_INDEX_AGENT_TOP_K)).isNull();
+        assertThat(pages.getIndexView("999999999999999999", WikiIndexOverview.WIKI_INDEX_AGENT_TOP_K)).isNull();
     }
 
     /** wiki 十件全部可构造（此前恒走 "Unknown tool"），且注册名与工具自报名一致。 */

@@ -1,11 +1,11 @@
 package com.ragagent.storage.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.IdCodec;
+import com.ragagent.framework.persistence.Ids;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.storage.api.StorageCode;
 import com.ragagent.storage.config.StorageAllowList;
@@ -161,7 +161,7 @@ public class StorageBackendService {
     public void create(StorageBackend b) {
         // 落库前默认值：id 为空生成雪花 ID、source 缺省 user、status 缺省 active
         if (b.getId() == null) {
-            b.setId(IdWorker.getId());
+            b.setId(Ids.next());
         }
         if (b.getSource() == null || b.getSource().isEmpty()) {
             b.setSource(SOURCE_USER);

@@ -40,20 +40,22 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class AgentContractTest {
 
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
-    private static final String AGU = "a0000000-0000-0000-0000-000000000001";
-    private static final String AGV = "a0000000-0000-0000-0000-000000000002";
-    private static final String KB_INIT = "a0000000-0000-0000-0000-000000000101";
-    private static final String KB_FAQ = "a0000000-0000-0000-0000-000000000102";
-    private static final String KN_FAQ = "a0000000-0000-0000-0000-000000000201";
-    private static final String CH_FAQ = "a0000000-0000-0000-0000-000000000301";
+    private static final String AGU = "5100000000000000001";
+    private static final String AGV = "5100000000000000002";
+    private static final String KB_INIT = "5100000000000000101";
+    private static final String KB_FAQ = "5100000000000000102";
+    private static final String KN_FAQ = "5100000000000000201";
+    private static final String CH_FAQ = "5100000000000000301";
     private static final String MD_LLM = "5300000401";
     private static final String MD_EMB = "5300000405";
-    private static final String MISSING = "99999999-9999-9999-9999-999999999999";
+    private static final String MISSING = "5100000000000000999";
 
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
     private static final Pattern UUID_PATTERN = Pattern.compile(
             "\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+    /** 新 V1 的数字对象 ID（旧 golden 记作 <uuid>）。 */
+    private static final Pattern NUMERIC_ID_PATTERN = Pattern.compile("\"\\d{15,}\"");
 
     @Autowired
     private MockMvc mockMvc;
@@ -80,20 +82,20 @@ class AgentContractTest {
         jdbc.update("INSERT INTO users (id, username, email, password_hash, tenant_id, is_active) VALUES "
                 + "(?, 'agbatch', 'ag-batch@ragagent.test', ?, 10005, true),"
                 + "(?, 'agviewer', 'ag-batch-viewer@ragagent.test', ?, 10005, true)",
-                AGU, BCRYPT, AGV, BCRYPT);
+                Long.parseLong(AGU), BCRYPT, Long.parseLong(AGV), BCRYPT);
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
-                + "(?, 10005, 'owner', 'active'), (?, 10005, 'viewer', 'active')", AGU, AGV);
+                + "(?, 10005, 'owner', 'active'), (?, 10005, 'viewer', 'active')", Long.parseLong(AGU), Long.parseLong(AGV));
         jdbc.update("INSERT INTO knowledge_bases (id, name, tenant_id, type, description, creator_id, "
                 + "chunking_config, embedding_model_id, summary_model_id, created_at, updated_at) VALUES "
-                + "(?, 'ag-init-kb', 10005, 'document', 'kb for initialization batch', ?, '{}', ?, '', "
+                + "(?, 'ag-init-kb', 10005, 'document', 'kb for initialization batch', ?, '{}', ?, NULL, "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00'),"
-                + "(?, 'ag-faq-kb', 10005, 'faq', 'kb for suggested questions', ?, '{}', '', '', "
+                + "(?, 'ag-faq-kb', 10005, 'faq', 'kb for suggested questions', ?, '{}', NULL, NULL, "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                KB_INIT, AGU, MD_EMB, KB_FAQ, AGU);
+                Long.parseLong(KB_INIT), Long.parseLong(AGU), Long.parseLong(MD_EMB), Long.parseLong(KB_FAQ), Long.parseLong(AGU));
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                 + "description, source, parse_status, enable_status) VALUES "
                 + "(?, 10005, ?, 'faq', 'faq-knowledge', '', 'faq', 'completed', 'enabled')",
-                KN_FAQ, KB_FAQ);
+                Long.parseLong(KN_FAQ), Long.parseLong(KB_FAQ));
         String faqMeta = "{\"standardQuestion\":\"怎么 绑定 手机？\",\"answers\":"
                 + "[\"进入设置，选择设备，点击绑定。\"],\"answer_strategy\":\"all\",\"version\":1,"
                 + "\"source\":\"faq\"}";
@@ -102,18 +104,18 @@ class AgentContractTest {
                 + "metadata, created_at, updated_at) VALUES "
                 + "(?, 980001, 10005, ?, ?, 'Q: 怎么 绑定 手机？\n', 'faq', TRUE, 1, 2, 0, 0, 0, ?, "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                CH_FAQ, KN_FAQ, KB_FAQ, faqMeta);
+                Long.parseLong(CH_FAQ), Long.parseLong(KN_FAQ), Long.parseLong(KB_FAQ), faqMeta);
         jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters, "
                 + "is_default, status, created_at, updated_at) VALUES "
                 + "(?, ?, 10005, 'KnowledgeQA', 'ag-fixed-llm', 'remote', 'LLM Model for Knowledge QA', "
                 + "'{}', FALSE, 'active', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                MD_LLM, "ag-" + MD_LLM);
+                Long.parseLong(MD_LLM), "ag-" + MD_LLM);
         jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters, "
                 + "is_default, status, created_at, updated_at) VALUES "
                 + "(?, ?, 10005, 'Embedding', 'ag-fixed-embed', 'remote', 'Embedding Model', "
                 + "'{\"embeddingParameters\":{\"dimension\":1024}}', FALSE, 'active', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                MD_EMB, "ag-" + MD_EMB);
+                Long.parseLong(MD_EMB), "ag-" + MD_EMB);
         token = login("ag-batch@ragagent.test");
         bearer = "Bearer " + token;
     }
@@ -271,7 +273,7 @@ class AgentContractTest {
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                 + "description, source, parse_status, enable_status) VALUES "
                 + "(?, 10005, ?, 'document', 'has-files-doc', '', 'manual', 'completed', 'enabled')",
-                "a0000000-0000-0000-0000-000000000202", KB_INIT);
+                "5100000000000000202", Long.parseLong(KB_INIT));
         assertGolden(getH("/api/admin/v1/initialization/config/" + KB_INIT, bearer), 200,
                 "init-get-config-hasfiles.json");
 
@@ -282,10 +284,10 @@ class AgentContractTest {
                 200, "init-put-config.json");
         assertGolden(putH("/api/admin/v1/initialization/config/" + KB_INIT, bearer,
                 "{\"llmModelId\":\"" + MD_LLM + "\",\"embeddingModelId\":"
-                + "\"a0000000-0000-0000-0000-000000000402\"}"),
+                + "\"5100000000000000402\"}"),
                 400, "init-put-config-embedding-change.json");
         assertGolden(putH("/api/admin/v1/initialization/config/" + KB_INIT, bearer,
-                "{\"llmModelId\":\"a0000000-0000-0000-0000-0000000004ff\"}"),
+                "{\"llmModelId\":\"5100000000000000499\"}"),
                 400, "init-put-config-llm-missing.json");
         assertGolden(putH("/api/admin/v1/initialization/config/" + MISSING, bearer,
                 "{\"llmModelId\":\"" + MD_LLM + "\"}"),
@@ -392,7 +394,8 @@ class AgentContractTest {
 
     private static String mask(String s) {
         s = TS_PATTERN.matcher(s).replaceAll("<ts>");
-        return UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
+        s = UUID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
+        return NUMERIC_ID_PATTERN.matcher(s).replaceAll("\"<uuid>\"");
     }
 
     private static String jsonPath(MvcResult r, String path) throws Exception {

@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
 /**
@@ -36,18 +37,21 @@ public class WikiFolder {
     @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private Long id;
 
     private Long tenantId;
 
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private Long knowledgeBaseId;
 
     /** 父文件夹 id；{@link com.ragagent.knowledge.wiki.WikiConstants#FOLDER_ROOT_ID}（0）= 根 */
     @TableField(value = "parent_id")
     @JsonSerialize(
             using = WikiIdStringSerializer.class)
+    @Schema(type = "string")
     private long parentId;
 
     private String name = "";

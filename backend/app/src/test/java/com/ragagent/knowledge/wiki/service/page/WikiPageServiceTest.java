@@ -3,7 +3,6 @@ package com.ragagent.knowledge.wiki.service.page;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.TestSchema;
 import com.ragagent.knowledge.api.wiki.WikiException;
 import com.ragagent.knowledge.wiki.WikiConstants;
@@ -827,7 +826,6 @@ class WikiPageServiceTest {
                                  String pageType, String status, Long folderId,
                                  OffsetDateTime now) {
         WikiPage p = new WikiPage();
-        p.setId(IdWorker.getId());
         p.setTenantId(1L);
         p.setKnowledgeBaseId(kbId);
         p.setSlug(slug);

@@ -153,7 +153,7 @@ public class EmbedSessionAdapter implements EmbedSessionPort {
         v.setAllowRegenerate(s.isAllowRegenerate());
         v.setSuppressionReason(s.getSuppressionReason());
         v.setQuestions(s.getQuestions());
-        v.setModelId(s.getModelId() == null ? null : IdCodec.format(s.getModelId()));
+        v.setModelId(IdCodec.format(s.getModelId()));
         v.setPromptTokens(s.getPromptTokens());
         v.setCompletionTokens(s.getCompletionTokens());
         v.setLatencyMs(s.getLatencyMs());

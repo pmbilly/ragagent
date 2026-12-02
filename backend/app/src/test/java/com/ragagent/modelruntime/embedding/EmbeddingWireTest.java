@@ -404,7 +404,7 @@ class EmbeddingWireTest {
         m.setParameters(p);
 
         EmbedderConfig cfg = ModelRuntimeConfigs.embedderConfig(ModelRowViews.of(m), "app", "secret");
-        assertEquals("emb-1", cfg.getModelId());
+        assertEquals("9001", cfg.getModelId());
         assertEquals("text-embedding-3-small", cfg.getModelName());
         assertEquals(1536, cfg.getDimensions());
         assertEquals(512, cfg.getTruncatePromptTokens());
