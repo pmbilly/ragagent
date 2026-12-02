@@ -160,17 +160,17 @@ jobs:
           cache: maven
       - name: 发现 IT 类（改名导致 0 发现必须红）
         run: |
-          n=$(grep -rl 'class .*IT' retrieval-engine/src/test/java --include='*IT.java' | wc -l)
+          n=$(grep -rl 'class .*IT' backend/retrieval-engine/src/test/java --include='*IT.java' | wc -l)
           echo "discovered $n IT classes"
           test "$n" -ge 2
       - name: 安装依赖（跳过测试）
         run: mvn -B -q -DskipTests install
       - name: 真实驱动集成（-Pit；Testcontainers 自起 Milvus/Elasticsearch）
-        run: mvn -B -Pit -pl retrieval-engine verify
+        run: mvn -B -Pit -pl backend/retrieval-engine verify
       - name: failsafe 汇总（ok/failed/skipped）
         if: always()
         run: |
-          grep -hE 'Tests run:' retrieval-engine/target/failsafe-reports/*.txt 2>/dev/null || true
+          grep -hE 'Tests run:' backend/retrieval-engine/target/failsafe-reports/*.txt 2>/dev/null || true
 
   pg-tenant-isolation-it:
     name: 真实 PostgreSQL 租户隔离（*IT）
@@ -192,6 +192,32 @@ jobs:
           test "$n" -ge 1
       - name: 构建 PostgreSQL 测试镜像（pgvector + PGroonga）
         run: docker build -t ragagent/postgres:17-pgvector-pgroonga deploy/db
+      # -Pit verify 先跑 app 全量单测，其中 Postgres* 单测直连 localhost:15432（库不可达即失败，
+      # 不 assumeTrue 跳过）；本 job 原先只有 Testcontainers 的随机端口容器 ⇒ 必须显式起这个库。
+      - name: 启动 PostgreSQL（单测直连 localhost:15432）
+        run: |
+          docker run -d --name ragagent-postgres-it \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD='postgres123!@#' \
+            -e POSTGRES_DB=RagAgent \
+            -p 15432:5432 \
+            ragagent/postgres:17-pgvector-pgroonga
+          for i in $(seq 1 60); do
+            if docker exec ragagent-postgres-it pg_isready -h 127.0.0.1 -U postgres -d RagAgent; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs ragagent-postgres-it
+          exit 1
+      - name: 灌迁移（单测共用 RagAgent 库，录制类用例要表结构）
+        env:
+          PGPASSWORD: 'postgres123!@#'
+        run: |
+          printf '%s\n' migrations/versioned/V*.sql | sort -V | while read -r f; do
+            echo "applying $f"
+            psql -h localhost -p 15432 -U postgres -d RagAgent -v ON_ERROR_STOP=1 -q -f "$f"
+          done
       - name: 安装依赖（跳过测试；Testcontainers 自起部署同款镜像）
         run: mvn -B -q -DskipTests install
       - name: 真实 PostgreSQL 隔离（-Pit + env）

@@ -26,6 +26,9 @@ class FrameworkCodeRenderTest {
 
     @BeforeAll
     static void setUp() {
+        // standalone 渲染不经 Spring 装配：framework 码注册显式执行（与 ErrorI18nConfig 同一行），
+        // 否则本类是否通过取决于同 JVM 里别的测试类先注册过——类执行顺序随文件系统而变。
+        CodeCache.register(FrameworkCode.class, FrameworkCode.values());
         ResourceBundleMessageSource source = new ResourceBundleMessageSource();
         source.setBasename("i18n/messages");
         source.setDefaultEncoding("UTF-8");

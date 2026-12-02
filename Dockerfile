@@ -30,8 +30,10 @@ COPY backend ./backend
 # cache mount 让重复构建复用 ~/.m2（BuildKit）。
 # -DskipTests：镜像构建不跑测试（闸门在 CI 的 backend job）。
 # spotless ratchet 自 seed tag 需 .git 上下文，而 .dockerignore 排除了 .git ⇒ 显式跳过。
+# exec 守卫（scripts/run-guards.sh，绑在 process-test-classes）同理不进镜像：builder 里没有 python3，
+# 且守卫要扫工作树与 git 基线；它们在 CI 的 guards/backend job 跑，镜像只验「能打包」。
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -DskipTests -Dspotless.check.skip=true package \
+    mvn -B -DskipTests -Dspotless.check.skip=true -Dexec.skip=true package \
     && cp backend/app/target/app-0.0.1-SNAPSHOT.jar /app.jar \
     && test -s /app.jar
 
