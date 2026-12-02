@@ -3,6 +3,7 @@ package com.ragagent.openapi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import com.ragagent.agentengine.fixtures.ContractJson;
 import com.ragagent.fixtures.GoldenContract;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,7 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * OpenAPI 快照门：把 springdoc 生成的 /v3/api-docs 与入库快照逐字比对。
+ * OpenAPI 快照门：把 springdoc 生成的 /v3/api-docs 与入库快照做**语义比对**（键序不计）。
  *
  * <p><b>为什么</b>：1422 个金片钉的是"请求→响应字节"，OpenAPI 快照钉的是
  * "契约形状"（路径/方法/字段/schema）——后者在 PR diff 里肉眼可审，
@@ -49,9 +50,12 @@ class OpenApiExportTest {
             Files.createDirectories(SNAPSHOT.getParent());
             Files.writeString(SNAPSHOT, actual);
         }
-        assertThat(actual)
+        // 键序不是契约：springdoc 的属性/路径顺序随 JDK 与 Jackson 的反射顺序而变
+        // （Temurin 与 Homebrew 的同一版本 JDK 就会排出不同顺序）。两侧同走 ContractJson.semantic
+        // （键排序 + 紧凑分隔）后比较；路径/方法/字段/schema 的任何实质变化仍然必红。
+        assertThat(ContractJson.semantic(actual))
                 .as("OpenAPI 契约漂移：与 openapi-snapshot.json 不一致。有意变更请用 -Dcontract.refresh=true 重录并同提交")
-                .isEqualTo(Files.readString(SNAPSHOT));
+                .isEqualTo(ContractJson.semantic(Files.readString(SNAPSHOT)));
     }
 
     /** 创建租户的请求/响应必须是具体 schema，且 201 与实现一致。 */

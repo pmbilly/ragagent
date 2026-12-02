@@ -278,6 +278,12 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-failsafe-plugin</artifactId>
           <version>${maven-failsafe-plugin.version}</version>
+          <configuration>
+            <!-- 同一 Maven 会话里 package 的 spring-boot:repackage 会把工程产物换成 fat jar
+                 （类在 BOOT-INF/classes 下）；failsafe 默认优先取「工程 JAR 若存在」，于是 IT
+                 用不到主码类，发现阶段即 NoClassDefFoundError。显式钉回 classes 目录。 -->
+            <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+          </configuration>
         </plugin>
 
         <!-- 各模块的 Javadoc 共用一个门槛：只启用 doclint 的「引用」检查组。
