@@ -114,6 +114,77 @@ class SchemaFragmentIT {
                 .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
     }
 
+    @Test
+    @DisplayName("知识域：16 表、对象引用 bigint、显示序列保留、软删唯一索引部分化")
+    void knowledgeFragmentMatchesContract() {
+        applyFragments("20_knowledge.sql");
+
+        assertThat(tableNames()).contains(
+                "knowledge_bases", "knowledges", "chunks", "chunk_revisions", "embeddings",
+                "knowledge_tags", "knowledge_tag_relations", "knowledge_processing_spans",
+                "resources", "resource_bindings", "resource_access_grants", "temporary_documents",
+                "wiki_pages", "wiki_page_revisions", "wiki_folders", "wiki_page_issues");
+        for (String table : List.of("knowledge_bases", "knowledges", "chunks", "chunk_revisions",
+                "embeddings", "knowledge_tags", "knowledge_processing_spans", "resources",
+                "resource_bindings", "resource_access_grants", "temporary_documents",
+                "wiki_pages", "wiki_page_revisions", "wiki_folders", "wiki_page_issues")) {
+            Column id = column(table, "id");
+            assertThat(id).as(table + ".id").isNotNull();
+            assertThat(id.dataType()).as(table + ".id").isEqualTo("bigint");
+            assertThat(id.defaultValue()).as(table + ".id default").isNull();
+            assertThat(primaryKey(table)).as(table + " PK").containsExactly("id");
+        }
+        assertThat(primaryKey("knowledge_tag_relations"))
+                .containsExactly("knowledge_id", "tag_id");
+        for (String table : List.of("knowledge_bases", "knowledges", "chunks", "chunk_revisions",
+                "embeddings", "knowledge_tags", "knowledge_tag_relations",
+                "knowledge_processing_spans", "resources", "resource_bindings",
+                "resource_access_grants", "temporary_documents", "wiki_pages",
+                "wiki_page_revisions", "wiki_folders", "wiki_page_issues")) {
+            assertThat(column(table, "tenant_id").dataType())
+                    .as(table + ".tenant_id").isEqualTo("bigint");
+            for (TableColumn column : columns(table)) {
+                assertThat(column.dataType())
+                        .as(table + "." + column.name())
+                        .isNotEqualTo("timestamp without time zone");
+                assertThat(column.defaultValue() == null ? "" : column.defaultValue())
+                        .as(table + "." + column.name() + " default")
+                        .doesNotContain("uuid_generate_v4");
+            }
+        }
+        assertThat(column("knowledge_bases", "embedding_model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("knowledge_bases", "summary_model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("knowledge_bases", "vector_store_id").dataType()).isEqualTo("bigint");
+        assertThat(column("knowledge_bases", "storage_backend_id").dataType()).isEqualTo("bigint");
+        assertThat(column("knowledge_bases", "creator_id").dataType()).isEqualTo("bigint");
+        assertThat(column("knowledges", "embedding_model_id").dataType()).isEqualTo("bigint");
+        assertThat(column("chunks", "parent_chunk_id").dataType()).isEqualTo("bigint");
+        assertThat(column("chunks", "last_editor_id").dataType()).isEqualTo("bigint");
+        assertThat(column("chunk_revisions", "editor_id").dataType()).isEqualTo("bigint");
+        assertThat(column("embeddings", "chunk_id").dataType()).isEqualTo("bigint");
+        assertThat(column("knowledge_processing_spans", "knowledge_id").dataType())
+                .isEqualTo("bigint");
+        assertThat(column("temporary_documents", "session_id").dataType()).isEqualTo("bigint");
+        assertThat(column("wiki_pages", "folder_id").dataType()).isEqualTo("bigint");
+        assertThat(column("wiki_folders", "parent_id").dataType()).isEqualTo("bigint");
+        assertThat(column("wiki_page_revisions", "page_id").dataType()).isEqualTo("bigint");
+        assertThat(column("wiki_page_revisions", "editor_id").dataType()).isEqualTo("bigint");
+        assertThat(column("chunks", "seq_id").defaultValue()).contains("nextval(");
+        assertThat(column("knowledge_tags", "seq_id").defaultValue()).contains("nextval(");
+        assertThat(column("knowledge_processing_spans", "span_id").dataType())
+                .startsWith("character");
+        assertThat(column("embeddings", "source_id").dataType()).startsWith("character");
+        assertThat(column("resource_bindings", "owner_id").dataType()).startsWith("character");
+        assertThat(column("wiki_page_issues", "reported_by").dataType()).startsWith("character");
+        assertThat(indexDefinitions("embeddings"))
+                .anyMatch(index -> index.contains("pgroonga"));
+        for (String table : List.of("chunks", "knowledge_tags", "resources", "wiki_pages",
+                "wiki_folders")) {
+            assertThat(indexDefinitions(table)).as(table + " 软删唯一索引")
+                    .anyMatch(index -> index.contains("UNIQUE") && index.contains("deleted_at IS NULL"));
+        }
+    }
+
     // ── 片段执行 ───────────────────────────────────────────────────────────
 
     /** 应用扩展片段 + 指定域片段；片段按入参顺序执行。 */
