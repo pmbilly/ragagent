@@ -142,9 +142,11 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
-    // 代理配置，用于开发环境
+    // 代理配置，用于开发环境。
+    // 键以 ^ 开头走正则匹配：纯前缀会把 public/ 下同前缀的静态资源也吞掉
+    // （/r 曾把 /ragagent-widget.js、/ragagent-logo.webp 转发到后端吃 401）。
     proxy: {
-      '/api': {
+      '^/api/': {
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
@@ -152,14 +154,14 @@ export default defineConfig({
         // 否则浏览器侧握手失败、前端表现为"一直正在连接"。
         ws: true,
       },
-      '/files': {
+      '^/files/': {
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
       },
       // 资源句柄的 capability URL（/r/{token}）：APP_EXTERNAL_URL 指向 5173 时，
       // KB 文档页的音视频/图片直接走这里；生产由 nginx /r/ 代理。
-      '/r': {
+      '^/r/': {
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
@@ -173,18 +175,18 @@ export default defineConfig({
     port: 4173,
     host: true,
     proxy: {
-      '/api': {
+      '^/api/': {
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
         ws: true,
       },
-      '/files': {
+      '^/files/': {
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,
       },
-      '/r': {
+      '^/r/': {
         target: DEV_PROXY_TARGET,
         changeOrigin: true,
         secure: false,

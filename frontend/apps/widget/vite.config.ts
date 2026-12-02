@@ -77,18 +77,22 @@ export default defineConfig({
     port: 5174,
     host: true,
     proxy: {
-      '/api': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false, ws: true },
-      '/files': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
-      '/r': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
+      // 键以 ^ 开头走正则匹配：纯前缀会把 public/ 下同前缀的静态资源也吞掉
+      // （/r 曾把 /ragagent-widget.js、/ragagent-logo.webp 转发到后端吃 401）。
+      '^/api/': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false, ws: true },
+      '^/files/': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
+      '^/r/': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
     },
   },
   preview: {
     port: 4174,
     host: true,
     proxy: {
-      '/api': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false, ws: true },
-      '/files': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
-      '/r': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
+      // 键以 ^ 开头走正则匹配：纯前缀会把 public/ 下同前缀的静态资源也吞掉
+      // （/r 曾把 /ragagent-widget.js、/ragagent-logo.webp 转发到后端吃 401）。
+      '^/api/': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false, ws: true },
+      '^/files/': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
+      '^/r/': { target: DEV_PROXY_TARGET, changeOrigin: true, secure: false },
     },
   },
 })
