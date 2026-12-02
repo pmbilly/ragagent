@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.index;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.retrieval.api.IndexEngine;
 import com.ragagent.retrieval.api.IndexEngineResolver;
@@ -38,6 +39,6 @@ public class KnowledgeVectorWrites {
             return null;
         }
         long tid = tenantId == null ? 0L : tenantId;
-        return indexEngineResolver.resolveFor(tid, kb.getVectorStoreId());
+        return indexEngineResolver.resolveFor(tid, IdCodec.format(kb.getVectorStoreId()));
     }
 }

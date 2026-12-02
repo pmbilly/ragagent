@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.access;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -58,7 +59,7 @@ public class KnowledgeAccessGuard {
      * （code 1003，契约样例锁定）；附带 API-Key KB 白名单收口（getKnowledge 内置）。
      */
     public Knowledge requireKnowledgeInCallerSpace(KnowledgeReadPort knowledgeService, String id) {
-        return knowledgeService.getKnowledge(id);
+        return knowledgeService.getKnowledge(IdCodec.required(id, "knowledge_id"));
     }
 
     /** handler 内 requireKBOwnershipOrAdmin（body/query 携带 kb_id 的批处理路由）：
@@ -69,9 +70,18 @@ public class KnowledgeAccessGuard {
         String uid = TenantContext.currentUserId();
         boolean admin = TenantRole.fromString(role)
                 .hasPermission(TenantRole.ADMIN);
-        if (!admin && (kb == null || kb.getCreatorId() == null || kb.getCreatorId().isEmpty()
-                || !kb.getCreatorId().equals(uid))) {
+        Long creatorId = kb == null ? null : kb.getCreatorId();
+        if (!admin && (creatorId == null || !creatorId.equals(parseUserId(uid)))) {
             throw BizException.of(KnowledgeCode.KB_OPERATE_DENIED, 403);
+        }
+    }
+
+    /** 租户上下文里的 user id 是数字串；非数字（系统主体）视为不匹配。 */
+    private static Long parseUserId(String uid) {
+        try {
+            return uid == null || uid.isBlank() ? null : Long.valueOf(uid.trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }

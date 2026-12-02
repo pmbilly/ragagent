@@ -31,7 +31,7 @@ class SpanAttemptLifecycle {
     }
 
     /** 分配 attempt + 建 running root。失败抛异常（调用方决定是否吞）。 */
-    AttemptHandle openAttempt(String knowledgeId, long tenantId, String langfuseTraceId) {
+    AttemptHandle openAttempt(long knowledgeId, long tenantId, String langfuseTraceId) {
         int attempt = repo.nextAttempt(knowledgeId);
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         String rootId = SpanRowFactory.newSpanId();
@@ -73,15 +73,15 @@ class SpanAttemptLifecycle {
      * attempt ≤ 0 或 knowledge
      * 为空 → false（早期版本的在飞任务不判取代）；否则比 {@link #latestAttempt} 更大即被取代。
      */
-    boolean isAttemptSuperseded(String knowledgeId, int attempt) {
-        if (attempt <= 0 || knowledgeId == null || knowledgeId.isEmpty()) {
+    boolean isAttemptSuperseded(long knowledgeId, int attempt) {
+        if (attempt <= 0 || knowledgeId <= 0) {
             return false;
         }
         return latestAttempt(knowledgeId) > attempt;
     }
 
     /** 失败吞成 0。 */
-    int latestAttempt(String knowledgeId) {
+    int latestAttempt(long knowledgeId) {
         try {
             return repo.latestAttempt(knowledgeId);
         } catch (RuntimeException e) {
@@ -94,10 +94,10 @@ class SpanAttemptLifecycle {
      * root 幂等收口（done/failed/cancelled/skipped
      * 已是终态则 no-op）；duration 从持久化行的 started_at 重算（不吃进程内缓存）。
      */
-    void finalizeAttempt(String knowledgeId, int attempt, String status,
+    void finalizeAttempt(long knowledgeId, int attempt, String status,
                          Map<String, Object> output, String errorCode,
                          String errorMessage) {
-        if (knowledgeId == null || knowledgeId.isEmpty() || attempt <= 0) {
+        if (knowledgeId <= 0 || attempt <= 0) {
             return;
         }
         String effectiveStatus = status == null || status.isEmpty()
@@ -141,7 +141,8 @@ class SpanAttemptLifecycle {
         row.setStartedAt(root.getStartedAt());
         row.setFinishedAt(now);
         row.setDurationMs(dur);
-        if (!SpanRowFactory.upsertQuiet(repo, row, "FinalizeAttempt", knowledgeId, null)) {
+        if (!SpanRowFactory.upsertQuiet(repo, row, "FinalizeAttempt",
+                Long.toString(knowledgeId), null)) {
             return;
         }
         heartbeat.touch(knowledgeId, KnowledgeProcessingSpan.KIND_ROOT);
@@ -158,9 +159,9 @@ class SpanAttemptLifecycle {
      * 平扫全部非终态行 → 收口 root 为 cancelled（不等 BFS）：
      * fan-out 阶段的子 span 会在父已 done 后仍 running。
      */
-    void abortAttempt(String knowledgeId, int attempt, String errorCode,
+    void abortAttempt(long knowledgeId, int attempt, String errorCode,
                       String errorMessage, String reason) {
-        if (knowledgeId == null || knowledgeId.isEmpty() || attempt <= 0) {
+        if (knowledgeId <= 0 || attempt <= 0) {
             return;
         }
         String effectiveReason = reason == null || reason.isEmpty() ? "user cancelled" : reason;

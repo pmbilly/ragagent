@@ -30,12 +30,16 @@ import java.util.List;
 @TableName(value = "wiki_page_issues", autoResultMap = true)
 public class WikiPageIssue {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long id;
 
     private Long tenantId;
 
-    private String knowledgeBaseId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long knowledgeBaseId;
 
     private String slug = "";
 
@@ -61,14 +65,14 @@ public class WikiPageIssue {
 
     // ── 访问器 ──
 
-    public String getId() { return id; }
-    public void setId(String v) { this.id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { this.id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { this.tenantId = v; }
 
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { this.knowledgeBaseId = v == null ? "" : v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { this.knowledgeBaseId = v; }
 
     public String getSlug() { return slug; }
     public void setSlug(String v) { this.slug = v == null ? "" : v; }

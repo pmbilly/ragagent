@@ -9,7 +9,6 @@ import com.ragagent.knowledge.wiki.domain.page.WikiPageListResponse;
 import com.ragagent.knowledge.wiki.repository.WikiPageRepository;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 /**
  * wiki 视图协作者:分页列表、索引视图与统计聚合。
  *
@@ -18,9 +17,10 @@ import java.util.function.Function;
 final class WikiPageViewService {
 
     private final WikiPageRepository repo;
-    private final Function<String, WikiPage> indexPageLoader;
+    private final java.util.function.LongFunction<WikiPage> indexPageLoader;
 
-    WikiPageViewService(WikiPageRepository repo, Function<String, WikiPage> indexPageLoader) {
+    WikiPageViewService(WikiPageRepository repo,
+                        java.util.function.LongFunction<WikiPage> indexPageLoader) {
         this.repo = repo;
         this.indexPageLoader = indexPageLoader;
     }
@@ -61,7 +61,7 @@ final class WikiPageViewService {
      * <p>目录不再被物化成多兆的 markdown 字符串；每个类型独立用
      * {@code ListByTypeLight} 分页，读放大是 O(page_size) 而不是 O(KB 总页数)。</p>
      */
-    public WikiIndex.Response getIndexView(String kbId, List<String> pageTypes, int limit,
+    public WikiIndex.Response getIndexView(long kbId, List<String> pageTypes, int limit,
                                            String cursor) {
         WikiPage indexPage;
         try {

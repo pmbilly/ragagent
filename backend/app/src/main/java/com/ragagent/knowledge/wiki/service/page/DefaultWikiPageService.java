@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.wiki.service.page;
 
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
 import com.ragagent.knowledge.api.wiki.WikiException;
@@ -30,7 +31,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -121,13 +121,11 @@ public class DefaultWikiPageService implements WikiPageService {
 
     @Override
     public WikiPage createPage(WikiPage page) {
-        if (page.getId() == null || page.getId().isEmpty()) {
-            page.setId(UUID.randomUUID().toString());
-        }
+
         if (page.getSlug().isEmpty()) {
             throw new WikiException("wiki page slug is required");
         }
-        if (page.getKnowledgeBaseId().isEmpty()) {
+        if (page.getKnowledgeBaseId() == null) {
             throw new WikiException("knowledge_base_id is required");
         }
         if (page.getStatus().isEmpty()) {
@@ -137,7 +135,7 @@ public class DefaultWikiPageService implements WikiPageService {
             page.setVersion(1);
         }
         page.setLastEditSource(WikiEditContext.currentEditSource());
-        page.setLastEditorId(WikiEditContext.currentEditorId());
+        page.setLastEditorId(IdCodec.optional(WikiEditContext.currentEditorId(), "editor_id"));
         WikiPageLinkService.stripWikiPageInlineChunkCitations(page);
 
         // 解析正文里的出链
@@ -206,7 +204,7 @@ public class DefaultWikiPageService implements WikiPageService {
         if (contentChanged) {
             // 新版本由驱动这次写入的人署名
             existing.setLastEditSource(WikiEditContext.currentEditSource());
-            existing.setLastEditorId(WikiEditContext.currentEditorId());
+            existing.setLastEditorId(IdCodec.optional(WikiEditContext.currentEditorId(), "editor_id"));
 
             // 快照被取代的版本 + 原子写入新版本：每个历史版本的正文都被保住，
             // 且更新失败时不会留下半份快照
@@ -248,7 +246,7 @@ public class DefaultWikiPageService implements WikiPageService {
 
 
     @Override
-    public WikiPage getPageBySlug(String kbId, String slug) {
+    public WikiPage getPageBySlug(long kbId, String slug) {
         WikiPage page = repo.getBySlug(kbId, slug);
         WikiPageLinkService.stripWikiPageInlineChunkCitations(page);
         return page;
@@ -256,7 +254,7 @@ public class DefaultWikiPageService implements WikiPageService {
 
     /** 不抛异常的查询形态：页面不存在时返回 null（见接口注释）。 */
     @Override
-    public WikiPage findPageBySlug(String kbId, String slug) {
+    public WikiPage findPageBySlug(long kbId, String slug) {
         try {
             return getPageBySlug(kbId, slug);
         } catch (WikiPageNotFoundException e) {
@@ -265,14 +263,14 @@ public class DefaultWikiPageService implements WikiPageService {
     }
 
     @Override
-    public WikiPage getPageById(String id) {
+    public WikiPage getPageById(long id) {
         WikiPage page = repo.getById(id);
         WikiPageLinkService.stripWikiPageInlineChunkCitations(page);
         return page;
     }
 
     @Override
-    public void deletePage(String kbId, String slug) {
+    public void deletePage(long kbId, String slug) {
         WikiPage page = repo.getBySlug(kbId, slug);
 
         // 摘掉本页指向的那些目标页上的入链引用
@@ -287,7 +285,7 @@ public class DefaultWikiPageService implements WikiPageService {
 
     /** 页面不存在时按默认内容即时建出索引页。 */
     @Override
-    public WikiPage getIndex(String kbId) {
+    public WikiPage getIndex(long kbId) {
         try {
             return repo.getBySlug(kbId, "index");
         } catch (WikiPageNotFoundException e) {
@@ -302,7 +300,8 @@ public class DefaultWikiPageService implements WikiPageService {
         if (req == null) {
             throw new WikiException("wiki graph request is required");
         }
-        return WikiGraphCalculator.compute(repo.listAll(req.knowledgeBaseId()), req);
+        return WikiGraphCalculator.compute(
+                repo.listAll(IdCodec.required(req.knowledgeBaseId(), "knowledge_base_id")), req);
     }
 
 
@@ -317,91 +316,91 @@ public class DefaultWikiPageService implements WikiPageService {
      * （rebuildIndexPage(chatModel, ...)），那里才真正有 LLM + 变更描述上下文。</p>
      */
     @Override
-    public void rebuildIndexPage(String kbId) {
+    public void rebuildIndexPage(long kbId) {
         // intentionally no-op
     }
 
     @Override
-    public List<WikiPage> listAllPages(String kbId) {
+    public List<WikiPage> listAllPages(long kbId) {
         return repo.listAll(kbId);
     }
 
     @Override
-    public List<WikiPage> listByType(String kbId, String pageType) {
+    public List<WikiPage> listByType(long kbId, String pageType) {
         return repo.listByType(kbId, pageType);
     }
 
     @Override
-    public List<WikiPage> listPagesBySourceRef(String kbId, String knowledgeId) {
+    public List<WikiPage> listPagesBySourceRef(long kbId, long knowledgeId) {
         return repo.listBySourceRef(kbId, knowledgeId);
     }
 
     @Override
-    public List<String> listSlugsBySourceRef(String kbId, String knowledgeId) {
+    public List<String> listSlugsBySourceRef(long kbId, long knowledgeId) {
         return repo.listSlugsBySourceRef(kbId, knowledgeId);
     }
 
     @Override
-    public Map<String, WikiPageLite> listBySlugs(String kbId, List<String> slugs) {
+    public Map<String, WikiPageLite> listBySlugs(long kbId, List<String> slugs) {
         return repo.listBySlugs(kbId, slugs);
     }
 
     @Override
-    public Map<String, String> listSummariesByKnowledgeIDs(String kbId, List<String> kids) {
+    public Map<String, String> listSummariesByKnowledgeIDs(long kbId, List<Long> kids) {
         return repo.listSummariesByKnowledgeIDs(kbId, kids);
     }
 
     @Override
-    public Map<String, Boolean> existsSlugs(String kbId, List<String> slugs) {
+    public Map<String, Boolean> existsSlugs(long kbId, List<String> slugs) {
         return repo.existsSlugs(kbId, slugs);
     }
 
     @Override
-    public List<String> listAllSlugs(String kbId) {
+    public List<String> listAllSlugs(long kbId) {
         return repo.listAllSlugs(kbId);
     }
 
     @Override
-    public CursorPage listPagesCursor(String kbId, String cursor, int limit) {
+    public CursorPage listPagesCursor(long kbId, Long cursor, int limit) {
         WikiPageRepository.CursorPage page = repo.listPagesCursor(kbId, cursor, limit);
         return new CursorPage(page.pages(), page.nextCursor());
     }
 
     @Override
-    public List<WikiIndexEntry> listByTypeRecent(String kbId, String pageType, int limit) {
+    public List<WikiIndexEntry> listByTypeRecent(long kbId, String pageType, int limit) {
         return repo.listByTypeRecent(kbId, pageType, limit);
     }
 
     @Override
-    public List<WikiPageLite> findSimilarPages(String kbId, String query, List<String> pageTypes,
+    public List<WikiPageLite> findSimilarPages(long kbId, String query, List<String> pageTypes,
                                                int limit) {
         return repo.findSimilarPages(kbId, query, pageTypes, limit);
     }
 
     @Override
-    public List<WikiPageLite> findPagesByNormalizedTitle(String kbId, String pageType,
+    public List<WikiPageLite> findPagesByNormalizedTitle(long kbId, String pageType,
                                                          String identity) {
         return repo.findPagesByNormalizedTitle(kbId, pageType, identity);
     }
 
     @Override
-    public List<WikiPageLite> findPagesByNormalizedTitles(String kbId, String pageType,
+    public List<WikiPageLite> findPagesByNormalizedTitles(long kbId, String pageType,
                                                           List<String> identities) {
         return repo.findPagesByNormalizedTitles(kbId, pageType, identities);
     }
 
     @Override
-    public List<List<String>> listDistinctCategoryPaths(String kbId, int maxPaths) {
+    public List<List<String>> listDistinctCategoryPaths(long kbId, int maxPaths) {
         return folderRepo.listDistinctCategoryPaths(kbId, maxPaths);
     }
 
     @Override
-    public Map<String, Long> countByType(String kbId) {
+    public Map<String, Long> countByType(long kbId) {
         return repo.countByType(kbId);
     }
 
     @Override
-    public List<WikiPage> searchPages(String kbId, String query, int limit) {
+    public List<WikiPage> searchPages(long kbId, String query, int limit) {
         return repo.search(kbId, query, limit);
     }
 
@@ -423,21 +422,21 @@ public class DefaultWikiPageService implements WikiPageService {
         }
         try {
             cleaner.deleteWikiPageChunk(page.getTenantId(),
-                    WikiChunkCleaner.chunkIdFor(page.getId()));
+                    WikiChunkCleaner.chunkIdFor(IdCodec.format(page.getId())));
         } catch (RuntimeException e) {
             log.warn("wiki: failed to delete chunk for page {}", page.getSlug(), e);
         }
     }
 
-    final WikiPage createDefaultPage(String kbId, String slug, String title, String pageType,
+    final WikiPage createDefaultPage(long kbId, String slug, String title, String pageType,
                                        String content) {
-        KnowledgeBaseView kb = kbLookup.knowledgeBaseByIdIncludingDeleted(kbId);
+        KnowledgeBaseView kb = kbLookup.knowledgeBaseByIdIncludingDeleted(
+                IdCodec.format(kbId));
         if (kb == null) {
             throw new WikiException("get knowledge base: knowledge base not found");
         }
 
         WikiPage page = new WikiPage();
-        page.setId(UUID.randomUUID().toString());
         page.setTenantId(kb.getTenantId());
         page.setKnowledgeBaseId(kbId);
         page.setSlug(slug);
@@ -463,7 +462,7 @@ public class DefaultWikiPageService implements WikiPageService {
         // 所以模型噪声清洗（会丢掉 "概念" 这类类型标签）不得改写它。只有没有文件夹的
         // 页面才带模型自造的分类标签。
         List<String> cleanPath;
-        if (!page.getFolderId().trim().isEmpty()) {
+        if (page.getFolderId() != 0L) {
             cleanPath = WikiCategoryPaths.trimFolderSegments(page.getCategoryPath());
         } else {
             cleanPath = WikiCategoryPaths.cleanCategoryPath(page.getCategoryPath());
@@ -558,9 +557,9 @@ public class DefaultWikiPageService implements WikiPageService {
      * 它自己及全部后代的 {@code direct} 页面数之和，利用物化 path 让（导航规模的）
      * 文件夹集合一遍扫完。
      */
-    static Map<String, Long> recursiveFolderCounts(List<WikiFolder> all,
-                                                   Map<String, Long> direct) {
-        Map<String, Long> res = new LinkedHashMap<>(all.size());
+    static Map<Long, Long> recursiveFolderCounts(List<WikiFolder> all,
+                                                   Map<Long, Long> direct) {
+        Map<Long, Long> res = new LinkedHashMap<>(all.size());
         for (WikiFolder f : all) {
             long sum = direct.getOrDefault(f.getId(), 0L);
             String prefix = f.getPath() + "/";
@@ -600,48 +599,48 @@ public class DefaultWikiPageService implements WikiPageService {
     }
 
     @Override
-    public WikiFolder getFolder(String kbId, String id) {
+    public WikiFolder getFolder(long kbId, long id) {
         return folderSupport.getFolder(kbId, id);
     }
 
     @Override
-    public List<WikiFolderNode> listChildFolders(String kbId, String parentId, List<String> pageTypes) {
+    public List<WikiFolderNode> listChildFolders(long kbId, long parentId, List<String> pageTypes) {
         return folderSupport.listChildFolders(kbId, parentId, pageTypes);
     }
 
     @Override
-    public WikiFolder createFolder(String kbId, Long tenantId, String parentId, String name) {
+    public WikiFolder createFolder(long kbId, Long tenantId, long parentId, String name) {
         return folderSupport.createFolder(kbId, tenantId, parentId, name);
     }
 
     @Override
-    public FindOrCreateResult findOrCreateFolderPath(String kbId, Long tenantId, List<String> path) {
+    public FindOrCreateResult findOrCreateFolderPath(long kbId, Long tenantId, List<String> path) {
         return folderSupport.findOrCreateFolderPath(kbId, tenantId, path);
     }
 
     @Override
-    public WikiPage movePage(String kbId, String slug, String folderId) {
+    public WikiPage movePage(long kbId, String slug, long folderId) {
         return folderSupport.movePage(kbId, slug, folderId);
     }
 
     @Override
-    public WikiFolder renameOrMoveFolder(String kbId, String id, String newName, String newParentId,
+    public WikiFolder renameOrMoveFolder(long kbId, long id, String newName, Long newParentId,
             boolean moveParent) {
         return folderSupport.renameOrMoveFolder(kbId, id, newName, newParentId, moveParent);
     }
 
     @Override
-    public void deleteFolder(String kbId, String id) {
+    public void deleteFolder(long kbId, long id) {
         folderSupport.deleteFolder(kbId, id);
     }
 
     @Override
-    public List<String> pruneEmptyFolderChains(String kbId, List<String> folderIDs) {
+    public List<String> pruneEmptyFolderChains(long kbId, List<String> folderIDs) {
         return folderSupport.pruneEmptyFolderChains(kbId, folderIDs);
     }
 
     @Override
-    public WikiPageService.RepairResult repairContentLinks(String kbId, String selfSlug, String content) {
+    public WikiPageService.RepairResult repairContentLinks(long kbId, String selfSlug, String content) {
         return linkRepair.repairContentLinks(kbId, selfSlug, content);
     }
 
@@ -651,30 +650,30 @@ public class DefaultWikiPageService implements WikiPageService {
     }
 
     @Override
-    public WikiIndex.Response getIndexView(String kbId, List<String> pageTypes, int limit, String cursor) {
+    public WikiIndex.Response getIndexView(long kbId, List<String> pageTypes, int limit, String cursor) {
         return views.getIndexView(kbId, pageTypes, limit, cursor);
     }
 
     @Override
-    public WikiStats getStats(String kbId) {
+    public WikiStats getStats(long kbId) {
         return statsReader.getStats(kbId);
     }
 
     // ── 修订历史 / 页面问题:实现随协作者(WikiPageRevisionService) ──
 
     @Override
-    public WikiPageRevisionListResponse listRevisions(String kbId, String slug, int limit,
+    public WikiPageRevisionListResponse listRevisions(long kbId, String slug, int limit,
                                                      int offset) {
         return revisionService.listRevisions(kbId, slug, limit, offset);
     }
 
     @Override
-    public WikiPageRevision getRevision(String kbId, String slug, int version) {
+    public WikiPageRevision getRevision(long kbId, String slug, int version) {
         return revisionService.getRevision(kbId, slug, version);
     }
 
     @Override
-    public WikiPage revertPageToVersion(String kbId, String slug, int version) {
+    public WikiPage revertPageToVersion(long kbId, String slug, int version) {
         return revisionService.revertPageToVersion(kbId, slug, version);
     }
 
@@ -684,24 +683,24 @@ public class DefaultWikiPageService implements WikiPageService {
     }
 
     @Override
-    public List<WikiPageIssue> listIssues(String kbId, String slug, String status) {
+    public List<WikiPageIssue> listIssues(long kbId, String slug, String status) {
         return revisionService.listIssues(kbId, slug, status);
     }
 
     @Override
-    public void updateIssueStatus(String issueId, String status) {
+    public void updateIssueStatus(long issueId, String status) {
         revisionService.updateIssueStatus(issueId, status);
     }
 
     // ── 链接维护:实现随协作者(WikiPageLinkService) ──
 
     @Override
-    public void rebuildLinks(String kbId) {
+    public void rebuildLinks(long kbId) {
         linkService.rebuildLinks(kbId);
     }
 
     @Override
-    public void injectCrossLinks(String kbId, List<String> affectedSlugs) {
+    public void injectCrossLinks(long kbId, List<String> affectedSlugs) {
         linkService.injectCrossLinks(kbId, affectedSlugs);
     }
 }

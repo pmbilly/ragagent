@@ -2,6 +2,7 @@ package com.ragagent.knowledge.service.faq;
 
 import com.ragagent.audit.api.ActivityAuditRecorder;
 import com.ragagent.audit.api.AuditAction;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTag;
@@ -46,18 +47,18 @@ final class FaqBatchFieldUpdater {
         this.activityAudit = activityAudit;
     }
 
-    void updateFields(long tid, String kbId, FaqEntryFieldsBatchUpdate req) {
+    void updateFields(long tid, long kbId, FaqEntryFieldsBatchUpdate req) {
         if (req == null || ((req.byId() == null || req.byId().isEmpty())
                 && (req.byTag() == null || req.byTag().isEmpty()))) {
             return;
         }
         KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
 
-        Map<String, Boolean> enabledUpdates = new LinkedHashMap<>();
-        Map<String, String> tagUpdates = new LinkedHashMap<>();
+        Map<Long, Boolean> enabledUpdates = new LinkedHashMap<>();
+        Map<Long, Long> tagUpdates = new LinkedHashMap<>();
 
         FaqGuard.FaqFieldPlan plan = faqGuard.planFAQFields(kb, req);
-        List<String> excludeUuids = plan.excludeIds;
+        List<Long> excludeUuids = plan.excludeIds;
 
         if (req.byTag() != null && !req.byTag().isEmpty()) {
             for (Long tagSeqId : FaqGuard.sortedIds(req.byTag().keySet())) {
@@ -73,16 +74,17 @@ final class FaqBatchFieldUpdater {
                         clearFlags = 1;
                     }
                 }
-                String newTagUuid = null;
+                Long newTagUuid = null;
                 if (update.tagId() != null) {
                     newTagUuid = update.tagId() > 0
                             ? plan.tags.get(update.tagId()).getId()
-                            : "";
+                            : 0L;
                 }
-                List<String> affectedIds = faqChunkRepository.updateChunkFieldsByTagId(kb.getId(), tag.getId(), update.enabled(),
-                        setFlags, clearFlags, newTagUuid, excludeUuids);
+                List<Long> affectedIds = faqChunkRepository.updateChunkFieldsByTagId(
+                        kb.getId(), tag.getId(), update.enabled(), setFlags, clearFlags,
+                        newTagUuid, excludeUuids);
 
-                for (String id : affectedIds) {
+                for (Long id : affectedIds) {
                     Chunk chunk = plan.chunksById.get(id);
                     if (chunk != null) {
                         if (update.enabled() != null) {
@@ -90,18 +92,18 @@ final class FaqBatchFieldUpdater {
                         }
                         chunk.setFlags((chunk.getFlags() | setFlags) & ~clearFlags);
                         if (newTagUuid != null) {
-                            chunk.setTagId(newTagUuid);
+                            chunk.setTagId(newTagUuid == 0 ? null : newTagUuid);
                         }
                     }
                 }
                 if (!affectedIds.isEmpty()) {
                     if (update.enabled() != null) {
-                        for (String id : affectedIds) {
+                        for (Long id : affectedIds) {
                             enabledUpdates.put(id, update.enabled());
                         }
                     }
                     if (newTagUuid != null) {
-                        for (String id : affectedIds) {
+                        for (Long id : affectedIds) {
                             tagUpdates.put(id, newTagUuid);
                         }
                     }
@@ -112,8 +114,8 @@ final class FaqBatchFieldUpdater {
         if (req.byId() != null && !req.byId().isEmpty()) {
             Map<Long, Chunk> chunkBySeqId = plan.chunks;
 
-            Map<String, Integer> setFlags = new LinkedHashMap<>();
-            Map<String, Integer> clearFlags = new LinkedHashMap<>();
+            Map<Long, Integer> setFlags = new LinkedHashMap<>();
+            Map<Long, Integer> clearFlags = new LinkedHashMap<>();
             List<Chunk> chunksToUpdate = new ArrayList<>();
 
             for (Long entrySeqId : FaqGuard.sortedIds(req.byId().keySet())) {
@@ -129,17 +131,16 @@ final class FaqBatchFieldUpdater {
                 if (update.recommended() != null) {
                     boolean currentRecommended = (chunk.getFlags() & 1) != 0;
                     if (currentRecommended != update.recommended()) {
-                        Map<String, Integer> target = update.recommended() ? setFlags : clearFlags;
+                        Map<Long, Integer> target = update.recommended() ? setFlags : clearFlags;
                         target.put(chunk.getId(), 1);
                     }
                 }
                 if (update.tagId() != null) {
-                    String newTagId = "";
-                    if (update.tagId() > 0) {
-                        newTagId = plan.tags.get(update.tagId()).getId();
-                    }
-                    if (!chunk.getTagId().equals(newTagId)) {
-                        chunk.setTagId(newTagId);
+                    Long newTagId = update.tagId() > 0
+                            ? plan.tags.get(update.tagId()).getId() : 0L;
+                    Long effective = newTagId == 0 ? null : newTagId;
+                    if (!java.util.Objects.equals(chunk.getTagId(), effective)) {
+                        chunk.setTagId(effective);
                         tagUpdates.put(chunk.getId(), newTagId);
                         needUpdate = true;
                     }
@@ -164,10 +165,10 @@ final class FaqBatchFieldUpdater {
         if (boundEngine != null) {
             try {
                 if (!enabledUpdates.isEmpty()) {
-                    boundEngine.batchUpdateChunkEnabledStatus(enabledUpdates);
+                    boundEngine.batchUpdateChunkEnabledStatus(formatEnabled(enabledUpdates));
                 }
                 if (!tagUpdates.isEmpty()) {
-                    boundEngine.batchUpdateChunkTagId(tagUpdates);
+                    boundEngine.batchUpdateChunkTagId(formatTags(tagUpdates));
                 }
             } catch (RuntimeException e) {
                 throw e;
@@ -177,19 +178,33 @@ final class FaqBatchFieldUpdater {
             }
         } else {
             if (!enabledUpdates.isEmpty()) {
-                vectorStore.batchUpdateChunkEnabledStatus(enabledUpdates);
+                vectorStore.batchUpdateChunkEnabledStatus(formatEnabled(enabledUpdates));
             }
             if (!tagUpdates.isEmpty()) {
-                vectorStore.batchUpdateChunkTagId(tagUpdates);
+                vectorStore.batchUpdateChunkTagId(formatTags(tagUpdates));
             }
         }
         log.info("FAQ fields batch updated: kb={}, by_id={}, by_tag={}",
                 kb.getId(), req.byId() == null ? 0 : req.byId().size(),
                 req.byTag() == null ? 0 : req.byTag().size());
-        activityAudit.record(tid, "knowledge_base", kb.getId(), AuditAction.KNOWLEDGE_UPDATED,
+        activityAudit.record(tid, "knowledge_base", IdCodec.format(kb.getId()),
+                AuditAction.KNOWLEDGE_UPDATED,
                 "faq_entry", "",
                 Map.of("count", req.byId() == null ? 0 : req.byId().size(),
                         "tag_groups", req.byTag() == null ? 0 : req.byTag().size(),
                         "batch", true));
+    }
+
+    /** 引擎 payload 仍用字符串 ID：领域 Long → 外部 Map<String,…> 的唯一转换点。 */
+    private static Map<String, Boolean> formatEnabled(Map<Long, Boolean> source) {
+        Map<String, Boolean> out = new LinkedHashMap<>();
+        source.forEach((id, value) -> out.put(IdCodec.format(id), value));
+        return out;
+    }
+
+    private static Map<String, String> formatTags(Map<Long, Long> source) {
+        Map<String, String> out = new LinkedHashMap<>();
+        source.forEach((id, tagId) -> out.put(IdCodec.format(id), IdCodec.format(tagId)));
+        return out;
     }
 }

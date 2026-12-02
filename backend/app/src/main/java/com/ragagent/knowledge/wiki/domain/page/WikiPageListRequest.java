@@ -15,7 +15,7 @@ import java.util.List;
  */
 public class WikiPageListRequest {
 
-    private String knowledgeBaseId = "";
+    private Long knowledgeBaseId;
 
     /** 按类型过滤；可带逗号分隔的多类型（"entity,concept"），按逗号切分 */
     private String pageType = "";
@@ -26,8 +26,8 @@ public class WikiPageListRequest {
     /** 全文检索词 */
     private String query = "";
 
-    /** 精确的文件夹归属（"" = 根）；<b>null = 不过滤</b> */
-    private String folderId;
+    /** 精确的文件夹归属（0 = 根）；<b>null = 不过滤</b> */
+    private Long folderId;
 
     /** 精确的目录路径（按 {@link WikiCategoryPaths#trimFolderSegments} 归一化后比较） */
         private List<String> categoryPath = new ArrayList<>();
@@ -47,8 +47,8 @@ public class WikiPageListRequest {
     /** "asc" 或 "desc"；非 "asc" 一律按 DESC */
     private String sortOrder = "";
 
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { this.knowledgeBaseId = v == null ? "" : v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { this.knowledgeBaseId = v; }
 
     public String getPageType() { return pageType; }
     public void setPageType(String v) { this.pageType = v == null ? "" : v; }
@@ -59,8 +59,8 @@ public class WikiPageListRequest {
     public String getQuery() { return query; }
     public void setQuery(String v) { this.query = v == null ? "" : v; }
 
-    public String getFolderId() { return folderId; }
-    public void setFolderId(String v) { this.folderId = v; }
+    public Long getFolderId() { return folderId; }
+    public void setFolderId(Long v) { this.folderId = v; }
 
     public List<String> getCategoryPath() { return categoryPath; }
     public void setCategoryPath(List<String> v) { this.categoryPath = v == null ? new ArrayList<>() : v; }

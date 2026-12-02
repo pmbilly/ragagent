@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.task.ingest;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -72,10 +73,11 @@ public final class KnowledgeIndexStage {
     void cleanupFailedAttempt(String knowledgeId, List<String> attemptChunkIds,
             Knowledge k, KnowledgeBase kb, String embeddingModelId, boolean stillOwner) {
         if (!attemptChunkIds.isEmpty()) {
-            chunkRepository.deleteByIds(attemptChunkIds);
+            chunkRepository.deleteByIds(attemptChunkIds.stream()
+                    .map(raw -> IdCodec.required(raw, "chunk_id")).toList());
         } else if (stillOwner) {
             log.warn("[KnowledgeProcess] no enumerable chunks; knowledge-wide cleanup for {}", knowledgeId);
-            chunkRepository.deleteByKnowledgeId(knowledgeId);
+            chunkRepository.deleteByKnowledgeId(IdCodec.required(knowledgeId, "knowledge_id"));
         }
         if (stillOwner) {
             deleteKnowledgeVectors(k, kb, embeddingModelId, knowledgeId);
@@ -85,10 +87,12 @@ public final class KnowledgeIndexStage {
     /** 预清理：回收旧抽取图片 + 删旧 chunks 行（无条件）+ 向量行（仅启用且模型可用）+ 旧图谱（失败仅告警）。 */
     void preClean(Knowledge k, KnowledgeBase kb,
             String embeddingModelId, String knowledgeId) {
-        extractedImageStore.releaseFor(k.getTenantId() == null ? 0L : k.getTenantId(), knowledgeId);
-        chunkRepository.deleteByKnowledgeId(knowledgeId);
+        long knowledgeIdValue = IdCodec.required(knowledgeId, "knowledge_id");
+        extractedImageStore.releaseFor(k.getTenantId() == null ? 0L : k.getTenantId(),
+                knowledgeIdValue);
+        chunkRepository.deleteByKnowledgeId(knowledgeIdValue);
         deleteKnowledgeVectors(k, kb, embeddingModelId, knowledgeId);
-        deleteGraphData(k.getKnowledgeBaseId(), knowledgeId);
+        deleteGraphData(IdCodec.format(k.getKnowledgeBaseId()), knowledgeId);
     }
 
     /**
@@ -106,8 +110,7 @@ public final class KnowledgeIndexStage {
                 KnowledgeProcessingSpan.STAGE_EMBEDDING,
                 Map.of(
                         "chunks_to_embed", chunks.size(),
-                        "model_id", k.getEmbeddingModelId() == null
-                                ? "" : k.getEmbeddingModelId()));
+                        "model_id", IdCodec.format(k.getEmbeddingModelId())));
         try {
             chunkVectorIndexer.indexChunks(kb, chunks);
         } catch (BizException e) {
@@ -137,7 +140,8 @@ public final class KnowledgeIndexStage {
         IndexEngine boundEngine = vectorWrites.boundEngine(kb, k.getTenantId());
         if (boundEngine != null) {
             try {
-                Embedder emb = modelRuntimeAssembler.getEmbeddingModel(kb.getEmbeddingModelId());
+                Embedder emb = modelRuntimeAssembler.getEmbeddingModel(
+                        IdCodec.format(kb.getEmbeddingModelId()));
                 boundEngine.deleteByKnowledgeIdList(List.of(knowledgeId),
                         emb.getDimensions(), kb.getType());
             } catch (RuntimeException e) {
@@ -158,16 +162,17 @@ public final class KnowledgeIndexStage {
         if (!(kb.getIndexingStrategy().isVectorEnabled() || kb.getIndexingStrategy().isKeywordEnabled())) {
             return null;
         }
-        String modelId = k.getEmbeddingModelId() == null || k.getEmbeddingModelId().isEmpty()
+        Long modelId = k.getEmbeddingModelId() == null
                 ? kb.getEmbeddingModelId() : k.getEmbeddingModelId();
-        if (modelId == null || modelId.isEmpty()) {
+        if (modelId == null) {
             throw new IllegalStateException("embedding model is not configured");
         }
-        ModelRowView model = modelCatalog.findModelVisible(k.getTenantId(), modelId);
+        String rawModelId = IdCodec.format(modelId);
+        ModelRowView model = modelCatalog.findModelVisible(k.getTenantId(), rawModelId);
         if (model == null) {
-            throw new IllegalStateException("embedding model not found: " + modelId);
+            throw new IllegalStateException("embedding model not found: " + rawModelId);
         }
-        return modelId;
+        return rawModelId;
     }
 
     private SpanRef beginStageSpan(int attempt, String knowledgeId,
@@ -175,7 +180,7 @@ public final class KnowledgeIndexStage {
         if (attempt <= 0) {
             return null;
         }
-        return spanTracker.beginStage(knowledgeId, attempt, stage, input);
+        return spanTracker.beginStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt, stage, input);
     }
 
     private void endStageSpan(SpanRef span, Map<String, Object> output) {
@@ -189,9 +194,9 @@ public final class KnowledgeIndexStage {
         if (attempt <= 0) {
             return;
         }
-        SpanRef span = spanTracker.lookupStage(knowledgeId, attempt, stage);
+        SpanRef span = spanTracker.lookupStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt, stage);
         if (span == null) {
-            span = spanTracker.beginStage(knowledgeId, attempt, stage, null);
+            span = spanTracker.beginStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt, stage, null);
         }
         if (span != null) {
             spanTracker.skipSpan(span, reason);

@@ -2,6 +2,7 @@ package com.ragagent.session.attachment;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.DocumentChunkingPort;
@@ -87,15 +88,16 @@ final class TemporaryDocumentProcessor {
             Set.of("mp3", "wav", "m4a", "flac", "ogg");
     /** 任务入队：进程内 executor 投递，失败直接 {@code markFailed}。 */
     void enqueueProcess(long tenantId, String documentId) {
+        long docId = IdCodec.required(documentId, "document_id");
         try {
-            executor.submit(() -> processWithRetry(tenantId, documentId));
+            executor.submit(() -> processWithRetry(tenantId, docId));
         } catch (RuntimeException e) {
             log.error("schedule attachment parsing failed: document={}", documentId, e);
-            repo.markFailed(tenantId, documentId, "failed to schedule document parsing");
+            repo.markFailed(tenantId, docId, "failed to schedule document parsing");
         }
     }
     /** 解析异常最多重试 2 次，仍失败落终态 failed。 */
-    private void processWithRetry(long tenantId, String documentId) {
+    private void processWithRetry(long tenantId, long documentId) {
         for (int attempt = 0; attempt < 3; attempt++) {
             try {
                 process(tenantId, documentId);
@@ -107,9 +109,9 @@ final class TemporaryDocumentProcessor {
     }
     /** 供测试直调（绕过 executor 的时序）。 */
     void processNow(long tenantId, String documentId) {
-        process(tenantId, documentId);
+        process(tenantId, IdCodec.required(documentId, "document_id"));
     }
-    private void process(long tenantId, String documentId) {
+    private void process(long tenantId, long documentId) {
         TemporaryDocument document = repo.getById(tenantId, documentId);
         if (document == null || TemporaryDocument.STATUS_READY.equals(document.getStatus())) {
             return;

@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.faq;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.knowledge.domain.Chunk;
@@ -53,7 +54,7 @@ public class FaqChunkCodec {
      * <p>不变量：相似问/反例问/答案的空列表必须保持 null 而非归一成 []——
      * 条目契约里两者序列化形态不同。</p>
      */
-    public FaqEntry chunkToFAQEntry(Chunk chunk, KnowledgeBase kb, Map<String, Long> tagSeqIdMap) {
+    public FaqEntry chunkToFAQEntry(Chunk chunk, KnowledgeBase kb, Map<Long, Long> tagSeqIdMap) {
         FaqChunkMetadata meta = sanitizedFaqMetadata(chunk);
         if (meta == null) {
             meta = new FaqChunkMetadata();
@@ -62,14 +63,14 @@ public class FaqChunkCodec {
         String answerStrategy = meta.answerStrategy == null || meta.answerStrategy.isEmpty()
                 ? "all" : meta.answerStrategy;
         long tagSeqId = 0;
-        if (!chunk.getTagId().isEmpty() && tagSeqIdMap != null) {
+        if (chunk.getTagId() != null && tagSeqIdMap != null) {
             tagSeqId = tagSeqIdMap.getOrDefault(chunk.getTagId(), 0L);
         }
         return new FaqEntry(
                 chunk.getSeqId() == null ? 0 : chunk.getSeqId(),
-                chunk.getId(),
-                chunk.getKnowledgeId(),
-                chunk.getKnowledgeBaseId(),
+                IdCodec.format(chunk.getId()),
+                IdCodec.format(chunk.getKnowledgeId()),
+                IdCodec.format(chunk.getKnowledgeBaseId()),
                 tagSeqId,
                 "",
                 chunk.isIsEnabled(),

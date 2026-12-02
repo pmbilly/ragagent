@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.query;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.chunk.KnowledgeSpanPort;
 import com.ragagent.knowledge.domain.KnowledgeProcessingSpan;
 import com.ragagent.knowledge.domain.span.SpanRecorder;
@@ -31,11 +32,12 @@ public class KnowledgeSpanAdapter implements KnowledgeSpanPort {
             return null;
         }
         try {
-            int attempt = tracker.latestAttempt(knowledgeId);
+            long kid = IdCodec.required(knowledgeId, "knowledge_id");
+            int attempt = tracker.latestAttempt(kid);
             if (attempt <= 0) {
                 return null;
             }
-            SpanRef parent = tracker.lookupStage(knowledgeId, attempt,
+            SpanRef parent = tracker.lookupStage(kid, attempt,
                     KnowledgeProcessingSpan.STAGE_POST_PROCESS);
             if (parent == null) {
                 return null;

@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.task.ingest;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.knowledge.api.image.ImageRefRewriter;
 import com.ragagent.knowledge.api.parser.ParserEngineRules;
@@ -178,8 +179,8 @@ public final class KnowledgeTextExtractor {
         if (override != null) {
             return override;
         }
-        String kbId = k.getKnowledgeBaseId();
-        if (kbId == null || kbId.isBlank()) {
+        Long kbId = k.getKnowledgeBaseId();
+        if (kbId == null) {
             return true;
         }
         try {
@@ -230,8 +231,8 @@ public final class KnowledgeTextExtractor {
             // 覆盖里没命中：回落到 KB 规则（上传弹窗默认会带一份 KB 快照，
             // 未命中即视为"这份覆盖没管这个类型"，而不是把引擎清空）
         }
-        String kbId = k.getKnowledgeBaseId();
-        if (kbId == null || kbId.isBlank()) {
+        Long kbId = k.getKnowledgeBaseId();
+        if (kbId == null) {
             return "";
         }
         try {
@@ -267,7 +268,7 @@ public final class KnowledgeTextExtractor {
         if (attempt <= 0) {
             return null;
         }
-        return spanTracker.beginStage(knowledgeId, attempt, stage, input);
+        return spanTracker.beginStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt, stage, input);
     }
 
     private void endStageSpan(SpanRef span, Map<String, Object> output) {

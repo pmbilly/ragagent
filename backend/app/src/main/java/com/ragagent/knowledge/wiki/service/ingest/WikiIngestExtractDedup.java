@@ -3,6 +3,7 @@ package com.ragagent.knowledge.wiki.service.ingest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.wiki.ExtractedItem;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageLite;
@@ -145,7 +146,7 @@ final class WikiIngestExtractDedup {
     /** FindSimilarPages 的一次探测：失败告警并返回空表（单条 query 的候选缺失不阻断整批去重）。 */
     private List<WikiPageLite> findSimilarQuietly(String kbId, String q) {
         try {
-            return wikiService.findSimilarPages(kbId, q,
+            return wikiService.findSimilarPages(IdCodec.required(kbId, "knowledge_base_id"), q,
                     List.of(WikiConstants.PAGE_TYPE_ENTITY, WikiConstants.PAGE_TYPE_CONCEPT),
                     WikiDedupPort.DEDUP_CANDIDATE_TOP_K);
         } catch (Exception e) {

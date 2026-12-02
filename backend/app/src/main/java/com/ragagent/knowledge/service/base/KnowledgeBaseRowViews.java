@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.base;
 
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import java.util.ArrayList;
@@ -24,23 +25,23 @@ public final class KnowledgeBaseRowViews {
             return null;
         }
         KnowledgeBaseRowView v = new KnowledgeBaseRowView();
-        v.setId(e.getId());
+        v.setId(IdCodec.format(e.getId()));
         v.setName(e.getName());
         v.setType(e.getType());
         v.setIsTemporary(e.isIsTemporary());
         v.setDescription(e.getDescription());
         v.setTenantId(e.getTenantId());
-        v.setCreatorId(e.getCreatorId());
+        v.setCreatorId(IdCodec.format(e.getCreatorId()));
         v.setChunkingConfig(KnowledgeBaseConfigMaps.toView(e.getChunkingConfig()));
         v.setImageProcessingConfig(KnowledgeBaseConfigMaps.toView(e.getImageProcessingConfig()));
-        v.setEmbeddingModelId(e.getEmbeddingModelId());
-        v.setSummaryModelId(e.getSummaryModelId());
+        v.setEmbeddingModelId(IdCodec.format(e.getEmbeddingModelId()));
+        v.setSummaryModelId(IdCodec.format(e.getSummaryModelId()));
         v.setVlmConfig(KnowledgeBaseConfigMaps.toView(e.getVlmConfig()));
         v.setAsrConfig(KnowledgeBaseConfigMaps.toView(e.getAsrConfig()));
         v.setStorageProviderConfig(KnowledgeBaseConfigMaps.toView(e.getStorageProviderConfig()));
-        v.setStorageBackendId(e.getStorageBackendId());
+        v.setStorageBackendId(IdCodec.format(e.getStorageBackendId()));
         v.setStorageConfig(KnowledgeBaseConfigMaps.toView(e.getStorageConfig()));
-        v.setVectorStoreId(e.getVectorStoreId());
+        v.setVectorStoreId(IdCodec.format(e.getVectorStoreId()));
         v.setExtractConfig(e.getExtractConfig());
         v.setFaqConfig(e.getFaqConfig());
         v.setQuestionGenerationConfig(e.getQuestionGenerationConfig());
@@ -79,23 +80,23 @@ public final class KnowledgeBaseRowViews {
             return null;
         }
         KnowledgeBase e = new KnowledgeBase();
-        e.setId(v.getId());
+        e.setId(IdCodec.optional(v.getId(), "id"));
         e.setName(v.getName());
         e.setType(v.getType());
         e.setIsTemporary(v.isIsTemporary());
         e.setDescription(v.getDescription());
         e.setTenantId(v.getTenantId());
-        e.setCreatorId(v.getCreatorId());
+        e.setCreatorId(IdCodec.optional(v.getCreatorId(), "creator_id"));
         e.setChunkingConfig(KnowledgeBaseConfigMaps.toDomain(v.getChunkingConfig()));
         e.setImageProcessingConfig(KnowledgeBaseConfigMaps.toDomain(v.getImageProcessingConfig()));
-        e.setEmbeddingModelId(v.getEmbeddingModelId());
-        e.setSummaryModelId(v.getSummaryModelId());
+        e.setEmbeddingModelId(IdCodec.optional(v.getEmbeddingModelId(), "embedding_model_id"));
+        e.setSummaryModelId(IdCodec.optional(v.getSummaryModelId(), "summary_model_id"));
         e.setVlmConfig(KnowledgeBaseConfigMaps.toDomain(v.getVlmConfig()));
         e.setAsrConfig(KnowledgeBaseConfigMaps.toDomain(v.getAsrConfig()));
         e.setStorageProviderConfig(KnowledgeBaseConfigMaps.toDomain(v.getStorageProviderConfig()));
-        e.setStorageBackendId(v.getStorageBackendId());
+        e.setStorageBackendId(IdCodec.optional(v.getStorageBackendId(), "storage_backend_id"));
         e.setStorageConfig(KnowledgeBaseConfigMaps.toDomain(v.getStorageConfig()));
-        e.setVectorStoreId(v.getVectorStoreId());
+        e.setVectorStoreId(IdCodec.optional(v.getVectorStoreId(), "vector_store_id"));
         e.setExtractConfig(JsonMappers.toJsonNode(v.getExtractConfig()));
         e.setFaqConfig(JsonMappers.toJsonNode(v.getFaqConfig()));
         e.setQuestionGenerationConfig(JsonMappers.toJsonNode(v.getQuestionGenerationConfig()));

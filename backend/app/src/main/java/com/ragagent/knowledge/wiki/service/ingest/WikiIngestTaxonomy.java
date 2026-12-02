@@ -3,6 +3,7 @@ package com.ragagent.knowledge.wiki.service.ingest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.CodePointOrder;
 import com.ragagent.framework.text.Whitespace;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
@@ -88,7 +89,8 @@ public class WikiIngestTaxonomy {
         if (wikiService != null) {
             try {
                 List<List<String>> paths = wikiService.listDistinctCategoryPaths(
-                        kb.getId(), WikiBatchConstants.TAXONOMY_FOLDER_POOL_MAX);
+                        IdCodec.required(kb.getId(), "knowledge_base_id"),
+                        WikiBatchConstants.TAXONOMY_FOLDER_POOL_MAX);
                 if (paths != null) {
                     pool = paths;
                 }
@@ -174,7 +176,9 @@ public class WikiIngestTaxonomy {
             if (fid == null) {
                 try {
                     WikiPageService.FindOrCreateResult resolved =
-                            wikiService.findOrCreateFolderPath(kb.getId(), kb.getTenantId(), clean);
+                            wikiService.findOrCreateFolderPath(
+                            IdCodec.required(kb.getId(), "knowledge_base_id"),
+                            kb.getTenantId(), clean);
                     fid = resolved == null ? "" : resolved.folderId();
                     pathCache.put(key, fid);
                 } catch (Exception err) {

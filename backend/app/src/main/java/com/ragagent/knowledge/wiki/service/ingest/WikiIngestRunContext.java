@@ -2,6 +2,7 @@ package com.ragagent.knowledge.wiki.service.ingest;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.chunk.KnowledgeSpanPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
 import com.ragagent.knowledge.wiki.WikiConstants;
@@ -115,7 +116,8 @@ final class WikiIngestRunContext {
         if (!need.isEmpty()) {
             Map<String, WikiPageLite> pages = Map.of();
             try {
-                Map<String, WikiPageLite> fetched = wikiService.listBySlugs(kbId, need);
+                Map<String, WikiPageLite> fetched = wikiService.listBySlugs(
+                        IdCodec.required(kbId, "knowledge_base_id"), need);
                 if (fetched != null) {
                     pages = fetched;
                 }
@@ -167,7 +169,10 @@ final class WikiIngestRunContext {
         if (!need.isEmpty()) {
             Map<String, String> contents = Map.of();
             try {
-                Map<String, String> fetched = wikiService.listSummariesByKnowledgeIDs(kbId, need);
+                Map<String, String> fetched = wikiService.listSummariesByKnowledgeIDs(
+                        IdCodec.required(kbId, "knowledge_base_id"), need.stream()
+                                .map(kid -> IdCodec.required(kid, "knowledge_id"))
+                                .toList());
                 if (fetched != null) {
                     contents = fetched;
                 }

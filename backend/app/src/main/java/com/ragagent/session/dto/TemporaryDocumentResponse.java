@@ -1,6 +1,7 @@
 package com.ragagent.session.dto;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import java.time.OffsetDateTime;
 
@@ -27,9 +28,9 @@ public record TemporaryDocumentResponse(
 
     public static TemporaryDocumentResponse from(TemporaryDocument document) {
         return new TemporaryDocumentResponse(
-                document.getId(),
+                IdCodec.format(document.getId()),
                 document.getTenantId(),
-                document.getSessionId(),
+                IdCodec.format(document.getSessionId()),
                 document.getFileName(),
                 document.getFileType(),
                 document.getMimeType(),

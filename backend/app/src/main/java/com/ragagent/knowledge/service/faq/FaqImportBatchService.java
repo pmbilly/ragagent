@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.faq;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -15,7 +16,6 @@ import com.ragagent.modelruntime.api.ModelRowView;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -86,9 +86,10 @@ final class FaqImportBatchService {
                             "FAQ import failed: failed to sanitize entry at index " + entryIdx
                                     + ": " + e.getMessage());
                 }
-                String tagId;
+                long tagId;
                 try {
-                    tagId = faqGuard.resolveTagId(job.kbId(), entry);
+                    tagId = faqGuard.resolveTagId(
+                            IdCodec.required(job.kbId(), "knowledge_base_id"), entry);
                 } catch (RuntimeException e) {
                     throw new FaqImportBatchFailure(progress,
                             "FAQ import failed: failed to resolve tag for entry at index " + entryIdx
@@ -96,14 +97,13 @@ final class FaqImportBatchService {
                 }
                 boolean isEnabled = entry.enabled() == null || entry.enabled();
                 Chunk chunk = new Chunk();
-                chunk.setId(UUID.randomUUID().toString());
                 chunk.setTenantId(job.tenantId());
                 chunk.setKnowledgeId(faqKnowledge.getId());
                 chunk.setKnowledgeBaseId(kb.getId());
                 chunk.setContent(faqChunkCodec.buildFAQChunkContent(meta, indexMode));
                 chunk.setIsEnabled(isEnabled);
                 chunk.setChunkType("faq");
-                chunk.setTagId(tagId);
+                chunk.setTagId(tagId == 0 ? null : tagId);
                 chunk.setStatus(1); // stored
                 if (entry.id() != null && entry.id() > 0) {
                     chunk.setSeqId(entry.id());
@@ -144,7 +144,7 @@ final class FaqImportBatchService {
                         ? "" : meta.standardQuestion;
                 long tagId = 0;
                 String tagName = "";
-                if (chunk.getTagId() != null && !chunk.getTagId().isEmpty()) {
+                if (chunk.getTagId() != null) {
                     KnowledgeTag tag = tagRepository
                             .listTagsByIds(job.tenantId(), List.of(chunk.getTagId()))
                             .stream().findFirst().orElse(null);

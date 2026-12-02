@@ -4,6 +4,7 @@ import com.ragagent.audit.api.KnowledgeBaseFacts;
 import com.ragagent.audit.api.KnowledgeBaseGateway;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.UserNameLookup;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
@@ -71,17 +72,17 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
     // ── 查询 ─────────────────────────────────────────────────────────────
 
     /** 本租户 + 未删除 */
-    public KnowledgeBase getById(long tid, String id) {
+    public KnowledgeBase getById(long tid, long id) {
         return kbRepository.findById(id);
     }
 
     /** 按 id 取未软删行（原始读，不做 defaults 回填）。 */
-    public KnowledgeBase findByIdOnly(String id) {
+    public KnowledgeBase findByIdOnly(long id) {
         return kbRepository.findByIdOnly(id);
     }
 
     /** clone 目标预检：按 id 取两侧行后做兼容性判定。 */
-    public void validateCloneCompatibilityByIds(String sourceId, String targetId) {
+    public void validateCloneCompatibilityByIds(long sourceId, long targetId) {
         KnowledgeBase source = getAllTenantById(sourceId);
         KnowledgeBase target = getAllTenantById(targetId);
         if (source == null || target == null) {
@@ -98,8 +99,9 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
      */
     @Override
     public KnowledgeBaseFacts findFacts(String knowledgeBaseId) {
-        KnowledgeBase kb = kbRepository.findByIdOnly(knowledgeBaseId);
-        return kb == null ? null : new KnowledgeBaseFacts(kb.getTenantId(), kb.getCreatorId());
+        KnowledgeBase kb = kbRepository.findByIdOnly(IdCodec.required(knowledgeBaseId, "knowledge_base_id"));
+        return kb == null ? null : new KnowledgeBaseFacts(kb.getTenantId(),
+                IdCodec.format(kb.getCreatorId()));
     }
 
     /**
@@ -110,17 +112,17 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
      * 保证"索引策略零值 → vector+keyword 默认"的既有检索行为不变。</p>
      */
     public KnowledgeBaseSearchFacts findSearchFacts(String knowledgeBaseId) {
-        KnowledgeBase kb = getAllTenantById(knowledgeBaseId);
+        KnowledgeBase kb = getAllTenantById(IdCodec.required(knowledgeBaseId, "knowledge_base_id"));
         if (kb == null) {
             return null;
         }
         KnowledgeBaseIndexingStrategy strategy = kb.getIndexingStrategy();
         return new KnowledgeBaseSearchFacts(
-                kb.getId(),
+                IdCodec.format(kb.getId()),
                 kb.getTenantId(),
                 kb.getType() == null ? "" : kb.getType(),
-                kb.getEmbeddingModelId() == null ? "" : kb.getEmbeddingModelId(),
-                kb.getVectorStoreId(),
+                IdCodec.format(kb.getEmbeddingModelId()),
+                IdCodec.format(kb.getVectorStoreId()),
                 strategy != null && strategy.isVectorEnabled(),
                 strategy != null && strategy.isKeywordEnabled());
     }
@@ -130,8 +132,9 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
         List<String> ids = requested != null && !requested.isEmpty()
                 ? new ArrayList<>(requested) : List.of(primaryId);
         TenantAPIKeyScope.authorizeKnowledgeBases(ids);
+        List<Long> parsedIds = ids.stream().map(id -> IdCodec.required(id, "knowledge_base_id")).toList();
         List<KnowledgeBase> rows = new ArrayList<>();
-        for (String kbId : ids) {
+        for (Long kbId : parsedIds) {
             KnowledgeBase row = getAllTenantById(kbId);
             if (row != null) {
                 rows.add(row);
@@ -146,7 +149,8 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
                 throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
             }
         }
-        boolean primaryFound = rows.stream().anyMatch(row -> row.getId().equals(primaryId));
+        long primary = IdCodec.required(primaryId, "knowledge_base_id");
+        boolean primaryFound = rows.stream().anyMatch(row -> row.getId() != null && row.getId() == primary);
         if (!primaryFound) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
@@ -157,8 +161,9 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
         if (kbId == null || kbId.isEmpty()) {
             throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
-        TenantAPIKeyScope.authorizeKnowledgeBases(List.of(kbId));
-        KnowledgeBase kb = getAllTenantById(kbId);
+        long id = IdCodec.required(kbId, "knowledge_base_id");
+        TenantAPIKeyScope.authorizeKnowledgeBases(List.of(IdCodec.format(id)));
+        KnowledgeBase kb = getAllTenantById(id);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
@@ -166,21 +171,21 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
         if (kb.getTenantId() == null || caller == null || !kb.getTenantId().equals(caller)) {
             throw BizException.of(KnowledgeCode.KB_ACCESS_DENIED, 403);
         }
-        return new KnowledgeBaseAccess(kb.getId(), kb.getTenantId(), kb.getCreatorId());
+        return new KnowledgeBaseAccess(IdCodec.format(kb.getId()), kb.getTenantId(),
+                IdCodec.format(kb.getCreatorId()));
     }
 
-    public void checkOwnership(String kbId) {
+    public void checkOwnership(long kbId) {
         KnowledgeBase kb = getKnowledgeBase(kbId);
         String role = TenantContext.currentRole();
         String uid = TenantContext.currentUserId();
         boolean admin = TenantRole.fromString(role).hasPermission(TenantRole.ADMIN);
-        if (!admin && (kb.getCreatorId() == null || kb.getCreatorId().isEmpty()
-                || !kb.getCreatorId().equals(uid))) {
+        if (!admin && (kb.getCreatorId() == null || !kb.getCreatorId().equals(parseUserId(uid)))) {
             throw BizException.of(KnowledgeCode.KB_OWNERSHIP_REQUIRED, 403);
         }
     }
 
-    public KnowledgeBase getAllTenantById(String id) {
+    public KnowledgeBase getAllTenantById(long id) {
         KnowledgeBase kb = kbRepository.findByIdOnly(id);
         if (kb != null) {
             KnowledgeBaseBindingService.ensureDefaults(kb);
@@ -189,7 +194,7 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
     }
 
     /** 带计数回填 */
-    public KnowledgeBase getKnowledgeBase(String id) {
+    public KnowledgeBase getKnowledgeBase(long id) {
         KnowledgeBase kb = getById(KnowledgeTenants.tenantId(), id);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
@@ -250,13 +255,13 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
             // creator=mine/others 内存过滤：空 CreatorID 的行两边都不出现
             if (creator != null && !creator.isEmpty()) {
                 boolean mine = "mine".equals(creator);
-                boolean has = !kb.getCreatorId().isEmpty();
+                boolean has = kb.getCreatorId() != null;
                 if (mine != has) {
                     continue;
                 }
             }
-            if (!kb.getCreatorId().isEmpty()) {
-                String creatorName = userNameLookup.usernameOf(kb.getCreatorId());
+            if (kb.getCreatorId() != null) {
+                String creatorName = userNameLookup.usernameOf(IdCodec.format(kb.getCreatorId()));
                 if (creatorName != null) {
                     kb.setCreatorName(creatorName);
                 }
@@ -291,12 +296,20 @@ public class KnowledgeBaseQueryService implements KnowledgeBaseGateway {
     }
 
     /** 同 type + 同 embedding_model_id + 非临时 + 排除自身 */
-    public List<KnowledgeBase> listMoveTargets(String id) {
+    public List<KnowledgeBase> listMoveTargets(long id) {
         KnowledgeBase source = getById(KnowledgeTenants.tenantId(), id);
         if (source == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
-        return kbRepository.listMoveTargets(source.getType(),
-                source.getEmbeddingModelId() == null ? "" : source.getEmbeddingModelId(), id);
+        return kbRepository.listMoveTargets(source.getType(), source.getEmbeddingModelId(), id);
+    }
+
+    /** 租户上下文里的 user id 是数字串；非数字（系统主体）视为不匹配。 */
+    private static Long parseUserId(String uid) {
+        try {
+            return uid == null || uid.isBlank() ? null : Long.valueOf(uid.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.auth.api.KnowledgeBaseProvisioner;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.config.AsrConfigView;
@@ -21,7 +22,6 @@ import com.ragagent.knowledge.repository.UserKbPinRepository;
 import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -63,9 +63,7 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
 
     // ── 创建 ─────────────────────────────────────────────────────────────
     public KnowledgeBase createKnowledgeBase(KnowledgeBase kb) {
-        if (kb.getId() == null || kb.getId().isEmpty()) {
-            kb.setId(UUID.randomUUID().toString());
-        }
+
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         kb.setCreatedAt(now);
         kb.setUpdatedAt(now);
@@ -73,7 +71,7 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
         String uid = TenantContext.currentUserId();
         // 合成用户（API key）不记录创建者，KB 归租户所有
         if (uid != null && !uid.startsWith("system-")) {
-            kb.setCreatorId(uid);
+            kb.setCreatorId(parseUserId(uid));
         }
         bindingService.prepareForCreate(kb);
         kbRepository.insert(kb);
@@ -94,8 +92,8 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
         kb.setType("document");
         kb.setIsTemporary(true);
         kb.setDescription("Auto-managed knowledge base for chat history message indexing");
-        kb.setEmbeddingModelId(embeddingModelId);
-        return createKnowledgeBase(kb).getId();
+        kb.setEmbeddingModelId(IdCodec.required(embeddingModelId, "embedding_model_id"));
+        return IdCodec.format(createKnowledgeBase(kb).getId());
     }
 
     // ── 更新 / 删除 / 置顶 ────────────────────────────────────────────────
@@ -165,10 +163,12 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
         // 注：已有文档时改 embedding 由前端锁定（KBModelConfig 在 ragEnabled && hasFiles
         // 时禁用选择器）；服务端硬门需独立错误码与七语种文案，登记为后续批。
         if (config.hasNonNull("embeddingModelId")) {
-            kb.setEmbeddingModelId(config.get("embeddingModelId").asText(""));
+            kb.setEmbeddingModelId(IdCodec.optional(
+                    config.get("embeddingModelId").asText(""), "embedding_model_id"));
         }
         if (config.hasNonNull("summaryModelId")) {
-            kb.setSummaryModelId(config.get("summaryModelId").asText(""));
+            kb.setSummaryModelId(IdCodec.optional(
+                    config.get("summaryModelId").asText(""), "summary_model_id"));
         }
         if (config.hasNonNull("vlmConfig")) {
             CreateKnowledgeBaseRequest.VlmConfigRequest vlm = JsonMappers.lenient()
@@ -185,7 +185,8 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
             }
         }
         if (config.hasNonNull("storageBackendId")) {
-            kb.setStorageBackendId(config.get("storageBackendId").asText(""));
+            kb.setStorageBackendId(IdCodec.optional(
+                    config.get("storageBackendId").asText(""), "storage_backend_id"));
         }
         if (config.hasNonNull("storageProvider")) {
             kb.setStorageProvider(config.get("storageProvider").asText(""));
@@ -211,36 +212,38 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
     }
 
     public void deleteKnowledgeBase(String id) {
-        KnowledgeBase kb = queryService.getById(KnowledgeTenants.tenantId(), id);
+        long kbId = IdCodec.required(id, "knowledge_base_id");
+        KnowledgeBase kb = queryService.getById(KnowledgeTenants.tenantId(), kbId);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         // 文档侧交给统一回收用例（软删 + 文件/图片/索引），再做 KB 行本身的软删。
-        recycleService.recycleKnowledgeBaseContents(id);
-        kbRepository.softDelete(id, now);
-        knowledgeRepository.softDeleteByKnowledgeBaseId(id, now);
-        chunkRepository.softDeleteByKnowledgeBaseId(id, now);
-        pinRepository.deleteByKnowledgeBaseId(id);
+        recycleService.recycleKnowledgeBaseContents(IdCodec.format(kbId));
+        kbRepository.softDelete(kbId, now);
+        knowledgeRepository.softDeleteByKnowledgeBaseId(kbId, now);
+        chunkRepository.softDeleteByKnowledgeBaseId(kbId, now);
+        pinRepository.deleteByKnowledgeBaseId(kbId);
         log.info("Knowledge base deleted: {}", id);
     }
 
     /** per-(user,kb) 幂等切换 */
     public KnowledgeBase togglePin(String id) {
-        KnowledgeBase kb = queryService.getById(KnowledgeTenants.tenantId(), id);
+        long kbId = IdCodec.required(id, "knowledge_base_id");
+        KnowledgeBase kb = queryService.getById(KnowledgeTenants.tenantId(), kbId);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         String uid = TenantContext.currentUserId();
         long tid = KnowledgeTenants.tenantId();
-        UserKbPin existing = pinRepository.findByUserAndKb(tid, uid, id);
+        UserKbPin existing = pinRepository.findByUserAndKb(tid, uid, kbId);
         if (existing != null) {
-            pinRepository.deleteByUserAndKb(tid, uid, id);
+            pinRepository.deleteByUserAndKb(tid, uid, kbId);
         } else {
             UserKbPin pin = new UserKbPin();
             pin.setTenantId(tid);
             pin.setUserId(uid);
-            pin.setKnowledgeBaseId(id);
+            pin.setKnowledgeBaseId(kbId);
             pin.setPinnedAt(OffsetDateTime.now(ZoneOffset.UTC));
             pinRepository.insert(pin);
         }
@@ -249,11 +252,20 @@ public class KnowledgeBaseCommandService implements KnowledgeBaseProvisioner {
         return kb;
     }
 
-    public KnowledgeBase newTarget(String id, long tenantId, String creatorId) {
+    public KnowledgeBase newTarget(long id, long tenantId, Long creatorId) {
         KnowledgeBase kb = new KnowledgeBase();
         kb.setId(id);
         kb.setTenantId(tenantId);
         kb.setCreatorId(creatorId);
         return kb;
+    }
+
+    /** 租户上下文里的 user id 是数字串；非数字（系统主体）不记录创建者。 */
+    private static Long parseUserId(String uid) {
+        try {
+            return uid == null || uid.isBlank() ? null : Long.valueOf(uid.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

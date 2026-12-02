@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.adapter;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.catalog.KnowledgeDeletePort;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import com.ragagent.knowledge.service.document.KnowledgeRecycleService;
@@ -35,7 +36,7 @@ public class KnowledgeDeleteAdapter implements KnowledgeDeletePort {
     @Override
     public void hardDeleteKnowledge(String knowledgeId, long tenantId) {
         recycleService.recycleForTenant(tenantId, knowledgeId, OffsetDateTime.now(ZoneOffset.UTC));
-        knowledgeRepository.hardDelete(knowledgeId, tenantId);
+        knowledgeRepository.hardDelete(IdCodec.required(knowledgeId, "knowledge_id"), tenantId);
     }
 
     @Override
@@ -46,6 +47,7 @@ public class KnowledgeDeleteAdapter implements KnowledgeDeletePort {
                 recycleService.recycleForTenant(tenantId, id, now);
             }
         }
-        knowledgeRepository.hardDeleteBatch(tenantId, knowledgeIds);
+        knowledgeRepository.hardDeleteBatch(tenantId, knowledgeIds.stream()
+                .map(id -> IdCodec.required(id, "knowledge_id")).toList());
     }
 }

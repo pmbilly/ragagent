@@ -11,6 +11,7 @@ import com.ragagent.channel.api.MessageExecutionContext;
 import com.ragagent.channel.api.SuggestionAttribution;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
@@ -238,7 +239,7 @@ throw BizException.of(SessionCode.QA_IMAGE_TOO_LARGE, 400,
                 TemporaryDocument doc = temporaryDocuments.create(tenantId, sessionId,
                         up.fileName == null || up.fileName.isEmpty() ? "attachment-" + i : up.fileName,
                         "", up.fileSize, data);
-                rc.attachmentIDs.add(doc.getId());
+                rc.attachmentIDs.add(IdCodec.format(doc.getId()));
             } catch (BizException e) {
                 log.warn("Invalid inline attachment {}", i, e);
                 throw BizException.of(SessionCode.QA_ATTACHMENT_INVALID, 400, String.valueOf(i));
@@ -282,7 +283,7 @@ throw BizException.of(SessionCode.QA_FILE_TYPE_UNSUPPORTED, 400, ext);
                 }
             }
             MessageAttachment meta = new MessageAttachment();
-            meta.setId(doc.getId());
+            meta.setId(IdCodec.format(doc.getId()));
             meta.setUrlValue(doc.getResourceRef());
             meta.setFileName(doc.getFileName());
             meta.setFileType(doc.getFileType());

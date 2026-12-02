@@ -3,6 +3,7 @@ package com.ragagent.knowledge.service.base;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -14,7 +15,6 @@ import com.ragagent.retrieval.api.RetrieveEngineException;
 import com.ragagent.storage.api.StorageBackendPort;
 import com.ragagent.storage.api.StorageBackendView;
 import com.ragagent.storage.api.StorageEnvLookup;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -46,15 +46,12 @@ public class KnowledgeBaseBindingService {
     /** 创建链的绑定准备：默认值 → 租户存储默认 → 后端校验 → 向量库绑定校验。 */
     public void prepareForCreate(KnowledgeBase kb) {
         ensureDefaults(kb);
-        // 下面两行是 null → "" 规整：setter 承担归一，读回再写回即完成（非冗余赋值）
-        kb.setEmbeddingModelId(kb.getEmbeddingModelId());
-        kb.setSummaryModelId(kb.getSummaryModelId());
         applyTenantDefaultStorageProvider(kb);
         applyAndValidateStorageBackend(kb);
-        kb.normalizeVectorStoreId();
         // vector_store_id 绑定校验
         if (kb.hasVectorStore()) {
-            validateVectorStoreBinding(KnowledgeTenants.tenantId(), kb.getVectorStoreId());
+            validateVectorStoreBinding(KnowledgeTenants.tenantId(),
+                    IdCodec.format(kb.getVectorStoreId()));
         }
     }
 
@@ -67,9 +64,9 @@ public class KnowledgeBaseBindingService {
     public void validateVectorStoreBinding(long tenantId, String storeId) {
         String sanitized = LogSanitizer.sanitize(storeId);
         try {
-            UUID.fromString(storeId);
-        } catch (IllegalArgumentException e) {
-            log.warn("[kb.create] vector store id is not a valid UUID: tenant_id={} store_id={}",
+            IdCodec.required(storeId, "vector_store_id");
+        } catch (BizException e) {
+            log.warn("[kb.create] vector store id is not a valid id: tenant_id={} store_id={}",
                     tenantId, sanitized);
             throw BizException.of(KnowledgeCode.VECTOR_STORE_BINDING_INVALID, 400);
         }
@@ -180,7 +177,7 @@ public class KnowledgeBaseBindingService {
         if (storageView == null) {
             throw BizException.of(KnowledgeCode.WORKSPACE_CONTEXT_MISSING, 400);
         }
-        String id = kb.getStorageBackendId() == null ? "" : kb.getStorageBackendId().trim();
+        String id = IdCodec.format(kb.getStorageBackendId());
         if (id.isEmpty() && storageView.defaultStorageBackendId() != null
                 && !storageView.defaultStorageBackendId().trim().isEmpty()) {
             id = storageView.defaultStorageBackendId().trim();
@@ -201,7 +198,7 @@ public class KnowledgeBaseBindingService {
         if (backend == null) {
             return;
         }
-        kb.setStorageBackendId(backend.getId());
+        kb.setStorageBackendId(IdCodec.optional(backend.getId(), "storage_backend_id"));
         kb.setStorageProvider(backend.getProvider());
     }
 }

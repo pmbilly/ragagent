@@ -2,6 +2,7 @@ package com.ragagent.knowledge.service.management;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -72,7 +73,7 @@ public class KnowledgeParseService {
         resetKnowledgeForReparse(existing, kb);
         existing.setMetadata(KnowledgeMetadataOverrides.merge(existing.getMetadata(), processConfig));
         fileService.updateKnowledgeRow(existing, existing.getMetadata());
-        knowledgeIngest.enqueueProcessing(existing.getId());
+        knowledgeIngest.enqueueProcessing(IdCodec.format(existing.getId()));
         return existing;
     }
     public static void resetKnowledgeForReparse(Knowledge k, KnowledgeBase kb) {
@@ -92,7 +93,7 @@ public class KnowledgeParseService {
      * deleting → 400 "知识正在删除中，无法取消解析"、其余状态（含 unknown）放行改 cancelled。
      */
     public Knowledge cancelKnowledgeParse(String id) {
-        Knowledge existing = documentParser.findById(id);
+        Knowledge existing = documentParser.findById(IdCodec.required(id, "knowledge_id"));
         if (existing == null) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }

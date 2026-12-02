@@ -24,30 +24,30 @@ import java.time.OffsetDateTime;
 @TableName(value = "knowledge_bases", autoResultMap = true)
 public class KnowledgeBase {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private String name = "";
     private String type = "";
     private boolean isTemporary;
     private String description;
     private Long tenantId;
-    private String creatorId;
+    private Long creatorId;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private KnowledgeBaseChunkingConfig chunkingConfig;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private KnowledgeBaseImageProcessingConfig imageProcessingConfig;
-    private String embeddingModelId;
-    private String summaryModelId;
+    private Long embeddingModelId;
+    private Long summaryModelId;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private KnowledgeBaseVlmConfig vlmConfig;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private KnowledgeBaseAsrConfig asrConfig;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private KnowledgeBaseStorageProviderConfig storageProviderConfig;
-    private String storageBackendId;
+    private Long storageBackendId;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private KnowledgeBaseStorageConfig storageConfig;
-    private String vectorStoreId;
+    private Long vectorStoreId;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private JsonNode extractConfig;
     @TableField(typeHandler = PgJsonTypeHandler.class)
@@ -82,8 +82,8 @@ public class KnowledgeBase {
     @TableField(exist = false)
     private String creatorName;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public String getName() { return name; }
     public void setName(String v) { name = v == null ? "" : v; }
     public String getType() { return type; }
@@ -94,12 +94,9 @@ public class KnowledgeBase {
     public void setDescription(String v) { description = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    /**
-     * creator_id 为 NULL 的行（如种子行）也返回 ""——列表服务与 ownership 判定
-     * （ChunkAccessGuard/Controller 等）无需再判空。
-     */
-    public String getCreatorId() { return creatorId == null ? "" : creatorId; }
-    public void setCreatorId(String v) { creatorId = v == null ? "" : v; }
+    /** creator_id 为 NULL 表示无主（如平台种子行）。 */
+    public Long getCreatorId() { return creatorId; }
+    public void setCreatorId(Long v) { creatorId = v; }
     public KnowledgeBaseChunkingConfig getChunkingConfig() {
         if (chunkingConfig == null) chunkingConfig = new KnowledgeBaseChunkingConfig();
         return chunkingConfig;
@@ -110,10 +107,10 @@ public class KnowledgeBase {
         return imageProcessingConfig;
     }
     public void setImageProcessingConfig(KnowledgeBaseImageProcessingConfig v) { imageProcessingConfig = v; }
-    public String getEmbeddingModelId() { return embeddingModelId; }
-    public void setEmbeddingModelId(String v) { embeddingModelId = v == null ? "" : v; }
-    public String getSummaryModelId() { return summaryModelId; }
-    public void setSummaryModelId(String v) { summaryModelId = v == null ? "" : v; }
+    public Long getEmbeddingModelId() { return embeddingModelId; }
+    public void setEmbeddingModelId(Long v) { embeddingModelId = v; }
+    public Long getSummaryModelId() { return summaryModelId; }
+    public void setSummaryModelId(Long v) { summaryModelId = v; }
     public KnowledgeBaseVlmConfig getVlmConfig() {
         if (vlmConfig == null) vlmConfig = new KnowledgeBaseVlmConfig();
         return vlmConfig;
@@ -126,15 +123,15 @@ public class KnowledgeBase {
     public void setAsrConfig(KnowledgeBaseAsrConfig v) { asrConfig = v; }
     public KnowledgeBaseStorageProviderConfig getStorageProviderConfig() { return storageProviderConfig; }
     public void setStorageProviderConfig(KnowledgeBaseStorageProviderConfig v) { storageProviderConfig = v; }
-    public String getStorageBackendId() { return storageBackendId; }
-    public void setStorageBackendId(String v) { storageBackendId = v; }
+    public Long getStorageBackendId() { return storageBackendId; }
+    public void setStorageBackendId(Long v) { storageBackendId = v; }
     public KnowledgeBaseStorageConfig getStorageConfig() {
         if (storageConfig == null) storageConfig = new KnowledgeBaseStorageConfig();
         return storageConfig;
     }
     public void setStorageConfig(KnowledgeBaseStorageConfig v) { storageConfig = v; }
-    public String getVectorStoreId() { return vectorStoreId; }
-    public void setVectorStoreId(String v) { vectorStoreId = v; }
+    public Long getVectorStoreId() { return vectorStoreId; }
+    public void setVectorStoreId(Long v) { vectorStoreId = v; }
     public JsonNode getExtractConfig() { return extractConfig; }
     public void setExtractConfig(JsonNode v) { extractConfig = v; }
     public JsonNode getFaqConfig() { return faqConfig; }
@@ -197,15 +194,8 @@ public class KnowledgeBase {
         this.storageProviderConfig = c;
     }
 
-    /** 空串 vector_store_id 折成 null */
-    public void normalizeVectorStoreId() {
-        if (vectorStoreId != null && vectorStoreId.isEmpty()) {
-            vectorStoreId = null;
-        }
-    }
-
     public boolean hasVectorStore() {
-        return vectorStoreId != null && !vectorStoreId.isEmpty();
+        return vectorStoreId != null;
     }
 
     public KnowledgeBaseRowView.Capabilities capabilities() {

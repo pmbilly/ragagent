@@ -26,13 +26,13 @@ public class DocumentParser {
     }
 
     /** 按 id 取租户内未软删行（软删不可见；找不到返回 {@code null}）。 */
-    public Knowledge findById(String id) {
+    public Knowledge findById(long id) {
         // 与 KnowledgeRepository.findById 同一查询 ⇒ 委托，保持单一实现。
         return knowledgeRepository.findById(id);
     }
 
     /** 落"用户取消解析"终态：状态 + 错误文案 + 子任务计数归零 + updated_at。 */
-    public void markCancelled(String id, OffsetDateTime now, String message) {
+    public void markCancelled(long id, OffsetDateTime now, String message) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .set(Knowledge::getParseStatus, Knowledge.PARSE_CANCELLED)

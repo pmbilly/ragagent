@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.adapter;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseCatalogPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -33,7 +34,7 @@ public class KnowledgeBaseCatalogAdapter implements KnowledgeBaseCatalogPort {
         List<KbCapability> out = new ArrayList<>(rows.size());
         for (KnowledgeBase kb : rows) {
             KnowledgeBaseRowView.Capabilities caps = KnowledgeBaseRowViews.rowView(kb).capabilities();
-            out.add(new KbCapability(kb.getId(), caps.vector(), caps.keyword()));
+            out.add(new KbCapability(IdCodec.format(kb.getId()), caps.vector(), caps.keyword()));
         }
         return out;
     }

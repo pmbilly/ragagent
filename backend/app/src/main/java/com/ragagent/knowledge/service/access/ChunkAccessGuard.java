@@ -2,6 +2,7 @@ package com.ragagent.knowledge.service.access;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantRole;
@@ -63,11 +64,11 @@ public class ChunkAccessGuard {
      * knowledge 缺失 → 404 {@code "Knowledge not found"}（AppError 信封）。
      */
     public String kbIdFromKnowledgeParam(String knowledgeId) {
-        Knowledge k = knowledgeRepository.findByIdOnly(knowledgeId);
+        Knowledge k = knowledgeRepository.findByIdOnly(IdCodec.required(knowledgeId, "knowledge_id"));
         if (k == null) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
-        return k.getKnowledgeBaseId();
+        return IdCodec.format(k.getKnowledgeBaseId());
     }
 
     /**
@@ -76,14 +77,14 @@ public class ChunkAccessGuard {
      * ⚠️ 这里<b>不</b>校验租户——跨租户 chunk 解析出外部 KB，由
      */
     public String kbIdFromChunkParam(String chunkId) {
-        Chunk c = chunkRepository.findByIdAny(chunkId);
+        Chunk c = chunkRepository.findByIdAny(IdCodec.required(chunkId, "chunk_id"));
         if (c == null || c.getDeletedAt() != null) {
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
         }
-        if (c.getKnowledgeBaseId() == null || c.getKnowledgeBaseId().isEmpty()) {
+        if (c.getKnowledgeBaseId() == null) {
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_READ, 404);
         }
-        return c.getKnowledgeBaseId();
+        return IdCodec.format(c.getKnowledgeBaseId());
     }
 
     /**
@@ -94,9 +95,10 @@ public class ChunkAccessGuard {
      * 成功返回 KB 行（handler/后续守卫复用，免二次查询）。
      */
     public KnowledgeBase requireKbAccess(String kbId) {
+        long id = IdCodec.required(kbId, "knowledge_base_id");
         TenantAPIKeyScope.authorizeKnowledgeBases(
-                kbId == null ? List.of() : List.of(kbId));
-        KnowledgeBase kb = kbRepository.findByIdOnly(kbId);
+                List.of(IdCodec.format(id)));
+        KnowledgeBase kb = kbRepository.findByIdOnly(id);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
@@ -112,7 +114,7 @@ public class ChunkAccessGuard {
      * knowledge 在调用者空间不存在 → <b>放行</b>；存在但调用者既非 Admin+ 也非创建者 → 403 纯字符串。
      */
     public void requireOwnedChunkKbByKnowledge(String knowledgeId) {
-        Knowledge k = knowledgeRepository.findById(knowledgeId);
+        Knowledge k = knowledgeRepository.findById(IdCodec.required(knowledgeId, "knowledge_id"));
         if (k == null) {
             return; // ErrResourceNotFound → 中间件放行
         }
@@ -127,7 +129,7 @@ public class ChunkAccessGuard {
      * 链路 chunk_id → chunk.KnowledgeID → KB.CreatorID。chunk 无空间过滤，
      */
     public void requireOwnedChunkKbByChunk(String chunkId) {
-        Chunk c = chunkRepository.findByIdAny(chunkId);
+        Chunk c = chunkRepository.findByIdAny(IdCodec.required(chunkId, "chunk_id"));
         if (c == null || c.getDeletedAt() != null) {
             return;
         }
@@ -150,7 +152,8 @@ public class ChunkAccessGuard {
         String role = TenantContext.currentRole();
         String uid = TenantContext.currentUserId();
         boolean admin = TenantRole.fromString(role).hasPermission(TenantRole.ADMIN);
-        if (!admin && (kb.getCreatorId().isEmpty() || !kb.getCreatorId().equals(uid))) {
+        Long creatorId = kb.getCreatorId();
+        if (!admin && (creatorId == null || !creatorId.equals(parseUserId(uid)))) {
             throw BizException.of(KnowledgeCode.KB_OWNERSHIP_REQUIRED, 403);
         }
     }
@@ -169,7 +172,7 @@ public class ChunkAccessGuard {
      * FAQ 的写路由（POST /entry 等）用这条；判定顺序 契约样例依赖，不能重排。
      */
     public void requireOwnedKbInCallerSpace(String kbId) {
-        KnowledgeBase kb = kbRepository.findById(kbId);
+        KnowledgeBase kb = kbRepository.findById(IdCodec.required(kbId, "knowledge_base_id"));
         if (kb == null) {
             return; // ErrResourceNotFound → 中间件放行
         }
@@ -191,18 +194,20 @@ public class ChunkAccessGuard {
      * knowledge base"；moving 中 → 409。</p>
      */
     public Chunk writableChunk(String id) {
+        long idValue = IdCodec.required(id, "chunk_id");
         long tenantId = writeExecutionTenant();
         Chunk chunk;
         try {
-            chunk = chunkRepository.getChunkById(id);
+            chunk = chunkRepository.getChunkById(idValue);
         } catch (ChunkNotFoundException e) {
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_WRITE, 404);
         }
-        if (chunk == null || !id.equals(chunk.getId()) || !Objects.equals(chunk.getTenantId(), tenantId)) {
+        if (chunk == null || chunk.getId() == null || chunk.getId() != idValue
+                || !Objects.equals(chunk.getTenantId(), tenantId)) {
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_WRITE, 404);
         }
-        KnowledgeWrite write = loadKnowledgeWrite(chunk.getKnowledgeId());
-        if (!chunk.getKnowledgeBaseId().equals(write.knowledge().getKnowledgeBaseId())) {
+        KnowledgeWrite write = loadKnowledgeWrite(IdCodec.format(chunk.getKnowledgeId()));
+        if (!Objects.equals(chunk.getKnowledgeBaseId(), write.knowledge().getKnowledgeBaseId())) {
             throw BizException.of(KnowledgeCode.CHUNK_KB_MISMATCH, 403);
         }
         return copyChunk(chunk);
@@ -213,9 +218,10 @@ public class ChunkAccessGuard {
      * 调用方只读返回值，不做行拷贝。
      */
     public KnowledgeWrite loadKnowledgeWrite(String id) {
+        long idValue = IdCodec.required(id, "knowledge_id");
         long tenantId = writeExecutionTenant();
-        Knowledge knowledge = findKnowledgeRow(tenantId, id);
-        if (knowledge == null || !id.equals(knowledge.getId())
+        Knowledge knowledge = findKnowledgeRow(tenantId, idValue);
+        if (knowledge == null || knowledge.getId() == null || knowledge.getId() != idValue
                 || !Objects.equals(knowledge.getTenantId(), tenantId)) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
@@ -229,8 +235,8 @@ public class ChunkAccessGuard {
      * IllegalStateException（500 面）；KB 与 knowledge 跨租户 → 403。
      */
     public KnowledgeBase knowledgeWriteKB(Knowledge knowledge) {
-        if (knowledge.getId() == null || knowledge.getId().isEmpty()
-                || knowledge.getKnowledgeBaseId() == null || knowledge.getKnowledgeBaseId().isEmpty()
+        if (knowledge.getId() == null
+                || knowledge.getKnowledgeBaseId() == null
                 || knowledge.getTenantId() == null || knowledge.getTenantId() == 0L) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
@@ -238,7 +244,7 @@ public class ChunkAccessGuard {
         if (kb == null) {
             throw new IllegalStateException("knowledge base not found");
         }
-        if (!kb.getId().equals(knowledge.getKnowledgeBaseId())
+        if (!Objects.equals(kb.getId(), knowledge.getKnowledgeBaseId())
                 || !Objects.equals(kb.getTenantId(), knowledge.getTenantId())) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_KB_MISMATCH, 403);
         }
@@ -288,9 +294,9 @@ public class ChunkAccessGuard {
     public void validateDocumentChunkRelations(long tenantId, Chunk chunk) {
         List<Chunk> parents = new ArrayList<>();
         parents.add(chunk);
-        if (chunk.getParentChunkId() != null && !chunk.getParentChunkId().isEmpty()) {
+        if (chunk.getParentChunkId() != null) {
             Chunk parent = chunkRepository.getChunkById(chunk.getParentChunkId());
-            if (parent == null || !chunk.getParentChunkId().equals(parent.getId())
+            if (parent == null || !Objects.equals(chunk.getParentChunkId(), parent.getId())
                     || !sameChunkDocument(chunk, parent)) {
                 throw BizException.of(KnowledgeCode.CHUNK_PARENT_DOC_MISMATCH, 403);
             }
@@ -298,7 +304,8 @@ public class ChunkAccessGuard {
         }
         for (Chunk parent : parents) {
             for (Chunk child : chunkRepository.listChunkByParentId(parent.getId())) {
-                if (!sameChunkDocument(chunk, child) || !parent.getId().equals(child.getParentChunkId())) {
+                if (!sameChunkDocument(chunk, child)
+                        || !Objects.equals(parent.getId(), child.getParentChunkId())) {
                     throw BizException.of(KnowledgeCode.CHUNK_CHILD_DOC_MISMATCH, 403);
                 }
             }
@@ -359,12 +366,21 @@ public class ChunkAccessGuard {
     }
 
     /** 未软删的 knowledge 行（租户过滤）。 */
-    private Knowledge findKnowledgeRow(long tenantId, String id) {
+    private Knowledge findKnowledgeRow(long tenantId, long id) {
         return knowledgeRepository.findById(id);
     }
 
     /** 未软删的 KB 行（按 id 直查，无租户过滤——跨租户判定在其后）。 */
-    private KnowledgeBase findKbRow(String kbId) {
+    private KnowledgeBase findKbRow(Long kbId) {
         return kbRepository.findByIdOnly(kbId);
+    }
+
+    /** 租户上下文里的 user id 是数字串；非数字（系统主体）视为不匹配。 */
+    private static Long parseUserId(String uid) {
+        try {
+            return uid == null || uid.isBlank() ? null : Long.valueOf(uid.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

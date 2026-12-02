@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.dto.doc;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.EnableStatus;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.ParseStatus;
@@ -57,8 +58,8 @@ public record KnowledgeResponse(
     /** 由实体组装视图。 */
     public static KnowledgeResponse from(Knowledge k) {
         return new KnowledgeResponse(
-                k.getId(),
-                k.getKnowledgeBaseId(),
+                IdCodec.format(k.getId()),
+                IdCodec.format(k.getKnowledgeBaseId()),
                 k.getTags(),
                 k.getType(),
                 k.getTitle(),
@@ -69,7 +70,7 @@ public record KnowledgeResponse(
                 k.getPendingSubtasksCount(),
                 SummaryStatus.from(k.getSummaryStatus()),
                 EnableStatus.from(k.getEnableStatus()),
-                emptyToNull(k.getEmbeddingModelId()),
+                IdCodec.format(k.getEmbeddingModelId()),
                 k.getFileName(),
                 k.getFolderPath(),
                 k.getFileType(),

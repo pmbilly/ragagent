@@ -7,6 +7,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.framework.web.ApiResult;
@@ -167,8 +168,8 @@ public class KnowledgeController {
             throw BizException.of(KnowledgeCode.PAGE_SIZE_RANGE, 400);
         }
         boolean folderPresent = folderPath != null;
-        var result = documentQuery.listKnowledge(
-                        kbId, page, pageSize, keyword, parseStatus, fileType, folderPath, folderPresent);
+        var result = documentQuery.listKnowledge(IdCodec.required(kbId, "knowledge_base_id"),
+                        page, pageSize, keyword, parseStatus, fileType, folderPath, folderPresent);
         List<KnowledgeResponse> items = result.items().stream()
                 .map(KnowledgeResponse::from)
                 .toList();
@@ -189,7 +190,8 @@ public class KnowledgeController {
         log.info("Start retrieving knowledge, ID: {}", id);
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, false);
-        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(documentQuery.getKnowledge(safeId))));
+        return ResponseEntity.ok(KnowledgeAssembler.toVo(KnowledgeResponse.from(
+                documentQuery.getKnowledge(IdCodec.required(safeId, "knowledge_id")))));
     }
 
     /**
@@ -211,7 +213,8 @@ public class KnowledgeController {
                     .withDetails(LocalizedText.of(KnowledgeCode.DETAIL_FIELD_REQUIRED, "ids")));
         }
         var knowledges = LogSanitizer.sanitize(kbId == null ? "" : kbId).isEmpty()
-                ? documentQuery.getKnowledgeBatchWithSharedAccess(callerTenant, ids).stream()
+                ? documentQuery.getKnowledgeBatchWithSharedAccess(callerTenant,
+                        parseIds(ids)).stream()
                         .map(KnowledgeResponse::from)
                         .map(KnowledgeAssembler::toVo).toList()
                 : filteredKnowledgeBatch(callerTenant, ids, kbId);
@@ -246,8 +249,8 @@ public class KnowledgeController {
             String kbId) {
         String safeKbId = LogSanitizer.sanitize(kbId);
         guards.batchAccessChecks(safeKbId);
-        return documentQuery.getKnowledgeBatch(tenant, ids).stream()
-                .filter(k -> safeKbId.equals(k.getKnowledgeBaseId()))
+        return documentQuery.getKnowledgeBatch(tenant, parseIds(ids)).stream()
+                .filter(k -> safeKbId.equals(IdCodec.format(k.getKnowledgeBaseId())))
                 .map(KnowledgeResponse::from)
                 .map(KnowledgeAssembler::toVo)
                 .toList();
@@ -259,5 +262,12 @@ public class KnowledgeController {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_ID_REQUIRED, 400);
         }
         return safeId;
+    }
+
+    private static List<Long> parseIds(List<String> ids) {
+        return ids == null ? List.of() : ids.stream()
+                .map(id -> IdCodec.optional(id, "knowledge_id"))
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 }

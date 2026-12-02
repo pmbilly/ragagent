@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.faq;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.knowledge.domain.Chunk;
@@ -35,14 +36,14 @@ final class FaqIndexRows {
             meta = new FaqChunkMetadata();
             meta.standardQuestion = chunk.getContent();
         }
-        String tagId = chunk.getTagId() == null ? "" : chunk.getTagId();
+        String tagId = IdCodec.format(chunk.getTagId());
         boolean enabled = chunk.isIsEnabled();
         String standardQuestion = meta.standardQuestion == null ? "" : meta.standardQuestion;
         List<String> answers = meta.answers == null ? List.of() : meta.answers;
 
         if ("combined".equals(questionIndexMode)) {
-            return List.of(new IndexRow(chunk.getId(), chunk.getId(),
-                    chunk.getKnowledgeId(), chunk.getKnowledgeBaseId(),
+            return List.of(new IndexRow(IdCodec.format(chunk.getId()), IdCodec.format(chunk.getId()),
+                    IdCodec.format(chunk.getKnowledgeId()), IdCodec.format(chunk.getKnowledgeBaseId()),
                     buildFAQIndexContent(meta, indexMode), enabled, tagId));
         }
 
@@ -56,8 +57,8 @@ final class FaqIndexRows {
             }
             standardContent = sb.toString();
         }
-        rows.add(new IndexRow(chunk.getId(), chunk.getId(),
-                chunk.getKnowledgeId(), chunk.getKnowledgeBaseId(),
+        rows.add(new IndexRow(IdCodec.format(chunk.getId()), IdCodec.format(chunk.getId()),
+                IdCodec.format(chunk.getKnowledgeId()), IdCodec.format(chunk.getKnowledgeBaseId()),
                 standardContent, enabled, tagId));
 
         List<String> similarQuestions = meta.similarQuestions == null ? List.of() : meta.similarQuestions;
@@ -72,8 +73,8 @@ final class FaqIndexRows {
                 similarContent = sb.toString();
             }
             // sourceId = chunkId-{i}
-            rows.add(new IndexRow(chunk.getId() + "-" + i, chunk.getId(),
-                    chunk.getKnowledgeId(), chunk.getKnowledgeBaseId(),
+            rows.add(new IndexRow(IdCodec.format(chunk.getId()) + "-" + i, IdCodec.format(chunk.getId()),
+                    IdCodec.format(chunk.getKnowledgeId()), IdCodec.format(chunk.getKnowledgeBaseId()),
                     similarContent, enabled, tagId));
         }
         return rows;

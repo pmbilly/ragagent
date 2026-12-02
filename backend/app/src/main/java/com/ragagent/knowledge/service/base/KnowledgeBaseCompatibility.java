@@ -18,9 +18,8 @@ public final class KnowledgeBaseCompatibility {
         if (!source.getType().equals(target.getType())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_TYPE, 400);
         }
-        String se = source.getEmbeddingModelId() == null ? "" : source.getEmbeddingModelId();
-        String te = target.getEmbeddingModelId() == null ? "" : target.getEmbeddingModelId();
-        if (!se.equals(te)) {
+        if (!java.util.Objects.equals(source.getEmbeddingModelId(),
+                target.getEmbeddingModelId())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_EMBEDDING, 400);
         }
         if (!"reuse_vectors".equals(mode) && !"reparse".equals(mode)) {
@@ -36,9 +35,8 @@ public final class KnowledgeBaseCompatibility {
         if (!source.getType().equals(target.getType())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_TYPE, 400);
         }
-        String se = source.getEmbeddingModelId() == null ? "" : source.getEmbeddingModelId();
-        String te = target.getEmbeddingModelId() == null ? "" : target.getEmbeddingModelId();
-        if (!se.equals(te)) {
+        if (!java.util.Objects.equals(source.getEmbeddingModelId(),
+                target.getEmbeddingModelId())) {
             throw BizException.of(KnowledgeCode.KB_INCOMPATIBLE_EMBEDDING, 400);
         }
         if (!sharesStoreWith(source, target)) {
@@ -48,16 +46,11 @@ public final class KnowledgeBaseCompatibility {
 
     /** 两边都没绑定（null/空串）视为共享。 */
     static boolean sharesStoreWith(KnowledgeBase a, KnowledgeBase b) {
-        String sa = normalizeStore(a);
-        String sb = normalizeStore(b);
-        if (sa.isEmpty() && sb.isEmpty()) {
+        Long sa = a == null ? null : a.getVectorStoreId();
+        Long sb = b == null ? null : b.getVectorStoreId();
+        if (sa == null && sb == null) {
             return true;
         }
-        return !sa.isEmpty() && sa.equals(sb);
-    }
-
-    private static String normalizeStore(KnowledgeBase kb) {
-        String v = kb == null || kb.getVectorStoreId() == null ? "" : kb.getVectorStoreId();
-        return v.trim();
+        return sa != null && sa.equals(sb);
     }
 }

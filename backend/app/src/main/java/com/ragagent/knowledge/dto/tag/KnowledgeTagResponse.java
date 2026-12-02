@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.dto.tag;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.KnowledgeTag;
 import java.time.OffsetDateTime;
 
@@ -16,9 +17,9 @@ public record KnowledgeTagResponse(
 
     public static KnowledgeTagResponse from(KnowledgeTag t) {
         return new KnowledgeTagResponse(
-                t.getId(),
+                IdCodec.format(t.getId()),
                 t.getSeqId() == null ? 0 : t.getSeqId(),
-                t.getKnowledgeBaseId(),
+                IdCodec.format(t.getKnowledgeBaseId()),
                 t.getName(),
                 t.getColor(),
                 t.getSortOrder() == null ? 0 : t.getSortOrder(),

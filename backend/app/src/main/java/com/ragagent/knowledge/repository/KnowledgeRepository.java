@@ -35,7 +35,7 @@ public class KnowledgeRepository {
     }
 
     /** 同 KB 内按文件哈希找未软删的重复行（找不到返回 {@code null}）。 */
-    public Knowledge findDuplicateByHash(String kbId, String fileHash) {
+    public Knowledge findDuplicateByHash(long kbId, String fileHash) {
         return knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, kbId)
                 .eq(Knowledge::getFileHash, fileHash)
@@ -44,7 +44,7 @@ public class KnowledgeRepository {
     }
 
     /** 同 KB 内按来源 URL 找未软删的重复行（找不到返回 {@code null}）。 */
-    public Knowledge findDuplicateBySource(String kbId, String source) {
+    public Knowledge findDuplicateBySource(long kbId, String source) {
         return knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, kbId)
                 .eq(Knowledge::getSource, source)
@@ -53,7 +53,7 @@ public class KnowledgeRepository {
     }
 
     /** 按 id 取当前租户未软删行（找不到返回 {@code null}）；租户范围由 TenantLine + RLS 承担。 */
-    public Knowledge findById(String id) {
+    public Knowledge findById(long id) {
         return knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .isNull(Knowledge::getDeletedAt)
@@ -85,7 +85,7 @@ public class KnowledgeRepository {
      * 只写 metadata（解析收尾用）：媒体引用这类信息在分块之外，不影响解析状态列，
      * 走全列写会把并发中的 parse_status 打回旧值。
      */
-    public void updateMetadataOnly(String id, JsonNode metadata) {
+    public void updateMetadataOnly(long id, JsonNode metadata) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .set(Knowledge::getMetadata, metadata == null
@@ -121,7 +121,7 @@ public class KnowledgeRepository {
     }
 
     /** 只刷 file_hash + updated_at（图片信息更新后的对照哈希）。 */
-    public void updateFileHash(String id, String fileHash, OffsetDateTime now) {
+    public void updateFileHash(long id, String fileHash, OffsetDateTime now) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .set(Knowledge::getFileHash, fileHash)
@@ -129,7 +129,7 @@ public class KnowledgeRepository {
     }
 
     /** 该 KB 下未软删的 knowledge 计数（null 视为 0）。 */
-    public long countByKnowledgeBaseId(String knowledgeBaseId) {
+    public long countByKnowledgeBaseId(long knowledgeBaseId) {
         Long c = knowledgeMapper.selectCount(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, knowledgeBaseId)
                 .isNull(Knowledge::getDeletedAt));
@@ -137,7 +137,7 @@ public class KnowledgeRepository {
     }
 
     /** 该 KB 下处于给定解析状态的计数（状态集由调用方给：列表口径 2 个、摘要口径 3 个）。 */
-    public long countByParseStatuses(String knowledgeBaseId, String... parseStatuses) {
+    public long countByParseStatuses(long knowledgeBaseId, String... parseStatuses) {
         Long c = knowledgeMapper.selectCount(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, knowledgeBaseId)
                 .isNull(Knowledge::getDeletedAt)
@@ -146,13 +146,13 @@ public class KnowledgeRepository {
     }
 
     /** 级联软删：该 KB 下全部 knowledge 行。 */
-    public void softDeleteByKnowledgeBaseId(String knowledgeBaseId, OffsetDateTime now) {
+    public void softDeleteByKnowledgeBaseId(long knowledgeBaseId, OffsetDateTime now) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, knowledgeBaseId).set(Knowledge::getDeletedAt, now));
     }
 
     /** 文件夹树计数用：取该 KB 下未软删、非 deleting 的行（只选 folder_path）。 */
-    public List<Knowledge> listFolderPathsForTree(long tenantId, String knowledgeBaseId) {
+    public List<Knowledge> listFolderPathsForTree(long tenantId, long knowledgeBaseId) {
         return knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
                 .select(Knowledge::getFolderPath)
                 .eq(Knowledge::getKnowledgeBaseId, knowledgeBaseId)
@@ -162,7 +162,7 @@ public class KnowledgeRepository {
     }
 
     /** 行级改写 folder_path（给定 id 集合；返回影响行数）。 */
-    public int updateFolderPath(long tenantId, String knowledgeBaseId, List<String> ids,
+    public int updateFolderPath(long tenantId, long knowledgeBaseId, List<Long> ids,
                                 String folderPath, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getTenantId, tenantId)
@@ -173,7 +173,7 @@ public class KnowledgeRepository {
     }
 
     /** 取 folder_path = prefix 或 prefix/… 的行（只选 id 与 folder_path；租户 + KB 内、未软删）。 */
-    public List<Knowledge> listByFolderPathPrefix(long tenantId, String knowledgeBaseId, String prefix) {
+    public List<Knowledge> listByFolderPathPrefix(long tenantId, long knowledgeBaseId, String prefix) {
         return knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
                 .select(Knowledge::getId, Knowledge::getFolderPath)
                 .eq(Knowledge::getTenantId, tenantId)
@@ -184,7 +184,7 @@ public class KnowledgeRepository {
     }
 
     /** 按 (tenant, ids) 批量取未软删行（不回填 tags）。 */
-    public List<Knowledge> listByIds(long tenantId, List<String> ids) {
+    public List<Knowledge> listByIds(long tenantId, List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
@@ -289,7 +289,7 @@ public class KnowledgeRepository {
     }
 
     /** 同租户 + 同 KB 的未软删行（**不排序、不筛 type**；FAQ 容器由调用方自行判定）。 */
-    public List<Knowledge> listByTenantAndKb(long tenantId, String knowledgeBaseId) {
+    public List<Knowledge> listByTenantAndKb(long tenantId, long knowledgeBaseId) {
         return knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getTenantId, tenantId)
                 .eq(Knowledge::getKnowledgeBaseId, knowledgeBaseId)
@@ -313,7 +313,7 @@ public class KnowledgeRepository {
      *
      * <p>条件构造收在仓储侧，用例层只传语义参数——分页插件类型不外泄。</p>
      */
-    public PageResult<Knowledge> searchPage(String kbId, long page, long pageSize,
+    public PageResult<Knowledge> searchPage(long kbId, long page, long pageSize,
             String keyword, String parseStatus, String fileType, String folderPath, boolean folderPresent) {
         LambdaQueryWrapper<Knowledge> qw = new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, kbId)
@@ -336,7 +336,7 @@ public class KnowledgeRepository {
     }
 
     /** 仅按 id 取未软删行（无租户过滤；守卫/权限解析用）。 */
-    public Knowledge findByIdOnly(String id) {
+    public Knowledge findByIdOnly(long id) {
         return knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .isNull(Knowledge::getDeletedAt)
@@ -346,24 +346,24 @@ public class KnowledgeRepository {
     /**
  * 按 id 取行，**不过滤软删**（与 {@code mapper.selectById} 一致）。
  *
- * <p>与 {@link #findByIdOnly(String)} 的区别：后者排除软删行。管线任务（图抽取/问题生成）
+ * <p>与 {@link #findByIdOnly(long)} 的区别：后者排除软删行。管线任务（图抽取/问题生成）
  * 需要看到已软删行以判定 aborted 并跳过，故单列此法。</p>
  */
-    public Knowledge findByIdAny(String id) {
+    public Knowledge findByIdAny(long id) {
         return knowledgeMapper.selectById(id);
     }
 
     /**
      * 心跳：只把 updated_at 推到 now（**不按租户、不看软删**——与原直连语句逐字一致，供 task.span.SpanHeartbeat 用）。
      */
-    public int touchUpdatedAt(String id, OffsetDateTime now) {
+    public int touchUpdatedAt(long id, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .set(Knowledge::getUpdatedAt, now));
     }
 
     /** 软删 knowledge 行（置 deleted_at）。 */
-    public void softDelete(String id, OffsetDateTime now) {
+    public void softDelete(long id, OffsetDateTime now) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id).set(Knowledge::getDeletedAt, now));
     }
@@ -371,10 +371,10 @@ public class KnowledgeRepository {
     /**
  * 软删（**仅当尚未软删**：带 {@code isNull(deleted_at)}，返回影响行数）。
  *
- * <p>与 {@link #softDelete(String, OffsetDateTime)} 的区别就在这个条件——批量删除路径
+ * <p>与 {@link #softDelete(long, OffsetDateTime)} 的区别就在这个条件——批量删除路径
  * 逐条调用它。</p>
  */
-    public int softDeleteIfActive(String id, OffsetDateTime now) {
+    public int softDeleteIfActive(long id, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .isNull(Knowledge::getDeletedAt)
@@ -382,7 +382,7 @@ public class KnowledgeRepository {
     }
 
     /** 批量置 {@code parse_status='deleting'} 并推 updated_at（清空知识库用）。 */
-    public int setParseStatusDeleting(List<String> ids, OffsetDateTime now) {
+    public int setParseStatusDeleting(List<Long> ids, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .in(Knowledge::getId, ids)
                 .set(Knowledge::getParseStatus, Knowledge.PARSE_DELETING)
@@ -393,7 +393,7 @@ public class KnowledgeRepository {
  * 状态列更新（worker 用）：{@code errorMessage} / {@code enable} 为 {@code null} 表示**不更新该列**；
  * {@code enable} 非空时同时写 {@code enable_status} 与 {@code processed_at}（条件语义逐字保留）。
  */
-    public int updateStatusColumns(String id, String parseStatus, String errorMessage, Boolean enable,
+    public int updateStatusColumns(long id, String parseStatus, String errorMessage, Boolean enable,
                                    OffsetDateTime now) {
         LambdaUpdateWrapper<Knowledge> uw = new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id);
@@ -413,7 +413,7 @@ public class KnowledgeRepository {
      * 待重试的删除清理行：已软删、但物理资源（文件/图片/索引）回收失败。
      * 按 {@code updated_at} 升序，先失败先重试。
      */
-    public List<String> listCleanupFailedIds(int limit) {
+    public List<Long> listCleanupFailedIds(int limit) {
         LambdaQueryWrapper<Knowledge> qw = new LambdaQueryWrapper<Knowledge>()
                 .select(Knowledge::getId)
                 .eq(Knowledge::getParseStatus, Knowledge.PARSE_DELETE_FAILED)
@@ -426,7 +426,7 @@ public class KnowledgeRepository {
     }
 
     /** 只写 {@code summary_status}（pending/failed 等）。 */
-    public int setSummaryStatus(String id, String summaryStatus) {
+    public int setSummaryStatus(long id, String summaryStatus) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .set(Knowledge::getSummaryStatus, summaryStatus));
@@ -436,7 +436,7 @@ public class KnowledgeRepository {
  * 搬行到目标 KB：改 {@code knowledge_base_id} + 落终态 completed + 清 error_message + 推 updated_at
  * （原样搬 {@code reuse_vectors} 分支的直连语句）。
  */
-    public int moveRowToKnowledgeBase(String id, String targetKbId, OffsetDateTime now) {
+    public int moveRowToKnowledgeBase(long id, long targetKbId, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .set(Knowledge::getKnowledgeBaseId, targetKbId)
@@ -448,7 +448,7 @@ public class KnowledgeRepository {
     /**
  * 搬行到目标 KB 的**待解析态**（{@code reparse} 模式：改 KB/嵌入模型 + pending + disabled + 清描述/时间/容量）。
  */
-    public int resetRowForReparseInKnowledgeBase(String id, String targetKbId, String embeddingModelId,
+    public int resetRowForReparseInKnowledgeBase(long id, long targetKbId, Long embeddingModelId,
                                                  OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
@@ -467,7 +467,7 @@ public class KnowledgeRepository {
  * 子任务收尾：原子递减 {@code pending_subtasks_count} 并**钳在零**（{@code > 0} 才减），
  * 返回影响行数（0 = 已经是零）。 由 wiki finalize 适配器直连语句原样搬入。
  */
-    public int decrementPendingSubtasks(String id, OffsetDateTime now) {
+    public int decrementPendingSubtasks(long id, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .gt(Knowledge::getPendingSubtasksCount, 0)
@@ -475,8 +475,8 @@ public class KnowledgeRepository {
                 .set(Knowledge::getUpdatedAt, now));
     }
 
-    /** 写 {@code summary_status} 并推 updated_at（无 updated_at 的旧重载见 {@link #setSummaryStatus(String, String)}）。 */
-    public int setSummaryStatus(String id, String summaryStatus, OffsetDateTime now) {
+    /** 写 {@code summary_status} 并推 updated_at（无 updated_at 的旧重载见 {@link #setSummaryStatus(long, String)}）。 */
+    public int setSummaryStatus(long id, String summaryStatus, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .set(Knowledge::getSummaryStatus, summaryStatus)
@@ -491,7 +491,7 @@ public class KnowledgeRepository {
     // ── 摄取查重与内容写面（显式租户；供跨域目录端口调用） ─────────────
 
     /** KB 是否有未删行（{@code tenantId} 为空时不做租户条件）。 */
-    public boolean hasActiveByKnowledgeBaseId(String kbId, Long tenantId) {
+    public boolean hasActiveByKnowledgeBaseId(long kbId, Long tenantId) {
         Long count = knowledgeMapper.selectCount(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, kbId)
                 .eq(tenantId != null, Knowledge::getTenantId, tenantId)
@@ -500,7 +500,7 @@ public class KnowledgeRepository {
     }
 
     /** 按外部 id 查未删行（数据源增量同步去重）。 */
-    public Knowledge findByExternalId(long tenantId, String kbId, String dataSourceId, String externalId) {
+    public Knowledge findByExternalId(long tenantId, long kbId, String dataSourceId, String externalId) {
         List<Knowledge> rows = knowledgeMapper.selectList(
                 new LambdaQueryWrapper<Knowledge>()
                         .eq(Knowledge::getTenantId, tenantId)
@@ -513,7 +513,7 @@ public class KnowledgeRepository {
     }
 
     /** 按 metadata 键前缀取未删行（前缀按 LIKE 转义）。 */
-    public List<Knowledge> listByMetadataPrefix(long tenantId, String kbId,
+    public List<Knowledge> listByMetadataPrefix(long tenantId, long kbId,
                                                 String metadataKey, String rawPrefix) {
         List<Knowledge> rows = knowledgeMapper.selectList(
                 new LambdaQueryWrapper<Knowledge>()
@@ -526,7 +526,7 @@ public class KnowledgeRepository {
     }
 
     /** 租户 + KB 范围内未删行。 */
-    public List<Knowledge> listLive(long tenantId, String kbId) {
+    public List<Knowledge> listLive(long tenantId, long kbId) {
         List<Knowledge> rows = knowledgeMapper.selectList(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getTenantId, tenantId)
                 .eq(Knowledge::getKnowledgeBaseId, kbId)
@@ -535,7 +535,7 @@ public class KnowledgeRepository {
     }
 
     /** 按文件哈希 + 类型查未删行（数据源/导入去重）。 */
-    public Knowledge findByHash(String kbId, String fileHash, String fileType) {
+    public Knowledge findByHash(long kbId, String fileHash, String fileType) {
         return knowledgeMapper.selectOne(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getKnowledgeBaseId, kbId)
                 .eq(Knowledge::getFileHash, fileHash)
@@ -545,7 +545,7 @@ public class KnowledgeRepository {
     }
 
     /** 只写 metadata（显式租户；摄取侧同步）。 */
-    public void updateMetadataRow(String id, long tenantId, JsonNode metadata) {
+    public void updateMetadataRow(long id, long tenantId, JsonNode metadata) {
         knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getTenantId, tenantId)
@@ -556,14 +556,14 @@ public class KnowledgeRepository {
     }
 
     /** 物理删除单行（显式租户；物理资源清理由调用方先做）。 */
-    public void hardDelete(String id, long tenantId) {
+    public void hardDelete(long id, long tenantId) {
         knowledgeMapper.delete(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getTenantId, tenantId));
     }
 
     /** 物理删除一批行（显式租户）。 */
-    public void hardDeleteBatch(long tenantId, List<String> ids) {
+    public void hardDeleteBatch(long tenantId, List<Long> ids) {
         knowledgeMapper.delete(new LambdaQueryWrapper<Knowledge>()
                 .eq(Knowledge::getTenantId, tenantId)
                 .in(Knowledge::getId, ids));

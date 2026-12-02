@@ -20,11 +20,11 @@ import java.time.OffsetDateTime;
 @TableName("knowledge_tags")
 public class KnowledgeTag {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private Long seqId;
     private Long tenantId;
-    private String knowledgeBaseId;
+    private Long knowledgeBaseId;
     private String name;
     private String color;
     private Integer sortOrder;
@@ -32,14 +32,14 @@ public class KnowledgeTag {
     private OffsetDateTime updatedAt;
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getSeqId() { return seqId; }
     public void setSeqId(Long v) { seqId = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { knowledgeBaseId = v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { knowledgeBaseId = v; }
     public String getName() { return name; }
     public void setName(String v) { name = v; }
     public String getColor() { return color; }
@@ -56,8 +56,8 @@ public class KnowledgeTag {
     /** 查询投影辅助，无业务含义（不落库） */
     @TableField(exist = false)
     @JsonIgnore
-    private String knowledgeId;
+    private Long knowledgeId;
 
-    public String getKnowledgeId() { return knowledgeId; }
-    public void setKnowledgeId(String v) { knowledgeId = v; }
+    public Long getKnowledgeId() { return knowledgeId; }
+    public void setKnowledgeId(Long v) { knowledgeId = v; }
 }

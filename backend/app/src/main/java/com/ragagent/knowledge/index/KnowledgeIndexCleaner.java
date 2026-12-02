@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.index;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.modelruntime.api.Embedder;
@@ -65,8 +66,8 @@ public class KnowledgeIndexCleaner {
         }
         if (bound != null) {
             try {
-                Embedder embedder = modelRuntime.getEmbeddingModel(kb.getEmbeddingModelId());
-                bound.deleteByKnowledgeIdList(List.of(k.getId()), embedder.getDimensions(), kb.getType());
+                Embedder embedder = modelRuntime.getEmbeddingModel(IdCodec.format(kb.getEmbeddingModelId()));
+                bound.deleteByKnowledgeIdList(List.of(IdCodec.format(k.getId())), embedder.getDimensions(), kb.getType());
                 return true;
             } catch (Exception e) {
                 log.warn("Failed to delete vectors via bound engine, kb={} knowledge={}",
@@ -74,12 +75,12 @@ public class KnowledgeIndexCleaner {
                 return false;
             }
         }
-        String embeddingModelId = resolveEmbeddingModelId(k, kb);
+        Long embeddingModelId = resolveEmbeddingModelId(k, kb);
         if (embeddingModelId == null) {
             return true;
         }
         try {
-            vectorStore.deleteByKnowledgeId(List.of(k.getId()));
+            vectorStore.deleteByKnowledgeId(List.of(IdCodec.format(k.getId())));
             return true;
         } catch (RuntimeException e) {
             log.warn("Failed to delete pg vectors, knowledge={}", k.getId(), e);
@@ -91,23 +92,24 @@ public class KnowledgeIndexCleaner {
      * 与 {@code KnowledgeIndexStage#resolveEmbeddingModelId} 同口径，但**不抛**：
      * 未启用向量/关键词、或模型未配置 → null（无索引可清）。
      */
-    private static String resolveEmbeddingModelId(Knowledge k, KnowledgeBase kb) {
+    private static Long resolveEmbeddingModelId(Knowledge k, KnowledgeBase kb) {
         if (kb != null) {
             var strategy = kb.getIndexingStrategy();
             if (strategy != null && !strategy.isVectorEnabled() && !strategy.isKeywordEnabled()) {
                 return null;
             }
         }
-        String modelId = k.getEmbeddingModelId();
-        if (modelId == null || modelId.isEmpty()) {
+        Long modelId = k.getEmbeddingModelId();
+        if (modelId == null) {
             modelId = kb == null ? null : kb.getEmbeddingModelId();
         }
-        return modelId == null || modelId.isEmpty() ? null : modelId;
+        return modelId;
     }
 
     private boolean deleteGraph(Knowledge k) {
         try {
-            graphRepository.delGraph(List.of(new NameSpace(k.getKnowledgeBaseId(), k.getId())));
+            graphRepository.delGraph(List.of(new NameSpace(IdCodec.format(k.getKnowledgeBaseId()),
+                    IdCodec.format(k.getId()))));
             return true;
         } catch (RuntimeException e) {
             log.warn("Failed to delete graph namespace, kb={} knowledge={}",

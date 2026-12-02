@@ -26,7 +26,7 @@ final class FaqDuplicateChecker {
     }
 
     /** 1-3 步本地判定、4 步一条 DB 查询、5-7 步报错语义。 */
-    void check(long tenantId, String kbId, String excludeChunkId, FaqChunkMetadata meta) {
+    void check(long tenantId, long kbId, Long excludeChunkId, FaqChunkMetadata meta) {
         List<String> similar = meta.similarQuestions == null ? List.of() : meta.similarQuestions;
         List<String> negative = meta.negativeQuestions == null ? List.of() : meta.negativeQuestions;
 
@@ -65,7 +65,7 @@ final class FaqDuplicateChecker {
         allQuestions.addAll(similar);
 
         Chunk dupChunk = faqChunkRepository.findFAQChunkWithDuplicateQuestion(
-                tenantId, kbId, excludeChunkId, allQuestions);
+                tenantId, kbId, excludeChunkId == null ? 0L : excludeChunkId, allQuestions);
         if (dupChunk == null) {
             return;
         }

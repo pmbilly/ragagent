@@ -3,6 +3,7 @@ package com.ragagent.knowledge.service.faq;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -28,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,8 +78,8 @@ public class FaqEntryQueryService {
     /**
      * 分页已由 handler 解析钳位。
      */
-    public PageResult<FaqEntry> listEntries(String kbId, int page, int pageSize,
-                                           List<String> tagUuids, long legacyTagSeqId,
+    public PageResult<FaqEntry> listEntries(long kbId, int page, int pageSize,
+                                           List<Long> tagUuids, long legacyTagSeqId,
                                            String keyword, String searchField,
                                            String sortOrder, Boolean isEnabled) {
         keyword = FaqChunkMetadata.trimSpace(keyword);
@@ -89,7 +91,7 @@ public class FaqEntryQueryService {
         List<FaqEntry> entries = new ArrayList<>();
         long total = 0;
         if (faqKnowledge != null) {
-            List<String> tags = tagUuids == null ? new ArrayList<>() : new ArrayList<>(tagUuids);
+            List<Long> tags = tagUuids == null ? new ArrayList<>() : new ArrayList<>(tagUuids);
             if (tags.isEmpty() && legacyTagSeqId > 0) {
                 KnowledgeTag tag = tagRepository.getBySeqId(effectiveTenant, legacyTagSeqId);
                 if (tag == null) {
@@ -102,11 +104,11 @@ public class FaqEntryQueryService {
                     List.of("faq"), tags, keyword, searchField, sortOrder, "faq", isEnabled);
             total = result.total();
 
-            Map<String, String> tagNameMap = new LinkedHashMap<>();
-            Map<String, Long> tagSeqIdMap = new LinkedHashMap<>();
-            LinkedHashSet<String> tagIds = new LinkedHashSet<>();
+            Map<Long, String> tagNameMap = new LinkedHashMap<>();
+            Map<Long, Long> tagSeqIdMap = new LinkedHashMap<>();
+            LinkedHashSet<Long> tagIds = new LinkedHashSet<>();
             for (Chunk chunk : result.items()) {
-                if (!chunk.getTagId().isEmpty()) {
+                if (chunk.getTagId() != null) {
                     tagIds.add(chunk.getTagId());
                 }
             }
@@ -121,7 +123,7 @@ public class FaqEntryQueryService {
             faqGuard.ensureDefaults(kb);
             for (Chunk chunk : result.items()) {
                 FaqEntry entry = faqChunkCodec.chunkToFAQEntry(chunk, kb, tagSeqIdMap);
-                if (!chunk.getTagId().isEmpty()) {
+                if (chunk.getTagId() != null) {
                     entry = entry.withTagName(tagNameMap.get(chunk.getTagId()));
                 }
                 entries.add(entry);
@@ -135,7 +137,7 @@ public class FaqEntryQueryService {
         if (entrySeqId <= 0) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_ID_REQUIRED, 400);
         }
-        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(kbId);
+        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(IdCodec.required(kbId, "knowledge_base_id"));
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
 
@@ -143,15 +145,15 @@ public class FaqEntryQueryService {
         if (chunk == null) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
-        if (!kb.getId().equals(chunk.getKnowledgeBaseId()) || chunk.getTenantId() == null
+        if (!Objects.equals(kb.getId(), chunk.getKnowledgeBaseId()) || chunk.getTenantId() == null
                 || chunk.getTenantId() != tid) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
         if (!"faq".equals(chunk.getChunkType())) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
-        Map<String, Long> tagSeqIdMap = new LinkedHashMap<>();
-        if (!chunk.getTagId().isEmpty()) {
+        Map<Long, Long> tagSeqIdMap = new LinkedHashMap<>();
+        if (chunk.getTagId() != null) {
             KnowledgeTag tag = tagRepository.listTagsByIds(tid, List.of(chunk.getTagId()))
                     .stream().findFirst().orElse(null);
             if (tag != null) {
@@ -159,7 +161,7 @@ public class FaqEntryQueryService {
             }
         }
         FaqEntry entry = faqChunkCodec.chunkToFAQEntry(chunk, kb, tagSeqIdMap);
-        if (!chunk.getTagId().isEmpty()) {
+        if (chunk.getTagId() != null) {
             KnowledgeTag tag = tagRepository.listTagsByIds(tid, List.of(chunk.getTagId()))
                     .stream().findFirst().orElse(null);
             if (tag != null) {
@@ -172,30 +174,32 @@ public class FaqEntryQueryService {
 
     // ── 导出 ──
     public byte[] exportCsv(String kbId) {
-        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(kbId);
+        long id = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(id);
         long tid = tenantId();
         Knowledge faqKnowledge = faqIndexWriter.findFAQKnowledge(tid, kb.getId());
         List<Chunk> chunks = faqKnowledge == null
                 ? List.of()
                 : faqChunkRepository.listAllFAQChunksForExport(faqKnowledge.getId());
-        Map<String, String> tagMap = buildTagMap(tid, kbId);
+        Map<Long, String> tagMap = buildTagMap(tid, id);
         return buildFAQCSV(chunks, tagMap);
     }
 
     /** ；空库输出 {@code []}。 */
     public byte[] exportJson(String kbId) {
-        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(kbId);
+        long id = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(id);
         long tid = tenantId();
         Knowledge faqKnowledge = faqIndexWriter.findFAQKnowledge(tid, kb.getId());
         List<Chunk> chunks = faqKnowledge == null
                 ? List.of()
                 : faqChunkRepository.listAllFAQChunksForExport(faqKnowledge.getId());
-        Map<String, String> tagMap = buildTagMap(tid, kbId);
+        Map<Long, String> tagMap = buildTagMap(tid, id);
         return buildFAQJSON(chunks, tagMap);
     }
 
-    private Map<String, String> buildTagMap(long tenantId, String kbId) {
-        Map<String, String> tagMap = new LinkedHashMap<>();
+    private Map<Long, String> buildTagMap(long tenantId, long kbId) {
+        Map<Long, String> tagMap = new LinkedHashMap<>();
         int pageSize = 1000;
         for (int pageNum = 1; ; pageNum++) {
             List<KnowledgeTag> tags = tagRepository.listTagsByKbPage(tenantId, kbId, pageSize, (pageNum - 1) * pageSize);
@@ -209,7 +213,7 @@ public class FaqEntryQueryService {
         return tagMap;
     }
 
-    private byte[] buildFAQCSV(List<Chunk> chunks, Map<String, String> tagMap) {
+    private byte[] buildFAQCSV(List<Chunk> chunks, Map<Long, String> tagMap) {
         // UTF-8 BOM 由 controller 写出，service 侧不带——别两头写
         StringBuilder buf = new StringBuilder();
         buf.append("分类(必填),问题(必填),相似问题(选填-多个用##分隔),反例问题(选填-多个用##分隔),")
@@ -222,7 +226,7 @@ public class FaqEntryQueryService {
                 continue;
             }
             String tagName = "";
-            if (!chunk.getTagId().isEmpty() && tagMap != null) {
+            if (chunk.getTagId() != null && tagMap != null) {
                 tagName = tagMap.getOrDefault(chunk.getTagId(), "");
             }
             String[] row = {
@@ -240,7 +244,7 @@ public class FaqEntryQueryService {
         return buf.toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    private byte[] buildFAQJSON(List<Chunk> chunks, Map<String, String> tagMap) {
+    private byte[] buildFAQJSON(List<Chunk> chunks, Map<Long, String> tagMap) {
         List<FaqExportEntry> entries = new ArrayList<>();
         for (Chunk chunk : chunks) {
             FaqChunkMetadata meta = faqChunkCodec.sanitizedFaqMetadata(chunk);
@@ -248,7 +252,7 @@ public class FaqEntryQueryService {
                 continue;
             }
             String tagName = "";
-            if (!chunk.getTagId().isEmpty() && tagMap != null) {
+            if (chunk.getTagId() != null && tagMap != null) {
                 tagName = tagMap.getOrDefault(chunk.getTagId(), "");
             }
             entries.add(new FaqExportEntry(
@@ -289,7 +293,8 @@ public class FaqEntryQueryService {
      * 空结果出口（契约样例 faq-search-embed-missing 钉住 {@code data:[]}）。
      */
     public List<FaqEntry> searchEntries(String kbId, FaqSearchRequest req) {
-        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(kbId);
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = faqGuard.validateFAQKnowledgeBase(kbIdValue);
 
         double vectorThreshold = req.vectorThreshold();
         if (vectorThreshold <= 0) {
@@ -304,8 +309,8 @@ public class FaqEntryQueryService {
         }
         long tid = tenantId();
 
-        List<String> firstPriorityTagUuids = new ArrayList<>();
-        List<String> secondPriorityTagUuids = new ArrayList<>();
+        List<Long> firstPriorityTagUuids = new ArrayList<>();
+        List<Long> secondPriorityTagUuids = new ArrayList<>();
         Set<Long> firstPrioritySeqIdSet = new LinkedHashSet<>();
         Set<Long> secondPrioritySeqIdSet = new LinkedHashSet<>();
         if (req.firstPriorityTagIds() != null && !req.firstPriorityTagIds().isEmpty()) {
@@ -327,7 +332,7 @@ public class FaqEntryQueryService {
 
         // HybridSearch 执行面：FirstPriority 先检索、SecondPriority 后检索，
         // 结果按 chunkId 去重合并。
-        List<SearchResult> searchResults = searchFaqChunks(kbId, req.queryText(),
+        List<SearchResult> searchResults = searchFaqChunks(IdCodec.format(kbIdValue), req.queryText(),
                 vectorThreshold, matchCount, req.onlyRecommended(),
                 hasPriorityFilter, firstPriorityTagUuids, secondPriorityTagUuids);
         if (searchResults.isEmpty()) {
@@ -346,7 +351,10 @@ public class FaqEntryQueryService {
                     result.getMatchedContent() == null ? "" : result.getMatchedContent());
         }
 
-        List<Chunk> chunks = chunkRepository.listChunksById(chunkIds);
+        List<Chunk> chunks = chunkRepository.listChunksById(chunkIds.stream()
+                .map(raw -> IdCodec.optional(raw, "chunk_id"))
+                .filter(Objects::nonNull)
+                .toList());
         List<FaqEntry> entries = convertSearchResults(kb, chunks, tid, matchCount,
                 hasPriorityFilter, firstPriorityTagUuids, secondPriorityTagUuids,
                 chunkScores, chunkMatchTypes, chunkMatchedContents);
@@ -387,8 +395,8 @@ public class FaqEntryQueryService {
      */
     private List<SearchResult> searchFaqChunks(String kbId, String queryText,
             double vectorThreshold, int matchCount, boolean onlyRecommended,
-            boolean hasPriorityFilter, List<String> firstPriorityTagUuids,
-            List<String> secondPriorityTagUuids) {
+            boolean hasPriorityFilter, List<Long> firstPriorityTagUuids,
+            List<Long> secondPriorityTagUuids) {
         if (!hasPriorityFilter) {
             SearchParams params = new SearchParams();
             params.setQueryText(LogSanitizer.sanitize(queryText));
@@ -416,7 +424,7 @@ public class FaqEntryQueryService {
     }
 
     private void fillPriorityLevel(String kbId, String queryText, double vectorThreshold,
-            int matchCount, boolean onlyRecommended, List<String> tagUuids,
+            int matchCount, boolean onlyRecommended, List<Long> tagUuids,
             Map<String, List<SearchResult>> out, String level) {
         if (tagUuids == null || tagUuids.isEmpty()) {
             return; // 该优先级未提供时不发起检索
@@ -426,7 +434,7 @@ public class FaqEntryQueryService {
         params.setVectorThreshold(vectorThreshold);
         params.setMatchCount(matchCount);
         params.setDisableKeywordsMatch(true);
-        params.setTagIds(tagUuids);
+        params.setTagIds(tagUuids.stream().map(IdCodec::format).toList());
         params.setOnlyRecommended(onlyRecommended);
         List<SearchResult> results = hybridSearchService.hybridSearch(kbId, params);
         out.put(level, results == null ? List.of() : results);
@@ -436,15 +444,15 @@ public class FaqEntryQueryService {
      *  在转换时按 chunkId 回填，排序与截断在前，TagName 批补在调用方末尾）。 */
     private List<FaqEntry> convertSearchResults(KnowledgeBase kb, List<Chunk> chunks, long tid,
                                                 int matchCount, boolean hasPriorityFilter,
-                                                List<String> firstPriority, List<String> secondPriority,
+                                                List<Long> firstPriority, List<Long> secondPriority,
                                                 Map<String, Double> chunkScores,
                                                 Map<String, Integer> chunkMatchTypes,
                                                 Map<String, String> chunkMatchedContents) {
         List<FaqEntry> entries = new ArrayList<>();
-        Map<String, Long> tagSeqIdMap = new LinkedHashMap<>();
-        LinkedHashSet<String> tagIds = new LinkedHashSet<>();
+        Map<Long, Long> tagSeqIdMap = new LinkedHashMap<>();
+        LinkedHashSet<Long> tagIds = new LinkedHashSet<>();
         for (Chunk chunk : chunks) {
-            if (!chunk.getTagId().isEmpty()) {
+            if (chunk.getTagId() != null) {
                 tagIds.add(chunk.getTagId());
             }
         }
@@ -460,9 +468,9 @@ public class FaqEntryQueryService {
             }
             FaqEntry entry = faqChunkCodec.chunkToFAQEntry(chunk, kb, tagSeqIdMap);
             // 负例问题过滤已在 HybridSearch 内处理）
-            Double score = chunkScores.get(chunk.getId());
-            Integer matchType = chunkMatchTypes.get(chunk.getId());
-            String matched = chunkMatchedContents.get(chunk.getId());
+            Double score = chunkScores.get(IdCodec.format(chunk.getId()));
+            Integer matchType = chunkMatchTypes.get(IdCodec.format(chunk.getId()));
+            String matched = chunkMatchedContents.get(IdCodec.format(chunk.getId()));
             if (score != null || matchType != null || (matched != null && !matched.isEmpty())) {
                 // 条目刚由 chunk 组装，尚未带命中信息，直接构造即可
                 entry = entry.withMatch(new FaqEntry.FaqMatch(
@@ -473,8 +481,8 @@ public class FaqEntryQueryService {
             entries.add(entry);
         }
         if (hasPriorityFilter) {
-            Set<String> firstSet = new LinkedHashSet<>(firstPriority);
-            Set<String> secondSet = new LinkedHashSet<>(secondPriority);
+            Set<String> firstSet = new LinkedHashSet<>(firstPriority.stream().map(IdCodec::format).toList());
+            Set<String> secondSet = new LinkedHashSet<>(secondPriority.stream().map(IdCodec::format).toList());
             entries.sort((a, b) -> {
                 int aPriority = priorityOf(a, firstSet, secondSet);
                 int bPriority = priorityOf(b, firstSet, secondSet);

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.InputSanitizer;
 import com.ragagent.framework.text.CleanInvalidUtf8;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -30,7 +31,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -97,7 +98,8 @@ public class KnowledgeFileService {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_STATUS_INVALID, 400);
         }
 
-        Knowledge existing = folderService.loadKnowledgeWrite(id);
+        long knowledgeId = IdCodec.required(id, "knowledge_id");
+        Knowledge existing = folderService.loadKnowledgeWrite(IdCodec.format(knowledgeId));
         if (!"manual".equals(existing.getType())) {
             throw BizException.of(KnowledgeCode.MANUAL_ONLY_EDITABLE, 400);
         }
@@ -150,14 +152,15 @@ public class KnowledgeFileService {
         existing.setProcessedAt(null);
         updateKnowledgeRow(existing, meta);
         existing.setMetadata(meta);
-        knowledgeIngest.enqueueProcessing(existing.getId());
+        knowledgeIngest.enqueueProcessing(IdCodec.format(existing.getId()));
         return existing;
     }
 
 
     /** title/description(指针)/custom_metadata 部分更新 */
     public Knowledge updateKnowledge(String id, UpdateKnowledgeRequest req) {
-        Knowledge k = access.getKnowledge(id);
+        long knowledgeId = IdCodec.required(id, "knowledge_id");
+        Knowledge k = access.getKnowledge(knowledgeId);
         if (req != null) {
             if (req.title() != null) {
                 k.setTitle(req.title());
@@ -174,7 +177,7 @@ public class KnowledgeFileService {
         }
         k.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
         knowledgeRepository.updateById(k);
-        return access.getKnowledge(id);
+        return access.getKnowledge(knowledgeId);
     }
 
     /**
@@ -211,7 +214,7 @@ public class KnowledgeFileService {
      * （本地可 seek → 支持 Range；云按 provider 能力）。不整份读入内存。
      */
     public KnowledgeFileStream openKnowledgeFile(String id) {
-        Knowledge knowledge = knowledgeRepository.findById(id);
+        Knowledge knowledge = knowledgeRepository.findById(IdCodec.required(id, "knowledge_id"));
         if (knowledge == null) {
             throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
         }
@@ -238,7 +241,9 @@ public class KnowledgeFileService {
      */
     @Transactional
     public void updateImageInfo(String knowledgeId, String chunkId, String rawImageInfo) {
-        Knowledge knowledge = folderService.loadKnowledgeWrite(knowledgeId);
+        long knowledgeIdValue = IdCodec.required(knowledgeId, "knowledge_id");
+        long chunkIdValue = IdCodec.required(chunkId, "chunk_id");
+        Knowledge knowledge = folderService.loadKnowledgeWrite(IdCodec.format(knowledgeIdValue));
         String imageInfo = CleanInvalidUtf8.clean(rawImageInfo == null ? "" : rawImageInfo);
         final JsonNode images;
         try {
@@ -255,18 +260,19 @@ public class KnowledgeFileService {
         }
         JsonNode image = images.get(0);
 
-        Chunk chunk = chunkRepository.findByIdOrNull(chunkId);
+        Chunk chunk = chunkRepository.findByIdOrNull(chunkIdValue);
         if (chunk == null) {
             // 父块缺失 "chunk not found"（handler 包 500）
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND, 500);
         }
-        if (!chunk.getId().equals(chunkId) || !chunk.getKnowledgeId().equals(knowledge.getId())
-                || !chunk.getTenantId().equals(knowledge.getTenantId())
-                || !chunk.getKnowledgeBaseId().equals(knowledge.getKnowledgeBaseId())) {
+        if (!Objects.equals(chunk.getId(), knowledge.getId())
+                || !Objects.equals(chunk.getKnowledgeId(), knowledge.getId())
+                || !Objects.equals(chunk.getTenantId(), knowledge.getTenantId())
+                || !Objects.equals(chunk.getKnowledgeBaseId(), knowledge.getKnowledgeBaseId())) {
             throw BizException.of(KnowledgeCode.CHUNK_DOC_MISMATCH, 403);
         }
         chunk.setImageInfo(imageInfo);
-        List<Chunk> chunkChildren = chunkRepository.listChunkByParentId(chunkId);
+        List<Chunk> chunkChildren = chunkRepository.listChunkByParentId(chunkIdValue);
 
         List<Chunk> updateChunks = new ArrayList<>();
         updateChunks.add(chunk);
@@ -334,9 +340,10 @@ public class KnowledgeFileService {
         //：提交后执行（本地事务回滚不了外部索引的 delete/batchIndex）。
         afterCommit(() -> chunkVectorIndexer.updateChunkVector(chunk.getKnowledgeBaseId(), vectorChunks));
         // 对照：knowledge.file_hash = calculateStr(knowledgeID, fileHash, imageInfo)
-        Knowledge fresh = knowledgeRepository.findById(knowledgeId);
+        Knowledge fresh = knowledgeRepository.findById(knowledgeIdValue);
         if (fresh != null) {
-            String fileHash = LocalStorageService.md5Hex((knowledgeId + (fresh.getFileHash() == null
+            String fileHash = LocalStorageService.md5Hex((IdCodec.format(knowledgeIdValue)
+                    + (fresh.getFileHash() == null
                     ? "" : fresh.getFileHash()) + imageInfo)
                     .getBytes(StandardCharsets.UTF_8));
             knowledgeRepository.updateFileHash(fresh.getId(), fileHash, OffsetDateTime.now(ZoneOffset.UTC));
@@ -347,7 +354,6 @@ public class KnowledgeFileService {
                                        String content, String imageInfo) {
         Chunk c = new Chunk();
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        c.setId(UUID.randomUUID().toString());
         c.setCreatedAt(now);
         c.setUpdatedAt(now);
         c.setTenantId(k.getTenantId());

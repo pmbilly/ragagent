@@ -99,13 +99,13 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             @Result(column = "deleted_at", property = "deletedAt"),
     })
     @Select("SELECT * FROM wiki_pages WHERE id = #{id} AND deleted_at IS NULL LIMIT 1")
-    WikiPage selectLiveById(@Param("id") String id);
+    WikiPage selectLiveById(@Param("id") long id);
 
     /** 按 (kb, slug) 取活跃页面。 */
     @ResultMap("wikiPageResult")
     @Select("SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND slug = #{slug} "
             + "AND deleted_at IS NULL LIMIT 1")
-    WikiPage selectLiveBySlug(@Param("kbId") String kbId, @Param("slug") String slug);
+    WikiPage selectLiveBySlug(@Param("kbId") long kbId, @Param("slug") String slug);
 
     /**
      * 带乐观锁更新的写入列集。
@@ -134,7 +134,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
 
     /** 活跃行计数：区分"不存在"与"版本冲突" */
     @Select("SELECT COUNT(*) FROM wiki_pages WHERE id = #{id} AND deleted_at IS NULL")
-    long countLiveById(@Param("id") String id);
+    long countLiveById(@Param("id") long id);
 
     /**
      * 只重写 content / out_links /
@@ -264,7 +264,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     @ResultMap("wikiPageResult")
     @Select("SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND page_type = #{pageType} "
             + "AND deleted_at IS NULL ORDER BY updated_at DESC")
-    List<WikiPage> listByType(@Param("kbId") String kbId, @Param("pageType") String pageType);
+    List<WikiPage> listByType(@Param("kbId") long kbId, @Param("pageType") String pageType);
 
     // ── WikiIndexEntry 投影 ──
 
@@ -284,7 +284,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "AND status <> #{archived} AND deleted_at IS NULL "
             + "ORDER BY " + categoryRankOrder + ", wiki_path ASC, sort_order ASC, title ASC "
             + "LIMIT #{limit} OFFSET #{offset}")
-    List<WikiIndexEntry> listByTypeLight(@Param("kbId") String kbId,
+    List<WikiIndexEntry> listByTypeLight(@Param("kbId") long kbId,
                                          @Param("pageType") String pageType,
                                          @Param("archived") String archived,
                                          @Param("limit") int limit,
@@ -293,7 +293,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     /** {@link #listByTypeLight} 的计数分支，谓词同上 */
     @Select("SELECT COUNT(*) FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
             + "AND page_type = #{pageType} AND status <> #{archived} AND deleted_at IS NULL")
-    long countByTypeLight(@Param("kbId") String kbId,
+    long countByTypeLight(@Param("kbId") long kbId,
                           @Param("pageType") String pageType,
                           @Param("archived") String archived);
 
@@ -302,7 +302,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     @Select("SELECT slug, title, summary FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
             + "AND page_type = #{pageType} AND status <> #{archived} AND deleted_at IS NULL "
             + "ORDER BY updated_at DESC LIMIT #{limit}")
-    List<WikiIndexEntry> listByTypeRecent(@Param("kbId") String kbId,
+    List<WikiIndexEntry> listByTypeRecent(@Param("kbId") long kbId,
                                           @Param("pageType") String pageType,
                                           @Param("archived") String archived,
                                           @Param("limit") int limit);
@@ -323,7 +323,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
             + "AND slug IN <foreach collection='slugs' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
             + "</script>")
-    List<WikiPageLite> listLiteBySlugs(@Param("kbId") String kbId, @Param("slugs") List<String> slugs);
+    List<WikiPageLite> listLiteBySlugs(@Param("kbId") long kbId, @Param("slugs") List<String> slugs);
 
     /**
      * 按"去空白 + 小写"后的标题批量匹配。
@@ -340,7 +340,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "AND ${normExpr} IN <foreach collection='identities' item='i' open='(' separator=',' close=')'>#{i}</foreach> "
             + "ORDER BY slug ASC LIMIT #{limit}"
             + "</script>")
-    List<WikiPageLite> findPagesByNormalizedTitles(@Param("kbId") String kbId,
+    List<WikiPageLite> findPagesByNormalizedTitles(@Param("kbId") long kbId,
                                                    @Param("pageType") String pageType,
                                                    @Param("archived") String archived,
                                                    @Param("normExpr") String normExpr,
@@ -367,7 +367,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "</choose>"
             + " OR CAST(source_refs AS VARCHAR) LIKE #{prefixLike})"
             + "</script>")
-    List<WikiPage> listBySourceRef(@Param("kbId") String kbId,
+    List<WikiPage> listBySourceRef(@Param("kbId") long kbId,
                                    @Param("postgres") boolean postgres,
                                    @Param("needle") String needle,
                                    @Param("needleLike") String needleLike,
@@ -382,7 +382,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "</choose>"
             + " OR CAST(source_refs AS VARCHAR) LIKE #{prefixLike})"
             + "</script>")
-    List<String> listSlugsBySourceRef(@Param("kbId") String kbId,
+    List<String> listSlugsBySourceRef(@Param("kbId") long kbId,
                                       @Param("postgres") boolean postgres,
                                       @Param("needle") String needle,
                                       @Param("needleLike") String needleLike,
@@ -422,7 +422,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "</foreach>"
             + ")</script>")
     List<SummaryRow> listSummariesByKnowledgeIDs(
-            @Param("kbId") String kbId,
+            @Param("kbId") long kbId,
             @Param("summaryType") String summaryType,
             @Param("archived") String archived,
             @Param("postgres") boolean postgres,
@@ -435,14 +435,14 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "AND status &lt;&gt; #{archived} AND deleted_at IS NULL "
             + "AND slug IN <foreach collection='slugs' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
             + "</script>")
-    List<String> selectLiveSlugs(@Param("kbId") String kbId,
+    List<String> selectLiveSlugs(@Param("kbId") long kbId,
                                  @Param("archived") String archived,
                                  @Param("slugs") List<String> slugs);
 
     /** 全部活跃 slug。 */
     @Select("SELECT slug FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
             + "AND status <> #{archived} AND deleted_at IS NULL")
-    List<String> selectAllLiveSlugs(@Param("kbId") String kbId, @Param("archived") String archived);
+    List<String> selectAllLiveSlugs(@Param("kbId") long kbId, @Param("archived") String archived);
 
     /**
      * 按 id ASC 的游标分页，
@@ -451,12 +451,12 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     @ResultMap("wikiPageResult")
     @Select("<script>SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
             + "AND status &lt;&gt; #{archived} AND deleted_at IS NULL "
-            + "<if test=\"cursor != null and cursor != ''\"> AND id &gt; #{cursor}</if> "
+            + "<if test=\"cursor != null\"> AND id &gt; #{cursor}</if> "
             + "ORDER BY id ASC LIMIT #{limit}"
             + "</script>")
-    List<WikiPage> listPagesCursor(@Param("kbId") String kbId,
+    List<WikiPage> listPagesCursor(@Param("kbId") long kbId,
                                    @Param("archived") String archived,
-                                   @Param("cursor") String cursor,
+                                   @Param("cursor") Long cursor,
                                    @Param("limit") int limit);
 
     // ── 目录 / 统计 ──
@@ -466,15 +466,15 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     @Select("SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
             + "AND status <> #{archived} AND deleted_at IS NULL "
             + "ORDER BY page_type ASC, title ASC")
-    List<WikiPage> listAll(@Param("kbId") String kbId, @Param("archived") String archived);
+    List<WikiPage> listAll(@Param("kbId") long kbId, @Param("archived") String archived);
 
     /** 按 folder_id 集合取整页（用于子树重算） */
     @ResultMap("wikiPageResult")
     @Select("<script>SELECT * FROM wiki_pages WHERE knowledge_base_id = #{kbId} AND deleted_at IS NULL "
             + "AND folder_id IN <foreach collection='folderIds' item='f' open='(' separator=',' close=')'>#{f}</foreach>"
             + "</script>")
-    List<WikiPage> listPagesByFolderIds(@Param("kbId") String kbId,
-                                        @Param("folderIds") List<String> folderIds);
+    List<WikiPage> listPagesByFolderIds(@Param("kbId") long kbId,
+                                        @Param("folderIds") List<Long> folderIds);
 
     /**
      * 跨知识库取最近更新的
@@ -488,7 +488,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "ORDER BY updated_at DESC LIMIT #{limit}"
             + "</script>")
     List<WikiPage> listRecentForSuggestions(@Param("tenantId") long tenantId,
-                                            @Param("kbIds") List<String> kbIds,
+                                            @Param("kbIds") List<Long> kbIds,
                                             @Param("indexType") String indexType,
                                             @Param("published") String published,
                                             @Param("limit") int limit);
@@ -497,7 +497,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     @Select("SELECT page_type AS pageType, COUNT(*) AS count FROM wiki_pages "
             + "WHERE knowledge_base_id = #{kbId} AND status <> #{archived} AND deleted_at IS NULL "
             + "GROUP BY page_type")
-    List<TypeCount> countByType(@Param("kbId") String kbId, @Param("archived") String archived);
+    List<TypeCount> countByType(@Param("kbId") long kbId, @Param("archived") String archived);
 
     /** CountByType 的行载体 */
     class TypeCount {
@@ -525,24 +525,24 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "AND status <> #{archived} AND deleted_at IS NULL "
             + "AND (in_links IS NULL OR CAST(in_links AS VARCHAR) = '[]') "
             + "AND page_type <> #{indexType}")
-    long countOrphans(@Param("kbId") String kbId,
+    long countOrphans(@Param("kbId") long kbId,
                       @Param("archived") String archived,
                       @Param("indexType") String indexType);
 
     /** 某文件夹下直接挂的活跃页面数（排除归档） */
     @Select("SELECT COUNT(*) FROM wiki_pages WHERE knowledge_base_id = #{kbId} "
             + "AND folder_id = #{folderId} AND status <> #{archived} AND deleted_at IS NULL")
-    long countPagesInFolder(@Param("kbId") String kbId,
-                            @Param("folderId") String folderId,
+    long countPagesInFolder(@Param("kbId") long kbId,
+                            @Param("folderId") long folderId,
                             @Param("archived") String archived);
 
     /** CountPagesByFolder 的行载体（folder_id 为空串表示 wiki 根） */
     class FolderCount {
-        private String folderId = "";
+        private Long folderId = 0L;
         private long count;
 
-        public String getFolderId() { return folderId; }
-        public void setFolderId(String v) { this.folderId = v == null ? "" : v; }
+        public Long getFolderId() { return folderId; }
+        public void setFolderId(Long v) { this.folderId = v == null ? 0L : v; }
 
         public long getCount() { return count; }
         public void setCount(long v) { this.count = v; }
@@ -556,7 +556,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "</if>"
             + "GROUP BY folder_id"
             + "</script>")
-    List<FolderCount> countPagesByFolder(@Param("kbId") String kbId,
+    List<FolderCount> countPagesByFolder(@Param("kbId") long kbId,
                                          @Param("archived") String archived,
                                          @Param("pageTypes") List<String> pageTypes);
 
@@ -600,7 +600,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "AND status &lt;&gt; #{archived} "
             + "ORDER BY match_rank DESC, updated_at DESC LIMIT #{limit}"
             + "</script>")
-    List<WikiPage> search(@Param("kbId") String kbId,
+    List<WikiPage> search(@Param("kbId") long kbId,
                           @Param("query") String query,
                           @Param("archived") String archived,
                           @Param("postgres") boolean postgres,
@@ -615,7 +615,7 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
             + "AND lower(title) % #{query} "
             + "ORDER BY sim DESC LIMIT #{limit}"
             + "</script>")
-    List<WikiPageLite> findSimilarPages(@Param("kbId") String kbId,
+    List<WikiPageLite> findSimilarPages(@Param("kbId") long kbId,
                                         @Param("query") String query,
                                         @Param("archived") String archived,
                                         @Param("pageTypes") List<String> pageTypes,
@@ -626,11 +626,11 @@ public interface WikiPageMapper extends BaseMapper<WikiPage> {
     /** 按 (kb, slug) 软删除，0 行 = not found */
     @Update("UPDATE wiki_pages SET deleted_at = #{deletedAt} "
             + "WHERE knowledge_base_id = #{kbId} AND slug = #{slug} AND deleted_at IS NULL")
-    int softDeleteBySlug(@Param("kbId") String kbId, @Param("slug") String slug,
+    int softDeleteBySlug(@Param("kbId") long kbId, @Param("slug") String slug,
                          @Param("deletedAt") OffsetDateTime deletedAt);
 
     /** 按 id 软删除。 */
     @Update("UPDATE wiki_pages SET deleted_at = #{deletedAt} WHERE id = #{id} AND deleted_at IS NULL")
-    int softDeleteById(@Param("id") String id, @Param("deletedAt") OffsetDateTime deletedAt);
+    int softDeleteById(@Param("id") long id, @Param("deletedAt") OffsetDateTime deletedAt);
 
 }

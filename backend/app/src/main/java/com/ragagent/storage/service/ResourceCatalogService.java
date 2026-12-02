@@ -10,7 +10,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.Optional;
-import java.util.UUID;
+
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
@@ -74,7 +74,7 @@ public class ResourceCatalogService {
     /** token → 存活资源；任何一步落空 → empty。 */
     public Optional<StoredResource> resolveAccessGrant(String token) {
         String trimmed = token == null ? "" : token.trim();
-        Optional<String> resourceId =
+        Optional<Long> resourceId =
                 repo.getValidGrantResourceId(locationHash(trimmed), OffsetDateTime.now(ZoneOffset.UTC));
         if (resourceId.isEmpty()) {
             return Optional.empty();
@@ -109,7 +109,7 @@ public class ResourceCatalogService {
         for (int attempt = 0; attempt < 4; attempt++) {
             String token = randomToken();
             try {
-                repo.createGrant(UUID.randomUUID().toString(), locationHash(token), resource.get().getId(),
+                repo.createGrant(locationHash(token), resource.get().getId(),
                         "read", OffsetDateTime.now(ZoneOffset.UTC).plus(effective), tenantId);
                 return Optional.of(token);
             } catch (RuntimeException e) {
@@ -122,30 +122,30 @@ public class ResourceCatalogService {
     }
 
     /** 复用同窗口已存在的派生令牌；无则按派生值新建。 */
-    private Optional<String> reuseOrCreateDerivedGrant(String resourceId, long tenantId,
+    private Optional<String> reuseOrCreateDerivedGrant(long resourceId, long tenantId,
                                                        java.time.Duration ttl) {
         DerivedToken derived = derivedGrantToken(resourceId, ttl);
         if (derived == null) {
             return Optional.empty();
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        Optional<String> existing = repo.getValidGrantResourceId(derived.tokenHash(), now);
+        Optional<Long> existing = repo.getValidGrantResourceId(derived.tokenHash(), now);
         if (existing.isPresent()) {
-            if (!existing.get().equals(resourceId)) {
+            if (existing.get() != resourceId) {
                 return Optional.empty(); // 跨资源哈希碰撞（实际不可能）→ 回落随机
             }
             return Optional.of(derived.token());
         }
         try {
-            repo.createGrant(UUID.randomUUID().toString(), derived.tokenHash(), resourceId,
+            repo.createGrant(derived.tokenHash(), resourceId,
                     "read", derived.expiresAt(), tenantId);
             return Optional.of(derived.token());
         } catch (RuntimeException e) {
             if (!isUniqueViolation(e)) {
                 throw e;
             }
-            Optional<String> winner = repo.getValidGrantResourceId(derived.tokenHash(), now);
-            if (winner.isPresent() && winner.get().equals(resourceId)) {
+            Optional<Long> winner = repo.getValidGrantResourceId(derived.tokenHash(), now);
+            if (winner.isPresent() && winner.get() == resourceId) {
                 return Optional.of(derived.token());
             }
             return Optional.empty();
@@ -164,10 +164,10 @@ public class ResourceCatalogService {
      * 不是 Unix 纪元。零值时间距纪元 62135596800 秒，先换算再对齐
      * （与既有行派生同一 token 的前提）。</p>
      */
-    private static DerivedToken derivedGrantToken(String resourceId, java.time.Duration ttl) {
+    private static DerivedToken derivedGrantToken(long resourceId, java.time.Duration ttl) {
         byte[] key = StoragePaths.systemHmacKey();
         java.time.Duration window = ttl.dividedBy(2);
-        if (key == null || window.isZero() || window.isNegative() || resourceId == null || resourceId.isEmpty()) {
+        if (key == null || window.isZero() || window.isNegative()) {
             return null;
         }
         long windowSeconds = window.toSeconds();
@@ -203,7 +203,7 @@ public class ResourceCatalogService {
     }
 
     /** 先解析引用（别名兜底）再查绑定。 */
-    public boolean isReferencedByKnowledgeBase(long tenantId, String kbId, String reference) {
+    public boolean isReferencedByKnowledgeBase(long tenantId, long kbId, String reference) {
         ResolvedPath resolved = resolvePath(reference);
         if (resolved.error()) {
             return false;
@@ -220,7 +220,7 @@ public class ResourceCatalogService {
     }
 
     /** 消息文件绑定的权威来源：KB 绑定 + 消息 artifact 绑定。 */
-    public record MessageFileBindings(java.util.List<String> knowledgeBaseIds, boolean messageArtifact) {
+    public record MessageFileBindings(java.util.List<Long> knowledgeBaseIds, boolean messageArtifact) {
     }
 
     /**
@@ -319,7 +319,7 @@ public class ResourceCatalogService {
             StoredResource resource = new StoredResource();
             resource.setHandle(randomResourceToken());
             resource.setTenantId(tenantId);
-            resource.setStorageBackendId(scoped == null ? "" : scoped.backendId());
+            resource.setStorageBackendId(scoped == null ? null : Long.valueOf(scoped.backendId()));
             resource.setProvider(provider);
             resource.setPhysicalPath(physicalPath);
             resource.setLocationHash(hash);

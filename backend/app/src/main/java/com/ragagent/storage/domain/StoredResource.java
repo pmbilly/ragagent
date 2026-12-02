@@ -10,10 +10,10 @@ import java.time.OffsetDateTime;
  */
 public class StoredResource {
 
-    private String id;
+    private Long id;
     private String handle;
     private long tenantId;
-    private String storageBackendId;
+    private Long storageBackendId;
     private String provider;
     private String physicalPath;
     private String locationHash;
@@ -34,14 +34,14 @@ public class StoredResource {
     public static final String LIFECYCLE_PERSISTENT = "persistent";
     public static final String LIFECYCLE_TEMPORARY = "temporary";
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public String getHandle() { return handle; }
     public void setHandle(String v) { handle = v; }
     public long getTenantId() { return tenantId; }
     public void setTenantId(long v) { tenantId = v; }
-    public String getStorageBackendId() { return storageBackendId; }
-    public void setStorageBackendId(String v) { storageBackendId = v; }
+    public Long getStorageBackendId() { return storageBackendId; }
+    public void setStorageBackendId(Long v) { storageBackendId = v; }
     public String getProvider() { return provider; }
     public void setProvider(String v) { provider = v; }
     public String getPhysicalPath() { return physicalPath; }

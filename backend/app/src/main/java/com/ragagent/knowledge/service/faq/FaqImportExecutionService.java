@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.faq;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -84,16 +85,18 @@ public class FaqImportExecutionService {
     private void processImportInner(FaqImportJob job) {
         KnowledgeBase kb;
         try {
-            kb = faqGuard.validateFAQKnowledgeBase(job.kbId());
+            kb = faqGuard.validateFAQKnowledgeBase(
+                    IdCodec.required(job.kbId(), "knowledge_base_id"));
         } catch (BizException e) {
             log.warn("FAQ import task {} aborted: KB invalid", job.taskId(), e);
             failImportFromLatest(job, e.getMessage());
             return;
         }
-        Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
+        Knowledge knowledge = knowledgeRepository.findById(
+                IdCodec.required(job.knowledgeId(), "knowledge_id"));
         if (knowledge == null || knowledge.getTenantId() == null
                 || knowledge.getTenantId() != job.tenantId()
-                || !job.kbId().equals(knowledge.getKnowledgeBaseId())
+                || !job.kbId().equals(IdCodec.format(knowledge.getKnowledgeBaseId()))
                 || !"faq".equals(knowledge.getType())) {
             log.warn("FAQ import task {} aborted: document does not belong to its KB", job.taskId());
             failImportFromLatest(job, "FAQ 文档不存在或不属于当前知识库");

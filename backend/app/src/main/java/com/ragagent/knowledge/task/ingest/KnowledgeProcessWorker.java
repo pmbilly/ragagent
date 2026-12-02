@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.task.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantScopes;
 import com.ragagent.framework.tracing.langfuse.LangfuseTaskScope;
@@ -122,14 +123,16 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
         // 分配本 attempt 的 span 树（best-effort——追踪器绝不阻断处理）
         int attempt = 0;
         try {
-            attempt = spanTracker.openAttempt(knowledgeId, current.getTenantId(),
+            attempt = spanTracker.openAttempt(
+                    IdCodec.required(knowledgeId, "knowledge_id"), current.getTenantId(),
                     LangfuseTracing.currentTraceId()).attempt();
         } catch (RuntimeException e) {
             log.warn("[SpanRecorder] openAttempt failed kid={}", knowledgeId, e);
         }
         IngestJob job = IngestJob.start(knowledgeId, attempt);
         try {
-            Knowledge k = knowledgeRepository.findByIdAny(knowledgeId);
+            Knowledge k = knowledgeRepository.findByIdAny(
+                    IdCodec.required(knowledgeId, "knowledge_id"));
             // 同一快照上先判空再判中止：删除/重建竞争下 null 快照不得继续派生阶段
             // （abort 二次读保留——取消/删除在此窗口内仍立即生效）
             if (k == null || stateMachine.isAborted(knowledgeId)) {
@@ -152,7 +155,7 @@ public class KnowledgeProcessWorker implements KnowledgeProcessingQueue {
                 job = job.progress(IngestStage.CHUNKING);
                 List<Chunk> chunks = pipeline.chunkWriter().chunkAndPersist(
                         k, kb, knowledgeId, markdown, attempt);
-                attemptChunkIds = chunks.stream().map(Chunk::getId).toList();
+                attemptChunkIds = chunks.stream().map(c -> IdCodec.format(c.getId())).toList();
                 job = job.progress(IngestStage.EMBEDDING);
                 pipeline.indexStage().embedChunks(k, kb, embeddingModelId, chunks, knowledgeId, attempt);
                 job = job.progress(IngestStage.POST_PROCESS);

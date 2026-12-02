@@ -32,9 +32,9 @@ class SpanStageLifecycle {
      * 找 root 作父 + 检测同名 stage 行（重入必须复用
      * 原 span_id，重置为 running 并清终态字段）；无 root 时记录 rootless stage。
      */
-    SpanRef beginStage(String knowledgeId, int attempt, String stage,
+    SpanRef beginStage(long knowledgeId, int attempt, String stage,
                        Map<String, Object> input) {
-        if (knowledgeId == null || knowledgeId.isEmpty() || stage == null || stage.isEmpty()) {
+        if (knowledgeId <= 0 || stage == null || stage.isEmpty()) {
             return null;
         }
         List<KnowledgeProcessingSpan> rows;
@@ -83,7 +83,7 @@ class SpanStageLifecycle {
         row.setInput(input);
         row.setStartedAt(now);
         if (!SpanRowFactory.upsertQuiet(repo, row, "BeginStage re-enter",
-                existing.getKnowledgeId(), existing.getName())) {
+                Long.toString(existing.getKnowledgeId()), existing.getName())) {
             return null;
         }
         startCache.record(existing.getSpanId(), now);
@@ -101,7 +101,7 @@ class SpanStageLifecycle {
         return handle;
     }
 
-    private SpanRef openStage(String knowledgeId, int attempt, String stage,
+    private SpanRef openStage(long knowledgeId, int attempt, String stage,
                               String rootId, long tenantId, Map<String, Object> input,
                               OffsetDateTime now) {
         String id = SpanRowFactory.newSpanId();
@@ -116,7 +116,8 @@ class SpanStageLifecycle {
         row.setStatus(KnowledgeProcessingSpan.STATUS_RUNNING);
         row.setInput(input);
         row.setStartedAt(now);
-        if (!SpanRowFactory.upsertQuiet(repo, row, "BeginStage", knowledgeId, stage)) {
+        if (!SpanRowFactory.upsertQuiet(repo, row, "BeginStage",
+                Long.toString(knowledgeId), stage)) {
             return null;
         }
         startCache.record(id, now);
@@ -135,7 +136,7 @@ class SpanStageLifecycle {
     }
 
     /** 首个同名 stage 行 → handle。 */
-    SpanRef lookupStage(String knowledgeId, int attempt, String stage) {
+    SpanRef lookupStage(long knowledgeId, int attempt, String stage) {
         List<KnowledgeProcessingSpan> rows;
         try {
             rows = repo.listByAttempt(knowledgeId, attempt);
@@ -154,8 +155,8 @@ class SpanStageLifecycle {
     }
 
     /** 首个同名行（任意 kind）→ handle；空参守卫。 */
-    SpanRef lookupSpanByName(String knowledgeId, int attempt, String name) {
-        if (name == null || name.isEmpty() || knowledgeId == null || knowledgeId.isEmpty()
+    SpanRef lookupSpanByName(long knowledgeId, int attempt, String name) {
+        if (name == null || name.isEmpty() || knowledgeId <= 0
                 || attempt <= 0) {
             return null;
         }

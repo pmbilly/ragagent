@@ -1,5 +1,6 @@
 package com.ragagent.storage.adapter;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.storage.api.ResourceCatalogPort;
 import com.ragagent.storage.domain.StoredResource;
 import com.ragagent.storage.service.ResourceCatalogService;
@@ -50,6 +51,6 @@ public class ResourceCatalogAdapter implements ResourceCatalogPort {
     }
 
     private static ResourceView toView(StoredResource resource) {
-        return new ResourceView(resource.getId(), resource.getTenantId());
+        return new ResourceView(IdCodec.format(resource.getId()), resource.getTenantId());
     }
 }

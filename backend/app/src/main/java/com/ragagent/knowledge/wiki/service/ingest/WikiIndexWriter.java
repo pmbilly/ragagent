@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.CodePointOrder;
 import com.ragagent.framework.text.Whitespace;
 import com.ragagent.knowledge.wiki.WikiConstants;
@@ -112,7 +113,9 @@ final class WikiIndexWriter {
     public Set<String> getExistingPageSlugsForKnowledge(String kbId, String knowledgeId) {
         List<String> slugs;
         try {
-            slugs = wikiService.listSlugsBySourceRef(kbId, knowledgeId);
+            slugs = wikiService.listSlugsBySourceRef(
+                    IdCodec.required(kbId, "knowledge_base_id"),
+                    IdCodec.required(knowledgeId, "knowledge_id"));
         } catch (Exception e) {
             log.warn("wiki ingest: ListSlugsBySourceRef({}) failed", knowledgeId, e);
             return null;
@@ -152,7 +155,8 @@ final class WikiIndexWriter {
                                  String changeDesc,
                                  String lang,
                                  String customInstructions) {
-        WikiPage indexPage = wikiService.getIndex(payload.knowledgeBaseId());
+        WikiPage indexPage = wikiService.getIndex(
+                IdCodec.required(payload.knowledgeBaseId(), "knowledge_base_id"));
         if (indexPage == null) {
             return;
         }
@@ -175,7 +179,8 @@ final class WikiIndexWriter {
             // CountByType 让我们能告诉 LLM "showing N of M"，
             // 从而在 KB 比采样集更大时诚实地交代。
             List<WikiIndexEntry> recentSummaries = wikiService.listByTypeRecent(
-                    payload.knowledgeBaseId(), WikiConstants.PAGE_TYPE_SUMMARY,
+                    IdCodec.required(payload.knowledgeBaseId(), "knowledge_base_id"),
+                    WikiConstants.PAGE_TYPE_SUMMARY,
                     WikiIngestConstants.INDEX_INTRO_SUMMARY_CAP);
             StringBuilder docSummaries = new StringBuilder();
             for (WikiIndexEntry e : recentSummaries) {
@@ -185,7 +190,8 @@ final class WikiIndexWriter {
             }
             long totalSummaries = recentSummaries.size();
             try {
-                Map<String, Long> counts = wikiService.countByType(payload.knowledgeBaseId());
+                Map<String, Long> counts = wikiService.countByType(
+                        IdCodec.required(payload.knowledgeBaseId(), "knowledge_base_id"));
                 if (counts != null && counts.get(WikiConstants.PAGE_TYPE_SUMMARY) != null) {
                     totalSummaries = counts.get(WikiConstants.PAGE_TYPE_SUMMARY);
                 }
@@ -256,7 +262,8 @@ final class WikiIndexWriter {
             return;
         }
         for (String slug : slugs) {
-            WikiPage page = wikiService.findPageBySlug(kbId, slug);
+            WikiPage page = wikiService.findPageBySlug(
+                    IdCodec.required(kbId, "knowledge_base_id"), slug);
             if (page == null) {
                 continue;
             }

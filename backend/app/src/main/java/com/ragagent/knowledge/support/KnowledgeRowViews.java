@@ -2,6 +2,7 @@ package com.ragagent.knowledge.support;
 
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.api.kb.KnowledgePageView;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -26,9 +27,9 @@ public final class KnowledgeRowViews {
             return null;
         }
         KnowledgeRowView v = new KnowledgeRowView();
-        v.setId(e.getId());
+        v.setId(IdCodec.format(e.getId()));
         v.setTenantId(e.getTenantId());
-        v.setKnowledgeBaseId(e.getKnowledgeBaseId());
+        v.setKnowledgeBaseId(IdCodec.format(e.getKnowledgeBaseId()));
         v.setTags(JsonMappers.toJavaList(e.getTags()));
         v.setType(e.getType());
         v.setTitle(e.getTitle());
@@ -39,7 +40,7 @@ public final class KnowledgeRowViews {
         v.setPendingSubtasksCount(e.getPendingSubtasksCount());
         v.setSummaryStatus(e.getSummaryStatus());
         v.setEnableStatus(e.getEnableStatus());
-        v.setEmbeddingModelId(e.getEmbeddingModelId());
+        v.setEmbeddingModelId(IdCodec.format(e.getEmbeddingModelId()));
         v.setFileName(e.getFileName());
         v.setFolderPath(e.getFolderPath());
         v.setFileType(e.getFileType());
@@ -77,9 +78,9 @@ public final class KnowledgeRowViews {
             return null;
         }
         Knowledge e = new Knowledge();
-        e.setId(v.getId());
+        e.setId(IdCodec.optional(v.getId(), "id"));
         e.setTenantId(v.getTenantId());
-        e.setKnowledgeBaseId(v.getKnowledgeBaseId());
+        e.setKnowledgeBaseId(IdCodec.optional(v.getKnowledgeBaseId(), "knowledge_base_id"));
         e.setTags(JsonMappers.toJsonList(v.getTags()));
         e.setType(v.getType());
         e.setTitle(v.getTitle());
@@ -90,7 +91,7 @@ public final class KnowledgeRowViews {
         e.setPendingSubtasksCount(v.getPendingSubtasksCount());
         e.setSummaryStatus(v.getSummaryStatus());
         e.setEnableStatus(v.getEnableStatus());
-        e.setEmbeddingModelId(v.getEmbeddingModelId());
+        e.setEmbeddingModelId(IdCodec.optional(v.getEmbeddingModelId(), "embedding_model_id"));
         e.setFileName(v.getFileName());
         e.setFolderPath(v.getFolderPath());
         e.setFileType(v.getFileType());

@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.wiki.controller;
 
 import com.ragagent.audit.api.WikiActivityAudit;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -38,14 +39,14 @@ final class WikiActivityRecorder {
         if (audit == null) {
             // audit 接缝缺位时的等价行为：什么也不写
             log.debug("wiki activity skipped (no WikiActivityAudit bean): kb={} actions={}",
-                    page.getKnowledgeBaseId(), actions);
+                    IdCodec.format(page.getKnowledgeBaseId()), actions);
             return;
         }
         try {
-            audit.wikiContentChanged(tenantId, page.getKnowledgeBaseId(), actions);
+            audit.wikiContentChanged(tenantId, IdCodec.format(page.getKnowledgeBaseId()), actions);
         } catch (RuntimeException e) {
             log.warn("record wiki activity failed: kb={} action={} err={}",
-                    page.getKnowledgeBaseId(), action, WikiErrorMapper.errText(e));
+                    IdCodec.format(page.getKnowledgeBaseId()), action, WikiErrorMapper.errText(e));
         }
     }
 }

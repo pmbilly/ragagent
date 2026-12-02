@@ -47,17 +47,17 @@ public interface WikiPageIssueMapper extends BaseMapper<WikiPageIssue> {
             + "<if test=\"status != null and status != ''\"> AND status = #{status}</if>"
             + "ORDER BY created_at DESC"
             + "</script>")
-    List<WikiPageIssue> listIssues(@Param("kbId") String kbId,
+    List<WikiPageIssue> listIssues(@Param("kbId") long kbId,
                                    @Param("slug") String slug,
                                    @Param("status") String status);
 
     /** 单列更新，无 not-found 语义 */
     @Update("UPDATE wiki_page_issues SET status = #{status} "
             + "WHERE id = #{issueId} AND deleted_at IS NULL")
-    int updateIssueStatus(@Param("issueId") String issueId, @Param("status") String status);
+    int updateIssueStatus(@Param("issueId") long issueId, @Param("status") String status);
 
     /** 供 service 读取单条（列表查询之外唯一的读取口；保留最小入口） */
     @ResultMap("wikiPageIssueResult")
     @Select("SELECT * FROM wiki_page_issues WHERE id = #{id} AND deleted_at IS NULL LIMIT 1")
-    WikiPageIssue selectIssueById(@Param("id") String id);
+    WikiPageIssue selectIssueById(@Param("id") long id);
 }

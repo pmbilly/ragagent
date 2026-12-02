@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.KnowledgeView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
@@ -37,13 +38,13 @@ public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
 
     @Override
     public KnowledgeBaseView knowledgeBaseById(String kbId) {
-        KnowledgeBase kb = kbRepository.findByIdOnly(kbId);
+        KnowledgeBase kb = kbRepository.findByIdOnly(IdCodec.required(kbId, "knowledge_base_id"));
         return view(kb);
     }
 
     @Override
     public KnowledgeBaseView knowledgeBaseByIdIncludingDeleted(String kbId) {
-        KnowledgeBase kb = kbRepository.findByIdAny(kbId);
+        KnowledgeBase kb = kbRepository.findByIdAny(IdCodec.required(kbId, "knowledge_base_id"));
         return view(kb);
     }
 
@@ -54,10 +55,10 @@ public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
             return null;
         }
         Knowledge kn = mapper.selectOne(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getId, knowledgeId)
+                .eq(Knowledge::getId, IdCodec.required(knowledgeId, "knowledge_id"))
                 .isNull(Knowledge::getDeletedAt)
                 .last("LIMIT 1"));
-        return kn == null ? null : new KnowledgeView(kn.getId(), kn.getTitle());
+        return kn == null ? null : new KnowledgeView(IdCodec.format(kn.getId()), kn.getTitle());
     }
 
     @Override
@@ -70,7 +71,7 @@ public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
         Knowledge kn;
         try {
             kn = mapper.selectOne(new LambdaQueryWrapper<Knowledge>()
-                    .eq(Knowledge::getId, knowledgeId)
+                    .eq(Knowledge::getId, IdCodec.required(knowledgeId, "knowledge_id"))
                     .isNull(Knowledge::getDeletedAt));
         } catch (Exception e) {
             return true;
@@ -89,7 +90,7 @@ public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
             return false;
         }
         Knowledge k = mapper.selectOne(new LambdaQueryWrapper<Knowledge>()
-                .eq(Knowledge::getId, knowledgeId)
+                .eq(Knowledge::getId, IdCodec.required(knowledgeId, "knowledge_id"))
                 .isNull(Knowledge::getDeletedAt)
                 .last("LIMIT 1"));
         return k != null;
@@ -105,14 +106,14 @@ public class KnowledgeBaseLookupAdapter implements KnowledgeBaseLookup {
             return null;
         }
         KnowledgeBaseView v = new KnowledgeBaseView();
-        v.setId(kb.getId());
+        v.setId(IdCodec.format(kb.getId()));
         v.setTenantId(kb.getTenantId() == null ? 0L : kb.getTenantId());
         v.setName(kb.getName());
         v.setType(kb.getType());
         v.setDescription(kb.getDescription());
-        v.setCreatorId(kb.getCreatorId());
-        v.setSummaryModelId(kb.getSummaryModelId());
-        v.setEmbeddingModelId(kb.getEmbeddingModelId());
+        v.setCreatorId(IdCodec.format(kb.getCreatorId()));
+        v.setSummaryModelId(IdCodec.format(kb.getSummaryModelId()));
+        v.setEmbeddingModelId(IdCodec.format(kb.getEmbeddingModelId()));
         v.setWikiEnabled(kb.getIndexingStrategy() != null && kb.getIndexingStrategy().isWikiEnabled());
         v.setWikiConfig(kb.getWikiConfig());
         v.setVectorEnabled(kb.getIndexingStrategy() != null && kb.getIndexingStrategy().isVectorEnabled());

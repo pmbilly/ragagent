@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.wiki.adapter;
 
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.wiki.api.WikiIndex;
 import com.ragagent.knowledge.wiki.api.WikiLinkRepairResult;
 import com.ragagent.knowledge.wiki.api.WikiPageIssueView;
@@ -31,7 +32,7 @@ public class WikiPageAdapter implements WikiPagePort {
 
     @Override
     public WikiPageView getPageBySlug(String kbId, String slug) {
-        return toPageView(wikiPageService.getPageBySlug(kbId, slug));
+        return toPageView(wikiPageService.getPageBySlug(IdCodec.required(kbId, "knowledge_base_id"), slug));
     }
 
     @Override
@@ -60,30 +61,32 @@ public class WikiPageAdapter implements WikiPagePort {
 
     @Override
     public void deletePage(String kbId, String slug, String editSource) {
-        WikiEditContext.runWith(editSource, () -> wikiPageService.deletePage(kbId, slug));
+        WikiEditContext.runWith(editSource, () -> wikiPageService.deletePage(IdCodec.required(kbId, "knowledge_base_id"), slug));
     }
 
     @Override
     public WikiLinkRepairResult repairContentLinks(String kbId, String selfSlug,
             String content) {
         WikiPageService.RepairResult r =
-                wikiPageService.repairContentLinks(kbId, selfSlug, content);
+                wikiPageService.repairContentLinks(IdCodec.required(kbId, "knowledge_base_id"),
+                        selfSlug, content);
         return r == null ? null : new WikiLinkRepairResult(r.content(), r.changed());
     }
 
     @Override
     public void injectCrossLinks(String kbId, List<String> affectedSlugs) {
-        wikiPageService.injectCrossLinks(kbId, affectedSlugs);
+        wikiPageService.injectCrossLinks(IdCodec.required(kbId, "knowledge_base_id"),
+                affectedSlugs);
     }
 
     @Override
     public void rebuildIndexPage(String kbId) {
-        wikiPageService.rebuildIndexPage(kbId);
+        wikiPageService.rebuildIndexPage(IdCodec.required(kbId, "knowledge_base_id"));
     }
 
     @Override
     public List<WikiPageIssueView> listIssues(String kbId, String slug, String status) {
-        return wikiPageService.listIssues(kbId, slug, status).stream()
+        return wikiPageService.listIssues(IdCodec.required(kbId, "knowledge_base_id"), slug, status).stream()
                 .map(WikiPageAdapter::toIssueView).toList();
     }
 
@@ -97,19 +100,21 @@ public class WikiPageAdapter implements WikiPagePort {
 
     @Override
     public void updateIssueStatus(String issueId, String status) {
-        wikiPageService.updateIssueStatus(issueId, status);
+        wikiPageService.updateIssueStatus(IdCodec.required(issueId, "issue_id"), status);
     }
 
     @Override
     public List<WikiPageView> searchPages(String kbId, String query, int limit) {
-        return wikiPageService.searchPages(kbId, query, limit).stream()
+        return wikiPageService.searchPages(IdCodec.required(kbId, "knowledge_base_id"),
+                query, limit).stream()
                 .map(WikiPageAdapter::toPageView).toList();
     }
 
     @Override
     public WikiIndex.Response getIndexView(String kbId, int topK) {
         // 索引视图：无类型过滤、无游标（全量统计口径）
-        return wikiPageService.getIndexView(kbId, null, topK, "");
+        return wikiPageService.getIndexView(IdCodec.required(kbId, "knowledge_base_id"),
+                null, topK, "");
     }
 
     /** 实体 → 契约视图（逐字段搬运；null 透传）。 */
@@ -118,9 +123,9 @@ public class WikiPageAdapter implements WikiPagePort {
             return null;
         }
         WikiPageIssueView v = new WikiPageIssueView();
-        v.setId(e.getId());
+        v.setId(IdCodec.format(e.getId()));
         v.setTenantId(e.getTenantId());
-        v.setKnowledgeBaseId(e.getKnowledgeBaseId());
+        v.setKnowledgeBaseId(IdCodec.format(e.getKnowledgeBaseId()));
         v.setSlug(e.getSlug());
         v.setIssueType(e.getIssueType());
         v.setDescription(e.getDescription());
@@ -139,9 +144,9 @@ public class WikiPageAdapter implements WikiPagePort {
             return null;
         }
         WikiPageIssue e = new WikiPageIssue();
-        e.setId(v.getId());
+        e.setId(IdCodec.optional(v.getId(), "id"));
         e.setTenantId(v.getTenantId());
-        e.setKnowledgeBaseId(v.getKnowledgeBaseId());
+        e.setKnowledgeBaseId(IdCodec.optional(v.getKnowledgeBaseId(), "knowledge_base_id"));
         e.setSlug(v.getSlug());
         e.setIssueType(v.getIssueType());
         e.setDescription(v.getDescription());
@@ -180,9 +185,9 @@ public class WikiPageAdapter implements WikiPagePort {
             return null;
         }
         WikiPageView v = new WikiPageView();
-        v.setId(e.getId());
+        v.setId(IdCodec.format(e.getId()));
         v.setTenantId(e.getTenantId());
-        v.setKnowledgeBaseId(e.getKnowledgeBaseId());
+        v.setKnowledgeBaseId(IdCodec.format(e.getKnowledgeBaseId()));
         v.setSlug(e.getSlug());
         v.setTitle(e.getTitle());
         v.setPageType(e.getPageType());
@@ -191,7 +196,7 @@ public class WikiPageAdapter implements WikiPagePort {
         v.setSummary(e.getSummary());
         v.setAliases(e.getAliases());
         v.setParentSlug(e.getParentSlug());
-        v.setFolderId(e.getFolderId());
+        v.setFolderId(IdCodec.format(e.getFolderId()));
         v.setCategoryPath(e.getCategoryPath());
         v.setWikiPath(e.getWikiPath());
         v.setDepth(e.getDepth());
@@ -203,7 +208,7 @@ public class WikiPageAdapter implements WikiPagePort {
         v.setPageMetadata(JsonMappers.toJavaValue(e.getPageMetadata()));
         v.setVersion(e.getVersion());
         v.setLastEditSource(e.getLastEditSource());
-        v.setLastEditorId(e.getLastEditorId());
+        v.setLastEditorId(IdCodec.format(e.getLastEditorId()));
         v.setCreatedAt(e.getCreatedAt());
         v.setUpdatedAt(e.getUpdatedAt());
         v.setDeletedAt(e.getDeletedAt());
@@ -216,9 +221,9 @@ public class WikiPageAdapter implements WikiPagePort {
             return null;
         }
         WikiPage e = new WikiPage();
-        e.setId(v.getId());
+        e.setId(IdCodec.optional(v.getId(), "id"));
         e.setTenantId(v.getTenantId());
-        e.setKnowledgeBaseId(v.getKnowledgeBaseId());
+        e.setKnowledgeBaseId(IdCodec.optional(v.getKnowledgeBaseId(), "knowledge_base_id"));
         e.setSlug(v.getSlug());
         e.setTitle(v.getTitle());
         e.setPageType(v.getPageType());
@@ -227,7 +232,8 @@ public class WikiPageAdapter implements WikiPagePort {
         e.setSummary(v.getSummary());
         e.setAliases(v.getAliases());
         e.setParentSlug(v.getParentSlug());
-        e.setFolderId(v.getFolderId());
+        e.setFolderId(IdCodec.optional(v.getFolderId(), "folder_id") == null
+                ? 0L : IdCodec.optional(v.getFolderId(), "folder_id"));
         e.setCategoryPath(v.getCategoryPath());
         e.setWikiPath(v.getWikiPath());
         e.setDepth(v.getDepth());
@@ -239,7 +245,7 @@ public class WikiPageAdapter implements WikiPagePort {
         e.setPageMetadata(JsonMappers.toJsonNode(v.getPageMetadata()));
         e.setVersion(v.getVersion());
         e.setLastEditSource(v.getLastEditSource());
-        e.setLastEditorId(v.getLastEditorId());
+        e.setLastEditorId(IdCodec.optional(v.getLastEditorId(), "last_editor_id"));
         e.setCreatedAt(v.getCreatedAt());
         e.setUpdatedAt(v.getUpdatedAt());
         e.setDeletedAt(v.getDeletedAt());

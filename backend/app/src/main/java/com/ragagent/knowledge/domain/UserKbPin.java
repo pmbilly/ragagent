@@ -18,15 +18,15 @@ public class UserKbPin {
     @TableField("tenant_id")
     private Long tenantId;
     private String userId;
-    private String knowledgeBaseId;
+    private Long knowledgeBaseId;
     private OffsetDateTime pinnedAt;
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
     public String getUserId() { return userId; }
     public void setUserId(String v) { userId = v; }
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { knowledgeBaseId = v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { knowledgeBaseId = v; }
     public OffsetDateTime getPinnedAt() { return pinnedAt; }
     public void setPinnedAt(OffsetDateTime v) { pinnedAt = v; }
 }

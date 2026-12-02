@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.enrichment;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantScopes;
 import com.ragagent.knowledge.api.WikiKnowledgeFinalizer;
@@ -87,7 +88,8 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
 
     /** @param terminal 见 {@link #handleJson(String, boolean)}。 */
     public void handle(QuestionBatchPayload p, boolean terminal) {
-        if (spanTracker.isAttemptSuperseded(p.knowledgeId(), p.attempt())) {
+        if (spanTracker.isAttemptSuperseded(
+                IdCodec.required(p.knowledgeId(), "knowledge_id"), p.attempt())) {
             log.info("question generation: attempt {} superseded for {}, skipping stale enrichment",
                     p.attempt(), p.knowledgeId());
             return;
@@ -129,7 +131,8 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
             return 0;
         }
 
-        Knowledge k = knowledgeRepository.findByIdAny(p.knowledgeId());
+        Knowledge k = knowledgeRepository.findByIdAny(
+                IdCodec.required(p.knowledgeId(), "knowledge_id"));
         if (k == null) {
             log.debug("question generation: knowledge {} not found (old in-flight task?)", p.knowledgeId());
             return 0;
@@ -142,7 +145,8 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
             return 0;
         }
 
-        KnowledgeBase kb = kbRepository.findByIdAny(p.knowledgeBaseId());
+        KnowledgeBase kb = kbRepository.findByIdAny(
+                IdCodec.required(p.knowledgeBaseId(), "knowledge_base_id"));
         if (kb == null) {
             log.debug("question generation: knowledge base {} not found", p.knowledgeBaseId());
             return 0;
@@ -192,7 +196,7 @@ public class QuestionGenerationService implements QuestionGenerationConsumer {
             return null;
         }
         try {
-            return chunkRepository.getChunkById(chunkId);
+            return chunkRepository.getChunkById(IdCodec.required(chunkId, "chunk_id"));
         } catch (RuntimeException e) {
             // 消失的分块优雅降级
             return null;

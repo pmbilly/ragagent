@@ -3,6 +3,7 @@ package com.ragagent.knowledge.wiki.service.ingest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantScopes;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
@@ -221,7 +222,8 @@ final class WikiIngestFinalizePhase {
             } else {
                 try {
                     List<String> deleted = ctx.wikiService.pruneEmptyFolderChains(
-                            kbId, WikiIngestService.uniqueWikiFolderIDs(folderPruneIDs));
+                            IdCodec.required(kbId, "knowledge_base_id"),
+                            WikiIngestService.uniqueWikiFolderIDs(folderPruneIDs));
                     deletedFolders = deleted == null ? 0 : deleted.size();
                 } catch (Exception pruneErr) {
                     log.warn("wiki finalize: prune empty folders failed", pruneErr);

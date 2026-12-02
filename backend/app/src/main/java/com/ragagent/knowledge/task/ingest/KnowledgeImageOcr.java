@@ -3,6 +3,7 @@ package com.ragagent.knowledge.task.ingest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.knowledge.config.KnowledgeOcrProperties;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -260,7 +261,7 @@ public final class KnowledgeImageOcr {
         if (attempt <= 0) {
             return null;
         }
-        return spanTracker.beginStage(knowledgeId, attempt,
+        return spanTracker.beginStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt,
                 KnowledgeProcessingSpan.STAGE_MULTIMODAL, input);
     }
 
@@ -276,10 +277,10 @@ public final class KnowledgeImageOcr {
         if (attempt <= 0) {
             return;
         }
-        SpanRef span = spanTracker.lookupStage(knowledgeId, attempt,
+        SpanRef span = spanTracker.lookupStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt,
                 KnowledgeProcessingSpan.STAGE_MULTIMODAL);
         if (span == null) {
-            span = spanTracker.beginStage(knowledgeId, attempt,
+            span = spanTracker.beginStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt,
                     KnowledgeProcessingSpan.STAGE_MULTIMODAL, null);
         }
         if (span != null) {

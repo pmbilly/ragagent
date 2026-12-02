@@ -14,14 +14,14 @@ import java.util.List;
 public interface KnowledgeReadPort {
 
     /** 按 id 查 KB（软删不可见）。 */
-    KnowledgeBase findKb(String kbId);
+    KnowledgeBase findKb(long kbId);
 
     /** 全局（不校验归属）取 Knowledge；找不到抛 {@code KnowledgeNotFoundException}。 */
-    Knowledge getKnowledge(String id);
+    Knowledge getKnowledge(long id);
 
     /** 仅按 id 取 Knowledge（不做归属校验的原始读）。 */
-    Knowledge getKnowledgeByIdOnly(String id);
+    Knowledge getKnowledgeByIdOnly(long id);
 
     /** 批量取（保持入参顺序；租户内）。 */
-    List<Knowledge> getKnowledgeBatch(long tenantId, List<String> ids);
+    List<Knowledge> getKnowledgeBatch(long tenantId, List<Long> ids);
 }

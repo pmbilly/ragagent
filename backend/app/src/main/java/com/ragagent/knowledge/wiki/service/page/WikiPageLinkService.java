@@ -125,7 +125,7 @@ public class WikiPageLinkService {
      * 把源 slug 加到目标页的 in_links。
      * 目标页不存在时静默跳过（还没建出来）。
      */
-    void updateInLinks(String kbId, String sourceSlug, List<String> targets) {
+    void updateInLinks(long kbId, String sourceSlug, List<String> targets) {
         for (String targetSlug : targets) {
             WikiPage targetPage;
             try {
@@ -145,7 +145,7 @@ public class WikiPageLinkService {
         }
     }
 
-    void removeInLinks(String kbId, String sourceSlug, List<String> targets) {
+    void removeInLinks(long kbId, String sourceSlug, List<String> targets) {
         for (String targetSlug : targets) {
             WikiPage targetPage;
             try {
@@ -166,7 +166,7 @@ public class WikiPageLinkService {
         }
     }
 
-    public void rebuildLinks(String kbId) {
+    public void rebuildLinks(long kbId) {
         List<WikiPage> pages = repo.listAll(kbId);
 
         Map<String, WikiPage> pageMap = new LinkedHashMap<>();
@@ -201,7 +201,7 @@ public class WikiPageLinkService {
         }
     }
 
-    public void injectCrossLinks(String kbId, List<String> affectedSlugs) {
+    public void injectCrossLinks(long kbId, List<String> affectedSlugs) {
         List<WikiPage> allPages;
         try {
             allPages = repo.listAll(kbId);

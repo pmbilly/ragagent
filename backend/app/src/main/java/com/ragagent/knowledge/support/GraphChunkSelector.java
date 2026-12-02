@@ -34,7 +34,7 @@ public final class GraphChunkSelector {
         if (chunks == null || chunks.isEmpty()) {
             return new ArrayList<>();
         }
-        Map<String, Chunk> textById = new LinkedHashMap<>();
+        Map<Long, Chunk> textById = new LinkedHashMap<>();
         for (Chunk c : chunks) {
             if (c != null && ChunkTypes.TEXT.equals(c.getChunkType())) {
                 textById.put(c.getId(), c);

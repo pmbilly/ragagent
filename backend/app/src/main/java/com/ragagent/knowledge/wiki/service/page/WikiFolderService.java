@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.page;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.wiki.WikiException;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.domain.WikiCategoryPaths;
@@ -19,7 +20,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,7 +40,7 @@ final class WikiFolderService {
         this.repo = repo;
     }
 
-    public WikiFolder getFolder(String kbId, String id) {
+    public WikiFolder getFolder(long kbId, long id) {
         return folderRepo.getFolderById(kbId, id);
     }
 
@@ -52,21 +52,21 @@ final class WikiFolderService {
      * 完全空的文件夹（子树里任何类型的页面都没有）只在请求多个类型时列出
      * ——即合并后的 knowledge 视图——这样单类型页签（如 summary）不会冒出空容器。</p>
      */
-    public List<WikiFolderNode> listChildFolders(String kbId, String parentId,
+    public List<WikiFolderNode> listChildFolders(long kbId, long parentId,
                                                  List<String> pageTypes) {
         List<WikiFolder> all = folderRepo.listAllFolders(kbId);
         List<String> types = pageTypes == null ? List.of() : pageTypes;
-        Map<String, Long> scopedDirect = folderRepo.countPagesByFolder(kbId, types);
-        Map<String, Long> allDirect = scopedDirect;
+        Map<Long, Long> scopedDirect = folderRepo.countPagesByFolder(kbId, types);
+        Map<Long, Long> allDirect = scopedDirect;
         if (!types.isEmpty()) {
             allDirect = folderRepo.countPagesByFolder(kbId, null);
         }
-        Map<String, Long> recScoped = DefaultWikiPageService.recursiveFolderCounts(all, scopedDirect);
-        Map<String, Long> recAll = DefaultWikiPageService.recursiveFolderCounts(all, allDirect);
+        Map<Long, Long> recScoped = DefaultWikiPageService.recursiveFolderCounts(all, scopedDirect);
+        Map<Long, Long> recAll = DefaultWikiPageService.recursiveFolderCounts(all, allDirect);
         boolean showEmptyFolders = types.size() > 1;
         // 一个文件夹属于本视图，当且仅当它（递归地）含有请求类型的页面，
         // 或者——只在合并视图里——它是一个任何类型页面都没有的完全空容器。
-        java.util.function.Predicate<String> relevant = id -> {
+        java.util.function.Predicate<Long> relevant = id -> {
             if (recScoped.getOrDefault(id, 0L) > 0) {
                 return true;
             }
@@ -77,12 +77,12 @@ final class WikiFolderService {
         };
         List<WikiFolderNode> out = new ArrayList<>();
         for (WikiFolder f : all) {
-            if (!f.getParentId().equals(parentId) || !relevant.test(f.getId())) {
+            if (f.getParentId() != parentId || !relevant.test(f.getId())) {
                 continue;
             }
             boolean hasChildren = false;
             for (WikiFolder g : all) {
-                if (g.getParentId().equals(f.getId()) && relevant.test(g.getId())) {
+                if (g.getParentId() == f.getId() && relevant.test(g.getId())) {
                     hasChildren = true;
                     break;
                 }
@@ -93,11 +93,11 @@ final class WikiFolderService {
     }
 
     /** 创建文件夹（校验名字、解析父路径、防同级重名）。 */
-    public WikiFolder createFolder(String kbId, Long tenantId, String parentId, String name) {
+    public WikiFolder createFolder(long kbId, Long tenantId, long parentId, String name) {
         String folderName = DefaultWikiPageService.validateFolderName(name);
         String parentPath = "";
         int depth = 1;
-        if (!WikiConstants.FOLDER_ROOT_ID.equals(parentId)) {
+        if (parentId != WikiConstants.FOLDER_ROOT_ID) {
             WikiFolder parent = folderRepo.getFolderById(kbId, parentId);
             parentPath = parent.getPath();
             depth = parent.getDepth() + 1;
@@ -111,7 +111,6 @@ final class WikiFolderService {
         }
         OffsetDateTime now = OffsetDateTime.now();
         WikiFolder folder = new WikiFolder();
-        folder.setId(UUID.randomUUID().toString());
         folder.setTenantId(tenantId);
         folder.setKnowledgeBaseId(kbId);
         folder.setParentId(parentId);
@@ -130,12 +129,14 @@ final class WikiFolderService {
      * 顺路补齐缺失的中间文件夹。对 (kb, parent, name) 唯一约束是并发安全的——
      * 创建冲突时重新拉取。
      */
-    public WikiPageService.FindOrCreateResult findOrCreateFolderPath(String kbId, Long tenantId, List<String> path) {
+    public WikiPageService.FindOrCreateResult findOrCreateFolderPath(long kbId, Long tenantId,
+                                                                     List<String> path) {
         List<String> clean = WikiCategoryPaths.cleanCategoryPath(path);
         if (clean.isEmpty()) {
-            return new WikiPageService.FindOrCreateResult(WikiConstants.FOLDER_ROOT_ID, null);
+            return new WikiPageService.FindOrCreateResult(
+                    IdCodec.format(WikiConstants.FOLDER_ROOT_ID), null);
         }
-        String parentId = WikiConstants.FOLDER_ROOT_ID;
+        long parentId = WikiConstants.FOLDER_ROOT_ID;
         String parentPath = "";
         for (int depth = 0; depth < clean.size(); depth++) {
             String name = clean.get(depth);
@@ -149,7 +150,6 @@ final class WikiFolderService {
                 }
                 OffsetDateTime now = OffsetDateTime.now();
                 child = new WikiFolder();
-                child.setId(UUID.randomUUID().toString());
                 child.setTenantId(tenantId);
                 child.setKnowledgeBaseId(kbId);
                 child.setParentId(parentId);
@@ -174,13 +174,13 @@ final class WikiFolderService {
             parentId = child.getId();
             parentPath = child.getPath();
         }
-        return new WikiPageService.FindOrCreateResult(parentId, clean);
+        return new WikiPageService.FindOrCreateResult(IdCodec.format(parentId), clean);
     }
 
     /** 移动页面到文件夹：纯记账写入，不动版本号 */
-    public WikiPage movePage(String kbId, String slug, String folderId) {
+    public WikiPage movePage(long kbId, String slug, long folderId) {
         WikiPage page = repo.getBySlug(kbId, slug);
-        page.setFolderId(folderId == null ? "" : folderId.trim());
+        page.setFolderId(folderId);
         applyFolderToPage(page);
         page.setUpdatedAt(OffsetDateTime.now());
         DefaultWikiPageService.normalizeWikiHierarchy(page);
@@ -193,21 +193,21 @@ final class WikiFolderService {
      * 整棵子树的物化 path/depth 及子树下每个页面的缓存分类路径。防成环（把文件夹
      * 移进自己或自己的后代）与同级重名。
      */
-    public WikiFolder renameOrMoveFolder(String kbId, String id, String newName,
-                                         String newParentId, boolean moveParent) {
+    public WikiFolder renameOrMoveFolder(long kbId, long id, String newName,
+                                         Long newParentId, boolean moveParent) {
         WikiFolder folder = folderRepo.getFolderById(kbId, id);
         String name = folder.getName();
         if (newName != null && !newName.trim().isEmpty()) {
             name = DefaultWikiPageService.validateFolderName(newName);
         }
-        String targetParent = folder.getParentId();
+        long targetParent = folder.getParentId();
         if (moveParent) {
-            targetParent = newParentId == null ? "" : newParentId;
+            targetParent = newParentId == null ? WikiConstants.FOLDER_ROOT_ID : newParentId;
         }
         String parentPath = "";
         int depthBase = 0;
-        if (!WikiConstants.FOLDER_ROOT_ID.equals(targetParent)) {
-            if (targetParent.equals(folder.getId())) {
+        if (targetParent != WikiConstants.FOLDER_ROOT_ID) {
+            if (targetParent == folder.getId()) {
                 throw new WikiException("cannot move a folder into itself");
             }
             WikiFolder parent = folderRepo.getFolderById(kbId, targetParent);
@@ -220,7 +220,7 @@ final class WikiFolderService {
         }
         if (folderRepo.folderNameExists(kbId, targetParent, name)) {
             WikiFolder existing = folderRepo.getChildFolderByName(kbId, targetParent, name);
-            if (!existing.getId().equals(folder.getId())) {
+            if (existing.getId() != folder.getId()) {
                 throw new WikiFolderConflictException();
             }
         }
@@ -229,12 +229,12 @@ final class WikiFolderService {
         if (!parentPath.isEmpty()) {
             newPath = parentPath + "/" + name;
         }
-        if (newPath.equals(oldPath) && targetParent.equals(folder.getParentId())) {
+        if (newPath.equals(oldPath) && targetParent == folder.getParentId()) {
             return folder; // no-op
         }
         List<WikiFolder> all = folderRepo.listAllFolders(kbId);
         OffsetDateTime now = OffsetDateTime.now();
-        List<String> affected = new ArrayList<>();
+        List<Long> affected = new ArrayList<>();
         WikiFolder updated = null;
         for (WikiFolder f : all) {
             boolean isSelf = f.getId().equals(folder.getId());
@@ -267,7 +267,7 @@ final class WikiFolderService {
      * 之下的每个页面的缓存 category_path/wiki_path/depth（用于文件夹子树被移动/改名之后）。
      * 纯记账写入，不动版本号。
      */
-    void recomputePagesForFolders(String kbId, List<String> folderIDs) {
+    void recomputePagesForFolders(long kbId, List<Long> folderIDs) {
         if (folderIDs.isEmpty()) {
             return;
         }
@@ -288,7 +288,7 @@ final class WikiFolderService {
      * 只能删既没有页面也没有子文件夹的
      * 文件夹。UI 必须先把内容移走；这让删除保持非破坏性。
      */
-    public void deleteFolder(String kbId, String id) {
+    public void deleteFolder(long kbId, long id) {
         folderRepo.getFolderById(kbId, id);
         List<WikiFolder> children = folderRepo.listChildFolders(kbId, id);
         if (!children.isEmpty()) {
@@ -309,22 +309,22 @@ final class WikiFolderService {
      * <p>调用方必须等该 KB 的摄取队列排空后再调：taxonomy 规划会先建文件夹，
      * reduce 之后才写入引用它的页面。</p>
      */
-    public List<String> pruneEmptyFolderChains(String kbId, List<String> folderIDs) {
+    public List<String> pruneEmptyFolderChains(long kbId, List<String> folderIDs) {
         if (folderIDs == null || folderIDs.isEmpty()) {
             return null;
         }
         List<WikiFolder> all = folderRepo.listAllFolders(kbId);
-        Map<String, WikiFolder> byId = new LinkedHashMap<>(all.size());
+        Map<Long, WikiFolder> byId = new LinkedHashMap<>(all.size());
         for (WikiFolder folder : all) {
             if (folder != null) {
                 byId.put(folder.getId(), folder);
             }
         }
-        Map<String, WikiFolder> candidates = new LinkedHashMap<>();
+        Map<Long, WikiFolder> candidates = new LinkedHashMap<>();
         for (String start : folderIDs) {
-            String id = start;
-            Set<String> seen = new LinkedHashSet<>();
-            while (!WikiConstants.FOLDER_ROOT_ID.equals(id)) {
+            long id = IdCodec.required(start, "folder_id");
+            Set<Long> seen = new LinkedHashSet<>();
+            while (id != WikiConstants.FOLDER_ROOT_ID) {
                 if (!seen.add(id)) {
                     break; // 环
                 }
@@ -355,7 +355,7 @@ final class WikiFolderService {
             } catch (WikiFolderNotFoundException | WikiFolderNotEmptyException e) {
                 continue;
             }
-            deleted.add(folder.getId());
+            deleted.add(IdCodec.format(folder.getId()));
         }
         return deleted;
     }
@@ -369,8 +369,7 @@ final class WikiFolderService {
         if (page == null) {
             return;
         }
-        if (page.getFolderId().trim().isEmpty()) {
-            page.setFolderId("");
+        if (page.getFolderId() == 0L) {
             page.setCategoryPath(new ArrayList<>());
             return;
         }

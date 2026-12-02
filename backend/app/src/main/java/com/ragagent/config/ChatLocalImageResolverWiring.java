@@ -114,9 +114,8 @@ public class ChatLocalImageResolverWiring implements InitializingBean, Disposabl
             String backendId = parsed.backendId();
             boolean scoped = parsed.ok();
             String inner = parsed.providerPath();
-            if (resource != null
-                    && resource.getStorageBackendId() != null && !resource.getStorageBackendId().isEmpty()) {
-                backendId = resource.getStorageBackendId();
+            if (resource != null && resource.getStorageBackendId() != null) {
+                backendId = String.valueOf(resource.getStorageBackendId());
             }
             String providerPath = physicalPath;
             if (scoped) {

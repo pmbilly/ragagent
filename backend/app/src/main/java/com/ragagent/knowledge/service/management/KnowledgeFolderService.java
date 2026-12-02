@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.InputSanitizer;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -25,6 +26,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.stereotype.Service;
@@ -59,11 +61,12 @@ public class KnowledgeFolderService {
      * 计数只排除 parse_status='deleting'（draft 计入）+ 软删行；中间空目录会被
      */
     public JsonNode folderTree(String kbId) {
-        access.requireKb(kbId);
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        access.requireKb(kbIdValue);
         // GROUP BY folder_path（Java 侧取列后内存聚合，
         // 语义一致：tenant+kb+parse_status<>'deleting'+deleted_at IS NULL）
         List<Knowledge> docs = knowledgeRepository.listFolderPathsForTree(
-                KnowledgeTenants.tenantId(), kbId);
+                KnowledgeTenants.tenantId(), kbIdValue);
         Map<String, Long> counts = new TreeMap<>();
         for (Knowledge d : docs) {
             counts.merge(d.getFolderPath() == null ? "" : d.getFolderPath(), 1L, Long::sum);
@@ -181,17 +184,18 @@ public class KnowledgeFolderService {
         if (ids == null || ids.isEmpty()) {
             throw BizException.of(KnowledgeCode.FOLDER_IDS_EMPTY, 400);
         }
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
         String normalized = normalizeTargetFolderPath(folderPath);
-        List<Knowledge> rows = loadKnowledgeWriteBatch(ids, kbId);
-        List<String> checkedIds = new ArrayList<>(rows.size());
+        List<Knowledge> rows = loadKnowledgeWriteBatch(ids, kbIdValue);
+        List<Long> checkedIds = new ArrayList<>(rows.size());
         for (Knowledge row : rows) {
-            if (!row.getKnowledgeBaseId().equals(kbId)) {
+            if (!Objects.equals(row.getKnowledgeBaseId(), kbIdValue)) {
                 throw BizException.of(KnowledgeCode.FOLDER_TARGET_OUTSIDE_KB, 403);
             }
             checkedIds.add(row.getId());
         }
         long tenantId = rows.get(0).getTenantId();
-        return knowledgeRepository.updateFolderPath(tenantId, kbId, checkedIds, normalized,
+        return knowledgeRepository.updateFolderPath(tenantId, kbIdValue, checkedIds, normalized,
                 OffsetDateTime.now(ZoneOffset.UTC));
     }
 
@@ -215,17 +219,18 @@ public class KnowledgeFolderService {
         if (target.startsWith(source + "/")) {
             throw BizException.of(KnowledgeCode.FOLDER_MOVE_INTO_SELF, 400);
         }
-        KnowledgeBase kb = kbRepository.findByIdOnly(kbId);
-        if (kb == null || !kb.getId().equals(kbId)) {
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = kbRepository.findByIdOnly(kbIdValue);
+        if (kb == null || kb.getId() == null || kb.getId() != kbIdValue) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         // 行级重写（folder_path = source 或 source+"/%"），
         List<Knowledge> rows = knowledgeRepository.listByFolderPathPrefix(
-                kb.getTenantId(), kbId, source);
+                kb.getTenantId(), kbIdValue, source);
         if (rows.isEmpty()) {
             return 0;
         }
-        Map<String, List<String>> byTarget = new TreeMap<>();
+        Map<String, List<Long>> byTarget = new TreeMap<>();
         for (Knowledge row : rows) {
             String suffix = row.getFolderPath().startsWith(source)
                     ? row.getFolderPath().substring(source.length()) : row.getFolderPath();
@@ -234,9 +239,9 @@ public class KnowledgeFolderService {
         }
         long affected = 0;
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        for (Map.Entry<String, List<String>> e : byTarget.entrySet()) {
+        for (Map.Entry<String, List<Long>> e : byTarget.entrySet()) {
             affected += knowledgeRepository.updateFolderPath(
-                    kb.getTenantId(), kbId, e.getValue(), e.getKey(), now);
+                    kb.getTenantId(), kbIdValue, e.getValue(), e.getKey(), now);
         }
         return affected;
     }
@@ -261,25 +266,26 @@ public class KnowledgeFolderService {
      * @param grantedKbId 当前请求已授权的那个 KB（kb_id 路径 = 显式 kb_id；无 kb_id 路径 =
      *                    首条 knowledge 的 KB；单行 loadKnowledgeWrite 的调用方传 null）
      */
-    public List<Knowledge> loadKnowledgeWriteBatch(List<String> ids, String grantedKbId) {
-        List<String> cleaned = new ArrayList<>(ids.size());
-        Set<String> seen = new HashSet<>();
+    public List<Knowledge> loadKnowledgeWriteBatch(List<String> ids, Long grantedKbId) {
+        List<Long> cleaned = new ArrayList<>(ids.size());
+        Set<Long> seen = new HashSet<>();
         for (String id : ids) {
             if (id == null || id.trim().isEmpty()) {
                 throw BizException.of(KnowledgeCode.RESOURCE_ID_REQUIRED, 400);
             }
-            if (seen.add(id)) {
-                cleaned.add(id);
+            long parsed = IdCodec.required(id, "knowledge_id");
+            if (seen.add(parsed)) {
+                cleaned.add(parsed);
             }
         }
         List<Knowledge> rows = access.getKnowledgeBatch(KnowledgeTenants.tenantId(), cleaned);
-        Map<String, Knowledge> byId = new HashMap<>();
+        Map<Long, Knowledge> byId = new HashMap<>();
         for (Knowledge row : rows) {
             byId.put(row.getId(), row);
         }
         List<Knowledge> result = new ArrayList<>(cleaned.size());
-        Set<String> checkedKbs = new HashSet<>();
-        for (String id : cleaned) {
+        Set<Long> checkedKbs = new HashSet<>();
+        for (Long id : cleaned) {
             Knowledge row = byId.get(id);
             if (row == null) {
                 throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
@@ -288,7 +294,8 @@ public class KnowledgeFolderService {
             if (checkedKbs.add(row.getKnowledgeBaseId())) {
                 // knowledgeWriteKB：KB 行与 (id, tenant) 绑定一致，否则 403
                 KnowledgeBase kb = access.findKb(row.getKnowledgeBaseId());
-                if (kb == null || !kb.getTenantId().equals(row.getTenantId())) {
+                if (kb == null || kb.getTenantId() == null
+                        || !kb.getTenantId().equals(row.getTenantId())) {
                     throw BizException.of(KnowledgeCode.KNOWLEDGE_KB_MISMATCH, 403);
                 }
                 // requireKBWrite：grant 只覆盖授权 KB（org-share 分支未实现）
@@ -302,14 +309,14 @@ public class KnowledgeFolderService {
     }
 
     public Knowledge loadKnowledgeWrite(String id) {
-        Knowledge k = knowledgeRepository.findById(id);
+        Knowledge k = knowledgeRepository.findById(IdCodec.required(id, "knowledge_id"));
         if (k == null) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
         ChunkAccessGuard.rejectMovingKnowledge(k);
         KnowledgeBase kb = kbRepository.findById(k.getKnowledgeBaseId());
-        if (kb == null || !kb.getId().equals(k.getKnowledgeBaseId())
-                || !kb.getTenantId().equals(k.getTenantId())) {
+        if (kb == null || !Objects.equals(kb.getId(), k.getKnowledgeBaseId())
+                || kb.getTenantId() == null || !kb.getTenantId().equals(k.getTenantId())) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_KB_MISMATCH, 403);
         }
         return k;

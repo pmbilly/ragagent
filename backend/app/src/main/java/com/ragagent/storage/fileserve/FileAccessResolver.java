@@ -2,6 +2,7 @@ package com.ragagent.storage.fileserve;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.storage.domain.StoredResource;
 import com.ragagent.storage.service.ResourceCatalogService;
@@ -43,7 +44,7 @@ public class FileAccessResolver {
         String backendId = "";
         if (resource != null) {
             owner = resource.getTenantId();
-            backendId = resource.getStorageBackendId();
+            backendId = IdCodec.format(resource.getStorageBackendId());
             if (resource.getOriginalName() != null && !resource.getOriginalName().trim().isEmpty()) {
                 filename = resource.getOriginalName();
             }
@@ -77,7 +78,8 @@ public class FileAccessResolver {
         if (pathError != null) {
             throw FileAccessException.forbidden();
         }
-        boolean bound = catalog.isReferencedByKnowledgeBase(owner, kbId, reference);
+        boolean bound = catalog.isReferencedByKnowledgeBase(
+                owner, IdCodec.required(kbId, "knowledge_base_id"), reference);
         if (!bound) {
             throw FileAccessException.forbidden();
         }

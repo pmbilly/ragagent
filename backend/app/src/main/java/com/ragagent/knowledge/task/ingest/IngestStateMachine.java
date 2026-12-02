@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.task.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.repository.IngestStateRepository;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
@@ -34,64 +35,70 @@ public class IngestStateMachine {
      * （已被抢占、取消、删除或重解析）。
      */
     public StartGate startProcessing(String knowledgeId) {
-        Knowledge current = knowledgeRepository.findByIdAny(knowledgeId);
+        Knowledge current = knowledgeRepository.findByIdAny(IdCodec.required(knowledgeId, "knowledge_id"));
         if (current == null) {
             return null;
         }
         long parseAttempt = current.getParseAttempt();
-        return claimPending(knowledgeId, parseAttempt)
+        return claimPending(IdCodec.required(knowledgeId, "knowledge_id"), parseAttempt)
                 ? new StartGate(current, parseAttempt) : null;
     }
 
     /** 显式代次的 pending→processing CAS（生产入口与代次测试共用）。 */
-    public boolean claimPending(String knowledgeId, long parseAttempt) {
+    public boolean claimPending(long knowledgeId, long parseAttempt) {
         return stateRepository.casPendingToProcessing(knowledgeId, parseAttempt,
                 OffsetDateTime.now(ZoneOffset.UTC)) > 0;
     }
 
     /** 行缺失或已进入终态视为中止；Worker 的中途取消检查点。 */
     public boolean isAborted(String knowledgeId) {
-        Knowledge current = knowledgeRepository.findByIdAny(knowledgeId);
+        Knowledge current = knowledgeRepository.findByIdAny(IdCodec.required(knowledgeId, "knowledge_id"));
         return current == null || current.isAborted();
     }
 
     /** 失败清场前的归属判断：最新代次仍等于本次尝试。 */
     public boolean stillOwns(String knowledgeId, long parseAttempt) {
-        Knowledge latest = knowledgeRepository.findByIdAny(knowledgeId);
+        Knowledge latest = knowledgeRepository.findByIdAny(IdCodec.required(knowledgeId, "knowledge_id"));
         return latest != null && latest.getParseAttempt() == parseAttempt;
     }
 
     /** 索引完成推进启用态：仅 {@code processing}/{@code finalizing} 且代次未变。 */
     public boolean markIndexedIfOwned(String knowledgeId, long parseAttempt) {
-        return stateRepository.markIndexedEnabledIfOwned(knowledgeId, parseAttempt,
+        return stateRepository.markIndexedEnabledIfOwned(
+                IdCodec.required(knowledgeId, "knowledge_id"), parseAttempt,
                 OffsetDateTime.now(ZoneOffset.UTC)) > 0;
     }
 
     /** {@code processing → finalizing} 并写子任务计数；0 行 = 已被 cancel/delete/新代次抢走。 */
     public boolean enterFinalizing(String knowledgeId, long parseAttempt, int pendingSubtasks) {
-        return stateRepository.promoteToFinalizing(knowledgeId, parseAttempt, pendingSubtasks,
+        return stateRepository.promoteToFinalizing(IdCodec.required(knowledgeId, "knowledge_id"),
+                parseAttempt, pendingSubtasks,
                 OffsetDateTime.now(ZoneOffset.UTC)) > 0;
     }
 
     /** 终态 completed：仅仍由本次尝试占用（processing/finalizing）的行。 */
     public boolean completeIfOwned(String knowledgeId, long parseAttempt, boolean resetSummaryStatus) {
-        return stateRepository.completeIfOwned(knowledgeId, parseAttempt, resetSummaryStatus,
+        return stateRepository.completeIfOwned(IdCodec.required(knowledgeId, "knowledge_id"),
+                parseAttempt, resetSummaryStatus,
                 OffsetDateTime.now(ZoneOffset.UTC)) > 0;
     }
 
     /** 终态 failed：仅仍 {@code processing} 且代次未变的行。 */
     public boolean failIfProcessing(String knowledgeId, long parseAttempt, String errorMessage) {
-        return stateRepository.failIfProcessing(knowledgeId, parseAttempt, errorMessage,
+        return stateRepository.failIfProcessing(IdCodec.required(knowledgeId, "knowledge_id"),
+                parseAttempt, errorMessage,
                 OffsetDateTime.now(ZoneOffset.UTC)) > 0;
     }
 
     /** 富化子任务槽递减（钳在零）。 */
     public boolean decrementPendingSubtasks(String knowledgeId, OffsetDateTime now) {
-        return knowledgeRepository.decrementPendingSubtasks(knowledgeId, now) > 0;
+        return knowledgeRepository.decrementPendingSubtasks(
+                IdCodec.required(knowledgeId, "knowledge_id"), now) > 0;
     }
 
     /** finalizing 且计数归零 → completed（wiki 收口）。 */
     public boolean promoteFinalizingToCompleted(String knowledgeId, OffsetDateTime now) {
-        return stateRepository.promoteFinalizingToCompleted(knowledgeId, now) > 0;
+        return stateRepository.promoteFinalizingToCompleted(
+                IdCodec.required(knowledgeId, "knowledge_id"), now) > 0;
     }
 }

@@ -51,12 +51,12 @@ public class FaqGuard {
      * 校验 KB 存在且类型为 faq，返回 KB 行。KB ID 空 → 400；不存在 → 404；
      * 非 FAQ 类型 → 400。
      */
-    public KnowledgeBase validateFAQKnowledgeBase(String kbId) {
-        if (kbId == null || kbId.isEmpty()) {
+    public KnowledgeBase validateFAQKnowledgeBase(Long kbId) {
+        if (kbId == null || kbId <= 0) {
             throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
         KnowledgeBase kb = knowledgeService.findKb(kbId);
-        if (kb == null || !kb.getId().equals(kbId)) {
+        if (kb == null || kb.getId() == null || kb.getId().longValue() != kbId) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
         ensureDefaults(kb);
@@ -80,7 +80,7 @@ public class FaqGuard {
     /**
      * 写路径 KB 守卫。当前租户模型下与读守卫等价（写权限即所有权）。
      */
-    public KnowledgeBase writableFAQKnowledgeBase(String kbId) {
+    public KnowledgeBase writableFAQKnowledgeBase(Long kbId) {
         return validateFAQKnowledgeBase(kbId);
     }
 
@@ -129,7 +129,7 @@ public class FaqGuard {
      * 解析条目归属标签：tag_id 优先（须存在且属于本 KB），其次 tag_name（按需创建），
      * 兜底"未分类"标签。tag_id 无效 → IllegalStateException（500 plain 形态）。
      */
-    public String resolveTagId(String kbId, FaqEntryPayload payload) {
+    public long resolveTagId(long kbId, FaqEntryPayload payload) {
         long tid = tenantId();
         if (payload.tagId() != 0) {
             KnowledgeTag tag = tagRepository.getBySeqId(tid, payload.tagId());
@@ -150,9 +150,9 @@ public class FaqGuard {
      * 按名取标签，不存在则创建（空描述；"未分类"固定 sort_order=-1 排最前）。
      * 这是守卫族中唯一的写操作。
      */
-    public KnowledgeTag findOrCreateTagByName(String kbId, String name) {
+    public KnowledgeTag findOrCreateTagByName(long kbId, String name) {
         name = FaqChunkMetadata.trimSpace(name);
-        if (kbId == null || kbId.isEmpty() || name.isEmpty()) {
+        if (kbId <= 0 || name.isEmpty()) {
             throw BizException.of(KnowledgeCode.TAG_KB_AND_NAME_REQUIRED, 400);
         }
         KnowledgeBase kb = knowledgeService.findKb(kbId);
@@ -171,12 +171,12 @@ public class FaqGuard {
     /**
      * 标签作用域校验：须属于当前租户且当前 KB，违者 403；标签缺失 404。
      */
-    public void validateFAQTagScope(KnowledgeTag tag, long tenantId, String kbId) {
+    public void validateFAQTagScope(KnowledgeTag tag, long tenantId, long kbId) {
         if (tag == null) {
             throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
         }
         if (tag.getTenantId() == null || tag.getTenantId().longValue() != tenantId
-                || !kbId.equals(tag.getKnowledgeBaseId())) {
+                || tag.getKnowledgeBaseId() == null || tag.getKnowledgeBaseId() != kbId) {
             throw BizException.of(KnowledgeCode.TAG_NOT_IN_KB, 403);
         }
     }
@@ -216,9 +216,9 @@ public class FaqGuard {
     /** 批量字段更新的工作对象：由 guard 逐步装载、调用方只读遍历。 */
     public static final class FaqFieldPlan {
         public final Map<Long, Chunk> chunks;
-        public final Map<String, Chunk> chunksById = new LinkedHashMap<>();
+        public final Map<Long, Chunk> chunksById = new LinkedHashMap<>();
         public final Map<Long, KnowledgeTag> tags = new LinkedHashMap<>();
-        public final List<String> excludeIds = new ArrayList<>();
+        public final List<Long> excludeIds = new ArrayList<>();
 
         FaqFieldPlan(Map<Long, Chunk> chunks) {
             this.chunks = chunks;

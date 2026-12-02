@@ -32,10 +32,10 @@ public class Knowledge {
     public static final String PARSE_DELETED = KnowledgeParseStatus.PARSE_DELETED;
     public static final String PARSE_DELETE_FAILED = KnowledgeParseStatus.PARSE_DELETE_FAILED;
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private Long tenantId;
-    private String knowledgeBaseId;
+    private Long knowledgeBaseId;
     /** 无列映射标签 关联回填；不回填 → 恒 null */
     @TableField(exist = false)
     private List<JsonNode> tags;
@@ -50,7 +50,7 @@ public class Knowledge {
     private int pendingSubtasksCount;
     private String summaryStatus = "none";
     private String enableStatus = "enabled";
-    private String embeddingModelId = "";
+    private Long embeddingModelId;
     private String fileName;
     private String folderPath = "";
     private String fileType;
@@ -75,12 +75,12 @@ public class Knowledge {
     @TableField(exist = false)
     private String knowledgeBaseName = "";
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { knowledgeBaseId = v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { knowledgeBaseId = v; }
     public List<JsonNode> getTags() { return tags; }
     public void setTags(List<JsonNode> v) { tags = v; }
     public String getType() { return type; }
@@ -103,8 +103,8 @@ public class Knowledge {
     public void setSummaryStatus(String v) { summaryStatus = v; }
     public String getEnableStatus() { return enableStatus; }
     public void setEnableStatus(String v) { enableStatus = v; }
-    public String getEmbeddingModelId() { return embeddingModelId; }
-    public void setEmbeddingModelId(String v) { embeddingModelId = v == null ? "" : v; }
+    public Long getEmbeddingModelId() { return embeddingModelId; }
+    public void setEmbeddingModelId(Long v) { embeddingModelId = v; }
     public String getFileName() { return fileName; }
     public void setFileName(String v) { fileName = v; }
     public String getFolderPath() { return folderPath; }

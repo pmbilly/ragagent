@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.faq;
 
 import com.ragagent.auth.api.TenantStorageQuotaPort;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.config.BatchEmbedProperties;
@@ -24,7 +25,6 @@ import com.ragagent.retrieval.api.VectorIndexStore;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -78,7 +78,7 @@ public class FaqIndexWriter {
     /**
      * 查找 KB 下的 FAQ 容器 knowledge（每 KB 至多一条 type='faq'），无则 null。
      */
-    public Knowledge findFAQKnowledge(long tenantId, String kbId) {
+    public Knowledge findFAQKnowledge(long tenantId, long kbId) {
         List<Knowledge> knowledges = knowledgeRepository.listByTenantAndKb(tenantId, kbId);
         for (Knowledge knowledge : knowledges) {
             if ("faq".equals(knowledge.getType())) {
@@ -98,7 +98,6 @@ public class FaqIndexWriter {
             return existing;
         }
         Knowledge knowledge = new Knowledge();
-        knowledge.setId(UUID.randomUUID().toString());
         knowledge.setTenantId(tenantId);
         knowledge.setKnowledgeBaseId(kb.getId());
         knowledge.setType("faq");
@@ -121,7 +120,7 @@ public class FaqIndexWriter {
      * 嵌入模型门槛：KB 未配置或模型行缺失 → IllegalStateException（500 plain）。
      */
     public ModelRowView requireEmbeddingModel(KnowledgeBase kb) {
-        String modelId = kb.getEmbeddingModelId() == null ? "" : kb.getEmbeddingModelId();
+        String modelId = IdCodec.format(kb.getEmbeddingModelId());
         if (modelId.isEmpty()) {
             throw new IllegalStateException("failed to get embedding model: model ID cannot be empty");
         }
@@ -148,7 +147,7 @@ public class FaqIndexWriter {
         List<String> chunkIds = new ArrayList<>();
         for (Chunk chunk : chunks) {
             rows.addAll(FaqIndexRows.build(kb, chunk));
-            chunkIds.add(chunk.getId());
+            chunkIds.add(IdCodec.format(chunk.getId()));
         }
         int dimensions = embeddingDimensions(embeddingModel);
         long size = 0;
@@ -227,7 +226,7 @@ public class FaqIndexWriter {
         List<String> chunkIds = new ArrayList<>();
         for (Chunk chunk : chunks) {
             rows.addAll(FaqIndexRows.build(kb, chunk));
-            chunkIds.add(chunk.getId());
+            chunkIds.add(IdCodec.format(chunk.getId()));
         }
         long size = vectorStore.estimateStorageSize(rows, embeddingDimensions(embeddingModel));
         IndexEngine boundEngine =

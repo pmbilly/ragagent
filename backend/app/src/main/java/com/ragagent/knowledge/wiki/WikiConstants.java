@@ -64,7 +64,7 @@ public final class WikiConstants {
 
     // ── 文件夹根哨兵 ──
     /** 表示"wiki 根"的 parent/folder id（顶层页面/文件夹，没有父目录） */
-    public static final String FOLDER_ROOT_ID = "";
+    public static final long FOLDER_ROOT_ID = 0L;
 
     // ── 图谱模式 ──
     /** 返回 top-N 最连通的页面作为知识库概览（图谱首次打开） */

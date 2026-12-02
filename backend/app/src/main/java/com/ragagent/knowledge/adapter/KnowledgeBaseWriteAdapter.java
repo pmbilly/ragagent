@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.adapter;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.catalog.KnowledgeBaseWritePort;
 import com.ragagent.knowledge.api.chunk.KnowledgeTagView;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
@@ -51,7 +52,8 @@ public class KnowledgeBaseWriteAdapter implements KnowledgeBaseWritePort {
 
     @Override
     public KnowledgeTagView findKnowledgeTagByName(long tenantId, String kbId, String name) {
-        return tagView(knowledgeTagRepository.getByName(tenantId, kbId, name));
+        return tagView(knowledgeTagRepository.getByName(tenantId,
+                IdCodec.required(kbId, "knowledge_base_id"), name));
     }
 
     /** 实体 → L1 视图（域内投影；空透传）。 */
@@ -59,7 +61,8 @@ public class KnowledgeBaseWriteAdapter implements KnowledgeBaseWritePort {
         if (t == null) {
             return null;
         }
-        return new KnowledgeTagView(t.getId(), t.getKnowledgeBaseId(), t.getTenantId(),
+        return new KnowledgeTagView(IdCodec.format(t.getId()),
+                IdCodec.format(t.getKnowledgeBaseId()), t.getTenantId(),
                 t.getName(), t.getColor(), t.getSortOrder());
     }
 }

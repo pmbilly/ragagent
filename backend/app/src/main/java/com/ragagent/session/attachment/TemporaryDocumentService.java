@@ -5,6 +5,7 @@ import com.ragagent.channel.api.MessageAttachment;
 import com.ragagent.framework.config.AppEnvLookup;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.storage.config.UploadLimits;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContextSnapshot;
@@ -109,7 +110,8 @@ public class TemporaryDocumentService {
                 try {
                     long tenantId = document.getTenantId() == null ? 0L : document.getTenantId();
                     TenantScope.run(TenantContextSnapshot.capture().withTenantId(tenantId),
-                            () -> delete(tenantId, document.getSessionId(), document.getId()));
+                            () -> delete(tenantId, IdCodec.format(document.getSessionId()),
+                                    IdCodec.format(document.getId())));
                 } catch (RuntimeException e) {
                     log.warn("cleanup temporary document failed: document_id={}", document.getId(), e);
                 }
@@ -249,9 +251,8 @@ throw BizException.of(SessionCode.TEMP_FILE_SIZE_INVALID, 400, String.valueOf(ma
         String resourceRef = fileStore.saveBytes(data, tenantId, storageName);
 
         TemporaryDocument document = new TemporaryDocument();
-        document.setId(java.util.UUID.randomUUID().toString());  // 落库前生成 id
         document.setTenantId(tenantId);
-        document.setSessionId(sessionId);
+        document.setSessionId(IdCodec.required(sessionId, "session_id"));
         document.setResourceRef(resourceRef);
         document.setFileName(baseName);
         document.setFileType(ext);
@@ -277,7 +278,7 @@ throw BizException.of(SessionCode.TEMP_FILE_SIZE_INVALID, 400, String.valueOf(ma
             log.warn("Failed to create attachment record", e);
             throw BizException.of(SessionCode.TEMP_RECORD_CREATE_FAILED, 500);
         }
-        processor.enqueueProcess(tenantId, document.getId());
+        processor.enqueueProcess(tenantId, IdCodec.format(document.getId()));
         return document;
     }
 
@@ -321,17 +322,21 @@ throw BizException.of(SessionCode.TEMP_FILE_SIZE_INVALID, 400, String.valueOf(ma
     // ── 查询 / 删除 / 打开 ──────────────────────────────
 
     public TemporaryDocument get(long tenantId, String sessionId, String documentId) {
-        return repo.getScoped(tenantId, sessionId, documentId);
+        return repo.getScoped(tenantId, IdCodec.required(sessionId, "session_id"),
+                IdCodec.required(documentId, "document_id"));
     }
 
     public List<TemporaryDocument> list(long tenantId, String sessionId) {
-        List<TemporaryDocument> documents = repo.listScoped(tenantId, sessionId);
+        List<TemporaryDocument> documents = repo.listScoped(tenantId,
+                IdCodec.required(sessionId, "session_id"));
         return documents == null ? List.of() : documents;
     }
 
     /** 删除附件：图片引用文件 + 源文件 + 行。 */
     public void delete(long tenantId, String sessionId, String documentId) {
-        TemporaryDocument document = repo.getScoped(tenantId, sessionId, documentId);
+        long sessionIdValue = IdCodec.required(sessionId, "session_id");
+        long documentIdValue = IdCodec.required(documentId, "document_id");
+        TemporaryDocument document = repo.getScoped(tenantId, sessionIdValue, documentIdValue);
         if (document == null) {
             return;
         }
@@ -342,7 +347,7 @@ throw BizException.of(SessionCode.TEMP_FILE_SIZE_INVALID, 400, String.valueOf(ma
             }
         }
         fileStore.deleteFile(document.getResourceRef());
-        repo.deleteScoped(tenantId, sessionId, documentId);
+        repo.deleteScoped(tenantId, sessionIdValue, documentIdValue);
     }
 
     /** 打开的附件：文件字节与原始文件名。 */
@@ -350,7 +355,9 @@ throw BizException.of(SessionCode.TEMP_FILE_SIZE_INVALID, 400, String.valueOf(ma
     }
 
     public OpenedFile openFile(long tenantId, String sessionId, String documentId) {
-        TemporaryDocument document = repo.getScoped(tenantId, sessionId, documentId);
+        TemporaryDocument document = repo.getScoped(tenantId,
+                IdCodec.required(sessionId, "session_id"),
+                IdCodec.required(documentId, "document_id"));
         if (document == null) {
             throw new AttachmentNotFoundException();
         }

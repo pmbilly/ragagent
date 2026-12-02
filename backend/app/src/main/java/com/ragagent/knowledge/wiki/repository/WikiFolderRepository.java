@@ -39,7 +39,7 @@ public class WikiFolderRepository {
      * （拆成段），按 path 排序、截断到 maxPaths。folder 树是唯一真相来源，
      * 因此不再扫页面行。
      */
-    public List<List<String>> listDistinctCategoryPaths(String kbId, int maxPaths) {
+    public List<List<String>> listDistinctCategoryPaths(long kbId, int maxPaths) {
         int cap = maxPaths <= 0 ? 150 : maxPaths;
         List<String> paths = folders.listDistinctPaths(kbId, cap);
         List<List<String>> out = new ArrayList<>(paths.size());
@@ -65,7 +65,7 @@ public class WikiFolderRepository {
         folders.insert(folder);
     }
 
-    public WikiFolder getFolderById(String kbId, String id) {
+    public WikiFolder getFolderById(long kbId, long id) {
         WikiFolder folder = folders.selectFolderById(kbId, id);
         if (folder == null) {
             throw new WikiFolderNotFoundException();
@@ -76,7 +76,7 @@ public class WikiFolderRepository {
     /**
      * 找不到时抛 {@link WikiFolderNotFoundException}（find-or-create 依赖这个判别）。
      */
-    public WikiFolder getChildFolderByName(String kbId, String parentId, String name) {
+    public WikiFolder getChildFolderByName(long kbId, long parentId, String name) {
         WikiFolder folder = folders.selectChildByName(kbId, parentId, name);
         if (folder == null) {
             throw new WikiFolderNotFoundException();
@@ -85,12 +85,12 @@ public class WikiFolderRepository {
     }
 
     /** sort_order ASC, name ASC */
-    public List<WikiFolder> listChildFolders(String kbId, String parentId) {
+    public List<WikiFolder> listChildFolders(long kbId, long parentId) {
         return folders.listChildFolders(kbId, parentId);
     }
 
     /** depth ASC, path ASC */
-    public List<WikiFolder> listAllFolders(String kbId) {
+    public List<WikiFolder> listAllFolders(long kbId) {
         return folders.listAllFolders(kbId);
     }
 
@@ -108,7 +108,7 @@ public class WikiFolderRepository {
      * 空判与软删在同一条 SQL 里；
      * 0 行时再判"是压根不存在还是非空"，分别给不同的 sentinel 错误。
      */
-    public void deleteFolder(String kbId, String id) {
+    public void deleteFolder(long kbId, long id) {
         int rows = folders.softDeleteIfEmpty(kbId, id, OffsetDateTime.now());
         if (rows == 0) {
             if (folders.countLiveById(kbId, id) == 0) {
@@ -119,7 +119,7 @@ public class WikiFolderRepository {
     }
 
     /** 直接挂在文件夹下的活跃页面数（排除归档） */
-    public long countPagesInFolder(String kbId, String folderId) {
+    public long countPagesInFolder(long kbId, long folderId) {
         return pages.countPagesInFolder(kbId, folderId, WikiConstants.STATUS_ARCHIVED);
     }
 
@@ -127,11 +127,11 @@ public class WikiFolderRepository {
      * 按 folder_id 分组的活跃页面数。
      * 根目录页面用空串键。pageTypes 非空时只统计这些类型。
      */
-    public Map<String, Long> countPagesByFolder(String kbId, List<String> pageTypes) {
+    public Map<Long, Long> countPagesByFolder(long kbId, List<String> pageTypes) {
         List<WikiPageMapper.FolderCount> rows = pages.countPagesByFolder(
                 kbId, WikiConstants.STATUS_ARCHIVED,
                 pageTypes == null ? List.of() : pageTypes);
-        Map<String, Long> out = new LinkedHashMap<>(rows.size());
+        Map<Long, Long> out = new LinkedHashMap<>(rows.size());
         for (WikiPageMapper.FolderCount row : rows) {
             out.put(row.getFolderId(), row.getCount());
         }
@@ -139,7 +139,7 @@ public class WikiFolderRepository {
     }
 
     /** 子树移动/重命名时重算缓存路径 */
-    public List<WikiPage> listPagesByFolderIDs(String kbId, List<String> folderIDs) {
+    public List<WikiPage> listPagesByFolderIDs(long kbId, List<Long> folderIDs) {
         if (folderIDs == null || folderIDs.isEmpty()) {
             return List.of();
         }
@@ -147,7 +147,7 @@ public class WikiFolderRepository {
     }
 
     /** 文件夹名冲突判定辅助（重名约束由唯一索引 + service 层负责；此处保留最小入口） */
-    public boolean folderNameExists(String kbId, String parentId, String name) {
+    public boolean folderNameExists(long kbId, long parentId, String name) {
         return folders.selectChildByName(kbId, parentId, name) != null;
     }
 }

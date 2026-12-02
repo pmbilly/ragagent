@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.enrichment;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.support.GraphChunkSelector;
 import com.ragagent.retrieval.api.ChunkTypes;
@@ -61,10 +62,10 @@ public final class QuestionBatchPlanner {
             int end = Math.min(start + batchSize, total);
             List<String> ids = new ArrayList<>(end - start);
             for (int i = start; i < end; i++) {
-                ids.add(selected.get(i).getId());
+                ids.add(IdCodec.format(selected.get(i).getId()));
             }
-            String prev = start > 0 ? selected.get(start - 1).getId() : "";
-            String next = end < total ? selected.get(end).getId() : "";
+            String prev = start > 0 ? IdCodec.format(selected.get(start - 1).getId()) : "";
+            String next = end < total ? IdCodec.format(selected.get(end).getId()) : "";
             out.add(new Batch(index++, ids, prev, next));
         }
         return out;

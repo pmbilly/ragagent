@@ -25,16 +25,16 @@ import java.time.OffsetDateTime;
 @TableName("chunk_revisions")
 public class ChunkRevision {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
 
     private Long tenantId;
 
-    private String knowledgeBaseId;
+    private Long knowledgeBaseId;
 
-    private String knowledgeId;
+    private Long knowledgeId;
 
-    private String chunkId;
+    private Long chunkId;
 
     private int revision;
 
@@ -44,7 +44,7 @@ public class ChunkRevision {
     @TableField("is_enabled")
     private boolean enabled;
 
-    private String editorId;
+    private Long editorId;
 
     private String editSource;
 
@@ -52,24 +52,24 @@ public class ChunkRevision {
 
     private OffsetDateTime createdAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { knowledgeBaseId = v; }
-    public String getKnowledgeId() { return knowledgeId; }
-    public void setKnowledgeId(String v) { knowledgeId = v; }
-    public String getChunkId() { return chunkId; }
-    public void setChunkId(String v) { chunkId = v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { knowledgeBaseId = v; }
+    public Long getKnowledgeId() { return knowledgeId; }
+    public void setKnowledgeId(Long v) { knowledgeId = v; }
+    public Long getChunkId() { return chunkId; }
+    public void setChunkId(Long v) { chunkId = v; }
     public int getRevision() { return revision; }
     public void setRevision(int v) { revision = v; }
     public String getContent() { return content; }
     public void setContent(String v) { content = v; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean v) { enabled = v; }
-    public String getEditorId() { return editorId; }
-    public void setEditorId(String v) { editorId = v; }
+    public Long getEditorId() { return editorId; }
+    public void setEditorId(Long v) { editorId = v; }
     public String getEditSource() { return editSource; }
     public void setEditSource(String v) { editSource = v; }
     public OffsetDateTime getEditedAt() { return editedAt; }

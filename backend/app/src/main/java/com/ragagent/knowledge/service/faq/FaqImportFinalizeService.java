@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.faq;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.dto.faq.FaqFailedEntry;
 import com.ragagent.knowledge.dto.faq.FaqImportProgress;
 import com.ragagent.knowledge.repository.KnowledgeTagRepository;
@@ -88,7 +89,8 @@ final class FaqImportFinalizeService {
         if (!job.dryRun()) {
             resultWriter.saveImportResultToDatabase(job, progress, originalTotalEntries);
             if ("replace".equals(job.mode())) {
-                int deleted = tagRepository.deleteUnusedTags(job.tenantId(), job.kbId());
+                int deleted = tagRepository.deleteUnusedTags(job.tenantId(),
+                        IdCodec.required(job.kbId(), "knowledge_base_id"));
                 if (deleted > 0) {
                     log.info("FAQ import task {}: cleaned up {} unused tags after replace import",
                             job.taskId(), deleted);

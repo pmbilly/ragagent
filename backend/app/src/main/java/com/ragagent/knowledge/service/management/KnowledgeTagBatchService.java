@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.management;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeTag;
@@ -43,11 +44,13 @@ public class KnowledgeTagBatchService {
             return;
         }
         List<String> knowledgeIDs = new ArrayList<>(updates.keySet());
-        knowledgeIDs.sort(String::compareTo);
+        knowledgeIDs.sort((a, b) -> Long.compare(IdCodec.required(a, "knowledge_id"),
+                IdCodec.required(b, "knowledge_id")));
         // 授权 KB = 显式 kb_id；无 kb_id 时 = 首条（排序后最靠前的）knowledge 所属 KB
-        String grantedKbId = authorizedKBId;
-        if (grantedKbId == null || grantedKbId.isEmpty()) {
-            Knowledge first = access.getKnowledge(knowledgeIDs.get(0));
+        Long grantedKbId = authorizedKBId == null || authorizedKBId.isEmpty()
+                ? null : IdCodec.required(authorizedKBId, "knowledge_base_id");
+        if (grantedKbId == null) {
+            Knowledge first = access.getKnowledge(IdCodec.required(knowledgeIDs.get(0), "knowledge_id"));
             grantedKbId = first.getKnowledgeBaseId();
         }
         List<Knowledge> knowledgeList = folderService.loadKnowledgeWriteBatch(knowledgeIDs, grantedKbId);
@@ -58,21 +61,22 @@ public class KnowledgeTagBatchService {
                 throw BizException.of(KnowledgeCode.TAG_BATCH_SCOPE_DENIED, 403);
             }
             for (Knowledge k : knowledgeList) {
-                if (!k.getKnowledgeBaseId().equals(authorizedKBId)) {
-                    throw BizException.of(KnowledgeCode.TAG_BATCH_KB_DENIED, 403, k.getId());
+                if (!IdCodec.format(k.getKnowledgeBaseId()).equals(authorizedKBId)) {
+                    throw BizException.of(KnowledgeCode.TAG_BATCH_KB_DENIED, 403,
+                            IdCodec.format(k.getId()));
                 }
             }
         }
         // 收集 + 校验标签
-        Set<String> tagIdSet = new TreeSet<>();
+        Set<Long> tagIdSet = new TreeSet<>();
         for (List<String> tagIDs : updates.values()) {
             for (String tagId : tagIDs) {
                 if (tagId != null && !tagId.isEmpty()) {
-                    tagIdSet.add(tagId);
+                    tagIdSet.add(IdCodec.required(tagId, "tag_id"));
                 }
             }
         }
-        Map<String, KnowledgeTag> tagMap = new HashMap<>();
+        Map<Long, KnowledgeTag> tagMap = new HashMap<>();
         if (!tagIdSet.isEmpty()) {
             List<KnowledgeTag> tags = tagRepository.listTagsByIds(tenantId, List.copyOf(tagIdSet));
             for (KnowledgeTag tag : tags) {
@@ -80,7 +84,7 @@ public class KnowledgeTagBatchService {
             }
         }
         for (Knowledge k : knowledgeList) {
-            List<String> tagIDs = updates.get(k.getId());
+            List<String> tagIDs = updates.get(IdCodec.format(k.getId()));
             if (tagIDs == null) {
                 continue;
             }
@@ -88,14 +92,14 @@ public class KnowledgeTagBatchService {
                 if (tagId == null || tagId.isEmpty()) {
                     continue;
                 }
-                KnowledgeTag tag = tagMap.get(tagId);
+                KnowledgeTag tag = tagMap.get(IdCodec.required(tagId, "tag_id"));
                 if (tag == null) {
                     throw BizException.of(KnowledgeCode.TAG_NOT_FOUND_BATCH, 400, tagId);
                 }
                 if (tag.getTenantId() == null || tag.getTenantId() != tenantId
                         || !tag.getKnowledgeBaseId().equals(k.getKnowledgeBaseId())) {
                     throw BizException.of(KnowledgeCode.TAG_OUTSIDE_KB_BY_ID, 400,
-                            tagId, k.getKnowledgeBaseId());
+                            tagId, IdCodec.format(k.getKnowledgeBaseId()));
                 }
             }
         }
@@ -106,14 +110,18 @@ public class KnowledgeTagBatchService {
 
     /** 删旧 + 插新（空/重复 id 跳过）；租户归属从已校验的 knowledge 复制。 */
     private void setKnowledgeTags(String knowledgeId, List<String> tagIDs, long tenantId) {
-        tagRepository.deleteRelations(knowledgeId);
+        long kid = IdCodec.required(knowledgeId, "knowledge_id");
+        tagRepository.deleteRelations(kid);
         if (tagIDs == null || tagIDs.isEmpty()) {
             return;
         }
-        Set<String> seen = new LinkedHashSet<>();
+        Set<Long> seen = new LinkedHashSet<>();
         for (String tagId : tagIDs) {
-            if (tagId != null && !tagId.isEmpty() && seen.add(tagId)) {
-                tagRepository.insertRelation(knowledgeId, tagId, tenantId);
+            if (tagId != null && !tagId.isEmpty()) {
+                long tid = IdCodec.required(tagId, "tag_id");
+                if (seen.add(tid)) {
+                    tagRepository.insertRelation(kid, tid, tenantId);
+                }
             }
         }
     }

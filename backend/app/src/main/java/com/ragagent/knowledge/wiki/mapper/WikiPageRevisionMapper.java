@@ -54,8 +54,8 @@ public interface WikiPageRevisionMapper extends BaseMapper<WikiPageRevision> {
     })
     @Select("SELECT * FROM wiki_page_revisions WHERE knowledge_base_id = #{kbId} "
             + "AND page_id = #{pageId} AND version = #{version} LIMIT 1")
-    WikiPageRevision selectRevision(@Param("kbId") String kbId,
-                                    @Param("pageId") String pageId,
+    WikiPageRevision selectRevision(@Param("kbId") long kbId,
+                                    @Param("pageId") long pageId,
                                     @Param("version") int version);
 
     /**
@@ -91,15 +91,15 @@ public interface WikiPageRevisionMapper extends BaseMapper<WikiPageRevision> {
     /** 修订总数（配合 {@link #listRevisions}） */
     @Select("SELECT COUNT(*) FROM wiki_page_revisions WHERE knowledge_base_id = #{kbId} "
             + "AND page_id = #{pageId}")
-    long countRevisions(@Param("kbId") String kbId, @Param("pageId") String pageId);
+    long countRevisions(@Param("kbId") long kbId, @Param("pageId") long pageId);
 
     /** 修订列表：最新在前，content 省略 */
     @ResultMap("wikiPageRevisionResult")
     @Select("SELECT " + LIST_COLUMNS + " FROM wiki_page_revisions "
             + "WHERE knowledge_base_id = #{kbId} AND page_id = #{pageId} "
             + "ORDER BY version DESC LIMIT #{limit} OFFSET #{offset}")
-    List<WikiPageRevision> listRevisions(@Param("kbId") String kbId,
-                                         @Param("pageId") String pageId,
+    List<WikiPageRevision> listRevisions(@Param("kbId") long kbId,
+                                         @Param("pageId") long pageId,
                                          @Param("limit") int limit,
                                          @Param("offset") int offset);
 
@@ -108,13 +108,13 @@ public interface WikiPageRevisionMapper extends BaseMapper<WikiPageRevision> {
             + "AND version &lt; #{keepFromVersion} AND edit_source IN "
             + "<foreach collection='prunableSources' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
             + "</script>")
-    int pruneBySources(@Param("pageId") String pageId,
+    int pruneBySources(@Param("pageId") long pageId,
                        @Param("keepFromVersion") int keepFromVersion,
                        @Param("prunableSources") List<String> prunableSources);
 
     /** 硬上限分支：无视作者 */
     @Update("DELETE FROM wiki_page_revisions WHERE page_id = #{pageId} AND version < #{hardKeepFromVersion}")
-    int pruneBelowVersion(@Param("pageId") String pageId,
+    int pruneBelowVersion(@Param("pageId") long pageId,
                           @Param("hardKeepFromVersion") int hardKeepFromVersion);
 
     /**
@@ -125,5 +125,5 @@ public interface WikiPageRevisionMapper extends BaseMapper<WikiPageRevision> {
      * 避免变成全表删除。</p>
      */
     @Update("DELETE FROM wiki_page_revisions WHERE page_id = #{pageId}")
-    int deleteByPageId(@Param("pageId") String pageId);
+    int deleteByPageId(@Param("pageId") long pageId);
 }

@@ -24,7 +24,7 @@ public class IngestStateRepository {
     }
 
     /** CAS：{@code pending → processing}，且代次仍是调用方那一次（被抢占/重解析/取消则 0 行）。 */
-    public int casPendingToProcessing(String id, long parseAttempt, OffsetDateTime now) {
+    public int casPendingToProcessing(long id, long parseAttempt, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getParseAttempt, parseAttempt)
@@ -34,7 +34,7 @@ public class IngestStateRepository {
     }
 
     /** CAS：{@code processing → finalizing} 并写子任务计数（0 行 = 被 cancel/delete/新一代次抢走）。 */
-    public int promoteToFinalizing(String id, long parseAttempt, int pendingSubtasks, OffsetDateTime now) {
+    public int promoteToFinalizing(long id, long parseAttempt, int pendingSubtasks, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getParseAttempt, parseAttempt)
@@ -45,7 +45,7 @@ public class IngestStateRepository {
     }
 
     /** 带守卫的晋升：{@code finalizing} 且 {@code pending_subtasks_count = 0} 时置 completed。 */
-    public int promoteFinalizingToCompleted(String id, OffsetDateTime now) {
+    public int promoteFinalizingToCompleted(long id, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getParseStatus, Knowledge.PARSE_FINALIZING)
@@ -57,7 +57,7 @@ public class IngestStateRepository {
     }
 
     /** CAS：只有仍由本次尝试占用的行（{@code processing}/{@code finalizing}）才许翻终态 completed。 */
-    public int completeIfOwned(String id, long parseAttempt, boolean resetSummaryStatus, OffsetDateTime now) {
+    public int completeIfOwned(long id, long parseAttempt, boolean resetSummaryStatus, OffsetDateTime now) {
         LambdaUpdateWrapper<Knowledge> uw = new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getParseAttempt, parseAttempt)
@@ -74,7 +74,7 @@ public class IngestStateRepository {
     }
 
     /** CAS：只有仍 {@code processing} 且代次未变才许翻 failed 并写 error_message。 */
-    public int failIfProcessing(String id, long parseAttempt, String errorMessage, OffsetDateTime now) {
+    public int failIfProcessing(long id, long parseAttempt, String errorMessage, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getParseAttempt, parseAttempt)
@@ -88,7 +88,7 @@ public class IngestStateRepository {
      * 索引完成推进启用态：只对仍由本次代次占用的行（{@code processing}/{@code finalizing}）
      * 生效，避免 cancel 抢走行之后又写成 {@code cancelled + enabled}。
      */
-    public int markIndexedEnabledIfOwned(String id, long parseAttempt, OffsetDateTime now) {
+    public int markIndexedEnabledIfOwned(long id, long parseAttempt, OffsetDateTime now) {
         return knowledgeMapper.update(null, new LambdaUpdateWrapper<Knowledge>()
                 .eq(Knowledge::getId, id)
                 .eq(Knowledge::getParseAttempt, parseAttempt)

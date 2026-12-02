@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.page;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.wiki.WikiException;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
@@ -11,7 +12,6 @@ import com.ragagent.knowledge.wiki.repository.WikiPageRepository;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.UnaryOperator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,7 +42,6 @@ final class WikiPageRevisionService {
      */
     static WikiPageRevision revisionFromPage(WikiPage p) {
         WikiPageRevision rev = new WikiPageRevision();
-        rev.setId(UUID.randomUUID().toString());
         rev.setTenantId(p.getTenantId());
         rev.setKnowledgeBaseId(p.getKnowledgeBaseId());
         rev.setPageId(p.getId());
@@ -66,9 +65,9 @@ final class WikiPageRevisionService {
      * 快照历史。机器作者的快照一旦滑出近期窗口就丢；人工/agent/回滚的快照活到硬上限
      * ——这样热页上的管道churn 挤不掉用户真正在意的编辑。
      */
-    void pruneRevisions(String pageId, int currentVersion) {
+    void pruneRevisions(long pageId, int currentVersion) {
         WikiRevisionPruneRequest req = new WikiRevisionPruneRequest(
-                pageId,
+                IdCodec.format(pageId),
                 currentVersion - WikiConstants.MAX_REVISIONS_PER_PAGE,
                 WikiConstants.PRUNABLE_EDIT_SOURCES,
                 currentVersion - WikiConstants.MAX_REVISIONS_HARD_CAP);
@@ -88,7 +87,7 @@ final class WikiPageRevisionService {
      *
      * <p>当前版本本身<b>没有</b>快照行——它活在 wiki_pages 里。</p>
      */
-    public WikiPageRevisionListResponse listRevisions(String kbId, String slug, int limit,
+    public WikiPageRevisionListResponse listRevisions(long kbId, String slug, int limit,
                                                       int offset) {
         WikiPage page = repo.getBySlug(kbId, slug);
         WikiPageRepository.RevisionList listed;
@@ -105,7 +104,7 @@ final class WikiPageRevisionService {
     }
 
     /** 单条历史快照，含 content */
-    public WikiPageRevision getRevision(String kbId, String slug, int version) {
+    public WikiPageRevision getRevision(long kbId, String slug, int version) {
         WikiPage page = repo.getBySlug(kbId, slug);
         return repo.getRevision(kbId, page.getId(), version);
     }
@@ -117,7 +116,7 @@ final class WikiPageRevisionService {
      * <p>位置（文件夹、排序权重）与溯源引用保持当前值——回滚是关于内容的，
      * 不是撤销目录移动。</p>
      */
-    public WikiPage revertPageToVersion(String kbId, String slug, int version) {
+    public WikiPage revertPageToVersion(long kbId, String slug, int version) {
         WikiPage page = repo.getBySlug(kbId, slug);
         if (version == page.getVersion()) {
             throw new WikiRevertToCurrentVersionException();
@@ -138,18 +137,16 @@ final class WikiPageRevisionService {
     }
 
     public WikiPageIssue createIssue(WikiPageIssue issue) {
-        if (issue.getId() == null || issue.getId().isEmpty()) {
-            issue.setId(UUID.randomUUID().toString());
-        }
+
         repo.createIssue(issue);
         return issue;
     }
 
-    public List<WikiPageIssue> listIssues(String kbId, String slug, String status) {
+    public List<WikiPageIssue> listIssues(long kbId, String slug, String status) {
         return repo.listIssues(kbId, slug, status);
     }
 
-    public void updateIssueStatus(String issueId, String status) {
+    public void updateIssueStatus(long issueId, String status) {
         repo.updateIssueStatus(issueId, status);
     }
 

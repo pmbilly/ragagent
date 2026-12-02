@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.catalog.KnowledgeContentWritePort;
 import com.ragagent.knowledge.api.chunk.KnowledgeRowView;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
@@ -66,7 +67,8 @@ public class KnowledgeContentWriteAdapter implements KnowledgeContentWritePort {
 
     @Override
     public void updateKnowledgeMetadataRow(KnowledgeRowView knowledge, Map<String, String> metadata) {
-        knowledgeRepository.updateMetadataRow(knowledge.getId(), knowledge.getTenantId(),
+        knowledgeRepository.updateMetadataRow(IdCodec.required(knowledge.getId(), "knowledge_id"),
+                knowledge.getTenantId(),
                 metadataNode(metadata));
     }
 

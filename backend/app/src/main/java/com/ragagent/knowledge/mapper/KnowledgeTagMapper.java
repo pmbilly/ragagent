@@ -30,7 +30,7 @@ public interface KnowledgeTagMapper {
             <foreach collection="knowledgeIds" item="id" open="(" separator="," close=")">#{id}</foreach>
             </script>
             """)
-    List<KnowledgeTag> selectTagsWithKnowledgeId(List<String> knowledgeIds);
+    List<KnowledgeTag> selectTagsWithKnowledgeId(List<Long> knowledgeIds);
     @Select("""
             <script>
             SELECT id, seq_id AS seqId, tenant_id AS tenantId,
@@ -41,10 +41,10 @@ public interface KnowledgeTagMapper {
             <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
             </script>
             """)
-    List<KnowledgeTag> selectByTenantAndIds(long tenantId, List<String> ids);
+    List<KnowledgeTag> selectByTenantAndIds(long tenantId, List<Long> ids);
 
     @Delete("DELETE FROM knowledge_tag_relations WHERE knowledge_id = #{knowledgeId}")
-    int deleteRelations(String knowledgeId);
+    int deleteRelations(long knowledgeId);
 
     /**
      * 标签关联的
@@ -60,11 +60,11 @@ public interface KnowledgeTagMapper {
             <foreach collection="tagIds" item="tid" open="(" separator="," close=")">#{tid}</foreach>
             </script>
             """)
-    List<String> selectKnowledgeIdsByTagIds(long tenantId, String kbId, List<String> tagIds);
+    List<Long> selectKnowledgeIdsByTagIds(long tenantId, long kbId, List<Long> tagIds);
 
     @Insert("INSERT INTO knowledge_tag_relations (knowledge_id, tag_id, tenant_id) "
             + "VALUES (#{knowledgeId}, #{tagId}, #{tenantId})")
-    int insertRelation(String knowledgeId, String tagId, long tenantId);
+    int insertRelation(long knowledgeId, long tagId, long tenantId);
 
     // ── FAQ 模块需要的 tag 读取/创建 ────────────
 
@@ -94,7 +94,7 @@ public interface KnowledgeTagMapper {
             + "sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt "
             + "FROM knowledge_tags WHERE knowledge_base_id = #{kbId} "
             + "AND name = #{name} LIMIT 1")
-    KnowledgeTag selectByTenantKbAndName(long tenantId, String kbId, String name);
+    KnowledgeTag selectByTenantKbAndName(long tenantId, long kbId, String name);
 
     /**
      * 排序 {@code sort_order ASC, created_at DESC, seq_id DESC}（seq_id 决胜 OFFSET 翻页）。
@@ -105,7 +105,7 @@ public interface KnowledgeTagMapper {
             + "sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt "
             + "FROM knowledge_tags WHERE knowledge_base_id = #{kbId} "
             + "ORDER BY sort_order ASC, created_at DESC, seq_id DESC LIMIT #{limit} OFFSET #{offset}")
-    List<KnowledgeTag> listByKB(long tenantId, String kbId, int limit, int offset);
+    List<KnowledgeTag> listByKB(long tenantId, long kbId, int limit, int offset);
 
     /** 插入（显式 seq_id——方言差异由 KnowledgeTagRepository 决定：PG 用序列、H2 用 max+1）。 */
     @Insert("INSERT INTO knowledge_tags (id, seq_id, tenant_id, knowledge_base_id, name, color, "
@@ -125,7 +125,7 @@ public interface KnowledgeTagMapper {
     long maxSeqId();
 
     @Select("SELECT seq_id FROM knowledge_tags WHERE id = #{id}")
-    Long selectSeqIdById(String id);
+    Long selectSeqIdById(long id);
 
     /**
      * （活跃 knowledge）也无 chunk 引用的标签，返回删除行数。
@@ -135,8 +135,8 @@ public interface KnowledgeTagMapper {
             + "JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL "
             + "AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId}) "
             + "AND id NOT IN (SELECT DISTINCT tag_id FROM chunks WHERE tenant_id = #{tenantId} "
-            + "AND knowledge_base_id = #{kbId} AND tag_id IS NOT NULL AND tag_id != '' AND deleted_at IS NULL)")
-    int deleteUnusedTags(long tenantId, String kbId);
+            + "AND knowledge_base_id = #{kbId} AND tag_id IS NOT NULL AND deleted_at IS NULL)")
+    int deleteUnusedTags(long tenantId, long kbId);
 
     // ── KB 标签 CRUD ─────────────────────
 
@@ -149,7 +149,7 @@ public interface KnowledgeTagMapper {
             + "knowledge_base_id AS knowledgeBaseId, name, color, "
             + "sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt "
             + "FROM knowledge_tags WHERE tenant_id = #{tenantId} AND id = #{id} LIMIT 1")
-    KnowledgeTag selectByTenantAndId(long tenantId, String id);
+    KnowledgeTag selectByTenantAndId(long tenantId, long id);
 
     @Select("""
             <script>
@@ -165,7 +165,7 @@ public interface KnowledgeTagMapper {
             LIMIT #{limit} OFFSET #{offset}
             </script>
             """)
-    List<KnowledgeTag> listByKBKeyword(long tenantId, String kbId,
+    List<KnowledgeTag> listByKBKeyword(long tenantId, long kbId,
                                        @Param("escapedKeyword") String escapedKeyword,
                                        @Param("limit") int limit,
                                        @Param("offset") int offset);
@@ -179,7 +179,7 @@ public interface KnowledgeTagMapper {
             </if>
             </script>
             """)
-    long countByKB(long tenantId, String kbId,
+    long countByKB(long tenantId, long kbId,
                    @Param("escapedKeyword") String escapedKeyword);
 
     /** 按主键整行覆写（含零值）。 */
@@ -190,17 +190,17 @@ public interface KnowledgeTagMapper {
     int updateTag(@Param("t") KnowledgeTag t);
 
     @Delete("DELETE FROM knowledge_tags WHERE tenant_id = #{tenantId} AND id = #{id}")
-    int deleteByTenantAndId(long tenantId, String id);
+    int deleteByTenantAndId(long tenantId, long id);
 
     @Select("SELECT COUNT(*) FROM knowledge_tag_relations ktr "
             + "JOIN knowledges k ON ktr.knowledge_id = k.id AND k.deleted_at IS NULL "
             + "AND k.tenant_id = #{tenantId} AND k.knowledge_base_id = #{kbId} "
             + "WHERE ktr.tag_id = #{tagId}")
-    long countKnowledgeRefs(long tenantId, String kbId, String tagId);
+    long countKnowledgeRefs(long tenantId, long kbId, long tagId);
 
     @Select("SELECT COUNT(*) FROM chunks WHERE tenant_id = #{tenantId} "
             + "AND knowledge_base_id = #{kbId} AND tag_id = #{tagId} AND deleted_at IS NULL")
-    long countChunkRefs(long tenantId, String kbId, String tagId);
+    long countChunkRefs(long tenantId, long kbId, long tagId);
 
     @Select("""
             <script>
@@ -213,8 +213,8 @@ public interface KnowledgeTagMapper {
             GROUP BY ktr.tag_id
             </script>
             """)
-    List<TagCountRow> batchCountKnowledgeRefs(long tenantId, String kbId,
-                                              @Param("tagIds") List<String> tagIds);
+    List<TagCountRow> batchCountKnowledgeRefs(long tenantId, long kbId,
+                                              @Param("tagIds") List<Long> tagIds);
 
     @Select("""
             <script>
@@ -225,15 +225,15 @@ public interface KnowledgeTagMapper {
             GROUP BY tag_id
             </script>
             """)
-    List<TagCountRow> batchCountChunkRefs(long tenantId, String kbId,
-                                          @Param("tagIds") List<String> tagIds);
+    List<TagCountRow> batchCountChunkRefs(long tenantId, long kbId,
+                                          @Param("tagIds") List<Long> tagIds);
 
     /** 分组计数投影行（列别名经 map-underscore → 属性）。 */
     class TagCountRow {
-        private String tagId;
+        private Long tagId;
         private long cnt;
-        public String getTagId() { return tagId; }
-        public void setTagId(String v) { tagId = v; }
+        public Long getTagId() { return tagId; }
+        public void setTagId(Long v) { tagId = v; }
         public long getCnt() { return cnt; }
         public void setCnt(long v) { cnt = v; }
     }

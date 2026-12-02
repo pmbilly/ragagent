@@ -208,7 +208,7 @@ public class KnowledgeMediaTranscriber {
      */
     private void recordMediaRefs(Knowledge k, String fileType, String posterRef,
             String mediaRef, Double durationSeconds) {
-        if (k == null || k.getId() == null || k.getId().isBlank()) {
+        if (k == null || k.getId() == null) {
             return;
         }
         JsonNode existing = k.getMetadata();
@@ -353,8 +353,8 @@ public class KnowledgeMediaTranscriber {
         if (override != null) {
             return override.modelId();
         }
-        String kbId = k.getKnowledgeBaseId();
-        if (kbId != null && !kbId.isBlank()) {
+        Long kbId = k.getKnowledgeBaseId();
+        if (kbId != null) {
             try {
                 KnowledgeBase kb = deps.kbRepository().findByIdOnly(kbId);
                 KnowledgeBaseAsrConfig asr = kb == null ? null : kb.getAsrConfig();
@@ -386,8 +386,8 @@ public class KnowledgeMediaTranscriber {
         if (override != null && override.language() != null) {
             return override.language();
         }
-        String kbId = k.getKnowledgeBaseId();
-        if (kbId == null || kbId.isBlank()) {
+        Long kbId = k.getKnowledgeBaseId();
+        if (kbId == null) {
             return "";
         }
         try {

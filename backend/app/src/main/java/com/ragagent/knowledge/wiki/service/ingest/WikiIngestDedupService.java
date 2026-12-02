@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.wiki.ExtractedItem;
 import com.ragagent.knowledge.api.wiki.SlugUpdate;
 import com.ragagent.knowledge.wiki.WikiConstants;
@@ -309,7 +310,8 @@ public class WikiIngestDedupService implements WikiDedupPort {
         if (!miss.isEmpty()) {
             List<WikiPageLite> pages;
             try {
-                pages = wikiService.findPagesByNormalizedTitles(kbId, pageType, miss);
+                pages = wikiService.findPagesByNormalizedTitles(
+                    IdCodec.required(kbId, "knowledge_base_id"), pageType, miss);
             } catch (Exception e) {
                 log.warn("wiki ingest: exact identity lookup failed for {} ({} titles)", pageType, miss.size(), e);
                 pages = null;

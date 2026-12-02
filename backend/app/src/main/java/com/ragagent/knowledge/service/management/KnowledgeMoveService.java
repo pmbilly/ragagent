@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.management;
 
 import com.ragagent.auth.api.TenantStorageQuotaPort;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -111,18 +112,21 @@ public class KnowledgeMoveService {
 
     private void runKnowledgeMove(long tenantId, String taskId, List<String> knowledgeIds,
                                   String sourceKbId, String targetKbId, String mode) {
+        long sourceKbIdValue = IdCodec.required(sourceKbId, "source_kb_id");
+        long targetKbIdValue = IdCodec.required(targetKbId, "target_kb_id");
         int total = knowledgeIds.size();
         progressStore.saveMove(new KnowledgeMoveProgress(
                 taskId, sourceKbId, targetKbId, "processing", 0, total, 0, 0, "", "", 0, epochNow()));
         int processed = 0;
         int failed = 0;
         String failures = null;
-        for (String id : knowledgeIds) {
+        for (String rawId : knowledgeIds) {
+            long id = IdCodec.required(rawId, "knowledge_id");
             try {
-                moveOneKnowledgeRow(tenantId, id, sourceKbId, targetKbId, mode);
+                moveOneKnowledgeRow(tenantId, id, sourceKbIdValue, targetKbIdValue, mode);
             } catch (RuntimeException e) {
                 failed++;
-                String itemFailure = "knowledge " + id + ": " + e.getMessage();
+                String itemFailure = "knowledge " + rawId + ": " + e.getMessage();
                 failures = failures == null ? itemFailure : failures + "\n" + itemFailure;
             }
             processed++;
@@ -156,8 +160,8 @@ public class KnowledgeMoveService {
      * <p>不做 CAS 与重试幂等（本仓无该状态机）——搬行是「尽力一次」，失败由移动任务
      * 逐条记入 failures（见 {@link #startKnowledgeMove} 注释）。</p>
      */
-    private void moveOneKnowledgeRow(long tenantId, String knowledgeId, String sourceKbId,
-                                     String targetKbId, String mode) {
+    private void moveOneKnowledgeRow(long tenantId, long knowledgeId, long sourceKbId,
+                                     long targetKbId, String mode) {
         Knowledge row = knowledgeRepository.findById(knowledgeId);
         if (row == null) {
             throw new IllegalStateException("not found");
@@ -167,7 +171,7 @@ public class KnowledgeMoveService {
             return;
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        String actualSourceKbId = row.getKnowledgeBaseId();
+        long actualSourceKbId = row.getKnowledgeBaseId();
         knowledgeRepository.moveRowToKnowledgeBase(knowledgeId, targetKbId, now);
         // 标签是 KB 作用域的：搬走后源 KB 的标签不该继续挂着该文档
         //
@@ -176,7 +180,7 @@ public class KnowledgeMoveService {
         // 搬走后源 KB 的命名空间不得继续
         // 暴露该文档（失败上抛——移动任务据此重试；命名空间删除可重复执行）
         graphRepository.delGraph(List.of(
-                new NameSpace(actualSourceKbId, knowledgeId)));
+                new NameSpace(IdCodec.format(actualSourceKbId), IdCodec.format(knowledgeId))));
         if ("reuse_vectors".equals(mode)) {
             moveKnowledgeVectors(tenantId, knowledgeId, sourceKbId, targetKbId);
         }
@@ -199,9 +203,9 @@ public class KnowledgeMoveService {
      * </ol>
      * <p>入队即本方法收尾（无独立的 acknowledge 状态机）。</p>
      */
-    private void moveKnowledgeReparse(long tenantId, Knowledge row, String targetKbId) {
-        String knowledgeId = row.getId();
-        String sourceKbId = row.getKnowledgeBaseId();
+    private void moveKnowledgeReparse(long tenantId, Knowledge row, long targetKbId) {
+        long knowledgeId = row.getId();
+        long sourceKbId = row.getKnowledgeBaseId();
         KnowledgeBase sourceKb = kbRepository.findByIdOnly(sourceKbId);
         KnowledgeBase targetKb = kbRepository.findByIdOnly(targetKbId);
         if (sourceKb == null || targetKb == null) {
@@ -223,7 +227,7 @@ public class KnowledgeMoveService {
             tenantStorage.adjustUsed(tenantId, -storageSize);
         }
         // 4) 重新解析入队（目标 KB 的配置在 worker 按行上的 KB 现读）
-        knowledgeIngest.enqueueProcessing(knowledgeId);
+        knowledgeIngest.enqueueProcessing(IdCodec.format(knowledgeId));
     }
 
     /**
@@ -233,10 +237,10 @@ public class KnowledgeMoveService {
      * 抽取图片回收随解析管线预清理处理，不在本方法内。
      */
     private void cleanupKnowledgeResourcesForReparse(Knowledge row, KnowledgeBase kb) {
-        String knowledgeId = row.getId();
+        long knowledgeId = row.getId();
         List<String> failures = new ArrayList<>();
-        String embeddingModelId = row.getEmbeddingModelId();
-        if (embeddingModelId != null && !embeddingModelId.isEmpty()) {
+        Long embeddingModelId = row.getEmbeddingModelId();
+        if (embeddingModelId != null) {
             try {
                 deleteKnowledgeVectorRows(row, kb, embeddingModelId);
             } catch (RuntimeException e) {
@@ -250,7 +254,7 @@ public class KnowledgeMoveService {
         }
         try {
             graphRepository.delGraph(List.of(
-                    new NameSpace(kb.getId(), knowledgeId)));
+                    new NameSpace(IdCodec.format(kb.getId()), IdCodec.format(knowledgeId))));
         } catch (RuntimeException e) {
             failures.add("delete knowledge graph data: " + e.getMessage());
         }
@@ -264,17 +268,18 @@ public class KnowledgeMoveService {
      * （与 {@link #moveKnowledgeVectors} 同一分派、同 {@code KnowledgeProcessWorker}
      * 预清理的语义）。
      */
-    private void deleteKnowledgeVectorRows(Knowledge row, KnowledgeBase kb, String embeddingModelId) {
+    private void deleteKnowledgeVectorRows(Knowledge row, KnowledgeBase kb, Long embeddingModelId) {
         try {
             if (vectorWrites.boundEngine(kb, TenantContext.currentTenantId()) instanceof
                     IndexEngine engine) {
                 Embedder emb =
-                        modelRuntimeAssembler.getEmbeddingModel(embeddingModelId);
-                engine.deleteByKnowledgeIdList(List.of(row.getId()), emb.getDimensions(),
-                        row.getType());
+                        modelRuntimeAssembler.getEmbeddingModel(IdCodec.format(embeddingModelId));
+                engine.deleteByKnowledgeIdList(List.of(IdCodec.format(row.getId())),
+                        emb.getDimensions(), row.getType());
                 return;
             }
-            indexEngineResolver.postgresDirect().deleteByKnowledgeIdList(List.of(row.getId()), 0, row.getType());
+            indexEngineResolver.postgresDirect().deleteByKnowledgeIdList(
+                    List.of(IdCodec.format(row.getId())), 0, row.getType());
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
@@ -287,17 +292,15 @@ public class KnowledgeMoveService {
      * ①同店校验（源/目标的 vector_store_id 必须一致——两边都 NULL 视为共享 env-store）；
      * ③MoveKnowledgeIndices 原地改写 embeddings 的 knowledge_base_id（并清 tag_id）——
      */
-    private void moveKnowledgeVectors(long tenantId, String knowledgeId, String sourceKbId,
-                                      String targetKbId) {
+    private void moveKnowledgeVectors(long tenantId, long knowledgeId, long sourceKbId,
+                                      long targetKbId) {
         Knowledge row = knowledgeRepository.findById(knowledgeId);
         KnowledgeBase sourceKb = kbRepository.findByIdOnly(sourceKbId);
         KnowledgeBase targetKb = kbRepository.findByIdOnly(targetKbId);
         if (row == null || sourceKb == null || targetKb == null) {
             return;
         }
-        String srcStore = sourceKb.getVectorStoreId() == null ? "" : sourceKb.getVectorStoreId();
-        String dstStore = targetKb.getVectorStoreId() == null ? "" : targetKb.getVectorStoreId();
-        if (!srcStore.equals(dstStore)) {
+        if (!Objects.equals(sourceKb.getVectorStoreId(), targetKb.getVectorStoreId())) {
             throw new IllegalStateException(
                     "reuse_vectors move across different vector stores is not supported "
                             + "(source KB " + sourceKbId + ", target KB " + targetKbId
@@ -311,13 +314,16 @@ public class KnowledgeMoveService {
             if (vectorWrites.boundEngine(sourceKb, TenantContext.currentTenantId()) instanceof
                     IndexEngine engine) {
                 Embedder emb =
-                        modelRuntimeAssembler.getEmbeddingModel(row.getEmbeddingModelId());
-                engine.moveKnowledgeIndices(sourceKbId, targetKbId, knowledgeId,
-                        List.of(), emb.getDimensions(), sourceKb.getType());
+                        modelRuntimeAssembler.getEmbeddingModel(
+                                IdCodec.format(row.getEmbeddingModelId()));
+                engine.moveKnowledgeIndices(IdCodec.format(sourceKbId), IdCodec.format(targetKbId),
+                        IdCodec.format(knowledgeId), List.of(), emb.getDimensions(),
+                        sourceKb.getType());
                 return;
             }
-            indexEngineResolver.postgresDirect().moveKnowledgeIndices(sourceKbId, targetKbId, knowledgeId,
-                    List.of(), 0, sourceKb.getType());
+            indexEngineResolver.postgresDirect().moveKnowledgeIndices(
+                    IdCodec.format(sourceKbId), IdCodec.format(targetKbId),
+                    IdCodec.format(knowledgeId), List.of(), 0, sourceKb.getType());
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {

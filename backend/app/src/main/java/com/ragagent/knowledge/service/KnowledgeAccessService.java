@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -37,14 +38,14 @@ public class KnowledgeAccessService {
     }
 
     /** 按 id 查 KB（软删不可见）。 */
-    public KnowledgeBase findKb(String kbId) {
+    public KnowledgeBase findKb(long kbId) {
         return kbRepository.findByIdOnly(kbId);
     }
 
-    public KnowledgeBase requireKb(String kbId) {
+    public KnowledgeBase requireKb(long kbId) {
         // KB 受限的 API Key 不能触碰白名单外的库。
         TenantAPIKeyScope.authorizeKnowledgeBases(
-                kbId == null ? List.of() : List.of(kbId));
+                List.of(Long.toString(kbId)));
         KnowledgeBase kb = kbRepository.findById(kbId);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
@@ -52,7 +53,7 @@ public class KnowledgeAccessService {
         return kb;
     }
 
-    public Knowledge getKnowledge(String id) {
+    public Knowledge getKnowledge(long id) {
         Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
@@ -60,7 +61,7 @@ public class KnowledgeAccessService {
         // 按 knowledgeId 操作的端点，
         // 用其所属 KB 做 scope 校验（KB 受限的 Key 不得越界）。
         TenantAPIKeyScope.authorizeKnowledgeBases(
-                List.of(k.getKnowledgeBaseId()));
+                List.of(IdCodec.format(k.getKnowledgeBaseId())));
         // 回填 tags（knowledge_tag_relations 连接查；
         // 无关系 → 保持 null，与 契约样例 "tags":null 一致）
         attachTags(k);
@@ -68,14 +69,14 @@ public class KnowledgeAccessService {
     }
 
     /** 调用者空间内的可空读取。 */
-    public Knowledge getKnowledgeInTenant(long tenantId, String id) {
+    public Knowledge getKnowledgeInTenant(long tenantId, long id) {
         return knowledgeRepository.findById(id);
     }
 
     /**
      * 按 (tenant, ids) 批量取，<b>不回填 tags</b>
      */
-    public List<Knowledge> getKnowledgeBatch(long tenantId, List<String> ids) {
+    public List<Knowledge> getKnowledgeBatch(long tenantId, List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return new ArrayList<>();
         }
@@ -85,7 +86,7 @@ public class KnowledgeAccessService {
     /**
      * 本仓未实现，共享路径的"补捞"只对同租户行有效，而租户内行
      */
-    public List<Knowledge> getKnowledgeBatchWithSharedAccess(long tenantId, List<String> ids) {
+    public List<Knowledge> getKnowledgeBatchWithSharedAccess(long tenantId, List<Long> ids) {
         return getKnowledgeBatch(tenantId, ids);
     }
 

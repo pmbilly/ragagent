@@ -73,7 +73,7 @@ public class FaqChunkRepository {
      * 只取
      * {@code id, content_hash} 投影（replace 模式 hash 比对用），chunk_type='faq'。
      */
-    public List<Chunk> listAllFAQChunksByKnowledgeId(String knowledgeId) {
+    public List<Chunk> listAllFAQChunksByKnowledgeId(long knowledgeId) {
         List<Chunk> all = new ArrayList<>();
         int offset = 0;
         while (true) {
@@ -99,7 +99,7 @@ public class FaqChunkRepository {
      * * {@code id, metadata} 投影 + chunk_type='faq' + <b>status=2（indexed）</b>
      * （append 校验/合并只看已索引行）。
      */
-    public List<Chunk> listAllFAQChunksWithMetadataByKnowledgeBaseId(String kbId) {
+    public List<Chunk> listAllFAQChunksWithMetadataByKnowledgeBaseId(long kbId) {
         List<Chunk> all = new ArrayList<>();
         int offset = 0;
         while (true) {
@@ -130,7 +130,7 @@ public class FaqChunkRepository {
      * 多行重叠时取哪一行本就不确定）。</p>
      */
     public Chunk findFAQChunkWithDuplicateQuestion(
-            long tenantId, String kbId, String excludeChunkId, List<String> questions) {
+            long tenantId, long kbId, long excludeChunkId, List<String> questions) {
         if (questions == null || questions.isEmpty()) {
             return null;
         }
@@ -168,7 +168,7 @@ public class FaqChunkRepository {
     /**
      * * {@code id, metadata, tag_id, is_enabled, flags} + status=2 + {@code created_at ASC}。
      */
-    public List<Chunk> listAllFAQChunksForExport(String knowledgeId) {
+    public List<Chunk> listAllFAQChunksForExport(long knowledgeId) {
         List<Chunk> all = new ArrayList<>();
         int offset = 0;
         while (true) {
@@ -197,12 +197,12 @@ public class FaqChunkRepository {
      * * {@code flags = (flags | set) & ~clear} + updated_at=NOW()，单条 UPDATE
      * （所有行共享同一时刻，与列表页排序有关——别改成循环）。
      */
-    public void updateChunkFlagsBatch(String kbId,
-                                      Map<String, Integer> setFlags, Map<String, Integer> clearFlags) {
+    public void updateChunkFlagsBatch(long kbId,
+                                      Map<Long, Integer> setFlags, Map<Long, Integer> clearFlags) {
         if ((setFlags == null || setFlags.isEmpty()) && (clearFlags == null || clearFlags.isEmpty())) {
             return;
         }
-        LinkedHashSet<String> allIds = new LinkedHashSet<>();
+        LinkedHashSet<Long> allIds = new LinkedHashSet<>();
         if (setFlags != null) {
             allIds.addAll(setFlags.keySet());
         }
@@ -235,14 +235,14 @@ public class FaqChunkRepository {
         return postgres ? postgresExpr : h2Expr;
     }
 
-    private static String buildFlagCase(Map<String, Integer> flags) {
+    private static String buildFlagCase(Map<Long, Integer> flags) {
         if (flags == null || flags.isEmpty()) {
             return "0";
         }
         StringBuilder sb = new StringBuilder("CASE");
-        for (Map.Entry<String, Integer> e : flags.entrySet()) {
-            sb.append(" WHEN id = '").append(e.getKey().replace("'", "''"))
-                    .append("' THEN ").append(e.getValue());
+        for (Map.Entry<Long, Integer> e : flags.entrySet()) {
+            sb.append(" WHEN id = ").append(e.getKey())
+                    .append(" THEN ").append(e.getValue());
         }
         sb.append(" ELSE 0 END");
         return sb.toString();
@@ -252,9 +252,9 @@ public class FaqChunkRepository {
      * 把某 tag 下（可排除若干 id）
      * 的全部 FAQ chunk 更新 is_enabled / flags / tag_id，返回受影响 id（先 Pluck 后更新）。
      */
-    public List<String> updateChunkFieldsByTagId(String kbId, String tagId,
+    public List<Long> updateChunkFieldsByTagId(long kbId, Long tagId,
                                                  Boolean isEnabled, int setFlags, int clearFlags,
-                                                 String newTagId, List<String> excludeIds) {
+                                                 Long newTagId, List<Long> excludeIds) {
         if (isEnabled == null && setFlags == 0 && clearFlags == 0 && newTagId == null) {
             return List.of();
         }
@@ -263,19 +263,19 @@ public class FaqChunkRepository {
                 .eq(Chunk::getKnowledgeBaseId, kbId)
                 .eq(Chunk::getChunkType, "faq")
                 .isNull(Chunk::getDeletedAt);
-        if (tagId != null && !tagId.isEmpty()) {
+        if (tagId != null) {
             selection.eq(Chunk::getTagId, tagId);
         }
         if (excludeIds != null && !excludeIds.isEmpty()) {
             selection.notIn(Chunk::getId, excludeIds);
         }
-        List<String> affectedIds = chunkMapper.selectList(selection)
+        List<Long> affectedIds = chunkMapper.selectList(selection)
                 .stream().map(Chunk::getId).toList();
 
         LambdaUpdateWrapper<Chunk> update = new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeBaseId, kbId)
                 .eq(Chunk::getChunkType, "faq");
-        if (tagId != null && !tagId.isEmpty()) {
+        if (tagId != null) {
             update.eq(Chunk::getTagId, tagId);
         }
         if (excludeIds != null && !excludeIds.isEmpty()) {

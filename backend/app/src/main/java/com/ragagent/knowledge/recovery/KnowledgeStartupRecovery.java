@@ -108,11 +108,11 @@ public class KnowledgeStartupRecovery {
         log.info("Reset {} stuck knowledge parsing tasks to failed state (distributed=false)", reset);
         // 行复位为终态后才取消孤儿 span（防止 UI 在后续手动重试时出现重复的
         // running 子 span；重读成功复位的行，SELECT/UPDATE 缝隙里状态变化的行不误取消）
-        List<String> resetIds = new NamedParameterJdbcTemplate(jdbc).queryForList(
+        List<Long> resetIds = new NamedParameterJdbcTemplate(jdbc).queryForList(
                 "SELECT id FROM knowledges WHERE id IN (:ids) "
                         + "AND parse_status = :failed AND error_message = :errorMessage",
-                params, String.class);
-        for (String knowledgeId : resetIds) {
+                params, Long.class);
+        for (Long knowledgeId : resetIds) {
             int attempt = spanRepository.latestAttempt(knowledgeId);
             if (attempt <= 0) {
                 continue;

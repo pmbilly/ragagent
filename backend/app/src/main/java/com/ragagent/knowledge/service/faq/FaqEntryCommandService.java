@@ -4,6 +4,7 @@ import com.ragagent.audit.api.ActivityAuditRecorder;
 import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.Hashes;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -30,8 +31,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -99,19 +100,20 @@ public class FaqEntryCommandService {
      * <b>GetEmbeddingModel（plain 500 分支）</b> → 建 chunk → 索引（失败回滚 chunk）。
      */
     public FaqEntry createEntry(String kbId, FaqEntryPayload payload) {
-        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
+        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(
+                IdCodec.required(kbId, "knowledge_base_id"));
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
 
         FaqChunkMetadata meta = faqGuard.sanitizeFAQEntryPayload(payload);
-        String tagId = faqGuard.resolveTagId(kb.getId(), payload);
+        long tagId = faqGuard.resolveTagId(kb.getId(), payload);
 
         String guardKey = "faq:create:" + tid + ":" + kb.getId() + ":" + sha256Hex(meta.standardQuestion);
         if (!taskStore.acquireCreateGuard(guardKey)) {
             throw BizException.of(KnowledgeCode.FAQ_CREATE_BUSY, 409);
         }
         try {
-            duplicateChecker.check(tid, kb.getId(), "", meta);
+            duplicateChecker.check(tid, kb.getId(), null, meta);
 
             Knowledge faqKnowledge = faqIndexWriter.ensureFAQKnowledge(tid, kb);
             if (faqKnowledge == null) {
@@ -127,7 +129,6 @@ public class FaqEntryCommandService {
             int flags = payload.recommended() != null && !payload.recommended() ? 0 : 1;
 
             Chunk chunk = new Chunk();
-            chunk.setId(UUID.randomUUID().toString());
             chunk.setTenantId(tid);
             chunk.setKnowledgeId(faqKnowledge.getId());
             chunk.setKnowledgeBaseId(kb.getId());
@@ -135,7 +136,7 @@ public class FaqEntryCommandService {
             chunk.setIsEnabled(isEnabled);
             chunk.setFlags(flags);
             chunk.setChunkType("faq");
-            chunk.setTagId(tagId);
+            chunk.setTagId(tagId == 0 ? null : tagId);
             chunk.setStatus(1); // stored
             if (payload.id() != null && payload.id() > 0) {
                 chunk.setSeqId(payload.id());
@@ -160,8 +161,8 @@ public class FaqEntryCommandService {
 
             FaqEntry entry = projector.toEntry(tid, chunk, kb);
             log.info("FAQ entry created: kb={}, entry={}", kb.getId(), chunk.getSeqId());
-            recordKbActivity(tid, kb.getId(), AuditAction.KNOWLEDGE_CREATED,
-                    "faq_entry", chunk.getId(),
+            recordKbActivity(tid, IdCodec.format(kb.getId()), AuditAction.KNOWLEDGE_CREATED,
+                    "faq_entry", IdCodec.format(chunk.getId()),
                     Map.of("entryId", chunk.getSeqId() == null ? 0L : chunk.getSeqId(),
                             "sourceType", "faq"));
             return entry;
@@ -177,7 +178,8 @@ public class FaqEntryCommandService {
      * 返回 plain 500 但变更已持久化（契约样例 faq-get-after-update 锁定该行为）。
      */
     public FaqEntry updateEntry(String kbId, long entrySeqId, FaqEntryPayload payload) {
-        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
+        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(
+                IdCodec.required(kbId, "knowledge_base_id"));
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
 
@@ -185,7 +187,7 @@ public class FaqEntryCommandService {
         if (chunk == null) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
-        if (!kb.getId().equals(chunk.getKnowledgeBaseId())) {
+        if (!Objects.equals(kb.getId(), chunk.getKnowledgeBaseId())) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_FORBIDDEN, 403);
         }
         if (!"faq".equals(chunk.getChunkType())) {
@@ -211,7 +213,7 @@ public class FaqEntryCommandService {
             }
             chunk.setTagId(tag.getId());
         } else {
-            chunk.setTagId("");
+            chunk.setTagId(null);
         }
         if (payload.enabled() != null) {
             chunk.setIsEnabled(payload.enabled());
@@ -239,8 +241,8 @@ public class FaqEntryCommandService {
 
         FaqEntry entry = projector.toEntry(tid, chunk, kb);
         log.info("FAQ entry updated: kb={}, entry={}", kb.getId(), chunk.getSeqId());
-        recordKbActivity(tid, kb.getId(), AuditAction.KNOWLEDGE_UPDATED,
-                "faq_entry", chunk.getId(),
+        recordKbActivity(tid, IdCodec.format(kb.getId()), AuditAction.KNOWLEDGE_UPDATED,
+                "faq_entry", IdCodec.format(chunk.getId()),
                 Map.of("entryId", chunk.getSeqId() == null ? 0L : chunk.getSeqId(),
                         "sourceType", "faq"));
         return entry;
@@ -251,7 +253,8 @@ public class FaqEntryCommandService {
         if (questions == null || questions.isEmpty()) {
             throw BizException.of(KnowledgeCode.FAQ_SIMILAR_EMPTY, 400);
         }
-        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
+        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(
+                IdCodec.required(kbId, "knowledge_base_id"));
         faqGuard.ensureDefaults(kb);
         long tid = tenantId();
 
@@ -259,7 +262,7 @@ public class FaqEntryCommandService {
         if (chunk == null) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_NOT_FOUND, 404);
         }
-        if (!kb.getId().equals(chunk.getKnowledgeBaseId())) {
+        if (!Objects.equals(kb.getId(), chunk.getKnowledgeBaseId())) {
             throw BizException.of(KnowledgeCode.FAQ_ENTRY_FORBIDDEN, 403);
         }
         if (!"faq".equals(chunk.getChunkType())) {
@@ -321,8 +324,8 @@ public class FaqEntryCommandService {
         faqIndexWriter.indexFAQChunks(kb, faqKnowledge, List.of(chunk), embeddingModel, false);
 
         FaqEntry entry = projector.toEntry(tid, chunk, kb);
-        recordKbActivity(tid, kb.getId(), AuditAction.KNOWLEDGE_UPDATED,
-                "faq_entry", chunk.getId(),
+        recordKbActivity(tid, IdCodec.format(kb.getId()), AuditAction.KNOWLEDGE_UPDATED,
+                "faq_entry", IdCodec.format(chunk.getId()),
                 Map.of("entryId", chunk.getSeqId() == null ? 0L : chunk.getSeqId(),
                         "sourceType", "faq"));
         return entry;
@@ -343,7 +346,7 @@ public class FaqEntryCommandService {
     }
     /** 批量字段更新；实现见 {@link FaqBatchFieldUpdater}。 */
     public void updateEntryFieldsBatch(String kbId, FaqEntryFieldsBatchUpdate req) {
-        batchFieldUpdater.updateFields(tenantId(), kbId, req);
+        batchFieldUpdater.updateFields(tenantId(), IdCodec.required(kbId, "knowledge_base_id"), req);
     }
 
     // ── 删除 ──
@@ -356,20 +359,21 @@ public class FaqEntryCommandService {
         if (entrySeqIds == null || entrySeqIds.isEmpty()) {
             throw BizException.of(KnowledgeCode.FAQ_DELETE_EMPTY, 400);
         }
-        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
+        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(
+                IdCodec.required(kbId, "knowledge_base_id"));
         long tid = tenantId();
 
         Map<Long, Chunk> selected = faqGuard.loadFAQWriteChunks(kb, entrySeqIds);
         List<Chunk> chunksToRemove = new ArrayList<>();
-        Map<String, Knowledge> knowledges = new LinkedHashMap<>();
-        Map<String, List<Chunk>> groups = new LinkedHashMap<>();
+        Map<Long, Knowledge> knowledges = new LinkedHashMap<>();
+        Map<Long, List<Chunk>> groups = new LinkedHashMap<>();
         for (Long id : FaqGuard.sortedIds(selected.keySet())) {
             Chunk chunk = selected.get(id);
             if (!knowledges.containsKey(chunk.getKnowledgeId())) {
                 Knowledge knowledge = knowledgeRepository.findById(chunk.getKnowledgeId());
                 if (knowledge == null || knowledge.getTenantId() == null
                         || knowledge.getTenantId() != tid
-                        || !kb.getId().equals(knowledge.getKnowledgeBaseId())
+                        || !Objects.equals(kb.getId(), knowledge.getKnowledgeBaseId())
                         || !"faq".equals(knowledge.getType())) {
                     throw BizException.of(KnowledgeCode.FAQ_DOC_OUTSIDE_KB, 403);
                 }
@@ -381,7 +385,7 @@ public class FaqEntryCommandService {
         for (Chunk chunk : chunksToRemove) {
             chunkRepository.deleteChunk(chunk.getId());
         }
-        for (Map.Entry<String, List<Chunk>> e : groups.entrySet()) {
+        for (Map.Entry<Long, List<Chunk>> e : groups.entrySet()) {
             faqIndexWriter.deleteFAQChunkVectors(kb, knowledges.get(e.getKey()), e.getValue());
         }
         log.info("FAQ entries deleted: kb={}, count={}", kb.getId(), chunksToRemove.size());
@@ -393,7 +397,7 @@ public class FaqEntryCommandService {
             titles.add(faqChunkQuestion(chunk));
         }
         appendSampleTitles(details, titles);
-        recordKbActivity(tid, kb.getId(), AuditAction.KNOWLEDGE_BATCH_DELETED,
+        recordKbActivity(tid, IdCodec.format(kb.getId()), AuditAction.KNOWLEDGE_BATCH_DELETED,
                 "faq_entry", "", details);
     }
 

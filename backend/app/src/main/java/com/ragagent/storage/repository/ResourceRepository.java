@@ -1,5 +1,6 @@
 package com.ragagent.storage.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.storage.domain.StoredResource;
 import java.sql.ResultSet;
@@ -7,7 +8,6 @@ import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -38,11 +38,11 @@ public class ResourceRepository {
         @Override
         public StoredResource mapRow(ResultSet rs, int rowNum) throws SQLException {
             StoredResource r = new StoredResource();
-            r.setId(rs.getString("id"));
+            r.setId(rs.getLong("id"));
             r.setHandle(rs.getString("handle"));
             r.setTenantId(rs.getLong("tenant_id"));
-            String backendId = rs.getString("storage_backend_id");
-            r.setStorageBackendId(rs.wasNull() ? "" : backendId);
+            long backendId = rs.getLong("storage_backend_id");
+            r.setStorageBackendId(rs.wasNull() ? null : backendId);
             r.setProvider(rs.getString("provider"));
             r.setPhysicalPath(rs.getString("physical_path"));
             r.setLocationHash(rs.getString("location_hash"));
@@ -62,7 +62,7 @@ public class ResourceRepository {
     }
 
     /** NotFound → empty（不是错误）。 */
-    public Optional<StoredResource> getById(String id) {
+    public Optional<StoredResource> getById(long id) {
         return jdbc.sql("SELECT " + COLS + " FROM resources WHERE id = ? AND state = ?")
                 .params(id, StoredResource.STATE_ACTIVE)
                 .query(new ResourceMapper())
@@ -110,7 +110,7 @@ public class ResourceRepository {
                         + "physical_path, location_hash, kind, mime_type, original_name, size, "
                         + "content_hash, lifecycle, state, created_at, updated_at) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-                .params(r.getId() == null ? UUID.randomUUID().toString() : r.getId(),
+                .params(r.getId() == null ? IdWorker.getId() : r.getId(),
                         r.getHandle(), r.getTenantId(), r.getStorageBackendId(), r.getProvider(),
                         r.getPhysicalPath(), r.getLocationHash(), r.getKind(), r.getMimeType(),
                         r.getOriginalName(), r.getSize(), r.getContentHash(), r.getLifecycle(),
@@ -123,12 +123,12 @@ public class ResourceRepository {
      * 绑定插入：重复绑定幂等成功——按"插入失败即视为已绑定"吞掉冲突
      * （PG 的 unique violation 与 H2 的主键冲突文案都归入此分支）。
      */
-    public void createBinding(String resourceId, long tenantId, String ownerType,
+    public void createBinding(long resourceId, long tenantId, String ownerType,
             String ownerId, String relation) {
         try {
             jdbc.sql("INSERT INTO resource_bindings (id, resource_id, tenant_id, owner_type, "
                             + "owner_id, relation, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-                    .params(UUID.randomUUID().toString(), resourceId, tenantId, ownerType,
+                    .params(IdWorker.getId(), resourceId, tenantId, ownerType,
                             ownerId, relation, OffsetDateTime.now())
                     .update();
         } catch (RuntimeException e) {
@@ -142,30 +142,30 @@ public class ResourceRepository {
     }
 
     /** state=deleted + deleted_at（软删）。 */
-    public void markDeleted(String resourceId) {
+    public void markDeleted(long resourceId) {
         jdbc.sql("UPDATE resources SET state = ?, deleted_at = ? WHERE id = ?")
                 .params(StoredResource.STATE_DELETED, OffsetDateTime.now(), resourceId)
                 .update();
     }
 
     /** 写入 access grant 行；租户归属从 resource 父行复制。 */
-    public void createGrant(String id, String tokenHash, String resourceId, String accessScope,
+    public void createGrant(String tokenHash, long resourceId, String accessScope,
             OffsetDateTime expiresAt, long tenantId) {
         jdbc.sql("INSERT INTO resource_access_grants (id, token_hash, resource_id, tenant_id, "
                         + "access_scope, expires_at, revoked_at, created_at) "
                         + "VALUES (?, ?, ?, ?, ?, ?, NULL, ?)")
-                .params(id, tokenHash, resourceId, tenantId, accessScope, expiresAt,
+                .params(IdWorker.getId(), tokenHash, resourceId, tenantId, accessScope, expiresAt,
                         OffsetDateTime.now())
                 .update();
     }
 
     /** 行存在但 revoked → empty（NotFound 语义）。 */
     @IgnoreTenant(purpose = "capability token 按 hash 定位资源")
-    public Optional<String> getValidGrantResourceId(String tokenHash, OffsetDateTime now) {
+    public Optional<Long> getValidGrantResourceId(String tokenHash, OffsetDateTime now) {
         return jdbc.sql("SELECT resource_id FROM resource_access_grants "
                         + "WHERE token_hash = ? AND revoked_at IS NULL AND expires_at > ?")
                 .params(tokenHash, now)
-                .query(String.class)
+                .query(Long.class)
                 .optional();
     }
 
@@ -182,10 +182,7 @@ public class ResourceRepository {
     /**
      * 只认指向<b>存活文档</b>的显式绑定——文本里出现 handle 不算所有权证据。
      */
-    public boolean isReferencedByKnowledgeBase(long tenantId, String kbId, String resourceId) {
-        if (tenantId == 0 || kbId == null || kbId.isEmpty() || resourceId == null || resourceId.isEmpty()) {
-            return false;
-        }
+    public boolean isReferencedByKnowledgeBase(long tenantId, long kbId, long resourceId) {
         Integer count = jdbc.sql("SELECT COUNT(*) FROM resource_bindings AS b "
                         + "JOIN knowledges AS k ON k.id = b.owner_id AND k.tenant_id = b.tenant_id "
                         + "JOIN knowledge_bases AS kb ON kb.id = k.knowledge_base_id "
@@ -202,10 +199,7 @@ public class ResourceRepository {
     /**
      * 资源绑定的 KnowledgeBaseIDs 集合（消息文件绑定的事实来源之一）。
      */
-    public List<String> knowledgeBaseIdsForBinding(long tenantId, String resourceId) {
-        if (tenantId == 0 || resourceId == null || resourceId.isEmpty()) {
-            return List.of();
-        }
+    public List<Long> knowledgeBaseIdsForBinding(long tenantId, long resourceId) {
         return jdbc.sql("SELECT DISTINCT k.knowledge_base_id FROM resource_bindings AS b "
                         + "JOIN knowledges AS k ON k.id = b.owner_id AND k.tenant_id = b.tenant_id "
                         + "JOIN knowledge_bases AS kb ON kb.id = k.knowledge_base_id "
@@ -213,12 +207,12 @@ public class ResourceRepository {
                         + "WHERE b.resource_id = ? AND b.owner_type = ? AND b.tenant_id = ? "
                         + "AND k.deleted_at IS NULL")
                 .params(resourceId, "knowledge", tenantId)
-                .query(String.class)
+                .query(Long.class)
                 .list();
     }
 
     /** 消息 artifact 绑定存在性。 */
-    public boolean hasMessageArtifactBinding(long tenantId, String resourceId, String messageId) {
+    public boolean hasMessageArtifactBinding(long tenantId, long resourceId, String messageId) {
         if (messageId == null || messageId.isEmpty()) {
             return false;
         }

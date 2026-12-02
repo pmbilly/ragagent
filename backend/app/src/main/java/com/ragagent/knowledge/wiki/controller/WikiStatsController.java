@@ -8,6 +8,7 @@ import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.query;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.trimSpace;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.wiki.api.WikiCode;
@@ -87,7 +88,8 @@ public class WikiStatsController {
 
         WikiIndex.Response resp;
         try {
-            resp = wikiService.getIndexView(kbId, pageTypes, limit, q(request, "cursor"));
+            resp = wikiService.getIndexView(IdCodec.required(kbId, "knowledge_base_id"),
+                    pageTypes, limit, q(request, "cursor"));
         } catch (RuntimeException e) {
             throw internal(e);
         }
@@ -172,7 +174,7 @@ public class WikiStatsController {
         kbGuard.requireWikiKB(kbId, false);
         WikiStats stats;
         try {
-            stats = wikiService.getStats(kbId);
+            stats = wikiService.getStats(IdCodec.required(kbId, "knowledge_base_id"));
         } catch (RuntimeException e) {
             throw internal(e);
         }
@@ -196,7 +198,8 @@ public class WikiStatsController {
 
         List<WikiPage> pages;
         try {
-            pages = wikiService.searchPages(kbId, searchQuery, limit);
+            pages = wikiService.searchPages(IdCodec.required(kbId, "knowledge_base_id"),
+                    searchQuery, limit);
         } catch (RuntimeException e) {
             throw internal(e);
         }

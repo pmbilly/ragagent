@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.adapter;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.catalog.KnowledgeBaseReadPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseRowView;
@@ -24,7 +25,7 @@ public class KnowledgeBaseReadAdapter implements KnowledgeBaseReadPort {
 
     @Override
     public KnowledgeBaseRowView getKnowledgeBase(String id) {
-        return KnowledgeBaseRowViews.rowView(kbQueryService.getKnowledgeBase(id));
+        return KnowledgeBaseRowViews.rowView(kbQueryService.getKnowledgeBase(IdCodec.required(id, "knowledge_base_id")));
     }
 
     @Override
@@ -34,7 +35,7 @@ public class KnowledgeBaseReadAdapter implements KnowledgeBaseReadPort {
 
     @Override
     public KnowledgeBaseRowView getAllTenantById(String id) {
-        return KnowledgeBaseRowViews.rowView(kbQueryService.getAllTenantById(id));
+        return KnowledgeBaseRowViews.rowView(kbQueryService.getAllTenantById(IdCodec.required(id, "knowledge_base_id")));
     }
 
     @Override
@@ -49,6 +50,7 @@ public class KnowledgeBaseReadAdapter implements KnowledgeBaseReadPort {
 
     @Override
     public boolean hasFiles(String kbId) {
-        return knowledgeRepository.hasActiveByKnowledgeBaseId(kbId, TenantContext.currentTenantId());
+        return knowledgeRepository.hasActiveByKnowledgeBaseId(
+                IdCodec.required(kbId, "knowledge_base_id"), TenantContext.currentTenantId());
     }
 }

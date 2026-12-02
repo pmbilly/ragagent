@@ -41,7 +41,7 @@ final class WikiPageLinkRepair {
      * 让 bigram 相似度这根杠杆保持安全：同命名空间内互不相同的高熵 UUID 不会碰撞，
      * 而错一位的变形与它真正的来源仍稳稳高于阈值。</p>
      */
-    public WikiPageService.RepairResult repairContentLinks(String kbId, String selfSlug, String content) {
+    public WikiPageService.RepairResult repairContentLinks(long kbId, String selfSlug, String content) {
         if (content == null || content.trim().isEmpty()) {
             return new WikiPageService.RepairResult(content, false);
         }

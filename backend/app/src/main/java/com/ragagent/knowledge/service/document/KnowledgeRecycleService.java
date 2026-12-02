@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.document;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
 import com.ragagent.knowledge.domain.KnowledgeTenants;
@@ -63,7 +64,7 @@ public class KnowledgeRecycleService {
      */
     @Transactional
     public String recycleOne(String knowledgeId) {
-        Knowledge k = access.getKnowledge(knowledgeId);
+        Knowledge k = access.getKnowledge(IdCodec.required(knowledgeId, "knowledge_id"));
         KnowledgeBase kb = access.findKb(k.getKnowledgeBaseId());
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         knowledgeRepository.softDelete(k.getId(), now);
@@ -82,11 +83,12 @@ public class KnowledgeRecycleService {
         if (ids == null || ids.isEmpty()) {
             return UUID.randomUUID().toString();
         }
-        KnowledgeBase kb = access.findKb(kbId);
+        KnowledgeBase kb = access.findKb(IdCodec.required(kbId, "knowledge_base_id"));
         long tenantId = KnowledgeTenants.tenantId();
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         List<CleanupTarget> targets = new ArrayList<>();
-        for (String id : ids) {
+        for (String raw : ids) {
+            long id = IdCodec.required(raw, "knowledge_id");
             Knowledge k = knowledgeRepository.findById(id);
             if (k == null) {
                 continue;
@@ -112,7 +114,8 @@ public class KnowledgeRecycleService {
         if (knowledgeId == null || knowledgeId.isEmpty()) {
             return;
         }
-        Knowledge k = knowledgeRepository.findById(knowledgeId);
+        long id = IdCodec.required(knowledgeId, "knowledge_id");
+        Knowledge k = knowledgeRepository.findById(id);
         if (k == null) {
             return;
         }
@@ -131,9 +134,10 @@ public class KnowledgeRecycleService {
      * @return 本次回收的条数
      */
     public int recycleKnowledgeBaseContents(String kbId) {
-        KnowledgeBase kb = access.findKb(kbId);
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = access.findKb(kbIdValue);
         long tenantId = KnowledgeTenants.tenantId();
-        List<Knowledge> rows = knowledgeRepository.listByTenantAndKb(tenantId, kbId);
+        List<Knowledge> rows = knowledgeRepository.listByTenantAndKb(tenantId, kbIdValue);
         for (Knowledge row : rows) {
             ChunkAccessGuard.rejectMovingKnowledge(row);
         }
@@ -141,7 +145,7 @@ public class KnowledgeRecycleService {
             return 0;
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        List<String> ids = rows.stream().map(Knowledge::getId).toList();
+        List<Long> ids = rows.stream().map(Knowledge::getId).toList();
         knowledgeRepository.setParseStatusDeleting(ids, now);
         List<CleanupTarget> targets = new ArrayList<>();
         for (Knowledge row : rows) {
@@ -197,7 +201,7 @@ public class KnowledgeRecycleService {
     private List<String> cleanupOne(CleanupTarget t) {
         List<String> failed = new ArrayList<>();
         try {
-            fileStorage.delete(t.tenantId(), t.knowledgeId(), t.filePath());
+            fileStorage.delete(t.tenantId(), IdCodec.format(t.knowledgeId()), t.filePath());
         } catch (RuntimeException e) {
             log.warn("File cleanup failed, tenant={} knowledge={}", t.tenantId(), t.knowledgeId(), e);
             failed.add("file");
@@ -243,10 +247,10 @@ public class KnowledgeRecycleService {
      * @return 本次完成的行数
      */
     public int retryFailedCleanups(int limit) {
-        List<String> ids = knowledgeRepository.listCleanupFailedIds(limit);
+        List<Long> ids = knowledgeRepository.listCleanupFailedIds(limit);
         int done = 0;
-        for (String id : ids) {
-            if (retryCleanup(id)) {
+        for (Long id : ids) {
+            if (retryCleanup(IdCodec.format(id))) {
                 done++;
             }
         }
@@ -262,7 +266,8 @@ public class KnowledgeRecycleService {
      * @return 是否清理完成
      */
     public boolean retryCleanup(String knowledgeId) {
-        Knowledge k = knowledgeRepository.findByIdAny(knowledgeId);
+        long id = IdCodec.required(knowledgeId, "knowledge_id");
+        Knowledge k = knowledgeRepository.findByIdAny(id);
         if (k == null) {
             return false;
         }
@@ -272,13 +277,13 @@ public class KnowledgeRecycleService {
             markCleanupFailed(target, failed);
             return false;
         }
-        knowledgeRepository.updateStatusColumns(knowledgeId, Knowledge.PARSE_DELETED, "",
+        knowledgeRepository.updateStatusColumns(id, Knowledge.PARSE_DELETED, "",
                 null, OffsetDateTime.now(ZoneOffset.UTC));
         return true;
     }
 
     /** 物理清理所需的快照：实体行在提交后仍可读，避免二次查库拿到已删行。 */
-    private record CleanupTarget(long tenantId, String knowledgeId, String filePath,
+    private record CleanupTarget(long tenantId, long knowledgeId, String filePath,
                                  Knowledge knowledge, KnowledgeBase kb) {
     }
 }

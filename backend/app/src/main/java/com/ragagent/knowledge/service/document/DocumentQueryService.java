@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.document;
 
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.projection.KnowledgeProjectionAdapter;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -33,7 +34,7 @@ public class DocumentQueryService implements KnowledgeReadPort {
     // ── 查询 ────────────────────────────────────────────────────────────
 
     /** 真分页（page 默认 1，page_size 默认 20 上限 1000）。 */
-    public PageResult<Knowledge> listKnowledge(String kbId, long page, long pageSize,
+    public PageResult<Knowledge> listKnowledge(long kbId, long page, long pageSize,
                                                String keyword, String parseStatus, String fileType,
                                                String folderPath, boolean folderPresent) {
         access.requireKb(kbId);
@@ -42,34 +43,34 @@ public class DocumentQueryService implements KnowledgeReadPort {
     }
 
     @Override
-    public Knowledge getKnowledge(String id) {
+    public Knowledge getKnowledge(long id) {
         return access.getKnowledge(id);
     }
 
     /** 仅按 id 取 Knowledge（不做归属校验的原始读）。 */
     @Override
-    public Knowledge getKnowledgeByIdOnly(String id) {
+    public Knowledge getKnowledgeByIdOnly(long id) {
         return knowledgeRepository.findByIdOnly(id);
     }
 
     /** 调用者空间内的可空读取。 */
-    public Knowledge getKnowledgeInTenant(long tenantId, String id) {
+    public Knowledge getKnowledgeInTenant(long tenantId, long id) {
         return access.getKnowledgeInTenant(tenantId, id);
     }
 
     /** 按 (tenant, ids) 批量取，<b>不回填 tags</b>。 */
     @Override
-    public List<Knowledge> getKnowledgeBatch(long tenantId, List<String> ids) {
+    public List<Knowledge> getKnowledgeBatch(long tenantId, List<Long> ids) {
         return access.getKnowledgeBatch(tenantId, ids);
     }
 
     /** 共享访问口径：当前与 {@link #getKnowledgeBatch} 同实现（端口语义保留）。 */
-    public List<Knowledge> getKnowledgeBatchWithSharedAccess(long tenantId, List<String> ids) {
+    public List<Knowledge> getKnowledgeBatchWithSharedAccess(long tenantId, List<Long> ids) {
         return access.getKnowledgeBatchWithSharedAccess(tenantId, ids);
     }
 
     @Override
-    public KnowledgeBase findKb(String kbId) {
+    public KnowledgeBase findKb(long kbId) {
         return access.findKb(kbId);
     }
 
@@ -78,8 +79,12 @@ public class DocumentQueryService implements KnowledgeReadPort {
      * 批量取文档元数据，语义与 {@link #getKnowledgeBatchWithSharedAccess} 一致。
      */
     public List<KnowledgeDocumentFacts> findAccessibleDocuments(long tenantId, List<String> knowledgeIds) {
+        List<Long> ids = knowledgeIds == null ? List.of() : knowledgeIds.stream()
+                .map(raw -> IdCodec.optional(raw, "knowledge_id"))
+                .filter(java.util.Objects::nonNull)
+                .toList();
         List<KnowledgeDocumentFacts> out = new ArrayList<>();
-        for (Knowledge k : getKnowledgeBatchWithSharedAccess(tenantId, knowledgeIds)) {
+        for (Knowledge k : getKnowledgeBatchWithSharedAccess(tenantId, ids)) {
             out.add(KnowledgeProjectionAdapter.factsOf(KnowledgeRowViews.rowView(k)));
         }
         return out;

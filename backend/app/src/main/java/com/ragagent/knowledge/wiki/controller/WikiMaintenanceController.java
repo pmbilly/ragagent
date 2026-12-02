@@ -5,6 +5,7 @@ import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.q;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.sanitize;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.RequestFields;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
@@ -54,7 +55,7 @@ public class WikiMaintenanceController {
     public ResponseEntity<WikiMessageResponse> rebuildLinks(@PathVariable("kbId") String kbId) {
         kbGuard.requireWikiKB(kbId, true);
         try {
-            wikiService.rebuildLinks(kbId);
+            wikiService.rebuildLinks(IdCodec.required(kbId, "knowledge_base_id"));
         } catch (RuntimeException e) {
             throw internal(e);
         }
@@ -72,7 +73,7 @@ public class WikiMaintenanceController {
         kbGuard.requireWikiKB(kbId, false);
         WikiLintReport report;
         try {
-            report = lintService.runLint(kbId);
+            report = lintService.runLint(IdCodec.required(kbId, "knowledge_base_id"));
         } catch (RuntimeException e) {
             throw internal(e);
         }
@@ -88,7 +89,7 @@ public class WikiMaintenanceController {
         kbGuard.requireWikiKB(kbId, true);
         int fixed;
         try {
-            fixed = lintService.autoFix(kbId);
+            fixed = lintService.autoFix(IdCodec.required(kbId, "knowledge_base_id"));
         } catch (RuntimeException e) {
             throw internal(e);
         }
@@ -102,7 +103,8 @@ public class WikiMaintenanceController {
 
         List<WikiPageIssue> issues;
         try {
-            issues = wikiService.listIssues(kbId, q(request, "slug"), q(request, "status"));
+            issues = wikiService.listIssues(IdCodec.required(kbId, "knowledge_base_id"),
+                    q(request, "slug"), q(request, "status"));
         } catch (RuntimeException e) {
             throw internal(e);
         }
@@ -140,7 +142,7 @@ public class WikiMaintenanceController {
         }
 
         try {
-            wikiService.updateIssueStatus(issueId, status);
+            wikiService.updateIssueStatus(IdCodec.required(issueId, "issue_id"), status);
         } catch (RuntimeException e) {
             throw internal(e);
         }

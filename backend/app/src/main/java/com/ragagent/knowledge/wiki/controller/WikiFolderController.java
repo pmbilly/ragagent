@@ -6,6 +6,7 @@ import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.sanitize;
 import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.trimSpace;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.RequestFields;
@@ -76,7 +77,8 @@ public class WikiFolderController {
 
         List<WikiFolderNode> folders;
         try {
-            folders = wikiService.listChildFolders(kbId, parentId, pageTypes);
+            folders = wikiService.listChildFolders(
+                    IdCodec.required(kbId, "knowledge_base_id"), folderId(parentId), pageTypes);
         } catch (RuntimeException e) {
             throw internal(e);
         }
@@ -101,7 +103,8 @@ public class WikiFolderController {
         WikiFolder folder;
         try {
             // 只 trim parentID，name 原样交给服务层（服务层自己 trim 并校验）
-            folder = wikiService.createFolder(kbId, currentTenantId(), trimSpace(req.parentId()), req.name());
+            folder = wikiService.createFolder(IdCodec.required(kbId, "knowledge_base_id"),
+                    currentTenantId(), folderId(trimSpace(req.parentId())), req.name());
         } catch (RuntimeException e) {
             throw WikiErrorMapper.mapFolderError(e);
         }
@@ -126,8 +129,11 @@ public class WikiFolderController {
         WikiFolder folder;
         try {
             // 只 trim parentID；name 原样（空串 = 不改名）
-            folder = wikiService.renameOrMoveFolder(kbId, folderId, req.name(),
-                    trimSpace(req.parentId()), req.moveParent());
+            folder = wikiService.renameOrMoveFolder(
+                    IdCodec.required(kbId, "knowledge_base_id"),
+                    IdCodec.required(folderId, "folder_id"), req.name(),
+                    req.moveParent() ? folderId(trimSpace(req.parentId())) : null,
+                    req.moveParent());
         } catch (RuntimeException e) {
             throw WikiErrorMapper.mapFolderError(e);
         }
@@ -145,7 +151,8 @@ public class WikiFolderController {
             throw BizException.of(WikiCode.FOLDER_ID_REQUIRED, 400);
         }
         try {
-            wikiService.deleteFolder(kbId, folderId);
+            wikiService.deleteFolder(IdCodec.required(kbId, "knowledge_base_id"),
+                    IdCodec.required(folderId, "folder_id"));
         } catch (RuntimeException e) {
             throw WikiErrorMapper.mapFolderError(e);
         }
@@ -176,10 +183,15 @@ public class WikiFolderController {
 
         WikiPage page;
         try {
-            page = wikiService.movePage(kbId, slug, trimSpace(req.folderId()));
+            page = wikiService.movePage(IdCodec.required(kbId, "knowledge_base_id"), slug,
+                    folderId(trimSpace(req.folderId())));
         } catch (RuntimeException e) {
             throw WikiErrorMapper.mapFolderError(e);
         }
         return ResponseEntity.ok(page);
+    }
+
+    private static long folderId(String raw) {
+        return raw == null || raw.isEmpty() ? 0L : IdCodec.required(raw, "folder_id");
     }
 }

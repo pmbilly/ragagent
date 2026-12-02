@@ -3,6 +3,7 @@ package com.ragagent.knowledge.service.faq;
 import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
@@ -81,7 +82,8 @@ public class FaqImportService {
             throw BizException.of(KnowledgeCode.FAQ_IMPORT_MODE_INVALID, 400);
         }
 
-        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbIdValue);
         executionService.validateTagScope(kb, payload.entries());
         long tid = tenantId();
 
@@ -110,7 +112,7 @@ public class FaqImportService {
         taskStore.setRunningInfo(kbId, new FaqImportTaskStore.RunningInfo(effectiveTaskId, enqueuedAt, instanceId));
 
         FaqImportProgress progress = new FaqImportProgress(
-                effectiveTaskId, kbId, faqKnowledge.getId(), "pending", 0,
+                effectiveTaskId, kbId, IdCodec.format(faqKnowledge.getId()), "pending", 0,
                 payload.entries().size(), 0, 0, 0, 0, 0,
                 new ArrayList<>(), null, null, null, null, 0, 0, null,
                 "任务已创建，等待处理", "", Instant.now().getEpochSecond(),
@@ -123,7 +125,8 @@ public class FaqImportService {
 
         // 受理后在虚拟线程内执行；entries 复制成可变列表（校验阶段会就地改写）
         List<FaqEntryPayload> entries = new ArrayList<>(payload.entries());
-        FaqImportJob job = new FaqImportJob(tid, effectiveTaskId, kbId, faqKnowledge.getId(),
+        FaqImportJob job = new FaqImportJob(tid, effectiveTaskId, kbId,
+                IdCodec.format(faqKnowledge.getId()),
                 mode, payload.dryRun(), enqueuedAt, instanceId, entries);
         taskExecutor.submit("faq-import", () -> executionService.processImport(job));
 
@@ -143,7 +146,8 @@ public class FaqImportService {
         }
         if ("completed".equals(progress.status()) && progress.knowledgeId() != null
                 && !progress.knowledgeId().isEmpty()) {
-            Knowledge knowledge = knowledgeRepository.findById(progress.knowledgeId());
+            Knowledge knowledge = knowledgeRepository.findById(
+                    IdCodec.required(progress.knowledgeId(), "knowledge_id"));
             if (knowledge != null) {
                 FaqImportResult result = parseImportResult(knowledge.getLastFaqImportResult());
                 if (result != null) {
@@ -173,10 +177,11 @@ public class FaqImportService {
         if (!"open".equals(displayStatus) && !"close".equals(displayStatus)) {
             throw BizException.of(KnowledgeCode.FAQ_DISPLAY_STATUS_INVALID, 400);
         }
-        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbId);
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = faqGuard.writableFAQKnowledgeBase(kbIdValue);
         long tid = kb.getTenantId() == null ? tenantId() : kb.getTenantId();
 
-        List<Knowledge> knowledgeList = knowledgeRepository.listByTenantAndKb(tid, kbId);
+        List<Knowledge> knowledgeList = knowledgeRepository.listByTenantAndKb(tid, kbIdValue);
         Knowledge faqKnowledge = null;
         for (Knowledge k : knowledgeList) {
             if ("faq".equals(k.getType())) {

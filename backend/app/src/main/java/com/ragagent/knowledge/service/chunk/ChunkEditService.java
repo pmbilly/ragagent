@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.chunk;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.chunk.ChunkRevisionConflictException;
@@ -19,7 +20,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -107,7 +107,7 @@ public class ChunkEditService {
         if (newContent.equals(chunk.getContent()) && newEnabled == chunk.isIsEnabled()) {
             // 无变化路径：只重试卡在 failed 的索引
             if ("failed".equals(chunk.getIndexStatus())) {
-                if (!orEmpty(chunk.getParentChunkId()).isEmpty() && chunk.getContentRevision() > 0) {
+                if (chunk.getParentChunkId() != null && chunk.getContentRevision() > 0) {
                     try {
                         rebuildParentContent(chunk);
                     } catch (RuntimeException e) {
@@ -144,7 +144,6 @@ public class ChunkEditService {
         OffsetDateTime now = OffsetDateTime.now();
         int oldRevision = chunk.getContentRevision();
         ChunkRevision revision = new ChunkRevision();
-        revision.setId(UUID.randomUUID().toString());
         revision.setTenantId(chunk.getTenantId());
         revision.setKnowledgeBaseId(chunk.getKnowledgeBaseId());
         revision.setKnowledgeId(chunk.getKnowledgeId());
@@ -152,7 +151,7 @@ public class ChunkEditService {
         revision.setRevision(oldRevision);
         revision.setContent(chunk.getContent());
         revision.setEnabled(chunk.isIsEnabled());
-        revision.setEditorId(chunk.getLastEditorId() == null ? "" : chunk.getLastEditorId());
+        revision.setEditorId(chunk.getLastEditorId());
         revision.setEditSource("user");
         revision.setEditedAt(chunk.getUpdatedAt());
         revision.setCreatedAt(now);
@@ -163,13 +162,13 @@ public class ChunkEditService {
         chunk.setContent(newContent);
         chunk.setIsEnabled(newEnabled);
         chunk.setContentRevision(oldRevision + 1);
-        chunk.setLastEditorId(actorId);
+        chunk.setLastEditorId(IdCodec.optional(actorId, "editor_id"));
         chunk.setIndexStatus("processing");
         chunk.setUpdatedAt(now);
         // 乐观锁 UPDATE + 快照 INSERT（同事务）；影响行数 != 1 抛 ChunkRevisionConflictException
         chunkRepository.saveChunkRevision(chunk, revision, oldRevision);
 
-        if (bodyChanged && !orEmpty(chunk.getParentChunkId()).isEmpty()) {
+        if (bodyChanged && chunk.getParentChunkId() != null) {
             try {
                 rebuildParentContent(chunk);
             } catch (RuntimeException e) {
@@ -219,7 +218,8 @@ public class ChunkEditService {
      */
     public Chunk revertDocumentChunk(String chunkId, int revision, Integer expectedRevision) {
         long tenantId = mustTenantId();
-        ChunkRevision item = chunkRepository.getChunkRevision(chunkId, revision);
+        ChunkRevision item = chunkRepository.getChunkRevision(
+                IdCodec.required(chunkId, "chunk_id"), revision);
         if (item == null) {
             throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND_BAD_REQUEST, 400);
         }
@@ -228,7 +228,7 @@ public class ChunkEditService {
 
     /** revision DESC。 */
     public List<ChunkRevision> listChunkRevisions(String chunkId) {
-        return chunkRepository.listChunkRevisions(chunkId);
+        return chunkRepository.listChunkRevisions(IdCodec.required(chunkId, "chunk_id"));
     }
 
 
@@ -241,7 +241,7 @@ public class ChunkEditService {
     public void deleteChunk(String id) {
         guard.writableChunk(id);
         long tenantId = mustTenantId();
-        chunkRepository.deleteChunk(id);
+        chunkRepository.deleteChunk(IdCodec.required(id, "chunk_id"));
         log.info("Chunk deleted successfully");
     }
 
@@ -256,14 +256,15 @@ public class ChunkEditService {
             throw BizException.of(KnowledgeCode.RESOURCE_ID_REQUIRED, 400);
         }
         long tenantId = writeExecutionTenant();
-        Knowledge row = findKnowledgeRow(tenantId, knowledgeId);
+        long knowledgeIdValue = IdCodec.required(knowledgeId, "knowledge_id");
+        Knowledge row = findKnowledgeRow(tenantId, knowledgeIdValue);
         if (row == null) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_ROW_NOT_FOUND, 404);
         }
         ChunkAccessGuard.rejectMovingKnowledge(row);
         guard.knowledgeWriteKB(row);
         log.info("Start deleting all chunks by knowledge ID: {}", knowledgeId);
-        chunkRepository.deleteChunksByKnowledgeId(knowledgeId);
+        chunkRepository.deleteChunksByKnowledgeId(knowledgeIdValue);
         log.info("All chunks under knowledge deleted successfully");
     }
 
@@ -397,7 +398,7 @@ public class ChunkEditService {
 
 
     /** 未软删的 knowledge 行（租户过滤）。 */
-    private Knowledge findKnowledgeRow(long tenantId, String id) {
+    private Knowledge findKnowledgeRow(long tenantId, long id) {
         return knowledgeRepository.findById(id);
     }
 
@@ -433,6 +434,6 @@ public class ChunkEditService {
         if (status == null || status.isEmpty() || SUMMARY_STATUS_NONE.equals(status)) {
             return;
         }
-        summaryService.requestKnowledgeSummaryRefresh(knowledge.getId());
+        summaryService.requestKnowledgeSummaryRefresh(IdCodec.format(knowledge.getId()));
     }
 }

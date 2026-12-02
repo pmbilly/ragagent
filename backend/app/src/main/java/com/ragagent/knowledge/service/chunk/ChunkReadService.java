@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.service.chunk;
 
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.domain.Knowledge;
@@ -40,13 +41,14 @@ public class ChunkReadService {
     public ChunkPageView listPagedChunks(long tenantId, String knowledgeId, int offset, int limit,
                                         List<String> types) {
         PageResult<Chunk> page = chunkRepository.listPagedChunksByKnowledgeId(
-                tenantId, knowledgeId, offset, limit, types, null, "", "", "", "", null);
+                tenantId, IdCodec.required(knowledgeId, "knowledge_id"), offset, limit,
+                types, null, "", "", "", "", null);
         return new ChunkPageView(page.items(), page.total());
     }
 
     /** 按 chunk id 取（不存在 → {@code ChunkNotFoundException}，由调用方决定 404 文案）。 */
     public Chunk getChunkByIdOnly(String chunkId) {
-        return chunkRepository.getChunkByIdOnly(chunkId);
+        return chunkRepository.getChunkByIdOnly(IdCodec.required(chunkId, "chunk_id"));
     }
 
     public ChunkResponse getChunkResponseByIdOnly(String chunkId) {
@@ -55,14 +57,15 @@ public class ChunkReadService {
 
     /** 按租户 + chunk id 取（不存在 → {@code ChunkNotFoundException}）。 */
     public Chunk getChunkById(long tenantId, String chunkId) {
-        return chunkRepository.getChunkById(chunkId);
+        return chunkRepository.getChunkById(IdCodec.required(chunkId, "chunk_id"));
     }
 
     /**
      * 摘要状态重载用：取文档行；异常交给调用方处理（调用点只 WARN，不阻断主流程）。
      */
     public Knowledge findForSummaryReload(String knowledgeId, long tenantId) {
-        return knowledgeRepository.findById(LogSanitizer.sanitize(knowledgeId));
+        return knowledgeRepository.findById(
+                IdCodec.required(LogSanitizer.sanitize(knowledgeId), "knowledge_id"));
     }
 
     /** 摘要状态投影：控制器不再 import Knowledge。 */
@@ -78,6 +81,8 @@ public class ChunkReadService {
     /** 返回 chunk id；chunk 不属于该知识时返回 null（控制器映射 403）。 */
     public String chunkIdIfOwned(long tenantId, String knowledgeId, String chunkId) {
         var chunk = getChunkById(tenantId, chunkId);
-        return chunk.getKnowledgeId().equals(knowledgeId) ? chunk.getId() : null;
+        return chunk.getKnowledgeId() != null
+                && chunk.getKnowledgeId() == IdCodec.required(knowledgeId, "knowledge_id")
+                ? IdCodec.format(chunk.getId()) : null;
     }
 }

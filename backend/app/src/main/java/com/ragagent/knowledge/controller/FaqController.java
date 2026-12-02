@@ -5,6 +5,7 @@ import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
 import com.ragagent.framework.error.LocalizedText;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
@@ -112,7 +113,9 @@ public class FaqController {
         Boolean isEnabledFilter = parseOptionalFAQEnabled(isEnabled);
 
         return ResponseEntity.ok(FaqEntryAssembler.toVoPage(
-                faqEntryQuery.listEntries(kbId, pageValue, sizeValue, tagUuids,
+                faqEntryQuery.listEntries(IdCodec.required(kbId, "knowledge_base_id"),
+                        pageValue, sizeValue, tagUuids.stream()
+                                .map(tag -> IdCodec.required(tag, "tag_id")).toList(),
                         legacyTagSeqId, LogSanitizer.sanitize(keyword),
                         LogSanitizer.sanitize(searchField), LogSanitizer.sanitize(sortOrder),
                         isEnabledFilter)));

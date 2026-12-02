@@ -13,6 +13,7 @@ import static com.ragagent.knowledge.wiki.controller.WikiRequestBinder.trimSpace
 
 import com.ragagent.audit.api.WikiActivityAudit;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.RequestFields;
@@ -151,11 +152,13 @@ public class WikiPageController {
         }
 
         WikiPageListRequest req = new WikiPageListRequest();
-        req.setKnowledgeBaseId(kbId);
+        req.setKnowledgeBaseId(IdCodec.required(kbId, "knowledge_base_id"));
         req.setPageType(q(request, "pageType"));
         req.setStatus(q(request, "status"));
         req.setQuery(q(request, "query"));
-        req.setFolderId(folderId);
+        req.setFolderId(folderId == null ? null
+                : IdCodec.optional(folderId, "folder_id") == null ? 0L
+                : IdCodec.optional(folderId, "folder_id"));
         req.setCategoryPath(categoryPath);
         req.setCategoryDepth(categoryDepth);
         req.setPage(page);
@@ -188,7 +191,7 @@ public class WikiPageController {
         }
 
         WikiPage page = toPage(request);
-        page.setKnowledgeBaseId(kbId);
+        page.setKnowledgeBaseId(IdCodec.required(kbId, "knowledge_base_id"));
         page.setTenantId(tenantId);
         page.setPageType(trimSpace(page.getPageType()));
         page.setStatus(trimSpace(page.getStatus()));
@@ -228,7 +231,7 @@ public class WikiPageController {
 
         WikiPage page;
         try {
-            page = wikiService.getPageBySlug(kbId, slug);
+            page = wikiService.getPageBySlug(IdCodec.required(kbId, "knowledge_base_id"), slug);
         } catch (WikiPageNotFoundException e) {
             throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
@@ -272,7 +275,7 @@ public class WikiPageController {
                                               HttpServletRequest request) {
         WikiPage existing;
         try {
-            existing = wikiService.getPageBySlug(kbId, slug);
+            existing = wikiService.getPageBySlug(IdCodec.required(kbId, "knowledge_base_id"), slug);
         } catch (WikiPageNotFoundException e) {
             throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
@@ -349,13 +352,13 @@ public class WikiPageController {
 
         WikiPage page = null;
         try {
-            page = wikiService.getPageBySlug(kbId, slug);
+            page = wikiService.getPageBySlug(IdCodec.required(kbId, "knowledge_base_id"), slug);
         } catch (RuntimeException ignored) {
             // 读取失败刻意忽略（只影响活动流里的标题）
         }
 
         try {
-            wikiService.deletePage(kbId, slug);
+            wikiService.deletePage(IdCodec.required(kbId, "knowledge_base_id"), slug);
         } catch (WikiPageNotFoundException e) {
             throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
@@ -393,7 +396,7 @@ public class WikiPageController {
             }
             WikiPageRevision rev;
             try {
-                rev = wikiService.getRevision(kbId, slug, version);
+                rev = wikiService.getRevision(IdCodec.required(kbId, "knowledge_base_id"), slug, version);
             } catch (WikiPageNotFoundException e) {
                 throw BizException.of(WikiCode.REVISION_NOT_FOUND, 404);
             } catch (RuntimeException e) {
@@ -416,7 +419,7 @@ public class WikiPageController {
 
         WikiPageRevisionListResponse resp;
         try {
-            resp = wikiService.listRevisions(kbId, slug, limit, offset);
+            resp = wikiService.listRevisions(IdCodec.required(kbId, "knowledge_base_id"), slug, limit, offset);
         } catch (WikiPageNotFoundException e) {
             throw BizException.of(WikiCode.PAGE_NOT_FOUND, 404);
         } catch (RuntimeException e) {
@@ -462,7 +465,7 @@ public class WikiPageController {
         WikiPage updated;
         try {
             // 回滚编辑以"revert"来源归属这次编辑
-            updated = wikiService.revertPageToVersion(kbId, slug, req.version());
+            updated = wikiService.revertPageToVersion(IdCodec.required(kbId, "knowledge_base_id"), slug, req.version());
         } catch (WikiPageNotFoundException e) {
             throw BizException.of(WikiCode.PAGE_OR_REVISION_NOT_FOUND, 404);
         } catch (WikiPageConflictException e) {
@@ -489,7 +492,8 @@ public class WikiPageController {
         page.setSummary(request.summary());
         page.setAliases(request.aliases());
         page.setParentSlug(request.parentSlug());
-        page.setFolderId(request.folderId());
+        page.setFolderId(IdCodec.optional(request.folderId(), "folder_id") == null
+                ? 0L : IdCodec.optional(request.folderId(), "folder_id"));
         page.setCategoryPath(request.categoryPath());
         page.setSortOrder(request.sortOrder());
         page.setPageMetadata(request.pageMetadata());

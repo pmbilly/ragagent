@@ -25,8 +25,8 @@ class SpanHeartbeat {
         this.knowledgeRepository = knowledgeRepository;
     }
 
-    void touch(String knowledgeId, String kind) {
-        if (knowledgeId == null || knowledgeId.isEmpty()) {
+    void touch(long knowledgeId, String kind) {
+        if (knowledgeId <= 0) {
             return;
         }
         if (!KnowledgeProcessingSpan.KIND_ROOT.equals(kind)

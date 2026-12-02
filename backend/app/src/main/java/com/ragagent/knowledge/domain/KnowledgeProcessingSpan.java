@@ -43,7 +43,7 @@ public class KnowledgeProcessingSpan {
     public static final List<String> ALL_STAGES = IngestStage.codes();
 
     private long id;
-    private String knowledgeId = "";
+    private long knowledgeId;
     /** 本行归属租户：写入时从 knowledge 复制（rootless 兜底由仓储按父行解析）。 */
     private long tenantId;
     private int attempt;
@@ -67,8 +67,8 @@ public class KnowledgeProcessingSpan {
     public long getId() { return id; }
     public void setId(long v) { id = v; }
 
-    public String getKnowledgeId() { return knowledgeId == null ? "" : knowledgeId; }
-    public void setKnowledgeId(String v) { knowledgeId = v == null ? "" : v; }
+    public long getKnowledgeId() { return knowledgeId; }
+    public void setKnowledgeId(long v) { knowledgeId = v; }
 
     public long getTenantId() { return tenantId; }
     public void setTenantId(long v) { tenantId = v; }

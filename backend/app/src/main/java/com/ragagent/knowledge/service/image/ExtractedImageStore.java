@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.image;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.ContentTypeByFilename;
 import com.ragagent.knowledge.api.image.ImageRefRewriter;
 import com.ragagent.knowledge.domain.Chunk;
@@ -133,7 +134,7 @@ public class ExtractedImageStore {
      * <p>逐图读原字节 → 写目标租户 exports → 登记并绑定到新文档；单图失败保留原引用。</p>
      */
     public String copyImagesTo(long sourceTenantId, String content,
-            long targetTenantId, String targetKnowledgeId) {
+            long targetTenantId, long targetKnowledgeId) {
         if (content == null || content.isEmpty() || targetTenantId == 0) {
             return content;
         }
@@ -168,8 +169,8 @@ public class ExtractedImageStore {
     }
 
     /** 回收某篇知识当前分块引用的抽取图片（重解析 / 删除前调用）。 */
-    public void releaseFor(long tenantId, String knowledgeId) {
-        if (tenantId == 0 || knowledgeId == null || knowledgeId.isEmpty()) {
+    public void releaseFor(long tenantId, long knowledgeId) {
+        if (tenantId == 0 || knowledgeId <= 0) {
             return;
         }
         List<String> contents;
@@ -225,16 +226,16 @@ public class ExtractedImageStore {
         String ref = fileStorage.saveExportBytes(tenantId, storageBaseName, data);
         String handle = resourceCatalog.register(tenantId, ref,
                 new ResourceCatalogPort.ResourceMeta(kind, mimeType, originalName, data.length, "", false));
-        resourceCatalog.bind(handle, "knowledge", k.getId(), "attachment");
+        resourceCatalog.bind(handle, "knowledge", IdCodec.format(k.getId()), "attachment");
         return ref;
     }
 
-    private String storeOne(long tenantId, String knowledgeId, byte[] data,
+    private String storeOne(long tenantId, long knowledgeId, byte[] data,
             String storageBaseName, String originalName, String mimeType) {
         String ref = fileStorage.saveExportBytes(tenantId, storageBaseName, data);
         String handle = resourceCatalog.register(tenantId, ref, new ResourceCatalogPort.ResourceMeta(
                 "image", mimeType, originalName, data.length, "", false));
-        resourceCatalog.bind(handle, "knowledge", knowledgeId, "attachment");
+        resourceCatalog.bind(handle, "knowledge", IdCodec.format(knowledgeId), "attachment");
         return ref;
     }
 

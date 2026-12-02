@@ -1,6 +1,7 @@
 package com.ragagent.session.attachment;
 
 import com.ragagent.channel.api.MessageAttachment;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.session.domain.document.TemporaryDocument;
 import com.ragagent.session.repository.TemporaryDocumentRepository;
 import java.util.ArrayList;
@@ -62,13 +63,15 @@ final class TemporaryDocumentPromptResolver {
             throw new TemporaryDocumentService.AttachmentResolveException("a message can use at most "
                     + TemporaryDocumentService.MAX_ATTACHMENTS_PER_MESSAGE + " attachments");
         }
+        long sessionIdValue = IdCodec.required(sessionId, "session_id");
         int perDocumentBudget = PROMPT_BUDGET_TOKENS / documentIds.size();
         Set<String> seen = new java.util.LinkedHashSet<>();
         for (String documentId : documentIds) {
             if (!seen.add(documentId)) {
                 continue;
             }
-            TemporaryDocument document = repo.getScoped(tenantId, sessionId, documentId);
+            TemporaryDocument document = repo.getScoped(tenantId, sessionIdValue,
+                    IdCodec.required(documentId, "document_id"));
             if (document == null) {
                 throw new TemporaryDocumentService.AttachmentResolveException(
                         "attachment " + documentId + " was not found in this session");
@@ -86,7 +89,7 @@ final class TemporaryDocumentPromptResolver {
             ContentSelection selection = selectContent(document, parseChunks(document.getChunks()),
                     query, perDocumentBudget);
             MessageAttachment att = new MessageAttachment();
-            att.setId(document.getId());
+            att.setId(IdCodec.format(document.getId()));
             att.setUrlValue(document.getResourceRef());
             att.setFileName(document.getFileName());
             att.setFileType(document.getFileType());

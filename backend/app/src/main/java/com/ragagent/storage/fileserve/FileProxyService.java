@@ -1,6 +1,7 @@
 package com.ragagent.storage.fileserve;
 
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantConfigLookup.TenantStorageView;
 import com.ragagent.framework.tenant.TenantContext;
@@ -304,7 +305,7 @@ public class FileProxyService implements FileProxyPort {
         // grant 行自带 backend ID；只有 provider scheme 来自物理路径
         StoragePaths.StorageTarget target = StoragePaths.parseStorageTarget(resource.getPhysicalPath());
         StorageFileResolver.Resolution resolution = resolver.resolveFileService(tenant,
-                resource.getStorageBackendId(), target.provider(), localBaseDir);
+                IdCodec.format(resource.getStorageBackendId()), target.provider(), localBaseDir);
         if (!resolution.ok() || resolution.service() == null) {
             log.warn("[Router] resource grant storage resolution failed: resource_id={} err={}",
                     resource.getId(), resolution.error());

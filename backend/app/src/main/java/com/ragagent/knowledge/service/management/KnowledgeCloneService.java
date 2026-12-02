@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
@@ -33,7 +34,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
@@ -111,7 +111,9 @@ public class KnowledgeCloneService {
 
     private void runKBClone(long tenantId, String taskId, String sourceId, String targetId,
                             boolean createTarget, String creatorId) {
-        KnowledgeBase source = kbRepository.findById(sourceId);
+        long sourceIdValue = IdCodec.required(sourceId, "source_id");
+        long targetIdValue = IdCodec.required(targetId, "target_id");
+        KnowledgeBase source = kbRepository.findById(sourceIdValue);
         if (source == null) {
             progressStore.saveClone(new KBCloneProgress(
                     taskId, sourceId, targetId, "failed", 0, 0, 0, "Clone preflight failed",
@@ -123,14 +125,15 @@ public class KnowledgeCloneService {
                 "Starting knowledge base clone...", "", 0, epochNow());
         progressStore.saveClone(progress);
         try {
-            KnowledgeBase dst = targetRowForClone(tenantId, targetId, createTarget, creatorId, source);
+            KnowledgeBase dst = targetRowForClone(tenantId, targetIdValue, createTarget,
+                    IdCodec.optional(creatorId, "creator_id"), source);
             // preflight：add = 源里 target 没有的（file_hash+completed 二次匹配）；
             // remove = target 里的多余行；源里未完成的行报错
-            List<Knowledge> srcRows = knowledgeRepository.listByTenantAndKb(tenantId, sourceId);
+            List<Knowledge> srcRows = knowledgeRepository.listByTenantAndKb(tenantId, sourceIdValue);
             List<Knowledge> dstRows = createTarget ? new ArrayList<>()
-                    : knowledgeRepository.listByTenantAndKb(tenantId, targetId);
+                    : knowledgeRepository.listByTenantAndKb(tenantId, targetIdValue);
             List<Knowledge> toAdd = new ArrayList<>();
-            Set<String> matched = new HashSet<>();
+            Set<Long> matched = new HashSet<>();
             for (Knowledge k : srcRows) {
                 if (!Knowledge.PARSE_COMPLETED.equals(k.getParseStatus())) {
                     throw new IllegalStateException("source knowledge " + k.getId() + " is not completed");
@@ -150,7 +153,7 @@ public class KnowledgeCloneService {
                     toAdd.add(k);
                 }
             }
-            List<String> toRemove = new ArrayList<>();
+            List<Long> toRemove = new ArrayList<>();
             for (Knowledge o : dstRows) {
                 if (matched.contains(o.getId())) {
                     continue;
@@ -167,7 +170,7 @@ public class KnowledgeCloneService {
                     progress.message(), "", 0, epochNow());
             progressStore.saveClone(progress);
             int done = 0;
-            for (String id : toRemove) {
+            for (Long id : toRemove) {
                 removeKnowledgeRow(id);
                 done++;
                 progress = progress.withDone(done);
@@ -190,8 +193,8 @@ public class KnowledgeCloneService {
         }
     }
 
-    private KnowledgeBase targetRowForClone(long tenantId, String targetId, boolean create,
-                                            String creatorId, KnowledgeBase source) {
+    private KnowledgeBase targetRowForClone(long tenantId, long targetId, boolean create,
+                                            Long creatorId, KnowledgeBase source) {
         if (!create) {
             return kbRepository.findById(targetId);
         }
@@ -216,13 +219,12 @@ public class KnowledgeCloneService {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         kb.setCreatedAt(now);
         kb.setUpdatedAt(now);
-        kb.normalizeVectorStoreId();
         kbRepository.insert(kb);
         return kb;
     }
 
     /** knowledge 软删 + chunk 软删。 */
-    private void removeKnowledgeRow(String knowledgeId) {
+    private void removeKnowledgeRow(long knowledgeId) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         knowledgeRepository.softDeleteIfActive(knowledgeId, now);
         chunkRepo.softDeleteByKnowledgeId(knowledgeId, now);
@@ -231,7 +233,7 @@ public class KnowledgeCloneService {
     /** 行级克隆：新 knowledge id + 新 chunk id（向量/文件对象不复制，见 startKBClone 差异）。 */
     private void cloneKnowledgeRow(Knowledge src, KnowledgeBase dst) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        String newId = UUID.randomUUID().toString();
+        long newId = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
         Knowledge copy = new Knowledge();
         copy.setId(newId);
         copy.setTenantId(dst.getTenantId());
@@ -257,10 +259,9 @@ public class KnowledgeCloneService {
         copy.setErrorMessage(src.getErrorMessage());
         knowledgeRepository.insert(copy);
         List<Chunk> chunks = chunkRepo.listActiveByKnowledgeId(src.getId());
-        Map<String, String> srcToDstChunkIds = new LinkedHashMap<>();
+        Map<Long, Long> srcToDstChunkIds = new LinkedHashMap<>();
         for (Chunk c : chunks) {
             Chunk nc = new Chunk();
-            nc.setId(UUID.randomUUID().toString());
             nc.setTenantId(dst.getTenantId());
             nc.setKnowledgeId(newId);
             nc.setKnowledgeBaseId(dst.getId());
@@ -287,10 +288,9 @@ public class KnowledgeCloneService {
      * postgres 语义（pg 适配器的分页 + 三态 SourceID 改写 + ON CONFLICT DO NOTHING）。
      * 本仓 clone worker 无对应回滚面——失败时进度任务标 failed。
      */
-    private void copyKnowledgeVectors(Knowledge src, KnowledgeBase dst, String dstKnowledgeId,
-                                      Map<String, String> srcToDstChunkIds) {
-        if (srcToDstChunkIds.isEmpty() || dst.getEmbeddingModelId() == null
-                || dst.getEmbeddingModelId().isEmpty()) {
+    private void copyKnowledgeVectors(Knowledge src, KnowledgeBase dst, long dstKnowledgeId,
+                                      Map<Long, Long> srcToDstChunkIds) {
+        if (srcToDstChunkIds.isEmpty() || dst.getEmbeddingModelId() == null) {
             return;
         }
         KnowledgeBase srcKb = kbRepository.findByIdOnly(src.getKnowledgeBaseId());
@@ -302,14 +302,17 @@ public class KnowledgeCloneService {
                     vectorWrites.boundEngine(srcKb, TenantContext.currentTenantId());
             if (engine != null) {
                 Embedder emb =
-                        modelRuntimeAssembler.getEmbeddingModel(dst.getEmbeddingModelId());
-                engine.copyIndices(src.getKnowledgeBaseId(),
-                        Map.of(src.getId(), dstKnowledgeId), srcToDstChunkIds, dst.getId(),
+                        modelRuntimeAssembler.getEmbeddingModel(
+                                IdCodec.format(dst.getEmbeddingModelId()));
+                engine.copyIndices(IdCodec.format(src.getKnowledgeBaseId()),
+                        Map.of(IdCodec.format(src.getId()), IdCodec.format(dstKnowledgeId)),
+                        formatIdMap(srcToDstChunkIds), IdCodec.format(dst.getId()),
                         emb.getDimensions(), dst.getType());
                 return;
             }
-            indexEngineResolver.postgresDirect().copyIndices(src.getKnowledgeBaseId(),
-                    Map.of(src.getId(), dstKnowledgeId), srcToDstChunkIds, dst.getId(), 0,
+            indexEngineResolver.postgresDirect().copyIndices(IdCodec.format(src.getKnowledgeBaseId()),
+                    Map.of(IdCodec.format(src.getId()), IdCodec.format(dstKnowledgeId)),
+                    formatIdMap(srcToDstChunkIds), IdCodec.format(dst.getId()), 0,
                     dst.getType());
         } catch (RuntimeException e) {
             throw e;
@@ -333,7 +336,7 @@ public class KnowledgeCloneService {
      * 计数/置顶/临时全清零，EnsureDefaults + Normalize 后落库。**只复制设置**——
      */
     public KnowledgeBase duplicateKnowledgeBase(String sourceId) {
-        KnowledgeBase source = kbRepository.findById(sourceId);
+        KnowledgeBase source = kbRepository.findById(IdCodec.required(sourceId, "source_id"));
         if (source == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
         }
@@ -348,11 +351,11 @@ public class KnowledgeCloneService {
             throw new BizException(AppError.of(KnowledgeCode.CLONE_CONFIG_FAILED, 500)
                     .withDetails(String.valueOf(e.getMessage())));
         }
-        target.setId(UUID.randomUUID().toString());
         target.setTenantId(TenantContext.currentTenantId());
         target.setName(buildDuplicateKnowledgeBaseName(TenantContext.currentTenantId(), source.getName()));
         String uid = TenantContext.currentUserId();
-        target.setCreatorId(uid != null && !uid.startsWith("system-") ? uid : "");
+        target.setCreatorId(uid != null && !uid.startsWith("system-")
+                ? IdCodec.optional(uid, "creator_id") : null);
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         target.setCreatedAt(now);
         target.setUpdatedAt(now);
@@ -367,10 +370,10 @@ public class KnowledgeCloneService {
         target.setShareCount(0);
         target.setCreatorName("");
         KnowledgeBaseBindingService.ensureDefaults(target);
-        target.normalizeVectorStoreId();
         // 复制出的 KB 若带 vector_store_id，同样过绑定校验
         if (target.hasVectorStore()) {
-            bindingService.validateVectorStoreBinding(TenantContext.currentTenantId(), target.getVectorStoreId());
+            bindingService.validateVectorStoreBinding(TenantContext.currentTenantId(),
+                    IdCodec.format(target.getVectorStoreId()));
         }
         kbRepository.insert(target);
         return target;
@@ -414,4 +417,11 @@ public class KnowledgeCloneService {
         return Instant.now().getEpochSecond();
     }
 
+
+    /** 引擎 copyIndices 的载荷仍是字符串 ID：领域 Map<Long,Long> → Map<String,String>。 */
+    private static Map<String, String> formatIdMap(Map<Long, Long> source) {
+        Map<String, String> out = new LinkedHashMap<>();
+        source.forEach((from, to) -> out.put(IdCodec.format(from), IdCodec.format(to)));
+        return out;
+    }
 }

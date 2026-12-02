@@ -35,14 +35,20 @@ import java.util.List;
 @TableName(value = "wiki_page_revisions", autoResultMap = true)
 public class WikiPageRevision implements WikiPageRevisionResult {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long id;
 
     private Long tenantId;
 
-    private String knowledgeBaseId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long knowledgeBaseId;
 
-    private String pageId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long pageId;
 
     private String slug = "";
 
@@ -67,7 +73,9 @@ public class WikiPageRevision implements WikiPageRevisionResult {
     private String editSource = "";
 
     @TableField(value = "editor_id")
-    private String editorId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long editorId;
 
     /** 本版本的撰写时间（= 它还是当前版本时的 wiki_pages.updated_at） */
     @TableField(value = "edited_at")
@@ -77,17 +85,17 @@ public class WikiPageRevision implements WikiPageRevisionResult {
 
     // ── 访问器 ──
 
-    public String getId() { return id; }
-    public void setId(String v) { this.id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { this.id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { this.tenantId = v; }
 
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { this.knowledgeBaseId = v == null ? "" : v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { this.knowledgeBaseId = v; }
 
-    public String getPageId() { return pageId; }
-    public void setPageId(String v) { this.pageId = v == null ? "" : v; }
+    public Long getPageId() { return pageId; }
+    public void setPageId(Long v) { this.pageId = v; }
 
     public String getSlug() { return slug; }
     public void setSlug(String v) { this.slug = v == null ? "" : v; }
@@ -116,8 +124,8 @@ public class WikiPageRevision implements WikiPageRevisionResult {
     public String getEditSource() { return editSource; }
     public void setEditSource(String v) { this.editSource = v == null ? "" : v; }
 
-    public String getEditorId() { return editorId; }
-    public void setEditorId(String v) { this.editorId = v == null ? "" : v; }
+    public Long getEditorId() { return editorId; }
+    public void setEditorId(Long v) { this.editorId = v; }
 
     public OffsetDateTime getEditedAt() { return editedAt; }
     public void setEditedAt(OffsetDateTime v) { this.editedAt = v; }

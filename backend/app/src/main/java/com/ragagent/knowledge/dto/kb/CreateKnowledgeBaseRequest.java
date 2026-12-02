@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.dto.kb;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.config.AsrConfigView;
 import com.ragagent.knowledge.api.config.ChunkingConfigView;
 import com.ragagent.knowledge.api.config.ImageProcessingConfigView;
@@ -66,8 +67,8 @@ public record CreateKnowledgeBaseRequest(
         if (name != null) kb.setName(name);
         kb.setDescription(description);
         if (type != null) kb.setType(type);
-        if (embeddingModelId != null) kb.setEmbeddingModelId(embeddingModelId);
-        if (summaryModelId != null) kb.setSummaryModelId(summaryModelId);
+        kb.setEmbeddingModelId(IdCodec.optional(embeddingModelId, "embedding_model_id"));
+        kb.setSummaryModelId(IdCodec.optional(summaryModelId, "summary_model_id"));
         if (chunkingConfig != null) kb.setChunkingConfig(KnowledgeBaseConfigMaps.toDomain(chunkingConfig));
         if (imageProcessingConfig != null) kb.setImageProcessingConfig(KnowledgeBaseConfigMaps.toDomain(imageProcessingConfig));
         if (vlmConfig != null) kb.setVlmConfig(vlmConfig.toDomain());
@@ -78,10 +79,9 @@ public record CreateKnowledgeBaseRequest(
         kb.setQuestionGenerationConfig(questionGenerationConfig);
         kb.setAutoTagConfig(autoTagConfig);
         kb.setWikiConfig(wikiConfig);
-        kb.setStorageBackendId(storageBackendId);
+        kb.setStorageBackendId(IdCodec.optional(storageBackendId, "storage_backend_id"));
         if (storageProvider != null) kb.setStorageProvider(storageProvider);
-        kb.setVectorStoreId(vectorStoreId);
-        kb.normalizeVectorStoreId();
+        kb.setVectorStoreId(IdCodec.optional(vectorStoreId, "vector_store_id"));
         return kb;
     }
 }

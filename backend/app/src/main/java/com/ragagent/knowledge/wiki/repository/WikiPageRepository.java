@@ -3,6 +3,7 @@ package com.ragagent.knowledge.wiki.repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.persistence.DatabaseDialects;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.api.WikiIndexEntry;
 import com.ragagent.knowledge.wiki.api.WikiPageNotFoundException;
@@ -221,7 +222,7 @@ public class WikiPageRepository {
 
     // ── 页面读取 ──
 
-    public WikiPage getById(String id) {
+    public WikiPage getById(long id) {
         WikiPage page = pages.selectLiveById(id);
         if (page == null) {
             throw new WikiPageNotFoundException();
@@ -229,7 +230,7 @@ public class WikiPageRepository {
         return page;
     }
 
-    public WikiPage getBySlug(String kbId, String slug) {
+    public WikiPage getBySlug(long kbId, String slug) {
         WikiPage page = pages.selectLiveBySlug(kbId, slug);
         if (page == null) {
             throw new WikiPageNotFoundException();
@@ -297,7 +298,7 @@ public class WikiPageRepository {
         }
     }
 
-    public List<WikiPage> listByType(String kbId, String pageType) {
+    public List<WikiPage> listByType(long kbId, String pageType) {
         return pages.listByType(kbId, pageType);
     }
 
@@ -306,7 +307,7 @@ public class WikiPageRepository {
      * （slug/title/summary/…），按目录优先 + title ASC 分页，<b>排除归档</b>，
      * 返回该类型的非归档总数好让调用方渲染 "showing N of M"。
      */
-    public LightList listByTypeLight(String kbId, String pageType, int limit, int offset) {
+    public LightList listByTypeLight(long kbId, String pageType, int limit, int offset) {
         int lim = limit;
         if (lim <= 0) {
             lim = LIGHT_DEFAULT_LIMIT;
@@ -326,7 +327,7 @@ public class WikiPageRepository {
     }
 
     /** 最近更新的 N 条瘦投影 */
-    public List<WikiIndexEntry> listByTypeRecent(String kbId, String pageType, int limit) {
+    public List<WikiIndexEntry> listByTypeRecent(long kbId, String pageType, int limit) {
         int lim = limit;
         if (lim <= 0) {
             lim = RECENT_DEFAULT_LIMIT;
@@ -343,8 +344,8 @@ public class WikiPageRepository {
      * 找出引用了指定 source knowledge id 的页面。
      * 两种历史形态（"knowledgeID" 与 "knowledgeID|title"）都覆盖。
      */
-    public List<WikiPage> listBySourceRef(String kbId, String sourceKnowledgeId) {
-        SourceRefNeedle n = WikiSourceRefs.of(sourceKnowledgeId);
+    public List<WikiPage> listBySourceRef(long kbId, long sourceKnowledgeId) {
+        SourceRefNeedle n = WikiSourceRefs.of(IdCodec.format(sourceKnowledgeId));
         return pages.listBySourceRef(kbId, postgres, n.getNeedle(), n.getExactLike(), n.getPrefixLike());
     }
 
@@ -352,8 +353,8 @@ public class WikiPageRepository {
      * 同一谓词，只取 slug 列，
      * 用于 ingest 的 "before" 快照路径。
      */
-    public List<String> listSlugsBySourceRef(String kbId, String sourceKnowledgeId) {
-        SourceRefNeedle n = WikiSourceRefs.of(sourceKnowledgeId);
+    public List<String> listSlugsBySourceRef(long kbId, long sourceKnowledgeId) {
+        SourceRefNeedle n = WikiSourceRefs.of(IdCodec.format(sourceKnowledgeId));
         return pages.listSlugsBySourceRef(kbId, postgres, n.getNeedle(), n.getExactLike(),
                 n.getPrefixLike());
     }
@@ -364,7 +365,7 @@ public class WikiPageRepository {
      * <p>空输入返回空 map。库里不存在的 slug 会被静默丢弃——调用方把"缺失"当作
      * "没有这个页面"，缺键按空结果处理。</p>
      */
-    public Map<String, WikiPageLite> listBySlugs(String kbId, List<String> slugs) {
+    public Map<String, WikiPageLite> listBySlugs(long kbId, List<String> slugs) {
         if (slugs == null || slugs.isEmpty()) {
             return new LinkedHashMap<>();
         }
@@ -381,18 +382,19 @@ public class WikiPageRepository {
      * 返回摘要页正文。先按 page_type 收窄（只有 summary 页的正文适合做 retract 框定），
      * 再在 source_refs 里匹配裸 id 或 {@code "id|title"} 两种写法。
      */
-    public Map<String, String> listSummariesByKnowledgeIDs(String kbId, List<String> kids) {
+    public Map<String, String> listSummariesByKnowledgeIDs(long kbId, List<Long> kids) {
         if (kids == null || kids.isEmpty()) {
             return new LinkedHashMap<>();
         }
         Set<String> kidSet = new LinkedHashSet<>();
         List<SourceRefNeedle> needles = new ArrayList<>(kids.size());
-        for (String kid : kids) {
-            if (kid == null || kid.isEmpty()) {
+        for (Long kid : kids) {
+            if (kid == null) {
                 continue;
             }
-            if (kidSet.add(kid)) {
-                needles.add(WikiSourceRefs.of(kid));
+            String raw = IdCodec.format(kid);
+            if (kidSet.add(raw)) {
+                needles.add(WikiSourceRefs.of(raw));
             }
         }
         if (needles.isEmpty()) {
@@ -418,7 +420,7 @@ public class WikiPageRepository {
     }
 
     /** 只有"非归档的活跃 slug"才是 true */
-    public Map<String, Boolean> existsSlugs(String kbId, List<String> slugs) {
+    public Map<String, Boolean> existsSlugs(long kbId, List<String> slugs) {
         if (slugs == null || slugs.isEmpty()) {
             return new LinkedHashMap<>();
         }
@@ -433,7 +435,7 @@ public class WikiPageRepository {
         return out;
     }
 
-    public List<String> listAllSlugs(String kbId) {
+    public List<String> listAllSlugs(long kbId) {
         return pages.selectAllLiveSlugs(kbId, WikiConstants.STATUS_ARCHIVED);
     }
 
@@ -442,7 +444,7 @@ public class WikiPageRepository {
      * <b>排除归档页</b>，游标是上一页最后一行的 id 字符串，"" 从头开始；
      * 返回的 nextCursor 为空表示已到流末尾。limit 夹在 [1, 500]。
      */
-    public CursorPage listPagesCursor(String kbId, String cursor, int limit) {
+    public CursorPage listPagesCursor(long kbId, Long cursor, int limit) {
         int lim = limit;
         if (lim <= 0) {
             lim = CURSOR_DEFAULT_LIMIT;
@@ -450,9 +452,8 @@ public class WikiPageRepository {
         if (lim > CURSOR_MAX_LIMIT) {
             lim = CURSOR_MAX_LIMIT;
         }
-        List<WikiPage> rows = pages.listPagesCursor(kbId, WikiConstants.STATUS_ARCHIVED,
-                cursor == null ? "" : cursor, lim);
-        String nextCursor = rows.size() == lim ? rows.get(rows.size() - 1).getId() : "";
+        List<WikiPage> rows = pages.listPagesCursor(kbId, WikiConstants.STATUS_ARCHIVED, cursor, lim);
+        String nextCursor = rows.size() == lim ? IdCodec.format(rows.get(rows.size() - 1).getId()) : "";
         return new CursorPage(rows, nextCursor);
     }
 
@@ -469,7 +470,7 @@ public class WikiPageRepository {
      * 为了不在测试库上炸，非 PG 方言下返回空列表（调用方看到"没有候选"，
      * 与 pg_trgm 未命中时的表现一致）。生产走 PG。</p>
      */
-    public List<WikiPageLite> findSimilarPages(String kbId, String query, List<String> pageTypes,
+    public List<WikiPageLite> findSimilarPages(long kbId, String query, List<String> pageTypes,
                                                int limit) {
         if (query == null || query.trim().isEmpty()) {
             return List.of();
@@ -491,7 +492,7 @@ public class WikiPageRepository {
         return pages.findSimilarPages(kbId, q, WikiConstants.STATUS_ARCHIVED, types, lim);
     }
 
-    public List<WikiPageLite> findPagesByNormalizedTitle(String kbId, String pageType, String identity) {
+    public List<WikiPageLite> findPagesByNormalizedTitle(long kbId, String pageType, String identity) {
         return findPagesByNormalizedTitles(kbId, pageType, List.of(identity));
     }
 
@@ -502,10 +503,10 @@ public class WikiPageRepository {
      * <p>identities 应当是<b>已经去过空白并小写</b>的（调用方负责）；空项被忽略。
      * 分块 100 条一批查询，每块的行数上限 = {@code wikiNormalizedTitleLookupLimit}。</p>
      */
-    public List<WikiPageLite> findPagesByNormalizedTitles(String kbId, String pageType,
+    public List<WikiPageLite> findPagesByNormalizedTitles(long kbId, String pageType,
                                                           List<String> identities) {
         List<String> uniq = uniqNormalizedTitleIdentities(identities);
-        if (kbId == null || kbId.isEmpty() || pageType == null || pageType.isEmpty() || uniq.isEmpty()) {
+        if (kbId <= 0 || pageType == null || pageType.isEmpty() || uniq.isEmpty()) {
             return List.of();
         }
         String normExpr = normalizedTitleExpr();
@@ -570,7 +571,7 @@ public class WikiPageRepository {
     // ── 全量 / 删除 ──
 
     /** 非归档，page_type ASC, title ASC */
-    public List<WikiPage> listAll(String kbId) {
+    public List<WikiPage> listAll(long kbId) {
         return pages.listAll(kbId, WikiConstants.STATUS_ARCHIVED);
     }
 
@@ -578,7 +579,7 @@ public class WikiPageRepository {
      * 跨知识库取最近更新的
      * 用户可见页面（排除 index 与归档，只要 published 且 title 非空）。
      */
-    public List<WikiPage> listRecentForSuggestions(long tenantId, List<String> kbIDs, int limit) {
+    public List<WikiPage> listRecentForSuggestions(long tenantId, List<Long> kbIDs, int limit) {
         if (kbIDs == null || kbIDs.isEmpty() || limit <= 0) {
             return List.of();
         }
@@ -587,13 +588,13 @@ public class WikiPageRepository {
     }
 
     /** 按 (kb, slug) 软删，0 行 → not found */
-    public void delete(String kbId, String slug) {
+    public void delete(long kbId, String slug) {
         if (pages.softDeleteBySlug(kbId, slug, OffsetDateTime.now()) == 0) {
             throw new WikiPageNotFoundException();
         }
     }
 
-    public void deleteById(String id) {
+    public void deleteById(long id) {
         if (pages.softDeleteById(id, OffsetDateTime.now()) == 0) {
             throw new WikiPageNotFoundException();
         }
@@ -605,7 +606,7 @@ public class WikiPageRepository {
      * 按命中位置排序的全文检索。
      * limit 夹在 [1, 50]，默认 10。
      */
-    public List<WikiPage> search(String kbId, String query, int limit) {
+    public List<WikiPage> search(long kbId, String query, int limit) {
         int lim = limit;
         if (lim <= 0) {
             lim = 10;
@@ -617,7 +618,7 @@ public class WikiPageRepository {
     }
 
     /** 非归档，按类型计数 */
-    public Map<String, Long> countByType(String kbId) {
+    public Map<String, Long> countByType(long kbId) {
         List<WikiPageMapper.TypeCount> rows =
                 pages.countByType(kbId, WikiConstants.STATUS_ARCHIVED);
         Map<String, Long> counts = new LinkedHashMap<>();
@@ -631,7 +632,7 @@ public class WikiPageRepository {
      * 没有入链的页面数，<b>排除归档</b>，
      * 且排除 index 页（它天然是根页面）。
      */
-    public long countOrphans(String kbId) {
+    public long countOrphans(long kbId) {
         return pages.countOrphans(kbId, WikiConstants.STATUS_ARCHIVED,
                 WikiConstants.PAGE_TYPE_INDEX);
     }
@@ -639,14 +640,14 @@ public class WikiPageRepository {
     // ── 修订历史 ──
 
     /** 最新在前，content 省略，附总数 */
-    public RevisionList listRevisions(String kbId, String pageId, int limit, int offset) {
+    public RevisionList listRevisions(long kbId, long pageId, int limit, int offset) {
         long total = revisions.countRevisions(kbId, pageId);
         List<WikiPageRevision> rows = revisions.listRevisions(kbId, pageId, limit, offset);
         return new RevisionList(rows == null ? List.of() : rows, total);
     }
 
     /** 带 content 的单条快照 */
-    public WikiPageRevision getRevision(String kbId, String pageId, int version) {
+    public WikiPageRevision getRevision(long kbId, long pageId, int version) {
         WikiPageRevision rev = revisions.selectRevision(kbId, pageId, version);
         if (rev == null) {
             throw new WikiPageNotFoundException();
@@ -662,12 +663,13 @@ public class WikiPageRepository {
         if (req.pageId() == null || req.pageId().isEmpty()) {
             return;
         }
+        long pageId = IdCodec.required(req.pageId(), "page_id");
         if (req.keepFromVersion() > 0
                 && req.prunableSources() != null && !req.prunableSources().isEmpty()) {
-            revisions.pruneBySources(req.pageId(), req.keepFromVersion(), req.prunableSources());
+            revisions.pruneBySources(pageId, req.keepFromVersion(), req.prunableSources());
         }
         if (req.hardKeepFromVersion() > 0) {
-            revisions.pruneBelowVersion(req.pageId(), req.hardKeepFromVersion());
+            revisions.pruneBelowVersion(pageId, req.hardKeepFromVersion());
         }
     }
 
@@ -675,8 +677,8 @@ public class WikiPageRepository {
      * 硬删整页历史。
      * pageID 为空是 no-op（否则会变成全表删除——护栏 + 测试钉住）。
      */
-    public void deleteRevisionsByPage(String pageId) {
-        if (pageId == null || pageId.isEmpty()) {
+    public void deleteRevisionsByPage(Long pageId) {
+        if (pageId == null) {
             return;
         }
         revisions.deleteByPageId(pageId);
@@ -696,12 +698,12 @@ public class WikiPageRepository {
     }
 
     /** 可按 slug / status 过滤，created_at DESC */
-    public List<WikiPageIssue> listIssues(String kbId, String slug, String status) {
+    public List<WikiPageIssue> listIssues(long kbId, String slug, String status) {
         return issues.listIssues(kbId, slug == null ? "" : slug, status == null ? "" : status);
     }
 
     /** 单列更新，不判存在性 */
-    public void updateIssueStatus(String issueId, String status) {
+    public void updateIssueStatus(long issueId, String status) {
         issues.updateIssueStatus(issueId, status);
     }
 

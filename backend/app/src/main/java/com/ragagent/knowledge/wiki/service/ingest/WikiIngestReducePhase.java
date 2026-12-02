@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.CodePointOrder;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.chunk.KnowledgeSpanPort;
@@ -18,7 +19,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -185,10 +185,10 @@ final class WikiIngestReducePhase {
             applyAdditions(draft, tenantId);
             Generation generation = generateContent(draft, chatModel, kbId, batchCtx);
 
-            if (draft.page.getFolderId().isEmpty() && batchCtx != null) {
+            if (draft.page.getFolderId() == 0L && batchCtx != null) {
                 String fid = batchCtx.getPlannedFolderId().get(slug);
                 if (fid != null && !fid.isEmpty()) {
-                    draft.page.setFolderId(fid);
+                    draft.page.setFolderId(IdCodec.required(fid, "folder_id"));
                 }
             }
             if (generation.changed()) {
@@ -232,7 +232,8 @@ final class WikiIngestReducePhase {
 
     /** 查页/建页并按类型分组；新页且无新增时返回 null（no-op）。 */
     private PageDraft openDraft(String kbId, String slug, long tenantId, List<SlugUpdate> updates) {
-        WikiPage page = ctx.wikiService.findPageBySlug(kbId, slug);
+        WikiPage page = ctx.wikiService.findPageBySlug(
+                IdCodec.required(kbId, "knowledge_base_id"), slug);
         boolean exists = page != null;
         if (!exists) {
             boolean hasAdditions = false;
@@ -248,9 +249,8 @@ final class WikiIngestReducePhase {
                 return null;
             }
             page = new WikiPage();
-            page.setId(UUID.randomUUID().toString());
             page.setTenantId(tenantId);
-            page.setKnowledgeBaseId(kbId);
+            page.setKnowledgeBaseId(IdCodec.required(kbId, "knowledge_base_id"));
             page.setSlug(slug);
             page.setStatus(WikiConstants.STATUS_DRAFT);
             page.setSourceRefs(new ArrayList<>());

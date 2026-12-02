@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.task.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.repository.KnowledgeRepository;
 import org.slf4j.Logger;
@@ -35,7 +36,8 @@ final class KnowledgeTenantResolver {
             return capturedTenantId;
         }
         try {
-            Knowledge k = knowledgeRepository.findByIdAny(knowledgeId);
+            Knowledge k = knowledgeRepository.findByIdAny(
+                    IdCodec.required(knowledgeId, "knowledge_id"));
             return k == null ? null : k.getTenantId();
         } catch (RuntimeException e) {
             log.warn("tenant scope fallback failed kid={}", knowledgeId, e);

@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.task.ingest;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tracing.langfuse.LangfuseTracing;
 import com.ragagent.framework.tracing.langfuse.TracingContext;
 import com.ragagent.knowledge.api.WikiEnqueueResult;
@@ -103,7 +104,8 @@ public final class KnowledgeFinalizingStage {
             // 先抢到 ownership 再推进启用态：promote 失败说明行已被 cancel/重解析抢走
             markIndexedEnabled(knowledgeId, parseAttempt);
             if (hasSummaryModel(kb)) {
-                knowledgeRepository.setSummaryStatus(knowledgeId, "none",
+                knowledgeRepository.setSummaryStatus(
+                        IdCodec.required(knowledgeId, "knowledge_id"), "none",
                         OffsetDateTime.now(ZoneOffset.UTC));
                 spawnSummaryFanOut(knowledgeId);
             }
@@ -121,7 +123,7 @@ public final class KnowledgeFinalizingStage {
         // root 收口：wiki 交由 finalizing 计数兜底，但本 attempt 的 post-process 已完成
         // ——不收口会让 trace 的「知识处理」永远显示计时中
         if (attempt > 0) {
-            spanTracker.finalizeAttempt(knowledgeId, attempt,
+            spanTracker.finalizeAttempt(IdCodec.required(knowledgeId, "knowledge_id"), attempt,
                     KnowledgeProcessingSpan.STATUS_DONE, null, "", "");
         }
     }
@@ -159,7 +161,7 @@ public final class KnowledgeFinalizingStage {
 
     /** KB 是否配置了摘要模型。 */
     private static boolean hasSummaryModel(KnowledgeBase kb) {
-        return kb != null && kb.getSummaryModelId() != null && !kb.getSummaryModelId().isEmpty();
+        return kb != null && kb.getSummaryModelId() != null;
     }
 
     /**
@@ -187,7 +189,8 @@ public final class KnowledgeFinalizingStage {
      * （Java 进程内 worker 会真实处理，无条件派发会污染契约测试的 HTTP 快照）。
      */
     private void spawnSummaryFanOut(String knowledgeId) {
-        long textChunkCount = chunkRepository.countByKnowledgeIdAndChunkType(knowledgeId, "text");
+        long textChunkCount = chunkRepository.countByKnowledgeIdAndChunkType(
+                IdCodec.required(knowledgeId, "knowledge_id"), "text");
         if (textChunkCount <= 0) {
             return;
         }
@@ -242,8 +245,8 @@ public final class KnowledgeFinalizingStage {
         int index = 0;
         for (Chunk chunk : graphChunks) {
             try {
-                queue.enqueue(ExtractChunkPayload.withTracing(k.getTenantId(), chunk.getId(),
-                        kb.getSummaryModelId() == null ? "" : kb.getSummaryModelId(),
+                queue.enqueue(ExtractChunkPayload.withTracing(k.getTenantId(),
+                        IdCodec.format(chunk.getId()), IdCodec.format(kb.getSummaryModelId()),
                         knowledgeId, attempt, index, tracing));
             } catch (RuntimeException e) {
                 log.error("[KnowledgePostProcess] Failed to create chunk extract task for {}", chunk.getId(), e);
@@ -272,7 +275,8 @@ public final class KnowledgeFinalizingStage {
         int questionCount = QuestionGenerationPolicy.count(k, kb);
         for (QuestionBatchPlanner.Batch batch : batches) {
             try {
-                queue.enqueue(QuestionBatchPayload.withTracing(k.getTenantId(), kb.getId(), knowledgeId,
+                queue.enqueue(QuestionBatchPayload.withTracing(k.getTenantId(),
+                        IdCodec.format(kb.getId()), knowledgeId,
                         questionCount, "", attempt, batch.chunkIds(), batch.index(),
                         batch.prevChunkId(), batch.nextChunkId(), tracing));
             } catch (RuntimeException e) {
@@ -303,7 +307,8 @@ public final class KnowledgeFinalizingStage {
         }
         try {
             WikiEnqueueResult result = service
-                    .enqueueWikiIngest(k.getTenantId(), k.getKnowledgeBaseId(), knowledgeId);
+                    .enqueueWikiIngest(k.getTenantId(), IdCodec.format(k.getKnowledgeBaseId()),
+                            knowledgeId);
             if (result.accepted()) {
                 log.info("[KnowledgePostProcess] Enqueued wiki ingest task for {}", knowledgeId);
                 if (result.error() != null) {
@@ -344,7 +349,8 @@ public final class KnowledgeFinalizingStage {
             // 仅当 KB 配了 summary model 时推进——进程内 worker 在契约测试里会真实
             // 处理，无条件推进会让异步副作用污染 HTTP 快照断言；
             // 无 summary model 的 KB 因此不做 none/failed 中间态。
-            Knowledge row = knowledgeRepository.findByIdAny(knowledgeId);
+            Knowledge row = knowledgeRepository.findByIdAny(
+                    IdCodec.required(knowledgeId, "knowledge_id"));
             KnowledgeBase rowKb = row == null ? null
                     : kbRepository.findByIdAny(row.getKnowledgeBaseId());
             boolean summaryModelConfigured = hasSummaryModel(rowKb);
@@ -358,7 +364,7 @@ public final class KnowledgeFinalizingStage {
             }
             endStageSpan(postSpan, null);
             if (attempt > 0) {
-                spanTracker.finalizeAttempt(knowledgeId, attempt,
+                spanTracker.finalizeAttempt(IdCodec.required(knowledgeId, "knowledge_id"), attempt,
                         KnowledgeProcessingSpan.STATUS_DONE, null, "", "");
             }
         } else {
@@ -369,7 +375,7 @@ public final class KnowledgeFinalizingStage {
             }
             // 非阶段失败（模型解析/预清理等）没有 failSpan 收口 → 显式 finalize（幂等）
             if (attempt > 0) {
-                spanTracker.finalizeAttempt(knowledgeId, attempt,
+                spanTracker.finalizeAttempt(IdCodec.required(knowledgeId, "knowledge_id"), attempt,
                         KnowledgeProcessingSpan.STATUS_FAILED, null, "", abbreviate(error));
             }
         }
@@ -384,7 +390,7 @@ public final class KnowledgeFinalizingStage {
         if (attempt <= 0) {
             return null;
         }
-        return spanTracker.beginStage(knowledgeId, attempt, stage, input);
+        return spanTracker.beginStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt, stage, input);
     }
 
     private void endStageSpan(SpanRef span, Map<String, Object> output) {

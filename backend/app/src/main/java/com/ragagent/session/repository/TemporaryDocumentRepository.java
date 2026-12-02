@@ -31,7 +31,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** 按 id 取（无会话条件，parse worker 用），查不到返回 null。 */
-    public TemporaryDocument getById(long tenantId, String documentId) {
+    public TemporaryDocument getById(long tenantId, long documentId) {
         return mapper.selectOne(new LambdaQueryWrapper<TemporaryDocument>()
                 .eq(TemporaryDocument::getTenantId, tenantId)
                 .eq(TemporaryDocument::getId, documentId)
@@ -39,7 +39,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** 租户 + 会话 + id 三重范围，查不到返回 null。 */
-    public TemporaryDocument getScoped(long tenantId, String sessionId, String documentId) {
+    public TemporaryDocument getScoped(long tenantId, long sessionId, long documentId) {
         return mapper.selectOne(new LambdaQueryWrapper<TemporaryDocument>()
                 .eq(TemporaryDocument::getTenantId, tenantId)
                 .eq(TemporaryDocument::getSessionId, sessionId)
@@ -48,7 +48,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** created_at ASC。 */
-    public List<TemporaryDocument> listScoped(long tenantId, String sessionId) {
+    public List<TemporaryDocument> listScoped(long tenantId, long sessionId) {
         return mapper.selectList(new LambdaQueryWrapper<TemporaryDocument>()
                 .eq(TemporaryDocument::getTenantId, tenantId)
                 .eq(TemporaryDocument::getSessionId, sessionId)
@@ -57,7 +57,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** 置 processing：status/started_at/error_message 三列。 */
-    public void markProcessing(long tenantId, String documentId, OffsetDateTime startedAt) {
+    public void markProcessing(long tenantId, long documentId, OffsetDateTime startedAt) {
         mapper.update(null, new LambdaUpdateWrapper<TemporaryDocument>()
                 .eq(TemporaryDocument::getTenantId, tenantId)
                 .eq(TemporaryDocument::getId, documentId)
@@ -68,7 +68,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** 置 ready：终态九列。 */
-    public void markReady(long tenantId, String documentId, String content, String chunks,
+    public void markReady(long tenantId, long documentId, String content, String chunks,
             String imageRefs, String metadata, int tokenCount, int chunkCount,
             OffsetDateTime readyAt) {
         mapper.update(null, new LambdaUpdateWrapper<TemporaryDocument>()
@@ -88,7 +88,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** 置 failed。 */
-    public void markFailed(long tenantId, String documentId, String message) {
+    public void markFailed(long tenantId, long documentId, String message) {
         mapper.update(null, new LambdaUpdateWrapper<TemporaryDocument>()
                 .eq(TemporaryDocument::getTenantId, tenantId)
                 .eq(TemporaryDocument::getId, documentId)
@@ -107,7 +107,7 @@ public class TemporaryDocumentRepository {
     }
 
     /** 软删（置 deleted_at）。 */
-    public void deleteScoped(long tenantId, String sessionId, String documentId) {
+    public void deleteScoped(long tenantId, long sessionId, long documentId) {
         mapper.update(null, new LambdaUpdateWrapper<TemporaryDocument>()
                 .eq(TemporaryDocument::getTenantId, tenantId)
                 .eq(TemporaryDocument::getSessionId, sessionId)

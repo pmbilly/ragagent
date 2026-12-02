@@ -5,6 +5,7 @@ import com.ragagent.audit.api.AuditAction;
 import com.ragagent.audit.api.AuditWritePort;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.domain.Chunk;
@@ -114,7 +115,7 @@ public class KnowledgeTagService {
             throw BizException.of(KnowledgeCode.KB_ID_REQUIRED, 400);
         }
         String trimmedKeyword = keyword == null ? "" : keyword.strip();
-        KnowledgeBase kb = requireKb(kbId);
+        KnowledgeBase kb = requireKb(IdCodec.required(kbId, "knowledge_base_id"));
         // resolveKBReadTenant：路由级 KBAccessRead 已放行 → 同租户必过
         //（org-share 分支未实现，见类注释）；requireKBWrite 同理。
         long tenantId = TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId();
@@ -122,13 +123,13 @@ public class KnowledgeTagService {
         PageResult<KnowledgeTag> result = tagRepo.listByKb(tenantId, kb.getId(), page, pageSize, trimmedKeyword);
         List<KnowledgeTagWithStats> data = new ArrayList<>();
         if (!result.items().isEmpty()) {
-            List<String> tagIds = new ArrayList<>(result.items().size());
+            List<Long> tagIds = new ArrayList<>(result.items().size());
             for (KnowledgeTag t : result.items()) {
                 if (t != null) {
                     tagIds.add(t.getId());
                 }
             }
-            Map<String, KnowledgeTagReferenceCount> counts =
+            Map<Long, KnowledgeTagReferenceCount> counts =
                     tagRepo.batchCountReferences(tenantId, kb.getId(), tagIds);
             for (KnowledgeTag t : result.items()) {
                 if (t == null) {
@@ -149,7 +150,7 @@ public class KnowledgeTagService {
         if (kbId == null || kbId.isEmpty() || trimmedName.isEmpty()) {
             throw BizException.of(KnowledgeCode.TAG_KB_AND_NAME_REQUIRED, 400);
         }
-        KnowledgeBase kb = requireKb(kbId);
+        KnowledgeBase kb = requireKb(IdCodec.required(kbId, "knowledge_base_id"));
         requireKbWrite(kb);
         long tenantId = kb.getTenantId();
 
@@ -164,8 +165,8 @@ public class KnowledgeTagService {
         }
         KnowledgeTag tag = tagRepo.createTag(tenantId, kb.getId(), trimmedName,
                 color == null ? "" : color.strip(), sortOrder);
-        recordKbActivity(tenantId, tag.getKnowledgeBaseId(), AuditAction.TAG_CREATED,
-                "knowledge_tag", tag.getId(), details("name", tag.getName()));
+        recordKbActivity(tenantId, IdCodec.format(tag.getKnowledgeBaseId()), AuditAction.TAG_CREATED,
+                "knowledge_tag", IdCodec.format(tag.getId()), details("name", tag.getName()));
         return tag;
     }
 
@@ -176,7 +177,7 @@ public class KnowledgeTagService {
             throw BizException.of(KnowledgeCode.TAG_ID_REQUIRED, 400);
         }
         long tenantId = currentTenantIdOrForbidden();
-        KnowledgeTag tag = loadTagOrInternal(tenantId, id);
+        KnowledgeTag tag = loadTagOrInternal(tenantId, IdCodec.required(id, "tag_id"));
         requireTagWrite(tag);
 
         if (name != null) {
@@ -194,8 +195,9 @@ public class KnowledgeTagService {
         }
         tag.setUpdatedAt(OffsetDateTime.now());
         tagRepo.update(tag);
-        recordKbActivity(tag.getTenantId(), tag.getKnowledgeBaseId(), AuditAction.TAG_UPDATED,
-                "knowledge_tag", tag.getId(), details("name", tag.getName()));
+        recordKbActivity(tag.getTenantId(), IdCodec.format(tag.getKnowledgeBaseId()),
+                AuditAction.TAG_UPDATED, "knowledge_tag", IdCodec.format(tag.getId()),
+                details("name", tag.getName()));
         return tag;
     }
 
@@ -208,7 +210,8 @@ public class KnowledgeTagService {
             throw BizException.of(KnowledgeCode.TAG_ID_REQUIRED, 400);
         }
         long tenantId = currentTenantIdOrForbidden();
-        KnowledgeTag tag = loadTagOrInternal(tenantId, id);
+        long tagId = IdCodec.required(id, "tag_id");
+        KnowledgeTag tag = loadTagOrInternal(tenantId, tagId);
         KnowledgeBase kb = requireTagWrite(tag);
         // validateTagDeleteExclusions 的 tag 侧等价校验已在 controller 完成（排除项
         // 按 URL :id 绑定 KB）；这里只需要 UUID 清单。
@@ -225,8 +228,8 @@ public class KnowledgeTagService {
             } else if (cCount > 0) {
                 deleteChunksAndNoopIndex(tenantId, kb, tag, excludeUUIDs);
             }
-            recordKbActivity(tenantId, tag.getKnowledgeBaseId(), AuditAction.TAG_UPDATED,
-                    "knowledge_tag", tag.getId(),
+            recordKbActivity(tenantId, IdCodec.format(tag.getKnowledgeBaseId()),
+                    AuditAction.TAG_UPDATED, "knowledge_tag", IdCodec.format(tag.getId()),
                     details("name", tag.getName(), "contentCleared", true,
                             "excludedCount", excludeUUIDs.size()));
             return;
@@ -243,15 +246,15 @@ public class KnowledgeTagService {
             }
         }
         if (!excludeUUIDs.isEmpty()) {
-            recordKbActivity(tenantId, tag.getKnowledgeBaseId(), AuditAction.TAG_UPDATED,
-                    "knowledge_tag", tag.getId(),
+            recordKbActivity(tenantId, IdCodec.format(tag.getKnowledgeBaseId()),
+                    AuditAction.TAG_UPDATED, "knowledge_tag", IdCodec.format(tag.getId()),
                     details("name", tag.getName(), "contentCleared", true,
                             "excludedCount", excludeUUIDs.size()));
             return;
         }
-        tagRepo.delete(tenantId, id);
-        recordKbActivity(tenantId, tag.getKnowledgeBaseId(), AuditAction.TAG_DELETED,
-                "knowledge_tag", tag.getId(),
+        tagRepo.delete(tenantId, tagId);
+        recordKbActivity(tenantId, IdCodec.format(tag.getKnowledgeBaseId()), AuditAction.TAG_DELETED,
+                "knowledge_tag", IdCodec.format(tag.getId()),
                 details("name", tag.getName(), "force", force));
     }
 
@@ -262,7 +265,7 @@ public class KnowledgeTagService {
     }
 
     /** 非 AppError → 控制器 plain-500 分支。 */
-    private KnowledgeTag loadTagOrInternal(long tenantId, String id) {
+    private KnowledgeTag loadTagOrInternal(long tenantId, long id) {
         KnowledgeTag tag = tagRepo.getById(tenantId, id);
         if (tag == null) {
             throw new IllegalStateException("record not found");
@@ -279,7 +282,7 @@ public class KnowledgeTagService {
     }
 
     /** 缺失 → 404 "knowledge base not found"。 */
-    private KnowledgeBase requireKb(String kbId) {
+    private KnowledgeBase requireKb(long kbId) {
         KnowledgeBase kb = kbService.getById(
                 TenantContext.currentTenantId() == null ? 0 : TenantContext.currentTenantId(), kbId);
         if (kb == null) {
@@ -308,7 +311,7 @@ public class KnowledgeTagService {
         }
         KnowledgeBase kb = requireKb(tag.getKnowledgeBaseId());
         if (kb.getId() == null || !kb.getId().equals(tag.getKnowledgeBaseId())
-                || !kb.getTenantId().equals(tag.getTenantId())) {
+                || kb.getTenantId() == null || !kb.getTenantId().equals(tag.getTenantId())) {
             throw BizException.of(KnowledgeCode.TAG_NOT_IN_KB, 403);
         }
         requireKbWrite(kb);
@@ -320,7 +323,9 @@ public class KnowledgeTagService {
                                           List<String> excludeUUIDs) {
         List<String> deleted;
         try {
-            deleted = chunkRepo.deleteChunksByTagId(kb.getId(), tag.getId(), excludeUUIDs);
+            deleted = chunkRepo.deleteChunksByTagId(kb.getId(), tag.getId(),
+                    excludeUUIDs.stream().map(id -> IdCodec.required(id, "chunk_id")).toList())
+                    .stream().map(IdCodec::format).toList();
         } catch (RuntimeException e) {
             // 仓储删除失败 → 500「删除标签下的数据失败」
             throw BizException.of(KnowledgeCode.TAG_DELETE_FAILED, 500);
@@ -343,7 +348,8 @@ public class KnowledgeTagService {
         try {
             boundEngine = vectorWrites.boundEngine(kb, TenantContext.currentTenantId());
             if (boundEngine != null) {
-                dim = modelRuntimeAssembler.getEmbeddingModel(kb.getEmbeddingModelId()).getDimensions();
+                dim = modelRuntimeAssembler.getEmbeddingModel(
+                        IdCodec.format(kb.getEmbeddingModelId())).getDimensions();
             }
         } catch (Exception e) {
             log.warn("[tag] bound engine resolve failed, external index rows not deleted (kb={}, chunks={})", kb.getId(), ids.size(), e);
@@ -381,14 +387,15 @@ public class KnowledgeTagService {
      * 很慢，同步会拖住标签删除请求），失败只 WARN。
      */
     private void deleteKnowledgeListUnderTag(KnowledgeBase kb, KnowledgeTag tag) {
-        List<String> knowledgeIds = tagRepo.listKnowledgeIdsByTagIds(
+        List<Long> knowledgeIds = tagRepo.listKnowledgeIdsByTagIds(
                 tag.getTenantId(), tag.getKnowledgeBaseId(), List.of(tag.getId()));
         if (knowledgeIds.isEmpty()) {
             return;
         }
         taskExecutor.submit("tag-knowledge-delete", () -> {
             try {
-                batchOpsService.batchDeleteKnowledge(kb.getId(), knowledgeIds);
+                batchOpsService.batchDeleteKnowledge(IdCodec.format(kb.getId()),
+                        knowledgeIds.stream().map(IdCodec::format).toList());
                 log.info("[tag] deleted {} knowledge under tag {}", knowledgeIds.size(), tag.getId());
             } catch (RuntimeException e) {
                 log.warn("[tag] knowledge list delete failed (kb={}, tag={}, count={})", kb.getId(), tag.getId(), knowledgeIds.size(), e);
@@ -421,7 +428,7 @@ public class KnowledgeTagService {
             if (tag == null) {
                 throw BizException.of(KnowledgeCode.TAG_NOT_FOUND, 404);
             }
-            return tag.getId();
+            return IdCodec.format(tag.getId());
         } catch (NumberFormatException e) {
             return raw;
         }
@@ -454,7 +461,7 @@ public class KnowledgeTagService {
                     || !"faq".equals(chunk.getChunkType())) {
                 throw BizException.of(KnowledgeCode.EXCLUDE_ENTRY_OUTSIDE_KB, 403);
             }
-            excludeUUIDs.add(chunk.getId());
+            excludeUUIDs.add(IdCodec.format(chunk.getId()));
             wanted.remove(chunk.getSeqId());
         }
         if (!wanted.isEmpty()) {

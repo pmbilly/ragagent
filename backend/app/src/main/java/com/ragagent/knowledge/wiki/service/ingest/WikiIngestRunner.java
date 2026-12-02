@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.wiki.service.ingest;
 
 import com.ragagent.audit.api.WikiActivityAudit;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.chunk.KnowledgeSpanPort;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
@@ -615,7 +616,8 @@ final class WikiIngestRunner {
             List<WikiPage> livePages = null;
             try {
                 livePages = ctx.wikiService.listPagesBySourceRef(
-                        payload.knowledgeBaseId(), op.getKnowledgeId());
+                        IdCodec.required(payload.knowledgeBaseId(), "knowledge_base_id"),
+                        IdCodec.required(op.getKnowledgeId(), "knowledge_id"));
             } catch (Exception e) {
                 log.warn("wiki ingest: retract lookup failed for {}", op.getKnowledgeId(), e);
             }
@@ -630,8 +632,8 @@ final class WikiIngestRunner {
                         continue;
                     }
                     slugSet.add(p.getSlug());
-                    if (!p.getFolderId().isEmpty()) {
-                        folderSet.add(p.getFolderId());
+                    if (p.getFolderId() != 0L) {
+                        folderSet.add(IdCodec.format(p.getFolderId()));
                     }
                 }
             }

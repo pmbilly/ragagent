@@ -17,7 +17,7 @@ public interface ChunkMapper extends BaseMapper<Chunk> {
 
     @Select("SELECT id FROM chunks WHERE knowledge_base_id = #{kbId} "
             + "AND tag_id = #{tagId} AND deleted_at IS NULL")
-    List<String> selectIdsByTag(String kbId, String tagId);
+    List<Long> selectIdsByTag(long kbId, long tagId);
 
     /**
      * 全字段 UPDATE。
@@ -86,8 +86,8 @@ public interface ChunkMapper extends BaseMapper<Chunk> {
                     typeHandler = PgJsonTypeHandler.class),
     })
     Chunk findFaqDuplicateChunk(@Param("tenantId") long tenantId,
-                                @Param("kbId") String kbId,
-                                @Param("excludeChunkId") String excludeChunkId,
+                                @Param("kbId") long kbId,
+                                @Param("excludeChunkId") long excludeChunkId,
                                 @Param("questions") List<String> questions);
 
     /**

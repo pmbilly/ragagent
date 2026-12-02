@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.page;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseLookup;
 import com.ragagent.knowledge.api.kb.KnowledgeBaseView;
 import com.ragagent.knowledge.api.wiki.WikiException;
@@ -60,9 +61,10 @@ public class WikiLintService {
     /**
      * 对 wiki 知识库做一次完整健康检查。
      */
-    public WikiLintReport runLint(String kbId) {
+    public WikiLintReport runLint(long kbId) {
         // 校验 KB
-        KnowledgeBaseView kb = kbLookup.knowledgeBaseByIdIncludingDeleted(kbId);
+        KnowledgeBaseView kb = kbLookup.knowledgeBaseByIdIncludingDeleted(
+                IdCodec.format(kbId));
         if (kb == null) {
             throw new WikiException("get KB: knowledge base not found");
         }
@@ -105,7 +107,9 @@ public class WikiLintService {
         while (true) {
             WikiPageService.CursorPage batch;
             try {
-                batch = wikiService.listPagesCursor(kbId, cursor, LINT_CURSOR_BATCH);
+                batch = wikiService.listPagesCursor(kbId,
+                        cursor.isEmpty() ? null : IdCodec.required(cursor, "cursor"),
+                        LINT_CURSOR_BATCH);
             } catch (RuntimeException e) {
                 throw new WikiException("list pages cursor: " + e.getMessage(), e);
             }
@@ -198,7 +202,9 @@ public class WikiLintService {
         while (true) {
             WikiPageService.CursorPage batch;
             try {
-                batch = wikiService.listPagesCursor(kbId, cursor, LINT_CURSOR_BATCH);
+                batch = wikiService.listPagesCursor(kbId,
+                        cursor.isEmpty() ? null : IdCodec.required(cursor, "cursor"),
+                        LINT_CURSOR_BATCH);
             } catch (RuntimeException e) {
                 throw new WikiException("list pages cursor (pass 2): " + e.getMessage(), e);
             }
@@ -303,7 +309,7 @@ public class WikiLintService {
         }
 
         WikiLintReport report = new WikiLintReport();
-        report.setKnowledgeBaseId(kbId);
+        report.setKnowledgeBaseId(IdCodec.format(kbId));
         report.setIssues(issues);
         report.setHealthScore(healthScore);
         report.setStats(stats);
@@ -319,7 +325,7 @@ public class WikiLintService {
      *
      * @return 实际修掉的问题数
      */
-    public int autoFix(String kbId) {
+    public int autoFix(long kbId) {
         WikiLintReport report = runLint(kbId);
 
         int fixed = 0;

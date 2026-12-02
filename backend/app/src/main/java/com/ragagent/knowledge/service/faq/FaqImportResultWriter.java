@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.faq;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadataCodec;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.dto.faq.FaqImportProgress;
@@ -29,7 +30,8 @@ final class FaqImportResultWriter {
     }
 
     void saveImportResultToDatabase(FaqImportJob job, FaqImportProgress progress, int originalTotalEntries) {
-        Knowledge knowledge = knowledgeRepository.findById(job.knowledgeId());
+        Knowledge knowledge = knowledgeRepository.findById(
+                IdCodec.required(job.knowledgeId(), "knowledge_id"));
         if (knowledge == null) {
             log.debug("FAQ import task {}: knowledge not found for result save", job.taskId());
             return;

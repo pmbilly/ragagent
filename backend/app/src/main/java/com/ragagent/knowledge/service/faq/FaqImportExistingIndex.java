@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.faq;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.faq.FaqChunkMetadata;
 import com.ragagent.knowledge.domain.Chunk;
 import com.ragagent.knowledge.repository.FaqChunkRepository;
@@ -37,7 +38,8 @@ final class FaqImportExistingIndex {
 
     Index load(String kbId) {
         List<Chunk> existingChunks = faqChunkRepository
-                .listAllFAQChunksWithMetadataByKnowledgeBaseId(kbId);
+                .listAllFAQChunksWithMetadataByKnowledgeBaseId(
+                        IdCodec.required(kbId, "knowledge_base_id"));
         Map<String, Chunk> stdQToChunk = new LinkedHashMap<>();
         Map<String, String> questionToChunkId = new LinkedHashMap<>();
         Map<String, Set<String>> chunkQuestions = new LinkedHashMap<>();
@@ -50,19 +52,19 @@ final class FaqImportExistingIndex {
             Set<String> questions = new LinkedHashSet<>();
             if (!meta.standardQuestion.isEmpty()) {
                 stdQToChunk.put(meta.standardQuestion, chunk);
-                questionToChunkId.put(meta.standardQuestion, chunk.getId());
+                questionToChunkId.put(meta.standardQuestion, IdCodec.format(chunk.getId()));
                 questions.add(meta.standardQuestion);
             }
             if (meta.similarQuestions != null) {
                 for (String q : meta.similarQuestions) {
                     if (!q.isEmpty()) {
-                        questionToChunkId.put(q, chunk.getId());
+                        questionToChunkId.put(q, IdCodec.format(chunk.getId()));
                         questions.add(q);
                     }
                 }
             }
-            chunkQuestions.put(chunk.getId(), questions);
-            chunkIdToStdQ.put(chunk.getId(), meta.standardQuestion);
+            chunkQuestions.put(IdCodec.format(chunk.getId()), questions);
+            chunkIdToStdQ.put(IdCodec.format(chunk.getId()), meta.standardQuestion);
         }
         return new Index(stdQToChunk, questionToChunkId, chunkQuestions, chunkIdToStdQ);
     }

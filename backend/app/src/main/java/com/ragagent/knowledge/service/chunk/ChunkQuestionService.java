@@ -8,6 +8,7 @@ import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.DegenerateText;
@@ -232,7 +233,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         try {
             // 绑定 store 走归属校验 + 注册表解析；无绑定回落租户有效引擎——解析收在
             // retrieval-engine 的 IndexEngineGateway（本类只提供回落口径）。
-            engine = indexEngineResolver.resolveFor(tenantId, kb.getVectorStoreId(),
+            engine = indexEngineResolver.resolveFor(tenantId, IdCodec.format(kb.getVectorStoreId()),
                     tenantRetrievalDefault(tenantId));
         } catch (RuntimeException e) {
             log.warn("Failed to create retrieve engine", e);
@@ -243,7 +244,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         Embedder embeddingModel;
         try {
             embeddingModel = modelRuntimeAssembler.getEmbeddingModel(
-                    kb.getEmbeddingModelId() == null ? "" : kb.getEmbeddingModelId());
+                    IdCodec.format(kb.getEmbeddingModelId()));
         } catch (RuntimeException e) {
             log.warn("Failed to get embedding model", e);
             throw BizException.of(KnowledgeCode.QUESTION_EMBEDDING_FAILED, 400);
@@ -288,7 +289,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         long tenantId = mustTenantId();
         Chunk chunk;
         try {
-            chunk = chunkRepository.getChunkById(chunkId);
+            chunk = chunkRepository.getChunkById(IdCodec.required(chunkId, "chunk_id"));
         } catch (ChunkNotFoundException e) {
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE, 400);
         }
@@ -298,7 +299,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         int generationRevision = chunk.getContentRevision();
         ChunkAccessGuard.KnowledgeWrite write;
         try {
-            write = guard.loadKnowledgeWrite(chunk.getKnowledgeId());
+            write = guard.loadKnowledgeWrite(IdCodec.format(chunk.getKnowledgeId()));
         } catch (BizException e) {
             throw e;
         }
@@ -308,13 +309,13 @@ public class ChunkQuestionService implements ChunkQuestionPort {
                 || !Objects.equals(chunk.getTenantId(), knowledge.getTenantId())) {
             throw BizException.of(KnowledgeCode.CHUNK_DOC_MISMATCH_BAD_REQUEST, 400);
         }
-        if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
+        if (kb.getSummaryModelId() == null) {
             throw BizException.of(KnowledgeCode.SUMMARY_MODEL_REQUIRED_FOR_QUESTIONS, 400);
         }
         // chat 模型解析失败统一包 400（"model not found" 等原文进文案）
         LlmChatClient chatModel;
         try {
-            chatModel = modelRuntimeAssembler.getChatModel(kb.getSummaryModelId());
+            chatModel = modelRuntimeAssembler.getChatModel(IdCodec.format(kb.getSummaryModelId()));
         } catch (RuntimeException e) {
             log.warn("Failed to get chat model", e);
             throw BizException.of(KnowledgeCode.QUESTION_MODEL_UNAVAILABLE, 400);
@@ -337,7 +338,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         // 重读 latestChunk，期间被编辑（revision 变化）则 409
         Chunk latest;
         try {
-            latest = chunkRepository.getChunkById(chunkId);
+            latest = chunkRepository.getChunkById(IdCodec.required(chunkId, "chunk_id"));
         } catch (ChunkNotFoundException e) {
             throw BizException.of(KnowledgeCode.CHUNK_NOT_FOUND_REGENERATE, 400);
         }
@@ -371,7 +372,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
         int generationRevision = chunk.getContentRevision();
         LlmChatClient chatModel;
         try {
-            chatModel = modelRuntimeAssembler.getChatModel(kb.getSummaryModelId());
+            chatModel = modelRuntimeAssembler.getChatModel(IdCodec.format(kb.getSummaryModelId()));
         } catch (RuntimeException e) {
             throw new IllegalStateException(
                     e.getMessage() == null ? "model not found" : e.getMessage(), e);
@@ -448,8 +449,8 @@ public class ChunkQuestionService implements ChunkQuestionPort {
      * 邻居块必须与当前块同租户/同 KB/同文档，否则按空处理；
      * 读取失败同样按空。用于问题生成的 surrounding_context。
      */
-    private String resolveNeighborContent(long tenantId, Chunk chunk, String neighborId) {
-        if (neighborId == null || neighborId.isEmpty()) {
+    private String resolveNeighborContent(long tenantId, Chunk chunk, Long neighborId) {
+        if (neighborId == null) {
             return "";
         }
         Chunk neighbor;
@@ -577,7 +578,7 @@ public class ChunkQuestionService implements ChunkQuestionPort {
      * 401 "workspace context unavailable"。
      */
 
-    private KnowledgeBase findKbRow(String kbId) {
+    private KnowledgeBase findKbRow(Long kbId) {
         return kbRepository.findByIdOnly(kbId);
     }
 

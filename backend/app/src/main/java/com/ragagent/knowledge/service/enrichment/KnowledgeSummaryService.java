@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.agentengine.api.AgentPromptPlaceholders;
 import com.ragagent.framework.config.ConversationProperties;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.text.RequestLanguages;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -36,7 +37,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -114,15 +114,16 @@ public class KnowledgeSummaryService {
     }
 
     private Knowledge doRegenerateKnowledgeSummary(String id, boolean willRetry) {
-        Knowledge knowledge = knowledgeRepository.findById(id);
+        long knowledgeId = IdCodec.required(id, "knowledge_id");
+        Knowledge knowledge = knowledgeRepository.findById(knowledgeId);
         if (knowledge == null) {
             throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
         }
         KnowledgeBase kb = access.requireKb(knowledge.getKnowledgeBaseId());
-        if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
+        if (kb.getSummaryModelId() == null) {
             throw BizException.of(KnowledgeCode.SUMMARY_MODEL_NOT_CONFIGURED, 400);
         }
-        List<Chunk> allChunks = chunkRepo.listChunksByKnowledgeId(id);
+        List<Chunk> allChunks = chunkRepo.listChunksByKnowledgeId(knowledgeId);
         List<Chunk> textChunks = new ArrayList<>();
         for (Chunk chunk : allChunks) {
             if ("text".equals(chunk.getChunkType()) && chunk.isIsEnabled()) {
@@ -143,7 +144,7 @@ public class KnowledgeSummaryService {
 
         LlmChatClient chatModel;
         try {
-            chatModel = modelRuntimeAssembler.getChatModel(kb.getSummaryModelId());
+            chatModel = modelRuntimeAssembler.getChatModel(IdCodec.format(kb.getSummaryModelId()));
         } catch (RuntimeException e) {
             String msg = e.getMessage() == null ? e.toString() : e.getMessage();
             // 模型运行时当前以固定诊断串表达"模型行不存在"；待其提供稳定 Reason 后改按类型分支
@@ -163,7 +164,7 @@ public class KnowledgeSummaryService {
         }
         boolean stale;
         try {
-            stale = summarySourceChanged(knowledge.getTenantId(), id, metadataVersion, textChunks);
+            stale = summarySourceChanged(knowledge.getTenantId(), knowledgeId, metadataVersion, textChunks);
         } catch (RuntimeException e) {
             log.warn("Failed to verify summary freshness", e);
             throw BizException.of(KnowledgeCode.SUMMARY_FRESHNESS_FAILED, 400);
@@ -186,7 +187,7 @@ public class KnowledgeSummaryService {
             // allChunks 是 text-only，永远不含已有 summary chunk——必须按类型另查
             //
             List<Chunk> existingSummaries = chunkRepo.listChunksByKnowledgeIdAndTypes(
-                    KnowledgeTenants.tenantId(), id, List.of("summary"));
+                    KnowledgeTenants.tenantId(), knowledgeId, List.of("summary"));
             List<Chunk> summaryChunks = new ArrayList<>();
             for (Chunk chunk : existingSummaries) {
                 chunk.setContent("# Summary\n" + summary);
@@ -199,7 +200,6 @@ public class KnowledgeSummaryService {
             if (summaryChunks.isEmpty()) {
                 OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
                 Chunk summaryChunk = new Chunk();
-                summaryChunk.setId(UUID.randomUUID().toString());
                 summaryChunk.setTenantId(KnowledgeTenants.tenantId());
                 summaryChunk.setKnowledgeId(knowledge.getId());
                 summaryChunk.setKnowledgeBaseId(knowledge.getKnowledgeBaseId());
@@ -300,7 +300,7 @@ public class KnowledgeSummaryService {
      * 任一源 chunk 的 content_revision / is_enabled 变化 → stale。仓储错误单独抛出
      * （调用方不得把瞬时读错误当成 stale 任务丢弃）。
      */
-    private boolean summarySourceChanged(long tenantId, String knowledgeId,
+    private boolean summarySourceChanged(long tenantId, long knowledgeId,
                                          String metadataVersion, List<Chunk> sourceChunks) {
         Knowledge latest = knowledgeRepository.findById(knowledgeId);
         if (latest == null) {
@@ -388,11 +388,14 @@ public class KnowledgeSummaryService {
         }
         List<String> chunkIds = new ArrayList<>(sortedChunks.size());
         for (Chunk chunk : sortedChunks) {
-            chunkIds.add(chunk.getId());
+            chunkIds.add(IdCodec.format(chunk.getId()));
         }
         Map<String, String> imageInfoMap = ImageInfoEnricher.collectImageInfoByChunkIds(
-                (tid, pids) -> ChunkProjectionAdapter.factsAll(
-                        ChunkRowViews.rowViews(chunkRepo.listChunksByParentIDs(pids))),
+                (tid, pids) -> ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(
+                        chunkRepo.listChunksByParentIDs(pids.stream()
+                                .map(raw -> IdCodec.optional(raw, "parent_chunk_id"))
+                                .filter(java.util.Objects::nonNull)
+                                .toList()))),
                 knowledge.getTenantId(), chunkIds);
         String mergedImageInfo = ImageInfoEnricher.mergeImageInfoJson(imageInfoMap);
         if (mergedImageInfo != null && !mergedImageInfo.isEmpty()) {
@@ -539,7 +542,7 @@ public class KnowledgeSummaryService {
      * TenantContext（worker 线程无上下文）。</p>
      */
     public void requestPostProcessSummaryGeneration(String knowledgeId) {
-        Knowledge k = knowledgeRepository.findByIdOnly(knowledgeId);
+        Knowledge k = knowledgeRepository.findByIdOnly(IdCodec.required(knowledgeId, "knowledge_id"));
         if (k == null) {
             return;
         }
@@ -552,13 +555,14 @@ public class KnowledgeSummaryService {
         if (kb == null) {
             return;
         }
-        if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
+        if (kb.getSummaryModelId() == null) {
             // 无 summary model → summary_status=failed（任务不抛错）
             markSummaryFailed(knowledgeId);
             return;
         }
         // pending 先落库再异步执行
-        knowledgeRepository.setSummaryStatus(knowledgeId, SUMMARY_PENDING);
+        knowledgeRepository.setSummaryStatus(IdCodec.required(knowledgeId, "knowledge_id"),
+                SUMMARY_PENDING);
         spawnSummaryRefreshWorker(knowledgeId, k.getTenantId());
     }
 
@@ -574,7 +578,8 @@ public class KnowledgeSummaryService {
      * 进程内虚拟线程执行刷新，重试上限 MaxRetry(3)。
      */
     public void requestKnowledgeSummaryRefresh(String id) {
-        Knowledge k = knowledgeRepository.findById(id);
+        long knowledgeId = IdCodec.required(id, "knowledge_id");
+        Knowledge k = knowledgeRepository.findById(knowledgeId);
         if (k == null) {
             throw BizException.of(KnowledgeCode.RECORD_NOT_FOUND, 404);
         }
@@ -583,17 +588,18 @@ public class KnowledgeSummaryService {
             return; // 未启用摘要 → 静默成功
         }
         KnowledgeBase kb = access.requireKb(k.getKnowledgeBaseId());
-        if (kb.getSummaryModelId() == null || kb.getSummaryModelId().isEmpty()) {
-            markSummaryFailed(k.getId());
+        if (kb.getSummaryModelId() == null) {
+            markSummaryFailed(IdCodec.format(k.getId()));
             throw BizException.of(KnowledgeCode.SUMMARY_MODEL_NOT_CONFIGURED, 400);
         }
         // pending 必须先落库
-        knowledgeRepository.setSummaryStatus(k.getId(), SUMMARY_PENDING);
-        spawnSummaryRefreshWorker(k.getId(), k.getTenantId());
+        knowledgeRepository.setSummaryStatus(knowledgeId, SUMMARY_PENDING);
+        spawnSummaryRefreshWorker(IdCodec.format(k.getId()), k.getTenantId());
     }
 
     private void markSummaryFailed(String knowledgeId) {
-        knowledgeRepository.setSummaryStatus(knowledgeId, SUMMARY_FAILED);
+        knowledgeRepository.setSummaryStatus(IdCodec.required(knowledgeId, "knowledge_id"),
+                SUMMARY_FAILED);
     }
 
     /**

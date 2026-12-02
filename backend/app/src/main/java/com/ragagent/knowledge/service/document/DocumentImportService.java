@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.http.UrlBytesFetcher;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.InputSanitizer;
 import com.ragagent.knowledge.api.KnowledgeCode;
 import com.ragagent.knowledge.api.KnowledgeIngest;
@@ -26,7 +27,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
@@ -75,7 +75,8 @@ public class DocumentImportService {
     public Knowledge createFromFile(String kbId, byte[] fileContent, String fileName,
                                     String displayName, JsonNode customMetadata,
                                     JsonNode processConfig, String channel) {
-        KnowledgeBase kb = access.requireKb(kbId);
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = access.requireKb(kbIdValue);
         long maxBytes = LocalStorageService.maxFileSizeBytes();
         if (fileContent.length > maxBytes) {
             throw BizException.of(KnowledgeCode.FILE_TOO_LARGE, 400,
@@ -83,7 +84,7 @@ public class DocumentImportService {
         }
         String hash = LocalStorageService.md5Hex(fileContent);
         // 重复文件检查
-        Knowledge dup = knowledgeRepository.findDuplicateByHash(kbId, hash);
+        Knowledge dup = knowledgeRepository.findDuplicateByHash(kbIdValue, hash);
         if (dup != null) {
             throw new DuplicateKnowledgeException(KnowledgeRowViews.rowView(dup),
                     KnowledgeCode.KNOWLEDGE_DUPLICATE_FILE);
@@ -103,22 +104,24 @@ public class DocumentImportService {
         k.setFileType(fileType);
         k.setFileSize((long) fileContent.length);
         k.setFileHash(hash);
-        k.setFilePath(fileStorage.save(KnowledgeTenants.tenantId(), k.getId(), baseName, fileContent));
+        k.setFilePath(fileStorage.save(KnowledgeTenants.tenantId(), IdCodec.format(k.getId()),
+                baseName, fileContent));
         k.setCustomMetadata(mergeCustomMetadata(customMetadata));
         k.setMetadata(KnowledgeMetadataOverrides.merge(k.getMetadata(), processConfig));
         knowledgeRepository.insert(k);
-        knowledgeIngest.enqueueProcessing(k.getId());
+        knowledgeIngest.enqueueProcessing(IdCodec.format(k.getId()));
         return k;
     }
 
     /** 拉取 URL 内容按文件入库（SSRF 在 controller；抓取口径与大小上限见 {@link UrlBytesFetcher}） */
     public Knowledge createFromUrl(String kbId, String url, String fileName, String fileType,
                                    String title, String channel) {
-        KnowledgeBase kb = access.requireKb(kbId);
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = access.requireKb(kbIdValue);
         UrlBytesFetcher.FetchedUrl fetched = UrlBytesFetcher.fetchWithMeta(url, null);
         byte[] content = fetched.body();
         String hash = LocalStorageService.md5Hex(content);
-        Knowledge dup = knowledgeRepository.findDuplicateBySource(kbId, url);
+        Knowledge dup = knowledgeRepository.findDuplicateBySource(kbIdValue, url);
         if (dup != null) {
             throw new DuplicateKnowledgeException(KnowledgeRowViews.rowView(dup),
                     KnowledgeCode.KNOWLEDGE_DUPLICATE_URL);
@@ -137,17 +140,18 @@ public class DocumentImportService {
         k.setFileType(resolvedType);
         k.setFileSize((long) content.length);
         k.setFileHash(hash);
-        k.setFilePath(fileStorage.save(KnowledgeTenants.tenantId(), k.getId(), fname, content));
+        k.setFilePath(fileStorage.save(KnowledgeTenants.tenantId(), IdCodec.format(k.getId()),
+                fname, content));
         k.setCustomMetadata(mergeCustomMetadata(null));
         knowledgeRepository.insert(k);
-        knowledgeIngest.enqueueProcessing(k.getId());
+        knowledgeIngest.enqueueProcessing(IdCodec.format(k.getId()));
         return k;
     }
 
     /** status 仅 draft/publish */
     public Knowledge createManual(String kbId, String title, String content, String status,
                                   String channel) {
-        KnowledgeBase kb = access.requireKb(kbId);
+        KnowledgeBase kb = access.requireKb(IdCodec.required(kbId, "knowledge_base_id"));
         if (!"draft".equals(status) && !"publish".equals(status)) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_STATUS_INVALID, 400);
         }
@@ -172,7 +176,7 @@ public class DocumentImportService {
         }
         knowledgeRepository.insert(k);
         if ("publish".equals(status)) {
-            knowledgeIngest.enqueueProcessing(k.getId());
+            knowledgeIngest.enqueueProcessing(IdCodec.format(k.getId()));
         }
         return k;
     }
@@ -186,7 +190,7 @@ public class DocumentImportService {
      * 保持 processing。</p>
      */
     public Knowledge createFromPassageSync(String kbId, List<String> passages, String channel) {
-        KnowledgeBase kb = access.requireKb(kbId);
+        KnowledgeBase kb = access.requireKb(IdCodec.required(kbId, "knowledge_base_id"));
 
         List<String> safePassages = new ArrayList<>(passages.size());
         for (int i = 0; i < passages.size(); i++) {
@@ -218,7 +222,7 @@ public class DocumentImportService {
         List<Chunk> chunks = new ArrayList<>(passages.size());
         int start = 0;
         int end = 0;
-        String prevId = null;
+        Long prevId = null;
         for (int i = 0; i < passages.size(); i++) {
             String p = passages.get(i);
             if (p.isEmpty()) {
@@ -227,7 +231,6 @@ public class DocumentImportService {
             end += p.codePointCount(0, p.length());
             OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
             Chunk c = new Chunk();
-            c.setId(UUID.randomUUID().toString());
             c.setCreatedAt(now);
             c.setUpdatedAt(now);
             c.setTenantId(k.getTenantId());
@@ -265,7 +268,6 @@ public class DocumentImportService {
 
     private Knowledge newKnowledge(KnowledgeBase kb, String type, String title, String channel) {
         Knowledge k = new Knowledge();
-        k.setId(UUID.randomUUID().toString());
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         k.setCreatedAt(now);
         k.setUpdatedAt(now);

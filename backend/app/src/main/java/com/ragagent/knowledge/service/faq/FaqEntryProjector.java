@@ -24,9 +24,9 @@ final class FaqEntryProjector {
     }
 
     FaqEntry toEntry(long tenantId, Chunk chunk, KnowledgeBase kb) {
-        Map<String, Long> tagSeqIdMap = new LinkedHashMap<>();
+        Map<Long, Long> tagSeqIdMap = new LinkedHashMap<>();
         KnowledgeTag tag = null;
-        if (!chunk.getTagId().isEmpty()) {
+        if (chunk.getTagId() != null) {
             tag = tagRepository.listTagsByIds(tenantId, List.of(chunk.getTagId()))
                     .stream().findFirst().orElse(null);
             if (tag != null) {

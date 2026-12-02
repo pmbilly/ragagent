@@ -13,13 +13,13 @@ import java.util.Map;
 public interface SpanRecorder {
 
     /** 分配 attempt + 建 running root。失败抛异常（调用方决定是否吞）。 */
-    AttemptHandle openAttempt(String knowledgeId, long tenantId, String langfuseTraceId);
+    AttemptHandle openAttempt(long knowledgeId, long tenantId, String langfuseTraceId);
 
-    boolean isAttemptSuperseded(String knowledgeId, int attempt);
+    boolean isAttemptSuperseded(long knowledgeId, int attempt);
 
-    int latestAttempt(String knowledgeId);
+    int latestAttempt(long knowledgeId);
 
-    SpanRef beginStage(String knowledgeId, int attempt, String stage, Map<String, Object> input);
+    SpanRef beginStage(long knowledgeId, int attempt, String stage, Map<String, Object> input);
 
     SpanRef beginSubSpan(SpanRef parent, String name, String kind, Map<String, Object> input);
 
@@ -29,13 +29,13 @@ public interface SpanRecorder {
 
     void skipSpan(SpanRef span, String reason);
 
-    SpanRef lookupStage(String knowledgeId, int attempt, String stage);
+    SpanRef lookupStage(long knowledgeId, int attempt, String stage);
 
-    SpanRef lookupSpanByName(String knowledgeId, int attempt, String name);
+    SpanRef lookupSpanByName(long knowledgeId, int attempt, String name);
 
-    void finalizeAttempt(String knowledgeId, int attempt, String status, Map<String, Object> output,
+    void finalizeAttempt(long knowledgeId, int attempt, String status, Map<String, Object> output,
             String errorCode, String errorMessage);
 
-    void abortAttempt(String knowledgeId, int attempt, String errorCode, String errorMessage,
+    void abortAttempt(long knowledgeId, int attempt, String errorCode, String errorMessage,
             String reason);
 }

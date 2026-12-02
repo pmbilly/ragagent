@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.task.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.chunker.Chunker;
 import com.ragagent.knowledge.chunker.ParsedChunk;
 import com.ragagent.knowledge.chunker.SplitterConfig;
@@ -17,7 +18,6 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * 入库阶段二：分块并落库。
@@ -47,16 +47,15 @@ public final class KnowledgeChunkWriter {
                 ProcessOverridesResolver.chunking(k, kb.getChunkingConfig()));
         List<ParsedChunk> parsedChunks = Chunker.split(markdown, cfg);
         List<Chunk> chunks = new ArrayList<>(parsedChunks.size());
-        String prevId = null;
+        Long prevId = null;
         for (int i = 0; i < parsedChunks.size(); i++) {
             ParsedChunk pc = parsedChunks.get(i);
             Chunk c = new Chunk();
-            c.setId(UUID.randomUUID().toString());
             OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
             c.setCreatedAt(now);
             c.setUpdatedAt(now);
             c.setTenantId(k.getTenantId());
-            c.setKnowledgeId(knowledgeId);
+            c.setKnowledgeId(IdCodec.required(knowledgeId, "knowledge_id"));
             c.setKnowledgeBaseId(k.getKnowledgeBaseId());
             c.setContent(pc.getContent());
             c.setSourceContent(pc.getContent());
@@ -106,7 +105,7 @@ public final class KnowledgeChunkWriter {
         if (attempt <= 0) {
             return null;
         }
-        return spanTracker.beginStage(knowledgeId, attempt, stage, input);
+        return spanTracker.beginStage(IdCodec.required(knowledgeId, "knowledge_id"), attempt, stage, input);
     }
 
     private void endStageSpan(SpanRef span, Map<String, Object> output) {

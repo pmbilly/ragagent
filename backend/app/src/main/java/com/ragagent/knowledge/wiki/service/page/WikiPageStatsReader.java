@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.page;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.domain.WikiPageIssue;
 import com.ragagent.knowledge.wiki.domain.page.WikiPageListRequest;
@@ -8,7 +9,6 @@ import com.ragagent.knowledge.wiki.repository.WikiPageRepository;
 import com.ragagent.knowledge.wiki.service.ingest.support.WikiPendingOpsCounter;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -23,12 +23,12 @@ final class WikiPageStatsReader {
     private static final Logger log = LoggerFactory.getLogger(WikiPageStatsReader.class);
 
     private final WikiPageRepository repo;
-    private final Function<String, List<WikiPageIssue>> pendingIssuesLoader;
+    private final java.util.function.LongFunction<List<WikiPageIssue>> pendingIssuesLoader;
     private final ObjectProvider<WikiPendingOpsCounter> pendingOps;
     private final ObjectProvider<WikiActiveFlag> activeFlag;
 
     WikiPageStatsReader(WikiPageRepository repo,
-            Function<String, List<WikiPageIssue>> pendingIssuesLoader,
+            java.util.function.LongFunction<List<WikiPageIssue>> pendingIssuesLoader,
             ObjectProvider<WikiPendingOpsCounter> pendingOps,
             ObjectProvider<WikiActiveFlag> activeFlag) {
         this.repo = repo;
@@ -38,7 +38,7 @@ final class WikiPageStatsReader {
     }
 
     /** KB 级统计：各类型页面计数、孤儿页、总链接数、最近更新与待处理任务数。 */
-    public WikiStats getStats(String kbId) {
+    public WikiStats getStats(long kbId) {
         Map<String, Long> counts = repo.countByType(kbId);
         long total = 0;
         for (Long c : counts.values()) {
@@ -68,7 +68,7 @@ final class WikiPageStatsReader {
             // 查询失败不致命（pendingTasks 保持 0）。
             try {
                 pendingTasks = pending.pendingCount(WikiPendingOpsCounter.TASK_TYPE_WIKI_INGEST,
-                        WikiPendingOpsCounter.SCOPE_KNOWLEDGE_BASE, kbId);
+                        WikiPendingOpsCounter.SCOPE_KNOWLEDGE_BASE, IdCodec.format(kbId));
             } catch (RuntimeException e) {
                 log.warn("wiki stats: pending count for KB {} failed", kbId, e);
             }
@@ -78,7 +78,7 @@ final class WikiPageStatsReader {
             // "批次进行中"标志仍是 Redis 独有的短命信号（带 TTL 续期的进程锁）；
             // 它不承载持久状态，不值得迁移。
             try {
-                isActive = flag.isActive(kbId);
+                isActive = flag.isActive(IdCodec.format(kbId));
             } catch (RuntimeException e) {
                 log.warn("wiki stats: active flag for KB {} failed", kbId, e);
             }

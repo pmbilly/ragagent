@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.DatabaseDialects;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.persistence.IgnoreTenant;
 import com.ragagent.framework.persistence.PageRequests;
 import com.ragagent.framework.persistence.TxTemplate;
@@ -88,7 +89,7 @@ public class ChunkRepository {
      * tenant + id，软删行不可见；
      */
     /** 该 KB 下未软删的 chunk 计数（null 视为 0）。 */
-    public long countByKnowledgeBaseId(String knowledgeBaseId) {
+    public long countByKnowledgeBaseId(long knowledgeBaseId) {
         Long c = chunkMapper.selectCount(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeBaseId, knowledgeBaseId)
                 .isNull(Chunk::getDeletedAt));
@@ -96,7 +97,7 @@ public class ChunkRepository {
     }
 
     /** 级联软删：该 KB 下全部 chunk 行。 */
-    public void softDeleteByKnowledgeBaseId(String knowledgeBaseId, OffsetDateTime now) {
+    public void softDeleteByKnowledgeBaseId(long knowledgeBaseId, OffsetDateTime now) {
         chunkMapper.update(null, new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeBaseId, knowledgeBaseId).set(Chunk::getDeletedAt, now));
     }
@@ -107,7 +108,7 @@ public class ChunkRepository {
     }
 
     /** 搬 KB：改 {@code knowledge_base_id} + 推 updated_at。 */
-    public int moveToKnowledgeBase(String knowledgeId, String targetKbId, OffsetDateTime now) {
+    public int moveToKnowledgeBase(long knowledgeId, long targetKbId, OffsetDateTime now) {
         return chunkMapper.update(null, new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
                 .set(Chunk::getKnowledgeBaseId, targetKbId)
@@ -115,25 +116,25 @@ public class ChunkRepository {
     }
 
     /** 该 knowledge 下未软删的 chunk（租户 + knowledge_id + 未软删）。 */
-    public List<Chunk> listActiveByKnowledgeId(String knowledgeId) {
+    public List<Chunk> listActiveByKnowledgeId(long knowledgeId) {
         return chunkMapper.selectList(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
                 .isNull(Chunk::getDeletedAt));
     }
 
     /** 按 id 取 chunk，**不过滤软删**（与 {@code chunkMapper.selectById} 一致；调用方自行判 deleted_at）。 */
-    public Chunk findByIdAny(String id) {
+    public Chunk findByIdAny(long id) {
         return chunkMapper.selectById(id);
     }
 
     /** 硬删该 knowledge 的全部 chunk 行（{@code delete} 语义）。 */
-    public int deleteByKnowledgeId(String knowledgeId) {
+    public int deleteByKnowledgeId(long knowledgeId) {
         return chunkMapper.delete(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId));
     }
 
     /** 按 id 集合硬删（用非废弃的 {@code deleteByIds}）。 */
-    public int deleteByIds(List<String> ids) {
+    public int deleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -141,7 +142,7 @@ public class ChunkRepository {
     }
 
     /** 计数：该 knowledge 下指定 chunk_type 的行数。 */
-    public long countByKnowledgeIdAndChunkType(String knowledgeId, String chunkType) {
+    public long countByKnowledgeIdAndChunkType(long knowledgeId, String chunkType) {
         return chunkMapper.selectCount(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
                 .eq(Chunk::getChunkType, chunkType)
@@ -149,7 +150,7 @@ public class ChunkRepository {
     }
 
     /** 该 knowledge 下的 TEXT 型 chunk，按 {@code chunk_index} 升序（由 api 适配器直连搬入）。 */
-    public List<Chunk> listTextChunks(String knowledgeId) {
+    public List<Chunk> listTextChunks(long knowledgeId) {
         return chunkMapper.selectList(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
                 .eq(Chunk::getChunkType, ChunkTypes.TEXT)
@@ -158,7 +159,7 @@ public class ChunkRepository {
     }
 
     /** 租户内按 id 硬删（{@code delete} 语义，由 api 适配器直连搬入）。 */
-    public int deleteScoped(String chunkId) {
+    public int deleteScoped(long chunkId) {
         return chunkMapper.delete(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getId, chunkId));
     }
@@ -169,7 +170,7 @@ public class ChunkRepository {
     }
 
     /** 按 knowledgeId 软删该知识下全部 chunk 行。 */
-    public void softDeleteByKnowledgeId(String knowledgeId, OffsetDateTime now) {
+    public void softDeleteByKnowledgeId(long knowledgeId, OffsetDateTime now) {
         chunkMapper.update(null, new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId).set(Chunk::getDeletedAt, now));
     }
@@ -182,14 +183,14 @@ public class ChunkRepository {
  * {@link ChunkNotFoundException} 的版本会改变对外错误形状（契约测试
  * {@code KnowledgeOperationsContractTest} 当场抓住）。</p>
  */
-    public Chunk findByIdOrNull(String id) {
+    public Chunk findByIdOrNull(long id) {
         return chunkMapper.selectOne(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getId, id)
                 .isNull(Chunk::getDeletedAt)
                 .last("LIMIT 1"));
     }
 
-    public Chunk getChunkById(String id) {
+    public Chunk getChunkById(long id) {
         Chunk chunk = chunkMapper.selectOne(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getId, id)
                 .isNull(Chunk::getDeletedAt));
@@ -204,7 +205,7 @@ public class ChunkRepository {
      * 软删行同样不可见，找不到抛 {@link ChunkNotFoundException}。
      */
     @IgnoreTenant(purpose = "chunk 权限解析：按 id 跨租户定位（403/404 分歧前提）")
-    public Chunk getChunkByIdOnly(String id) {
+    public Chunk getChunkByIdOnly(long id) {
         Chunk chunk = chunkMapper.selectOne(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getId, id)
                 .isNull(Chunk::getDeletedAt));
@@ -218,7 +219,7 @@ public class ChunkRepository {
      * tenant + id IN，软删行不可见。
      * {@code IN ()} 是 SQL 语法错误，所以显式短路为空列表——净效果相同。</p>
      */
-    public List<Chunk> listChunksById(List<String> ids) {
+    public List<Chunk> listChunksById(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
@@ -232,7 +233,11 @@ public class ChunkRepository {
      * 语义与 {@link #listChunksById} 一致（租户内、软删不可见）。
      */
     public List<ChunkFacts> findChunks(long tenantId, List<String> chunkIds) {
-        return ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(listChunksById(chunkIds)));
+        List<Long> ids = chunkIds == null ? List.of() : chunkIds.stream()
+                .map(raw -> IdCodec.optional(raw, "chunk_id"))
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        return ChunkProjectionAdapter.factsAll(ChunkRowViews.rowViews(listChunksById(ids)));
     }
 
     /**
@@ -248,8 +253,8 @@ public class ChunkRepository {
      * @param knowledgeType "faq" 决定排序键与搜索面
      */
     public PageResult<Chunk> listPagedChunksByKnowledgeId(
-            long tenantId, String knowledgeId, int offset, int limit,
-            List<String> chunkTypes, List<String> tagIds,
+            long tenantId, long knowledgeId, int offset, int limit,
+            List<String> chunkTypes, List<Long> tagIds,
             String keyword, String searchField, String sortOrder,
             String knowledgeType, Boolean isEnabled) {
         String kw = trimSpace(keyword);
@@ -281,7 +286,7 @@ public class ChunkRepository {
      * tenant + parent_chunk_id，
      * 软删行不可见。空结果是空列表。
      */
-    public List<Chunk> listChunkByParentId(String parentId) {
+    public List<Chunk> listChunkByParentId(long parentId) {
         return chunkMapper.selectList(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getParentChunkId, parentId)
                 .isNull(Chunk::getDeletedAt));
@@ -290,7 +295,7 @@ public class ChunkRepository {
     /**
      * tenant + parent_chunk_id IN，
      */
-    public List<Chunk> listChunksByParentIDs(List<String> parentIds) {
+    public List<Chunk> listChunksByParentIDs(List<Long> parentIds) {
         if (parentIds == null || parentIds.isEmpty()) {
             return List.of();
         }
@@ -304,7 +309,7 @@ public class ChunkRepository {
      * + chunk_index ASC，软删行不可见。摘要/索引管线取「文档正文」都走这里；
      * summary / parent_text / image 类子块走 {@link #listChunksByKnowledgeIdAndTypes}。
      */
-    public List<Chunk> listChunksByKnowledgeId(String knowledgeId) {
+    public List<Chunk> listChunksByKnowledgeId(long knowledgeId) {
         return chunkMapper.selectList(new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
                 .eq(Chunk::getChunkType, "text")
@@ -316,7 +321,7 @@ public class ChunkRepository {
      * chunk_type IN + ASC；
      */
     public List<Chunk> listChunksByKnowledgeIdAndTypes(
-            long tenantId, String knowledgeId, List<String> chunkTypes) {
+            long tenantId, long knowledgeId, List<String> chunkTypes) {
         if (chunkTypes == null || chunkTypes.isEmpty()) {
             return List.of();
         }
@@ -394,7 +399,7 @@ public class ChunkRepository {
      * {@code revision DESC}；
      * chunk_revisions 无软删列。空结果是空列表。
      */
-    public List<ChunkRevision> listChunkRevisions(String chunkId) {
+    public List<ChunkRevision> listChunkRevisions(long chunkId) {
         return revisionMapper.selectList(new LambdaQueryWrapper<ChunkRevision>()
                 .eq(ChunkRevision::getChunkId, chunkId)
                 .orderByDesc(ChunkRevision::getRevision));
@@ -405,7 +410,7 @@ public class ChunkRepository {
      * Java 侧返回 <b>null</b>，404 文案与映射由 service/controller 层决定（约定见
      * MessageRepository.getMessageByRequestId 的同款先例）。
      */
-    public ChunkRevision getChunkRevision(String chunkId, int revision) {
+    public ChunkRevision getChunkRevision(long chunkId, int revision) {
         return revisionMapper.selectOne(new LambdaQueryWrapper<ChunkRevision>()
                 .eq(ChunkRevision::getChunkId, chunkId)
                 .eq(ChunkRevision::getRevision, revision)
@@ -415,7 +420,7 @@ public class ChunkRepository {
     // ── 删除（全部是软删，见类 Javadoc 第 3 条）────────────────────────────
 
     /** tenant + id 软删；不存在时静默 no-op。 */
-    public void deleteChunk(String id) {
+    public void deleteChunk(long id) {
         chunkMapper.update(null, new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getId, id)
                 .isNull(Chunk::getDeletedAt)
@@ -425,7 +430,7 @@ public class ChunkRepository {
     /**
      * tenant + id IN，按 5000 一批
      */
-    public void deleteChunks(List<String> ids) {
+    public void deleteChunks(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return;
         }
@@ -442,11 +447,11 @@ public class ChunkRepository {
      * * pluck 该 tag 下全部 chunk id → 排除 excluded → 按 1000 一批软删。
      * 返回"计划删除"的 id 清单。
      */
-    public List<String> deleteChunksByTagId(String kbId, String tagId, List<String> excludeIds) {
-        List<String> allIds = chunkMapper.selectIdsByTag(kbId, tagId);
-        Set<String> excludeSet = new HashSet<>(excludeIds == null ? List.of() : excludeIds);
-        List<String> toDelete = new ArrayList<>(allIds.size());
-        for (String id : allIds) {
+    public List<Long> deleteChunksByTagId(long kbId, long tagId, List<Long> excludeIds) {
+        List<Long> allIds = chunkMapper.selectIdsByTag(kbId, tagId);
+        Set<Long> excludeSet = new HashSet<>(excludeIds == null ? List.of() : excludeIds);
+        List<Long> toDelete = new ArrayList<>(allIds.size());
+        for (Long id : allIds) {
             if (!excludeSet.contains(id)) {
                 toDelete.add(id);
             }
@@ -466,7 +471,7 @@ public class ChunkRepository {
     }
 
     /** tenant + knowledge 软删。 */
-    public void deleteChunksByKnowledgeId(String knowledgeId) {
+    public void deleteChunksByKnowledgeId(long knowledgeId) {
         chunkMapper.update(null, new LambdaUpdateWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
                 .isNull(Chunk::getDeletedAt)
@@ -477,7 +482,7 @@ public class ChunkRepository {
      * tenant + knowledge IN 软删。
      * {@code IN ()} 是语法错误，显式短路（净效果相同）。
      */
-    public void deleteByKnowledgeList(List<String> knowledgeIds) {
+    public void deleteByKnowledgeList(List<Long> knowledgeIds) {
         if (knowledgeIds == null || knowledgeIds.isEmpty()) {
             return;
         }
@@ -489,8 +494,8 @@ public class ChunkRepository {
 
     // ── 私有 ────────────────────────────────────────────────────────────────
 
-    private LambdaQueryWrapper<Chunk> pagedFilter(long tenantId, String knowledgeId, List<String> chunkTypes,
-            List<String> tagIds, String keyword, String searchField, String knowledgeType, Boolean isEnabled) {
+    private LambdaQueryWrapper<Chunk> pagedFilter(long tenantId, long knowledgeId, List<String> chunkTypes,
+            List<Long> tagIds, String keyword, String searchField, String knowledgeType, Boolean isEnabled) {
         LambdaQueryWrapper<Chunk> w = new LambdaQueryWrapper<Chunk>()
                 .eq(Chunk::getKnowledgeId, knowledgeId)
                 .isNull(Chunk::getDeletedAt);

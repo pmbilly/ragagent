@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.service.management;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.KnowledgeIngest;
 import com.ragagent.knowledge.domain.Knowledge;
 import com.ragagent.knowledge.domain.KnowledgeBase;
@@ -56,12 +57,12 @@ public class KnowledgeBatchOpsService {
      * 调用方已完成 requireKnowledgeInKB / RejectMoving 校验。
      */
     public String batchReparseKnowledge(String kbId, List<String> ids) {
-        KnowledgeBase kb = access.requireKb(kbId);
-        for (String id : ids) {
-            Knowledge k = access.getKnowledge(id);
+        KnowledgeBase kb = access.requireKb(IdCodec.required(kbId, "knowledge_base_id"));
+        for (String raw : ids) {
+            Knowledge k = access.getKnowledge(IdCodec.required(raw, "knowledge_id"));
             KnowledgeParseService.resetKnowledgeForReparse(k, kb);
             knowledgeFileService.updateKnowledgeRow(k, k.getMetadata());
-            knowledgeIngest.enqueueProcessing(k.getId());
+            knowledgeIngest.enqueueProcessing(IdCodec.format(k.getId()));
         }
         return UUID.randomUUID().toString();
     }
@@ -73,12 +74,13 @@ public class KnowledgeBatchOpsService {
      * @return 提交重建的知识条数（document_count）
      */
     public int rebuildKnowledgeBaseIndex(String kbId) {
-        KnowledgeBase kb = access.requireKb(kbId);
-        List<Knowledge> rows = knowledgeRepository.listByTenantAndKb(KnowledgeTenants.tenantId(), kbId);
+        long id = IdCodec.required(kbId, "knowledge_base_id");
+        KnowledgeBase kb = access.requireKb(id);
+        List<Knowledge> rows = knowledgeRepository.listByTenantAndKb(KnowledgeTenants.tenantId(), id);
         for (Knowledge k : rows) {
             KnowledgeParseService.resetKnowledgeForReparse(k, kb);
             knowledgeFileService.updateKnowledgeRow(k, k.getMetadata());
-            knowledgeIngest.enqueueProcessing(k.getId());
+            knowledgeIngest.enqueueProcessing(IdCodec.format(k.getId()));
         }
         return rows.size();
     }
@@ -95,11 +97,12 @@ public class KnowledgeBatchOpsService {
 
     /** 内部：worker 使用的按 id 加载（无租户条件，任务可能跨请求线程） */
     public Knowledge loadById(String id) {
-        return knowledgeRepository.findByIdAny(id);
+        return knowledgeRepository.findByIdAny(IdCodec.required(id, "knowledge_id"));
     }
 
     public void updateStatus(String id, String parseStatus, String errorMessage, Boolean enable) {
-        knowledgeRepository.updateStatusColumns(id, parseStatus, errorMessage, enable,
+        knowledgeRepository.updateStatusColumns(IdCodec.required(id, "knowledge_id"),
+                parseStatus, errorMessage, enable,
                 OffsetDateTime.now(ZoneOffset.UTC));
     }
 }

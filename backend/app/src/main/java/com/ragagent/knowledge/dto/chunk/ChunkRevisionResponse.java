@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.dto.chunk;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.ChunkRevision;
 import java.time.OffsetDateTime;
 
@@ -19,14 +20,14 @@ public record ChunkRevisionResponse(
 
     public static ChunkRevisionResponse from(ChunkRevision r) {
         return new ChunkRevisionResponse(
-                r.getId(),
-                r.getKnowledgeBaseId(),
-                r.getKnowledgeId(),
-                r.getChunkId(),
+                IdCodec.format(r.getId()),
+                IdCodec.format(r.getKnowledgeBaseId()),
+                IdCodec.format(r.getKnowledgeId()),
+                IdCodec.format(r.getChunkId()),
                 r.getRevision(),
                 r.getContent(),
                 r.isEnabled(),
-                emptyToNull(r.getEditorId()),
+                IdCodec.format(r.getEditorId()),
                 emptyToNull(r.getEditSource()),
                 r.getEditedAt(),
                 r.getCreatedAt());

@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.adapter;
 
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.api.catalog.ChunkFaqReadPort;
 import com.ragagent.knowledge.api.chunk.ChunkPageView;
 import com.ragagent.knowledge.api.chunk.ChunkRowView;
@@ -28,22 +29,24 @@ public class ChunkFaqReadAdapter implements ChunkFaqReadPort {
 
     @Override
     public ChunkRowView getChunkByIdOnly(String id) {
-        return ChunkRowViews.rowView(chunkRepository.getChunkByIdOnly(id));
+        return ChunkRowViews.rowView(chunkRepository.getChunkByIdOnly(
+                IdCodec.required(id, "chunk_id")));
     }
 
     @Override
     public List<ChunkRowView> listChunksById(List<String> ids) {
-        return ChunkRowViews.rowViews(chunkRepository.listChunksById(ids));
+        return ChunkRowViews.rowViews(chunkRepository.listChunksById(parseIds(ids)));
     }
 
     @Override
     public List<ChunkRowView> listChunkByParentId(String parentId) {
-        return ChunkRowViews.rowViews(chunkRepository.listChunkByParentId(parentId));
+        return ChunkRowViews.rowViews(chunkRepository.listChunkByParentId(
+                IdCodec.required(parentId, "parent_chunk_id")));
     }
 
     @Override
     public List<ChunkRowView> listChunksByParentIDs(List<String> parentIds) {
-        return ChunkRowViews.rowViews(chunkRepository.listChunksByParentIDs(parentIds));
+        return ChunkRowViews.rowViews(chunkRepository.listChunksByParentIDs(parseIds(parentIds)));
     }
 
     @Override
@@ -51,8 +54,9 @@ public class ChunkFaqReadAdapter implements ChunkFaqReadPort {
             int offset, int limit, List<String> chunkTypes, List<String> tagIds,
             String keyword, String searchField, String sortOrder,
             String knowledgeType, Boolean isEnabled) {
-        return ChunkRowViews.pageView(chunkRepository.listPagedChunksByKnowledgeId(tenantId, knowledgeId,
-                offset, limit, chunkTypes, tagIds, keyword, searchField, sortOrder,
+        return ChunkRowViews.pageView(chunkRepository.listPagedChunksByKnowledgeId(tenantId,
+                IdCodec.required(knowledgeId, "knowledge_id"),
+                offset, limit, chunkTypes, parseIds(tagIds), keyword, searchField, sortOrder,
                 knowledgeType, isEnabled));
     }
 
@@ -60,7 +64,8 @@ public class ChunkFaqReadAdapter implements ChunkFaqReadPort {
     public FaqEntryPageView listFaqEntries(String kbId, int page, int pageSize,
             List<String> tagUuids, long legacyTagSeqId,
             String keyword, String searchField, String sortOrder, Boolean isEnabled) {
-        PageResult<FaqEntry> domain = faqEntryQueryService.listEntries(kbId, page, pageSize, tagUuids,
+        PageResult<FaqEntry> domain = faqEntryQueryService.listEntries(
+                IdCodec.required(kbId, "knowledge_base_id"), page, pageSize, parseIds(tagUuids),
                 legacyTagSeqId, keyword, searchField, sortOrder, isEnabled);
         if (domain == null) {
             return null;
@@ -77,5 +82,12 @@ public class ChunkFaqReadAdapter implements ChunkFaqReadPort {
         }
         return new FaqEntryView(e.chunkId(), e.knowledgeBaseId(), e.knowledgeId(),
                 e.standardQuestion(), e.similarQuestions(), e.answers(), e.createdAt());
+    }
+
+    private static List<Long> parseIds(List<String> raw) {
+        return raw == null ? List.of() : raw.stream()
+                .map(id -> IdCodec.optional(id, "id"))
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 }

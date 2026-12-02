@@ -49,15 +49,19 @@ import java.util.List;
 public class WikiPage implements WikiPageUpdateResult {
 
 
-    /** 唯一标识（UUID） */
-    @TableId(type = IdType.INPUT)
-    private String id;
+    /** 唯一标识（雪花 ID） */
+    @TableId(type = IdType.ASSIGN_ID)
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long id;
 
     /** 工作空间 ID（多租户隔离） */
     private Long tenantId;
 
     /** 所属知识库 */
-    private String knowledgeBaseId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long knowledgeBaseId;
 
     /** URL 友好标识，如 "entity/acme-corp"、"concept/rag"；库内唯一 */
     private String slug = "";
@@ -92,7 +96,9 @@ public class WikiPage implements WikiPageUpdateResult {
      * 每次写入时重算，好让 list/index/search 查询不必 join wiki_folders。
      */
     @TableField(value = "folder_id")
-    private String folderId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private long folderId;
 
     /** 目录面包屑，如 ["AI", "LLM 应用", "RAG"]；FolderID 标识的文件夹链的派生缓存 */
     @TableField(value = "category_path", typeHandler = WikiStringListTypeHandler.class)
@@ -160,7 +166,9 @@ public class WikiPage implements WikiPageUpdateResult {
 
     /** 产生当前版本的调用方用户 id（后台管道写入留空） */
     @TableField(value = "last_editor_id")
-    private String lastEditorId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long lastEditorId;
 
     /** 创建时间 */
     private OffsetDateTime createdAt;
@@ -216,14 +224,14 @@ public class WikiPage implements WikiPageUpdateResult {
 
     // ── 访问器 ──
 
-    public String getId() { return id; }
-    public void setId(String v) { this.id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { this.id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { this.tenantId = v; }
 
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { this.knowledgeBaseId = v == null ? "" : v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { this.knowledgeBaseId = v; }
 
     public String getSlug() { return slug; }
     public void setSlug(String v) { this.slug = v == null ? "" : v; }
@@ -249,8 +257,8 @@ public class WikiPage implements WikiPageUpdateResult {
     public String getParentSlug() { return parentSlug; }
     public void setParentSlug(String v) { this.parentSlug = v == null ? "" : v; }
 
-    public String getFolderId() { return folderId; }
-    public void setFolderId(String v) { this.folderId = v == null ? "" : v; }
+    public long getFolderId() { return folderId; }
+    public void setFolderId(long v) { this.folderId = v; }
 
     public List<String> getCategoryPath() { return categoryPath; }
     public void setCategoryPath(List<String> v) { this.categoryPath = v == null ? new ArrayList<>() : v; }
@@ -285,8 +293,8 @@ public class WikiPage implements WikiPageUpdateResult {
     public String getLastEditSource() { return lastEditSource; }
     public void setLastEditSource(String v) { this.lastEditSource = v == null ? "" : v; }
 
-    public String getLastEditorId() { return lastEditorId; }
-    public void setLastEditorId(String v) { this.lastEditorId = v == null ? "" : v; }
+    public Long getLastEditorId() { return lastEditorId; }
+    public void setLastEditorId(Long v) { this.lastEditorId = v; }
 
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(OffsetDateTime v) { this.createdAt = v; }

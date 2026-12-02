@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.DocumentChunkMetadata;
 import com.ragagent.knowledge.api.GeneratedQuestion;
@@ -79,7 +80,7 @@ public class ChunkVectorIndexer {
      * （含生成问题行）→ 批量 embedding → 插入 chunk 行与问题行。KB 缺失 →
      * 404 "knowledge base not found"（知识库链路语义）。
      */
-    public void updateChunkVector(String kbId, List<Chunk> chunks) {
+    public void updateChunkVector(long kbId, List<Chunk> chunks) {
         KnowledgeBase kb = findKbRow(kbId);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
@@ -95,7 +96,7 @@ public class ChunkVectorIndexer {
  * （1007 "model ID cannot be empty" / 404 "Model not found" 文案与既有契约样例一致），
  * 借此把真正的外部索引（删旧行 + batchIndex）安全后移到事务提交之后。
  */
-    public void assertIndexable(String kbId) {
+    public void assertIndexable(long kbId) {
         KnowledgeBase kb = findKbRow(kbId);
         if (kb == null) {
             throw BizException.of(KnowledgeCode.KB_NOT_FOUND, 404);
@@ -109,7 +110,7 @@ public class ChunkVectorIndexer {
     /** 模型解析（含既有错误映射）：空 ID → 1007 internal；模型缺失 → 404。 */
     private ModelRowView resolveEmbeddingModel(KnowledgeBase kb) {
         // handler 包 1007 internal 原文；契约样例 kg-image-update/again/mismatch 钉住）
-        String modelId = kb.getEmbeddingModelId() == null ? "" : kb.getEmbeddingModelId();
+        String modelId = IdCodec.format(kb.getEmbeddingModelId());
         if (modelId.isEmpty()) {
             throw BizException.of(KnowledgeCode.EMBEDDING_MODEL_ID_REQUIRED, 500);
         }
@@ -141,7 +142,7 @@ public class ChunkVectorIndexer {
         if (!needsEmbeddingRepoLayer(kb)) {
             return;
         }
-        String modelId = kb.getEmbeddingModelId() == null ? "" : kb.getEmbeddingModelId();
+        String modelId = IdCodec.format(kb.getEmbeddingModelId());
         if (modelId.isEmpty()) {
             throw new IllegalStateException("model ID cannot be empty");
         }
@@ -168,14 +169,14 @@ public class ChunkVectorIndexer {
         Embedder runtimeEmbedder = modelRuntimeAssembler.getEmbeddingModel(embeddingModel.id());
         List<IndexRow> rows = new ArrayList<>();
         List<String> ids = new ArrayList<>();
-        Map<String, Knowledge> knowledgeCache = new HashMap<>();
+        Map<Long, Knowledge> knowledgeCache = new HashMap<>();
         for (Chunk chunk : chunks) {
             if (chunk.getKnowledgeBaseId() == null
                     || !chunk.getKnowledgeBaseId().equals(kb.getId())) {
                 log.warn("Knowledge base ID mismatch: {} != {}", chunk.getKnowledgeBaseId(), kb.getId());
                 continue;
             }
-            ids.add(chunk.getId());
+            ids.add(IdCodec.format(chunk.getId()));
             if (!chunk.isIsEnabled() || "parent_text".equals(chunk.getChunkType())) {
                 continue;
             }
@@ -187,8 +188,8 @@ public class ChunkVectorIndexer {
                 }
                 knowledgeCache.put(chunk.getKnowledgeId(), knowledge);
             }
-            rows.add(new IndexRow(chunk.getId(), chunk.getId(),
-                    chunk.getKnowledgeId(), chunk.getKnowledgeBaseId(),
+            rows.add(new IndexRow(IdCodec.format(chunk.getId()), IdCodec.format(chunk.getId()),
+                    IdCodec.format(chunk.getKnowledgeId()), IdCodec.format(chunk.getKnowledgeBaseId()),
                     KnowledgeIndexContent.build(knowledge, chunk.embeddingContent()),
                     chunk.isIsEnabled(), ""));
             DocumentChunkMetadata meta = chunkDocumentMetadata(chunk);
@@ -199,8 +200,10 @@ public class ChunkVectorIndexer {
                         continue;
                     }
                     rows.add(new IndexRow(
-                            ChunkSearchUtil.generatedQuestionSourceId(chunk.getId(), question.getId()),
-                            chunk.getId(), chunk.getKnowledgeId(), chunk.getKnowledgeBaseId(),
+                            ChunkSearchUtil.generatedQuestionSourceId(
+                                    IdCodec.format(chunk.getId()), question.getId()),
+                            IdCodec.format(chunk.getId()), IdCodec.format(chunk.getKnowledgeId()),
+                            IdCodec.format(chunk.getKnowledgeBaseId()),
                             KnowledgeIndexContent.build(knowledge, question.getQuestion()), true, ""));
                 }
             }
@@ -235,17 +238,17 @@ public class ChunkVectorIndexer {
                                         IndexEngine engine,
                                         List<Chunk> chunks) {
         Embedder embedderRuntime =
-                modelRuntimeAssembler.getEmbeddingModel(kb.getEmbeddingModelId());
+                modelRuntimeAssembler.getEmbeddingModel(IdCodec.format(kb.getEmbeddingModelId()));
         List<String> ids = new ArrayList<>();
         List<IndexDocument> items = new ArrayList<>();
-        Map<String, Knowledge> knowledgeCache = new HashMap<>();
+        Map<Long, Knowledge> knowledgeCache = new HashMap<>();
         for (Chunk chunk : chunks) {
             if (chunk.getKnowledgeBaseId() == null
                     || !chunk.getKnowledgeBaseId().equals(kb.getId())) {
                 log.warn("Knowledge base ID mismatch: {} != {}", chunk.getKnowledgeBaseId(), kb.getId());
                 continue;
             }
-            ids.add(chunk.getId());
+            ids.add(IdCodec.format(chunk.getId()));
             if (!chunk.isIsEnabled() || "parent_text".equals(chunk.getChunkType())) {
                 continue;
             }
@@ -257,7 +260,7 @@ public class ChunkVectorIndexer {
                 }
                 knowledgeCache.put(chunk.getKnowledgeId(), knowledge);
             }
-            items.add(indexInfo(kb, knowledge, chunk.getId(), chunk.getId(),
+            items.add(indexInfo(kb, knowledge, IdCodec.format(chunk.getId()), IdCodec.format(chunk.getId()),
                     KnowledgeIndexContent.build(knowledge, chunk.embeddingContent()),
                     chunk.isIsEnabled()));
             DocumentChunkMetadata meta = chunkDocumentMetadata(chunk);
@@ -268,8 +271,9 @@ public class ChunkVectorIndexer {
                         continue;
                     }
                     items.add(indexInfo(kb, knowledge,
-                            ChunkSearchUtil.generatedQuestionSourceId(chunk.getId(), question.getId()),
-                            chunk.getId(),
+                            ChunkSearchUtil.generatedQuestionSourceId(
+                                    IdCodec.format(chunk.getId()), question.getId()),
+                            IdCodec.format(chunk.getId()),
                             KnowledgeIndexContent.build(knowledge, question.getQuestion()),
                             true));
                 }
@@ -291,7 +295,8 @@ public class ChunkVectorIndexer {
             KnowledgeBase kb, Knowledge knowledge, String sourceId, String chunkId,
             String content, boolean enabled) {
         return new IndexDocument(sourceId, SourceTypes.FILE, chunkId,
-                knowledge.getId(), kb.getId(), kb.getType(), "", content, enabled);
+                IdCodec.format(knowledge.getId()), IdCodec.format(kb.getId()), kb.getType(), "",
+                content, enabled);
     }
 
     /**
@@ -322,7 +327,7 @@ public class ChunkVectorIndexer {
         return strategy.isVectorEnabled() || strategy.isKeywordEnabled();
     }
 
-    private KnowledgeBase findKbRow(String kbId) {
+    private KnowledgeBase findKbRow(long kbId) {
         return kbRepository.findByIdOnly(kbId);
     }
 

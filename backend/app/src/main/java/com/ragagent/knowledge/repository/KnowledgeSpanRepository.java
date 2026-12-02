@@ -63,7 +63,7 @@ public class KnowledgeSpanRepository {
     }
 
     public void upsert(KnowledgeProcessingSpan row) {
-        if (row == null || row.getKnowledgeId().isEmpty() || row.getSpanId().isEmpty()) {
+        if (row == null || row.getKnowledgeId() <= 0 || row.getSpanId().isEmpty()) {
             throw new IllegalArgumentException(
                     "knowledgeSpanRepository.Upsert: knowledge_id and span_id required");
         }
@@ -137,7 +137,7 @@ public class KnowledgeSpanRepository {
                     for (String col : cols) {
                         bindContent(ps, i++, col, row, false);
                     }
-                    ps.setString(i++, row.getKnowledgeId());
+                    ps.setLong(i++, row.getKnowledgeId());
                     ps.setInt(i++, row.getAttempt());
                     ps.setString(i, row.getSpanId());
                     return ps;
@@ -165,7 +165,7 @@ public class KnowledgeSpanRepository {
     private void bindRow(PreparedStatement ps, KnowledgeProcessingSpan row, boolean postgresJson)
             throws SQLException {
         int i = 1;
-        ps.setString(i++, row.getKnowledgeId());
+        ps.setLong(i++, row.getKnowledgeId());
         if (row.getTenantId() > 0) {
             ps.setLong(i++, row.getTenantId());
         } else {
@@ -241,14 +241,14 @@ public class KnowledgeSpanRepository {
     }
 
     /** MAX(attempt)+1。 */
-    public int nextAttempt(String knowledgeId) {
+    public int nextAttempt(long knowledgeId) {
         Integer max = jdbc.queryForObject(
                 "SELECT COALESCE(MAX(attempt), 0) FROM knowledge_processing_spans"
                         + " WHERE knowledge_id = ?",
                 Integer.class, knowledgeId);
         return (max == null ? 0 : max) + 1;
     }
-    public int latestAttempt(String knowledgeId) {
+    public int latestAttempt(long knowledgeId) {
         Integer max = jdbc.queryForObject(
                 "SELECT COALESCE(MAX(attempt), 0) FROM knowledge_processing_spans"
                         + " WHERE knowledge_id = ?",
@@ -257,8 +257,8 @@ public class KnowledgeSpanRepository {
     }
 
     /** id ASC 保插入序（fan-out 子 span 的稳定渲染序）。 */
-    public List<KnowledgeProcessingSpan> listByAttempt(String knowledgeId, int attempt) {
-        if (knowledgeId == null || knowledgeId.isEmpty()) {
+    public List<KnowledgeProcessingSpan> listByAttempt(long knowledgeId, int attempt) {
+        if (knowledgeId <= 0) {
             return List.of();
         }
         String sql = "SELECT * FROM knowledge_processing_spans WHERE knowledge_id = :knowledgeId"
@@ -271,7 +271,7 @@ public class KnowledgeSpanRepository {
     }
 
     /** 不存在返回 null。 */
-    public KnowledgeProcessingSpan getSpan(String knowledgeId, int attempt, String spanId) {
+    public KnowledgeProcessingSpan getSpan(long knowledgeId, int attempt, String spanId) {
         List<KnowledgeProcessingSpan> rows = jdbc.query(
                 "SELECT * FROM knowledge_processing_spans"
                         + " WHERE knowledge_id = ? AND attempt = ? AND span_id = ?",
@@ -283,7 +283,7 @@ public class KnowledgeSpanRepository {
      * 逐层 BFS（每层把 frontier 的 pending/running
      * 子行翻 cancelled），固定点或 16 层深度上限退出；终态行保持原样。
      */
-    public long cancelDescendants(String knowledgeId, int attempt, String parentSpanId,
+    public long cancelDescendants(long knowledgeId, int attempt, String parentSpanId,
                                   String reason) {
         String cleanReason = CleanInvalidUtf8.clean(reason);
         List<String> frontier = new ArrayList<>(List.of(parentSpanId));
@@ -328,7 +328,7 @@ public class KnowledgeSpanRepository {
     }
 
     /** 不设 finished_at/duration_ms（保持可观察）。 */
-    public long cancelAllOpenSpans(String knowledgeId, int attempt, String errorCode,
+    public long cancelAllOpenSpans(long knowledgeId, int attempt, String errorCode,
                                    String reason) {
         String cleanCode = CleanInvalidUtf8.clean(errorCode);
         String cleanReason = CleanInvalidUtf8.clean(reason);
@@ -345,9 +345,9 @@ public class KnowledgeSpanRepository {
     }
 
     /** 重开同名子 span 前清掉残留的 pending/running 行。 */
-    public long cancelOpenSpansByName(String knowledgeId, int attempt, String name,
+    public long cancelOpenSpansByName(long knowledgeId, int attempt, String name,
                                       String errorCode, String reason) {
-        if (knowledgeId == null || knowledgeId.isEmpty() || attempt <= 0
+        if (knowledgeId <= 0 || attempt <= 0
                 || name == null || name.isEmpty()) {
             return 0;
         }
@@ -367,7 +367,7 @@ public class KnowledgeSpanRepository {
     }
 
     /** 调用方未携带租户时的兜底解析；父行缺失返回 0（写入时按 NULL 落库，由 enforce 批次收口）。 */
-    private long resolveTenantId(String knowledgeId) {
+    private long resolveTenantId(long knowledgeId) {
         try {
             Long tenantId = jdbc.queryForObject(
                     "SELECT tenant_id FROM knowledges WHERE id = ?", Long.class, knowledgeId);
@@ -380,7 +380,7 @@ public class KnowledgeSpanRepository {
     private KnowledgeProcessingSpan mapRow(ResultSet rs) throws SQLException {
         KnowledgeProcessingSpan row = new KnowledgeProcessingSpan();
         row.setId(rs.getLong("id"));
-        row.setKnowledgeId(rs.getString("knowledge_id"));
+        row.setKnowledgeId(rs.getLong("knowledge_id"));
         row.setTenantId(rs.getLong("tenant_id"));
         row.setAttempt(rs.getInt("attempt"));
         row.setSpanId(rs.getString("span_id"));

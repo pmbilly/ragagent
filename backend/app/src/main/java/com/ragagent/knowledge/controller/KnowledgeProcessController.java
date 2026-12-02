@@ -2,6 +2,7 @@ package com.ragagent.knowledge.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.LogSanitizer;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.framework.web.DynamicJsonBody;
@@ -60,7 +61,7 @@ public class KnowledgeProcessController {
             @RequestParam(value = "attempt", required = false) String attempt) {
         String safeId = requireKnowledgeId(id);
         guards.resolveKnowledgeByGuard(safeId, false);
-        var knowledge = documentQuery.getKnowledge(safeId);
+        var knowledge = documentQuery.getKnowledge(IdCodec.required(safeId, "knowledge_id"));
         int requestedAttempt = 0;
         if (attempt != null && !attempt.trim().isEmpty()) {
             try {
@@ -117,7 +118,8 @@ public class KnowledgeProcessController {
 
     private KnowledgeRespVo refreshAndReload(String safeId) {
         summaryService.requestKnowledgeSummaryRefresh(safeId);
-        return KnowledgeAssembler.toVo(KnowledgeResponse.from(documentQuery.getKnowledge(safeId)));
+        return KnowledgeAssembler.toVo(KnowledgeResponse.from(
+                documentQuery.getKnowledge(IdCodec.required(safeId, "knowledge_id"))));
     }
 
     private String requireKnowledgeId(String id) {

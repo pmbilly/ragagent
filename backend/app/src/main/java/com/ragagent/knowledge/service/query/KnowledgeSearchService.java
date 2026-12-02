@@ -86,7 +86,7 @@ public class KnowledgeSearchService {
             rows = rows.subList(0, limit);
         }
         // knowledge_base_name 回填（复用首轮缓存）
-        Map<String, String> names = new HashMap<>();
+        Map<Long, String> names = new HashMap<>();
         for (KnowledgeSearchScope s : valid) {
             KnowledgeBase kb = kbByScope.get(s);
             if (kb != null) {

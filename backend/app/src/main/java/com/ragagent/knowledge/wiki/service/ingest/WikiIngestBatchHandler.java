@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.audit.api.WikiActivityAudit;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantScopes;
 import com.ragagent.knowledge.api.KnowledgeView;
 import com.ragagent.knowledge.api.chunk.ChunkPort;
@@ -244,7 +245,8 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
             if (!need.isEmpty()) {
                 Map<String, WikiPageLite> pages = Map.of();
                 try {
-                    Map<String, WikiPageLite> fetched = wikiService.listBySlugs(kbId, need);
+                    Map<String, WikiPageLite> fetched = wikiService.listBySlugs(
+                            IdCodec.required(kbId, "knowledge_base_id"), need);
                     if (fetched != null) {
                         pages = fetched;
                     }
@@ -295,7 +297,10 @@ public class WikiIngestBatchHandler implements WikiIngestTaskHandler {
             if (!need.isEmpty()) {
                 Map<String, String> contents = Map.of();
                 try {
-                    Map<String, String> fetched = wikiService.listSummariesByKnowledgeIDs(kbId, need);
+                    Map<String, String> fetched = wikiService.listSummariesByKnowledgeIDs(
+                            IdCodec.required(kbId, "knowledge_base_id"), need.stream()
+                                    .map(kid -> IdCodec.required(kid, "knowledge_id"))
+                                    .toList());
                     if (fetched != null) {
                         contents = fetched;
                     }

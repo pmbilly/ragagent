@@ -23,20 +23,20 @@ import java.time.OffsetDateTime;
 @TableName(value = "chunks", autoResultMap = true)
 public class Chunk {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
     private Long seqId;
     private Long tenantId;
-    private String knowledgeId;
-    private String knowledgeBaseId;
-    private String tagId;
+    private Long knowledgeId;
+    private Long knowledgeBaseId;
+    private Long tagId;
     private String content;
     /** 不可变解析原文（json:"-"，无 JSON 输出） */
     @JsonIgnore
     private String sourceContent;
     private int contentRevision;
     private String indexStatus = "ready";
-    private String lastEditorId;
+    private Long lastEditorId;
     private int chunkIndex;
     private boolean isEnabled = true;
     private int flags = 1;
@@ -44,10 +44,10 @@ public class Chunk {
     /** 码点偏移 */
     private int startAt;
     private int endAt;
-    private String preChunkId;
-    private String nextChunkId;
+    private Long preChunkId;
+    private Long nextChunkId;
     private String chunkType = "text";
-    private String parentChunkId;
+    private Long parentChunkId;
     @TableField(typeHandler = PgJsonTypeHandler.class)
     private JsonNode relationChunks;
     @TableField(typeHandler = PgJsonTypeHandler.class)
@@ -63,18 +63,18 @@ public class Chunk {
     private OffsetDateTime updatedAt;
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
     public Long getSeqId() { return seqId; }
     public void setSeqId(Long v) { seqId = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
-    public String getKnowledgeId() { return knowledgeId; }
-    public void setKnowledgeId(String v) { knowledgeId = v; }
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { knowledgeBaseId = v; }
-    public String getTagId() { return tagId == null ? "" : tagId; }
-    public void setTagId(String v) { tagId = v; }
+    public Long getKnowledgeId() { return knowledgeId; }
+    public void setKnowledgeId(Long v) { knowledgeId = v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { knowledgeBaseId = v; }
+    public Long getTagId() { return tagId; }
+    public void setTagId(Long v) { tagId = v; }
     public String getContent() { return content; }
     public void setContent(String v) { content = v; }
     public String getSourceContent() { return sourceContent; }
@@ -83,8 +83,8 @@ public class Chunk {
     public void setContentRevision(int v) { contentRevision = v; }
     public String getIndexStatus() { return indexStatus; }
     public void setIndexStatus(String v) { indexStatus = v; }
-    public String getLastEditorId() { return lastEditorId == null ? "" : lastEditorId; }
-    public void setLastEditorId(String v) { lastEditorId = v; }
+    public Long getLastEditorId() { return lastEditorId; }
+    public void setLastEditorId(Long v) { lastEditorId = v; }
     public int getChunkIndex() { return chunkIndex; }
     public void setChunkIndex(int v) { chunkIndex = v; }
     public boolean isIsEnabled() { return isEnabled; }
@@ -97,14 +97,14 @@ public class Chunk {
     public void setStartAt(int v) { startAt = v; }
     public int getEndAt() { return endAt; }
     public void setEndAt(int v) { endAt = v; }
-    public String getPreChunkId() { return preChunkId == null ? "" : preChunkId; }
-    public void setPreChunkId(String v) { preChunkId = v; }
-    public String getNextChunkId() { return nextChunkId == null ? "" : nextChunkId; }
-    public void setNextChunkId(String v) { nextChunkId = v; }
+    public Long getPreChunkId() { return preChunkId; }
+    public void setPreChunkId(Long v) { preChunkId = v; }
+    public Long getNextChunkId() { return nextChunkId; }
+    public void setNextChunkId(Long v) { nextChunkId = v; }
     public String getChunkType() { return chunkType; }
     public void setChunkType(String v) { chunkType = v == null ? "text" : v; }
-    public String getParentChunkId() { return parentChunkId == null ? "" : parentChunkId; }
-    public void setParentChunkId(String v) { parentChunkId = v; }
+    public Long getParentChunkId() { return parentChunkId; }
+    public void setParentChunkId(Long v) { parentChunkId = v; }
     public JsonNode getRelationChunks() { return relationChunks; }
     public void setRelationChunks(JsonNode v) { relationChunks = v; }
     public JsonNode getIndirectRelationChunks() { return indirectRelationChunks; }

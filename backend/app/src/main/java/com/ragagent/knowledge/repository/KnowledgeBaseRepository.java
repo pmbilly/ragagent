@@ -40,7 +40,7 @@ public class KnowledgeBaseRepository {
     }
 
     /** 当前租户 + 未软删按 id 取行（找不到返回 {@code null}）；租户范围由 TenantLine + RLS 承担。 */
-    public KnowledgeBase findById(String id) {
+    public KnowledgeBase findById(long id) {
         return kbMapper.selectOne(new LambdaQueryWrapper<KnowledgeBase>()
                 .eq(KnowledgeBase::getId, id)
                 .isNull(KnowledgeBase::getDeletedAt)
@@ -48,7 +48,7 @@ public class KnowledgeBaseRepository {
     }
 
     /** **无租户过滤**（move/copy/duplicate 的 403/404 分歧前提）：未软删按 id 取行。 */
-    public KnowledgeBase findByIdOnly(String id) {
+    public KnowledgeBase findByIdOnly(long id) {
         return kbMapper.selectOne(new LambdaQueryWrapper<KnowledgeBase>()
                 .eq(KnowledgeBase::getId, id)
                 .isNull(KnowledgeBase::getDeletedAt)
@@ -56,9 +56,9 @@ public class KnowledgeBaseRepository {
     }
 
     /**
-     * 按 id 取 KB，**不过滤软删**（与 {@code mapper.selectById} 一致；对比 {@link #findByIdOnly(String)}）。
+     * 按 id 取 KB，**不过滤软删**（与 {@code mapper.selectById} 一致；对比 {@link #findByIdOnly(long)}）。
      */
-    public KnowledgeBase findByIdAny(String id) {
+    public KnowledgeBase findByIdAny(long id) {
         return kbMapper.selectById(id);
     }
 
@@ -71,10 +71,10 @@ public class KnowledgeBaseRepository {
     }
 
     /** 移动目标列表：同 type + 同 embedding_model_id + 非临时 + 排除自身；created_at DESC。 */
-    public List<KnowledgeBase> listMoveTargets(String type, String embeddingModelId, String excludeId) {
+    public List<KnowledgeBase> listMoveTargets(String type, Long embeddingModelId, long excludeId) {
         return kbMapper.selectList(new LambdaQueryWrapper<KnowledgeBase>()
                 .eq(KnowledgeBase::getType, type)
-                .eq(KnowledgeBase::getEmbeddingModelId, embeddingModelId == null ? "" : embeddingModelId)
+                .eq(KnowledgeBase::getEmbeddingModelId, embeddingModelId)
                 .eq(KnowledgeBase::isIsTemporary, false)
                 .ne(KnowledgeBase::getId, excludeId)
                 .isNull(KnowledgeBase::getDeletedAt)
@@ -87,7 +87,7 @@ public class KnowledgeBaseRepository {
     }
 
     /** 软删 KB 行（置 deleted_at）。 */
-    public void softDelete(String id, OffsetDateTime now) {
+    public void softDelete(long id, OffsetDateTime now) {
         kbMapper.update(null, new LambdaUpdateWrapper<KnowledgeBase>()
                 .eq(KnowledgeBase::getId, id).set(KnowledgeBase::getDeletedAt, now));
     }

@@ -1,6 +1,7 @@
 package com.ragagent.knowledge.dto.chunk;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.domain.Chunk;
 import java.time.OffsetDateTime;
 
@@ -52,25 +53,25 @@ public record ChunkResponse(
     /** 由实体组装视图。 */
     public static ChunkResponse from(Chunk c) {
         return new ChunkResponse(
-                c.getId(),
+                IdCodec.format(c.getId()),
                 c.getSeqId(),
-                c.getKnowledgeId(),
-                c.getKnowledgeBaseId(),
-                emptyToNull(c.getTagId()),
+                IdCodec.format(c.getKnowledgeId()),
+                IdCodec.format(c.getKnowledgeBaseId()),
+                IdCodec.format(c.getTagId()),
                 c.getContent(),
                 c.getContentRevision(),
                 c.getIndexStatus(),
-                emptyToNull(c.getLastEditorId()),
+                IdCodec.format(c.getLastEditorId()),
                 c.getChunkIndex(),
                 c.isIsEnabled(),
                 c.getFlags(),
                 c.getStatus(),
                 c.getStartAt(),
                 c.getEndAt(),
-                emptyToNull(c.getPreChunkId()),
-                emptyToNull(c.getNextChunkId()),
+                IdCodec.format(c.getPreChunkId()),
+                IdCodec.format(c.getNextChunkId()),
                 c.getChunkType(),
-                emptyToNull(c.getParentChunkId()),
+                IdCodec.format(c.getParentChunkId()),
                 c.getRelationChunks(),
                 c.getIndirectRelationChunks(),
                 c.getMetadata(),

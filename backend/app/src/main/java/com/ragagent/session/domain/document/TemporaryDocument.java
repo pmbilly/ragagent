@@ -34,12 +34,12 @@ public class TemporaryDocument {
     public static final String STATUS_READY = "ready";
     public static final String STATUS_FAILED = "failed";
 
-    @TableId(type = IdType.INPUT)  // 落库前赋值：带连字符的 uuid
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
 
     private Long tenantId;
 
-    private String sessionId;
+    private Long sessionId;
 
     /** 不进响应。 */
     @JsonIgnore
@@ -110,11 +110,11 @@ public class TemporaryDocument {
     @JsonIgnore
     private OffsetDateTime deletedAt;
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -126,11 +126,11 @@ public class TemporaryDocument {
         this.tenantId = tenantId;
     }
 
-    public String getSessionId() {
+    public Long getSessionId() {
         return sessionId;
     }
 
-    public void setSessionId(String sessionId) {
+    public void setSessionId(Long sessionId) {
         this.sessionId = sessionId;
     }
 

@@ -20,7 +20,7 @@ public class UserKbPinRepository {
     }
 
     /** per-(tenant,user,kb) 取置顶行（找不到返回 {@code null}）。 */
-    public UserKbPin findByUserAndKb(long tenantId, String userId, String knowledgeBaseId) {
+    public UserKbPin findByUserAndKb(long tenantId, String userId, long knowledgeBaseId) {
         return pinMapper.selectOne(new LambdaQueryWrapper<UserKbPin>()
                 .eq(UserKbPin::getTenantId, tenantId)
                 .eq(UserKbPin::getUserId, userId)
@@ -29,7 +29,7 @@ public class UserKbPinRepository {
     }
 
     /** 删除 per-(tenant,user,kb) 置顶行（幂等：无行则 0 行） */
-    public void deleteByUserAndKb(long tenantId, String userId, String knowledgeBaseId) {
+    public void deleteByUserAndKb(long tenantId, String userId, long knowledgeBaseId) {
         pinMapper.delete(new LambdaQueryWrapper<UserKbPin>()
                 .eq(UserKbPin::getTenantId, tenantId)
                 .eq(UserKbPin::getUserId, userId)
@@ -37,7 +37,7 @@ public class UserKbPinRepository {
     }
 
     /** 删库时清理该 KB 的全部置顶行。 */
-    public void deleteByKnowledgeBaseId(String knowledgeBaseId) {
+    public void deleteByKnowledgeBaseId(long knowledgeBaseId) {
         pinMapper.delete(new LambdaQueryWrapper<UserKbPin>()
                 .eq(UserKbPin::getKnowledgeBaseId, knowledgeBaseId));
     }

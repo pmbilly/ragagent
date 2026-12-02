@@ -9,7 +9,6 @@ import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.stereotype.Component;
 
@@ -33,13 +32,13 @@ public class KnowledgeTagRepository {
     }
 
     /**
-     * "未分类" sort_order=-1 的决策在 service 层；这里只负责 uuid、now、seq_id 分配。
+     * "未分类" sort_order=-1 的决策在 service 层；这里只负责 id、now、seq_id 分配。
      * {@code autoIncrement} 的列在 PG 上走 RETURNING 回填——CreateTag 的 HTTP
      * 响应 {@code seq_id} 是**真值**（w5a-tag-create 契约样例锁定），不是 0。
      */
-    public KnowledgeTag createTag(long tenantId, String kbId, String name, String color, int sortOrder) {
+    public KnowledgeTag createTag(long tenantId, long kbId, String name, String color, int sortOrder) {
         KnowledgeTag tag = new KnowledgeTag();
-        tag.setId(UUID.randomUUID().toString());
+
         tag.setTenantId(tenantId);
         tag.setKnowledgeBaseId(kbId);
         tag.setName(name);
@@ -60,7 +59,7 @@ public class KnowledgeTagRepository {
 
     // ── KB 标签 CRUD 的读/改/删 ────────────────
 
-    public KnowledgeTag getById(long tenantId, String id) {
+    public KnowledgeTag getById(long tenantId, long id) {
         return tagMapper.selectByTenantAndId(tenantId, id);
     }
 
@@ -68,7 +67,7 @@ public class KnowledgeTagRepository {
         return tagMapper.selectByTenantAndSeqId(tenantId, seqId);
     }
 
-    public KnowledgeTag getByName(long tenantId, String kbId, String name) {
+    public KnowledgeTag getByName(long tenantId, long kbId, String name) {
         return tagMapper.selectByTenantKbAndName(tenantId, kbId, name);
     }
 
@@ -76,7 +75,7 @@ public class KnowledgeTagRepository {
         tagMapper.updateTag(tag);
     }
 
-    public void delete(long tenantId, String id) {
+    public void delete(long tenantId, long id) {
         tagMapper.deleteByTenantAndId(tenantId, id);
     }
 
@@ -85,24 +84,24 @@ public class KnowledgeTagRepository {
      * 携带任一指定标签的文档 id（DISTINCT）。标签删除时用它列出待清理的文档。
      */
     /** 单条 knowledge 的标签行。 */
-    public List<KnowledgeTag> listTagsWithKnowledgeId(String knowledgeId) {
+    public List<KnowledgeTag> listTagsWithKnowledgeId(long knowledgeId) {
         return tagMapper.selectTagsWithKnowledgeId(List.of(knowledgeId));
     }
 
     /** 按 id 集合 + 租户取标签。 */
-    public List<KnowledgeTag> listTagsByIds(long tenantId, List<String> ids) {
+    public List<KnowledgeTag> listTagsByIds(long tenantId, List<Long> ids) {
         return tagMapper.selectByTenantAndIds(tenantId, ids);
     }
 
     /** 清理该 KB 下未引用的标签，返回删除行数。 */
-    public int deleteUnusedTags(long tenantId, String kbId) {
+    public int deleteUnusedTags(long tenantId, long kbId) {
         return tagMapper.deleteUnusedTags(tenantId, kbId);
     }
 
     /**
  * KB 内标签分页（limit/offset 原样透传；分页归一与关键词过滤见 {@link #listByKb}）。
  */
-    public List<KnowledgeTag> listTagsByKbPage(long tenantId, String kbId, int limit, int offset) {
+    public List<KnowledgeTag> listTagsByKbPage(long tenantId, long kbId, int limit, int offset) {
         return tagMapper.listByKB(tenantId, kbId, limit, offset);
     }
 
@@ -112,16 +111,16 @@ public class KnowledgeTagRepository {
     }
 
     /** 删除该 knowledge 的标签关系。 */
-    public void deleteRelations(String knowledgeId) {
+    public void deleteRelations(long knowledgeId) {
         tagMapper.deleteRelations(knowledgeId);
     }
 
     /** 建立标签关系（租户归属由调用方从 knowledge/tag 父行传入）。 */
-    public void insertRelation(String knowledgeId, String tagId, long tenantId) {
+    public void insertRelation(long knowledgeId, long tagId, long tenantId) {
         tagMapper.insertRelation(knowledgeId, tagId, tenantId);
     }
 
-    public List<String> listKnowledgeIdsByTagIds(long tenantId, String kbId, List<String> tagIds) {
+    public List<Long> listKnowledgeIdsByTagIds(long tenantId, long kbId, List<Long> tagIds) {
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
@@ -133,7 +132,7 @@ public class KnowledgeTagRepository {
     /**
      * Pagination.GetPage/GetPageSize 归一（page&lt;1→1、size&lt;1→20、&gt;1000→1000）。
      */
-    public PageResult<KnowledgeTag> listByKb(long tenantId, String kbId, Integer page, Integer pageSize, String keyword) {
+    public PageResult<KnowledgeTag> listByKb(long tenantId, long kbId, Integer page, Integer pageSize, String keyword) {
         int pageNo = page == null || page < 1 ? 1 : page;
         int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 1000);
         String escaped = keyword == null ? "" : keyword
@@ -149,17 +148,17 @@ public class KnowledgeTagRepository {
     }
 
     /** 单个标签的引用计数（知识 + Chunk），聚合为具名值对象。 */
-    public KnowledgeTagReferenceCount countReferences(long tenantId, String kbId, String tagId) {
+    public KnowledgeTagReferenceCount countReferences(long tenantId, long kbId, long tagId) {
         return new KnowledgeTagReferenceCount(
                 tagMapper.countKnowledgeRefs(tenantId, kbId, tagId),
                 tagMapper.countChunkRefs(tenantId, kbId, tagId));
     }
 
     /** 批量引用计数：入参每个 id 都有键（无引用 → 零值），缺失/跨租户 id 自然无计数。 */
-    public Map<String, KnowledgeTagReferenceCount> batchCountReferences(long tenantId, String kbId,
-                                                                        List<String> tagIds) {
-        Map<String, KnowledgeTagReferenceCount> result = new HashMap<>();
-        for (String id : tagIds) {
+    public Map<Long, KnowledgeTagReferenceCount> batchCountReferences(long tenantId, long kbId,
+                                                                        List<Long> tagIds) {
+        Map<Long, KnowledgeTagReferenceCount> result = new HashMap<>();
+        for (Long id : tagIds) {
             result.put(id, KnowledgeTagReferenceCount.ZERO);
         }
         for (KnowledgeTagMapper.TagCountRow row : tagMapper.batchCountKnowledgeRefs(tenantId, kbId, tagIds)) {

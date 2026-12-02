@@ -31,16 +31,22 @@ import java.time.OffsetDateTime;
 @TableName(value = "wiki_folders", autoResultMap = true)
 public class WikiFolder {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long id;
 
     private Long tenantId;
 
-    private String knowledgeBaseId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private Long knowledgeBaseId;
 
-    /** 父文件夹 id；{@link com.ragagent.knowledge.wiki.WikiConstants#FOLDER_ROOT_ID}（""）= 根 */
+    /** 父文件夹 id；{@link com.ragagent.knowledge.wiki.WikiConstants#FOLDER_ROOT_ID}（0）= 根 */
     @TableField(value = "parent_id")
-    private String parentId = "";
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.ragagent.knowledge.wiki.domain.WikiIdStringSerializer.class)
+    private long parentId;
 
     private String name = "";
 
@@ -59,17 +65,17 @@ public class WikiFolder {
 
     // ── 访问器 ──
 
-    public String getId() { return id; }
-    public void setId(String v) { this.id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { this.id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { this.tenantId = v; }
 
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { this.knowledgeBaseId = v == null ? "" : v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { this.knowledgeBaseId = v; }
 
-    public String getParentId() { return parentId; }
-    public void setParentId(String v) { this.parentId = v == null ? "" : v; }
+    public long getParentId() { return parentId; }
+    public void setParentId(long v) { this.parentId = v; }
 
     public String getName() { return name; }
     public void setName(String v) { this.name = v == null ? "" : v; }

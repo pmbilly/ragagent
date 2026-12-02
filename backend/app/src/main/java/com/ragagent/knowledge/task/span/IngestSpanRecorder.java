@@ -49,22 +49,22 @@ public class IngestSpanRecorder implements SpanRecorder {
     }
 
     @Override
-    public AttemptHandle openAttempt(String knowledgeId, long tenantId, String langfuseTraceId) {
+    public AttemptHandle openAttempt(long knowledgeId, long tenantId, String langfuseTraceId) {
         return attemptLifecycle.openAttempt(knowledgeId, tenantId, langfuseTraceId);
     }
 
     @Override
-    public boolean isAttemptSuperseded(String knowledgeId, int attempt) {
+    public boolean isAttemptSuperseded(long knowledgeId, int attempt) {
         return attemptLifecycle.isAttemptSuperseded(knowledgeId, attempt);
     }
 
     @Override
-    public int latestAttempt(String knowledgeId) {
+    public int latestAttempt(long knowledgeId) {
         return attemptLifecycle.latestAttempt(knowledgeId);
     }
 
     @Override
-    public SpanRef beginStage(String knowledgeId, int attempt, String stage,
+    public SpanRef beginStage(long knowledgeId, int attempt, String stage,
                               Map<String, Object> input) {
         return stageLifecycle.beginStage(knowledgeId, attempt, stage, input);
     }
@@ -105,24 +105,24 @@ public class IngestSpanRecorder implements SpanRecorder {
     }
 
     @Override
-    public SpanRef lookupStage(String knowledgeId, int attempt, String stage) {
+    public SpanRef lookupStage(long knowledgeId, int attempt, String stage) {
         return stageLifecycle.lookupStage(knowledgeId, attempt, stage);
     }
 
     @Override
-    public SpanRef lookupSpanByName(String knowledgeId, int attempt, String name) {
+    public SpanRef lookupSpanByName(long knowledgeId, int attempt, String name) {
         return stageLifecycle.lookupSpanByName(knowledgeId, attempt, name);
     }
 
     @Override
-    public void finalizeAttempt(String knowledgeId, int attempt, String status,
+    public void finalizeAttempt(long knowledgeId, int attempt, String status,
                                 Map<String, Object> output, String errorCode,
                                 String errorMessage) {
         attemptLifecycle.finalizeAttempt(knowledgeId, attempt, status, output, errorCode, errorMessage);
     }
 
     @Override
-    public void abortAttempt(String knowledgeId, int attempt, String errorCode,
+    public void abortAttempt(long knowledgeId, int attempt, String errorCode,
                              String errorMessage, String reason) {
         attemptLifecycle.abortAttempt(knowledgeId, attempt, errorCode, errorMessage, reason);
     }

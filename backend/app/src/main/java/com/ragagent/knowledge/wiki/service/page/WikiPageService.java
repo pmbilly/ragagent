@@ -62,7 +62,7 @@ public interface WikiPageService {
 
     // ── 页面读取 ──
 
-    WikiPage getPageBySlug(String kbId, String slug);
+    WikiPage getPageBySlug(long kbId, String slug);
 
     /**
      * {@link #getPageBySlug} 的"调用侧双返回"形态：把 not found 折成 null 返回，
@@ -70,28 +70,28 @@ public interface WikiPageService {
      * （wiki ingest 的清理/发布/交叉链接等）使用。controller 的 404 语义仍走
      * {@link #getPageBySlug}——那里有显式 catch，不能改。
      */
-    WikiPage findPageBySlug(String kbId, String slug);
+    WikiPage findPageBySlug(long kbId, String slug);
 
     /**
      * 把正文里指向不存在页面的
      * {@code [[slug]]} 重写成最可能的真实目标。<b>只重写、绝不剥离</b>，因此对任何
      * 写入路径都安全。返回「可能被改写的正文 + 是否发生改写」。
      */
-    RepairResult repairContentLinks(String kbId, String selfSlug, String content);
+    RepairResult repairContentLinks(long kbId, String selfSlug, String content);
 
     /** 结果：可能被改写的正文 + 是否发生改写 */
     record RepairResult(String content, boolean changed) {}
 
-    WikiPage getPageById(String id);
+    WikiPage getPageById(long id);
 
     /** 过滤 + 分页 */
     WikiPageListResponse listPages(WikiPageListRequest req);
 
     /** 软删页面 + 摘掉入链 + 硬删其快照历史 */
-    void deletePage(String kbId, String slug);
+    void deletePage(long kbId, String slug);
 
     /** 取索引页，不存在则建默认页 */
-    WikiPage getIndex(String kbId);
+    WikiPage getIndex(long kbId);
 
     /**
      * 结构化索引响应
@@ -101,17 +101,17 @@ public interface WikiPageService {
      * @param limit     每组窗口大小，默认 50、上限 200
      * @param cursor    不透明偏移字符串
      */
-    WikiIndex.Response getIndexView(String kbId, List<String> pageTypes, int limit, String cursor);
+    WikiIndex.Response getIndexView(long kbId, List<String> pageTypes, int limit, String cursor);
 
     WikiGraph.Data getGraph(WikiGraph.Request req);
 
-    WikiStats getStats(String kbId);
+    WikiStats getStats(long kbId);
 
     /** 全量重解析出链并重建入链 */
-    void rebuildLinks(String kbId);
+    void rebuildLinks(long kbId);
 
     /** 扫描指定页面注入 {@code [[wiki-link]]} */
-    void injectCrossLinks(String kbId, List<String> affectedSlugs);
+    void injectCrossLinks(long kbId, List<String> affectedSlugs);
 
     /**
      * 重建索引页正文。
@@ -119,49 +119,49 @@ public interface WikiPageService {
      * <p>正文<b>故意是 no-op</b>：目录已不再持久化进 wiki_pages.content，
      * 改为 GetIndexView 按需拼装；保留方法名只为让既有 agent 工具调用点编译不变。</p>
      */
-    void rebuildIndexPage(String kbId);
+    void rebuildIndexPage(long kbId);
 
     // ── 批量读取 ──
 
     /** 全部非归档页面，不分页 */
-    List<WikiPage> listAllPages(String kbId);
+    List<WikiPage> listAllPages(long kbId);
 
-    List<WikiPage> listByType(String kbId, String pageType);
+    List<WikiPage> listByType(long kbId, String pageType);
 
-    List<WikiPage> listPagesBySourceRef(String kbId, String knowledgeId);
+    List<WikiPage> listPagesBySourceRef(long kbId, long knowledgeId);
 
-    List<String> listSlugsBySourceRef(String kbId, String knowledgeId);
+    List<String> listSlugsBySourceRef(long kbId, long knowledgeId);
 
     /** 一次 IN 查询拿瘦投影 */
-    Map<String, WikiPageLite> listBySlugs(String kbId, List<String> slugs);
+    Map<String, WikiPageLite> listBySlugs(long kbId, List<String> slugs);
 
-    Map<String, String> listSummariesByKnowledgeIDs(String kbId, List<String> kids);
+    Map<String, String> listSummariesByKnowledgeIDs(long kbId, List<Long> kids);
 
-    Map<String, Boolean> existsSlugs(String kbId, List<String> slugs);
+    Map<String, Boolean> existsSlugs(long kbId, List<String> slugs);
 
-    List<String> listAllSlugs(String kbId);
+    List<String> listAllSlugs(long kbId);
 
-    CursorPage listPagesCursor(String kbId, String cursor, int limit);
+    CursorPage listPagesCursor(long kbId, Long cursor, int limit);
 
     /** 分页窗口 + 下一页游标 */
     record CursorPage(List<WikiPage> pages, String nextCursor) {}
 
-    List<WikiIndexEntry> listByTypeRecent(String kbId, String pageType, int limit);
+    List<WikiIndexEntry> listByTypeRecent(long kbId, String pageType, int limit);
 
-    List<WikiPageLite> findSimilarPages(String kbId, String query, List<String> pageTypes, int limit);
+    List<WikiPageLite> findSimilarPages(long kbId, String query, List<String> pageTypes, int limit);
 
-    List<WikiPageLite> findPagesByNormalizedTitle(String kbId, String pageType, String identity);
+    List<WikiPageLite> findPagesByNormalizedTitle(long kbId, String pageType, String identity);
 
-    List<WikiPageLite> findPagesByNormalizedTitles(String kbId, String pageType,
+    List<WikiPageLite> findPagesByNormalizedTitles(long kbId, String pageType,
                                                    List<String> identities);
 
-    List<List<String>> listDistinctCategoryPaths(String kbId, int maxPaths);
+    List<List<String>> listDistinctCategoryPaths(long kbId, int maxPaths);
 
     // ── 统计 / 检索 ──
 
-    Map<String, Long> countByType(String kbId);
+    Map<String, Long> countByType(long kbId);
 
-    List<WikiPage> searchPages(String kbId, String query, int limit);
+    List<WikiPage> searchPages(long kbId, String query, int limit);
 
     // ── 文件夹树 ──
 
@@ -169,22 +169,22 @@ public interface WikiPageService {
      * parentID（"" = 根）的直接子文件夹，
      * PageCount 是<b>递归</b>的子树计数。
      */
-    List<WikiFolderNode> listChildFolders(String kbId, String parentId, List<String> pageTypes);
+    List<WikiFolderNode> listChildFolders(long kbId, long parentId, List<String> pageTypes);
 
-    WikiFolder getFolder(String kbId, String id);
+    WikiFolder getFolder(long kbId, long id);
 
     /** 同名兄弟已存在 → 冲突 */
-    WikiFolder createFolder(String kbId, Long tenantId, String parentId, String name);
+    WikiFolder createFolder(long kbId, Long tenantId, long parentId, String name);
 
     /**
      * 改名 / 换父节点，并重算整棵
      * 子树的物化 path/depth 与子树下每个页面的缓存 category_path。
      */
-    WikiFolder renameOrMoveFolder(String kbId, String id, String newName, String newParentId,
+    WikiFolder renameOrMoveFolder(long kbId, long id, String newName, Long newParentId,
                                   boolean moveParent);
 
     /** 只能删空文件夹 */
-    void deleteFolder(String kbId, String id);
+    void deleteFolder(long kbId, long id);
 
     /**
      * 删除候选链上仍为空的文件夹，
@@ -192,23 +192,23 @@ public interface WikiPageService {
      *
      * <p><b>空入参时返回 {@code null}</b>。</p>
      */
-    List<String> pruneEmptyFolderChains(String kbId, List<String> folderIDs);
+    List<String> pruneEmptyFolderChains(long kbId, List<String> folderIDs);
 
-    FindOrCreateResult findOrCreateFolderPath(String kbId, Long tenantId, List<String> path);
+    FindOrCreateResult findOrCreateFolderPath(long kbId, Long tenantId, List<String> path);
 
     /** 叶子文件夹 id 与其清洗后的完整路径 */
     record FindOrCreateResult(String folderId, List<String> path) {}
 
     /** 把页面移入文件夹并刷新缓存路径 */
-    WikiPage movePage(String kbId, String slug, String folderId);
+    WikiPage movePage(long kbId, String slug, long folderId);
 
     // ── 修订历史 ──
 
     /** 最新在前、不含 content，附当前版本 */
-    WikiPageRevisionListResponse listRevisions(String kbId, String slug, int limit, int offset);
+    WikiPageRevisionListResponse listRevisions(long kbId, String slug, int limit, int offset);
 
     /** 单条快照，含 content */
-    WikiPageRevision getRevision(String kbId, String slug, int version);
+    WikiPageRevision getRevision(long kbId, String slug, int version);
 
     /**
      * 把页面回滚到某份快照的正文内容，
@@ -216,13 +216,13 @@ public interface WikiPageService {
      *
      * @throws WikiRevertToCurrentVersionException 目标是当前版本（handler 映射 400）
      */
-    WikiPage revertPageToVersion(String kbId, String slug, int version);
+    WikiPage revertPageToVersion(long kbId, String slug, int version);
 
     // ── 页面问题 ──
 
     WikiPageIssue createIssue(WikiPageIssue issue);
 
-    List<WikiPageIssue> listIssues(String kbId, String slug, String status);
+    List<WikiPageIssue> listIssues(long kbId, String slug, String status);
 
-    void updateIssueStatus(String issueId, String status);
+    void updateIssueStatus(long issueId, String status);
 }

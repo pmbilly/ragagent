@@ -1,5 +1,6 @@
 package com.ragagent.knowledge.wiki.service.ingest;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.knowledge.wiki.WikiConstants;
 import com.ragagent.knowledge.wiki.domain.WikiPage;
 import com.ragagent.knowledge.wiki.service.ingest.support.DocIngestResult;
@@ -57,7 +58,8 @@ public final class WikiPageWriter {
                 continue;
             }
             String summarySlug = "summary/" + WikiTextUtils.slugify(r.getKnowledgeId());
-            WikiPage page = wikiService.findPageBySlug(kbId, summarySlug);
+            WikiPage page = wikiService.findPageBySlug(
+                    IdCodec.required(kbId, "knowledge_base_id"), summarySlug);
             if (page == null) {
                 continue;
             }
@@ -108,7 +110,8 @@ public final class WikiPageWriter {
         }
         int cleaned = 0;
         for (String slug : affectedSlugs) {
-            WikiPage page = wikiService.findPageBySlug(kbId, slug);
+            WikiPage page = wikiService.findPageBySlug(
+                    IdCodec.required(kbId, "knowledge_base_id"), slug);
             if (page == null) {
                 continue;
             }
@@ -123,7 +126,9 @@ public final class WikiPageWriter {
             }
             Map<String, Boolean> liveMap;
             try {
-                liveMap = wikiService.existsSlugs(kbId, new ArrayList<>(page.getOutLinks()));
+                liveMap = wikiService.existsSlugs(
+                        IdCodec.required(kbId, "knowledge_base_id"),
+                        new ArrayList<>(page.getOutLinks()));
             } catch (Exception e) {
                 log.warn("wiki: ExistsSlugs failed during dead-link cleanup for {}", slug, e);
                 continue;
@@ -197,7 +202,8 @@ public final class WikiPageWriter {
         WikiCrossLinker linker = crossLinker.getIfAvailable(WikiCrossLinker.Noop::new);
         int updated = 0;
         for (String slug : affectedSlugs) {
-            WikiPage page = wikiService.findPageBySlug(kbId, slug);
+            WikiPage page = wikiService.findPageBySlug(
+                    IdCodec.required(kbId, "knowledge_base_id"), slug);
             if (page == null) {
                 continue;
             }

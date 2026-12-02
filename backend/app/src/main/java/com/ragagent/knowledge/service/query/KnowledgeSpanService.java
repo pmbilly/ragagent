@@ -78,7 +78,7 @@ public class KnowledgeSpanService {
      * （全合成，status 由 parse_status 推导：completed→done、failed→failed、其余 pending）。
      */
     private static SpanTree buildSpanTree(
-            String knowledgeId, int attempt,
+            long knowledgeId, int attempt,
             List<KnowledgeProcessingSpan> rows,
             String parseStatus) {
         String syntheticStatus = "pending";
@@ -197,7 +197,7 @@ public class KnowledgeSpanService {
         return n;
     }
 
-    private static ObjectNode spanNode(String knowledgeId, int attempt, String spanId,
+    private static ObjectNode spanNode(long knowledgeId, int attempt, String spanId,
                                        String name, String kind, String status,
                                        String parentSpanId, OffsetDateTime now) {
         ObjectNode n = MAPPER.createObjectNode();

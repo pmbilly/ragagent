@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.error.FrameworkCode;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantAPIKeyScope;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.knowledge.api.KnowledgeCode;
@@ -40,15 +41,16 @@ public class KnowledgeRouteGuards {
      * （大写 K）→ [ownership 放行或 403 纯字符串] → KB 访问（404 小写 k / 403 信封）。
      */
     public Knowledge resolveKnowledgeByGuard(String knowledgeId, boolean ownership, boolean write) {
-        Knowledge global = knowledgeService.getKnowledgeByIdOnly(knowledgeId);
+        long id = IdCodec.required(knowledgeId, "knowledge_id");
+        Knowledge global = knowledgeService.getKnowledgeByIdOnly(id);
         if (global == null) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
         if (ownership) {
             guard.requireOwnedKnowledgeKb(knowledgeId);
         }
-        guard.requireKbAccess(global.getKnowledgeBaseId());
-        return knowledgeService.getKnowledge(knowledgeId);
+        guard.requireKbAccess(IdCodec.format(global.getKnowledgeBaseId()));
+        return knowledgeService.getKnowledge(id);
     }
 
     public Knowledge resolveKnowledgeByGuard(String knowledgeId, boolean ownership) {
@@ -61,17 +63,18 @@ public class KnowledgeRouteGuards {
      * 一字之差，契约样例锁定。
      */
     public Knowledge resolveKnowledgeHandlerLevel(String knowledgeId, boolean write) {
-        Knowledge global = knowledgeService.getKnowledgeByIdOnly(knowledgeId);
+        long id = IdCodec.required(knowledgeId, "knowledge_id");
+        Knowledge global = knowledgeService.getKnowledgeByIdOnly(id);
         if (global == null) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_NOT_FOUND, 404);
         }
         TenantAPIKeyScope.authorizeKnowledgeBases(
-                List.of(global.getKnowledgeBaseId()));
+                List.of(IdCodec.format(global.getKnowledgeBaseId())));
         Long caller = TenantContext.currentTenantId();
         if (global.getTenantId() == null || !global.getTenantId().equals(caller)) {
             throw BizException.of(KnowledgeCode.KNOWLEDGE_ACCESS_DENIED, 403);
         }
-        return knowledgeService.getKnowledge(knowledgeId);
+        return knowledgeService.getKnowledge(id);
     }
 
     /** KB 访问守卫透传（需要 KB 行的端点用）。 */
@@ -105,13 +108,18 @@ public class KnowledgeRouteGuards {
 
     /** 行归属校验：计数不符 → 400 "One or more..."；跨 KB → 400 "Knowledge %s does not belong..." */
     public void requireKnowledgeInKb(String kbId, List<String> ids) {
-        List<Knowledge> rows = knowledgeService.getKnowledgeBatch(tenantId(), ids);
-        if (rows.size() != ids.size()) {
+        long kbIdValue = IdCodec.required(kbId, "knowledge_base_id");
+        List<Long> parsedIds = ids == null ? List.of() : ids.stream()
+                .map(raw -> IdCodec.required(raw, "id"))
+                .toList();
+        List<Knowledge> rows = knowledgeService.getKnowledgeBatch(tenantId(), parsedIds);
+        if (rows.size() != parsedIds.size()) {
             throw BizException.of(KnowledgeCode.ENTRIES_NOT_FOUND, 400);
         }
         for (Knowledge k : rows) {
-            if (!k.getKnowledgeBaseId().equals(kbId)) {
-                throw BizException.of(KnowledgeCode.ENTRY_OUTSIDE_KB, 400, k.getId(), kbId);
+            if (k.getKnowledgeBaseId() == null || k.getKnowledgeBaseId() != kbIdValue) {
+                throw BizException.of(KnowledgeCode.ENTRY_OUTSIDE_KB, 400,
+                        IdCodec.format(k.getId()), kbId);
             }
         }
     }
