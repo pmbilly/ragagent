@@ -5,8 +5,8 @@ import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
 import com.ragagent.customer.repository.CustomerRepository;
 import com.ragagent.customer.repository.PassportRepository;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +41,7 @@ public class CustomerAccountService {
      * @param displayName 可选展示名
      * @param avatar      可选头像
      */
-    public String ensure(long tenantId, String subject, String displayName, String avatar) {
+    public long ensure(long tenantId, String subject, String displayName, String avatar) {
         String identifier = tenantId + ":" + subject;
         Passport passport = passportRepository.findActive(Passport.KIND_HOST_SSO, identifier);
         if (passport == null) {
@@ -53,13 +53,13 @@ public class CustomerAccountService {
         }
         // 停用即拒：宿主禁用的客户不能靠"再换一次票"复活；解禁后同一身份照常进入
         if (Customer.STATUS_DISABLED.equals(customer.getStatus())) {
-            throw new CustomerAccountPort.CustomerDisabledException(customer.getId());
+            throw new CustomerAccountPort.CustomerDisabledException(IdCodec.format(customer.getId()));
         }
         return refreshProfile(tenantId, customer, displayName, avatar).getId();
     }
 
     /** 启停状态：管理面停用的客户在换票/改归/建会话入口全部 403。 */
-    public boolean isActive(long tenantId, String customerId) {
+    public boolean isActive(long tenantId, long customerId) {
         Customer customer = customerRepository.findActiveById(tenantId, customerId);
         return customer != null && Customer.STATUS_ACTIVE.equals(customer.getStatus());
     }
@@ -67,7 +67,7 @@ public class CustomerAccountService {
     /**
      * 客户展示档案（挂件身份自读用）：不存在返回 {@code null}；名字/头像缺省为空串。
      */
-    public CustomerAccountPort.CustomerProfile findProfile(long tenantId, String customerId) {
+    public CustomerAccountPort.CustomerProfile findProfile(long tenantId, long customerId) {
         Customer customer = customerRepository.findActiveById(tenantId, customerId);
         if (customer == null) {
             return null;
@@ -79,7 +79,6 @@ public class CustomerAccountService {
 
     private Passport insertPassport(String identifier) {
         Passport passport = new Passport();
-        passport.setId(UUID.randomUUID().toString());
         passport.setKind(Passport.KIND_HOST_SSO);
         passport.setIdentifier(identifier);
         passport.setStatus(Passport.STATUS_ACTIVE);
@@ -121,9 +120,8 @@ public class CustomerAccountService {
         return customer;
     }
 
-    private Customer insertCustomer(long tenantId, String passportId, String displayName, String avatar) {
+    private Customer insertCustomer(long tenantId, Long passportId, String displayName, String avatar) {
         Customer customer = new Customer();
-        customer.setId(UUID.randomUUID().toString());
         customer.setTenantId(tenantId);
         customer.setPassportId(passportId);
         customer.setDisplayName(displayName);

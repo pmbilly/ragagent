@@ -3,7 +3,6 @@ package com.ragagent.customer.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,8 +55,8 @@ class CustomerAdminErrorContractTest {
         GlobalExceptionHandler handler = ErrorHandlerTestFixtures.handler();
 
         CustomerAdminService service = mock(CustomerAdminService.class);
-        when(service.detail(anyLong(), anyString()))
-                .thenThrow(new CustomerAdminService.CustomerNotFoundException("missing-1"));
+        when(service.detail(anyLong(), anyLong()))
+                .thenThrow(new CustomerAdminService.CustomerNotFoundException(999L));
         CustomerAdminController controller = new CustomerAdminController(service);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
@@ -104,30 +103,30 @@ class CustomerAdminErrorContractTest {
     }
 
     private static MockHttpServletRequestBuilder updateWithBody(String raw) {
-        return put("/api/admin/v1/customers/c1")
+        return put("/api/admin/v1/customers/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(raw);
     }
 
     @Test
     void typedBodyWithoutJsonContentTypeIs415() throws Exception {
-        MvcResult result = mockMvc.perform(put("/api/admin/v1/customers/c1").content("{not-json}")).andReturn();
+        MvcResult result = mockMvc.perform(put("/api/admin/v1/customers/1").content("{not-json}")).andReturn();
         assertEquals(415, result.getResponse().getStatus());
     }
 
     @Test
     void notFoundRendersPerRequestLanguageWithUnchangedEnvelope() throws Exception {
         assertEquals("{\"code\":1001030002,\"message\":\"customer not found\",\"data\":null}",
-                bodyOf(404, null, get("/api/admin/v1/customers/missing-1")));
+                bodyOf(404, null, get("/api/admin/v1/customers/999")));
         assertEquals("{\"code\":1001030002,\"message\":\"客户不存在\",\"data\":null}",
-                bodyOf(404, "zh-CN", get("/api/admin/v1/customers/missing-1")));
+                bodyOf(404, "zh-CN", get("/api/admin/v1/customers/999")));
         assertEquals("{\"code\":1001030002,\"message\":\"Cliente no encontrado\",\"data\":null}",
-                bodyOf(404, "es", get("/api/admin/v1/customers/missing-1")));
+                bodyOf(404, "es", get("/api/admin/v1/customers/999")));
         // 连续不同语言请求互不串扰（线程复用后的语言隔离）
         assertEquals("{\"code\":1001030002,\"message\":\"Клиент не найден\",\"data\":null}",
-                bodyOf(404, "ru", get("/api/admin/v1/customers/missing-1")));
+                bodyOf(404, "ru", get("/api/admin/v1/customers/999")));
         assertEquals("{\"code\":1001030002,\"message\":\"customer not found\",\"data\":null}",
-                bodyOf(404, null, get("/api/admin/v1/customers/missing-1")));
+                bodyOf(404, null, get("/api/admin/v1/customers/999")));
     }
 
     @Test

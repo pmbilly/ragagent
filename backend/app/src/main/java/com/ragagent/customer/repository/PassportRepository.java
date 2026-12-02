@@ -25,7 +25,7 @@ public class PassportRepository {
 
     /** 按主键读身份（{@code BaseMapper} 透传；含软删行，调用方自行判断）。 */
     @IgnoreTenant(purpose = "passport 按 id 定位")
-    public Passport selectById(String id) {
+    public Passport selectById(Long id) {
         return mapper.selectById(id);
     }
 

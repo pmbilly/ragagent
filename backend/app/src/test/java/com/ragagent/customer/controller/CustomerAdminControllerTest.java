@@ -3,7 +3,6 @@ package com.ragagent.customer.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -25,24 +24,24 @@ class CustomerAdminControllerTest {
     @Test
     void enabledOnlyDoesNotUpdateProfile() {
         CustomerAdminService service = mock(CustomerAdminService.class);
-        when(service.setStatus(anyLong(), anyString(), eq(false))).thenReturn(row(false));
+        when(service.setStatus(anyLong(), anyLong(), eq(false))).thenReturn(row(false));
         CustomerAdminController controller = new CustomerAdminController(service);
 
-        controller.update("c1", new CustomerAdminController.UpdateCustomerRequest(null, false));
+        controller.update("1", new CustomerAdminController.UpdateCustomerRequest(null, false));
 
-        verify(service, never()).updateProfile(anyLong(), anyString(), any());
-        verify(service).setStatus(0L, "c1", false);
+        verify(service, never()).updateProfile(anyLong(), anyLong(), any());
+        verify(service).setStatus(0L, 1L, false);
     }
 
     @Test
     void profileOnlyDoesNotTouchStatus() {
         CustomerAdminService service = mock(CustomerAdminService.class);
-        when(service.updateProfile(anyLong(), anyString(), eq("new"))).thenReturn(row(true));
+        when(service.updateProfile(anyLong(), anyLong(), eq("new"))).thenReturn(row(true));
         CustomerAdminController controller = new CustomerAdminController(service);
 
-        controller.update("c1", new CustomerAdminController.UpdateCustomerRequest("new", null));
+        controller.update("1", new CustomerAdminController.UpdateCustomerRequest("new", null));
 
-        verify(service).updateProfile(0L, "c1", "new");
-        verify(service, never()).setStatus(anyLong(), anyString(), anyBoolean());
+        verify(service).updateProfile(0L, 1L, "new");
+        verify(service, never()).setStatus(anyLong(), anyLong(), anyBoolean());
     }
 }

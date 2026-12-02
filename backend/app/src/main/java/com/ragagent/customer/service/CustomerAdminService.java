@@ -10,6 +10,7 @@ import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.domain.Passport;
 import com.ragagent.customer.repository.CustomerRepository;
 import com.ragagent.customer.repository.PassportRepository;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -73,29 +74,33 @@ public class CustomerAdminService {
         long total = customerRepository.countPaged(tenantId, status);
         List<Customer> rows = customerRepository.listPaged(
                 tenantId, status, safeSize, (safePage - 1) * safeSize);
-        List<String> ids = rows.stream().map(Customer::getId).toList();
+        List<String> ids = rows.stream().map(customer -> IdCodec.format(customer.getId())).toList();
         Map<String, Integer> counts = memoryStatsPort.itemCounts(tenantId, ids);
         Map<String, CustomerActivityPort.Activity> activities = activityPort.activities(tenantId, ids);
         List<CustomerRow> items = rows.stream()
-                .map((customer) -> toRow(customer,
-                        counts.getOrDefault(customer.getId(), 0),
-                        activities.getOrDefault(customer.getId(), CustomerActivityPort.Activity.empty())))
+                .map((customer) -> {
+                    String id = IdCodec.format(customer.getId());
+                    return toRow(customer,
+                            counts.getOrDefault(id, 0),
+                            activities.getOrDefault(id, CustomerActivityPort.Activity.empty()));
+                })
                 .toList();
         return new CustomerPage(items, total, safePage, safeSize);
     }
 
     /** 详情；不存在抛 {@link CustomerNotFoundException}。 */
-    public CustomerRow detail(long tenantId, String id) {
+    public CustomerRow detail(long tenantId, long id) {
         Customer customer = requireOwned(tenantId, id);
-        List<String> ids = List.of(customer.getId());
-        int memoryCount = memoryStatsPort.itemCounts(tenantId, ids).getOrDefault(customer.getId(), 0);
+        String formattedId = IdCodec.format(customer.getId());
+        List<String> ids = List.of(formattedId);
+        int memoryCount = memoryStatsPort.itemCounts(tenantId, ids).getOrDefault(formattedId, 0);
         CustomerActivityPort.Activity activity = activityPort.activities(tenantId, ids)
-                .getOrDefault(customer.getId(), CustomerActivityPort.Activity.empty());
+                .getOrDefault(formattedId, CustomerActivityPort.Activity.empty());
         return toRow(customer, memoryCount, activity);
     }
 
     /** 启停：{@code enabled=false} 即写 disabled。 */
-    public CustomerRow setStatus(long tenantId, String id, boolean enabled) {
+    public CustomerRow setStatus(long tenantId, long id, boolean enabled) {
         requireOwned(tenantId, id);
         String status = enabled ? Customer.STATUS_ACTIVE : Customer.STATUS_DISABLED;
         customerRepository.updateStatus(tenantId, id, status, OffsetDateTime.now());
@@ -103,7 +108,7 @@ public class CustomerAdminService {
     }
 
     /** 改展示名与配额（null 表示不改）。 */
-    public CustomerRow updateProfile(long tenantId, String id, String displayName) {
+    public CustomerRow updateProfile(long tenantId, long id, String displayName) {
         Customer current = requireOwned(tenantId, id);
         String nextName = displayName == null ? current.getDisplayName() : displayName;
         customerRepository.updateProfile(tenantId, id, nextName, OffsetDateTime.now());
@@ -120,10 +125,11 @@ public class CustomerAdminService {
      * <p>顺序刻意如此：任何一步抛错都会让客户保留，可重试；客户行软删放在最后，
      * 保证"看不见的客户"其数据一定已经清干净。</p>
      */
-    public DeleteOutcome delete(long tenantId, String id) {
+    public DeleteOutcome delete(long tenantId, long id) {
         Customer customer = requireOwned(tenantId, id);
-        long memories = memoryErasurePort.eraseAll(tenantId, customer.getId());
-        int sessions = sessionErasurePort.deleteSessions(tenantId, customer.getId());
+        String formattedId = IdCodec.format(customer.getId());
+        long memories = memoryErasurePort.eraseAll(tenantId, formattedId);
+        int sessions = sessionErasurePort.deleteSessions(tenantId, formattedId);
         customerRepository.softDelete(tenantId, id, OffsetDateTime.now());
         auditWritePort.logBestEffort(new AuditWritePort.AuditRecord(
                 tenantId,
@@ -131,7 +137,7 @@ public class CustomerAdminService {
                 nullToEmpty(TenantContext.currentRole()),
                 AuditAction.CUSTOMER_DELETED,
                 "customer",
-                id,
+                formattedId,
                 "",
                 "",
                 "",
@@ -144,7 +150,7 @@ public class CustomerAdminService {
         return value == null ? "" : value;
     }
 
-    private Customer requireOwned(long tenantId, String id) {
+    private Customer requireOwned(long tenantId, long id) {
         Customer customer = customerRepository.findActiveById(tenantId, id);
         if (customer == null) {
             throw new CustomerNotFoundException(id);
@@ -159,7 +165,7 @@ public class CustomerAdminService {
         String identifier = passport == null || passport.getIdentifier() == null
                 ? "" : passport.getIdentifier();
         return new CustomerRow(
-                customer.getId(),
+                IdCodec.format(customer.getId()),
                 customer.getDisplayName() == null ? "" : customer.getDisplayName(),
                 customer.getStatus(),
                 mask(identifier),
@@ -185,7 +191,7 @@ public class CustomerAdminService {
     /** 客户不存在（管理面 404）。 */
     public static final class CustomerNotFoundException extends RuntimeException {
 
-        public CustomerNotFoundException(String id) {
+        public CustomerNotFoundException(long id) {
             super("customer not found: " + id);
         }
     }

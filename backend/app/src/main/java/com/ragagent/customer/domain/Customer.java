@@ -18,7 +18,7 @@ import java.time.OffsetDateTime;
  *
  * <h2>落库行为</h2>
  * <ul>
- *   <li>ID 由 DB 默认生成；应用侧 insert 前可留空。</li>
+ *   <li>ID 由应用侧雪花算法（MyBatis-Plus {@code ASSIGN_ID}）生成。</li>
  *   <li>软删除走显式 {@code deleted_at IS NULL} 过滤，不挂 {@code @TableLogic}。</li>
  * </ul>
  */
@@ -29,12 +29,12 @@ public class Customer {
 
     public static final String STATUS_DISABLED = "disabled";
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
 
     private Long tenantId;
 
-    private String passportId;
+    private Long passportId;
 
     private String displayName;
 
@@ -48,11 +48,11 @@ public class Customer {
 
     private OffsetDateTime deletedAt;
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -64,11 +64,11 @@ public class Customer {
         this.tenantId = tenantId;
     }
 
-    public String getPassportId() {
+    public Long getPassportId() {
         return passportId;
     }
 
-    public void setPassportId(String passportId) {
+    public void setPassportId(Long passportId) {
         this.passportId = passportId;
     }
 

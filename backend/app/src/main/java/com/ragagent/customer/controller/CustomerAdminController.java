@@ -3,6 +3,7 @@ package com.ragagent.customer.controller;
 import com.ragagent.customer.api.CustomerCode;
 import com.ragagent.customer.service.CustomerAdminService;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResult;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,7 +45,8 @@ public class CustomerAdminController {
 
     /** 详情；不存在 404。 */
     @GetMapping("/api/admin/v1/customers/{id}")
-    public ResponseEntity<CustomerAdminService.CustomerRow> detail(@PathVariable String id) {
+    public ResponseEntity<CustomerAdminService.CustomerRow> detail(@PathVariable("id") String rawId) {
+        long id = IdCodec.required(rawId, "id");
         try {
             return ResponseEntity.ok(service.detail(currentTenant(), id));
         } catch (CustomerAdminService.CustomerNotFoundException e) {
@@ -54,8 +56,9 @@ public class CustomerAdminController {
 
     /** 更新：body 允许 {@code displayName} / {@code enabled} 两键，未给的键不改。 */
     @PutMapping("/api/admin/v1/customers/{id}")
-    public ResponseEntity<CustomerAdminService.CustomerRow> update(@PathVariable String id,
+    public ResponseEntity<CustomerAdminService.CustomerRow> update(@PathVariable("id") String rawId,
                                                                   @RequestBody(required = false) UpdateCustomerRequest request) {
+        long id = IdCodec.required(rawId, "id");
         UpdateCustomerRequest body = request == null ? new UpdateCustomerRequest(null, null) : request;
         long tenantId = currentTenant();
         try {
@@ -80,7 +83,8 @@ public class CustomerAdminController {
 
     /** 删除客户：**同步擦除记忆**，之后同一宿主用户再登录会新建 customer。 */
     @DeleteMapping("/api/admin/v1/customers/{id}")
-    public ResponseEntity<DeleteResult> delete(@PathVariable String id) {
+    public ResponseEntity<DeleteResult> delete(@PathVariable("id") String rawId) {
+        long id = IdCodec.required(rawId, "id");
         try {
             var outcome = service.delete(currentTenant(), id);
             return ResponseEntity.ok(new DeleteResult(outcome.memoriesErased(), outcome.sessionsDeleted()));

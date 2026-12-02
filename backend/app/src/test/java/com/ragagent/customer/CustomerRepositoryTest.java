@@ -2,11 +2,11 @@ package com.ragagent.customer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.TestSchema;
 import com.ragagent.customer.domain.Customer;
 import com.ragagent.customer.repository.CustomerRepository;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,9 +34,9 @@ class CustomerRepositoryTest {
 
     private Customer insertCustomer() {
         Customer c = new Customer();
-        c.setId(UUID.randomUUID().toString());
+        c.setId(IdWorker.getId());
         c.setTenantId(TENANT);
-        c.setPassportId("p1");
+        c.setPassportId(IdWorker.getId());
         c.setDisplayName("old");
         c.setStatus(Customer.STATUS_ACTIVE);
         repo.insert(c);

@@ -25,7 +25,7 @@ public interface CustomerMapper extends BaseMapper<Customer> {
             + " FROM customers"
             + " WHERE tenant_id = #{tenantId} AND passport_id = #{passportId} AND deleted_at IS NULL"
             + " LIMIT 1")
-    Customer findActive(@Param("tenantId") Long tenantId, @Param("passportId") String passportId);
+    Customer findActive(@Param("tenantId") Long tenantId, @Param("passportId") Long passportId);
 
     /** 按主键查有效客户（带租户限定）。 */
     @Select("SELECT id, tenant_id, passport_id, display_name, avatar, status,"
@@ -33,7 +33,7 @@ public interface CustomerMapper extends BaseMapper<Customer> {
             + " FROM customers"
             + " WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL"
             + " LIMIT 1")
-    Customer findActiveById(@Param("tenantId") Long tenantId, @Param("id") String id);
+    Customer findActiveById(@Param("tenantId") Long tenantId, @Param("id") Long id);
 
     /** 管理面分页：状态为空表示不过滤，最近创建在前。 */
     @Select("<script>SELECT id, tenant_id, passport_id, display_name, avatar, status,"
@@ -53,18 +53,18 @@ public interface CustomerMapper extends BaseMapper<Customer> {
     /** 启停：只在未软删的行上生效。 */
     @Update("UPDATE customers SET status = #{status}, updated_at = #{now}"
             + " WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL")
-    int updateStatus(@Param("tenantId") Long tenantId, @Param("id") String id,
+    int updateStatus(@Param("tenantId") Long tenantId, @Param("id") Long id,
                      @Param("status") String status, @Param("now") OffsetDateTime now);
 
     /** 改展示名与配额。 */
     @Update("UPDATE customers SET display_name = #{displayName}, updated_at = #{now}"
             + " WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL")
-    int updateProfile(@Param("tenantId") Long tenantId, @Param("id") String id,
+    int updateProfile(@Param("tenantId") Long tenantId, @Param("id") Long id,
                       @Param("displayName") String displayName, @Param("now") OffsetDateTime now);
 
     /** 软删客户（管理面删除；记忆由记忆域端口另行擦除）。 */
     @Update("UPDATE customers SET deleted_at = #{now}, updated_at = #{now}"
             + " WHERE tenant_id = #{tenantId} AND id = #{id} AND deleted_at IS NULL")
-    int softDelete(@Param("tenantId") Long tenantId, @Param("id") String id,
+    int softDelete(@Param("tenantId") Long tenantId, @Param("id") Long id,
                    @Param("now") OffsetDateTime now);
 }

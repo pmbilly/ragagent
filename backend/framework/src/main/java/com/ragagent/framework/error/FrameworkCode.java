@@ -68,7 +68,9 @@ public enum FrameworkCode implements DomainCode {
     /** API 密钥 scope 不允许在无已验证知识库时传 knowledge_ids。 */
     API_KEY_SCOPE_KB_REQUIRED(1001001029),
     /** API 密钥 scope 不允许在无已验证知识库时传 tag_ids。 */
-    API_KEY_SCOPE_TAG_REQUIRED(1001001030);
+    API_KEY_SCOPE_TAG_REQUIRED(1001001030),
+    /** HTTP/外部协议传入的 ID 不是合法正整数（参数 {0}=字段名）。 */
+    INVALID_ID(1001001031);
 
     private final int code;
 

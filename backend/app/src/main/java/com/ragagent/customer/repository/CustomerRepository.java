@@ -21,12 +21,12 @@ public class CustomerRepository {
     }
 
     /** 按 (租户, 身份) 查有效客户档案；不存在返回 {@code null}。 */
-    public Customer findActive(Long tenantId, String passportId) {
+    public Customer findActive(Long tenantId, Long passportId) {
         return mapper.findActive(tenantId, passportId);
     }
 
     /** 按主键查有效客户（带租户限定）。 */
-    public Customer findActiveById(Long tenantId, String id) {
+    public Customer findActiveById(Long tenantId, Long id) {
         return mapper.findActiveById(tenantId, id);
     }
 
@@ -41,17 +41,17 @@ public class CustomerRepository {
     }
 
     /** 启停：只在未软删的行上生效。 */
-    public int updateStatus(Long tenantId, String id, String status, OffsetDateTime now) {
+    public int updateStatus(Long tenantId, Long id, String status, OffsetDateTime now) {
         return mapper.updateStatus(tenantId, id, status, now);
     }
 
     /** 改展示名与配额。 */
-    public int updateProfile(Long tenantId, String id, String displayName, OffsetDateTime now) {
+    public int updateProfile(Long tenantId, Long id, String displayName, OffsetDateTime now) {
         return mapper.updateProfile(tenantId, id, displayName, now);
     }
 
     /** 软删客户（管理面删除；记忆由记忆域端口另行擦除）。 */
-    public int softDelete(Long tenantId, String id, OffsetDateTime now) {
+    public int softDelete(Long tenantId, Long id, OffsetDateTime now) {
         return mapper.softDelete(tenantId, id, now);
     }
 
