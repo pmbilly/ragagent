@@ -85,7 +85,7 @@ public class MemoryRecallSelector {
      * 这两件事现在都必须一直传到向量阶段——它不再从一个预过滤的候选列表里继承它们了。</p>
      */
     public record Selection(String query, List<MemoryItem> candidates, List<String> kinds,
-                            Set<String> excludeIds, int maxItems, int runeBudget) {
+                            Set<Long> excludeIds, int maxItems, int runeBudget) {
     }
 
     /** {@link #selectRecallWithTrace} 的结果。 */
@@ -118,14 +118,14 @@ public class MemoryRecallSelector {
      * <p>返回的第三个值只是为了让 trace 能显示"有多少条是池子外的"。</p>
      */
     public static MergedHits mergeVectorHits(List<MemoryItem> candidates, List<MemoryVectorHit> hits,
-                                            Set<String> excludeIds) {
+                                            Set<Long> excludeIds) {
         if (hits == null || hits.isEmpty()) {
             return new MergedHits(null, candidates, 0);
         }
-        Map<String, Integer> indexById = new HashMap<>(candidates.size());
+        Map<Long, Integer> indexById = new HashMap<>(candidates.size());
         for (int i = 0; i < candidates.size(); i++) {
             MemoryItem item = candidates.get(i);
-            if (item != null && !item.getId().isEmpty()) {
+            if (item != null && item.getId() != null) {
                 indexById.put(item.getId(), i);
             }
         }
@@ -137,7 +137,7 @@ public class MemoryRecallSelector {
 
         List<Integer> ranking = new ArrayList<>(hits.size());
         for (MemoryVectorHit hit : hits) {
-            if (hit.item() == null || hit.item().getId().isEmpty()) {
+            if (hit.item() == null || hit.item().getId() == null) {
                 continue;
             }
             if (excludeIds != null && excludeIds.contains(hit.item().getId())) {

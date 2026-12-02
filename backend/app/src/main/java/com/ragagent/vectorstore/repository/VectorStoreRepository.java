@@ -20,7 +20,7 @@ public class VectorStoreRepository {
     }
 
     /** 按 (tenant, id) 取一条（含租户过滤与 config 解密）。 */
-    public VectorStore getById(long tenantId, String id) {
+    public VectorStore getById(long tenantId, Long id) {
         return mapper.getById(tenantId, id);
     }
 
@@ -40,7 +40,7 @@ public class VectorStoreRepository {
         return mapper.updateConnectionConfig(store);
     }
 
-    public int delete(long tenantId, String id) {
+    public int delete(long tenantId, Long id) {
         return mapper.delete(tenantId, id);
     }
 }

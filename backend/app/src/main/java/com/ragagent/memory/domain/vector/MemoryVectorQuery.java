@@ -12,15 +12,12 @@ import java.util.List;
  * @param minScore 余弦下限，低于它就不算命中。
  * @param limit   返回多少条命中，最优在前。{@code <= 0} → 20。
  */
-public record MemoryVectorQuery(String modelId, float[] vector, List<String> kinds,
+public record MemoryVectorQuery(Long modelId, float[] vector, List<String> kinds,
                                 double minScore, int limit) {
 
     public static final int DEFAULT_LIMIT = 20;
 
     public MemoryVectorQuery {
-        if (modelId == null) {
-            modelId = "";
-        }
         if (kinds == null) {
             kinds = List.of();
         }
@@ -32,7 +29,7 @@ public record MemoryVectorQuery(String modelId, float[] vector, List<String> kin
      * <p>名字不带 {@code is}/{@code get} 前缀，Jackson 不会误认（本类型也不出响应）。</p>
      */
     public boolean unusable() {
-        return modelId.isEmpty() || vector == null || vector.length == 0;
+        return modelId == null || vector == null || vector.length == 0;
     }
 
     /** {@code limit <= 0} 时回默认值 20。 */

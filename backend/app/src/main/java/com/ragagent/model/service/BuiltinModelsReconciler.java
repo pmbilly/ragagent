@@ -73,31 +73,39 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
             entries = List.of();
         }
 
-        java.util.Set<String> yamlIds = new java.util.HashSet<>();
+        java.util.Set<String> yamlCodes = new java.util.HashSet<>();
         int applied = 0;
         for (int i = 0; i < entries.size(); i++) {
             Map<String, Object> e = entries.get(i);
-            String id = str(e.get("id"));
-            if (id.isEmpty() || id.length() > 64) {
-                log.debug("[builtin-models] WARN: entry {} has empty/oversized id; skipping", i);
+            // YAML 同时接受 code 与旧 id 键；两者都以稳定自然键语义参与对账。
+            String code = str(e.get("code"));
+            if (code.isEmpty()) {
+                code = str(e.get("id"));
+            }
+            if (code.isEmpty() || code.length() > 64) {
+                log.debug("[builtin-models] WARN: entry {} has empty/oversized code; skipping", i);
                 continue;
             }
             String type = str(e.get("type"));
             if (!List.of("KnowledgeQA", "Embedding", "Rerank", "VLLM", "ASR").contains(type)) {
                 log.warn("[builtin-models] WARN: entry {} ({}) has unknown type \"{}\"; skipping",
-                        i, id, type);
+                        i, code, type);
                 continue;
             }
+            long tenantId = num(e.get("tenant_id")) == 0 ? DEFAULT_TENANT_ID : num(e.get("tenant_id"));
             // 运行时覆盖保留（含软删除的手工行，查询不过滤 deleted_at）
-            Model existing = modelRepo.byIdIncludingDeleted(id);
+            Model existing = modelRepo.byCodeIncludingDeleted(tenantId, code);
             if (existing != null && !MANAGED_BY_YAML.equals(str(existing.getManagedBy()))) {
-                log.info("[builtin-models] preserving runtime override: id={}", id);
+                log.info("[builtin-models] preserving runtime override: code={}", code);
                 continue;
             }
 
             Model m = new Model();
-            m.setId(id);
-            m.setTenantId(num(e.get("tenant_id")) == 0 ? DEFAULT_TENANT_ID : num(e.get("tenant_id")));
+            m.setCode(code);
+            m.setTenantId(tenantId);
+            if (existing != null) {
+                m.setId(existing.getId());
+            }
             m.setName(str(e.get("name")));
             m.setType(type);
             m.setSource(str(e.get("source")).isEmpty() ? "remote" : str(e.get("source")));
@@ -118,15 +126,16 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
             }
             upsert(m);
             applied++;
-            yamlIds.add(id);
-            log.info("[builtin-models] upserted: id={} name={} type={}", id, m.getName(), type);
+            yamlCodes.add(code);
+            log.info("[builtin-models] upserted: code={} id={} name={} type={}",
+                    code, m.getId(), m.getName(), type);
         }
 
         // 漂移清扫：YAML 托管且不在文件中的行软删除
         int pruned = 0;
         List<Model> managed = modelRepo.listManagedBy(MANAGED_BY_YAML);
         for (Model row : managed) {
-            if (!yamlIds.contains(row.getId())) {
+            if (!yamlCodes.contains(row.getCode())) {
                 modelRepo.softDeleteById(row.getId(), OffsetDateTime.now(ZoneOffset.UTC));
                 pruned++;
             }
@@ -135,7 +144,7 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
     }
 
     /**
-     * 按 id upsert：先 UPDATE 非 NULL 列，0 行则 INSERT（PK 冲突兜底重试）。
+     * 按 {@code (tenant_id, code)} upsert：先 UPDATE 非 NULL 列，0 行则 INSERT（PK 冲突兜底重试）。
      * 更新列集不含 created_at：MyBatis-Plus 非空字段全量 SET，实体的 createdAt
      * 恒为 now，不携带它才能避免已存在行的 created_at 每次启动被改写。
      */
@@ -143,16 +152,25 @@ public class BuiltinModelsReconciler implements ApplicationRunner {
         OffsetDateTime createdAt = m.getCreatedAt();
         m.setCreatedAt(null);
         try {
-            // MyBatis-Plus 无原生 upsert：先按 id 尝试更新，影响 0 行则插入（PK 冲突兜底）
-            // 并发安全由 PK 唯一约束保证：插入冲突时重试更新
-            int updated = modelRepo.updateByIdNonNull(m);
-            if (updated == 0) {
-                m.setCreatedAt(createdAt);
+            if (m.getId() == null) {
                 try {
+                    m.setCreatedAt(createdAt);
                     modelRepo.insert(m);
+                    return;
                 } catch (org.springframework.dao.DuplicateKeyException ex) {
+                    // 另一副本先按同一个 (tenant_id, code) 插入了：回读它的 id 再更新。
+                    Model row = modelRepo.byCodeIncludingDeleted(m.getTenantId(), m.getCode());
+                    if (row == null) {
+                        throw ex;
+                    }
+                    m.setId(row.getId());
                     m.setCreatedAt(null);
-                    modelRepo.updateByIdNonNull(m);
+                }
+            } else {
+                int updated = modelRepo.updateByIdNonNull(m);
+                if (updated == 0) {
+                    m.setCreatedAt(createdAt);
+                    modelRepo.insert(m);
                 }
             }
         } finally {

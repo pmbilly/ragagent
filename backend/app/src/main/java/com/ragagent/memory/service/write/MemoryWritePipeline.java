@@ -13,7 +13,6 @@ import com.ragagent.memory.service.MemoryVectorService;
 import com.ragagent.memory.support.MemoryConflictException;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,10 +35,10 @@ public final class MemoryWritePipeline {
     }
 
     public MemoryItem write(MemoryScope scope, MemoryConfig cfg, MemoryItem item) {
-        return writeReplacing(scope, cfg, item, "");
+        return writeReplacing(scope, cfg, item, null);
     }
 
-    public MemoryItem writeReplacing(MemoryScope scope, MemoryConfig cfg, MemoryItem item, String targetId) {
+    public MemoryItem writeReplacing(MemoryScope scope, MemoryConfig cfg, MemoryItem item, Long targetId) {
         String content = MemoryText.sanitizeMemoryContent(item.getContent());
         if (content.isEmpty()) {
             throw new MemoryScopeExceptions.EmptyContent();
@@ -63,7 +62,7 @@ public final class MemoryWritePipeline {
         // 陈述通常措辞略有不同、哈希对不上：精确指纹，以及"它来自的那条消息曾经产出过
         // 一条被用户拒绝的记忆"。
         boolean forgotten = repo.hasTombstone(scope, MemoryText.fingerprint(content));
-        if (!forgotten && !item.getSourceMessageId().isEmpty()
+        if (!forgotten && item.getSourceMessageId() != null
                 && MemoryKinds.ORIGIN_EXTRACTED.equals(item.getOrigin())) {
             // 只有后台路径被这样拦。显式的"记住这个"是用户在**再次**要求，永远该赢。
             forgotten = repo.hasTombstoneForMessage(scope, item.getSourceMessageId(),
@@ -78,7 +77,7 @@ public final class MemoryWritePipeline {
         String topic = MemoryText.sanitizeMemoryTopic(item.getTopic());
         String normalizedKey = MemoryKeys.itemKey(topic, content);
         MemoryItem existing;
-        if (targetId != null && !targetId.isEmpty()) {
+        if (targetId != null) {
             existing = repo.getItem(scope, targetId);
             if (existing == null) {
                 throw new MemoryConflictException();
@@ -108,7 +107,6 @@ public final class MemoryWritePipeline {
         }
 
         MemoryItem stored = new MemoryItem();
-        stored.setId(UUID.randomUUID().toString());
         stored.setTenantId(scope.tenantId());
         stored.setSubjectId(scope.subjectId());
         stored.setKind(item.getKind());

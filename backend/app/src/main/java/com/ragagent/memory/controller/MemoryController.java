@@ -4,6 +4,7 @@ import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
 import com.ragagent.memory.api.MemoryCode;
@@ -220,9 +221,10 @@ public class MemoryController {
     public MemoryItemRespVo updateItem(
             @PathVariable("id") String id,
             @RequestBody @Valid UpdateMemoryItemRequest req) {
+        long itemId = IdCodec.required(id, "id");
         try {
             return MemoryAssembler.toItemVo(
-                    memoryService.updateItemView(id, orEmpty(req.content()), orZero(req.importance())));
+                    memoryService.updateItemView(itemId, orEmpty(req.content()), orZero(req.importance())));
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.UPDATE_FAILED);
         }
@@ -231,8 +233,9 @@ public class MemoryController {
     /** 永久删除条目：<b>204</b>。 */
     @DeleteMapping({"/api/admin/v1/memory/items/{id}", "/api/open/v1/memory/items/{id}"})
     public ApiResponse<Void> deleteItem(@PathVariable("id") String id) {
+        long itemId = IdCodec.required(id, "id");
         try {
-            memoryService.deleteItem(id);
+            memoryService.deleteItem(itemId);
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.DELETE_FAILED);
         }
@@ -242,8 +245,9 @@ public class MemoryController {
     /** 接受一条待确认的推断条目：200 + 裸条目。 */
     @PostMapping({"/api/admin/v1/memory/items/{id}/confirm", "/api/open/v1/memory/items/{id}/confirm"})
     public MemoryItemRespVo confirmItem(@PathVariable("id") String id) {
+        long itemId = IdCodec.required(id, "id");
         try {
-            return MemoryAssembler.toItemVo(memoryService.confirmItemView(id));
+            return MemoryAssembler.toItemVo(memoryService.confirmItemView(itemId));
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.CONFIRM_FAILED);
         }
@@ -256,8 +260,9 @@ public class MemoryController {
      */
     @PostMapping({"/api/admin/v1/memory/items/{id}/reject", "/api/open/v1/memory/items/{id}/reject"})
     public ApiResponse<Void> rejectItem(@PathVariable("id") String id) {
+        long itemId = IdCodec.required(id, "id");
         try {
-            memoryService.rejectItem(id);
+            memoryService.rejectItem(itemId);
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.REJECT_FAILED);
         }
@@ -308,8 +313,9 @@ public class MemoryController {
  */
     @PostMapping({"/api/admin/v1/memory/topics/{id}/promote", "/api/open/v1/memory/topics/{id}/promote"})
     public MemoryItemRespVo promoteTopic(@PathVariable("id") String id) {
+        long topicId = IdCodec.required(id, "id");
         try {
-            return MemoryAssembler.toItemVo(memoryService.promoteTopicView(id));
+            return MemoryAssembler.toItemVo(memoryService.promoteTopicView(topicId));
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.TOPIC_PROMOTE_FAILED);
         }
@@ -318,8 +324,9 @@ public class MemoryController {
     /** 停止跟踪一个主体：<b>204</b>。 */
     @DeleteMapping({"/api/admin/v1/memory/topics/{id}", "/api/open/v1/memory/topics/{id}"})
     public ApiResponse<Void> deleteTopic(@PathVariable("id") String id) {
+        long topicId = IdCodec.required(id, "id");
         try {
-            memoryService.deleteTopic(id);
+            memoryService.deleteTopic(topicId);
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.TOPIC_DELETE_FAILED);
         }
@@ -346,8 +353,9 @@ public class MemoryController {
     /** 删除一个文档检索信号：<b>204</b>。 */
     @DeleteMapping({"/api/admin/v1/memory/documents/{id}", "/api/open/v1/memory/documents/{id}"})
     public ApiResponse<Void> deleteDocument(@PathVariable("id") String id) {
+        long documentId = IdCodec.required(id, "id");
         try {
-            memoryService.deleteDocument(id);
+            memoryService.deleteDocument(documentId);
         } catch (RuntimeException e) {
             throw fail(e, MemoryCode.DOCUMENT_AFFINITY_DELETE_FAILED);
         }

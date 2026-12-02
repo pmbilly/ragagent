@@ -37,7 +37,7 @@ public final class MemoryUsageWriter {
         if (items == null || items.isEmpty()) {
             return;
         }
-        List<String> ids = new ArrayList<>(items.size());
+        List<Long> ids = new ArrayList<>(items.size());
         for (MemoryItem item : items) {
             if (item != null) {
                 ids.add(item.getId());

@@ -8,11 +8,11 @@ package com.ragagent.memory.mapper;
  */
 public class VectorHitRow {
 
-    private String itemId = "";
+    private Long itemId;
     private double score;
 
-    public String getItemId() { return itemId; }
-    public void setItemId(String v) { this.itemId = v == null ? "" : v; }
+    public Long getItemId() { return itemId; }
+    public void setItemId(Long v) { this.itemId = v; }
 
     public double getScore() { return score; }
     public void setScore(double v) { this.score = v; }

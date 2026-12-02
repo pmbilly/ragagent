@@ -33,7 +33,7 @@ public interface VectorStoreMapper {
             @Result(column = "index_config", property = "indexConfig",
                     typeHandler = IndexConfigTypeHandler.class)
     })
-    VectorStore getById(@Param("tenantId") long tenantId, @Param("id") String id);
+    VectorStore getById(@Param("tenantId") long tenantId, @Param("id") Long id);
 
     /** 列表按 created_at DESC（newest first） */
     @Select("SELECT " + COLS + " FROM vector_stores "
@@ -65,5 +65,5 @@ public interface VectorStoreMapper {
 
     @Update("UPDATE vector_stores SET deleted_at = NOW() "
             + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL")
-    int delete(@Param("tenantId") long tenantId, @Param("id") String id);
+    int delete(@Param("tenantId") long tenantId, @Param("id") Long id);
 }

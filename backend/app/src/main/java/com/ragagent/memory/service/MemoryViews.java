@@ -1,5 +1,6 @@
 package com.ragagent.memory.service;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.memory.api.MemoryItemView;
 import com.ragagent.memory.domain.item.MemoryItem;
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public final class MemoryViews {
         if (item == null) {
             return null;
         }
-        return new MemoryItemView(item.getId(), item.getKind(), item.getContent());
+        return new MemoryItemView(IdCodec.format(item.getId()), item.getKind(), item.getContent());
     }
 
     public static List<MemoryItemView> toViews(List<MemoryItem> items) {

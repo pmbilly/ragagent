@@ -1,5 +1,6 @@
 package com.ragagent.vectorstore.service;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
 import com.ragagent.retrieval.api.VectorStoreView;
@@ -25,13 +26,13 @@ public class VectorStoreLookupAdapter implements VectorStoreCatalog {
 
     @Override
     public VectorStoreView byId(long tenantId, String storeId) {
-        VectorStore store = repository.getById(tenantId, storeId);
+        VectorStore store = repository.getById(tenantId, IdCodec.optional(storeId, "storeId"));
         if (store == null) {
             return null;
         }
         ConnectionConfig conn = store.getConnectionConfig();
         IndexConfig idx = store.getIndexConfig();
-        return new VectorStoreView(store.getId(), store.getTenantId() == null ? 0L : store.getTenantId(),
+        return new VectorStoreView(IdCodec.format(store.getId()), store.getTenantId() == null ? 0L : store.getTenantId(),
                 store.getName(), store.getEngineType(), conn, idx);
     }
 }

@@ -33,7 +33,7 @@ public interface WebSearchProviderMapper {
             @Result(column = "parameters", property = "parameters",
                     typeHandler = WebSearchParamsTypeHandler.class)
     })
-    WebSearchProviderEntity getById(@Param("tenantId") long tenantId, @Param("id") String id);
+    WebSearchProviderEntity getById(@Param("tenantId") long tenantId, @Param("id") Long id);
 
     /** 列表查询：created_at ASC */
     @Select("SELECT " + COLS + " FROM web_search_providers "
@@ -64,11 +64,11 @@ public interface WebSearchProviderMapper {
 
     @Update("UPDATE web_search_providers SET deleted_at = NOW() "
             + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted_at IS NULL")
-    int delete(@Param("tenantId") long tenantId, @Param("id") String id);
+    int delete(@Param("tenantId") long tenantId, @Param("id") Long id);
 
     /** 清同租户全部默认（可排除一个 id）；同语句刷新 updated_at */
     @Update("UPDATE web_search_providers SET is_default = FALSE, updated_at = NOW() "
             + "WHERE tenant_id = #{tenantId} AND is_default = TRUE AND deleted_at IS NULL "
-            + "AND (#{excludeId} = '' OR id != #{excludeId})")
-    int clearDefault(@Param("tenantId") long tenantId, @Param("excludeId") String excludeId);
+            + "AND (#{excludeId} IS NULL OR id != #{excludeId})")
+    int clearDefault(@Param("tenantId") long tenantId, @Param("excludeId") Long excludeId);
 }

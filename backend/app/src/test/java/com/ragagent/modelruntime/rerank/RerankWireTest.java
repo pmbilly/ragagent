@@ -598,7 +598,8 @@ class RerankWireTest {
     @Test
     void configFromModelMapsFields() {
         Model m = new Model();
-        m.setId("rr-9");
+        m.setId(9001L);
+        m.setCode("rr-9");
         m.setName("rerank-model");
         m.setSource("remote");
         ModelParameters p =

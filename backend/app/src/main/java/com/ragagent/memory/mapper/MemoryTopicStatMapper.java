@@ -144,7 +144,7 @@ public interface MemoryTopicStatMapper extends BaseMapper<MemoryTopicStat> {
     @Select("SELECT * FROM memory_topic_stats WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND id = #{id}")
     MemoryTopicStat selectScopedById(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                                     @Param("id") String id);
+                                     @Param("id") Long id);
 
     /**
  * ⚠️ 自定义 {@code @Select} 的结果映射**不会**自动套实体上的
@@ -202,7 +202,7 @@ public interface MemoryTopicStatMapper extends BaseMapper<MemoryTopicStat> {
     @Delete("DELETE FROM memory_topic_stats WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND id = #{id}")
     int deleteScoped(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                     @Param("id") String id);
+                     @Param("id") Long id);
 
     /** 整 scope 的物理删（"清空记忆"必须包含计数器）。 */
     @Delete("DELETE FROM memory_topic_stats WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")

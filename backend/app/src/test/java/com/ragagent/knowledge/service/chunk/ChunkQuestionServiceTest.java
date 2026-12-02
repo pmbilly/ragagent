@@ -137,9 +137,10 @@ class ChunkQuestionServiceTest {
         return c;
     }
 
-    private Model model(String id) {
+    private Model model(Long id) {
         Model m = new Model();
         m.setId(id);
+        m.setCode("model-" + id);
         m.setTenantId(TENANT);
         m.setName("model " + id);
         m.setType("embedding");
@@ -253,7 +254,7 @@ class ChunkQuestionServiceTest {
     void deleteGeneratedQuestionUpdatesMetadata() {
         kb(KB, false);
         knowledge(DOC, KB);
-        model("9001");
+        model(9001L);
         jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 9001 WHERE id = ?", KB);
         Chunk c = chunk(DOC, "body");
         jdbc.update("UPDATE chunks SET metadata = ? WHERE id = ?",
@@ -339,7 +340,7 @@ class ChunkQuestionServiceTest {
 
         // summary model 行存在 → 真实出站（baseUrl=127.0.0.1:1 不可达）
         // → 引擎侧稳定业务码（上游诊断只进日志）
-        model("9002");
+        model(9002L);
         jdbc.update("UPDATE knowledge_bases SET summary_model_id = 9002 WHERE id = ?", KB);
         assertThatThrownBy(() -> service.regenerateChunkQuestions(IdCodec.format(text.getId())))
                 .isInstanceOfSatisfying(BizException.class, e -> {

@@ -61,7 +61,7 @@ class W5bInitializationContractTest {
     private static final String BCRYPT = "$2a$10$9U3ZmqQkmCqoQUZapJ1Txe5puo70IHlrnyZnSdE9LO/HUagt5exnK"; // Passw0rd!
     private static final String AGU = "a0000000-0000-0000-0000-000000000001";
     private static final String AGV = "a0000000-0000-0000-0000-000000000002";
-    private static final String MD_STUB = "a0000000-0000-0000-0000-000000000402";
+    private static final String MD_STUB = "5300000402";
     private static final String MISSING_TASK = "99999999-9999-9999-9999-999999999999";
 
     private static final Pattern TS_PATTERN = Pattern.compile(
@@ -104,11 +104,11 @@ class W5bInitializationContractTest {
         jdbc.update("INSERT INTO tenant_members (user_id, tenant_id, role, status) VALUES "
                 + "(?, 10005, 'owner', 'active'), (?, 10005, 'viewer', 'active')", AGU, AGV);
         // 抽取/测试连接用的模型行（baseUrl 在 upstream 用例里按 stub 端口回填）
-        jdbc.update("INSERT INTO models (id, tenant_id, type, name, source, description, parameters, "
+        jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters, "
                 + "is_default, status, created_at, updated_at) VALUES "
-                + "(?, 10005, 'KnowledgeQA', 'w5b-stub-llm', 'remote', 'W5B stub chat model', "
+                + "(?, ?, 10005, 'KnowledgeQA', 'w5b-stub-llm', 'remote', 'W5B stub chat model', "
                 + "'{}', FALSE, 'active', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                MD_STUB);
+                MD_STUB, "w5b-" + MD_STUB);
         bearer = "Bearer " + login("ag-batch@ragagent.test");
     }
 

@@ -397,8 +397,8 @@ public class MemoryConsolidationService {
     private List<List<MemoryItem>> mergeCandidates(MemoryScope scope, MemoryConfig cfg,
                                                    List<MemoryItem> items,
                                                    double minOverlap, double minCosine) {
-        Map<String, Set<String>> tokens = MemoryLexical.buildTokenSets(items);
-        Map<String, float[]> vectors = vectorService.storedVectors(scope, cfg, items);
+        Map<Long, Set<String>> tokens = MemoryLexical.buildTokenSets(items);
+        Map<Long, float[]> vectors = vectorService.storedVectors(scope, cfg, items);
 
         return clusterBy(items, (a, b) -> {
             if (MemoryLexical.jaccardSets(tokens.get(a.getId()), tokens.get(b.getId())) >= minOverlap) {
@@ -430,7 +430,7 @@ public class MemoryConsolidationService {
     static List<List<MemoryItem>> clusterBy(List<MemoryItem> items,
                                             BiPredicate<MemoryItem, MemoryItem> same) {
         List<List<MemoryItem>> clusters = new ArrayList<>();
-        Set<String> taken = new HashSet<>();
+        Set<Long> taken = new HashSet<>();
 
         for (int i = 0; i < items.size(); i++) {
             MemoryItem item = items.get(i);

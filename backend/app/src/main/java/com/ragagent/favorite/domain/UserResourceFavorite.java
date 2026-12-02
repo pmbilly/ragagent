@@ -24,7 +24,7 @@ public class UserResourceFavorite {
 
     private String resourceType;
 
-    private String resourceId;
+    private Long resourceId;
 
     /** insert 时由应用侧写入 now（DB 列另有 DEFAULT 兜底）。 */
     private OffsetDateTime createdAt;
@@ -58,11 +58,11 @@ public class UserResourceFavorite {
         this.resourceType = resourceType;
     }
 
-    public String getResourceId() {
+    public Long getResourceId() {
         return resourceId;
     }
 
-    public void setResourceId(String resourceId) {
+    public void setResourceId(Long resourceId) {
         this.resourceId = resourceId;
     }
 

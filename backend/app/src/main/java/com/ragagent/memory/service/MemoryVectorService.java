@@ -3,6 +3,7 @@ package com.ragagent.memory.service;
 import com.ragagent.auth.api.MemoryConfig;
 import com.ragagent.auth.api.MemoryKeys;
 import com.ragagent.auth.api.MemoryKinds;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantScopes;
 import com.ragagent.memory.domain.MemoryText;
@@ -159,20 +160,24 @@ public class MemoryVectorService {
         if (modelId == null) {
             return;
         }
+        Long modelKey = IdCodec.optional(modelId, "modelId");
+        if (modelKey == null) {
+            return;
+        }
         String text = embeddableText(item, embedAliases(scope, item));
         float[] vector = embedText(modelId, text, EMBED_WRITE_TIMEOUT);
         if (vector == null || vector.length == 0) {
             return;
         }
         try {
-            repo.upsertItemEmbedding(scope, newEmbedding(item, modelId, vector));
+            repo.upsertItemEmbedding(scope, newEmbedding(item, modelKey, vector));
         } catch (RuntimeException e) {
             log.warn("memory: store embedding failed", e);
         }
     }
 
     /** 构造一条向量行（源内容/主题做输入快照）。 */
-    private static MemoryItemEmbedding newEmbedding(MemoryItem item, String modelId, float[] vector) {
+    private static MemoryItemEmbedding newEmbedding(MemoryItem item, Long modelId, float[] vector) {
         MemoryItemEmbedding embedding = new MemoryItemEmbedding();
         embedding.setItemId(item.getId());
         embedding.setSourceContent(item.getContent());
@@ -268,6 +273,10 @@ public class MemoryVectorService {
         if (modelId == null) {
             return new VectorSearchOutcome(null, "vector_disabled");
         }
+        Long modelKey = IdCodec.optional(modelId, "modelId");
+        if (modelKey == null) {
+            return new VectorSearchOutcome(null, "vector_disabled");
+        }
         float[] queryVector = embedText(modelId, query, EMBED_TIMEOUT);
         if (queryVector == null || queryVector.length == 0) {
             return new VectorSearchOutcome(null, "embed_failed");
@@ -275,7 +284,7 @@ public class MemoryVectorService {
         List<MemoryVectorHit> hits;
         try {
             hits = repo.searchItemsByVector(scope, new MemoryVectorQuery(
-                    modelId, queryVector, kinds, MIN_COSINE, limit));
+                    modelKey, queryVector, kinds, MIN_COSINE, limit));
         } catch (RuntimeException e) {
             log.warn("memory: vector search failed", e);
             return new VectorSearchOutcome(null, "vector_search_failed");
@@ -322,14 +331,18 @@ public class MemoryVectorService {
      * <p>它从不嵌任何东西：一次回顾要走遍整个仓库，每遍都重新嵌入的开销远超合并本身的价值。
      * 没有向量的记忆在回顾结束的补扫追上它之前，只按措辞匹配。</p>
      */
-    public Map<String, float[]> storedVectors(MemoryScope scope, MemoryConfig cfg, List<MemoryItem> items) {
-        String modelId = embedder(cfg);
+    public Map<Long, float[]> storedVectors(MemoryScope scope, MemoryConfig cfg, List<MemoryItem> items) {
+        String embedderId = embedder(cfg);
+        if (embedderId == null) {
+            return null;
+        }
+        Long modelId = IdCodec.optional(embedderId, "modelId");
         if (modelId == null) {
             return null;
         }
-        List<String> ids = new ArrayList<>(items.size());
+        List<Long> ids = new ArrayList<>(items.size());
         for (MemoryItem item : items) {
-            if (item != null && !item.getId().isEmpty()) {
+            if (item != null && item.getId() != null) {
                 ids.add(item.getId());
             }
         }
@@ -350,9 +363,13 @@ public class MemoryVectorService {
         if (modelId == null) {
             return 0;
         }
+        Long modelKey = IdCodec.optional(modelId, "modelId");
+        if (modelKey == null) {
+            return 0;
+        }
         List<MemoryItem> items;
         try {
-            items = repo.itemsMissingEmbeddings(scope, modelId, BACKFILL_PER_RUN);
+            items = repo.itemsMissingEmbeddings(scope, modelKey, BACKFILL_PER_RUN);
         } catch (RuntimeException e) {
             log.warn("memory: find items missing embeddings failed", e);
             return 0;
@@ -372,7 +389,7 @@ public class MemoryVectorService {
                 break;
             }
             try {
-                repo.upsertItemEmbedding(scope, newEmbedding(item, modelId, vector));
+                repo.upsertItemEmbedding(scope, newEmbedding(item, modelKey, vector));
             } catch (RuntimeException e) {
                 log.warn("memory: backfill embedding failed", e);
                 continue;

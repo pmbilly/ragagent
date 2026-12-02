@@ -6,10 +6,14 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.memory.domain.MemoryStringListTypeHandler;
 import com.ragagent.memory.domain.extraction.MemoryExtractionState;
 import com.ragagent.memory.domain.extraction.MemoryExtractionStateTypeHandler;
+import com.ragagent.memory.support.MemoryLongIdDeserializer;
+import com.ragagent.memory.support.MemoryLongIdSerializer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,8 +60,10 @@ import java.util.List;
 @TableName(value = "memory_subjects", autoResultMap = true)
 public class MemorySubject {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id = "";
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long id;
 
     private Long tenantId = 0L;
 
@@ -137,8 +143,8 @@ public class MemorySubject {
 
     private OffsetDateTime updatedAt = ZeroTimeSerializer.ZERO_DATE_TIME;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v == null ? "" : v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v == null ? 0L : v; }

@@ -162,7 +162,7 @@ public interface MemoryExtractionSessionMapper extends BaseMapper<MemoryExtracti
     })
     MemoryExtractionSession selectBySessionId(@Param("tenantId") long tenantId,
                                               @Param("subjectId") String subjectId,
-                                              @Param("sessionId") String sessionId);
+                                              @Param("sessionId") Long sessionId);
 
     /**
      * 检查点：只更新这一行的游标与 pending，
@@ -180,8 +180,8 @@ public interface MemoryExtractionSessionMapper extends BaseMapper<MemoryExtracti
             + " WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}"
             + "</script>")
     int checkpoint(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                   @Param("sessionId") String sessionId,
-                   @Param("cursorAt") OffsetDateTime cursorAt, @Param("cursorId") String cursorId,
+                   @Param("sessionId") Long sessionId,
+                   @Param("cursorAt") OffsetDateTime cursorAt, @Param("cursorId") Long cursorId,
                    @Param("pending") boolean pending, @Param("resetFailures") boolean resetFailures,
                    @Param("now") OffsetDateTime now);
 
@@ -199,12 +199,12 @@ public interface MemoryExtractionSessionMapper extends BaseMapper<MemoryExtracti
             + "failed_to_at = #{failedToAt}, failed_to_id = #{failedToId} "
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND session_id = #{sessionId}")
     int recordFailure(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                      @Param("sessionId") String sessionId,
+                      @Param("sessionId") Long sessionId,
                       @Param("failureCount") int failureCount, @Param("failureCode") String failureCode,
                       @Param("failedAt") OffsetDateTime failedAt,
                       @Param("failedFromAt") OffsetDateTime failedFromAt,
-                      @Param("failedFromId") String failedFromId,
+                      @Param("failedFromId") Long failedFromId,
                       @Param("failedToAt") OffsetDateTime failedToAt,
-                      @Param("failedToId") String failedToId,
+                      @Param("failedToId") Long failedToId,
                       @Param("now") OffsetDateTime now);
 }

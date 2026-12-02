@@ -2,6 +2,7 @@ package com.ragagent.favorite.assembler;
 
 import com.ragagent.favorite.controller.vo.FavoriteRespVo;
 import com.ragagent.favorite.domain.UserResourceFavorite;
+import com.ragagent.framework.persistence.IdCodec;
 import java.util.List;
 
 /** 收藏实体到 HTTP 响应 VO 的装配。 */
@@ -19,7 +20,7 @@ public final class FavoriteAssembler {
                 favorite.getUserId(),
                 favorite.getTenantId(),
                 favorite.getResourceType(),
-                favorite.getResourceId(),
+                IdCodec.format(favorite.getResourceId()),
                 favorite.getCreatedAt());
     }
 

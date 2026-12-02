@@ -1,6 +1,7 @@
 package com.ragagent.websearch.service;
 
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.modelruntime.api.SearchResult;
 import com.ragagent.retrieval.api.WebResultConverter;
 import com.ragagent.retrieval.api.WebSearchResult;
@@ -94,7 +95,8 @@ public class WebSearchService {
             effectiveId = defaultProviderId(tenantId);
         }
         if (!effectiveId.isEmpty()) {
-            WebSearchProviderEntity entity = providerRepo.getById(tenantId, effectiveId);
+            WebSearchProviderEntity entity = providerRepo.getById(tenantId,
+                    IdCodec.optional(effectiveId, "providerId"));
             if (entity == null) {
                 throw new IllegalStateException("web search provider not found: " + effectiveId);
             }
@@ -127,8 +129,8 @@ public class WebSearchService {
         try {
             for (WebSearchProviderEntity candidate : providerRepo.list(tenantId)) {
                 if (candidate != null && candidate.isDefault()
-                        && candidate.getId() != null && !candidate.getId().isEmpty()) {
-                    return candidate.getId();
+                        && candidate.getId() != null) {
+                    return IdCodec.format(candidate.getId());
                 }
             }
         } catch (RuntimeException ignored) {

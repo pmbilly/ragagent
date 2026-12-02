@@ -21,9 +21,13 @@ import org.junit.jupiter.api.Test;
  */
 class MemoryRecallSelectorTest {
 
+    private static Long lid(String id) {
+        return Long.valueOf(id.replaceAll("[^0-9]", ""));
+    }
+
     private static MemoryItem item(String id, String kind, String topic, String content) {
         MemoryItem it = new MemoryItem();
-        it.setId(id);
+        it.setId(lid(id));
         it.setKind(kind);
         it.setTopic(topic);
         it.setContent(content);
@@ -34,25 +38,25 @@ class MemoryRecallSelectorTest {
     private static List<String> ids(List<MemoryItem> items) {
         List<String> out = new ArrayList<>();
         for (MemoryItem it : items) {
-            out.add(it == null ? "<nil>" : it.getId());
+            out.add(it == null ? "<nil>" : String.valueOf(it.getId()));
         }
         return out;
     }
 
     private static MemoryItem i1() {
-        return item("i1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL");
+        return item("1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL");
     }
 
     private static MemoryItem i2() {
-        return item("i2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成");
+        return item("2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成");
     }
 
     private static MemoryItem i3() {
-        return item("i3", MemoryKinds.KIND_INTEREST, "医疗影像后端", "医疗影像后端");
+        return item("3", MemoryKinds.KIND_INTEREST, "医疗影像后端", "医疗影像后端");
     }
 
     private static MemoryItem i5() {
-        return item("i5", MemoryKinds.KIND_FACT, "", "PostgreSQL 17");
+        return item("5", MemoryKinds.KIND_FACT, "", "PostgreSQL 17");
     }
 
     @Nested
@@ -71,12 +75,12 @@ class MemoryRecallSelectorTest {
             MemoryRecallSelector.MergedHits merged =
                     MemoryRecallSelector.mergeVectorHits(pool, hits, null);
 
-            // 实测：ranking [1,3,0]、pool ["i1","i2","i3","i5"]、added 1
+            // 实测：ranking [1,3,0]、pool ["1","2","3","5"]、added 1
             assertThat(merged.ranking()).containsExactly(1, 3, 0);
-            assertThat(ids(merged.pool())).containsExactly("i1", "i2", "i3", "i5");
+            assertThat(ids(merged.pool())).containsExactly("1", "2", "3", "5");
             assertThat(merged.added()).isEqualTo(1);
             // 池子外的匹配被**追加**到原池子的副本上，原列表不动
-            assertThat(ids(pool)).containsExactly("i1", "i2", "i3");
+            assertThat(ids(pool)).containsExactly("1", "2", "3");
         }
 
         @Test
@@ -88,11 +92,11 @@ class MemoryRecallSelectorTest {
                     new MemoryVectorHit(i1(), 0.7));
 
             MemoryRecallSelector.MergedHits merged =
-                    MemoryRecallSelector.mergeVectorHits(pool, hits, Set.of("i1"));
+                    MemoryRecallSelector.mergeVectorHits(pool, hits, Set.of(1L));
 
-            // 实测：ranking [1,3]、pool ["i1","i2","i3","i5"]、added 1
+            // 实测：ranking [1,3]、pool ["1","2","3","5"]、added 1
             assertThat(merged.ranking()).containsExactly(1, 3);
-            assertThat(ids(merged.pool())).containsExactly("i1", "i2", "i3", "i5");
+            assertThat(ids(merged.pool())).containsExactly("1", "2", "3", "5");
             assertThat(merged.added()).isEqualTo(1);
         }
 
@@ -102,9 +106,9 @@ class MemoryRecallSelectorTest {
             MemoryRecallSelector.MergedHits merged =
                     MemoryRecallSelector.mergeVectorHits(pool, null, null);
 
-            // 实测：ranking null、pool ["i1","i2","i3"]、added 0
+            // 实测：ranking null、pool ["1","2","3"]、added 0
             assertThat(merged.ranking()).isNull();
-            assertThat(ids(merged.pool())).containsExactly("i1", "i2", "i3");
+            assertThat(ids(merged.pool())).containsExactly("1", "2", "3");
             assertThat(merged.added()).isZero();
         }
     }
@@ -122,10 +126,10 @@ class MemoryRecallSelectorTest {
             MemoryRecallSelector.Selected picked =
                     MemoryRecallSelector.selectResidentInterests("医疗影像的分割怎么调", interests, 5);
 
-            // 实测：selected ["i3","<nil>"]、relevant ["i3"]
+            // 实测：selected ["3","<nil>"]、relevant ["3"]
             // —— 上限还有位置，所以 null 那条也被填进去了；但只有真的匹配上的进 relevant。
-            assertThat(ids(picked.selected())).containsExactly("i3", "<nil>");
-            assertThat(ids(picked.relevant())).containsExactly("i3");
+            assertThat(ids(picked.selected())).containsExactly("3", "<nil>");
+            assertThat(ids(picked.relevant())).containsExactly("3");
         }
 
         @Test
@@ -137,8 +141,8 @@ class MemoryRecallSelectorTest {
             MemoryRecallSelector.Selected picked =
                     MemoryRecallSelector.selectResidentInterests("完全无关的问题", interests, 1);
 
-            // 实测：selected ["i3"]、relevant []
-            assertThat(ids(picked.selected())).containsExactly("i3");
+            // 实测：selected ["3"]、relevant []
+            assertThat(ids(picked.selected())).containsExactly("3");
             assertThat(picked.relevant()).isEmpty();
         }
 

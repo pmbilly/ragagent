@@ -72,6 +72,7 @@ class ModelDebugContractTest {
     private static final String MD_EMB_DL = "8157829823";
 
     private static final Pattern ELAPSED = Pattern.compile("\"elapsedMs\":\\d+");
+    private static final Pattern MODEL_ID = Pattern.compile("\"modelId\":\"[^\"]*\"");
 
     /** 1x1 PNG（与录制脚本 TINY_PNG_B64 相同，70 字节）。 */
     private static final byte[] TINY_PNG = Base64.getDecoder().decode(
@@ -278,9 +279,9 @@ class ModelDebugContractTest {
 
     private void insertModel(String id, String type, String name, String source, String description,
                              String parameters, String status) {
-        jdbc.update("INSERT INTO models (id, tenant_id, type, name, source, description, parameters,"
-                        + " is_default, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                id, TENANT, type, name, source, description, parameters, false, status,
+        jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters,"
+                        + " is_default, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                id, "md-" + id, TENANT, type, name, source, description, parameters, false, status,
                 java.sql.Timestamp.from(TS.toInstant()), java.sql.Timestamp.from(TS.toInstant()));
     }
 
@@ -471,10 +472,11 @@ class ModelDebugContractTest {
 
 
 
-    /** 唯一掩码：elapsedMs。 */
+    /** 掩码：elapsedMs + 模型外部 ID。 */
     private static String mask(String s) {
         // PR4 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
-        return ELAPSED.matcher(s).replaceAll("\"elapsedMs\":0");
+        String out = MODEL_ID.matcher(s).replaceAll("\"modelId\":\"<model>\"");
+        return ELAPSED.matcher(out).replaceAll("\"elapsedMs\":0");
     }
 }

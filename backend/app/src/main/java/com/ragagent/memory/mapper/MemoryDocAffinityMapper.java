@@ -52,12 +52,12 @@ public interface MemoryDocAffinityMapper extends BaseMapper<MemoryDocAffinity> {
     @Update("<script>"
             + "UPDATE memory_doc_affinity SET hits = hits + 1, last_used_at = #{now}, updated_at = #{now}"
             + "<if test='title != null and title != \"\"'>, title = #{title}</if>"
-            + "<if test='knowledgeBaseId != null and knowledgeBaseId != \"\"'>, knowledge_base_id = #{knowledgeBaseId}</if>"
+            + "<if test='knowledgeBaseId != null'>, knowledge_base_id = #{knowledgeBaseId}</if>"
             + " WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND knowledge_id = #{knowledgeId}"
             + "</script>")
     int bump(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-             @Param("knowledgeId") String knowledgeId, @Param("title") String title,
-             @Param("knowledgeBaseId") String knowledgeBaseId, @Param("now") OffsetDateTime now);
+             @Param("knowledgeId") Long knowledgeId, @Param("title") String title,
+             @Param("knowledgeBaseId") Long knowledgeBaseId, @Param("now") OffsetDateTime now);
 
     /** 按 knowledge_id 批量取命中数。 */
     @Select("<script>"
@@ -66,7 +66,7 @@ public interface MemoryDocAffinityMapper extends BaseMapper<MemoryDocAffinity> {
             + "</script>")
     List<MemoryDocAffinity> selectByKnowledgeIds(@Param("tenantId") long tenantId,
                                                  @Param("subjectId") String subjectId,
-                                                 @Param("ids") List<String> knowledgeIds);
+                                                 @Param("ids") List<Long> knowledgeIds);
 
     /** 最热文档：{@code hits DESC, last_used_at DESC}。 */
     @Select("<script>"
@@ -80,7 +80,7 @@ public interface MemoryDocAffinityMapper extends BaseMapper<MemoryDocAffinity> {
     @Select("SELECT * FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND id = #{id}")
     MemoryDocAffinity selectScopedById(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                                       @Param("id") String id);
+                                       @Param("id") Long id);
 
     /** 熟悉文档的计数（{@code hits >= minHits}）。 */
     @Select("SELECT COUNT(*) FROM memory_doc_affinity WHERE tenant_id = #{tenantId} "
@@ -103,7 +103,7 @@ public interface MemoryDocAffinityMapper extends BaseMapper<MemoryDocAffinity> {
     @Delete("DELETE FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND id = #{id}")
     int deleteScoped(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                     @Param("id") String id);
+                     @Param("id") Long id);
 
     /** 整 scope 的物理删。 */
     @Delete("DELETE FROM memory_doc_affinity WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")

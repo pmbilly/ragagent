@@ -18,8 +18,15 @@ import java.time.OffsetDateTime;
 @TableName(value = "vector_stores", autoResultMap = true)
 public class VectorStore {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+
+    /**
+     * 进程级 env 虚拟库的字符串 id（{@code __env_*}）；真实 DB 行恒为 null。
+     * 不参与落库，只供 {@link com.ragagent.vectorstore.dto.VectorStoreResponse} 的对外字符串边界。
+     */
+    @TableField(exist = false)
+    private String virtualId;
     private Long tenantId;
     private String name;
     private String engineType;
@@ -31,8 +38,10 @@ public class VectorStore {
     private OffsetDateTime updatedAt;
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
+    public String getVirtualId() { return virtualId; }
+    public void setVirtualId(String v) { virtualId = v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
     public String getName() { return name; }

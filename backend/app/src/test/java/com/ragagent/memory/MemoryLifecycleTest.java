@@ -59,7 +59,7 @@ class MemoryLifecycleTest {
      */
     private MemoryItem item(String content, String key, String status) {
         MemoryItem item = new MemoryItem();
-        item.setId(java.util.UUID.randomUUID().toString());
+        item.setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId());
         item.setTenantId(TENANT);
         item.setSubjectId(scope.subjectId());
         item.setKind(MemoryKinds.KIND_FACT);
@@ -81,7 +81,7 @@ class MemoryLifecycleTest {
     @Test
     void saveItemInsertsWhenNothingToReplace() {
         MemoryItem fresh = item("生产库是 PostgreSQL", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, fresh, "");
+        repo.saveItem(scope, fresh, null);
 
         assertThat(repo.getItem(scope, fresh.getId())).isNotNull();
         assertThat(rowCount()).isEqualTo(1);
@@ -97,7 +97,7 @@ class MemoryLifecycleTest {
     @Test
     void saveItemPendingProposalDoesNotRetireTheActiveFact() {
         MemoryItem active = item("我用 MySQL", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, active, "");
+        repo.saveItem(scope, active, null);
 
         MemoryItem proposal = item("我迁到 PostgreSQL", "db", MemoryKinds.STATUS_PENDING);
         repo.saveItem(scope, proposal, active.getId());
@@ -114,10 +114,10 @@ class MemoryLifecycleTest {
     @Test
     void saveItemActiveReplacementSupersedesTheOldOne() {
         MemoryItem old = item("我用 MySQL", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, old, "");
+        repo.saveItem(scope, old, null);
 
         MemoryItem next = item("我迁到 PostgreSQL", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, next, "");
+        repo.saveItem(scope, next, null);
 
         MemoryItem after = repo.getItem(scope, old.getId());
         assertThat(after.getStatus()).isEqualTo(MemoryKinds.STATUS_SUPERSEDED);
@@ -133,10 +133,10 @@ class MemoryLifecycleTest {
     @Test
     void saveItemReusesAnIdenticalLiveRow() {
         MemoryItem first = item("一样的话", "k", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, first, "");
+        repo.saveItem(scope, first, null);
 
         MemoryItem duplicate = item("一样的话", "k", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, duplicate, "");
+        repo.saveItem(scope, duplicate, null);
 
         assertThat(rowCount()).isEqualTo(1);
         assertThat(duplicate.getId()).as("item 被就地改写成已存的那一行").isEqualTo(first.getId());
@@ -150,7 +150,7 @@ class MemoryLifecycleTest {
     @Test
     void saveItemReplaysTheAlreadyAppliedDecisionInsteadOfWritingAgain() {
         MemoryItem old = item("旧事实", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, old, "");
+        repo.saveItem(scope, old, null);
 
         MemoryItem applied = item("新事实", "db", MemoryKinds.STATUS_ACTIVE);
         repo.saveItem(scope, applied, old.getId());
@@ -168,7 +168,7 @@ class MemoryLifecycleTest {
     @Test
     void saveItemConflictsWhenTheReplacementTargetIsMissing() {
         MemoryItem proposal = item("提议", "db", MemoryKinds.STATUS_PENDING);
-        assertThatThrownBy(() -> repo.saveItem(scope, proposal, "no-such-id"))
+        assertThatThrownBy(() -> repo.saveItem(scope, proposal, 999999L))
                 .isInstanceOf(MemoryConflictException.class)
                 .hasMessage("memory changed; reload before applying this proposal");
     }
@@ -177,7 +177,7 @@ class MemoryLifecycleTest {
     @Test
     void saveItemConflictsWhenTheTargetIsNoLongerReplaceable() {
         MemoryItem old = item("旧事实", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, old, "");
+        repo.saveItem(scope, old, null);
         MemoryItem applied = item("新事实", "db", MemoryKinds.STATUS_ACTIVE);
         repo.saveItem(scope, applied, old.getId());
 
@@ -191,7 +191,7 @@ class MemoryLifecycleTest {
     @Test
     void saveItemPendingOnPendingInheritsTheOriginalTarget() {
         MemoryItem active = item("在用", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, active, "");
+        repo.saveItem(scope, active, null);
 
         MemoryItem firstProposal = item("提议一", "other-key", MemoryKinds.STATUS_PENDING);
         repo.saveItem(scope, firstProposal, active.getId());
@@ -207,7 +207,7 @@ class MemoryLifecycleTest {
     void saveItemThrowsWhenSubjectRowIsMissing() {
         MemoryItem orphan = item("x", "k", MemoryKinds.STATUS_ACTIVE);
         assertThatThrownBy(() -> repo.saveItem(new MemoryScope(TENANT, "web_user:nobody"),
-                orphan, ""))
+                orphan, null))
                 .isInstanceOf(MemorySubjectMissingException.class);
     }
 
@@ -216,7 +216,7 @@ class MemoryLifecycleTest {
     @Test
     void confirmPendingItemActivatesAndRetiresTheTarget() {
         MemoryItem active = item("我用 MySQL", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, active, "");
+        repo.saveItem(scope, active, null);
         MemoryItem proposal = item("我迁到 PostgreSQL", "db", MemoryKinds.STATUS_PENDING);
         repo.saveItem(scope, proposal, active.getId());
 
@@ -233,7 +233,7 @@ class MemoryLifecycleTest {
     @Test
     void confirmPendingItemIsIdempotentForAnAlreadyActiveItem() {
         MemoryItem active = item("已经在用", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, active, "");
+        repo.saveItem(scope, active, null);
 
         repo.confirmPendingItem(scope, active.getId());
 
@@ -243,7 +243,7 @@ class MemoryLifecycleTest {
 
     @Test
     void confirmPendingItemThrowsWhenTheItemIsMissing() {
-        assertThatThrownBy(() -> repo.confirmPendingItem(scope, "no-such-id"))
+        assertThatThrownBy(() -> repo.confirmPendingItem(scope, 999999L))
                 .isInstanceOf(MemorySubjectMissingException.class);
     }
 
@@ -266,7 +266,7 @@ class MemoryLifecycleTest {
     @Test
     void confirmPendingItemConflictsWhenTheTargetIsGoneOrRetired() {
         MemoryItem dangling = item("指向空气的提议", "k1", MemoryKinds.STATUS_PENDING);
-        dangling.setReplacesId("no-such-id");
+        dangling.setReplacesId(999999L);
         repo.createItem(dangling);
         assertThatThrownBy(() -> repo.confirmPendingItem(scope, dangling.getId()))
                 .isInstanceOf(MemoryConflictException.class);
@@ -290,7 +290,7 @@ class MemoryLifecycleTest {
     @Test
     void confirmPendingItemSupersedesSiblingProposals() {
         MemoryItem active = item("在用", "db", MemoryKinds.STATUS_ACTIVE);
-        repo.saveItem(scope, active, "");
+        repo.saveItem(scope, active, null);
 
         MemoryItem chosen = item("被选中的提议", "db", MemoryKinds.STATUS_PENDING);
         repo.saveItem(scope, chosen, active.getId());

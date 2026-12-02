@@ -69,7 +69,7 @@ final class MemoryVectorStore {
      * 免得一个慢的 embedding 调用覆盖掉更新的编辑。</p>
      */
     public void upsertItemEmbedding(MemoryScope scope, MemoryItemEmbedding embedding) {
-        if (embedding == null || embedding.getItemId().isEmpty()
+        if (embedding == null || embedding.getItemId() == null
                 || embedding.getVector() == null || embedding.getVector().length == 0) {
             return;
         }
@@ -119,8 +119,8 @@ final class MemoryVectorStore {
      * <p>一条记忆该嵌入什么，在写下之后是可能变的（一条兴趣嵌入的是
      * 它主题的其它说法），删掉向量就是"请既有补扫重建"的表达方式。</p>
      */
-    public void deleteItemEmbedding(MemoryScope scope, String itemId) {
-        if (itemId == null || itemId.isEmpty()) {
+    public void deleteItemEmbedding(MemoryScope scope, Long itemId) {
+        if (itemId == null) {
             return;
         }
         embeddingMapper.deleteByItemId(scope.tenantId(), scope.subjectId(), itemId);
@@ -135,13 +135,13 @@ final class MemoryVectorStore {
      * <p>⚠️ 解码后长度为 0 的行被**跳过**，
      * 不会以空数组的形式出现在返回值里。</p>
      */
-    public Map<String, float[]> itemEmbeddings(MemoryScope scope, List<String> itemIds, String modelId) {
-        if (itemIds == null || itemIds.isEmpty() || modelId == null || modelId.isEmpty()) {
+    public Map<Long, float[]> itemEmbeddings(MemoryScope scope, List<Long> itemIds, Long modelId) {
+        if (itemIds == null || itemIds.isEmpty() || modelId == null) {
             return null;
         }
         List<MemoryItemEmbedding> rows = embeddingMapper.selectByItemIds(scope.tenantId(),
                 scope.subjectId(), itemIds, modelId);
-        Map<String, float[]> vectors = new HashMap<>();
+        Map<Long, float[]> vectors = new HashMap<>();
         for (MemoryItemEmbedding row : rows) {
             float[] vector = MemoryVectors.decodeEmbedding(row.getVector());
             if (vector != null && vector.length > 0) {
@@ -174,7 +174,7 @@ final class MemoryVectorStore {
             return null;
         }
 
-        List<String> ids = new ArrayList<>();
+        List<Long> ids = new ArrayList<>();
         for (VectorHitRow row : rows) {
             if (row.getScore() >= query.minScore()) {
                 ids.add(row.getItemId());
@@ -185,7 +185,7 @@ final class MemoryVectorStore {
         }
 
         List<MemoryItem> items = itemMapper.selectByIds(scope.tenantId(), scope.subjectId(), ids);
-        Map<String, MemoryItem> byId = new HashMap<>();
+        Map<Long, MemoryItem> byId = new HashMap<>();
         for (MemoryItem item : items) {
             byId.put(item.getId(), item);
         }
@@ -258,8 +258,8 @@ final class MemoryVectorStore {
      * <p>在调用方的事务里尽力而为：**blob 才是源真值**，vector 列落后的行
      * 会被 {@link #syncVectorColumn} 捡回来，不会丢。</p>
      */
-    private void writeVectorColumn(String itemId, byte[] raw) {
-        if (!vectorColumnReady() || itemId == null || itemId.isEmpty()) {
+    private void writeVectorColumn(Long itemId, byte[] raw) {
+        if (!vectorColumnReady() || itemId == null) {
             return;
         }
         String literal = MemoryVectors.formatEmbeddingLiteral(MemoryVectors.decodeEmbedding(raw));

@@ -4,6 +4,7 @@ import com.ragagent.auth.api.MemoryConfig;
 import com.ragagent.auth.api.MemoryKeys;
 import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.memory.config.MemorySettings;
 import com.ragagent.memory.domain.MemoryText;
 import com.ragagent.memory.domain.MemoryTopicStat;
@@ -76,7 +77,7 @@ final class MemoryCatalogService {
      * <p>"已经提升过"与"不存在"刻意回同一个错误——与 {@code ErrItemNotFound} 的
      * 那条注释同一个理由。</p>
      */
-    MemoryTopicStat unpromotedTopic(MemoryScope scope, String id) {
+    MemoryTopicStat unpromotedTopic(MemoryScope scope, Long id) {
         MemoryTopicStat stat = repo.topicById(scope, id);
         if (stat == null || stat.getPromotedAt() != null) {
             throw new MemoryScopeExceptions.ItemNotFound();
@@ -85,7 +86,7 @@ final class MemoryCatalogService {
     }
 
     /** 把一个被计数的主体立刻变成兴趣，不再等剩余命中数。 */
-    public MemoryItem promoteTopic(String id) {
+    public MemoryItem promoteTopic(Long id) {
         MemoryService.ScopeState state = scopeGate.evaluate();
         if (!state.ok()) {
             throw new MemoryScopeExceptions.Disabled();
@@ -140,7 +141,7 @@ final class MemoryCatalogService {
      * 停止跟踪一个主体，并记住这次拒绝，
      * 免得自动提升又把这个标签带回来。
      */
-    public void deleteTopic(String id) {
+    public void deleteTopic(Long id) {
         MemoryScope scope = MemoryScopes.resolve();
         MemoryTopicStat stat = unpromotedTopic(scope, id);
         tombstoneTopic(scope, stat);
@@ -163,7 +164,7 @@ final class MemoryCatalogService {
     }
 
     /** 不再把某个文档当个人检索信号。 */
-    public void deleteDocument(String id) {
+    public void deleteDocument(Long id) {
         MemoryScope scope = MemoryScopes.resolve();
         if (repo.docAffinityById(scope, id) == null) {
             throw new MemoryScopeExceptions.ItemNotFound();
@@ -195,11 +196,11 @@ final class MemoryCatalogService {
         }
         List<String> ids = new ArrayList<>(rows.size());
         for (MemoryDocAffinity row : rows) {
-            if (row == null || row.getKnowledgeId().isEmpty()
+            if (row == null || row.getKnowledgeId() == null
                     || row.getHits() < MemoryConfig.MEMORY_DOC_AFFINITY_MIN_HITS) {
                 continue;
             }
-            ids.add(row.getKnowledgeId());
+            ids.add(IdCodec.format(row.getKnowledgeId()));
         }
         return ids;
     }
@@ -257,7 +258,7 @@ final class MemoryCatalogService {
                 continue;
             }
             try {
-                repo.addTombstone(scope, stat.getTopic(), fingerprint, "");
+                repo.addTombstone(scope, stat.getTopic(), fingerprint, null);
             } catch (RuntimeException e) {
                 log.warn("memory: record topic tombstone failed", e);
             }
@@ -293,7 +294,7 @@ final class MemoryCatalogService {
      * 从记忆管理器里编辑一条。
      * 被编辑过的条目会变成 manual，这样之后的抽取不会悄悄撤销用户的更正。
      */
-    public MemoryItem updateItem(String id, String content, int importance) {
+    public MemoryItem updateItem(Long id, String content, int importance) {
         MemoryScope scope = MemoryScopes.resolve();
         MemoryItem existing = repo.getItem(scope, id);
         if (existing == null) {
@@ -324,7 +325,7 @@ final class MemoryCatalogService {
     /**
      * 永久忘掉一条记忆。
      */
-    public void deleteItem(String id) {
+    public void deleteItem(Long id) {
         MemoryScope scope = MemoryScopes.resolve();
         MemoryItem existing = repo.getItem(scope, id);
         if (existing == null) {
@@ -428,7 +429,7 @@ final class MemoryCatalogService {
     }
 
     /** 接受系统推断出来的东西，让它开始被使用。 */
-    public MemoryItem confirmItem(String id) {
+    public MemoryItem confirmItem(Long id) {
         MemoryScope scope = MemoryScopes.resolve();
         MemoryItem existing = repo.getItem(scope, id);
         if (existing == null) {
@@ -445,7 +446,7 @@ final class MemoryCatalogService {
      *
      * <p>它删掉而不是归档，这样墓碑就能阻止同一个猜测下周再被提出来。</p>
      */
-    public void rejectItem(String id) {
+    public void rejectItem(Long id) {
         deleteItem(id);
     }
 

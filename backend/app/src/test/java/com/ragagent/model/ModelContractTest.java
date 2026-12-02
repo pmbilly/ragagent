@@ -49,7 +49,7 @@ class ModelContractTest {
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
     private static final Pattern MODEL_ID_PATTERN = Pattern.compile(
-            "\"id\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+            "\"id\":\"[0-9]{4,19}\"");
 
     private static final String CREATE_BODY = "{\"name\":\"golden-lifecycle\",\"displayName\":\"Golden Lifecycle\","
             + "\"type\":\"KnowledgeQA\",\"source\":\"remote\",\"description\":\"phase2 golden\","
@@ -153,7 +153,7 @@ class ModelContractTest {
 
     @Test
     void getModelNotFound() throws Exception {
-        MvcResult gb4 = mockMvc.perform(get("/api/admin/v1/models/no-such-model-id")
+        MvcResult gb4 = mockMvc.perform(get("/api/admin/v1/models/999999999999")
                         .header("Authorization", "Bearer " + loginOwner()))
                 .andExpect(status().isNotFound())
             .andReturn();
@@ -302,8 +302,8 @@ class ModelContractTest {
 
     private static String extractModelId(String body) {
         java.util.regex.Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"").matcher(body);
-        assertTrue(m.find(), "响应应含模型 UUID: " + body);
+                "\"id\":\"([0-9]{4,19})\"").matcher(body);
+        assertTrue(m.find(), "响应应含模型 id: " + body);
         return m.group(1);
     }
 

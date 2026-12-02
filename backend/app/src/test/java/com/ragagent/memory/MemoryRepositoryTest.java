@@ -81,7 +81,7 @@ class MemoryRepositoryTest {
     void ensureSubjectCreatesThenReuses() {
         MemorySubject created = repo.ensureSubject(scope);
 
-        assertThat(created.getId()).hasSize(36);
+        assertThat(created.getId()).isNotNull().isPositive();
         assertThat(created.getTenantId()).isEqualTo(TENANT);
         assertThat(created.getSubjectId()).isEqualTo("web_user:u1");
         assertThat(created.isEnabled()).isTrue();
@@ -169,7 +169,7 @@ class MemoryRepositoryTest {
         MemoryItem item = newItem("生产库是 PostgreSQL", "在用的数据库");
         repo.createItem(item);
 
-        assertThat(item.getId()).hasSize(36);
+        assertThat(item.getId()).isNotNull().isPositive();
         assertThat(item.getValidFrom()).isNotEqualTo(ZeroTimeSerializer.ZERO_DATE_TIME);
         assertThat(item.getStatus()).isEqualTo(MemoryKinds.STATUS_ACTIVE);
         assertThat(repo.getItem(scope, item.getId()).getContent()).isEqualTo("生产库是 PostgreSQL");
@@ -214,15 +214,15 @@ class MemoryRepositoryTest {
         assertThat(item.getOrigin()).isEqualTo("extracted");
     }
 
-    /** {@code replaces_id} 是 NOT NULL DEFAULT ''：落库必须写空串，哪怕响应会省略这个键。 */
+    /** {@code replaces_id} 是 bigint NULL：未取代时落 SQL NULL（响应仍输出空串）。 */
     @Test
-    void createItemWritesEmptyReplacesIdNotNull() {
+    void createItemWritesNullReplacesId() {
         MemoryItem item = newItem("x", "t");
         repo.createItem(item);
 
         assertThat(jdbc.queryForObject(
-                "SELECT replaces_id FROM memory_items WHERE id = ?", String.class, item.getId()))
-                .isEmpty();
+                "SELECT replaces_id FROM memory_items WHERE id = ?", Long.class, item.getId()))
+                .isNull();
     }
 
     // ── 条目：读 ───────────────────────────────────────────────────────────
@@ -341,7 +341,7 @@ class MemoryRepositoryTest {
         repo.createItem(item);
 
         assertThat(repo.getItem(scope, item.getId())).isNotNull();
-        assertThat(repo.getItem(scope, "no-such-id")).isNull();
+        assertThat(repo.getItem(scope, 999999L)).isNull();
         // 别的 subject 看不见
         assertThat(repo.getItem(new MemoryScope(TENANT, "web_user:other"), item.getId())).isNull();
         // 别的租户也看不见
@@ -417,7 +417,7 @@ class MemoryRepositoryTest {
     @Test
     void updateItemContentThrowsWhenItemMissing() {
         repo.ensureSubject(scope);
-        assertThatThrownBy(() -> repo.updateItemContent(scope, "missing", "x", "k", 3))
+        assertThatThrownBy(() -> repo.updateItemContent(scope, 999999L, "x", "k", 3))
                 .isInstanceOf(MemorySubjectMissingException.class)
                 .hasMessage("record not found");
     }
@@ -552,8 +552,8 @@ class MemoryRepositoryTest {
     @Test
     void addTombstoneIsIdempotentOnTheSameFingerprint() {
         repo.ensureSubject(scope);
-        repo.addTombstone(scope, "在用的数据库", "fp-1", "msg-1");
-        repo.addTombstone(scope, "在用的数据库", "fp-1", "msg-1");
+        repo.addTombstone(scope, "在用的数据库", "fp-1", 9001L);
+        repo.addTombstone(scope, "在用的数据库", "fp-1", 9001L);
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM memory_tombstones", Integer.class))
                 .isEqualTo(1);
@@ -564,7 +564,7 @@ class MemoryRepositoryTest {
     @Test
     void addTombstoneSkipsEmptyFingerprintAndScopesLookups() {
         repo.ensureSubject(scope);
-        repo.addTombstone(scope, "t", "", "msg-1");
+        repo.addTombstone(scope, "t", "", 9001L);
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM memory_tombstones", Integer.class))
                 .isZero();
@@ -575,8 +575,8 @@ class MemoryRepositoryTest {
     @Test
     void listTombstonesReturnsNewestFirst() {
         repo.ensureSubject(scope);
-        repo.addTombstone(scope, "旧", "fp-old", "");
-        repo.addTombstone(scope, "新", "fp-new", "");
+        repo.addTombstone(scope, "旧", "fp-old", null);
+        repo.addTombstone(scope, "新", "fp-new", null);
 
         assertThat(repo.listTombstones(scope, 0))
                 .extracting(MemoryTombstone::getTopic)
@@ -587,12 +587,12 @@ class MemoryRepositoryTest {
     @Test
     void hasTombstoneForMessageHonoursTheWindow() {
         repo.ensureSubject(scope);
-        repo.addTombstone(scope, "t", "fp", "msg-1");
+        repo.addTombstone(scope, "t", "fp", 9001L);
 
-        assertThat(repo.hasTombstoneForMessage(scope, "msg-1", Duration.ZERO)).isTrue();
-        assertThat(repo.hasTombstoneForMessage(scope, "msg-1", Duration.ofHours(1))).isTrue();
-        assertThat(repo.hasTombstoneForMessage(scope, "msg-2", Duration.ofHours(1))).isFalse();
-        assertThat(repo.hasTombstoneForMessage(scope, "", Duration.ofHours(1))).isFalse();
+        assertThat(repo.hasTombstoneForMessage(scope, 9001L, Duration.ZERO)).isTrue();
+        assertThat(repo.hasTombstoneForMessage(scope, 9001L, Duration.ofHours(1))).isTrue();
+        assertThat(repo.hasTombstoneForMessage(scope, 9002L, Duration.ofHours(1))).isFalse();
+        assertThat(repo.hasTombstoneForMessage(scope, null, Duration.ofHours(1))).isFalse();
     }
 
     // ── 话题统计 ───────────────────────────────────────────────────────────
@@ -696,8 +696,8 @@ class MemoryRepositoryTest {
         MemoryTopicStat stat = repo.bumpTopic(scope, "a", "a", null);
 
         assertThat(repo.topicById(scope, stat.getId()).getNormalizedKey()).isEqualTo("a");
-        assertThat(repo.topicById(scope, "")).isNull();
-        assertThat(repo.topicById(scope, "missing")).isNull();
+        assertThat(repo.topicById(scope, null)).isNull();
+        assertThat(repo.topicById(scope, 999999L)).isNull();
 
         repo.deleteTopic(new MemoryScope(TENANT, "web_user:other"), stat.getId());
         assertThat(repo.topicById(scope, stat.getId())).as("跨主体删除必须无效").isNotNull();
@@ -719,31 +719,31 @@ class MemoryRepositoryTest {
 
     // ── 文档亲和 ───────────────────────────────────────────────────────────
 
-    private MemoryDocAffinity doc(String knowledgeId, String title) {
+    private MemoryDocAffinity doc(Long knowledgeId, String title) {
         MemoryDocAffinity row = new MemoryDocAffinity();
         row.setKnowledgeId(knowledgeId);
         row.setTitle(title);
-        row.setKnowledgeBaseId("kb-1");
+        row.setKnowledgeBaseId(7001L);
         return row;
     }
 
     @Test
     void bumpDocAffinityCountsAndOnlyOverwritesNonEmptyMetadata() {
-        repo.bumpDocAffinity(scope, List.of(doc("k1", "标题")));
-        repo.bumpDocAffinity(scope, List.of(doc("k1", "标题")));
+        repo.bumpDocAffinity(scope, List.of(doc(1L, "标题")));
+        repo.bumpDocAffinity(scope, List.of(doc(1L, "标题")));
 
-        assertThat(repo.docAffinity(scope, List.of("k1"))).containsEntry("k1", 2);
+        assertThat(repo.docAffinity(scope, List.of("1"))).containsEntry("1", 2);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM memory_doc_affinity", Integer.class))
                 .isEqualTo(1);
 
         // 一次没带标题的引用不该把已有标题冲成空串
         MemoryDocAffinity withoutTitle = new MemoryDocAffinity();
-        withoutTitle.setKnowledgeId("k1");
+        withoutTitle.setKnowledgeId(1L);
         repo.bumpDocAffinity(scope, List.of(withoutTitle));
 
         MemoryDocAffinity row = repo.topDocAffinity(scope, 0).get(0);
         assertThat(row.getTitle()).isEqualTo("标题");
-        assertThat(row.getKnowledgeBaseId()).isEqualTo("kb-1");
+        assertThat(row.getKnowledgeBaseId()).isEqualTo(7001L);
         assertThat(row.getHits()).isEqualTo(3);
     }
 
@@ -760,13 +760,13 @@ class MemoryRepositoryTest {
     /** {@code minHits < 1} 回落到 {@code MemoryDocAffinityMinHits}（= 2）。 */
     @Test
     void listFamiliarDocsUsesTheDefaultMinHits() {
-        repo.bumpDocAffinity(scope, List.of(doc("k1", "只引用了一次")));
-        repo.bumpDocAffinity(scope, List.of(doc("k2", "引用了两次")));
-        repo.bumpDocAffinity(scope, List.of(doc("k2", "引用了两次")));
+        repo.bumpDocAffinity(scope, List.of(doc(1L, "只引用了一次")));
+        repo.bumpDocAffinity(scope, List.of(doc(2L, "引用了两次")));
+        repo.bumpDocAffinity(scope, List.of(doc(2L, "引用了两次")));
 
         PageResult<MemoryDocAffinity> page = repo.listFamiliarDocs(scope, 0, 0, 0);
         assertThat(page.total()).isEqualTo(1);
-        assertThat(page.items()).extracting(MemoryDocAffinity::getKnowledgeId).containsExactly("k2");
+        assertThat(page.items()).extracting(MemoryDocAffinity::getKnowledgeId).containsExactly(2L);
 
         // 显式给 1 时两条都算
         assertThat(repo.listFamiliarDocs(scope, 1, 0, 0).total()).isEqualTo(2);
@@ -774,12 +774,12 @@ class MemoryRepositoryTest {
 
     @Test
     void docAffinityByIdAndDeleteAreScoped() {
-        repo.bumpDocAffinity(scope, List.of(doc("k1", "t")));
+        repo.bumpDocAffinity(scope, List.of(doc(1L, "t")));
         MemoryDocAffinity row = repo.topDocAffinity(scope, 0).get(0);
 
         assertThat(repo.docAffinityById(scope, row.getId())).isNotNull();
-        assertThat(repo.docAffinityById(scope, "")).isNull();
-        assertThat(repo.docAffinityById(scope, "missing")).isNull();
+        assertThat(repo.docAffinityById(scope, null)).isNull();
+        assertThat(repo.docAffinityById(scope, 999999L)).isNull();
 
         repo.deleteDocAffinity(new MemoryScope(TENANT, "web_user:other"), row.getId());
         assertThat(repo.docAffinityById(scope, row.getId())).as("跨主体删除必须无效").isNotNull();
@@ -795,7 +795,7 @@ class MemoryRepositoryTest {
      */
     @Test
     void transactionalWritesThrowWhenSubjectRowIsMissing() {
-        assertThatThrownBy(() -> repo.supersedeItem(scope, "any-id", "any-other"))
+        assertThatThrownBy(() -> repo.supersedeItem(scope, 999998L, 999999L))
                 .isInstanceOf(MemorySubjectMissingException.class)
                 .hasMessage("record not found");
     }
@@ -811,15 +811,15 @@ class MemoryRepositoryTest {
     void enqueuePendingSessionReturnsThePreUpdateSnapshot() {
         repo.ensureSubject(scope);
         // 直接把遗留队列写进库里（模拟升级前的历史行：pending_sessions 非空）
-        jdbc.update("UPDATE memory_subjects SET pending_sessions = '[\"legacy-session\"]' "
+        jdbc.update("UPDATE memory_subjects SET pending_sessions = '[\"7001\"]' "
                 + "WHERE tenant_id = ? AND subject_id = ?", TENANT, scope.subjectId());
 
         MemoryRepository.EnqueueResult result =
-                repo.enqueuePendingSession(scope, "sess-1", Duration.ofSeconds(90));
+                repo.enqueuePendingSession(scope, 9001L, Duration.ofSeconds(90));
 
         assertThat(result.subject().getPendingSessions())
                 .as("快照必须是更新**之前**的队列")
-                .containsExactly("legacy-session");
+                .containsExactly("7001");
         assertThat(result.subject().getExtractScheduledAt()).isNull();
         assertThat(result.shouldSend()).as("有遗留负载 + 本会话 → 该投递").isTrue();
 

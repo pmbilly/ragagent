@@ -27,12 +27,20 @@ public class ModelRepository {
     }
 
     /** 按 id 取（**不过滤软删**；内置模型对账需要看到已软删的手工行）。 */
-    public Model byIdIncludingDeleted(String id) {
+    public Model byIdIncludingDeleted(Long id) {
         return mapper.selectById(id);
     }
 
+    /** 按稳定自然键取（**不过滤软删**；内置模型对账的幂等锚点）。 */
+    public Model byCodeIncludingDeleted(long tenantId, String code) {
+        return mapper.selectOne(new LambdaQueryWrapper<Model>()
+                .eq(Model::getTenantId, tenantId)
+                .eq(Model::getCode, code)
+                .last("LIMIT 1"));
+    }
+
     /** 租户可见：本租户行 + 内置行。 */
-    public Model findVisible(long tenantId, String id) {
+    public Model findVisible(long tenantId, Long id) {
         return mapper.selectOne(new LambdaQueryWrapper<Model>()
                 .eq(Model::getId, id)
                 .and(w -> w.eq(Model::getTenantId, tenantId).or().eq(Model::isIsBuiltin, true))
@@ -48,7 +56,7 @@ public class ModelRepository {
     }
 
     /** 软删指定租户下的模型。 */
-    public void softDelete(String id, long tenantId, OffsetDateTime now) {
+    public void softDelete(Long id, long tenantId, OffsetDateTime now) {
         mapper.update(null, new LambdaUpdateWrapper<Model>()
                 .eq(Model::getId, id)
                 .eq(Model::getTenantId, tenantId)
@@ -56,7 +64,7 @@ public class ModelRepository {
     }
 
     /** 软删单个 id（内置模型漂移清扫）。 */
-    public void softDeleteById(String id, OffsetDateTime now) {
+    public void softDeleteById(Long id, OffsetDateTime now) {
         mapper.update(null, new LambdaUpdateWrapper<Model>()
                 .eq(Model::getId, id)
                 .set(Model::getDeletedAt, now));
@@ -70,11 +78,11 @@ public class ModelRepository {
     }
 
     /** 同 (tenant, type) 桶内清掉其他行的默认标记。 */
-    public void clearDefaultForBucket(long tenantId, String type, String exceptId) {
+    public void clearDefaultForBucket(long tenantId, String type, Long exceptId) {
         mapper.update(null, new LambdaUpdateWrapper<Model>()
                 .eq(Model::getTenantId, tenantId)
                 .eq(Model::getType, type)
-                .ne(Model::getId, exceptId)
+                .ne(exceptId != null, Model::getId, exceptId)
                 .eq(Model::isIsDefault, true)
                 .set(Model::isIsDefault, false));
     }

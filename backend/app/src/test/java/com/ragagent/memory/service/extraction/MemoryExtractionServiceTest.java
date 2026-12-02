@@ -96,11 +96,11 @@ class MemoryExtractionServiceTest {
     /** 只是把负载构造收在一处，避免每个用例重复六个参数。 */
     private static final class MemoryExtractionPayloadHolder {
         MemoryExtractPayload build() {
-            return new MemoryExtractPayload(TENANT, "web_user:u1", "sess-1", "msg-1", "chat-1", "");
+            return new MemoryExtractPayload(TENANT, "web_user:u1", "9001", "9001", "chat-1", "");
         }
     }
 
-    private static MemoryExtractionSession session(String sessionId) {
+    private static MemoryExtractionSession session(Long sessionId) {
         MemoryExtractionSession s = new MemoryExtractionSession();
         s.setSessionId(sessionId);
         return s;
@@ -164,13 +164,13 @@ class MemoryExtractionServiceTest {
             service.handle(payloadHolder().build());
 
             verify(repo).releaseExtractionSlot(SCOPE, "");
-            verify(repo, never()).claimPendingSessions(any(), anyString(), anyString(), any());
+            verify(repo, never()).claimPendingSessions(any(), any(), anyString(), any());
         }
 
         @Test
         void noPendingWorkReturnsWithoutFinishing() {
             stubSubjectEnabled();
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any())).thenReturn(null);
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any())).thenReturn(null);
 
             service.handle(payloadHolder().build());
 
@@ -190,7 +190,7 @@ class MemoryExtractionServiceTest {
         void busyLeaseIsRequeuedForLaterWithoutTouchingTheWorkerLease() {
             stubSubjectEnabled();
             OffsetDateTime retryAt = OffsetDateTime.now().plusSeconds(60);
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.retryAt(retryAt));
 
             service.handle(payloadHolder().build());
@@ -207,7 +207,7 @@ class MemoryExtractionServiceTest {
         void busyLeaseWithoutAQueueIsAFailure() {
             stubSubjectEnabled();
             when(queueProvider.getIfAvailable()).thenReturn(null);
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.retryAt(OffsetDateTime.now().plusSeconds(60)));
 
             assertThatThrownBy(() -> service.handle(payloadHolder().build()))
@@ -220,8 +220,8 @@ class MemoryExtractionServiceTest {
         @Test
         void theWorkerLeaseIsAlwaysTheOneCapturedByTheClaim() {
             stubSubjectEnabled();
-            MemoryExtractionSession s = session("sess-1");
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            MemoryExtractionSession s = session(9001L);
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.of(List.of(s)));
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of());
             when(repo.hasPendingExtraction(SCOPE)).thenReturn(false);
@@ -229,7 +229,7 @@ class MemoryExtractionServiceTest {
             service.handle(payloadHolder().build());
 
             ArgumentCaptor<String> claimLease = ArgumentCaptor.forClass(String.class);
-            verify(repo).claimPendingSessions(eq(SCOPE), anyString(), claimLease.capture(), any());
+            verify(repo).claimPendingSessions(eq(SCOPE), any(), claimLease.capture(), any());
             ArgumentCaptor<String> releaseLease = ArgumentCaptor.forClass(String.class);
             verify(repo).releaseExtractionSlot(eq(SCOPE), releaseLease.capture());
             ArgumentCaptor<String> finishLease = ArgumentCaptor.forClass(String.class);
@@ -248,10 +248,10 @@ class MemoryExtractionServiceTest {
         @Test
         void aSessionWithNoReadableRowsIsCheckpointedAsDrained() {
             stubSubjectEnabled();
-            MemoryExtractionSession s = session("sess-1");
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            MemoryExtractionSession s = session(9001L);
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.of(List.of(s)));
-            when(sessionMessages.listAfterCursor(eq("sess-1"), any(), any(), eq(MemoryExtractionService.EXTRACT_MAX_MESSAGES_PER_RUN + 1)))
+            when(sessionMessages.listAfterCursor(eq("9001"), any(), any(), eq(MemoryExtractionService.EXTRACT_MAX_MESSAGES_PER_RUN + 1)))
                     .thenReturn(List.of());
             when(repo.hasPendingExtraction(SCOPE)).thenReturn(false);
 
@@ -270,13 +270,13 @@ class MemoryExtractionServiceTest {
         @Test
         void followUpIsQueuedWhenWorkRemainsAndTheSlotIsClaimedAgain() {
             stubSubjectEnabled();
-            MemoryExtractionSession s = session("sess-1");
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            MemoryExtractionSession s = session(9001L);
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.of(List.of(s)));
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of());
             when(repo.hasPendingExtraction(SCOPE)).thenReturn(true);
             MemorySubject snapshot = new MemorySubject();
-            when(repo.enqueuePendingSession(eq(SCOPE), eq(""),
+            when(repo.enqueuePendingSession(eq(SCOPE), eq(9001L),
                     any(Duration.class)))
                     .thenReturn(new MemoryRepository.EnqueueResult(snapshot, true));
 
@@ -291,8 +291,8 @@ class MemoryExtractionServiceTest {
         @Test
         void noFollowUpWhenNothingIsPending() {
             stubSubjectEnabled();
-            MemoryExtractionSession s = session("sess-1");
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            MemoryExtractionSession s = session(9001L);
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.of(List.of(s)));
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of());
             when(repo.hasPendingExtraction(SCOPE)).thenReturn(false);
@@ -318,11 +318,11 @@ class MemoryExtractionServiceTest {
         @Test
         void retriesTheRangeLaterUnlessTheFailureBudgetIsExhausted() {
             stubUnusableModel();
-            MemoryExtractionSession s = session("sess-1");
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            MemoryExtractionSession s = session(9001L);
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.of(List.of(s)));
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of(
-                    message("m1", "user", "生产库用的是 MySQL", at("2026-03-02T09:05:00Z"))));
+                    message("9001", "user", "生产库用的是 MySQL", at("2026-03-02T09:05:00Z"))));
             when(repo.recordExtractionFailure(eq(SCOPE), anyString(), any()))
                     .thenReturn(false);
             when(repo.hasPendingExtraction(SCOPE)).thenReturn(false);
@@ -343,11 +343,11 @@ class MemoryExtractionServiceTest {
         @Test
         void skipsTheSegmentOnceTheBudgetIsExhausted() {
             stubUnusableModel();
-            MemoryExtractionSession s = session("sess-1");
-            when(repo.claimPendingSessions(eq(SCOPE), anyString(), anyString(), any()))
+            MemoryExtractionSession s = session(9001L);
+            when(repo.claimPendingSessions(eq(SCOPE), any(), anyString(), any()))
                     .thenReturn(MemoryExtractionBatch.of(List.of(s)));
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of(
-                    message("m1", "user", "生产库用的是 MySQL", at("2026-03-02T09:05:00Z"))));
+                    message("9001", "user", "生产库用的是 MySQL", at("2026-03-02T09:05:00Z"))));
             when(repo.recordExtractionFailure(eq(SCOPE), anyString(), any())).thenReturn(true);
             when(repo.hasPendingExtraction(SCOPE)).thenReturn(false);
 
@@ -356,7 +356,7 @@ class MemoryExtractionServiceTest {
             // 跳过（skip=true）→ 照常推进水位线，drained 为 true（没有更多消息、也是最后一段）
             ArgumentCaptor<MemoryMessageCursor> cursor = ArgumentCaptor.forClass(MemoryMessageCursor.class);
             verify(repo).checkpointExtraction(eq(SCOPE), anyString(), eq(s), cursor.capture(), eq(true));
-            assertThat(cursor.getValue().getId()).isEqualTo("m1");
+            assertThat(cursor.getValue().getId()).isEqualTo("9001");
         }
     }
 
@@ -367,13 +367,13 @@ class MemoryExtractionServiceTest {
         @Test
         void aLongSilenceBetweenUserMessagesStartsANewSegment() {
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of(
-                    message("m1", "user", "第一段", at("2026-03-02T09:00:00Z")),
+                    message("9001", "user", "第一段", at("2026-03-02T09:00:00Z")),
                     message("m2", "assistant", "好的", at("2026-03-02T09:01:00Z")),
                     // 与上一条用户消息相隔 > 1 小时 → 冲断
                     message("m3", "user", "第二段", at("2026-03-02T11:30:00Z"))));
             when(sessionMessages.listBeforeTime(anyString(), any(), anyInt())).thenReturn(List.of());
 
-            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor("sess-1"));
+            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor(9001L));
 
             assertThat(collected.more()).isFalse();
             assertThat(collected.segments()).hasSize(2);
@@ -393,7 +393,7 @@ class MemoryExtractionServiceTest {
                     message("m3", "user", " 有内容 ", at("2026-03-02T09:02:00Z"))));
             when(sessionMessages.listBeforeTime(anyString(), any(), anyInt())).thenReturn(List.of());
 
-            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor("sess-1"));
+            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor(9001L));
 
             assertThat(collected.segments()).hasSize(1);
             assertThat(collected.segments().get(0).lines).hasSize(1);
@@ -411,7 +411,7 @@ class MemoryExtractionServiceTest {
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(rows);
             when(sessionMessages.listBeforeTime(anyString(), any(), anyInt())).thenReturn(List.of());
 
-            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor("sess-1"));
+            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor(9001L));
 
             assertThat(collected.more()).isTrue();
             int lines = collected.segments().stream().mapToInt(s -> s.lines.size()).sum();
@@ -421,15 +421,15 @@ class MemoryExtractionServiceTest {
         @Test
         void laterSegmentsTakeTheirContextFromThePreviousSegmentsTail() {
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of(
-                    message("m1", "user", "一", at("2026-03-02T09:00:00Z")),
+                    message("9001", "user", "一", at("2026-03-02T09:00:00Z")),
                     message("m2", "user", "二", at("2026-03-02T09:01:00Z")),
                     message("m3", "user", "三", at("2026-03-02T09:02:00Z")),
                     message("m4", "user", "四", at("2026-03-02T09:03:00Z")),
                     message("m5", "user", "五", at("2026-03-02T09:04:00Z")),
                     message("m6", "user", "六", at("2026-03-02T12:00:00Z"))));
-            when(sessionMessages.listBeforeTime(eq("sess-1"), any(), anyInt())).thenReturn(List.of());
+            when(sessionMessages.listBeforeTime(eq("9001"), any(), anyInt())).thenReturn(List.of());
 
-            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor("sess-1"));
+            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor(9001L));
 
             assertThat(collected.segments()).hasSize(2);
             // 第一段：priorContext 从消息历史取，历史为空 → tailContents 返回 **null**
@@ -442,7 +442,7 @@ class MemoryExtractionServiceTest {
         void priorContextReadsBackwardsAndKeepsOnlyTheLastFourUserLines() {
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of(
                     message("m9", "user", "新的", at("2026-03-02T12:00:00Z"))));
-            when(sessionMessages.listBeforeTime(eq("sess-1"), any(), anyInt())).thenReturn(List.of(
+            when(sessionMessages.listBeforeTime(eq("9001"), any(), anyInt())).thenReturn(List.of(
                     message("a1", "assistant", "忽略我", at("2026-03-02T09:00:00Z")),
                     message("a2", "user", "c1", at("2026-03-02T09:01:00Z")),
                     message("a3", "user", "c2", at("2026-03-02T09:02:00Z")),
@@ -450,7 +450,7 @@ class MemoryExtractionServiceTest {
                     message("a5", "user", "c4", at("2026-03-02T09:04:00Z")),
                     message("a6", "user", "c5", at("2026-03-02T09:05:00Z"))));
 
-            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor("sess-1"));
+            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor(9001L));
 
             // 只留最后 4 条**用户**消息，助手行不算
             assertThat(collected.segments().get(0).context).containsExactly("c2", "c3", "c4", "c5");
@@ -460,19 +460,19 @@ class MemoryExtractionServiceTest {
         void aVeryLongPastedLineIsTruncatedToOneThousandRunes() {
             String long_ = "字".repeat(MemoryExtractionService.EXTRACT_MAX_LINE_RUNES + 500);
             when(sessionMessages.listAfterCursor(anyString(), any(), any(), anyInt())).thenReturn(List.of(
-                    message("m1", "user", long_, at("2026-03-02T09:00:00Z"))));
+                    message("9001", "user", long_, at("2026-03-02T09:00:00Z"))));
             when(sessionMessages.listBeforeTime(anyString(), any(), anyInt())).thenReturn(List.of());
 
-            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor("sess-1"));
+            var collected = service.transcriptReader.collectSessionSegments(sessionWithCursor(9001L));
 
             assertThat(collected.segments().get(0).lines.get(0).content.codePointCount(
                     0, collected.segments().get(0).lines.get(0).content.length()))
                     .isEqualTo(MemoryExtractionService.EXTRACT_MAX_LINE_RUNES);
         }
 
-        private MemoryExtractionSession sessionWithCursor(String sessionId) {
+        private MemoryExtractionSession sessionWithCursor(Long sessionId) {
             MemoryExtractionSession s = session(sessionId);
-            s.setCursor(new MemoryMessageCursor(at("2026-03-01T00:00:00Z"), "cursor-id"));
+            s.setCursor(new MemoryMessageCursor(at("2026-03-01T00:00:00Z"), "9001"));
             return s;
         }
     }
@@ -484,9 +484,9 @@ class MemoryExtractionServiceTest {
         private MemoryExtractionService.TranscriptSegment segmentWith(int lines) {
             MemoryExtractionService.TranscriptSegment segment =
                     new MemoryExtractionService.TranscriptSegment();
-            segment.sessionId = "s";
+            segment.sessionId = "9001";
             for (int i = 0; i < lines; i++) {
-                segment.lines.add(new MemoryExtractionService.TranscriptLine("s", "m" + (i + 1),
+                segment.lines.add(new MemoryExtractionService.TranscriptLine("9001", "900" + (i + 1),
                         at("2026-03-02T09:0" + i + ":00Z"), "line" + (i + 1)));
             }
             return segment;
@@ -508,7 +508,7 @@ class MemoryExtractionServiceTest {
 
         private MemoryItem existingItem(String id, String topic, String content) {
             MemoryItem it = new MemoryItem();
-            it.setId(id);
+            it.setId(Long.valueOf(id.replaceAll("[^0-9]", "")));
             it.setTopic(topic);
             it.setContent(content);
             return it;
@@ -522,59 +522,59 @@ class MemoryExtractionServiceTest {
                             decision("noop", "t", "c", null, 1),
                             decision("NONE", "t", "c", null, 1)));
 
-            verify(memoryService, never()).writeReplacing(any(), any(), any(), anyString());
-            verify(repo, never()).supersedeItem(any(), anyString(), anyString());
+            verify(memoryService, never()).writeReplacing(any(), any(), any(), any());
+            verify(repo, never()).supersedeItem(any(), any(), any());
         }
 
         @Test
         void updateAndDeleteWithAnOutOfRangeTargetAreSkipped() {
-            List<MemoryItem> existing = List.of(existingItem("i1", "t", "c"));
+            List<MemoryItem> existing = List.of(existingItem("1", "t", "c"));
             service.applyDecisions(SCOPE, autoCfg(), segmentWith(1), existing,
                     List.of(decision("update", "t", "c2", 5, 1),
                             decision("delete", "t", "c3", -1, 1)));
 
-            verify(memoryService, never()).writeReplacing(any(), any(), any(), anyString());
-            verify(repo, never()).supersedeItem(any(), anyString(), anyString());
+            verify(memoryService, never()).writeReplacing(any(), any(), any(), any());
+            verify(repo, never()).supersedeItem(any(), any(), any());
         }
 
         @Test
         void deleteSupersedesWithNoReplacement() {
-            List<MemoryItem> existing = List.of(existingItem("i1", "t", "c"));
+            List<MemoryItem> existing = List.of(existingItem("1", "t", "c"));
 
             service.applyDecisions(SCOPE, autoCfg(), segmentWith(1), existing,
                     List.of(decision("delete", "t", "c", 0, 1)));
 
             // 「作废而非删除」——记忆管理器仍然能解释它为什么不再成立
-            verify(repo).supersedeItem(SCOPE, "i1", "");
+            verify(repo).supersedeItem(SCOPE, 1L, null);
             verify(memoryService).rebuildBlock(SCOPE);
         }
 
         @Test
         void updateWithATargetCarriesTheReplaceId() {
-            List<MemoryItem> existing = List.of(existingItem("i1", "在用的数据库", "生产库用的是 MySQL"));
+            List<MemoryItem> existing = List.of(existingItem("1", "在用的数据库", "生产库用的是 MySQL"));
             service.applyDecisions(SCOPE, autoCfg(), segmentWith(2), existing,
                     List.of(decision("update", "在用的数据库", "生产库已迁到 PostgreSQL", 0, 2)));
 
             ArgumentCaptor<MemoryItem> item = ArgumentCaptor.forClass(MemoryItem.class);
-            verify(memoryService).writeReplacing(eq(SCOPE), any(), item.capture(), eq("i1"));
+            verify(memoryService).writeReplacing(eq(SCOPE), any(), item.capture(), eq(1L));
             assertThat(item.getValue().getContent()).isEqualTo("生产库已迁到 PostgreSQL");
             assertThat(item.getValue().getTopic()).isEqualTo("在用的数据库");
             assertThat(item.getValue().getOrigin()).isEqualTo(MemoryKinds.ORIGIN_EXTRACTED);
             // source = 2 → 第 2 行的消息 id 与时间
-            assertThat(item.getValue().getSourceMessageId()).isEqualTo("m2");
-            assertThat(item.getValue().getSourceSessionId()).isEqualTo("s");
+            assertThat(item.getValue().getSourceMessageId()).isEqualTo(9002L);
+            assertThat(item.getValue().getSourceSessionId()).isEqualTo(9001L);
         }
 
         @Test
         void updateWithoutATargetFallsBackToTheTopicKey() {
-            MemoryItem found = existingItem("i1", "在用的数据库", "生产库用的是 MySQL");
+            MemoryItem found = existingItem("1", "在用的数据库", "生产库用的是 MySQL");
             when(repo.findActiveByKey(eq(SCOPE), anyString())).thenReturn(found);
 
             service.applyDecisions(SCOPE, autoCfg(), segmentWith(1), List.of(),
                     List.of(decision("update", "在用的数据库", "生产库已迁到 PostgreSQL", null, 1)));
 
             verify(repo).findActiveByKey(eq(SCOPE), anyString());
-            verify(memoryService).writeReplacing(eq(SCOPE), any(), any(), eq("i1"));
+            verify(memoryService).writeReplacing(eq(SCOPE), any(), any(), eq(1L));
         }
 
         @Test
@@ -584,7 +584,7 @@ class MemoryExtractionServiceTest {
             service.applyDecisions(SCOPE, autoCfg(), segmentWith(1), List.of(),
                     List.of(decision("update", "未知主题", "x", null, 1)));
 
-            verify(memoryService, never()).writeReplacing(any(), any(), any(), anyString());
+            verify(memoryService, never()).writeReplacing(any(), any(), any(), any());
         }
 
         @Test
@@ -593,12 +593,12 @@ class MemoryExtractionServiceTest {
                     List.of(decision("add", "t", "c", null, 1),
                             decision("add", "t", "c", null, 1)));
 
-            verify(memoryService).writeReplacing(eq(SCOPE), any(), any(), eq(""));
+            verify(memoryService).writeReplacing(eq(SCOPE), any(), any(), eq(null));
         }
 
         @Test
         void swallowedWriteFailuresDoNotAbortTheRestOfTheRun() {
-            when(memoryService.writeReplacing(any(), any(), any(), anyString()))
+            when(memoryService.writeReplacing(any(), any(), any(), any()))
                     .thenThrow(new MemoryScopeExceptions.PreviouslyForgotten())
                     .thenThrow(new MemoryScopeExceptions.SensitiveContent())
                     .thenThrow(new MemoryConflictException())
@@ -612,12 +612,12 @@ class MemoryExtractionServiceTest {
 
             // 三种"不算失败"的结果都被吞掉，第四条照常写入
             verify(memoryService, org.mockito.Mockito.times(4))
-                    .writeReplacing(eq(SCOPE), any(), any(), eq(""));
+                    .writeReplacing(eq(SCOPE), any(), any(), eq(null));
         }
 
         @Test
         void otherWriteFailuresPropagate() {
-            when(memoryService.writeReplacing(any(), any(), any(), anyString()))
+            when(memoryService.writeReplacing(any(), any(), any(), any()))
                     .thenThrow(new IllegalStateException("boom"));
 
             assertThatThrownBy(() -> service.applyDecisions(SCOPE, autoCfg(), segmentWith(1), List.of(),
@@ -636,7 +636,7 @@ class MemoryExtractionServiceTest {
 
             verify(memoryService, org.mockito.Mockito.times(
                     MemoryExtractionService.EXTRACT_MAX_ITEMS_PER_RUN))
-                    .writeReplacing(any(), any(), any(), anyString());
+                    .writeReplacing(any(), any(), any(), any());
         }
 
         @Test
@@ -644,7 +644,7 @@ class MemoryExtractionServiceTest {
             service.applyDecisions(SCOPE, autoCfg(), segmentWith(1), List.of(),
                     List.of(decision("add", "t", "   ", null, 1)));
 
-            verify(memoryService, never()).writeReplacing(any(), any(), any(), anyString());
+            verify(memoryService, never()).writeReplacing(any(), any(), any(), any());
         }
     }
 
@@ -657,10 +657,10 @@ class MemoryExtractionServiceTest {
             when(memoryService.enabledScope()).thenReturn(
                     new MemoryService.ScopeState(SCOPE, autoCfg(), true));
             when(repo.ensureSubject(SCOPE)).thenReturn(enabledSubject());
-            when(repo.enqueuePendingSession(eq(SCOPE), eq("sess-1"), any(Duration.class)))
+            when(repo.enqueuePendingSession(eq(SCOPE), eq(9001L), any(Duration.class)))
                     .thenReturn(new MemoryRepository.EnqueueResult(new MemorySubject(), false));
 
-            service.scheduleExtraction("sess-1", "msg-1", "chat-1");
+            service.scheduleExtraction("9001", "9001", "chat-1");
 
             verify(queue, never()).enqueue(any(), any());
         }
@@ -673,10 +673,10 @@ class MemoryExtractionServiceTest {
             MemorySubject previous = new MemorySubject();
             // 上一次抽取是刚刚发生的 → 剩余间隔比 delay 长，任务被排得更远
             previous.setLastExtractedAt(OffsetDateTime.now());
-            when(repo.enqueuePendingSession(eq(SCOPE), eq("sess-1"), any(Duration.class)))
+            when(repo.enqueuePendingSession(eq(SCOPE), eq(9001L), any(Duration.class)))
                     .thenReturn(new MemoryRepository.EnqueueResult(previous, true));
 
-            service.scheduleExtraction("sess-1", "msg-1", "chat-1");
+            service.scheduleExtraction("9001", "9001", "chat-1");
 
             ArgumentCaptor<Duration> delay = ArgumentCaptor.forClass(Duration.class);
             verify(queue).enqueue(any(), delay.capture());
@@ -697,7 +697,7 @@ class MemoryExtractionServiceTest {
         void autoExtractOffIsIgnored() {
             when(memoryService.enabledScope()).thenReturn(
                     new MemoryService.ScopeState(SCOPE, new MemoryConfig(), true));
-            service.scheduleExtraction("sess-1", "msg-1", "chat-1");
+            service.scheduleExtraction("9001", "9001", "chat-1");
             verifyNoInteractions(queue);
         }
     }

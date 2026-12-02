@@ -36,7 +36,7 @@ public class UserResourceFavoriteService {
     }
 
     /** 先校验再插入（已存在则幂等跳过，不报错）。 */
-    public void add(String userId, Long tenantId, String resourceType, String resourceId) {
+    public void add(String userId, Long tenantId, String resourceType, Long resourceId) {
         requireValidType(resourceType);
         requireNonEmptyId(resourceId);
         if (repo.find(userId, tenantId, resourceType, resourceId) != null) {
@@ -55,10 +55,15 @@ public class UserResourceFavoriteService {
      * 删不存在的行不报错（repo 返回 0）——幽灵删除同样按成功处理，接口返回 204
      * （契约金片钉住）。
      */
-    public void remove(String userId, Long tenantId, String resourceType, String resourceId) {
+    public void remove(String userId, Long tenantId, String resourceType, Long resourceId) {
         requireValidType(resourceType);
         requireNonEmptyId(resourceId);
         repo.delete(userId, tenantId, resourceType, resourceId);
+    }
+
+    /** 类型白名单（供 HTTP 边界在解析 id 前保持"先校验类型"的顺序）。 */
+    public static boolean isValidType(String resourceType) {
+        return UserResourceFavorite.isValidResourceType(resourceType);
     }
 
     private static void requireValidType(String resourceType) {
@@ -67,8 +72,8 @@ public class UserResourceFavoriteService {
         }
     }
 
-    private static void requireNonEmptyId(String resourceId) {
-        if (resourceId == null || resourceId.strip().isEmpty()) {
+    private static void requireNonEmptyId(Long resourceId) {
+        if (resourceId == null) {
             throw BizException.of(FavoriteCode.RESOURCE_ID_REQUIRED, 400);
         }
     }

@@ -58,6 +58,10 @@ class FavoriteContractTest {
     private static final String OWNER = "5454095938";
     private static final String OWNER_EMAIL = "java-phase1@ragagent.test";
 
+    private static final Pattern USER_PATTERN = Pattern.compile(
+            "\"userId\":\"[^\"]*\"");
+    private static final Pattern RESOURCE_PATTERN = Pattern.compile(
+            "\"resourceId\":\"[^\"]*\"");
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})");
 
@@ -124,11 +128,11 @@ class FavoriteContractTest {
         String owner = "Bearer " + login();
 
         assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
-                "{\"type\":\"kb\",\"id\":\"fav-kb-fixed-0001\"}"), 201, "fav-add-ok.json");
+                "{\"type\":\"kb\",\"id\":\"9001\"}"), 201, "fav-add-ok.json");
         assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
-                "{\"type\":\"agent\",\"id\":\"fav-agent-fixed-0001\"}"), 201, "fav-add-ok.json");
+                "{\"type\":\"agent\",\"id\":\"9002\"}"), 201, "fav-add-ok.json");
         assertGolden(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
-                "{\"type\":\"kb\",\"id\":\"fav-kb-fixed-0001\"}"), 201, "fav-add-ok.json");
+                "{\"type\":\"kb\",\"id\":\"9001\"}"), 201, "fav-add-ok.json");
 
         assertMasked(get("/api/admin/v1/user/favorites?type=kb").header("Authorization", owner),
                 200, "fav-list-kb-after.json");
@@ -144,13 +148,13 @@ class FavoriteContractTest {
 
         // 前置：建 kb+agent 两行（同录制脚本前缀）
         mockMvc.perform(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
-                "{\"type\":\"kb\",\"id\":\"fav-kb-fixed-0001\"}")).andReturn();
+                "{\"type\":\"kb\",\"id\":\"9001\"}")).andReturn();
         mockMvc.perform(json(post("/api/admin/v1/user/favorites").header("Authorization", owner),
-                "{\"type\":\"agent\",\"id\":\"fav-agent-fixed-0001\"}")).andReturn();
+                "{\"type\":\"agent\",\"id\":\"9002\"}")).andReturn();
 
-        assertGolden(delete("/api/admin/v1/user/favorites/agent/fav-agent-fixed-0001")
+        assertGolden(delete("/api/admin/v1/user/favorites/agent/9002")
                 .header("Authorization", owner), 200, "fav-remove-ok.json");
-        assertGolden(delete("/api/admin/v1/user/favorites/agent/ghost-id-000")
+        assertGolden(delete("/api/admin/v1/user/favorites/agent/4000000001")
                 .header("Authorization", owner), 200, "fav-remove-ok.json");
         assertGolden(get("/api/admin/v1/user/favorites?type=agent").header("Authorization", owner),
                 200, "fav-list-agent-after-rm.json");
@@ -219,7 +223,9 @@ class FavoriteContractTest {
     }
 
     private static String mask(String s) {
-        return TS_PATTERN.matcher(s).replaceAll("<ts>");
+        String out = USER_PATTERN.matcher(s).replaceAll("\"userId\":\"<user>\"");
+        out = RESOURCE_PATTERN.matcher(out).replaceAll("\"resourceId\":\"<id>\"");
+        return TS_PATTERN.matcher(out).replaceAll("<ts>");
     }
 
     private static final com.fasterxml.jackson.databind.ObjectMapper RAW_SEMANTIC_MAPPER =

@@ -1,5 +1,6 @@
 package com.ragagent.model.adapter;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.model.domain.Model;
 import com.ragagent.model.mapper.ModelMapper;
 import com.ragagent.model.service.ModelRowViews;
@@ -90,7 +91,7 @@ public class ModelCatalogAdapter implements ModelCatalogReader {
             return null;
         }
         ModelView v = new ModelView();
-        v.setId(m.getId());
+        v.setId(IdCodec.format(m.getId()));
         v.setTenantId(m.getTenantId());
         v.setName(m.getName());
         v.setDisplayName(m.getDisplayName());
@@ -137,7 +138,7 @@ public class ModelCatalogAdapter implements ModelCatalogReader {
             return null;
         }
         Model m = new Model();
-        m.setId(v.getId());
+        m.setId(IdCodec.optional(v.getId(), "id"));
         m.setTenantId(v.getTenantId());
         m.setName(v.getName());
         m.setDisplayName(v.getDisplayName());
@@ -157,8 +158,12 @@ public class ModelCatalogAdapter implements ModelCatalogReader {
 
     @Override
     public ModelRowView findModelRow(long tenantId, String modelId) {
+        Long id = IdCodec.optional(modelId, "id");
+        if (id == null) {
+            return null;
+        }
         Model row = modelMapper.selectOne(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Model>()
-                .eq(Model::getId, modelId)
+                .eq(Model::getId, id)
                 .eq(Model::getTenantId, tenantId)
                 .last("LIMIT 1"));
         return ModelRowViews.of(row);

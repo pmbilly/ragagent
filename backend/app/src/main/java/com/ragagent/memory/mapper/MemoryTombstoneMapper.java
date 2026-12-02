@@ -49,7 +49,7 @@ public interface MemoryTombstoneMapper extends BaseMapper<MemoryTombstone> {
     /** 修剪时先取保留集的 id：保留最近的 N 条。 */
     @Select("SELECT id FROM memory_tombstones WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "ORDER BY created_at DESC LIMIT #{limit}")
-    List<String> selectNewestIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
+    List<Long> selectNewestIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                  @Param("limit") int limit);
 
     /** 修剪的删除（{@code id NOT IN ?}）。 */
@@ -58,7 +58,7 @@ public interface MemoryTombstoneMapper extends BaseMapper<MemoryTombstone> {
             + "AND id NOT IN <foreach collection='keep' item='i' open='(' separator=',' close=')'>#{i}</foreach>"
             + "</script>")
     int deleteExcept(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                     @Param("keep") List<String> keep);
+                     @Param("keep") List<Long> keep);
 
     /** 最近的拒绝，{@code created_at DESC}。 */
     @Select("<script>"
@@ -88,6 +88,6 @@ public interface MemoryTombstoneMapper extends BaseMapper<MemoryTombstone> {
             + "<if test='sinceCutoff != null'> AND created_at &gt; #{sinceCutoff}</if>"
             + "</script>")
     long countBySourceMessage(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                              @Param("sourceMessageId") String sourceMessageId,
+                              @Param("sourceMessageId") Long sourceMessageId,
                               @Param("sinceCutoff") OffsetDateTime sinceCutoff);
 }

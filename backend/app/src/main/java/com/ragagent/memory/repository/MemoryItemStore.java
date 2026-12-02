@@ -1,5 +1,6 @@
 package com.ragagent.memory.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.framework.pagination.PageResult;
@@ -15,13 +16,15 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * 记忆条目与墓碑的读写：条目 CRUD 与批量维护、召回所需的各类查询、
  * 保存/确认的生命周期事务，以及墓碑的增删查。
  *
  * <p>持有 {@link MemoryRepository} 回引以访问各 mapper 与事务模板；本类不得独立实例化。</p>
+ *
+ * <p>对象 ID 已统一为 {@link Long}：自定义 {@code @Insert} 不套 MyBatis-Plus 的
+ * {@code ASSIGN_ID}，因此墓碑插入显式使用 {@link IdWorker}。</p>
  */
 final class MemoryItemStore {
 
@@ -54,8 +57,8 @@ final class MemoryItemStore {
      * 所以"零值 → 默认值"的替换在这里是显式写出来的。</p>
      */
     public void createItem(MemoryItem item) {
-        if (item.getId().isEmpty()) {
-            item.setId(UUID.randomUUID().toString());
+        if (item.getId() == null) {
+            item.setId(IdWorker.getId());
         }
         if (ZeroTimeSerializer.isZeroValue(item.getValidFrom())) {
             item.setValidFrom(OffsetDateTime.now());
@@ -69,7 +72,7 @@ final class MemoryItemStore {
     }
 
     /** 内容更新：内容变了才删向量、作废提议，最后无条件覆盖五列。 */
-    public void updateItemContent(MemoryScope scope, String id, String content,
+    public void updateItemContent(MemoryScope scope, Long id, String content,
                                   String normalizedKey, int importance) {
         tx.withSubject(scope, subject -> {
             MemoryItem current = itemMapper.selectScoped(scope.tenantId(), scope.subjectId(), id);
@@ -90,7 +93,7 @@ final class MemoryItemStore {
     }
 
     /** 取代单条（status 迁移由 mapper 定义）。 */
-    public void supersedeItem(MemoryScope scope, String id, String supersededBy) {
+    public void supersedeItem(MemoryScope scope, Long id, Long supersededBy) {
         tx.withSubject(scope, subject -> {
             itemMapper.supersedeItem(scope.tenantId(), scope.subjectId(), id, supersededBy,
                     MemoryKinds.STATUS_ACTIVE, MemoryKinds.STATUS_PENDING,
@@ -105,7 +108,7 @@ final class MemoryItemStore {
      * <p>三步：作废指向它的待确认项 → 删向量 → 删条目。"忘记就是忘记"，
      * 所以这里不软删、也不留墓碑（墓碑由 reject 路径单独写）。</p>
      */
-    public void deleteItem(MemoryScope scope, String id) {
+    public void deleteItem(MemoryScope scope, Long id) {
         tx.withSubject(scope, subject -> {
             itemMapper.supersedePendingReplacements(scope.tenantId(), scope.subjectId(), id,
                     MemoryKinds.STATUS_PENDING, MemoryKinds.STATUS_SUPERSEDED, OffsetDateTime.now());
@@ -128,7 +131,7 @@ final class MemoryItemStore {
     }
 
     /** 使用计数：{@code use_count} 在 SQL 侧自增。 */
-    public void touchUsed(MemoryScope scope, List<String> ids) {
+    public void touchUsed(MemoryScope scope, List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return;
         }
@@ -145,7 +148,7 @@ final class MemoryItemStore {
         if (keep <= 0) {
             return 0;
         }
-        List<String> survivors = itemMapper.selectSurvivorIds(scope.tenantId(), scope.subjectId(),
+        List<Long> survivors = itemMapper.selectSurvivorIds(scope.tenantId(), scope.subjectId(),
                 MemoryKinds.STATUS_ACTIVE, keep);
         return itemMapper.archiveExcept(scope.tenantId(), scope.subjectId(),
                 MemoryKinds.STATUS_ACTIVE, MemoryKinds.STATUS_ARCHIVED, survivors, OffsetDateTime.now());
@@ -161,7 +164,7 @@ final class MemoryItemStore {
     // ── 条目：读 ───────────────────────────────────────────────────────────
 
     /** 取单条：不存在时回 {@code null}。 */
-    public MemoryItem getItem(MemoryScope scope, String id) {
+    public MemoryItem getItem(MemoryScope scope, Long id) {
         return itemMapper.selectScoped(scope.tenantId(), scope.subjectId(), id);
     }
 
@@ -236,7 +239,7 @@ final class MemoryItemStore {
      * 而没有向量的记忆对语义召回是**不可见**的。没有这个补扫，
      * 这个功能就只对"打开它之后创建的"记忆有效。</p>
      */
-    public List<MemoryItem> itemsMissingEmbeddings(MemoryScope scope, String modelId, int limit) {
+    public List<MemoryItem> itemsMissingEmbeddings(MemoryScope scope, Long modelId, int limit) {
         int effectiveLimit = limit <= 0 ? 20 : limit;
         return itemMapper.itemsMissingEmbeddings(scope.tenantId(), scope.subjectId(),
                 MemoryKinds.STATUS_ACTIVE, MemoryKinds.STATUS_PENDING, modelId, effectiveLimit);
@@ -263,13 +266,13 @@ final class MemoryItemStore {
      * <p>{@code item} 是**被就地改写**的，
      * 调用方拿到的才是最终落库的那一行。</p>
      */
-    public void saveItem(MemoryScope scope, MemoryItem item, String replacesId) {
+    public void saveItem(MemoryScope scope, MemoryItem item, Long replacesId) {
         tx.withSubject(scope, subject -> {
             long tenantId = scope.tenantId();
             String subjectId = scope.subjectId();
 
             MemoryItem target = new MemoryItem();
-            if (replacesId != null && !replacesId.isEmpty()) {
+            if (replacesId != null) {
                 MemoryItem found = itemMapper.selectScoped(tenantId, subjectId, replacesId);
                 if (found == null) {
                     throw new MemoryConflictException();
@@ -277,7 +280,7 @@ final class MemoryItemStore {
                 target = found;
                 boolean stillReplaceable = MemoryKinds.STATUS_ACTIVE.equals(target.getStatus())
                         || MemoryKinds.STATUS_PENDING.equals(target.getStatus());
-                if (!stillReplaceable && !target.getSupersededBy().isEmpty()) {
+                if (!stillReplaceable && target.getSupersededBy() != null) {
                     // 一次已经成功应用的决策，可能在 checkpoint 失败后被重放。
                     // 返还它的替换者，而不是写第二遍。
                     MemoryItem replacement =
@@ -312,7 +315,7 @@ final class MemoryItemStore {
                 if (MemoryKinds.STATUS_PENDING.equals(target.getStatus())) {
                     item.setReplacesId(target.getReplacesId());
                 }
-                if (item.getReplacesId().isEmpty()) {
+                if (item.getReplacesId() == null) {
                     for (MemoryItem old : live) {
                         if (MemoryKinds.STATUS_ACTIVE.equals(old.getStatus())) {
                             item.setReplacesId(old.getId());
@@ -329,11 +332,11 @@ final class MemoryItemStore {
             itemMapper.insert(item);
 
             List<MemoryItem> supersedeCandidates = new ArrayList<>(live);
-            if (!target.getId().isEmpty()) {
+            if (target.getId() != null) {
                 supersedeCandidates.add(target);
             }
-            List<String> ids = new ArrayList<>(supersedeCandidates.size() + 1);
-            if (!target.getReplacesId().isEmpty()
+            List<Long> ids = new ArrayList<>(supersedeCandidates.size() + 1);
+            if (target.getReplacesId() != null
                     && MemoryKinds.STATUS_ACTIVE.equals(item.getStatus())) {
                 ids.add(target.getReplacesId());
             }
@@ -362,7 +365,7 @@ final class MemoryItemStore {
      * 不是 pending、或已经过期 → 冲突；{@code replaces_id} 指向的目标不存在 → 冲突；
      * 目标已经不是 active → 冲突。</p>
      */
-    public void confirmPendingItem(MemoryScope scope, String id) {
+    public void confirmPendingItem(MemoryScope scope, Long id) {
         tx.withSubject(scope, subject -> {
             long tenantId = scope.tenantId();
             String subjectId = scope.subjectId();
@@ -379,7 +382,7 @@ final class MemoryItemStore {
             if (!MemoryKinds.STATUS_PENDING.equals(item.getStatus()) || expired) {
                 throw new MemoryConflictException();
             }
-            if (!item.getReplacesId().isEmpty()) {
+            if (item.getReplacesId() != null) {
                 MemoryItem target = itemMapper.selectScoped(tenantId, subjectId, item.getReplacesId());
                 if (target == null || !MemoryKinds.STATUS_ACTIVE.equals(target.getStatus())) {
                     throw new MemoryConflictException();
@@ -402,17 +405,17 @@ final class MemoryItemStore {
      *
      * <p>{@code fingerprint} 为空时直接返回——空指纹是全表冲突，不能插。</p>
      */
-    public void addTombstone(MemoryScope scope, String topic, String fingerprint, String sourceMessageId) {
+    public void addTombstone(MemoryScope scope, String topic, String fingerprint, Long sourceMessageId) {
         if (fingerprint == null || fingerprint.isEmpty()) {
             return;
         }
         MemoryTombstone tombstone = new MemoryTombstone();
-        tombstone.setId(UUID.randomUUID().toString());
+        tombstone.setId(IdWorker.getId());
         tombstone.setTenantId(scope.tenantId());
         tombstone.setSubjectId(scope.subjectId());
         tombstone.setTopic(topic == null ? "" : topic);
         tombstone.setFingerprint(fingerprint);
-        tombstone.setSourceMessageId(sourceMessageId == null ? "" : sourceMessageId);
+        tombstone.setSourceMessageId(sourceMessageId);
         tombstone.setCreatedAt(OffsetDateTime.now());
 
         if (postgres) {
@@ -431,7 +434,7 @@ final class MemoryItemStore {
      * 而且顺带避开了 {@code id NOT IN ()} 这种非法 SQL。</p>
      */
     private void trimTombstones(MemoryScope scope) {
-        List<String> keep = tombstoneMapper.selectNewestIds(scope.tenantId(), scope.subjectId(),
+        List<Long> keep = tombstoneMapper.selectNewestIds(scope.tenantId(), scope.subjectId(),
                 MemoryKinds.MAX_TOMBSTONES);
         if (keep.size() < MemoryKinds.MAX_TOMBSTONES) {
             return;
@@ -458,8 +461,8 @@ final class MemoryItemStore {
      * <p>{@code within} 非正时不加时间窗。
      * 窗口是有意义的：这条规则拦的是一个 debounce 之后的重推，不是永久封禁一条消息。</p>
      */
-    public boolean hasTombstoneForMessage(MemoryScope scope, String sourceMessageId, Duration within) {
-        if (sourceMessageId == null || sourceMessageId.isEmpty()) {
+    public boolean hasTombstoneForMessage(MemoryScope scope, Long sourceMessageId, Duration within) {
+        if (sourceMessageId == null) {
             return false;
         }
         OffsetDateTime cutoff = null;

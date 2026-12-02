@@ -1,5 +1,7 @@
 package com.ragagent.websearch.service;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.websearch.api.WebSearchCode;
 import com.ragagent.websearch.config.WebSearchProviderParams;
@@ -41,7 +43,7 @@ public class WebSearchProviderService {
         this.ssrfGuard = ssrfGuard;
     }
 
-    public WebSearchProviderEntity getById(long tenantId, String id) {
+    public WebSearchProviderEntity getById(long tenantId, Long id) {
         return repo.getById(tenantId, id);
     }
 
@@ -57,7 +59,7 @@ public class WebSearchProviderService {
 
     /** {@code null} = provider 不存在。 */
     public WebSearchProviderResponse getResponse(long tenantId, String id, boolean canViewSecrets) {
-        WebSearchProviderEntity entity = repo.getById(tenantId, id);
+        WebSearchProviderEntity entity = repo.getById(tenantId, IdCodec.optional(id, "id"));
         return entity == null ? null : WebSearchProviderResponse.from(entity, canViewSecrets);
     }
 
@@ -65,7 +67,7 @@ public class WebSearchProviderService {
             String description, WebSearchProviderParams parameters, boolean isDefault,
             boolean canViewSecrets) {
         WebSearchProviderEntity entity = new WebSearchProviderEntity();
-        entity.setId(java.util.UUID.randomUUID().toString());
+        entity.setId(IdWorker.getId());
         entity.setTenantId(tenantId);
         entity.setName(name);
         entity.setProvider(provider);
@@ -80,7 +82,8 @@ public class WebSearchProviderService {
     public WebSearchProviderResponse updateResponse(long tenantId, String id, String name,
             String description, WebSearchProviderParams parameters, Boolean isDefault,
             boolean canViewSecrets) {
-        WebSearchProviderEntity existing = repo.getById(tenantId, id);
+        Long providerId = IdCodec.optional(id, "id");
+        WebSearchProviderEntity existing = repo.getById(tenantId, providerId);
         if (existing == null) {
             return null;
         }
@@ -93,7 +96,7 @@ public class WebSearchProviderService {
             merged.setExtraConfig(existingParams.getExtraConfig());
         }
         WebSearchProviderEntity updated = new WebSearchProviderEntity();
-        updated.setId(id);
+        updated.setId(providerId);
         updated.setTenantId(tenantId);
         updated.setName(name == null || name.isEmpty() ? existing.getName() : name);
         updated.setProvider(existing.getProvider());
@@ -102,13 +105,13 @@ public class WebSearchProviderService {
         updated.setParameters(merged);
         updated.setDefault(isDefault != null && isDefault);
         update(updated);
-        WebSearchProviderEntity refreshed = repo.getById(tenantId, id);
+        WebSearchProviderEntity refreshed = repo.getById(tenantId, providerId);
         return refreshed == null ? null : WebSearchProviderResponse.from(refreshed, canViewSecrets);
     }
 
     /** {@code null} = provider 不存在。 */
     public WebSearchProviderTestTarget getTestTarget(long tenantId, String id) {
-        WebSearchProviderEntity entity = repo.getById(tenantId, id);
+        WebSearchProviderEntity entity = repo.getById(tenantId, IdCodec.optional(id, "id"));
         return entity == null ? null : WebSearchProviderTestTarget.from(entity);
     }
 
@@ -124,7 +127,7 @@ public class WebSearchProviderService {
         validateProviderParameters(provider.getProvider(), provider.getParameters());
         if (provider.isDefault()) {
             try {
-                repo.clearDefault(provider.getTenantId(), "");
+                repo.clearDefault(provider.getTenantId(), null);
             } catch (RuntimeException e) {
                 // 默认清除失败仅记 warn 后继续
             }
@@ -162,7 +165,7 @@ public class WebSearchProviderService {
 
     /** 更新凭据：key 缺失/为空/与现值相同 → 不写库；返回写完后的“已配置”状态。 */
     public boolean updateCredentials(long tenantId, String id, String apiKey) {
-        WebSearchProviderEntity existing = repo.getById(tenantId, id);
+        WebSearchProviderEntity existing = repo.getById(tenantId, IdCodec.optional(id, "id"));
         if (existing == null) {
             throw configError(WebSearchCode.SERVICE_PROVIDER_NOT_FOUND, "web search provider not found");
         }
@@ -177,7 +180,7 @@ public class WebSearchProviderService {
 
     /** 查询凭据状态：{@code null} = provider 不存在（控制器据此回 404）。 */
     public Boolean credentialConfigured(long tenantId, String id) {
-        WebSearchProviderEntity existing = repo.getById(tenantId, id);
+        WebSearchProviderEntity existing = repo.getById(tenantId, IdCodec.optional(id, "id"));
         if (existing == null) {
             return null;
         }
@@ -194,7 +197,7 @@ public class WebSearchProviderService {
             throw configError(WebSearchCode.SERVICE_UNKNOWN_CREDENTIAL_FIELD,
                     "unknown credential field: " + field, field);
         }
-        WebSearchProviderEntity existing = repo.getById(tenantId, id);
+        WebSearchProviderEntity existing = repo.getById(tenantId, IdCodec.optional(id, "id"));
         if (existing == null) {
             throw configError(WebSearchCode.SERVICE_PROVIDER_NOT_FOUND, "web search provider not found");
         }
@@ -208,7 +211,7 @@ public class WebSearchProviderService {
     }
 
     public void delete(long tenantId, String id) {
-        repo.delete(tenantId, id);
+        repo.delete(tenantId, IdCodec.optional(id, "id"));
     }
 
     public static boolean isValidProviderType(String provider) {

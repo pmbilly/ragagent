@@ -1,10 +1,14 @@
 package com.ragagent.memory.domain.extraction;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.memory.api.MemoryMessageCursor;
 import java.time.OffsetDateTime;
+import java.util.Objects;
 
 /**
  * 每个会话的蒸馏进度——一行**有索引的小记录**，而不是塞进主体上那个不断长大的 JSON 文档。
@@ -39,12 +43,10 @@ import java.time.OffsetDateTime;
  * <li><b>唯一/主键</b>：复合主键如上；索引
  * {@code idx_memory_extraction_pending (tenant_id, subject_id, pending, updated_at, session_id)}
  * 与 000094 的迁移逐字一致。</li>
- * <li><b>DEFAULT 列</b>：{@code revision}/{@code pending}/{@code failure_count}/
- * {@code failure_code}/{@code cursor_id}/{@code failed_from_id}/{@code failed_to_id}
- * 带字面量 default tag → 落库时仍显式写入。<b>这意味着 Java 实体里这七个字段
- * 不能是 null</b>（{@code failure_code} 等字符串默认 {@code ""}，
- * {@code cursor_id} 等默认 {@code ""}），否则 MyBatis-Plus 会省略该列、
- * 在 NOT NULL 列上落到 DB 默认值——本次恰好一致，但读回的值形态会不同。</li>
+ * <li><b>可空列</b>：{@code cursor_id}/{@code failed_from_id}/{@code failed_to_id}
+ * 是 nullable bigint（未推进/未失败时落 SQL NULL）；
+ * {@code revision}/{@code pending}/{@code failure_count}/{@code failure_code}
+ * 仍有字面量默认值，Java 实体显式写入。</li>
  * </ol>
  */
 @TableName("memory_extraction_sessions")
@@ -61,10 +63,9 @@ public class MemoryExtractionSession {
     private String subjectId = "";
 
     /** 复合主键之一，{@code json:"-"}。语义上最接近业务键，故由它承载 {@code @TableId}。 */
-    @com.baomidou.mybatisplus.annotation.TableId(value = "session_id",
-            type = com.baomidou.mybatisplus.annotation.IdType.INPUT)
+    @TableId(value = "session_id", type = IdType.INPUT)
     @JsonIgnore
-    private String sessionId = "";
+    private Long sessionId;
 
     private long revision;
 
@@ -73,7 +74,7 @@ public class MemoryExtractionSession {
     private OffsetDateTime cursorAt = ZeroTimeSerializer.ZERO_DATE_TIME;
 
     @JsonIgnore
-    private String cursorId = "";
+    private Long cursorId;
 
     /** {@code json:"-"}：暴露给 Java 抽取 worker 的便利视图，**没有**对应响应键。 */
     @JsonIgnore
@@ -89,13 +90,13 @@ public class MemoryExtractionSession {
     private OffsetDateTime failedFromAt = ZeroTimeSerializer.ZERO_DATE_TIME;
 
     @JsonIgnore
-    private String failedFromId = "";
+    private Long failedFromId;
 
     @JsonIgnore
     private OffsetDateTime failedToAt = ZeroTimeSerializer.ZERO_DATE_TIME;
 
     @JsonIgnore
-    private String failedToId = "";
+    private Long failedToId;
 
     @JsonIgnore
     private OffsetDateTime failedAt;
@@ -113,12 +114,12 @@ public class MemoryExtractionSession {
      * 反方向（{@code setCursor}）供 Jackson 与测试使用，落库仍走两个平列字段。</p>
      */
     public MemoryMessageCursor getCursor() {
-        return new MemoryMessageCursor(cursorAt, cursorId);
+        return new MemoryMessageCursor(cursorAt, IdCodec.format(cursorId));
     }
 
     public void setCursor(MemoryMessageCursor cursor) {
         this.cursorAt = cursor == null ? ZeroTimeSerializer.ZERO_DATE_TIME : cursor.getAt();
-        this.cursorId = cursor == null ? "" : cursor.getId();
+        this.cursorId = cursor == null ? null : IdCodec.optional(cursor.getId(), "cursorId");
     }
 
     // ── 访问器 ─────────────────────────────────────────────────────────────
@@ -129,8 +130,8 @@ public class MemoryExtractionSession {
     public String getSubjectId() { return subjectId; }
     public void setSubjectId(String v) { subjectId = v == null ? "" : v; }
 
-    public String getSessionId() { return sessionId; }
-    public void setSessionId(String v) { sessionId = v == null ? "" : v; }
+    public Long getSessionId() { return sessionId; }
+    public void setSessionId(Long v) { sessionId = v; }
 
     public long getRevision() { return revision; }
     public void setRevision(long v) { revision = v; }
@@ -140,8 +141,8 @@ public class MemoryExtractionSession {
         cursorAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
     }
 
-    public String getCursorId() { return cursorId; }
-    public void setCursorId(String v) { cursorId = v == null ? "" : v; }
+    public Long getCursorId() { return cursorId; }
+    public void setCursorId(Long v) { cursorId = v; }
 
     public boolean isPending() { return pending; }
     public void setPending(boolean v) { pending = v; }
@@ -157,16 +158,16 @@ public class MemoryExtractionSession {
         failedFromAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
     }
 
-    public String getFailedFromId() { return failedFromId; }
-    public void setFailedFromId(String v) { failedFromId = v == null ? "" : v; }
+    public Long getFailedFromId() { return failedFromId; }
+    public void setFailedFromId(Long v) { failedFromId = v; }
 
     public OffsetDateTime getFailedToAt() { return failedToAt; }
     public void setFailedToAt(OffsetDateTime v) {
         failedToAt = v == null ? ZeroTimeSerializer.ZERO_DATE_TIME : v;
     }
 
-    public String getFailedToId() { return failedToId; }
-    public void setFailedToId(String v) { failedToId = v == null ? "" : v; }
+    public Long getFailedToId() { return failedToId; }
+    public void setFailedToId(Long v) { failedToId = v; }
 
     public OffsetDateTime getFailedAt() { return failedAt; }
     public void setFailedAt(OffsetDateTime v) { failedAt = v; }
@@ -183,6 +184,7 @@ public class MemoryExtractionSession {
  */
     @JsonIgnore
     public boolean failedFromEqualsCursor() {
-        return failedFromAt.toInstant().equals(cursorAt.toInstant()) && failedFromId.equals(cursorId);
+        return failedFromAt.toInstant().equals(cursorAt.toInstant())
+                && Objects.equals(failedFromId, cursorId);
     }
 }

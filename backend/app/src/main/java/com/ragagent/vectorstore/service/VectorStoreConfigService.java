@@ -1,7 +1,9 @@
 package com.ragagent.vectorstore.service;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.config.RetrievalDriverProperties;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.security.SsrfGuard;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
@@ -17,7 +19,6 @@ import com.ragagent.vectorstore.dto.VectorStoreResponse;
 import com.ragagent.vectorstore.repository.VectorStoreRepository;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -89,7 +90,7 @@ public class VectorStoreConfigService {
         return EnvVectorStores.find(driverProperties.driver(), envLookup, id);
     }
 
-    public VectorStore getById(long tenantId, String id) {
+    public VectorStore getById(long tenantId, Long id) {
         return repo.getById(tenantId, id);
     }
 
@@ -118,7 +119,7 @@ public class VectorStoreConfigService {
             return env == null ? null
                     : VectorStoreResponse.of(env, "env", true);
         }
-        VectorStore store = getById(tenantId, id);
+        VectorStore store = getById(tenantId, IdCodec.optional(id, "id"));
         return store == null ? null
                 : VectorStoreResponse.of(store, "user", false);
     }
@@ -127,7 +128,7 @@ public class VectorStoreConfigService {
             String name, String engineType, ConnectionConfig connection,
             IndexConfig index) {
         VectorStore store = new VectorStore();
-        store.setId(UUID.randomUUID().toString());
+        store.setId(IdWorker.getId());
         store.setTenantId(tenantId);
         store.setName(name);
         store.setEngineType(engineType);
@@ -139,18 +140,19 @@ public class VectorStoreConfigService {
 
     public VectorStoreResponse updateNameResponse(long tenantId,
             String id, String name) {
-        VectorStore existing = getById(tenantId, id);
+        Long storeId = IdCodec.optional(id, "id");
+        VectorStore existing = getById(tenantId, storeId);
         if (existing != null && !VectorStoreEngines.isValidEngineType(existing.getEngineType())) {
             // 历史停用引擎行不改写 engine_type，但操作时明确报错、不静默回退。
             throw BizException.of(VectorStoreCode.ENGINE_TYPE_UNSUPPORTED, 400,
                     existing.getEngineType());
         }
         VectorStore updated = new VectorStore();
-        updated.setId(id);
+        updated.setId(storeId);
         updated.setTenantId(tenantId);
         updated.setName(name);
         updateName(updated);
-        VectorStore result = getById(tenantId, id);
+        VectorStore result = getById(tenantId, storeId);
         return result == null ? null
                 : VectorStoreResponse.of(result, "user", false);
     }
@@ -162,7 +164,7 @@ public class VectorStoreConfigService {
             return env == null ? null
                     : testConnection(env.getEngineType(), env.getConnectionConfig());
         }
-        VectorStore store = getById(tenantId, id);
+        VectorStore store = getById(tenantId, IdCodec.optional(id, "id"));
         if (store == null) {
             return null;
         }
@@ -239,22 +241,23 @@ throw BizException.of(VectorStoreCode.ENV_DUPLICATE, 409);
 
     /** 事务内行锁（PG FOR UPDATE，H2 无锁提示）+ 绑定计数 → 软删 */
     public void delete(long tenantId, String id) {
+        Long storeId = IdCodec.optional(id, "id");
         Integer deleted = tx.execute(status -> {
             Integer count = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM vector_stores WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL",
-                    Integer.class, id, tenantId);
+                    Integer.class, storeId, tenantId);
             if (count == null || count == 0) {
                 throw BizException.of(VectorStoreCode.NOT_FOUND, 404);
             }
             Integer bound = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM knowledge_bases WHERE tenant_id = ? AND vector_store_id = ? "
                             + "AND deleted_at IS NULL",
-                    Integer.class, tenantId, id);
+                    Integer.class, tenantId, storeId);
             if (bound != null && bound > 0) {
 throw BizException.of(VectorStoreCode.STILL_BOUND, 400, String.valueOf(bound));
             }
             jdbc.update("UPDATE vector_stores SET deleted_at = NOW() "
-                    + "WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL", id, tenantId);
+                    + "WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL", storeId, tenantId);
             return 1;
         });
         if (deleted == null || deleted == 0) {

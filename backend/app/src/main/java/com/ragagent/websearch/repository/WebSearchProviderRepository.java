@@ -16,7 +16,7 @@ public class WebSearchProviderRepository {
         this.mapper = mapper;
     }
 
-    public WebSearchProviderEntity getById(long tenantId, String id) {
+    public WebSearchProviderEntity getById(long tenantId, Long id) {
         return mapper.getById(tenantId, id);
     }
 
@@ -32,12 +32,12 @@ public class WebSearchProviderRepository {
         return mapper.update(provider, now);
     }
 
-    public int delete(long tenantId, String id) {
+    public int delete(long tenantId, Long id) {
         return mapper.delete(tenantId, id);
     }
 
     /** 清掉同租户其它提供方的默认标记。 */
-    public int clearDefault(long tenantId, String excludeId) {
+    public int clearDefault(long tenantId, Long excludeId) {
         return mapper.clearDefault(tenantId, excludeId);
     }
 }

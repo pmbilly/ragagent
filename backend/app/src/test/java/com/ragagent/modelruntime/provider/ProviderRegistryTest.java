@@ -254,7 +254,8 @@ class ProviderRegistryTest {
     @Test
     void newConfigFromModel() {
         Model model = new Model();
-        model.setId("model-1");
+        model.setId(9001L);
+        model.setCode("model-1");
         model.setName("gpt-4o");
         model.getParameters().setBaseUrl("https://api.openai.com/v1");
         model.getParameters().setApiKey("sk-test");

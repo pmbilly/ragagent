@@ -1,5 +1,6 @@
 package com.ragagent.model.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.model.domain.Model;
 import com.ragagent.modelruntime.api.ModelParameters;
 import java.time.OffsetDateTime;
@@ -65,7 +66,7 @@ public record ModelDetailResponse(
             creds.put("appSecret", new ModelCredentialFieldMetadata(!p.getAppSecret().isEmpty()));
         }
         return new ModelDetailResponse(
-                m.getId(), m.getTenantId() == null ? 0 : m.getTenantId(),
+                IdCodec.format(m.getId()), m.getTenantId() == null ? 0 : m.getTenantId(),
                 m.getName(), m.getDisplayName(), m.getType(), m.getSource(), m.getDescription(),
                 params, m.isIsDefault(), m.isIsBuiltin(), m.getStatus(),
                 m.getCreatedAt(), m.getUpdatedAt(), creds);

@@ -83,14 +83,14 @@ class MemoryExtractionRepositoryTest {
     @Test
     void enqueueMarksInFlightOnlyWhenNothingElseIsRunning() {
         MemoryRepository.EnqueueResult first =
-                repo.enqueuePendingSession(scope, "sess-1", Duration.ofSeconds(90));
+                repo.enqueuePendingSession(scope, 9001L, Duration.ofSeconds(90));
         assertThat(first.shouldSend()).isTrue();
         assertThat(first.subject().getExtractScheduledAt()).as("快照是更新前的").isNull();
         assertThat(repo.getSubject(scope).getExtractScheduledAt()).isNotNull();
 
         // 第二次：已经在途（extract_scheduled_at 很近）→ 不再投递
         MemoryRepository.EnqueueResult second =
-                repo.enqueuePendingSession(scope, "sess-2", Duration.ofSeconds(90));
+                repo.enqueuePendingSession(scope, 9002L, Duration.ofSeconds(90));
         assertThat(second.shouldSend()).isFalse();
         assertThat(second.subject().getExtractScheduledAt())
                 .as("快照里带着上一次的在途标记")
@@ -106,44 +106,44 @@ class MemoryExtractionRepositoryTest {
         // （这个坑就是这么发现的：单跑绿、全量红。）
         //
         // 改成确定性造法：直接把 extract_scheduled_at 推到窗口之外。
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofSeconds(90));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofSeconds(90));
         assertThat(jdbc.update("UPDATE memory_subjects SET extract_scheduled_at = ?",
                 OffsetDateTime.now().minusSeconds(300))).isEqualTo(1);
 
         MemoryRepository.EnqueueResult after =
-                repo.enqueuePendingSession(scope, "sess-2", Duration.ofSeconds(5));
+                repo.enqueuePendingSession(scope, 9002L, Duration.ofSeconds(5));
         assertThat(after.shouldSend()).isTrue();
     }
 
     /** 真的有租约在跑时不投递（{@code running} 分支优先于 {@code queued}）。 */
     @Test
     void enqueueIsSilentWhileALeaseIsStillRunning() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofSeconds(90));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofSeconds(90));
         MemoryExtractionBatch claimed =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL);
         assertThat(claimed.hasSessions()).isTrue();
 
         MemoryRepository.EnqueueResult result =
-                repo.enqueuePendingSession(scope, "sess-2", Duration.ofMillis(1));
+                repo.enqueuePendingSession(scope, 9002L, Duration.ofMillis(1));
         assertThat(result.shouldSend()).isFalse();
     }
 
     /** 同一个会话重复 enqueue 只自增 revision，不会插出第二行（唯一键 + DO UPDATE）。 */
     @Test
     void enqueueIsIdempotentPerSessionAndBumpsRevision() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
 
         assertThat(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM memory_extraction_sessions", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject(
-                "SELECT revision FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT revision FROM memory_extraction_sessions WHERE session_id = 9001",
                 Long.class)).isEqualTo(2L);
     }
 
     @Test
     void enqueueIgnoresEmptySessionId() {
-        repo.enqueuePendingSession(scope, "", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, null, Duration.ofMillis(1));
         repo.enqueuePendingSession(scope, null, Duration.ofMillis(1));
         assertThat(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM memory_extraction_sessions", Integer.class)).isZero();
@@ -153,45 +153,45 @@ class MemoryExtractionRepositoryTest {
 
     @Test
     void claimReturnsRetryAtWhenTheLeaseIsBusy() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        MemoryExtractionBatch first = repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL);
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        MemoryExtractionBatch first = repo.claimPendingSessions(scope, 9001L, "lease-A", TTL);
         assertThat(first.hasSessions()).isTrue();
 
-        MemoryExtractionBatch second = repo.claimPendingSessions(scope, "sess-2", "lease-B", TTL);
+        MemoryExtractionBatch second = repo.claimPendingSessions(scope, 9002L, "lease-B", TTL);
         assertThat(second.hasSessions()).as("不该拿到第二批").isFalse();
         assertThat(second.getRetryAt()).isAfter(OffsetDateTime.now());
     }
 
     @Test
     void claimReturnsNullWhenThereIsNoWork() {
-        assertThat(repo.claimPendingSessions(scope, "", "lease-A", TTL)).isNull();
+        assertThat(repo.claimPendingSessions(scope, null, "lease-A", TTL)).isNull();
     }
 
     /** 认领时按 {@code updated_at ASC, session_id ASC} 取批，最老的先处理。 */
     @Test
     void claimReturnsTheOldestPendingSessionsFirst() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        jdbc.update("UPDATE memory_extraction_sessions SET updated_at = ? WHERE session_id = 'sess-1'",
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        jdbc.update("UPDATE memory_extraction_sessions SET updated_at = ? WHERE session_id = 9001",
                 OffsetDateTime.now().minusHours(2));
-        repo.enqueuePendingSession(scope, "sess-2", Duration.ofMillis(1));
-        jdbc.update("UPDATE memory_extraction_sessions SET updated_at = ? WHERE session_id = 'sess-2'",
+        repo.enqueuePendingSession(scope, 9002L, Duration.ofMillis(1));
+        jdbc.update("UPDATE memory_extraction_sessions SET updated_at = ? WHERE session_id = 9002",
                 OffsetDateTime.now().minusHours(1));
 
-        MemoryExtractionBatch batch = repo.claimPendingSessions(scope, "", "lease-A", TTL);
+        MemoryExtractionBatch batch = repo.claimPendingSessions(scope, null, "lease-A", TTL);
         assertThat(batch.getSessions()).extracting(MemoryExtractionSession::getSessionId)
-                .containsExactly("sess-1", "sess-2");
+                .containsExactly(9001L, 9002L);
     }
 
     /** 认领**不移除**持久工作：会话行仍在，只是被租下。 */
     @Test
     void claimKeepsDurableWorkInPlace() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL);
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        repo.claimPendingSessions(scope, 9001L, "lease-A", TTL);
 
         assertThat(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM memory_extraction_sessions", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject(
-                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 9001",
                 Boolean.class)).isTrue();
     }
 
@@ -199,30 +199,30 @@ class MemoryExtractionRepositoryTest {
 
     @Test
     void checkpointAdvancesTheCursorAndKeepsItPendingWhenNotDrained() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        MemoryExtractionBatch batch = repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL);
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        MemoryExtractionBatch batch = repo.claimPendingSessions(scope, 9001L, "lease-A", TTL);
         MemoryExtractionSession session = batch.getSessions().get(0);
 
-        repo.checkpointExtraction(scope, "lease-A", session, cursor("msg-9"), false);
+        repo.checkpointExtraction(scope, "lease-A", session, cursor("9009"), false);
 
         assertThat(jdbc.queryForObject(
-                "SELECT cursor_id FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
-                String.class)).isEqualTo("msg-9");
+                "SELECT cursor_id FROM memory_extraction_sessions WHERE session_id = 9001",
+                Long.class)).isEqualTo(9009L);
         assertThat(jdbc.queryForObject(
-                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 9001",
                 Boolean.class)).as("没排干 → 仍待处理").isTrue();
     }
 
     @Test
     void checkpointDrainsWhenDrainedAndRevisionUnchanged() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL).getSessions().get(0);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL).getSessions().get(0);
 
-        repo.checkpointExtraction(scope, "lease-A", session, cursor("msg-9"), true);
+        repo.checkpointExtraction(scope, "lease-A", session, cursor("9009"), true);
 
         assertThat(jdbc.queryForObject(
-                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 9001",
                 Boolean.class)).isFalse();
     }
 
@@ -232,59 +232,59 @@ class MemoryExtractionRepositoryTest {
      */
     @Test
     void checkpointKeepsPendingWhenRevisionHasMovedOn() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL).getSessions().get(0);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL).getSessions().get(0);
 
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        repo.checkpointExtraction(scope, "lease-A", session, cursor("msg-9"), true);
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        repo.checkpointExtraction(scope, "lease-A", session, cursor("9009"), true);
 
         assertThat(jdbc.queryForObject(
-                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT pending FROM memory_extraction_sessions WHERE session_id = 9001",
                 Boolean.class)).isTrue();
     }
 
     /** 游标只前进：落后者不能把进度推回去。 */
     @Test
     void checkpointNeverMovesTheCursorBackwards() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL).getSessions().get(0);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL).getSessions().get(0);
 
-        repo.checkpointExtraction(scope, "lease-A", session, laterCursor("msg-b"), false);
+        repo.checkpointExtraction(scope, "lease-A", session, laterCursor("9002"), false);
         // 更早的游标必须被忽略
-        repo.checkpointExtraction(scope, "lease-A", session, cursor("msg-a"), false);
+        repo.checkpointExtraction(scope, "lease-A", session, cursor("9001"), false);
 
         assertThat(jdbc.queryForObject(
-                "SELECT cursor_id FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
-                String.class)).isEqualTo("msg-b");
+                "SELECT cursor_id FROM memory_extraction_sessions WHERE session_id = 9001",
+                Long.class)).isEqualTo(9002L);
     }
 
     /** 没失败过的时候 checkpoint 会重置失败计数（progress 的 failedAt 为 null 时）。 */
     @Test
     void checkpointResetsFailureCountersWhenThereWasNoFailure() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL).getSessions().get(0);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL).getSessions().get(0);
 
-        repo.checkpointExtraction(scope, "lease-A", session, cursor("m"), false);
+        repo.checkpointExtraction(scope, "lease-A", session, cursor("9003"), false);
 
         assertThat(jdbc.queryForObject(
-                "SELECT failure_count FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT failure_count FROM memory_extraction_sessions WHERE session_id = 9001",
                 Integer.class)).isZero();
         assertThat(jdbc.queryForObject(
-                "SELECT failure_code FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT failure_code FROM memory_extraction_sessions WHERE session_id = 9001",
                 String.class)).isEmpty();
     }
 
     @Test
     void checkpointThrowsWhenTheLeaseIsLost() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL).getSessions().get(0);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL).getSessions().get(0);
 
         assertThatThrownBy(() -> repo.checkpointExtraction(scope, "lease-B", session,
-                cursor("m"), false))
+                cursor("9003"), false))
                 .isInstanceOf(MemoryExtractionLeaseLostException.class)
                 .hasMessage("memory extraction lease lost");
     }
@@ -292,15 +292,15 @@ class MemoryExtractionRepositoryTest {
     /** 租约**过期**（而不只是 id 不符）也算丢失。 */
     @Test
     void checkpointThrowsWhenTheLeaseHasExpired() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", Duration.ofSeconds(1))
+                repo.claimPendingSessions(scope, 9001L, "lease-A", Duration.ofSeconds(1))
                         .getSessions().get(0);
         jdbc.update("UPDATE memory_subjects SET extraction_state = "
                 + "'{\"leaseId\":\"lease-A\",\"leaseUntil\":\"2000-01-01T00:00:00Z\"}'");
 
         assertThatThrownBy(() -> repo.checkpointExtraction(scope, "lease-A", session,
-                cursor("m"), false))
+                cursor("9003"), false))
                 .isInstanceOf(MemoryExtractionLeaseLostException.class);
     }
 
@@ -309,56 +309,56 @@ class MemoryExtractionRepositoryTest {
     /** 重试预算只在"失败区间起点 == 当前游标"（卡在同一处）时累加。 */
     @Test
     void recordFailureAccumulatesOnlyWhenStuckAtTheSameCursor() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL).getSessions().get(0);
-        repo.checkpointExtraction(scope, "lease-A", session, cursor("stuck"), false);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL).getSessions().get(0);
+        repo.checkpointExtraction(scope, "lease-A", session, cursor("9004"), false);
         // 租约仍在有效期内，所以**不能**再 claim（会拿到 retryAt）——worker 继续用手里那一批
         MemoryExtractionSession stuck = session;
 
         assertThat(repo.recordExtractionFailure(scope, "lease-A",
-                new MemoryExtractionFailure(stuck, cursor("end"), "bad_output"))).isFalse();
+                new MemoryExtractionFailure(stuck, cursor("9005"), "bad_output"))).isFalse();
         assertThat(jdbc.queryForObject(
-                "SELECT failure_count FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT failure_count FROM memory_extraction_sessions WHERE session_id = 9001",
                 Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject(
-                "SELECT failure_code FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT failure_code FROM memory_extraction_sessions WHERE session_id = 9001",
                 String.class)).isEqualTo("bad_output");
 
         assertThat(repo.recordExtractionFailure(scope, "lease-A",
-                new MemoryExtractionFailure(stuck, cursor("end"), "bad_output"))).isFalse();
+                new MemoryExtractionFailure(stuck, cursor("9005"), "bad_output"))).isFalse();
         assertThat(jdbc.queryForObject(
-                "SELECT failure_count FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT failure_count FROM memory_extraction_sessions WHERE session_id = 9001",
                 Integer.class)).isEqualTo(2);
 
         assertThat(repo.recordExtractionFailure(scope, "lease-A",
-                new MemoryExtractionFailure(stuck, cursor("end"), "bad_output")))
+                new MemoryExtractionFailure(stuck, cursor("9005"), "bad_output")))
                 .as("第三次该跳过了").isTrue();
         assertThat(jdbc.queryForObject(
-                "SELECT failed_at FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT failed_at FROM memory_extraction_sessions WHERE session_id = 9001",
                 OffsetDateTime.class)).as("跳过时落失败时刻").isNotNull();
     }
 
     /** 失败区间保存下来了，但**不存对话原文**。 */
     @Test
     void recordFailurePreservesTheFailureRangeWithoutTranscript() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         MemoryExtractionSession session =
-                repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL).getSessions().get(0);
-        repo.checkpointExtraction(scope, "lease-A", session, laterCursor("from"), false);
+                repo.claimPendingSessions(scope, 9001L, "lease-A", TTL).getSessions().get(0);
+        repo.checkpointExtraction(scope, "lease-A", session, laterCursor("9006"), false);
         MemoryExtractionSession stuck = session;
 
         repo.recordExtractionFailure(scope, "lease-A",
-                new MemoryExtractionFailure(stuck, cursor("to"), "bad_output"));
+                new MemoryExtractionFailure(stuck, cursor("9007"), "bad_output"));
 
         assertThat(jdbc.queryForObject(
-                "SELECT failed_from_id FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
-                String.class)).isEqualTo("from");
+                "SELECT failed_from_id FROM memory_extraction_sessions WHERE session_id = 9001",
+                Long.class)).isEqualTo(9006L);
         assertThat(jdbc.queryForObject(
-                "SELECT failed_to_id FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
-                String.class)).isEqualTo("to");
+                "SELECT failed_to_id FROM memory_extraction_sessions WHERE session_id = 9001",
+                Long.class)).isEqualTo(9007L);
         assertThat(jdbc.queryForObject(
-                "SELECT failed_at FROM memory_extraction_sessions WHERE session_id = 'sess-1'",
+                "SELECT failed_at FROM memory_extraction_sessions WHERE session_id = 9001",
                 OffsetDateTime.class)).as("没到预算时 failed_at 保持 NULL").isNull();
     }
 
@@ -366,8 +366,8 @@ class MemoryExtractionRepositoryTest {
 
     @Test
     void finishClearsTheLeaseAndRecordsLastExtractedAt() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL);
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        repo.claimPendingSessions(scope, 9001L, "lease-A", TTL);
 
         repo.finishExtraction(scope, "lease-A");
 
@@ -381,8 +381,8 @@ class MemoryExtractionRepositoryTest {
     /** {@code FinishExtraction} 的租约判定**只看 id、不看是否过期**（与 checkpoint 不同）。 */
     @Test
     void finishThrowsWhenTheLeaseIdDoesNotMatch() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL);
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        repo.claimPendingSessions(scope, 9001L, "lease-A", TTL);
 
         assertThatThrownBy(() -> repo.finishExtraction(scope, "lease-B"))
                 .isInstanceOf(MemoryExtractionLeaseLostException.class);
@@ -391,8 +391,8 @@ class MemoryExtractionRepositoryTest {
     /** {@code ReleaseExtractionSlot} 的租约不符是**静默返回**，不是错误。 */
     @Test
     void releaseIsSilentWhenTheLeaseIdDoesNotMatch() {
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
-        repo.claimPendingSessions(scope, "sess-1", "lease-A", TTL);
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
+        repo.claimPendingSessions(scope, 9001L, "lease-A", TTL);
 
         repo.releaseExtractionSlot(scope, "lease-B");
 
@@ -408,17 +408,17 @@ class MemoryExtractionRepositoryTest {
     @Test
     void hasPendingExtractionReflectsTheProgressRows() {
         assertThat(repo.hasPendingExtraction(scope)).isFalse();
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
         assertThat(repo.hasPendingExtraction(scope)).isTrue();
     }
 
     /** 遗留队列（{@code pending_sessions} 数组）被一次性导入进度行，然后清空。 */
     @Test
     void legacyPendingSessionsAreImportedOnceThenCleared() {
-        jdbc.update("UPDATE memory_subjects SET pending_sessions = '[\"legacy-1\",\"legacy-2\"]' "
+        jdbc.update("UPDATE memory_subjects SET pending_sessions = '[\"7001\",\"7002\"]' "
                 + "WHERE tenant_id = ? AND subject_id = ?", TENANT, scope.subjectId());
 
-        repo.enqueuePendingSession(scope, "sess-1", Duration.ofMillis(1));
+        repo.enqueuePendingSession(scope, 9001L, Duration.ofMillis(1));
 
         assertThat(jdbc.queryForObject("SELECT pending_sessions FROM memory_subjects", String.class))
                 .isEqualTo("[]");

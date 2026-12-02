@@ -1,10 +1,12 @@
 package com.ragagent.memory.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.auth.api.MemoryConfig;
 import com.ragagent.auth.api.MemoryKeys;
 import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
 import com.ragagent.framework.pagination.PageResult;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.memory.api.MemoryMessageCursor;
 import com.ragagent.memory.domain.MemoryTopicStat;
 import com.ragagent.memory.domain.extraction.MemoryExtractionBatch;
@@ -26,7 +28,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * 记忆索引侧读写：**话题统计、文档亲和、抽取进度**，以及本类与仓储共用的内部工具
@@ -78,7 +79,7 @@ final class MemoryIndexStore {
         }
         OffsetDateTime now = OffsetDateTime.now();
         MemoryTopicStat stat = new MemoryTopicStat();
-        stat.setId(UUID.randomUUID().toString());
+        stat.setId(IdWorker.getId());
         stat.setTenantId(scope.tenantId());
         stat.setSubjectId(scope.subjectId());
         stat.setNormalizedKey(normalizedKey);
@@ -191,8 +192,8 @@ final class MemoryIndexStore {
     }
 
     /** 按 ID 查主题：记忆管理器用来提升/丢弃一个还没变成记忆的主题。 */
-    public MemoryTopicStat topicById(MemoryScope scope, String id) {
-        if (id == null || id.isEmpty()) {
+    public MemoryTopicStat topicById(MemoryScope scope, Long id) {
+        if (id == null) {
             return null;
         }
         return topicMapper.selectScopedById(scope.tenantId(), scope.subjectId(), id);
@@ -212,7 +213,7 @@ final class MemoryIndexStore {
     }
 
     /** 删掉一条计数，之后若再被问到就从零开始。 */
-    public void deleteTopic(MemoryScope scope, String id) {
+    public void deleteTopic(MemoryScope scope, Long id) {
         topicMapper.deleteScoped(scope.tenantId(), scope.subjectId(), id);
     }
 
@@ -240,11 +241,11 @@ final class MemoryIndexStore {
         }
         OffsetDateTime now = OffsetDateTime.now();
         for (MemoryDocAffinity doc : docs) {
-            if (doc.getKnowledgeId().isEmpty()) {
+            if (doc.getKnowledgeId() == null) {
                 continue;
             }
             MemoryDocAffinity row = new MemoryDocAffinity();
-            row.setId(UUID.randomUUID().toString());
+            row.setId(IdWorker.getId());
             row.setTenantId(scope.tenantId());
             row.setSubjectId(scope.subjectId());
             row.setKnowledgeId(doc.getKnowledgeId());
@@ -270,11 +271,21 @@ final class MemoryIndexStore {
         if (knowledgeIds == null || knowledgeIds.isEmpty()) {
             return null;
         }
+        List<Long> ids = new ArrayList<>(knowledgeIds.size());
+        for (String raw : knowledgeIds) {
+            Long id = IdCodec.optional(raw, "knowledgeId");
+            if (id != null) {
+                ids.add(id);
+            }
+        }
+        if (ids.isEmpty()) {
+            return null;
+        }
         List<MemoryDocAffinity> rows = affinityMapper.selectByKnowledgeIds(scope.tenantId(),
-                scope.subjectId(), knowledgeIds);
+                scope.subjectId(), ids);
         Map<String, Integer> affinity = new HashMap<>();
         for (MemoryDocAffinity row : rows) {
-            affinity.put(row.getKnowledgeId(), row.getHits());
+            affinity.put(IdCodec.format(row.getKnowledgeId()), row.getHits());
         }
         return affinity;
     }
@@ -285,8 +296,8 @@ final class MemoryIndexStore {
     }
 
     /** 按 ID 取文档亲和：不存在时回 {@code null}。 */
-    public MemoryDocAffinity docAffinityById(MemoryScope scope, String id) {
-        if (id == null || id.isEmpty()) {
+    public MemoryDocAffinity docAffinityById(MemoryScope scope, Long id) {
+        if (id == null) {
             return null;
         }
         return affinityMapper.selectScopedById(scope.tenantId(), scope.subjectId(), id);
@@ -305,7 +316,7 @@ final class MemoryIndexStore {
     }
 
     /** 删一条文档亲和。 */
-    public void deleteDocAffinity(MemoryScope scope, String id) {
+    public void deleteDocAffinity(MemoryScope scope, Long id) {
         affinityMapper.deleteScoped(scope.tenantId(), scope.subjectId(), id);
     }
 
@@ -330,7 +341,7 @@ final class MemoryIndexStore {
      * @return 更新**之前**的主体快照 + 这次调用是否该负责投递任务。
      *         一串连发的轮次因此产出恰好一个任务，且**绝不会丢掉某一轮**。
      */
-    public MemoryRepository.EnqueueResult enqueuePendingSession(MemoryScope scope, String sessionId, Duration timeout) {
+    public MemoryRepository.EnqueueResult enqueuePendingSession(MemoryScope scope, Long sessionId, Duration timeout) {
         boolean[] shouldSend = {false};
         MemorySubject snapshot = tx.withSubject(scope, subject -> {
             MemorySubject before = subject.copy();
@@ -358,7 +369,7 @@ final class MemoryIndexStore {
      * @return {@code null} 表示没有剩活了；{@code retryAt} 非零表示租约正忙、请延后；
      *         {@code sessions} 非空表示这批已被本 worker 租下
      */
-    public MemoryExtractionBatch claimPendingSessions(MemoryScope scope, String fallbackSession,
+    public MemoryExtractionBatch claimPendingSessions(MemoryScope scope, Long fallbackSession,
                                                       String leaseId, Duration ttl) {
         return tx.withSubject(scope, subject -> {
             OffsetDateTime now = OffsetDateTime.now();
@@ -406,7 +417,7 @@ final class MemoryIndexStore {
             // 已完成的游标仍然是一条小的、有索引的记录。
             boolean pending = !drained || progress.getRevision() != session.getRevision();
             extractionMapper.checkpoint(scope.tenantId(), scope.subjectId(), session.getSessionId(),
-                    effective.getAt(), effective.getId(), pending,
+                    effective.getAt(), IdCodec.optional(effective.getId(), "cursorId"), pending,
                     progress.getFailedAt() == null, OffsetDateTime.now());
             return null;
         });
@@ -428,7 +439,7 @@ final class MemoryIndexStore {
             if (!validExtractionLease(subject, leaseId)) {
                 throw new MemoryExtractionLeaseLostException();
             }
-            String sessionId = failure.session().getSessionId();
+            Long sessionId = failure.session().getSessionId();
             MemoryExtractionSession progress = extractionMapper.selectBySessionId(
                     scope.tenantId(), scope.subjectId(), sessionId);
             if (progress == null) {
@@ -443,7 +454,7 @@ final class MemoryIndexStore {
             extractionMapper.recordFailure(scope.tenantId(), scope.subjectId(), sessionId,
                     attempts, failure.code(), skip[0] ? now : null,
                     progress.getCursorAt(), progress.getCursorId(),
-                    failure.end().getAt(), failure.end().getId(), now);
+                    failure.end().getAt(), IdCodec.optional(failure.end().getId(), "failedToId"), now);
             return null;
         });
         return skip[0];
@@ -524,7 +535,7 @@ final class MemoryIndexStore {
         List<String> legacy = subject.getPendingSessions();
         if (legacy != null) {
             for (String id : legacy) {
-                enqueueExtractionSession(scope, subject, id, false);
+                enqueueExtractionSession(scope, subject, IdCodec.optional(id, "sessionId"), false);
             }
         }
         subject.setPendingSessions(new ArrayList<>());
@@ -537,8 +548,8 @@ final class MemoryIndexStore {
      *
      * <p>{@code bump=true} 时改成 {@code revision = revision + 1, pending = true}。</p>
      */
-    private void enqueueExtractionSession(MemoryScope scope, MemorySubject subject, String id, boolean bump) {
-        if (id == null || id.isEmpty()) {
+    private void enqueueExtractionSession(MemoryScope scope, MemorySubject subject, Long id, boolean bump) {
+        if (id == null) {
             return;
         }
         MemoryExtractionSession row = new MemoryExtractionSession();

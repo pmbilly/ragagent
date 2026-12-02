@@ -134,12 +134,12 @@ public class MemoryService {
     }
 
     /** 实现随协作者 {@link MemoryCatalogService}。 */
-        public MemoryItem promoteTopic(String id) {
+        public MemoryItem promoteTopic(Long id) {
         return catalogService.promoteTopic(id);
     }
 
     /** 实现随协作者 {@link MemoryCatalogService}。 */
-        public void deleteTopic(String id) {
+        public void deleteTopic(Long id) {
         catalogService.deleteTopic(id);
     }
 
@@ -149,7 +149,7 @@ public class MemoryService {
     }
 
     /** 实现随协作者 {@link MemoryCatalogService}。 */
-        public void deleteDocument(String id) {
+        public void deleteDocument(Long id) {
         catalogService.deleteDocument(id);
     }
 
@@ -175,25 +175,25 @@ public class MemoryService {
         return MemoryItemResponse.from(createItem(kind, content, importance));
     }
 
-    public MemoryItemResponse updateItemView(String id, String content, int importance) {
+    public MemoryItemResponse updateItemView(Long id, String content, int importance) {
         return MemoryItemResponse.from(updateItem(id, content, importance));
     }
 
-    public MemoryItemResponse confirmItemView(String id) {
+    public MemoryItemResponse confirmItemView(Long id) {
         return MemoryItemResponse.from(confirmItem(id));
     }
 
-    public MemoryItemResponse promoteTopicView(String id) {
+    public MemoryItemResponse promoteTopicView(Long id) {
         return MemoryItemResponse.from(promoteTopic(id));
     }
 
     /** 实现随协作者 {@link MemoryCatalogService}。 */
-        public MemoryItem updateItem(String id, String content, int importance) {
+        public MemoryItem updateItem(Long id, String content, int importance) {
         return catalogService.updateItem(id, content, importance);
     }
 
     /** 实现随协作者 {@link MemoryCatalogService}。 */
-        public void deleteItem(String id) {
+        public void deleteItem(Long id) {
         catalogService.deleteItem(id);
     }
 
@@ -213,12 +213,12 @@ public class MemoryService {
     }
 
     /** 实现随协作者 {@link MemoryCatalogService}。 */
-        public MemoryItem confirmItem(String id) {
+        public MemoryItem confirmItem(Long id) {
         return catalogService.confirmItem(id);
     }
 
     /** 实现随协作者 {@link MemoryCatalogService}。 */
-        public void rejectItem(String id) {
+        public void rejectItem(Long id) {
         catalogService.rejectItem(id);
     }
 
@@ -324,7 +324,7 @@ public class MemoryService {
     }
 
     /** 写入并可选替换；顺序语义见 {@link MemoryWritePipeline#writeReplacing}。 */
-    public MemoryItem writeReplacing(MemoryScope scope, MemoryConfig cfg, MemoryItem item, String targetId) {
+    public MemoryItem writeReplacing(MemoryScope scope, MemoryConfig cfg, MemoryItem item, Long targetId) {
         return writePipeline.writeReplacing(scope, cfg, item, targetId);
     }
 

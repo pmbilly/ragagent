@@ -1,6 +1,7 @@
 package com.ragagent.memory.dto;
 
 import com.ragagent.framework.json.ZeroTimes;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.memory.domain.MemoryTopicStat;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -69,7 +70,7 @@ public class MemoryTopicView {
             return null;
         }
         MemoryTopicView view = new MemoryTopicView();
-        view.setId(stat.getId());
+        view.setId(IdCodec.format(stat.getId()));
         view.setTopic(stat.getTopic());
         view.setAliases(stat.getAliases() == null
                 ? new java.util.ArrayList<>()

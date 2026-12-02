@@ -1,5 +1,6 @@
 package com.ragagent.websearch.adapter;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.websearch.api.WebSearchProviderPort;
 import com.ragagent.websearch.api.WebSearchTempStatePort;
 import com.ragagent.websearch.repository.WebSearchProviderRepository;
@@ -25,9 +26,8 @@ public class WebSearchSupportAdapter implements WebSearchProviderPort, WebSearch
     @Override
     public String findDefaultProviderId(long tenantId) {
         for (var provider : providerRepository.list(tenantId)) {
-            if (provider != null && provider.isDefault() && provider.getId() != null
-                    && !provider.getId().isEmpty()) {
-                return provider.getId();
+            if (provider != null && provider.isDefault() && provider.getId() != null) {
+                return IdCodec.format(provider.getId());
             }
         }
         return "";

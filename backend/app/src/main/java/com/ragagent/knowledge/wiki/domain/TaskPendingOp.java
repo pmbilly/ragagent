@@ -19,8 +19,8 @@ import java.time.OffsetDateTime;
  * <p><b>落库行为约定</b>：</p>
  * <ol>
  *   <li><b>无软删除</b>：表里没有 {@code deleted_at}，行被消费即物理删除。</li>
- *   <li><b>自增主键</b>：{@code id BIGSERIAL PRIMARY KEY} → {@link IdType#AUTO}，
- *       插入后由数据库回填。</li>
+ *   <li><b>雪花主键</b>：{@code id bigint PRIMARY KEY} → {@link IdType#ASSIGN_ID}，
+ *       插入前由 MyBatis-Plus 回填（无 sequence）。</li>
  *   <li><b>服务端默认值</b>：{@code enqueued_at DEFAULT NOW()}、
  *       {@code fail_count DEFAULT 0}、{@code payload DEFAULT '{}'}；
  *       Java 侧插入时把 {@code enqueuedAt} 留 null 也可（DB 填），
@@ -36,7 +36,7 @@ import java.time.OffsetDateTime;
 public class TaskPendingOp {
 
     /** 行键：批内排序与按 id 删除/更新都靠它。 */
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /** 从宿主对象镜像下来的租户作用域。 */

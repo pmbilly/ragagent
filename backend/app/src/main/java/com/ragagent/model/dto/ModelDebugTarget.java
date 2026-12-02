@@ -1,5 +1,6 @@
 package com.ragagent.model.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.model.domain.Model;
 import com.ragagent.modelruntime.api.ModelParameters;
 
@@ -15,7 +16,7 @@ public record ModelDebugTarget(
 
     public static ModelDebugTarget from(Model model) {
         return new ModelDebugTarget(
-                model.getId(),
+                IdCodec.format(model.getId()),
                 model.getName(),
                 model.getType(),
                 model.getSource(),

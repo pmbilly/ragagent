@@ -47,7 +47,7 @@ public final class EnvVectorStores {
 
     public static VectorStore find(String retrieveDriver, EnvLookup env, String id) {
         for (VectorStore s : build(retrieveDriver, env)) {
-            if (s.getId().equals(id)) {
+            if (s.getVirtualId() != null && s.getVirtualId().equals(id)) {
                 return s;
             }
         }
@@ -102,7 +102,7 @@ public final class EnvVectorStores {
 
     private static VectorStore base(String id, String name, String engineType) {
         VectorStore s = new VectorStore();
-        s.setId(id);
+        s.setVirtualId(id);
         s.setTenantId(0L);
         s.setName(name);
         s.setEngineType(engineType);

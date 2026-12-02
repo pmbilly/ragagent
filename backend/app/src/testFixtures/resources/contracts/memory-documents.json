@@ -1,1 +1,1 @@
-{"code":0,"data":{"items":[{"hits":5,"id":"<uuid>","knowledgeBaseId":"<uuid>","knowledgeId":"<uuid>","lastUsedAt":"<ts>","title":"架构设计文档"}],"page":1,"pageSize":50,"total":1},"message":"ok"}
+{"code":0,"data":{"items":[{"hits":5,"id":"<id>","knowledgeBaseId":"<id>","knowledgeId":"<id>","lastUsedAt":"<ts>","title":"架构设计文档"}],"page":1,"pageSize":50,"total":1},"message":"ok"}

@@ -1,5 +1,6 @@
 package com.ragagent.model.service;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.model.domain.Model;
 import com.ragagent.modelruntime.api.ModelRowView;
 
@@ -20,7 +21,7 @@ public final class ModelRowViews {
         if (m == null) {
             return null;
         }
-        return new ModelRowView(m.getId(), m.getName(), m.getType(), m.getSource(),
+        return new ModelRowView(IdCodec.format(m.getId()), m.getName(), m.getType(), m.getSource(),
                 m.getStatus(), m.isIsDefault(), m.getParameters());
     }
 }

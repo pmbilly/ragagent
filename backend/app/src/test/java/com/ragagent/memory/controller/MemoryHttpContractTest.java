@@ -95,9 +95,11 @@ class MemoryHttpContractTest {
 
     private static final Pattern TOKEN = Pattern.compile("\"token\":\"([^\"]+)\"");
 
-    /** 与 golden 比对前的统一掩码：UUID（任意键）+ 时间戳。 */
-    private static final Pattern UUID_PATTERN = Pattern.compile(
-            "\"([A-Za-z_]+?)\":\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"");
+    /** 与 golden 比对前的统一掩码：主体、bigint 对象 ID、时间戳。 */
+    private static final Pattern SUBJECT_PATTERN = Pattern.compile(
+            "\"subjectId\":\"[^\"]*\"");
+    private static final Pattern ID_PATTERN = Pattern.compile(
+            "\"([A-Za-z_]+?)\":\"[0-9]{4,19}\"");
     private static final Pattern TS_PATTERN = Pattern.compile(
             "\"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
 
@@ -677,7 +679,7 @@ class MemoryHttpContractTest {
         // 创建条目是 201（§1.15）
         assertEquals(201, result.getResponse().getStatus(), body);
         Matcher m = Pattern.compile(
-                "\"id\":\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\"")
+                "\"id\":\"([0-9]{10,19})\"")
                 .matcher(body);
         assertTrue(m.find(), "创建响应应含 id: " + body);
         return m.group(1);
@@ -695,8 +697,7 @@ class MemoryHttpContractTest {
     private void seedDocAffinity() {
         jdbc.update("INSERT INTO memory_doc_affinity (id, tenant_id, subject_id, knowledge_id, "
                         + "knowledge_base_id, title, hits, last_used_at) "
-                        + "VALUES (?, ?, ?, 'cccccccc-1111-2222-3333-444444444401', "
-                        + "'dddddddd-1111-2222-3333-444444444401', '架构设计文档', 5, ?)",
+                        + "VALUES (?, ?, ?, '9001', '7001', '架构设计文档', 5, ?)",
                 DOC_ID, TENANT, SUBJECT_ID, "2026-09-18 05:22:46.71525+00");
     }
 
@@ -746,11 +747,12 @@ class MemoryHttpContractTest {
                 r.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    /** 两侧同掩码：UUID 值、时间戳。 */
+    /** 两侧同掩码：主体、bigint 对象 ID、时间戳。 */
     private static String mask(String s) {
         // PR4 语义比较入口：键序/转义归一后再掩码
         s = ContractJson.semantic(s);
-        String out = UUID_PATTERN.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
+        String out = SUBJECT_PATTERN.matcher(s).replaceAll("\"subjectId\":\"<subject>\"");
+        out = ID_PATTERN.matcher(out).replaceAll("\"$1\":\"<id>\"");
         return TS_PATTERN.matcher(out).replaceAll("\"<ts>\"");
     }
     /** 把独立 authorizer 的策略复制进统一拦截器（RoutePolicyInterceptor 内部持有自己的 authorizer 实例）。 */

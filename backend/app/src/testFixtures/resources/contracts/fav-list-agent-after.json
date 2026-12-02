@@ -1,1 +1,1 @@
-{"code":0,"data":[{"createdAt":"<ts>","resourceId":"fav-agent-fixed-0001","resourceType":"agent","tenantId":10002,"userId":"11111111-2222-3333-4444-555555555501"}],"message":"ok"}
+{"code":0,"data":[{"createdAt":"<ts>","resourceId":"<id>","resourceType":"agent","tenantId":10002,"userId":"<user>"}],"message":"ok"}

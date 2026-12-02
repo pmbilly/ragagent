@@ -1,5 +1,6 @@
 package com.ragagent.vectorstore.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.retrieval.api.ConnectionConfig;
 import com.ragagent.retrieval.api.IndexConfig;
 import com.ragagent.vectorstore.domain.VectorStore;
@@ -30,7 +31,7 @@ public class VectorStoreResponse {
                 ? new ConnectionConfig()
                 : s.getConnectionConfig().maskSensitiveFields();
         VectorStoreResponse r = new VectorStoreResponse();
-        r.id = s.getId();
+        r.id = s.getVirtualId() != null ? s.getVirtualId() : IdCodec.format(s.getId());
         r.tenantId = s.getTenantId() == null ? 0 : s.getTenantId();
         r.name = s.getName() == null ? "" : s.getName();
         r.engineType = s.getEngineType() == null ? "" : s.getEngineType();

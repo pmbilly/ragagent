@@ -32,9 +32,10 @@ class ModelServiceConfigValidationTest {
     private final ModelService service = new ModelService(
             modelRepo, usageRepo, tenantConfigLookup, validator);
 
-    private static Model model(String id) {
+    private static Model model(Long id) {
         Model m = new Model();
         m.setId(id);
+        m.setCode("model-" + id);
         m.setName("gpt-4");
         m.setType("KnowledgeQA");
         m.setSource("remote");
@@ -50,7 +51,7 @@ class ModelServiceConfigValidationTest {
         doThrow(BizException.of(com.ragagent.framework.error.FrameworkCode.BAD_REQUEST, 400))
                 .when(validator).validate(any());
 
-        assertThrows(BizException.class, () -> service.createModel(model("m1")));
+        assertThrows(BizException.class, () -> service.createModel(model(1L)));
 
         ArgumentCaptor<ModelConfigDraft> draft = ArgumentCaptor.forClass(ModelConfigDraft.class);
         verify(validator).validate(draft.capture());
@@ -62,22 +63,22 @@ class ModelServiceConfigValidationTest {
 
     @Test
     void updateBlocksWriteWhenInvalid() {
-        when(modelRepo.findVisible(0L, "m1")).thenReturn(model("m1"));
+        when(modelRepo.findVisible(0L, 1L)).thenReturn(model(1L));
         doThrow(BizException.of(com.ragagent.framework.error.FrameworkCode.BAD_REQUEST, 400)).when(validator).validate(any());
 
-        assertThrows(BizException.class, () -> service.updateModel(model("m1")));
+        assertThrows(BizException.class, () -> service.updateModel(model(1L)));
 
         verify(modelRepo, never()).updateById(any());
     }
 
     @Test
     void credentialUpdateBlocksWriteWhenInvalid() {
-        Model existing = model("m1");
-        when(modelRepo.findVisible(0L, "m1")).thenReturn(existing);
+        Model existing = model(1L);
+        when(modelRepo.findVisible(0L, 1L)).thenReturn(existing);
         doThrow(BizException.of(com.ragagent.framework.error.FrameworkCode.BAD_REQUEST, 400)).when(validator).validate(any());
 
         assertThrows(BizException.class,
-                () -> service.updateModelCredentials("m1", "sk-new", null));
+                () -> service.updateModelCredentials("1", "sk-new", null));
 
         verify(modelRepo, never()).updateById(any());
     }

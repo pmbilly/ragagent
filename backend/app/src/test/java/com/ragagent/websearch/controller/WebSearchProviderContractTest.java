@@ -61,6 +61,8 @@ class WebSearchProviderContractTest {
     private static final Pattern UUID_BARE = Pattern.compile(
             "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
     /** year-1（缺省时间戳字面量）不匹配本正则 → 在 golden 里保持原样（契约值） */
+    private static final Pattern ID_VALUE = Pattern.compile(
+            "\"([A-Za-z_]+)\":\"[0-9]{4,19}\"");
     private static final Pattern TS_VALUE = Pattern.compile(
             "\"[2-9]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})\"");
 
@@ -180,6 +182,7 @@ class WebSearchProviderContractTest {
     private static String mask(String s) {
         s = UUID_VALUE.matcher(s).replaceAll("\"$1\":\"<uuid>\"");
         s = UUID_BARE.matcher(s).replaceAll("<uuid>");
+        s = ID_VALUE.matcher(s).replaceAll("\"$1\":\"<id>\"");
         s = TS_VALUE.matcher(s).replaceAll("\"<ts>\"");
         return s;
     }

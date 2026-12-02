@@ -151,7 +151,7 @@ class MemoryServiceOrchestrationTest {
             assertThat(created.getImportance()).isEqualTo(3);
             assertThat(created.getOrigin()).isEqualTo(MemoryKinds.ORIGIN_MANUAL);
             assertThat(created.getStatus()).isEqualTo(MemoryKinds.STATUS_ACTIVE);
-            assertThat(created.getId()).hasSize(36);
+            assertThat(created.getId()).isNotNull().isPositive();
             assertThat(created.getTenantId()).isEqualTo(TENANT);
             assertThat(created.getSubjectId()).isEqualTo("web_user:m1");
         }
@@ -213,7 +213,7 @@ class MemoryServiceOrchestrationTest {
 
         @Test
         void deletingSomethingThatIsNotThereIsNotFound() {
-            assertThatThrownBy(() -> memoryService.deleteItem("nope"))
+            assertThatThrownBy(() -> memoryService.deleteItem(999999L))
                     .isInstanceOf(MemoryScopeExceptions.ItemNotFound.class);
         }
 
@@ -269,7 +269,7 @@ class MemoryServiceOrchestrationTest {
 
         @Test
         void updateOfAMissingItemIsNotFound() {
-            assertThatThrownBy(() -> memoryService.updateItem("nope", "x", 3))
+            assertThatThrownBy(() -> memoryService.updateItem(999999L, "x", 3))
                     .isInstanceOf(MemoryScopeExceptions.ItemNotFound.class);
         }
 
@@ -390,8 +390,8 @@ class MemoryServiceOrchestrationTest {
             memoryService.createItem("profile", "在医疗影像公司做后端", 4);
             memoryService.createItem("interest", "医疗影像", 3);
 
-            memoryService.recordAnswerSources(List.of(affinity("kb-1", "分割参数说明"),
-                    affinity("kb-2", "部署手册")));
+            memoryService.recordAnswerSources(List.of(affinity(1L, "分割参数说明"),
+                    affinity(2L, "部署手册")));
 
             MemoryRetrievalContext ctx = memoryService.retrievalContextFor();
             assertThat(ctx.background()).isEqualTo("在医疗影像公司做后端");
@@ -403,10 +403,10 @@ class MemoryServiceOrchestrationTest {
 
         @Test
         void documentTitlesOnlyCountOnceThereIsAHabit() {
-            memoryService.recordAnswerSources(List.of(affinity("kb-1", "分割参数说明")));
+            memoryService.recordAnswerSources(List.of(affinity(1L, "分割参数说明")));
             assertThat(memoryService.retrievalContextFor().documents()).isEmpty();
 
-            memoryService.recordAnswerSources(List.of(affinity("kb-1", "分割参数说明")));
+            memoryService.recordAnswerSources(List.of(affinity(1L, "分割参数说明")));
             // 两次才算是模式（MEMORY_DOC_AFFINITY_MIN_HITS = 2）
             assertThat(memoryService.retrievalContextFor().documents())
                     .containsExactly("分割参数说明");
@@ -414,19 +414,19 @@ class MemoryServiceOrchestrationTest {
 
         @Test
         void affinityMapIsKeyedByKnowledgeId() {
-            memoryService.recordAnswerSources(List.of(affinity("kb-1", "t")));
-            assertThat(memoryService.documentAffinity(List.of("kb-1", "kb-2")))
-                    .containsEntry("kb-1", 1);
+            memoryService.recordAnswerSources(List.of(affinity(1L, "t")));
+            assertThat(memoryService.documentAffinity(List.of("1", "2")))
+                    .containsEntry("1", 1);
             assertThat(memoryService.documentAffinity(List.of())).isNull();
         }
 
         @Test
         void familiarKnowledgeIdsFilterByMinHits() {
-            memoryService.recordAnswerSources(List.of(affinity("kb-1", "t")));
+            memoryService.recordAnswerSources(List.of(affinity(1L, "t")));
             assertThat(memoryService.familiarKnowledgeIds()).isEmpty();
 
-            memoryService.recordAnswerSources(List.of(affinity("kb-1", "t")));
-            assertThat(memoryService.familiarKnowledgeIds()).containsExactly("kb-1");
+            memoryService.recordAnswerSources(List.of(affinity(1L, "t")));
+            assertThat(memoryService.familiarKnowledgeIds()).containsExactly("1");
         }
 
         @Test
@@ -435,10 +435,10 @@ class MemoryServiceOrchestrationTest {
             assertThat(MemoryRetrievalContext.EMPTY.empty()).isTrue();
         }
 
-        private MemoryDocAffinity affinity(String knowledgeId, String title) {
+        private MemoryDocAffinity affinity(Long knowledgeId, String title) {
             MemoryDocAffinity ref = new MemoryDocAffinity();
             ref.setKnowledgeId(knowledgeId);
-            ref.setKnowledgeBaseId("kbase-1");
+            ref.setKnowledgeBaseId(7001L);
             ref.setTitle(title);
             return ref;
         }
@@ -465,7 +465,7 @@ class MemoryServiceOrchestrationTest {
 
         @Test
         void promotingAnUnknownTopicIsNotFound() {
-            assertThatThrownBy(() -> memoryService.promoteTopic("nope"))
+            assertThatThrownBy(() -> memoryService.promoteTopic(999999L))
                     .isInstanceOf(MemoryScopeExceptions.ItemNotFound.class);
         }
 
@@ -482,8 +482,8 @@ class MemoryServiceOrchestrationTest {
         @Test
         void documentsCanBeListedAndDeleted() {
             MemoryDocAffinity ref = new MemoryDocAffinity();
-            ref.setKnowledgeId("kb-1");
-            ref.setKnowledgeBaseId("kbase-1");
+            ref.setKnowledgeId(1L);
+            ref.setKnowledgeBaseId(7001L);
             ref.setTitle("分割参数说明");
             memoryService.recordAnswerSources(List.of(ref));
             memoryService.recordAnswerSources(List.of(ref));
@@ -492,9 +492,9 @@ class MemoryServiceOrchestrationTest {
             assertThat(page.total()).isEqualTo(1);
             assertThat(page.items().get(0).getHits()).isEqualTo(2);
 
-            memoryService.deleteDocument(page.items().get(0).getId());
+            memoryService.deleteDocument(Long.valueOf(page.items().get(0).getId()));
             assertThat(memoryService.listDocuments(50, 0).total()).isZero();
-            assertThatThrownBy(() -> memoryService.deleteDocument("nope"))
+            assertThatThrownBy(() -> memoryService.deleteDocument(999999L))
                     .isInstanceOf(MemoryScopeExceptions.ItemNotFound.class);
         }
     }

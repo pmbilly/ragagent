@@ -388,7 +388,8 @@ class EmbeddingWireTest {
     @Test
     void configFromModelMapsAllFields() {
         Model m = new Model();
-        m.setId("emb-1");
+        m.setId(9001L);
+        m.setCode("emb-1");
         m.setName("text-embedding-3-small");
         m.setSource("remote");
         ModelParameters p = new ModelParameters();

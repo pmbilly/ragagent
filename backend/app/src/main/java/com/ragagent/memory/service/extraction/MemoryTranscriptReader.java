@@ -2,6 +2,7 @@ package com.ragagent.memory.service.extraction;
 
 import com.ragagent.auth.api.MemoryKeys;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.memory.api.MessageTranscriptPort;
 import com.ragagent.memory.api.SessionMessageView;
 import com.ragagent.memory.domain.extraction.MemoryExtractionSession;
@@ -41,7 +42,7 @@ public final class MemoryTranscriptReader {
     CollectedSegments collectSessionSegments(MemoryExtractionSession session) {
         List<SessionMessageView> rows;
         try {
-            rows = sessionMessages.listAfterCursor(session.getSessionId(), session.getCursor().getAt(), session.getCursor().getId(),
+            rows = sessionMessages.listAfterCursor(IdCodec.format(session.getSessionId()), session.getCursor().getAt(), session.getCursor().getId(),
                     MemoryExtractionService.EXTRACT_MAX_MESSAGES_PER_RUN + 1);
         } catch (RuntimeException e) {
             throw new IllegalStateException("load session messages: " + e.getMessage(), e);
@@ -53,7 +54,7 @@ public final class MemoryTranscriptReader {
 
         List<MemoryExtractionService.TranscriptSegment> segments = new ArrayList<>();
         MemoryExtractionService.TranscriptSegment[] current = {new MemoryExtractionService.TranscriptSegment()};
-        current[0].sessionId = session.getSessionId();
+        current[0].sessionId = IdCodec.format(session.getSessionId());
         OffsetDateTime[] lastAt = {null};
         boolean[] hasRows = {false};
 
@@ -70,7 +71,7 @@ public final class MemoryTranscriptReader {
                 if (hasRows[0]) {
                     segments.add(current[0]);
                     current[0] = new MemoryExtractionService.TranscriptSegment();
-                    current[0].sessionId = session.getSessionId();
+                    current[0].sessionId = IdCodec.format(session.getSessionId());
                     hasRows[0] = false;
                 }
             }
@@ -82,7 +83,8 @@ public final class MemoryTranscriptReader {
             }
             lastAt[0] = message.createdAt();
             content = runeSlice(content, MemoryExtractionService.EXTRACT_MAX_LINE_RUNES);
-            current[0].lines.add(new MemoryExtractionService.TranscriptLine(session.getSessionId(), message.id(),
+            current[0].lines.add(new MemoryExtractionService.TranscriptLine(
+                    IdCodec.format(session.getSessionId()), message.id(),
                     message.createdAt(), content));
         }
         if (hasRows[0]) {
@@ -94,7 +96,7 @@ public final class MemoryTranscriptReader {
                 continue;
             }
             if (i == 0) {
-                segments.get(i).context = priorContext(session.getSessionId(), segments.get(i).lines);
+                segments.get(i).context = priorContext(IdCodec.format(session.getSessionId()), segments.get(i).lines);
             } else {
                 segments.get(i).context = tailContents(segments.get(i - 1).lines, MemoryExtractionService.EXTRACT_CONTEXT_LINES);
             }

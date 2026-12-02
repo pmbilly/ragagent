@@ -40,7 +40,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
     @Select("SELECT * FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND id = #{id}")
     MemoryItem selectScoped(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                            @Param("id") String id);
+                            @Param("id") Long id);
 
     /** 按状态计数。 */
     @Select("SELECT COUNT(*) FROM memory_items WHERE tenant_id = #{tenantId} "
@@ -148,7 +148,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "AND id IN <foreach collection='ids' item='i' open='(' separator=',' close=')'>#{i}</foreach>"
             + "</script>")
     List<MemoryItem> selectByIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                                 @Param("ids") List<String> ids);
+                                 @Param("ids") List<Long> ids);
 
     // ── 删除（一律带 scope） ───────────────────────────────────────────────
 
@@ -162,7 +162,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
     @Delete("DELETE FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND id = #{id}")
     int deleteScoped(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                     @Param("id") String id);
+                     @Param("id") Long id);
 
     /** 整 scope 的物理删，返回受影响行数。 */
     @Delete("DELETE FROM memory_items WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")
@@ -179,7 +179,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "AND status = #{status} "
             + "ORDER BY importance DESC, COALESCE(last_used_at, valid_from) DESC, valid_from DESC "
             + "LIMIT #{keep}")
-    List<String> selectSurvivorIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
+    List<Long> selectSurvivorIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                                    @Param("status") String status, @Param("keep") int keep);
 
     /** 容量归档的批量 UPDATE（{@code id NOT IN ?} 仅在幸存者非空时加）。 */
@@ -192,7 +192,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "</script>")
     int archiveExcept(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
                       @Param("active") String active, @Param("archived") String archived,
-                      @Param("survivors") List<String> survivors, @Param("now") OffsetDateTime now);
+                      @Param("survivors") List<Long> survivors, @Param("now") OffsetDateTime now);
 
     /** 过期归档：{@code status=active AND expires_at IS NOT NULL AND expires_at <= now}。 */
     @Update("UPDATE memory_items SET status = #{archived}, updated_at = #{now} "
@@ -217,7 +217,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "AND id IN <foreach collection='ids' item='i' open='(' separator=',' close=')'>#{i}</foreach>"
             + "</script>")
     int touchUsed(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                  @Param("ids") List<String> ids, @Param("now") OffsetDateTime now);
+                  @Param("ids") List<Long> ids, @Param("now") OffsetDateTime now);
 
     /**
      * 找出向量积压。
@@ -235,7 +235,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
                                             @Param("subjectId") String subjectId,
                                             @Param("active") String active,
                                             @Param("pending") String pending,
-                                            @Param("modelId") String modelId,
+                                            @Param("modelId") Long modelId,
                                             @Param("limit") int limit);
 
     // ── 生命周期 ────────────────────────────────────
@@ -255,7 +255,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "AND status IN <foreach collection='statuses' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
             + "</script>")
     int supersedeByIds(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                       @Param("itemId") String itemId, @Param("ids") List<String> ids,
+                       @Param("itemId") Long itemId, @Param("ids") List<Long> ids,
                        @Param("statuses") List<String> statuses,
                        @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
@@ -270,7 +270,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND ((id = #{id} AND status = #{active}) OR (replaces_id = #{id} AND status = #{pending}))")
     int supersedeItem(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                      @Param("id") String id, @Param("supersededBy") String supersededBy,
+                      @Param("id") Long id, @Param("supersededBy") Long supersededBy,
                       @Param("active") String active, @Param("pending") String pending,
                       @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
@@ -279,7 +279,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND replaces_id = #{id} AND status = #{pending}")
     int supersedeProposalsOf(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                             @Param("id") String id, @Param("pending") String pending,
+                             @Param("id") Long id, @Param("pending") String pending,
                              @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
     /** 内容更新：五列无条件覆盖。 */
@@ -287,7 +287,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "importance = #{importance}, origin = #{origin}, updated_at = #{now} "
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}")
     int updateItemContent(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                          @Param("id") String id, @Param("content") String content,
+                          @Param("id") Long id, @Param("content") String content,
                           @Param("normalizedKey") String normalizedKey, @Param("importance") int importance,
                           @Param("origin") String origin, @Param("now") OffsetDateTime now);
 
@@ -301,7 +301,7 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND replaces_id = #{id} AND status = #{pending}")
     int supersedePendingReplacements(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                                     @Param("id") String id, @Param("pending") String pending,
+                                     @Param("id") Long id, @Param("pending") String pending,
                                      @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
     /**
@@ -317,18 +317,18 @@ public interface MemoryItemMapper extends BaseMapper<MemoryItem> {
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND id &lt;&gt; #{id} "
             + "AND (normalized_key = #{normalizedKey} OR id = #{replacesId} "
-            + "     OR (replaces_id &lt;&gt; '' AND replaces_id = #{replacesId})) "
+            + "     OR (replaces_id IS NOT NULL AND replaces_id = #{replacesId})) "
             + "AND status IN <foreach collection='statuses' item='s' open='(' separator=',' close=')'>#{s}</foreach>"
             + "</script>")
     int supersedeForConfirm(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                            @Param("id") String id, @Param("normalizedKey") String normalizedKey,
-                            @Param("replacesId") String replacesId, @Param("statuses") List<String> statuses,
+                            @Param("id") Long id, @Param("normalizedKey") String normalizedKey,
+                            @Param("replacesId") Long replacesId, @Param("statuses") List<String> statuses,
                             @Param("superseded") String superseded, @Param("now") OffsetDateTime now);
 
     /** 确认待确认项的第二步：把这一行置为 active（**只动 status 与 updated_at**）。 */
     @Update("UPDATE memory_items SET status = #{active}, updated_at = #{now} "
             + "WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} AND id = #{id}")
     int activateItem(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                     @Param("id") String id, @Param("active") String active,
+                     @Param("id") Long id, @Param("active") String active,
                      @Param("now") OffsetDateTime now);
 }

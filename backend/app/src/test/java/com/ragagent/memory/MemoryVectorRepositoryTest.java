@@ -37,7 +37,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class MemoryVectorRepositoryTest {
 
     private static final long TENANT = 10002L;
-    private static final String MODEL = "embed-1";
+    private static final Long MODEL = 9001L;
+    private static final Long OTHER_MODEL = 9002L;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -90,7 +91,7 @@ class MemoryVectorRepositoryTest {
         float[] vector = {1.0f, 0.0f, 0.0f};
         repo.upsertItemEmbedding(scope, embedding(item, vector));
 
-        Map<String, float[]> vectors = repo.itemEmbeddings(scope, List.of(item.getId()), MODEL);
+        Map<Long, float[]> vectors = repo.itemEmbeddings(scope, List.of(item.getId()), MODEL);
         assertThat(vectors).containsOnlyKeys(item.getId());
         assertThat(vectors.get(item.getId())).containsExactly(vector);
     }
@@ -103,7 +104,7 @@ class MemoryVectorRepositoryTest {
         MemoryItemEmbedding noVector = embedding(item, new float[0]);
         repo.upsertItemEmbedding(scope, noVector);
         MemoryItemEmbedding noItem = embedding(item, new float[]{1.0f});
-        noItem.setItemId("");
+        noItem.setItemId(null);
         repo.upsertItemEmbedding(scope, noItem);
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM memory_item_embeddings",
@@ -175,7 +176,7 @@ class MemoryVectorRepositoryTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM memory_item_embeddings",
                 Integer.class)).isZero();
 
-        repo.deleteItemEmbedding(scope, "");
+        repo.deleteItemEmbedding(scope, null);
         repo.deleteItemEmbedding(scope, null);
     }
 
@@ -185,10 +186,10 @@ class MemoryVectorRepositoryTest {
         MemoryItem item = newItem("x", MemoryKinds.KIND_FACT, 3);
         repo.upsertItemEmbedding(scope, embedding(item, new float[]{1.0f}));
 
-        assertThat(repo.itemEmbeddings(scope, List.of(item.getId()), "another-model")).isEmpty();
+        assertThat(repo.itemEmbeddings(scope, List.of(item.getId()), OTHER_MODEL)).isEmpty();
         assertThat(repo.itemEmbeddings(scope, List.of(), MODEL)).isNull();
         assertThat(repo.itemEmbeddings(scope, null, MODEL)).isNull();
-        assertThat(repo.itemEmbeddings(scope, List.of(item.getId()), "")).isNull();
+        assertThat(repo.itemEmbeddings(scope, List.of(item.getId()), null)).isNull();
     }
 
     @Test
@@ -201,7 +202,7 @@ class MemoryVectorRepositoryTest {
                 .extracting(MemoryItem::getId).containsExactly(without.getId());
 
         // 别的模型的向量不算数——补扫要按当前模型重建
-        assertThat(repo.itemsMissingEmbeddings(scope, "other-model", 0))
+        assertThat(repo.itemsMissingEmbeddings(scope, OTHER_MODEL, 0))
                 .extracting(MemoryItem::getId)
                 .containsExactlyInAnyOrder(withVector.getId(), without.getId());
     }
@@ -270,7 +271,7 @@ class MemoryVectorRepositoryTest {
     void searchItemsByVectorSkipsOtherModelsAndDims() {
         MemoryItem otherModel = newItem("别的模型", MemoryKinds.KIND_FACT, 3);
         MemoryItemEmbedding e = embedding(otherModel, new float[]{1.0f, 0.0f});
-        e.setModelId("other-model");
+        e.setModelId(OTHER_MODEL);
         repo.upsertItemEmbedding(scope, e);
 
         MemoryItem otherDims = newItem("别的维度", MemoryKinds.KIND_FACT, 3);
@@ -300,7 +301,7 @@ class MemoryVectorRepositoryTest {
         assertThat(repo.searchItemsByVector(new MemoryScope(0, ""),
                 new MemoryVectorQuery(MODEL, new float[]{1.0f}, List.of(), 0.0, 10))).isNull();
         assertThat(repo.searchItemsByVector(scope,
-                new MemoryVectorQuery("", new float[]{1.0f}, List.of(), 0.0, 10))).isNull();
+                new MemoryVectorQuery(null, new float[]{1.0f}, List.of(), 0.0, 10))).isNull();
         assertThat(repo.searchItemsByVector(scope,
                 new MemoryVectorQuery(MODEL, new float[0], List.of(), 0.0, 10))).isNull();
     }

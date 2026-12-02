@@ -30,9 +30,13 @@ import org.junit.jupiter.api.Test;
  */
 class MemoryTopicResolverTest {
 
+    private static Long lid(String id) {
+        return Long.valueOf(id.replaceAll("[^0-9]", ""));
+    }
+
     private static MemoryTopicStat stat(String id, String topic, String... aliases) {
         MemoryTopicStat s = new MemoryTopicStat();
-        s.setId(id);
+        s.setId(lid(id));
         s.setTopic(topic);
         s.setNormalizedKey(MemoryKeys.normalizeTopicKey(topic));
         s.setAliases(new ArrayList<>(List.of(aliases)));
@@ -46,13 +50,13 @@ class MemoryTopicResolverTest {
     /** 与钉死样例里那份 existing 逐条对应。 */
     private static List<MemoryTopicStat> existing() {
         return List.of(
-                stat("t1", "门店排班管理", "店员班次安排"),
-                stat("t2", "PostgreSQL 连接池"),
-                stat("t3", "数据"));
+                stat("1", "门店排班管理", "店员班次安排"),
+                stat("2", "PostgreSQL 连接池"),
+                stat("3", "数据"));
     }
 
     private static String idOf(MemoryTopicStat s) {
-        return s == null ? "<nil>" : s.getId();
+        return s == null ? "<nil>" : String.valueOf(s.getId());
     }
 
     @Nested
@@ -61,14 +65,14 @@ class MemoryTopicResolverTest {
 
         @Test
         void exactAndAliasAndNormalisedFormsAllHit() {
-            // 实测：全部 "t1"
+            // 实测：全部 "1"
             assertThat(idOf(MemoryTopicResolver.matchTopicExactly("门店排班管理", existing())))
-                    .isEqualTo("t1");
+                    .isEqualTo("1");
             assertThat(idOf(MemoryTopicResolver.matchTopicExactly("店员班次安排", existing())))
-                    .isEqualTo("t1");
+                    .isEqualTo("1");
             // "门店的排班管理" 只差一个无信息的"的"——归一化后同一个 key
             assertThat(idOf(MemoryTopicResolver.matchTopicExactly("门店的排班管理", existing())))
-                    .isEqualTo("t1");
+                    .isEqualTo("1");
             // 实测："<nil>"（空 key 直接短路，不去查一个不可能命中的条件）
             assertThat(MemoryTopicResolver.matchTopicExactly("  ", existing())).isNull();
         }
@@ -80,9 +84,9 @@ class MemoryTopicResolverTest {
 
         @Test
         void highOverlapOnSpecificLabelsMatches() {
-            // 实测："t2"
+            // 实测："2"
             assertThat(idOf(MemoryTopicResolver.matchTopicLoosely(
-                    "PostgreSQL 连接池调优", existing()))).isEqualTo("t2");
+                    "PostgreSQL 连接池调优", existing()))).isEqualTo("2");
             // 短标签被门禁挡在模糊匹配之外（实测："<nil>"）
             assertThat(MemoryTopicResolver.matchTopicLoosely("数据", existing())).isNull();
             // 同一领域的不同问题不匹配（实测："<nil>"）
@@ -149,7 +153,7 @@ class MemoryTopicResolverTest {
             resolver.adjudicateTopics(MemoryRunBudget.UNBOUNDED, "m", existing(), resolutions,
                     List.of(0, 1));
 
-            assertThat(idOf(resolutions.get(0).canonical())).isEqualTo("t2");
+            assertThat(idOf(resolutions.get(0).canonical())).isEqualTo("2");
             assertThat(resolutions.get(0).tier()).isEqualTo("model");
             assertThat(resolutions.get(1).canonical()).isNull();
             assertThat(resolutions.get(1).tier()).isEmpty();
@@ -167,7 +171,7 @@ class MemoryTopicResolverTest {
                     List.of(0));
 
             assertThat(resolutions.get(0).canonical()).isNull();
-            assertThat(idOf(resolutions.get(1).canonical())).isEqualTo("t1");
+            assertThat(idOf(resolutions.get(1).canonical())).isEqualTo("1");
             assertThat(resolutions.get(1).tier()).isEmpty();
         }
 

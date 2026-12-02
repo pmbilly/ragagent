@@ -1,5 +1,6 @@
 package com.ragagent.websearch.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.websearch.domain.WebSearchProviderEntity;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
@@ -28,7 +29,7 @@ public class WebSearchProviderResponse {
 
     public static WebSearchProviderResponse from(WebSearchProviderEntity e, boolean canViewIntegrationSecrets) {
         WebSearchProviderResponse r = new WebSearchProviderResponse();
-        r.id = e.getId();
+        r.id = IdCodec.format(e.getId());
         r.tenantId = e.getTenantId() == null ? 0L : e.getTenantId();
         r.name = e.getName() == null ? "" : e.getName();
         r.provider = e.getProvider() == null ? "" : e.getProvider();

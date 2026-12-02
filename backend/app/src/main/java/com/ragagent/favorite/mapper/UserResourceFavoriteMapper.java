@@ -30,7 +30,7 @@ public interface UserResourceFavoriteMapper {
             + " FROM user_resource_favorites"
             + " WHERE user_id = #{userId} AND tenant_id = #{tenantId}"
             + " AND resource_type = #{resourceType} AND resource_id = #{resourceId}")
-    UserResourceFavorite find(String userId, Long tenantId, String resourceType, String resourceId);
+    UserResourceFavorite find(String userId, Long tenantId, String resourceType, Long resourceId);
 
     /** 后插段：created_at 由应用侧传 now。 */
     @Insert("INSERT INTO user_resource_favorites"
@@ -42,5 +42,5 @@ public interface UserResourceFavoriteMapper {
     @Delete("DELETE FROM user_resource_favorites"
             + " WHERE user_id = #{userId} AND tenant_id = #{tenantId}"
             + " AND resource_type = #{resourceType} AND resource_id = #{resourceId}")
-    int delete(String userId, Long tenantId, String resourceType, String resourceId);
+    int delete(String userId, Long tenantId, String resourceType, Long resourceId);
 }

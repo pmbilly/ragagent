@@ -3,7 +3,11 @@ package com.ragagent.memory.dto;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.json.ZeroTimes;
+import com.ragagent.memory.support.MemoryLongIdDeserializer;
+import com.ragagent.memory.support.MemoryLongIdSerializer;
 import java.time.OffsetDateTime;
 
 /**
@@ -33,16 +37,22 @@ import java.time.OffsetDateTime;
 @TableName("memory_doc_affinity")
 public class MemoryDocAffinity {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id = "";
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long id;
 
     private Long tenantId = 0L;
 
     private String subjectId = "";
 
-    private String knowledgeId = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long knowledgeId;
 
-    private String knowledgeBaseId = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long knowledgeBaseId;
 
     private String title = "";
 
@@ -54,8 +64,8 @@ public class MemoryDocAffinity {
 
     private OffsetDateTime updatedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v == null ? "" : v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v == null ? 0L : v; }
@@ -63,11 +73,11 @@ public class MemoryDocAffinity {
     public String getSubjectId() { return subjectId; }
     public void setSubjectId(String v) { subjectId = v == null ? "" : v; }
 
-    public String getKnowledgeId() { return knowledgeId; }
-    public void setKnowledgeId(String v) { knowledgeId = v == null ? "" : v; }
+    public Long getKnowledgeId() { return knowledgeId; }
+    public void setKnowledgeId(Long v) { knowledgeId = v; }
 
-    public String getKnowledgeBaseId() { return knowledgeBaseId; }
-    public void setKnowledgeBaseId(String v) { knowledgeBaseId = v == null ? "" : v; }
+    public Long getKnowledgeBaseId() { return knowledgeBaseId; }
+    public void setKnowledgeBaseId(Long v) { knowledgeBaseId = v; }
 
     public String getTitle() { return title; }
     public void setTitle(String v) { title = v == null ? "" : v; }

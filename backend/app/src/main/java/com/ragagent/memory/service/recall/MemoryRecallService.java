@@ -127,7 +127,7 @@ public final class MemoryRecallService {
             situational = null;
         }
         // 常驻条目已经在块里了；再匹配一次会把它们印两遍。
-        Set<String> resident = new HashSet<>();
+        Set<Long> resident = new HashSet<>();
         if (residentItems != null) {
             for (MemoryItem item : residentItems) {
                 if (item != null) {

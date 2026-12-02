@@ -6,6 +6,7 @@ import com.ragagent.favorite.controller.vo.FavoriteRespVo;
 import com.ragagent.favorite.dto.AddFavoriteRequest;
 import com.ragagent.favorite.service.UserResourceFavoriteService;
 import com.ragagent.framework.error.BizException;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.web.ApiResponse;
 import com.ragagent.framework.web.ApiResult;
@@ -72,18 +73,27 @@ public class UserFavoriteController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<ApiResponse<Void>> addFavorite(
             @NonNullBody @RequestBody AddFavoriteRequest request) {
-        service.add(favoriteUserId(), favoriteTenantId(), request.type(), request.id());
+        service.add(favoriteUserId(), favoriteTenantId(), request.type(),
+                favoriteId(request.type(), request.id()));
         return ResponseEntity.status(201).body(ApiResponse.ok());
     }
 
     /** 移除收藏：类型/id 校验失败 400；删 0 行照样成功（200 + 外壳；204 不使用）。 */
     @DeleteMapping("/api/admin/v1/user/favorites/{type}/{id}")
     public ApiResponse<Void> removeFavorite(@PathVariable String type, @PathVariable String id) {
-        service.remove(favoriteUserId(), favoriteTenantId(), type, id);
+        service.remove(favoriteUserId(), favoriteTenantId(), type, favoriteId(type, id));
         return ApiResponse.ok();
     }
 
     /** 请求体键为小写 {@code type}/{@code id}。 */
+
+    /**
+     * 外部字符串对象 ID → bigint；类型非法时不解析，保持既有"先校验类型"的 400 顺序。
+     */
+    private static Long favoriteId(String type, String rawId) {
+        return UserResourceFavoriteService.isValidType(type)
+                ? IdCodec.optional(rawId, "id") : null;
+    }
 
     /** userId 缺失 → 401 "user ID not found"（防御位，中间件完备时不可达）。 */
     private static String favoriteUserId() {

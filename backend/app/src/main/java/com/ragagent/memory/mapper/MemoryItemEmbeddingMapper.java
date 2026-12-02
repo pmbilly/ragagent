@@ -73,13 +73,13 @@ public interface MemoryItemEmbeddingMapper extends BaseMapper<MemoryItemEmbeddin
             @Result(column = "created_at", property = "createdAt"),
             @Result(column = "updated_at", property = "updatedAt"),
     })
-    MemoryItemEmbedding selectByItemId(@Param("itemId") String itemId);
+    MemoryItemEmbedding selectByItemId(@Param("itemId") Long itemId);
 
     /** 删一条记忆的向量（内容更新与删除路径共用）。 */
     @Delete("DELETE FROM memory_item_embeddings WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId} "
             + "AND item_id = #{itemId}")
     int deleteByItemId(@Param("tenantId") long tenantId, @Param("subjectId") String subjectId,
-                       @Param("itemId") String itemId);
+                       @Param("itemId") Long itemId);
 
     /** 物理删除该主体的全部向量（客户注销时的记忆擦除）。 */
     @Delete("DELETE FROM memory_item_embeddings WHERE tenant_id = #{tenantId} AND subject_id = #{subjectId}")
@@ -104,8 +104,8 @@ public interface MemoryItemEmbeddingMapper extends BaseMapper<MemoryItemEmbeddin
     })
     List<MemoryItemEmbedding> selectByItemIds(@Param("tenantId") long tenantId,
                                               @Param("subjectId") String subjectId,
-                                              @Param("ids") List<String> itemIds,
-                                              @Param("modelId") String modelId);
+                                              @Param("ids") List<Long> itemIds,
+                                              @Param("modelId") Long modelId);
 
     /**
      * {@link com.ragagent.memory.repository.MemoryItemStore} 内存排名（rankInProcess）用的
@@ -133,7 +133,7 @@ public interface MemoryItemEmbeddingMapper extends BaseMapper<MemoryItemEmbeddin
     })
     List<MemoryItemEmbedding> selectScopedVectors(@Param("tenantId") long tenantId,
                                                   @Param("subjectId") String subjectId,
-                                                  @Param("modelId") String modelId,
+                                                  @Param("modelId") Long modelId,
                                                   @Param("dims") int dims,
                                                   @Param("kinds") List<String> kinds,
                                                   @Param("status") String status,
@@ -191,7 +191,7 @@ public interface MemoryItemEmbeddingMapper extends BaseMapper<MemoryItemEmbeddin
     })
     List<VectorHitRow> rankInDatabase(@Param("tenantId") long tenantId,
                                       @Param("subjectId") String subjectId,
-                                      @Param("modelId") String modelId,
+                                      @Param("modelId") Long modelId,
                                       @Param("dims") int dims,
                                       @Param("kinds") List<String> kinds,
                                       @Param("status") String status,
@@ -205,5 +205,5 @@ public interface MemoryItemEmbeddingMapper extends BaseMapper<MemoryItemEmbeddin
      * <p>{@code ?::halfvec} 的强转是 PG 专有的，H2 上不可调用。</p>
      */
     @Update("UPDATE memory_item_embeddings SET embedding = CAST(#{literal} AS halfvec) WHERE item_id = #{itemId}")
-    int writeVectorColumn(@Param("itemId") String itemId, @Param("literal") String literal);
+    int writeVectorColumn(@Param("itemId") Long itemId, @Param("literal") String literal);
 }

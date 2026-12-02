@@ -66,10 +66,10 @@ public class KnowledgeStartupRecovery {
      * <b>没有任何组件会重建触发器</b>（重启后该 wiki op 会一直躺着，文档永远停在
      * finalizing、卡片一直显示「优化中」）。复位为失败让用户可手动重试（重试即重新触发 ingest）。</p>
      */
-    private List<String> listStuckKnowledgeIds(boolean distributed) {
+    private List<Long> listStuckKnowledgeIds(boolean distributed) {
         if (!distributed) {
             return jdbc.queryForList("SELECT id FROM knowledges WHERE parse_status IN (?, ?, ?, ?)",
-                    String.class,
+                    Long.class,
                     Knowledge.PARSE_PENDING, Knowledge.PARSE_PROCESSING,
                     Knowledge.PARSE_FINALIZING, Knowledge.PARSE_DELETING);
         }
@@ -78,9 +78,9 @@ public class KnowledgeStartupRecovery {
                 + "SELECT 1 FROM task_pending_ops "
                 + "WHERE task_pending_ops.task_type = ? "
                 + "AND task_pending_ops.scope = ? "
-                + "AND task_pending_ops.dedup_key = knowledges.id "
+                + "AND task_pending_ops.dedup_key = CAST(knowledges.id AS varchar) "
                 + "AND task_pending_ops.op = ?))",
-                String.class,
+                Long.class,
                 Knowledge.PARSE_PENDING, Knowledge.PARSE_PROCESSING,
                 Knowledge.PARSE_FINALIZING, Knowledge.PARSE_DELETING,
                 Knowledge.PARSE_FINALIZING,
@@ -91,7 +91,7 @@ public class KnowledgeStartupRecovery {
         if (distributed) {
             return;
         }
-        List<String> stuckIds = listStuckKnowledgeIds(false);
+        List<Long> stuckIds = listStuckKnowledgeIds(false);
         if (stuckIds.isEmpty()) {
             return;
         }

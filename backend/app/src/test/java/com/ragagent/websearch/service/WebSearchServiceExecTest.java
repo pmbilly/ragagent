@@ -1,8 +1,8 @@
 package com.ragagent.websearch.service;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -39,7 +39,7 @@ class WebSearchServiceExecTest {
         SsrfGuard.restoreWhitelist(whitelistSnapshot);
     }
 
-    private static WebSearchProviderEntity entity(String id, String type) {
+    private static WebSearchProviderEntity entity(Long id, String type) {
         WebSearchProviderEntity e = new WebSearchProviderEntity();
         e.setId(id);
         e.setProvider(type);
@@ -51,9 +51,9 @@ class WebSearchServiceExecTest {
     @Test
     void searchByIdUsesEntityAndMergesProxyOverride() {
         WebSearchProviderRepository repo = mock(WebSearchProviderRepository.class);
-        WebSearchProviderEntity stored = entity("prov-1", "bocha");
+        WebSearchProviderEntity stored = entity(9001L, "bocha");
         stored.getParameters().setApiKey("stored-key");
-        when(repo.getById(anyLong(), anyString())).thenReturn(stored);
+        when(repo.getById(anyLong(), any())).thenReturn(stored);
 
         WebSearchProviderRegistry registry = new WebSearchProviderRegistry();
         // 注入 stub provider（经注册表工厂）
@@ -76,10 +76,10 @@ class WebSearchServiceExecTest {
 
         WebSearchService.WebSearchConfig config = new WebSearchService.WebSearchConfig();
         config.proxyUrl = "  ";
-        assertEquals(1, service.search(7, "prov-1", config, "q").size());
+        assertEquals(1, service.search(7, "9001", config, "q").size());
 
         config.proxyUrl = "http://127.0.0.1:8080";
-        WebSearchResult got = service.search(7, "prov-1", config, "query").get(0);
+        WebSearchResult got = service.search(7, "9001", config, "query").get(0);
         assertEquals("query/stored-key/http://127.0.0.1:8080", got.getTitle(),
                 "call-time proxy 覆盖 stored 参数");
     }
@@ -87,7 +87,7 @@ class WebSearchServiceExecTest {
     @Test
     void searchFiltersBranchRequiresSupport() {
         WebSearchProviderRepository repo = mock(WebSearchProviderRepository.class);
-        when(repo.getById(anyLong(), anyString())).thenReturn(entity("prov-2", "bocha"));
+        when(repo.getById(anyLong(), any())).thenReturn(entity(9002L, "bocha"));
         WebSearchProviderRegistry registry = new WebSearchProviderRegistry();
         registry.register("bocha", params -> new com.ragagent.websearch.provider.WebSearchProvider() {
             @Override
@@ -105,7 +105,7 @@ class WebSearchServiceExecTest {
         WebSearchService.WebSearchConfig config = new WebSearchService.WebSearchConfig();
         config.filters = new WebSearchFilters("de", "pw");
         RuntimeException err = assertThrows(RuntimeException.class,
-                () -> service.search(7, "prov-2", config, "q"));
+                () -> service.search(7, "9002", config, "q"));
         assertTrue(err.getMessage().contains(
                 "provider bocha does not support country/freshness filters; "
                         + "omit them or select Brave"), err.getMessage());
@@ -114,7 +114,7 @@ class WebSearchServiceExecTest {
         WebSearchService.WebSearchConfig badFilter = new WebSearchService.WebSearchConfig();
         badFilter.filters = new WebSearchFilters("", "nope");
         RuntimeException invalid = assertThrows(RuntimeException.class,
-                () -> service.search(7, "prov-2", badFilter, "q"));
+                () -> service.search(7, "9002", badFilter, "q"));
         assertTrue(invalid.getMessage().contains("freshness must be pd, pw, pm, py"),
                 invalid.getMessage());
     }
@@ -122,10 +122,10 @@ class WebSearchServiceExecTest {
     @Test
     void emptyProviderIdFallsBackToTenantDefault() {
         WebSearchProviderRepository repo = mock(WebSearchProviderRepository.class);
-        WebSearchProviderEntity fallback = entity("prov-default", "bocha");
+        WebSearchProviderEntity fallback = entity(9003L, "bocha");
         fallback.setDefault(true);
         when(repo.list(7)).thenReturn(List.of(fallback));
-        when(repo.getById(7, "prov-default")).thenReturn(fallback);
+        when(repo.getById(7, 9003L)).thenReturn(fallback);
 
         WebSearchProviderRegistry registry = new WebSearchProviderRegistry();
         registry.register("bocha", params -> new com.ragagent.websearch.provider.WebSearchProvider() {
@@ -148,13 +148,13 @@ class WebSearchServiceExecTest {
     @Test
     void resolveProviderErrorBranches() {
         WebSearchProviderRepository repo = mock(WebSearchProviderRepository.class);
-        when(repo.getById(anyLong(), anyString())).thenReturn(null);
+        when(repo.getById(anyLong(), any())).thenReturn(null);
         WebSearchService service = new WebSearchService(new WebSearchProviderRegistry(), repo, 5);
 
         // providerID 非空但实体缺失
         RuntimeException notFound = assertThrows(RuntimeException.class,
-                () -> service.search(7, "missing", new WebSearchService.WebSearchConfig(), "q"));
-        assertTrue(notFound.getMessage().contains("web search provider not found: missing"),
+                () -> service.search(7, "999999", new WebSearchService.WebSearchConfig(), "q"));
+        assertTrue(notFound.getMessage().contains("web search provider not found: 999999"),
                 notFound.getMessage());
 
         // 两者皆空

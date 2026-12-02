@@ -305,8 +305,8 @@ public final class MemoryLexical {
     }
 
     /** 供 {@code mergeCandidates} 预建 token 集合用（id → token 集合）。 */
-    public static Map<String, Set<String>> buildTokenSets(List<MemoryItem> items) {
-        Map<String, Set<String>> tokens = new HashMap<>();
+    public static Map<Long, Set<String>> buildTokenSets(List<MemoryItem> items) {
+        Map<Long, Set<String>> tokens = new HashMap<>();
         for (MemoryItem item : items) {
             if (item == null) {
                 continue;

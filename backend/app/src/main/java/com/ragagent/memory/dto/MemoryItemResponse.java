@@ -1,5 +1,6 @@
 package com.ragagent.memory.dto;
 
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.memory.domain.item.MemoryItem;
 import java.time.OffsetDateTime;
 
@@ -29,7 +30,7 @@ public record MemoryItemResponse(
 
     public static MemoryItemResponse from(MemoryItem item) {
         return new MemoryItemResponse(
-                item.getId(),
+                IdCodec.format(item.getId()),
                 item.getTenantId(),
                 item.getSubjectId(),
                 item.getKind(),
@@ -39,13 +40,13 @@ public record MemoryItemResponse(
                 item.getImportance(),
                 item.getOrigin(),
                 item.getStatus(),
-                item.getSourceSessionId(),
-                item.getSourceMessageId(),
+                IdCodec.format(item.getSourceSessionId()),
+                IdCodec.format(item.getSourceMessageId()),
                 item.getValidFrom(),
                 item.getInvalidAt(),
                 item.getExpiresAt(),
-                item.getReplacesId(),
-                item.getSupersededBy(),
+                IdCodec.format(item.getReplacesId()),
+                IdCodec.format(item.getSupersededBy()),
                 item.getLastUsedAt(),
                 item.getUseCount(),
                 item.getCreatedAt(),

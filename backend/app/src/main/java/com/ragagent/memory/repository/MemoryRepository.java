@@ -1,5 +1,6 @@
 package com.ragagent.memory.repository;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.ragagent.framework.pagination.PageResult;
 import com.ragagent.framework.persistence.DatabaseDialects;
 import com.ragagent.memory.api.MemoryMessageCursor;
@@ -28,7 +29,6 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.stereotype.Component;
 
@@ -161,7 +161,7 @@ public class MemoryRepository {
      */
     public MemorySubject ensureSubject(MemoryScope scope) {
         MemorySubject subject = new MemorySubject();
-        subject.setId(UUID.randomUUID().toString());
+        subject.setId(IdWorker.getId());
         subject.setTenantId(scope.tenantId());
         subject.setSubjectId(scope.subjectId());
         subject.setEnabled(true);
@@ -211,17 +211,17 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public void updateItemContent(MemoryScope scope, String id, String content, String normalizedKey, int importance) {
+        public void updateItemContent(MemoryScope scope, Long id, String content, String normalizedKey, int importance) {
         itemStore.updateItemContent(scope, id, content, normalizedKey, importance);
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public void supersedeItem(MemoryScope scope, String id, String supersededBy) {
+        public void supersedeItem(MemoryScope scope, Long id, Long supersededBy) {
         itemStore.supersedeItem(scope, id, supersededBy);
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public void deleteItem(MemoryScope scope, String id) {
+        public void deleteItem(MemoryScope scope, Long id) {
         itemStore.deleteItem(scope, id);
     }
 
@@ -231,7 +231,7 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public void touchUsed(MemoryScope scope, List<String> ids) {
+        public void touchUsed(MemoryScope scope, List<Long> ids) {
         itemStore.touchUsed(scope, ids);
     }
 
@@ -246,7 +246,7 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public MemoryItem getItem(MemoryScope scope, String id) {
+        public MemoryItem getItem(MemoryScope scope, Long id) {
         return itemStore.getItem(scope, id);
     }
 
@@ -281,22 +281,22 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public List<MemoryItem> itemsMissingEmbeddings(MemoryScope scope, String modelId, int limit) {
+        public List<MemoryItem> itemsMissingEmbeddings(MemoryScope scope, Long modelId, int limit) {
         return itemStore.itemsMissingEmbeddings(scope, modelId, limit);
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public void saveItem(MemoryScope scope, MemoryItem item, String replacesId) {
+        public void saveItem(MemoryScope scope, MemoryItem item, Long replacesId) {
         itemStore.saveItem(scope, item, replacesId);
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public void confirmPendingItem(MemoryScope scope, String id) {
+        public void confirmPendingItem(MemoryScope scope, Long id) {
         itemStore.confirmPendingItem(scope, id);
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public void addTombstone(MemoryScope scope, String topic, String fingerprint, String sourceMessageId) {
+        public void addTombstone(MemoryScope scope, String topic, String fingerprint, Long sourceMessageId) {
         itemStore.addTombstone(scope, topic, fingerprint, sourceMessageId);
     }
 
@@ -311,7 +311,7 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryItemStore}。 */
-        public boolean hasTombstoneForMessage(MemoryScope scope, String sourceMessageId, Duration within) {
+        public boolean hasTombstoneForMessage(MemoryScope scope, Long sourceMessageId, Duration within) {
         return itemStore.hasTombstoneForMessage(scope, sourceMessageId, within);
     }
 
@@ -336,7 +336,7 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public MemoryTopicStat topicById(MemoryScope scope, String id) {
+        public MemoryTopicStat topicById(MemoryScope scope, Long id) {
         return indexStore.topicById(scope, id);
     }
 
@@ -351,7 +351,7 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public void deleteTopic(MemoryScope scope, String id) {
+        public void deleteTopic(MemoryScope scope, Long id) {
         indexStore.deleteTopic(scope, id);
     }
 
@@ -376,7 +376,7 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public MemoryDocAffinity docAffinityById(MemoryScope scope, String id) {
+        public MemoryDocAffinity docAffinityById(MemoryScope scope, Long id) {
         return indexStore.docAffinityById(scope, id);
     }
 
@@ -386,7 +386,7 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public void deleteDocAffinity(MemoryScope scope, String id) {
+        public void deleteDocAffinity(MemoryScope scope, Long id) {
         indexStore.deleteDocAffinity(scope, id);
     }
 
@@ -401,12 +401,12 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public void deleteItemEmbedding(MemoryScope scope, String itemId) {
+        public void deleteItemEmbedding(MemoryScope scope, Long itemId) {
         vectorStore.deleteItemEmbedding(scope, itemId);
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public Map<String, float[]> itemEmbeddings(MemoryScope scope, List<String> itemIds, String modelId) {
+        public Map<Long, float[]> itemEmbeddings(MemoryScope scope, List<Long> itemIds, Long modelId) {
         return vectorStore.itemEmbeddings(scope, itemIds, modelId);
     }
 
@@ -426,12 +426,12 @@ public class MemoryRepository {
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public EnqueueResult enqueuePendingSession(MemoryScope scope, String sessionId, Duration timeout) {
+        public EnqueueResult enqueuePendingSession(MemoryScope scope, Long sessionId, Duration timeout) {
         return indexStore.enqueuePendingSession(scope, sessionId, timeout);
     }
 
     /** 实现随协作者 {@link MemoryIndexStore}。 */
-        public MemoryExtractionBatch claimPendingSessions(MemoryScope scope, String fallbackSession, String leaseId, Duration ttl) {
+        public MemoryExtractionBatch claimPendingSessions(MemoryScope scope, Long fallbackSession, String leaseId, Duration ttl) {
         return indexStore.claimPendingSessions(scope, fallbackSession, leaseId, ttl);
     }
 

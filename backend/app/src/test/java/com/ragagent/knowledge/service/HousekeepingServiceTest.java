@@ -98,8 +98,9 @@ class HousekeepingServiceTest {
     }
 
     private void insertDurableWikiOp(String knowledgeId) {
-        jdbc.update("INSERT INTO task_pending_ops (tenant_id, task_type, scope, scope_id, op, "
-                        + "dedup_key) VALUES (10002, ?, ?, 'kb-1', ?, ?)",
+        jdbc.update("INSERT INTO task_pending_ops (id, tenant_id, task_type, scope, scope_id, op, "
+                        + "dedup_key) VALUES (?, 10002, ?, ?, 'kb-1', ?, ?)",
+                com.baomidou.mybatisplus.core.toolkit.IdWorker.getId(),
                 HousekeepingService.WIKI_TASK_TYPE, HousekeepingService.WIKI_TASK_SCOPE,
                 HousekeepingService.WIKI_OP_INGEST, knowledgeId);
     }

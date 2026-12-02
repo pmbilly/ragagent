@@ -42,7 +42,7 @@ class MemoryUsageWriterTest {
                 "viewer", false, "", false);
 
         MemoryItem item = new MemoryItem();
-        item.setId("m1");
+        item.setId(1L);
         new MemoryUsageWriter(repo).touchAsync(new MemoryScope(TENANT, "web:u1"), List.of(item));
 
         assertThat(called.await(2, TimeUnit.SECONDS)).isTrue();

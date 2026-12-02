@@ -5,7 +5,11 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.memory.support.MemoryLongIdDeserializer;
+import com.ragagent.memory.support.MemoryLongIdSerializer;
 import java.time.OffsetDateTime;
 
 /**
@@ -65,7 +69,9 @@ public class MemoryItemEmbedding {
     private String sourceTopic = "";
 
     @TableId(value = "item_id", type = IdType.INPUT)
-    private String itemId = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long itemId;
 
     private Long tenantId = 0L;
 
@@ -75,7 +81,9 @@ public class MemoryItemEmbedding {
      * 这个向量是哪个模型产生的。不同模型的向量不可比，所以换模型必须让它们失效，
      * 而不是悄悄拿它们算出没意义的分数。
      */
-    private String modelId = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long modelId;
 
     private int dims;
 
@@ -97,8 +105,8 @@ public class MemoryItemEmbedding {
     public String getSourceTopic() { return sourceTopic; }
     public void setSourceTopic(String v) { sourceTopic = v == null ? "" : v; }
 
-    public String getItemId() { return itemId; }
-    public void setItemId(String v) { itemId = v == null ? "" : v; }
+    public Long getItemId() { return itemId; }
+    public void setItemId(Long v) { itemId = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v == null ? 0L : v; }
@@ -106,8 +114,8 @@ public class MemoryItemEmbedding {
     public String getSubjectId() { return subjectId; }
     public void setSubjectId(String v) { subjectId = v == null ? "" : v; }
 
-    public String getModelId() { return modelId; }
-    public void setModelId(String v) { modelId = v == null ? "" : v; }
+    public Long getModelId() { return modelId; }
+    public void setModelId(Long v) { modelId = v; }
 
     public int getDims() { return dims; }
     public void setDims(int v) { dims = v; }

@@ -1,1 +1,1 @@
-{"code":0,"data":{"elapsedMs":0,"error":null,"observations":{"dimension":3},"ok":true,"rawResponse":[0.1,0.2,0.3],"request":{"input":"embed me","modelId":"b0000000-0000-0000-0000-000000000003","modelName":"md-emb","modelType":"Embedding","options":{},"provider":"","source":"remote"}},"message":"ok"}
+{"code":0,"data":{"elapsedMs":0,"error":null,"observations":{"dimension":3},"ok":true,"rawResponse":[0.1,0.2,0.3],"request":{"input":"embed me","modelId":"<model>","modelName":"md-emb","modelType":"Embedding","options":{},"provider":"","source":"remote"}},"message":"ok"}

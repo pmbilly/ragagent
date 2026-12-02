@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ragagent.TestSchema;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,27 +33,27 @@ class StartupTaskRecoveryTest {
         TestSchema.resetData(jdbc);
     }
 
-    private String knowledge(String parseStatus, int pendingSubtasks) {
-        String id = UUID.randomUUID().toString();
+    private Long knowledge(String parseStatus, int pendingSubtasks) {
+        Long id = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
         jdbc.update("INSERT INTO knowledges (id, tenant_id, knowledge_base_id, type, title, "
                 + "source, channel, parse_status, pending_subtasks_count, summary_status, "
                 + "created_at, updated_at) "
-                + "VALUES (?, 10002, 'kb-1', 'file', 't', 'file', '', ?, ?, 'none', "
+                + "VALUES (?, 10002, 9001, 'file', 't', 'file', '', ?, ?, 'none', "
                 + "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)", id, parseStatus, pendingSubtasks);
         return id;
     }
 
     @Test
     void liteModeResetsStuckKnowledgeAndSummary() {
-        String pending = knowledge("pending", 0);
-        String processing = knowledge("processing", 2);
-        String finalizingNoOp = knowledge("finalizing", 1);
-        String deleting = knowledge("deleting", 0);
-        String completed = knowledge("completed", 0);
-        String wikiOnlySlot = knowledge("finalizing", 1);
-        jdbc.update("INSERT INTO task_pending_ops (tenant_id, task_type, scope, scope_id, op, "
-                + "dedup_key) VALUES (10002, 'wiki:ingest', 'knowledge_base', 'kb-1', 'ingest', ?)",
-                wikiOnlySlot);
+        Long pending = knowledge("pending", 0);
+        Long processing = knowledge("processing", 2);
+        Long finalizingNoOp = knowledge("finalizing", 1);
+        Long deleting = knowledge("deleting", 0);
+        Long completed = knowledge("completed", 0);
+        Long wikiOnlySlot = knowledge("finalizing", 1);
+        jdbc.update("INSERT INTO task_pending_ops (id, tenant_id, task_type, scope, scope_id, op, "
+                + "dedup_key) VALUES (?, 10002, 'wiki:ingest', 'knowledge_base', '9001', 'ingest', ?)",
+                com.baomidou.mybatisplus.core.toolkit.IdWorker.getId(), String.valueOf(wikiOnlySlot));
 
         recovery.resetPendingTasks(false);
 
@@ -70,7 +69,7 @@ class StartupTaskRecoveryTest {
 
     @Test
     void liteModeResetsStuckSummary() {
-        String id = knowledge("completed", 0);
+        Long id = knowledge("completed", 0);
         jdbc.update("UPDATE knowledges SET summary_status = 'processing' WHERE id = ?", id);
 
         recovery.resetPendingTasks(false);
@@ -82,7 +81,7 @@ class StartupTaskRecoveryTest {
 
     @Test
     void distributedModeSkipsKnowledgeResets() {
-        String processing = knowledge("processing", 0);
+        Long processing = knowledge("processing", 0);
 
         recovery.resetPendingTasks(true);
 
@@ -91,7 +90,7 @@ class StartupTaskRecoveryTest {
 
     @Test
     void syncLogsResetByMode() {
-        String liteId = seedSyncLog();
+        Long liteId = seedSyncLog();
         recovery.resetPendingTasks(false);
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT status, error_message, finished_at FROM sync_logs WHERE id = ?", liteId);
@@ -101,8 +100,8 @@ class StartupTaskRecoveryTest {
         assertThat(row.get("FINISHED_AT")).isNotNull();
 
         // 分布式：30 分钟陈旧窗内的 running 行不动
-        String fresh = seedSyncLog();
-        String stale = seedSyncLog();
+        Long fresh = seedSyncLog();
+        Long stale = seedSyncLog();
         jdbc.update("UPDATE sync_logs SET started_at = CURRENT_TIMESTAMP - 60 MINUTE WHERE id = ?",
                 stale);
         recovery.resetPendingTasks(true);
@@ -114,19 +113,19 @@ class StartupTaskRecoveryTest {
                 .isEqualTo("failed").as("过窗即判死");
     }
 
-    private String seedSyncLog() {
-        String id = UUID.randomUUID().toString();
+    private Long seedSyncLog() {
+        Long id = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
         jdbc.update("INSERT INTO sync_logs (id, data_source_id, tenant_id, status, started_at) "
-                + "VALUES (?, 'ds-1', 10002, 'running', CURRENT_TIMESTAMP)", id);
+                + "VALUES (?, 9002, 10002, 'running', CURRENT_TIMESTAMP)", id);
         return id;
     }
 
-    private String parseStatus(String id) {
+    private String parseStatus(Long id) {
         return jdbc.queryForObject(
                 "SELECT parse_status FROM knowledges WHERE id = ?", String.class, id);
     }
 
-    private void assertReset(String id) {
+    private void assertReset(Long id) {
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT parse_status, error_message, pending_subtasks_count FROM knowledges "
                         + "WHERE id = ?", id);

@@ -46,8 +46,8 @@ class AgentContractTest {
     private static final String KB_FAQ = "a0000000-0000-0000-0000-000000000102";
     private static final String KN_FAQ = "a0000000-0000-0000-0000-000000000201";
     private static final String CH_FAQ = "a0000000-0000-0000-0000-000000000301";
-    private static final String MD_LLM = "a0000000-0000-0000-0000-000000000401";
-    private static final String MD_EMB = "a0000000-0000-0000-0000-000000000405";
+    private static final String MD_LLM = "5300000401";
+    private static final String MD_EMB = "5300000405";
     private static final String MISSING = "99999999-9999-9999-9999-999999999999";
 
     private static final Pattern TS_PATTERN = Pattern.compile(
@@ -103,17 +103,17 @@ class AgentContractTest {
                 + "(?, 980001, 10005, ?, ?, 'Q: 怎么 绑定 手机？\n', 'faq', TRUE, 1, 2, 0, 0, 0, ?, "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
                 CH_FAQ, KN_FAQ, KB_FAQ, faqMeta);
-        jdbc.update("INSERT INTO models (id, tenant_id, type, name, source, description, parameters, "
+        jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters, "
                 + "is_default, status, created_at, updated_at) VALUES "
-                + "(?, 10005, 'KnowledgeQA', 'ag-fixed-llm', 'remote', 'LLM Model for Knowledge QA', "
-                +                 "'{}', FALSE, 'active', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                MD_LLM);
-        jdbc.update("INSERT INTO models (id, tenant_id, type, name, source, description, parameters, "
+                + "(?, ?, 10005, 'KnowledgeQA', 'ag-fixed-llm', 'remote', 'LLM Model for Knowledge QA', "
+                + "'{}', FALSE, 'active', '2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
+                MD_LLM, "ag-" + MD_LLM);
+        jdbc.update("INSERT INTO models (id, code, tenant_id, type, name, source, description, parameters, "
                 + "is_default, status, created_at, updated_at) VALUES "
-                + "(?, 10005, 'Embedding', 'ag-fixed-embed', 'remote', 'Embedding Model', "
+                + "(?, ?, 10005, 'Embedding', 'ag-fixed-embed', 'remote', 'Embedding Model', "
                 + "'{\"embeddingParameters\":{\"dimension\":1024}}', FALSE, 'active', "
                 + "'2026-09-01 08:00:00+00', '2026-09-01 08:00:00+00')",
-                MD_EMB);
+                MD_EMB, "ag-" + MD_EMB);
         token = login("ag-batch@ragagent.test");
         bearer = "Bearer " + token;
     }

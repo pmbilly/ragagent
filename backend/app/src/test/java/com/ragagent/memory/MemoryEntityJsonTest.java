@@ -83,7 +83,7 @@ class MemoryEntityJsonTest {
     @Test
     void memorySubjectFullMatchesGo() throws Exception {
         MemorySubject s = new MemorySubject();
-        s.setId("s1");
+        s.setId(9001L);
         s.setTenantId(7L);
         s.setSubjectId("web_user:u1");
         s.setEnabled(true);
@@ -95,7 +95,7 @@ class MemoryEntityJsonTest {
         s.setUpdatedAt(ten());
 
         assertThat(write(s)).isEqualTo(
-                "{\"id\":\"s1\",\"tenantId\":7,\"subjectId\":\"web_user:u1\",\"enabled\":true,"
+                "{\"id\":\"9001\",\"tenantId\":7,\"subjectId\":\"web_user:u1\",\"enabled\":true,"
                         + "\"blockText\":\"b\",\"blockUpdatedAt\":null,\"itemCount\":2,"
                         + "\"lastExtractedAt\":null,\"extractCursor\":null,\"pendingSessions\":[\"a\"],"
                         + "\"extractScheduledAt\":null,\"consolidatedAt\":null,"
@@ -128,7 +128,7 @@ class MemoryEntityJsonTest {
     @Test
     void memoryItemFullMatchesGo() throws Exception {
         MemoryItem i = new MemoryItem();
-        i.setId("i1");
+        i.setId(9001L);
         i.setTenantId(7L);
         i.setSubjectId("s");
         i.setKind("fact");
@@ -138,22 +138,22 @@ class MemoryEntityJsonTest {
         i.setImportance(3);
         i.setOrigin("extracted");
         i.setStatus("active");
-        i.setSourceSessionId("ss");
-        i.setSourceMessageId("sm");
+        i.setSourceSessionId(9001L);
+        i.setSourceMessageId(9002L);
         i.setValidFrom(ten());
-        i.setReplacesId("r1");
-        i.setSupersededBy("sb");
+        i.setReplacesId(9003L);
+        i.setSupersededBy(9004L);
         i.setUseCount(4);
         i.setInferred(true);
         i.setCreatedAt(ten());
         i.setUpdatedAt(ten());
 
         assertThat(write(i)).isEqualTo(
-                "{\"id\":\"i1\",\"tenantId\":7,\"subjectId\":\"s\",\"kind\":\"fact\",\"content\":\"c\","
+                "{\"id\":\"9001\",\"tenantId\":7,\"subjectId\":\"s\",\"kind\":\"fact\",\"content\":\"c\","
                         + "\"topic\":\"t\",\"normalizedKey\":\"nk\",\"importance\":3,\"origin\":\"extracted\","
-                        + "\"status\":\"active\",\"sourceSessionId\":\"ss\",\"sourceMessageId\":\"sm\","
+                        + "\"status\":\"active\",\"sourceSessionId\":\"9001\",\"sourceMessageId\":\"9002\","
                         + "\"validFrom\":\"2026-09-18T10:00:00+08:00\",\"invalidAt\":null,"
-                        + "\"expiresAt\":null,\"replacesId\":\"r1\",\"supersededBy\":\"sb\","
+                        + "\"expiresAt\":null,\"replacesId\":\"9003\",\"supersededBy\":\"9004\","
                         + "\"lastUsedAt\":null,\"useCount\":4,"
                         + "\"createdAt\":\"2026-09-18T10:00:00+08:00\","
                         + "\"updatedAt\":\"2026-09-18T10:00:00+08:00\"}");
@@ -239,15 +239,15 @@ class MemoryEntityJsonTest {
         MemoryExtractionSession s = new MemoryExtractionSession();
         s.setTenantId(7L);
         s.setSubjectId("s");
-        s.setSessionId("sess");
+        s.setSessionId(9001L);
         s.setRevision(3);
-        s.setCursor(new MemoryMessageCursor(ten(), "m1"));
+        s.setCursor(new MemoryMessageCursor(ten(), "9001"));
         s.setPending(true);
         s.setFailureCount(2);
         s.setFailureCode("bad_output");
 
         assertThat(write(s)).isEqualTo(
-                "{\"revision\":3,\"cursor\":{\"at\":\"2026-09-18T10:00:00+08:00\",\"id\":\"m1\"}}");
+                "{\"revision\":3,\"cursor\":{\"at\":\"2026-09-18T10:00:00+08:00\",\"id\":\"9001\"}}");
     }
 
     /**
@@ -369,7 +369,7 @@ class MemoryEntityJsonTest {
                 "MemoryExtractionSession");
 
         MemorySubject full = new MemorySubject();
-        full.setId("s1");
+        full.setId(9001L);
         full.setTenantId(7L);
         full.setSubjectId("u");
         full.setEnabled(true);
@@ -385,7 +385,7 @@ class MemoryEntityJsonTest {
         JsonRoundTrip.assertRoundTrips(full, MemorySubject.class, "MemorySubject(full)");
 
         MemoryItem item = new MemoryItem();
-        item.setId("i1");
+        item.setId(9001L);
         item.setTenantId(7L);
         item.setSubjectId("u");
         item.setKind("fact");
@@ -395,13 +395,13 @@ class MemoryEntityJsonTest {
         item.setImportance(3);
         item.setOrigin("manual");
         item.setStatus("pending");
-        item.setSourceSessionId("ss");
-        item.setSourceMessageId("sm");
+        item.setSourceSessionId(9001L);
+        item.setSourceMessageId(9002L);
         item.setValidFrom(ten());
         item.setInvalidAt(ten());
         item.setExpiresAt(ten());
-        item.setReplacesId("r");
-        item.setSupersededBy("sb");
+        item.setReplacesId(9003L);
+        item.setSupersededBy(9004L);
         item.setLastUsedAt(ten());
         item.setUseCount(4);
         item.setInferred(true);
@@ -410,7 +410,7 @@ class MemoryEntityJsonTest {
         JsonRoundTrip.assertRoundTrips(item, MemoryItem.class, "MemoryItem(full)");
 
         MemoryTopicStat stat = new MemoryTopicStat();
-        stat.setId("t1");
+        stat.setId(9001L);
         stat.setTenantId(7L);
         stat.setSubjectId("u");
         stat.setNormalizedKey("k");
@@ -426,16 +426,16 @@ class MemoryEntityJsonTest {
         MemoryExtractionSession session = new MemoryExtractionSession();
         session.setTenantId(7L);
         session.setSubjectId("u");
-        session.setSessionId("sess");
+        session.setSessionId(9001L);
         session.setRevision(3);
-        session.setCursor(new MemoryMessageCursor(ten(), "m1"));
+        session.setCursor(new MemoryMessageCursor(ten(), "9001"));
         session.setPending(true);
         session.setFailureCount(1);
         session.setFailureCode("bad");
         session.setFailedFromAt(ten());
-        session.setFailedFromId("f1");
+        session.setFailedFromId(9001L);
         session.setFailedToAt(ten());
-        session.setFailedToId("f2");
+        session.setFailedToId(9002L);
         session.setFailedAt(ten());
         session.setUpdatedAt(ten());
         JsonRoundTrip.assertRoundTrips(session, MemoryExtractionSession.class,

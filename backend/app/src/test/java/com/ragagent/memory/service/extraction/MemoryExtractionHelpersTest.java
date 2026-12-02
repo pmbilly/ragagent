@@ -57,7 +57,7 @@ class MemoryExtractionHelpersTest {
 
     private static MemoryItem item(String id, String kind, String topic, String content) {
         MemoryItem it = new MemoryItem();
-        it.setId(id);
+        it.setId(Long.valueOf(id.replaceAll("[^0-9]", "")));
         it.setKind(kind);
         it.setTopic(topic);
         it.setContent(content);
@@ -232,11 +232,11 @@ class MemoryExtractionHelpersTest {
         @Test
         void residentItemsWithinBlockFiltersByWhatActuallyFits() {
             List<MemoryItem> items = List.of(
-                    item("i1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL"),
-                    item("i2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成"));
+                    item("1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL"),
+                    item("2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成"));
             // 实测：["i1"]
             assertThat(MemoryRecallService.residentItemsWithinBlock(items, "- 生产库用的是 MySQL\n- 别的东西"))
-                    .extracting(MemoryItem::getId).containsExactly("i1");
+                    .extracting(MemoryItem::getId).containsExactly(1L);
             // 空块 → 空（实测：[]）
             assertThat(MemoryRecallService.residentItemsWithinBlock(items, "")).isEmpty();
         }
@@ -285,9 +285,9 @@ class MemoryExtractionHelpersTest {
             segment.lines.add(line("m2", at("2026-03-02", 9, 6), "主要用 Go"));
 
             List<MemoryItem> existing = new ArrayList<>();
-            existing.add(item("i1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL"));
+            existing.add(item("1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL"));
             existing.add(null);
-            existing.add(item("i2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成"));
+            existing.add(item("2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成"));
 
             List<MemoryTombstone> forgotten = new ArrayList<>();
             forgotten.add(tombstone("在用的数据库"));

@@ -13,7 +13,7 @@ import java.time.OffsetDateTime;
  *
  * 落库行为清单：
  * - 软删除 → 显式 isNull("deleted_at")（同 users/tenants 约定）
- * - id 为空 → UUID（由 ModelService.create 显式赋值，语义等价）
+ * - id 为空 → MyBatis-Plus ASSIGN_ID 雪花主键；code 是稳定自然键（NOT NULL）
  * - parameters jsonb：写前加密 api_key/app_secret、读后宽容解密 → {@link ModelParametersTypeHandler}
  * - is_builtin / managed_by 列由迁移 000001 添加
  * - 更新 = 全列更新含零值：Java 用 updateById（primitive boolean/int
@@ -23,8 +23,10 @@ import java.time.OffsetDateTime;
 @TableName(value = "models", autoResultMap = true)
 public class Model {
 
-    @TableId(type = IdType.INPUT)
-    private String id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+    /** 稳定自然键（YAML/运维按 {@code (tenant_id, code)} 对账）；外部 ID 仍是 {@code id} 的十进制字符串。 */
+    private String code;
     private Long tenantId;
     private String name;
     private String displayName;
@@ -42,8 +44,10 @@ public class Model {
     private OffsetDateTime updatedAt;
     private OffsetDateTime deletedAt;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v; }
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
+    public String getCode() { return code == null ? "" : code; }
+    public void setCode(String v) { code = v == null ? "" : v; }
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v; }
     public String getName() { return name; }

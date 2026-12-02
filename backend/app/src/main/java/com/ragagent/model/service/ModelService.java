@@ -1,5 +1,6 @@
 package com.ragagent.model.service;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -7,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ragagent.framework.error.AppError;
 import com.ragagent.framework.error.BizException;
 import com.ragagent.framework.jsonbind.JsonMappers;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantConfigLookup;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.model.api.ModelCode;
@@ -28,7 +30,6 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -60,7 +61,7 @@ public class ModelService implements ModelFactsReader  {
             return null;
         }
         var p = m.getParameters();
-        return new ModelFacts(m.getId(), m.getName() == null ? "" : m.getName(),
+        return new ModelFacts(IdCodec.format(m.getId()), m.getName() == null ? "" : m.getName(),
                 p == null || p.getBaseUrl() == null ? "" : p.getBaseUrl(),
                 p == null || p.getApiKey() == null ? "" : p.getApiKey());
     }
@@ -111,8 +112,10 @@ public class ModelService implements ModelFactsReader  {
     /** 创建模型（本地源保持 downloading，见类注释）。 */
     public Model createModel(Model model) {
         log.info("Creating model: {}, type: {}, source: {}", model.getName(), model.getType(), model.getSource());
-        if (model.getId() == null || model.getId().isEmpty()) {
-            model.setId(UUID.randomUUID().toString());
+        if (model.getCode().isEmpty()) {
+            // 新 V1 的 models.code 是 NOT NULL；UI/初始化创建的模型没有运维稳定键，
+            // 生成一个唯一的自然键（雪花后缀保证同租户不冲突）。
+            model.setCode("model-" + IdWorker.getId());
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         model.setCreatedAt(now);
@@ -154,6 +157,14 @@ public class ModelService implements ModelFactsReader  {
 
     /** WHERE (tenant_id = ? OR is_builtin = true) AND deleted_at IS NULL */
     public Model getByIdVisible(long tenantId, String id) {
+        return getByIdVisible(tenantId, IdCodec.optional(id, "id"));
+    }
+
+    /** bigint 主键入口（域内与端口适配器共用）。 */
+    public Model getByIdVisible(long tenantId, Long id) {
+        if (id == null) {
+            return null;
+        }
         return modelRepo.findVisible(tenantId, id);
     }
 
@@ -265,6 +276,7 @@ default -> throw BizException.of(ModelCode.CREDENTIAL_FIELD_UNKNOWN_INTERNAL, 50
         if (existing == null) {
             throw new ModelNotFoundException();
         }
+        Long modelKey = existing.getId();
         if (existing.isIsBuiltin()) {
             log.warn("Attempted to delete builtin model: {}", id);
             throw BizException.of(ModelCode.BUILTIN_DELETE_FORBIDDEN, 400);
@@ -279,7 +291,7 @@ default -> throw BizException.of(ModelCode.CREDENTIAL_FIELD_UNKNOWN_INTERNAL, 50
                     formatInUseMessage(kbCount, agentCount, memory)).withDetails(usage));
         }
         // 软删除：UPDATE deleted_at = now
-        modelRepo.softDelete(id, tid, OffsetDateTime.now(ZoneOffset.UTC));
+        modelRepo.softDelete(modelKey, tid, OffsetDateTime.now(ZoneOffset.UTC));
         log.info("Model deleted successfully: {}", id);
     }
 

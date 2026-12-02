@@ -4,7 +4,11 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.memory.support.MemoryLongIdDeserializer;
+import com.ragagent.memory.support.MemoryLongIdSerializer;
 import java.time.OffsetDateTime;
 
 /**
@@ -52,15 +56,16 @@ import java.time.OffsetDateTime;
  * </ol>
  *
  * <h2>⚠️ {@code replacesId} 的"响应"与"落库"是两件事</h2>
- * <p>响应里恒输出（空串就是空串）；落库列 {@code replaces_id} 是
- * {@code not null;default:''}——**落库必须写 {@code ''}**。
- * 两者不冲突：Jackson 只管响应，落库走实体字段值。Java 字段默认 {@code ""}，两处都对。</p>
+ * <p>响应里恒输出（空串就是空串）；落库列 {@code replaces_id} 是 nullable bigint
+ * ——未取代时落 SQL NULL。两者不冲突：Jackson 只管响应，落库走实体字段值。</p>
  */
 @TableName("memory_items")
 public class MemoryItem {
 
-    @TableId(value = "id", type = IdType.INPUT)
-    private String id = "";
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long id;
 
     private Long tenantId = 0L;
 
@@ -90,9 +95,13 @@ public class MemoryItem {
 
     private String status = "";
 
-    private String sourceSessionId = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long sourceSessionId;
 
-    private String sourceMessageId = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long sourceMessageId;
 
     private OffsetDateTime validFrom = ZeroTimeSerializer.ZERO_DATE_TIME;
 
@@ -107,10 +116,14 @@ public class MemoryItem {
     /**
      * ⚠️ 空串照样输出 {@code ""}，**恒输出**（见类注释）。落库仍写 {@code ''}。
      */
-    private String replacesId = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long replacesId;
 
     /** 恒输出：未取代时输出 {@code ""}（不是 {@code null}）。 */
-    private String supersededBy = "";
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    private Long supersededBy;
 
     private OffsetDateTime lastUsedAt;
 
@@ -130,8 +143,10 @@ public class MemoryItem {
 
     private OffsetDateTime updatedAt = ZeroTimeSerializer.ZERO_DATE_TIME;
 
-    public String getId() { return id; }
-    public void setId(String v) { id = v == null ? "" : v; }
+    @JsonSerialize(using = MemoryLongIdSerializer.class, nullsUsing = MemoryLongIdSerializer.class)
+    @JsonDeserialize(using = MemoryLongIdDeserializer.class)
+    public Long getId() { return id; }
+    public void setId(Long v) { id = v; }
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long v) { tenantId = v == null ? 0L : v; }
@@ -160,11 +175,11 @@ public class MemoryItem {
     public String getStatus() { return status; }
     public void setStatus(String v) { status = v == null ? "" : v; }
 
-    public String getSourceSessionId() { return sourceSessionId; }
-    public void setSourceSessionId(String v) { sourceSessionId = v == null ? "" : v; }
+    public Long getSourceSessionId() { return sourceSessionId; }
+    public void setSourceSessionId(Long v) { sourceSessionId = v; }
 
-    public String getSourceMessageId() { return sourceMessageId; }
-    public void setSourceMessageId(String v) { sourceMessageId = v == null ? "" : v; }
+    public Long getSourceMessageId() { return sourceMessageId; }
+    public void setSourceMessageId(Long v) { sourceMessageId = v; }
 
     public OffsetDateTime getValidFrom() { return validFrom; }
     public void setValidFrom(OffsetDateTime v) {
@@ -177,11 +192,11 @@ public class MemoryItem {
     public OffsetDateTime getExpiresAt() { return expiresAt; }
     public void setExpiresAt(OffsetDateTime v) { expiresAt = v; }
 
-    public String getReplacesId() { return replacesId; }
-    public void setReplacesId(String v) { replacesId = v == null ? "" : v; }
+    public Long getReplacesId() { return replacesId; }
+    public void setReplacesId(Long v) { replacesId = v; }
 
-    public String getSupersededBy() { return supersededBy; }
-    public void setSupersededBy(String v) { supersededBy = v == null ? "" : v; }
+    public Long getSupersededBy() { return supersededBy; }
+    public void setSupersededBy(Long v) { supersededBy = v; }
 
     public OffsetDateTime getLastUsedAt() { return lastUsedAt; }
     public void setLastUsedAt(OffsetDateTime v) { lastUsedAt = v; }

@@ -19,7 +19,7 @@ import java.time.OffsetDateTime;
  * </ol>
  * <p>没有 TTL：行保留到人工清理。运维按 (Scope, ScopeID) 或 TaskType 查询。</p>
  *
- * <p><b>落库行为约定</b>：{@code id} 自增；{@code failed_at DEFAULT NOW()}
+ * <p><b>落库行为约定</b>：{@code id} 为 {@code ASSIGN_ID} 雪花主键；{@code failed_at DEFAULT NOW()}
  * 服务端填；{@code payload} 是 jsonb（同 {@link TaskPendingOp}，用
  * {@link PgJsonTypeHandler} 承载）；{@code related_id} / {@code last_error} 默认空串；
  * 无软删除、无钩子。</p>
@@ -27,7 +27,7 @@ import java.time.OffsetDateTime;
 @TableName(value = "task_dead_letters", autoResultMap = true)
 public class TaskDeadLetter {
 
-    @TableId(type = IdType.AUTO)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /** 从原始任务载荷镜像（尽力而为，解不出时落 0） */

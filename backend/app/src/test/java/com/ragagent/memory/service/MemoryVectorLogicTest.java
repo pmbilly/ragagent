@@ -21,9 +21,13 @@ import org.junit.jupiter.api.Test;
  */
 class MemoryVectorLogicTest {
 
+    private static Long lid(String id) {
+        return Long.valueOf(id.replaceAll("[^0-9]", ""));
+    }
+
     private static MemoryItem item(String id, String kind, String topic, String content, int importance) {
         MemoryItem it = new MemoryItem();
-        it.setId(id);
+        it.setId(lid(id));
         it.setKind(kind);
         it.setTopic(topic);
         it.setContent(content);
@@ -62,20 +66,20 @@ class MemoryVectorLogicTest {
     @Test
     @DisplayName("embeddableText：主题+内容拼接、兴趣不自我重复、别名去重去空")
     void embeddableText() {
-        MemoryItem fact = item("i1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL", 3);
+        MemoryItem fact = item("1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL", 3);
         // 实测："在用的数据库：生产库用的是 MySQL"
         assertThat(MemoryVectorService.embeddableText(fact, null))
                 .isEqualTo("在用的数据库：生产库用的是 MySQL");
 
         // 兴趣的主题与内容相同 → 不拼出 "X：X"；别名去重（含与主题同名的那个）并丢掉空白项
         // 实测："医疗影像后端；医疗影像；医学影像"
-        MemoryItem interest = item("i3", MemoryKinds.KIND_INTEREST, "医疗影像后端", "医疗影像后端", 3);
+        MemoryItem interest = item("3", MemoryKinds.KIND_INTEREST, "医疗影像后端", "医疗影像后端", 3);
         assertThat(MemoryVectorService.embeddableText(interest,
                 List.of("医疗影像", "医疗影像后端", "  ", "医学影像")))
                 .isEqualTo("医疗影像后端；医疗影像；医学影像");
 
         // 没有主题时只用内容（实测："PostgreSQL 17"）
-        MemoryItem noTopic = item("i5", MemoryKinds.KIND_FACT, "", "PostgreSQL 17", 2);
+        MemoryItem noTopic = item("5", MemoryKinds.KIND_FACT, "", "PostgreSQL 17", 2);
         assertThat(MemoryVectorService.embeddableText(noTopic, null)).isEqualTo("PostgreSQL 17");
 
         assertThat(MemoryVectorService.embeddableText(null, null)).isEmpty();

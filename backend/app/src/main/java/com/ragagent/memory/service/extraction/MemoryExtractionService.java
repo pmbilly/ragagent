@@ -7,6 +7,7 @@ import com.ragagent.auth.api.MemoryKeys;
 import com.ragagent.auth.api.MemoryKinds;
 import com.ragagent.framework.jsonbind.JsonMappers;
 import com.ragagent.framework.jsonbind.ZeroTimeSerializer;
+import com.ragagent.framework.persistence.IdCodec;
 import com.ragagent.framework.tenant.TenantContext;
 import com.ragagent.framework.tenant.TenantScopes;
 import com.ragagent.memory.api.MemoryMessageCursor;
@@ -195,9 +196,13 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         }
 
         Duration delay = cfg.extractDelay();
+        Long sessionKey = IdCodec.optional(sessionId, "sessionId");
+        if (sessionKey == null) {
+            return;
+        }
         MemoryRepository.EnqueueResult enqueued;
         try {
-            enqueued = repo.enqueuePendingSession(scope, sessionId,
+            enqueued = repo.enqueuePendingSession(scope, sessionKey,
                     cfg.extractMinInterval().plus(delay).plus(EXTRACT_IN_FLIGHT_GRACE));
         } catch (RuntimeException e) {
             log.warn("memory: record pending session failed", e);
@@ -313,7 +318,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         String leaseId = UUID.randomUUID().toString();
         MemoryExtractionBatch batch;
         try {
-            batch = repo.claimPendingSessions(scope, payload.sessionId(), leaseId,
+            batch = repo.claimPendingSessions(scope, IdCodec.optional(payload.sessionId(), "sessionId"), leaseId,
                     EXTRACT_IN_FLIGHT_GRACE);
         } catch (RuntimeException e) {
             throw new IllegalStateException("claim pending sessions: " + e.getMessage(), e);
@@ -479,7 +484,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
         // 为后继任务再抢一次槽位；FinishExtraction 刚刚把它清掉。
         MemoryRepository.EnqueueResult enqueued;
         try {
-            enqueued = repo.enqueuePendingSession(scope, "",
+            enqueued = repo.enqueuePendingSession(scope, IdCodec.optional(sessionId, "sessionId"),
                     cfg.extractMinInterval().plus(cfg.extractDelay()).plus(EXTRACT_IN_FLIGHT_GRACE));
         } catch (RuntimeException e) {
             throw new IllegalStateException(e.getMessage(), e);
@@ -694,7 +699,7 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                 // 用"没有替代"来取代，能让这条笔记在记忆管理器里以"不再成立"的样子留下来，
                 // 这比它毫无解释地消失有用。
                 try {
-                    repo.supersedeItem(scope, target.getId(), "");
+                    repo.supersedeItem(scope, target.getId(), null);
                 } catch (RuntimeException e) {
                     throw new IllegalStateException("delete memory decision: " + e.getMessage(), e);
                 }
@@ -712,11 +717,11 @@ public class MemoryExtractionService implements MemoryExtractHandler {
                 item.setTopic(topic);
                 item.setImportance(decision.importance);
                 item.setOrigin(MemoryKinds.ORIGIN_EXTRACTED);
-                item.setSourceSessionId(source.sessionId);
-                item.setSourceMessageId(source.messageId);
+                item.setSourceSessionId(IdCodec.optional(source.sessionId, "sourceSessionId"));
+                item.setSourceMessageId(IdCodec.optional(source.messageId, "sourceMessageId"));
                 item.setExpiresAt(MemoryExtractionLlm.parseExpiry(decision.expiresAt));
                 item.setInferred(decision.inferred);
-                String targetId = ("update".equals(action) && target != null) ? target.getId() : "";
+                Long targetId = ("update".equals(action) && target != null) ? target.getId() : null;
                 try {
                     memoryService.writeReplacing(scope, cfg, item, targetId);
                 } catch (MemoryScopeExceptions.PreviouslyForgotten e) {

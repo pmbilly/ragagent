@@ -22,6 +22,10 @@ import org.junit.jupiter.api.Test;
  */
 class MemoryLexicalTest {
 
+    private static Long lid(String id) {
+        return Long.valueOf(id.replaceAll("[^0-9]", ""));
+    }
+
     private static final OffsetDateTime T(String date) {
         return OffsetDateTime.parse(date + "T00:00:00Z");
     }
@@ -29,7 +33,7 @@ class MemoryLexicalTest {
     private static MemoryItem item(String id, String kind, String topic, String content,
                                    int importance, String validFrom) {
         MemoryItem it = new MemoryItem();
-        it.setId(id);
+        it.setId(lid(id));
         it.setKind(kind);
         it.setTopic(topic);
         it.setContent(content);
@@ -41,19 +45,19 @@ class MemoryLexicalTest {
     /** 语料与钉死的样例逐字对应（含一个 null 条目）。 */
     private static List<MemoryItem> corpus() {
         List<MemoryItem> items = new ArrayList<>();
-        items.add(item("i1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL", 3, "2026-03-01"));
-        items.add(item("i2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成", 5, "2026-03-09"));
-        items.add(item("i3", MemoryKinds.KIND_INTEREST, "医疗影像后端", "医疗影像后端", 3, "2026-03-02"));
-        items.add(item("i4", MemoryKinds.KIND_PREFERENCE, "回答风格", "回答直接给结论，不要铺垫", 5, "2026-03-02"));
+        items.add(item("1", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL", 3, "2026-03-01"));
+        items.add(item("2", MemoryKinds.KIND_TASK, "在做的重构", "重构支付流程，计划本周完成", 5, "2026-03-09"));
+        items.add(item("3", MemoryKinds.KIND_INTEREST, "医疗影像后端", "医疗影像后端", 3, "2026-03-02"));
+        items.add(item("4", MemoryKinds.KIND_PREFERENCE, "回答风格", "回答直接给结论，不要铺垫", 5, "2026-03-02"));
         items.add(null);
-        items.add(item("i5", MemoryKinds.KIND_FACT, "", "PostgreSQL 17", 2, "2026-03-03"));
+        items.add(item("5", MemoryKinds.KIND_FACT, "", "PostgreSQL 17", 2, "2026-03-03"));
         return items;
     }
 
     private static List<String> ids(List<MemoryItem> items) {
         List<String> out = new ArrayList<>();
         for (MemoryItem it : items) {
-            out.add(it == null ? "<nil>" : it.getId());
+            out.add(it == null ? "<nil>" : String.valueOf(it.getId()));
         }
         return out;
     }
@@ -98,10 +102,10 @@ class MemoryLexicalTest {
         void scoresMatchTheAgentPromptGolden() {
             List<MemoryLexical.ScoredItem> scored =
                     MemoryLexical.scoreItems("生产库 MySQL 迁移", corpus());
-            // 实测：[{"id":"i1","score":0.6966666666666667}]
+            // 实测：[{"id":"1","score":0.6966666666666667}]
             // 分母是 6 个 unigram + 2*3 个 bigram = 12；命中 4 个 unigram + 2*2 个 bigram。
             assertThat(scored).hasSize(1);
-            assertThat(scored.get(0).item().getId()).isEqualTo("i1");
+            assertThat(scored.get(0).item().getId()).isEqualTo(1L);
             assertThat(scored.get(0).score()).isEqualTo(0.6966666666666667);
         }
 
@@ -117,13 +121,13 @@ class MemoryLexicalTest {
         @Test
         void takeWithinBudgetStopsAtCountAndSkipsOverBudgetItems() {
             List<Integer> ranked = MemoryLexical.lexicalRanking("生产库 MySQL 迁移", corpus());
-            // 实测：["i1"]
+            // 实测：["1"]
             assertThat(ids(MemoryLexical.takeWithinBudget(ranked, corpus(), 2, 600)))
-                    .containsExactly("i1");
+                    .containsExactly("1");
             assertThat(ids(MemoryLexical.takeWithinBudget(ranked, corpus(), 10, 20)))
-                    .containsExactly("i1");
+                    .containsExactly("1");
             assertThat(ids(MemoryLexical.selectRecallItems("生产库 MySQL 迁移", corpus(), 3, 600)))
-                    .containsExactly("i1");
+                    .containsExactly("1");
             // maxItems=0 时什么都不选（预算是独立的一道门）
             assertThat(MemoryLexical.takeWithinBudget(ranked, corpus(), 0, 600)).isEmpty();
         }
@@ -149,42 +153,42 @@ class MemoryLexicalTest {
         @Test
         void clusterSimilarGroupsSameKindAndNearIdenticalWording() {
             List<MemoryItem> items = new ArrayList<>();
-            items.add(item("a", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL", 3, "2026-03-01"));
-            items.add(item("b", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的 MySQL", 3, "2026-03-01"));
-            items.add(item("c", MemoryKinds.KIND_TASK, "重构", "重构支付流程", 3, "2026-03-01"));
+            items.add(item("11", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的是 MySQL", 3, "2026-03-01"));
+            items.add(item("12", MemoryKinds.KIND_FACT, "在用的数据库", "生产库用的 MySQL", 3, "2026-03-01"));
+            items.add(item("13", MemoryKinds.KIND_TASK, "重构", "重构支付流程", 3, "2026-03-01"));
             items.add(null);
-            items.add(item("d", MemoryKinds.KIND_TASK, "重构", "重构支付流程", 3, "2026-03-01"));
+            items.add(item("14", MemoryKinds.KIND_TASK, "重构", "重构支付流程", 3, "2026-03-01"));
 
             // 实测：[["a","b"],["c","d"]]
             List<List<String>> groups = new ArrayList<>();
             for (List<MemoryItem> g : MemoryConsolidationService.clusterSimilar(items)) {
                 groups.add(ids(g));
             }
-            assertThat(groups).containsExactly(List.of("a", "b"), List.of("c", "d"));
+            assertThat(groups).containsExactly(List.of("11", "12"), List.of("13", "14"));
         }
 
         @Test
         void clusterByNeverComparesAcrossKindsAndSkipsAlreadyTakenItems() {
             List<MemoryItem> items = new ArrayList<>();
-            items.add(item("a", MemoryKinds.KIND_FACT, "t", "c", 3, "2026-03-01"));
-            items.add(item("b", MemoryKinds.KIND_FACT, "t", "c", 3, "2026-03-01"));
-            items.add(item("c", MemoryKinds.KIND_TASK, "t", "c", 3, "2026-03-01"));
+            items.add(item("11", MemoryKinds.KIND_FACT, "t", "c", 3, "2026-03-01"));
+            items.add(item("12", MemoryKinds.KIND_FACT, "t", "c", 3, "2026-03-01"));
+            items.add(item("13", MemoryKinds.KIND_TASK, "t", "c", 3, "2026-03-01"));
             items.add(null);
-            items.add(item("d", MemoryKinds.KIND_TASK, "t", "c", 3, "2026-03-01"));
+            items.add(item("14", MemoryKinds.KIND_TASK, "t", "c", 3, "2026-03-01"));
 
             // 实测：[["a","b"],["c","d"]]
             List<List<String>> groups = new ArrayList<>();
             for (List<MemoryItem> g : MemoryConsolidationService.clusterBy(items, (x, y) -> true)) {
                 groups.add(ids(g));
             }
-            assertThat(groups).containsExactly(List.of("a", "b"), List.of("c", "d"));
+            assertThat(groups).containsExactly(List.of("11", "12"), List.of("13", "14"));
         }
 
         @Test
         void clusterByDropsGroupsOfOne() {
             List<MemoryItem> items = List.of(
-                    item("a", MemoryKinds.KIND_FACT, "t", "c", 3, "2026-03-01"),
-                    item("b", MemoryKinds.KIND_TASK, "t", "c", 3, "2026-03-01"));
+                    item("11", MemoryKinds.KIND_FACT, "t", "c", 3, "2026-03-01"),
+                    item("12", MemoryKinds.KIND_TASK, "t", "c", 3, "2026-03-01"));
             assertThat(MemoryConsolidationService.clusterBy(items, (x, y) -> true)).isEmpty();
         }
     }
@@ -195,11 +199,11 @@ class MemoryLexicalTest {
 
         @Test
         void separatesInterestsFromTheRest() {
-            // 实测：others ["i1","i2","i4","i5"] / interests ["i3"]
+            // 实测：others ["1","2","4","5"] / interests ["3"]
             MemoryRecallSelector.Split split =
                     MemoryRecallSelector.splitResidentInterests(corpus());
-            assertThat(ids(split.others())).containsExactly("i1", "i2", "i4", "i5");
-            assertThat(ids(split.interests())).containsExactly("i3");
+            assertThat(ids(split.others())).containsExactly("1", "2", "4", "5");
+            assertThat(ids(split.interests())).containsExactly("3");
         }
 
         @Test
@@ -213,12 +217,12 @@ class MemoryLexicalTest {
     /** 提醒：{@code OffsetDateTime} 的时区在字面量里必须显式，否则测试会随机器时区漂。 */
     @Test
     void validFromComparisonUsesWallClockInstant() {
-        MemoryItem a = item("a", MemoryKinds.KIND_FACT, "t", "同一个内容", 3, "2026-03-09");
-        MemoryItem b = item("b", MemoryKinds.KIND_FACT, "t", "同一个内容", 3, "2026-03-01");
+        MemoryItem a = item("11", MemoryKinds.KIND_FACT, "t", "同一个内容", 3, "2026-03-09");
+        MemoryItem b = item("12", MemoryKinds.KIND_FACT, "t", "同一个内容", 3, "2026-03-01");
         // 同一分数（同内容、同重要度）时新者在前——按 validFrom 较新者破平局。
         List<MemoryLexical.ScoredItem> scored = MemoryLexical.scoreItems("同一个内容", List.of(a, b));
         assertThat(scored).hasSize(2);
-        assertThat(scored.get(0).item().getId()).isEqualTo("a");
+        assertThat(scored.get(0).item().getId()).isEqualTo(11L);
         assertThat(scored.get(0).item().getValidFrom().toInstant())
                 .isAfter(scored.get(1).item().getValidFrom().toInstant());
         assertThat(ZoneOffset.UTC).isNotNull();

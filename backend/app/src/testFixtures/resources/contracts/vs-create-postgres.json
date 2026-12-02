@@ -2,7 +2,7 @@
  "code": 0,
  "message": "ok",
  "data": {
-  "id": "<uuid>",
+  "id": "<id>",
   "tenantId": 10002,
   "name": "x",
   "engineType": "postgres",

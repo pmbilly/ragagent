@@ -1,6 +1,7 @@
 package com.ragagent.memory.dto;
 
 import com.ragagent.framework.json.ZeroTimes;
+import com.ragagent.framework.persistence.IdCodec;
 import java.time.OffsetDateTime;
 
 /**
@@ -52,9 +53,9 @@ public class MemoryDocView {
             return null;
         }
         MemoryDocView view = new MemoryDocView();
-        view.setId(row.getId());
-        view.setKnowledgeId(row.getKnowledgeId());
-        view.setKnowledgeBaseId(row.getKnowledgeBaseId());
+        view.setId(IdCodec.format(row.getId()));
+        view.setKnowledgeId(IdCodec.format(row.getKnowledgeId()));
+        view.setKnowledgeBaseId(IdCodec.format(row.getKnowledgeBaseId()));
         view.setTitle(row.getTitle());
         view.setHits(row.getHits());
         view.setLastUsedAt(row.getLastUsedAt());

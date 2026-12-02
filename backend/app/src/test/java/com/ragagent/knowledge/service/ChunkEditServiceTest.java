@@ -148,9 +148,10 @@ class ChunkEditServiceTest {
         return c;
     }
 
-    private Model model(String id) {
+    private Model model(Long id) {
         Model m = new Model();
         m.setId(id);
+        m.setCode("model-" + id);
         m.setTenantId(TENANT);
         m.setName("model " + id);
         m.setType("embedding");
@@ -590,7 +591,7 @@ class ChunkEditServiceTest {
     void updateDocumentChunkMarksFailedWhenEmbeddingOutboundUnreachable() {
         kb(KB, true); // 策略开向量 → 需要 embedding 模型
         knowledge(DOC, KB);
-        model("801");
+        model(801L);
         jdbc.update("UPDATE knowledge_bases SET embedding_model_id = 801 WHERE id = ?", KB);
         Chunk c = chunk(DOC, "body");
 
